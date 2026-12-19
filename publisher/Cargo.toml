@@ -4,5 +4,9 @@ description = "Turns a family record into a LaTeX pamphlet with generated fonts"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
+
+[lints]
+workspace = true

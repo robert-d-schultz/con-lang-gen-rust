@@ -4,5 +4,9 @@ description = "Seeded simulation of a language family; writes the family record"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
+
+[lints]
+workspace = true

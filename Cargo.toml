@@ -7,3 +7,11 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/robert-d-schultz/con-lang-gen-rust"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Panicking shortcuts: return a typed error, or use expect() with a reason.
+unwrap_used = "warn"
+dbg_macro = "warn"
