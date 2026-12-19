@@ -14,6 +14,7 @@ use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
+use crate::phonology::vowel_space::VowelMeasure;
 use crate::phonology::word::Word;
 use crate::rng::Seed;
 
@@ -25,6 +26,8 @@ pub struct Phonology {
     pub prosody: Prosody,
     /// Ordered rules from phonemic to surface forms.
     pub allophony: Vec<AllophonicRule>,
+    /// Mean place and spread of each oral vowel quality, as if measured.
+    pub vowel_space: Vec<VowelMeasure>,
 }
 
 /// Forms of one lexeme that the publisher needs ready-made.

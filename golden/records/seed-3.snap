@@ -1,13 +1,12 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 3,
-  "data_fingerprint": "097425b7f6f9226e",
+  "data_fingerprint": "953ec24c6a69aadc",
   "family_name": "Tatï",
   "root": {
     "id": "proto",
@@ -68,7 +67,63 @@ expression: json
           "tones": [],
           "stress": "lexical"
         },
-        "allophony": []
+        "allophony": [],
+        "vowel_space": [
+          {
+            "vowel": "i",
+            "height": 0,
+            "backness": 0,
+            "f1": 280,
+            "f2": 2300,
+            "f1_spread": 19,
+            "f2_spread": 149
+          },
+          {
+            "vowel": "ɨ",
+            "height": 9,
+            "backness": 506,
+            "f1": 284,
+            "f2": 1641,
+            "f1_spread": 21,
+            "f2_spread": 105
+          },
+          {
+            "vowel": "u",
+            "height": 0,
+            "backness": 1000,
+            "f1": 280,
+            "f2": 750,
+            "f1_spread": 22,
+            "f2_spread": 49
+          },
+          {
+            "vowel": "e",
+            "height": 407,
+            "backness": 0,
+            "f1": 491,
+            "f2": 2056,
+            "f1_spread": 39,
+            "f2_spread": 123
+          },
+          {
+            "vowel": "o",
+            "height": 433,
+            "backness": 1000,
+            "f1": 505,
+            "f2": 858,
+            "f1_spread": 40,
+            "f2_spread": 54
+          },
+          {
+            "vowel": "a",
+            "height": 1000,
+            "backness": 513,
+            "f1": 800,
+            "f2": 1470,
+            "f1_spread": 63,
+            "f2_spread": 90
+          }
+        ]
       },
       "orthography": {
         "spellings": {

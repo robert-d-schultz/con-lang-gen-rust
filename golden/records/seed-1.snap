@@ -6,7 +6,7 @@ expression: json
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 1,
-  "data_fingerprint": "097425b7f6f9226e",
+  "data_fingerprint": "953ec24c6a69aadc",
   "family_name": "Kidanobi",
   "root": {
     "id": "proto",
@@ -72,6 +72,53 @@ expression: json
           {
             "name": "tapping of intervocalic alveolar stops",
             "rule": "[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V"
+          }
+        ],
+        "vowel_space": [
+          {
+            "vowel": "i",
+            "height": 0,
+            "backness": 1,
+            "f1": 280,
+            "f2": 2299,
+            "f1_spread": 23,
+            "f2_spread": 127
+          },
+          {
+            "vowel": "u",
+            "height": 16,
+            "backness": 1000,
+            "f1": 288,
+            "f2": 754,
+            "f1_spread": 23,
+            "f2_spread": 47
+          },
+          {
+            "vowel": "e",
+            "height": 416,
+            "backness": 0,
+            "f1": 496,
+            "f2": 2051,
+            "f1_spread": 38,
+            "f2_spread": 124
+          },
+          {
+            "vowel": "o",
+            "height": 407,
+            "backness": 997,
+            "f1": 491,
+            "f2": 854,
+            "f1_spread": 44,
+            "f2_spread": 53
+          },
+          {
+            "vowel": "a",
+            "height": 997,
+            "backness": 561,
+            "f1": 798,
+            "f2": 1448,
+            "f1_spread": 69,
+            "f2_spread": 85
           }
         ]
       },

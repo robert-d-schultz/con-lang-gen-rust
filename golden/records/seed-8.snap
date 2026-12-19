@@ -1,13 +1,12 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 8,
-  "data_fingerprint": "097425b7f6f9226e",
+  "data_fingerprint": "953ec24c6a69aadc",
   "family_name": "Kunim",
   "root": {
     "id": "proto",
@@ -205,7 +204,45 @@ expression: json
           "tones": [],
           "stress": "lexical"
         },
-        "allophony": []
+        "allophony": [],
+        "vowel_space": [
+          {
+            "vowel": "i",
+            "height": 16,
+            "backness": 0,
+            "f1": 288,
+            "f2": 2291,
+            "f1_spread": 24,
+            "f2_spread": 142
+          },
+          {
+            "vowel": "u",
+            "height": 0,
+            "backness": 1000,
+            "f1": 280,
+            "f2": 750,
+            "f1_spread": 24,
+            "f2_spread": 45
+          },
+          {
+            "vowel": "o",
+            "height": 407,
+            "backness": 1000,
+            "f1": 491,
+            "f2": 851,
+            "f1_spread": 39,
+            "f2_spread": 55
+          },
+          {
+            "vowel": "a",
+            "height": 1000,
+            "backness": 506,
+            "f1": 800,
+            "f2": 1473,
+            "f1_spread": 57,
+            "f2_spread": 95
+          }
+        ]
       },
       "orthography": {
         "spellings": {

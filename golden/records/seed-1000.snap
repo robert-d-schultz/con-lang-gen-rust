@@ -1,13 +1,12 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 1000,
-  "data_fingerprint": "097425b7f6f9226e",
+  "data_fingerprint": "953ec24c6a69aadc",
   "family_name": "Tiphati",
   "root": {
     "id": "proto",
@@ -227,7 +226,54 @@ expression: json
           "tones": [],
           "stress": "weight_sensitive"
         },
-        "allophony": []
+        "allophony": [],
+        "vowel_space": [
+          {
+            "vowel": "i",
+            "height": 14,
+            "backness": 0,
+            "f1": 287,
+            "f2": 2292,
+            "f1_spread": 22,
+            "f2_spread": 118
+          },
+          {
+            "vowel": "u",
+            "height": 0,
+            "backness": 981,
+            "f1": 280,
+            "f2": 775,
+            "f1_spread": 24,
+            "f2_spread": 46
+          },
+          {
+            "vowel": "e",
+            "height": 388,
+            "backness": 6,
+            "f1": 481,
+            "f2": 2063,
+            "f1_spread": 34,
+            "f2_spread": 137
+          },
+          {
+            "vowel": "o",
+            "height": 400,
+            "backness": 1000,
+            "f1": 488,
+            "f2": 850,
+            "f1_spread": 38,
+            "f2_spread": 55
+          },
+          {
+            "vowel": "a",
+            "height": 990,
+            "backness": 518,
+            "f1": 794,
+            "f2": 1469,
+            "f1_spread": 60,
+            "f2_spread": 86
+          }
+        ]
       },
       "orthography": {
         "spellings": {

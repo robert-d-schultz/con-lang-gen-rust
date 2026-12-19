@@ -1,13 +1,12 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 21,
-  "data_fingerprint": "097425b7f6f9226e",
+  "data_fingerprint": "953ec24c6a69aadc",
   "family_name": "Lyamə",
   "root": {
     "id": "proto",
@@ -213,6 +212,44 @@ expression: json
           {
             "name": "raising of mid vowels before high vowels",
             "rule": "[+syllabic -high -low] > [raise] / _ C [+high +syllabic]"
+          }
+        ],
+        "vowel_space": [
+          {
+            "vowel": "i",
+            "height": 0,
+            "backness": 5,
+            "f1": 280,
+            "f2": 2294,
+            "f1_spread": 22,
+            "f2_spread": 146
+          },
+          {
+            "vowel": "u",
+            "height": 0,
+            "backness": 996,
+            "f1": 280,
+            "f2": 756,
+            "f1_spread": 22,
+            "f2_spread": 45
+          },
+          {
+            "vowel": "ə",
+            "height": 495,
+            "backness": 513,
+            "f1": 537,
+            "f2": 1552,
+            "f1_spread": 42,
+            "f2_spread": 91
+          },
+          {
+            "vowel": "a",
+            "height": 1000,
+            "backness": 566,
+            "f1": 800,
+            "f2": 1446,
+            "f1_spread": 69,
+            "f2_spread": 96
           }
         ]
       },

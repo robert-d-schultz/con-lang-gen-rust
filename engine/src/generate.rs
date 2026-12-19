@@ -10,7 +10,7 @@ use crate::phonology::inventory::{self, Inventory};
 use crate::phonology::phonotactics::{self, Phonotactics};
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
-use crate::phonology::{allophony, orthography, prosody};
+use crate::phonology::{allophony, orthography, prosody, vowel_space};
 use crate::record::{ConceptInfo, FamilyRecord, Language, LanguageNode, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
 
@@ -125,6 +125,11 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
     let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
     let allophony =
         allophony::generate(cat, &inventory, &words, &mut stream("phonology/allophony"));
+    let vowel_space = vowel_space::generate(
+        &cat.phonology.vowel_space,
+        &inventory,
+        &mut stream("phonology/vowel-space"),
+    );
     let orthography = orthography::generate(
         &cat.romanization,
         &inventory,
@@ -159,6 +164,7 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
             phonotactics,
             prosody,
             allophony,
+            vowel_space,
         },
         orthography,
         lexicon,

@@ -19,6 +19,7 @@ pub struct PhonologyData {
     pub liquids: LiquidData,
     pub glides: GlideData,
     pub vowels: VowelData,
+    pub vowel_space: VowelSpaceData,
     pub syllables: SyllableData,
     pub prosody: ProsodyData,
     pub words: WordData,
@@ -295,4 +296,28 @@ pub struct ProsodyData {
 /// Draws one value from a weighted list.
 pub fn pick<T: Copy>(rng: &mut crate::rng::Stream, options: &[Weighted<T>]) -> Option<T> {
     rng.choose_weighted(options, |o| o.weight).map(|o| o.value)
+}
+
+/// How vowel means are placed on the chart and turned into formants.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VowelSpaceData {
+    pub chart_width: i64,
+    pub chart_slant: i64,
+    pub chart_height: i64,
+    pub f1_close: i64,
+    pub f1_open: i64,
+    pub f2_front_close: i64,
+    pub f2_front_open: i64,
+    pub f2_back_close: i64,
+    pub f2_back_open: i64,
+    pub f2_rounding: i64,
+    pub dispersion_strength: i64,
+    pub dispersion_anchor: i64,
+    pub dispersion_rounding_distance: i64,
+    pub dispersion_steps: u32,
+    pub jitter: u32,
+    pub f1_spread: i64,
+    pub f2_spread: i64,
+    pub spread_jitter: u32,
 }

@@ -631,13 +631,21 @@
         },
         "prosody": {
           "$ref": "#/$defs/Prosody"
+        },
+        "vowel_space": {
+          "description": "Mean place and spread of each oral vowel quality, as if measured.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VowelMeasure"
+          }
         }
       },
       "required": [
         "inventory",
         "phonotactics",
         "prosody",
-        "allophony"
+        "allophony",
+        "vowel_space"
       ]
     },
     "Phonotactics": {
@@ -935,6 +943,67 @@
           "type": "string",
           "const": "contour"
         }
+      ]
+    },
+    "VowelMeasure": {
+      "description": "One vowel quality's measurements.",
+      "type": "object",
+      "properties": {
+        "backness": {
+          "description": "Mean backness, in thousandths of the chart's width at that height,\nfrom front (0) to back (1000).",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "f1": {
+          "description": "Mean first formant, Hz.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "f1_spread": {
+          "description": "Standard deviation of the first formant across tokens, Hz.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "f2": {
+          "description": "Mean second formant, Hz.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "f2_spread": {
+          "description": "Standard deviation of the second formant across tokens, Hz.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "height": {
+          "description": "Mean height, in thousandths of the chart from close (0) to open (1000).",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "vowel": {
+          "description": "The quality, as a short oral vowel. Long and nasal vowels share it.",
+          "$ref": "#/$defs/Segment"
+        }
+      },
+      "required": [
+        "vowel",
+        "height",
+        "backness",
+        "f1",
+        "f2",
+        "f1_spread",
+        "f2_spread"
       ]
     },
     "Word": {

@@ -1,13 +1,12 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 5,
-  "data_fingerprint": "097425b7f6f9226e",
+  "data_fingerprint": "953ec24c6a69aadc",
   "family_name": "Yu",
   "root": {
     "id": "proto",
@@ -428,6 +427,35 @@ expression: json
           {
             "name": "vowel nasalization before nasals",
             "rule": "V > [+nasal] / _ [+nasal -syllabic]"
+          }
+        ],
+        "vowel_space": [
+          {
+            "vowel": "i",
+            "height": 0,
+            "backness": 11,
+            "f1": 280,
+            "f2": 2286,
+            "f1_spread": 23,
+            "f2_spread": 133
+          },
+          {
+            "vowel": "u",
+            "height": 0,
+            "backness": 1000,
+            "f1": 280,
+            "f2": 750,
+            "f1_spread": 21,
+            "f2_spread": 54
+          },
+          {
+            "vowel": "a",
+            "height": 997,
+            "backness": 501,
+            "f1": 798,
+            "f2": 1476,
+            "f1_spread": 61,
+            "f2_spread": 78
           }
         ]
       },

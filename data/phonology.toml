@@ -142,6 +142,42 @@ nasal = 0.2
 nasal_gap = 0.15
 nasal_gap_mid = 0.5
 
+[vowel_space]
+# Where each vowel quality is "measured" to sit. Positions are worked out on
+# the IPA vowel trapezoid, in chart units: the top (close) edge is
+# `chart_width` wide, the bottom-front corner sits `chart_slant` in from the
+# top-front corner, and the chart is `chart_height` tall.
+chart_width = 600
+chart_slant = 300
+chart_height = 420
+# Formants in Hz at the chart's edges, roughly adult-male averages after
+# Peterson & Barney (1952) and Ladefoged & Maddieson (1996). The back values
+# are for unrounded vowels; rounding lowers F2 by `f2_rounding`.
+f1_close = 280
+f1_open = 800
+f2_front_close = 2300
+f2_front_open = 1700
+f2_back_close = 1000
+f2_back_open = 1250
+f2_rounding = 250
+# Dispersion (Liljencrants & Lindblom 1972): vowels repel each other with
+# force `strength / distance`, and a spring pulls each back toward its
+# cardinal position by `anchor` percent of the gap per step. Vowels that
+# differ in rounding count as `rounding_distance` apart even at one spot,
+# since rounding separates them acoustically.
+dispersion_strength = 1000
+dispersion_anchor = 10
+dispersion_rounding_distance = 150
+dispersion_steps = 20
+# Speaker and sampling noise: each mean moves up to this many chart units
+# on each axis (triangular distribution).
+jitter = 12
+# Standard deviation of each vowel's tokens, as a percentage of the mean
+# formant, varied by up to `spread_jitter` percent of itself.
+f1_spread = 8
+f2_spread = 6
+spread_jitter = 20
+
 [syllables]
 # WALS 12A: simple (C)V ~13%, moderately complex ~56%, complex ~31%.
 complexity = [

@@ -1,13 +1,12 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 42,
-  "data_fingerprint": "097425b7f6f9226e",
+  "data_fingerprint": "953ec24c6a69aadc",
   "family_name": "Piɛ́npùuñ",
   "root": {
     "id": "proto",
@@ -110,7 +109,72 @@ expression: json
           ],
           "stress": "lexical"
         },
-        "allophony": []
+        "allophony": [],
+        "vowel_space": [
+          {
+            "vowel": "i",
+            "height": 0,
+            "backness": 5,
+            "f1": 280,
+            "f2": 2294,
+            "f1_spread": 21,
+            "f2_spread": 116
+          },
+          {
+            "vowel": "u",
+            "height": 0,
+            "backness": 995,
+            "f1": 280,
+            "f2": 757,
+            "f1_spread": 22,
+            "f2_spread": 41
+          },
+          {
+            "vowel": "e",
+            "height": 311,
+            "backness": 0,
+            "f1": 441,
+            "f2": 2114,
+            "f1_spread": 36,
+            "f2_spread": 137
+          },
+          {
+            "vowel": "o",
+            "height": 328,
+            "backness": 1000,
+            "f1": 450,
+            "f2": 832,
+            "f1_spread": 38,
+            "f2_spread": 44
+          },
+          {
+            "vowel": "ɛ",
+            "height": 788,
+            "backness": 2,
+            "f1": 689,
+            "f2": 1827,
+            "f1_spread": 58,
+            "f2_spread": 95
+          },
+          {
+            "vowel": "ɔ",
+            "height": 821,
+            "backness": 980,
+            "f1": 706,
+            "f2": 968,
+            "f1_spread": 59,
+            "f2_spread": 56
+          },
+          {
+            "vowel": "a",
+            "height": 1000,
+            "backness": 586,
+            "f1": 800,
+            "f2": 1437,
+            "f1_spread": 64,
+            "f2_spread": 83
+          }
+        ]
       },
       "orthography": {
         "spellings": {

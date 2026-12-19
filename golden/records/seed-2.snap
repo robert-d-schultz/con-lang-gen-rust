@@ -1,13 +1,12 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 2,
-  "data_fingerprint": "097425b7f6f9226e",
+  "data_fingerprint": "953ec24c6a69aadc",
   "family_name": "Cepñwi",
   "root": {
     "id": "proto",
@@ -255,6 +254,71 @@ expression: json
           {
             "name": "vowel nasalization before nasals",
             "rule": "V > [+nasal] / _ [+nasal -syllabic]"
+          }
+        ],
+        "vowel_space": [
+          {
+            "vowel": "i",
+            "height": 4,
+            "backness": 0,
+            "f1": 282,
+            "f2": 2298,
+            "f1_spread": 21,
+            "f2_spread": 138
+          },
+          {
+            "vowel": "u",
+            "height": 11,
+            "backness": 1000,
+            "f1": 285,
+            "f2": 752,
+            "f1_spread": 20,
+            "f2_spread": 49
+          },
+          {
+            "vowel": "e",
+            "height": 292,
+            "backness": 27,
+            "f1": 431,
+            "f2": 2097,
+            "f1_spread": 34,
+            "f2_spread": 110
+          },
+          {
+            "vowel": "o",
+            "height": 338,
+            "backness": 1000,
+            "f1": 455,
+            "f2": 834,
+            "f1_spread": 35,
+            "f2_spread": 49
+          },
+          {
+            "vowel": "ɛ",
+            "height": 759,
+            "backness": 42,
+            "f1": 674,
+            "f2": 1818,
+            "f1_spread": 52,
+            "f2_spread": 105
+          },
+          {
+            "vowel": "ɔ",
+            "height": 785,
+            "backness": 1000,
+            "f1": 688,
+            "f2": 946,
+            "f1_spread": 52,
+            "f2_spread": 58
+          },
+          {
+            "vowel": "a",
+            "height": 992,
+            "backness": 567,
+            "f1": 795,
+            "f2": 1446,
+            "f1_spread": 65,
+            "f2_spread": 75
           }
         ]
       },
