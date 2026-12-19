@@ -5,7 +5,7 @@
 //! ```
 //!
 //! Writes `pamphlet.tex` and a copy of the record into the output folder.
-//! With `--pdf` it also runs LuaLaTeX there, if it is installed.
+//! With `--pdf` it also builds the PDF there, with Tectonic or LuaLaTeX.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -45,9 +45,31 @@ fn parse_args() -> anyhow::Result<Args> {
     })
 }
 
-fn lualatex(dir: &Path) -> anyhow::Result<()> {
-    if Command::new("lualatex").arg("--version").output().is_err() {
-        bail!("lualatex was not found on PATH; pamphlet.tex was written but not compiled");
+fn available(program: &str) -> bool {
+    Command::new(program).arg("--version").output().is_ok()
+}
+
+/// Builds `pamphlet.pdf` in `dir` with Tectonic if it is installed,
+/// otherwise with LuaLaTeX.
+fn build_pdf(dir: &Path) -> anyhow::Result<()> {
+    if available("tectonic") {
+        let status = Command::new("tectonic")
+            .args(["-X", "compile", "--keep-logs", "pamphlet.tex"])
+            .current_dir(dir)
+            .status()
+            .context("running tectonic")?;
+        if !status.success() {
+            bail!(
+                "tectonic failed; see {}",
+                dir.join("pamphlet.log").display()
+            );
+        }
+        return Ok(());
+    }
+    if !available("lualatex") {
+        bail!(
+            "neither tectonic nor lualatex is on PATH; pamphlet.tex was written but not compiled"
+        );
     }
     // Twice, so the table of contents and cross-references settle.
     for pass in 1..=2 {
@@ -87,7 +109,7 @@ fn main() -> anyhow::Result<()> {
     std::fs::write(args.out.join("family.json"), &text).context("copying the record")?;
     eprintln!("wrote {}", tex_path.display());
     if args.pdf {
-        lualatex(&args.out)?;
+        build_pdf(&args.out)?;
         eprintln!("wrote {}", args.out.join("pamphlet.pdf").display());
     }
     Ok(())

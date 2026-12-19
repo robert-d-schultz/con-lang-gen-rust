@@ -1,10 +1,11 @@
 ((= Shared table macros. A table is {header, rows: [{label, cells}]}; the
    caption is the body of the call block. `grams` sets header and row labels
-   as glossing abbreviations. =))
-((* macro chart(t, label, corner="", grams=false) *))
-\begin{table}[htbp]
+   as glossing abbreviations; `where` is the float placement. =))
+((* macro chart(t, label, corner="", grams=false, where="htbp") *))
+\begin{table}[((( where )))]
 \centering\small
 ((* set headed = t.header|select|list|length > 0 *))
+\begin{adjustbox}{max width=\linewidth}
 ((* if headed *))
 \begin{tblr}{colspec={l*{((( t.header|length )))}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 ((( corner ))) ((* for h in t.header *))& ((* if grams and h *))\gl{((( h )))}((* else *))((( h )))((* endif *)) ((* endfor *))\\
@@ -15,6 +16,7 @@
 ((* if grams *))\gl{((( r.label )))}((* else *))\textit{((( r.label )))}((* endif *)) ((* for c in r.cells *))& \ipa{((( c )))} ((* endfor *))\\
 ((* endfor *))
 \end{tblr}
+\end{adjustbox}
 \caption{((( caller() )))}\label{((( label )))}
 \end{table}
 ((* endmacro *))
