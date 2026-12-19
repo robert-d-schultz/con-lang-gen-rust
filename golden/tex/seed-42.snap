@@ -19,6 +19,12 @@ expression: tex
 \usepackage{float}
 \usepackage{adjustbox}
 \usepackage{tikz}
+\usepackage[section]{placeins}
+% Keep floats inside their subsection too, not only their section.
+\makeatletter
+\let\pamph@subsection\subsection
+\renewcommand\subsection{\FloatBarrier\pamph@subsection}
+\makeatother
 % Names, IPA strings and syllable templates do not hyphenate; let lines
 % stretch a little rather than overrun the margin.
 \setlength{\emergencystretch}{3em}
@@ -110,13 +116,13 @@ These counts treat long and nasal vowels as separate phonemes.
 \draw[gray!50] (300,0) -- (450,420);
 \draw[gray!50] (100,140) -- (600,140);
 \draw[gray!50] (200,280) -- (600,280);
-\node[fill=white, inner sep=1pt] at ( -45, 0 ) {\ipa{i}};
-\node[fill=white, inner sep=1pt] at ( 645, 0 ) {\ipa{u}};
-\node[fill=white, inner sep=1pt] at ( 55, 140 ) {\ipa{e}};
-\node[fill=white, inner sep=1pt] at ( 645, 140 ) {\ipa{o}};
-\node[fill=white, inner sep=1pt] at ( 155, 280 ) {\ipa{ɛ}};
-\node[fill=white, inner sep=1pt] at ( 645, 280 ) {\ipa{ɔ}};
-\node[fill=white, inner sep=1pt] at ( 405, 420 ) {\ipa{a}};
+\fill ( 0, 0 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 600, 0 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 100, 140 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 600, 140 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 200, 280 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ɛ}};
+\fill ( 600, 280 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
+\fill ( 450, 420 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 \end{tikzpicture}
 \caption{The oral vowels of Proto-Piɛ́npùuñ on the IPA vowel trapezoid, unrounded to the left of each position and rounded to the right}\label{fig:proto-vow}
 \end{figure}

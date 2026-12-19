@@ -201,15 +201,19 @@ fn consonant_chart(lang: &Language) -> Table {
 #[derive(Debug, Serialize)]
 pub struct VowelPoint {
     pub ipa: String,
+    /// The dot marking the vowel's position on the chart.
     pub x: i32,
     pub y: i32,
+    /// Where the symbol sits relative to its dot, as a TikZ anchor: left of
+    /// the dot if unrounded, right if rounded (the IPA chart's convention),
+    /// and raised off the bottom edge for open vowels.
+    pub anchor: &'static str,
 }
 
 /// Width of the trapezoid's top edge, and the front edge's inward slant.
 const TRAPEZOID_WIDTH: i32 = 600;
 const TRAPEZOID_SLANT: i32 = 50;
 const TRAPEZOID_STEP: i32 = 70;
-const ROUNDING_OFFSET: i32 = 45;
 
 fn vowel_points(lang: &Language) -> Vec<VowelPoint> {
     lang.phonology
@@ -225,15 +229,18 @@ fn vowel_points(lang: &Language) -> Vec<VowelPoint> {
                 Backness::Front => front,
                 Backness::Central => (front + TRAPEZOID_WIDTH) / 2,
                 Backness::Back => TRAPEZOID_WIDTH,
-            } + if v.rounded {
-                ROUNDING_OFFSET
-            } else {
-                -ROUNDING_OFFSET
+            };
+            let anchor = match (v.height == Height::Open, v.rounded) {
+                (false, false) => "east",
+                (false, true) => "west",
+                (true, false) => "south east",
+                (true, true) => "south west",
             };
             VowelPoint {
                 ipa: Segment::Vowel(v).to_string(),
                 x,
                 y: TRAPEZOID_STEP * r,
+                anchor,
             }
         })
         .collect()

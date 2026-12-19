@@ -31,7 +31,7 @@
 \draw[gray!50] (100,140) -- (600,140);
 \draw[gray!50] (200,280) -- (600,280);
 ((* for p in points *))
-\node[fill=white, inner sep=1pt] at ( ((( p.x ))), ((( p.y ))) ) {\ipa{((( p.ipa )))}};
+\fill ( ((( p.x ))), ((( p.y ))) ) circle[radius=0.6mm] node[anchor=((( p.anchor ))), inner sep=2pt] {\ipa{((( p.ipa )))}};
 ((* endfor *))
 \end{tikzpicture}
 \caption{((( caller() )))}\label{((( label )))}

@@ -16,6 +16,12 @@
 \usepackage{float}
 \usepackage{adjustbox}
 \usepackage{tikz}
+\usepackage[section]{placeins}
+% Keep floats inside their subsection too, not only their section.
+\makeatletter
+\let\pamph@subsection\subsection
+\renewcommand\subsection{\FloatBarrier\pamph@subsection}
+\makeatother
 % Names, IPA strings and syllable templates do not hyphenate; let lines
 % stretch a little rather than overrun the margin.
 \setlength{\emergencystretch}{3em}
