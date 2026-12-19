@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>con-lang-gen viewer</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a65; --line: #dcd9d0;
+    --accent: #7a3e12; --panel: #fff; --hl: #f3eee2;
+    font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Noto Serif", Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1a18; --fg: #ece9e1; --muted: #a29f96; --line: #3a3833; --accent: #e0a46e; --panel: #23221f; --hl: #2e2b25; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.45; }
+  header { padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--line); display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 1.3rem; margin: 0; font-weight: normal; }
+  header .meta { color: var(--muted); font-size: 0.85rem; }
+  header label.load { margin-left: auto; cursor: pointer; color: var(--accent); }
+  header input[type=file] { display: none; }
+  main { display: grid; grid-template-columns: 15rem 1fr; min-height: calc(100vh - 3.5rem); }
+  nav { border-right: 1px solid var(--line); padding: 0.8rem; }
+  nav ul { list-style: none; margin: 0; padding-left: 0.9rem; }
+  nav > ul { padding-left: 0; }
+  nav button { all: unset; cursor: pointer; padding: 0.1rem 0.3rem; border-radius: 3px; display: inline-block; }
+  nav button[aria-current=true] { background: var(--hl); color: var(--accent); }
+  section#lang { padding: 1rem 1.5rem 3rem; max-width: 72rem; }
+  .tabs { display: flex; gap: 0.2rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; flex-wrap: wrap; }
+  .tabs button { all: unset; cursor: pointer; padding: 0.35rem 0.8rem; border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0; }
+  .tabs button[aria-selected=true] { border-color: var(--line); background: var(--panel); color: var(--accent); margin-bottom: -1px; }
+  h2 { font-weight: normal; font-size: 1.5rem; margin: 0 0 0.6rem; }
+  h3 { font-weight: normal; font-size: 1.15rem; margin: 1.4rem 0 0.4rem; color: var(--accent); }
+  table { border-collapse: collapse; margin: 0.4rem 0 1rem; background: var(--panel); }
+  th, td { border: 1px solid var(--line); padding: 0.2rem 0.55rem; text-align: left; vertical-align: top; }
+  th { font-weight: normal; font-style: italic; color: var(--muted); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0.4rem 0 1rem; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .ipa { font-family: inherit; }
+  .gram { font-variant: small-caps; text-transform: lowercase; letter-spacing: 0.02em; }
+  .muted { color: var(--muted); }
+  .chips span { display: inline-block; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.35rem; margin: 0.12rem; background: var(--panel); }
+  input[type=search], select { font: inherit; padding: 0.2rem 0.4rem; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  .drop { margin: 3rem auto; max-width: 36rem; padding: 2rem; border: 2px dashed var(--line); text-align: center; color: var(--muted); }
+  .drop.over { border-color: var(--accent); }
+  pre { background: var(--panel); border: 1px solid var(--line); padding: 0.6rem; overflow: auto; max-height: 70vh; font-size: 0.8rem; }
+  details summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">con-lang-gen viewer</h1>
+  <span class="meta" id="meta"></span>
+  <label class="load">Open record…<input type="file" id="file" accept=".json,application/json"></label>
+</header>
+<main id="app">
+  <nav id="tree"></nav>
+  <section id="lang">
+    <div class="drop" id="drop">
+      <p>Drop a family record (<code>family.json</code>) here, or use “Open record…”.</p>
+      <p>Make one with <code>cargo run -p conlang-engine -- generate --seed 42 --out family.json</code>.</p>
+      <p>When the page is served over HTTP, <code>?record=path/to/family.json</code> loads a record directly.</p>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+// A read-only view of a family record. It only displays what the record
+// says: no engine logic lives here. All record text goes through
+// textContent, never innerHTML.
+
+const SUPPORTED_SCHEMA = 0;
+let record = null;
+let current = null;   // the selected tree node
+let tab = "phonology";
+
+function el(tag, attrs, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const ipa = (s) => el("span", { class: "ipa" }, s);
+const gram = (g) => el("span", { class: "gram" }, g);
+const grams = (gs, sep = ".") => gs.flatMap((g, i) => (i ? [sep, gram(g)] : [gram(g)]));
+const words = (ws) => ws.join(" ");
+const label = (s) => String(s).replaceAll("_", " ");
+
+function table(header, rows) {
+  return el("table", {},
+    header ? el("thead", {}, el("tr", {}, header.map((h) => el("th", {}, h)))) : null,
+    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", {}, c))))));
+}
+function facts(pairs) {
+  return el("dl", {}, pairs.filter(([, v]) => v !== null && v !== undefined)
+    .flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
+}
+function chips(items) {
+  return items.length ? el("div", { class: "chips" }, items.map((x) => el("span", {}, x))) : el("span", { class: "muted" }, "none");
+}
+
+function nodes(node, out = []) {
+  out.push(node);
+  for (const c of node.children || []) nodes(c, out);
+  return out;
+}
+
+function load(text, source) {
+  let r;
+  try { r = JSON.parse(text); } catch (e) { alert(`${source}: not valid JSON (${e.message})`); return; }
+  if (!r || !r.root || r.schema_version === undefined) { alert(`${source}: not a family record`); return; }
+  if (r.schema_version !== SUPPORTED_SCHEMA) {
+    alert(`${source}: schema version ${r.schema_version}; this viewer reads version ${SUPPORTED_SCHEMA}. Showing it anyway.`);
+  }
+  record = r;
+  current = r.root;
+  document.title = `The ${r.family_name} languages`;
+  document.getElementById("title").textContent = `The ${r.family_name} languages`;
+  document.getElementById("meta").textContent =
+    `seed ${r.seed} · engine ${r.engine_version} · data ${r.data_fingerprint}`;
+  renderTree();
+  renderLanguage();
+}
+
+function renderTree() {
+  const nav = document.getElementById("tree");
+  nav.replaceChildren();
+  const item = (node, depth) => el("li", {},
+    el("button", { "aria-current": String(node === current), onclick: () => { current = node; renderTree(); renderLanguage(); } },
+      depth === 0 ? `Proto-${record.family_name}` : node.language.name),
+    node.children && node.children.length ? el("ul", {}, node.children.map((c) => item(c, depth + 1))) : null);
+  nav.append(el("ul", {}, item(record.root, 0)));
+}
+
+function displayName(node) {
+  return node === record.root ? `Proto-${record.family_name}` : node.language.name;
+}
+
+const TABS = [
+  ["phonology", "Phonology"],
+  ["grammar", "Grammar"],
+  ["lexicon", "Lexicon"],
+  ["orthography", "Orthography"],
+  ["json", "Record"],
+];
+
+function renderLanguage() {
+  const sec = document.getElementById("lang");
+  sec.replaceChildren();
+  const L = current.language;
+  sec.append(el("h2", {}, displayName(current)),
+    el("div", { class: "tabs", role: "tablist" }, TABS.map(([id, name]) =>
+      el("button", { role: "tab", "aria-selected": String(tab === id), onclick: () => { tab = id; renderLanguage(); } }, name))));
+  const body = { phonology, grammar, lexicon, orthography, json: rawJson }[tab](L);
+  sec.append(body);
+}
+
+function phonology(L) {
+  const ph = L.phonology, pt = ph.phonotactics, pr = ph.prosody;
+  const lexemes = L.lexicon.lexemes;
+  return el("div", {},
+    el("h3", {}, `Consonants (${ph.inventory.consonants.length})`), chips(ph.inventory.consonants.map(ipa)),
+    el("h3", {}, `Vowels (${ph.inventory.vowels.length})`), chips(ph.inventory.vowels.map(ipa)),
+    el("h3", {}, "Phonotactics"),
+    facts([
+      ["complexity (WALS 12A)", pt.complexity],
+      ["maximal onset / coda", `${pt.max_onset} / ${pt.max_coda}`],
+      ["onset required", pt.onset_required ? "yes" : "no"],
+      ["coda class", label(pt.coda_class)],
+      ["minimum onset sonority rise", pt.min_onset_rise],
+      ["s + stop clusters", pt.s_clusters ? "yes" : "no"],
+      ["vowel hiatus allowed", pt.hiatus ? "yes" : "no"],
+      ["epenthetic vowel", ipa(pt.epenthetic_vowel)],
+      ["onset filler", ipa(pt.onset_filler)],
+    ]),
+    el("div", {}, el("em", {}, "Onset clusters: "), chips(pt.onset_clusters.map(ipa))),
+    el("div", {}, el("em", {}, "Codas: "), chips(pt.codas.map(ipa))),
+    el("h3", {}, "Prosody"),
+    facts([
+      ["tone system", label(pr.tone_system)],
+      ["tones", pr.tones.length ? pr.tones.join(", ") : "none"],
+      ["stress", pr.stress ? label(pr.stress) : "none"],
+    ]),
+    el("h3", {}, "Allophony"),
+    ph.allophony.length
+      ? el("div", {},
+          table(["#", "rule", "name"], ph.allophony.map((r, i) => [String(i + 1), ipa(r.rule), r.name])),
+          el("p", { class: "muted" }, `${lexemes.filter((l) => (L.renderings[l.id] || {}).surface).length} of ${lexemes.length} citation forms differ phonetically from their phonemic form.`))
+      : el("p", { class: "muted" }, "No allophonic rules."));
+}
+
+function grammar(L) {
+  const g = L.grammar, s = g.syntax, m = g.morphology;
+  const gloss = (id) => {
+    const lx = L.lexicon.lexemes.find((l) => l.id === id);
+    return lx ? lx.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ") : `#${id}`;
+  };
+  const out = el("div", {},
+    el("h3", {}, "Syntax"),
+    facts([
+      ["basic order", s.order.toUpperCase()],
+      ["adpositions", s.postpositions ? "postpositions" : "prepositions"],
+      ["genitive", s.genitive_first ? "before noun" : "after noun"],
+      ["adjective", s.adjective_first ? "before noun" : "after noun"],
+      ["relative clause", s.relative_first ? "before noun" : "after noun"],
+      ["alignment", s.alignment],
+      ["pro-drop", s.pro_drop ? "yes" : "no"],
+      ["polar questions", label(s.polar_question) + (s.question_particle_final === null || s.question_particle_final === undefined ? "" : s.question_particle_final ? " (final)" : " (initial)")],
+      ["content questions", s.wh_initial ? "wh-word initial" : "in situ"],
+      ["negator", s.negation_before_verb ? "before verb" : "after verb"],
+    ]),
+    el("h3", {}, "Morphology"),
+    facts([["type", m.kind], ["affix position", m.suffixing ? "suffixing" : "prefixing"]]),
+    m.categories.length
+      ? table(["category", "host", "values", "expression", "rank"], m.categories.map((c) =>
+          [label(c.category), c.host, grams(c.values, ", "), c.expression, String(c.rank)]))
+      : el("p", { class: "muted" }, "No grammatical categories are expressed."),
+    m.exponents.length ? el("details", {}, el("summary", {}, `Exponents (${m.exponents.length})`),
+      table(["categories", "values", "form", "placement", "rank"], m.exponents.map((e) =>
+        [e.categories.map(label).join(" + "), grams(e.grams), ipa(e.form || "∅"), label(e.placement), String(e.rank)]))) : null);
+  if (g.paradigms.length) out.append(el("h3", {}, "Paradigms"));
+  for (const p of g.paradigms) {
+    out.append(el("details", {}, el("summary", {}, `${p.host} ‘${gloss(p.lexeme)}’ (${p.cells.length} forms)`),
+      table(["values", "words", "morphemes"], p.cells.map((c) => [
+        grams(c.grams),
+        ipa(words(c.words)),
+        el("span", {}, c.morphemes.flatMap((mo, i) => [i ? " + " : "", ipa(mo.form || "∅"), " ", el("span", { class: "muted" }, "(", mo.gloss.split(".").flatMap((x, j) => [j ? "." : "", /^[A-Z0-9]+$/.test(x) ? gram(x) : x]), ")")])),
+      ]))));
+  }
+  return out;
+}
+
+function lexicon(L) {
+  const fields = [...new Set(L.lexicon.lexemes.flatMap((l) => l.concepts.map((c) => (record.concepts[c] || {}).field)).filter(Boolean))];
+  const search = el("input", { type: "search", placeholder: "Filter by gloss, form or spelling" });
+  const field = el("select", {}, el("option", { value: "" }, "all fields"), fields.map((f) => el("option", { value: f }, f)));
+  const swadesh = el("input", { type: "checkbox" });
+  const holder = el("div");
+  const draw = () => {
+    const q = search.value.trim().toLowerCase();
+    const rows = L.lexicon.lexemes.filter((l) => {
+      const infos = l.concepts.map((c) => record.concepts[c] || { gloss: c });
+      const r = L.renderings[l.id] || {};
+      if (field.value && !infos.some((i) => i.field === field.value)) return false;
+      if (swadesh.checked && !infos.some((i) => i.swadesh)) return false;
+      if (!q) return true;
+      return [l.form, r.spelling || "", r.surface || "", ...infos.map((i) => i.gloss)].some((s) => s.toLowerCase().includes(q));
+    });
+    holder.replaceChildren(el("p", { class: "muted" }, `${rows.length} of ${L.lexicon.lexemes.length} lexemes`),
+      table(["gloss", "field", "pos", "spelling", "phonemic", "phonetic", "origin"], rows.map((l) => {
+        const infos = l.concepts.map((c) => record.concepts[c] || { gloss: c });
+        const r = L.renderings[l.id] || {};
+        return [infos.map((i) => i.gloss).join("; "), [...new Set(infos.map((i) => i.field))].join(", "), l.pos,
+          el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind)];
+      })));
+  };
+  search.addEventListener("input", draw);
+  field.addEventListener("change", draw);
+  swadesh.addEventListener("change", draw);
+  draw();
+  return el("div", {},
+    el("p", {}, search, " ", field, " ", el("label", {}, swadesh, " Swadesh list only"),
+      el("span", { class: "muted" }, ` · colour terms at Berlin–Kay stage ${L.lexicon.colour_stage}`)),
+    holder);
+}
+
+function orthography(L) {
+  const o = L.orthography;
+  return el("div", {},
+    facts([["tone marking", label(o.tone_marks)]]),
+    table(["phoneme", "spelling"], Object.entries(o.spellings).map(([seg, sp]) => [ipa(seg), el("em", {}, sp)])));
+}
+
+function rawJson(L) {
+  return el("pre", {}, JSON.stringify(L, null, 2));
+}
+
+// Loading.
+document.getElementById("file").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (f) load(await f.text(), f.name);
+});
+const drop = document.getElementById("drop");
+document.addEventListener("dragover", (e) => { e.preventDefault(); drop && drop.classList.add("over"); });
+document.addEventListener("dragleave", () => drop && drop.classList.remove("over"));
+document.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f) load(await f.text(), f.name);
+});
+const param = new URLSearchParams(location.search).get("record");
+if (param) {
+  fetch(param).then((r) => r.ok ? r.text() : Promise.reject(new Error(`${r.status} ${r.statusText}`)))
+    .then((t) => load(t, param), (e) => alert(`Could not load ${param}: ${e.message}`));
+}
+</script>
+</body>
+</html>

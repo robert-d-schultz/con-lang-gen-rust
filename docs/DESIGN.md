@@ -134,7 +134,7 @@ The proto-language is generated once, layer by layer, and each layer is constrai
 
 **Morphology**
 
-- Morphological type (isolating, agglutinating, fusional, templatic) is a top-level parameter. It drives how grammatical categories are expressed.
+- Morphological type (isolating, agglutinating, fusional, templatic) is a top-level parameter. It drives how grammatical categories are expressed, and is then re-derived from the categories actually expressed (see "M1 as built").
 - Categories and their values come from the existing `raw/grammatical categories/` data: case, number, gender, tense, aspect, mood, evidentiality and so on.
 - Exponents are affixes, particles, stem changes, tone or reduplication. Paradigms are generated in full, with optional irregular forms for the most frequent stems.
 - Derivation and compounding are rule sets with English glosses, such as AGENT-of-verb or DIMINUTIVE.
@@ -256,7 +256,7 @@ The program splits into an **engine**, which simulates the family and writes one
 | Type | Holds |
 | --- | --- |
 | `FeatureBundle` | A partial map from feature to value; used for segments, rule targets and environments |
-| `Segment` | A full feature bundle, plus its IPA and romanization |
+| `Segment` | A full feature bundle, plus its IPA (its romanization belongs to a language's orthography) |
 | `Syllable`, `Word` | Onset, nucleus and coda; tone and stress; morpheme boundaries |
 | `Morpheme`, `Lexeme` | Form, meaning, category, etymology pointer (inherited, derived, borrowed, coined) |
 | `Paradigm` | Category values × forms for one lexeme |
@@ -350,6 +350,23 @@ flowchart LR
 ```
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4–M7 add depth and polish, and can be reordered.
+
+### M1 as built
+
+M0 and M1 are in place. Where the code departs from the plan above, or settles something the plan left open, it is noted here.
+
+- **Inventory pruning.** After the lexicon and affixes exist, the inventory is cut down to the segments that actually occur, and the clusters, epenthetic vowel and onset filler are re-chosen from what is left. The invariant "every inventory segment occurs, and every occurring segment is in the inventory" therefore holds by construction.
+- **Morphological type is derived.** The type is drawn first, but the recorded type follows the categories actually expressed: a language with no inflectional affix is isolating, and a fusional draw with fewer than two affixal categories is recorded as agglutinating, since there is nothing to fuse (cumulative exponence, WALS 21A). Fusional languages fuse their two outermost affixal categories into portmanteau exponents. Isolating languages express tense, aspect, definiteness and negation as particles and drop the other categories.
+- **Deferred morphology.** Templatic morphology, gender, exponence by stem change, tone or reduplication, irregular forms, and derivation and compounding are not generated yet. Verb paradigms cross agreement with tense and add each other value in the third person singular; noun paradigms are complete.
+- **Lexicon size.** The concept list is the Swadesh 207 plus about 45 extra concepts. The roughly 1,000-concept list is converted to `data/basic-english.toml` but not read yet. Colexification pairs (after CLICS) and Berlin–Kay colour stages can merge several concepts into one root. Number systems are not generated yet.
+- **Syntax** is a parameter set only. Example sentences and trees wait for M4.
+- **Orthography.** Each language gets a romanization, with conventions drawn from `data/romanization.toml`. Tone languages use Africanist-style accents on plain vowel letters. The record stores every lexeme's spelling and, where allophony changes it, its phonetic form (`renderings`), so the publisher and viewer never apply rules themselves.
+- **Allophony** is drawn from a catalogue of common processes (`data/allophony.toml`). A rule is kept only if it affects enough words to be visible.
+- **Record encoding.** Segments, words, morphs and rules are serialized as IPA strings and rule notation (`ˈka˥.tu˩`, `[+nasal -syllabic] > [place=@next] / _ [-sonorant]`), not as feature bundles. They parse back losslessly, and the record stays readable in a diff. The code's names for the feature types are `FeatureSpec` and `NaturalClass`. A segment's romanization lives in the language's orthography, not in the segment.
+- **Random helpers.** The engine uses `rand_chacha` (ChaCha12) streams but its own samplers (bounded integers, weighted choice, shuffling, sampling without replacement, Zipf, triangular), not `rand`'s distributions, so a `rand` upgrade cannot change any output. Stream ids are FNV-1a hashes of the subsystem name.
+- **Command lines.** The engine crate also has a small binary: `conlang-engine generate --seed N [--out FILE]` and `conlang-engine schema`. The publisher runs as `conlang-publisher --record FILE [--out DIR] [--pdf]`.
+- **Publisher.** Templates are compiled into the binary. Output is LaTeX-escaped by default through a custom minijinja formatter, and templates mark trusted markup explicitly. Prose variants are picked by `variant(key, n)` from a stream named by the seed and the key, so adding a variant in one place never reshuffles another. The skeleton pamphlet has front matter (abbreviations and conventions), the proto-language chapter and a colophon. The introduction, the fictional apparatus, the bibliography and the vowel trapezoid are still to come. Golden `.tex` files live in `golden/tex/`. LuaLaTeX was not available when M1 was built, so the golden pamphlets have only been checked structurally (balanced braces and environments, in the publisher's tests), not compiled.
+- **Viewer.** `viewer/index.html` is a single static page. It shows inventories as lists rather than charts, because the record holds IPA strings rather than features, and the viewer contains no engine logic.
 
 ## Decisions and open questions
 

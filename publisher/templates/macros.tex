@@ -1,0 +1,24 @@
+((= Shared table macros. A table is {header, rows: [{label, cells}]}; the
+   caption is the body of the call block. `grams` sets header and row labels
+   as glossing abbreviations. =))
+((* macro chart(t, label, corner="", grams=false) *))
+\begin{table}[htbp]
+\centering\small
+((* set headed = t.header|select|list|length > 0 *))
+((* if headed *))
+\begin{tblr}{colspec={l*{((( t.header|length )))}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+((( corner ))) ((* for h in t.header *))& ((* if grams and h *))\gl{((( h )))}((* else *))((( h )))((* endif *)) ((* endfor *))\\
+((* else *))
+\begin{tblr}{colspec={l*{((( t.header|length )))}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+((* endif *))
+((* for r in t.rows *))
+((* if grams *))\gl{((( r.label )))}((* else *))\textit{((( r.label )))}((* endif *)) ((* for c in r.cells *))& \ipa{((( c )))} ((* endfor *))\\
+((* endfor *))
+\end{tblr}
+\caption{((( caller() )))}\label{((( label )))}
+\end{table}
+((* endmacro *))
+
+((* macro grams(list) *))((* for g in list *))\gl{((( g )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+
+((* macro ipalist(list) *))((* for x in list *))\ipa{((( x )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))

@@ -1,1 +1,11 @@
-The read-only web viewer: a static page that loads a family record JSON. Not started yet (see docs/DESIGN.md).
+The read-only web viewer: one static page, `index.html`, with no build step,
+server or engine code.
+
+Open `index.html` in a browser and drop a family record onto it, or use
+"Open record…". When the folder is served over HTTP, a record can be loaded
+directly: `index.html?record=family.json`.
+
+It shows the family tree and, for each language, its phonology (inventory,
+phonotactics, prosody, allophony), grammar (syntax parameters, categories,
+exponents and every paradigm cell with its morphemes), lexicon (filterable,
+with spellings and phonetic forms), orthography, and the raw record.

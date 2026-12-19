@@ -1,0 +1,115 @@
+//! Renders the view through the minijinja templates.
+//!
+//! Templates use LaTeX-safe delimiters: `((* *))` for blocks, `((( )))` for
+//! values and `((= =))` for comments. Every value is LaTeX-escaped on output
+//! unless a template marks it `|safe`.
+//!
+//! Prose variety comes from `variant(key, n)`, which picks one of `n`
+//! phrasings from a stream named by the seed and the key. The pick depends
+//! only on those two, so adding a variant elsewhere never reshuffles the rest.
+
+use conlang_engine::Seed;
+use conlang_engine::rng::Stream;
+use minijinja::syntax::SyntaxConfig;
+use minijinja::{AutoEscape, Environment, Error, ErrorKind, Output, State, Value};
+
+use crate::tex;
+use crate::view::View;
+
+/// The templates, compiled into the binary: they are the publisher's code.
+const TEMPLATES: &[(&str, &str)] = &[
+    ("pamphlet.tex", include_str!("../templates/pamphlet.tex")),
+    ("macros.tex", include_str!("../templates/macros.tex")),
+    ("language.tex", include_str!("../templates/language.tex")),
+];
+
+fn formatter(out: &mut Output, state: &mut State, value: &Value) -> Result<(), Error> {
+    let latex = matches!(state.auto_escape(), AutoEscape::Custom(name) if name == "latex");
+    if !latex || value.is_safe() {
+        return minijinja::escape_formatter(out, state, value);
+    }
+    if value.is_undefined() || value.is_none() {
+        return Ok(());
+    }
+    out.write_str(&tex::escape(&value.to_string()))?;
+    Ok(())
+}
+
+/// Spells out numbers below twenty, as academic prose does; larger ones stay
+/// as digits.
+fn number_words(n: u64) -> String {
+    const WORDS: [&str; 20] = [
+        "zero",
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "eleven",
+        "twelve",
+        "thirteen",
+        "fourteen",
+        "fifteen",
+        "sixteen",
+        "seventeen",
+        "eighteen",
+        "nineteen",
+    ];
+    usize::try_from(n)
+        .ok()
+        .and_then(|i| WORDS.get(i))
+        .map_or_else(|| n.to_string(), |w| (*w).to_owned())
+}
+
+/// Builds the template environment for a record with this seed.
+pub fn environment(seed: Seed) -> Result<Environment<'static>, Error> {
+    let mut env = Environment::new();
+    let syntax = SyntaxConfig::builder()
+        .block_delimiters("((*", "*))")
+        .variable_delimiters("(((", ")))")
+        .comment_delimiters("((=", "=))")
+        .trim_blocks(true)
+        .lstrip_blocks(true)
+        .keep_trailing_newline(true)
+        .build()?;
+    env.set_syntax(syntax);
+    env.set_undefined_behavior(minijinja::UndefinedBehavior::Strict);
+    env.set_auto_escape_callback(|name| {
+        if name.ends_with(".tex") {
+            AutoEscape::Custom("latex".into())
+        } else {
+            AutoEscape::None
+        }
+    });
+    env.set_formatter(formatter);
+    env.add_filter("tex", |s: String| Value::from_safe_string(tex::escape(&s)));
+    env.add_filter("words", number_words);
+    env.add_function(
+        "variant",
+        move |key: String, n: usize| -> Result<usize, Error> {
+            if n == 0 {
+                return Err(Error::new(
+                    ErrorKind::InvalidOperation,
+                    "variant() needs at least one choice",
+                ));
+            }
+            Ok(Stream::derive(seed, "publisher/prose", &key).index(n))
+        },
+    );
+    for (name, source) in TEMPLATES {
+        env.add_template(name, source)?;
+    }
+    Ok(env)
+}
+
+/// Renders the pamphlet's LaTeX source.
+pub fn pamphlet(view: &View) -> Result<String, Error> {
+    let env = environment(Seed(view.seed))?;
+    env.get_template("pamphlet.tex")?
+        .render(minijinja::context! { v => Value::from(minijinja::value::Serde(view)) })
+}

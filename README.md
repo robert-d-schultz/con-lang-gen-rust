@@ -28,6 +28,20 @@ cargo build
 cargo test
 ```
 
+## Use
+
+```
+cargo run -p conlang-engine -- generate --seed 42 --out family.json
+cargo run -p conlang-publisher -- --record family.json --out build --pdf
+```
+
+The first command writes the family record. The second writes
+`build/pamphlet.tex` and, with `--pdf` and LuaLaTeX installed, the PDF. To
+browse a record, open `viewer/index.html` and drop the record onto it.
+
+At milestone M1 the family is a proto-language only, and the pamphlet is a
+skeleton grammar sketch of it. See the roadmap in the design document.
+
 ## Licence
 
 The code is MIT-licensed. Generated pamphlets and fonts are released under CC0.

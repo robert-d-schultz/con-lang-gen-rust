@@ -1,0 +1,14 @@
+//! The publisher: reads a family record and builds the pamphlet. It makes no
+//! linguistic decisions: it arranges and phrases the record's facts. See
+//! `docs/DESIGN.md`, "Publisher".
+
+pub mod render;
+pub mod tex;
+pub mod view;
+
+use conlang_engine::FamilyRecord;
+
+/// Renders a record's pamphlet as LaTeX source.
+pub fn pamphlet_tex(record: &FamilyRecord) -> Result<String, minijinja::Error> {
+    render::pamphlet(&view::build(record))
+}

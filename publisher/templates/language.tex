@@ -1,0 +1,205 @@
+((= A synchronic sketch of one language. Expects `l` (a language view), `lname`
+   (its name as printed) and `key` (a prefix for variant() keys). =))
+((* from "macros.tex" import chart, grams, ipalist *))
+\section{Phonology}\label{sec:((( key )))-phonology}
+
+((* set k = variant(key ~ "/phon-intro", 3) *))
+((* if k == 0 *))
+((( lname ))) is reconstructed with ((( l.consonant_count ))) consonant and ((( l.vowel_count|words ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
+((* elif k == 1 *))
+The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
+((* else *))
+Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} give the consonants and vowels that can be reconstructed for ((( lname ))): ((( l.consonant_count ))) and ((( l.vowel_count|words ))) respectively.
+((* endif *))
+((* if l.long_vowels or l.nasal_vowels *))
+These counts treat long and nasal vowels as separate phonemes.
+((* endif *))
+
+((* call chart(l.consonants, "tab:" ~ key ~ "-cons") *))Consonant phonemes of ((( lname )))((* endcall *))
+
+((* call chart(l.vowels, "tab:" ~ key ~ "-vow") *))Vowel phonemes of ((( lname )))((* endcall *))
+
+((* if l.long_vowels *))
+Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
+((* endif *))
+((* if l.nasal_vowels *))
+((* if variant(key ~ "/nasal", 2) == 0 *))
+Nasal vowels contrast with oral ones: ((( ipalist(l.nasal_vowels) ))).
+((* else *))
+Beside the oral vowels there is a set of phonemic nasal vowels, ((( ipalist(l.nasal_vowels) ))).
+((* endif *))
+((* endif *))
+
+\subsection{Prosody}
+((* if l.tones *))
+((( lname ))) is a tone language with ((( l.tone ))). Each syllable carries one tone, marked in transcriptions with Chao tone letters after the syllable:
+((* for t in l.tones *))((( t )))((* if not loop.last *)), ((* endif *))((* endfor *)).
+((* else *))
+((* if variant(key ~ "/notone", 2) == 0 *))
+There is no evidence of lexical tone.
+((* else *))
+Pitch is not contrastive on the word level.
+((* endif *))
+((* endif *))
+((( l.stress )))
+
+\subsection{Allophony}
+((* if l.allophony *))
+((* if variant(key ~ "/allo-intro", 2) == 0 *))
+The following allophonic rules apply, in this order, to derive phonetic forms from phonemic ones:
+((* else *))
+Phonetic forms are derived from phonemic ones by these ordered rules:
+((* endif *))
+\begin{enumerate}
+((* for r in l.allophony *))
+\item \ipa{((( r.rule )))} \hfill \textit{((( r.name )))}
+((* endfor *))
+\end{enumerate}
+((* if l.allophony_examples *))
+Table~\ref{tab:((( key )))-allo} gives examples.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={lll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & phonemic & phonetic \\
+((* for e in l.allophony_examples *))
+`((( e.gloss )))' & \ipa{/((( e.phonemic )))/} & \ipa{[((( e.surface )))]} \\
+((* endfor *))
+\end{tblr}
+\caption{Allophony in ((( lname )))}\label{tab:((( key )))-allo}
+\end{table}
+((* endif *))
+((* else *))
+No allophonic processes are reconstructed: phonemes are realized close to the values their IPA symbols suggest.
+((* endif *))
+
+\section{Phonotactics}\label{sec:((( key )))-phonotactics}
+((* set k = variant(key ~ "/template", 2) *))
+((* if k == 0 *))
+The maximal syllable is \ipa{((( l.template )))}, which makes ((( lname )))'s syllable structure ((( l.complexity ))) by the measure of the \emph{World Atlas of Language Structures}.
+((* else *))
+Syllables have the shape \ipa{((( l.template )))}; in WALS terms the syllable structure is ((( l.complexity ))).
+((* endif *))
+((* if l.onset_required *))
+Every syllable begins with a consonant.
+((* else *))
+A syllable may begin with a vowel.
+((* endif *))
+((* if l.onset_clusters *))
+The permitted onset clusters are ((( ipalist(l.onset_clusters) ))).
+((* endif *))
+((* if l.codas *))
+((* if l.coda_class == "any" *))
+Any consonant may close a syllable. The attested codas are ((( ipalist(l.codas) ))).
+((* elif l.coda_class == "sonorants" *))
+Only sonorants may close a syllable: ((( ipalist(l.codas) ))).
+((* elif l.coda_class == "nasals" *))
+Only nasals may close a syllable: ((( ipalist(l.codas) ))).
+((* else *))
+Codas are restricted to plain voiceless obstruents and nasals: ((( ipalist(l.codas) ))).
+((* endif *))
+((* else *))
+All syllables are open.
+((* endif *))
+((* if not l.hiatus *))
+Vowels do not stand in hiatus; where two would meet, the first is elided.
+((* endif *))
+((* if variant(key ~ "/epenthesis", 2) == 0 *))
+Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{((( l.epenthetic_vowel )))} breaks it up.
+((* else *))
+Unsyllabifiable consonant sequences are repaired by inserting \ipa{((( l.epenthetic_vowel )))}.
+((* endif *))
+
+\section{Morphology}\label{sec:((( key )))-morphology}
+((* if not l.categories *))
+((( lname ))) is isolating: words do not inflect, and grammatical relations are carried by word order and by the lexicon.
+((* elif l.morph_type == "isolating" *))
+((( lname ))) is largely isolating: grammatical meanings are carried mostly by free particles, and words rarely inflect.
+((* elif l.morph_type == "agglutinating" *))
+((( lname ))) is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
+((* else *))
+((( lname ))) is fusional: a single affix often expresses several categories at once.
+((* endif *))
+((* if l.categories *))
+((* if l.morph_type != "isolating" *))
+Inflection is predominantly ((( "suffixing" if l.suffixing else "prefixing" ))).
+((* endif *))
+The grammatical categories are listed in Table~\ref{tab:((( key )))-cats}, and their exponents in Table~\ref{tab:((( key )))-exps}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+category & host & values & expression \\
+((* for c in l.categories *))
+((( c.name ))) & ((( c.host ))) & ((( grams(c.values) ))) & ((( c.expression ))) \\
+((* endfor *))
+\end{tblr}
+\caption{Grammatical categories of ((( lname )))}\label{tab:((( key )))-cats}
+\end{table}
+
+\begin{longtblr}[caption={Exponents of the grammatical categories of ((( lname ))). Zero exponents are written \ipa{∅}.}, label={tab:((( key )))-exps}]{colspec={llll}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+((* for h in l.exponents.header *))((( h )))((* if not loop.last *)) & ((* endif *))((* endfor *)) \\
+((* for r in l.exponents.rows *))
+((( r.label ))) & \gl{((( r.cells[0] )))} & \ipa{((( r.cells[1] )))} & ((( r.cells[2] ))) \\
+((* endfor *))
+\end{longtblr}
+
+((* if l.paradigms *))
+\subsection{Paradigms}
+((* if variant(key ~ "/paradigms", 2) == 0 *))
+The following tables give sample paradigms in phonemic transcription.
+((* else *))
+Sample paradigms follow, in phonemic transcription.
+((* endif *))
+((* for p in l.paradigms *))
+((* set outer = loop.index *))
+((* for pt in p.tables *))
+
+((* call chart(pt.table, "tab:" ~ key ~ "-par-" ~ outer ~ "-" ~ loop.index, "", true) *))The ((( p.host ))) `((( p.gloss )))'((* if pt.fixed *)), ((( grams(pt.fixed) )))((* endif *))((* endcall *))
+((* endfor *))
+((* if p.others *))
+
+Other forms of `((( p.gloss )))': ((* for o in p.others *))\ipa{((( o.form )))} `((( p.gloss ))).\gl{((( o.grams|join(".") )))}'((* if not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))
+((* endfor *))
+((* endif *))
+((* endif *))
+
+\section{Syntax}\label{sec:((( key )))-syntax}
+((* set s = l.syntax *))
+((* if variant(key ~ "/order", 2) == 0 *))
+The basic order of the clause is ((( s.order ))).
+((* else *))
+In a basic transitive clause the constituents appear in the order ((( s.order ))).
+((* endif *))
+((( lname ))) has ((( s.adpositions ))); a genitive comes ((( s.genitive ))) the noun it modifies, an adjective ((( s.adjective ))) it, and a relative clause ((( s.relative ))) it.
+((* if s.alignment == "ergative" *))
+Alignment is ergative: the single argument of an intransitive verb is treated like the object of a transitive one.
+((* else *))
+Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
+((* endif *))
+((* if s.pro_drop == "true" *))
+Pronominal subjects are usually omitted, since the verb's agreement identifies them.
+((* else *))
+Pronominal subjects are normally expressed.
+((* endif *))
+Polar questions are marked by ((( s.polar ))), and content-question words stand ((( s.wh ))).
+The negator stands ((( s.negation ))) the verb.
+
+\section{Lexicon}\label{sec:((( key )))-lexicon}
+((* if variant(key ~ "/lexicon", 2) == 0 *))
+The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) roots, is listed below by semantic field.
+((* else *))
+The ((( l.lexeme_count ))) roots below, grouped by semantic field, make up the core vocabulary of ((( lname ))).
+((* endif *))
+Where one root covers several concepts, all are given. The colour vocabulary is at Berlin and Kay's stage ((( l.colour_stage ))).
+((* for f in l.fields *))
+
+\subsection*{((( f.name|capitalize )))}
+\begin{longtblr}{colspec={X[2,l]X[2,l]X[2,l]X[2,l]}, width=\linewidth, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & phonemic & phonetic \\
+((* for e in f.entries *))
+`((( e.gloss )))' & \textit{((( e.spelling )))} & \ipa{/((( e.phonemic )))/} & ((* if e.surface *))\ipa{[((( e.surface )))]}((* endif *)) \\
+((* endfor *))
+\end{longtblr}
+((* endfor *))
