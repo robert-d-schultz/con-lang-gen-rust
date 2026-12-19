@@ -452,6 +452,109 @@ impl Phonotactics {
         out
     }
 
+    /// The phonotactics that a set of syllabified words shows: exactly the
+    /// clusters and codas that occur, the syllable type they amount to, and
+    /// whether onsetless syllables and hiatus occur. This is how a daughter
+    /// language's phonotactics are rebuilt after sound change: the new forms
+    /// define them, rather than being forced back into the parent's shapes.
+    /// The repair segments are kept from `base` while they are still
+    /// phonemes, and otherwise re-chosen: the first of `epenthetic` in the
+    /// inventory, and a glottal stop, glide or /h/ as onset filler.
+    #[must_use]
+    pub fn from_words(
+        base: &Self,
+        words: &[Word],
+        inventory: &Inventory,
+        epenthetic: &[Segment],
+    ) -> Self {
+        let syllables = || words.iter().flat_map(|w| w.syllables.iter());
+        let onset_clusters: BTreeSet<Vec<Segment>> = syllables()
+            .filter(|s| s.onset.len() >= 2)
+            .map(|s| s.onset.clone())
+            .collect();
+        let codas: BTreeSet<Vec<Segment>> = syllables()
+            .filter(|s| !s.coda.is_empty())
+            .map(|s| s.coda.clone())
+            .collect();
+        let max_onset = syllables().map(|s| s.onset.len()).max().unwrap_or(0).max(1);
+        let max_coda = syllables().map(|s| s.coda.len()).max().unwrap_or(0);
+        let liquid_second = onset_clusters
+            .iter()
+            .all(|c| c.len() == 2 && matches!(c[1].sonority(), Sonority::Liquid | Sonority::Glide));
+        let complexity = if max_onset <= 1 && max_coda == 0 {
+            Complexity::Simple
+        } else if max_onset <= 2 && max_coda <= 1 && liquid_second {
+            Complexity::Moderate
+        } else {
+            Complexity::Complex
+        };
+        let coda_consonants: BTreeSet<Segment> = codas.iter().flatten().copied().collect();
+        let coda_class = [
+            CodaClass::Nasals,
+            CodaClass::Sonorants,
+            CodaClass::ObstruentsAndNasals,
+        ]
+        .into_iter()
+        .find(|class| {
+            !coda_consonants.is_empty()
+                && coda_consonants.iter().all(|s| coda_single_ok(*s, *class))
+        })
+        .unwrap_or(CodaClass::Any);
+        let s_clusters = onset_clusters
+            .iter()
+            .any(|c| is_s(c[0]) && is_voiceless_stop(c[1]));
+        let min_onset_rise = onset_clusters
+            .iter()
+            .filter(|c| !(is_s(c[0]) && is_voiceless_stop(c[1])))
+            .flat_map(|c| {
+                c.windows(2)
+                    .map(|p| sonority(p[1]).saturating_sub(sonority(p[0])))
+                    .collect::<Vec<_>>()
+            })
+            .min()
+            .unwrap_or(base.min_onset_rise);
+        let onset_required = syllables().all(|s| !s.onset.is_empty());
+        let hiatus = words.iter().any(|w| {
+            w.syllables
+                .windows(2)
+                .any(|p| p[0].coda.is_empty() && p[1].onset.is_empty())
+        });
+        let epenthetic_vowel = if inventory.contains(base.epenthetic_vowel) {
+            base.epenthetic_vowel
+        } else {
+            epenthetic
+                .iter()
+                .chain(&inventory.vowels)
+                .copied()
+                .find(|v| inventory.contains(*v))
+                .unwrap_or(base.epenthetic_vowel)
+        };
+        let onset_filler = if inventory.contains(base.onset_filler) {
+            base.onset_filler
+        } else {
+            ["ʔ", "j", "w", "h"]
+                .iter()
+                .filter_map(|s| super::ipa::parse_segment(s).ok())
+                .chain(inventory.consonants.iter().copied())
+                .find(|s| inventory.contains(*s))
+                .unwrap_or(base.onset_filler)
+        };
+        Self {
+            complexity,
+            onset_required,
+            max_onset,
+            max_coda,
+            coda_class,
+            min_onset_rise,
+            s_clusters,
+            hiatus,
+            onset_clusters: onset_clusters.into_iter().collect(),
+            codas: codas.into_iter().collect(),
+            epenthetic_vowel,
+            onset_filler,
+        }
+    }
+
     fn fallback(&self, segs: &[Segment]) -> Word {
         let mut syllables: Vec<Syllable> = Vec::new();
         let mut onset = Vec::new();

@@ -7,6 +7,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::grammar::Grammar;
+use crate::history::History;
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::phonology::allophony::AllophonicRule;
@@ -62,6 +63,9 @@ pub struct LanguageNode {
     /// Stable identifier, such as `proto`.
     pub id: String,
     pub language: Language,
+    /// How the language came from its parent; `None` for the root.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history: Option<History>,
     pub children: Vec<LanguageNode>,
 }
 

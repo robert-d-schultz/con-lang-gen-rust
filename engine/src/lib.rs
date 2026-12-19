@@ -8,6 +8,7 @@ pub mod data;
 pub mod error;
 pub mod generate;
 pub mod grammar;
+pub mod history;
 pub mod lexicon;
 pub mod phonology;
 pub mod record;
@@ -20,4 +21,4 @@ pub use record::FamilyRecord;
 pub use rng::Seed;
 
 /// Version of the family-record schema this engine writes.
-pub const RECORD_SCHEMA_VERSION: u32 = 0;
+pub const RECORD_SCHEMA_VERSION: u32 = 1;

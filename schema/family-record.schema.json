@@ -52,6 +52,28 @@
     "abbreviations"
   ],
   "$defs": {
+    "Affected": {
+      "description": "A lexeme a law changed.",
+      "type": "object",
+      "properties": {
+        "after": {
+          "description": "Its form just after.",
+          "$ref": "#/$defs/Word"
+        },
+        "before": {
+          "description": "Its form just before the law.",
+          "$ref": "#/$defs/Word"
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        }
+      },
+      "required": [
+        "lexeme",
+        "before",
+        "after"
+      ]
+    },
     "Alignment": {
       "description": "Morphosyntactic alignment of core arguments.",
       "type": "string",
@@ -177,6 +199,30 @@
         "grams",
         "words",
         "morphemes"
+      ]
+    },
+    "ChangeKind": {
+      "description": "What sort of change a law is, for the history chapter's prose.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "lenition",
+            "fortition",
+            "assimilation",
+            "palatalization",
+            "loss",
+            "insertion",
+            "vowel_change",
+            "merger",
+            "chain_shift"
+          ]
+        },
+        {
+          "description": "An allophonic rule of the parent that became a sound law.",
+          "type": "string",
+          "const": "phonologization"
+        }
       ]
     },
     "CodaClass": {
@@ -320,12 +366,114 @@
         "paradigms"
       ]
     },
+    "History": {
+      "description": "Everything that happened on the edge from a parent to this language.",
+      "type": "object",
+      "properties": {
+        "end_bp": {
+          "description": "The daughter's date.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "epoch_years": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "sound_changes": {
+          "description": "The sound laws in the order they applied: the relative chronology.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SoundChange"
+          }
+        },
+        "start_bp": {
+          "description": "When the branch began: the parent's date, in years before present.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "start_bp",
+        "end_bp",
+        "epoch_years",
+        "sound_changes",
+        "interactions"
+      ]
+    },
     "Host": {
       "description": "The word class a category belongs to.",
       "type": "string",
       "enum": [
         "noun",
         "verb"
+      ]
+    },
+    "Interaction": {
+      "description": "Evidence for the relative order of two laws.",
+      "type": "object",
+      "properties": {
+        "earlier": {
+          "description": "Index of the earlier law in the branch's `sound_changes`.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "kind": {
+          "$ref": "#/$defs/InteractionKind"
+        },
+        "later": {
+          "description": "Index of the later law.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "lexemes": {
+          "description": "Lexemes that show it, in lexicon order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LexemeId"
+          }
+        }
+      },
+      "required": [
+        "earlier",
+        "later",
+        "kind",
+        "lexemes"
+      ]
+    },
+    "InteractionKind": {
+      "description": "How an earlier law bears on a later one.",
+      "oneOf": [
+        {
+          "description": "The earlier law made forms the later one applied to.",
+          "type": "string",
+          "const": "feeds"
+        },
+        {
+          "description": "The earlier law removed forms the later one would have applied to.",
+          "type": "string",
+          "const": "bleeds"
+        },
+        {
+          "description": "Had the later law come first, it would have made forms the earlier\none applies to: their order kept the earlier law from applying.",
+          "type": "string",
+          "const": "counterfeeds"
+        },
+        {
+          "description": "Had the later law come first, it would have removed forms the\nearlier one applied to.",
+          "type": "string",
+          "const": "counterbleeds"
+        }
       ]
     },
     "Inventory": {
@@ -402,6 +550,17 @@
             "$ref": "#/$defs/LanguageNode"
           }
         },
+        "history": {
+          "description": "How the language came from its parent; `None` for the root.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/History"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "id": {
           "description": "Stable identifier, such as `proto`.",
           "type": "string"
@@ -450,7 +609,7 @@
       ]
     },
     "LexemeId": {
-      "description": "A lexeme's identifier, unique within a language family.",
+      "description": "A lexeme's identifier, unique within a language. A daughter's inherited\nlexeme keeps its parent's id, so the id follows one word down the tree.",
       "type": "integer",
       "format": "uint32",
       "minimum": 0
@@ -544,6 +703,19 @@
             "kind": {
               "type": "string",
               "const": "proto_root"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Inherited from the parent language's lexeme with the same id.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "inherited"
             }
           },
           "required": [
@@ -827,6 +999,56 @@
       "description": "One segment in IPA: base letter(s), then one of ʼ ʰ ʱ, then ʷ or ʲ, then ː (consonants); base, then a combining tilde, then ː (vowels).",
       "type": "string"
     },
+    "SoundChange": {
+      "description": "One sound law as it applied on a branch.",
+      "type": "object",
+      "properties": {
+        "affected": {
+          "description": "Every lexeme it changed, in lexicon order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Affected"
+          }
+        },
+        "date_bp": {
+          "description": "The start of that epoch, in years before the present.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "epoch": {
+          "description": "The epoch it belongs to, counted from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "kind": {
+          "$ref": "#/$defs/ChangeKind"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rules": {
+          "description": "Its rules, applied in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
+        },
+        "trigger": {
+          "$ref": "#/$defs/Trigger"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "rules",
+        "epoch",
+        "date_bp",
+        "trigger",
+        "affected"
+      ]
+    },
     "StressRule": {
       "description": "Where stress falls.",
       "oneOf": [
@@ -949,6 +1171,16 @@
           "description": "Three levels plus rising and falling contours.",
           "type": "string",
           "const": "contour"
+        }
+      ]
+    },
+    "Trigger": {
+      "description": "What set a change off.",
+      "oneOf": [
+        {
+          "description": "The language's own drift, not contact or any world event.",
+          "type": "string",
+          "const": "internal"
         }
       ]
     },

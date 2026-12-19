@@ -184,6 +184,7 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
 pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     let proto = proto_language(seed, cat);
     let family_name = proto.name.clone();
+    let (daughter, history) = crate::history::evolve(seed, cat, &proto, "a");
 
     let concepts: BTreeMap<_, _> = proto
         .lexicon
@@ -235,7 +236,13 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         root: LanguageNode {
             id: "proto".to_owned(),
             language: proto,
-            children: Vec::new(),
+            history: None,
+            children: vec![LanguageNode {
+                id: "a".to_owned(),
+                language: daughter,
+                history: Some(history),
+                children: Vec::new(),
+            }],
         },
         concepts,
         abbreviations,

@@ -1,0 +1,438 @@
+# Sound laws a language may undergo on its way from its parent, in the rule
+# notation of engine/src/phonology/rule.rs. A law is one rule, or a few
+# rules applied in the order given (a chain shift lists its steps so that
+# no step merges into a vowel or consonant that has yet to move).
+#
+# `kind`: lenition, fortition, assimilation, palatalization, loss,
+#   insertion, vowel_change, merger, chain_shift. (Phonologization of the
+#   parent's allophonic rules is added by the engine.)
+# `requires`: the language must have a phoneme matching each pattern.
+# `forbids`: the language must have no phoneme matching any pattern.
+# A law whose rules mention stress (`±stress`) only applies to languages
+# with stress. A law is only drawn if it changes at least
+# `min_affected_words` words, and no law applies twice on one branch.
+# A law never removes the last vowel of a word (a minimal-word constraint).
+#
+# Sources: Campbell 2013 (Historical Linguistics, ch. 2); Kümmel 2007
+# (Konsonantenwandel); Hock 1991; Labov 1994 on chain shifts.
+
+# A law must change at least this many words of the lexicon.
+min_affected_words = 4
+# Weight of turning one of the parent's allophonic rules into a sound law.
+phonologization_weight = 8
+# Example words kept per interaction between two laws.
+max_interaction_examples = 3
+
+[timing]
+# Age of the proto-language, in years before the present (rounded to 100).
+proto_age_min = 1500
+proto_age_max = 3500
+# Each epoch draws a few laws.
+epoch_years = 500
+laws_per_epoch_min = 1
+laws_per_epoch_max = 3
+
+# ---------------------------------------------------------------- lenition
+
+[[laws]]
+name = "intervocalic voicing of stops"
+kind = "lenition"
+rules = ["[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V _ V"]
+weight = 12
+example = "Western Romance (Latin lupa > Spanish loba)"
+
+[[laws]]
+name = "intervocalic voicing of fricatives"
+kind = "lenition"
+rules = ["[-sonorant +continuant +consonantal -voice -spread] > [+voice] / V _ V"]
+weight = 6
+example = "Old English, Western Romance"
+
+[[laws]]
+name = "spirantization of intervocalic voiced stops"
+kind = "lenition"
+rules = ["[-sonorant -continuant -delrel +voice -constricted -spread] > [+continuant] / V _ V"]
+weight = 10
+requires = ["[-sonorant -continuant +voice -constricted]"]
+example = "Spanish, Greek"
+
+[[laws]]
+name = "spirantization of intervocalic voiceless stops"
+kind = "lenition"
+rules = ["[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant] / V _ V"]
+weight = 4
+example = "Tuscan gorgia, Hebrew begadkefat"
+
+[[laws]]
+name = "tapping of intervocalic alveolar stops"
+kind = "lenition"
+rules = ["[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V"]
+weight = 3
+example = "North American English"
+
+[[laws]]
+name = "lenition of intervocalic voiced fricatives to approximants"
+kind = "lenition"
+rules = ["[-sonorant +continuant +consonantal +voice -strident] > [+sonorant] / V _ V"]
+weight = 3
+example = "Spanish, Danish"
+
+[[laws]]
+name = "degemination"
+kind = "lenition"
+rules = ["[-syllabic +long] > [-long]"]
+weight = 8
+requires = ["[-syllabic +long]"]
+example = "Western Romance, Greek"
+
+[[laws]]
+name = "deaffrication"
+kind = "lenition"
+rules = ["[manner=affricate -lateral] > [+continuant]"]
+weight = 5
+requires = ["[manner=affricate -lateral]"]
+example = "Old French ts > s, Portuguese"
+
+[[laws]]
+name = "debuccalization of s before consonants"
+kind = "lenition"
+rules = ["s > h / _ C"]
+weight = 4
+requires = ["s"]
+example = "Andalusian and Caribbean Spanish"
+
+[[laws]]
+name = "debuccalization of initial s"
+kind = "lenition"
+rules = ["s > h / # _ V"]
+weight = 3
+requires = ["s"]
+example = "Greek, Armenian, Iranian"
+
+[[laws]]
+name = "rhotacism"
+kind = "lenition"
+rules = ["z > r / V _ V"]
+weight = 4
+requires = ["z"]
+example = "Latin, Germanic"
+
+[[laws]]
+name = "vocalization of l before consonants"
+kind = "lenition"
+rules = ["l > w / V _ C"]
+weight = 2
+requires = ["l"]
+example = "Old French, Brazilian Portuguese"
+
+# ---------------------------------------------------------------- fortition
+
+[[laws]]
+name = "final devoicing"
+kind = "fortition"
+rules = ["[-sonorant +voice -constricted] > [-voice] / _ #"]
+weight = 10
+requires = ["[-sonorant +voice -constricted]"]
+example = "German, Russian, Turkish"
+
+[[laws]]
+name = "fortition of w"
+kind = "fortition"
+rules = ["w > v"]
+weight = 4
+requires = ["w"]
+example = "Latin > Romance, German"
+
+[[laws]]
+name = "fortition of initial j"
+kind = "fortition"
+rules = ["j > d͡ʒ / # _"]
+weight = 3
+requires = ["j"]
+example = "Latin > Italian, French"
+
+# ------------------------------------------------------------ assimilation
+
+[[laws]]
+name = "nasal place assimilation"
+kind = "assimilation"
+rules = ["[+nasal -syllabic] > [place=@next] / _ [-sonorant]"]
+weight = 8
+example = "Latin in- > im-"
+
+[[laws]]
+name = "regressive voicing assimilation"
+kind = "assimilation"
+rules = ["[-sonorant] > [voice=@next] / _ [-sonorant]"]
+weight = 6
+example = "Russian, Latin"
+
+[[laws]]
+name = "assimilation of stop clusters"
+kind = "assimilation"
+rules = ["[-sonorant -continuant -delrel] > [place=@next] / V _ [-sonorant -continuant -delrel +consonantal]"]
+weight = 4
+example = "Latin octo > Italian otto"
+
+[[laws]]
+name = "i-umlaut"
+kind = "assimilation"
+rules = ["[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front]"]
+weight = 4
+example = "Germanic"
+
+# ---------------------------------------------------------- palatalization
+
+[[laws]]
+name = "palatalization of velars before front vowels"
+kind = "palatalization"
+rules = [
+  "k > t͡ʃ / _ [+front +syllabic]",
+  "ɡ > d͡ʒ / _ [+front +syllabic]",
+]
+weight = 12
+requires = ["k"]
+example = "Italian, Old English, Slavic"
+
+[[laws]]
+name = "assibilation of alveolar stops before i"
+kind = "palatalization"
+rules = ["[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]"]
+weight = 7
+requires = ["t"]
+example = "Japanese, Finnish, Quebec French"
+
+[[laws]]
+name = "palatalization of s before i"
+kind = "palatalization"
+rules = ["s > ʃ / _ [+syllabic +high +front]"]
+weight = 4
+requires = ["s"]
+example = "Japanese, Korean"
+
+[[laws]]
+name = "labiovelars become labials"
+kind = "palatalization"
+rules = ["[place=velar manner=stop secondary=labialized] > [secondary=none place=bilabial]"]
+weight = 3
+requires = ["[place=velar manner=stop secondary=labialized]"]
+example = "Greek, Brittonic Celtic"
+
+# ---------------------------------------------------------------- loss
+
+[[laws]]
+name = "apocope"
+kind = "loss"
+rules = ["[+syllabic -long -stress] > Ø / C _ #"]
+weight = 8
+example = "Old French, Middle English"
+
+[[laws]]
+name = "syncope"
+kind = "loss"
+rules = ["[+syllabic -long -stress] > Ø / V C _ C V"]
+weight = 5
+example = "Latin calidus > caldus, Old Irish"
+
+[[laws]]
+name = "loss of final stops"
+kind = "loss"
+rules = ["[-sonorant -continuant] > Ø / V _ #"]
+weight = 5
+example = "Greek, Italian, Chinese varieties"
+
+[[laws]]
+name = "nasal vowels from final nasals"
+kind = "loss"
+rules = [
+  "V > [+nasal] / _ [+nasal -syllabic] #",
+  "[+nasal -syllabic] > Ø / [+syllabic +nasal] _ #",
+]
+weight = 5
+forbids = ["[+syllabic +nasal]"]
+example = "French, Portuguese"
+
+[[laws]]
+name = "loss of h"
+kind = "loss"
+rules = ["[place=glottal manner=fricative] > Ø"]
+weight = 8
+requires = ["[place=glottal manner=fricative]"]
+example = "Latin > Romance, Greek"
+
+[[laws]]
+name = "loss of intervocalic glottal stop"
+kind = "loss"
+rules = ["ʔ > Ø / V _ V"]
+weight = 4
+requires = ["ʔ"]
+example = "Polynesian"
+
+[[laws]]
+name = "loss of intervocalic voiced fricatives"
+kind = "loss"
+rules = ["[-sonorant +continuant +consonantal +voice -strident] > Ø / V _ V"]
+weight = 4
+example = "Spanish, Portuguese"
+
+[[laws]]
+name = "simplification of three-consonant clusters"
+kind = "loss"
+rules = ["C > Ø / C _ C"]
+weight = 4
+example = "Old English, Latin"
+
+[[laws]]
+name = "elision of vowels in hiatus"
+kind = "loss"
+rules = ["V > Ø / _ V"]
+weight = 4
+example = "Greek, Romance"
+
+# ---------------------------------------------------------------- insertion
+
+[[laws]]
+name = "prothesis before s-clusters"
+kind = "insertion"
+rules = ["Ø > i / # _ [+strident +continuant] C"]
+weight = 3
+requires = ["i"]
+example = "Latin schola > Spanish escuela"
+
+# ------------------------------------------------------------ vowel changes
+
+[[laws]]
+name = "reduction of unstressed final vowels"
+kind = "vowel_change"
+rules = [
+  "[+syllabic -stress -long -nasal] > ə / _ #",
+  "[+syllabic -stress -long -nasal] > ə / _ C #",
+]
+weight = 6
+example = "Middle English, German"
+
+[[laws]]
+name = "lengthening of stressed vowels in open syllables"
+kind = "vowel_change"
+rules = ["[+syllabic +stress -long] > [+long] / _ C V"]
+weight = 4
+example = "Middle English, Italian"
+
+[[laws]]
+name = "fronting of u"
+kind = "vowel_change"
+rules = ["[+syllabic +high +back +round] > [backness=front]"]
+weight = 4
+forbids = ["[+syllabic +high +front +round]"]
+example = "French, Ancient Greek"
+
+[[laws]]
+name = "raising of mid vowels before nasals"
+kind = "vowel_change"
+rules = ["[+syllabic -high -low -long] > [raise] / _ [+nasal -syllabic]"]
+weight = 3
+example = "Old English, Romanian"
+
+# ---------------------------------------------------------------- mergers
+
+[[laws]]
+name = "loss of vowel length"
+kind = "merger"
+rules = ["[+syllabic +long] > [-long]"]
+weight = 6
+requires = ["[+syllabic +long]"]
+example = "Late Latin, Greek"
+
+[[laws]]
+name = "unrounding of front rounded vowels"
+kind = "merger"
+rules = ["[+syllabic +front +round] > [-round]"]
+weight = 4
+requires = ["[+syllabic +front +round]"]
+example = "Middle English, Yiddish"
+
+[[laws]]
+name = "denasalization of vowels"
+kind = "merger"
+rules = ["[+syllabic +nasal] > [-nasal]"]
+weight = 4
+requires = ["[+syllabic +nasal]"]
+example = "Latin, many Bantu languages"
+
+[[laws]]
+name = "deaspiration"
+kind = "merger"
+rules = ["[-sonorant +spread +consonantal] > [-spread]"]
+weight = 6
+requires = ["[-sonorant +spread +consonantal]"]
+example = "Iranian, Greek dialects"
+
+[[laws]]
+name = "loss of glottalization"
+kind = "merger"
+rules = ["[-sonorant +constricted +consonantal] > [-constricted]"]
+weight = 4
+requires = ["[-sonorant +constricted +consonantal]"]
+example = "Armenian dialects"
+
+[[laws]]
+name = "merger of uvulars with velars"
+kind = "merger"
+rules = ["[place=uvular] > [place=velar]"]
+weight = 3
+requires = ["[place=uvular]"]
+example = "Turkic, Salishan"
+
+[[laws]]
+name = "merger of retroflexes with alveolars"
+kind = "merger"
+rules = ["[place=retroflex] > [place=alveolar]"]
+weight = 3
+requires = ["[place=retroflex]"]
+example = "Sinhala, Iranian"
+
+[[laws]]
+name = "delabialization"
+kind = "merger"
+rules = ["[secondary=labialized] > [secondary=none]"]
+weight = 3
+requires = ["[secondary=labialized]"]
+example = "Germanic, Latin qu > c"
+
+[[laws]]
+name = "depalatalization"
+kind = "merger"
+rules = ["[secondary=palatalized] > [secondary=none]"]
+weight = 3
+requires = ["[secondary=palatalized]"]
+example = "Ukrainian, Polish dialects"
+
+# ------------------------------------------------------------ chain shifts
+
+[[laws]]
+name = "consonant shift (stops to fricatives, voiced stops devoiced)"
+kind = "chain_shift"
+rules = [
+  "[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant]",
+  "[-sonorant -continuant -delrel +voice -spread -constricted] > [-voice]",
+  "[-sonorant -continuant -delrel +voice +spread] > [-spread]",
+]
+weight = 3
+requires = [
+  "[-sonorant -continuant -delrel -voice -constricted]",
+  "[-sonorant -continuant -delrel +voice -constricted]",
+]
+example = "Grimm's law in Germanic, Armenian"
+
+[[laws]]
+name = "back-vowel chain shift (u fronted, mid back vowels raised)"
+kind = "chain_shift"
+rules = [
+  "[+syllabic +high +back +round] > [backness=front]",
+  "[+syllabic height=close_mid +back +round] > [raise]",
+  "[+syllabic height=open_mid +back +round] > [raise]",
+]
+weight = 3
+requires = ["[+syllabic height=close_mid +back +round]"]
+forbids = ["[+syllabic +high +front +round]"]
+example = "Ancient Greek, Swedish"

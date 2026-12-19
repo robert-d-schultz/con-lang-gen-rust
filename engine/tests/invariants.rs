@@ -4,6 +4,8 @@
 use std::collections::BTreeSet;
 
 use conlang_engine::generate::occurring_segments;
+use conlang_engine::history::replay;
+use conlang_engine::record::LanguageNode;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 fn catalogue() -> Catalogue {
@@ -28,25 +30,37 @@ fn different_seeds_give_different_records() {
     assert_ne!(a, b);
 }
 
+/// Every node of the tree, parent before children.
+fn nodes(node: &LanguageNode) -> Vec<&LanguageNode> {
+    let mut out = vec![node];
+    for c in &node.children {
+        out.extend(nodes(c));
+    }
+    out
+}
+
 #[test]
 fn every_form_satisfies_phonotactics() {
     let cat = catalogue();
     for seed in 0..60 {
         let record = generate(Seed(seed), &cat);
-        let lang = &record.root.language;
-        let pt = &lang.phonology.phonotactics;
-        for l in &lang.lexicon.lexemes {
-            assert!(
-                pt.word_ok(&l.form),
-                "seed {seed}: /{}/ ({:?})",
-                l.form,
-                l.concepts
-            );
-        }
-        for p in &lang.grammar.paradigms {
-            for c in &p.cells {
-                for w in &c.words {
-                    assert!(pt.word_ok(w), "seed {seed}: paradigm form /{w}/");
+        for node in nodes(&record.root) {
+            let id = &node.id;
+            let lang = &node.language;
+            let pt = &lang.phonology.phonotactics;
+            for l in &lang.lexicon.lexemes {
+                assert!(
+                    pt.word_ok(&l.form),
+                    "seed {seed} {id}: /{}/ ({:?})",
+                    l.form,
+                    l.concepts
+                );
+            }
+            for p in &lang.grammar.paradigms {
+                for c in &p.cells {
+                    for w in &c.words {
+                        assert!(pt.word_ok(w), "seed {seed} {id}: paradigm form /{w}/");
+                    }
                 }
             }
         }
@@ -58,14 +72,79 @@ fn inventory_is_exactly_the_occurring_segments() {
     let cat = catalogue();
     for seed in 0..60 {
         let record = generate(Seed(seed), &cat);
-        let lang = &record.root.language;
-        let inventory: BTreeSet<_> = lang.phonology.inventory.all().collect();
-        let occurring = occurring_segments(&lang.lexicon, &lang.grammar);
-        assert_eq!(inventory, occurring, "seed {seed}");
-        let pt = &lang.phonology.phonotactics;
+        for node in nodes(&record.root) {
+            let id = &node.id;
+            let lang = &node.language;
+            let inventory: BTreeSet<_> = lang.phonology.inventory.all().collect();
+            let occurring = occurring_segments(&lang.lexicon, &lang.grammar);
+            assert_eq!(inventory, occurring, "seed {seed} {id}");
+            let pt = &lang.phonology.phonotactics;
+            assert!(
+                inventory.contains(&pt.epenthetic_vowel),
+                "seed {seed} {id}: epenthetic vowel"
+            );
+        }
+    }
+}
+
+/// Replaying a node's change log from its parent reproduces the node, and
+/// the log's last form of each lexeme is the node's form.
+#[test]
+fn replaying_the_log_reproduces_the_daughter() {
+    let cat = catalogue();
+    for seed in 0..60 {
+        let record = generate(Seed(seed), &cat);
+        for parent in nodes(&record.root) {
+            for child in &parent.children {
+                let id = &child.id;
+                let history = child.history.as_ref().expect("a child has a history");
+                let lang = &child.language;
+                let replayed = replay(
+                    &parent.language,
+                    history,
+                    &lang.phonology.phonotactics,
+                    &lang.phonology.prosody,
+                );
+                assert_eq!(replayed.len(), lang.lexicon.lexemes.len());
+                for ((rid, form), l) in replayed.iter().zip(&lang.lexicon.lexemes) {
+                    assert_eq!(*rid, l.id, "seed {seed} {id}");
+                    assert_eq!(form.as_ref(), Some(&l.form), "seed {seed} {id}");
+                }
+                let mut last = std::collections::BTreeMap::new();
+                for change in &history.sound_changes {
+                    assert!(!change.affected.is_empty(), "seed {seed} {id}: idle law");
+                    for a in &change.affected {
+                        assert_ne!(a.before.phonemes(), a.after.phonemes());
+                        last.insert(a.lexeme, a.after.phonemes());
+                    }
+                }
+                for l in &lang.lexicon.lexemes {
+                    if let Some(p) = last.get(&l.id) {
+                        assert_eq!(*p, l.form.phonemes(), "seed {seed} {id}: {:?}", l.id);
+                    }
+                }
+                let names: BTreeSet<&str> = history
+                    .sound_changes
+                    .iter()
+                    .map(|c| c.name.as_str())
+                    .collect();
+                assert_eq!(names.len(), history.sound_changes.len(), "a law repeats");
+            }
+        }
+    }
+}
+
+#[test]
+fn every_seed_has_a_daughter_with_sound_changes() {
+    let cat = catalogue();
+    for seed in 0..60 {
+        let record = generate(Seed(seed), &cat);
+        let daughter = record.root.children.first().expect("one daughter");
+        let history = daughter.history.as_ref().expect("history");
         assert!(
-            inventory.contains(&pt.epenthetic_vowel),
-            "seed {seed}: epenthetic vowel"
+            history.sound_changes.len() >= 2,
+            "seed {seed}: only {} laws",
+            history.sound_changes.len()
         );
     }
 }

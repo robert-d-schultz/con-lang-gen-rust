@@ -44,7 +44,9 @@ pub struct AllophonicRule {
 }
 
 impl CatalogueRule {
-    fn eligible(&self, inventory: &Inventory) -> bool {
+    /// Whether a language with this inventory may have the rule.
+    #[must_use]
+    pub fn eligible(&self, inventory: &Inventory) -> bool {
         self.requires
             .iter()
             .all(|p| inventory.all().any(|s| p.matches(s)))

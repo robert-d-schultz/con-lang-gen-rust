@@ -17,15 +17,21 @@
 //!
 //! Inside brackets: `±feature` for the binary features in [`Binary`],
 //! `place=…`, `manner=…`, `phonation=…`, `airstream=…`, `secondary=…`,
-//! `height=…`, `backness=…`; in an edit also `raise`, `lower`, `advance`,
-//! `retract`, and `attribute=@next` / `attribute=@prev` to copy a feature
-//! from a neighbour (assimilation). `C` and `V` abbreviate `[-syllabic]` and
-//! `[+syllabic]`.
+//! `height=…`, `backness=…`; in a class also `±stress`, which a vowel matches
+//! when its syllable is (or is not) stressed; in an edit also `raise`,
+//! `lower`, `advance`, `retract`, and `attribute=@next` / `attribute=@prev`
+//! to copy a feature from a neighbour (assimilation). `C` and `V` abbreviate
+//! `[-syllabic]` and `[+syllabic]`.
 //!
 //! Rules apply simultaneously: every environment is checked against the
 //! input, then all changes are made at once. A feature edit that would yield
 //! a segment the engine does not model leaves that segment unchanged, so
 //! application is total.
+//!
+//! A rule applies to a string of [`Carrier`]s: plain segments, or segments
+//! that carry stress, tone and other marks through the change. Each end of
+//! the string is either a word edge, which `#` matches, or open (an affix's
+//! stem side), which nothing matches.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -40,6 +46,9 @@ use super::segment::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum FeatureSpec {
     Binary(Binary, bool),
+    /// `±stress`: whether the segment's syllable is stressed. Only a class
+    /// can mention it; it is a property of the word, not of the segment.
+    Stress(bool),
     Place(Place),
     Manner(Manner),
     Phonation(Phonation),
@@ -169,10 +178,20 @@ pub enum RuleError {
 // ---------------------------------------------------------------- matching
 
 impl FeatureSpec {
-    /// Whether `seg` has this feature value.
+    /// Whether `seg` has this feature value. A stress condition is not a
+    /// property of the segment and always matches here.
     #[must_use]
     pub fn matches(self, seg: Segment) -> bool {
+        self.matches_in(seg, None)
+    }
+
+    /// Whether `seg` has this feature value, where `stressed` says whether
+    /// its syllable is stressed (`None`: unknown, so a stress condition
+    /// matches).
+    #[must_use]
+    pub fn matches_in(self, seg: Segment, stressed: Option<bool>) -> bool {
         match (self, seg) {
+            (Self::Stress(v), _) => stressed.is_none_or(|s| s == v),
             (Self::Binary(f, v), s) => s.binary(f) == v,
             (Self::Place(p), Segment::Consonant(c)) => c.place == p,
             (Self::Manner(m), Segment::Consonant(c)) => c.manner == m,
@@ -199,36 +218,106 @@ impl NaturalClass {
         Self(vec![FeatureSpec::Binary(Binary::Syllabic, true)])
     }
 
-    /// Whether `seg` matches every spec.
+    /// Whether `seg` matches every spec (stress conditions aside).
     #[must_use]
     pub fn matches(&self, seg: Segment) -> bool {
         self.0.iter().all(|s| s.matches(seg))
     }
+
+    /// Whether a segment with this stress matches every spec.
+    #[must_use]
+    pub fn matches_in(&self, seg: Segment, stressed: Option<bool>) -> bool {
+        self.0.iter().all(|s| s.matches_in(seg, stressed))
+    }
+
+    /// Whether any spec is a stress condition.
+    #[must_use]
+    pub fn mentions_stress(&self) -> bool {
+        self.0.iter().any(|s| matches!(s, FeatureSpec::Stress(_)))
+    }
 }
 
 impl Pattern {
-    /// Whether `seg` matches.
+    /// Whether `seg` matches (stress conditions aside).
     #[must_use]
     pub fn matches(&self, seg: Segment) -> bool {
+        self.matches_in(seg, None)
+    }
+
+    /// Whether a segment with this stress matches.
+    #[must_use]
+    pub fn matches_in(&self, seg: Segment, stressed: Option<bool>) -> bool {
         match self {
-            Self::Class(c) => c.matches(seg),
+            Self::Class(c) => c.matches_in(seg, stressed),
             Self::Segment(s) => *s == seg,
         }
+    }
+
+    fn matches_unit<T: Carrier>(&self, unit: &T) -> bool {
+        self.matches_in(unit.segment(), unit.stressed())
+    }
+
+    /// Whether this is a class with a stress condition.
+    #[must_use]
+    pub fn mentions_stress(&self) -> bool {
+        matches!(self, Self::Class(c) if c.mentions_stress())
+    }
+}
+
+/// What lies beyond one end of the string a rule applies to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Edge {
+    /// The edge of the word, which `#` matches.
+    Word,
+    /// More material the rule cannot see, such as an affix's stem: nothing
+    /// matches there, not even `#`.
+    Open,
+}
+
+/// The edges of a whole word.
+pub const WORD_EDGES: (Edge, Edge) = (Edge::Word, Edge::Word);
+
+/// Something a rule can rewrite: a segment, possibly with marks (stress,
+/// tone, which morpheme it belongs to) that must follow it through a change.
+pub trait Carrier: Copy {
+    /// The segment itself.
+    fn segment(&self) -> Segment;
+    /// Whether its syllable is stressed, if known.
+    fn stressed(&self) -> Option<bool>;
+    /// The same carrier with its segment replaced, keeping its marks.
+    #[must_use]
+    fn replaced(&self, seg: Segment) -> Self;
+    /// A newly inserted segment between `left` and `right`.
+    fn inserted(seg: Segment, left: Option<&Self>, right: Option<&Self>) -> Self;
+}
+
+impl Carrier for Segment {
+    fn segment(&self) -> Segment {
+        *self
+    }
+    fn stressed(&self) -> Option<bool> {
+        None
+    }
+    fn replaced(&self, seg: Segment) -> Self {
+        seg
+    }
+    fn inserted(seg: Segment, _: Option<&Self>, _: Option<&Self>) -> Self {
+        seg
     }
 }
 
 /// Matches `items` leftwards, ending just before index `end` (exclusive).
-fn match_left(items: &[EnvItem], segs: &[Segment], end: usize) -> bool {
+fn match_left<T: Carrier>(items: &[EnvItem], units: &[T], end: usize, edge: Edge) -> bool {
     let mut pos = end; // number of segments still available to the left
     for item in items.iter().rev() {
         match item {
             EnvItem::Boundary => {
-                if pos != 0 {
+                if pos != 0 || edge == Edge::Open {
                     return false;
                 }
             }
             EnvItem::Pattern(p) => {
-                if pos == 0 || !p.matches(segs[pos - 1]) {
+                if pos == 0 || !p.matches_unit(&units[pos - 1]) {
                     return false;
                 }
                 pos -= 1;
@@ -239,17 +328,17 @@ fn match_left(items: &[EnvItem], segs: &[Segment], end: usize) -> bool {
 }
 
 /// Matches `items` rightwards, starting at index `start`.
-fn match_right(items: &[EnvItem], segs: &[Segment], start: usize) -> bool {
+fn match_right<T: Carrier>(items: &[EnvItem], units: &[T], start: usize, edge: Edge) -> bool {
     let mut pos = start;
     for item in items {
         match item {
             EnvItem::Boundary => {
-                if pos != segs.len() {
+                if pos != units.len() || edge == Edge::Open {
                     return false;
                 }
             }
             EnvItem::Pattern(p) => {
-                if pos >= segs.len() || !p.matches(segs[pos]) {
+                if pos >= units.len() || !p.matches_unit(&units[pos]) {
                     return false;
                 }
                 pos += 1;
@@ -297,6 +386,7 @@ fn assign_vowel(mut v: Vowel, spec: FeatureSpec) -> Option<Vowel> {
                 v.height = Height::OpenMid;
             }
         }
+        F::Stress(_) => return None,
         F::Binary(Binary::Front, true) => v.backness = Backness::Front,
         F::Binary(Binary::Front, false) => {
             if v.backness == Backness::Front {
@@ -334,7 +424,7 @@ fn assign_consonant(mut c: Consonant, spec: FeatureSpec) -> Option<Consonant> {
         F::Airstream(a) => c.airstream = a,
         F::Secondary(s) => c.secondary = s,
         F::Binary(f, value) => assign_consonant_binary(&mut c, f, value)?,
-        F::Height(_) | F::Backness(_) => return None,
+        F::Height(_) | F::Backness(_) | F::Stress(_) => return None,
     }
     Some(c)
 }
@@ -577,48 +667,75 @@ fn apply_edits(
 // ---------------------------------------------------------------- applying
 
 impl Rule {
-    /// Applies the rule simultaneously to a segment string.
+    /// Applies the rule simultaneously to a word's segments.
     #[must_use]
     pub fn apply(&self, segs: &[Segment]) -> Vec<Segment> {
+        self.apply_in(segs, WORD_EDGES)
+    }
+
+    /// Applies the rule simultaneously to a string of carriers whose ends
+    /// are `edges` (left, right).
+    #[must_use]
+    pub fn apply_in<T: Carrier>(&self, units: &[T], edges: (Edge, Edge)) -> Vec<T> {
+        let (left_edge, right_edge) = edges;
+        let fits = |start: usize, end: usize| {
+            match_left(&self.left, units, start, left_edge)
+                && match_right(&self.right, units, end, right_edge)
+        };
         match &self.target {
             Target::Nothing => {
                 let Output::Segment(insert) = self.output else {
-                    return segs.to_vec();
+                    return units.to_vec();
                 };
-                let mut out = Vec::with_capacity(segs.len() + 1);
-                for gap in 0..=segs.len() {
-                    if match_left(&self.left, segs, gap) && match_right(&self.right, segs, gap) {
-                        out.push(insert);
+                let mut out = Vec::with_capacity(units.len() + 1);
+                for gap in 0..=units.len() {
+                    if fits(gap, gap) {
+                        let left = gap.checked_sub(1).and_then(|j| units.get(j));
+                        out.push(T::inserted(insert, left, units.get(gap)));
                     }
-                    if let Some(&s) = segs.get(gap) {
-                        out.push(s);
+                    if let Some(&u) = units.get(gap) {
+                        out.push(u);
                     }
                 }
                 out
             }
             Target::Pattern(pattern) => {
-                let mut out = Vec::with_capacity(segs.len());
-                for (i, &seg) in segs.iter().enumerate() {
-                    let fires = pattern.matches(seg)
-                        && match_left(&self.left, segs, i)
-                        && match_right(&self.right, segs, i + 1);
-                    if !fires {
-                        out.push(seg);
+                let mut out = Vec::with_capacity(units.len());
+                for (i, unit) in units.iter().enumerate() {
+                    if !(pattern.matches_unit(unit) && fits(i, i + 1)) {
+                        out.push(*unit);
                         continue;
                     }
+                    let seg = unit.segment();
                     match &self.output {
                         Output::Nothing => {}
-                        Output::Segment(s) => out.push(*s),
+                        Output::Segment(s) => out.push(unit.replaced(*s)),
                         Output::Edits(edits) => {
-                            let prev = i.checked_sub(1).and_then(|j| segs.get(j)).copied();
-                            let next = segs.get(i + 1).copied();
-                            out.push(apply_edits(seg, edits, prev, next).unwrap_or(seg));
+                            let prev = i
+                                .checked_sub(1)
+                                .and_then(|j| units.get(j))
+                                .map(Carrier::segment);
+                            let next = units.get(i + 1).map(Carrier::segment);
+                            let new = apply_edits(seg, edits, prev, next).unwrap_or(seg);
+                            out.push(unit.replaced(new));
                         }
                     }
                 }
                 out
             }
         }
+    }
+
+    /// Whether the target or environment mentions stress.
+    #[must_use]
+    pub fn mentions_stress(&self) -> bool {
+        let target = matches!(&self.target, Target::Pattern(p) if p.mentions_stress());
+        target
+            || self
+                .left
+                .iter()
+                .chain(&self.right)
+                .any(|e| matches!(e, EnvItem::Pattern(p) if p.mentions_stress()))
     }
 
     /// What the rule would turn `seg` into in some environment, ignoring the
@@ -672,6 +789,7 @@ impl std::fmt::Display for FeatureSpec {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match *self {
             Self::Binary(b, v) => write!(f, "{}{}", if v { '+' } else { '-' }, b.name()),
+            Self::Stress(v) => write!(f, "{}stress", if v { '+' } else { '-' }),
             Self::Place(x) => write!(f, "place={}", enum_name(x)),
             Self::Manner(x) => write!(f, "manner={}", enum_name(x)),
             Self::Phonation(x) => write!(f, "phonation={}", enum_name(x)),
@@ -686,6 +804,9 @@ impl std::fmt::Display for FeatureSpec {
 fn parse_spec(token: &str) -> Result<FeatureSpec, RuleError> {
     if let Some(name) = token.strip_prefix('+').or_else(|| token.strip_prefix('-')) {
         let value = token.starts_with('+');
+        if name == "stress" {
+            return Ok(FeatureSpec::Stress(value));
+        }
         let feature =
             Binary::from_name(name).ok_or_else(|| RuleError::Feature(token.to_owned()))?;
         return Ok(FeatureSpec::Binary(feature, value));
@@ -884,12 +1005,13 @@ fn parse_edit(token: &str) -> Result<Edit, RuleError> {
         return Ok(Edit::Copy(attribute, side));
     }
     let spec = parse_spec(token)?;
-    if let FeatureSpec::Binary(b @ (Binary::Syllabic | Binary::Consonantal | Binary::Strident), _) =
-        spec
-    {
-        return Err(RuleError::NotAssignable(b.name().to_owned()));
+    match spec {
+        FeatureSpec::Binary(b @ (Binary::Syllabic | Binary::Consonantal | Binary::Strident), _) => {
+            Err(RuleError::NotAssignable(b.name().to_owned()))
+        }
+        FeatureSpec::Stress(_) => Err(RuleError::NotAssignable("stress".to_owned())),
+        _ => Ok(Edit::Set(spec)),
     }
-    Ok(Edit::Set(spec))
 }
 
 impl std::str::FromStr for Rule {
@@ -1030,6 +1152,47 @@ mod tests {
         assert_eq!(run("Ø > e / # _ s C", "skola"), "eskola");
         // Raising.
         assert_eq!(run("[+syllabic +long] > [raise]", "ɛːka"), "eːka");
+    }
+
+    #[test]
+    fn stress_conditions_see_the_syllable() {
+        use crate::history::form::{segments, units_of};
+        let rule: Rule = "[+syllabic -stress] > Ø / C _ #".parse().expect("parses");
+        let units = units_of(&"ˈka.ta".parse().expect("word"), 0);
+        let out = rule.apply_in(&units, WORD_EDGES);
+        assert_eq!(render_segments(&segments(&out)), "kat");
+        // Final stress protects the vowel.
+        let units = units_of(&"ka.ˈta".parse().expect("word"), 0);
+        assert_eq!(rule.apply_in(&units, WORD_EDGES), units);
+        // Plain segments carry no stress, so the condition is ignored.
+        assert_eq!(run("[+syllabic -stress] > Ø / C _ #", "kata"), "kat");
+        assert!("a > [+stress]".parse::<Rule>().is_err());
+        assert_eq!(
+            "[+syllabic -stress] > Ø / C _ #"
+                .parse::<Rule>()
+                .expect("parses")
+                .to_string(),
+            "[+syllabic -stress] > Ø / C _ #"
+        );
+    }
+
+    #[test]
+    fn nothing_matches_at_an_open_edge() {
+        let segs = parse_segments("ta").expect("parses");
+        let final_v: Rule = "V > Ø / C _ #".parse().expect("parses");
+        let initial: Rule = "t > d / # _".parse().expect("parses");
+        // A suffix: its right edge ends the word, its left edge is the stem.
+        let suffix = (Edge::Open, Edge::Word);
+        assert_eq!(render_segments(&final_v.apply_in(&segs, suffix)), "t");
+        assert_eq!(render_segments(&initial.apply_in(&segs, suffix)), "ta");
+        // A prefix: the other way round.
+        let prefix = (Edge::Word, Edge::Open);
+        assert_eq!(render_segments(&final_v.apply_in(&segs, prefix)), "ta");
+        assert_eq!(render_segments(&initial.apply_in(&segs, prefix)), "da");
+        // Nor can an environment look into the open side.
+        let before_v: Rule = "t > d / _ V".parse().expect("parses");
+        let t = parse_segments("t").expect("parses");
+        assert_eq!(render_segments(&before_v.apply_in(&t, prefix)), "t");
     }
 
     #[test]

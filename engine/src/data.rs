@@ -10,6 +10,7 @@ use serde::de::DeserializeOwned;
 
 use crate::error::EngineError;
 use crate::grammar::catalogue::GrammarData;
+use crate::history::catalogue::SoundChangeData;
 use crate::lexicon::catalogue::LexiconData;
 use crate::phonology::allophony::AllophonyData;
 use crate::phonology::catalogue::PhonologyData;
@@ -17,13 +18,14 @@ use crate::phonology::orthography::RomanizationData;
 use crate::rng::fnv1a64;
 
 /// The data files, in fingerprint order.
-pub const FILES: [&str; 6] = [
+pub const FILES: [&str; 7] = [
     "phonology.toml",
     "allophony.toml",
     "concepts.toml",
     "colexification.toml",
     "grammar.toml",
     "romanization.toml",
+    "sound_changes.toml",
 ];
 
 /// Every catalogue the engine reads.
@@ -34,6 +36,7 @@ pub struct Catalogue {
     pub lexicon: LexiconData,
     pub grammar: GrammarData,
     pub romanization: RomanizationData,
+    pub sound_changes: SoundChangeData,
     /// FNV-1a over the files' contents (line endings normalized), as hex.
     pub fingerprint: String,
 }
@@ -79,6 +82,7 @@ impl Catalogue {
             colexification,
             grammar,
             romanization,
+            sound_changes,
         ] = FILES;
         let phonology = read_one(phonology)?;
         let allophony = read_one(allophony)?;
@@ -86,6 +90,7 @@ impl Catalogue {
         let colexification = read_one(colexification)?;
         let grammar = read_one(grammar)?;
         let romanization = read_one(romanization)?;
+        let sound_changes = read_one(sound_changes)?;
 
         let lexicon = LexiconData::from_parts(
             parse(dir, FILES[2], &concepts)?,
@@ -95,12 +100,20 @@ impl Catalogue {
             path: dir.join(FILES[2]),
             message,
         })?;
+        let sound_changes: SoundChangeData = parse(dir, FILES[6], &sound_changes)?;
+        sound_changes
+            .validate()
+            .map_err(|message| EngineError::Data {
+                path: dir.join(FILES[6]),
+                message,
+            })?;
         Ok(Self {
             phonology: parse(dir, FILES[0], &phonology)?,
             allophony: parse(dir, FILES[1], &allophony)?,
             lexicon,
             grammar: parse(dir, FILES[4], &grammar)?,
             romanization: parse(dir, FILES[5], &romanization)?,
+            sound_changes,
             fingerprint: format!("{:016x}", fnv1a64(&all)),
         })
     }

@@ -1,0 +1,280 @@
+//! Forms in the middle of a change: strings of segments that carry their
+//! syllable's stress and tone, and the morpheme they belong to, through
+//! every sound law, and the syllabification of such strings.
+
+use crate::phonology::phonotactics::Phonotactics;
+use crate::phonology::prosody::Prosody;
+use crate::phonology::rule::{Carrier, Edge, Rule};
+use crate::phonology::segment::Segment;
+use crate::phonology::word::{Syllable, Tone, Word};
+
+/// The morpheme index of a segment that belongs to no traced morpheme.
+pub const NO_MORPH: u16 = u16::MAX;
+
+/// One segment and its marks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Unit {
+    pub seg: Segment,
+    /// The nucleus of a stressed syllable. Stress stays on its vowel through
+    /// every change; it never moves by sound change alone.
+    pub stressed: bool,
+    /// The tone of the syllable this vowel is the nucleus of.
+    pub tone: Option<Tone>,
+    /// Which morpheme of the word the segment belongs to.
+    pub morph: u16,
+}
+
+impl Carrier for Unit {
+    fn segment(&self) -> Segment {
+        self.seg
+    }
+
+    fn stressed(&self) -> Option<bool> {
+        Some(self.stressed)
+    }
+
+    fn replaced(&self, seg: Segment) -> Self {
+        let vowel = seg.is_vowel();
+        Self {
+            seg,
+            stressed: self.stressed && vowel,
+            tone: self.tone.filter(|_| vowel),
+            morph: self.morph,
+        }
+    }
+
+    fn inserted(seg: Segment, left: Option<&Self>, right: Option<&Self>) -> Self {
+        Self {
+            seg,
+            stressed: false,
+            tone: None,
+            morph: right.or(left).map_or(NO_MORPH, |u| u.morph),
+        }
+    }
+}
+
+/// A word's segments as units, all in morpheme `morph`.
+#[must_use]
+pub fn units_of(word: &Word, morph: u16) -> Vec<Unit> {
+    let mut out = Vec::new();
+    for (i, syl) in word.syllables.iter().enumerate() {
+        for seg in syl.segments() {
+            let nucleus = seg == syl.nucleus && seg.is_vowel();
+            out.push(Unit {
+                seg,
+                stressed: nucleus && word.stress == Some(i),
+                tone: if nucleus { syl.tone } else { None },
+                morph,
+            });
+        }
+    }
+    out
+}
+
+/// Bare segments as units with no marks, as for an affix.
+#[must_use]
+pub fn units_of_segments(segs: &[Segment], morph: u16) -> Vec<Unit> {
+    segs.iter()
+        .map(|&seg| Unit {
+            seg,
+            stressed: false,
+            tone: None,
+            morph,
+        })
+        .collect()
+}
+
+/// The segments of a unit string.
+#[must_use]
+pub fn segments(units: &[Unit]) -> Vec<Segment> {
+    units.iter().map(|u| u.seg).collect()
+}
+
+fn has_vowel(units: &[Unit]) -> bool {
+    units.iter().any(|u| u.seg.is_vowel())
+}
+
+/// Applies a law's rules in order. With `protect`, a rule that would leave
+/// a word with no vowel does not apply to it: a law never empties a word.
+#[must_use]
+pub fn apply_law(rules: &[Rule], units: &[Unit], edges: (Edge, Edge), protect: bool) -> Vec<Unit> {
+    let mut current = units.to_vec();
+    for rule in rules {
+        let next = rule.apply_in(&current, edges);
+        if !protect || has_vowel(&next) || !has_vowel(&current) {
+            current = next;
+        }
+    }
+    current
+}
+
+/// Whether an onset may stand in a syllabification that keeps to the
+/// parent's clusters: no consonant, one, or a cluster the parent allowed.
+fn loose_onset_ok(base: &Phonotactics, onset: &[Segment]) -> bool {
+    onset.len() <= 1
+        || base
+            .onset_clusters
+            .binary_search_by(|c| c.as_slice().cmp(onset))
+            .is_ok()
+}
+
+/// Syllabifies any string with at least one vowel: medial clusters give the
+/// following syllable the longest onset `base` allows, and the rest goes to
+/// the coda; word-edge clusters join the nearest syllable whatever their
+/// shape. Tone and stress are left unset. This is how forms are syllabified
+/// in the middle of a history, before the daughter's phonotactics exist.
+#[must_use]
+pub fn loose_syllabify(segs: &[Segment], base: &Phonotactics) -> Option<Word> {
+    let nuclei: Vec<usize> = segs
+        .iter()
+        .enumerate()
+        .filter_map(|(i, s)| s.is_vowel().then_some(i))
+        .collect();
+    let mut starts = vec![0];
+    for pair in nuclei.windows(2) {
+        let cluster = &segs[pair[0] + 1..pair[1]];
+        let k = (0..cluster.len())
+            .find(|&k| loose_onset_ok(base, &cluster[k..]))
+            .unwrap_or(cluster.len());
+        starts.push(pair[0] + 1 + k);
+    }
+    if nuclei.is_empty() {
+        return None;
+    }
+    let syllables = nuclei
+        .iter()
+        .enumerate()
+        .map(|(i, &n)| {
+            let end = starts.get(i + 1).copied().unwrap_or(segs.len());
+            Syllable {
+                onset: segs[starts[i]..n].to_vec(),
+                nucleus: segs[n],
+                coda: segs[n + 1..end].to_vec(),
+                tone: None,
+            }
+        })
+        .collect();
+    Some(Word {
+        syllables,
+        stress: None,
+    })
+}
+
+/// Puts the units' stress and tone on a syllabification of their segments.
+/// Stress goes to the first syllable whose nucleus carries it.
+#[must_use]
+pub fn mark(mut word: Word, units: &[Unit]) -> Word {
+    let nuclei = units.iter().filter(|u| u.seg.is_vowel());
+    word.stress = None;
+    for (i, (syl, unit)) in word.syllables.iter_mut().zip(nuclei).enumerate() {
+        syl.tone = unit.tone;
+        if unit.stressed && word.stress.is_none() {
+            word.stress = Some(i);
+        }
+    }
+    word
+}
+
+/// A unit string as a word in the middle of a history: syllabified loosely
+/// against `base`, with its own stress and tone. `None` if it has no vowel.
+#[must_use]
+pub fn loose_word(units: &[Unit], base: &Phonotactics) -> Option<Word> {
+    loose_syllabify(&segments(units), base).map(|w| mark(w, units))
+}
+
+/// A unit string as a finished word of the daughter: syllabified by its
+/// phonotactics, with the units' stress and tone. A syllable with no tone
+/// of its own (an inserted vowel) gets the default tone, and a word whose
+/// stressed vowel was lost is stressed by the daughter's rule.
+#[must_use]
+pub fn finish(units: &[Unit], phonotactics: &Phonotactics, prosody: &Prosody) -> Option<Word> {
+    let segs = segments(units);
+    let word = phonotactics
+        .syllabify(&segs)
+        .or_else(|| loose_syllabify(&segs, phonotactics))?;
+    let mut word = mark(word, units);
+    if let Some(t) = prosody.default_tone() {
+        for s in &mut word.syllables {
+            s.tone.get_or_insert(t);
+        }
+    }
+    if prosody.stress.is_some() && word.stress.is_none() {
+        word.stress = prosody.stress_position(&word, None);
+    }
+    Some(word)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn base() -> Phonotactics {
+        let seg = |s: &str| crate::phonology::ipa::parse_segments(s).expect("parses");
+        Phonotactics {
+            complexity: crate::phonology::catalogue::Complexity::Moderate,
+            onset_required: false,
+            max_onset: 2,
+            max_coda: 1,
+            coda_class: crate::phonology::catalogue::CodaClass::Any,
+            min_onset_rise: 2,
+            s_clusters: false,
+            hiatus: false,
+            onset_clusters: vec![seg("tr")],
+            codas: vec![seg("n")],
+            epenthetic_vowel: seg("ə")[0],
+            onset_filler: seg("ʔ")[0],
+        }
+    }
+
+    fn word(s: &str) -> Word {
+        s.parse().expect("word parses")
+    }
+
+    #[test]
+    fn units_keep_stress_and_tone_on_their_vowel() {
+        let w = word("ka˥.ˈtra˩");
+        let units = units_of(&w, 0);
+        assert_eq!(loose_word(&units, &base()), Some(w));
+    }
+
+    #[test]
+    fn loose_syllabification_prefers_the_parent_onsets() {
+        let segs = |s: &str| crate::phonology::ipa::parse_segments(s).expect("parses");
+        let b = base();
+        let show = |s: &str| loose_syllabify(&segs(s), &b).map(|w| w.to_string());
+        assert_eq!(show("katra").as_deref(), Some("ka.tra"));
+        assert_eq!(show("akta").as_deref(), Some("ak.ta"));
+        // Edge clusters stay whole, whatever their shape.
+        assert_eq!(show("rtakst").as_deref(), Some("rtakst"));
+        assert_eq!(show("aa").as_deref(), Some("a.a"));
+        assert_eq!(show("kt"), None);
+    }
+
+    #[test]
+    fn deleting_the_stressed_vowel_takes_stress_with_it() {
+        let rule: Rule = "[+syllabic +stress] > Ø".parse().expect("parses");
+        let w = word("ka.ˈti.ra");
+        let after = apply_law(
+            &[rule],
+            &units_of(&w, 0),
+            crate::phonology::rule::WORD_EDGES,
+            true,
+        );
+        let out = loose_word(&after, &base()).expect("has vowels");
+        assert_eq!(out.to_string(), "ka.tra");
+        assert_eq!(out.stress, None);
+    }
+
+    #[test]
+    fn a_law_never_empties_a_word() {
+        let rule: Rule = "V > Ø".parse().expect("parses");
+        let units = units_of(&word("ta"), 0);
+        let edges = crate::phonology::rule::WORD_EDGES;
+        assert_eq!(
+            apply_law(std::slice::from_ref(&rule), &units, edges, true),
+            units
+        );
+        // An affix may lose its vowel.
+        assert_eq!(apply_law(&[rule], &units, edges, false).len(), 1);
+    }
+}

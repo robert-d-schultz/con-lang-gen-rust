@@ -3,10 +3,10 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 0,
+  "schema_version": 1,
   "engine_version": "0.1.0",
   "seed": 2,
-  "data_fingerprint": "edac48e406f6dd31",
+  "data_fingerprint": "cd7238e70efc5732",
   "family_name": "Cepñwi",
   "root": {
     "id": "proto",
@@ -5438,7 +5438,6665 @@ expression: json
         ]
       }
     },
-    "children": []
+    "children": [
+      {
+        "id": "a",
+        "language": {
+          "name": "Cepñwi",
+          "phonology": {
+            "inventory": {
+              "consonants": [
+                "p",
+                "b",
+                "ɸ",
+                "β",
+                "m",
+                "ð",
+                "t",
+                "d",
+                "t͡s",
+                "d͡z",
+                "s",
+                "z",
+                "n",
+                "r",
+                "ɾ",
+                "l",
+                "t͡ʃ",
+                "d͡ʒ",
+                "ɲ",
+                "j",
+                "k",
+                "ɡ",
+                "x",
+                "ɣ",
+                "ŋ",
+                "w"
+              ],
+              "vowels": [
+                "i",
+                "iː",
+                "y",
+                "yː",
+                "e",
+                "eː",
+                "o",
+                "oː",
+                "ɛ",
+                "ɛː",
+                "ɔ",
+                "ɔː",
+                "a",
+                "aː"
+              ]
+            },
+            "phonotactics": {
+              "complexity": "moderate",
+              "onset_required": false,
+              "max_onset": 2,
+              "max_coda": 1,
+              "coda_class": "any",
+              "min_onset_rise": 2,
+              "s_clusters": false,
+              "hiatus": true,
+              "onset_clusters": [
+                [
+                  "p",
+                  "ɾ"
+                ],
+                [
+                  "p",
+                  "j"
+                ],
+                [
+                  "b",
+                  "r"
+                ],
+                [
+                  "b",
+                  "ɾ"
+                ],
+                [
+                  "b",
+                  "j"
+                ],
+                [
+                  "ɸ",
+                  "r"
+                ],
+                [
+                  "ɸ",
+                  "l"
+                ],
+                [
+                  "m",
+                  "j"
+                ],
+                [
+                  "t",
+                  "r"
+                ],
+                [
+                  "t",
+                  "ɾ"
+                ],
+                [
+                  "t",
+                  "w"
+                ],
+                [
+                  "d",
+                  "w"
+                ],
+                [
+                  "t͡s",
+                  "ɾ"
+                ],
+                [
+                  "s",
+                  "r"
+                ],
+                [
+                  "s",
+                  "l"
+                ],
+                [
+                  "s",
+                  "j"
+                ],
+                [
+                  "s",
+                  "w"
+                ],
+                [
+                  "t͡ʃ",
+                  "r"
+                ],
+                [
+                  "t͡ʃ",
+                  "ɾ"
+                ],
+                [
+                  "t͡ʃ",
+                  "j"
+                ],
+                [
+                  "ɲ",
+                  "w"
+                ],
+                [
+                  "ɡ",
+                  "r"
+                ],
+                [
+                  "ɡ",
+                  "ɾ"
+                ],
+                [
+                  "x",
+                  "r"
+                ]
+              ],
+              "codas": [
+                [
+                  "p"
+                ],
+                [
+                  "b"
+                ],
+                [
+                  "ɸ"
+                ],
+                [
+                  "m"
+                ],
+                [
+                  "t"
+                ],
+                [
+                  "d"
+                ],
+                [
+                  "t͡s"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "n"
+                ],
+                [
+                  "r"
+                ],
+                [
+                  "ɾ"
+                ],
+                [
+                  "l"
+                ],
+                [
+                  "t͡ʃ"
+                ],
+                [
+                  "d͡ʒ"
+                ],
+                [
+                  "ɲ"
+                ],
+                [
+                  "j"
+                ],
+                [
+                  "k"
+                ],
+                [
+                  "ɡ"
+                ],
+                [
+                  "x"
+                ],
+                [
+                  "ŋ"
+                ],
+                [
+                  "w"
+                ]
+              ],
+              "epenthetic_vowel": "i",
+              "onset_filler": "j"
+            },
+            "prosody": {
+              "tone_system": "none",
+              "tones": [],
+              "stress": "initial"
+            },
+            "allophony": [],
+            "vowel_space": [
+              {
+                "vowel": "i",
+                "height": 0,
+                "backness": 1,
+                "f1": 280,
+                "f2": 2299,
+                "f1_spread": 24,
+                "f2_spread": 129
+              },
+              {
+                "vowel": "y",
+                "height": 0,
+                "backness": 3,
+                "f1": 280,
+                "f2": 2047,
+                "f1_spread": 22,
+                "f2_spread": 119
+              },
+              {
+                "vowel": "e",
+                "height": 366,
+                "backness": 6,
+                "f1": 470,
+                "f2": 2076,
+                "f1_spread": 37,
+                "f2_spread": 132
+              },
+              {
+                "vowel": "o",
+                "height": 171,
+                "backness": 985,
+                "f1": 368,
+                "f2": 810,
+                "f1_spread": 29,
+                "f2_spread": 48
+              },
+              {
+                "vowel": "ɛ",
+                "height": 790,
+                "backness": 2,
+                "f1": 690,
+                "f2": 1825,
+                "f1_spread": 57,
+                "f2_spread": 89
+              },
+              {
+                "vowel": "ɔ",
+                "height": 723,
+                "backness": 1000,
+                "f1": 655,
+                "f2": 930,
+                "f1_spread": 55,
+                "f2_spread": 52
+              },
+              {
+                "vowel": "a",
+                "height": 1000,
+                "backness": 636,
+                "f1": 800,
+                "f2": 1414,
+                "f1_spread": 67,
+                "f2_spread": 70
+              }
+            ]
+          },
+          "orthography": {
+            "spellings": {
+              "p": "p",
+              "b": "b",
+              "ɸ": "ph",
+              "β": "bh",
+              "m": "m",
+              "ð": "dh",
+              "t": "t",
+              "d": "d",
+              "t͡s": "c",
+              "d͡z": "dz",
+              "s": "s",
+              "z": "z",
+              "n": "n",
+              "r": "r",
+              "ɾ": "rh",
+              "l": "l",
+              "t͡ʃ": "ch",
+              "d͡ʒ": "dž",
+              "ɲ": "ñ",
+              "j": "i",
+              "k": "k",
+              "ɡ": "g",
+              "x": "kh",
+              "ɣ": "gh",
+              "ŋ": "nh",
+              "w": "w",
+              "i": "i",
+              "iː": "i:",
+              "y": "ü",
+              "yː": "ü:",
+              "e": "e",
+              "eː": "e:",
+              "o": "o",
+              "oː": "o:",
+              "ɛ": "è",
+              "ɛː": "è:",
+              "ɔ": "ò",
+              "ɔː": "ò:",
+              "a": "a",
+              "aː": "a:"
+            },
+            "tone_marks": "none"
+          },
+          "lexicon": {
+            "lexemes": [
+              {
+                "id": 0,
+                "concepts": [
+                  "i"
+                ],
+                "pos": "pronoun",
+                "form": "ˈt͡si.o",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 1,
+                "concepts": [
+                  "you_sg"
+                ],
+                "pos": "pronoun",
+                "form": "ˈbe.iː.mos",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 2,
+                "concepts": [
+                  "he"
+                ],
+                "pos": "pronoun",
+                "form": "ˈd͡ʒy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 3,
+                "concepts": [
+                  "we"
+                ],
+                "pos": "pronoun",
+                "form": "ˈy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 4,
+                "concepts": [
+                  "you_pl"
+                ],
+                "pos": "pronoun",
+                "form": "ˈt͡ʃy.ɣyj",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 5,
+                "concepts": [
+                  "they"
+                ],
+                "pos": "pronoun",
+                "form": "ˈt͡sy.ji",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 6,
+                "concepts": [
+                  "this"
+                ],
+                "pos": "determiner",
+                "form": "ˈmɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 7,
+                "concepts": [
+                  "that"
+                ],
+                "pos": "determiner",
+                "form": "ˈli.ɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 8,
+                "concepts": [
+                  "here"
+                ],
+                "pos": "adverb",
+                "form": "ˈdɛx",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 9,
+                "concepts": [
+                  "there"
+                ],
+                "pos": "adverb",
+                "form": "ˈɸrɔ.d͡ʒyː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 10,
+                "concepts": [
+                  "who"
+                ],
+                "pos": "question",
+                "form": "ˈlyː.maː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 11,
+                "concepts": [
+                  "what"
+                ],
+                "pos": "question",
+                "form": "ˈɡaːs",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 12,
+                "concepts": [
+                  "where"
+                ],
+                "pos": "question",
+                "form": "ˈkaː.tre.ɾɛr",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 13,
+                "concepts": [
+                  "when"
+                ],
+                "pos": "question",
+                "form": "ˈma.ɣaj.ma",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 14,
+                "concepts": [
+                  "how"
+                ],
+                "pos": "question",
+                "form": "ˈra.maj",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 15,
+                "concepts": [
+                  "not"
+                ],
+                "pos": "particle",
+                "form": "ˈɾyː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 16,
+                "concepts": [
+                  "all"
+                ],
+                "pos": "determiner",
+                "form": "ˈt͡sy.niːd",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 17,
+                "concepts": [
+                  "many"
+                ],
+                "pos": "determiner",
+                "form": "ˈsa.a",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 18,
+                "concepts": [
+                  "some"
+                ],
+                "pos": "determiner",
+                "form": "ˈxy.bir.d͡ʒiːb",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 19,
+                "concepts": [
+                  "few"
+                ],
+                "pos": "determiner",
+                "form": "ˈto.t͡ʃe",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 20,
+                "concepts": [
+                  "other"
+                ],
+                "pos": "determiner",
+                "form": "ˈxɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 21,
+                "concepts": [
+                  "one"
+                ],
+                "pos": "numeral",
+                "form": "ˈt͡si.nɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 22,
+                "concepts": [
+                  "two"
+                ],
+                "pos": "numeral",
+                "form": "ˈsɛ.o",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 23,
+                "concepts": [
+                  "three"
+                ],
+                "pos": "numeral",
+                "form": "ˈla.we",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 24,
+                "concepts": [
+                  "four"
+                ],
+                "pos": "numeral",
+                "form": "ˈpa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 25,
+                "concepts": [
+                  "five"
+                ],
+                "pos": "numeral",
+                "form": "ˈyx.tɾeːɲ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 26,
+                "concepts": [
+                  "big"
+                ],
+                "pos": "adjective",
+                "form": "ˈli.ɲaː.ba",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 27,
+                "concepts": [
+                  "long"
+                ],
+                "pos": "adjective",
+                "form": "ˈɔ.i",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 28,
+                "concepts": [
+                  "wide"
+                ],
+                "pos": "adjective",
+                "form": "ˈreɾ.tɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 29,
+                "concepts": [
+                  "thick"
+                ],
+                "pos": "adjective",
+                "form": "ˈeː.ðɛd.xa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 30,
+                "concepts": [
+                  "heavy"
+                ],
+                "pos": "adjective",
+                "form": "ˈna.lew",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 31,
+                "concepts": [
+                  "small"
+                ],
+                "pos": "adjective",
+                "form": "ˈo.βi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 32,
+                "concepts": [
+                  "short"
+                ],
+                "pos": "adjective",
+                "form": "ˈa.ɡaː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 33,
+                "concepts": [
+                  "narrow"
+                ],
+                "pos": "adjective",
+                "form": "ˈbjor",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 34,
+                "concepts": [
+                  "thin"
+                ],
+                "pos": "adjective",
+                "form": "ˈpo.t͡sɾɛ.lyː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 35,
+                "concepts": [
+                  "woman"
+                ],
+                "pos": "noun",
+                "form": "ˈa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 36,
+                "concepts": [
+                  "man",
+                  "person",
+                  "husband"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡sep.ɲwiː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 37,
+                "concepts": [
+                  "child"
+                ],
+                "pos": "noun",
+                "form": "ˈnon.t͡si",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 38,
+                "concepts": [
+                  "wife"
+                ],
+                "pos": "noun",
+                "form": "ˈtaːm.riː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 39,
+                "concepts": [
+                  "mother"
+                ],
+                "pos": "noun",
+                "form": "ˈta.βe",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 40,
+                "concepts": [
+                  "father"
+                ],
+                "pos": "noun",
+                "form": "ˈtɔ.d͡ʒy.t͡ʃja",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 41,
+                "concepts": [
+                  "animal"
+                ],
+                "pos": "noun",
+                "form": "ˈmɛ.ɣi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 42,
+                "concepts": [
+                  "fish"
+                ],
+                "pos": "noun",
+                "form": "ˈy.no.mat",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 43,
+                "concepts": [
+                  "bird"
+                ],
+                "pos": "noun",
+                "form": "ˈɸin.dɔːp.pɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 44,
+                "concepts": [
+                  "dog"
+                ],
+                "pos": "noun",
+                "form": "ˈje.ly",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 45,
+                "concepts": [
+                  "louse"
+                ],
+                "pos": "noun",
+                "form": "ˈmjaː.ɣo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 46,
+                "concepts": [
+                  "snake",
+                  "worm"
+                ],
+                "pos": "noun",
+                "form": "ˈra.ɡa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 47,
+                "concepts": [
+                  "tree",
+                  "wood"
+                ],
+                "pos": "noun",
+                "form": "ˈsɛ.βi.zil",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 48,
+                "concepts": [
+                  "forest"
+                ],
+                "pos": "noun",
+                "form": "ˈa.ɾo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 49,
+                "concepts": [
+                  "stick"
+                ],
+                "pos": "noun",
+                "form": "ˈtaɾ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 50,
+                "concepts": [
+                  "fruit"
+                ],
+                "pos": "noun",
+                "form": "ˈpjit.ɸɛː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 51,
+                "concepts": [
+                  "seed"
+                ],
+                "pos": "noun",
+                "form": "ˈxɛt.t͡ʃeb",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 52,
+                "concepts": [
+                  "leaf"
+                ],
+                "pos": "noun",
+                "form": "ˈny",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 53,
+                "concepts": [
+                  "root"
+                ],
+                "pos": "noun",
+                "form": "ˈpji",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 54,
+                "concepts": [
+                  "bark"
+                ],
+                "pos": "noun",
+                "form": "ˈɾiɡ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 55,
+                "concepts": [
+                  "flower"
+                ],
+                "pos": "noun",
+                "form": "ˈɲoː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 56,
+                "concepts": [
+                  "grass"
+                ],
+                "pos": "noun",
+                "form": "ˈto.a.tɾo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 57,
+                "concepts": [
+                  "rope"
+                ],
+                "pos": "noun",
+                "form": "ˈpa.d͡ʒɛ.ɣoː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 58,
+                "concepts": [
+                  "skin"
+                ],
+                "pos": "noun",
+                "form": "ˈeːm.bo.d͡ʒiːr",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 59,
+                "concepts": [
+                  "meat"
+                ],
+                "pos": "noun",
+                "form": "ˈɡaɡ.ka.reːb",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 60,
+                "concepts": [
+                  "blood"
+                ],
+                "pos": "noun",
+                "form": "ˈɾiː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 61,
+                "concepts": [
+                  "bone"
+                ],
+                "pos": "noun",
+                "form": "ˈnyt͡ʃ.d͡zir",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 62,
+                "concepts": [
+                  "fat"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃɔ.ɣy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 63,
+                "concepts": [
+                  "egg"
+                ],
+                "pos": "noun",
+                "form": "ˈbiː.jom.ɸir",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 64,
+                "concepts": [
+                  "horn"
+                ],
+                "pos": "noun",
+                "form": "ˈiːj.ɡa.ðɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 65,
+                "concepts": [
+                  "tail"
+                ],
+                "pos": "noun",
+                "form": "ˈnyl.pak",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 66,
+                "concepts": [
+                  "feather"
+                ],
+                "pos": "noun",
+                "form": "ˈji.ðat͡s.sɛt",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 67,
+                "concepts": [
+                  "hair"
+                ],
+                "pos": "noun",
+                "form": "ˈpji.ɲim.ɾaː.t͡saː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 68,
+                "concepts": [
+                  "head"
+                ],
+                "pos": "noun",
+                "form": "ˈtaː.d͡ʒɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 69,
+                "concepts": [
+                  "ear"
+                ],
+                "pos": "noun",
+                "form": "ˈlys.xrɔt.ɲe",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 70,
+                "concepts": [
+                  "eye"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃy.myː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 71,
+                "concepts": [
+                  "nose"
+                ],
+                "pos": "noun",
+                "form": "ˈjej.le.re",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 72,
+                "concepts": [
+                  "mouth"
+                ],
+                "pos": "noun",
+                "form": "ˈpjy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 73,
+                "concepts": [
+                  "tooth"
+                ],
+                "pos": "noun",
+                "form": "ˈi.ɾɛ.ðɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 74,
+                "concepts": [
+                  "tongue"
+                ],
+                "pos": "noun",
+                "form": "ˈwo.jɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 75,
+                "concepts": [
+                  "fingernail"
+                ],
+                "pos": "noun",
+                "form": "ˈxɛx.ka",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 76,
+                "concepts": [
+                  "foot"
+                ],
+                "pos": "noun",
+                "form": "ˈɲaː.ɣa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 77,
+                "concepts": [
+                  "leg"
+                ],
+                "pos": "noun",
+                "form": "ˈte",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 78,
+                "concepts": [
+                  "knee"
+                ],
+                "pos": "noun",
+                "form": "ˈsɛ.d͡ʒiː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 79,
+                "concepts": [
+                  "hand"
+                ],
+                "pos": "noun",
+                "form": "ˈriɲ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 80,
+                "concepts": [
+                  "wing"
+                ],
+                "pos": "noun",
+                "form": "ˈbaː.ɣa.nyp",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 81,
+                "concepts": [
+                  "belly"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡se.t͡sy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 82,
+                "concepts": [
+                  "guts"
+                ],
+                "pos": "noun",
+                "form": "ˈi.ɾil",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 83,
+                "concepts": [
+                  "neck"
+                ],
+                "pos": "noun",
+                "form": "ˈwɛ.now.noː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 84,
+                "concepts": [
+                  "back"
+                ],
+                "pos": "noun",
+                "form": "ˈsa.za.ba",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 85,
+                "concepts": [
+                  "breast"
+                ],
+                "pos": "noun",
+                "form": "ˈpɾe.t͡ʃɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 86,
+                "concepts": [
+                  "heart"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃry.βys.t͡siːl",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 87,
+                "concepts": [
+                  "liver"
+                ],
+                "pos": "noun",
+                "form": "ˈlɛd.ra.ɔ.ryx",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 88,
+                "concepts": [
+                  "drink"
+                ],
+                "pos": "verb",
+                "form": "ˈt͡sɾi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 89,
+                "concepts": [
+                  "eat"
+                ],
+                "pos": "verb",
+                "form": "ˈby.ni.bry",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 90,
+                "concepts": [
+                  "bite"
+                ],
+                "pos": "verb",
+                "form": "ˈlo.d͡zy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 91,
+                "concepts": [
+                  "suck"
+                ],
+                "pos": "verb",
+                "form": "ˈxyt͡ʃ.na.srɛɸ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 92,
+                "concepts": [
+                  "spit"
+                ],
+                "pos": "verb",
+                "form": "ˈt͡ʃan.swoɾ.xryr",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 93,
+                "concepts": [
+                  "vomit"
+                ],
+                "pos": "verb",
+                "form": "ˈrɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 94,
+                "concepts": [
+                  "blow"
+                ],
+                "pos": "verb",
+                "form": "ˈt͡ʃyt.do",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 95,
+                "concepts": [
+                  "breathe"
+                ],
+                "pos": "verb",
+                "form": "ˈoː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 96,
+                "concepts": [
+                  "laugh"
+                ],
+                "pos": "verb",
+                "form": "ˈlyn",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 97,
+                "concepts": [
+                  "see"
+                ],
+                "pos": "verb",
+                "form": "ˈsy.βaː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 98,
+                "concepts": [
+                  "hear"
+                ],
+                "pos": "verb",
+                "form": "ˈsy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 99,
+                "concepts": [
+                  "know",
+                  "think"
+                ],
+                "pos": "verb",
+                "form": "ˈt͡ʃaː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 100,
+                "concepts": [
+                  "smell"
+                ],
+                "pos": "verb",
+                "form": "ˈɲe.ɸle.βet͡ʃ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 101,
+                "concepts": [
+                  "fear"
+                ],
+                "pos": "verb",
+                "form": "ˈt͡siː.zo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 102,
+                "concepts": [
+                  "sleep"
+                ],
+                "pos": "verb",
+                "form": "ˈdo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 103,
+                "concepts": [
+                  "live"
+                ],
+                "pos": "verb",
+                "form": "ˈd͡ʒi.be",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 104,
+                "concepts": [
+                  "die"
+                ],
+                "pos": "verb",
+                "form": "ˈsiːl",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 105,
+                "concepts": [
+                  "kill"
+                ],
+                "pos": "verb",
+                "form": "ˈtoːɲ.myː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 106,
+                "concepts": [
+                  "fight"
+                ],
+                "pos": "verb",
+                "form": "ˈsɛd.nɔːt",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 107,
+                "concepts": [
+                  "hunt"
+                ],
+                "pos": "verb",
+                "form": "ˈaːt",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 108,
+                "concepts": [
+                  "hit"
+                ],
+                "pos": "verb",
+                "form": "ˈɸɔ.aː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 109,
+                "concepts": [
+                  "cut"
+                ],
+                "pos": "verb",
+                "form": "ˈdol.kaɡ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 110,
+                "concepts": [
+                  "split"
+                ],
+                "pos": "verb",
+                "form": "ˈxɔ.ðiːt͡s",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 111,
+                "concepts": [
+                  "stab"
+                ],
+                "pos": "verb",
+                "form": "ˈtrɛn",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 112,
+                "concepts": [
+                  "scratch"
+                ],
+                "pos": "verb",
+                "form": "ˈpeɲ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 113,
+                "concepts": [
+                  "dig"
+                ],
+                "pos": "verb",
+                "form": "ˈry.ɔɡ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 114,
+                "concepts": [
+                  "swim"
+                ],
+                "pos": "verb",
+                "form": "ˈsɛ.e",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 115,
+                "concepts": [
+                  "fly"
+                ],
+                "pos": "verb",
+                "form": "ˈno",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 116,
+                "concepts": [
+                  "walk"
+                ],
+                "pos": "verb",
+                "form": "ˈɸɔŋ.xo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 117,
+                "concepts": [
+                  "come"
+                ],
+                "pos": "verb",
+                "form": "ˈɸa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 118,
+                "concepts": [
+                  "lie"
+                ],
+                "pos": "verb",
+                "form": "ˈt͡se.ir",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 119,
+                "concepts": [
+                  "sit"
+                ],
+                "pos": "verb",
+                "form": "ˈme.t͡so",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 120,
+                "concepts": [
+                  "stand"
+                ],
+                "pos": "verb",
+                "form": "ˈɾa.βy.jaːd͡ʒ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 121,
+                "concepts": [
+                  "turn"
+                ],
+                "pos": "verb",
+                "form": "ˈsoː.naː.wɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 122,
+                "concepts": [
+                  "fall"
+                ],
+                "pos": "verb",
+                "form": "ˈtod͡ʒ.taː.t͡ʃed",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 123,
+                "concepts": [
+                  "give"
+                ],
+                "pos": "verb",
+                "form": "ˈɸeb",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 124,
+                "concepts": [
+                  "hold"
+                ],
+                "pos": "verb",
+                "form": "ˈɛː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 125,
+                "concepts": [
+                  "squeeze"
+                ],
+                "pos": "verb",
+                "form": "ˈsɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 126,
+                "concepts": [
+                  "rub"
+                ],
+                "pos": "verb",
+                "form": "ˈbjyt.da",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 127,
+                "concepts": [
+                  "wash"
+                ],
+                "pos": "verb",
+                "form": "ˈlaː.mɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 128,
+                "concepts": [
+                  "wipe"
+                ],
+                "pos": "verb",
+                "form": "ˈɲyt͡s.t͡si",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 129,
+                "concepts": [
+                  "pull"
+                ],
+                "pos": "verb",
+                "form": "ˈi.ɲiːs",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 130,
+                "concepts": [
+                  "push"
+                ],
+                "pos": "verb",
+                "form": "ˈi.tre.it͡s.xy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 131,
+                "concepts": [
+                  "throw"
+                ],
+                "pos": "verb",
+                "form": "ˈma.ðit",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 132,
+                "concepts": [
+                  "tie"
+                ],
+                "pos": "verb",
+                "form": "ˈnit.twyr",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 133,
+                "concepts": [
+                  "sew"
+                ],
+                "pos": "verb",
+                "form": "ˈli.ɾoːm",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 134,
+                "concepts": [
+                  "count"
+                ],
+                "pos": "verb",
+                "form": "ˈɸaː.ðoɾ.ji",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 135,
+                "concepts": [
+                  "say",
+                  "speak"
+                ],
+                "pos": "verb",
+                "form": "ˈmy.ep",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 136,
+                "concepts": [
+                  "sing"
+                ],
+                "pos": "verb",
+                "form": "ˈtol.t͡ʃja",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 137,
+                "concepts": [
+                  "play"
+                ],
+                "pos": "verb",
+                "form": "ˈxri",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 138,
+                "concepts": [
+                  "float"
+                ],
+                "pos": "verb",
+                "form": "ˈɸy.βa.ro",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 139,
+                "concepts": [
+                  "flow"
+                ],
+                "pos": "verb",
+                "form": "ˈxer.t͡ʃɾɔ.i",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 140,
+                "concepts": [
+                  "freeze"
+                ],
+                "pos": "verb",
+                "form": "ˈɔt.ta",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 141,
+                "concepts": [
+                  "swell"
+                ],
+                "pos": "verb",
+                "form": "ˈɲa.my",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 142,
+                "concepts": [
+                  "sun"
+                ],
+                "pos": "noun",
+                "form": "ˈɲeː.d͡zyːp.pi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 143,
+                "concepts": [
+                  "moon"
+                ],
+                "pos": "noun",
+                "form": "ˈi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 144,
+                "concepts": [
+                  "star"
+                ],
+                "pos": "noun",
+                "form": "ˈjyd.na",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 145,
+                "concepts": [
+                  "water"
+                ],
+                "pos": "noun",
+                "form": "ˈaw.nat",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 146,
+                "concepts": [
+                  "rain"
+                ],
+                "pos": "noun",
+                "form": "ˈdwy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 147,
+                "concepts": [
+                  "river"
+                ],
+                "pos": "noun",
+                "form": "ˈɾel.t͡syn.sre",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 148,
+                "concepts": [
+                  "lake"
+                ],
+                "pos": "noun",
+                "form": "ˈtroɸ.slɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 149,
+                "concepts": [
+                  "sea"
+                ],
+                "pos": "noun",
+                "form": "ˈɸɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 150,
+                "concepts": [
+                  "salt"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃi.ɡre",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 151,
+                "concepts": [
+                  "stone"
+                ],
+                "pos": "noun",
+                "form": "ˈnoːd͡ʒ.t͡ʃɛ.ɾoː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 152,
+                "concepts": [
+                  "sand"
+                ],
+                "pos": "noun",
+                "form": "ˈit͡s.ba",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 153,
+                "concepts": [
+                  "dust"
+                ],
+                "pos": "noun",
+                "form": "ˈmy.la",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 154,
+                "concepts": [
+                  "earth"
+                ],
+                "pos": "noun",
+                "form": "ˈwo.res",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 155,
+                "concepts": [
+                  "cloud"
+                ],
+                "pos": "noun",
+                "form": "ˈe.βoː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 156,
+                "concepts": [
+                  "fog"
+                ],
+                "pos": "noun",
+                "form": "ˈaː.tri",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 157,
+                "concepts": [
+                  "sky"
+                ],
+                "pos": "noun",
+                "form": "ˈyx.wo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 158,
+                "concepts": [
+                  "wind"
+                ],
+                "pos": "noun",
+                "form": "ˈa.y",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 159,
+                "concepts": [
+                  "snow"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡syː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 160,
+                "concepts": [
+                  "ice"
+                ],
+                "pos": "noun",
+                "form": "ˈtɔn.ɲɛːl",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 161,
+                "concepts": [
+                  "smoke"
+                ],
+                "pos": "noun",
+                "form": "ˈɲɔx",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 162,
+                "concepts": [
+                  "fire"
+                ],
+                "pos": "noun",
+                "form": "ˈa.am",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 163,
+                "concepts": [
+                  "ash"
+                ],
+                "pos": "noun",
+                "form": "ˈy.twɛ.βi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 164,
+                "concepts": [
+                  "burn"
+                ],
+                "pos": "verb",
+                "form": "ˈɾyː.ðɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 165,
+                "concepts": [
+                  "road"
+                ],
+                "pos": "noun",
+                "form": "ˈdo.ɡɾe",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 166,
+                "concepts": [
+                  "mountain"
+                ],
+                "pos": "noun",
+                "form": "ˈɛː.ry.ðe",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 167,
+                "concepts": [
+                  "red"
+                ],
+                "pos": "adjective",
+                "form": "ˈɸyː.bɾe.ɡad",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 168,
+                "concepts": [
+                  "green"
+                ],
+                "pos": "adjective",
+                "form": "ˈroː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 169,
+                "concepts": [
+                  "yellow"
+                ],
+                "pos": "adjective",
+                "form": "ˈɾɔ.ði",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 170,
+                "concepts": [
+                  "white"
+                ],
+                "pos": "adjective",
+                "form": "ˈraj",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 171,
+                "concepts": [
+                  "black"
+                ],
+                "pos": "adjective",
+                "form": "ˈnɔɾ.t͡ʃyː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 172,
+                "concepts": [
+                  "night"
+                ],
+                "pos": "noun",
+                "form": "ˈpaː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 173,
+                "concepts": [
+                  "day"
+                ],
+                "pos": "noun",
+                "form": "ˈsɛː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 174,
+                "concepts": [
+                  "year"
+                ],
+                "pos": "noun",
+                "form": "ˈtɾo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 175,
+                "concepts": [
+                  "warm"
+                ],
+                "pos": "adjective",
+                "form": "ˈla.bo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 176,
+                "concepts": [
+                  "cold"
+                ],
+                "pos": "adjective",
+                "form": "ˈɸi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 177,
+                "concepts": [
+                  "full"
+                ],
+                "pos": "adjective",
+                "form": "ˈɔː.li",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 178,
+                "concepts": [
+                  "new"
+                ],
+                "pos": "adjective",
+                "form": "ˈyn",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 179,
+                "concepts": [
+                  "old"
+                ],
+                "pos": "adjective",
+                "form": "ˈɸaː.rɛ.ly",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 180,
+                "concepts": [
+                  "good"
+                ],
+                "pos": "adjective",
+                "form": "ˈd͡ʒy.ɡɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 181,
+                "concepts": [
+                  "bad"
+                ],
+                "pos": "adjective",
+                "form": "ˈɸre",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 182,
+                "concepts": [
+                  "rotten"
+                ],
+                "pos": "adjective",
+                "form": "ˈmoː.ɲɛːn.sjon",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 183,
+                "concepts": [
+                  "dirty"
+                ],
+                "pos": "adjective",
+                "form": "ˈd͡zy.ɣaː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 184,
+                "concepts": [
+                  "straight"
+                ],
+                "pos": "adjective",
+                "form": "ˈt͡so.yː.riw",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 185,
+                "concepts": [
+                  "round"
+                ],
+                "pos": "adjective",
+                "form": "ˈɔ.zy.biː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 186,
+                "concepts": [
+                  "sharp"
+                ],
+                "pos": "adjective",
+                "form": "ˈad͡ʒ.nyː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 187,
+                "concepts": [
+                  "dull"
+                ],
+                "pos": "adjective",
+                "form": "ˈpa.reɾ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 188,
+                "concepts": [
+                  "smooth"
+                ],
+                "pos": "adjective",
+                "form": "ˈt͡ʃa.βa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 189,
+                "concepts": [
+                  "wet"
+                ],
+                "pos": "adjective",
+                "form": "ˈt͡ʃiːd͡ʒ.bi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 190,
+                "concepts": [
+                  "dry"
+                ],
+                "pos": "adjective",
+                "form": "ˈriː.ða",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 191,
+                "concepts": [
+                  "correct"
+                ],
+                "pos": "adjective",
+                "form": "ˈyd.tɾiːn",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 192,
+                "concepts": [
+                  "near"
+                ],
+                "pos": "adverb",
+                "form": "ˈt͡ʃri.nɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 193,
+                "concepts": [
+                  "far"
+                ],
+                "pos": "adverb",
+                "form": "ˈjir.ɲwy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 194,
+                "concepts": [
+                  "right"
+                ],
+                "pos": "adjective",
+                "form": "ˈda.swip.bys",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 195,
+                "concepts": [
+                  "left"
+                ],
+                "pos": "adjective",
+                "form": "ˈoːr.mɛl",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 196,
+                "concepts": [
+                  "at"
+                ],
+                "pos": "adposition",
+                "form": "ˈɸy.deː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 197,
+                "concepts": [
+                  "in"
+                ],
+                "pos": "adposition",
+                "form": "ˈt͡seː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 198,
+                "concepts": [
+                  "with"
+                ],
+                "pos": "adposition",
+                "form": "ˈɾyː.zi.ɲod",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 199,
+                "concepts": [
+                  "and"
+                ],
+                "pos": "conjunction",
+                "form": "ˈlo.wy",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 200,
+                "concepts": [
+                  "if"
+                ],
+                "pos": "conjunction",
+                "form": "ˈda",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 201,
+                "concepts": [
+                  "because"
+                ],
+                "pos": "conjunction",
+                "form": "ˈjɛd͡ʒ.ryɾ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 202,
+                "concepts": [
+                  "name"
+                ],
+                "pos": "noun",
+                "form": "ˈxe.rem.mɔːt͡ʃ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 203,
+                "concepts": [
+                  "go"
+                ],
+                "pos": "verb",
+                "form": "ˈtrow",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 204,
+                "concepts": [
+                  "arm"
+                ],
+                "pos": "noun",
+                "form": "ˈyp.d͡ʒɛd",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 205,
+                "concepts": [
+                  "month"
+                ],
+                "pos": "noun",
+                "form": "ˈir.ɲo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 206,
+                "concepts": [
+                  "claw"
+                ],
+                "pos": "noun",
+                "form": "ˈnyd.da.wa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 207,
+                "concepts": [
+                  "house"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃy.re",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 208,
+                "concepts": [
+                  "village"
+                ],
+                "pos": "noun",
+                "form": "ˈɲyː.let͡s.t͡ʃi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 209,
+                "concepts": [
+                  "door"
+                ],
+                "pos": "noun",
+                "form": "ˈɸel.dwa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 210,
+                "concepts": [
+                  "chief"
+                ],
+                "pos": "noun",
+                "form": "ˈbɛ.t͡syp.t͡ʃe",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 211,
+                "concepts": [
+                  "friend"
+                ],
+                "pos": "noun",
+                "form": "ˈaː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 212,
+                "concepts": [
+                  "enemy"
+                ],
+                "pos": "noun",
+                "form": "ˈlo.ðɛːr",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 213,
+                "concepts": [
+                  "spirit"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃyː.t͡ʃir",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 214,
+                "concepts": [
+                  "son"
+                ],
+                "pos": "noun",
+                "form": "ˈseː.i",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 215,
+                "concepts": [
+                  "daughter"
+                ],
+                "pos": "noun",
+                "form": "ˈni.iː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 216,
+                "concepts": [
+                  "brother"
+                ],
+                "pos": "noun",
+                "form": "ˈto",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 217,
+                "concepts": [
+                  "sister"
+                ],
+                "pos": "noun",
+                "form": "ˈes.ɸo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 218,
+                "concepts": [
+                  "cattle"
+                ],
+                "pos": "noun",
+                "form": "ˈsyn.t͡sɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 219,
+                "concepts": [
+                  "sheep"
+                ],
+                "pos": "noun",
+                "form": "ˈpjeːɡ.ɡo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 220,
+                "concepts": [
+                  "horse"
+                ],
+                "pos": "noun",
+                "form": "ˈym",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 221,
+                "concepts": [
+                  "wolf"
+                ],
+                "pos": "noun",
+                "form": "ˈbjɛ.lo.βaj",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 222,
+                "concepts": [
+                  "bear"
+                ],
+                "pos": "noun",
+                "form": "ˈmi.ɣaw.ɸal",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 223,
+                "concepts": [
+                  "deer"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡sip",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 224,
+                "concepts": [
+                  "grain"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃe.t͡ʃɔk",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 225,
+                "concepts": [
+                  "bread"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃriːɲ.ni.t͡ʃre",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 226,
+                "concepts": [
+                  "milk"
+                ],
+                "pos": "noun",
+                "form": "ˈɾiː.na",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 227,
+                "concepts": [
+                  "honey"
+                ],
+                "pos": "noun",
+                "form": "ˈɛl",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 228,
+                "concepts": [
+                  "boat"
+                ],
+                "pos": "noun",
+                "form": "ˈsloː.lo",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 229,
+                "concepts": [
+                  "spear"
+                ],
+                "pos": "noun",
+                "form": "ˈxɔt",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 230,
+                "concepts": [
+                  "bow"
+                ],
+                "pos": "noun",
+                "form": "ˈnid.ɾa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 231,
+                "concepts": [
+                  "axe"
+                ],
+                "pos": "noun",
+                "form": "ˈt͡ʃi.ɡa",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 232,
+                "concepts": [
+                  "pot"
+                ],
+                "pos": "noun",
+                "form": "ˈtro.pɾaː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 233,
+                "concepts": [
+                  "cloth"
+                ],
+                "pos": "noun",
+                "form": "ˈmɔ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 234,
+                "concepts": [
+                  "make"
+                ],
+                "pos": "verb",
+                "form": "ˈɡɔɸ.d͡ʒe",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 235,
+                "concepts": [
+                  "take"
+                ],
+                "pos": "verb",
+                "form": "ˈt͡ʃo.xrɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 236,
+                "concepts": [
+                  "carry"
+                ],
+                "pos": "verb",
+                "form": "ˈd͡ʒit.niːt͡ʃ.nɔx",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 237,
+                "concepts": [
+                  "build"
+                ],
+                "pos": "verb",
+                "form": "ˈnyɡ.t͡ʃɛj",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 238,
+                "concepts": [
+                  "cook"
+                ],
+                "pos": "verb",
+                "form": "ˈbjiː.βe",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 239,
+                "concepts": [
+                  "call"
+                ],
+                "pos": "verb",
+                "form": "ˈɔ.t͡sɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 240,
+                "concepts": [
+                  "want"
+                ],
+                "pos": "verb",
+                "form": "ˈla",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 241,
+                "concepts": [
+                  "love"
+                ],
+                "pos": "verb",
+                "form": "ˈbɾo.jɛ",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 242,
+                "concepts": [
+                  "run"
+                ],
+                "pos": "verb",
+                "form": "ˈpo.bik.ɲiːt͡s",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 243,
+                "concepts": [
+                  "return"
+                ],
+                "pos": "verb",
+                "form": "ˈt͡si.ja.ɡrɔː",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 244,
+                "concepts": [
+                  "be"
+                ],
+                "pos": "verb",
+                "form": "ˈka.t͡ʃi",
+                "origin": {
+                  "kind": "inherited"
+                }
+              },
+              {
+                "id": 245,
+                "concepts": [
+                  "have"
+                ],
+                "pos": "verb",
+                "form": "ˈry",
+                "origin": {
+                  "kind": "inherited"
+                }
+              }
+            ],
+            "colour_stage": "IV"
+          },
+          "renderings": {
+            "0": {
+              "spelling": "cio"
+            },
+            "1": {
+              "spelling": "bei:mos"
+            },
+            "2": {
+              "spelling": "džü"
+            },
+            "3": {
+              "spelling": "ü"
+            },
+            "4": {
+              "spelling": "chüghüi"
+            },
+            "5": {
+              "spelling": "cüii"
+            },
+            "6": {
+              "spelling": "mè"
+            },
+            "7": {
+              "spelling": "liè"
+            },
+            "8": {
+              "spelling": "dèkh"
+            },
+            "9": {
+              "spelling": "phròdžü:"
+            },
+            "10": {
+              "spelling": "lü:ma:"
+            },
+            "11": {
+              "spelling": "ga:s"
+            },
+            "12": {
+              "spelling": "ka:trerhèr"
+            },
+            "13": {
+              "spelling": "maghaima"
+            },
+            "14": {
+              "spelling": "ramai"
+            },
+            "15": {
+              "spelling": "rhü:"
+            },
+            "16": {
+              "spelling": "cüni:d"
+            },
+            "17": {
+              "spelling": "saa"
+            },
+            "18": {
+              "spelling": "khübirdži:b"
+            },
+            "19": {
+              "spelling": "toche"
+            },
+            "20": {
+              "spelling": "khè"
+            },
+            "21": {
+              "spelling": "cinè"
+            },
+            "22": {
+              "spelling": "sèo"
+            },
+            "23": {
+              "spelling": "lawe"
+            },
+            "24": {
+              "spelling": "pa"
+            },
+            "25": {
+              "spelling": "ükhtrhe:ñ"
+            },
+            "26": {
+              "spelling": "liña:ba"
+            },
+            "27": {
+              "spelling": "òi"
+            },
+            "28": {
+              "spelling": "rerhtè"
+            },
+            "29": {
+              "spelling": "e:dhèdkha"
+            },
+            "30": {
+              "spelling": "nalew"
+            },
+            "31": {
+              "spelling": "obhi"
+            },
+            "32": {
+              "spelling": "aga:"
+            },
+            "33": {
+              "spelling": "bior"
+            },
+            "34": {
+              "spelling": "pocrhèlü:"
+            },
+            "35": {
+              "spelling": "a"
+            },
+            "36": {
+              "spelling": "cepñwi:"
+            },
+            "37": {
+              "spelling": "nonci"
+            },
+            "38": {
+              "spelling": "ta:mri:"
+            },
+            "39": {
+              "spelling": "tabhe"
+            },
+            "40": {
+              "spelling": "tòdžüchia"
+            },
+            "41": {
+              "spelling": "mèghi"
+            },
+            "42": {
+              "spelling": "ünomat"
+            },
+            "43": {
+              "spelling": "phindò:ppò"
+            },
+            "44": {
+              "spelling": "ielü"
+            },
+            "45": {
+              "spelling": "mia:gho"
+            },
+            "46": {
+              "spelling": "raga"
+            },
+            "47": {
+              "spelling": "sèbhizil"
+            },
+            "48": {
+              "spelling": "arho"
+            },
+            "49": {
+              "spelling": "tarh"
+            },
+            "50": {
+              "spelling": "piitphè:"
+            },
+            "51": {
+              "spelling": "khètcheb"
+            },
+            "52": {
+              "spelling": "nü"
+            },
+            "53": {
+              "spelling": "pii"
+            },
+            "54": {
+              "spelling": "rhig"
+            },
+            "55": {
+              "spelling": "ño:"
+            },
+            "56": {
+              "spelling": "toatrho"
+            },
+            "57": {
+              "spelling": "padžègho:"
+            },
+            "58": {
+              "spelling": "e:mbodži:r"
+            },
+            "59": {
+              "spelling": "gagkare:b"
+            },
+            "60": {
+              "spelling": "rhi:"
+            },
+            "61": {
+              "spelling": "nüchdzir"
+            },
+            "62": {
+              "spelling": "chòghü"
+            },
+            "63": {
+              "spelling": "bi:iomphir"
+            },
+            "64": {
+              "spelling": "i:igadhè"
+            },
+            "65": {
+              "spelling": "nülpak"
+            },
+            "66": {
+              "spelling": "iidhacsèt"
+            },
+            "67": {
+              "spelling": "piiñimrha:ca:"
+            },
+            "68": {
+              "spelling": "ta:džò"
+            },
+            "69": {
+              "spelling": "lüskhròtñe"
+            },
+            "70": {
+              "spelling": "chümü:"
+            },
+            "71": {
+              "spelling": "ieilere"
+            },
+            "72": {
+              "spelling": "piü"
+            },
+            "73": {
+              "spelling": "irhèdhò"
+            },
+            "74": {
+              "spelling": "woiè"
+            },
+            "75": {
+              "spelling": "khèkhka"
+            },
+            "76": {
+              "spelling": "ña:gha"
+            },
+            "77": {
+              "spelling": "te"
+            },
+            "78": {
+              "spelling": "sèdži:"
+            },
+            "79": {
+              "spelling": "riñ"
+            },
+            "80": {
+              "spelling": "ba:ghanüp"
+            },
+            "81": {
+              "spelling": "cecü"
+            },
+            "82": {
+              "spelling": "irhil"
+            },
+            "83": {
+              "spelling": "wènowno:"
+            },
+            "84": {
+              "spelling": "sazaba"
+            },
+            "85": {
+              "spelling": "prhechò"
+            },
+            "86": {
+              "spelling": "chrübhüsci:l"
+            },
+            "87": {
+              "spelling": "lèdraòrükh"
+            },
+            "88": {
+              "spelling": "crhi"
+            },
+            "89": {
+              "spelling": "bünibrü"
+            },
+            "90": {
+              "spelling": "lodzü"
+            },
+            "91": {
+              "spelling": "khüchnasrèph"
+            },
+            "92": {
+              "spelling": "chansworhkhrür"
+            },
+            "93": {
+              "spelling": "rò"
+            },
+            "94": {
+              "spelling": "chütdo"
+            },
+            "95": {
+              "spelling": "o:"
+            },
+            "96": {
+              "spelling": "lün"
+            },
+            "97": {
+              "spelling": "sübha:"
+            },
+            "98": {
+              "spelling": "sü"
+            },
+            "99": {
+              "spelling": "cha:"
+            },
+            "100": {
+              "spelling": "ñephlebhech"
+            },
+            "101": {
+              "spelling": "ci:zo"
+            },
+            "102": {
+              "spelling": "do"
+            },
+            "103": {
+              "spelling": "džibe"
+            },
+            "104": {
+              "spelling": "si:l"
+            },
+            "105": {
+              "spelling": "to:ñmü:"
+            },
+            "106": {
+              "spelling": "sèdnò:t"
+            },
+            "107": {
+              "spelling": "a:t"
+            },
+            "108": {
+              "spelling": "phòa:"
+            },
+            "109": {
+              "spelling": "dolkag"
+            },
+            "110": {
+              "spelling": "khòdhi:c"
+            },
+            "111": {
+              "spelling": "trèn"
+            },
+            "112": {
+              "spelling": "peñ"
+            },
+            "113": {
+              "spelling": "rüòg"
+            },
+            "114": {
+              "spelling": "sèe"
+            },
+            "115": {
+              "spelling": "no"
+            },
+            "116": {
+              "spelling": "phònhkho"
+            },
+            "117": {
+              "spelling": "pha"
+            },
+            "118": {
+              "spelling": "ceir"
+            },
+            "119": {
+              "spelling": "meco"
+            },
+            "120": {
+              "spelling": "rhabhüia:dž"
+            },
+            "121": {
+              "spelling": "so:na:wè"
+            },
+            "122": {
+              "spelling": "todžta:ched"
+            },
+            "123": {
+              "spelling": "pheb"
+            },
+            "124": {
+              "spelling": "è:"
+            },
+            "125": {
+              "spelling": "sè"
+            },
+            "126": {
+              "spelling": "biütda"
+            },
+            "127": {
+              "spelling": "la:mò"
+            },
+            "128": {
+              "spelling": "ñücci"
+            },
+            "129": {
+              "spelling": "iñi:s"
+            },
+            "130": {
+              "spelling": "itreickhü"
+            },
+            "131": {
+              "spelling": "madhit"
+            },
+            "132": {
+              "spelling": "nittwür"
+            },
+            "133": {
+              "spelling": "lirho:m"
+            },
+            "134": {
+              "spelling": "pha:dhorhii"
+            },
+            "135": {
+              "spelling": "müep"
+            },
+            "136": {
+              "spelling": "tolchia"
+            },
+            "137": {
+              "spelling": "khri"
+            },
+            "138": {
+              "spelling": "phübharo"
+            },
+            "139": {
+              "spelling": "kherchrhòi"
+            },
+            "140": {
+              "spelling": "òtta"
+            },
+            "141": {
+              "spelling": "ñamü"
+            },
+            "142": {
+              "spelling": "ñe:dzü:ppi"
+            },
+            "143": {
+              "spelling": "i"
+            },
+            "144": {
+              "spelling": "iüdna"
+            },
+            "145": {
+              "spelling": "awnat"
+            },
+            "146": {
+              "spelling": "dwü"
+            },
+            "147": {
+              "spelling": "rhelcünsre"
+            },
+            "148": {
+              "spelling": "trophslò"
+            },
+            "149": {
+              "spelling": "phè"
+            },
+            "150": {
+              "spelling": "chigre"
+            },
+            "151": {
+              "spelling": "no:džchèrho:"
+            },
+            "152": {
+              "spelling": "icba"
+            },
+            "153": {
+              "spelling": "müla"
+            },
+            "154": {
+              "spelling": "wores"
+            },
+            "155": {
+              "spelling": "ebho:"
+            },
+            "156": {
+              "spelling": "a:tri"
+            },
+            "157": {
+              "spelling": "ükhwo"
+            },
+            "158": {
+              "spelling": "aü"
+            },
+            "159": {
+              "spelling": "cü:"
+            },
+            "160": {
+              "spelling": "tònñè:l"
+            },
+            "161": {
+              "spelling": "ñòkh"
+            },
+            "162": {
+              "spelling": "aam"
+            },
+            "163": {
+              "spelling": "ütwèbhi"
+            },
+            "164": {
+              "spelling": "rhü:dhè"
+            },
+            "165": {
+              "spelling": "dogrhe"
+            },
+            "166": {
+              "spelling": "è:rüdhe"
+            },
+            "167": {
+              "spelling": "phü:brhegad"
+            },
+            "168": {
+              "spelling": "ro:"
+            },
+            "169": {
+              "spelling": "rhòdhi"
+            },
+            "170": {
+              "spelling": "rai"
+            },
+            "171": {
+              "spelling": "nòrhchü:"
+            },
+            "172": {
+              "spelling": "pa:"
+            },
+            "173": {
+              "spelling": "sè:"
+            },
+            "174": {
+              "spelling": "trho"
+            },
+            "175": {
+              "spelling": "labo"
+            },
+            "176": {
+              "spelling": "phi"
+            },
+            "177": {
+              "spelling": "ò:li"
+            },
+            "178": {
+              "spelling": "ün"
+            },
+            "179": {
+              "spelling": "pha:rèlü"
+            },
+            "180": {
+              "spelling": "džügò"
+            },
+            "181": {
+              "spelling": "phre"
+            },
+            "182": {
+              "spelling": "mo:ñè:nsion"
+            },
+            "183": {
+              "spelling": "dzügha:"
+            },
+            "184": {
+              "spelling": "coü:riw"
+            },
+            "185": {
+              "spelling": "òzübi:"
+            },
+            "186": {
+              "spelling": "adžnü:"
+            },
+            "187": {
+              "spelling": "parerh"
+            },
+            "188": {
+              "spelling": "chabha"
+            },
+            "189": {
+              "spelling": "chi:džbi"
+            },
+            "190": {
+              "spelling": "ri:dha"
+            },
+            "191": {
+              "spelling": "üdtrhi:n"
+            },
+            "192": {
+              "spelling": "chrinè"
+            },
+            "193": {
+              "spelling": "iirñwü"
+            },
+            "194": {
+              "spelling": "daswipbüs"
+            },
+            "195": {
+              "spelling": "o:rmèl"
+            },
+            "196": {
+              "spelling": "phüde:"
+            },
+            "197": {
+              "spelling": "ce:"
+            },
+            "198": {
+              "spelling": "rhü:ziñod"
+            },
+            "199": {
+              "spelling": "lowü"
+            },
+            "200": {
+              "spelling": "da"
+            },
+            "201": {
+              "spelling": "ièdžrürh"
+            },
+            "202": {
+              "spelling": "kheremmò:ch"
+            },
+            "203": {
+              "spelling": "trow"
+            },
+            "204": {
+              "spelling": "üpdžèd"
+            },
+            "205": {
+              "spelling": "irño"
+            },
+            "206": {
+              "spelling": "nüddawa"
+            },
+            "207": {
+              "spelling": "chüre"
+            },
+            "208": {
+              "spelling": "ñü:lecchi"
+            },
+            "209": {
+              "spelling": "pheldwa"
+            },
+            "210": {
+              "spelling": "bècüpche"
+            },
+            "211": {
+              "spelling": "a:"
+            },
+            "212": {
+              "spelling": "lodhè:r"
+            },
+            "213": {
+              "spelling": "chü:chir"
+            },
+            "214": {
+              "spelling": "se:i"
+            },
+            "215": {
+              "spelling": "nii:"
+            },
+            "216": {
+              "spelling": "to"
+            },
+            "217": {
+              "spelling": "espho"
+            },
+            "218": {
+              "spelling": "süncè"
+            },
+            "219": {
+              "spelling": "pie:ggo"
+            },
+            "220": {
+              "spelling": "üm"
+            },
+            "221": {
+              "spelling": "bièlobhai"
+            },
+            "222": {
+              "spelling": "mighawphal"
+            },
+            "223": {
+              "spelling": "cip"
+            },
+            "224": {
+              "spelling": "chechòk"
+            },
+            "225": {
+              "spelling": "chri:ñnichre"
+            },
+            "226": {
+              "spelling": "rhi:na"
+            },
+            "227": {
+              "spelling": "èl"
+            },
+            "228": {
+              "spelling": "slo:lo"
+            },
+            "229": {
+              "spelling": "khòt"
+            },
+            "230": {
+              "spelling": "nidrha"
+            },
+            "231": {
+              "spelling": "chiga"
+            },
+            "232": {
+              "spelling": "troprha:"
+            },
+            "233": {
+              "spelling": "mò"
+            },
+            "234": {
+              "spelling": "gòphdže"
+            },
+            "235": {
+              "spelling": "chokhrè"
+            },
+            "236": {
+              "spelling": "džitni:chnòkh"
+            },
+            "237": {
+              "spelling": "nügchèi"
+            },
+            "238": {
+              "spelling": "bii:bhe"
+            },
+            "239": {
+              "spelling": "òcè"
+            },
+            "240": {
+              "spelling": "la"
+            },
+            "241": {
+              "spelling": "brhoiè"
+            },
+            "242": {
+              "spelling": "pobikñi:c"
+            },
+            "243": {
+              "spelling": "ciiagrò:"
+            },
+            "244": {
+              "spelling": "kachi"
+            },
+            "245": {
+              "spelling": "rü"
+            }
+          },
+          "grammar": {
+            "syntax": {
+              "order": "sov",
+              "postpositions": true,
+              "genitive_first": false,
+              "adjective_first": true,
+              "relative_first": false,
+              "alignment": "accusative",
+              "pro_drop": true,
+              "polar_question": "verb_morphology",
+              "question_particle_final": null,
+              "wh_initial": false,
+              "negation_before_verb": false
+            },
+            "morphology": {
+              "kind": "agglutinating",
+              "suffixing": false,
+              "categories": [
+                {
+                  "category": "number",
+                  "host": "noun",
+                  "values": [
+                    "SG",
+                    "PL"
+                  ],
+                  "expression": "affix",
+                  "rank": 1
+                },
+                {
+                  "category": "case",
+                  "host": "noun",
+                  "values": [
+                    "NOM",
+                    "ACC",
+                    "GEN",
+                    "DAT",
+                    "LOC"
+                  ],
+                  "expression": "affix",
+                  "rank": 2
+                },
+                {
+                  "category": "tense",
+                  "host": "verb",
+                  "values": [
+                    "PRS",
+                    "PST",
+                    "FUT"
+                  ],
+                  "expression": "affix",
+                  "rank": 2
+                },
+                {
+                  "category": "agreement",
+                  "host": "verb",
+                  "values": [
+                    "3SG",
+                    "1SG",
+                    "2SG",
+                    "1PL",
+                    "2PL",
+                    "3PL"
+                  ],
+                  "expression": "affix",
+                  "rank": 5
+                },
+                {
+                  "category": "negation",
+                  "host": "verb",
+                  "values": [
+                    "AFF",
+                    "NEG"
+                  ],
+                  "expression": "affix",
+                  "rank": 6
+                }
+              ],
+              "exponents": [
+                {
+                  "categories": [
+                    "number"
+                  ],
+                  "grams": [
+                    "SG"
+                  ],
+                  "form": "",
+                  "placement": "prefix",
+                  "rank": 1
+                },
+                {
+                  "categories": [
+                    "number"
+                  ],
+                  "grams": [
+                    "PL"
+                  ],
+                  "form": "t͡sa",
+                  "placement": "prefix",
+                  "rank": 1
+                },
+                {
+                  "categories": [
+                    "case"
+                  ],
+                  "grams": [
+                    "NOM"
+                  ],
+                  "form": "",
+                  "placement": "prefix",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "case"
+                  ],
+                  "grams": [
+                    "ACC"
+                  ],
+                  "form": "ɡɔ",
+                  "placement": "prefix",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "case"
+                  ],
+                  "grams": [
+                    "GEN"
+                  ],
+                  "form": "xa",
+                  "placement": "prefix",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "case"
+                  ],
+                  "grams": [
+                    "DAT"
+                  ],
+                  "form": "l",
+                  "placement": "prefix",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "case"
+                  ],
+                  "grams": [
+                    "LOC"
+                  ],
+                  "form": "i",
+                  "placement": "prefix",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "tense"
+                  ],
+                  "grams": [
+                    "PRS"
+                  ],
+                  "form": "ɔn",
+                  "placement": "prefix",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "tense"
+                  ],
+                  "grams": [
+                    "PST"
+                  ],
+                  "form": "t͡sɛt",
+                  "placement": "prefix",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "tense"
+                  ],
+                  "grams": [
+                    "FUT"
+                  ],
+                  "form": "la",
+                  "placement": "prefix",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "agreement"
+                  ],
+                  "grams": [
+                    "3SG"
+                  ],
+                  "form": "",
+                  "placement": "prefix",
+                  "rank": 5
+                },
+                {
+                  "categories": [
+                    "agreement"
+                  ],
+                  "grams": [
+                    "1SG"
+                  ],
+                  "form": "t͡ʃe",
+                  "placement": "prefix",
+                  "rank": 5
+                },
+                {
+                  "categories": [
+                    "agreement"
+                  ],
+                  "grams": [
+                    "2SG"
+                  ],
+                  "form": "ym",
+                  "placement": "prefix",
+                  "rank": 5
+                },
+                {
+                  "categories": [
+                    "agreement"
+                  ],
+                  "grams": [
+                    "1PL"
+                  ],
+                  "form": "o",
+                  "placement": "prefix",
+                  "rank": 5
+                },
+                {
+                  "categories": [
+                    "agreement"
+                  ],
+                  "grams": [
+                    "2PL"
+                  ],
+                  "form": "n",
+                  "placement": "prefix",
+                  "rank": 5
+                },
+                {
+                  "categories": [
+                    "agreement"
+                  ],
+                  "grams": [
+                    "3PL"
+                  ],
+                  "form": "my",
+                  "placement": "prefix",
+                  "rank": 5
+                },
+                {
+                  "categories": [
+                    "negation"
+                  ],
+                  "grams": [
+                    "AFF"
+                  ],
+                  "form": "",
+                  "placement": "prefix",
+                  "rank": 6
+                },
+                {
+                  "categories": [
+                    "negation"
+                  ],
+                  "grams": [
+                    "NEG"
+                  ],
+                  "form": "t",
+                  "placement": "prefix",
+                  "rank": 6
+                }
+              ]
+            },
+            "paradigms": [
+              {
+                "lexeme": 36,
+                "host": "noun",
+                "cells": [
+                  {
+                    "grams": [
+                      "SG",
+                      "NOM"
+                    ],
+                    "words": [
+                      "ˈt͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "SG",
+                      "ACC"
+                    ],
+                    "words": [
+                      "ˈɡɔ.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɡɔ",
+                        "gloss": "ACC"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "SG",
+                      "GEN"
+                    ],
+                    "words": [
+                      "ˈxa.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "xa",
+                        "gloss": "GEN"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "SG",
+                      "DAT"
+                    ],
+                    "words": [
+                      "ˈli.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "l",
+                        "gloss": "DAT"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "SG",
+                      "LOC"
+                    ],
+                    "words": [
+                      "ˈi.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "i",
+                        "gloss": "LOC"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "NOM"
+                    ],
+                    "words": [
+                      "ˈt͡sa.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "ACC"
+                    ],
+                    "words": [
+                      "ˈɡɔ.t͡sa.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɡɔ",
+                        "gloss": "ACC"
+                      },
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "GEN"
+                    ],
+                    "words": [
+                      "ˈxa.t͡sa.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "xa",
+                        "gloss": "GEN"
+                      },
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "DAT"
+                    ],
+                    "words": [
+                      "ˈli.t͡sa.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "l",
+                        "gloss": "DAT"
+                      },
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "LOC"
+                    ],
+                    "words": [
+                      "ˈi.t͡sa.t͡sep.ɲwiː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "i",
+                        "gloss": "LOC"
+                      },
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "t͡sepɲwiː",
+                        "gloss": "man"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "lexeme": 145,
+                "host": "noun",
+                "cells": [
+                  {
+                    "grams": [
+                      "SG",
+                      "NOM"
+                    ],
+                    "words": [
+                      "ˈaw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "SG",
+                      "ACC"
+                    ],
+                    "words": [
+                      "ˈɡɔ.aw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɡɔ",
+                        "gloss": "ACC"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "SG",
+                      "GEN"
+                    ],
+                    "words": [
+                      "ˈxa.aw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "xa",
+                        "gloss": "GEN"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "SG",
+                      "DAT"
+                    ],
+                    "words": [
+                      "ˈlaw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "l",
+                        "gloss": "DAT"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "SG",
+                      "LOC"
+                    ],
+                    "words": [
+                      "ˈi.aw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "i",
+                        "gloss": "LOC"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "NOM"
+                    ],
+                    "words": [
+                      "ˈt͡sa.aw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "ACC"
+                    ],
+                    "words": [
+                      "ˈɡɔ.t͡sa.aw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɡɔ",
+                        "gloss": "ACC"
+                      },
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "GEN"
+                    ],
+                    "words": [
+                      "ˈxa.t͡sa.aw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "xa",
+                        "gloss": "GEN"
+                      },
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "DAT"
+                    ],
+                    "words": [
+                      "ˈli.t͡sa.aw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "l",
+                        "gloss": "DAT"
+                      },
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PL",
+                      "LOC"
+                    ],
+                    "words": [
+                      "ˈi.t͡sa.aw.nat"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "i",
+                        "gloss": "LOC"
+                      },
+                      {
+                        "form": "t͡sa",
+                        "gloss": "PL"
+                      },
+                      {
+                        "form": "awnat",
+                        "gloss": "water"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "lexeme": 97,
+                "host": "verb",
+                "cells": [
+                  {
+                    "grams": [
+                      "PRS",
+                      "3SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈɔn.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɔn",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "1SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈt͡ʃe.ɔn.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡ʃe",
+                        "gloss": "1SG"
+                      },
+                      {
+                        "form": "ɔn",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "2SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈy.mɔn.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ym",
+                        "gloss": "2SG"
+                      },
+                      {
+                        "form": "ɔn",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "1PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈo.ɔn.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "o",
+                        "gloss": "1PL"
+                      },
+                      {
+                        "form": "ɔn",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "2PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈnɔn.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "n",
+                        "gloss": "2PL"
+                      },
+                      {
+                        "form": "ɔn",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "3PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈmy.ɔn.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "my",
+                        "gloss": "3PL"
+                      },
+                      {
+                        "form": "ɔn",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "3SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈt͡sɛt.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡sɛt",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "1SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈt͡ʃe.t͡sɛt.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡ʃe",
+                        "gloss": "1SG"
+                      },
+                      {
+                        "form": "t͡sɛt",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "2SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈyn.t͡sɛt.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "yn",
+                        "gloss": "2SG"
+                      },
+                      {
+                        "form": "t͡sɛt",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "1PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈo.t͡sɛt.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "o",
+                        "gloss": "1PL"
+                      },
+                      {
+                        "form": "t͡sɛt",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "2PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈni.t͡sɛt.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "n",
+                        "gloss": "2PL"
+                      },
+                      {
+                        "form": "t͡sɛt",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "3PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈmy.t͡sɛt.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "my",
+                        "gloss": "3PL"
+                      },
+                      {
+                        "form": "t͡sɛt",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "3SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈla.zy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "zyβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "1SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈt͡ʃe.la.zy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡ʃe",
+                        "gloss": "1SG"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "zyβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "2SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈym.la.zy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ym",
+                        "gloss": "2SG"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "zyβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "1PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈo.la.zy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "o",
+                        "gloss": "1PL"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "zyβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "2PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈni.la.zy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "n",
+                        "gloss": "2PL"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "3PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈmy.la.zy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "my",
+                        "gloss": "3PL"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "zyβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "3SG",
+                      "NEG"
+                    ],
+                    "words": [
+                      "ˈtɔn.sy.βaː"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t",
+                        "gloss": "NEG"
+                      },
+                      {
+                        "form": "ɔn",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "syβaː",
+                        "gloss": "see"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "lexeme": 89,
+                "host": "verb",
+                "cells": [
+                  {
+                    "grams": [
+                      "PRS",
+                      "3SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈɔm.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɔm",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "1SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈt͡ʃe.ɔm.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡ʃe",
+                        "gloss": "1SG"
+                      },
+                      {
+                        "form": "ɔm",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "2SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈy.mɔm.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ym",
+                        "gloss": "2SG"
+                      },
+                      {
+                        "form": "ɔm",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "1PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈo.ɔm.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "o",
+                        "gloss": "1PL"
+                      },
+                      {
+                        "form": "ɔm",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "2PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈnɔm.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "n",
+                        "gloss": "2PL"
+                      },
+                      {
+                        "form": "ɔm",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "3PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈmy.ɔm.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "my",
+                        "gloss": "3PL"
+                      },
+                      {
+                        "form": "ɔm",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "3SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈt͡sɛp.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡sɛp",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "1SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈt͡ʃe.t͡sɛp.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡ʃe",
+                        "gloss": "1SG"
+                      },
+                      {
+                        "form": "t͡sɛp",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "2SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈyn.t͡sɛp.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "yn",
+                        "gloss": "2SG"
+                      },
+                      {
+                        "form": "t͡sɛp",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "1PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈo.t͡sɛp.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "o",
+                        "gloss": "1PL"
+                      },
+                      {
+                        "form": "t͡sɛp",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "2PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈni.t͡sɛp.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "n",
+                        "gloss": "2PL"
+                      },
+                      {
+                        "form": "t͡sɛt",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PST",
+                      "3PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈmy.t͡sɛp.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "my",
+                        "gloss": "3PL"
+                      },
+                      {
+                        "form": "t͡sɛp",
+                        "gloss": "PST"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "3SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈla.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "1SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈt͡ʃe.la.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t͡ʃe",
+                        "gloss": "1SG"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "2SG",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈym.la.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ym",
+                        "gloss": "2SG"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "1PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈo.la.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "o",
+                        "gloss": "1PL"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "2PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈni.la.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "n",
+                        "gloss": "2PL"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "3PL",
+                      "AFF"
+                    ],
+                    "words": [
+                      "ˈmy.la.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "my",
+                        "gloss": "3PL"
+                      },
+                      {
+                        "form": "la",
+                        "gloss": "FUT"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PRS",
+                      "3SG",
+                      "NEG"
+                    ],
+                    "words": [
+                      "ˈtɔm.by.ni.bry"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "t",
+                        "gloss": "NEG"
+                      },
+                      {
+                        "form": "ɔm",
+                        "gloss": "PRS"
+                      },
+                      {
+                        "form": "bynibry",
+                        "gloss": "eat"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "history": {
+          "start_bp": 1600,
+          "end_bp": 0,
+          "epoch_years": 500,
+          "sound_changes": [
+            {
+              "name": "fronting of u",
+              "kind": "vowel_change",
+              "rules": [
+                "[+syllabic +high +back +round] > [backness=front]"
+              ],
+              "epoch": 1,
+              "date_bp": 1600,
+              "trigger": "internal",
+              "affected": [
+                {
+                  "lexeme": 2,
+                  "before": "ˈd͡ʒu",
+                  "after": "ˈd͡ʒy"
+                },
+                {
+                  "lexeme": 3,
+                  "before": "ˈu",
+                  "after": "ˈy"
+                },
+                {
+                  "lexeme": 4,
+                  "before": "ˈku.kuj",
+                  "after": "ˈky.kyj"
+                },
+                {
+                  "lexeme": 5,
+                  "before": "ˈtu.ji",
+                  "after": "ˈty.ji"
+                },
+                {
+                  "lexeme": 9,
+                  "before": "ˈɸrɔ.d͡ʒuː",
+                  "after": "ˈɸrɔ.d͡ʒyː"
+                },
+                {
+                  "lexeme": 10,
+                  "before": "ˈluː.maː",
+                  "after": "ˈlyː.maː"
+                },
+                {
+                  "lexeme": 15,
+                  "before": "ˈɾuː",
+                  "after": "ˈɾyː"
+                },
+                {
+                  "lexeme": 16,
+                  "before": "ˈtu.niːd",
+                  "after": "ˈty.niːd"
+                },
+                {
+                  "lexeme": 18,
+                  "before": "ˈxu.bir.ɡiːb",
+                  "after": "ˈxy.bir.ɡiːb"
+                },
+                {
+                  "lexeme": 25,
+                  "before": "ˈux.tɾeːɲ",
+                  "after": "ˈyx.tɾeːɲ"
+                },
+                {
+                  "lexeme": 34,
+                  "before": "ˈpo.t͡sɾɛ.luː",
+                  "after": "ˈpo.t͡sɾɛ.lyː"
+                },
+                {
+                  "lexeme": 40,
+                  "before": "ˈtɔ.ɡu.t͡ʃja",
+                  "after": "ˈtɔ.ɡy.t͡ʃja"
+                },
+                {
+                  "lexeme": 42,
+                  "before": "ˈuh.no.mat",
+                  "after": "ˈyh.no.mat"
+                },
+                {
+                  "lexeme": 44,
+                  "before": "ˈje.lu",
+                  "after": "ˈje.ly"
+                },
+                {
+                  "lexeme": 52,
+                  "before": "ˈnu",
+                  "after": "ˈny"
+                },
+                {
+                  "lexeme": 61,
+                  "before": "ˈnut͡ʃ.dir",
+                  "after": "ˈnyt͡ʃ.dir"
+                },
+                {
+                  "lexeme": 62,
+                  "before": "ˈt͡ʃɔ.xu",
+                  "after": "ˈt͡ʃɔ.xy"
+                },
+                {
+                  "lexeme": 65,
+                  "before": "ˈnul.pak",
+                  "after": "ˈnyl.pak"
+                },
+                {
+                  "lexeme": 69,
+                  "before": "ˈlus.xrɔt.ɲe",
+                  "after": "ˈlys.xrɔt.ɲe"
+                },
+                {
+                  "lexeme": 70,
+                  "before": "ˈku.muː",
+                  "after": "ˈky.myː"
+                },
+                {
+                  "lexeme": 72,
+                  "before": "ˈpju",
+                  "after": "ˈpjy"
+                },
+                {
+                  "lexeme": 80,
+                  "before": "ˈbaː.ka.nup",
+                  "after": "ˈbaː.ka.nyp"
+                },
+                {
+                  "lexeme": 81,
+                  "before": "ˈt͡se.t͡su",
+                  "after": "ˈt͡se.t͡sy"
+                },
+                {
+                  "lexeme": 86,
+                  "before": "ˈt͡ʃru.pus.tiːl",
+                  "after": "ˈt͡ʃry.pys.tiːl"
+                },
+                {
+                  "lexeme": 87,
+                  "before": "ˈlɛd.ra.ɔ.rux",
+                  "after": "ˈlɛd.ra.ɔ.ryx"
+                },
+                {
+                  "lexeme": 89,
+                  "before": "ˈbu.ni.bru",
+                  "after": "ˈby.ni.bry"
+                },
+                {
+                  "lexeme": 90,
+                  "before": "ˈlo.du",
+                  "after": "ˈlo.dy"
+                },
+                {
+                  "lexeme": 91,
+                  "before": "ˈxut͡ʃ.na.srɛɸ",
+                  "after": "ˈxyt͡ʃ.na.srɛɸ"
+                },
+                {
+                  "lexeme": 92,
+                  "before": "ˈt͡ʃam.swoɾ.xrur",
+                  "after": "ˈt͡ʃam.swoɾ.xryr"
+                },
+                {
+                  "lexeme": 94,
+                  "before": "ˈkuk.do",
+                  "after": "ˈkyk.do"
+                },
+                {
+                  "lexeme": 96,
+                  "before": "ˈlun",
+                  "after": "ˈlyn"
+                },
+                {
+                  "lexeme": 97,
+                  "before": "ˈsu.ɸaː",
+                  "after": "ˈsy.ɸaː"
+                },
+                {
+                  "lexeme": 98,
+                  "before": "ˈsu",
+                  "after": "ˈsy"
+                },
+                {
+                  "lexeme": 105,
+                  "before": "ˈtoːɲ.muː",
+                  "after": "ˈtoːɲ.myː"
+                },
+                {
+                  "lexeme": 113,
+                  "before": "ˈru.hɔɡ",
+                  "after": "ˈry.hɔɡ"
+                },
+                {
+                  "lexeme": 120,
+                  "before": "ˈɾa.pu.jaːd͡ʒ",
+                  "after": "ˈɾa.py.jaːd͡ʒ"
+                },
+                {
+                  "lexeme": 126,
+                  "before": "ˈbjup.da",
+                  "after": "ˈbjyp.da"
+                },
+                {
+                  "lexeme": 128,
+                  "before": "ˈɲut͡s.ti",
+                  "after": "ˈɲyt͡s.ti"
+                },
+                {
+                  "lexeme": 130,
+                  "before": "ˈi.tre.hit͡s.xu",
+                  "after": "ˈi.tre.hit͡s.xy"
+                },
+                {
+                  "lexeme": 132,
+                  "before": "ˈnit.twur",
+                  "after": "ˈnit.twyr"
+                },
+                {
+                  "lexeme": 135,
+                  "before": "ˈmu.hep",
+                  "after": "ˈmy.hep"
+                },
+                {
+                  "lexeme": 138,
+                  "before": "ˈɸu.ɸa.ro",
+                  "after": "ˈɸy.ɸa.ro"
+                },
+                {
+                  "lexeme": 141,
+                  "before": "ˈɲa.mu",
+                  "after": "ˈɲa.my"
+                },
+                {
+                  "lexeme": 142,
+                  "before": "ˈɲeː.duːt.pi",
+                  "after": "ˈɲeː.dyːt.pi"
+                },
+                {
+                  "lexeme": 144,
+                  "before": "ˈjud.na",
+                  "after": "ˈjyd.na"
+                },
+                {
+                  "lexeme": 146,
+                  "before": "ˈdwu",
+                  "after": "ˈdwy"
+                },
+                {
+                  "lexeme": 147,
+                  "before": "ˈɾel.t͡sun.sre",
+                  "after": "ˈɾel.t͡syn.sre"
+                },
+                {
+                  "lexeme": 153,
+                  "before": "ˈmu.la",
+                  "after": "ˈmy.la"
+                },
+                {
+                  "lexeme": 157,
+                  "before": "ˈhux.wo",
+                  "after": "ˈhyx.wo"
+                },
+                {
+                  "lexeme": 158,
+                  "before": "ˈa.u",
+                  "after": "ˈa.y"
+                },
+                {
+                  "lexeme": 159,
+                  "before": "ˈtuː",
+                  "after": "ˈtyː"
+                },
+                {
+                  "lexeme": 163,
+                  "before": "ˈu.twɛ.pi",
+                  "after": "ˈy.twɛ.pi"
+                },
+                {
+                  "lexeme": 164,
+                  "before": "ˈɾuː.tɛ",
+                  "after": "ˈɾyː.tɛ"
+                },
+                {
+                  "lexeme": 166,
+                  "before": "ˈɛː.ru.te",
+                  "after": "ˈɛː.ry.te"
+                },
+                {
+                  "lexeme": 167,
+                  "before": "ˈɸuː.bɾe.ɡad",
+                  "after": "ˈɸyː.bɾe.ɡad"
+                },
+                {
+                  "lexeme": 171,
+                  "before": "ˈnɔɾ.kuː",
+                  "after": "ˈnɔɾ.kyː"
+                },
+                {
+                  "lexeme": 178,
+                  "before": "ˈhun",
+                  "after": "ˈhyn"
+                },
+                {
+                  "lexeme": 179,
+                  "before": "ˈɸaː.rɛ.lu",
+                  "after": "ˈɸaː.rɛ.ly"
+                },
+                {
+                  "lexeme": 180,
+                  "before": "ˈɡu.ɡɔ",
+                  "after": "ˈɡy.ɡɔ"
+                },
+                {
+                  "lexeme": 183,
+                  "before": "ˈdu.xaː",
+                  "after": "ˈdy.xaː"
+                },
+                {
+                  "lexeme": 184,
+                  "before": "ˈt͡so.uː.riw",
+                  "after": "ˈt͡so.yː.riw"
+                },
+                {
+                  "lexeme": 185,
+                  "before": "ˈɔ.su.biː",
+                  "after": "ˈɔ.sy.biː"
+                },
+                {
+                  "lexeme": 186,
+                  "before": "ˈad͡ʒ.nuː",
+                  "after": "ˈad͡ʒ.nyː"
+                },
+                {
+                  "lexeme": 191,
+                  "before": "ˈuɡ.tɾiːn",
+                  "after": "ˈyɡ.tɾiːn"
+                },
+                {
+                  "lexeme": 193,
+                  "before": "ˈjir.ɲwu",
+                  "after": "ˈjir.ɲwy"
+                },
+                {
+                  "lexeme": 194,
+                  "before": "ˈda.swit.bus",
+                  "after": "ˈda.swit.bys"
+                },
+                {
+                  "lexeme": 196,
+                  "before": "ˈɸu.deː",
+                  "after": "ˈɸy.deː"
+                },
+                {
+                  "lexeme": 198,
+                  "before": "ˈɾuː.si.ɲod",
+                  "after": "ˈɾyː.si.ɲod"
+                },
+                {
+                  "lexeme": 199,
+                  "before": "ˈlo.wu",
+                  "after": "ˈlo.wy"
+                },
+                {
+                  "lexeme": 201,
+                  "before": "ˈjɛd͡ʒ.ruɾ",
+                  "after": "ˈjɛd͡ʒ.ryɾ"
+                },
+                {
+                  "lexeme": 204,
+                  "before": "ˈup.d͡ʒɛd",
+                  "after": "ˈyp.d͡ʒɛd"
+                },
+                {
+                  "lexeme": 206,
+                  "before": "ˈnub.da.wa",
+                  "after": "ˈnyb.da.wa"
+                },
+                {
+                  "lexeme": 207,
+                  "before": "ˈku.re",
+                  "after": "ˈky.re"
+                },
+                {
+                  "lexeme": 208,
+                  "before": "ˈɲuː.let͡s.ki",
+                  "after": "ˈɲyː.let͡s.ki"
+                },
+                {
+                  "lexeme": 210,
+                  "before": "ˈbɛ.t͡sup.ke",
+                  "after": "ˈbɛ.t͡syp.ke"
+                },
+                {
+                  "lexeme": 213,
+                  "before": "ˈkuː.t͡ʃir",
+                  "after": "ˈkyː.t͡ʃir"
+                },
+                {
+                  "lexeme": 218,
+                  "before": "ˈsum.t͡sɛ",
+                  "after": "ˈsym.t͡sɛ"
+                },
+                {
+                  "lexeme": 220,
+                  "before": "ˈum",
+                  "after": "ˈym"
+                },
+                {
+                  "lexeme": 237,
+                  "before": "ˈnuɡ.kɛj",
+                  "after": "ˈnyɡ.kɛj"
+                },
+                {
+                  "lexeme": 245,
+                  "before": "ˈru",
+                  "after": "ˈry"
+                }
+              ]
+            },
+            {
+              "name": "nasal place assimilation",
+              "kind": "assimilation",
+              "rules": [
+                "[+nasal -syllabic] > [place=@next] / _ [-sonorant]"
+              ],
+              "epoch": 1,
+              "date_bp": 1600,
+              "trigger": "internal",
+              "affected": [
+                {
+                  "lexeme": 37,
+                  "before": "ˈnoɲ.ti",
+                  "after": "ˈnon.ti"
+                },
+                {
+                  "lexeme": 58,
+                  "before": "ˈeːn.bo.ɡiːr",
+                  "after": "ˈeːm.bo.ɡiːr"
+                },
+                {
+                  "lexeme": 92,
+                  "before": "ˈt͡ʃam.swoɾ.xryr",
+                  "after": "ˈt͡ʃan.swoɾ.xryr"
+                },
+                {
+                  "lexeme": 116,
+                  "before": "ˈɸɔɲ.xo",
+                  "after": "ˈɸɔŋ.xo"
+                },
+                {
+                  "lexeme": 182,
+                  "before": "ˈmoː.ɲɛːɲ.sjon",
+                  "after": "ˈmoː.ɲɛːn.sjon"
+                },
+                {
+                  "lexeme": 218,
+                  "before": "ˈsym.t͡sɛ",
+                  "after": "ˈsyn.t͡sɛ"
+                }
+              ]
+            },
+            {
+              "name": "spirantization of intervocalic voiceless stops",
+              "kind": "lenition",
+              "rules": [
+                "[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant] / V _ V"
+              ],
+              "epoch": 2,
+              "date_bp": 1100,
+              "trigger": "internal",
+              "affected": [
+                {
+                  "lexeme": 4,
+                  "before": "ˈky.kyj",
+                  "after": "ˈky.xyj"
+                },
+                {
+                  "lexeme": 29,
+                  "before": "ˈeː.tɛd.xa",
+                  "after": "ˈeː.θɛd.xa"
+                },
+                {
+                  "lexeme": 31,
+                  "before": "ˈo.pi",
+                  "after": "ˈo.ɸi"
+                },
+                {
+                  "lexeme": 41,
+                  "before": "ˈmɛ.ki",
+                  "after": "ˈmɛ.xi"
+                },
+                {
+                  "lexeme": 45,
+                  "before": "ˈmjaː.ko",
+                  "after": "ˈmjaː.xo"
+                },
+                {
+                  "lexeme": 47,
+                  "before": "ˈsɛ.pi.sil",
+                  "after": "ˈsɛ.ɸi.sil"
+                },
+                {
+                  "lexeme": 57,
+                  "before": "ˈpa.ɡɛ.koː",
+                  "after": "ˈpa.ɡɛ.xoː"
+                },
+                {
+                  "lexeme": 64,
+                  "before": "ˈiːj.ɡa.tɛ",
+                  "after": "ˈiːj.ɡa.θɛ"
+                },
+                {
+                  "lexeme": 66,
+                  "before": "ˈji.tat͡s.sɛt",
+                  "after": "ˈji.θat͡s.sɛt"
+                },
+                {
+                  "lexeme": 73,
+                  "before": "ˈi.ɾɛ.tɔ",
+                  "after": "ˈi.ɾɛ.θɔ"
+                },
+                {
+                  "lexeme": 80,
+                  "before": "ˈbaː.ka.nyp",
+                  "after": "ˈbaː.xa.nyp"
+                },
+                {
+                  "lexeme": 86,
+                  "before": "ˈt͡ʃry.pys.tiːl",
+                  "after": "ˈt͡ʃry.ɸys.tiːl"
+                },
+                {
+                  "lexeme": 100,
+                  "before": "ˈɲe.ɸle.pet͡ʃ",
+                  "after": "ˈɲe.ɸle.ɸet͡ʃ"
+                },
+                {
+                  "lexeme": 110,
+                  "before": "ˈxɔ.tiːt͡s",
+                  "after": "ˈxɔ.θiːt͡s"
+                },
+                {
+                  "lexeme": 120,
+                  "before": "ˈɾa.py.jaːd͡ʒ",
+                  "after": "ˈɾa.ɸy.jaːd͡ʒ"
+                },
+                {
+                  "lexeme": 131,
+                  "before": "ˈma.tit",
+                  "after": "ˈma.θit"
+                },
+                {
+                  "lexeme": 134,
+                  "before": "ˈɸaː.toɾ.ji",
+                  "after": "ˈɸaː.θoɾ.ji"
+                },
+                {
+                  "lexeme": 163,
+                  "before": "ˈy.twɛ.pi",
+                  "after": "ˈy.twɛ.ɸi"
+                },
+                {
+                  "lexeme": 164,
+                  "before": "ˈɾyː.tɛ",
+                  "after": "ˈɾyː.θɛ"
+                },
+                {
+                  "lexeme": 166,
+                  "before": "ˈɛː.ry.te",
+                  "after": "ˈɛː.ry.θe"
+                },
+                {
+                  "lexeme": 169,
+                  "before": "ˈɾɔ.ti",
+                  "after": "ˈɾɔ.θi"
+                },
+                {
+                  "lexeme": 188,
+                  "before": "ˈt͡ʃa.pa",
+                  "after": "ˈt͡ʃa.ɸa"
+                },
+                {
+                  "lexeme": 190,
+                  "before": "ˈriː.ta",
+                  "after": "ˈriː.θa"
+                },
+                {
+                  "lexeme": 212,
+                  "before": "ˈlo.tɛːr",
+                  "after": "ˈlo.θɛːr"
+                },
+                {
+                  "lexeme": 222,
+                  "before": "ˈmi.kaw.ɸal",
+                  "after": "ˈmi.xaw.ɸal"
+                }
+              ]
+            },
+            {
+              "name": "palatalization of velars before front vowels",
+              "kind": "palatalization",
+              "rules": [
+                "k > t͡ʃ / _ [+front +syllabic]",
+                "ɡ > d͡ʒ / _ [+front +syllabic]"
+              ],
+              "epoch": 2,
+              "date_bp": 1100,
+              "trigger": "internal",
+              "affected": [
+                {
+                  "lexeme": 4,
+                  "before": "ˈky.xyj",
+                  "after": "ˈt͡ʃy.xyj"
+                },
+                {
+                  "lexeme": 18,
+                  "before": "ˈxy.bir.ɡiːb",
+                  "after": "ˈxy.bir.d͡ʒiːb"
+                },
+                {
+                  "lexeme": 40,
+                  "before": "ˈtɔ.ɡy.t͡ʃja",
+                  "after": "ˈtɔ.d͡ʒy.t͡ʃja"
+                },
+                {
+                  "lexeme": 51,
+                  "before": "ˈxɛt.keb",
+                  "after": "ˈxɛt.t͡ʃeb"
+                },
+                {
+                  "lexeme": 57,
+                  "before": "ˈpa.ɡɛ.xoː",
+                  "after": "ˈpa.d͡ʒɛ.xoː"
+                },
+                {
+                  "lexeme": 58,
+                  "before": "ˈeːm.bo.ɡiːr",
+                  "after": "ˈeːm.bo.d͡ʒiːr"
+                },
+                {
+                  "lexeme": 70,
+                  "before": "ˈky.myː",
+                  "after": "ˈt͡ʃy.myː"
+                },
+                {
+                  "lexeme": 94,
+                  "before": "ˈkyk.do",
+                  "after": "ˈt͡ʃyk.do"
+                },
+                {
+                  "lexeme": 103,
+                  "before": "ˈɡi.be",
+                  "after": "ˈd͡ʒi.be"
+                },
+                {
+                  "lexeme": 151,
+                  "before": "ˈnoːd͡ʒ.kɛ.ɾoː",
+                  "after": "ˈnoːd͡ʒ.t͡ʃɛ.ɾoː"
+                },
+                {
+                  "lexeme": 171,
+                  "before": "ˈnɔɾ.kyː",
+                  "after": "ˈnɔɾ.t͡ʃyː"
+                },
+                {
+                  "lexeme": 180,
+                  "before": "ˈɡy.ɡɔ",
+                  "after": "ˈd͡ʒy.ɡɔ"
+                },
+                {
+                  "lexeme": 189,
+                  "before": "ˈkiːd͡ʒ.bi",
+                  "after": "ˈt͡ʃiːd͡ʒ.bi"
+                },
+                {
+                  "lexeme": 207,
+                  "before": "ˈky.re",
+                  "after": "ˈt͡ʃy.re"
+                },
+                {
+                  "lexeme": 208,
+                  "before": "ˈɲyː.let͡s.ki",
+                  "after": "ˈɲyː.let͡s.t͡ʃi"
+                },
+                {
+                  "lexeme": 210,
+                  "before": "ˈbɛ.t͡syp.ke",
+                  "after": "ˈbɛ.t͡syp.t͡ʃe"
+                },
+                {
+                  "lexeme": 213,
+                  "before": "ˈkyː.t͡ʃir",
+                  "after": "ˈt͡ʃyː.t͡ʃir"
+                },
+                {
+                  "lexeme": 224,
+                  "before": "ˈke.t͡ʃɔk",
+                  "after": "ˈt͡ʃe.t͡ʃɔk"
+                },
+                {
+                  "lexeme": 231,
+                  "before": "ˈki.ɡa",
+                  "after": "ˈt͡ʃi.ɡa"
+                },
+                {
+                  "lexeme": 234,
+                  "before": "ˈɡɔɸ.ɡe",
+                  "after": "ˈɡɔɸ.d͡ʒe"
+                },
+                {
+                  "lexeme": 237,
+                  "before": "ˈnyɡ.kɛj",
+                  "after": "ˈnyɡ.t͡ʃɛj"
+                }
+              ]
+            },
+            {
+              "name": "assibilation of alveolar stops before i",
+              "kind": "palatalization",
+              "rules": [
+                "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]"
+              ],
+              "epoch": 2,
+              "date_bp": 1100,
+              "trigger": "internal",
+              "affected": [
+                {
+                  "lexeme": 5,
+                  "before": "ˈty.ji",
+                  "after": "ˈt͡sy.ji"
+                },
+                {
+                  "lexeme": 16,
+                  "before": "ˈty.niːd",
+                  "after": "ˈt͡sy.niːd"
+                },
+                {
+                  "lexeme": 37,
+                  "before": "ˈnon.ti",
+                  "after": "ˈnon.t͡si"
+                },
+                {
+                  "lexeme": 61,
+                  "before": "ˈnyt͡ʃ.dir",
+                  "after": "ˈnyt͡ʃ.d͡zir"
+                },
+                {
+                  "lexeme": 86,
+                  "before": "ˈt͡ʃry.ɸys.tiːl",
+                  "after": "ˈt͡ʃry.ɸys.t͡siːl"
+                },
+                {
+                  "lexeme": 90,
+                  "before": "ˈlo.dy",
+                  "after": "ˈlo.d͡zy"
+                },
+                {
+                  "lexeme": 101,
+                  "before": "ˈtiː.so",
+                  "after": "ˈt͡siː.so"
+                },
+                {
+                  "lexeme": 128,
+                  "before": "ˈɲyt͡s.ti",
+                  "after": "ˈɲyt͡s.t͡si"
+                },
+                {
+                  "lexeme": 142,
+                  "before": "ˈɲeː.dyːt.pi",
+                  "after": "ˈɲeː.d͡zyːt.pi"
+                },
+                {
+                  "lexeme": 159,
+                  "before": "ˈtyː",
+                  "after": "ˈt͡syː"
+                },
+                {
+                  "lexeme": 183,
+                  "before": "ˈdy.xaː",
+                  "after": "ˈd͡zy.xaː"
+                },
+                {
+                  "lexeme": 223,
+                  "before": "ˈtip",
+                  "after": "ˈt͡sip"
+                },
+                {
+                  "lexeme": 243,
+                  "before": "ˈti.ja.ɡrɔː",
+                  "after": "ˈt͡si.ja.ɡrɔː"
+                }
+              ]
+            },
+            {
+              "name": "loss of h",
+              "kind": "loss",
+              "rules": [
+                "[place=glottal manner=fricative] > Ø"
+              ],
+              "epoch": 3,
+              "date_bp": 600,
+              "trigger": "internal",
+              "affected": [
+                {
+                  "lexeme": 0,
+                  "before": "ˈt͡si.oh",
+                  "after": "ˈt͡si.o"
+                },
+                {
+                  "lexeme": 14,
+                  "before": "ˈram.haj",
+                  "after": "ˈra.maj"
+                },
+                {
+                  "lexeme": 17,
+                  "before": "ˈsa.ha",
+                  "after": "ˈsa.a"
+                },
+                {
+                  "lexeme": 22,
+                  "before": "ˈsɛ.ho",
+                  "after": "ˈsɛ.o"
+                },
+                {
+                  "lexeme": 27,
+                  "before": "ˈɔ.hi",
+                  "after": "ˈɔ.i"
+                },
+                {
+                  "lexeme": 42,
+                  "before": "ˈyh.no.mat",
+                  "after": "ˈy.no.mat"
+                },
+                {
+                  "lexeme": 48,
+                  "before": "ˈha.ɾo",
+                  "after": "ˈa.ɾo"
+                },
+                {
+                  "lexeme": 56,
+                  "before": "ˈto.ha.tɾo",
+                  "after": "ˈto.a.tɾo"
+                },
+                {
+                  "lexeme": 113,
+                  "before": "ˈry.hɔɡ",
+                  "after": "ˈry.ɔɡ"
+                },
+                {
+                  "lexeme": 118,
+                  "before": "ˈt͡se.hir",
+                  "after": "ˈt͡se.ir"
+                },
+                {
+                  "lexeme": 129,
+                  "before": "ˈhi.ɲiːs",
+                  "after": "ˈi.ɲiːs"
+                },
+                {
+                  "lexeme": 130,
+                  "before": "ˈi.tre.hit͡s.xy",
+                  "after": "ˈi.tre.it͡s.xy"
+                },
+                {
+                  "lexeme": 135,
+                  "before": "ˈmy.hep",
+                  "after": "ˈmy.ep"
+                },
+                {
+                  "lexeme": 139,
+                  "before": "ˈxer.t͡ʃɾɔ.hi",
+                  "after": "ˈxer.t͡ʃɾɔ.i"
+                },
+                {
+                  "lexeme": 157,
+                  "before": "ˈhyx.wo",
+                  "after": "ˈyx.wo"
+                },
+                {
+                  "lexeme": 178,
+                  "before": "ˈhyn",
+                  "after": "ˈyn"
+                },
+                {
+                  "lexeme": 214,
+                  "before": "ˈseː.hi",
+                  "after": "ˈseː.i"
+                },
+                {
+                  "lexeme": 216,
+                  "before": "ˈtoh",
+                  "after": "ˈto"
+                },
+                {
+                  "lexeme": 217,
+                  "before": "ˈes.ɸoh",
+                  "after": "ˈes.ɸo"
+                },
+                {
+                  "lexeme": 226,
+                  "before": "ˈɾiːn.ha",
+                  "after": "ˈɾiː.na"
+                },
+                {
+                  "lexeme": 233,
+                  "before": "ˈmɔh",
+                  "after": "ˈmɔ"
+                },
+                {
+                  "lexeme": 244,
+                  "before": "ˈkah.t͡ʃi",
+                  "after": "ˈka.t͡ʃi"
+                }
+              ]
+            },
+            {
+              "name": "assimilation of stop clusters",
+              "kind": "assimilation",
+              "rules": [
+                "[-sonorant -continuant -delrel] > [place=@next] / V _ [-sonorant -continuant -delrel +consonantal]"
+              ],
+              "epoch": 4,
+              "date_bp": 100,
+              "trigger": "internal",
+              "affected": [
+                {
+                  "lexeme": 43,
+                  "before": "ˈɸin.dɔːt.pɔ",
+                  "after": "ˈɸin.dɔːp.pɔ"
+                },
+                {
+                  "lexeme": 59,
+                  "before": "ˈɡab.ka.reːb",
+                  "after": "ˈɡaɡ.ka.reːb"
+                },
+                {
+                  "lexeme": 94,
+                  "before": "ˈt͡ʃyk.do",
+                  "after": "ˈt͡ʃyt.do"
+                },
+                {
+                  "lexeme": 126,
+                  "before": "ˈbjyp.da",
+                  "after": "ˈbjyt.da"
+                },
+                {
+                  "lexeme": 142,
+                  "before": "ˈɲeː.d͡zyːt.pi",
+                  "after": "ˈɲeː.d͡zyːp.pi"
+                },
+                {
+                  "lexeme": 191,
+                  "before": "ˈyɡ.tɾiːn",
+                  "after": "ˈyd.tɾiːn"
+                },
+                {
+                  "lexeme": 194,
+                  "before": "ˈda.swit.bys",
+                  "after": "ˈda.swip.bys"
+                },
+                {
+                  "lexeme": 206,
+                  "before": "ˈnyb.da.wa",
+                  "after": "ˈnyd.da.wa"
+                },
+                {
+                  "lexeme": 219,
+                  "before": "ˈpjeːb.ɡo",
+                  "after": "ˈpjeːɡ.ɡo"
+                }
+              ]
+            },
+            {
+              "name": "intervocalic voicing of fricatives",
+              "kind": "lenition",
+              "rules": [
+                "[-sonorant +continuant +consonantal -voice -spread] > [+voice] / V _ V"
+              ],
+              "epoch": 4,
+              "date_bp": 100,
+              "trigger": "internal",
+              "affected": [
+                {
+                  "lexeme": 4,
+                  "before": "ˈt͡ʃy.xyj",
+                  "after": "ˈt͡ʃy.ɣyj"
+                },
+                {
+                  "lexeme": 13,
+                  "before": "ˈma.xaj.ma",
+                  "after": "ˈma.ɣaj.ma"
+                },
+                {
+                  "lexeme": 29,
+                  "before": "ˈeː.θɛd.xa",
+                  "after": "ˈeː.ðɛd.xa"
+                },
+                {
+                  "lexeme": 31,
+                  "before": "ˈo.ɸi",
+                  "after": "ˈo.βi"
+                },
+                {
+                  "lexeme": 39,
+                  "before": "ˈta.ɸe",
+                  "after": "ˈta.βe"
+                },
+                {
+                  "lexeme": 41,
+                  "before": "ˈmɛ.xi",
+                  "after": "ˈmɛ.ɣi"
+                },
+                {
+                  "lexeme": 45,
+                  "before": "ˈmjaː.xo",
+                  "after": "ˈmjaː.ɣo"
+                },
+                {
+                  "lexeme": 47,
+                  "before": "ˈsɛ.ɸi.sil",
+                  "after": "ˈsɛ.βi.zil"
+                },
+                {
+                  "lexeme": 57,
+                  "before": "ˈpa.d͡ʒɛ.xoː",
+                  "after": "ˈpa.d͡ʒɛ.ɣoː"
+                },
+                {
+                  "lexeme": 62,
+                  "before": "ˈt͡ʃɔ.xy",
+                  "after": "ˈt͡ʃɔ.ɣy"
+                },
+                {
+                  "lexeme": 64,
+                  "before": "ˈiːj.ɡa.θɛ",
+                  "after": "ˈiːj.ɡa.ðɛ"
+                },
+                {
+                  "lexeme": 66,
+                  "before": "ˈji.θat͡s.sɛt",
+                  "after": "ˈji.ðat͡s.sɛt"
+                },
+                {
+                  "lexeme": 73,
+                  "before": "ˈi.ɾɛ.θɔ",
+                  "after": "ˈi.ɾɛ.ðɔ"
+                },
+                {
+                  "lexeme": 76,
+                  "before": "ˈɲaː.xa",
+                  "after": "ˈɲaː.ɣa"
+                },
+                {
+                  "lexeme": 80,
+                  "before": "ˈbaː.xa.nyp",
+                  "after": "ˈbaː.ɣa.nyp"
+                },
+                {
+                  "lexeme": 84,
+                  "before": "ˈsa.sa.ba",
+                  "after": "ˈsa.za.ba"
+                },
+                {
+                  "lexeme": 86,
+                  "before": "ˈt͡ʃry.ɸys.t͡siːl",
+                  "after": "ˈt͡ʃry.βys.t͡siːl"
+                },
+                {
+                  "lexeme": 97,
+                  "before": "ˈsy.ɸaː",
+                  "after": "ˈsy.βaː"
+                },
+                {
+                  "lexeme": 100,
+                  "before": "ˈɲe.ɸle.ɸet͡ʃ",
+                  "after": "ˈɲe.ɸle.βet͡ʃ"
+                },
+                {
+                  "lexeme": 101,
+                  "before": "ˈt͡siː.so",
+                  "after": "ˈt͡siː.zo"
+                },
+                {
+                  "lexeme": 110,
+                  "before": "ˈxɔ.θiːt͡s",
+                  "after": "ˈxɔ.ðiːt͡s"
+                },
+                {
+                  "lexeme": 120,
+                  "before": "ˈɾa.ɸy.jaːd͡ʒ",
+                  "after": "ˈɾa.βy.jaːd͡ʒ"
+                },
+                {
+                  "lexeme": 131,
+                  "before": "ˈma.θit",
+                  "after": "ˈma.ðit"
+                },
+                {
+                  "lexeme": 134,
+                  "before": "ˈɸaː.θoɾ.ji",
+                  "after": "ˈɸaː.ðoɾ.ji"
+                },
+                {
+                  "lexeme": 138,
+                  "before": "ˈɸy.ɸa.ro",
+                  "after": "ˈɸy.βa.ro"
+                },
+                {
+                  "lexeme": 155,
+                  "before": "ˈe.ɸoː",
+                  "after": "ˈe.βoː"
+                },
+                {
+                  "lexeme": 163,
+                  "before": "ˈy.twɛ.ɸi",
+                  "after": "ˈy.twɛ.βi"
+                },
+                {
+                  "lexeme": 164,
+                  "before": "ˈɾyː.θɛ",
+                  "after": "ˈɾyː.ðɛ"
+                },
+                {
+                  "lexeme": 166,
+                  "before": "ˈɛː.ry.θe",
+                  "after": "ˈɛː.ry.ðe"
+                },
+                {
+                  "lexeme": 169,
+                  "before": "ˈɾɔ.θi",
+                  "after": "ˈɾɔ.ði"
+                },
+                {
+                  "lexeme": 183,
+                  "before": "ˈd͡zy.xaː",
+                  "after": "ˈd͡zy.ɣaː"
+                },
+                {
+                  "lexeme": 185,
+                  "before": "ˈɔ.sy.biː",
+                  "after": "ˈɔ.zy.biː"
+                },
+                {
+                  "lexeme": 188,
+                  "before": "ˈt͡ʃa.ɸa",
+                  "after": "ˈt͡ʃa.βa"
+                },
+                {
+                  "lexeme": 190,
+                  "before": "ˈriː.θa",
+                  "after": "ˈriː.ða"
+                },
+                {
+                  "lexeme": 198,
+                  "before": "ˈɾyː.si.ɲod",
+                  "after": "ˈɾyː.zi.ɲod"
+                },
+                {
+                  "lexeme": 212,
+                  "before": "ˈlo.θɛːr",
+                  "after": "ˈlo.ðɛːr"
+                },
+                {
+                  "lexeme": 221,
+                  "before": "ˈbjɛ.lo.ɸaj",
+                  "after": "ˈbjɛ.lo.βaj"
+                },
+                {
+                  "lexeme": 222,
+                  "before": "ˈmi.xaw.ɸal",
+                  "after": "ˈmi.ɣaw.ɸal"
+                },
+                {
+                  "lexeme": 238,
+                  "before": "ˈbjiː.ɸe",
+                  "after": "ˈbjiː.βe"
+                }
+              ]
+            }
+          ],
+          "interactions": [
+            {
+              "earlier": 0,
+              "later": 3,
+              "kind": "feeds",
+              "lexemes": [
+                4,
+                40,
+                70
+              ]
+            },
+            {
+              "earlier": 0,
+              "later": 4,
+              "kind": "feeds",
+              "lexemes": [
+                5,
+                16,
+                90
+              ]
+            },
+            {
+              "earlier": 2,
+              "later": 3,
+              "kind": "bleeds",
+              "lexemes": [
+                41
+              ]
+            },
+            {
+              "earlier": 2,
+              "later": 3,
+              "kind": "counterbleeds",
+              "lexemes": [
+                4,
+                41
+              ]
+            },
+            {
+              "earlier": 2,
+              "later": 4,
+              "kind": "bleeds",
+              "lexemes": [
+                110,
+                131,
+                169
+              ]
+            },
+            {
+              "earlier": 2,
+              "later": 4,
+              "kind": "counterbleeds",
+              "lexemes": [
+                110,
+                131,
+                169
+              ]
+            },
+            {
+              "earlier": 2,
+              "later": 7,
+              "kind": "feeds",
+              "lexemes": [
+                4,
+                29,
+                31
+              ]
+            },
+            {
+              "earlier": 3,
+              "later": 6,
+              "kind": "bleeds",
+              "lexemes": [
+                51,
+                210
+              ]
+            }
+          ]
+        },
+        "children": []
+      }
+    ]
   },
   "concepts": {
     "all": {
