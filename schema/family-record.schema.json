@@ -1,0 +1,945 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FamilyRecord",
+  "description": "The whole record.",
+  "type": "object",
+  "properties": {
+    "abbreviations": {
+      "description": "Gloss abbreviations used anywhere in the record, with their meanings.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "concepts": {
+      "description": "Every concept the lexicons mention.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/ConceptInfo"
+      }
+    },
+    "data_fingerprint": {
+      "description": "Fingerprint of the `data/` files used.",
+      "type": "string"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "family_name": {
+      "description": "The family's name, as in \"the Varn languages\".",
+      "type": "string"
+    },
+    "root": {
+      "$ref": "#/$defs/LanguageNode"
+    },
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "seed": {
+      "$ref": "#/$defs/Seed"
+    }
+  },
+  "required": [
+    "schema_version",
+    "engine_version",
+    "seed",
+    "data_fingerprint",
+    "family_name",
+    "root",
+    "concepts",
+    "abbreviations"
+  ],
+  "$defs": {
+    "Alignment": {
+      "description": "Morphosyntactic alignment of core arguments.",
+      "type": "string",
+      "enum": [
+        "accusative",
+        "ergative"
+      ]
+    },
+    "AllophonicRule": {
+      "description": "An adopted allophonic rule.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "rule": {
+          "$ref": "#/$defs/Rule"
+        }
+      },
+      "required": [
+        "name",
+        "rule"
+      ]
+    },
+    "BasicOrder": {
+      "description": "Basic order of subject, object and verb.",
+      "type": "string",
+      "enum": [
+        "sov",
+        "svo",
+        "vso",
+        "vos",
+        "ovs",
+        "osv"
+      ]
+    },
+    "Category": {
+      "description": "A grammatical category.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "number",
+            "case",
+            "definiteness",
+            "aspect",
+            "tense",
+            "mood",
+            "evidentiality",
+            "negation"
+          ]
+        },
+        {
+          "description": "Subject person-number agreement on the verb.",
+          "type": "string",
+          "const": "agreement"
+        }
+      ]
+    },
+    "CategorySystem": {
+      "description": "A category a language has, with its values.",
+      "type": "object",
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "expression": {
+          "$ref": "#/$defs/Expression"
+        },
+        "host": {
+          "$ref": "#/$defs/Host"
+        },
+        "rank": {
+          "description": "Order outwards from the stem.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "values": {
+          "description": "The values, unmarked first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Gram"
+          }
+        }
+      },
+      "required": [
+        "category",
+        "host",
+        "values",
+        "expression",
+        "rank"
+      ]
+    },
+    "Cell": {
+      "description": "One cell of a paradigm.",
+      "type": "object",
+      "properties": {
+        "grams": {
+          "description": "The value of every category of the host.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Gram"
+          }
+        },
+        "morphemes": {
+          "description": "The underlying morphs in order, with glosses.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Morpheme"
+          }
+        },
+        "words": {
+          "description": "The surface words (more than one when particles are used).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Word"
+          }
+        }
+      },
+      "required": [
+        "grams",
+        "words",
+        "morphemes"
+      ]
+    },
+    "CodaClass": {
+      "description": "Which consonants may close a syllable.",
+      "type": "string",
+      "enum": [
+        "any",
+        "sonorants",
+        "nasals",
+        "obstruents_and_nasals"
+      ]
+    },
+    "Complexity": {
+      "description": "Syllable complexity class (WALS 12A).",
+      "oneOf": [
+        {
+          "description": "(C)V.",
+          "type": "string",
+          "const": "simple"
+        },
+        {
+          "description": "(C)(C)V(C), with a liquid or glide as second onset consonant.",
+          "type": "string",
+          "const": "moderate"
+        },
+        {
+          "description": "Larger onsets and codas.",
+          "type": "string",
+          "const": "complex"
+        }
+      ]
+    },
+    "ConceptId": {
+      "description": "A concept's identifier, such as `hand` or `you_sg`.",
+      "type": "string"
+    },
+    "ConceptInfo": {
+      "description": "What a concept id means, for the publisher and viewer.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "gloss": {
+          "type": "string"
+        },
+        "pos": {
+          "$ref": "#/$defs/PartOfSpeech"
+        },
+        "swadesh": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "gloss",
+        "pos",
+        "field",
+        "swadesh"
+      ]
+    },
+    "Exponent": {
+      "description": "One exponent: the form expressing a combination of values.",
+      "type": "object",
+      "properties": {
+        "categories": {
+          "description": "The categories it expresses (two or more for a portmanteau).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Category"
+          }
+        },
+        "form": {
+          "description": "Its form; empty for a zero exponent.",
+          "$ref": "#/$defs/Morph"
+        },
+        "grams": {
+          "description": "The values, one per category.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Gram"
+          }
+        },
+        "placement": {
+          "$ref": "#/$defs/Placement"
+        },
+        "rank": {
+          "description": "Order outwards from the stem.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "categories",
+        "grams",
+        "form",
+        "placement",
+        "rank"
+      ]
+    },
+    "Expression": {
+      "description": "How a category is expressed.",
+      "oneOf": [
+        {
+          "description": "Bound affixes on the host.",
+          "type": "string",
+          "const": "affix"
+        },
+        {
+          "description": "Free particles next to the host.",
+          "type": "string",
+          "const": "particle"
+        }
+      ]
+    },
+    "Gram": {
+      "description": "A grammatical value, glossed with its Leipzig abbreviation (`PL`, `ACC`).",
+      "type": "string"
+    },
+    "Grammar": {
+      "description": "A language's grammar.",
+      "type": "object",
+      "properties": {
+        "morphology": {
+          "$ref": "#/$defs/Morphology"
+        },
+        "paradigms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paradigm"
+          }
+        },
+        "syntax": {
+          "$ref": "#/$defs/Syntax"
+        }
+      },
+      "required": [
+        "syntax",
+        "morphology",
+        "paradigms"
+      ]
+    },
+    "Host": {
+      "description": "The word class a category belongs to.",
+      "type": "string",
+      "enum": [
+        "noun",
+        "verb"
+      ]
+    },
+    "Inventory": {
+      "description": "A language's phonemes.",
+      "type": "object",
+      "properties": {
+        "consonants": {
+          "description": "Consonant phonemes, in canonical (feature) order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "vowels": {
+          "description": "Vowel phonemes, in canonical order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        }
+      },
+      "required": [
+        "consonants",
+        "vowels"
+      ]
+    },
+    "Language": {
+      "description": "One language.",
+      "type": "object",
+      "properties": {
+        "grammar": {
+          "$ref": "#/$defs/Grammar"
+        },
+        "lexicon": {
+          "$ref": "#/$defs/Lexicon"
+        },
+        "name": {
+          "description": "The language's name for itself, romanized.",
+          "type": "string"
+        },
+        "orthography": {
+          "$ref": "#/$defs/Orthography"
+        },
+        "phonology": {
+          "$ref": "#/$defs/Phonology"
+        },
+        "renderings": {
+          "description": "Spelling and surface form per lexeme, keyed by lexeme id.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^\\d+$": {
+              "$ref": "#/$defs/Rendering"
+            }
+          }
+        }
+      },
+      "required": [
+        "name",
+        "phonology",
+        "orthography",
+        "lexicon",
+        "renderings",
+        "grammar"
+      ]
+    },
+    "LanguageNode": {
+      "description": "A node of the family tree.",
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LanguageNode"
+          }
+        },
+        "id": {
+          "description": "Stable identifier, such as `proto`.",
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        }
+      },
+      "required": [
+        "id",
+        "language",
+        "children"
+      ]
+    },
+    "Lexeme": {
+      "description": "One word of the lexicon.",
+      "type": "object",
+      "properties": {
+        "concepts": {
+          "description": "The concepts it expresses; more than one when it colexifies.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
+        "form": {
+          "description": "The citation (underlying) form.",
+          "$ref": "#/$defs/Word"
+        },
+        "id": {
+          "$ref": "#/$defs/LexemeId"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "pos": {
+          "$ref": "#/$defs/PartOfSpeech"
+        }
+      },
+      "required": [
+        "id",
+        "concepts",
+        "pos",
+        "form",
+        "origin"
+      ]
+    },
+    "LexemeId": {
+      "description": "A lexeme's identifier, unique within a language family.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "Lexicon": {
+      "description": "A language's lexicon.",
+      "type": "object",
+      "properties": {
+        "colour_stage": {
+          "description": "The Berlin–Kay stage of the colour vocabulary.",
+          "type": "string"
+        },
+        "lexemes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Lexeme"
+          }
+        }
+      },
+      "required": [
+        "lexemes",
+        "colour_stage"
+      ]
+    },
+    "Morph": {
+      "description": "A string of segments in IPA with no syllable marks; empty for a zero morph.",
+      "type": "string"
+    },
+    "MorphType": {
+      "description": "Morphological type.",
+      "type": "string",
+      "enum": [
+        "isolating",
+        "agglutinating",
+        "fusional"
+      ]
+    },
+    "Morpheme": {
+      "description": "One morph in an inflected form, with its gloss.",
+      "type": "object",
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/Morph"
+        },
+        "gloss": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "form",
+        "gloss"
+      ]
+    },
+    "Morphology": {
+      "description": "The morphology of a language.",
+      "type": "object",
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CategorySystem"
+          }
+        },
+        "exponents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Exponent"
+          }
+        },
+        "kind": {
+          "$ref": "#/$defs/MorphType"
+        },
+        "suffixing": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "suffixing",
+        "categories",
+        "exponents"
+      ]
+    },
+    "Origin": {
+      "description": "Where a lexeme comes from.",
+      "oneOf": [
+        {
+          "description": "A root of the proto-language, with no further etymology.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "proto_root"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "Orthography": {
+      "description": "A language's romanization: the spelling of each phoneme, and the tone\nconvention.",
+      "type": "object",
+      "properties": {
+        "spellings": {
+          "description": "Phoneme (IPA) to spelling.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "tone_marks": {
+          "$ref": "#/$defs/ToneMarks"
+        }
+      },
+      "required": [
+        "spellings",
+        "tone_marks"
+      ]
+    },
+    "Paradigm": {
+      "description": "A sample inflectional paradigm.",
+      "type": "object",
+      "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Cell"
+          }
+        },
+        "host": {
+          "$ref": "#/$defs/Host"
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        }
+      },
+      "required": [
+        "lexeme",
+        "host",
+        "cells"
+      ]
+    },
+    "PartOfSpeech": {
+      "description": "Part of speech.",
+      "type": "string",
+      "enum": [
+        "noun",
+        "verb",
+        "adjective",
+        "pronoun",
+        "numeral",
+        "adverb",
+        "adposition",
+        "conjunction",
+        "particle",
+        "determiner",
+        "question"
+      ]
+    },
+    "Phonology": {
+      "description": "A language's sound system.",
+      "type": "object",
+      "properties": {
+        "allophony": {
+          "description": "Ordered rules from phonemic to surface forms.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AllophonicRule"
+          }
+        },
+        "inventory": {
+          "$ref": "#/$defs/Inventory"
+        },
+        "phonotactics": {
+          "$ref": "#/$defs/Phonotactics"
+        },
+        "prosody": {
+          "$ref": "#/$defs/Prosody"
+        }
+      },
+      "required": [
+        "inventory",
+        "phonotactics",
+        "prosody",
+        "allophony"
+      ]
+    },
+    "Phonotactics": {
+      "description": "A language's syllable structure constraints.",
+      "type": "object",
+      "properties": {
+        "coda_class": {
+          "$ref": "#/$defs/CodaClass"
+        },
+        "codas": {
+          "description": "Permitted codas of one or more consonants.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Segment"
+            }
+          }
+        },
+        "complexity": {
+          "$ref": "#/$defs/Complexity"
+        },
+        "epenthetic_vowel": {
+          "description": "The vowel inserted to break up illegal clusters.",
+          "$ref": "#/$defs/Segment"
+        },
+        "hiatus": {
+          "description": "Vowels may stand next to each other across a syllable boundary.",
+          "type": "boolean"
+        },
+        "max_coda": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "max_onset": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "min_onset_rise": {
+          "description": "Minimum sonority rise between adjacent onset consonants.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "onset_clusters": {
+          "description": "Permitted onsets of two or more consonants (any single consonant is a\npermitted onset).",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Segment"
+            }
+          }
+        },
+        "onset_filler": {
+          "description": "The consonant inserted before a vowel that lacks a required onset.",
+          "$ref": "#/$defs/Segment"
+        },
+        "onset_required": {
+          "description": "Every syllable needs an onset.",
+          "type": "boolean"
+        },
+        "s_clusters": {
+          "description": "Sibilant + voiceless stop onsets are allowed despite falling sonority.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "complexity",
+        "onset_required",
+        "max_onset",
+        "max_coda",
+        "coda_class",
+        "min_onset_rise",
+        "s_clusters",
+        "hiatus",
+        "onset_clusters",
+        "codas",
+        "epenthetic_vowel",
+        "onset_filler"
+      ]
+    },
+    "Placement": {
+      "description": "Where an exponent attaches.",
+      "type": "string",
+      "enum": [
+        "prefix",
+        "suffix",
+        "particle_before",
+        "particle_after"
+      ]
+    },
+    "PolarQuestion": {
+      "description": "How polar (yes/no) questions are formed.",
+      "type": "string",
+      "enum": [
+        "particle",
+        "verb_morphology",
+        "intonation",
+        "word_order"
+      ]
+    },
+    "Prosody": {
+      "description": "A language's suprasegmental system.",
+      "type": "object",
+      "properties": {
+        "stress": {
+          "description": "Where stress falls, if the language has stress.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StressRule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tone_system": {
+          "$ref": "#/$defs/ToneSystem"
+        },
+        "tones": {
+          "description": "The contrastive tones, empty if the language is not tonal.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Tone"
+          }
+        }
+      },
+      "required": [
+        "tone_system",
+        "tones"
+      ]
+    },
+    "Rendering": {
+      "description": "Forms of one lexeme that the publisher needs ready-made.",
+      "type": "object",
+      "properties": {
+        "spelling": {
+          "description": "The romanized spelling of the citation form.",
+          "type": "string"
+        },
+        "surface": {
+          "description": "The surface (phonetic) form, when allophony changes it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Word"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "spelling"
+      ]
+    },
+    "Rule": {
+      "description": "A rewrite rule in the notation `A > B / X _ Y`; see engine/src/phonology/rule.rs.",
+      "type": "string"
+    },
+    "Seed": {
+      "description": "The master seed of a family.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "Segment": {
+      "description": "One segment in IPA: base letter(s), then one of ʼ ʰ ʱ, then ʷ or ʲ, then ː (consonants); base, then a combining tilde, then ː (vowels).",
+      "type": "string"
+    },
+    "StressRule": {
+      "description": "Where stress falls.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "initial",
+            "second",
+            "penultimate",
+            "final",
+            "antepenultimate"
+          ]
+        },
+        {
+          "description": "Latin-type: the penult if heavy, else the antepenult (Hayes 1995).",
+          "type": "string",
+          "const": "weight_sensitive"
+        },
+        {
+          "description": "Not predictable: marked in each word.",
+          "type": "string",
+          "const": "lexical"
+        }
+      ]
+    },
+    "Syntax": {
+      "description": "Word-order and clause-structure parameters.",
+      "type": "object",
+      "properties": {
+        "adjective_first": {
+          "type": "boolean"
+        },
+        "alignment": {
+          "$ref": "#/$defs/Alignment"
+        },
+        "genitive_first": {
+          "type": "boolean"
+        },
+        "negation_before_verb": {
+          "type": "boolean"
+        },
+        "order": {
+          "$ref": "#/$defs/BasicOrder"
+        },
+        "polar_question": {
+          "$ref": "#/$defs/PolarQuestion"
+        },
+        "postpositions": {
+          "type": "boolean"
+        },
+        "pro_drop": {
+          "type": "boolean"
+        },
+        "question_particle_final": {
+          "description": "Where a question particle goes, if questions use one.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "relative_first": {
+          "type": "boolean"
+        },
+        "wh_initial": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "order",
+        "postpositions",
+        "genitive_first",
+        "adjective_first",
+        "relative_first",
+        "alignment",
+        "pro_drop",
+        "polar_question",
+        "wh_initial",
+        "negation_before_verb"
+      ]
+    },
+    "Tone": {
+      "description": "A syllable tone. Level tones and the two simple contours cover most\ntonal systems at the level of detail a grammar sketch needs.",
+      "type": "string",
+      "enum": [
+        "high",
+        "mid",
+        "low",
+        "rising",
+        "falling"
+      ]
+    },
+    "ToneMarks": {
+      "description": "Whether tone is written.",
+      "type": "string",
+      "enum": [
+        "accents",
+        "none"
+      ]
+    },
+    "ToneSystem": {
+      "description": "A tone system type.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "none"
+          ]
+        },
+        {
+          "description": "High and low.",
+          "type": "string",
+          "const": "two_level"
+        },
+        {
+          "description": "High, mid and low.",
+          "type": "string",
+          "const": "three_level"
+        },
+        {
+          "description": "Three levels plus rising and falling contours.",
+          "type": "string",
+          "const": "contour"
+        }
+      ]
+    },
+    "Word": {
+      "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ', each syllable's tone (if any) in Chao tone letters after it.",
+      "type": "string"
+    }
+  }
+}

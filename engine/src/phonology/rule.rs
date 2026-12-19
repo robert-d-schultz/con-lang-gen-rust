@@ -1,0 +1,1108 @@
+//! Phonological rewrite rules, `A > B / X _ Y`.
+//!
+//! One rule type serves both synchronic allophony and diachronic sound laws.
+//! `A` is a natural class, a literal segment, or `Ø` (insertion); `B` is a
+//! feature edit, a literal segment, or `Ø` (deletion); `X` and `Y` are
+//! sequences of classes, literals and the word boundary `#`.
+//!
+//! Notation, as it appears in `data/` catalogues and in the record:
+//!
+//! ```text
+//! [-sonorant -voice] > [+voice] / V _ V      intervocalic voicing
+//! [+nasal] > [place=@next] / _ C             nasal place assimilation
+//! k > t͡ʃ / _ [+front +syllabic]              velar palatalization
+//! V > Ø / _ #                                apocope
+//! Ø > ə / C _ C                              epenthesis
+//! ```
+//!
+//! Inside brackets: `±feature` for the binary features in [`Binary`],
+//! `place=…`, `manner=…`, `phonation=…`, `airstream=…`, `secondary=…`,
+//! `height=…`, `backness=…`; in an edit also `raise`, `lower`, `advance`,
+//! `retract`, and `attribute=@next` / `attribute=@prev` to copy a feature
+//! from a neighbour (assimilation). `C` and `V` abbreviate `[-syllabic]` and
+//! `[+syllabic]`.
+//!
+//! Rules apply simultaneously: every environment is checked against the
+//! input, then all changes are made at once. A feature edit that would yield
+//! a segment the engine does not model leaves that segment unchanged, so
+//! application is total.
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+use super::ipa;
+use super::segment::{
+    Airstream, Backness, Binary, Consonant, Height, Manner, Phonation, Place, Secondary, Segment,
+    Vowel,
+};
+
+/// One feature condition (in a class) or assignment (in an edit).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum FeatureSpec {
+    Binary(Binary, bool),
+    Place(Place),
+    Manner(Manner),
+    Phonation(Phonation),
+    Airstream(Airstream),
+    Secondary(Secondary),
+    Height(Height),
+    Backness(Backness),
+}
+
+/// A natural class: the segments matching every spec. Empty matches all.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub struct NaturalClass(pub Vec<FeatureSpec>);
+
+/// What a rule's target or environment position matches.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Pattern {
+    Class(NaturalClass),
+    Segment(Segment),
+}
+
+/// One position of an environment.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum EnvItem {
+    /// `#`: the edge of the word.
+    Boundary,
+    Pattern(Pattern),
+}
+
+/// Which neighbour an assimilation copies from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Side {
+    Prev,
+    Next,
+}
+
+/// A feature a segment can copy from its neighbour.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Attribute {
+    Place,
+    Voice,
+    Round,
+    Nasal,
+    Backness,
+    Height,
+}
+
+impl Attribute {
+    const ALL: [Self; 6] = [
+        Self::Place,
+        Self::Voice,
+        Self::Round,
+        Self::Nasal,
+        Self::Backness,
+        Self::Height,
+    ];
+
+    const fn name(self) -> &'static str {
+        match self {
+            Self::Place => "place",
+            Self::Voice => "voice",
+            Self::Round => "round",
+            Self::Nasal => "nasal",
+            Self::Backness => "backness",
+            Self::Height => "height",
+        }
+    }
+}
+
+/// One edit to a segment's features.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Edit {
+    Set(FeatureSpec),
+    /// Vowel one height step closer.
+    Raise,
+    /// Vowel one height step more open.
+    Lower,
+    /// Vowel one step towards the front.
+    Advance,
+    /// Vowel one step towards the back.
+    Retract,
+    Copy(Attribute, Side),
+}
+
+/// The left-hand side of a rule.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Target {
+    /// `Ø`: insertion between segments.
+    Nothing,
+    Pattern(Pattern),
+}
+
+/// The right-hand side of a rule.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Output {
+    /// `Ø`: deletion.
+    Nothing,
+    Edits(Vec<Edit>),
+    Segment(Segment),
+}
+
+/// A rewrite rule `target > output / left _ right`.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Rule {
+    pub target: Target,
+    pub output: Output,
+    pub left: Vec<EnvItem>,
+    pub right: Vec<EnvItem>,
+}
+
+/// A rule string the engine cannot read.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum RuleError {
+    #[error("rule {0:?} must look like `A > B` or `A > B / X _ Y`")]
+    Shape(String),
+    #[error("unknown feature {0:?}")]
+    Feature(String),
+    #[error("unknown value {value:?} for {attribute}")]
+    Value { attribute: String, value: String },
+    #[error("{0:?} is not a segment, class or boundary")]
+    Item(String),
+    #[error("insertion (Ø > …) needs a literal segment as output")]
+    Insertion,
+    #[error("feature {0} cannot be assigned by an edit")]
+    NotAssignable(String),
+}
+
+// ---------------------------------------------------------------- matching
+
+impl FeatureSpec {
+    /// Whether `seg` has this feature value.
+    #[must_use]
+    pub fn matches(self, seg: Segment) -> bool {
+        match (self, seg) {
+            (Self::Binary(f, v), s) => s.binary(f) == v,
+            (Self::Place(p), Segment::Consonant(c)) => c.place == p,
+            (Self::Manner(m), Segment::Consonant(c)) => c.manner == m,
+            (Self::Phonation(p), Segment::Consonant(c)) => c.phonation == p,
+            (Self::Airstream(a), Segment::Consonant(c)) => c.airstream == a,
+            (Self::Secondary(x), Segment::Consonant(c)) => c.secondary == x,
+            (Self::Height(h), Segment::Vowel(v)) => v.height == h,
+            (Self::Backness(b), Segment::Vowel(v)) => v.backness == b,
+            _ => false,
+        }
+    }
+}
+
+impl NaturalClass {
+    /// `[-syllabic]`.
+    #[must_use]
+    pub fn consonant() -> Self {
+        Self(vec![FeatureSpec::Binary(Binary::Syllabic, false)])
+    }
+
+    /// `[+syllabic]`.
+    #[must_use]
+    pub fn vowel() -> Self {
+        Self(vec![FeatureSpec::Binary(Binary::Syllabic, true)])
+    }
+
+    /// Whether `seg` matches every spec.
+    #[must_use]
+    pub fn matches(&self, seg: Segment) -> bool {
+        self.0.iter().all(|s| s.matches(seg))
+    }
+}
+
+impl Pattern {
+    /// Whether `seg` matches.
+    #[must_use]
+    pub fn matches(&self, seg: Segment) -> bool {
+        match self {
+            Self::Class(c) => c.matches(seg),
+            Self::Segment(s) => *s == seg,
+        }
+    }
+}
+
+/// Matches `items` leftwards, ending just before index `end` (exclusive).
+fn match_left(items: &[EnvItem], segs: &[Segment], end: usize) -> bool {
+    let mut pos = end; // number of segments still available to the left
+    for item in items.iter().rev() {
+        match item {
+            EnvItem::Boundary => {
+                if pos != 0 {
+                    return false;
+                }
+            }
+            EnvItem::Pattern(p) => {
+                if pos == 0 || !p.matches(segs[pos - 1]) {
+                    return false;
+                }
+                pos -= 1;
+            }
+        }
+    }
+    true
+}
+
+/// Matches `items` rightwards, starting at index `start`.
+fn match_right(items: &[EnvItem], segs: &[Segment], start: usize) -> bool {
+    let mut pos = start;
+    for item in items {
+        match item {
+            EnvItem::Boundary => {
+                if pos != segs.len() {
+                    return false;
+                }
+            }
+            EnvItem::Pattern(p) => {
+                if pos >= segs.len() || !p.matches(segs[pos]) {
+                    return false;
+                }
+                pos += 1;
+            }
+        }
+    }
+    true
+}
+
+// ---------------------------------------------------------------- editing
+
+fn valid(seg: Segment) -> Option<Segment> {
+    seg.is_valid().then_some(seg)
+}
+
+/// Assigns one feature value, or `None` if the result is not a segment the
+/// engine models.
+#[must_use]
+pub fn assign(seg: Segment, spec: FeatureSpec) -> Option<Segment> {
+    match seg {
+        Segment::Vowel(v) => assign_vowel(v, spec).and_then(|v| valid(Segment::Vowel(v))),
+        Segment::Consonant(c) => {
+            assign_consonant(c, spec).and_then(|c| valid(Segment::Consonant(c)))
+        }
+    }
+}
+
+fn assign_vowel(mut v: Vowel, spec: FeatureSpec) -> Option<Vowel> {
+    use FeatureSpec as F;
+    match spec {
+        F::Height(h) => v.height = h,
+        F::Backness(b) => v.backness = b,
+        F::Binary(Binary::Round | Binary::Labial, r) => v.rounded = r,
+        F::Binary(Binary::Nasal, n) => v.nasal = n,
+        F::Binary(Binary::Long, l) => v.long = l,
+        F::Binary(Binary::High, true) => v.height = Height::Close,
+        F::Binary(Binary::High, false) => {
+            if v.height <= Height::NearClose {
+                v.height = Height::CloseMid;
+            }
+        }
+        F::Binary(Binary::Low, true) => v.height = Height::Open,
+        F::Binary(Binary::Low, false) => {
+            if v.height >= Height::NearOpen {
+                v.height = Height::OpenMid;
+            }
+        }
+        F::Binary(Binary::Front, true) => v.backness = Backness::Front,
+        F::Binary(Binary::Front, false) => {
+            if v.backness == Backness::Front {
+                v.backness = Backness::Central;
+            }
+        }
+        F::Binary(Binary::Back, true) => v.backness = Backness::Back,
+        F::Binary(Binary::Back, false) => {
+            if v.backness == Backness::Back {
+                v.backness = Backness::Central;
+            }
+        }
+        _ => return None,
+    }
+    Some(v)
+}
+
+fn assign_consonant(mut c: Consonant, spec: FeatureSpec) -> Option<Consonant> {
+    use FeatureSpec as F;
+    use Manner as M;
+    use Phonation as P;
+    match spec {
+        F::Place(p) => c.place = p,
+        F::Manner(m) => {
+            c.manner = m;
+            if !m.is_obstruent() {
+                c.phonation = P::Voiced;
+                c.airstream = Airstream::Pulmonic;
+            }
+            if c.lateral && matches!(m, M::Stop | M::Nasal | M::Trill) {
+                c.lateral = false;
+            }
+        }
+        F::Phonation(p) => c.phonation = p,
+        F::Airstream(a) => c.airstream = a,
+        F::Secondary(s) => c.secondary = s,
+        F::Binary(f, value) => assign_consonant_binary(&mut c, f, value)?,
+        F::Height(_) | F::Backness(_) => return None,
+    }
+    Some(c)
+}
+
+fn assign_consonant_binary(c: &mut Consonant, f: Binary, value: bool) -> Option<()> {
+    use Manner as M;
+    use Phonation as P;
+    match (f, value) {
+        (Binary::Voice, true) => {
+            if c.airstream == Airstream::Ejective {
+                return None;
+            }
+            c.phonation = match c.phonation {
+                P::Voiceless | P::Voiced => P::Voiced,
+                P::Aspirated | P::Breathy => P::Breathy,
+            };
+        }
+        (Binary::Voice, false) => {
+            if c.airstream == Airstream::Implosive || !c.manner.is_obstruent() {
+                return None;
+            }
+            c.phonation = match c.phonation {
+                P::Voiceless | P::Voiced => P::Voiceless,
+                P::Aspirated | P::Breathy => P::Aspirated,
+            };
+        }
+        (Binary::SpreadGlottis, true) => {
+            c.phonation = if c.phonation.is_voiced() {
+                P::Breathy
+            } else {
+                P::Aspirated
+            };
+        }
+        (Binary::SpreadGlottis, false) => {
+            c.phonation = if c.phonation.is_voiced() {
+                P::Voiced
+            } else {
+                P::Voiceless
+            };
+        }
+        (Binary::ConstrictedGlottis, true) => {
+            c.airstream = if c.phonation.is_voiced() {
+                Airstream::Implosive
+            } else {
+                Airstream::Ejective
+            };
+        }
+        (Binary::ConstrictedGlottis, false) => c.airstream = Airstream::Pulmonic,
+        // Spirantizing a coronal stop gives the non-sibilant /θ ð/ (Spanish
+        // [naða], Hebrew begadkefat); sibilants come from assibilation, which
+        // is [+delrel]. Affricates keep their place: /t͡s/ > /s/.
+        (Binary::Continuant, true) => match c.manner {
+            M::Stop => {
+                c.manner = M::Fricative;
+                if matches!(c.place, Place::Alveolar | Place::Dental) {
+                    c.place = Place::Dental;
+                }
+            }
+            M::Affricate => c.manner = M::Fricative,
+            _ => return None,
+        },
+        // Stopping of /θ ð/ gives plain /t d/, the usual merger.
+        (Binary::Continuant, false) => match c.manner {
+            M::Fricative | M::Affricate => {
+                if c.manner == M::Fricative && c.place == Place::Dental {
+                    c.place = Place::Alveolar;
+                }
+                c.manner = M::Stop;
+            }
+            _ => return None,
+        },
+        (Binary::DelayedRelease, true) => match c.manner {
+            M::Stop | M::Fricative => c.manner = M::Affricate,
+            _ => return None,
+        },
+        (Binary::DelayedRelease, false) => match c.manner {
+            M::Affricate => c.manner = M::Stop,
+            _ => return None,
+        },
+        (Binary::Sonorant, true) => match c.manner {
+            M::Fricative => {
+                c.manner = M::Approximant;
+                c.phonation = P::Voiced;
+            }
+            _ => return None,
+        },
+        (Binary::Sonorant, false) => match c.manner {
+            M::Approximant => c.manner = M::Fricative,
+            M::Nasal => c.manner = M::Stop,
+            _ => return None,
+        },
+        (Binary::Nasal, true) => match c.manner {
+            M::Stop | M::Affricate | M::Fricative => {
+                c.manner = M::Nasal;
+                c.phonation = P::Voiced;
+                c.airstream = Airstream::Pulmonic;
+                c.lateral = false;
+            }
+            _ => return None,
+        },
+        (Binary::Nasal, false) => match c.manner {
+            M::Nasal => c.manner = M::Stop,
+            _ => return None,
+        },
+        (Binary::Lateral, l) => c.lateral = l,
+        (Binary::Labial, true) => {
+            if c.place.articulator() != super::segment::Articulator::Labial {
+                c.place = Place::Bilabial;
+            }
+        }
+        (Binary::Coronal, true) => {
+            if c.place.articulator() != super::segment::Articulator::Coronal {
+                c.place = Place::Alveolar;
+            }
+        }
+        (Binary::Dorsal, true) => {
+            if c.place.articulator() != super::segment::Articulator::Dorsal {
+                c.place = Place::Velar;
+            }
+        }
+        (Binary::Round, true) => c.secondary = Secondary::Labialized,
+        (Binary::Round, false) => {
+            if c.secondary == Secondary::Labialized {
+                c.secondary = Secondary::None;
+            }
+        }
+        (Binary::High, true) => c.secondary = Secondary::Palatalized,
+        (Binary::High, false) => {
+            if c.secondary == Secondary::Palatalized {
+                c.secondary = Secondary::None;
+            }
+        }
+        (Binary::Front, true) => match c.place {
+            Place::Velar => c.place = Place::Palatal,
+            _ => return None,
+        },
+        (Binary::Back, true) => match c.place {
+            Place::Palatal => c.place = Place::Velar,
+            Place::Velar => c.place = Place::Uvular,
+            _ => return None,
+        },
+        (Binary::Long, l) => c.long = l,
+        _ => return None,
+    }
+    Some(())
+}
+
+fn step_vowel(seg: Segment, edit: Edit) -> Option<Segment> {
+    let mut v = seg.vowel()?;
+    match edit {
+        Edit::Raise | Edit::Lower => {
+            // Move to the nearest height in that direction that has a vowel
+            // with this backness and rounding, preferring the peripheral
+            // heights: /e/ raises to /i/, not to lax /ɪ/, as in raising
+            // chains. Near-close and near-open are used only when nothing
+            // else exists (so /ɛ/ lowers to /æ/).
+            let rank = v.height.rank();
+            let ranks: Vec<u8> = if edit == Edit::Raise {
+                (0..rank).rev().collect()
+            } else {
+                (rank + 1..=Height::Open.rank()).collect()
+            };
+            let candidates: Vec<Vowel> = ranks
+                .into_iter()
+                .filter_map(Height::from_rank)
+                .map(|height| Vowel { height, ..v })
+                .filter(|c| Segment::Vowel(*c).is_valid())
+                .collect();
+            let peripheral = candidates
+                .iter()
+                .find(|c| !matches!(c.height, Height::NearClose | Height::NearOpen));
+            return peripheral
+                .or_else(|| candidates.first())
+                .map(|c| Segment::Vowel(*c));
+        }
+        Edit::Advance => {
+            v.backness = match v.backness {
+                Backness::Back => Backness::Central,
+                Backness::Central | Backness::Front => Backness::Front,
+            };
+        }
+        Edit::Retract => {
+            v.backness = match v.backness {
+                Backness::Front => Backness::Central,
+                Backness::Central | Backness::Back => Backness::Back,
+            };
+        }
+        _ => return None,
+    }
+    valid(Segment::Vowel(v))
+}
+
+fn copy_attribute(seg: Segment, attribute: Attribute, from: Segment) -> Option<Segment> {
+    use FeatureSpec as F;
+    let spec = match (attribute, from) {
+        (Attribute::Place, Segment::Consonant(n)) => F::Place(n.place),
+        (Attribute::Voice, n) => F::Binary(Binary::Voice, n.binary(Binary::Voice)),
+        (Attribute::Round, n) => F::Binary(Binary::Round, n.binary(Binary::Round)),
+        (Attribute::Nasal, n) => F::Binary(Binary::Nasal, n.binary(Binary::Nasal)),
+        (Attribute::Backness, Segment::Vowel(n)) => F::Backness(n.backness),
+        (Attribute::Height, Segment::Vowel(n)) => F::Height(n.height),
+        _ => return None,
+    };
+    if spec.matches(seg) {
+        return Some(seg);
+    }
+    assign(seg, spec)
+}
+
+/// Applies a sequence of edits; `None` if any edit fails.
+fn apply_edits(
+    seg: Segment,
+    edits: &[Edit],
+    prev: Option<Segment>,
+    next: Option<Segment>,
+) -> Option<Segment> {
+    let mut out = seg;
+    for &edit in edits {
+        out = match edit {
+            Edit::Set(spec) => {
+                if spec.matches(out) {
+                    out
+                } else {
+                    assign(out, spec)?
+                }
+            }
+            Edit::Raise | Edit::Lower | Edit::Advance | Edit::Retract => step_vowel(out, edit)?,
+            Edit::Copy(attribute, side) => {
+                let neighbour = match side {
+                    Side::Prev => prev,
+                    Side::Next => next,
+                }?;
+                copy_attribute(out, attribute, neighbour)?
+            }
+        };
+    }
+    Some(out)
+}
+
+// ---------------------------------------------------------------- applying
+
+impl Rule {
+    /// Applies the rule simultaneously to a segment string.
+    #[must_use]
+    pub fn apply(&self, segs: &[Segment]) -> Vec<Segment> {
+        match &self.target {
+            Target::Nothing => {
+                let Output::Segment(insert) = self.output else {
+                    return segs.to_vec();
+                };
+                let mut out = Vec::with_capacity(segs.len() + 1);
+                for gap in 0..=segs.len() {
+                    if match_left(&self.left, segs, gap) && match_right(&self.right, segs, gap) {
+                        out.push(insert);
+                    }
+                    if let Some(&s) = segs.get(gap) {
+                        out.push(s);
+                    }
+                }
+                out
+            }
+            Target::Pattern(pattern) => {
+                let mut out = Vec::with_capacity(segs.len());
+                for (i, &seg) in segs.iter().enumerate() {
+                    let fires = pattern.matches(seg)
+                        && match_left(&self.left, segs, i)
+                        && match_right(&self.right, segs, i + 1);
+                    if !fires {
+                        out.push(seg);
+                        continue;
+                    }
+                    match &self.output {
+                        Output::Nothing => {}
+                        Output::Segment(s) => out.push(*s),
+                        Output::Edits(edits) => {
+                            let prev = i.checked_sub(1).and_then(|j| segs.get(j)).copied();
+                            let next = segs.get(i + 1).copied();
+                            out.push(apply_edits(seg, edits, prev, next).unwrap_or(seg));
+                        }
+                    }
+                }
+                out
+            }
+        }
+    }
+
+    /// What the rule would turn `seg` into in some environment, ignoring the
+    /// environment (and ignoring assimilations, which need a neighbour).
+    /// `None` if the rule never changes `seg`.
+    #[must_use]
+    pub fn context_free_effect(&self, seg: Segment) -> Option<Option<Segment>> {
+        let Target::Pattern(pattern) = &self.target else {
+            return None;
+        };
+        if !pattern.matches(seg) {
+            return None;
+        }
+        match &self.output {
+            Output::Nothing => Some(None),
+            Output::Segment(s) => (*s != seg).then_some(Some(*s)),
+            Output::Edits(edits) => {
+                let plain: Vec<Edit> = edits
+                    .iter()
+                    .copied()
+                    .filter(|e| !matches!(e, Edit::Copy(..)))
+                    .collect();
+                let out = apply_edits(seg, &plain, None, None)?;
+                (out != seg).then_some(Some(out))
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- notation
+
+const NULL_SIGNS: [&str; 2] = ["Ø", "∅"];
+
+fn enum_name<T: Serialize>(value: T) -> String {
+    serde_json::to_value(value)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+fn parse_enum<T: for<'de> Deserialize<'de>>(attribute: &str, value: &str) -> Result<T, RuleError> {
+    serde_json::from_value(serde_json::Value::String(value.to_owned())).map_err(|_| {
+        RuleError::Value {
+            attribute: attribute.to_owned(),
+            value: value.to_owned(),
+        }
+    })
+}
+
+impl std::fmt::Display for FeatureSpec {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match *self {
+            Self::Binary(b, v) => write!(f, "{}{}", if v { '+' } else { '-' }, b.name()),
+            Self::Place(x) => write!(f, "place={}", enum_name(x)),
+            Self::Manner(x) => write!(f, "manner={}", enum_name(x)),
+            Self::Phonation(x) => write!(f, "phonation={}", enum_name(x)),
+            Self::Airstream(x) => write!(f, "airstream={}", enum_name(x)),
+            Self::Secondary(x) => write!(f, "secondary={}", enum_name(x)),
+            Self::Height(x) => write!(f, "height={}", enum_name(x)),
+            Self::Backness(x) => write!(f, "backness={}", enum_name(x)),
+        }
+    }
+}
+
+fn parse_spec(token: &str) -> Result<FeatureSpec, RuleError> {
+    if let Some(name) = token.strip_prefix('+').or_else(|| token.strip_prefix('-')) {
+        let value = token.starts_with('+');
+        let feature =
+            Binary::from_name(name).ok_or_else(|| RuleError::Feature(token.to_owned()))?;
+        return Ok(FeatureSpec::Binary(feature, value));
+    }
+    let Some((attribute, value)) = token.split_once('=') else {
+        return Err(RuleError::Feature(token.to_owned()));
+    };
+    Ok(match attribute {
+        "place" => FeatureSpec::Place(parse_enum(attribute, value)?),
+        "manner" => FeatureSpec::Manner(parse_enum(attribute, value)?),
+        "phonation" => FeatureSpec::Phonation(parse_enum(attribute, value)?),
+        "airstream" => FeatureSpec::Airstream(parse_enum(attribute, value)?),
+        "secondary" => FeatureSpec::Secondary(parse_enum(attribute, value)?),
+        "height" => FeatureSpec::Height(parse_enum(attribute, value)?),
+        "backness" => FeatureSpec::Backness(parse_enum(attribute, value)?),
+        _ => return Err(RuleError::Feature(token.to_owned())),
+    })
+}
+
+impl std::fmt::Display for NaturalClass {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if *self == Self::consonant() {
+            return f.write_str("C");
+        }
+        if *self == Self::vowel() {
+            return f.write_str("V");
+        }
+        f.write_str("[")?;
+        for (i, spec) in self.0.iter().enumerate() {
+            if i > 0 {
+                f.write_str(" ")?;
+            }
+            write!(f, "{spec}")?;
+        }
+        f.write_str("]")
+    }
+}
+
+impl std::fmt::Display for Pattern {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Class(c) => write!(f, "{c}"),
+            Self::Segment(s) => write!(f, "{s}"),
+        }
+    }
+}
+
+impl std::fmt::Display for EnvItem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Boundary => f.write_str("#"),
+            Self::Pattern(p) => write!(f, "{p}"),
+        }
+    }
+}
+
+impl std::fmt::Display for Edit {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Set(spec) => write!(f, "{spec}"),
+            Self::Raise => f.write_str("raise"),
+            Self::Lower => f.write_str("lower"),
+            Self::Advance => f.write_str("advance"),
+            Self::Retract => f.write_str("retract"),
+            Self::Copy(a, side) => write!(
+                f,
+                "{}=@{}",
+                a.name(),
+                match side {
+                    Side::Prev => "prev",
+                    Side::Next => "next",
+                }
+            ),
+        }
+    }
+}
+
+impl std::fmt::Display for Rule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self.target {
+            Target::Nothing => f.write_str("Ø")?,
+            Target::Pattern(p) => write!(f, "{p}")?,
+        }
+        f.write_str(" > ")?;
+        match &self.output {
+            Output::Nothing => f.write_str("Ø")?,
+            Output::Segment(s) => write!(f, "{s}")?,
+            Output::Edits(edits) => {
+                f.write_str("[")?;
+                for (i, e) in edits.iter().enumerate() {
+                    if i > 0 {
+                        f.write_str(" ")?;
+                    }
+                    write!(f, "{e}")?;
+                }
+                f.write_str("]")?;
+            }
+        }
+        if self.left.is_empty() && self.right.is_empty() {
+            return Ok(());
+        }
+        f.write_str(" /")?;
+        for item in &self.left {
+            write!(f, " {item}")?;
+        }
+        f.write_str(" _")?;
+        for item in &self.right {
+            write!(f, " {item}")?;
+        }
+        Ok(())
+    }
+}
+
+/// Splits on whitespace, keeping bracketed groups whole.
+fn tokens(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut current = String::new();
+    let mut depth = 0u32;
+    for c in s.chars() {
+        match c {
+            '[' => {
+                depth += 1;
+                current.push(c);
+            }
+            ']' => {
+                depth = depth.saturating_sub(1);
+                current.push(c);
+            }
+            c if c.is_whitespace() && depth == 0 => {
+                if !current.is_empty() {
+                    out.push(std::mem::take(&mut current));
+                }
+            }
+            c => current.push(c),
+        }
+    }
+    if !current.is_empty() {
+        out.push(current);
+    }
+    out
+}
+
+fn bracket_body(token: &str) -> Option<&str> {
+    token.strip_prefix('[')?.strip_suffix(']')
+}
+
+fn parse_pattern(token: &str) -> Result<Pattern, RuleError> {
+    match token {
+        "C" => return Ok(Pattern::Class(NaturalClass::consonant())),
+        "V" => return Ok(Pattern::Class(NaturalClass::vowel())),
+        _ => {}
+    }
+    if let Some(body) = bracket_body(token) {
+        let specs = body
+            .split_whitespace()
+            .map(parse_spec)
+            .collect::<Result<Vec<_>, _>>()?;
+        return Ok(Pattern::Class(NaturalClass(specs)));
+    }
+    ipa::parse_segment(token)
+        .map(Pattern::Segment)
+        .map_err(|_| RuleError::Item(token.to_owned()))
+}
+
+fn parse_env(tokens: &[String]) -> Result<Vec<EnvItem>, RuleError> {
+    tokens
+        .iter()
+        .map(|t| {
+            if t == "#" {
+                Ok(EnvItem::Boundary)
+            } else {
+                parse_pattern(t).map(EnvItem::Pattern)
+            }
+        })
+        .collect()
+}
+
+fn parse_edit(token: &str) -> Result<Edit, RuleError> {
+    match token {
+        "raise" => return Ok(Edit::Raise),
+        "lower" => return Ok(Edit::Lower),
+        "advance" => return Ok(Edit::Advance),
+        "retract" => return Ok(Edit::Retract),
+        _ => {}
+    }
+    if let Some((name, side)) = token.split_once("=@") {
+        let attribute = Attribute::ALL
+            .into_iter()
+            .find(|a| a.name() == name)
+            .ok_or_else(|| RuleError::Feature(token.to_owned()))?;
+        let side = match side {
+            "prev" => Side::Prev,
+            "next" => Side::Next,
+            _ => return Err(RuleError::Feature(token.to_owned())),
+        };
+        return Ok(Edit::Copy(attribute, side));
+    }
+    let spec = parse_spec(token)?;
+    if let FeatureSpec::Binary(b @ (Binary::Syllabic | Binary::Consonantal | Binary::Strident), _) =
+        spec
+    {
+        return Err(RuleError::NotAssignable(b.name().to_owned()));
+    }
+    Ok(Edit::Set(spec))
+}
+
+impl std::str::FromStr for Rule {
+    type Err = RuleError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let (change, env) = match s.split_once(" / ") {
+            Some((c, e)) => (c, Some(e)),
+            None => (s, None),
+        };
+        let (lhs, rhs) = change
+            .split_once('>')
+            .ok_or_else(|| RuleError::Shape(s.to_owned()))?;
+        let (lhs, rhs) = (lhs.trim(), rhs.trim());
+
+        let target = if NULL_SIGNS.contains(&lhs) {
+            Target::Nothing
+        } else {
+            Target::Pattern(parse_pattern(lhs)?)
+        };
+        let output = if NULL_SIGNS.contains(&rhs) {
+            Output::Nothing
+        } else if let Some(body) = bracket_body(rhs) {
+            Output::Edits(
+                body.split_whitespace()
+                    .map(parse_edit)
+                    .collect::<Result<Vec<_>, _>>()?,
+            )
+        } else {
+            Output::Segment(ipa::parse_segment(rhs).map_err(|_| RuleError::Item(rhs.to_owned()))?)
+        };
+        if target == Target::Nothing && !matches!(output, Output::Segment(_)) {
+            return Err(RuleError::Insertion);
+        }
+
+        let (left, right) = match env {
+            None => (Vec::new(), Vec::new()),
+            Some(env) => {
+                let toks = tokens(env);
+                let mut parts = toks.split(|t| t == "_");
+                let (Some(l), Some(r), None) = (parts.next(), parts.next(), parts.next()) else {
+                    return Err(RuleError::Shape(s.to_owned()));
+                };
+                (parse_env(l)?, parse_env(r)?)
+            }
+        };
+        Ok(Self {
+            target,
+            output,
+            left,
+            right,
+        })
+    }
+}
+
+impl std::str::FromStr for Pattern {
+    type Err = RuleError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        parse_pattern(s.trim())
+    }
+}
+
+impl Serialize for Pattern {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for Pattern {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = String::deserialize(d)?;
+        s.parse().map_err(serde::de::Error::custom)
+    }
+}
+
+impl Serialize for Rule {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for Rule {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = String::deserialize(d)?;
+        s.parse().map_err(serde::de::Error::custom)
+    }
+}
+
+impl JsonSchema for Rule {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "Rule".into()
+    }
+    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        schemars::json_schema!({
+            "type": "string",
+            "description": "A rewrite rule in the notation `A > B / X _ Y`; see engine/src/phonology/rule.rs."
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::phonology::ipa::{ALL_SEGMENTS, parse_segments, render_segments};
+    use proptest::prelude::*;
+
+    fn run(rule: &str, word: &str) -> String {
+        let rule: Rule = rule.parse().unwrap_or_else(|e| panic!("{rule}: {e}"));
+        render_segments(&rule.apply(&parse_segments(word).unwrap()))
+    }
+
+    #[test]
+    fn classic_rules_do_what_they_say() {
+        // Intervocalic voicing.
+        assert_eq!(
+            run("[-sonorant -voice] > [+voice] / V _ V", "katapa"),
+            "kadaba"
+        );
+        // Final devoicing.
+        assert_eq!(run("[-sonorant] > [-voice] / _ #", "rad"), "rat");
+        // Velar palatalization.
+        assert_eq!(run("k > t͡ʃ / _ [+front +syllabic]", "kika"), "t͡ʃika");
+        // Spirantization of voiced stops between vowels (as in Spanish).
+        assert_eq!(
+            run(
+                "[-sonorant -continuant +voice] > [+continuant] / V _ V",
+                "abada"
+            ),
+            "aβaða"
+        );
+        // Nasal place assimilation.
+        assert_eq!(run("[+nasal] > [place=@next] / _ C", "anka"), "aŋka");
+        // Apocope.
+        assert_eq!(run("V > Ø / _ #", "kata"), "kat");
+        // Epenthesis.
+        assert_eq!(run("Ø > ə / C _ C", "kta"), "kəta");
+        // Prothesis before s-clusters (as in Spanish escuela).
+        assert_eq!(run("Ø > e / # _ s C", "skola"), "eskola");
+        // Raising.
+        assert_eq!(run("[+syllabic +long] > [raise]", "ɛːka"), "eːka");
+    }
+
+    #[test]
+    fn simultaneous_application_does_not_feed_itself() {
+        // Every vowel raises once, even though the output of one raising
+        // would match the target again.
+        assert_eq!(run("V > [raise]", "aɛeɪ"), "ɜeii");
+    }
+
+    #[test]
+    fn impossible_edits_leave_segments_unchanged() {
+        // There is no voiceless nasal in the model.
+        assert_eq!(run("C > [-voice]", "nata"), "nata");
+    }
+
+    #[test]
+    fn notation_round_trips() {
+        for s in [
+            "[-sonorant -voice] > [+voice] / V _ V",
+            "k > t͡ʃ / _ [+front +syllabic]",
+            "V > Ø / _ #",
+            "Ø > e / # _ s C",
+            "[+nasal] > [place=@next] / _ C",
+            "[place=velar manner=stop] > [+high]",
+            "a > o",
+        ] {
+            let rule: Rule = s.parse().unwrap_or_else(|e| panic!("{s}: {e}"));
+            assert_eq!(rule.to_string(), s);
+        }
+        assert!("a > ".parse::<Rule>().is_err());
+        assert!("Ø > [+voice]".parse::<Rule>().is_err());
+        assert!("[+bogus] > a".parse::<Rule>().is_err());
+        assert!("a > [+syllabic]".parse::<Rule>().is_err());
+    }
+
+    fn arb_word() -> impl Strategy<Value = Vec<Segment>> {
+        let n = ALL_SEGMENTS.len();
+        prop::collection::vec(0..n, 0..8)
+            .prop_map(|ix| ix.into_iter().map(|i| ALL_SEGMENTS[i]).collect())
+    }
+
+    const PROPERTY_RULES: [&str; 6] = [
+        "[-sonorant -voice] > [+voice] / V _ V",
+        "[+nasal] > [place=@next] / _ C",
+        "V > Ø / _ #",
+        "Ø > ə / C _ C",
+        "[+syllabic] > [raise]",
+        "[-sonorant] > [-voice] / _ #",
+    ];
+
+    proptest! {
+        /// Rules are total: they never panic, and every output segment is
+        /// one the engine models.
+        #[test]
+        fn rules_are_total_and_valid(word in arb_word(), r in 0..PROPERTY_RULES.len()) {
+            let rule: Rule = PROPERTY_RULES[r].parse().unwrap();
+            let out = rule.apply(&word);
+            prop_assert!(out.iter().all(|s| s.is_valid()));
+            prop_assert_eq!(rule.apply(&word), out, "deterministic");
+        }
+
+        /// Feature-changing rules whose output cannot match their own target
+        /// again change nothing on a second pass.
+        #[test]
+        fn non_feeding_rules_are_idempotent(word in arb_word()) {
+            let rule: Rule = "[-sonorant] > [-voice] / _ #".parse().unwrap();
+            let once = rule.apply(&word);
+            prop_assert_eq!(rule.apply(&once), once.clone());
+            // Before obstruents only: nasals before nasals can feed each
+            // other (/ɴɴp/ > /ɴmp/ > /mmp/), which the design exempts.
+            let rule: Rule = "[+nasal] > [place=@next] / _ [-sonorant]".parse().unwrap();
+            let once = rule.apply(&word);
+            prop_assert_eq!(rule.apply(&once), once);
+        }
+    }
+}

@@ -1,0 +1,104 @@
+//! The family record: everything the engine decided, as one JSON document.
+//! It is the only contract between the engine and the publisher.
+
+use std::collections::BTreeMap;
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::grammar::Grammar;
+use crate::lexicon::Lexicon;
+use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
+use crate::phonology::allophony::AllophonicRule;
+use crate::phonology::inventory::Inventory;
+use crate::phonology::orthography::Orthography;
+use crate::phonology::phonotactics::Phonotactics;
+use crate::phonology::prosody::Prosody;
+use crate::phonology::word::Word;
+use crate::rng::Seed;
+
+/// A language's sound system.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Phonology {
+    pub inventory: Inventory,
+    pub phonotactics: Phonotactics,
+    pub prosody: Prosody,
+    /// Ordered rules from phonemic to surface forms.
+    pub allophony: Vec<AllophonicRule>,
+}
+
+/// Forms of one lexeme that the publisher needs ready-made.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Rendering {
+    /// The romanized spelling of the citation form.
+    pub spelling: String,
+    /// The surface (phonetic) form, when allophony changes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surface: Option<Word>,
+}
+
+/// One language.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Language {
+    /// The language's name for itself, romanized.
+    pub name: String,
+    pub phonology: Phonology,
+    pub orthography: Orthography,
+    pub lexicon: Lexicon,
+    /// Spelling and surface form per lexeme, keyed by lexeme id.
+    pub renderings: BTreeMap<u32, Rendering>,
+    pub grammar: Grammar,
+}
+
+/// A node of the family tree.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct LanguageNode {
+    /// Stable identifier, such as `proto`.
+    pub id: String,
+    pub language: Language,
+    pub children: Vec<LanguageNode>,
+}
+
+/// What a concept id means, for the publisher and viewer.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct ConceptInfo {
+    pub gloss: String,
+    pub pos: PartOfSpeech,
+    pub field: String,
+    pub swadesh: bool,
+}
+
+/// The whole record.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct FamilyRecord {
+    pub schema_version: u32,
+    pub engine_version: String,
+    pub seed: Seed,
+    /// Fingerprint of the `data/` files used.
+    pub data_fingerprint: String,
+    /// The family's name, as in "the Varn languages".
+    pub family_name: String,
+    pub root: LanguageNode,
+    /// Every concept the lexicons mention.
+    pub concepts: BTreeMap<ConceptId, ConceptInfo>,
+    /// Gloss abbreviations used anywhere in the record, with their meanings.
+    pub abbreviations: BTreeMap<String, String>,
+}
+
+impl FamilyRecord {
+    /// The record as pretty JSON with a trailing newline: the canonical,
+    /// byte-reproducible serialization.
+    pub fn to_json(&self) -> Result<String, serde_json::Error> {
+        let mut s = serde_json::to_string_pretty(self)?;
+        s.push('\n');
+        Ok(s)
+    }
+
+    /// The JSON Schema of the record, as pretty JSON.
+    pub fn schema_json() -> Result<String, serde_json::Error> {
+        let schema = schemars::schema_for!(FamilyRecord);
+        let mut s = serde_json::to_string_pretty(&schema)?;
+        s.push('\n');
+        Ok(s)
+    }
+}

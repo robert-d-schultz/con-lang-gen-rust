@@ -1,0 +1,41 @@
+# Colexification: one word covering several concepts.
+#
+# `pairs` are colexifications that are frequent cross-linguistically, with
+# the probability that a language has them. Rough shares after the CLICS
+# database (List et al. 2018, Rzymski et al. 2020) and François 2008.
+#
+# `colour_stages` partition the Swadesh colour concepts by Berlin and Kay's
+# (1969) evolutionary stages, as revised by Kay and Maffi (1999), with
+# weights loosely following the World Color Survey. Concepts in one group
+# share a word. Stage V and later are identical for these five concepts.
+
+pairs = [
+    { concepts = ["hand", "arm"], p = 0.35 },
+    { concepts = ["foot", "leg"], p = 0.3 },
+    { concepts = ["tree", "wood"], p = 0.4 },
+    { concepts = ["moon", "month"], p = 0.4 },
+    { concepts = ["skin", "bark"], p = 0.25 },
+    { concepts = ["woman", "wife"], p = 0.35 },
+    { concepts = ["man", "husband"], p = 0.3 },
+    { concepts = ["man", "person"], p = 0.25 },
+    { concepts = ["fingernail", "claw"], p = 0.4 },
+    { concepts = ["cloud", "fog"], p = 0.2 },
+    { concepts = ["day", "sun"], p = 0.12 },
+    { concepts = ["fruit", "seed"], p = 0.1 },
+    { concepts = ["snake", "worm"], p = 0.1 },
+    { concepts = ["lake", "sea"], p = 0.1 },
+    { concepts = ["narrow", "thin"], p = 0.15 },
+    { concepts = ["say", "speak"], p = 0.45 },
+    { concepts = ["hear", "smell"], p = 0.05 },
+    { concepts = ["know", "think"], p = 0.08 },
+    { concepts = ["earth", "dust"], p = 0.1 },
+]
+
+colour_stages = [
+    { stage = "I", weight = 2, groups = [["white", "red", "yellow"], ["black", "green"]] },
+    { stage = "II", weight = 10, groups = [["white"], ["red", "yellow"], ["black", "green"]] },
+    { stage = "IIIa", weight = 12, groups = [["white"], ["red", "yellow"], ["green"], ["black"]] },
+    { stage = "IIIb", weight = 8, groups = [["white"], ["red"], ["yellow"], ["black", "green"]] },
+    { stage = "IV", weight = 33, groups = [["white"], ["red"], ["yellow"], ["green"], ["black"]] },
+    { stage = "V+", weight = 35, groups = [["white"], ["red"], ["yellow"], ["green"], ["black"]] },
+]

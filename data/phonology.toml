@@ -1,0 +1,248 @@
+# Typological weights for generating a proto-language's phonology.
+#
+# `p` values are per-language probabilities (decimal fractions). `weight`
+# values are relative integers. Segments are written in IPA as the engine
+# spells them (see engine/src/phonology/ipa.rs); places and other feature
+# values in snake_case.
+#
+# Main sources (figures are approximate shares of the WALS/UPSID samples):
+#   WALS = Dryer & Haspelmath (eds.) 2013, The World Atlas of Language
+#          Structures Online; chapters 1-15 by Ian Maddieson (phonology) and
+#          Goedemans & van der Hulst (stress).
+#   UPSID = Maddieson 1984, Patterns of Sounds.
+#   Crothers 1978, "Typology and universals of vowel systems".
+#   Hall 2011, "Vowel epenthesis" (Blackwell Companion to Phonology).
+#
+# The aim is a typical inventory of 15-30 consonants and 5-7 vowels
+# (WALS 1A: mean about 22 consonants; 2A: 5-6 vowel qualities most common).
+
+[stops]
+# Bilabial, alveolar and velar stops are near-universal and always present.
+# Further places, each with its probability.
+extra_places = [
+    { place = "uvular", p = 0.12 },        # WALS 6A: uvulars in ~15%
+    { place = "palatal", p = 0.12 },
+    { place = "retroflex", p = 0.07 },
+    { place = "labial_velar", p = 0.04 },  # West/Central Africa, New Guinea
+    { place = "dental", p = 0.04 },        # a dental vs alveolar contrast
+]
+glottal_stop = 0.48                        # UPSID: /ʔ/ in ~48%
+
+# Laryngeal series added to the plain voiceless one.
+# WALS 4A: a voicing contrast in plosives in ~49% of languages.
+# WALS 7A: ejectives in ~16%, implosives in ~13% (often only /ɓ ɗ/).
+voiced = 0.5
+aspirated = 0.22
+# Indic-style four-way systems: breathy voiced stops, given both of the above.
+breathy_given_voiced_and_aspirated = 0.3
+ejective = 0.09
+implosive = 0.07
+implosive_places = ["bilabial", "alveolar"]
+
+# A non-plain series lacks any one place with this probability, so series
+# are mostly symmetrical but not perfectly so.
+series_gap = 0.08
+# WALS 5A: gaps that are more common than chance, for aerodynamic reasons.
+missing_p = 0.06                           # no /p/ (Arabic, many others)
+missing_g_given_voiced = 0.15              # no /g/ although /b d/ exist
+
+labialized_dorsals = 0.1                   # /kʷ ɡʷ qʷ xʷ/
+palatalized_series = 0.04                  # Slavic, Irish
+
+[affricates]
+# `when_stop` raises the probability when the stops include that place.
+items = [
+    { place = "postalveolar", p = 0.5 },   # /t͡ʃ/ is the commonest affricate
+    { place = "alveolar", p = 0.3 },
+    { place = "retroflex", p = 0.0, when_stop = "retroflex", p_when = 0.5 },
+    { place = "palatal", p = 0.0, when_stop = "palatal", p_when = 0.1 },
+    { place = "labiodental", p = 0.01 },
+    { place = "alveolar", lateral = true, p = 0.03 },
+]
+# Affricates join the stops' laryngeal series with these probabilities.
+voiced_given_voiced_stops = 0.75
+aspirated_given_aspirated_stops = 0.7
+ejective_given_ejective_stops = 0.8
+
+[fricatives]
+items = [
+    { place = "alveolar", p = 0.88 },      # /s/ in ~83% (UPSID)
+    { place = "glottal", p = 0.6 },        # /h/
+    { place = "labiodental", p = 0.5 },
+    { place = "postalveolar", p = 0.45 },
+    { place = "velar", p = 0.35 },
+    { place = "uvular", p = 0.02, when_stop = "uvular", p_when = 0.6 },
+    { place = "bilabial", p = 0.07 },
+    { place = "dental", p = 0.06 },
+    { place = "palatal", p = 0.04 },
+    { place = "pharyngeal", p = 0.03 },
+    { place = "retroflex", p = 0.0, when_stop = "retroflex", p_when = 0.4 },
+    { place = "alveolar", lateral = true, p = 0.07 },
+]
+# WALS 4A: voiced fricatives mostly occur alongside voiced stops.
+voiced_given_voiced_stops = 0.45
+voiced_otherwise = 0.08
+# In a language with voiced fricatives, each voiceless one (except /h/) has
+# a voiced partner with this probability.
+voiced_partner = 0.85
+
+[nasals]
+# /m/ and /n/ are always present.
+items = [
+    { place = "velar", p = 0.55 },         # WALS 9A
+    { place = "palatal", p = 0.35, when_stop = "palatal", p_when = 0.8 },
+    { place = "retroflex", p = 0.0, when_stop = "retroflex", p_when = 0.7 },
+    { place = "labial_velar", p = 0.0, when_stop = "labial_velar", p_when = 0.4 },
+    { place = "uvular", p = 0.0, when_stop = "uvular", p_when = 0.05 },
+]
+
+[liquids]
+# Whole liquid systems. WALS 8A: ~10% of languages have no lateral.
+systems = [
+    { segments = ["l", "r"], weight = 30 },
+    { segments = ["l", "ɾ"], weight = 25 },
+    { segments = ["l"], weight = 13 },
+    { segments = ["r"], weight = 5 },
+    { segments = ["ɾ"], weight = 4 },
+    { segments = ["l", "r", "ɾ"], weight = 5 },
+    { segments = ["l", "ʎ", "r"], weight = 3 },
+    { segments = ["l", "ɹ"], weight = 3 },
+    { segments = [], weight = 2 },
+]
+
+[glides]
+# UPSID: /j/ in ~84%, /w/ in ~76%.
+palatal = 0.88
+labial_velar = 0.8
+
+[vowels]
+# Vowel quality systems after Crothers (1978) and UPSID frequencies.
+# WALS 2A: 2-4 qualities ~18%, 5-6 ~51%, 7 or more ~30%.
+systems = [
+    { segments = ["i", "a", "u"], weight = 8 },
+    { segments = ["i", "e", "a", "u"], weight = 3 },
+    { segments = ["i", "ə", "a", "u"], weight = 3 },
+    { segments = ["i", "a", "o", "u"], weight = 2 },
+    { segments = ["i", "e", "a", "o", "u"], weight = 30 },
+    { segments = ["i", "e", "a", "o", "u", "ə"], weight = 9 },
+    { segments = ["i", "e", "a", "o", "u", "ɨ"], weight = 6 },
+    { segments = ["i", "e", "ɛ", "a", "ɔ", "o", "u"], weight = 12 },
+    { segments = ["i", "e", "a", "o", "u", "ɨ", "ə"], weight = 4 },
+    { segments = ["i", "e", "ɛ", "a", "ɔ", "o", "u", "ə"], weight = 4 },
+    { segments = ["i", "y", "e", "ø", "a", "o", "u", "ɯ"], weight = 2 },
+    { segments = ["i", "ɪ", "e", "ɛ", "a", "ɔ", "o", "ʊ", "u"], weight = 3 },
+    { segments = ["i", "y", "e", "ø", "ɛ", "œ", "a", "ɔ", "o", "u"], weight = 1 },
+]
+# Phonemic length on (nearly) all qualities.
+long = 0.25
+# WALS 10A: nasal vowels contrast in ~26%. Nasal vowels are usually fewer
+# than oral ones (Ferguson 1963): each oral vowel lacks a nasal partner with
+# this probability, and mid vowels more often.
+nasal = 0.2
+nasal_gap = 0.15
+nasal_gap_mid = 0.5
+
+[syllables]
+# WALS 12A: simple (C)V ~13%, moderately complex ~56%, complex ~31%.
+complexity = [
+    { kind = "simple", weight = 13 },
+    { kind = "moderate", weight = 56 },
+    { kind = "complex", weight = 31 },
+]
+# Languages in which every syllable must have an onset.
+onset_required = 0.15
+# Codas, for moderate and complex syllables: which consonants may close a
+# syllable.
+codas = [
+    { kind = "any", weight = 45 },
+    { kind = "sonorants", weight = 30 },
+    { kind = "nasals", weight = 15 },
+    { kind = "obstruents_and_nasals", weight = 10 },
+]
+# Complex onsets: the minimum sonority rise between adjacent consonants
+# (Clements 1990; Steriade 1982), on the scale stop 1, affricate 2,
+# fricative 3, nasal 4, liquid 5, glide 6.
+min_onset_rise = [
+    { rise = 1, weight = 2 },
+    { rise = 2, weight = 4 },
+    { rise = 3, weight = 3 },
+]
+# /s/+stop onsets, which violate sonority (English "stop", Latin "spes").
+s_clusters_given_complex = 0.5
+# Not every sonority-legal cluster occurs in a real language: each is kept
+# with this probability, so each language has its own cluster profile.
+onset_cluster_share = 0.6
+coda_cluster_share = 0.35
+# Vowel hiatus (V.V) across syllables, when onsets are optional.
+hiatus = 0.6
+# Epenthetic vowel preferences (Hall 2011): taken in this order from the
+# inventory; the first one present wins, else the highest-weighted.
+epenthetic = ["ə", "ɨ", "i", "e", "ɯ", "u", "a"]
+
+[prosody]
+# WALS 13A: no tones ~58%, simple tone systems ~25%, complex ~17%.
+tone = [
+    { system = "none", weight = 58 },
+    { system = "two_level", weight = 25 },
+    { system = "three_level", weight = 9 },
+    { system = "contour", weight = 8 },
+]
+# WALS 14A/15A (Goedemans & van der Hulst). Tonal languages rarely also have
+# contrastive stress: they get no stress with probability `stressless_if_tonal`.
+stress = [
+    { rule = "initial", weight = 18 },
+    { rule = "second", weight = 3 },
+    { rule = "penultimate", weight = 22 },
+    { rule = "final", weight = 10 },
+    { rule = "antepenultimate", weight = 2 },
+    { rule = "weight_sensitive", weight = 15 },
+    { rule = "lexical", weight = 15 },
+]
+stressless_if_tonal = 0.8
+
+[words]
+# Weights for roots of 1, 2, 3 and 4 syllables, by syllable complexity:
+# languages with simple syllables have longer words (Fenk-Oczlon and Fenk
+# 1999; Maddieson 2006).
+syllables_simple = [10, 40, 35, 15]
+syllables_moderate = [25, 45, 25, 5]
+syllables_complex = [40, 42, 15, 3]
+# Zipf's law of abbreviation: frequent words are shorter. Multipliers for
+# the 1..4-syllable weights, for frequency classes 1 (most frequent) to 5.
+frequency_bias = [
+    [6, 4, 2, 1],
+    [5, 4, 3, 1],
+    [4, 4, 3, 2],
+    [3, 4, 4, 2],
+    [2, 4, 4, 3],
+]
+# A word-initial syllable has no onset (when onsets are optional).
+initial_vowel = 0.15
+# A word-internal syllable has no onset (when hiatus is allowed).
+medial_hiatus = 0.05
+# A syllable has a complex onset (when the language allows clusters).
+complex_onset = 0.15
+# A syllable has a coda (when the language allows codas); CV is preferred
+# everywhere (Jakobson; Blevins 1995).
+coda = 0.35
+# A coda, when present, is a cluster (when allowed).
+complex_coda = 0.15
+# Attempts to avoid a homophone before accepting one.
+homophone_retries = 20
+
+[segment_frequency]
+# How often each phoneme is used in building words, as a product of
+# feature factors. Unmarked segments (plain voiceless stops, coronals, /n m/,
+# /a i u/) are frequent in lexicons; marked ones (ejectives, uvulars, nasal
+# vowels) rare. Base weights by manner or vowel height; other factors are
+# percentages.
+manner = { stop = 20, nasal = 18, fricative = 12, approximant = 14, tap = 14, trill = 14, affricate = 7 }
+articulator = { coronal = 150, labial = 100, dorsal = 100, guttural = 67 }
+rare_place = 50          # uvular, retroflex, labial-velar
+voiced_obstruent = 67
+non_pulmonic = 33
+secondary = 33
+height = { close = 22, near_close = 12, close_mid = 16, mid = 10, open_mid = 12, near_open = 12, open = 30 }
+front_rounded = 50
+long_vowel = 33
+nasal_vowel = 33

@@ -1,0 +1,234 @@
+# Grammar: morphological type, grammatical categories and syntax.
+#
+# Shares are rough WALS figures (Dryer & Haspelmath 2013); chapter numbers
+# are given. Category value systems draw on the Haskell program's
+# raw/grammatical categories/ lists. Gloss abbreviations follow the Leipzig
+# Glossing Rules where they have one.
+
+[morphology]
+# Overall morphological type. Templatic (root-and-pattern) morphology is
+# planned but not yet generated.
+types = [
+    { value = "isolating", weight = 15 },
+    { value = "agglutinating", weight = 50 },
+    { value = "fusional", weight = 35 },
+]
+# WALS 26A: suffixing is preferred overall, strongly so in OV languages
+# (Greenberg's Universal 27; Hawkins and Gilligan 1988).
+suffixing_given_ov = 0.85
+suffixing_given_vo = 0.6
+# Segmental shapes of affixes and particles.
+affix_shapes = [
+    { value = "CV", weight = 40 },
+    { value = "V", weight = 15 },
+    { value = "VC", weight = 15 },
+    { value = "C", weight = 15 },
+    { value = "CVC", weight = 10 },
+]
+particle_shapes = [
+    { value = "CV", weight = 60 },
+    { value = "CVC", weight = 30 },
+    { value = "VC", weight = 10 },
+]
+# The unmarked value of a category (the first in each system) has no overt
+# exponent with this probability (Greenberg 1966; Croft 2003 on markedness).
+zero_unmarked = 0.75
+
+# Grammatical categories. `p` is the chance the category is grammatically
+# expressed at all; `rank` orders affixes outwards from the stem (Bybee
+# 1985's relevance hierarchy; Greenberg's Universal 39 puts number inside
+# case). Systems list their values with the unmarked value first.
+
+[[categories]]
+name = "number"
+pos = "noun"
+p = 0.85                       # WALS 33A: ~90% mark nominal plural somehow
+rank = 1
+systems = [
+    { values = ["SG", "PL"], weight = 75 },
+    { values = ["SG", "DU", "PL"], weight = 18 },
+    { values = ["SG", "PAUC", "PL"], weight = 4 },
+    { values = ["SG", "DU", "TRI", "PL"], weight = 1 },
+]
+
+[[categories]]
+name = "case"
+pos = "noun"
+p = 0.62                       # WALS 49A: ~62% have morphological case
+rank = 2
+# `alignment` restricts a system to languages of that alignment.
+systems = [
+    { values = ["NOM", "ACC"], weight = 10, alignment = "accusative" },
+    { values = ["NOM", "ACC", "GEN"], weight = 6, alignment = "accusative" },
+    { values = ["NOM", "ACC", "GEN", "DAT"], weight = 8, alignment = "accusative" },
+    { values = ["NOM", "ACC", "GEN", "DAT", "LOC"], weight = 8, alignment = "accusative" },
+    { values = ["NOM", "ACC", "GEN", "DAT", "LOC", "ABL", "INS"], weight = 10, alignment = "accusative" },
+    { values = ["NOM", "ACC", "GEN", "DAT", "LOC", "ABL", "INS", "COM", "ALL"], weight = 5, alignment = "accusative" },
+    { values = ["ABS", "ERG"], weight = 6, alignment = "ergative" },
+    { values = ["ABS", "ERG", "GEN"], weight = 4, alignment = "ergative" },
+    { values = ["ABS", "ERG", "GEN", "DAT"], weight = 5, alignment = "ergative" },
+    { values = ["ABS", "ERG", "GEN", "DAT", "LOC", "ABL"], weight = 6, alignment = "ergative" },
+    { values = ["ABS", "ERG", "GEN", "DAT", "LOC", "ABL", "INS", "COM"], weight = 4, alignment = "ergative" },
+]
+
+[[categories]]
+name = "definiteness"
+pos = "noun"
+p = 0.15                       # WALS 37A: definite affixes in ~15%
+rank = 3
+systems = [{ values = ["INDF", "DEF"], weight = 1 }]
+
+[[categories]]
+name = "aspect"
+pos = "verb"
+p = 0.45                       # WALS 65A: perfective/imperfective in ~45%
+rank = 1
+systems = [
+    { values = ["IPFV", "PFV"], weight = 70 },
+    { values = ["IPFV", "PFV", "HAB"], weight = 15 },
+    { values = ["IPFV", "PFV", "PROG"], weight = 15 },
+]
+
+[[categories]]
+name = "tense"
+pos = "verb"
+p = 0.6                        # WALS 66A/67A
+rank = 2
+systems = [
+    { values = ["PRS", "PST"], weight = 40 },
+    { values = ["PRS", "PST", "FUT"], weight = 35 },
+    { values = ["NFUT", "FUT"], weight = 15 },
+    { values = ["PRS", "PST", "FUT", "REM"], weight = 10 },
+]
+
+[[categories]]
+name = "mood"
+pos = "verb"
+p = 0.35
+rank = 3
+systems = [
+    { values = ["IND", "SBJV"], weight = 40 },
+    { values = ["IND", "IRR"], weight = 30 },
+    { values = ["IND", "OPT"], weight = 15 },
+    { values = ["IND", "SBJV", "OPT"], weight = 15 },
+]
+
+[[categories]]
+name = "evidentiality"
+pos = "verb"
+p = 0.2                        # WALS 77A: grammatical evidentials in ~57%, few as inflection
+rank = 4
+systems = [
+    { values = ["DIR", "REP"], weight = 50 },
+    { values = ["DIR", "INFR", "REP"], weight = 30 },
+    { values = ["VIS", "NVIS", "REP"], weight = 20 },
+]
+
+[[categories]]
+name = "agreement"
+pos = "verb"
+p = 0.75                       # WALS 100A: verbal person marking in ~78%
+rank = 5
+systems = [
+    { values = ["3SG", "1SG", "2SG", "1PL", "2PL", "3PL"], weight = 80 },
+    { values = ["3SG", "1SG", "2SG", "1PL.INCL", "1PL.EXCL", "2PL", "3PL"], weight = 20 },
+]
+
+[[categories]]
+name = "negation"
+pos = "verb"
+p = 0.34                       # WALS 112A: negative affixes in ~34%
+rank = 6
+systems = [{ values = ["AFF", "NEG"], weight = 1 }]
+
+[syntax]
+# WALS 81A: SOV 565, SVO 488, VSO 95, VOS 25, OVS 11, OSV 4 languages.
+order = [
+    { value = "sov", weight = 565 },
+    { value = "svo", weight = 488 },
+    { value = "vso", weight = 95 },
+    { value = "vos", weight = 25 },
+    { value = "ovs", weight = 11 },
+    { value = "osv", weight = 4 },
+]
+# Harmonic correlations with the order of object and verb (Greenberg 1963;
+# Dryer 1992). WALS 95A: OV+Postp 472, OV+Prep 14, VO+Prep 456, VO+Postp 42.
+postpositions_given_ov = 0.97
+postpositions_given_vo = 0.08
+# WALS 86A, 97A.
+genitive_first_given_ov = 0.88
+genitive_first_given_vo = 0.3
+# WALS 87A: adjective order barely correlates with OV/VO (Dryer 1988).
+adjective_first_given_ov = 0.35
+adjective_first_given_vo = 0.25
+# WALS 90A, 96A: RelN is common only in OV languages, and rare even there.
+relative_first_given_ov = 0.35
+relative_first_given_vo = 0.01
+# WALS 98A: ergative case marking is far more common in OV languages.
+ergative_given_ov = 0.3
+ergative_given_vo = 0.1
+# WALS 101A: languages with subject agreement mostly drop pronouns.
+pro_drop_given_agreement = 0.85
+pro_drop_otherwise = 0.25
+# WALS 116A: polar questions.
+polar_questions = [
+    { value = "particle", weight = 585 },
+    { value = "verb_morphology", weight = 164 },
+    { value = "intonation", weight = 173 },
+    { value = "word_order", weight = 13 },
+]
+# Question particles are usually clause-final in OV languages (Dryer 1992).
+question_particle_final_given_ov = 0.85
+question_particle_final_given_vo = 0.45
+# WALS 93A: interrogative phrases clause-initial in ~29%, mostly VO.
+wh_initial_given_ov = 0.1
+wh_initial_given_vo = 0.5
+# WALS 143A: negation mostly precedes the verb.
+negation_before_verb = 0.7
+
+# Gloss abbreviations used above (Leipzig Glossing Rules where available).
+[abbreviations]
+"1" = "first person"
+"2" = "second person"
+"3" = "third person"
+SG = "singular"
+DU = "dual"
+TRI = "trial"
+PAUC = "paucal"
+PL = "plural"
+INCL = "inclusive"
+EXCL = "exclusive"
+NOM = "nominative"
+ACC = "accusative"
+ABS = "absolutive"
+ERG = "ergative"
+GEN = "genitive"
+DAT = "dative"
+LOC = "locative"
+ABL = "ablative"
+INS = "instrumental"
+COM = "comitative"
+ALL = "allative"
+DEF = "definite"
+INDF = "indefinite"
+PRS = "present"
+PST = "past"
+FUT = "future"
+NFUT = "non-future"
+REM = "remote past"
+IPFV = "imperfective"
+PFV = "perfective"
+HAB = "habitual"
+PROG = "progressive"
+IND = "indicative"
+SBJV = "subjunctive"
+IRR = "irrealis"
+OPT = "optative"
+DIR = "direct evidential"
+REP = "reportative"
+INFR = "inferential"
+VIS = "visual evidential"
+NVIS = "non-visual evidential"
+AFF = "affirmative"
+NEG = "negation, negative"
+Q = "question particle"

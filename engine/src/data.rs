@@ -1,0 +1,112 @@
+//! Loading the `data/` catalogues at run time.
+//!
+//! Catalogues are never compiled in, so tuning needs no rebuild. The record
+//! stores a fingerprint of the files it was generated from, since the same
+//! seed with different data gives a different family.
+
+use std::path::{Path, PathBuf};
+
+use serde::de::DeserializeOwned;
+
+use crate::error::EngineError;
+use crate::grammar::catalogue::GrammarData;
+use crate::lexicon::catalogue::LexiconData;
+use crate::phonology::allophony::AllophonyData;
+use crate::phonology::catalogue::PhonologyData;
+use crate::phonology::orthography::RomanizationData;
+use crate::rng::fnv1a64;
+
+/// The data files, in fingerprint order.
+pub const FILES: [&str; 6] = [
+    "phonology.toml",
+    "allophony.toml",
+    "concepts.toml",
+    "colexification.toml",
+    "grammar.toml",
+    "romanization.toml",
+];
+
+/// Every catalogue the engine reads.
+#[derive(Clone, Debug)]
+pub struct Catalogue {
+    pub phonology: PhonologyData,
+    pub allophony: AllophonyData,
+    pub lexicon: LexiconData,
+    pub grammar: GrammarData,
+    pub romanization: RomanizationData,
+    /// FNV-1a over the files' contents (line endings normalized), as hex.
+    pub fingerprint: String,
+}
+
+/// The repository's own `data/` directory.
+#[must_use]
+pub fn repo_data_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("data")
+}
+
+fn read(dir: &Path, name: &str) -> Result<String, EngineError> {
+    let path = dir.join(name);
+    std::fs::read_to_string(&path)
+        .map(|s| s.replace("\r\n", "\n"))
+        .map_err(|source| EngineError::Io { path, source })
+}
+
+fn parse<T: DeserializeOwned>(dir: &Path, name: &str, text: &str) -> Result<T, EngineError> {
+    toml::from_str(text).map_err(|e| EngineError::Data {
+        path: dir.join(name),
+        message: e.to_string(),
+    })
+}
+
+impl Catalogue {
+    /// Loads and validates every catalogue in `dir`.
+    pub fn load(dir: &Path) -> Result<Self, EngineError> {
+        let mut all = Vec::new();
+        let mut read_one = |name: &str| -> Result<String, EngineError> {
+            let text = read(dir, name)?;
+            all.extend_from_slice(name.as_bytes());
+            all.push(0);
+            all.extend_from_slice(text.as_bytes());
+            all.push(0);
+            Ok(text)
+        };
+        let [
+            phonology,
+            allophony,
+            concepts,
+            colexification,
+            grammar,
+            romanization,
+        ] = FILES;
+        let phonology = read_one(phonology)?;
+        let allophony = read_one(allophony)?;
+        let concepts = read_one(concepts)?;
+        let colexification = read_one(colexification)?;
+        let grammar = read_one(grammar)?;
+        let romanization = read_one(romanization)?;
+
+        let lexicon = LexiconData::from_parts(
+            parse(dir, FILES[2], &concepts)?,
+            parse(dir, FILES[3], &colexification)?,
+        )
+        .map_err(|message| EngineError::Data {
+            path: dir.join(FILES[2]),
+            message,
+        })?;
+        Ok(Self {
+            phonology: parse(dir, FILES[0], &phonology)?,
+            allophony: parse(dir, FILES[1], &allophony)?,
+            lexicon,
+            grammar: parse(dir, FILES[4], &grammar)?,
+            romanization: parse(dir, FILES[5], &romanization)?,
+            fingerprint: format!("{:016x}", fnv1a64(&all)),
+        })
+    }
+
+    /// Loads the repository's own catalogues.
+    pub fn load_default() -> Result<Self, EngineError> {
+        Self::load(&repo_data_dir())
+    }
+}

@@ -1,0 +1,154 @@
+//! The lexicon: which words a language has, and their forms.
+
+pub mod catalogue;
+pub mod forms;
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::phonology::word::Word;
+use crate::rng::Stream;
+use catalogue::{ConceptId, LexiconData, PartOfSpeech};
+use forms::FormMaker;
+
+/// A lexeme's identifier, unique within a language family.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(transparent)]
+pub struct LexemeId(pub u32);
+
+/// Where a lexeme comes from.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Origin {
+    /// A root of the proto-language, with no further etymology.
+    ProtoRoot,
+}
+
+/// One word of the lexicon.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Lexeme {
+    pub id: LexemeId,
+    /// The concepts it expresses; more than one when it colexifies.
+    pub concepts: Vec<ConceptId>,
+    pub pos: PartOfSpeech,
+    /// The citation (underlying) form.
+    pub form: Word,
+    pub origin: Origin,
+}
+
+/// A language's lexicon.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Lexicon {
+    pub lexemes: Vec<Lexeme>,
+    /// The Berlin–Kay stage of the colour vocabulary.
+    pub colour_stage: String,
+}
+
+impl Lexicon {
+    /// The lexeme expressing `concept`, if any.
+    #[must_use]
+    pub fn for_concept(&self, concept: &str) -> Option<&Lexeme> {
+        self.lexemes
+            .iter()
+            .find(|l| l.concepts.iter().any(|c| c.0 == concept))
+    }
+
+    /// Looks up a lexeme.
+    #[must_use]
+    pub fn get(&self, id: LexemeId) -> Option<&Lexeme> {
+        self.lexemes.iter().find(|l| l.id == id)
+    }
+}
+
+/// Groups concepts into the sets that share one word.
+fn concept_groups(data: &LexiconData, rng: &mut Stream) -> (Vec<Vec<ConceptId>>, String) {
+    // Union-find over concept indices, in data order.
+    let index: BTreeMap<&ConceptId, usize> = data
+        .concepts
+        .iter()
+        .enumerate()
+        .map(|(i, c)| (&c.id, i))
+        .collect();
+    let mut parent: Vec<usize> = (0..data.concepts.len()).collect();
+    fn root(parent: &mut [usize], mut i: usize) -> usize {
+        while parent[i] != i {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+        }
+        i
+    }
+    let join = |parent: &mut Vec<usize>, a: &ConceptId, b: &ConceptId| {
+        if let (Some(&x), Some(&y)) = (index.get(a), index.get(b)) {
+            let (rx, ry) = (root(parent, x), root(parent, y));
+            // The earlier concept in the list stays the representative.
+            parent[rx.max(ry)] = rx.min(ry);
+        }
+    };
+
+    let stage = rng.choose_weighted(&data.colex.colour_stages, |s| s.weight);
+    let stage_name = stage.map_or_else(|| "V+".to_owned(), |s| s.stage.clone());
+    if let Some(stage) = stage {
+        for group in &stage.groups {
+            for pair in group.windows(2) {
+                join(&mut parent, &pair[0], &pair[1]);
+            }
+        }
+    }
+    for pair in &data.colex.pairs {
+        if rng.chance(pair.p) {
+            join(&mut parent, &pair.concepts[0], &pair.concepts[1]);
+        }
+    }
+
+    let mut groups: BTreeMap<usize, Vec<ConceptId>> = BTreeMap::new();
+    for (i, c) in data.concepts.iter().enumerate() {
+        let r = root(&mut parent, i);
+        groups.entry(r).or_default().push(c.id.clone());
+    }
+    (groups.into_values().collect(), stage_name)
+}
+
+/// Generates the proto-language's lexicon. Each group of colexified
+/// concepts gets one root. `stream` names this language's random streams.
+pub fn generate(
+    data: &LexiconData,
+    maker: &FormMaker<'_>,
+    seed: crate::rng::Seed,
+    stream: &str,
+) -> Lexicon {
+    let mut rng = Stream::derive(seed, stream, "concepts");
+    let (groups, colour_stage) = concept_groups(data, &mut rng);
+    let mut used: BTreeSet<String> = BTreeSet::new();
+    let mut lexemes = Vec::with_capacity(groups.len());
+    for (i, group) in groups.into_iter().enumerate() {
+        let Some(head) = data.concept(&group[0]) else {
+            continue;
+        };
+        // Each lexeme draws from its own stream, so adding a concept to the
+        // data does not change every later word.
+        let mut word_rng = Stream::derive(seed, stream, &format!("root/{}", head.id));
+        let frequency = group
+            .iter()
+            .filter_map(|c| data.concept(c))
+            .map(|c| c.frequency)
+            .min()
+            .unwrap_or(head.frequency);
+        let form = maker.root(frequency, &mut word_rng, &used);
+        used.insert(form.phonemes());
+        lexemes.push(Lexeme {
+            id: LexemeId(u32::try_from(i).unwrap_or(u32::MAX)),
+            concepts: group,
+            pos: head.pos,
+            form,
+            origin: Origin::ProtoRoot,
+        });
+    }
+    Lexicon {
+        lexemes,
+        colour_stage,
+    }
+}

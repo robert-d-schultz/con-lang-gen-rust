@@ -4,5 +4,20 @@
 //! and writes everything it decides into one JSON family record.
 //! See `docs/DESIGN.md`.
 
+pub mod data;
+pub mod error;
+pub mod generate;
+pub mod grammar;
+pub mod lexicon;
+pub mod phonology;
+pub mod record;
+pub mod rng;
+
+pub use data::Catalogue;
+pub use error::EngineError;
+pub use generate::generate;
+pub use record::FamilyRecord;
+pub use rng::Seed;
+
 /// Version of the family-record schema this engine writes.
 pub const RECORD_SCHEMA_VERSION: u32 = 0;

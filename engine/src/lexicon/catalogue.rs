@@ -1,0 +1,143 @@
+//! The typed contents of `data/concepts.toml` and `data/colexification.toml`.
+
+use std::collections::BTreeSet;
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::rng::Probability;
+
+/// A concept's identifier, such as `hand` or `you_sg`.
+#[derive(
+    Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(transparent)]
+pub struct ConceptId(pub String);
+
+impl std::fmt::Display for ConceptId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// Part of speech.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum PartOfSpeech {
+    Noun,
+    Verb,
+    Adjective,
+    Pronoun,
+    Numeral,
+    Adverb,
+    Adposition,
+    Conjunction,
+    Particle,
+    Determiner,
+    Question,
+}
+
+impl PartOfSpeech {
+    /// Whether words of this class take inflection.
+    #[must_use]
+    pub const fn is_open_class(self) -> bool {
+        matches!(self, Self::Noun | Self::Verb | Self::Adjective)
+    }
+}
+
+/// One concept.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Concept {
+    pub id: ConceptId,
+    pub gloss: String,
+    pub pos: PartOfSpeech,
+    pub field: String,
+    /// 1 (most stable) to 5.
+    pub stability: u8,
+    /// 1 (most frequent) to 5.
+    pub frequency: u8,
+    #[serde(default)]
+    pub swadesh: bool,
+}
+
+/// `data/concepts.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConceptFile {
+    pub concepts: Vec<Concept>,
+}
+
+/// A colexification and its probability.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColexPair {
+    pub concepts: [ConceptId; 2],
+    pub p: Probability,
+}
+
+/// One Berlin–Kay stage: which colour concepts share a word.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColourStage {
+    pub stage: String,
+    pub weight: u32,
+    pub groups: Vec<Vec<ConceptId>>,
+}
+
+/// `data/colexification.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColexFile {
+    pub pairs: Vec<ColexPair>,
+    pub colour_stages: Vec<ColourStage>,
+}
+
+/// The lexicon catalogues, cross-checked.
+#[derive(Clone, Debug)]
+pub struct LexiconData {
+    pub concepts: Vec<Concept>,
+    pub colex: ColexFile,
+}
+
+impl LexiconData {
+    /// Combines the two files, checking that every concept they mention
+    /// exists and that ids are unique.
+    pub fn from_parts(concepts: ConceptFile, colex: ColexFile) -> Result<Self, String> {
+        let mut ids = BTreeSet::new();
+        for c in &concepts.concepts {
+            if !ids.insert(&c.id) {
+                return Err(format!("duplicate concept id {}", c.id));
+            }
+            if !(1..=5).contains(&c.stability) || !(1..=5).contains(&c.frequency) {
+                return Err(format!(
+                    "concept {}: stability and frequency are 1 to 5",
+                    c.id
+                ));
+            }
+        }
+        let mentioned = colex.pairs.iter().flat_map(|p| p.concepts.iter()).chain(
+            colex
+                .colour_stages
+                .iter()
+                .flat_map(|s| s.groups.iter().flatten()),
+        );
+        for id in mentioned {
+            if !ids.contains(id) {
+                return Err(format!("colexification.toml mentions unknown concept {id}"));
+            }
+        }
+        Ok(Self {
+            concepts: concepts.concepts,
+            colex,
+        })
+    }
+
+    /// Looks up a concept.
+    #[must_use]
+    pub fn concept(&self, id: &ConceptId) -> Option<&Concept> {
+        self.concepts.iter().find(|c| &c.id == id)
+    }
+}

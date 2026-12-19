@@ -1,0 +1,218 @@
+//! Building word forms that obey a language's phonology.
+
+use std::collections::BTreeSet;
+
+use serde::{Deserialize, Serialize};
+
+use crate::phonology::catalogue::{SegmentFrequency, WordData};
+use crate::phonology::inventory::{Inventory, frequency_weight};
+use crate::phonology::phonotactics::Phonotactics;
+use crate::phonology::prosody::Prosody;
+use crate::phonology::segment::Segment;
+use crate::phonology::word::{Tone, Word};
+use crate::rng::Stream;
+
+/// The segmental shape of a grammatical affix.
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    schemars::JsonSchema,
+)]
+pub enum AffixShape {
+    V,
+    C,
+    CV,
+    VC,
+    CVC,
+}
+
+/// Everything needed to build forms for one language.
+#[derive(Clone, Copy, Debug)]
+pub struct FormMaker<'a> {
+    pub words: &'a WordData,
+    pub frequency: &'a SegmentFrequency,
+    pub inventory: &'a Inventory,
+    pub phonotactics: &'a Phonotactics,
+    pub prosody: &'a Prosody,
+}
+
+impl FormMaker<'_> {
+    fn weighted(&self, rng: &mut Stream, items: &[Segment]) -> Option<Segment> {
+        rng.choose_weighted(items, |s| frequency_weight(self.frequency, *s))
+            .copied()
+    }
+
+    fn consonant(&self, rng: &mut Stream) -> Option<Segment> {
+        self.weighted(rng, &self.inventory.consonants)
+    }
+
+    fn vowel(&self, rng: &mut Stream) -> Option<Segment> {
+        self.weighted(rng, &self.inventory.vowels)
+    }
+
+    fn cluster(&self, rng: &mut Stream, clusters: &[&Vec<Segment>]) -> Option<Vec<Segment>> {
+        rng.choose_weighted(clusters, |c| {
+            // Geometric mean would need roots; the minimum is a fair proxy
+            // for how marked a cluster is.
+            c.iter()
+                .map(|s| frequency_weight(self.frequency, *s))
+                .min()
+                .unwrap_or(1)
+        })
+        .map(|c| (*c).clone())
+    }
+
+    fn onset(&self, rng: &mut Stream, initial: bool) -> Vec<Segment> {
+        let pt = self.phonotactics;
+        let w = self.words;
+        if !pt.onset_required {
+            let empty = if initial {
+                rng.chance(w.initial_vowel)
+            } else {
+                pt.hiatus && rng.chance(w.medial_hiatus)
+            };
+            if empty {
+                return Vec::new();
+            }
+        }
+        if !pt.onset_clusters.is_empty() && rng.chance(w.complex_onset) {
+            let all: Vec<&Vec<Segment>> = pt.onset_clusters.iter().collect();
+            if let Some(c) = self.cluster(rng, &all) {
+                return c;
+            }
+        }
+        self.consonant(rng).into_iter().collect()
+    }
+
+    fn coda(&self, rng: &mut Stream) -> Vec<Segment> {
+        let pt = self.phonotactics;
+        if pt.codas.is_empty() || !rng.chance(self.words.coda) {
+            return Vec::new();
+        }
+        let complex = rng.chance(self.words.complex_coda);
+        let pool: Vec<&Vec<Segment>> = pt
+            .codas
+            .iter()
+            .filter(|c| (c.len() > 1) == complex)
+            .collect();
+        let pool = if pool.is_empty() {
+            pt.codas.iter().filter(|c| c.len() == 1).collect()
+        } else {
+            pool
+        };
+        self.cluster(rng, &pool).unwrap_or_default()
+    }
+
+    fn tone(&self, rng: &mut Stream) -> Option<Tone> {
+        rng.choose(&self.prosody.tones).copied()
+    }
+
+    /// Syllabifies segments canonically (maximal onsets), repairing if
+    /// needed, then gives each syllable a tone from `tones` (by position)
+    /// and assigns stress.
+    #[must_use]
+    pub fn finish(
+        &self,
+        segs: &[Segment],
+        tones: &[Option<Tone>],
+        lexical_stress: Option<usize>,
+    ) -> Word {
+        let mut word = self
+            .phonotactics
+            .syllabify(segs)
+            .unwrap_or_else(|| self.phonotactics.repair(segs).0);
+        for (syl, tone) in word.syllables.iter_mut().zip(tones) {
+            syl.tone = *tone;
+        }
+        self.prosody.apply(&mut word, lexical_stress);
+        word
+    }
+
+    /// One attempt at a root of `n` syllables.
+    fn attempt(&self, n: usize, rng: &mut Stream) -> Word {
+        let mut segs = Vec::new();
+        let mut tones = Vec::with_capacity(n);
+        for i in 0..n {
+            let onset = self.onset(rng, i == 0);
+            // Avoid an onsetless syllable right after a vowel when hiatus is
+            // not allowed.
+            let onset = if onset.is_empty() && i > 0 && !self.phonotactics.hiatus {
+                self.consonant(rng).into_iter().collect()
+            } else {
+                onset
+            };
+            segs.extend(onset);
+            if let Some(v) = self.vowel(rng) {
+                segs.push(v);
+            }
+            segs.extend(self.coda(rng));
+            tones.push(self.tone(rng));
+        }
+        let lexical = self.prosody.stress.map(|_| rng.index(n));
+        self.finish(&segs, &tones, lexical)
+    }
+
+    /// A root for a concept of the given frequency class (1 = most
+    /// frequent), avoiding the phoneme strings in `used` when it can.
+    pub fn root(&self, frequency: u8, rng: &mut Stream, used: &BTreeSet<String>) -> Word {
+        let w = self.words;
+        let base = match self.phonotactics.complexity {
+            crate::phonology::catalogue::Complexity::Simple => w.syllables_simple,
+            crate::phonology::catalogue::Complexity::Moderate => w.syllables_moderate,
+            crate::phonology::catalogue::Complexity::Complex => w.syllables_complex,
+        };
+        let bias = w.frequency_bias[usize::from(frequency.clamp(1, 5) - 1)];
+        let weights: Vec<u32> = base.iter().zip(bias).map(|(b, f)| b * f).collect();
+        let mut word = None;
+        for _ in 0..=w.homophone_retries {
+            let n = rng.weighted_index(&weights).unwrap_or(1) + 1;
+            let candidate = self.attempt(n, rng);
+            let fresh = !used.contains(&candidate.phonemes());
+            word = Some(candidate);
+            if fresh {
+                break;
+            }
+        }
+        word.unwrap_or_else(|| self.attempt(1, rng))
+    }
+
+    /// The segments of an affix of the given shape, using single consonants
+    /// and short vowels.
+    pub fn affix(&self, shape: AffixShape, rng: &mut Stream) -> Vec<Segment> {
+        let short: Vec<Segment> = self
+            .inventory
+            .vowels
+            .iter()
+            .copied()
+            .filter(|v| v.vowel().is_some_and(|v| !v.long && !v.nasal))
+            .collect();
+        let vowel = self.weighted(rng, &short);
+        let mut out = Vec::new();
+        match shape {
+            AffixShape::V => out.extend(vowel),
+            AffixShape::C => out.extend(self.consonant(rng)),
+            AffixShape::CV => {
+                out.extend(self.consonant(rng));
+                out.extend(vowel);
+            }
+            AffixShape::VC => {
+                out.extend(vowel);
+                out.extend(self.consonant(rng));
+            }
+            AffixShape::CVC => {
+                out.extend(self.consonant(rng));
+                out.extend(vowel);
+                out.extend(self.consonant(rng));
+            }
+        }
+        out
+    }
+}

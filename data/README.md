@@ -1,1 +1,17 @@
-Catalogues, concept lists and grammatical categories, as TOML. Not started yet (see docs/DESIGN.md).
+Catalogues, concept lists and grammatical categories, as TOML. The engine
+reads them at run time (`--data DIR` overrides the folder), so tuning needs
+no recompiling. Their fingerprint goes into every family record.
+
+| File | What |
+| --- | --- |
+| `phonology.toml` | Inventory weights by series and place, vowel systems, syllable complexity, clusters, prosody, word length, segment frequencies |
+| `allophony.toml` | Catalogue of allophonic rules, with conditions |
+| `concepts.toml` | The concept list: Swadesh 207 plus extras, with field, stability and frequency |
+| `colexification.toml` | Colexification pairs and Berlin–Kay colour stages |
+| `grammar.toml` | Morphological types, grammatical categories and their value systems, syntax parameters, gloss abbreviations |
+| `romanization.toml` | Spelling conventions for romanizations |
+| `basic-english.toml` | The larger concept list from the Haskell `raw/meanings`; not read yet |
+
+Weights are commented with their typological sources where they have one (WALS
+chapters, UPSID and so on). Probabilities are decimals and are converted once to
+integer parts per million, so no float decides a discrete choice.

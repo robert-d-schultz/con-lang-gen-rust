@@ -1,0 +1,153 @@
+//! Allophony: an ordered set of rules from phonemic to surface forms.
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use super::inventory::Inventory;
+use super::phonotactics::Phonotactics;
+use super::rule::{Pattern, Rule};
+use super::word::Word;
+use crate::rng::Stream;
+
+/// The contents of `data/allophony.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AllophonyData {
+    pub max_rules: usize,
+    pub min_affected_words: usize,
+    pub rules: Vec<CatalogueRule>,
+}
+
+/// One candidate allophonic rule.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CatalogueRule {
+    pub name: String,
+    pub rule: Rule,
+    pub weight: u32,
+    #[serde(default)]
+    pub requires: Vec<Pattern>,
+    #[serde(default)]
+    pub forbids: Vec<Pattern>,
+    /// Languages showing the pattern, for the data file's readers.
+    #[serde(default)]
+    pub example: String,
+}
+
+/// An adopted allophonic rule.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct AllophonicRule {
+    pub name: String,
+    pub rule: Rule,
+}
+
+impl CatalogueRule {
+    fn eligible(&self, inventory: &Inventory) -> bool {
+        self.requires
+            .iter()
+            .all(|p| inventory.all().any(|s| p.matches(s)))
+            && !self
+                .forbids
+                .iter()
+                .any(|p| inventory.all().any(|s| p.matches(s)))
+    }
+}
+
+/// The surface (phonetic) form of a phonemic word.
+#[must_use]
+pub fn surface(rules: &[AllophonicRule], phonotactics: &Phonotactics, word: &Word) -> Word {
+    let mut segs = word.segments();
+    for r in rules {
+        segs = r.rule.apply(&segs);
+    }
+    reshape(word, &segs, phonotactics)
+}
+
+/// Fits new segments back into a word's syllables: slot by slot when the
+/// length is unchanged, otherwise by resyllabifying, keeping each
+/// syllable's tone and the stress position.
+fn reshape(word: &Word, segs: &[super::segment::Segment], phonotactics: &Phonotactics) -> Word {
+    let mut out = word.clone();
+    if segs.len() == word.segments().len() {
+        let mut it = segs.iter().copied();
+        for syl in &mut out.syllables {
+            for s in syl
+                .onset
+                .iter_mut()
+                .chain(std::iter::once(&mut syl.nucleus))
+                .chain(syl.coda.iter_mut())
+            {
+                if let Some(n) = it.next() {
+                    *s = n;
+                }
+            }
+        }
+        return out;
+    }
+    let (mut w, _) = phonotactics.repair(segs);
+    if w.len() == word.len() {
+        for (new, old) in w.syllables.iter_mut().zip(&word.syllables) {
+            new.tone = old.tone;
+        }
+        w.stress = word.stress;
+    }
+    w
+}
+
+/// Chooses allophonic rules for a language: eligible by inventory, and
+/// visibly active in `words`.
+pub fn generate(
+    data: &super::super::data::Catalogue,
+    inventory: &Inventory,
+    words: &[&Word],
+    rng: &mut Stream,
+) -> Vec<AllophonicRule> {
+    let d = &data.allophony;
+    let candidates: Vec<(usize, &CatalogueRule)> = d
+        .rules
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| r.eligible(inventory))
+        .filter(|(_, r)| {
+            words
+                .iter()
+                .filter(|w| {
+                    let segs = w.segments();
+                    r.rule.apply(&segs) != segs
+                })
+                .count()
+                >= d.min_affected_words
+        })
+        .collect();
+    let weights: Vec<u32> = candidates.iter().map(|(_, r)| r.weight).collect();
+    let count = rng.range_inclusive(0, u32::try_from(d.max_rules).unwrap_or(u32::MAX));
+    let mut chosen: Vec<usize> = rng
+        .weighted_sample_indices(&weights, count as usize)
+        .into_iter()
+        .map(|i| candidates[i].0)
+        .collect();
+    // The rules apply in catalogue order.
+    chosen.sort_unstable();
+    chosen
+        .into_iter()
+        .map(|i| AllophonicRule {
+            name: d.rules[i].name.clone(),
+            rule: d.rules[i].rule.clone(),
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::data::Catalogue;
+
+    #[test]
+    fn catalogue_parses_and_rules_round_trip() {
+        let cat = Catalogue::load_default().expect("data loads");
+        assert!(!cat.allophony.rules.is_empty());
+        for r in &cat.allophony.rules {
+            let text = r.rule.to_string();
+            assert_eq!(text.parse::<super::Rule>().unwrap(), r.rule, "{}", r.name);
+        }
+    }
+}

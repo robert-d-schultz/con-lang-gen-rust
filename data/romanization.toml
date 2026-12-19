@@ -1,0 +1,138 @@
+# Romanization: how a language's phonemes are written in Latin letters.
+#
+# `default` gives the spelling of a base IPA letter; anything not listed is
+# written as itself. `variants` lists alternative spellings, one chosen per
+# language, as real practical orthographies differ (English sh, Czech š,
+# Albanian sh, Portuguese x for /ʃ/). Diacritic options for length, nasality,
+# aspiration, ejectives and tone are chosen the same way.
+
+variants = [
+    { ipa = "ʃ", options = ["sh", "š", "x", "sy"] },
+    { ipa = "ʒ", options = ["zh", "ž", "j"] },
+    { ipa = "t͡ʃ", options = ["ch", "č", "c", "tsh"] },
+    { ipa = "d͡ʒ", options = ["j", "dž", "dj"] },
+    { ipa = "t͡s", options = ["ts", "c", "z"] },
+    { ipa = "ŋ", options = ["ng", "ŋ", "ñ", "nh"] },
+    { ipa = "ɲ", options = ["ny", "ñ", "nj"] },
+    { ipa = "j", options = ["y", "j", "i"] },
+    { ipa = "x", options = ["kh", "x", "h"] },
+    { ipa = "ʔ", options = ["'", "ʼ", "q"] },
+    { ipa = "ɾ", options = ["r", "rh"] },
+    { ipa = "ə", options = ["e", "ë", "ə"] },
+    { ipa = "ɨ", options = ["y", "ı", "ï", "u"] },
+]
+
+# Marks added after (or on) a base spelling.
+long_vowel = ["double", "macron", "colon"]
+nasal_vowel = ["tilde", "ogonek", "n"]
+aspirated = ["h"]
+breathy = ["h"]
+ejective = ["'"]
+labialized = ["w"]
+palatalized = ["y", "j"]
+long_consonant = ["double"]
+# Tone marks on the vowel: acute high, grave low, unmarked mid, caron
+# rising, circumflex falling; or the tone is left unwritten.
+tone = ["accents", "none"]
+
+# Spelling of each base IPA letter not written as itself. (A table, so it
+# comes last: TOML puts every later key inside it.)
+[default]
+"ɡ" = "g"
+"ʔ" = "'"
+"ŋ" = "ng"
+"ɲ" = "ny"
+"ʃ" = "sh"
+"ʒ" = "zh"
+"t͡ʃ" = "ch"
+"d͡ʒ" = "j"
+"t͡s" = "ts"
+"d͡z" = "dz"
+"θ" = "th"
+"ð" = "dh"
+"x" = "kh"
+"ɣ" = "gh"
+"χ" = "kh"
+"ʁ" = "gh"
+"q" = "q"
+"ɢ" = "G"
+"ħ" = "ḥ"
+"ʕ" = "ʿ"
+"ɸ" = "ph"
+"β" = "bh"
+"ç" = "hy"
+"ʝ" = "y"
+"ɬ" = "lh"
+"ɮ" = "dl"
+"t͡ɬ" = "tl"
+"d͡ɮ" = "dl"
+"ɾ" = "r"
+"ɹ" = "r"
+"ɻ" = "r"
+"ʀ" = "rr"
+"ʙ" = "br"
+"ɽ" = "rd"
+"ɺ" = "lr"
+"j" = "y"
+"ɰ" = "w"
+"ʋ" = "v"
+"ʎ" = "ly"
+"ʟ" = "L"
+"ɭ" = "ḷ"
+"ɳ" = "ṇ"
+"ʈ" = "ṭ"
+"ɖ" = "ḍ"
+"ʂ" = "ṣ"
+"ʐ" = "ẓ"
+"ʈ͡ʂ" = "ch"
+"ɖ͡ʐ" = "j"
+"c" = "ky"
+"ɟ" = "gy"
+"c͡ç" = "ch"
+"ɟ͡ʝ" = "j"
+"k͡x" = "kx"
+"ɡ͡ɣ" = "gg"
+"q͡χ" = "qx"
+"ɢ͡ʁ" = "gq"
+"p͡f" = "pf"
+"b͡v" = "bv"
+"t̪͡θ" = "tth"
+"d̪͡ð" = "ddh"
+"k͡p" = "kp"
+"ɡ͡b" = "gb"
+"ŋ͡m" = "ngm"
+"ʍ" = "hw"
+"ɱ" = "m"
+"ɴ" = "N"
+"ɓ" = "b'"
+"ɗ" = "d'"
+"ʄ" = "j'"
+"ɠ" = "g'"
+"ʛ" = "G'"
+"t̪" = "t"
+"d̪" = "d"
+"n̪" = "n"
+"ɦ" = "h"
+"ɨ" = "y"
+"ʉ" = "ü"
+"ɯ" = "ı"
+"ɪ" = "i"
+"ʏ" = "ü"
+"ʊ" = "u"
+"ø" = "ö"
+"ɘ" = "ë"
+"ɵ" = "ö"
+"ɤ" = "ë"
+"ə" = "e"
+"ɛ" = "è"
+"œ" = "ö"
+"ɜ" = "ë"
+"ɞ" = "ö"
+"ʌ" = "â"
+"ɔ" = "ò"
+"æ" = "ä"
+"ɐ" = "a"
+"ɶ" = "ö"
+"ɑ" = "a"
+"ɒ" = "å"
+"y" = "ü"
