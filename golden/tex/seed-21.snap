@@ -102,15 +102,18 @@ Tables~\ref{tab:proto-cons} and~\ref{tab:proto-vow} give the consonants and vowe
 \centering
 \begin{tikzpicture}[x=0.1mm, y=-0.1mm]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
-\draw[gray!50] (300,0) -- (450,420);
-\draw[gray!50] (100,140) -- (600,140);
-\draw[gray!50] (200,280) -- (600,280);
-\fill ( 0, 0 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 600, 0 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 375, 210 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
-\fill ( 450, 420 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\draw[gray, dashed] ( 302, 0 ) -- ( 172, 241 );
+\draw[gray, dashed] ( 600, 242 ) -- ( 556, 229 );
+\draw[gray, dashed] ( 556, 229 ) -- ( 343, 0 );
+\draw[gray, dashed] ( 555, 228 ) -- ( 255, 357 );
+\fill ( 87, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 548, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 378, 208 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
+\fill ( 447, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
 \end{tikzpicture}
-\caption{The oral vowels of Proto-Lyamə on the IPA vowel trapezoid, unrounded to the left of each position and rounded to the right}\label{fig:proto-vow}
+\caption{The probable qualities of the vowels of Proto-Lyamə. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:proto-vow}
 \end{figure}
 
 
@@ -126,6 +129,25 @@ The following allophonic rules apply, in this order, to derive phonetic forms fr
 \item \textit{Lowering of high vowels next to uvulars:}\\\ipa{[+syllabic +high] > [height=close\_mid] / \_ [place=uvular]}
 \end{enumerate}
 \par}
+Figure~\ref{fig:proto-allo} shows how the rules move vowels, numbered as above.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.1mm, y=-0.1mm]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
+
+\fill ( 87, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 548, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 378, 208 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
+\fill ( 447, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\draw[gray!70] ( 163, 156 ) circle[radius=0.6mm] node[anchor=north, inner sep=2pt, text=black] {\ipa{[e]}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 87, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 163, 156 );
+\draw[gray!70] ( 547, 156 ) circle[radius=0.6mm] node[anchor=north, inner sep=2pt, text=black] {\ipa{[o]}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 548, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 547, 156 );
+\end{tikzpicture}
+\caption{Vowel allophones in Proto-Lyamə. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:proto-allo}
+\end{figure}
 Table~\ref{tab:proto-allo} gives examples.
 
 \begin{table}[htbp]

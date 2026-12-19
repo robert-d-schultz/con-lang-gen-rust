@@ -114,15 +114,19 @@ Tables~\ref{tab:proto-cons} and~\ref{tab:proto-vow} give the consonants and vowe
 \centering
 \begin{tikzpicture}[x=0.1mm, y=-0.1mm]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
-\draw[gray!50] (300,0) -- (450,420);
-\draw[gray!50] (100,140) -- (600,140);
-\draw[gray!50] (200,280) -- (600,280);
-\fill ( 0, 0 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 600, 0 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 600, 140 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 450, 420 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\draw[gray, dashed] ( 318, 0 ) -- ( 319, 116 );
+\draw[gray, dashed] ( 319, 116 ) -- ( 307, 162 );
+\draw[gray, dashed] ( 307, 162 ) -- ( 200, 280 );
+\draw[gray, dashed] ( 600, 115 ) -- ( 320, 115 );
+\draw[gray, dashed] ( 600, 341 ) -- ( 307, 162 );
+\fill ( 89, 55 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 550, 180 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 433, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
 \end{tikzpicture}
-\caption{The oral vowels of Proto-Kunim on the IPA vowel trapezoid, unrounded to the left of each position and rounded to the right}\label{fig:proto-vow}
+\caption{The probable qualities of the vowels of Proto-Kunim. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:proto-vow}
 \end{figure}
 
 

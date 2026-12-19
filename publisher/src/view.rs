@@ -11,6 +11,8 @@ use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segmen
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
+use crate::vowel_chart::VowelCharts;
+
 /// One row of a chart: a label and its cells.
 #[derive(Debug, Serialize)]
 pub struct Row {
@@ -88,8 +90,8 @@ pub struct LanguageView {
     pub name: String,
     pub consonants: Table,
     pub vowels: Table,
-    /// The oral short vowels placed on the IPA vowel trapezoid.
-    pub vowel_points: Vec<VowelPoint>,
+    /// The vowel charts: means, regions and allophones.
+    pub vowel_charts: VowelCharts,
     pub consonant_count: usize,
     pub vowel_count: usize,
     pub long_vowels: bool,
@@ -193,57 +195,6 @@ fn consonant_chart(lang: &Language) -> Table {
         header: places.iter().map(|p| p.label().to_owned()).collect(),
         rows,
     }
-}
-
-/// A vowel's place on the IPA trapezoid, in tenths of a millimetre from the
-/// close front corner (y grows downward). Integers, so the `.tex` is the same
-/// on every platform.
-#[derive(Debug, Serialize)]
-pub struct VowelPoint {
-    pub ipa: String,
-    /// The dot marking the vowel's position on the chart.
-    pub x: i32,
-    pub y: i32,
-    /// Where the symbol sits relative to its dot, as a TikZ anchor: left of
-    /// the dot if unrounded, right if rounded (the IPA chart's convention),
-    /// and raised off the bottom edge for open vowels.
-    pub anchor: &'static str,
-}
-
-/// Width of the trapezoid's top edge, and the front edge's inward slant.
-const TRAPEZOID_WIDTH: i32 = 600;
-const TRAPEZOID_SLANT: i32 = 50;
-const TRAPEZOID_STEP: i32 = 70;
-
-fn vowel_points(lang: &Language) -> Vec<VowelPoint> {
-    lang.phonology
-        .inventory
-        .vowels
-        .iter()
-        .filter_map(|s| s.vowel())
-        .filter(|v| !v.long && !v.nasal)
-        .map(|v| {
-            let r = i32::from(v.height.rank());
-            let front = TRAPEZOID_SLANT * r;
-            let x = match v.backness {
-                Backness::Front => front,
-                Backness::Central => (front + TRAPEZOID_WIDTH) / 2,
-                Backness::Back => TRAPEZOID_WIDTH,
-            };
-            let anchor = match (v.height == Height::Open, v.rounded) {
-                (false, false) => "east",
-                (false, true) => "west",
-                (true, false) => "south east",
-                (true, true) => "south west",
-            };
-            VowelPoint {
-                ipa: Segment::Vowel(v).to_string(),
-                x,
-                y: TRAPEZOID_STEP * r,
-                anchor,
-            }
-        })
-        .collect()
 }
 
 fn vowel_chart(lang: &Language) -> Table {
@@ -627,7 +578,7 @@ fn language_view(record: &FamilyRecord, lang: &Language) -> LanguageView {
         name: lang.name.clone(),
         consonants: consonant_chart(lang),
         vowels: vowel_chart(lang),
-        vowel_points: vowel_points(lang),
+        vowel_charts: crate::vowel_chart::charts(lang),
         consonant_count: ph.inventory.consonants.len(),
         vowel_count: ph.inventory.vowels.len(),
         long_vowels: vowels.iter().any(|v| v.long),

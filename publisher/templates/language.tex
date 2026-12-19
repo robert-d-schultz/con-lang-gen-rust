@@ -1,6 +1,6 @@
 ((= A synchronic sketch of one language. Expects `l` (a language view), `lname`
    (its name as printed) and `key` (a prefix for variant() keys). =))
-((* from "macros.tex" import chart, grams, ipalist, trapezoid *))
+((* from "macros.tex" import chart, grams, ipalist, vowelspace, allophonechart *))
 \section{Phonology}\label{sec:((( key )))-phonology}
 
 ((* set k = variant(key ~ "/phon-intro", 3) *))
@@ -19,7 +19,7 @@ These counts treat long and nasal vowels as separate phonemes.
 
 ((* call chart(l.vowels, "tab:" ~ key ~ "-vow") *))Vowel phonemes of ((( lname )))((* endcall *))
 
-((* call trapezoid(l.vowel_points, "fig:" ~ key ~ "-vow") *))The oral vowels of ((( lname ))) on the IPA vowel trapezoid, unrounded to the left of each position and rounded to the right((* endcall *))
+((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The probable qualities of the vowels of ((( lname ))). Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them((* endcall *))
 
 ((* if l.long_vowels *))
 Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
@@ -59,6 +59,11 @@ Phonetic forms are derived from phonemic ones by these ordered rules:
 ((* endfor *))
 \end{enumerate}
 \par}
+((* if l.vowel_charts.arrows *))
+Figure~\ref{fig:((( key )))-allo} shows how the rules move vowels, numbered as above.
+
+((* call allophonechart(l.vowel_charts, "fig:" ~ key ~ "-allo") *))Vowel allophones in ((( lname ))). Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible((* endcall *))
+((* endif *))
 ((* if l.allophony_examples *))
 Table~\ref{tab:((( key )))-allo} gives examples.
 

@@ -102,16 +102,21 @@ Tables~\ref{tab:proto-cons} and~\ref{tab:proto-vow} give the consonants and vowe
 \centering
 \begin{tikzpicture}[x=0.1mm, y=-0.1mm]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
-\draw[gray!50] (300,0) -- (450,420);
-\draw[gray!50] (100,140) -- (600,140);
-\draw[gray!50] (200,280) -- (600,280);
-\fill ( 0, 0 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 600, 0 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 100, 140 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 600, 140 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 450, 420 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\draw[gray, dashed] ( 287, 0 ) -- ( 99, 139 );
+\draw[gray, dashed] ( 600, 110 ) -- ( 364, 127 );
+\draw[gray, dashed] ( 364, 127 ) -- ( 320, 0 );
+\draw[gray, dashed] ( 363, 126 ) -- ( 363, 192 );
+\draw[gray, dashed] ( 363, 192 ) -- ( 248, 347 );
+\draw[gray, dashed] ( 600, 338 ) -- ( 362, 193 );
+\fill ( 88, 54 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 541, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 176, 174 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 434, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
 \end{tikzpicture}
-\caption{The oral vowels of Proto-Tiphati on the IPA vowel trapezoid, unrounded to the left of each position and rounded to the right}\label{fig:proto-vow}
+\caption{The probable qualities of the vowels of Proto-Tiphati. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:proto-vow}
 \end{figure}
 
 

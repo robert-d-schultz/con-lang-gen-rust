@@ -114,17 +114,25 @@ These counts treat long and nasal vowels as separate phonemes.
 \centering
 \begin{tikzpicture}[x=0.1mm, y=-0.1mm]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
-\draw[gray!50] (300,0) -- (450,420);
-\draw[gray!50] (100,140) -- (600,140);
-\draw[gray!50] (200,280) -- (600,280);
-\fill ( 0, 0 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 300, 0 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ɨ}};
-\fill ( 600, 0 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 100, 140 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 600, 140 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 450, 420 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\draw[gray, dashed] ( 203, 0 ) -- ( 203, 64 );
+\draw[gray, dashed] ( 203, 64 ) -- ( 100, 139 );
+\draw[gray, dashed] ( 435, 0 ) -- ( 436, 118 );
+\draw[gray, dashed] ( 436, 118 ) -- ( 383, 209 );
+\draw[gray, dashed] ( 383, 209 ) -- ( 345, 223 );
+\draw[gray, dashed] ( 345, 223 ) -- ( 202, 64 );
+\draw[gray, dashed] ( 600, 119 ) -- ( 437, 119 );
+\draw[gray, dashed] ( 344, 223 ) -- ( 251, 351 );
+\draw[gray, dashed] ( 600, 346 ) -- ( 381, 210 );
+\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 321, 52 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ɨ}};
+\fill ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 178, 180 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 188 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 435, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
 \end{tikzpicture}
-\caption{The oral vowels of Proto-Tatï on the IPA vowel trapezoid, unrounded to the left of each position and rounded to the right}\label{fig:proto-vow}
+\caption{The probable qualities of the vowels of Proto-Tatï. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:proto-vow}
 \end{figure}
 
 Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.

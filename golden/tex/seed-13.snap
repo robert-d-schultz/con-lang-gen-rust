@@ -115,18 +115,27 @@ These counts treat long and nasal vowels as separate phonemes.
 \centering
 \begin{tikzpicture}[x=0.1mm, y=-0.1mm]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
-\draw[gray!50] (300,0) -- (450,420);
-\draw[gray!50] (100,140) -- (600,140);
-\draw[gray!50] (200,280) -- (600,280);
-\fill ( 0, 0 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 600, 0 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 100, 140 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 600, 140 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 200, 280 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ɛ}};
-\fill ( 600, 280 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
-\fill ( 450, 420 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\draw[gray, dashed] ( 271, 0 ) -- ( 90, 125 );
+\draw[gray, dashed] ( 600, 100 ) -- ( 355, 101 );
+\draw[gray, dashed] ( 355, 101 ) -- ( 329, 0 );
+\draw[gray, dashed] ( 354, 102 ) -- ( 354, 120 );
+\draw[gray, dashed] ( 354, 120 ) -- ( 179, 250 );
+\draw[gray, dashed] ( 600, 228 ) -- ( 428, 224 );
+\draw[gray, dashed] ( 428, 224 ) -- ( 404, 212 );
+\draw[gray, dashed] ( 404, 212 ) -- ( 355, 119 );
+\draw[gray, dashed] ( 402, 210 ) -- ( 320, 420 );
+\draw[gray, dashed] ( 542, 420 ) -- ( 426, 222 );
+\fill ( 92, 51 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 550, 52 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 159, 149 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 149 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 269, 298 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ɛ}};
+\fill ( 545, 305 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
+\fill ( 440, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
 \end{tikzpicture}
-\caption{The oral vowels of Proto-Gnīp on the IPA vowel trapezoid, unrounded to the left of each position and rounded to the right}\label{fig:proto-vow}
+\caption{The probable qualities of the vowels of Proto-Gnīp. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:proto-vow}
 \end{figure}
 
 Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.

@@ -5,6 +5,7 @@
 pub mod render;
 pub mod tex;
 pub mod view;
+pub mod vowel_chart;
 
 use conlang_engine::FamilyRecord;
 

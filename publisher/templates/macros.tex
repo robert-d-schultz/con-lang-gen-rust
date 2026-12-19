@@ -22,16 +22,41 @@
 ((* endmacro *))
 
 ((= The IPA vowel trapezoid. Coordinates are tenths of a millimetre, y downward. =))
-((* macro trapezoid(points, label) *))
+((* macro outline() *))
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
+((* endmacro *))
+
+((* macro dots(points) *))
+((* for p in points *))
+\fill ( ((( p.x ))), ((( p.y ))) ) circle[radius=0.6mm] node[anchor=((( p.anchor ))), inner sep=2pt] {\ipa{((( p.ipa )))}};
+((* endfor *))
+((* endmacro *))
+
+((= Each vowel at its mean, with dashed boundaries between the regions. =))
+((* macro vowelspace(c, label) *))
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[x=0.1mm, y=-0.1mm]
-\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
-\draw[gray!50] (300,0) -- (450,420);
-\draw[gray!50] (100,140) -- (600,140);
-\draw[gray!50] (200,280) -- (600,280);
-((* for p in points *))
-\fill ( ((( p.x ))), ((( p.y ))) ) circle[radius=0.6mm] node[anchor=((( p.anchor ))), inner sep=2pt] {\ipa{((( p.ipa )))}};
+((( outline() )))
+((* for b in c.boundaries *))
+\draw[gray, dashed] ( ((( b.x1 ))), ((( b.y1 ))) ) -- ( ((( b.x2 ))), ((( b.y2 ))) );
+((* endfor *))
+((( dots(c.points) )))
+\end{tikzpicture}
+\caption{((( caller() )))}\label{((( label )))}
+\end{figure}
+((* endmacro *))
+
+((= Arrows from phonemes to their allophones, numbered by rule. =))
+((* macro allophonechart(c, label) *))
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.1mm, y=-0.1mm]
+((( outline() )))
+((( dots(c.points) )))
+((* for a in c.arrows *))
+\draw[gray!70] ( ((( a.line.x2 ))), ((( a.line.y2 ))) ) circle[radius=0.6mm] node[anchor=((( a.anchor ))), inner sep=2pt, text=black] {\ipa{[((( a.allophone )))]}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( ((( a.line.x1 ))), ((( a.line.y1 ))) ) -- node[auto, font=\scriptsize, inner sep=1pt] {((( a.rule )))} ( ((( a.line.x2 ))), ((( a.line.y2 ))) );
 ((* endfor *))
 \end{tikzpicture}
 \caption{((( caller() )))}\label{((( label )))}

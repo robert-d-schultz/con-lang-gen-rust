@@ -170,6 +170,11 @@ function phonology(L) {
   return el("div", {},
     el("h3", {}, `Consonants (${ph.inventory.consonants.length})`), chips(ph.inventory.consonants.map(ipa)),
     el("h3", {}, `Vowels (${ph.inventory.vowels.length})`), chips(ph.inventory.vowels.map(ipa)),
+    (ph.vowel_space || []).length
+      ? el("div", {}, el("em", {}, "Mean vowel qualities (Hz; s.d. in brackets): "),
+          table(["vowel", "F1", "F2", "height ‰", "backness ‰"], ph.vowel_space.map((m) =>
+            [ipa(m.vowel), `${m.f1} (${m.f1_spread})`, `${m.f2} (${m.f2_spread})`, String(m.height), String(m.backness)])))
+      : "",
     el("h3", {}, "Phonotactics"),
     facts([
       ["complexity (WALS 12A)", pt.complexity],
@@ -194,6 +199,11 @@ function phonology(L) {
     ph.allophony.length
       ? el("div", {},
           table(["#", "rule", "name"], ph.allophony.map((r, i) => [String(i + 1), ipa(r.rule), r.name])),
+          (ph.vowel_allophones || []).length
+            ? el("div", {}, el("em", {}, "Vowel allophones: "),
+                table(["rule", "phoneme", "allophone"], ph.vowel_allophones.map((a) =>
+                  [String(a.rule), `/${a.phoneme}/`, `[${a.allophone}]`])))
+            : "",
           el("p", { class: "muted" }, `${lexemes.filter((l) => (L.renderings[l.id] || {}).surface).length} of ${lexemes.length} citation forms differ phonetically from their phonemic form.`))
       : el("p", { class: "muted" }, "No allophonic rules."));
 }
