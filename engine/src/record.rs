@@ -14,7 +14,7 @@ use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::vowel_space::VowelMeasure;
+use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
 use crate::rng::Seed;
 
@@ -28,6 +28,9 @@ pub struct Phonology {
     pub allophony: Vec<AllophonicRule>,
     /// Mean place and spread of each oral vowel quality, as if measured.
     pub vowel_space: Vec<VowelMeasure>,
+    /// Allophones that move a vowel on the chart, by rule.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vowel_allophones: Vec<VowelAllophone>,
 }
 
 /// Forms of one lexeme that the publisher needs ready-made.

@@ -632,6 +632,13 @@
         "prosody": {
           "$ref": "#/$defs/Prosody"
         },
+        "vowel_allophones": {
+          "description": "Allophones that move a vowel on the chart, by rule.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VowelAllophone"
+          }
+        },
         "vowel_space": {
           "description": "Mean place and spread of each oral vowel quality, as if measured.",
           "type": "array",
@@ -943,6 +950,46 @@
           "type": "string",
           "const": "contour"
         }
+      ]
+    },
+    "VowelAllophone": {
+      "description": "An allophone of a vowel phoneme that moves it on the chart.",
+      "type": "object",
+      "properties": {
+        "allophone": {
+          "description": "The allophone's quality.",
+          "$ref": "#/$defs/Segment"
+        },
+        "backness": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "height": {
+          "description": "Mean place, as in [`VowelMeasure`]: the phoneme's measured place,\nmoved as far as the rule moves the cardinal vowels.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "phoneme": {
+          "description": "The phoneme's quality.",
+          "$ref": "#/$defs/Segment"
+        },
+        "rule": {
+          "description": "The allophonic rule that makes it, counted from 1 in rule order.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "rule",
+        "phoneme",
+        "allophone",
+        "height",
+        "backness"
       ]
     },
     "VowelMeasure": {

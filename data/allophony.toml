@@ -89,3 +89,33 @@ name = "raising of mid vowels before high vowels"
 rule = "[+syllabic -high -low] > [raise] / _ C [+high +syllabic]"
 weight = 4
 example = "Romance metaphony"
+
+[[rules]]
+name = "lowering of mid vowels in closed final syllables"
+rule = "[+syllabic -high -low] > [lower] / _ C #"
+weight = 4
+# Close-mid vowels lower to open-mid, so not where that would merge them.
+forbids = ["[+syllabic height=open_mid]"]
+example = "the French loi de position"
+
+[[rules]]
+name = "laxing of high vowels in closed final syllables"
+rule = "[+syllabic +high -long] > [lower] / _ C #"
+weight = 3
+forbids = ["[+syllabic height=near_close]"]
+example = "Quebec French"
+
+[[rules]]
+name = "fronting of back vowels after palatals"
+rule = "[+syllabic +back] > [advance] / [place=palatal] _"
+weight = 3
+requires = ["[place=palatal]"]
+example = "Russian /u/ after soft consonants"
+
+[[rules]]
+name = "lowering of high vowels next to uvulars"
+rule = "[+syllabic +high] > [height=close_mid] / _ [place=uvular]"
+weight = 6
+requires = ["[place=uvular]"]
+forbids = ["[+syllabic height=close_mid]"]
+example = "Quechua, Greenlandic"

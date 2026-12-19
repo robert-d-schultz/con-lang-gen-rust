@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::VowelSpaceData;
 use super::inventory::Inventory;
-use super::segment::{Backness, Height, Segment, Vowel};
+use super::segment::{Backness, Segment, Vowel};
 use crate::rng::Stream;
 
 /// One vowel quality's measurements.
@@ -36,6 +36,31 @@ pub struct VowelMeasure {
     pub f1_spread: u16,
     /// Standard deviation of the second formant across tokens, Hz.
     pub f2_spread: u16,
+}
+
+/// An allophone of a vowel phoneme that moves it on the chart.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct VowelAllophone {
+    /// The allophonic rule that makes it, counted from 1 in rule order.
+    pub rule: usize,
+    /// The phoneme's quality.
+    pub phoneme: Segment,
+    /// The allophone's quality.
+    pub allophone: Segment,
+    /// Mean place, as in [`VowelMeasure`]: the phoneme's measured place,
+    /// moved as far as the rule moves the cardinal vowels.
+    pub height: u16,
+    pub backness: u16,
+}
+
+/// A vowel's quality: the same vowel, short and oral.
+#[must_use]
+pub const fn quality(v: Vowel) -> Vowel {
+    Vowel {
+        nasal: false,
+        long: false,
+        ..v
+    }
 }
 
 /// A point on the chart, in chart units; y grows from close to open.
@@ -86,6 +111,16 @@ impl Chart {
         Point { x, y }
     }
 
+    /// The point at height and backness in thousandths.
+    fn point_at(&self, height: i64, backness: i64) -> Point {
+        let y = height * self.height / 1000;
+        let front = self.front(y);
+        Point {
+            x: front + backness * (self.width - front) / 1000,
+            y,
+        }
+    }
+
     /// Height and backness in thousandths.
     fn permille(&self, p: Point) -> (i64, i64) {
         let front = self.front(p.y);
@@ -100,11 +135,7 @@ fn qualities(inventory: &Inventory) -> Vec<Vowel> {
         .vowels
         .iter()
         .filter_map(|s| s.vowel())
-        .map(|v| Vowel {
-            nasal: false,
-            long: false,
-            ..v
-        })
+        .map(quality)
         .collect::<BTreeSet<_>>()
         .into_iter()
         .collect()
@@ -198,10 +229,42 @@ pub fn generate(
         .collect()
 }
 
+/// Places each vowel allophone: `changes` holds, for each rule (counted
+/// from 0), a phoneme quality and the quality the rule gives it.
+#[must_use]
+pub fn allophones(
+    d: &VowelSpaceData,
+    measures: &[VowelMeasure],
+    changes: &BTreeSet<(usize, Vowel, Vowel)>,
+) -> Vec<VowelAllophone> {
+    let chart = Chart::new(d);
+    changes
+        .iter()
+        .filter_map(|&(rule, from, to)| {
+            let m = measures.iter().find(|m| m.vowel == Segment::Vowel(from))?;
+            let at = chart.point_at(i64::from(m.height), i64::from(m.backness));
+            let (a, b) = (chart.cardinal(from), chart.cardinal(to));
+            let p = chart.clamp(Point {
+                x: at.x + b.x - a.x,
+                y: at.y + b.y - a.y,
+            });
+            let (h, k) = chart.permille(p);
+            Some(VowelAllophone {
+                rule: rule + 1,
+                phoneme: Segment::Vowel(from),
+                allophone: Segment::Vowel(to),
+                height: to_u16(h),
+                backness: to_u16(k),
+            })
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::data::Catalogue;
+    use crate::phonology::segment::Height;
     use crate::rng::Seed;
 
     fn vowel(height: Height, backness: Backness, rounded: bool) -> Segment {

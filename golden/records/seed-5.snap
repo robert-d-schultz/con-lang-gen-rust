@@ -6,7 +6,7 @@ expression: json
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 5,
-  "data_fingerprint": "953ec24c6a69aadc",
+  "data_fingerprint": "edac48e406f6dd31",
   "family_name": "Yu",
   "root": {
     "id": "proto",
@@ -425,8 +425,8 @@ expression: json
         },
         "allophony": [
           {
-            "name": "vowel nasalization before nasals",
-            "rule": "V > [+nasal] / _ [+nasal -syllabic]"
+            "name": "tapping of intervocalic alveolar stops",
+            "rule": "[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V"
           }
         ],
         "vowel_space": [
@@ -3213,8 +3213,7 @@ expression: json
           "spelling": "la:"
         },
         "1": {
-          "spelling": "xrimurki",
-          "surface": "xrĩ.ˈmur.ki"
+          "spelling": "xrimurki"
         },
         "2": {
           "spelling": "šu"
@@ -3223,12 +3222,10 @@ expression: json
           "spelling": "smil"
         },
         "4": {
-          "spelling": "lu:ŋfli:",
-          "surface": "ˈlũːŋ.fliː"
+          "spelling": "lu:ŋfli:"
         },
         "5": {
-          "spelling": "faŋʼit",
-          "surface": "ˈfãŋ.ʔit"
+          "spelling": "faŋʼit"
         },
         "6": {
           "spelling": "xi"
@@ -3240,19 +3237,16 @@ expression: json
           "spelling": "ku"
         },
         "9": {
-          "spelling": "daŋa:ra",
-          "surface": "dã.ˈŋaː.ra"
+          "spelling": "daŋa:ra"
         },
         "10": {
-          "spelling": "dinu:",
-          "surface": "ˈdĩ.nuː"
+          "spelling": "dinu:"
         },
         "11": {
           "spelling": "ba"
         },
         "12": {
-          "spelling": "baŋtʼu:s",
-          "surface": "ˈbãŋt.ʔuːs"
+          "spelling": "baŋtʼu:s"
         },
         "13": {
           "spelling": "lwaš"
@@ -3267,15 +3261,13 @@ expression: json
           "spelling": "phi:k"
         },
         "17": {
-          "spelling": "šamštay",
-          "surface": "ˈʃãm.ʃtaj"
+          "spelling": "šamštay"
         },
         "18": {
           "spelling": "laprid"
         },
         "19": {
-          "spelling": "ŋaraŋs",
-          "surface": "ˈŋa.rãŋs"
+          "spelling": "ŋaraŋs"
         },
         "20": {
           "spelling": "spiwulak"
@@ -3284,12 +3276,10 @@ expression: json
           "spelling": "styaph"
         },
         "22": {
-          "spelling": "ganix",
-          "surface": "ˈɡã.nix"
+          "spelling": "ganix"
         },
         "23": {
-          "spelling": "b'am",
-          "surface": "ˈɓãm"
+          "spelling": "b'am"
         },
         "24": {
           "spelling": "kru"
@@ -3319,30 +3309,25 @@ expression: json
           "spelling": "d'ax"
         },
         "33": {
-          "spelling": "pumaf",
-          "surface": "ˈpũ.maf"
+          "spelling": "pumaf"
         },
         "34": {
-          "spelling": "ʼasmumštu",
-          "surface": "ʔa.ˈsmũm.ʃtu"
+          "spelling": "ʼasmumštu"
         },
         "35": {
-          "spelling": "mu:nsa",
-          "surface": "ˈmũːn.sa"
+          "spelling": "mu:nsa"
         },
         "36": {
           "spelling": "yu:"
         },
         "37": {
-          "spelling": "ŋaŋak",
-          "surface": "ˈŋã.ŋak"
+          "spelling": "ŋaŋak"
         },
         "38": {
           "spelling": "sulu"
         },
         "39": {
-          "spelling": "ʼašpru:xnuŋ",
-          "surface": "ʔa.ˈʃpruː.xnũŋ"
+          "spelling": "ʼašpru:xnuŋ"
         },
         "40": {
           "spelling": "phaxu:"
@@ -3366,8 +3351,7 @@ expression: json
           "spelling": "gasutpha"
         },
         "47": {
-          "spelling": "niŋ",
-          "surface": "ˈnĩŋ"
+          "spelling": "niŋ"
         },
         "48": {
           "spelling": "d'ipi"
@@ -3388,8 +3372,7 @@ expression: json
           "spelling": "si"
         },
         "54": {
-          "spelling": "punu:b'ap",
-          "surface": "pũ.ˈnuː.ɓap"
+          "spelling": "punu:b'ap"
         },
         "55": {
           "spelling": "fa:xa"
@@ -3401,21 +3384,20 @@ expression: json
           "spelling": "swudtuk"
         },
         "58": {
-          "spelling": "xu:raŋswi",
-          "surface": "xuː.ˈrãŋ.swi"
+          "spelling": "xu:raŋswi"
         },
         "59": {
           "spelling": "ba:"
         },
         "60": {
-          "spelling": "diŋtŋli",
-          "surface": "ˈdĩŋt.ŋli"
+          "spelling": "diŋtŋli"
         },
         "61": {
           "spelling": "gi"
         },
         "62": {
-          "spelling": "fadi:"
+          "spelling": "fadi:",
+          "surface": "ˈfa.ɾiː"
         },
         "63": {
           "spelling": "ta"
@@ -3424,8 +3406,7 @@ expression: json
           "spelling": "tiyi:"
         },
         "65": {
-          "spelling": "dumiy",
-          "surface": "ˈdũ.mij"
+          "spelling": "dumiy"
         },
         "66": {
           "spelling": "tuskib"
@@ -3443,8 +3424,7 @@ expression: json
           "spelling": "ga:pha"
         },
         "71": {
-          "spelling": "dan",
-          "surface": "ˈdãn"
+          "spelling": "dan"
         },
         "72": {
           "spelling": "mat"
@@ -3453,19 +3433,16 @@ expression: json
           "spelling": "dud"
         },
         "74": {
-          "spelling": "xnugumu",
-          "surface": "xnu.ˈɡũ.mu"
+          "spelling": "xnugumu"
         },
         "75": {
-          "spelling": "miŋʼa:",
-          "surface": "ˈmĩŋ.ʔaː"
+          "spelling": "miŋʼa:"
         },
         "76": {
           "spelling": "praraxʼu"
         },
         "77": {
-          "spelling": "tunu",
-          "surface": "ˈtũ.nu"
+          "spelling": "tunu"
         },
         "78": {
           "spelling": "ku:"
@@ -3486,12 +3463,10 @@ expression: json
           "spelling": "xax"
         },
         "84": {
-          "spelling": "šnuŋa:",
-          "surface": "ˈʃnũ.ŋaː"
+          "spelling": "šnuŋa:"
         },
         "85": {
-          "spelling": "famš",
-          "surface": "ˈfãmʃ"
+          "spelling": "famš"
         },
         "86": {
           "spelling": "nurksa:"
@@ -3506,22 +3481,21 @@ expression: json
           "spelling": "xa"
         },
         "90": {
-          "spelling": "wa:ti"
+          "spelling": "wa:ti",
+          "surface": "ˈwaː.ɾi"
         },
         "91": {
-          "spelling": "li:ta"
+          "spelling": "li:ta",
+          "surface": "ˈliː.ɾa"
         },
         "92": {
-          "spelling": "ŋi:nmumd",
-          "surface": "ˈŋĩːn.mũmd"
+          "spelling": "ŋi:nmumd"
         },
         "93": {
-          "spelling": "ru:nu:ya",
-          "surface": "rũː.ˈnuː.ja"
+          "spelling": "ru:nu:ya"
         },
         "94": {
-          "spelling": "na:nu:",
-          "surface": "ˈnãː.nuː"
+          "spelling": "na:nu:"
         },
         "95": {
           "spelling": "xu:lta:"
@@ -3530,8 +3504,7 @@ expression: json
           "spelling": "flu"
         },
         "97": {
-          "spelling": "pan",
-          "surface": "ˈpãn"
+          "spelling": "pan"
         },
         "98": {
           "spelling": "tiy"
@@ -3552,8 +3525,7 @@ expression: json
           "spelling": "d'uyuk"
         },
         "104": {
-          "spelling": "kla:n",
-          "surface": "ˈklãːn"
+          "spelling": "kla:n"
         },
         "105": {
           "spelling": "bi"
@@ -3583,7 +3555,8 @@ expression: json
           "spelling": "ra"
         },
         "114": {
-          "spelling": "dudak"
+          "spelling": "dudak",
+          "surface": "ˈdu.ɾak"
         },
         "115": {
           "spelling": "tu:phi"
@@ -3595,19 +3568,17 @@ expression: json
           "spelling": "si:"
         },
         "118": {
-          "spelling": "d'aŋs",
-          "surface": "ˈɗãŋs"
+          "spelling": "d'aŋs"
         },
         "119": {
           "spelling": "fi:baf"
         },
         "120": {
-          "spelling": "ximxa",
-          "surface": "ˈxĩm.xa"
+          "spelling": "ximxa"
         },
         "121": {
           "spelling": "dudafaŋ",
-          "surface": "du.ˈda.fãŋ"
+          "surface": "du.ˈɾa.faŋ"
         },
         "122": {
           "spelling": "sa:"
@@ -3625,15 +3596,13 @@ expression: json
           "spelling": "napa"
         },
         "127": {
-          "spelling": "pha:pxamš",
-          "surface": "ˈɸaː.pxãmʃ"
+          "spelling": "pha:pxamš"
         },
         "128": {
           "spelling": "phu"
         },
         "129": {
-          "spelling": "limdlafuŋ",
-          "surface": "lĩmd.ˈla.fũŋ"
+          "spelling": "limdlafuŋ"
         },
         "130": {
           "spelling": "tuphaw"
@@ -3648,11 +3617,11 @@ expression: json
           "spelling": "ŋad'a"
         },
         "134": {
-          "spelling": "mladu"
+          "spelling": "mladu",
+          "surface": "ˈmla.ɾu"
         },
         "135": {
-          "spelling": "tuŋašma",
-          "surface": "tũ.ˈŋa.ʃma"
+          "spelling": "tuŋašma"
         },
         "136": {
           "spelling": "tatfit"
@@ -3661,15 +3630,13 @@ expression: json
           "spelling": "durri:"
         },
         "138": {
-          "spelling": "fasa:mli",
-          "surface": "fa.ˈsãː.mli"
+          "spelling": "fasa:mli"
         },
         "139": {
           "spelling": "ʼu"
         },
         "140": {
-          "spelling": "yinu",
-          "surface": "ˈjĩ.nu"
+          "spelling": "yinu"
         },
         "141": {
           "spelling": "ŋiphgiysa"
@@ -3696,7 +3663,8 @@ expression: json
           "spelling": "gfa:"
         },
         "149": {
-          "spelling": "pi:luda:"
+          "spelling": "pi:luda:",
+          "surface": "piː.ˈlu.ɾaː"
         },
         "150": {
           "spelling": "smuxa:"
@@ -3717,21 +3685,20 @@ expression: json
           "spelling": "pha:"
         },
         "156": {
-          "spelling": "duyta:n",
-          "surface": "ˈduj.tãːn"
+          "spelling": "duyta:n"
         },
         "157": {
           "spelling": "niki:"
         },
         "158": {
-          "spelling": "mayini",
-          "surface": "ma.ˈjĩ.ni"
+          "spelling": "mayini"
         },
         "159": {
           "spelling": "wuʼišu"
         },
         "160": {
-          "spelling": "ŋati"
+          "spelling": "ŋati",
+          "surface": "ˈŋa.ɾi"
         },
         "161": {
           "spelling": "tu"
@@ -3749,20 +3716,16 @@ expression: json
           "spelling": "pu"
         },
         "166": {
-          "spelling": "panšrupni",
-          "surface": "pãn.ˈʃru.pni"
+          "spelling": "panšrupni"
         },
         "167": {
-          "spelling": "ŋuŋlaysux",
-          "surface": "ŋũ.ˈŋlaj.sux"
+          "spelling": "ŋuŋlaysux"
         },
         "168": {
-          "spelling": "phliphxunspa",
-          "surface": "ɸliɸ.ˈxũn.spa"
+          "spelling": "phliphxunspa"
         },
         "169": {
-          "spelling": "tabanšuy",
-          "surface": "ta.ˈbãn.ʃuj"
+          "spelling": "tabanšuy"
         },
         "170": {
           "spelling": "kifnig"
@@ -3777,8 +3740,7 @@ expression: json
           "spelling": "ŋu"
         },
         "174": {
-          "spelling": "kaŋskak",
-          "surface": "ˈkãŋ.skak"
+          "spelling": "kaŋskak"
         },
         "175": {
           "spelling": "bfa:"
@@ -3793,27 +3755,22 @@ expression: json
           "spelling": "dugdru:"
         },
         "179": {
-          "spelling": "ŋiŋ",
-          "surface": "ˈŋĩŋ"
+          "spelling": "ŋiŋ"
         },
         "180": {
-          "spelling": "faŋnat",
-          "surface": "ˈfãŋ.nat"
+          "spelling": "faŋnat"
         },
         "181": {
-          "spelling": "nanš",
-          "surface": "ˈnãnʃ"
+          "spelling": "nanš"
         },
         "182": {
           "spelling": "d'a"
         },
         "183": {
-          "spelling": "tiŋsšu:",
-          "surface": "ˈtĩŋs.ʃuː"
+          "spelling": "tiŋsšu:"
         },
         "184": {
-          "spelling": "rigphifi:ŋ",
-          "surface": "ri.ˈɡɸi.fĩːŋ"
+          "spelling": "rigphifi:ŋ"
         },
         "185": {
           "spelling": "dip"
@@ -3825,16 +3782,13 @@ expression: json
           "spelling": "ya:lu"
         },
         "188": {
-          "spelling": "winš",
-          "surface": "ˈwĩnʃ"
+          "spelling": "winš"
         },
         "189": {
-          "spelling": "ŋa:nšd'aŋsyi",
-          "surface": "ŋãːnʃ.ˈɗãŋs.ji"
+          "spelling": "ŋa:nšd'aŋsyi"
         },
         "190": {
-          "spelling": "tinšla",
-          "surface": "ˈtĩnʃ.la"
+          "spelling": "tinšla"
         },
         "191": {
           "spelling": "stwa:si"
@@ -3849,8 +3803,7 @@ expression: json
           "spelling": "rus"
         },
         "195": {
-          "spelling": "klaruŋ",
-          "surface": "ˈkla.rũŋ"
+          "spelling": "klaruŋ"
         },
         "196": {
           "spelling": "gu:"
@@ -3859,7 +3812,8 @@ expression: json
           "spelling": "b'u:pni"
         },
         "198": {
-          "spelling": "skatidla"
+          "spelling": "skatidla",
+          "surface": "ska.ˈɾid.la"
         },
         "199": {
           "spelling": "gid"
@@ -3868,14 +3822,14 @@ expression: json
           "spelling": "phi:"
         },
         "201": {
-          "spelling": "wuta"
+          "spelling": "wuta",
+          "surface": "ˈwu.ɾa"
         },
         "202": {
           "spelling": "sasmap"
         },
         "203": {
-          "spelling": "ti:na",
-          "surface": "ˈtĩː.na"
+          "spelling": "ti:na"
         },
         "204": {
           "spelling": "la:f"
@@ -3884,7 +3838,8 @@ expression: json
           "spelling": "dapu"
         },
         "206": {
-          "spelling": "mru:dali"
+          "spelling": "mru:dali",
+          "surface": "mruː.ˈɾa.li"
         },
         "207": {
           "spelling": "yu"
@@ -3896,7 +3851,8 @@ expression: json
           "spelling": "gna"
         },
         "210": {
-          "spelling": "pata"
+          "spelling": "pata",
+          "surface": "ˈpa.ɾa"
         },
         "211": {
           "spelling": "ŋafa"
@@ -3911,7 +3867,8 @@ expression: json
           "spelling": "masir"
         },
         "215": {
-          "spelling": "dri:ta"
+          "spelling": "dri:ta",
+          "surface": "ˈdriː.ɾa"
         },
         "216": {
           "spelling": "fa"
@@ -3921,13 +3878,14 @@ expression: json
         },
         "218": {
           "spelling": "rinida",
-          "surface": "rĩ.ˈni.da"
+          "surface": "ri.ˈni.ɾa"
         },
         "219": {
           "spelling": "saslufi:"
         },
         "220": {
-          "spelling": "spru:da"
+          "spelling": "spru:da",
+          "surface": "ˈspruː.ɾa"
         },
         "221": {
           "spelling": "šasli:"
@@ -3936,8 +3894,7 @@ expression: json
           "spelling": "ška:"
         },
         "223": {
-          "spelling": "tandat",
-          "surface": "ˈtãn.dat"
+          "spelling": "tandat"
         },
         "224": {
           "spelling": "mabya:"
@@ -3946,15 +3903,13 @@ expression: json
           "spelling": "styu"
         },
         "226": {
-          "spelling": "dumdifra",
-          "surface": "dũm.ˈdi.fra"
+          "spelling": "dumdifra"
         },
         "227": {
           "spelling": "xa:ysa:g"
         },
         "228": {
-          "spelling": "san",
-          "surface": "ˈsãn"
+          "spelling": "san"
         },
         "229": {
           "spelling": "yab"
@@ -3966,19 +3921,16 @@ expression: json
           "spelling": "xri:"
         },
         "232": {
-          "spelling": "ya:šun",
-          "surface": "ˈjaː.ʃũn"
+          "spelling": "ya:šun"
         },
         "233": {
-          "spelling": "smam",
-          "surface": "ˈsmãm"
+          "spelling": "smam"
         },
         "234": {
           "spelling": "nipu"
         },
         "235": {
-          "spelling": "bin",
-          "surface": "ˈbĩn"
+          "spelling": "bin"
         },
         "236": {
           "spelling": "xa:dnat"
@@ -3987,23 +3939,19 @@ expression: json
           "spelling": "liphi"
         },
         "238": {
-          "spelling": "linša",
-          "surface": "ˈlĩn.ʃa"
+          "spelling": "linša"
         },
         "239": {
-          "spelling": "nagmina:",
-          "surface": "na.ˈɡmĩ.naː"
+          "spelling": "nagmina:"
         },
         "240": {
           "spelling": "lu:"
         },
         "241": {
-          "spelling": "šam",
-          "surface": "ˈʃãm"
+          "spelling": "šam"
         },
         "242": {
-          "spelling": "tapuŋ",
-          "surface": "ˈta.pũŋ"
+          "spelling": "tapuŋ"
         },
         "243": {
           "spelling": "fifa:d"

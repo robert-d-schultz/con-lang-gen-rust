@@ -6,7 +6,7 @@ expression: json
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 21,
-  "data_fingerprint": "953ec24c6a69aadc",
+  "data_fingerprint": "edac48e406f6dd31",
   "family_name": "Lyamə",
   "root": {
     "id": "proto",
@@ -206,12 +206,12 @@ expression: json
         },
         "allophony": [
           {
-            "name": "aspiration of initial voiceless stops",
-            "rule": "[-sonorant -continuant -delrel -voice -spread -constricted] > [+spread] / # _"
+            "name": "tapping of intervocalic alveolar stops",
+            "rule": "[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V"
           },
           {
-            "name": "raising of mid vowels before high vowels",
-            "rule": "[+syllabic -high -low] > [raise] / _ C [+high +syllabic]"
+            "name": "lowering of high vowels next to uvulars",
+            "rule": "[+syllabic +high] > [height=close_mid] / _ [place=uvular]"
           }
         ],
         "vowel_space": [
@@ -250,6 +250,22 @@ expression: json
             "f2": 1446,
             "f1_spread": 69,
             "f2_spread": 96
+          }
+        ],
+        "vowel_allophones": [
+          {
+            "rule": 2,
+            "phoneme": "i",
+            "allophone": "e",
+            "height": 333,
+            "backness": 6
+          },
+          {
+            "rule": 2,
+            "phoneme": "u",
+            "allophone": "o",
+            "height": 333,
+            "backness": 994
           }
         ]
       },
@@ -3022,8 +3038,7 @@ expression: json
           "spelling": "k'u"
         },
         "1": {
-          "spelling": "katshwamra",
-          "surface": "ˈkʰat͡ʃ.wam.ra"
+          "spelling": "katshwamra"
         },
         "2": {
           "spelling": "ghwinhak"
@@ -3038,12 +3053,10 @@ expression: json
           "spelling": "glya"
         },
         "6": {
-          "spelling": "ka",
-          "surface": "ˈkʰa"
+          "spelling": "ka"
         },
         "7": {
-          "spelling": "ki",
-          "surface": "ˈkʰi"
+          "spelling": "ki"
         },
         "8": {
           "spelling": "anyda"
@@ -3055,7 +3068,8 @@ expression: json
           "spelling": "gli"
         },
         "11": {
-          "spelling": "nitah"
+          "spelling": "nitah",
+          "surface": "ˈni.ɾah"
         },
         "12": {
           "spelling": "raqu"
@@ -3067,8 +3081,7 @@ expression: json
           "spelling": "ilyup"
         },
         "15": {
-          "spelling": "ka'",
-          "surface": "ˈkʰaʔ"
+          "spelling": "ka'"
         },
         "16": {
           "spelling": "ilu"
@@ -3092,35 +3105,35 @@ expression: json
           "spelling": "tshiiatshk'iri"
         },
         "23": {
-          "spelling": "liqhit"
+          "spelling": "liqhit",
+          "surface": "ˈleq.hit"
         },
         "24": {
-          "spelling": "pruziu",
-          "surface": "ˈpʰru.zju"
+          "spelling": "pruziu"
         },
         "25": {
           "spelling": "lyamaiu"
         },
         "26": {
-          "spelling": "dada"
+          "spelling": "dada",
+          "surface": "ˈda.ɾa"
         },
         "27": {
           "spelling": "mumitsh"
         },
         "28": {
-          "spelling": "qahta",
-          "surface": "ˈqʰah.ta"
+          "spelling": "qahta"
         },
         "29": {
           "spelling": "kadu",
-          "surface": "ˈkʰa.du"
+          "surface": "ˈka.ɾu"
         },
         "30": {
-          "spelling": "iunlata"
+          "spelling": "iunlata",
+          "surface": "ˈjun.la.ɾa"
         },
         "31": {
-          "spelling": "kru'ri",
-          "surface": "ˈkʰruʔ.ri"
+          "spelling": "kru'ri"
         },
         "32": {
           "spelling": "tshu"
@@ -3139,7 +3152,7 @@ expression: json
         },
         "37": {
           "spelling": "titubalya",
-          "surface": "ˈtʰi.tu.ba.ʎa"
+          "surface": "ˈti.ɾu.ba.ʎa"
         },
         "38": {
           "spelling": "iupu"
@@ -3152,7 +3165,7 @@ expression: json
         },
         "41": {
           "spelling": "qata",
-          "surface": "ˈqʰa.ta"
+          "surface": "ˈqa.ɾa"
         },
         "42": {
           "spelling": "nun"
@@ -3161,18 +3174,17 @@ expression: json
           "spelling": "'inah"
         },
         "44": {
-          "spelling": "lughi"
+          "spelling": "lughi",
+          "surface": "ˈlo.ʁi"
         },
         "45": {
           "spelling": "lyany"
         },
         "46": {
-          "spelling": "pakbu",
-          "surface": "ˈpʰak.bu"
+          "spelling": "pakbu"
         },
         "47": {
-          "spelling": "kradru",
-          "surface": "ˈkʰra.dru"
+          "spelling": "kradru"
         },
         "48": {
           "spelling": "dipu"
@@ -3202,16 +3214,13 @@ expression: json
           "spelling": "jaspi"
         },
         "57": {
-          "spelling": "pəkhtshi",
-          "surface": "ˈpʰəχ.t͡ʃi"
+          "spelling": "pəkhtshi"
         },
         "58": {
-          "spelling": "kə",
-          "surface": "ˈkʰə"
+          "spelling": "kə"
         },
         "59": {
-          "spelling": "ku",
-          "surface": "ˈkʰu"
+          "spelling": "ku"
         },
         "60": {
           "spelling": "ianumki"
@@ -3220,20 +3229,17 @@ expression: json
           "spelling": "nampikwu"
         },
         "62": {
-          "spelling": "qəmmaglya",
-          "surface": "ˈqʰəm.ma.ɡʎa"
+          "spelling": "qəmmaglya"
         },
         "63": {
           "spelling": "kata",
-          "surface": "ˈkʰa.ta"
+          "surface": "ˈka.ɾa"
         },
         "64": {
-          "spelling": "q'ətsh'əiin",
-          "surface": "ˈqʼə.t͡ʃʼɘ.jin"
+          "spelling": "q'ətsh'əiin"
         },
         "65": {
-          "spelling": "ləiun",
-          "surface": "ˈlɘ.jun"
+          "spelling": "ləiun"
         },
         "66": {
           "spelling": "lyan"
@@ -3242,8 +3248,7 @@ expression: json
           "spelling": "labamin"
         },
         "68": {
-          "spelling": "kali'",
-          "surface": "ˈkʰa.liʔ"
+          "spelling": "kali'"
         },
         "69": {
           "spelling": "tshianit"
@@ -3261,8 +3266,7 @@ expression: json
           "spelling": "'anyawi"
         },
         "74": {
-          "spelling": "tit",
-          "surface": "ˈtʰit"
+          "spelling": "tit"
         },
         "75": {
           "spelling": "nyə"
@@ -3271,8 +3275,7 @@ expression: json
           "spelling": "wisak"
         },
         "77": {
-          "spelling": "kupa",
-          "surface": "ˈkʰu.pa"
+          "spelling": "kupa"
         },
         "78": {
           "spelling": "bu"
@@ -3293,31 +3296,26 @@ expression: json
           "spelling": "sutnyik"
         },
         "84": {
-          "spelling": "pupqu",
-          "surface": "ˈpʰup.qu"
+          "spelling": "pupqu"
         },
         "85": {
-          "spelling": "qitsh'uklu",
-          "surface": "ˈqʰi.t͡ʃʼu.klu"
+          "spelling": "qitsh'uklu"
         },
         "86": {
-          "spelling": "pa",
-          "surface": "ˈpʰa"
+          "spelling": "pa"
         },
         "87": {
-          "spelling": "zwita"
+          "spelling": "zwita",
+          "surface": "ˈzwi.ɾa"
         },
         "88": {
-          "spelling": "tutnya",
-          "surface": "ˈtʰut.ɲa"
+          "spelling": "tutnya"
         },
         "89": {
-          "spelling": "zwunəwih",
-          "surface": "ˈzwu.nɘ.wih"
+          "spelling": "zwunəwih"
         },
         "90": {
-          "spelling": "qapli",
-          "surface": "ˈqʰa.pli"
+          "spelling": "qapli"
         },
         "91": {
           "spelling": "blyikta"
@@ -3329,8 +3327,7 @@ expression: json
           "spelling": "matras"
         },
         "94": {
-          "spelling": "tina",
-          "surface": "ˈtʰi.na"
+          "spelling": "tina"
         },
         "95": {
           "spelling": "ip'ə"
@@ -3339,8 +3336,7 @@ expression: json
           "spelling": "khu"
         },
         "97": {
-          "spelling": "kwak'akla",
-          "surface": "ˈkʰwak.ʔa.kla"
+          "spelling": "kwak'akla"
         },
         "98": {
           "spelling": "jan"
@@ -3349,16 +3345,13 @@ expression: json
           "spelling": "jit"
         },
         "100": {
-          "spelling": "kəspuswi",
-          "surface": "ˈkʰəs.pus.wi"
+          "spelling": "kəspuswi"
         },
         "101": {
-          "spelling": "tut",
-          "surface": "ˈtʰut"
+          "spelling": "tut"
         },
         "102": {
-          "spelling": "tugə",
-          "surface": "ˈtʰu.ɡə"
+          "spelling": "tugə"
         },
         "103": {
           "spelling": "zumru"
@@ -3382,18 +3375,17 @@ expression: json
           "spelling": "anywə"
         },
         "110": {
-          "spelling": "kalah",
-          "surface": "ˈkʰa.lah"
+          "spelling": "kalah"
         },
         "111": {
-          "spelling": "kanglyi",
-          "surface": "ˈkʰan.ɡʎi"
+          "spelling": "kanglyi"
         },
         "112": {
           "spelling": "rapla"
         },
         "113": {
-          "spelling": "nyudasri"
+          "spelling": "nyudasri",
+          "surface": "ˈɲu.ɾas.ri"
         },
         "114": {
           "spelling": "nanah"
@@ -3403,11 +3395,10 @@ expression: json
         },
         "116": {
           "spelling": "pətshrəta",
-          "surface": "ˈpʰə.t͡ʃrə.ta"
+          "surface": "ˈpə.t͡ʃrə.ɾa"
         },
         "117": {
-          "spelling": "kuzi",
-          "surface": "ˈkʰu.zi"
+          "spelling": "kuzi"
         },
         "118": {
           "spelling": "nyəkrik"
@@ -3419,12 +3410,10 @@ expression: json
           "spelling": "sih"
         },
         "121": {
-          "spelling": "tə",
-          "surface": "ˈtʰə"
+          "spelling": "tə"
         },
         "122": {
-          "spelling": "kratshiə",
-          "surface": "ˈkʰra.t͡ʃjə"
+          "spelling": "kratshiə"
         },
         "123": {
           "spelling": "a"
@@ -3445,8 +3434,7 @@ expression: json
           "spelling": "nyibas"
         },
         "129": {
-          "spelling": "tipabut",
-          "surface": "ˈtʰi.pa.but"
+          "spelling": "tipabut"
         },
         "130": {
           "spelling": "atsha"
@@ -3458,28 +3446,27 @@ expression: json
           "spelling": "siksaq"
         },
         "133": {
-          "spelling": "kanblyusim",
-          "surface": "ˈkʰan.bʎu.sim"
+          "spelling": "kanblyusim"
         },
         "134": {
           "spelling": "guny'ik"
         },
         "135": {
-          "spelling": "dinyuta"
+          "spelling": "dinyuta",
+          "surface": "ˈdi.ɲu.ɾa"
         },
         "136": {
           "spelling": "Gipi"
         },
         "137": {
-          "spelling": "klə",
-          "surface": "ˈkʰlə"
+          "spelling": "klə"
         },
         "138": {
           "spelling": "Glyikin"
         },
         "139": {
           "spelling": "tati",
-          "surface": "ˈtʰa.ti"
+          "surface": "ˈta.ɾi"
         },
         "140": {
           "spelling": "nə"
@@ -3491,8 +3478,7 @@ expression: json
           "spelling": "zəkaqa'"
         },
         "143": {
-          "spelling": "klus",
-          "surface": "ˈkʰlus"
+          "spelling": "klus"
         },
         "144": {
           "spelling": "aqgluki"
@@ -3507,15 +3493,13 @@ expression: json
           "spelling": "ikitpas"
         },
         "148": {
-          "spelling": "kalalip",
-          "surface": "ˈkʰa.la.lip"
+          "spelling": "kalalip"
         },
         "149": {
           "spelling": "jrə"
         },
         "150": {
-          "spelling": "qraqziny",
-          "surface": "ˈqʰraq.ziɲ"
+          "spelling": "qraqziny"
         },
         "151": {
           "spelling": "aru"
@@ -3530,16 +3514,19 @@ expression: json
           "spelling": "su"
         },
         "155": {
-          "spelling": "jidali"
+          "spelling": "jidali",
+          "surface": "ˈd͡ʒi.ɾa.li"
         },
         "156": {
-          "spelling": "niqba"
+          "spelling": "niqba",
+          "surface": "ˈneq.ba"
         },
         "157": {
           "spelling": "akha"
         },
         "158": {
-          "spelling": "zuta"
+          "spelling": "zuta",
+          "surface": "ˈzu.ɾa"
         },
         "159": {
           "spelling": "bə'run"
@@ -3551,7 +3538,8 @@ expression: json
           "spelling": "ziimtit"
         },
         "162": {
-          "spelling": "uq'ə"
+          "spelling": "uq'ə",
+          "surface": "ˈo.qʼə"
         },
         "163": {
           "spelling": "upru"
@@ -3569,19 +3557,16 @@ expression: json
           "spelling": "səkla"
         },
         "168": {
-          "spelling": "pagra",
-          "surface": "ˈpʰa.ɡra"
+          "spelling": "pagra"
         },
         "169": {
           "spelling": "imə"
         },
         "170": {
-          "spelling": "ti",
-          "surface": "ˈtʰi"
+          "spelling": "ti"
         },
         "171": {
-          "spelling": "tipnə",
-          "surface": "ˈtʰip.nə"
+          "spelling": "tipnə"
         },
         "172": {
           "spelling": "dək"
@@ -3597,7 +3582,7 @@ expression: json
         },
         "176": {
           "spelling": "rətim",
-          "surface": "ˈrɘ.tim"
+          "surface": "ˈrə.ɾim"
         },
         "177": {
           "spelling": "rup"
@@ -3615,11 +3600,11 @@ expression: json
           "spelling": "gibiwa'tshun"
         },
         "182": {
-          "spelling": "ribukhtrakh"
+          "spelling": "ribukhtrakh",
+          "surface": "ˈri.boχ.traχ"
         },
         "183": {
-          "spelling": "tu",
-          "surface": "ˈtʰu"
+          "spelling": "tu"
         },
         "184": {
           "spelling": "tshubli"
@@ -3628,8 +3613,7 @@ expression: json
           "spelling": "bagru"
         },
         "186": {
-          "spelling": "surəii",
-          "surface": "ˈsu.rɘ.ji"
+          "spelling": "surəii"
         },
         "187": {
           "spelling": "da'ta"
@@ -3665,32 +3649,30 @@ expression: json
           "spelling": "həm"
         },
         "198": {
-          "spelling": "tika",
-          "surface": "ˈtʰi.ka"
+          "spelling": "tika"
         },
         "199": {
-          "spelling": "iGlu"
+          "spelling": "iGlu",
+          "surface": "ˈe.ɢlu"
         },
         "200": {
-          "spelling": "plinyih",
-          "surface": "ˈpʰli.ɲih"
+          "spelling": "plinyih"
         },
         "201": {
-          "spelling": "pani",
-          "surface": "ˈpʰa.ni"
+          "spelling": "pani"
         },
         "202": {
           "spelling": "tshuli"
         },
         "203": {
-          "spelling": "punlə",
-          "surface": "ˈpʰun.lə"
+          "spelling": "punlə"
         },
         "204": {
           "spelling": "khu'du"
         },
         "205": {
-          "spelling": "iGlə"
+          "spelling": "iGlə",
+          "surface": "ˈe.ɢlə"
         },
         "206": {
           "spelling": "dihsimla"
@@ -3699,8 +3681,7 @@ expression: json
           "spelling": "rulum"
         },
         "208": {
-          "spelling": "pun",
-          "surface": "ˈpʰun"
+          "spelling": "pun"
         },
         "209": {
           "spelling": "sami"
@@ -3709,19 +3690,16 @@ expression: json
           "spelling": "ziipli"
         },
         "211": {
-          "spelling": "qi'pu",
-          "surface": "ˈqʰiʔ.pu"
+          "spelling": "qi'pu"
         },
         "212": {
           "spelling": "jukatshru"
         },
         "213": {
-          "spelling": "usgəqitsh",
-          "surface": "ˈus.ɡɘ.qit͡ʃ"
+          "spelling": "usgəqitsh"
         },
         "214": {
-          "spelling": "qə",
-          "surface": "ˈqʰə"
+          "spelling": "qə"
         },
         "215": {
           "spelling": "'ihlapgha"
@@ -3748,8 +3726,7 @@ expression: json
           "spelling": "diany"
         },
         "223": {
-          "spelling": "tilyu",
-          "surface": "ˈtʰi.ʎu"
+          "spelling": "tilyu"
         },
         "224": {
           "spelling": "sara"
@@ -3758,8 +3735,7 @@ expression: json
           "spelling": "bapu"
         },
         "226": {
-          "spelling": "əji",
-          "surface": "ˈɘ.d͡ʒi"
+          "spelling": "əji"
         },
         "227": {
           "spelling": "it'unək"
@@ -3768,8 +3744,7 @@ expression: json
           "spelling": "'umuna"
         },
         "229": {
-          "spelling": "qənanah",
-          "surface": "ˈqʰə.na.nah"
+          "spelling": "qənanah"
         },
         "230": {
           "spelling": "ak'ə"
@@ -3784,15 +3759,14 @@ expression: json
           "spelling": "maqan"
         },
         "234": {
-          "spelling": "kuskisi",
-          "surface": "ˈkʰus.ki.si"
+          "spelling": "kuskisi"
         },
         "235": {
-          "spelling": "kwihha",
-          "surface": "ˈkʰwih.ha"
+          "spelling": "kwihha"
         },
         "236": {
-          "spelling": "adətshka"
+          "spelling": "adətshka",
+          "surface": "ˈa.ɾət͡ʃ.ka"
         },
         "237": {
           "spelling": "p'ilyi"
@@ -3804,8 +3778,7 @@ expression: json
           "spelling": "aju"
         },
         "240": {
-          "spelling": "pət",
-          "surface": "ˈpʰət"
+          "spelling": "pət"
         },
         "241": {
           "spelling": "blitsha"
@@ -3817,15 +3790,13 @@ expression: json
           "spelling": "wahu"
         },
         "244": {
-          "spelling": "titshru",
-          "surface": "ˈtʰi.t͡ʃru"
+          "spelling": "titshru"
         },
         "245": {
           "spelling": "blyə'"
         },
         "246": {
-          "spelling": "iənəminy",
-          "surface": "ˈjə.nɘ.miɲ"
+          "spelling": "iənəminy"
         }
       },
       "grammar": {

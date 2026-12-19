@@ -130,6 +130,11 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
         &inventory,
         &mut stream("phonology/vowel-space"),
     );
+    let vowel_allophones = vowel_space::allophones(
+        &cat.phonology.vowel_space,
+        &vowel_space,
+        &allophony::vowel_changes(&allophony, &words),
+    );
     let orthography = orthography::generate(
         &cat.romanization,
         &inventory,
@@ -165,6 +170,7 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
             prosody,
             allophony,
             vowel_space,
+            vowel_allophones,
         },
         orthography,
         lexicon,

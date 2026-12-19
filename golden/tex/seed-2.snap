@@ -143,7 +143,7 @@ The following allophonic rules apply, in this order, to derive phonetic forms fr
 {\raggedright
 \begin{enumerate}
 \item \textit{Nasal place assimilation:}\\\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}
-\item \textit{Vowel nasalization before nasals:}\\\ipa{V > [+nasal] / \_ [+nasal -syllabic]}
+\item \textit{Tapping of intervocalic alveolar stops:}\\\ipa{[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V \_ V}
 \end{enumerate}
 \par}
 Table~\ref{tab:proto-allo} gives examples.
@@ -152,14 +152,14 @@ Table~\ref{tab:proto-allo} gives examples.
 \centering\small
 \begin{tblr}{colspec={lll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & phonemic & phonetic \\
-`you (sg.)' & \ipa{/ˈbe.iː.mos/} & \ipa{[ˈbe.ĩː.mos]} \\
-`who' & \ipa{/ˈluː.maː/} & \ipa{[ˈlũː.maː]} \\
-`how' & \ipa{/ˈram.haj/} & \ipa{[ˈrãm.haj]} \\
-`all' & \ipa{/ˈtu.niːd/} & \ipa{[ˈtũ.niːd]} \\
-`one' & \ipa{/ˈt͡si.nɛ/} & \ipa{[ˈt͡sĩ.nɛ]} \\
-`five' & \ipa{/ˈux.tɾeːɲ/} & \ipa{[ˈux.tɾẽːɲ]} \\
-`big' & \ipa{/ˈli.ɲaː.ba/} & \ipa{[ˈlĩ.ɲaː.ba]} \\
-`child' & \ipa{/ˈnoɲ.ti/} & \ipa{[ˈnõn.ti]} \\
+`thick' & \ipa{/ˈeː.tɛd.xa/} & \ipa{[ˈeː.ɾɛd.xa]} \\
+`child' & \ipa{/ˈnoɲ.ti/} & \ipa{[ˈnon.ti]} \\
+`skin' & \ipa{/ˈeːn.bo.ɡiːr/} & \ipa{[ˈeːm.bo.ɡiːr]} \\
+`horn' & \ipa{/ˈiːj.ɡa.tɛ/} & \ipa{[ˈiːj.ɡa.ɾɛ]} \\
+`feather' & \ipa{/ˈji.tat͡s.sɛt/} & \ipa{[ˈji.ɾat͡s.sɛt]} \\
+`tooth' & \ipa{/ˈi.ɾɛ.tɔ/} & \ipa{[ˈi.ɾɛ.ɾɔ]} \\
+`bite' & \ipa{/ˈlo.du/} & \ipa{[ˈlo.ɾu]} \\
+`spit' & \ipa{/ˈt͡ʃam.swoɾ.xrur/} & \ipa{[ˈt͡ʃan.swoɾ.xrur]} \\
 \end{tblr}
 \caption{Allophony in Proto-Cepñwi}\label{tab:proto-allo}
 \end{table}
@@ -296,7 +296,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
 `I' & \textit{cioh} & \ipa{/ˈt͡si.oh/} \\
-`you (sg.)' & \textit{bei:mos} & {\ipa{/ˈbe.iː.mos/}\\\ipa{[ˈbe.ĩː.mos]}} \\
+`you (sg.)' & \textit{bei:mos} & \ipa{/ˈbe.iː.mos/} \\
 `he, she, it' & \textit{džu} & \ipa{/ˈd͡ʒu/} \\
 `we' & \textit{u} & \ipa{/ˈu/} \\
 `you (pl.)' & \textit{kukui} & \ipa{/ˈku.kuj/} \\
@@ -315,20 +315,20 @@ gloss & form & pronunciation \\
 \subsection*{Questions}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`who' & \textit{lu:ma:} & {\ipa{/ˈluː.maː/}\\\ipa{[ˈlũː.maː]}} \\
+`who' & \textit{lu:ma:} & \ipa{/ˈluː.maː/} \\
 `what' & \textit{ga:s} & \ipa{/ˈɡaːs/} \\
 `where' & \textit{ka:trerhèr} & \ipa{/ˈkaː.tre.ɾɛr/} \\
 `when' & \textit{makhaima} & \ipa{/ˈma.xaj.ma/} \\
-`how' & \textit{ramhai} & {\ipa{/ˈram.haj/}\\\ipa{[ˈrãm.haj]}} \\
+`how' & \textit{ramhai} & \ipa{/ˈram.haj/} \\
 \end{longtblr}
 
 \subsection*{Function words}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
 `not' & \textit{rhu:} & \ipa{/ˈɾuː/} \\
-`at' & \textit{phude:} & \ipa{/ˈɸu.deː/} \\
+`at' & \textit{phude:} & {\ipa{/ˈɸu.deː/}\\\ipa{[ˈɸu.ɾeː]}} \\
 `in' & \textit{ce:} & \ipa{/ˈt͡seː/} \\
-`with' & \textit{rhu:siñod} & {\ipa{/ˈɾuː.si.ɲod/}\\\ipa{[ˈɾuː.sĩ.ɲod]}} \\
+`with' & \textit{rhu:siñod} & \ipa{/ˈɾuː.si.ɲod/} \\
 `and' & \textit{lowu} & \ipa{/ˈlo.wu/} \\
 `if' & \textit{da} & \ipa{/ˈda/} \\
 `because' & \textit{ièdžrurh} & \ipa{/ˈjɛd͡ʒ.ruɾ/} \\
@@ -337,7 +337,7 @@ gloss & form & pronunciation \\
 \subsection*{Quantity}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`all' & \textit{tuni:d} & {\ipa{/ˈtu.niːd/}\\\ipa{[ˈtũ.niːd]}} \\
+`all' & \textit{tuni:d} & \ipa{/ˈtu.niːd/} \\
 `many' & \textit{saha} & \ipa{/ˈsa.ha/} \\
 `some' & \textit{khubirgi:b} & \ipa{/ˈxu.bir.ɡiːb/} \\
 `few' & \textit{toche} & \ipa{/ˈto.t͡ʃe/} \\
@@ -347,20 +347,20 @@ gloss & form & pronunciation \\
 \subsection*{Numerals}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`one' & \textit{cinè} & {\ipa{/ˈt͡si.nɛ/}\\\ipa{[ˈt͡sĩ.nɛ]}} \\
+`one' & \textit{cinè} & \ipa{/ˈt͡si.nɛ/} \\
 `two' & \textit{sèho} & \ipa{/ˈsɛ.ho/} \\
 `three' & \textit{lawe} & \ipa{/ˈla.we/} \\
 `four' & \textit{pa} & \ipa{/ˈpa/} \\
-`five' & \textit{ukhtrhe:ñ} & {\ipa{/ˈux.tɾeːɲ/}\\\ipa{[ˈux.tɾẽːɲ]}} \\
+`five' & \textit{ukhtrhe:ñ} & \ipa{/ˈux.tɾeːɲ/} \\
 \end{longtblr}
 
 \subsection*{Dimensions}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`big' & \textit{liña:ba} & {\ipa{/ˈli.ɲaː.ba/}\\\ipa{[ˈlĩ.ɲaː.ba]}} \\
+`big' & \textit{liña:ba} & \ipa{/ˈli.ɲaː.ba/} \\
 `long' & \textit{òhi} & \ipa{/ˈɔ.hi/} \\
 `wide' & \textit{rerhtè} & \ipa{/ˈreɾ.tɛ/} \\
-`thick' & \textit{e:tèdkha} & \ipa{/ˈeː.tɛd.xa/} \\
+`thick' & \textit{e:tèdkha} & {\ipa{/ˈeː.tɛd.xa/}\\\ipa{[ˈeː.ɾɛd.xa]}} \\
 `heavy' & \textit{nalew} & \ipa{/ˈna.lew/} \\
 `small' & \textit{opi} & \ipa{/ˈo.pi/} \\
 `short' & \textit{aga:} & \ipa{/ˈa.ɡaː/} \\
@@ -373,13 +373,13 @@ gloss & form & pronunciation \\
 gloss & form & pronunciation \\
 `woman' & \textit{a} & \ipa{/ˈa/} \\
 `man (adult male); person; husband' & \textit{cepñwi:} & \ipa{/ˈt͡sep.ɲwiː/} \\
-`child' & \textit{noñti} & {\ipa{/ˈnoɲ.ti/}\\\ipa{[ˈnõn.ti]}} \\
+`child' & \textit{noñti} & {\ipa{/ˈnoɲ.ti/}\\\ipa{[ˈnon.ti]}} \\
 \end{longtblr}
 
 \subsection*{Kinship}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`wife' & \textit{ta:mri:} & {\ipa{/ˈtaːm.riː/}\\\ipa{[ˈtãːm.riː]}} \\
+`wife' & \textit{ta:mri:} & \ipa{/ˈtaːm.riː/} \\
 `mother' & \textit{taphe} & \ipa{/ˈta.ɸe/} \\
 `father' & \textit{tòguchia} & \ipa{/ˈtɔ.ɡu.t͡ʃja/} \\
 `son' & \textit{se:hi} & \ipa{/ˈseː.hi/} \\
@@ -392,20 +392,20 @@ gloss & form & pronunciation \\
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
 `animal' & \textit{mèki} & \ipa{/ˈmɛ.ki/} \\
-`fish' & \textit{uhnomat} & {\ipa{/ˈuh.no.mat/}\\\ipa{[ˈuh.nõ.mat]}} \\
-`bird' & \textit{phindò:tpò} & {\ipa{/ˈɸin.dɔːt.pɔ/}\\\ipa{[ˈɸĩn.dɔːt.pɔ]}} \\
+`fish' & \textit{uhnomat} & \ipa{/ˈuh.no.mat/} \\
+`bird' & \textit{phindò:tpò} & \ipa{/ˈɸin.dɔːt.pɔ/} \\
 `dog' & \textit{ielu} & \ipa{/ˈje.lu/} \\
 `louse' & \textit{mia:ko} & \ipa{/ˈmjaː.ko/} \\
 `snake; worm' & \textit{raga} & \ipa{/ˈra.ɡa/} \\
-`egg' & \textit{bi:iomphir} & {\ipa{/ˈbiː.jom.ɸir/}\\\ipa{[ˈbiː.jõm.ɸir]}} \\
-`horn' & \textit{i:igatè} & \ipa{/ˈiːj.ɡa.tɛ/} \\
+`egg' & \textit{bi:iomphir} & \ipa{/ˈbiː.jom.ɸir/} \\
+`horn' & \textit{i:igatè} & {\ipa{/ˈiːj.ɡa.tɛ/}\\\ipa{[ˈiːj.ɡa.ɾɛ]}} \\
 `tail' & \textit{nulpak} & \ipa{/ˈnul.pak/} \\
-`feather' & \textit{iitacsèt} & \ipa{/ˈji.tat͡s.sɛt/} \\
-`wing' & \textit{ba:kanup} & {\ipa{/ˈbaː.ka.nup/}\\\ipa{[ˈbaː.kã.nup]}} \\
+`feather' & \textit{iitacsèt} & {\ipa{/ˈji.tat͡s.sɛt/}\\\ipa{[ˈji.ɾat͡s.sɛt]}} \\
+`wing' & \textit{ba:kanup} & \ipa{/ˈbaː.ka.nup/} \\
 `claw' & \textit{nubdawa} & \ipa{/ˈnub.da.wa/} \\
-`cattle' & \textit{sumcè} & {\ipa{/ˈsum.t͡sɛ/}\\\ipa{[ˈsũn.t͡sɛ]}} \\
+`cattle' & \textit{sumcè} & {\ipa{/ˈsum.t͡sɛ/}\\\ipa{[ˈsun.t͡sɛ]}} \\
 `sheep' & \textit{pie:bgo} & \ipa{/ˈpjeːb.ɡo/} \\
-`horse' & \textit{um} & {\ipa{/ˈum/}\\\ipa{[ˈũm]}} \\
+`horse' & \textit{um} & \ipa{/ˈum/} \\
 `wolf' & \textit{bièlophai} & \ipa{/ˈbjɛ.lo.ɸaj/} \\
 `bear' & \textit{mikawphal} & \ipa{/ˈmi.kaw.ɸal/} \\
 `deer' & \textit{tip} & \ipa{/ˈtip/} \\
@@ -441,27 +441,27 @@ gloss & form & pronunciation \\
 \subsection*{Body}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`skin' & \textit{e:nbogi:r} & {\ipa{/ˈeːn.bo.ɡiːr/}\\\ipa{[ˈẽːm.bo.ɡiːr]}} \\
+`skin' & \textit{e:nbogi:r} & {\ipa{/ˈeːn.bo.ɡiːr/}\\\ipa{[ˈeːm.bo.ɡiːr]}} \\
 `meat' & \textit{gabkare:b} & \ipa{/ˈɡab.ka.reːb/} \\
 `blood' & \textit{rhi:} & \ipa{/ˈɾiː/} \\
 `bone' & \textit{nuchdir} & \ipa{/ˈnut͡ʃ.dir/} \\
 `fat (n.)' & \textit{chòkhu} & \ipa{/ˈt͡ʃɔ.xu/} \\
-`hair' & \textit{piiñimrha:ca:} & {\ipa{/ˈpji.ɲim.ɾaː.t͡saː/}\\\ipa{[ˈpjĩ.ɲĩm.ɾaː.t͡saː]}} \\
+`hair' & \textit{piiñimrha:ca:} & \ipa{/ˈpji.ɲim.ɾaː.t͡saː/} \\
 `head' & \textit{ta:džò} & \ipa{/ˈtaː.d͡ʒɔ/} \\
 `ear' & \textit{luskhròtñe} & \ipa{/ˈlus.xrɔt.ɲe/} \\
-`eye' & \textit{kumu:} & {\ipa{/ˈku.muː/}\\\ipa{[ˈkũ.muː]}} \\
+`eye' & \textit{kumu:} & \ipa{/ˈku.muː/} \\
 `nose' & \textit{ieilere} & \ipa{/ˈjej.le.re/} \\
 `mouth' & \textit{piu} & \ipa{/ˈpju/} \\
-`tooth' & \textit{irhètò} & \ipa{/ˈi.ɾɛ.tɔ/} \\
+`tooth' & \textit{irhètò} & {\ipa{/ˈi.ɾɛ.tɔ/}\\\ipa{[ˈi.ɾɛ.ɾɔ]}} \\
 `tongue' & \textit{woiè} & \ipa{/ˈwo.jɛ/} \\
 `fingernail' & \textit{khèkhka} & \ipa{/ˈxɛx.ka/} \\
 `foot' & \textit{ña:kha} & \ipa{/ˈɲaː.xa/} \\
 `leg' & \textit{te} & \ipa{/ˈte/} \\
 `knee' & \textit{sèdži:} & \ipa{/ˈsɛ.d͡ʒiː/} \\
-`hand' & \textit{riñ} & {\ipa{/ˈriɲ/}\\\ipa{[ˈrĩɲ]}} \\
+`hand' & \textit{riñ} & \ipa{/ˈriɲ/} \\
 `belly' & \textit{cecu} & \ipa{/ˈt͡se.t͡su/} \\
 `guts' & \textit{irhil} & \ipa{/ˈi.ɾil/} \\
-`neck' & \textit{wènowno:} & {\ipa{/ˈwɛ.now.noː/}\\\ipa{[ˈwɛ̃.now.noː]}} \\
+`neck' & \textit{wènowno:} & \ipa{/ˈwɛ.now.noː/} \\
 `back' & \textit{sasaba} & \ipa{/ˈsa.sa.ba/} \\
 `breast' & \textit{prhechò} & \ipa{/ˈpɾe.t͡ʃɔ/} \\
 `heart' & \textit{chrupusti:l} & \ipa{/ˈt͡ʃru.pus.tiːl/} \\
@@ -473,15 +473,15 @@ gloss & form & pronunciation \\
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
 `drink' & \textit{crhi} & \ipa{/ˈt͡sɾi/} \\
-`eat' & \textit{bunibru} & {\ipa{/ˈbu.ni.bru/}\\\ipa{[ˈbũ.ni.bru]}} \\
-`bite' & \textit{lodu} & \ipa{/ˈlo.du/} \\
+`eat' & \textit{bunibru} & \ipa{/ˈbu.ni.bru/} \\
+`bite' & \textit{lodu} & {\ipa{/ˈlo.du/}\\\ipa{[ˈlo.ɾu]}} \\
 `suck' & \textit{khuchnasrèph} & \ipa{/ˈxut͡ʃ.na.srɛɸ/} \\
-`spit' & \textit{chamsworhkhrur} & {\ipa{/ˈt͡ʃam.swoɾ.xrur/}\\\ipa{[ˈt͡ʃãn.swoɾ.xrur]}} \\
+`spit' & \textit{chamsworhkhrur} & {\ipa{/ˈt͡ʃam.swoɾ.xrur/}\\\ipa{[ˈt͡ʃan.swoɾ.xrur]}} \\
 `vomit' & \textit{rò} & \ipa{/ˈrɔ/} \\
 `blow' & \textit{kukdo} & \ipa{/ˈkuk.do/} \\
 `breathe' & \textit{o:} & \ipa{/ˈoː/} \\
-`laugh' & \textit{lun} & {\ipa{/ˈlun/}\\\ipa{[ˈlũn]}} \\
-`swell' & \textit{ñamu} & {\ipa{/ˈɲa.mu/}\\\ipa{[ˈɲã.mu]}} \\
+`laugh' & \textit{lun} & \ipa{/ˈlun/} \\
+`swell' & \textit{ñamu} & \ipa{/ˈɲa.mu/} \\
 \end{longtblr}
 
 \subsection*{Perception and thought}
@@ -502,7 +502,7 @@ gloss & form & pronunciation \\
 `sleep' & \textit{do} & \ipa{/ˈdo/} \\
 `live' & \textit{gibe} & \ipa{/ˈɡi.be/} \\
 `die' & \textit{si:l} & \ipa{/ˈsiːl/} \\
-`kill' & \textit{to:ñmu:} & {\ipa{/ˈtoːɲ.muː/}\\\ipa{[ˈtõːɲ.muː]}} \\
+`kill' & \textit{to:ñmu:} & \ipa{/ˈtoːɲ.muː/} \\
 \end{longtblr}
 
 \subsection*{Actions}
@@ -512,21 +512,21 @@ gloss & form & pronunciation \\
 `hunt' & \textit{a:t} & \ipa{/ˈaːt/} \\
 `hit' & \textit{phòa:} & \ipa{/ˈɸɔ.aː/} \\
 `cut' & \textit{dolkag} & \ipa{/ˈdol.kaɡ/} \\
-`split' & \textit{khòti:c} & \ipa{/ˈxɔ.tiːt͡s/} \\
-`stab' & \textit{trèn} & {\ipa{/ˈtrɛn/}\\\ipa{[ˈtrɛ̃n]}} \\
-`scratch' & \textit{peñ} & {\ipa{/ˈpeɲ/}\\\ipa{[ˈpẽɲ]}} \\
+`split' & \textit{khòti:c} & {\ipa{/ˈxɔ.tiːt͡s/}\\\ipa{[ˈxɔ.ɾiːt͡s]}} \\
+`stab' & \textit{trèn} & \ipa{/ˈtrɛn/} \\
+`scratch' & \textit{peñ} & \ipa{/ˈpeɲ/} \\
 `dig' & \textit{ruhòg} & \ipa{/ˈru.hɔɡ/} \\
 `give' & \textit{pheb} & \ipa{/ˈɸeb/} \\
 `hold' & \textit{è:} & \ipa{/ˈɛː/} \\
 `squeeze' & \textit{sè} & \ipa{/ˈsɛ/} \\
 `rub' & \textit{biupda} & \ipa{/ˈbjup.da/} \\
-`wash' & \textit{la:mò} & {\ipa{/ˈlaː.mɔ/}\\\ipa{[ˈlãː.mɔ]}} \\
+`wash' & \textit{la:mò} & \ipa{/ˈlaː.mɔ/} \\
 `wipe' & \textit{ñucti} & \ipa{/ˈɲut͡s.ti/} \\
-`pull' & \textit{hiñi:s} & {\ipa{/ˈhi.ɲiːs/}\\\ipa{[ˈhĩ.ɲiːs]}} \\
+`pull' & \textit{hiñi:s} & \ipa{/ˈhi.ɲiːs/} \\
 `push' & \textit{itrehickhu} & \ipa{/ˈi.tre.hit͡s.xu/} \\
-`throw' & \textit{matit} & \ipa{/ˈma.tit/} \\
+`throw' & \textit{matit} & {\ipa{/ˈma.tit/}\\\ipa{[ˈma.ɾit]}} \\
 `tie' & \textit{nittwur} & \ipa{/ˈnit.twur/} \\
-`sew' & \textit{lirho:m} & {\ipa{/ˈli.ɾoːm/}\\\ipa{[ˈli.ɾõːm]}} \\
+`sew' & \textit{lirho:m} & \ipa{/ˈli.ɾoːm/} \\
 `make, do' & \textit{gòphge} & \ipa{/ˈɡɔɸ.ɡe/} \\
 `take' & \textit{chokhrè} & \ipa{/ˈt͡ʃo.xrɛ/} \\
 `carry' & \textit{džitni:chnòkh} & \ipa{/ˈd͡ʒit.niːt͡ʃ.nɔx/} \\
@@ -538,12 +538,12 @@ gloss & form & pronunciation \\
 gloss & form & pronunciation \\
 `swim' & \textit{sèe} & \ipa{/ˈsɛ.e/} \\
 `fly' & \textit{no} & \ipa{/ˈno/} \\
-`walk' & \textit{phòñkho} & {\ipa{/ˈɸɔɲ.xo/}\\\ipa{[ˈɸɔ̃ŋ.xo]}} \\
+`walk' & \textit{phòñkho} & {\ipa{/ˈɸɔɲ.xo/}\\\ipa{[ˈɸɔŋ.xo]}} \\
 `come' & \textit{pha} & \ipa{/ˈɸa/} \\
 `lie (down)' & \textit{cehir} & \ipa{/ˈt͡se.hir/} \\
 `sit' & \textit{meco} & \ipa{/ˈme.t͡so/} \\
 `stand' & \textit{rhapuia:dž} & \ipa{/ˈɾa.pu.jaːd͡ʒ/} \\
-`turn' & \textit{so:na:wè} & {\ipa{/ˈsoː.naː.wɛ/}\\\ipa{[ˈsõː.naː.wɛ]}} \\
+`turn' & \textit{so:na:wè} & \ipa{/ˈsoː.naː.wɛ/} \\
 `fall' & \textit{todžta:ched} & \ipa{/ˈtod͡ʒ.taː.t͡ʃed/} \\
 `float' & \textit{phupharo} & \ipa{/ˈɸu.ɸa.ro/} \\
 `flow' & \textit{kherchrhòhi} & \ipa{/ˈxer.t͡ʃɾɔ.hi/} \\
@@ -555,11 +555,11 @@ gloss & form & pronunciation \\
 \subsection*{Speech and play}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`count' & \textit{pha:torhii} & \ipa{/ˈɸaː.toɾ.ji/} \\
+`count' & \textit{pha:torhii} & {\ipa{/ˈɸaː.toɾ.ji/}\\\ipa{[ˈɸaː.ɾoɾ.ji]}} \\
 `say; speak' & \textit{muhep} & \ipa{/ˈmu.hep/} \\
 `sing' & \textit{tolchia} & \ipa{/ˈtol.t͡ʃja/} \\
 `play' & \textit{khri} & \ipa{/ˈxri/} \\
-`name' & \textit{kheremmò:ch} & {\ipa{/ˈxe.rem.mɔːt͡ʃ/}\\\ipa{[ˈxe.rẽm.mɔːt͡ʃ]}} \\
+`name' & \textit{kheremmò:ch} & \ipa{/ˈxe.rem.mɔːt͡ʃ/} \\
 `call' & \textit{òcè} & \ipa{/ˈɔ.t͡sɛ/} \\
 \end{longtblr}
 
@@ -572,7 +572,7 @@ gloss & form & pronunciation \\
 \subsection*{Sky and weather}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`sun' & \textit{ñe:du:tpi} & \ipa{/ˈɲeː.duːt.pi/} \\
+`sun' & \textit{ñe:du:tpi} & {\ipa{/ˈɲeː.duːt.pi/}\\\ipa{[ˈɲeː.ɾuːt.pi]}} \\
 `moon' & \textit{i} & \ipa{/ˈi/} \\
 `star' & \textit{iudna} & \ipa{/ˈjud.na/} \\
 `rain' & \textit{dwu} & \ipa{/ˈdwu/} \\
@@ -581,14 +581,14 @@ gloss & form & pronunciation \\
 `sky' & \textit{hukhwo} & \ipa{/ˈhux.wo/} \\
 `wind' & \textit{au} & \ipa{/ˈa.u/} \\
 `snow' & \textit{tu:} & \ipa{/ˈtuː/} \\
-`ice' & \textit{tònñè:l} & {\ipa{/ˈtɔn.ɲɛːl/}\\\ipa{[ˈtɔ̃n.ɲɛːl]}} \\
+`ice' & \textit{tònñè:l} & \ipa{/ˈtɔn.ɲɛːl/} \\
 \end{longtblr}
 
 \subsection*{Earth and water}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
 `water' & \textit{awnat} & \ipa{/ˈaw.nat/} \\
-`river' & \textit{rhelcunsre} & {\ipa{/ˈɾel.t͡sun.sre/}\\\ipa{[ˈɾel.t͡sũn.sre]}} \\
+`river' & \textit{rhelcunsre} & \ipa{/ˈɾel.t͡sun.sre/} \\
 `lake' & \textit{trophslò} & \ipa{/ˈtroɸ.slɔ/} \\
 `sea' & \textit{phè} & \ipa{/ˈɸɛ/} \\
 `salt' & \textit{chigre} & \ipa{/ˈt͡ʃi.ɡre/} \\
@@ -597,16 +597,16 @@ gloss & form & pronunciation \\
 `dust' & \textit{mula} & \ipa{/ˈmu.la/} \\
 `earth, soil' & \textit{wores} & \ipa{/ˈwo.res/} \\
 `road, path' & \textit{dogrhe} & \ipa{/ˈdo.ɡɾe/} \\
-`mountain' & \textit{è:rute} & \ipa{/ˈɛː.ru.te/} \\
+`mountain' & \textit{è:rute} & {\ipa{/ˈɛː.ru.te/}\\\ipa{[ˈɛː.ru.ɾe]}} \\
 \end{longtblr}
 
 \subsection*{Fire}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
 `smoke' & \textit{ñòkh} & \ipa{/ˈɲɔx/} \\
-`fire' & \textit{aam} & {\ipa{/ˈa.am/}\\\ipa{[ˈa.ãm]}} \\
+`fire' & \textit{aam} & \ipa{/ˈa.am/} \\
 `ash' & \textit{utwèpi} & \ipa{/ˈu.twɛ.pi/} \\
-`burn' & \textit{rhu:tè} & \ipa{/ˈɾuː.tɛ/} \\
+`burn' & \textit{rhu:tè} & {\ipa{/ˈɾuː.tɛ/}\\\ipa{[ˈɾuː.ɾɛ]}} \\
 \end{longtblr}
 
 \subsection*{Colour}
@@ -614,7 +614,7 @@ gloss & form & pronunciation \\
 gloss & form & pronunciation \\
 `red' & \textit{phu:brhegad} & \ipa{/ˈɸuː.bɾe.ɡad/} \\
 `green' & \textit{ro:} & \ipa{/ˈroː/} \\
-`yellow' & \textit{rhòti} & \ipa{/ˈɾɔ.ti/} \\
+`yellow' & \textit{rhòti} & {\ipa{/ˈɾɔ.ti/}\\\ipa{[ˈɾɔ.ɾi]}} \\
 `white' & \textit{rai} & \ipa{/ˈraj/} \\
 `black' & \textit{nòrhku:} & \ipa{/ˈnɔɾ.kuː/} \\
 \end{longtblr}
@@ -634,11 +634,11 @@ gloss & form & pronunciation \\
 `warm' & \textit{labo} & \ipa{/ˈla.bo/} \\
 `cold' & \textit{phi} & \ipa{/ˈɸi/} \\
 `full' & \textit{ò:li} & \ipa{/ˈɔː.li/} \\
-`new' & \textit{hun} & {\ipa{/ˈhun/}\\\ipa{[ˈhũn]}} \\
+`new' & \textit{hun} & \ipa{/ˈhun/} \\
 `old' & \textit{pha:rèlu} & \ipa{/ˈɸaː.rɛ.lu/} \\
 `good' & \textit{gugò} & \ipa{/ˈɡu.ɡɔ/} \\
 `bad' & \textit{phre} & \ipa{/ˈɸre/} \\
-`rotten' & \textit{mo:ñè:ñsion} & {\ipa{/ˈmoː.ɲɛːɲ.sjon/}\\\ipa{[ˈmõː.ɲɛ̃ːn.sjõn]}} \\
+`rotten' & \textit{mo:ñè:ñsion} & {\ipa{/ˈmoː.ɲɛːɲ.sjon/}\\\ipa{[ˈmoː.ɲɛːn.sjon]}} \\
 `dirty' & \textit{dukha:} & \ipa{/ˈdu.xaː/} \\
 `straight' & \textit{cou:riw} & \ipa{/ˈt͡so.uː.riw/} \\
 `round' & \textit{òsubi:} & \ipa{/ˈɔ.su.biː/} \\
@@ -646,14 +646,14 @@ gloss & form & pronunciation \\
 `dull, blunt' & \textit{parerh} & \ipa{/ˈpa.reɾ/} \\
 `smooth' & \textit{chapa} & \ipa{/ˈt͡ʃa.pa/} \\
 `wet' & \textit{ki:džbi} & \ipa{/ˈkiːd͡ʒ.bi/} \\
-`dry' & \textit{ri:ta} & \ipa{/ˈriː.ta/} \\
-`correct, right' & \textit{ugtrhi:n} & {\ipa{/ˈuɡ.tɾiːn/}\\\ipa{[ˈuɡ.tɾĩːn]}} \\
+`dry' & \textit{ri:ta} & {\ipa{/ˈriː.ta/}\\\ipa{[ˈriː.ɾa]}} \\
+`correct, right' & \textit{ugtrhi:n} & \ipa{/ˈuɡ.tɾiːn/} \\
 \end{longtblr}
 
 \subsection*{Space}
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
-`near' & \textit{chrinè} & {\ipa{/ˈt͡ʃri.nɛ/}\\\ipa{[ˈt͡ʃrĩ.nɛ]}} \\
+`near' & \textit{chrinè} & \ipa{/ˈt͡ʃri.nɛ/} \\
 `far' & \textit{iirñwu} & \ipa{/ˈjir.ɲwu/} \\
 `right (side)' & \textit{daswitbus} & \ipa{/ˈda.swit.bus/} \\
 `left (side)' & \textit{o:rmèl} & \ipa{/ˈoːr.mɛl/} \\
@@ -672,7 +672,7 @@ gloss & form & pronunciation \\
 gloss & form & pronunciation \\
 `chief, ruler' & \textit{bècupke} & \ipa{/ˈbɛ.t͡sup.ke/} \\
 `friend' & \textit{a:} & \ipa{/ˈaː/} \\
-`enemy' & \textit{lotè:r} & \ipa{/ˈlo.tɛːr/} \\
+`enemy' & \textit{lotè:r} & {\ipa{/ˈlo.tɛːr/}\\\ipa{[ˈlo.ɾɛːr]}} \\
 `spirit, god' & \textit{ku:chir} & \ipa{/ˈkuː.t͡ʃir/} \\
 \end{longtblr}
 
@@ -680,8 +680,8 @@ gloss & form & pronunciation \\
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
 `grain' & \textit{kechòk} & \ipa{/ˈke.t͡ʃɔk/} \\
-`bread' & \textit{chri:ñnichre} & {\ipa{/ˈt͡ʃriːɲ.ni.t͡ʃre/}\\\ipa{[ˈt͡ʃrĩːɲ.ni.t͡ʃre]}} \\
-`milk' & \textit{rhi:nha} & {\ipa{/ˈɾiːn.ha/}\\\ipa{[ˈɾĩːn.ha]}} \\
+`bread' & \textit{chri:ñnichre} & \ipa{/ˈt͡ʃriːɲ.ni.t͡ʃre/} \\
+`milk' & \textit{rhi:nha} & \ipa{/ˈɾiːn.ha/} \\
 `honey' & \textit{èl} & \ipa{/ˈɛl/} \\
 `cook' & \textit{bii:phe} & \ipa{/ˈbjiː.ɸe/} \\
 \end{longtblr}
@@ -695,6 +695,6 @@ gloss & form & pronunciation \\
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 2, with data files of fingerprint \texttt{953ec24c6a69aadc}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 2, with data files of fingerprint \texttt{edac48e406f6dd31}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}

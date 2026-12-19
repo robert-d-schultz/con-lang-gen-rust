@@ -6,7 +6,7 @@ expression: json
   "schema_version": 0,
   "engine_version": "0.1.0",
   "seed": 2,
-  "data_fingerprint": "953ec24c6a69aadc",
+  "data_fingerprint": "edac48e406f6dd31",
   "family_name": "Cepñwi",
   "root": {
     "id": "proto",
@@ -252,8 +252,8 @@ expression: json
             "rule": "[+nasal -syllabic] > [place=@next] / _ [-sonorant]"
           },
           {
-            "name": "vowel nasalization before nasals",
-            "rule": "V > [+nasal] / _ [+nasal -syllabic]"
+            "name": "tapping of intervocalic alveolar stops",
+            "rule": "[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V"
           }
         ],
         "vowel_space": [
@@ -3084,8 +3084,7 @@ expression: json
           "spelling": "cioh"
         },
         "1": {
-          "spelling": "bei:mos",
-          "surface": "ˈbe.ĩː.mos"
+          "spelling": "bei:mos"
         },
         "2": {
           "spelling": "džu"
@@ -3112,8 +3111,7 @@ expression: json
           "spelling": "phròdžu:"
         },
         "10": {
-          "spelling": "lu:ma:",
-          "surface": "ˈlũː.maː"
+          "spelling": "lu:ma:"
         },
         "11": {
           "spelling": "ga:s"
@@ -3125,15 +3123,13 @@ expression: json
           "spelling": "makhaima"
         },
         "14": {
-          "spelling": "ramhai",
-          "surface": "ˈrãm.haj"
+          "spelling": "ramhai"
         },
         "15": {
           "spelling": "rhu:"
         },
         "16": {
-          "spelling": "tuni:d",
-          "surface": "ˈtũ.niːd"
+          "spelling": "tuni:d"
         },
         "17": {
           "spelling": "saha"
@@ -3148,8 +3144,7 @@ expression: json
           "spelling": "khè"
         },
         "21": {
-          "spelling": "cinè",
-          "surface": "ˈt͡sĩ.nɛ"
+          "spelling": "cinè"
         },
         "22": {
           "spelling": "sèho"
@@ -3161,12 +3156,10 @@ expression: json
           "spelling": "pa"
         },
         "25": {
-          "spelling": "ukhtrhe:ñ",
-          "surface": "ˈux.tɾẽːɲ"
+          "spelling": "ukhtrhe:ñ"
         },
         "26": {
-          "spelling": "liña:ba",
-          "surface": "ˈlĩ.ɲaː.ba"
+          "spelling": "liña:ba"
         },
         "27": {
           "spelling": "òhi"
@@ -3175,7 +3168,8 @@ expression: json
           "spelling": "rerhtè"
         },
         "29": {
-          "spelling": "e:tèdkha"
+          "spelling": "e:tèdkha",
+          "surface": "ˈeː.ɾɛd.xa"
         },
         "30": {
           "spelling": "nalew"
@@ -3200,11 +3194,10 @@ expression: json
         },
         "37": {
           "spelling": "noñti",
-          "surface": "ˈnõn.ti"
+          "surface": "ˈnon.ti"
         },
         "38": {
-          "spelling": "ta:mri:",
-          "surface": "ˈtãːm.riː"
+          "spelling": "ta:mri:"
         },
         "39": {
           "spelling": "taphe"
@@ -3216,12 +3209,10 @@ expression: json
           "spelling": "mèki"
         },
         "42": {
-          "spelling": "uhnomat",
-          "surface": "ˈuh.nõ.mat"
+          "spelling": "uhnomat"
         },
         "43": {
-          "spelling": "phindò:tpò",
-          "surface": "ˈɸĩn.dɔːt.pɔ"
+          "spelling": "phindò:tpò"
         },
         "44": {
           "spelling": "ielu"
@@ -3267,7 +3258,7 @@ expression: json
         },
         "58": {
           "spelling": "e:nbogi:r",
-          "surface": "ˈẽːm.bo.ɡiːr"
+          "surface": "ˈeːm.bo.ɡiːr"
         },
         "59": {
           "spelling": "gabkare:b"
@@ -3282,21 +3273,21 @@ expression: json
           "spelling": "chòkhu"
         },
         "63": {
-          "spelling": "bi:iomphir",
-          "surface": "ˈbiː.jõm.ɸir"
+          "spelling": "bi:iomphir"
         },
         "64": {
-          "spelling": "i:igatè"
+          "spelling": "i:igatè",
+          "surface": "ˈiːj.ɡa.ɾɛ"
         },
         "65": {
           "spelling": "nulpak"
         },
         "66": {
-          "spelling": "iitacsèt"
+          "spelling": "iitacsèt",
+          "surface": "ˈji.ɾat͡s.sɛt"
         },
         "67": {
-          "spelling": "piiñimrha:ca:",
-          "surface": "ˈpjĩ.ɲĩm.ɾaː.t͡saː"
+          "spelling": "piiñimrha:ca:"
         },
         "68": {
           "spelling": "ta:džò"
@@ -3305,8 +3296,7 @@ expression: json
           "spelling": "luskhròtñe"
         },
         "70": {
-          "spelling": "kumu:",
-          "surface": "ˈkũ.muː"
+          "spelling": "kumu:"
         },
         "71": {
           "spelling": "ieilere"
@@ -3315,7 +3305,8 @@ expression: json
           "spelling": "piu"
         },
         "73": {
-          "spelling": "irhètò"
+          "spelling": "irhètò",
+          "surface": "ˈi.ɾɛ.ɾɔ"
         },
         "74": {
           "spelling": "woiè"
@@ -3333,12 +3324,10 @@ expression: json
           "spelling": "sèdži:"
         },
         "79": {
-          "spelling": "riñ",
-          "surface": "ˈrĩɲ"
+          "spelling": "riñ"
         },
         "80": {
-          "spelling": "ba:kanup",
-          "surface": "ˈbaː.kã.nup"
+          "spelling": "ba:kanup"
         },
         "81": {
           "spelling": "cecu"
@@ -3347,8 +3336,7 @@ expression: json
           "spelling": "irhil"
         },
         "83": {
-          "spelling": "wènowno:",
-          "surface": "ˈwɛ̃.now.noː"
+          "spelling": "wènowno:"
         },
         "84": {
           "spelling": "sasaba"
@@ -3366,18 +3354,18 @@ expression: json
           "spelling": "crhi"
         },
         "89": {
-          "spelling": "bunibru",
-          "surface": "ˈbũ.ni.bru"
+          "spelling": "bunibru"
         },
         "90": {
-          "spelling": "lodu"
+          "spelling": "lodu",
+          "surface": "ˈlo.ɾu"
         },
         "91": {
           "spelling": "khuchnasrèph"
         },
         "92": {
           "spelling": "chamsworhkhrur",
-          "surface": "ˈt͡ʃãn.swoɾ.xrur"
+          "surface": "ˈt͡ʃan.swoɾ.xrur"
         },
         "93": {
           "spelling": "rò"
@@ -3389,8 +3377,7 @@ expression: json
           "spelling": "o:"
         },
         "96": {
-          "spelling": "lun",
-          "surface": "ˈlũn"
+          "spelling": "lun"
         },
         "97": {
           "spelling": "supha:"
@@ -3417,8 +3404,7 @@ expression: json
           "spelling": "si:l"
         },
         "105": {
-          "spelling": "to:ñmu:",
-          "surface": "ˈtõːɲ.muː"
+          "spelling": "to:ñmu:"
         },
         "106": {
           "spelling": "sèdnò:t"
@@ -3433,15 +3419,14 @@ expression: json
           "spelling": "dolkag"
         },
         "110": {
-          "spelling": "khòti:c"
+          "spelling": "khòti:c",
+          "surface": "ˈxɔ.ɾiːt͡s"
         },
         "111": {
-          "spelling": "trèn",
-          "surface": "ˈtrɛ̃n"
+          "spelling": "trèn"
         },
         "112": {
-          "spelling": "peñ",
-          "surface": "ˈpẽɲ"
+          "spelling": "peñ"
         },
         "113": {
           "spelling": "ruhòg"
@@ -3454,7 +3439,7 @@ expression: json
         },
         "116": {
           "spelling": "phòñkho",
-          "surface": "ˈɸɔ̃ŋ.xo"
+          "surface": "ˈɸɔŋ.xo"
         },
         "117": {
           "spelling": "pha"
@@ -3469,8 +3454,7 @@ expression: json
           "spelling": "rhapuia:dž"
         },
         "121": {
-          "spelling": "so:na:wè",
-          "surface": "ˈsõː.naː.wɛ"
+          "spelling": "so:na:wè"
         },
         "122": {
           "spelling": "todžta:ched"
@@ -3488,31 +3472,30 @@ expression: json
           "spelling": "biupda"
         },
         "127": {
-          "spelling": "la:mò",
-          "surface": "ˈlãː.mɔ"
+          "spelling": "la:mò"
         },
         "128": {
           "spelling": "ñucti"
         },
         "129": {
-          "spelling": "hiñi:s",
-          "surface": "ˈhĩ.ɲiːs"
+          "spelling": "hiñi:s"
         },
         "130": {
           "spelling": "itrehickhu"
         },
         "131": {
-          "spelling": "matit"
+          "spelling": "matit",
+          "surface": "ˈma.ɾit"
         },
         "132": {
           "spelling": "nittwur"
         },
         "133": {
-          "spelling": "lirho:m",
-          "surface": "ˈli.ɾõːm"
+          "spelling": "lirho:m"
         },
         "134": {
-          "spelling": "pha:torhii"
+          "spelling": "pha:torhii",
+          "surface": "ˈɸaː.ɾoɾ.ji"
         },
         "135": {
           "spelling": "muhep"
@@ -3533,11 +3516,11 @@ expression: json
           "spelling": "òtta"
         },
         "141": {
-          "spelling": "ñamu",
-          "surface": "ˈɲã.mu"
+          "spelling": "ñamu"
         },
         "142": {
-          "spelling": "ñe:du:tpi"
+          "spelling": "ñe:du:tpi",
+          "surface": "ˈɲeː.ɾuːt.pi"
         },
         "143": {
           "spelling": "i"
@@ -3552,8 +3535,7 @@ expression: json
           "spelling": "dwu"
         },
         "147": {
-          "spelling": "rhelcunsre",
-          "surface": "ˈɾel.t͡sũn.sre"
+          "spelling": "rhelcunsre"
         },
         "148": {
           "spelling": "trophslò"
@@ -3592,27 +3574,27 @@ expression: json
           "spelling": "tu:"
         },
         "160": {
-          "spelling": "tònñè:l",
-          "surface": "ˈtɔ̃n.ɲɛːl"
+          "spelling": "tònñè:l"
         },
         "161": {
           "spelling": "ñòkh"
         },
         "162": {
-          "spelling": "aam",
-          "surface": "ˈa.ãm"
+          "spelling": "aam"
         },
         "163": {
           "spelling": "utwèpi"
         },
         "164": {
-          "spelling": "rhu:tè"
+          "spelling": "rhu:tè",
+          "surface": "ˈɾuː.ɾɛ"
         },
         "165": {
           "spelling": "dogrhe"
         },
         "166": {
-          "spelling": "è:rute"
+          "spelling": "è:rute",
+          "surface": "ˈɛː.ru.ɾe"
         },
         "167": {
           "spelling": "phu:brhegad"
@@ -3621,7 +3603,8 @@ expression: json
           "spelling": "ro:"
         },
         "169": {
-          "spelling": "rhòti"
+          "spelling": "rhòti",
+          "surface": "ˈɾɔ.ɾi"
         },
         "170": {
           "spelling": "rai"
@@ -3648,8 +3631,7 @@ expression: json
           "spelling": "ò:li"
         },
         "178": {
-          "spelling": "hun",
-          "surface": "ˈhũn"
+          "spelling": "hun"
         },
         "179": {
           "spelling": "pha:rèlu"
@@ -3662,7 +3644,7 @@ expression: json
         },
         "182": {
           "spelling": "mo:ñè:ñsion",
-          "surface": "ˈmõː.ɲɛ̃ːn.sjõn"
+          "surface": "ˈmoː.ɲɛːn.sjon"
         },
         "183": {
           "spelling": "dukha:"
@@ -3686,15 +3668,14 @@ expression: json
           "spelling": "ki:džbi"
         },
         "190": {
-          "spelling": "ri:ta"
+          "spelling": "ri:ta",
+          "surface": "ˈriː.ɾa"
         },
         "191": {
-          "spelling": "ugtrhi:n",
-          "surface": "ˈuɡ.tɾĩːn"
+          "spelling": "ugtrhi:n"
         },
         "192": {
-          "spelling": "chrinè",
-          "surface": "ˈt͡ʃrĩ.nɛ"
+          "spelling": "chrinè"
         },
         "193": {
           "spelling": "iirñwu"
@@ -3706,14 +3687,14 @@ expression: json
           "spelling": "o:rmèl"
         },
         "196": {
-          "spelling": "phude:"
+          "spelling": "phude:",
+          "surface": "ˈɸu.ɾeː"
         },
         "197": {
           "spelling": "ce:"
         },
         "198": {
-          "spelling": "rhu:siñod",
-          "surface": "ˈɾuː.sĩ.ɲod"
+          "spelling": "rhu:siñod"
         },
         "199": {
           "spelling": "lowu"
@@ -3725,8 +3706,7 @@ expression: json
           "spelling": "ièdžrurh"
         },
         "202": {
-          "spelling": "kheremmò:ch",
-          "surface": "ˈxe.rẽm.mɔːt͡ʃ"
+          "spelling": "kheremmò:ch"
         },
         "203": {
           "spelling": "trow"
@@ -3756,7 +3736,8 @@ expression: json
           "spelling": "a:"
         },
         "212": {
-          "spelling": "lotè:r"
+          "spelling": "lotè:r",
+          "surface": "ˈlo.ɾɛːr"
         },
         "213": {
           "spelling": "ku:chir"
@@ -3775,14 +3756,13 @@ expression: json
         },
         "218": {
           "spelling": "sumcè",
-          "surface": "ˈsũn.t͡sɛ"
+          "surface": "ˈsun.t͡sɛ"
         },
         "219": {
           "spelling": "pie:bgo"
         },
         "220": {
-          "spelling": "um",
-          "surface": "ˈũm"
+          "spelling": "um"
         },
         "221": {
           "spelling": "bièlophai"
@@ -3797,12 +3777,10 @@ expression: json
           "spelling": "kechòk"
         },
         "225": {
-          "spelling": "chri:ñnichre",
-          "surface": "ˈt͡ʃrĩːɲ.ni.t͡ʃre"
+          "spelling": "chri:ñnichre"
         },
         "226": {
-          "spelling": "rhi:nha",
-          "surface": "ˈɾĩːn.ha"
+          "spelling": "rhi:nha"
         },
         "227": {
           "spelling": "èl"

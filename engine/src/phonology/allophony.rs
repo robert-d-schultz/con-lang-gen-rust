@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 use super::inventory::Inventory;
 use super::phonotactics::Phonotactics;
 use super::rule::{Pattern, Rule};
+use super::segment::Vowel;
+use super::vowel_space::quality;
 use super::word::Word;
 use crate::rng::Stream;
 
@@ -61,6 +63,38 @@ pub fn surface(rules: &[AllophonicRule], phonotactics: &Phonotactics, word: &Wor
         segs = r.rule.apply(&segs);
     }
     reshape(word, &segs, phonotactics)
+}
+
+/// For each rule (counted from 0), the vowel qualities it changes in
+/// `words`: the phoneme's quality and the quality the rule gives it. A
+/// change made to an earlier rule's output is credited to the original
+/// phoneme. Words whose length a rule changes are not followed past it.
+#[must_use]
+pub fn vowel_changes(
+    rules: &[AllophonicRule],
+    words: &[&Word],
+) -> std::collections::BTreeSet<(usize, Vowel, Vowel)> {
+    let mut out = std::collections::BTreeSet::new();
+    for w in words {
+        let mut segs = w.segments();
+        let origin: Vec<Option<Vowel>> = segs.iter().map(|s| s.vowel()).collect();
+        for (i, r) in rules.iter().enumerate() {
+            let next = r.rule.apply(&segs);
+            if next.len() != segs.len() {
+                break;
+            }
+            for ((before, after), from) in segs.iter().zip(&next).zip(&origin) {
+                if let (Some(b), Some(a), Some(o)) = (before.vowel(), after.vowel(), from)
+                    && quality(b) != quality(a)
+                    && quality(*o) != quality(a)
+                {
+                    out.insert((i, quality(*o), quality(a)));
+                }
+            }
+            segs = next;
+        }
+    }
+    out
 }
 
 /// Fits new segments back into a word's syllables: slot by slot when the
@@ -139,7 +173,41 @@ pub fn generate(
 
 #[cfg(test)]
 mod tests {
+    use super::{AllophonicRule, vowel_changes};
     use crate::data::Catalogue;
+    use crate::phonology::word::Word;
+
+    fn rule(name: &str, notation: &str) -> AllophonicRule {
+        AllophonicRule {
+            name: name.to_owned(),
+            rule: notation.parse().expect("rule parses"),
+        }
+    }
+
+    #[test]
+    fn vowel_changes_credit_the_original_phoneme() {
+        let rules = [
+            rule("lowering", "[+syllabic -high -low] > [lower] / _ C #"),
+            rule("nasalization", "V > [+nasal] / _ [+nasal -syllabic]"),
+            rule("raising", "[+syllabic -low] > [raise] / _ C #"),
+        ];
+        let words: Vec<Word> = ["ˈpe.tek", "ˈma.ne", "ˈto.mon"]
+            .iter()
+            .map(|w| w.parse().expect("word parses"))
+            .collect();
+        let refs: Vec<&Word> = words.iter().collect();
+        let got: Vec<String> = vowel_changes(&rules, &refs)
+            .iter()
+            .map(|(i, a, b)| {
+                use crate::phonology::segment::Segment;
+                format!("{i}:{}>{}", Segment::Vowel(*a), Segment::Vowel(*b))
+            })
+            .collect();
+        // Lowering moves e and o down a step; nasalization changes no
+        // quality; raising undoes the lowering, which is credited to the
+        // original phonemes, so it adds nothing.
+        assert_eq!(got, ["0:e>ɛ", "0:o>ɔ"]);
+    }
 
     #[test]
     fn catalogue_parses_and_rules_round_trip() {
