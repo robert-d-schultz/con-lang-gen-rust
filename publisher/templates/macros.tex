@@ -21,6 +21,23 @@
 \end{table}
 ((* endmacro *))
 
+((= The IPA vowel trapezoid. Coordinates are tenths of a millimetre, y downward. =))
+((* macro trapezoid(points, label) *))
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.1mm, y=-0.1mm]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
+\draw[gray!50] (300,0) -- (450,420);
+\draw[gray!50] (100,140) -- (600,140);
+\draw[gray!50] (200,280) -- (600,280);
+((* for p in points *))
+\node[fill=white, inner sep=1pt] at ( ((( p.x ))), ((( p.y ))) ) {\ipa{((( p.ipa )))}};
+((* endfor *))
+\end{tikzpicture}
+\caption{((( caller() )))}\label{((( label )))}
+\end{figure}
+((* endmacro *))
+
 ((* macro grams(list) *))((* for g in list *))\gl{((( g )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 
 ((* macro ipalist(list) *))((* for x in list *))\ipa{((( x )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
