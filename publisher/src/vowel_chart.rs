@@ -56,6 +56,8 @@ pub struct Arrow {
     /// Whether this arrow draws its target's dot and label: only the first
     /// of several arrows that meet at one point does.
     pub label: bool,
+    /// Whether the change reached only some of the vowel's occurrences.
+    pub dashed: bool,
 }
 
 /// Everything the templates draw.
@@ -200,27 +202,38 @@ fn boundaries(sites: &[Pt]) -> Vec<Line> {
 #[must_use]
 pub fn charts(lang: &Language) -> VowelCharts {
     let ph = &lang.phonology;
-    layout(&ph.vowel_space, &ph.vowel_allophones)
+    let moved: Vec<(VowelAllophone, bool)> = ph
+        .vowel_allophones
+        .iter()
+        .map(|a| (a.clone(), false))
+        .collect();
+    layout(&ph.vowel_space, &moved)
 }
 
 /// Lays out a chart of the parent's vowels with arrows to the qualities
-/// that a branch's sound laws turned them into, numbered by law.
+/// that a branch's sound laws turned them into, numbered by law. A shift
+/// that reached only some of a vowel's occurrences is dashed.
 #[must_use]
 pub fn shift_chart(parent: &Language, shifts: &[&VowelShift]) -> VowelCharts {
-    let moved: Vec<VowelAllophone> = shifts
+    let moved: Vec<(VowelAllophone, bool)> = shifts
         .iter()
-        .map(|s| VowelAllophone {
-            rule: s.law,
-            phoneme: s.from,
-            allophone: s.to,
-            height: s.height,
-            backness: s.backness,
+        .map(|s| {
+            (
+                VowelAllophone {
+                    rule: s.law,
+                    phoneme: s.from,
+                    allophone: s.to,
+                    height: s.height,
+                    backness: s.backness,
+                },
+                s.changed < s.of,
+            )
         })
         .collect();
     layout(&parent.phonology.vowel_space, &moved)
 }
 
-fn layout(space: &[VowelMeasure], moved: &[VowelAllophone]) -> VowelCharts {
+fn layout(space: &[VowelMeasure], moved: &[(VowelAllophone, bool)]) -> VowelCharts {
     let mut points = Vec::new();
     let mut groups: BTreeMap<(Height, Backness), Vec<Pt>> = BTreeMap::new();
     let mut formants = Vec::new();
@@ -256,7 +269,7 @@ fn layout(space: &[VowelMeasure], moved: &[VowelAllophone]) -> VowelCharts {
     let mut targets = std::collections::BTreeSet::new();
     let arrows = moved
         .iter()
-        .filter_map(|a| {
+        .filter_map(|(a, dashed)| {
             let from = space.iter().find(|m| m.vowel == a.phoneme)?;
             let p = place(from.height, from.backness);
             let q = place(a.height, a.backness);
@@ -280,6 +293,7 @@ fn layout(space: &[VowelMeasure], moved: &[VowelAllophone]) -> VowelCharts {
                 anchor,
                 rule: a.rule,
                 label: targets.insert((q.x, q.y, a.allophone)),
+                dashed: *dashed,
             })
         })
         .collect();

@@ -4,22 +4,22 @@
 # no step merges into a vowel or consonant that has yet to move).
 #
 # `kind`: lenition, fortition, assimilation, palatalization, loss,
-#   insertion, vowel_change, merger, chain_shift. (Phonologization of the
-#   parent's allophonic rules is added by the engine.)
+#   insertion, vowel_change, merger, chain_shift.
 # `requires`: the language must have a phoneme matching each pattern.
 # `forbids`: the language must have no phoneme matching any pattern.
 # A law whose rules mention stress (`±stress`) only applies to languages
 # with stress. A law is only drawn if it changes at least
 # `min_affected_words` words, and no law applies twice on one branch.
 # A law never removes the last vowel of a word (a minimal-word constraint).
+# There are no phonologization laws: the parent's allophones are already in
+# the forms the laws act on, and become phonemes when a law makes them
+# unpredictable (engine/src/history/split.rs).
 #
 # Sources: Campbell 2013 (Historical Linguistics, ch. 2); Kümmel 2007
 # (Konsonantenwandel); Hock 1991; Labov 1994 on chain shifts.
 
 # A law must change at least this many words of the lexicon.
 min_affected_words = 4
-# Weight of turning one of the parent's allophonic rules into a sound law.
-phonologization_weight = 8
 # Example words kept per interaction between two laws.
 max_interaction_examples = 3
 

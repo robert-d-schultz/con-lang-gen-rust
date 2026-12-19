@@ -59,7 +59,7 @@
 ((* if a.label *))
 \draw[gray!70] ( ((( a.line.x2 ))), ((( a.line.y2 ))) ) circle[radius=0.6mm] node[anchor=((( a.anchor ))), inner sep=2pt, text=black] {((* if brackets *))\ipa{[((( a.allophone )))]}((* else *))\ipa{((( a.allophone )))}((* endif *))};
 ((* endif *))
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( ((( a.line.x1 ))), ((( a.line.y1 ))) ) -- node[auto, font=\scriptsize, inner sep=1pt] {((( a.rule )))} ( ((( a.line.x2 ))), ((( a.line.y2 ))) );
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm((* if a.dashed *)), dashed((* endif *))] ( ((( a.line.x1 ))), ((( a.line.y1 ))) ) -- node[auto, font=\scriptsize, inner sep=1pt] {((( a.rule )))} ( ((( a.line.x2 ))), ((( a.line.y2 ))) );
 ((* endfor *))
 \end{tikzpicture}
 \caption{((( caller() )))}\label{((( label )))}
@@ -76,5 +76,12 @@
 
 ((= Phonemes between slashes, as "/a/, /b/ and /c/". =))
 ((* macro phonemes(list) *))((* for x in list *))\ipa{/((( x )))/}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+
+((= Sounds in brackets, as "[a], [b] and [c]". =))
+((* macro phones(list) *))((* for x in list *))\ipa{[((( x )))]}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+
+((= What became of the new sounds of a change made in some surroundings
+   (a split view `s`), in a language `lname`. =))
+((* macro fate(s, lname) *))((* set one = s.to|length == 1 *))((* if s.status == "allophonic" *))In ((( lname ))), ((( phones(s.to) ))) ((* if one *))is still an allophone((* else *))are still allophones((* endif *)) of ((( phonemes(s.from) ))): ((* if one *))it is((* else *))they are((* endif *)) predictable from ((* if one *))its((* else *))their((* endif *)) surroundings.((* elif s.status == "phonemic" *))((( phones(s.to) ))) ((* if one *))was((* else *))were((* endif *)) at first ((* if one *))an allophone((* else *))allophones((* endif *)) of ((( phonemes(s.from) )));((* if s.after *)) law ((( s.after ))) ({}((( s.after_name )))) made ((* if one *))it((* else *))them((* endif *)) unpredictable,((* else *)) later changes made ((* if one *))it((* else *))them((* endif *)) unpredictable,((* endif *)) and ((* if one *))it is a phoneme((* else *))they are phonemes((* endif *)) of ((( lname ))).((* else *))((( phones(s.to) ))) did not last: ((* if s.after *))law ((( s.after ))) ({}((( s.after_name ))))((* else *))a later change((* endif *)) changed ((* if one *))it((* else *))them((* endif *)) again.((* endif *))((* endmacro *))
 
 ((* macro ipalist(list) *))((* for x in list *))\ipa{((( x )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))

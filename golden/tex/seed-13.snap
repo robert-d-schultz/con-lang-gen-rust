@@ -747,6 +747,7 @@ Nine words, for example \rec{\ipa{ˈja}}\,>\textsubscript{2}\hspace{0.2em plus 0
 \item \textit{Vocalization of l before consonants} ({}lenition, 1700–1200 BP).\\*
 \ipa{l > w / V \_ C}\\*
 Fourteen words, for example \rec{\ipa{ˈd͡ʒaː.daːl.kroːj}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒaː.daːw.kroːj}} `here'; \rec{\ipa{ˈdulʃ.pʼeː.pre}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈduwʃ.pʼeː.pre}} `how'; \rec{\ipa{ˈdrelʃ.ran.ɡno}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈdrewʃ.ran.ɡno}} `flower'.
+In Gnīp, \ipa{[w]} is still an allophone of \ipa{/l/}: it is predictable from its surroundings.
 \item \textit{Back-vowel chain shift (u fronted, mid back vowels raised)} ({}chain shift, 1200–700 BP).\\*
 \ipa{[+syllabic +high +back +round] > [backness=front]}\\*
 \ipa{[+syllabic height=close\_mid +back +round] > [raise]}\\*
@@ -768,9 +769,7 @@ Twelve words, for example \rec{\ipa{ˈmɛ.ny.xy}}\,>\textsubscript{10}\hspace{0.
 \par}
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:a-shifts} shows how the laws moved the vowels of Proto-Gnīp through the vowel space.
-It shows only changes that applied to a vowel wherever it stood. Laws 9 and 10 changed vowels only in some positions and are not drawn.
-
+Figure~\ref{fig:a-shifts} shows how the laws moved the vowels of Proto-Gnīp through the vowel space. A solid arrow is a change to every occurrence of a vowel; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[x=0.15mm, y=-0.15mm]
@@ -790,6 +789,14 @@ It shows only changes that applied to a vowel wherever it stood. Laws 9 and 10 c
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 149 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 546, 50 );
 \draw[gray!70] ( 541, 179 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{o}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 545, 305 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 541, 179 );
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 149 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 85, 50 );
+\draw[gray!70] ( 177, 178 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ø}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 545, 305 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 177, 178 );
+\draw[gray!70] ( 86, 51 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{i}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 159, 149 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 86, 51 );
+\draw[gray!70] ( 175, 176 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{e}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 269, 298 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 175, 176 );
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 545, 305 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 546, 50 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Gnīp. Arrows lead from a vowel of Proto-Gnīp to a quality that a law gave it, and carry the law's number.}\label{fig:a-shifts}
 \end{figure}
@@ -812,7 +819,7 @@ gloss & derivation \\
 \chapter{Gnīp}\label{ch:a}
 \section{Origins}\label{sec:a-origins}
 Gnīp is the modern descendant of Proto-Gnīp. Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:a-history}; its grammar and vocabulary are inherited unchanged in structure, though sound change has reshaped their forms.
-In the process the language lost the phonemes \ipa{/ɔ/} and \ipa{/ɔː/} of Proto-Gnīp and gained \ipa{/θ/}, \ipa{/ð/}, \ipa{/ʒ/}, \ipa{/x/}, \ipa{/ɣ/}, \ipa{/w/}, \ipa{/y/}, \ipa{/yː/} and \ipa{/øː/}.
+In the process the language lost the phonemes \ipa{/ɔ/} and \ipa{/ɔː/} of Proto-Gnīp and gained \ipa{/θ/}, \ipa{/ð/}, \ipa{/ʒ/}, \ipa{/x/}, \ipa{/ɣ/}, \ipa{/y/}, \ipa{/yː/} and \ipa{/øː/}.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:a-affixes} shows.
 
 \begin{table}[htbp]
@@ -836,21 +843,21 @@ evidentiality + subject agreement & \gl{REP.3PL} & \ipa{ed} & \ipa{et} \\
 
 \section{Phonology}\label{sec:a-phonology}
 
-Gnīp has 28 consonant and fifteen vowel phonemes, set out in Tables~\ref{tab:a-cons} and~\ref{tab:a-vow}.
+Gnīp has 27 consonant and fifteen vowel phonemes, set out in Tables~\ref{tab:a-cons} and~\ref{tab:a-vow}.
 These counts treat long and nasal vowels as separate phonemes.
 
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{8}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & bilabial & dental & alveolar & postalveolar & palatal & velar & labial-velar & pharyngeal \\
-\textit{stop} & \ipa{p pʼ b} & \ipa{} & \ipa{t tʼ d} & \ipa{} & \ipa{} & \ipa{k kʼ ɡ} & \ipa{} & \ipa{} \\
-\textit{affricate} & \ipa{} & \ipa{} & \ipa{} & \ipa{t͡ʃ t͡ʃʼ d͡ʒ} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
-\textit{fricative} & \ipa{ɸ β} & \ipa{θ ð} & \ipa{} & \ipa{ʃ ʒ} & \ipa{} & \ipa{x ɣ} & \ipa{} & \ipa{ħ ʕ} \\
-\textit{nasal} & \ipa{m} & \ipa{} & \ipa{n} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
-\textit{trill} & \ipa{} & \ipa{} & \ipa{r} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
-\textit{approximant} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{j} & \ipa{} & \ipa{w} & \ipa{} \\
-\textit{lateral approximant} & \ipa{} & \ipa{} & \ipa{l} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\begin{tblr}{colspec={l*{7}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & bilabial & dental & alveolar & postalveolar & palatal & velar & pharyngeal \\
+\textit{stop} & \ipa{p pʼ b} & \ipa{} & \ipa{t tʼ d} & \ipa{} & \ipa{} & \ipa{k kʼ ɡ} & \ipa{} \\
+\textit{affricate} & \ipa{} & \ipa{} & \ipa{} & \ipa{t͡ʃ t͡ʃʼ d͡ʒ} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{fricative} & \ipa{ɸ β} & \ipa{θ ð} & \ipa{} & \ipa{ʃ ʒ} & \ipa{} & \ipa{x ɣ} & \ipa{ħ ʕ} \\
+\textit{nasal} & \ipa{m} & \ipa{} & \ipa{n} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{trill} & \ipa{} & \ipa{} & \ipa{r} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{approximant} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{j} & \ipa{} & \ipa{} \\
+\textit{lateral approximant} & \ipa{} & \ipa{} & \ipa{l} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
 \end{tblr}
 \end{adjustbox}
 \caption{Consonant phonemes of Gnīp}\label{tab:a-cons}
@@ -921,13 +928,35 @@ There is no evidence of lexical tone.
 Stress falls on the first syllable of the word.
 
 \subsection{Allophony}
-No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
+The following allophonic rules apply, in this order, to derive phonetic forms from phonemic ones:
+{\raggedright
+\begin{enumerate}
+\item \textit{Vocalization of l before consonants:}\\\ipa{l > w / V \_ C}
+\end{enumerate}
+\par}
+Table~\ref{tab:a-allo} gives examples.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={lll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & phonemic & phonetic \\
+`here' & \ipa{/ˈd͡ʒaː.ðaːl.kruːj/} & \ipa{[ˈd͡ʒaː.ðaːw.kruːj]} \\
+`how' & \ipa{/ˈdylʃ.pʼeː.pre/} & \ipa{[ˈdywʃ.pʼeː.pre]} \\
+`flower' & \ipa{/ˈdrelʃ.ran.ɡnu/} & \ipa{[ˈdrewʃ.ran.ɡnu]} \\
+`ear' & \ipa{/ˈdalk/} & \ipa{[ˈdawk]} \\
+`tongue' & \ipa{/ˈlo.ɣa.ɸalʃ/} & \ipa{[ˈlo.ɣa.ɸawʃ]} \\
+`live' & \ipa{/ˈt͡ʃilk/} & \ipa{[ˈt͡ʃiwk]} \\
+`stab' & \ipa{/ˈbi.milʃ/} & \ipa{[ˈbi.miwʃ]} \\
+`fly' & \ipa{/ˈpnelʃ/} & \ipa{[ˈpnewʃ]} \\
+\end{tblr}
+\caption{Allophony in Gnīp}\label{tab:a-allo}
+\end{table}
 
 \section{Phonotactics}\label{sec:a-phonotactics}
 The maximal syllable is \ipa{(C)(C)V(C)(C)}, which makes Gnīp's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pn}, \ipa{pr}, \ipa{pl}, \ipa{pj}, \ipa{bn}, \ipa{br}, \ipa{bj}, \ipa{βj}, \ipa{tm}, \ipa{tr}, \ipa{dr}, \ipa{dj}, \ipa{t͡ʃr}, \ipa{t͡ʃj}, \ipa{d͡ʒj}, \ipa{ʃj}, \ipa{km}, \ipa{kr}, \ipa{kl}, \ipa{ɡn}.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{b}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mt͡ʃ}, \ipa{t}, \ipa{d}, \ipa{n}, \ipa{nɸ}, \ipa{nβ}, \ipa{nd͡ʒ}, \ipa{nk}, \ipa{nɡ}, \ipa{r}, \ipa{rk}, \ipa{l}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{j}, \ipa{k}, \ipa{ɡ}, \ipa{w}, \ipa{wʃ}, \ipa{wk}, \ipa{ħ}, \ipa{ʕ}.
+Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{b}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mt͡ʃ}, \ipa{t}, \ipa{d}, \ipa{n}, \ipa{nɸ}, \ipa{nβ}, \ipa{nd͡ʒ}, \ipa{nk}, \ipa{nɡ}, \ipa{r}, \ipa{rk}, \ipa{l}, \ipa{lʃ}, \ipa{lk}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{j}, \ipa{k}, \ipa{ɡ}, \ipa{ħ}, \ipa{ʕ}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
 \section{Morphology}\label{sec:a-morphology}
@@ -1078,7 +1107,7 @@ The negator stands after the verb.
 
 \section{Lexicon}\label{sec:a-lexicon}
 The core vocabulary of Gnīp, 244 words, is listed below by semantic field, each with the Proto-Gnīp form it continues.
-Where one root covers several concepts, all are given. The colour vocabulary is at Berlin and Kay's stage IIIa.
+Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IIIa.
 
 \subsection*{Pronouns}
 \begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
@@ -1096,7 +1125,7 @@ gloss & form & pronunciation & from \\
 gloss & form & pronunciation & from \\
 `this' & \textit{t'ǖ} & \ipa{/ˈtʼyː/} & \rec{\ipa{ˈtʼuː}} \\
 `that' & \textit{dža} & \ipa{/ˈd͡ʒa/} & \rec{\ipa{ˈja}} \\
-`here' & \textit{džādhāwkrūy} & \ipa{/ˈd͡ʒaː.ðaːw.kruːj/} & \rec{\ipa{ˈjaː.daːl.kroːj}} \\
+`here' & \textit{džādhālkrūy} & {\ipa{/ˈd͡ʒaː.ðaːl.kruːj/}\\\ipa{[ˈd͡ʒaː.ðaːw.kruːj]}} & \rec{\ipa{ˈjaː.daːl.kroːj}} \\
 `there' & \textit{byü} & \ipa{/ˈbjy/} & \rec{\ipa{ˈbju}} \\
 \end{longtblr}
 
@@ -1107,7 +1136,7 @@ gloss & form & pronunciation & from \\
 `what' & \textit{pül} & \ipa{/ˈpyl/} & \rec{\ipa{ˈpul}} \\
 `where' & \textit{delak} & \ipa{/ˈde.lak/} & \rec{\ipa{ˈde.laɡ}} \\
 `when' & \textit{pè} & \ipa{/ˈpɛ/} & \rec{\ipa{ˈpɛ}} \\
-`how' & \textit{düwšp'ēpre} & \ipa{/ˈdywʃ.pʼeː.pre/} & \rec{\ipa{ˈdulʃ.pʼeː.pre}} \\
+`how' & \textit{dülšp'ēpre} & {\ipa{/ˈdylʃ.pʼeː.pre/}\\\ipa{[ˈdywʃ.pʼeː.pre]}} & \rec{\ipa{ˈdulʃ.pʼeː.pre}} \\
 \end{longtblr}
 
 \subsection*{Function words}
@@ -1118,7 +1147,7 @@ gloss & form & pronunciation & from \\
 `in' & \textit{trebno} & \ipa{/ˈtre.bno/} & \rec{\ipa{ˈtre.bnɔ}} \\
 `with' & \textit{è̄xümc} & \ipa{/ˈɛː.xymt͡ʃ/} & \rec{\ipa{ˈɛː.kumd͡ʒ}} \\
 `and' & \textit{cyim} & \ipa{/ˈt͡ʃjim/} & \rec{\ipa{ˈt͡ʃjem}} \\
-`if' & \textit{nüwkǖ} & \ipa{/ˈnyw.kyː/} & \rec{\ipa{ˈnul.kuː}} \\
+`if' & \textit{nülkǖ} & {\ipa{/ˈnyl.kyː/}\\\ipa{[ˈnyw.kyː]}} & \rec{\ipa{ˈnul.kuː}} \\
 `because' & \textit{be} & \ipa{/ˈbe/} & \rec{\ipa{ˈbe}} \\
 \end{longtblr}
 
@@ -1210,7 +1239,7 @@ gloss & form & pronunciation & from \\
 `leaf' & \textit{kmakyap} & \ipa{/ˈkmak.jap/} & \rec{\ipa{ˈkmak.jap}} \\
 `root' & \textit{lübga} & \ipa{/ˈlyb.ɡa/} & \rec{\ipa{ˈlup.ɡa}} \\
 `bark' & \textit{ruphšā} & \ipa{/ˈruɸ.ʃaː/} & \rec{\ipa{ˈroβ.ʃaː}} \\
-`flower' & \textit{drewšrangnu} & \ipa{/ˈdrewʃ.ran.ɡnu/} & \rec{\ipa{ˈdrelʃ.ran.ɡno}} \\
+`flower' & \textit{drelšrangnu} & {\ipa{/ˈdrelʃ.ran.ɡnu/}\\\ipa{[ˈdrewʃ.ran.ɡnu]}} & \rec{\ipa{ˈdrelʃ.ran.ɡno}} \\
 `grass' & \textit{nè} & \ipa{/ˈnɛ/} & \rec{\ipa{ˈnɛ}} \\
 \end{longtblr}
 
@@ -1236,12 +1265,12 @@ gloss & form & pronunciation & from \\
 `fat (n.)' & \textit{tǖbhe} & \ipa{/ˈtyː.βe/} & \rec{\ipa{ˈtuː.be}} \\
 `hair' & \textit{ḥǖ} & \ipa{/ˈħyː/} & \rec{\ipa{ˈħuː}} \\
 `head' & \textit{šyīšedžyǖp} & \ipa{/ˈʃjiː.ʃe.d͡ʒjyːp/} & \rec{\ipa{ˈʃjiː.ʃe.d͡ʒjuːp}} \\
-`ear' & \textit{dawk} & \ipa{/ˈdawk/} & \rec{\ipa{ˈdalk}} \\
+`ear' & \textit{dalk} & {\ipa{/ˈdalk/}\\\ipa{[ˈdawk]}} & \rec{\ipa{ˈdalk}} \\
 `eye' & \textit{mi} & \ipa{/ˈmi/} & \rec{\ipa{ˈmi}} \\
 `nose' & \textit{bhin} & \ipa{/ˈβin/} & \rec{\ipa{ˈβin}} \\
 `mouth' & \textit{t'eu} & \ipa{/ˈtʼe.u/} & \rec{\ipa{ˈtʼe.o}} \\
 `tooth' & \textit{kra} & \ipa{/ˈkra/} & \rec{\ipa{ˈkra}} \\
-`tongue' & \textit{loghaphawš} & \ipa{/ˈlo.ɣa.ɸawʃ/} & \rec{\ipa{ˈlɔ.ɡa.palʃ}} \\
+`tongue' & \textit{loghaphalš} & {\ipa{/ˈlo.ɣa.ɸalʃ/}\\\ipa{[ˈlo.ɣa.ɸawʃ]}} & \rec{\ipa{ˈlɔ.ɡa.palʃ}} \\
 `fingernail; claw' & \textit{džayʿuk} & \ipa{/ˈd͡ʒaj.ʕuk/} & \rec{\ipa{ˈjaj.ʕok}} \\
 `foot; leg' & \textit{üthèbrü} & \ipa{/ˈy.θɛ.bry/} & \rec{\ipa{ˈu.tɛ.bru}} \\
 `knee' & \textit{drè} & \ipa{/ˈdrɛ/} & \rec{\ipa{ˈdrɛ}} \\
@@ -1288,7 +1317,7 @@ gloss & form & pronunciation & from \\
 \begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation & from \\
 `sleep' & \textit{tup} & \ipa{/ˈtup/} & \rec{\ipa{ˈtob}} \\
-`live' & \textit{ciwk} & \ipa{/ˈt͡ʃiwk/} & \rec{\ipa{ˈt͡ʃilk}} \\
+`live' & \textit{cilk} & {\ipa{/ˈt͡ʃilk/}\\\ipa{[ˈt͡ʃiwk]}} & \rec{\ipa{ˈt͡ʃilk}} \\
 `die' & \textit{dyumūnph} & \ipa{/ˈdju.muːnɸ/} & \rec{\ipa{ˈdjo.moːnɸ}} \\
 `kill' & \textit{pungno} & \ipa{/ˈpun.ɡno/} & \rec{\ipa{ˈpon.ɡnɔ}} \\
 \end{longtblr}
@@ -1301,7 +1330,7 @@ gloss & form & pronunciation & from \\
 `hit' & \textit{è} & \ipa{/ˈɛ/} & \rec{\ipa{ˈɛ}} \\
 `cut' & \textit{ī} & \ipa{/ˈiː/} & \rec{\ipa{ˈiː}} \\
 `split' & \textit{phūye} & \ipa{/ˈɸuː.je/} & \rec{\ipa{ˈɸoː.je}} \\
-`stab' & \textit{bimiwš} & \ipa{/ˈbi.miwʃ/} & \rec{\ipa{ˈbe.milʃ}} \\
+`stab' & \textit{bimilš} & {\ipa{/ˈbi.milʃ/}\\\ipa{[ˈbi.miwʃ]}} & \rec{\ipa{ˈbe.milʃ}} \\
 `scratch' & \textit{cū} & \ipa{/ˈt͡ʃuː/} & \rec{\ipa{ˈt͡ʃoː}} \\
 `dig' & \textit{muphārto} & \ipa{/ˈmu.ɸaːr.to/} & \rec{\ipa{ˈmo.paːr.tɔ}} \\
 `give' & \textit{koc} & \ipa{/ˈkot͡ʃ/} & \rec{\ipa{ˈkɔd͡ʒ}} \\
@@ -1325,7 +1354,7 @@ gloss & form & pronunciation & from \\
 \begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation & from \\
 `swim' & \textit{ʿe} & \ipa{/ˈʕe/} & \rec{\ipa{ˈʕe}} \\
-`fly' & \textit{pnewš} & \ipa{/ˈpnewʃ/} & \rec{\ipa{ˈpnelʃ}} \\
+`fly' & \textit{pnelš} & {\ipa{/ˈpnelʃ/}\\\ipa{[ˈpnewʃ]}} & \rec{\ipa{ˈpnelʃ}} \\
 `walk' & \textit{un} & \ipa{/ˈun/} & \rec{\ipa{ˈɔn}} \\
 `come' & \textit{āḥla} & \ipa{/ˈaːħ.la/} & \rec{\ipa{ˈaːħ.la}} \\
 `lie (down)' & \textit{nü} & \ipa{/ˈny/} & \rec{\ipa{ˈnu}} \\
@@ -1335,7 +1364,7 @@ gloss & form & pronunciation & from \\
 `fall' & \textit{ekya} & \ipa{/ˈek.ja/} & \rec{\ipa{ˈek.ja}} \\
 `float' & \textit{u} & \ipa{/ˈu/} & \rec{\ipa{ˈo}} \\
 `flow' & \textit{phik} & \ipa{/ˈɸik/} & \rec{\ipa{ˈɸik}} \\
-`go' & \textit{uwlibmèk} & \ipa{/ˈuw.lib.mɛk/} & \rec{\ipa{ˈol.lib.mɛk}} \\
+`go' & \textit{ullibmèk} & {\ipa{/ˈul.lib.mɛk/}\\\ipa{[ˈuw.lib.mɛk]}} & \rec{\ipa{ˈol.lib.mɛk}} \\
 `run' & \textit{elinph} & \ipa{/ˈe.linɸ/} & \rec{\ipa{ˈe.lenɸ}} \\
 `return' & \textit{t'a} & \ipa{/ˈtʼa/} & \rec{\ipa{ˈtʼa}} \\
 \end{longtblr}
@@ -1360,10 +1389,10 @@ gloss & form & pronunciation & from \\
 \subsection*{Sky and weather}
 \begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation & from \\
-`sun' & \textit{rewcēy} & \ipa{/ˈrew.t͡ʃeːj/} & \rec{\ipa{ˈrel.keːj}} \\
+`sun' & \textit{relcēy} & {\ipa{/ˈrel.t͡ʃeːj/}\\\ipa{[ˈrew.t͡ʃeːj]}} & \rec{\ipa{ˈrel.keːj}} \\
 `moon; month' & \textit{mū} & \ipa{/ˈmuː/} & \rec{\ipa{ˈmoː}} \\
 `star' & \textit{šu} & \ipa{/ˈʃu/} & \rec{\ipa{ˈʃo}} \\
-`rain' & \textit{dawktōnpēc} & \ipa{/ˈdawk.toːn.peːt͡ʃ/} & \rec{\ipa{ˈdalk.tɔːn.peːd͡ʒ}} \\
+`rain' & \textit{dalktōnpēc} & {\ipa{/ˈdalk.toːn.peːt͡ʃ/}\\\ipa{[ˈdawk.toːn.peːt͡ʃ]}} & \rec{\ipa{ˈdalk.tɔːn.peːd͡ʒ}} \\
 `cloud' & \textit{cè̄ḥ} & \ipa{/ˈt͡ʃɛːħ/} & \rec{\ipa{ˈkɛːʕ}} \\
 `fog' & \textit{džinpnüli} & \ipa{/ˈd͡ʒin.pny.li/} & \rec{\ipa{ˈjen.pnu.li}} \\
 `sky' & \textit{ciphē} & \ipa{/ˈt͡ʃi.ɸeː/} & \rec{\ipa{ˈt͡ʃi.peː}} \\
@@ -1391,9 +1420,9 @@ gloss & form & pronunciation & from \\
 \subsection*{Fire}
 \begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation & from \\
-`smoke' & \textit{luklaḥtawk} & \ipa{/ˈlu.klaħ.tawk/} & \rec{\ipa{ˈlo.klaħ.talɡ}} \\
+`smoke' & \textit{luklaḥtalk} & {\ipa{/ˈlu.klaħ.talk/}\\\ipa{[ˈlu.klaħ.tawk]}} & \rec{\ipa{ˈlo.klaħ.talɡ}} \\
 `fire' & \textit{tōn} & \ipa{/ˈtoːn/} & \rec{\ipa{ˈtɔːn}} \\
-`ash' & \textit{džīšnüpšawš} & \ipa{/ˈd͡ʒiːʃ.nyp.ʃawʃ/} & \rec{\ipa{ˈd͡ʒiːʃ.nup.ʃalʃ}} \\
+`ash' & \textit{džīšnüpšalš} & {\ipa{/ˈd͡ʒiːʃ.nyp.ʃalʃ/}\\\ipa{[ˈd͡ʒiːʃ.nyp.ʃawʃ]}} & \rec{\ipa{ˈd͡ʒiːʃ.nup.ʃalʃ}} \\
 `burn' & \textit{rap'ü} & \ipa{/ˈra.pʼy/} & \rec{\ipa{ˈra.pʼu}} \\
 \end{longtblr}
 
@@ -1481,6 +1510,6 @@ gloss & form & pronunciation & from \\
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 13, with data files of fingerprint \texttt{cd7238e70efc5732}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 13, with data files of fingerprint \texttt{a505e5d770bb2176}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}

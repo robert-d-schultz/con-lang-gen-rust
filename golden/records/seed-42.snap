@@ -6,7 +6,7 @@ expression: json
   "schema_version": 1,
   "engine_version": "0.1.0",
   "seed": 42,
-  "data_fingerprint": "cd7238e70efc5732",
+  "data_fingerprint": "a505e5d770bb2176",
   "family_name": "Piɛ́npùuñ",
   "root": {
     "id": "proto",
@@ -10262,7 +10262,19 @@ expression: json
                   "before": "puːɲ˥.ŋuː˩.ˈsa˩",
                   "after": "puːɲ˥.ŋuː˩.ˈza˩"
                 }
-              ]
+              ],
+              "split": {
+                "sounds": [
+                  {
+                    "from": "s",
+                    "to": "z"
+                  }
+                ],
+                "outcome": {
+                  "status": "phonemic",
+                  "after": 8
+                }
+              }
             },
             {
               "name": "palatalization of velars before front vowels",
@@ -10325,7 +10337,19 @@ expression: json
                   "before": "piŋ˩.ˈke˩",
                   "after": "piŋ˩.ˈt͡ʃe˩"
                 }
-              ]
+              ],
+              "split": {
+                "sounds": [
+                  {
+                    "from": "k",
+                    "to": "t͡ʃ"
+                  }
+                ],
+                "outcome": {
+                  "status": "lost",
+                  "after": 8
+                }
+              }
             },
             {
               "name": "deaffrication",

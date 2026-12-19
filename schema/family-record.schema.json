@@ -203,26 +203,17 @@
     },
     "ChangeKind": {
       "description": "What sort of change a law is, for the history chapter's prose.",
-      "oneOf": [
-        {
-          "type": "string",
-          "enum": [
-            "lenition",
-            "fortition",
-            "assimilation",
-            "palatalization",
-            "loss",
-            "insertion",
-            "vowel_change",
-            "merger",
-            "chain_shift"
-          ]
-        },
-        {
-          "description": "An allophonic rule of the parent that became a sound law.",
-          "type": "string",
-          "const": "phonologization"
-        }
+      "type": "string",
+      "enum": [
+        "lenition",
+        "fortition",
+        "assimilation",
+        "palatalization",
+        "loss",
+        "insertion",
+        "vowel_change",
+        "merger",
+        "chain_shift"
       ]
     },
     "CodaClass": {
@@ -381,6 +372,13 @@
           "format": "uint32",
           "minimum": 0
         },
+        "inherited": {
+          "description": "The parent's allophonic rules whose sounds the branch began with,\nin the parent's order, and what became of those sounds.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InheritedAllophony"
+          }
+        },
         "interactions": {
           "type": "array",
           "items": {
@@ -422,6 +420,23 @@
       "enum": [
         "noun",
         "verb"
+      ]
+    },
+    "InheritedAllophony": {
+      "description": "One of the parent's allophonic rules, as the branch inherited it.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The rule's name in the parent.",
+          "type": "string"
+        },
+        "split": {
+          "$ref": "#/$defs/Split"
+        }
+      },
+      "required": [
+        "name",
+        "split"
       ]
     },
     "Interaction": {
@@ -1042,6 +1057,17 @@
             "$ref": "#/$defs/Rule"
           }
         },
+        "split": {
+          "description": "For a law that made new sounds only in some surroundings, what\nbecame of them: allophones still, or phonemes.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Split"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "trigger": {
           "$ref": "#/$defs/Trigger"
         }
@@ -1054,6 +1080,101 @@
         "date_bp",
         "trigger",
         "affected"
+      ]
+    },
+    "SoundPair": {
+      "description": "A new sound a law made, and the sound it came from.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Segment"
+        },
+        "to": {
+          "$ref": "#/$defs/Segment"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "Split": {
+      "description": "A law's new sounds and what became of them.",
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/SplitOutcome"
+        },
+        "sounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SoundPair"
+          }
+        }
+      },
+      "required": [
+        "sounds",
+        "outcome"
+      ]
+    },
+    "SplitOutcome": {
+      "description": "What became of the new sounds of a law that changed sounds only in\nsome surroundings, while they were still predictable just after it.",
+      "oneOf": [
+        {
+          "description": "Still predictable in the daughter: allophones of their sources, and\nthe law is one of the daughter's allophonic rules.",
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "allophonic"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        {
+          "description": "Phonemes in the daughter. `after` is the law (counted from 1) that\nmade them unpredictable, when one law did.",
+          "type": "object",
+          "properties": {
+            "after": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0
+            },
+            "status": {
+              "type": "string",
+              "const": "phonemic"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        {
+          "description": "Changed again by a later law (counted from 1) before they could\nbecome phonemes.",
+          "type": "object",
+          "properties": {
+            "after": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0
+            },
+            "status": {
+              "type": "string",
+              "const": "lost"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        }
       ]
     },
     "StressRule": {

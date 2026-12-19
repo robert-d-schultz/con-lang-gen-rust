@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::history::{History, VowelShift};
+use conlang_engine::history::{History, Split, SplitOutcome, VowelShift};
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::catalogue::{Complexity, StressRule};
 use conlang_engine::phonology::word::Word;
@@ -48,6 +48,29 @@ pub struct LawView {
     /// How many words of the lexicon it changed.
     pub count: usize,
     pub examples: Vec<Derivation>,
+    /// For a law that made new sounds only in some surroundings, what
+    /// became of them.
+    pub split: Option<SplitView>,
+}
+
+/// What became of new sounds made in some surroundings.
+#[derive(Debug, Serialize)]
+pub struct SplitView {
+    /// `allophonic`, `phonemic` or `lost`.
+    pub status: String,
+    /// The new sounds and their sources, in IPA.
+    pub to: Vec<String>,
+    pub from: Vec<String>,
+    /// The law that made them unpredictable or changed them again.
+    pub after: Option<usize>,
+    pub after_name: Option<String>,
+}
+
+/// One of the parent's allophonic rules, and what became of its sounds.
+#[derive(Debug, Serialize)]
+pub struct InheritedView {
+    pub name: String,
+    pub split: SplitView,
 }
 
 /// An affix whose form changed.
@@ -67,12 +90,14 @@ pub struct HistoryView {
     pub epochs: u32,
     pub laws: Vec<LawView>,
     pub derivations: Vec<Derivation>,
-    /// The parent's vowels with arrows for the laws that moved them: only
-    /// shifts that changed most of a vowel's occurrences are drawn.
+    /// The parent's vowels with arrows for the laws that moved them, but
+    /// not for changes that are still allophonic.
     pub shift_chart: VowelCharts,
-    /// The laws that changed vowel quality only in some positions, which
-    /// the chart leaves out, by number.
-    pub conditioned_vowel_laws: Vec<usize>,
+    /// Whether any arrow is dashed.
+    pub dashed_shifts: bool,
+    /// Whether vowel changes that are still allophonic were left out.
+    pub hidden_shifts: bool,
+    pub inherited: Vec<InheritedView>,
     pub phonemes_lost: Vec<String>,
     pub phonemes_gained: Vec<String>,
     /// The stress patterns before and after, as adjectives ("penultimate").
@@ -186,6 +211,7 @@ pub fn build(
                     .take(LAW_EXAMPLES)
                     .map(|a| derive(a.lexeme, &[k]))
                     .collect(),
+                split: c.split.as_ref().map(|s| split_view(s, changes)),
             }
         })
         .collect();
@@ -268,15 +294,19 @@ pub fn build(
         })
         .collect();
 
-    let (general, conditioned): (Vec<&VowelShift>, Vec<&VowelShift>) =
-        history.vowel_shifts.iter().partition(|s| is_general(s));
-    let conditioned_vowel_laws: Vec<usize> = conditioned
+    // Changes that are still allophonic are no shifts of the phonemes:
+    // the daughter's own chart shows them.
+    let shifts: Vec<&VowelShift> = history
+        .vowel_shifts
         .iter()
-        .map(|s| s.law)
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .filter(|law| !general.iter().any(|g| g.law == *law))
+        .filter(|s| {
+            changes
+                .get(s.law.wrapping_sub(1))
+                .and_then(|c| c.split.as_ref())
+                .is_none_or(|sp| sp.outcome != SplitOutcome::Allophonic)
+        })
         .collect();
+    let shift_chart = vowel_chart::shift_chart(parent, &shifts);
 
     HistoryView {
         start_bp: history.start_bp,
@@ -288,8 +318,17 @@ pub fn build(
             .div_ceil(epoch_years.max(1)),
         laws,
         derivations,
-        shift_chart: vowel_chart::shift_chart(parent, &general),
-        conditioned_vowel_laws,
+        dashed_shifts: shift_chart.arrows.iter().any(|a| a.dashed),
+        hidden_shifts: shifts.len() < history.vowel_shifts.len(),
+        shift_chart,
+        inherited: history
+            .inherited
+            .iter()
+            .map(|i| InheritedView {
+                name: i.name.clone(),
+                split: split_view(&i.split, changes),
+            })
+            .collect(),
         phonemes_lost: in_order(parent, &|s| !after.contains(s)),
         phonemes_gained: in_order(daughter, &|s| !before.contains(s)),
         stress_before: stress_adjective(parent.phonology.prosody.stress).to_owned(),
@@ -311,11 +350,19 @@ pub fn etyma(parent: &Language) -> BTreeMap<u32, Word> {
         .collect()
 }
 
-/// Whether a law moved a vowel as a whole rather than in some positions:
-/// it changed more than half of the occurrences it could have changed.
-/// Conditioned changes in the catalogue reach about a third at most, while
-/// unconditioned ones reach all, so the line between them is not delicate.
-#[must_use]
-pub fn is_general(s: &VowelShift) -> bool {
-    u64::from(s.changed) * 2 > u64::from(s.of)
+fn split_view(s: &Split, changes: &[conlang_engine::history::SoundChange]) -> SplitView {
+    let (status, after) = match s.outcome {
+        SplitOutcome::Allophonic => ("allophonic", None),
+        SplitOutcome::Phonemic { after } => ("phonemic", after),
+        SplitOutcome::Lost { after } => ("lost", after),
+    };
+    SplitView {
+        status: status.to_owned(),
+        to: s.sounds.iter().map(|p| p.to.to_string()).collect(),
+        from: s.sounds.iter().map(|p| p.from.to_string()).collect(),
+        after,
+        after_name: after
+            .and_then(|n| changes.get(n.wrapping_sub(1)))
+            .map(|c| c.name.clone()),
+    }
 }

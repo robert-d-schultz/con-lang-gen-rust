@@ -115,12 +115,14 @@ fn replaying_the_log_reproduces_the_daughter() {
                     assert!(!change.affected.is_empty(), "seed {seed} {id}: idle law");
                     for a in &change.affected {
                         assert_ne!(a.before.phonemes(), a.after.phonemes());
-                        last.insert(a.lexeme, a.after.phonemes());
+                        // The laws' output, with sounds that are still
+                        // allophones mapped back to their phonemes.
+                        last.insert(a.lexeme, history.phonemic(&a.after.segments()));
                     }
                 }
                 for l in &lang.lexicon.lexemes {
                     if let Some(p) = last.get(&l.id) {
-                        assert_eq!(*p, l.form.phonemes(), "seed {seed} {id}: {:?}", l.id);
+                        assert_eq!(*p, l.form.segments(), "seed {seed} {id}: {:?}", l.id);
                     }
                 }
                 let names: BTreeSet<&str> = history
@@ -129,6 +131,39 @@ fn replaying_the_log_reproduces_the_daughter() {
                     .map(|c| c.name.as_str())
                     .collect();
                 assert_eq!(names.len(), history.sound_changes.len(), "a law repeats");
+            }
+        }
+    }
+}
+
+#[test]
+fn allophones_are_not_phonemes() {
+    use conlang_engine::history::SplitOutcome;
+    let cat = catalogue();
+    for seed in 0..60 {
+        let record = generate(Seed(seed), &cat);
+        for parent in nodes(&record.root) {
+            for child in &parent.children {
+                let history = child.history.as_ref().expect("a child has a history");
+                let inventory: BTreeSet<_> = child.language.phonology.inventory.all().collect();
+                let splits = history
+                    .sound_changes
+                    .iter()
+                    .filter_map(|c| c.split.as_ref())
+                    .chain(history.inherited.iter().map(|i| &i.split));
+                for s in splits {
+                    for p in &s.sounds {
+                        if s.outcome == SplitOutcome::Allophonic {
+                            assert!(
+                                !inventory.contains(&p.to),
+                                "seed {seed} {}: [{}] is an allophone",
+                                child.id,
+                                p.to
+                            );
+                            assert!(inventory.contains(&p.from), "seed {seed}: /{}/", p.from);
+                        }
+                    }
+                }
             }
         }
     }

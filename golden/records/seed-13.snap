@@ -6,7 +6,7 @@ expression: json
   "schema_version": 1,
   "engine_version": "0.1.0",
   "seed": 13,
-  "data_fingerprint": "cd7238e70efc5732",
+  "data_fingerprint": "a505e5d770bb2176",
   "family_name": "Gnīp",
   "root": {
     "id": "proto",
@@ -5024,7 +5024,6 @@ expression: json
                 "ɡ",
                 "x",
                 "ɣ",
-                "w",
                 "ħ",
                 "ʕ"
               ],
@@ -5197,6 +5196,14 @@ expression: json
                   "l"
                 ],
                 [
+                  "l",
+                  "ʃ"
+                ],
+                [
+                  "l",
+                  "k"
+                ],
+                [
                   "t͡ʃ"
                 ],
                 [
@@ -5215,17 +5222,6 @@ expression: json
                   "ɡ"
                 ],
                 [
-                  "w"
-                ],
-                [
-                  "w",
-                  "ʃ"
-                ],
-                [
-                  "w",
-                  "k"
-                ],
-                [
                   "ħ"
                 ],
                 [
@@ -5240,7 +5236,12 @@ expression: json
               "tones": [],
               "stress": "initial"
             },
-            "allophony": [],
+            "allophony": [
+              {
+                "name": "vocalization of l before consonants",
+                "rule": "l > w / V _ C"
+              }
+            ],
             "vowel_space": [
               {
                 "vowel": "i",
@@ -5343,7 +5344,6 @@ expression: json
               "ɡ": "g",
               "x": "x",
               "ɣ": "gh",
-              "w": "w",
               "ħ": "ḥ",
               "ʕ": "ʿ",
               "i": "i",
@@ -5460,7 +5460,7 @@ expression: json
                   "here"
                 ],
                 "pos": "adverb",
-                "form": "ˈd͡ʒaː.ðaːw.kruːj",
+                "form": "ˈd͡ʒaː.ðaːl.kruːj",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -5526,7 +5526,7 @@ expression: json
                   "how"
                 ],
                 "pos": "question",
-                "form": "ˈdywʃ.pʼeː.pre",
+                "form": "ˈdylʃ.pʼeː.pre",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -5991,7 +5991,7 @@ expression: json
                   "flower"
                 ],
                 "pos": "noun",
-                "form": "ˈdrewʃ.ran.ɡnu",
+                "form": "ˈdrelʃ.ran.ɡnu",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -6145,7 +6145,7 @@ expression: json
                   "ear"
                 ],
                 "pos": "noun",
-                "form": "ˈdawk",
+                "form": "ˈdalk",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -6200,7 +6200,7 @@ expression: json
                   "tongue"
                 ],
                 "pos": "noun",
-                "form": "ˈlo.ɣa.ɸawʃ",
+                "form": "ˈlo.ɣa.ɸalʃ",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -6521,7 +6521,7 @@ expression: json
                   "live"
                 ],
                 "pos": "verb",
-                "form": "ˈt͡ʃiwk",
+                "form": "ˈt͡ʃilk",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -6609,7 +6609,7 @@ expression: json
                   "stab"
                 ],
                 "pos": "verb",
-                "form": "ˈbi.miwʃ",
+                "form": "ˈbi.milʃ",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -6653,7 +6653,7 @@ expression: json
                   "fly"
                 ],
                 "pos": "verb",
-                "form": "ˈpnewʃ",
+                "form": "ˈpnelʃ",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -6951,7 +6951,7 @@ expression: json
                   "sun"
                 ],
                 "pos": "noun",
-                "form": "ˈrew.t͡ʃeːj",
+                "form": "ˈrel.t͡ʃeːj",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -6996,7 +6996,7 @@ expression: json
                   "rain"
                 ],
                 "pos": "noun",
-                "form": "ˈdawk.toːn.peːt͡ʃ",
+                "form": "ˈdalk.toːn.peːt͡ʃ",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -7161,7 +7161,7 @@ expression: json
                   "smoke"
                 ],
                 "pos": "noun",
-                "form": "ˈlu.klaħ.tawk",
+                "form": "ˈlu.klaħ.talk",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -7183,7 +7183,7 @@ expression: json
                   "ash"
                 ],
                 "pos": "noun",
-                "form": "ˈd͡ʒiːʃ.nyp.ʃawʃ",
+                "form": "ˈd͡ʒiːʃ.nyp.ʃalʃ",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -7580,7 +7580,7 @@ expression: json
                   "if"
                 ],
                 "pos": "conjunction",
-                "form": "ˈnyw.kyː",
+                "form": "ˈnyl.kyː",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -7613,7 +7613,7 @@ expression: json
                   "go"
                 ],
                 "pos": "verb",
-                "form": "ˈuw.lib.mɛk",
+                "form": "ˈul.lib.mɛk",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -8087,7 +8087,8 @@ expression: json
               "spelling": "dža"
             },
             "8": {
-              "spelling": "džādhāwkrūy"
+              "spelling": "džādhālkrūy",
+              "surface": "ˈd͡ʒaː.ðaːw.kruːj"
             },
             "9": {
               "spelling": "byü"
@@ -8105,7 +8106,8 @@ expression: json
               "spelling": "pè"
             },
             "14": {
-              "spelling": "düwšp'ēpre"
+              "spelling": "dülšp'ēpre",
+              "surface": "ˈdywʃ.pʼeː.pre"
             },
             "15": {
               "spelling": "dže"
@@ -8231,7 +8233,8 @@ expression: json
               "spelling": "ruphšā"
             },
             "56": {
-              "spelling": "drewšrangnu"
+              "spelling": "drelšrangnu",
+              "surface": "ˈdrewʃ.ran.ɡnu"
             },
             "57": {
               "spelling": "nè"
@@ -8273,7 +8276,8 @@ expression: json
               "spelling": "šyīšedžyǖp"
             },
             "70": {
-              "spelling": "dawk"
+              "spelling": "dalk",
+              "surface": "ˈdawk"
             },
             "71": {
               "spelling": "mi"
@@ -8288,7 +8292,8 @@ expression: json
               "spelling": "kra"
             },
             "75": {
-              "spelling": "loghaphawš"
+              "spelling": "loghaphalš",
+              "surface": "ˈlo.ɣa.ɸawʃ"
             },
             "76": {
               "spelling": "džayʿuk"
@@ -8375,7 +8380,8 @@ expression: json
               "spelling": "tup"
             },
             "104": {
-              "spelling": "ciwk"
+              "spelling": "cilk",
+              "surface": "ˈt͡ʃiwk"
             },
             "105": {
               "spelling": "dyumūnph"
@@ -8399,7 +8405,8 @@ expression: json
               "spelling": "phūye"
             },
             "112": {
-              "spelling": "bimiwš"
+              "spelling": "bimilš",
+              "surface": "ˈbi.miwʃ"
             },
             "113": {
               "spelling": "cū"
@@ -8411,7 +8418,8 @@ expression: json
               "spelling": "ʿe"
             },
             "116": {
-              "spelling": "pnewš"
+              "spelling": "pnelš",
+              "surface": "ˈpnewʃ"
             },
             "117": {
               "spelling": "un"
@@ -8492,7 +8500,8 @@ expression: json
               "spelling": "tidhāštürk"
             },
             "143": {
-              "spelling": "rewcēy"
+              "spelling": "relcēy",
+              "surface": "ˈrew.t͡ʃeːj"
             },
             "144": {
               "spelling": "mū"
@@ -8504,7 +8513,8 @@ expression: json
               "spelling": "di"
             },
             "147": {
-              "spelling": "dawktōnpēc"
+              "spelling": "dalktōnpēc",
+              "surface": "ˈdawk.toːn.peːt͡ʃ"
             },
             "148": {
               "spelling": "bhya"
@@ -8549,13 +8559,15 @@ expression: json
               "spelling": "phèc'u"
             },
             "162": {
-              "spelling": "luklaḥtawk"
+              "spelling": "luklaḥtalk",
+              "surface": "ˈlu.klaħ.tawk"
             },
             "163": {
               "spelling": "tōn"
             },
             "164": {
-              "spelling": "džīšnüpšawš"
+              "spelling": "džīšnüpšalš",
+              "surface": "ˈd͡ʒiːʃ.nyp.ʃawʃ"
             },
             "165": {
               "spelling": "rap'ü"
@@ -8663,7 +8675,8 @@ expression: json
               "spelling": "cyim"
             },
             "200": {
-              "spelling": "nüwkǖ"
+              "spelling": "nülkǖ",
+              "surface": "ˈnyw.kyː"
             },
             "201": {
               "spelling": "be"
@@ -8672,7 +8685,8 @@ expression: json
               "spelling": "rabhdōl"
             },
             "203": {
-              "spelling": "uwlibmèk"
+              "spelling": "ullibmèk",
+              "surface": "ˈuw.lib.mɛk"
             },
             "204": {
               "spelling": "ūr"
@@ -10466,7 +10480,18 @@ expression: json
                   "before": "ˈol.lib.mɛk",
                   "after": "ˈow.lib.mɛk"
                 }
-              ]
+              ],
+              "split": {
+                "sounds": [
+                  {
+                    "from": "l",
+                    "to": "w"
+                  }
+                ],
+                "outcome": {
+                  "status": "allophonic"
+                }
+              }
             },
             {
               "name": "back-vowel chain shift (u fronted, mid back vowels raised)",

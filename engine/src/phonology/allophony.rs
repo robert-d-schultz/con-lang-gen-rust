@@ -5,7 +5,8 @@ use serde::{Deserialize, Serialize};
 
 use super::inventory::Inventory;
 use super::phonotactics::Phonotactics;
-use super::rule::{Pattern, Rule};
+use super::rule::{Carrier, Pattern, Rule, WORD_EDGES};
+use super::segment::Segment;
 use super::segment::Vowel;
 use super::vowel_space::quality;
 use super::word::Word;
@@ -57,13 +58,63 @@ impl CatalogueRule {
     }
 }
 
+/// A segment and whether its syllable's nucleus is stressed, so that a
+/// rule conditioned on stress (one that began as a sound law) applies.
+#[derive(Clone, Copy)]
+struct Phone {
+    seg: Segment,
+    stressed: Option<bool>,
+}
+
+impl Carrier for Phone {
+    fn segment(&self) -> Segment {
+        self.seg
+    }
+    fn stressed(&self) -> Option<bool> {
+        self.stressed
+    }
+    fn replaced(&self, seg: Segment) -> Self {
+        Self {
+            seg,
+            stressed: self.stressed.map(|s| s && seg.is_vowel()),
+        }
+    }
+    fn inserted(seg: Segment, _: Option<&Self>, _: Option<&Self>) -> Self {
+        Self {
+            seg,
+            stressed: Some(false),
+        }
+    }
+}
+
+/// A word's segments, each marked stressed if it is the nucleus of the
+/// stressed syllable. Words without stress leave stress unknown.
+fn phones(word: &Word) -> Vec<Phone> {
+    let mut out = Vec::new();
+    for (i, syl) in word.syllables.iter().enumerate() {
+        for seg in syl.segments() {
+            let nucleus = seg == syl.nucleus && seg.is_vowel();
+            out.push(Phone {
+                seg,
+                stressed: word.stress.map(|s| nucleus && s == i),
+            });
+        }
+    }
+    out
+}
+
+fn apply(rule: &Rule, phones: &[Phone]) -> Vec<Phone> {
+    rule.apply_in(phones, WORD_EDGES)
+}
+
 /// The surface (phonetic) form of a phonemic word.
 #[must_use]
 pub fn surface(rules: &[AllophonicRule], phonotactics: &Phonotactics, word: &Word) -> Word {
-    let mut segs = word.segments();
+    let mut ps = phones(word);
     for r in rules {
-        segs = r.rule.apply(&segs);
+        ps = apply(&r.rule, &ps);
     }
+    let segs: Vec<Segment> = ps.iter().map(|p| p.seg).collect();
     reshape(word, &segs, phonotactics)
 }
 
@@ -78,15 +129,15 @@ pub fn vowel_changes(
 ) -> std::collections::BTreeSet<(usize, Vowel, Vowel)> {
     let mut out = std::collections::BTreeSet::new();
     for w in words {
-        let mut segs = w.segments();
-        let origin: Vec<Option<Vowel>> = segs.iter().map(|s| s.vowel()).collect();
+        let mut segs = phones(w);
+        let origin: Vec<Option<Vowel>> = segs.iter().map(|s| s.seg.vowel()).collect();
         for (i, r) in rules.iter().enumerate() {
-            let next = r.rule.apply(&segs);
+            let next = apply(&r.rule, &segs);
             if next.len() != segs.len() {
                 break;
             }
             for ((before, after), from) in segs.iter().zip(&next).zip(&origin) {
-                if let (Some(b), Some(a), Some(o)) = (before.vowel(), after.vowel(), from)
+                if let (Some(b), Some(a), Some(o)) = (before.seg.vowel(), after.seg.vowel(), from)
                     && quality(b) != quality(a)
                     && quality(*o) != quality(a)
                 {

@@ -23,8 +23,6 @@ pub enum ChangeKind {
     VowelChange,
     Merger,
     ChainShift,
-    /// An allophonic rule of the parent that became a sound law.
-    Phonologization,
 }
 
 impl ChangeKind {
@@ -41,7 +39,6 @@ impl ChangeKind {
             Self::VowelChange => "vowel change",
             Self::Merger => "merger",
             Self::ChainShift => "chain shift",
-            Self::Phonologization => "phonologization",
         }
     }
 }
@@ -92,7 +89,6 @@ impl CatalogueLaw {
 #[serde(deny_unknown_fields)]
 pub struct SoundChangeData {
     pub min_affected_words: usize,
-    pub phonologization_weight: u32,
     pub max_interaction_examples: usize,
     pub timing: Timing,
     pub laws: Vec<CatalogueLaw>,

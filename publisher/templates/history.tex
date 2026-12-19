@@ -1,7 +1,7 @@
 ((= The historical phonology of one branch. Expects `h` (a history view),
    `lname` (the daughter's name), `pname` (the parent's name) and `key` (a
    prefix for variant() keys and labels). =))
-((* from "macros.tex" import allophonechart, deriv, steps *))
+((* from "macros.tex" import allophonechart, deriv, steps, fate, phones, phonemes *))
 \section{From ((( pname ))) to ((( lname )))}\label{sec:((( key )))-history}
 
 \subsection{Overview}
@@ -19,6 +19,13 @@ Table~\ref{tab:((( key )))-chron} lists them in the order in which they applied;
 ((* endfor *))
 \end{longtblr}
 
+((* if h.inherited *))
+The laws acted on words as they were pronounced, so the allophones of ((( pname ))) were part of what they changed.
+((* for i in h.inherited *))
+In ((( pname ))), ((( phones(i.split.to) ))) ((* if i.split.to|length == 1 *))was an allophone((* else *))were allophones((* endif *)) of ((( phonemes(i.split.from) ))) ({}((( i.name ))))((* if i.split.status == "allophonic" *)), and ((* if i.split.to|length == 1 *))it still is((* else *))they still are((* endif *)) in ((( lname ))).((* elif i.split.status == "phonemic" *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name )))) made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, and ((* else *)) Later changes made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, and ((* endif *))((* if i.split.to|length == 1 *))it is a phoneme((* else *))they are phonemes((* endif *)) of ((( lname ))).((* else *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name ))))((* else *)) A later change((* endif *)) changed ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) again.((* endif *))
+((* endfor *))
+
+((* endif *))
 \subsection{The sound laws}
 ((* if variant(key ~ "/laws-intro", 2) == 0 *))
 Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of ((( lname ))) itself. A subscript number on an arrow names the law responsible.
@@ -34,19 +41,15 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \ipa{((( r )))}\\*
 ((* endfor *))
 ((* if law.count == 1 *))One word((* else *))((( law.count|words|capitalize ))) words((* endif *)), for example ((* for e in law.examples *))((( deriv(e) )))((* if not loop.last *)); ((* endif *))((* endfor *)).
+((* if law.split *))((( fate(law.split, lname) )))
+((* endif *))
 ((* endfor *))
 \end{enumerate}
 \par}
 
 ((* if h.shift_chart.arrows *))
 \subsection{Vowel shifts}
-Figure~\ref{fig:((( key )))-shifts} shows how the laws moved the vowels of ((( pname ))) through the vowel space.
-((* set c = h.conditioned_vowel_laws *))
-((* if c|length == 1 *))
-It shows only changes that applied to a vowel wherever it stood. Law ((( c[0] ))) changed vowels only in some positions and is not drawn.
-((* elif c *))
-It shows only changes that applied to a vowel wherever it stood. Laws ((* for n in c *))((( n )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)) changed vowels only in some positions and are not drawn.
-((* endif *))
+Figure~\ref{fig:((( key )))-shifts} shows how the laws moved the vowels of ((( pname ))) through the vowel space.((* if h.dashed_shifts *)) A solid arrow is a change to every occurrence of a vowel; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.((* endif *))((* if h.hidden_shifts *)) Changes whose results are still allophones in ((( lname ))) are left out; its own vowel chart shows them.((* endif *))
 
 ((* call allophonechart(h.shift_chart, "fig:" ~ key ~ "-shifts", false, "0.15mm") *))How the sound laws moved the vowels of ((( pname ))). Arrows lead from a vowel of ((( pname ))) to a quality that a law gave it, and carry the law's number.((* endcall *))
 ((* endif *))
