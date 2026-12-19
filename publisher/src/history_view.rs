@@ -1,0 +1,338 @@
+//! The view of one branch's history: its sound laws, their relative
+//! chronology, sample derivations, and a summary of what changed. Every
+//! fact comes from the daughter node's change log; nothing is re-derived.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use conlang_engine::history::{History, InteractionKind};
+use conlang_engine::lexicon::LexemeId;
+use conlang_engine::phonology::catalogue::{Complexity, StressRule};
+use conlang_engine::phonology::word::Word;
+use conlang_engine::record::{FamilyRecord, Language};
+use serde::Serialize;
+
+use crate::vowel_chart::{self, VowelCharts};
+
+/// How many examples a law shows.
+const LAW_EXAMPLES: usize = 3;
+/// How many interactions the chronology section discusses.
+const MAX_INTERACTIONS: usize = 12;
+/// How many words are traced through every law.
+const DERIVATIONS: usize = 8;
+
+/// One form in a derivation, and the law that produced it.
+#[derive(Debug, Serialize)]
+pub struct Step {
+    pub form: String,
+    /// The law that produced this form; `None` for the starting form.
+    pub law: Option<usize>,
+    /// Whether this is the daughter's own form, which carries no asterisk.
+    pub attested: bool,
+}
+
+/// A word's forms through some laws, with its gloss.
+#[derive(Debug, Serialize)]
+pub struct Derivation {
+    pub gloss: String,
+    pub steps: Vec<Step>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct LawView {
+    /// Its place in the chronology, from 1.
+    pub number: usize,
+    pub name: String,
+    pub kind: String,
+    pub rules: Vec<String>,
+    pub epoch: u32,
+    /// The epoch's span, as "1600–1100".
+    pub dates: String,
+    /// How many words of the lexicon it changed.
+    pub count: usize,
+    pub examples: Vec<Derivation>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct InteractionView {
+    pub earlier: usize,
+    pub earlier_name: String,
+    pub later: usize,
+    pub later_name: String,
+    /// `feeds`, `bleeds`, `counterfeeds` or `counterbleeds`.
+    pub kind: String,
+    pub example: Derivation,
+}
+
+/// An affix whose form changed.
+#[derive(Debug, Serialize)]
+pub struct AffixChange {
+    pub category: String,
+    pub value: String,
+    pub before: String,
+    pub after: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct HistoryView {
+    pub start_bp: u32,
+    pub end_bp: u32,
+    pub epoch_years: u32,
+    pub epochs: u32,
+    pub laws: Vec<LawView>,
+    pub interactions: Vec<InteractionView>,
+    /// How many interactions the log records in all.
+    pub interaction_count: usize,
+    pub derivations: Vec<Derivation>,
+    /// The parent's vowels with arrows for the laws that moved them.
+    pub shift_chart: VowelCharts,
+    pub phonemes_lost: Vec<String>,
+    pub phonemes_gained: Vec<String>,
+    /// The stress patterns before and after, as adjectives ("penultimate").
+    pub stress_before: String,
+    pub stress_after: String,
+    pub complexity_before: String,
+    pub complexity_after: String,
+    pub affix_changes: Vec<AffixChange>,
+}
+
+fn gloss_of(record: &FamilyRecord, lang: &Language, id: LexemeId) -> String {
+    lang.lexicon
+        .get(id)
+        .map(|l| {
+            l.concepts
+                .iter()
+                .filter_map(|c| record.concepts.get(c).map(|i| i.gloss.clone()))
+                .collect::<Vec<_>>()
+                .join("; ")
+        })
+        .unwrap_or_default()
+}
+
+/// The stress pattern as an adjective for "stress".
+pub fn stress_adjective(rule: Option<StressRule>) -> &'static str {
+    match rule {
+        None => "no",
+        Some(StressRule::Initial) => "initial",
+        Some(StressRule::Second) => "second-syllable",
+        Some(StressRule::Penultimate) => "penultimate",
+        Some(StressRule::Final) => "final",
+        Some(StressRule::Antepenultimate) => "antepenultimate",
+        Some(StressRule::WeightSensitive) => "weight-sensitive",
+        Some(StressRule::Lexical) => "lexical",
+    }
+}
+
+/// The WALS syllable-structure class, as in "moderately complex".
+pub const fn complexity_label(c: Complexity) -> &'static str {
+    match c {
+        Complexity::Simple => "simple",
+        Complexity::Moderate => "moderately complex",
+        Complexity::Complex => "complex",
+    }
+}
+
+/// Builds the view of the history that turned `parent` into `daughter`.
+#[must_use]
+pub fn build(
+    record: &FamilyRecord,
+    parent: &Language,
+    daughter: &Language,
+    history: &History,
+) -> HistoryView {
+    let changes = &history.sound_changes;
+    // The last law to change each lexeme: its form after that law is the
+    // daughter's, and so attested.
+    let mut last: BTreeMap<LexemeId, usize> = BTreeMap::new();
+    for (k, c) in changes.iter().enumerate() {
+        for a in &c.affected {
+            last.insert(a.lexeme, k);
+        }
+    }
+    let attested = |id: LexemeId, k: usize| last.get(&id) == Some(&k);
+    // The steps of one word through some laws, in order.
+    let derive = |id: LexemeId, laws: &[usize]| -> Derivation {
+        let mut steps: Vec<Step> = Vec::new();
+        for &k in laws {
+            let Some(a) = changes
+                .get(k)
+                .and_then(|c| c.affected.iter().find(|a| a.lexeme == id))
+            else {
+                continue;
+            };
+            if steps.is_empty() {
+                steps.push(Step {
+                    form: a.before.to_string(),
+                    law: None,
+                    attested: false,
+                });
+            }
+            steps.push(Step {
+                form: a.after.to_string(),
+                law: Some(k + 1),
+                attested: attested(id, k),
+            });
+        }
+        Derivation {
+            gloss: gloss_of(record, parent, id),
+            steps,
+        }
+    };
+
+    let epoch_years = history.epoch_years;
+    let laws = changes
+        .iter()
+        .enumerate()
+        .map(|(k, c)| {
+            let end = c.date_bp.saturating_sub(epoch_years).max(history.end_bp);
+            LawView {
+                number: k + 1,
+                name: c.name.clone(),
+                kind: c.kind.label().to_owned(),
+                rules: c.rules.iter().map(ToString::to_string).collect(),
+                epoch: c.epoch,
+                dates: format!("{}–{}", c.date_bp, end),
+                count: c.affected.len(),
+                examples: c
+                    .affected
+                    .iter()
+                    .take(LAW_EXAMPLES)
+                    .map(|a| derive(a.lexeme, &[k]))
+                    .collect(),
+            }
+        })
+        .collect();
+
+    let interactions = history
+        .interactions
+        .iter()
+        .take(MAX_INTERACTIONS)
+        .filter_map(|x| {
+            let id = *x.lexemes.first()?;
+            Some(InteractionView {
+                earlier: x.earlier + 1,
+                earlier_name: changes.get(x.earlier)?.name.clone(),
+                later: x.later + 1,
+                later_name: changes.get(x.later)?.name.clone(),
+                kind: match x.kind {
+                    InteractionKind::Feeds => "feeds",
+                    InteractionKind::Bleeds => "bleeds",
+                    InteractionKind::Counterfeeds => "counterfeeds",
+                    InteractionKind::Counterbleeds => "counterbleeds",
+                }
+                .to_owned(),
+                example: derive(id, &[x.earlier, x.later]),
+            })
+        })
+        .collect();
+
+    // The words that went through the most laws, in lexicon order on ties.
+    let mut count: BTreeMap<LexemeId, usize> = BTreeMap::new();
+    for c in changes {
+        for a in &c.affected {
+            *count.entry(a.lexeme).or_default() += 1;
+        }
+    }
+    let mut order: Vec<(usize, LexemeId)> = parent
+        .lexicon
+        .lexemes
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| count.get(&l.id).copied().unwrap_or(0) >= 2)
+        .map(|(i, l)| (i, l.id))
+        .collect();
+    order.sort_by_key(|(i, id)| (std::cmp::Reverse(count.get(id).copied().unwrap_or(0)), *i));
+    let all: Vec<usize> = (0..changes.len()).collect();
+    let derivations = order
+        .iter()
+        .take(DERIVATIONS)
+        .map(|(_, id)| derive(*id, &all))
+        .collect();
+
+    let before: BTreeSet<String> = parent
+        .phonology
+        .inventory
+        .all()
+        .map(|s| s.to_string())
+        .collect();
+    let after: BTreeSet<String> = daughter
+        .phonology
+        .inventory
+        .all()
+        .map(|s| s.to_string())
+        .collect();
+    let in_order = |lang: &Language, keep: &dyn Fn(&String) -> bool| -> Vec<String> {
+        lang.phonology
+            .inventory
+            .all()
+            .map(|s| s.to_string())
+            .filter(|s| keep(s))
+            .collect()
+    };
+
+    let affix_changes = parent
+        .grammar
+        .morphology
+        .exponents
+        .iter()
+        .zip(&daughter.grammar.morphology.exponents)
+        .filter(|(a, b)| a.form != b.form)
+        .map(|(a, b)| {
+            let show = |m: &conlang_engine::phonology::word::Morph| {
+                if m.0.is_empty() {
+                    "∅".to_owned()
+                } else {
+                    m.to_string()
+                }
+            };
+            AffixChange {
+                category: a
+                    .categories
+                    .iter()
+                    .map(|c| c.label())
+                    .collect::<Vec<_>>()
+                    .join(" + "),
+                value: a
+                    .grams
+                    .iter()
+                    .map(|g| g.0.as_str())
+                    .collect::<Vec<_>>()
+                    .join("."),
+                before: show(&a.form),
+                after: show(&b.form),
+            }
+        })
+        .collect();
+
+    HistoryView {
+        start_bp: history.start_bp,
+        end_bp: history.end_bp,
+        epoch_years,
+        epochs: history
+            .start_bp
+            .saturating_sub(history.end_bp)
+            .div_ceil(epoch_years.max(1)),
+        laws,
+        interactions,
+        interaction_count: history.interactions.len(),
+        derivations,
+        shift_chart: vowel_chart::shift_chart(parent, &history.vowel_shifts),
+        phonemes_lost: in_order(parent, &|s| !after.contains(s)),
+        phonemes_gained: in_order(daughter, &|s| !before.contains(s)),
+        stress_before: stress_adjective(parent.phonology.prosody.stress).to_owned(),
+        stress_after: stress_adjective(daughter.phonology.prosody.stress).to_owned(),
+        complexity_before: complexity_label(parent.phonology.phonotactics.complexity).to_owned(),
+        complexity_after: complexity_label(daughter.phonology.phonotactics.complexity).to_owned(),
+        affix_changes,
+    }
+}
+
+/// The parent's form of each lexeme, for the daughter's lexicon.
+#[must_use]
+pub fn etyma(parent: &Language) -> BTreeMap<u32, Word> {
+    parent
+        .lexicon
+        .lexemes
+        .iter()
+        .map(|l| (l.id.0, l.form.clone()))
+        .collect()
+}

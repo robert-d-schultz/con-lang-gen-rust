@@ -1,0 +1,84 @@
+((= The historical phonology of one branch. Expects `h` (a history view),
+   `lname` (the daughter's name), `pname` (the parent's name) and `key` (a
+   prefix for variant() keys and labels). =))
+((* from "macros.tex" import allophonechart, deriv, steps *))
+\section{From ((( pname ))) to ((( lname )))}\label{sec:((( key )))-history}
+
+\subsection{Overview}
+((* if variant(key ~ "/hist-intro", 2) == 0 *))
+((( pname ))) was spoken about ((( h.start_bp ))) years before the present. In the ((( h.epochs|words ))) periods of ((( h.epoch_years ))) years that separate it from ((( lname ))), its sounds were reshaped by ((( h.laws|length|words ))) regular sound laws.
+((* else *))
+Some ((( h.start_bp ))) years separate ((( pname ))) from ((( lname ))). Over that time, which we divide into ((( h.epochs|words ))) periods of ((( h.epoch_years ))) years, ((( h.laws|length|words ))) regular sound laws transformed its sounds.
+((* endif *))
+Table~\ref{tab:((( key )))-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+
+\begin{longtblr}[caption={The sound laws from ((( pname ))) to ((( lname ))), in relative order}, label={tab:((( key )))-chron}]{colspec={rXlr}, width=\linewidth, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+& law & period (BP) & words \\
+((* for law in h.laws *))
+((( law.number ))) & ((( law.name|capitalize ))) & ((( law.dates ))) & ((( law.count ))) \\
+((* endfor *))
+\end{longtblr}
+
+\subsection{The sound laws}
+((* if variant(key ~ "/laws-intro", 2) == 0 *))
+Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are reconstructed stages; unstarred forms are those of ((( lname ))) itself. A subscript number on an arrow names the law responsible.
+((* else *))
+For each law we give the rule and some of the words it changed. Starred forms are reconstructed intermediate stages, unstarred ones the attested forms of ((( lname ))); the number under each arrow is that of the law.
+((* endif *))
+
+{\raggedright
+\begin{enumerate}
+((* for law in h.laws *))
+\item \textit{((( law.name|capitalize )))} ({}((( law.kind ))), ((( law.dates ))) BP).\\*
+((* for r in law.rules *))
+\ipa{((( r )))}\\*
+((* endfor *))
+((* if law.count == 1 *))One word((* else *))((( law.count|words|capitalize ))) words((* endif *)), for example ((* for e in law.examples *))((( deriv(e) )))((* if not loop.last *)); ((* endif *))((* endfor *)).
+((* endfor *))
+\end{enumerate}
+\par}
+
+((* if h.interactions *))
+\subsection{Relative chronology}
+((* if variant(key ~ "/chron-intro", 2) == 0 *))
+The order of the laws is not arbitrary. Several of them interact, so that applying them in another order would give other forms, and these interactions are the evidence for their relative chronology.
+((* else *))
+The relative order of the laws rests on their interactions: where one law creates or destroys the conditions for another, only one order gives the attested forms.
+((* endif *))
+((* if h.interaction_count > h.interactions|length *))
+Of the ((( h.interaction_count ))) interactions recorded, the first ((( h.interactions|length|words ))) are these.
+((* endif *))
+
+\begin{itemize}
+((* for x in h.interactions *))
+((* if x.kind == "feeds" *))
+\item Law ((( x.earlier ))) ({}((( x.earlier_name )))) fed law ((( x.later ))) ({}((( x.later_name )))): it made forms that law ((( x.later ))) then changed, so it is the earlier of the two. Compare ((( deriv(x.example) ))).
+((* elif x.kind == "bleeds" *))
+\item Law ((( x.earlier ))) ({}((( x.earlier_name )))) bled law ((( x.later ))) ({}((( x.later_name )))): it removed forms that law ((( x.later ))) would otherwise have changed, so it is the earlier of the two. Compare ((( deriv(x.example) ))).
+((* elif x.kind == "counterfeeds" *))
+\item Law ((( x.later ))) ({}((( x.later_name )))) came too late to feed law ((( x.earlier ))) ({}((( x.earlier_name )))): it made forms that law ((( x.earlier ))) would have changed, had it still applied. Compare ((( deriv(x.example) ))).
+((* else *))
+\item Law ((( x.earlier ))) ({}((( x.earlier_name )))) applied before law ((( x.later ))) ({}((( x.later_name )))) could bleed it: had the order been reversed, law ((( x.later ))) would have removed the forms that law ((( x.earlier ))) changed. Compare ((( deriv(x.example) ))).
+((* endif *))
+((* endfor *))
+\end{itemize}
+((* endif *))
+
+((* if h.shift_chart.arrows *))
+\subsection{Vowel shifts}
+Figure~\ref{fig:((( key )))-shifts} shows how the laws moved the vowels of ((( pname ))) through the vowel space.
+
+((* call allophonechart(h.shift_chart, "fig:" ~ key ~ "-shifts", false, "0.15mm") *))How the sound laws moved the vowels of ((( pname ))). Arrows lead from a vowel of ((( pname ))) to a quality that a law gave it, and carry the law's number.((* endcall *))
+((* endif *))
+
+((* if h.derivations *))
+\subsection{Sample derivations}
+Table~\ref{tab:((( key )))-deriv} follows some of the words that changed most through every law that affected them.
+
+\begin{longtblr}[caption={Sample derivations from ((( pname ))) to ((( lname )))}, label={tab:((( key )))-deriv}]{colspec={Q[l,wd=0.22\linewidth]X[l]}, width=\linewidth, cells={valign=h}, cell{2-Z}{2}={cmd=\raggedright}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & derivation \\
+((* for d in h.derivations *))
+`((( d.gloss )))' & ((( steps(d) ))) \\
+((* endfor *))
+\end{longtblr}
+((* endif *))

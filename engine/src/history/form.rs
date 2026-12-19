@@ -22,6 +22,8 @@ pub struct Unit {
     pub tone: Option<Tone>,
     /// Which morpheme of the word the segment belongs to.
     pub morph: u16,
+    /// The parent's segment this one descends from; `None` if inserted.
+    pub origin: Option<Segment>,
 }
 
 impl Carrier for Unit {
@@ -40,6 +42,7 @@ impl Carrier for Unit {
             stressed: self.stressed && vowel,
             tone: self.tone.filter(|_| vowel),
             morph: self.morph,
+            origin: self.origin,
         }
     }
 
@@ -49,6 +52,7 @@ impl Carrier for Unit {
             stressed: false,
             tone: None,
             morph: right.or(left).map_or(NO_MORPH, |u| u.morph),
+            origin: None,
         }
     }
 }
@@ -65,6 +69,7 @@ pub fn units_of(word: &Word, morph: u16) -> Vec<Unit> {
                 stressed: nucleus && word.stress == Some(i),
                 tone: if nucleus { syl.tone } else { None },
                 morph,
+                origin: Some(seg),
             });
         }
     }
@@ -80,6 +85,7 @@ pub fn units_of_segments(segs: &[Segment], morph: u16) -> Vec<Unit> {
             stressed: false,
             tone: None,
             morph,
+            origin: Some(seg),
         })
         .collect()
 }

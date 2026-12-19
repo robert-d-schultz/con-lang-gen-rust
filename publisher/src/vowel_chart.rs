@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::phonology::segment::{Backness, Height};
+use conlang_engine::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use conlang_engine::record::Language;
 use serde::Serialize;
 
@@ -51,6 +52,9 @@ pub struct Arrow {
     pub anchor: &'static str,
     /// The rule's number in the allophony list.
     pub rule: usize,
+    /// Whether this arrow draws its target's dot and label: only the first
+    /// of several arrows that meet at one point does.
+    pub label: bool,
 }
 
 /// Everything the templates draw.
@@ -190,14 +194,26 @@ fn boundaries(sites: &[Pt]) -> Vec<Line> {
     lines
 }
 
-/// Lays out the vowel charts of a language.
+/// Lays out the vowel charts of a language: its measured vowels, and
+/// arrows to its vowel allophones.
 #[must_use]
 pub fn charts(lang: &Language) -> VowelCharts {
     let ph = &lang.phonology;
+    layout(&ph.vowel_space, &ph.vowel_allophones)
+}
+
+/// Lays out a chart of the parent's vowels with arrows to the qualities
+/// that a branch's sound laws turned them into, numbered by law.
+#[must_use]
+pub fn shift_chart(parent: &Language, shifts: &[VowelAllophone]) -> VowelCharts {
+    layout(&parent.phonology.vowel_space, shifts)
+}
+
+fn layout(space: &[VowelMeasure], moved: &[VowelAllophone]) -> VowelCharts {
     let mut points = Vec::new();
     let mut groups: BTreeMap<(Height, Backness), Vec<Pt>> = BTreeMap::new();
     let mut formants = Vec::new();
-    for m in &ph.vowel_space {
+    for m in space {
         let Some(v) = m.vowel.vowel() else { continue };
         let p = place(m.height, m.backness);
         points.push(VowelPoint {
@@ -226,11 +242,11 @@ pub fn charts(lang: &Language) -> VowelCharts {
             }
         })
         .collect();
-    let arrows = ph
-        .vowel_allophones
+    let mut targets = std::collections::BTreeSet::new();
+    let arrows = moved
         .iter()
         .filter_map(|a| {
-            let from = ph.vowel_space.iter().find(|m| m.vowel == a.phoneme)?;
+            let from = space.iter().find(|m| m.vowel == a.phoneme)?;
             let p = place(from.height, from.backness);
             let q = place(a.height, a.backness);
             // The label goes on the far side from the arrow's approach.
@@ -252,6 +268,7 @@ pub fn charts(lang: &Language) -> VowelCharts {
                 allophone: a.allophone.to_string(),
                 anchor,
                 rule: a.rule,
+                label: targets.insert((q.x, q.y, a.allophone)),
             })
         })
         .collect();

@@ -21,6 +21,7 @@ const TEMPLATES: &[(&str, &str)] = &[
     ("pamphlet.tex", include_str!("../templates/pamphlet.tex")),
     ("macros.tex", include_str!("../templates/macros.tex")),
     ("language.tex", include_str!("../templates/language.tex")),
+    ("history.tex", include_str!("../templates/history.tex")),
 ];
 
 fn formatter(out: &mut Output, state: &mut State, value: &Value) -> Result<(), Error> {

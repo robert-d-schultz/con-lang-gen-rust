@@ -8,9 +8,11 @@ use conlang_engine::grammar::catalogue::{Category, Host};
 use conlang_engine::grammar::{Cell, Expression, Paradigm, Placement};
 use conlang_engine::phonology::catalogue::{CodaClass, Complexity, StressRule, ToneSystem};
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
+use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
+use crate::history_view::{self, HistoryView};
 use crate::vowel_chart::VowelCharts;
 
 /// One row of a chart: a label and its cells.
@@ -56,6 +58,8 @@ pub struct LexEntry {
     pub spelling: String,
     pub phonemic: String,
     pub surface: Option<String>,
+    /// The parent language's form of the word, for a daughter.
+    pub etymon: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -88,6 +92,8 @@ pub struct CategoryView {
 #[derive(Debug, Serialize)]
 pub struct LanguageView {
     pub name: String,
+    /// Whether this is the proto-language, described as reconstructed.
+    pub proto: bool,
     pub consonants: Table,
     pub vowels: Table,
     /// The vowel charts: means, regions and allophones.
@@ -120,6 +126,15 @@ pub struct LanguageView {
     pub colour_stage: String,
 }
 
+/// A daughter language: its sketch, and the history that made it.
+#[derive(Debug, Serialize)]
+pub struct DaughterView {
+    /// The node id, used in labels.
+    pub key: String,
+    pub language: LanguageView,
+    pub history: HistoryView,
+}
+
 #[derive(Debug, Serialize)]
 pub struct View {
     pub family: String,
@@ -128,6 +143,7 @@ pub struct View {
     pub data_fingerprint: String,
     pub abbreviations: Vec<(String, String)>,
     pub proto: LanguageView,
+    pub daughters: Vec<DaughterView>,
 }
 
 /// How many words with allophonic changes the allophony table shows.
@@ -376,7 +392,13 @@ const fn host_name(host: Host) -> &'static str {
     }
 }
 
-fn language_view(record: &FamilyRecord, lang: &Language) -> LanguageView {
+/// The view of one language; `etyma` holds its parent's forms by lexeme
+/// id, and is `None` for the proto-language.
+fn language_view(
+    record: &FamilyRecord,
+    lang: &Language,
+    etyma: Option<&BTreeMap<u32, Word>>,
+) -> LanguageView {
     let ph = &lang.phonology;
     let pt = &ph.phonotactics;
     let syn = &lang.grammar.syntax;
@@ -564,6 +586,7 @@ fn language_view(record: &FamilyRecord, lang: &Language) -> LanguageView {
             spelling: rendering.map(|r| r.spelling.clone()).unwrap_or_default(),
             phonemic: l.form.to_string(),
             surface,
+            etymon: etyma.and_then(|e| e.get(&l.id.0)).map(ToString::to_string),
         };
         match fields.iter_mut().find(|f| f.name == first.field) {
             Some(f) => f.entries.push(entry),
@@ -576,6 +599,7 @@ fn language_view(record: &FamilyRecord, lang: &Language) -> LanguageView {
 
     LanguageView {
         name: lang.name.clone(),
+        proto: etyma.is_none(),
         consonants: consonant_chart(lang),
         vowels: vowel_chart(lang),
         vowel_charts: crate::vowel_chart::charts(lang),
@@ -663,6 +687,24 @@ pub fn build(record: &FamilyRecord) -> View {
             .iter()
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
-        proto: language_view(record, &record.root.language),
+        proto: language_view(record, &record.root.language, None),
+        daughters: record
+            .root
+            .children
+            .iter()
+            .filter_map(|node| {
+                let history = node.history.as_ref()?;
+                let parent = &record.root.language;
+                Some(DaughterView {
+                    key: node.id.clone(),
+                    language: language_view(
+                        record,
+                        &node.language,
+                        Some(&history_view::etyma(parent)),
+                    ),
+                    history: history_view::build(record, parent, &node.language, history),
+                })
+            })
+            .collect(),
     }
 }

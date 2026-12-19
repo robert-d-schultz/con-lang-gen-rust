@@ -12935,6 +12935,22 @@ expression: json
                 141
               ]
             }
+          ],
+          "vowel_shifts": [
+            {
+              "rule": 4,
+              "phoneme": "u",
+              "allophone": "y",
+              "height": 7,
+              "backness": 0
+            },
+            {
+              "rule": 4,
+              "phoneme": "o",
+              "allophone": "ø",
+              "height": 419,
+              "backness": 0
+            }
           ]
         },
         "children": []

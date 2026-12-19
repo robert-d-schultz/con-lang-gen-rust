@@ -703,6 +703,804 @@ gloss & form & pronunciation \\
 `have' & \textit{ma} & \ipa{/ˈma/} \\
 \end{longtblr}
 
+\chapter{Historical phonology}\label{ch:history}
+The descendant of Proto-Gnīp owes its sound system to the regular changes described here, numbered in the order in which they applied.
+
+\section{From Proto-Gnīp to Gnīp}\label{sec:a-history}
+
+\subsection{Overview}
+Some 2700 years separate Proto-Gnīp from Gnīp. Over that time, which we divide into six periods of 500 years, ten regular sound laws transformed its sounds.
+Table~\ref{tab:a-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+
+\begin{longtblr}[caption={The sound laws from Proto-Gnīp to Gnīp, in relative order}, label={tab:a-chron}]{colspec={rXlr}, width=\linewidth, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+& law & period (BP) & words \\
+1 & Regressive voicing assimilation & 2700–2200 & 17 \\
+2 & Fortition of initial j & 2200–1700 & 9 \\
+3 & Final devoicing & 2200–1700 & 20 \\
+4 & Palatalization of velars before front vowels & 2200–1700 & 21 \\
+5 & Vocalization of l before consonants & 1700–1200 & 14 \\
+6 & Back-vowel chain shift (u fronted, mid back vowels raised) & 1200–700 & 129 \\
+7 & Spirantization of intervocalic voiced stops & 1200–700 & 7 \\
+8 & Spirantization of intervocalic voiceless stops & 700–200 & 18 \\
+9 & I-umlaut & 700–200 & 7 \\
+10 & Raising of mid vowels before nasals & 200–0 & 12 \\
+\end{longtblr}
+
+\subsection{The sound laws}
+Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are reconstructed stages; unstarred forms are those of Gnīp itself. A subscript number on an arrow names the law responsible.
+
+{\raggedright
+\begin{enumerate}
+\item \textit{Regressive voicing assimilation} ({}assimilation, 2700–2200 BP).\\*
+\ipa{[-sonorant] > [voice=@next] / \_ [-sonorant]}\\*
+Seventeen words, for example \rec{\ipa{ˈbrɔk.djaːʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈbrɔɡ.djaːʃ}} `who'; \rec{\ipa{ˈɡiɡ.ʃjam.tɔːp}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɡik.ʃjam.tɔːp}} `animal'; \rec{\ipa{ˈlup.ɡa}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlub.ɡa}} `root'.
+\item \textit{Fortition of initial j} ({}fortition, 2200–1700 BP).\\*
+\ipa{j > d͡ʒ / \# \_}\\*
+Nine words, for example \rec{\ipa{ˈja}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈd͡ʒa} `that'; \rec{\ipa{ˈjaː.daːl.kroːj}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒaː.daːl.kroːj}} `here'; \rec{\ipa{ˈjaj.ʕok}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒaj.ʕok}} `fingernail; claw'.
+\item \textit{Final devoicing} ({}fortition, 2200–1700 BP).\\*
+\ipa{[-sonorant +voice -constricted] > [-voice] / \_ \#}\\*
+20 words, for example \rec{\ipa{ˈde.laɡ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈde.lak} `where'; \rec{\ipa{ˈtub}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtup}} `all'; \rec{\ipa{ˈkʼaː.kiːd͡ʒ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʼaː.kiːt͡ʃ}} `thick'.
+\item \textit{Palatalization of velars before front vowels} ({}palatalization, 2200–1700 BP).\\*
+\ipa{k > t͡ʃ / \_ [+front +syllabic]}\\*
+\ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
+21 words, for example \rec{\ipa{ˈɡe}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈd͡ʒe} `not'; \rec{\ipa{ˈkʼaː.kiːt͡ʃ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈkʼaː.t͡ʃiːt͡ʃ} `thick'; \rec{\ipa{ˈɡik.ʃjam.tɔːp}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒik.ʃjam.tɔːp}} `animal'.
+\item \textit{Vocalization of l before consonants} ({}lenition, 1700–1200 BP).\\*
+\ipa{l > w / V \_ C}\\*
+Fourteen words, for example \rec{\ipa{ˈd͡ʒaː.daːl.kroːj}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒaː.daːw.kroːj}} `here'; \rec{\ipa{ˈdulʃ.pʼeː.pre}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈduwʃ.pʼeː.pre}} `how'; \rec{\ipa{ˈdrelʃ.ran.ɡno}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈdrewʃ.ran.ɡno}} `flower'.
+\item \textit{Back-vowel chain shift (u fronted, mid back vowels raised)} ({}chain shift, 1200–700 BP).\\*
+\ipa{[+syllabic +high +back +round] > [backness=front]}\\*
+\ipa{[+syllabic height=close\_mid +back +round] > [raise]}\\*
+\ipa{[+syllabic height=open\_mid +back +round] > [raise]}\\*
+129 words, for example \rec{\ipa{ˈuj.jɔː}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈyj.joː} `I'; \rec{\ipa{ˈɡop}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈɡup} `you (sg.)'; \rec{\ipa{ˈɡut}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈɡyt} `he, she, it'.
+\item \textit{Spirantization of intervocalic voiced stops} ({}lenition, 1200–700 BP).\\*
+\ipa{[-sonorant -continuant -delrel +voice -constricted -spread] > [+continuant] / V \_ V}\\*
+Seven words, for example \rec{\ipa{ˈd͡ʒaː.daːw.kruːj}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈd͡ʒaː.ðaːw.kruːj} `here'; \rec{\ipa{ˈtyː.be}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈtyː.βe} `fat (n.)'; \rec{\ipa{ˈlo.ɡa.pawʃ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlo.ɣa.pawʃ}} `tongue'.
+\item \textit{Spirantization of intervocalic voiceless stops} ({}lenition, 700–200 BP).\\*
+\ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant] / V \_ V}\\*
+Eighteen words, for example \rec{\ipa{ˈmɛ.nu.ky}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmɛ.nu.xy}} `two'; \rec{\ipa{ˈtɛ.kyːk}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈtɛ.xyːk} `four'; \rec{\ipa{ˈku.kar.lɛ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈku.xar.lɛ} `narrow'.
+\item \textit{I-umlaut} ({}assimilation, 700–200 BP).\\*
+\ipa{[+syllabic +back -low] > [backness=front] / \_ C [+syllabic +high +front]}\\*
+Seven words, for example \rec{\ipa{ˈmɛ.nu.xy}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmɛ.ny.xy}} `two'; \rec{\ipa{ˈβa.t͡ʃʼu.ɸiː}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈβa.t͡ʃʼy.ɸiː} `fish'; \rec{\ipa{ˈu.kʼi}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈy.kʼi} `egg'.
+\item \textit{Raising of mid vowels before nasals} ({}vowel change, 200–0 BP).\\*
+\ipa{[+syllabic -high -low -long] > [raise] / \_ [+nasal -syllabic]}\\*
+Twelve words, for example \rec{\ipa{ˈmɛ.ny.xy}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈme.ny.xy} `two'; \rec{\ipa{ˈɡom}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈɡum} `woman'; \rec{\ipa{ˈβen}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈβin} `child'.
+\end{enumerate}
+\par}
+
+\subsection{Relative chronology}
+The order of the laws is not arbitrary. Several of them interact, so that applying them in another order would give other forms, and these interactions are the evidence for their relative chronology.
+
+\begin{itemize}
+\item Law 6 ({}back-vowel chain shift (u fronted, mid back vowels raised)) came too late to feed law 4 ({}palatalization of velars before front vowels): it made forms that law 4 would have changed, had it still applied. Compare \rec{\ipa{ˈɡut}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈɡyt} `he, she, it'.
+\item Law 4 ({}palatalization of velars before front vowels) bled law 7 ({}spirantization of intervocalic voiced stops): it removed forms that law 7 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{ˈɸo.ɡim}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɸo.d͡ʒim}} `back'.
+\item Law 4 ({}palatalization of velars before front vowels) applied before law 7 ({}spirantization of intervocalic voiced stops) could bleed it: had the order been reversed, law 7 would have removed the forms that law 4 changed. Compare \rec{\ipa{ˈɸo.ɡim}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɸo.d͡ʒim}} `back'.
+\item Law 4 ({}palatalization of velars before front vowels) bled law 8 ({}spirantization of intervocalic voiceless stops): it removed forms that law 8 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{ˈkʼaː.kiːt͡ʃ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈkʼaː.t͡ʃiːt͡ʃ} `thick'.
+\item Law 4 ({}palatalization of velars before front vowels) applied before law 8 ({}spirantization of intervocalic voiceless stops) could bleed it: had the order been reversed, law 8 would have removed the forms that law 4 changed. Compare \rec{\ipa{ˈkʼaː.kiːt͡ʃ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈkʼaː.t͡ʃiːt͡ʃ} `thick'.
+\item Law 6 ({}back-vowel chain shift (u fronted, mid back vowels raised)) fed law 9 ({}i-umlaut): it made forms that law 9 then changed, so it is the earlier of the two. Compare \rec{\ipa{ˈmɛ.no.ku}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmɛ.nu.ky}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmɛ.ny.xy}} `two'.
+\item Law 6 ({}back-vowel chain shift (u fronted, mid back vowels raised)) bled law 9 ({}i-umlaut): it removed forms that law 9 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{ˈd͡ʒen.pnu.li}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒen.pny.li}} `fog'.
+\item Law 6 ({}back-vowel chain shift (u fronted, mid back vowels raised)) applied before law 9 ({}i-umlaut) could bleed it: had the order been reversed, law 9 would have removed the forms that law 6 changed. Compare \rec{\ipa{ˈβa.t͡ʃʼo.ɸiː}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈβa.t͡ʃʼu.ɸiː}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈβa.t͡ʃʼy.ɸiː} `fish'.
+\item Law 6 ({}back-vowel chain shift (u fronted, mid back vowels raised)) bled law 10 ({}raising of mid vowels before nasals): it removed forms that law 10 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{ˈdjo.moːnɸ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈdju.muːnɸ} `die'.
+\end{itemize}
+
+\subsection{Vowel shifts}
+Figure~\ref{fig:a-shifts} shows how the laws moved the vowels of Proto-Gnīp through the vowel space.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.15mm, y=-0.15mm]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
+
+\fill ( 92, 51 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 550, 52 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 159, 149 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 149 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 269, 298 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ɛ}};
+\fill ( 545, 305 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
+\fill ( 440, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 52 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 85, 50 );
+\draw[gray!70] ( 546, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 149 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 546, 50 );
+\draw[gray!70] ( 541, 179 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{o}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 545, 305 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 541, 179 );
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 149 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 85, 50 );
+\draw[gray!70] ( 177, 178 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ø}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 545, 305 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 177, 178 );
+\draw[gray!70] ( 86, 51 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{i}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 159, 149 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 86, 51 );
+\draw[gray!70] ( 175, 176 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{e}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 269, 298 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 175, 176 );
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 545, 305 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 546, 50 );
+\end{tikzpicture}
+\caption{How the sound laws moved the vowels of Proto-Gnīp. Arrows lead from a vowel of Proto-Gnīp to a quality that a law gave it, and carry the law's number.}\label{fig:a-shifts}
+\end{figure}
+
+\subsection{Sample derivations}
+Table~\ref{tab:a-deriv} follows some of the words that changed most through every law that affected them.
+
+\begin{longtblr}[caption={Sample derivations from Proto-Gnīp to Gnīp}, label={tab:a-deriv}]{colspec={Q[l,wd=0.22\linewidth]X[l]}, width=\linewidth, cells={valign=h}, cell{2-Z}{2}={cmd=\raggedright}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & derivation \\
+`here' & \rec{\ipa{ˈjaː.daːl.kroːj}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒaː.daːl.kroːj}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒaː.daːw.kroːj}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒaː.daːw.kruːj}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈd͡ʒaː.ðaːw.kruːj} \\
+`two' & \rec{\ipa{ˈmɛ.no.ku}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmɛ.nu.ky}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmɛ.nu.xy}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmɛ.ny.xy}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈme.ny.xy} \\
+`horn' & \rec{\ipa{ˈkib.ʃub}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkip.ʃub}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkip.ʃup}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃip.ʃup}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃip.ʃyp} \\
+`tail' & \rec{\ipa{ˈɡo.kit.du}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɡo.kid.du}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɡo.t͡ʃid.du}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɡu.t͡ʃid.dy}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈɡy.t͡ʃid.dy} \\
+`tongue' & \rec{\ipa{ˈlɔ.ɡa.palʃ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlɔ.ɡa.pawʃ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlo.ɡa.pawʃ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlo.ɣa.pawʃ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈlo.ɣa.ɸawʃ} \\
+`animal' & \rec{\ipa{ˈɡiɡ.ʃjam.tɔːp}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɡik.ʃjam.tɔːp}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒik.ʃjam.tɔːp}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈd͡ʒik.ʃjam.toːp} \\
+`guts' & \rec{\ipa{ˈt͡ʃiː.ɡoː.ru}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃiː.ɡuː.ry}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃiː.ɣuː.ry}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃiː.ɣyː.ry} \\
+`back' & \rec{\ipa{ˈɸo.ɡim}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɸo.d͡ʒim}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɸu.d͡ʒim}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈɸy.d͡ʒim} \\
+\end{longtblr}
+
+\chapter{Gnīp}\label{ch:a}
+\section{Origins}\label{sec:a-origins}
+Gnīp is the modern descendant of Proto-Gnīp. Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:a-history}; its grammar and vocabulary are inherited unchanged in structure, though sound change has reshaped their forms.
+In the process the language lost the phonemes \ipa{/ɔ/} and \ipa{/ɔː/} of Proto-Gnīp and gained \ipa{/θ/}, \ipa{/ð/}, \ipa{/ʒ/}, \ipa{/x/}, \ipa{/ɣ/}, \ipa{/w/}, \ipa{/y/}, \ipa{/yː/} and \ipa{/øː/}.
+Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:a-affixes} shows.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+category & value & Proto-Gnīp & Gnīp \\
+number + definiteness & \gl{SG.INDF} & \ipa{ud} & \ipa{yt} \\
+number + definiteness & \gl{PL.DEF} & \ipa{o} & \ipa{u} \\
+tense & \gl{NFUT} & \ipa{u} & \ipa{y} \\
+evidentiality + subject agreement & \gl{DIR.1SG} & \ipa{da} & \ipa{ða} \\
+evidentiality + subject agreement & \gl{DIR.2SG} & \ipa{eβ} & \ipa{eɸ} \\
+evidentiality + subject agreement & \gl{DIR.1PL} & \ipa{lu} & \ipa{ly} \\
+evidentiality + subject agreement & \gl{DIR.2PL} & \ipa{ru} & \ipa{ry} \\
+evidentiality + subject agreement & \gl{REP.2SG} & \ipa{du} & \ipa{dy} \\
+evidentiality + subject agreement & \gl{REP.1PL} & \ipa{daɡ} & \ipa{dak} \\
+evidentiality + subject agreement & \gl{REP.2PL} & \ipa{to} & \ipa{tu} \\
+evidentiality + subject agreement & \gl{REP.3PL} & \ipa{ed} & \ipa{et} \\
+\end{tblr}
+\caption{Inflectional affixes changed by sound law in Gnīp}\label{tab:a-affixes}
+\end{table}
+
+\section{Phonology}\label{sec:a-phonology}
+
+Gnīp has 28 consonant and fifteen vowel phonemes, set out in Tables~\ref{tab:a-cons} and~\ref{tab:a-vow}.
+These counts treat long and nasal vowels as separate phonemes.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{8}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & bilabial & dental & alveolar & postalveolar & palatal & velar & labial-velar & pharyngeal \\
+\textit{stop} & \ipa{p pʼ b} & \ipa{} & \ipa{t tʼ d} & \ipa{} & \ipa{} & \ipa{k kʼ ɡ} & \ipa{} & \ipa{} \\
+\textit{affricate} & \ipa{} & \ipa{} & \ipa{} & \ipa{t͡ʃ t͡ʃʼ d͡ʒ} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{fricative} & \ipa{ɸ β} & \ipa{θ ð} & \ipa{} & \ipa{ʃ ʒ} & \ipa{} & \ipa{x ɣ} & \ipa{} & \ipa{ħ ʕ} \\
+\textit{nasal} & \ipa{m} & \ipa{} & \ipa{n} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{trill} & \ipa{} & \ipa{} & \ipa{r} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{approximant} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{j} & \ipa{} & \ipa{w} & \ipa{} \\
+\textit{lateral approximant} & \ipa{} & \ipa{} & \ipa{l} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Consonant phonemes of Gnīp}\label{tab:a-cons}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & front & central & back \\
+\textit{close} & \ipa{i y} & \ipa{} & \ipa{u} \\
+\textit{close-mid} & \ipa{e} & \ipa{} & \ipa{o} \\
+\textit{open-mid} & \ipa{ɛ} & \ipa{} & \ipa{} \\
+\textit{open} & \ipa{} & \ipa{a} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Vowel phonemes of Gnīp}\label{tab:a-vow}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.1mm, y=-0.1mm]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
+
+\draw[gray, dashed] ( 288, 0 ) -- ( 98, 137 );
+\draw[gray, dashed] ( 600, 116 ) -- ( 360, 108 );
+\draw[gray, dashed] ( 360, 108 ) -- ( 322, 0 );
+\draw[gray, dashed] ( 358, 106 ) -- ( 358, 144 );
+\draw[gray, dashed] ( 358, 144 ) -- ( 192, 268 );
+\draw[gray, dashed] ( 600, 306 ) -- ( 404, 237 );
+\draw[gray, dashed] ( 404, 237 ) -- ( 358, 143 );
+\draw[gray, dashed] ( 403, 236 ) -- ( 350, 420 );
+\fill ( 86, 51 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{y}};
+\fill ( 546, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 175, 176 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 177, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ø}};
+\fill ( 541, 179 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 274, 309 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ɛ}};
+\fill ( 473, 368 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\end{tikzpicture}
+\caption{The vowels of Gnīp as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:a-vow}
+\end{figure}
+
+Table~\ref{tab:a-formants} gives the mean formant frequencies behind Figure~\ref{fig:a-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={lrrrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
+\ipa{i} & 282 & 2298 & 25 & 158 \\
+\ipa{y} & 280 & 2050 & 22 & 105 \\
+\ipa{u} & 280 & 760 & 22 & 47 \\
+\ipa{e} & 485 & 2063 & 39 & 117 \\
+\ipa{ø} & 489 & 1808 & 34 & 111 \\
+\ipa{o} & 490 & 874 & 39 & 54 \\
+\ipa{ɛ} & 701 & 1805 & 58 & 108 \\
+\ipa{a} & 797 & 1395 & 63 & 82 \\
+\end{tblr}
+\caption{Mean formants of the vowels of Gnīp}\label{tab:a-formants}
+\end{table}
+
+Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
+
+\subsection{Prosody}
+There is no evidence of lexical tone.
+Stress falls on the first syllable of the word.
+
+\subsection{Allophony}
+No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
+
+\section{Phonotactics}\label{sec:a-phonotactics}
+The maximal syllable is \ipa{(C)(C)V(C)(C)}, which makes Gnīp's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
+A syllable may begin with a vowel.
+The permitted onset clusters are \ipa{pn}, \ipa{pr}, \ipa{pl}, \ipa{pj}, \ipa{bn}, \ipa{br}, \ipa{bj}, \ipa{βj}, \ipa{tm}, \ipa{tr}, \ipa{dr}, \ipa{dj}, \ipa{t͡ʃr}, \ipa{t͡ʃj}, \ipa{d͡ʒj}, \ipa{ʃj}, \ipa{km}, \ipa{kr}, \ipa{kl}, \ipa{ɡn}.
+Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{b}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mt͡ʃ}, \ipa{t}, \ipa{d}, \ipa{n}, \ipa{nɸ}, \ipa{nβ}, \ipa{nd͡ʒ}, \ipa{nk}, \ipa{nɡ}, \ipa{r}, \ipa{rk}, \ipa{l}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{j}, \ipa{k}, \ipa{ɡ}, \ipa{w}, \ipa{wʃ}, \ipa{wk}, \ipa{ħ}, \ipa{ʕ}.
+Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
+
+\section{Morphology}\label{sec:a-morphology}
+Gnīp is fusional: a single affix often expresses several categories at once.
+Inflection is predominantly suffixing.
+The grammatical categories are listed in Table~\ref{tab:a-cats}, and their exponents in Table~\ref{tab:a-exps}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+category & host & values & expression \\
+number & noun & \gl{SG}, \gl{PL} & affix \\
+definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
+aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
+tense & verb & \gl{NFUT}, \gl{FUT} & affix \\
+evidentiality & verb & \gl{DIR}, \gl{REP} & affix \\
+subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
+\end{tblr}
+\caption{Grammatical categories of Gnīp}\label{tab:a-cats}
+\end{table}
+
+\begin{longtblr}[caption={Exponents of the grammatical categories of Gnīp. Zero exponents are written \ipa{∅}.}, label={tab:a-exps}]{colspec={llll}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+category & value & form & position \\
+number + definiteness & \gl{SG.INDF} & \ipa{yt} & suffix \\
+number + definiteness & \gl{SG.DEF} & \ipa{me} & suffix \\
+number + definiteness & \gl{PL.INDF} & \ipa{naʃ} & suffix \\
+number + definiteness & \gl{PL.DEF} & \ipa{u} & suffix \\
+aspect & \gl{IPFV} & \ipa{∅} & suffix \\
+aspect & \gl{PFV} & \ipa{l} & suffix \\
+tense & \gl{NFUT} & \ipa{y} & suffix \\
+tense & \gl{FUT} & \ipa{at͡ʃʼ} & suffix \\
+evidentiality + subject agreement & \gl{DIR.3SG} & \ipa{∅} & suffix \\
+evidentiality + subject agreement & \gl{DIR.1SG} & \ipa{ða} & suffix \\
+evidentiality + subject agreement & \gl{DIR.2SG} & \ipa{eɸ} & suffix \\
+evidentiality + subject agreement & \gl{DIR.1PL} & \ipa{ly} & suffix \\
+evidentiality + subject agreement & \gl{DIR.2PL} & \ipa{ry} & suffix \\
+evidentiality + subject agreement & \gl{DIR.3PL} & \ipa{ɸe} & suffix \\
+evidentiality + subject agreement & \gl{REP.3SG} & \ipa{t͡ʃar} & suffix \\
+evidentiality + subject agreement & \gl{REP.1SG} & \ipa{r} & suffix \\
+evidentiality + subject agreement & \gl{REP.2SG} & \ipa{dy} & suffix \\
+evidentiality + subject agreement & \gl{REP.1PL} & \ipa{dak} & suffix \\
+evidentiality + subject agreement & \gl{REP.2PL} & \ipa{tu} & suffix \\
+evidentiality + subject agreement & \gl{REP.3PL} & \ipa{et} & suffix \\
+\end{longtblr}
+
+\subsection{Paradigms}
+Sample paradigms follow, in phonemic transcription.
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{INDF} & \gl{DEF} \\
+\gl{SG} & \ipa{ˈɡniː.ɸyt} & \ipa{ˈɡniːp.me} \\
+\gl{PL} & \ipa{ˈɡniː.pnaʃ} & \ipa{ˈɡniː.ɸu} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The noun `man (adult male); person'}\label{tab:a-par-1-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{INDF} & \gl{DEF} \\
+\gl{SG} & \ipa{ˈdi.yt} & \ipa{ˈdi.me} \\
+\gl{PL} & \ipa{ˈdi.naʃ} & \ipa{ˈdi.u} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The noun `water'}\label{tab:a-par-2-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{IPFV} & \gl{PFV} \\
+\gl{3SG} & \ipa{ˈru.θoː.y} & \ipa{ˈru.θøː.ly} \\
+\gl{1SG} & \ipa{ˈru.θoː.y.ða} & \ipa{} \\
+\gl{2SG} & \ipa{ˈru.θoː.y.eɸ} & \ipa{} \\
+\gl{1PL} & \ipa{ˈru.θoː.y.ly} & \ipa{} \\
+\gl{2PL} & \ipa{ˈru.θoː.y.ry} & \ipa{} \\
+\gl{3PL} & \ipa{ˈru.θoː.y.ɸe} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `see', \gl{NFUT}, \gl{DIR}}\label{tab:a-par-3-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{IPFV} & \gl{PFV} \\
+\gl{3SG} & \ipa{ˈru.θoː.a.t͡ʃʼi} & \ipa{} \\
+\gl{1SG} & \ipa{ˈru.θoː.a.t͡ʃʼi.ða} & \ipa{} \\
+\gl{2SG} & \ipa{ˈru.θoː.a.t͡ʃʼeɸ} & \ipa{} \\
+\gl{1PL} & \ipa{ˈru.θoː.a.t͡ʃʼi.ly} & \ipa{} \\
+\gl{2PL} & \ipa{ˈru.θoː.a.t͡ʃʼi.ry} & \ipa{} \\
+\gl{3PL} & \ipa{ˈru.θoː.a.t͡ʃʼi.ɸe} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `see', \gl{FUT}, \gl{DIR}}\label{tab:a-par-3-2}
+\end{table}
+
+Other forms of `see': \ipa{ˈru.θoː.y.t͡ʃar} `see.\gl{IPFV.NFUT.REP.3SG}'.
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{IPFV} & \gl{PFV} \\
+\gl{3SG} & \ipa{ˈpa.my} & \ipa{ˈpam.ly} \\
+\gl{1SG} & \ipa{ˈpa.my.ða} & \ipa{} \\
+\gl{2SG} & \ipa{ˈpa.my.eɸ} & \ipa{} \\
+\gl{1PL} & \ipa{ˈpa.my.ly} & \ipa{} \\
+\gl{2PL} & \ipa{ˈpa.my.ry} & \ipa{} \\
+\gl{3PL} & \ipa{ˈpa.my.ɸe} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `eat', \gl{NFUT}, \gl{DIR}}\label{tab:a-par-4-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{IPFV} & \gl{PFV} \\
+\gl{3SG} & \ipa{ˈpa.ma.t͡ʃʼi} & \ipa{} \\
+\gl{1SG} & \ipa{ˈpa.ma.t͡ʃʼi.ða} & \ipa{} \\
+\gl{2SG} & \ipa{ˈpa.ma.t͡ʃʼeɸ} & \ipa{} \\
+\gl{1PL} & \ipa{ˈpa.ma.t͡ʃʼi.ly} & \ipa{} \\
+\gl{2PL} & \ipa{ˈpa.ma.t͡ʃʼi.ry} & \ipa{} \\
+\gl{3PL} & \ipa{ˈpa.ma.t͡ʃʼi.ɸe} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `eat', \gl{FUT}, \gl{DIR}}\label{tab:a-par-4-2}
+\end{table}
+
+Other forms of `eat': \ipa{ˈpa.my.t͡ʃar} `eat.\gl{IPFV.NFUT.REP.3SG}'.
+
+\section{Syntax}\label{sec:a-syntax}
+In a basic transitive clause the constituents appear in the order SOV.
+Gnīp has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause before it.
+Alignment is ergative: the single argument of an intransitive verb is treated like the object of a transitive one.
+Pronominal subjects are usually omitted, since the verb's agreement identifies them.
+Polar questions are marked by intonation alone, and content-question words stand clause-initially.
+The negator stands after the verb.
+
+\section{Lexicon}\label{sec:a-lexicon}
+The core vocabulary of Gnīp, 244 words, is listed below by semantic field, each with the Proto-Gnīp form it continues.
+Where one root covers several concepts, all are given. The colour vocabulary is at Berlin and Kay's stage IIIa.
+
+\subsection*{Pronouns}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`I' & \textit{üyyō} & \ipa{/ˈyj.joː/} & \rec{\ipa{ˈuj.jɔː}} \\
+`you (sg.)' & \textit{gup} & \ipa{/ˈɡup/} & \rec{\ipa{ˈɡop}} \\
+`he, she, it' & \textit{güt} & \ipa{/ˈɡyt/} & \rec{\ipa{ˈɡut}} \\
+`we' & \textit{džyoi} & \ipa{/ˈd͡ʒjo.i/} & \rec{\ipa{ˈd͡ʒjɔ.i}} \\
+`you (pl.)' & \textit{bhā} & \ipa{/ˈβaː/} & \rec{\ipa{ˈβaː}} \\
+`they' & \textit{drā} & \ipa{/ˈdraː/} & \rec{\ipa{ˈdraː}} \\
+\end{longtblr}
+
+\subsection*{Deixis}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`this' & \textit{t'ǖ} & \ipa{/ˈtʼyː/} & \rec{\ipa{ˈtʼuː}} \\
+`that' & \textit{dža} & \ipa{/ˈd͡ʒa/} & \rec{\ipa{ˈja}} \\
+`here' & \textit{džādhāwkrūy} & \ipa{/ˈd͡ʒaː.ðaːw.kruːj/} & \rec{\ipa{ˈjaː.daːl.kroːj}} \\
+`there' & \textit{byü} & \ipa{/ˈbjy/} & \rec{\ipa{ˈbju}} \\
+\end{longtblr}
+
+\subsection*{Questions}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`who' & \textit{brogdyāš} & \ipa{/ˈbroɡ.djaːʃ/} & \rec{\ipa{ˈbrɔk.djaːʃ}} \\
+`what' & \textit{pül} & \ipa{/ˈpyl/} & \rec{\ipa{ˈpul}} \\
+`where' & \textit{delak} & \ipa{/ˈde.lak/} & \rec{\ipa{ˈde.laɡ}} \\
+`when' & \textit{pè} & \ipa{/ˈpɛ/} & \rec{\ipa{ˈpɛ}} \\
+`how' & \textit{düwšp'ēpre} & \ipa{/ˈdywʃ.pʼeː.pre/} & \rec{\ipa{ˈdulʃ.pʼeː.pre}} \\
+\end{longtblr}
+
+\subsection*{Function words}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`not' & \textit{dže} & \ipa{/ˈd͡ʒe/} & \rec{\ipa{ˈɡe}} \\
+`at' & \textit{lā} & \ipa{/ˈlaː/} & \rec{\ipa{ˈlaː}} \\
+`in' & \textit{trebno} & \ipa{/ˈtre.bno/} & \rec{\ipa{ˈtre.bnɔ}} \\
+`with' & \textit{è̄xümc} & \ipa{/ˈɛː.xymt͡ʃ/} & \rec{\ipa{ˈɛː.kumd͡ʒ}} \\
+`and' & \textit{cyim} & \ipa{/ˈt͡ʃjim/} & \rec{\ipa{ˈt͡ʃjem}} \\
+`if' & \textit{nüwkǖ} & \ipa{/ˈnyw.kyː/} & \rec{\ipa{ˈnul.kuː}} \\
+`because' & \textit{be} & \ipa{/ˈbe/} & \rec{\ipa{ˈbe}} \\
+\end{longtblr}
+
+\subsection*{Quantity}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`all' & \textit{tüp} & \ipa{/ˈtyp/} & \rec{\ipa{ˈtub}} \\
+`many' & \textit{bha} & \ipa{/ˈβa/} & \rec{\ipa{ˈβa}} \\
+`some' & \textit{bhyeya} & \ipa{/ˈβje.ja/} & \rec{\ipa{ˈβje.ja}} \\
+`few' & \textit{šè} & \ipa{/ˈʃɛ/} & \rec{\ipa{ˈʃɛ}} \\
+`other' & \textit{krit} & \ipa{/ˈkrit/} & \rec{\ipa{ˈkrit}} \\
+\end{longtblr}
+
+\subsection*{Numerals}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`one' & \textit{adgo} & \ipa{/ˈad.ɡo/} & \rec{\ipa{ˈad.ɡɔ}} \\
+`two' & \textit{menüxü} & \ipa{/ˈme.ny.xy/} & \rec{\ipa{ˈmɛ.no.ku}} \\
+`three' & \textit{ba} & \ipa{/ˈba/} & \rec{\ipa{ˈba}} \\
+`four' & \textit{tèxǖk} & \ipa{/ˈtɛ.xyːk/} & \rec{\ipa{ˈtɛ.kuːk}} \\
+`five' & \textit{i} & \ipa{/ˈi/} & \rec{\ipa{ˈi}} \\
+\end{longtblr}
+
+\subsection*{Dimensions}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`big' & \textit{klücpyǖ} & \ipa{/ˈklyt͡ʃ.pjyː/} & \rec{\ipa{ˈklut͡ʃ.pjuː}} \\
+`long' & \textit{düʿam} & \ipa{/ˈdy.ʕam/} & \rec{\ipa{ˈdu.ʕam}} \\
+`wide' & \textit{šā} & \ipa{/ˈʃaː/} & \rec{\ipa{ˈʃaː}} \\
+`thick' & \textit{k'ācīc} & \ipa{/ˈkʼaː.t͡ʃiːt͡ʃ/} & \rec{\ipa{ˈkʼaː.kiːd͡ʒ}} \\
+`heavy' & \textit{rārkre} & \ipa{/ˈraːr.kre/} & \rec{\ipa{ˈraːr.kre}} \\
+`small' & \textit{pa} & \ipa{/ˈpa/} & \rec{\ipa{ˈpa}} \\
+`short' & \textit{ü} & \ipa{/ˈy/} & \rec{\ipa{ˈu}} \\
+`narrow' & \textit{kuxarlè} & \ipa{/ˈku.xar.lɛ/} & \rec{\ipa{ˈko.kar.lɛ}} \\
+`thin' & \textit{püš} & \ipa{/ˈpyʃ/} & \rec{\ipa{ˈpuʃ}} \\
+\end{longtblr}
+
+\subsection*{People}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`woman' & \textit{gum} & \ipa{/ˈɡum/} & \rec{\ipa{ˈɡɔm}} \\
+`man (adult male); person' & \textit{gnīp} & \ipa{/ˈɡniːp/} & \rec{\ipa{ˈɡniːp}} \\
+`child' & \textit{bhin} & \ipa{/ˈβin/} & \rec{\ipa{ˈβen}} \\
+\end{longtblr}
+
+\subsection*{Kinship}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`wife' & \textit{džemā} & \ipa{/ˈd͡ʒe.maː/} & \rec{\ipa{ˈd͡ʒɛ.maː}} \\
+`husband' & \textit{a} & \ipa{/ˈa/} & \rec{\ipa{ˈa}} \\
+`mother' & \textit{ḥikp'ü} & \ipa{/ˈħik.pʼy/} & \rec{\ipa{ˈħik.pʼu}} \\
+`father' & \textit{ḥè} & \ipa{/ˈħɛ/} & \rec{\ipa{ˈħɛ}} \\
+`son' & \textit{no} & \ipa{/ˈno/} & \rec{\ipa{ˈnɔ}} \\
+`daughter' & \textit{è̄c} & \ipa{/ˈɛːt͡ʃ/} & \rec{\ipa{ˈɛːd͡ʒ}} \\
+`brother' & \textit{ši} & \ipa{/ˈʃi/} & \rec{\ipa{ˈʃi}} \\
+`sister' & \textit{cè} & \ipa{/ˈt͡ʃɛ/} & \rec{\ipa{ˈkɛ}} \\
+\end{longtblr}
+
+\subsection*{Animals}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`animal' & \textit{džikšyamtōp} & \ipa{/ˈd͡ʒik.ʃjam.toːp/} & \rec{\ipa{ˈɡiɡ.ʃjam.tɔːp}} \\
+`fish' & \textit{bhac'üphī} & \ipa{/ˈβa.t͡ʃʼy.ɸiː/} & \rec{\ipa{ˈβa.t͡ʃʼo.ɸiː}} \\
+`bird' & \textit{pi} & \ipa{/ˈpi/} & \rec{\ipa{ˈpi}} \\
+`dog' & \textit{rilè} & \ipa{/ˈri.lɛ/} & \rec{\ipa{ˈri.lɛ}} \\
+`louse' & \textit{güthü} & \ipa{/ˈɡy.θy/} & \rec{\ipa{ˈɡu.tu}} \\
+`snake; worm' & \textit{ḥüm} & \ipa{/ˈħym/} & \rec{\ipa{ˈħum}} \\
+`egg' & \textit{ük'i} & \ipa{/ˈy.kʼi/} & \rec{\ipa{ˈo.kʼi}} \\
+`horn' & \textit{cipšüp} & \ipa{/ˈt͡ʃip.ʃyp/} & \rec{\ipa{ˈkib.ʃub}} \\
+`tail' & \textit{güciddü} & \ipa{/ˈɡy.t͡ʃid.dy/} & \rec{\ipa{ˈɡo.kit.du}} \\
+`feather' & \textit{untru} & \ipa{/ˈun.tru/} & \rec{\ipa{ˈɔn.tro}} \\
+`wing' & \textit{dži} & \ipa{/ˈd͡ʒi/} & \rec{\ipa{ˈji}} \\
+`cattle' & \textit{ünphphe} & \ipa{/ˈynɸ.ɸe/} & \rec{\ipa{ˈunɸ.ɸe}} \\
+`sheep' & \textit{ciknu} & \ipa{/ˈt͡ʃik.nu/} & \rec{\ipa{ˈkik.no}} \\
+`horse' & \textit{šaübʿür} & \ipa{/ˈʃa.yb.ʕyr/} & \rec{\ipa{ˈʃa.ub.ʕur}} \\
+`wolf' & \textit{džīra} & \ipa{/ˈd͡ʒiː.ra/} & \rec{\ipa{ˈɡiː.ra}} \\
+`bear' & \textit{šīp} & \ipa{/ˈʃiːp/} & \rec{\ipa{ˈʃiːp}} \\
+`deer' & \textit{dèla} & \ipa{/ˈdɛ.la/} & \rec{\ipa{ˈdɛ.la}} \\
+\end{longtblr}
+
+\subsection*{Plants}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`tree; wood' & \textit{dit'a} & \ipa{/ˈdi.tʼa/} & \rec{\ipa{ˈdi.tʼa}} \\
+`forest' & \textit{šāndžra} & \ipa{/ˈʃaːnd͡ʒ.ra/} & \rec{\ipa{ˈʃaːnd͡ʒ.ra}} \\
+`stick' & \textit{ga} & \ipa{/ˈɡa/} & \rec{\ipa{ˈɡa}} \\
+`fruit' & \textit{džǖèp} & \ipa{/ˈd͡ʒyː.ɛp/} & \rec{\ipa{ˈd͡ʒuː.ɛb}} \\
+`seed' & \textit{kat} & \ipa{/ˈkat/} & \rec{\ipa{ˈkat}} \\
+`leaf' & \textit{kmakyap} & \ipa{/ˈkmak.jap/} & \rec{\ipa{ˈkmak.jap}} \\
+`root' & \textit{lübga} & \ipa{/ˈlyb.ɡa/} & \rec{\ipa{ˈlup.ɡa}} \\
+`bark' & \textit{ruphšā} & \ipa{/ˈruɸ.ʃaː/} & \rec{\ipa{ˈroβ.ʃaː}} \\
+`flower' & \textit{drewšrangnu} & \ipa{/ˈdrewʃ.ran.ɡnu/} & \rec{\ipa{ˈdrelʃ.ran.ɡno}} \\
+`grass' & \textit{nè} & \ipa{/ˈnɛ/} & \rec{\ipa{ˈnɛ}} \\
+\end{longtblr}
+
+\subsection*{Artefacts}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`rope' & \textit{cet} & \ipa{/ˈt͡ʃet/} & \rec{\ipa{ˈket}} \\
+`boat' & \textit{pü} & \ipa{/ˈpy/} & \rec{\ipa{ˈpu}} \\
+`spear' & \textit{ḥè̄ppunk} & \ipa{/ˈħɛːp.punk/} & \rec{\ipa{ˈħɛːp.ponk}} \\
+`bow' & \textit{abbhi} & \ipa{/ˈab.βi/} & \rec{\ipa{ˈap.βi}} \\
+`axe' & \textit{cèš} & \ipa{/ˈt͡ʃɛʃ/} & \rec{\ipa{ˈkɛʃ}} \\
+`pot' & \textit{k'ōy} & \ipa{/ˈkʼoːj/} & \rec{\ipa{ˈkʼɔːj}} \\
+`cloth' & \textit{džiḥ} & \ipa{/ˈd͡ʒiħ/} & \rec{\ipa{ˈɡiħ}} \\
+\end{longtblr}
+
+\subsection*{Body}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`skin' & \textit{te} & \ipa{/ˈte/} & \rec{\ipa{ˈte}} \\
+`meat' & \textit{nu} & \ipa{/ˈnu/} & \rec{\ipa{ˈno}} \\
+`blood' & \textit{dü} & \ipa{/ˈdy/} & \rec{\ipa{ˈdu}} \\
+`bone' & \textit{dešti} & \ipa{/ˈdeʃ.ti/} & \rec{\ipa{ˈdeʃ.ti}} \\
+`fat (n.)' & \textit{tǖbhe} & \ipa{/ˈtyː.βe/} & \rec{\ipa{ˈtuː.be}} \\
+`hair' & \textit{ḥǖ} & \ipa{/ˈħyː/} & \rec{\ipa{ˈħuː}} \\
+`head' & \textit{šyīšedžyǖp} & \ipa{/ˈʃjiː.ʃe.d͡ʒjyːp/} & \rec{\ipa{ˈʃjiː.ʃe.d͡ʒjuːp}} \\
+`ear' & \textit{dawk} & \ipa{/ˈdawk/} & \rec{\ipa{ˈdalk}} \\
+`eye' & \textit{mi} & \ipa{/ˈmi/} & \rec{\ipa{ˈmi}} \\
+`nose' & \textit{bhin} & \ipa{/ˈβin/} & \rec{\ipa{ˈβin}} \\
+`mouth' & \textit{t'eu} & \ipa{/ˈtʼe.u/} & \rec{\ipa{ˈtʼe.o}} \\
+`tooth' & \textit{kra} & \ipa{/ˈkra/} & \rec{\ipa{ˈkra}} \\
+`tongue' & \textit{loghaphawš} & \ipa{/ˈlo.ɣa.ɸawʃ/} & \rec{\ipa{ˈlɔ.ɡa.palʃ}} \\
+`fingernail; claw' & \textit{džayʿuk} & \ipa{/ˈd͡ʒaj.ʕuk/} & \rec{\ipa{ˈjaj.ʕok}} \\
+`foot; leg' & \textit{üthèbrü} & \ipa{/ˈy.θɛ.bry/} & \rec{\ipa{ˈu.tɛ.bru}} \\
+`knee' & \textit{drè} & \ipa{/ˈdrɛ/} & \rec{\ipa{ˈdrɛ}} \\
+`hand' & \textit{džāk} & \ipa{/ˈd͡ʒaːk/} & \rec{\ipa{ˈjaːk}} \\
+`belly' & \textit{klilè̄} & \ipa{/ˈkli.lɛː/} & \rec{\ipa{ˈkli.lɛː}} \\
+`guts' & \textit{cīghǖrü} & \ipa{/ˈt͡ʃiː.ɣyː.ry/} & \rec{\ipa{ˈt͡ʃiː.ɡoː.ru}} \\
+`neck' & \textit{dep} & \ipa{/ˈdep/} & \rec{\ipa{ˈdeb}} \\
+`back' & \textit{phüdžim} & \ipa{/ˈɸy.d͡ʒim/} & \rec{\ipa{ˈɸo.ɡim}} \\
+`breast' & \textit{rè} & \ipa{/ˈrɛ/} & \rec{\ipa{ˈrɛ}} \\
+`heart' & \textit{plè̄rkuk'a} & \ipa{/ˈplɛːr.ku.kʼa/} & \rec{\ipa{ˈplɛːr.ko.kʼa}} \\
+`liver' & \textit{phǖ} & \ipa{/ˈɸyː/} & \rec{\ipa{ˈɸuː}} \\
+`arm' & \textit{ūr} & \ipa{/ˈuːr/} & \rec{\ipa{ˈoːr}} \\
+\end{longtblr}
+
+\subsection*{Eating and the body}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`drink' & \textit{bhiy} & \ipa{/ˈβij/} & \rec{\ipa{ˈβij}} \\
+`eat' & \textit{pam} & \ipa{/ˈpam/} & \rec{\ipa{ˈpam}} \\
+`bite' & \textit{krūccü} & \ipa{/ˈkruːt͡ʃ.t͡ʃy/} & \rec{\ipa{ˈkroːt͡ʃ.t͡ʃu}} \\
+`suck' & \textit{krabbā} & \ipa{/ˈkrab.baː/} & \rec{\ipa{ˈkrap.baː}} \\
+`spit' & \textit{pat'e} & \ipa{/ˈpa.tʼe/} & \rec{\ipa{ˈpa.tʼe}} \\
+`vomit' & \textit{phū} & \ipa{/ˈɸuː/} & \rec{\ipa{ˈɸoː}} \\
+`blow' & \textit{ʿobhu} & \ipa{/ˈʕo.βu/} & \rec{\ipa{ˈʕɔ.βo}} \\
+`breathe' & \textit{an} & \ipa{/ˈan/} & \rec{\ipa{ˈan}} \\
+`laugh' & \textit{cethu} & \ipa{/ˈt͡ʃe.θu/} & \rec{\ipa{ˈke.to}} \\
+`swell' & \textit{tidhāštürk} & \ipa{/ˈti.ðaːʃ.tyrk/} & \rec{\ipa{ˈti.daːʃ.turk}} \\
+\end{longtblr}
+
+\subsection*{Perception and thought}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`see' & \textit{ruthō} & \ipa{/ˈru.θoː/} & \rec{\ipa{ˈro.tɔː}} \\
+`hear' & \textit{dral} & \ipa{/ˈdral/} & \rec{\ipa{ˈdral}} \\
+`know' & \textit{phaši} & \ipa{/ˈɸa.ʃi/} & \rec{\ipa{ˈɸa.ʃi}} \\
+`think' & \textit{ēyixa} & \ipa{/ˈeː.ji.xa/} & \rec{\ipa{ˈeː.ji.ka}} \\
+`smell' & \textit{tèpno} & \ipa{/ˈtɛ.pno/} & \rec{\ipa{ˈtɛ.pnɔ}} \\
+`fear' & \textit{t'i} & \ipa{/ˈtʼi/} & \rec{\ipa{ˈtʼi}} \\
+`want' & \textit{pnara} & \ipa{/ˈpna.ra/} & \rec{\ipa{ˈpna.ra}} \\
+`love' & \textit{è̄nbhbyüp} & \ipa{/ˈɛːnβ.bjyp/} & \rec{\ipa{ˈɛːnɸ.bjub}} \\
+\end{longtblr}
+
+\subsection*{Life and death}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`sleep' & \textit{tup} & \ipa{/ˈtup/} & \rec{\ipa{ˈtob}} \\
+`live' & \textit{ciwk} & \ipa{/ˈt͡ʃiwk/} & \rec{\ipa{ˈt͡ʃilk}} \\
+`die' & \textit{dyumūnph} & \ipa{/ˈdju.muːnɸ/} & \rec{\ipa{ˈdjo.moːnɸ}} \\
+`kill' & \textit{pungno} & \ipa{/ˈpun.ɡno/} & \rec{\ipa{ˈpon.ɡnɔ}} \\
+\end{longtblr}
+
+\subsection*{Actions}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`fight' & \textit{dut} & \ipa{/ˈdut/} & \rec{\ipa{ˈdot}} \\
+`hunt' & \textit{cümuphaphü} & \ipa{/ˈt͡ʃy.mu.ɸa.ɸy/} & \rec{\ipa{ˈt͡ʃu.mo.ɸa.ɸu}} \\
+`hit' & \textit{è} & \ipa{/ˈɛ/} & \rec{\ipa{ˈɛ}} \\
+`cut' & \textit{ī} & \ipa{/ˈiː/} & \rec{\ipa{ˈiː}} \\
+`split' & \textit{phūye} & \ipa{/ˈɸuː.je/} & \rec{\ipa{ˈɸoː.je}} \\
+`stab' & \textit{bimiwš} & \ipa{/ˈbi.miwʃ/} & \rec{\ipa{ˈbe.milʃ}} \\
+`scratch' & \textit{cū} & \ipa{/ˈt͡ʃuː/} & \rec{\ipa{ˈt͡ʃoː}} \\
+`dig' & \textit{muphārto} & \ipa{/ˈmu.ɸaːr.to/} & \rec{\ipa{ˈmo.paːr.tɔ}} \\
+`give' & \textit{koc} & \ipa{/ˈkot͡ʃ/} & \rec{\ipa{ˈkɔd͡ʒ}} \\
+`hold' & \textit{klipri} & \ipa{/ˈkli.pri/} & \rec{\ipa{ˈkli.pri}} \\
+`squeeze' & \textit{džǖt} & \ipa{/ˈd͡ʒyːt/} & \rec{\ipa{ˈjuːt}} \\
+`rub' & \textit{šünè} & \ipa{/ˈʃy.nɛ/} & \rec{\ipa{ˈʃu.nɛ}} \\
+`wash' & \textit{redrǖ} & \ipa{/ˈre.dryː/} & \rec{\ipa{ˈre.druː}} \\
+`wipe' & \textit{prupho} & \ipa{/ˈpru.ɸo/} & \rec{\ipa{ˈpro.pɔ}} \\
+`pull' & \textit{dže} & \ipa{/ˈd͡ʒe/} & \rec{\ipa{ˈd͡ʒe}} \\
+`push' & \textit{tām} & \ipa{/ˈtaːm/} & \rec{\ipa{ˈtaːm}} \\
+`throw' & \textit{tümlē} & \ipa{/ˈtym.leː/} & \rec{\ipa{ˈtum.leː}} \\
+`tie' & \textit{krèdžaprāš} & \ipa{/ˈkrɛ.d͡ʒa.praːʃ/} & \rec{\ipa{ˈkrɛ.d͡ʒa.praːʃ}} \\
+`sew' & \textit{pnǖḥtak} & \ipa{/ˈpnyːħ.tak/} & \rec{\ipa{ˈpnuːħ.tak}} \\
+`make, do' & \textit{nol} & \ipa{/ˈnol/} & \rec{\ipa{ˈnɔl}} \\
+`take' & \textit{džirān} & \ipa{/ˈd͡ʒi.raːn/} & \rec{\ipa{ˈd͡ʒi.raːn}} \\
+`carry' & \textit{po} & \ipa{/ˈpo/} & \rec{\ipa{ˈpɔ}} \\
+`build' & \textit{šāyezhdo} & \ipa{/ˈʃaː.jeʒ.do/} & \rec{\ipa{ˈʃaː.jeʃ.dɔ}} \\
+\end{longtblr}
+
+\subsection*{Motion}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`swim' & \textit{ʿe} & \ipa{/ˈʕe/} & \rec{\ipa{ˈʕe}} \\
+`fly' & \textit{pnewš} & \ipa{/ˈpnewʃ/} & \rec{\ipa{ˈpnelʃ}} \\
+`walk' & \textit{un} & \ipa{/ˈun/} & \rec{\ipa{ˈɔn}} \\
+`come' & \textit{āḥla} & \ipa{/ˈaːħ.la/} & \rec{\ipa{ˈaːħ.la}} \\
+`lie (down)' & \textit{nü} & \ipa{/ˈny/} & \rec{\ipa{ˈnu}} \\
+`sit' & \textit{prīphaph} & \ipa{/ˈpriː.ɸaɸ/} & \rec{\ipa{ˈpriː.paβ}} \\
+`stand' & \textit{nèlū} & \ipa{/ˈnɛ.luː/} & \rec{\ipa{ˈnɛ.loː}} \\
+`turn' & \textit{niš} & \ipa{/ˈniʃ/} & \rec{\ipa{ˈniʃ}} \\
+`fall' & \textit{ekya} & \ipa{/ˈek.ja/} & \rec{\ipa{ˈek.ja}} \\
+`float' & \textit{u} & \ipa{/ˈu/} & \rec{\ipa{ˈo}} \\
+`flow' & \textit{phik} & \ipa{/ˈɸik/} & \rec{\ipa{ˈɸik}} \\
+`go' & \textit{uwlibmèk} & \ipa{/ˈuw.lib.mɛk/} & \rec{\ipa{ˈol.lib.mɛk}} \\
+`run' & \textit{elinph} & \ipa{/ˈe.linɸ/} & \rec{\ipa{ˈe.lenɸ}} \\
+`return' & \textit{t'a} & \ipa{/ˈtʼa/} & \rec{\ipa{ˈtʼa}} \\
+\end{longtblr}
+
+\subsection*{Speech and play}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`count' & \textit{gnipla} & \ipa{/ˈɡni.pla/} & \rec{\ipa{ˈɡni.pla}} \\
+`say; speak' & \textit{dri} & \ipa{/ˈdri/} & \rec{\ipa{ˈdri}} \\
+`sing' & \textit{e} & \ipa{/ˈe/} & \rec{\ipa{ˈe}} \\
+`play' & \textit{tin} & \ipa{/ˈtin/} & \rec{\ipa{ˈtin}} \\
+`name' & \textit{rabhdōl} & \ipa{/ˈraβ.doːl/} & \rec{\ipa{ˈraɸ.dɔːl}} \\
+`call' & \textit{gu} & \ipa{/ˈɡu/} & \rec{\ipa{ˈɡo}} \\
+\end{longtblr}
+
+\subsection*{Nature}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`freeze' & \textit{meghübhü} & \ipa{/ˈme.ɣy.βy/} & \rec{\ipa{ˈme.ɡu.bu}} \\
+\end{longtblr}
+
+\subsection*{Sky and weather}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`sun' & \textit{rewcēy} & \ipa{/ˈrew.t͡ʃeːj/} & \rec{\ipa{ˈrel.keːj}} \\
+`moon; month' & \textit{mū} & \ipa{/ˈmuː/} & \rec{\ipa{ˈmoː}} \\
+`star' & \textit{šu} & \ipa{/ˈʃu/} & \rec{\ipa{ˈʃo}} \\
+`rain' & \textit{dawktōnpēc} & \ipa{/ˈdawk.toːn.peːt͡ʃ/} & \rec{\ipa{ˈdalk.tɔːn.peːd͡ʒ}} \\
+`cloud' & \textit{cè̄ḥ} & \ipa{/ˈt͡ʃɛːħ/} & \rec{\ipa{ˈkɛːʕ}} \\
+`fog' & \textit{džinpnüli} & \ipa{/ˈd͡ʒin.pny.li/} & \rec{\ipa{ˈjen.pnu.li}} \\
+`sky' & \textit{ciphē} & \ipa{/ˈt͡ʃi.ɸeː/} & \rec{\ipa{ˈt͡ʃi.peː}} \\
+`wind' & \textit{rū} & \ipa{/ˈruː/} & \rec{\ipa{ˈroː}} \\
+`snow' & \textit{plüpli} & \ipa{/ˈply.pli/} & \rec{\ipa{ˈplu.pli}} \\
+`ice' & \textit{phèc'u} & \ipa{/ˈɸɛ.t͡ʃʼu/} & \rec{\ipa{ˈɸɛ.t͡ʃʼo}} \\
+\end{longtblr}
+
+\subsection*{Earth and water}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`water' & \textit{di} & \ipa{/ˈdi/} & \rec{\ipa{ˈdi}} \\
+`river' & \textit{bhya} & \ipa{/ˈβja/} & \rec{\ipa{ˈβja}} \\
+`lake' & \textit{lüdrǖm} & \ipa{/ˈly.dryːm/} & \rec{\ipa{ˈlu.druːm}} \\
+`sea' & \textit{ašuolu} & \ipa{/ˈa.ʃu.o.lu/} & \rec{\ipa{ˈa.ʃo.ɔ.lo}} \\
+`salt' & \textit{k'apca} & \ipa{/ˈkʼap.t͡ʃa/} & \rec{\ipa{ˈkʼab.t͡ʃa}} \\
+`stone' & \textit{tü} & \ipa{/ˈty/} & \rec{\ipa{ˈtu}} \\
+`sand' & \textit{muprugdu} & \ipa{/ˈmu.pruɡ.du/} & \rec{\ipa{ˈmo.proɡ.do}} \\
+`dust' & \textit{aḥcī} & \ipa{/ˈaħ.t͡ʃiː/} & \rec{\ipa{ˈaħ.kiː}} \\
+`earth, soil' & \textit{džē} & \ipa{/ˈd͡ʒeː/} & \rec{\ipa{ˈɡeː}} \\
+`road, path' & \textit{eybrün} & \ipa{/ˈej.bryn/} & \rec{\ipa{ˈej.brun}} \\
+`mountain' & \textit{crāpha} & \ipa{/ˈt͡ʃraː.ɸa/} & \rec{\ipa{ˈt͡ʃraː.pa}} \\
+\end{longtblr}
+
+\subsection*{Fire}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`smoke' & \textit{luklaḥtawk} & \ipa{/ˈlu.klaħ.tawk/} & \rec{\ipa{ˈlo.klaħ.talɡ}} \\
+`fire' & \textit{tōn} & \ipa{/ˈtoːn/} & \rec{\ipa{ˈtɔːn}} \\
+`ash' & \textit{džīšnüpšawš} & \ipa{/ˈd͡ʒiːʃ.nyp.ʃawʃ/} & \rec{\ipa{ˈd͡ʒiːʃ.nup.ʃalʃ}} \\
+`burn' & \textit{rap'ü} & \ipa{/ˈra.pʼy/} & \rec{\ipa{ˈra.pʼu}} \\
+\end{longtblr}
+
+\subsection*{Colour}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`red; yellow' & \textit{klāk} & \ipa{/ˈklaːk/} & \rec{\ipa{ˈklaːk}} \\
+`green' & \textit{è̄nkmūnk} & \ipa{/ˈɛːn.kmuːnk/} & \rec{\ipa{ˈɛːn.kmoːnk}} \\
+`white' & \textit{k'a} & \ipa{/ˈkʼa/} & \rec{\ipa{ˈkʼa}} \\
+`black' & \textit{naḥè̄thüc} & \ipa{/ˈna.ħɛː.θyt͡ʃ/} & \rec{\ipa{ˈna.ħɛː.tud͡ʒ}} \\
+\end{longtblr}
+
+\subsection*{Time}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`night' & \textit{bhyit} & \ipa{/ˈβjit/} & \rec{\ipa{ˈβjid}} \\
+`day' & \textit{rāthīt} & \ipa{/ˈraː.θiːt/} & \rec{\ipa{ˈraː.tiːt}} \\
+`year' & \textit{bā} & \ipa{/ˈbaː/} & \rec{\ipa{ˈbaː}} \\
+\end{longtblr}
+
+\subsection*{Qualities}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`warm' & \textit{oḥ} & \ipa{/ˈoħ/} & \rec{\ipa{ˈɔħ}} \\
+`cold' & \textit{imul} & \ipa{/ˈi.mul/} & \rec{\ipa{ˈe.mol}} \\
+`full' & \textit{t'āphšüḥ} & \ipa{/ˈtʼaːɸ.ʃyħ/} & \rec{\ipa{ˈtʼaːβ.ʃuʕ}} \\
+`new' & \textit{byābhap} & \ipa{/ˈbjaː.βap/} & \rec{\ipa{ˈbjaː.bab}} \\
+`old' & \textit{džè} & \ipa{/ˈd͡ʒɛ/} & \rec{\ipa{ˈɡɛ}} \\
+`good' & \textit{im} & \ipa{/ˈim/} & \rec{\ipa{ˈem}} \\
+`bad' & \textit{rük} & \ipa{/ˈryk/} & \rec{\ipa{ˈruk}} \\
+`rotten' & \textit{bre} & \ipa{/ˈbre/} & \rec{\ipa{ˈbre}} \\
+`dirty' & \textit{rü} & \ipa{/ˈry/} & \rec{\ipa{ˈru}} \\
+`straight' & \textit{t'ā} & \ipa{/ˈtʼaː/} & \rec{\ipa{ˈtʼaː}} \\
+`round' & \textit{kmibbo} & \ipa{/ˈkmib.bo/} & \rec{\ipa{ˈkmip.bɔ}} \\
+`sharp' & \textit{gükce} & \ipa{/ˈɡyk.t͡ʃe/} & \rec{\ipa{ˈɡuk.ke}} \\
+`dull, blunt' & \textit{ḥüštmi} & \ipa{/ˈħyʃ.tmi/} & \rec{\ipa{ˈħuʃ.tmi}} \\
+`smooth' & \textit{ce} & \ipa{/ˈt͡ʃe/} & \rec{\ipa{ˈke}} \\
+`wet' & \textit{nètplèramu} & \ipa{/ˈnɛt.plɛ.ra.mu/} & \rec{\ipa{ˈnɛd.plɛ.ra.mo}} \\
+`dry' & \textit{džü} & \ipa{/ˈd͡ʒy/} & \rec{\ipa{ˈju}} \\
+`correct, right' & \textit{cüt'e} & \ipa{/ˈt͡ʃy.tʼe/} & \rec{\ipa{ˈt͡ʃu.tʼe}} \\
+\end{longtblr}
+
+\subsection*{Space}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`near' & \textit{džimcü} & \ipa{/ˈd͡ʒim.t͡ʃy/} & \rec{\ipa{ˈɡim.t͡ʃu}} \\
+`far' & \textit{bi} & \ipa{/ˈbi/} & \rec{\ipa{ˈbi}} \\
+`right (side)' & \textit{phè̄ck'i} & \ipa{/ˈɸɛːt͡ʃ.kʼi/} & \rec{\ipa{ˈɸɛːt͡ʃ.kʼi}} \\
+`left (side)' & \textit{rȫxünā} & \ipa{/ˈrøː.xy.naː/} & \rec{\ipa{ˈrɔː.ku.naː}} \\
+\end{longtblr}
+
+\subsection*{Dwelling}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`house' & \textit{džüḥǖm} & \ipa{/ˈd͡ʒy.ħyːm/} & \rec{\ipa{ˈju.ħuːm}} \\
+`village' & \textit{byu} & \ipa{/ˈbju/} & \rec{\ipa{ˈbjo}} \\
+`door' & \textit{tē} & \ipa{/ˈteː/} & \rec{\ipa{ˈteː}} \\
+\end{longtblr}
+
+\subsection*{Society}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`chief, ruler' & \textit{lo} & \ipa{/ˈlo/} & \rec{\ipa{ˈlɔ}} \\
+`friend' & \textit{de} & \ipa{/ˈde/} & \rec{\ipa{ˈde}} \\
+`enemy' & \textit{lunè̄} & \ipa{/ˈlu.nɛː/} & \rec{\ipa{ˈlo.nɛː}} \\
+`spirit, god' & \textit{džaḥi} & \ipa{/ˈd͡ʒa.ħi/} & \rec{\ipa{ˈd͡ʒa.ħi}} \\
+\end{longtblr}
+
+\subsection*{Food}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`grain' & \textit{è̄mcprè} & \ipa{/ˈɛːmt͡ʃ.prɛ/} & \rec{\ipa{ˈɛːmd͡ʒ.prɛ}} \\
+`bread' & \textit{k'ia} & \ipa{/ˈkʼi.a/} & \rec{\ipa{ˈkʼi.a}} \\
+`milk' & \textit{mapp'īngdžo} & \ipa{/ˈmap.pʼiːnɡ.d͡ʒo/} & \rec{\ipa{ˈmap.pʼiːnk.d͡ʒɔ}} \\
+`honey' & \textit{biʿdǖnp'ūk} & \ipa{/ˈbiʕ.dyːn.pʼuːk/} & \rec{\ipa{ˈbiʕ.duːn.pʼoːɡ}} \\
+`cook' & \textit{lüt'a} & \ipa{/ˈly.tʼa/} & \rec{\ipa{ˈlu.tʼa}} \\
+\end{longtblr}
+
+\subsection*{Existence}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`be' & \textit{p'ēr} & \ipa{/ˈpʼeːr/} & \rec{\ipa{ˈpʼeːr}} \\
+`have' & \textit{ma} & \ipa{/ˈma/} & \rec{\ipa{ˈma}} \\
+\end{longtblr}
+
 \backmatter
 \chapter*{Colophon}
 This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 13, with data files of fingerprint \texttt{cd7238e70efc5732}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.

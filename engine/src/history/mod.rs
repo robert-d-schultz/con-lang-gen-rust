@@ -36,7 +36,8 @@ use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::{Edge, Rule, WORD_EDGES};
-use crate::phonology::segment::Segment;
+use crate::phonology::segment::{Segment, Vowel};
+use crate::phonology::vowel_space::{VowelAllophone, quality};
 use crate::phonology::word::{Morph, Word};
 use crate::phonology::{orthography, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
@@ -117,6 +118,13 @@ pub struct History {
     /// The sound laws in the order they applied: the relative chronology.
     pub sound_changes: Vec<SoundChange>,
     pub interactions: Vec<Interaction>,
+    /// How the laws moved the parent's vowels, for a chain-shift chart:
+    /// each change of vowel quality, credited to the parent's vowel and
+    /// numbered by law (from 1). A new quality that is a vowel of the
+    /// daughter is placed at its measured mean; any other is placed as far
+    /// from the parent's vowel as the law moves the cardinal vowels.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vowel_shifts: Vec<VowelAllophone>,
 }
 
 /// A law that can be drawn.
@@ -400,6 +408,32 @@ fn run_laws(
         }
     }
     (log, stages)
+}
+
+/// Every change of vowel quality a law made in the lexicon, as (law index,
+/// the parent's vowel, the new quality). Words whose length a law changes
+/// are not compared for that law, and inserted vowels are not followed.
+fn vowel_changes(stages: &[Vec<Vec<Unit>>]) -> BTreeSet<(usize, Vowel, Vowel)> {
+    let mut out = BTreeSet::new();
+    for (k, pair) in stages.windows(2).enumerate() {
+        for (before, after) in pair[0].iter().zip(&pair[1]) {
+            if before.len() != after.len() {
+                continue;
+            }
+            for (b, a) in before.iter().zip(after) {
+                if let (Some(bv), Some(av), Some(ov)) = (
+                    b.seg.vowel(),
+                    a.seg.vowel(),
+                    a.origin.and_then(|o| o.vowel()),
+                ) && quality(bv) != quality(av)
+                    && quality(ov) != quality(av)
+                {
+                    out.insert((k, quality(ov), quality(av)));
+                }
+            }
+        }
+    }
+    out
 }
 
 /// The stress rule that predicts where stress falls in every word that
@@ -752,12 +786,34 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, id: &str) -> (Lang
         renderings,
         grammar,
     };
+    // A shift that ends in a vowel of the daughter ends at its measured
+    // place, so the arrows of a merger meet at one point.
+    let vowel_shifts = vowel_space::allophones(
+        &cat.phonology.vowel_space,
+        &parent.phonology.vowel_space,
+        &vowel_changes(&stages),
+    )
+    .into_iter()
+    .map(|mut s| {
+        if let Some(m) = language
+            .phonology
+            .vowel_space
+            .iter()
+            .find(|m| m.vowel == s.allophone)
+        {
+            s.height = m.height;
+            s.backness = m.backness;
+        }
+        s
+    })
+    .collect();
     let history = History {
         start_bp: age,
         end_bp: 0,
         epoch_years: t.epoch_years,
         sound_changes: log,
         interactions,
+        vowel_shifts,
     };
     (language, history)
 }

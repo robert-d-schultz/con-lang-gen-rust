@@ -2,6 +2,7 @@
 //! linguistic decisions: it arranges and phrases the record's facts. See
 //! `docs/DESIGN.md`, "Publisher".
 
+pub mod history_view;
 pub mod render;
 pub mod tex;
 pub mod view;

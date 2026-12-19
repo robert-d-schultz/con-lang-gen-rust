@@ -11479,6 +11479,64 @@ expression: json
                 210
               ]
             }
+          ],
+          "vowel_shifts": [
+            {
+              "rule": 6,
+              "phoneme": "u",
+              "allophone": "y",
+              "height": 0,
+              "backness": 0
+            },
+            {
+              "rule": 6,
+              "phoneme": "o",
+              "allophone": "u",
+              "height": 0,
+              "backness": 993
+            },
+            {
+              "rule": 6,
+              "phoneme": "ɔ",
+              "allophone": "o",
+              "height": 404,
+              "backness": 977
+            },
+            {
+              "rule": 9,
+              "phoneme": "o",
+              "allophone": "y",
+              "height": 0,
+              "backness": 0
+            },
+            {
+              "rule": 9,
+              "phoneme": "ɔ",
+              "allophone": "ø",
+              "height": 402,
+              "backness": 2
+            },
+            {
+              "rule": 10,
+              "phoneme": "e",
+              "allophone": "i",
+              "height": 4,
+              "backness": 0
+            },
+            {
+              "rule": 10,
+              "phoneme": "ɛ",
+              "allophone": "e",
+              "height": 395,
+              "backness": 0
+            },
+            {
+              "rule": 10,
+              "phoneme": "ɔ",
+              "allophone": "u",
+              "height": 0,
+              "backness": 993
+            }
           ]
         },
         "children": []

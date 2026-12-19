@@ -10280,6 +10280,36 @@ expression: json
                 129
               ]
             }
+          ],
+          "vowel_shifts": [
+            {
+              "rule": 9,
+              "phoneme": "u",
+              "allophone": "y",
+              "height": 16,
+              "backness": 0
+            },
+            {
+              "rule": 11,
+              "phoneme": "i",
+              "allophone": "ə",
+              "height": 495,
+              "backness": 517
+            },
+            {
+              "rule": 11,
+              "phoneme": "u",
+              "allophone": "ə",
+              "height": 495,
+              "backness": 517
+            },
+            {
+              "rule": 11,
+              "phoneme": "a",
+              "allophone": "ə",
+              "height": 495,
+              "backness": 517
+            }
           ]
         },
         "children": []

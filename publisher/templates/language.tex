@@ -1,8 +1,10 @@
 ((= A synchronic sketch of one language. Expects `l` (a language view), `lname`
-   (its name as printed) and `key` (a prefix for variant() keys). =))
+   (its name as printed) and `key` (a prefix for variant() keys and labels);
+   for a daughter (`l.proto` false) also `pname`, its parent's name. =))
 ((* from "macros.tex" import chart, grams, ipalist, vowelspace, allophonechart *))
 \section{Phonology}\label{sec:((( key )))-phonology}
 
+((* if l.proto *))
 ((* set k = variant(key ~ "/phon-intro", 3) *))
 ((* if k == 0 *))
 ((( lname ))) is reconstructed with ((( l.consonant_count ))) consonant and ((( l.vowel_count|words ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
@@ -10,6 +12,13 @@
 The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
 ((* else *))
 Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} give the consonants and vowels that can be reconstructed for ((( lname ))): ((( l.consonant_count ))) and ((( l.vowel_count|words ))) respectively.
+((* endif *))
+((* else *))
+((* if variant(key ~ "/phon-intro", 2) == 0 *))
+((( lname ))) has ((( l.consonant_count ))) consonant and ((( l.vowel_count|words ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
+((* else *))
+The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
+((* endif *))
 ((* endif *))
 ((* if l.long_vowels or l.nasal_vowels *))
 These counts treat long and nasal vowels as separate phonemes.
@@ -19,7 +28,26 @@ These counts treat long and nasal vowels as separate phonemes.
 
 ((* call chart(l.vowels, "tab:" ~ key ~ "-vow") *))Vowel phonemes of ((( lname )))((* endcall *))
 
+((* if l.proto *))
 ((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The probable qualities of the vowels of ((( lname ))). Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them((* endcall *))
+((* else *))
+((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The vowels of ((( lname ))) as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them((* endcall *))
+((* if l.vowel_charts.formants *))
+
+Table~\ref{tab:((( key )))-formants} gives the mean formant frequencies behind Figure~\ref{fig:((( key )))-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={lrrrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
+((* for f in l.vowel_charts.formants *))
+\ipa{((( f.ipa )))} & ((( f.f1 ))) & ((( f.f2 ))) & ((( f.f1_spread ))) & ((( f.f2_spread ))) \\
+((* endfor *))
+\end{tblr}
+\caption{Mean formants of the vowels of ((( lname )))}\label{tab:((( key )))-formants}
+\end{table}
+((* endif *))
+((* endif *))
 
 ((* if l.long_vowels *))
 Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
@@ -79,7 +107,11 @@ gloss & phonemic & phonetic \\
 \end{table}
 ((* endif *))
 ((* else *))
+((* if l.proto *))
 No allophonic processes are reconstructed: phonemes are realized close to the values their IPA symbols suggest.
+((* else *))
+No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
+((* endif *))
 ((* endif *))
 
 \section{Phonotactics}\label{sec:((( key )))-phonotactics}
@@ -196,7 +228,9 @@ Polar questions are marked by ((( s.polar ))), and content-question words stand 
 The negator stands ((( s.negation ))) the verb.
 
 \section{Lexicon}\label{sec:((( key )))-lexicon}
-((* if variant(key ~ "/lexicon", 2) == 0 *))
+((* if not l.proto *))
+The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field, each with the ((( pname ))) form it continues.
+((* elif variant(key ~ "/lexicon", 2) == 0 *))
 The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) roots, is listed below by semantic field.
 ((* else *))
 The ((( l.lexeme_count ))) roots below, grouped by semantic field, make up the core vocabulary of ((( lname ))).
@@ -205,10 +239,19 @@ Where one root covers several concepts, all are given.((* if l.allophony *)) Pho
 ((* for f in l.fields *))
 
 \subsection*{((( f.name|capitalize )))}
+((* if l.proto *))
 \begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & form & pronunciation \\
 ((* for e in f.entries *))
 `((( e.gloss )))' & \textit{((( e.spelling )))} & ((* if e.surface *)){\ipa{/((( e.phonemic )))/}\\\ipa{[((( e.surface )))]}}((* else *))\ipa{/((( e.phonemic )))/}((* endif *)) \\
 ((* endfor *))
 \end{longtblr}
+((* else *))
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+((* for e in f.entries *))
+`((( e.gloss )))' & \textit{((( e.spelling )))} & ((* if e.surface *)){\ipa{/((( e.phonemic )))/}\\\ipa{[((( e.surface )))]}}((* else *))\ipa{/((( e.phonemic )))/}((* endif *)) & \rec{\ipa{((( e.etymon )))}} \\
+((* endfor *))
+\end{longtblr}
+((* endif *))
 ((* endfor *))

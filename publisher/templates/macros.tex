@@ -47,15 +47,18 @@
 \end{figure}
 ((* endmacro *))
 
-((= Arrows from phonemes to their allophones, numbered by rule. =))
-((* macro allophonechart(c, label) *))
+((= Arrows from phonemes to their allophones, numbered by rule; with
+   `brackets` false, arrows to the qualities sound laws gave the vowels. =))
+((* macro allophonechart(c, label, brackets=true, unit="0.1mm") *))
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.1mm, y=-0.1mm]
+\begin{tikzpicture}[x=((( unit ))), y=-((( unit )))]
 ((( outline() )))
 ((( dots(c.points) )))
 ((* for a in c.arrows *))
-\draw[gray!70] ( ((( a.line.x2 ))), ((( a.line.y2 ))) ) circle[radius=0.6mm] node[anchor=((( a.anchor ))), inner sep=2pt, text=black] {\ipa{[((( a.allophone )))]}};
+((* if a.label *))
+\draw[gray!70] ( ((( a.line.x2 ))), ((( a.line.y2 ))) ) circle[radius=0.6mm] node[anchor=((( a.anchor ))), inner sep=2pt, text=black] {((* if brackets *))\ipa{[((( a.allophone )))]}((* else *))\ipa{((( a.allophone )))}((* endif *))};
+((* endif *))
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( ((( a.line.x1 ))), ((( a.line.y1 ))) ) -- node[auto, font=\scriptsize, inner sep=1pt] {((( a.rule )))} ( ((( a.line.x2 ))), ((( a.line.y2 ))) );
 ((* endfor *))
 \end{tikzpicture}
@@ -64,5 +67,14 @@
 ((* endmacro *))
 
 ((* macro grams(list) *))((* for g in list *))\gl{((( g )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+
+((= A word's forms through some sound laws: reconstructed stages carry an
+   asterisk, and each arrow carries the number of the law. =))
+((* macro steps(d) *))((* for s in d.steps *))((* if s.law *))\,>\textsubscript{((( s.law )))}\hspace{0.2em plus 0.1em}((* endif *))((* if s.attested *))\ipa{((( s.form )))}((* else *))\rec{\ipa{((( s.form )))}}((* endif *))((* endfor *))((* endmacro *))
+
+((* macro deriv(d) *))((( steps(d) ))) `((( d.gloss )))'((* endmacro *))
+
+((= Phonemes between slashes, as "/a/, /b/ and /c/". =))
+((* macro phonemes(list) *))((* for x in list *))\ipa{/((( x )))/}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 
 ((* macro ipalist(list) *))((* for x in list *))\ipa{((( x )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))

@@ -21712,6 +21712,50 @@ expression: json
                 27
               ]
             }
+          ],
+          "vowel_shifts": [
+            {
+              "rule": 5,
+              "phoneme": "e",
+              "allophone": "i",
+              "height": 7,
+              "backness": 3
+            },
+            {
+              "rule": 5,
+              "phoneme": "o",
+              "allophone": "u",
+              "height": 71,
+              "backness": 996
+            },
+            {
+              "rule": 13,
+              "phoneme": "u",
+              "allophone": "y",
+              "height": 14,
+              "backness": 0
+            },
+            {
+              "rule": 13,
+              "phoneme": "o",
+              "allophone": "y",
+              "height": 71,
+              "backness": 0
+            },
+            {
+              "rule": 16,
+              "phoneme": "u",
+              "allophone": "i",
+              "height": 7,
+              "backness": 3
+            },
+            {
+              "rule": 16,
+              "phoneme": "o",
+              "allophone": "i",
+              "height": 7,
+              "backness": 3
+            }
           ]
         },
         "children": []

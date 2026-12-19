@@ -399,6 +399,13 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0
+        },
+        "vowel_shifts": {
+          "description": "How the laws moved the parent's vowels, for a chain-shift chart:\neach change of vowel quality, credited to the parent's vowel and\nnumbered by law (from 1). A new quality that is a vowel of the\ndaughter is placed at its measured mean; any other is placed as far\nfrom the parent's vowel as the law moves the cardinal vowels.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VowelAllophone"
+          }
         }
       },
       "required": [

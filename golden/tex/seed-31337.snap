@@ -672,6 +672,753 @@ gloss & form & pronunciation \\
 `have' & \textit{wàlûmǔ} & \ipa{/wa˩.lu˥˩.mu˩˥/} \\
 \end{longtblr}
 
+\chapter{Historical phonology}\label{ch:history}
+The descendant of Proto-Mûsy owes its sound system to the regular changes described here, numbered in the order in which they applied.
+
+\section{From Proto-Mûsy to Mûsy}\label{sec:a-history}
+
+\subsection{Overview}
+Proto-Mûsy was spoken about 3400 years before the present. In the seven periods of 500 years that separate it from Mûsy, its sounds were reshaped by fifteen regular sound laws.
+Table~\ref{tab:a-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+
+\begin{longtblr}[caption={The sound laws from Proto-Mûsy to Mûsy, in relative order}, label={tab:a-chron}]{colspec={rXlr}, width=\linewidth, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+& law & period (BP) & words \\
+1 & Phonologization of nasal place assimilation & 3400–2900 & 13 \\
+2 & Simplification of three-consonant clusters & 3400–2900 & 23 \\
+3 & Debuccalization of initial s & 2900–2400 & 11 \\
+4 & Debuccalization of s before consonants & 2900–2400 & 19 \\
+5 & Assibilation of alveolar stops before i & 2400–1900 & 12 \\
+6 & Fortition of initial j & 2400–1900 & 13 \\
+7 & Vocalization of l before consonants & 1900–1400 & 9 \\
+8 & Loss of h & 1900–1400 & 45 \\
+9 & Deaffrication & 1400–900 & 25 \\
+10 & Intervocalic voicing of fricatives & 1400–900 & 25 \\
+11 & Nasal vowels from final nasals & 1400–900 & 21 \\
+12 & Tapping of intervocalic alveolar stops & 900–400 & 14 \\
+13 & Rhotacism & 900–400 & 14 \\
+14 & Loss of final stops & 900–400 & 26 \\
+15 & I-umlaut & 400–0 & 10 \\
+\end{longtblr}
+
+\subsection{The sound laws}
+For each law we give the rule and some of the words it changed. Starred forms are reconstructed intermediate stages, unstarred ones the attested forms of Mûsy; the number under each arrow is that of the law.
+
+{\raggedright
+\begin{enumerate}
+\item \textit{Phonologization of nasal place assimilation} ({}phonologization, 3400–2900 BP).\\*
+\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}\\*
+Thirteen words, for example \rec{\ipa{ʃkliŋp˩˥.ma˥.ɾi˥˩}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃklimp˩˥.ma˥.ɾi˥˩}} `big'; \rec{\ipa{kum˩.ta˥}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{kun˩.ta˥} `wide'; \rec{\ipa{hu˩˥.ŋiŋp˩˥}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{hu˩˥.ŋimp˩˥}} `louse'.
+\item \textit{Simplification of three-consonant clusters} ({}loss, 3400–2900 BP).\\*
+\ipa{C > Ø / C \_ C}\\*
+23 words, for example \rec{\ipa{ʃuɾp˥˩.ta˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ʃuɾ˥˩.ta˥} `we'; \rec{\ipa{ʃklimp˩˥.ma˥.ɾi˥˩}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ʃlim˩˥.ma˥.ɾi˥˩} `big'; \rec{\ipa{plil˩.ʔumʃ˧.sa˧}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{plil˩.ʔum˧.sa˧}} `heavy'.
+\item \textit{Debuccalization of initial s} ({}lenition, 2900–2400 BP).\\*
+\ipa{s > h / \# \_ V}\\*
+Eleven words, for example \rec{\ipa{sa˥.hun˩}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ha˥.hun˩}} `when'; \rec{\ipa{su˧.wat˩˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{hu˧.wat˩˥}} `one'; \rec{\ipa{suʃ˥.hu˩˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{huʃ˥.hu˩˥}} `four'.
+\item \textit{Debuccalization of s before consonants} ({}lenition, 2900–2400 BP).\\*
+\ipa{s > h / \_ C}\\*
+Nineteen words, for example \rec{\ipa{sɾa˩˥.pa˧}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{hɾa˩˥.pa˧}} `animal'; \rec{\ipa{stu˥.ti˥˩}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.ti˥˩}} `dog'; \rec{\ipa{sta˩˥.pla˥}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{hta˩˥.pla˥}} `tree'.
+\item \textit{Assibilation of alveolar stops before i} ({}palatalization, 2400–1900 BP).\\*
+\ipa{[place=alveolar manner=stop -spread -constricted] > [+delrel] / \_ [+syllabic +high +front]}\\*
+Twelve words, for example \rec{\ipa{htu˥.ti˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.t͡si˥˩}} `dog'; \rec{\ipa{ti˥˩.ɸu˥.pa˩˥}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡si˥˩.ɸu˥.pa˩˥}} `rope'; \rec{\ipa{ti˥.ja˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡si˥.ja˥˩}} `tooth'.
+\item \textit{Fortition of initial j} ({}fortition, 2400–1900 BP).\\*
+\ipa{j > d͡ʒ / \# \_}\\*
+Thirteen words, for example \rec{\ipa{ja˥.mi˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒa˥.mi˥}} `this'; \rec{\ipa{jaw˩.ku˥˩}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒaw˩.ku˥˩}} `tail'; \rec{\ipa{ju˧}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒu˧}} `play'.
+\item \textit{Vocalization of l before consonants} ({}lenition, 1900–1400 BP).\\*
+\ipa{l > w / V \_ C}\\*
+Nine words, for example \rec{\ipa{pil˥˩.ɾu˥˩}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{piw˥˩.ɾu˥˩} `few'; \rec{\ipa{plil˩.ʔum˧.sa˧}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{pliw˩.ʔum˧.sa˧} `heavy'; \rec{\ipa{ʔil˧.su˥.laɾ˥˩}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ʔiw˧.su˥.laɾ˥˩} `fruit'.
+\item \textit{Loss of h} ({}loss, 1900–1400 BP).\\*
+\ipa{[place=glottal manner=fricative] > Ø}\\*
+45 words, for example \rec{\ipa{hi˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{i˥} `what'; \rec{\ipa{ha˥.hun˩}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{a˥.un˩}} `when'; \rec{\ipa{hu˧.wat˩˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{u˧.wat˩˥}} `one'.
+\item \textit{Deaffrication} ({}lenition, 1400–900 BP).\\*
+\ipa{[manner=affricate -lateral] > [+continuant]}\\*
+25 words, for example \rec{\ipa{d͡ʒa˥.mi˥}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ʒa˥.mi˥} `this'; \rec{\ipa{tu˥.t͡si˥˩}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.si˥˩}} `dog'; \rec{\ipa{t͡si˥˩.ɸu˥.pa˩˥}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{si˥˩.ɸu˥.pa˩˥}} `rope'.
+\item \textit{Intervocalic voicing of fricatives} ({}lenition, 1400–900 BP).\\*
+\ipa{[-sonorant +continuant +consonantal -voice -spread] > [+voice] / V \_ V}\\*
+25 words, for example \rec{\ipa{ŋu˩.sa˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{ŋu˩.za˩}} `that'; \rec{\ipa{ʃu˩˥.sa˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃu˩˥.za˩}} `who'; \rec{\ipa{u˥.ʃu˩˥}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{u˥.ʒu˩˥} `four'.
+\item \textit{Nasal vowels from final nasals} ({}loss, 1400–900 BP).\\*
+\ipa{V > [+nasal] / \_ [+nasal -syllabic] \#}\\*
+\ipa{[+nasal -syllabic] > Ø / [+syllabic +nasal] \_ \#}\\*
+21 words, for example \rec{\ipa{ʔiŋ˩}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{ʔĩ˩} `I'; \rec{\ipa{a˥.un˩}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{a˥.ũ˩} `when'; \rec{\ipa{nu˩.βi˧.muŋ˧}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{nu˩.βi˧.mũ˧}} `forest'.
+\item \textit{Tapping of intervocalic alveolar stops} ({}lenition, 900–400 BP).\\*
+\ipa{[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V \_ V}\\*
+Fourteen words, for example \rec{\ipa{ɸa˥.ta˩.kna˥}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\ipa{ɸa˥.ɾa˩.kna˥} `root'; \rec{\ipa{ŋa˥.ta˩˥}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\ipa{ŋa˥.ɾa˩˥} `hand'; \rec{\ipa{a˩˥.zi˥.tu˩˥}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\rec{\ipa{a˩˥.zi˥.ɾu˩˥}} `breathe'.
+\item \textit{Rhotacism} ({}lenition, 900–400 BP).\\*
+\ipa{z > r / V \_ V}\\*
+Fourteen words, for example \rec{\ipa{ŋu˩.za˩}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ŋu˩.ra˩} `that'; \rec{\ipa{ʃu˩˥.za˩}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ʃu˩˥.ra˩} `who'; \rec{\ipa{tu˥.zi˥˩}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.ri˥˩}} `dog'.
+\item \textit{Loss of final stops} ({}loss, 900–400 BP).\\*
+\ipa{[-sonorant -continuant] > Ø / V \_ \#}\\*
+26 words, for example \rec{\ipa{taʔ˩˥}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\ipa{ta˩˥} `here'; \rec{\ipa{u˧.wat˩˥}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\ipa{u˧.wa˩˥} `one'; \rec{\ipa{ʔaʔ˩}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\ipa{ʔa˩} `bird'.
+\item \textit{I-umlaut} ({}assimilation, 400–0 BP).\\*
+\ipa{[+syllabic +back -low] > [backness=front] / \_ C [+syllabic +high +front]}\\*
+Ten words, for example \rec{\ipa{lu˥˩.ji˧}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{ly˥˩.ji˧} `five'; \rec{\ipa{tu˥.ri˥˩}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{ty˥.ri˥˩} `dog'; \rec{\ipa{u˩˥.ŋimp˩˥}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{y˩˥.ŋimp˩˥} `louse'.
+\end{enumerate}
+\par}
+
+\subsection{Relative chronology}
+The relative order of the laws rests on their interactions: where one law creates or destroys the conditions for another, only one order gives the attested forms.
+Of the 20 interactions recorded, the first twelve are these.
+
+\begin{itemize}
+\item Law 2 ({}simplification of three-consonant clusters) came too late to feed law 1 ({}phonologization of nasal place assimilation): it made forms that law 1 would have changed, had it still applied. Compare \rec{\ipa{plil˩.ʔumʃ˧.sa˧}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{plil˩.ʔum˧.sa˧}} `heavy'.
+\item Law 1 ({}phonologization of nasal place assimilation) applied before law 2 ({}simplification of three-consonant clusters) could bleed it: had the order been reversed, law 2 would have removed the forms that law 1 changed. Compare \rec{\ipa{ʃkliŋp˩˥.ma˥.ɾi˥˩}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃklimp˩˥.ma˥.ɾi˥˩}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ʃlim˩˥.ma˥.ɾi˥˩} `big'.
+\item Law 2 ({}simplification of three-consonant clusters) bled law 4 ({}debuccalization of s before consonants): it removed forms that law 4 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{wuɾ˩.sklu˧.ʃa˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{wuɾ˩.lu˧.ʃa˥}} `snow'.
+\item Law 2 ({}simplification of three-consonant clusters) bled law 8 ({}loss of h): it removed forms that law 8 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{wuɾ˩.sklu˧.ʃa˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{wuɾ˩.lu˧.ʃa˥}} `snow'.
+\item Law 2 ({}simplification of three-consonant clusters) applied before law 8 ({}loss of h) could bleed it: had the order been reversed, law 8 would have removed the forms that law 2 changed. Compare \rec{\ipa{laɾp˥.hin˩˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{laɾ˥.hin˩˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{la˥.ɾin˩˥}} `smooth'.
+\item Law 3 ({}debuccalization of initial s) fed law 8 ({}loss of h): it made forms that law 8 then changed, so it is the earlier of the two. Compare \rec{\ipa{su˧.wat˩˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{hu˧.wat˩˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{u˧.wat˩˥}} `one'.
+\item Law 4 ({}debuccalization of s before consonants) fed law 8 ({}loss of h): it made forms that law 8 then changed, so it is the earlier of the two. Compare \rec{\ipa{sɾa˩˥.pa˧}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{hɾa˩˥.pa˧}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ɾa˩˥.pa˧} `animal'.
+\item Law 5 ({}assibilation of alveolar stops before i) fed law 9 ({}deaffrication): it made forms that law 9 then changed, so it is the earlier of the two. Compare \rec{\ipa{htu˥.ti˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.t͡si˥˩}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.si˥˩}} `dog'.
+\item Law 5 ({}assibilation of alveolar stops before i) fed law 10 ({}intervocalic voicing of fricatives): it made forms that law 10 then changed, so it is the earlier of the two. Compare \rec{\ipa{htu˥.ti˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.t͡si˥˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.zi˥˩}} `dog'.
+\item Law 5 ({}assibilation of alveolar stops before i) bled law 12 ({}tapping of intervocalic alveolar stops): it removed forms that law 12 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{htu˥.ti˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.t͡si˥˩}} `dog'.
+\item Law 5 ({}assibilation of alveolar stops before i) applied before law 12 ({}tapping of intervocalic alveolar stops) could bleed it: had the order been reversed, law 12 would have removed the forms that law 5 changed. Compare \rec{\ipa{htu˥.ti˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.t͡si˥˩}} `dog'.
+\item Law 5 ({}assibilation of alveolar stops before i) fed law 13 ({}rhotacism): it made forms that law 13 then changed, so it is the earlier of the two. Compare \rec{\ipa{htu˥.ti˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.t͡si˥˩}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.ri˥˩}} `dog'.
+\end{itemize}
+
+\subsection{Vowel shifts}
+Figure~\ref{fig:a-shifts} shows how the laws moved the vowels of Proto-Mûsy through the vowel space.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.15mm, y=-0.15mm]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
+
+\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 443, 369 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {15} ( 85, 50 );
+\end{tikzpicture}
+\caption{How the sound laws moved the vowels of Proto-Mûsy. Arrows lead from a vowel of Proto-Mûsy to a quality that a law gave it, and carry the law's number.}\label{fig:a-shifts}
+\end{figure}
+
+\subsection{Sample derivations}
+Table~\ref{tab:a-deriv} follows some of the words that changed most through every law that affected them.
+
+\begin{longtblr}[caption={Sample derivations from Proto-Mûsy to Mûsy}, label={tab:a-deriv}]{colspec={Q[l,wd=0.22\linewidth]X[l]}, width=\linewidth, cells={valign=h}, cell{2-Z}{2}={cmd=\raggedright}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & derivation \\
+`dog' & \rec{\ipa{stu˥.ti˥˩}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.ti˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{htu˥.t͡si˥˩}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.t͡si˥˩}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.si˥˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.zi˥˩}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\rec{\ipa{tu˥.ri˥˩}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{ty˥.ri˥˩} \\
+`breathe' & \rec{\ipa{ha˩˥.ti˥.tu˩˥}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ha˩˥.t͡si˥.tu˩˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{a˩˥.t͡si˥.tu˩˥}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{a˩˥.si˥.tu˩˥}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{a˩˥.zi˥.tu˩˥}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\rec{\ipa{a˩˥.zi˥.ɾu˩˥}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{a˩˥.ri˥.ɾu˩˥} \\
+`black' & \rec{\ipa{kli˩.ti˧.ta˥}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{kli˩.t͡si˧.ta˥}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{kli˩.si˧.ta˥}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{kli˩.zi˧.ta˥}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\rec{\ipa{kli˩.zi˧.ɾa˥}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{kli˩.ri˧.ɾa˥} \\
+`tongue' & \rec{\ipa{sklaŋ˥˩}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{slaŋ˥˩}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{hlaŋ˥˩}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{laŋ˥˩}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{lã˥˩} \\
+`blow' & \rec{\ipa{na˥˩.ti˩˥}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{na˥˩.t͡si˩˥}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{na˥˩.si˩˥}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{na˥˩.zi˩˥}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{na˥˩.ri˩˥} \\
+`swell' & \rec{\ipa{jal˩˥.pla˩˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{jal˩˥.la˩˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒal˩˥.la˩˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒaw˩˥.la˩˥}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ʒaw˩˥.la˩˥} \\
+`sharp' & \rec{\ipa{skwi˥˩.mink˧.ka˩}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{skwi˥˩.miŋk˧.ka˩}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{swi˥˩.miŋ˧.ka˩}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{hwi˥˩.miŋ˧.ka˩}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{wi˥˩.miŋ˧.ka˩} \\
+`wet' & \rec{\ipa{ja˥˩.ɾi˥.si˧}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒa˥˩.ɾi˥.si˧}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ʒa˥˩.ɾi˥.si˧}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{ʒa˥˩.ɾi˥.zi˧}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ʒa˥˩.ɾi˥.ri˧} \\
+\end{longtblr}
+
+\chapter{Mûsy}\label{ch:a}
+\section{Origins}\label{sec:a-origins}
+Mûsy is the modern descendant of Proto-Mûsy. Its sounds are the outcome of the fifteen sound laws described in Section~\ref{sec:a-history}; its grammar and vocabulary are inherited unchanged in structure, though sound change has reshaped their forms.
+In the process the language lost the phoneme \ipa{/h/} of Proto-Mûsy and gained \ipa{/β/}, \ipa{/r/}, \ipa{/ʒ/}, \ipa{/ĩ/}, \ipa{/y/}, \ipa{/ũ/} and \ipa{/ã/}.
+Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:a-affixes} shows.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+category & value & Proto-Mûsy & Mûsy \\
+evidentiality + subject agreement & \gl{DIR.3SG} & \ipa{ha} & \ipa{a} \\
+evidentiality + subject agreement & \gl{DIR.1SG} & \ipa{up} & \ipa{u} \\
+evidentiality + subject agreement & \gl{DIR.1PL} & \ipa{ɾip} & \ipa{ɾi} \\
+evidentiality + subject agreement & \gl{REP.2SG} & \ipa{h} & \ipa{∅} \\
+evidentiality + subject agreement & \gl{REP.1PL} & \ipa{am} & \ipa{ã} \\
+\end{tblr}
+\caption{Inflectional affixes changed by sound law in Mûsy}\label{tab:a-affixes}
+\end{table}
+
+\section{Phonology}\label{sec:a-phonology}
+
+The phoneme inventory of Mûsy comprises 17 consonants and seven vowels (Tables~\ref{tab:a-cons} and~\ref{tab:a-vow}).
+These counts treat long and nasal vowels as separate phonemes.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{7}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & bilabial & alveolar & postalveolar & palatal & velar & labial-velar & glottal \\
+\textit{stop} & \ipa{p} & \ipa{t} & \ipa{} & \ipa{} & \ipa{k} & \ipa{} & \ipa{ʔ} \\
+\textit{fricative} & \ipa{ɸ β} & \ipa{s} & \ipa{ʃ ʒ} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{nasal} & \ipa{m} & \ipa{n} & \ipa{} & \ipa{} & \ipa{ŋ} & \ipa{} & \ipa{} \\
+\textit{trill} & \ipa{} & \ipa{r} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{tap} & \ipa{} & \ipa{ɾ} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\textit{approximant} & \ipa{} & \ipa{} & \ipa{} & \ipa{j} & \ipa{} & \ipa{w} & \ipa{} \\
+\textit{lateral approximant} & \ipa{} & \ipa{l} & \ipa{} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Consonant phonemes of Mûsy}\label{tab:a-cons}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & front & central & back \\
+\textit{close} & \ipa{i y} & \ipa{} & \ipa{u} \\
+\textit{open} & \ipa{} & \ipa{a} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Vowel phonemes of Mûsy}\label{tab:a-vow}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.1mm, y=-0.1mm]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
+
+\draw[gray, dashed] ( 314, 0 ) -- ( 313, 159 );
+\draw[gray, dashed] ( 313, 159 ) -- ( 204, 285 );
+\draw[gray, dashed] ( 600, 242 ) -- ( 312, 159 );
+\fill ( 86, 51 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{y}};
+\fill ( 543, 55 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 451, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+
+\end{tikzpicture}
+\caption{The vowels of Mûsy as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:a-vow}
+\end{figure}
+
+Table~\ref{tab:a-formants} gives the mean formant frequencies behind Figure~\ref{fig:a-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={lrrrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
+\ipa{i} & 282 & 2298 & 25 & 137 \\
+\ipa{y} & 280 & 2050 & 24 & 124 \\
+\ipa{u} & 288 & 773 & 24 & 51 \\
+\ipa{a} & 800 & 1438 & 64 & 81 \\
+\end{tblr}
+\caption{Mean formants of the vowels of Mûsy}\label{tab:a-formants}
+\end{table}
+
+Nasal vowels contrast with oral ones: \ipa{ĩ}, \ipa{ũ}, \ipa{ã}.
+
+\subsection{Prosody}
+Mûsy is a tone language with three level tones and two contour tones. Each syllable carries one tone, marked in transcriptions with Chao tone letters after the syllable:
+high ˥, mid ˧, low ˩, rising ˩˥, falling ˥˩.
+There is no contrastive word stress.
+
+\subsection{Allophony}
+No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
+
+\section{Phonotactics}\label{sec:a-phonotactics}
+The maximal syllable is \ipa{(C)(C)V(C)(C)}, which makes Mûsy's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
+A syllable may begin with a vowel.
+The permitted onset clusters are \ipa{ps}, \ipa{pɾ}, \ipa{pl}, \ipa{mj}, \ipa{tɸ}, \ipa{tm}, \ipa{tɾ}, \ipa{tʃ}, \ipa{tŋ}, \ipa{nw}, \ipa{ʃp}, \ipa{ʃt}, \ipa{ʃɾ}, \ipa{ʃl}, \ipa{ʃj}, \ipa{ʃk}, \ipa{km}, \ipa{ks}, \ipa{kn}, \ipa{kl}, \ipa{kw}.
+Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{ɸ}, \ipa{m}, \ipa{mp}, \ipa{mɸ}, \ipa{t}, \ipa{s}, \ipa{n}, \ipa{nʃ}, \ipa{ɾ}, \ipa{ɾp}, \ipa{ɾɸ}, \ipa{l}, \ipa{ʃ}, \ipa{j}, \ipa{ŋ}, \ipa{w}, \ipa{wɸ}, \ipa{wk}, \ipa{ʔ}.
+Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
+
+\section{Morphology}\label{sec:a-morphology}
+Mûsy is fusional: a single affix often expresses several categories at once.
+Inflection is predominantly suffixing.
+The grammatical categories are listed in Table~\ref{tab:a-cats}, and their exponents in Table~\ref{tab:a-exps}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+category & host & values & expression \\
+number & noun & \gl{SG}, \gl{PL} & affix \\
+tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT}, \gl{REM} & affix \\
+evidentiality & verb & \gl{DIR}, \gl{REP} & affix \\
+subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
+\end{tblr}
+\caption{Grammatical categories of Mûsy}\label{tab:a-cats}
+\end{table}
+
+\begin{longtblr}[caption={Exponents of the grammatical categories of Mûsy. Zero exponents are written \ipa{∅}.}, label={tab:a-exps}]{colspec={llll}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+category & value & form & position \\
+number & \gl{SG} & \ipa{∅} & suffix \\
+number & \gl{PL} & \ipa{si} & suffix \\
+tense & \gl{PRS} & \ipa{∅} & suffix \\
+tense & \gl{PST} & \ipa{nu} & suffix \\
+tense & \gl{FUT} & \ipa{ni} & suffix \\
+tense & \gl{REM} & \ipa{ʔin} & suffix \\
+evidentiality + subject agreement & \gl{DIR.3SG} & \ipa{a} & suffix \\
+evidentiality + subject agreement & \gl{DIR.1SG} & \ipa{u} & suffix \\
+evidentiality + subject agreement & \gl{DIR.2SG} & \ipa{u} & suffix \\
+evidentiality + subject agreement & \gl{DIR.1PL} & \ipa{ɾi} & suffix \\
+evidentiality + subject agreement & \gl{DIR.2PL} & \ipa{pa} & suffix \\
+evidentiality + subject agreement & \gl{DIR.3PL} & \ipa{na} & suffix \\
+evidentiality + subject agreement & \gl{REP.3SG} & \ipa{ju} & suffix \\
+evidentiality + subject agreement & \gl{REP.1SG} & \ipa{pi} & suffix \\
+evidentiality + subject agreement & \gl{REP.2SG} & \ipa{∅} & suffix \\
+evidentiality + subject agreement & \gl{REP.1PL} & \ipa{ã} & suffix \\
+evidentiality + subject agreement & \gl{REP.2PL} & \ipa{waɾ} & suffix \\
+evidentiality + subject agreement & \gl{REP.3PL} & \ipa{i} & suffix \\
+\end{longtblr}
+
+\subsection{Paradigms}
+The following tables give sample paradigms in phonemic transcription.
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{SG} & \ipa{muʃ˥˩} \\
+\gl{PL} & \ipa{muʃ˥˩.si˧} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The noun `person'}\label{tab:a-par-1-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{SG} & \ipa{ɾu˩.ja˩} \\
+\gl{PL} & \ipa{ɾu˩.ja˩.ri˧} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The noun `water'}\label{tab:a-par-2-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{4}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{PRS} & \gl{PST} & \gl{FUT} & \gl{REM} \\
+\gl{3SG} & \ipa{ku˧.a˧} & \ipa{ku˧.nu˧.a˧} & \ipa{ky˧.ni˧.a˧} & \ipa{ky˧.ʔi˧.na˧} \\
+\gl{1SG} & \ipa{ku˧} & \ipa{ku˧.nu˧} & \ipa{ku˧.nu˧} & \ipa{ky˧.ʔi˧.nu˧} \\
+\gl{2SG} & \ipa{ku˧} & \ipa{ku˧.nu˧} & \ipa{ku˧.nu˧} & \ipa{ky˧.ʔi˧.nu˧} \\
+\gl{1PL} & \ipa{ky˧.ɾi˧} & \ipa{ku˧.ny˧.ɾi˧} & \ipa{ky˧.ni˧.ɾi˧} & \ipa{ky˧.ʔin˧.ɾi˧} \\
+\gl{2PL} & \ipa{ku˧.pa˧} & \ipa{ku˧.nu˧.pa˧} & \ipa{ky˧.ni˧.pa˧} & \ipa{ky˧.ʔim˧.pa˧} \\
+\gl{3PL} & \ipa{ku˧.na˧} & \ipa{ku˧.nu˧.na˧} & \ipa{ky˧.ni˧.na˧} & \ipa{ky˧.ʔin˧.na˧} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `see', \gl{DIR}}\label{tab:a-par-3-1}
+\end{table}
+
+Other forms of `see': \ipa{ku˧.ju˧} `see.\gl{PRS.REP.3SG}'.
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{4}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{PRS} & \gl{PST} & \gl{FUT} & \gl{REM} \\
+\gl{3SG} & \ipa{ɾu˥.a˧} & \ipa{ɾu˥.nu˧.a˧} & \ipa{ɾy˥.ni˧.a˧} & \ipa{ɾy˥.ʔi˧.na˧} \\
+\gl{1SG} & \ipa{ɾu˥} & \ipa{ɾu˥.nu˧} & \ipa{ɾu˥.nu˧} & \ipa{ɾy˥.ʔi˧.nu˧} \\
+\gl{2SG} & \ipa{ɾu˥} & \ipa{ɾu˥.nu˧} & \ipa{ɾu˥.nu˧} & \ipa{ɾy˥.ʔi˧.nu˧} \\
+\gl{1PL} & \ipa{ɾy˥.ɾi˧} & \ipa{ɾu˥.ny˧.ɾi˧} & \ipa{ɾy˥.ni˧.ɾi˧} & \ipa{ɾy˥.ʔin˧.ɾi˧} \\
+\gl{2PL} & \ipa{ɾu˥.pa˧} & \ipa{ɾu˥.nu˧.pa˧} & \ipa{ɾy˥.ni˧.pa˧} & \ipa{ɾy˥.ʔim˧.pa˧} \\
+\gl{3PL} & \ipa{ɾu˥.na˧} & \ipa{ɾu˥.nu˧.na˧} & \ipa{ɾy˥.ni˧.na˧} & \ipa{ɾy˥.ʔin˧.na˧} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `eat', \gl{DIR}}\label{tab:a-par-4-1}
+\end{table}
+
+Other forms of `eat': \ipa{ɾu˥.ju˧} `eat.\gl{PRS.REP.3SG}'.
+
+\section{Syntax}\label{sec:a-syntax}
+In a basic transitive clause the constituents appear in the order SVO.
+Mûsy has prepositions; a genitive comes after the noun it modifies, an adjective after it, and a relative clause after it.
+Alignment is ergative: the single argument of an intransitive verb is treated like the object of a transitive one.
+Pronominal subjects are normally expressed.
+Polar questions are marked by intonation alone, and content-question words stand in situ.
+The negator stands before the verb.
+
+\section{Lexicon}\label{sec:a-lexicon}
+The core vocabulary of Mûsy, 245 words, is listed below by semantic field, each with the Proto-Mûsy form it continues.
+Where one root covers several concepts, all are given. The colour vocabulary is at Berlin and Kay's stage V+.
+
+\subsection*{Pronouns}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`I' & \textit{qìn} & \ipa{/ʔĩ˩/} & \rec{\ipa{ʔiŋ˩}} \\
+`you (sg.)' & \textit{tǎ} & \ipa{/ta˩˥/} & \rec{\ipa{ta˩˥}} \\
+`he, she, it' & \textit{tàlàmû} & \ipa{/ta˩.la˩.mu˥˩/} & \rec{\ipa{ta˩.la˩.mu˥˩}} \\
+`we' & \textit{syûrtá} & \ipa{/ʃuɾ˥˩.ta˥/} & \rec{\ipa{ʃuɾp˥˩.ta˥}} \\
+`you (pl.)' & \textit{nâ} & \ipa{/na˥˩/} & \rec{\ipa{na˥˩}} \\
+`they' & \textit{mûr} & \ipa{/muɾ˥˩/} & \rec{\ipa{muɾ˥˩}} \\
+\end{longtblr}
+
+\subsection*{Deixis}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`this' & \textit{zhámí} & \ipa{/ʒa˥.mi˥/} & \rec{\ipa{ja˥.mi˥}} \\
+`that' & \textit{ngùrà} & \ipa{/ŋu˩.ra˩/} & \rec{\ipa{ŋu˩.sa˩}} \\
+`here' & \textit{tǎ} & \ipa{/ta˩˥/} & \rec{\ipa{taʔ˩˥}} \\
+`there' & \textit{mì} & \ipa{/mi˩/} & \rec{\ipa{mi˩}} \\
+\end{longtblr}
+
+\subsection*{Questions}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`who' & \textit{syǔrà} & \ipa{/ʃu˩˥.ra˩/} & \rec{\ipa{ʃu˩˥.sa˩}} \\
+`what' & \textit{í} & \ipa{/i˥/} & \rec{\ipa{hi˥}} \\
+`where' & \textit{lî} & \ipa{/li˥˩/} & \rec{\ipa{li˥˩}} \\
+`when' & \textit{áùn} & \ipa{/a˥.ũ˩/} & \rec{\ipa{sa˥.hun˩}} \\
+`how' & \textit{míra} & \ipa{/mi˥.ɾa˧/} & \rec{\ipa{mi˥.ɾa˧}} \\
+\end{longtblr}
+
+\subsection*{Function words}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`not' & \textit{nîsy} & \ipa{/niʃ˥˩/} & \rec{\ipa{niʃ˥˩}} \\
+`at' & \textit{nànsy} & \ipa{/nanʃ˩/} & \rec{\ipa{nanʃ˩}} \\
+`in' & \textit{ningá} & \ipa{/ni˧.ŋa˥/} & \rec{\ipa{ni˧.ŋa˥}} \\
+`with' & \textit{isylǐ} & \ipa{/i˧.ʃli˩˥/} & \rec{\ipa{hi˧.ʃklit˩˥}} \\
+`and' & \textit{phúràiáwph} & \ipa{/ɸu˥.ɾa˩.jawɸ˥/} & \rec{\ipa{ɸu˥.ta˩.jalɸ˥}} \\
+`if' & \textit{tỳri} & \ipa{/ty˩.ɾi˧/} & \rec{\ipa{tu˩.ɾi˧}} \\
+`because' & \textit{à} & \ipa{/a˩/} & \rec{\ipa{sa˩}} \\
+\end{longtblr}
+
+\subsection*{Quantity}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`all' & \textit{nil} & \ipa{/nil˧/} & \rec{\ipa{nil˧}} \\
+`many' & \textit{qûrsù} & \ipa{/ʔuɾ˥˩.su˩/} & \rec{\ipa{ʔuɾ˥˩.su˩}} \\
+`some' & \textit{sylí} & \ipa{/ʃli˥/} & \rec{\ipa{ʃli˥}} \\
+`few' & \textit{pîwrû} & \ipa{/piw˥˩.ɾu˥˩/} & \rec{\ipa{pil˥˩.ɾu˥˩}} \\
+`other' & \textit{pa} & \ipa{/pa˧/} & \rec{\ipa{pa˧}} \\
+\end{longtblr}
+
+\subsection*{Numerals}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`one' & \textit{uwǎ} & \ipa{/u˧.wa˩˥/} & \rec{\ipa{su˧.wat˩˥}} \\
+`two' & \textit{nwi} & \ipa{/nwi˧/} & \rec{\ipa{nwi˧}} \\
+`three' & \textit{àph} & \ipa{/aɸ˩/} & \rec{\ipa{haɸ˩}} \\
+`four' & \textit{úzhǔ} & \ipa{/u˥.ʒu˩˥/} & \rec{\ipa{suʃ˥.hu˩˥}} \\
+`five' & \textit{lŷii} & \ipa{/ly˥˩.ji˧/} & \rec{\ipa{lu˥˩.ji˧}} \\
+\end{longtblr}
+
+\subsection*{Dimensions}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`big' & \textit{sylǐmmárî} & \ipa{/ʃlim˩˥.ma˥.ɾi˥˩/} & \rec{\ipa{ʃkliŋp˩˥.ma˥.ɾi˥˩}} \\
+`long' & \textit{kà} & \ipa{/ka˩/} & \rec{\ipa{ka˩}} \\
+`wide' & \textit{kùntá} & \ipa{/kun˩.ta˥/} & \rec{\ipa{kum˩.ta˥}} \\
+`thick' & \textit{láph} & \ipa{/laɸ˥/} & \rec{\ipa{laɸ˥}} \\
+`heavy' & \textit{plìwqumsa} & \ipa{/pliw˩.ʔum˧.sa˧/} & \rec{\ipa{plil˩.ʔumʃ˧.sa˧}} \\
+`small' & \textit{pǔrú} & \ipa{/pu˩˥.ɾu˥/} & \rec{\ipa{pu˩˥.ɾu˥}} \\
+`short' & \textit{phuplǐ} & \ipa{/ɸu˧.pli˩˥/} & \rec{\ipa{ɸu˧.pli˩˥}} \\
+`narrow' & \textit{phǎwmî} & \ipa{/ɸaw˩˥.mi˥˩/} & \rec{\ipa{ɸaw˩˥.mi˥˩}} \\
+`thin' & \textit{wǔǐmiâ} & \ipa{/wu˩˥.i˩˥.mja˥˩/} & \rec{\ipa{wu˩˥.hi˩˥.mja˥˩}} \\
+\end{longtblr}
+
+\subsection*{People}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`woman; wife' & \textit{ǔ} & \ipa{/u˩˥/} & \rec{\ipa{hu˩˥}} \\
+`man (adult male); husband' & \textit{mǐrphǐ} & \ipa{/miɾ˩˥.ɸi˩˥/} & \rec{\ipa{miɾp˩˥.ɸi˩˥}} \\
+`person' & \textit{mûsy} & \ipa{/muʃ˥˩/} & \rec{\ipa{muʃ˥˩}} \\
+`child' & \textit{kǐnìl} & \ipa{/ki˩˥.nil˩/} & \rec{\ipa{ki˩˥.nil˩}} \\
+\end{longtblr}
+
+\subsection*{Kinship}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`mother' & \textit{sypí} & \ipa{/ʃpi˥/} & \rec{\ipa{ʃpi˥}} \\
+`father' & \textit{mǎnú} & \ipa{/ma˩˥.nu˥/} & \rec{\ipa{ma˩˥.nu˥}} \\
+`son' & \textit{klánsasy} & \ipa{/klan˥.saʃ˧/} & \rec{\ipa{klam˥.saʃ˧}} \\
+`daughter' & \textit{kàwsǎ} & \ipa{/kaw˩.sa˩˥/} & \rec{\ipa{skalɸ˩.sa˩˥}} \\
+`brother' & \textit{mân} & \ipa{/mã˥˩/} & \rec{\ipa{mam˥˩}} \\
+`sister' & \textit{tsyúpràrqîr} & \ipa{/tʃu˥.pɾaɾ˩.ʔiɾ˥˩/} & \rec{\ipa{tʃu˥.pɾaɾ˩.ʔiɾ˥˩}} \\
+\end{longtblr}
+
+\subsection*{Animals}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`animal' & \textit{rǎpa} & \ipa{/ɾa˩˥.pa˧/} & \rec{\ipa{stɾa˩˥.pa˧}} \\
+`fish' & \textit{lù} & \ipa{/lu˩/} & \rec{\ipa{lu˩}} \\
+`bird' & \textit{qà} & \ipa{/ʔa˩/} & \rec{\ipa{ʔaʔ˩}} \\
+`dog' & \textit{týrî} & \ipa{/ty˥.ri˥˩/} & \rec{\ipa{stu˥.ti˥˩}} \\
+`louse' & \textit{y̌ngǐmp} & \ipa{/y˩˥.ŋimp˩˥/} & \rec{\ipa{hu˩˥.ŋiŋp˩˥}} \\
+`snake; worm' & \textit{narpà} & \ipa{/naɾ˧.pa˩/} & \rec{\ipa{naɾp˧.pa˩}} \\
+`egg' & \textit{mákmì} & \ipa{/ma˥.kmi˩/} & \rec{\ipa{ma˥.kmi˩}} \\
+`horn' & \textit{nǐpà} & \ipa{/ni˩˥.pa˩/} & \rec{\ipa{ni˩˥.pa˩}} \\
+`tail' & \textit{zhàwkû} & \ipa{/ʒaw˩.ku˥˩/} & \rec{\ipa{jaw˩.ku˥˩}} \\
+`feather' & \textit{kú} & \ipa{/ku˥/} & \rec{\ipa{kup˥}} \\
+`wing' & \textit{ngí} & \ipa{/ŋi˥/} & \rec{\ipa{ŋi˥}} \\
+`cattle' & \textit{tmà} & \ipa{/tma˩/} & \rec{\ipa{tma˩}} \\
+`sheep' & \textit{zhànàǔsy} & \ipa{/ʒa˩.na˩.uʃ˩˥/} & \rec{\ipa{ja˩.na˩.huʃ˩˥}} \\
+`horse' & \textit{syuwûqtúiâ} & \ipa{/ʃu˧.wuʔ˥˩.tu˥.ja˥˩/} & \rec{\ipa{ʃu˧.wuʔ˥˩.tu˥.ja˥˩}} \\
+`wolf' & \textit{sími} & \ipa{/si˥.mi˧/} & \rec{\ipa{ti˥.mi˧}} \\
+`bear' & \textit{wirì} & \ipa{/wi˧.ri˩/} & \rec{\ipa{wi˧.ti˩}} \\
+`deer' & \textit{kàrǔnnǎrà} & \ipa{/ka˩.ɾun˩˥.na˩˥.ra˩/} & \rec{\ipa{ska˩.ɾun˩˥.na˩˥.sa˩}} \\
+\end{longtblr}
+
+\subsection*{Plants}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`tree' & \textit{tǎplá} & \ipa{/ta˩˥.pla˥/} & \rec{\ipa{sta˩˥.pla˥}} \\
+`forest' & \textit{nỳbhimun} & \ipa{/ny˩.βi˧.mũ˧/} & \rec{\ipa{nu˩.ɸi˧.muŋ˧}} \\
+`stick' & \textit{syûptân} & \ipa{/ʃup˥˩.tã˥˩/} & \rec{\ipa{ʃup˥˩.taŋ˥˩}} \\
+`fruit' & \textit{qiwsúlâr} & \ipa{/ʔiw˧.su˥.laɾ˥˩/} & \rec{\ipa{ʔil˧.su˥.laɾ˥˩}} \\
+`seed' & \textit{qàná} & \ipa{/ʔa˩.na˥/} & \rec{\ipa{ʔa˩.na˥}} \\
+`leaf' & \textit{númsyu} & \ipa{/num˥.ʃu˧/} & \rec{\ipa{num˥.ʃu˧}} \\
+`root' & \textit{pháràkná} & \ipa{/ɸa˥.ɾa˩.kna˥/} & \rec{\ipa{ɸa˥.ta˩.kna˥}} \\
+`bark; skin' & \textit{kúsy} & \ipa{/kuʃ˥/} & \rec{\ipa{kuʃ˥}} \\
+`flower' & \textit{màrp} & \ipa{/maɾp˩/} & \rec{\ipa{maɾp˩}} \\
+`grass' & \textit{warú} & \ipa{/wa˧.ɾu˥/} & \rec{\ipa{wa˧.ɾu˥}} \\
+`wood' & \textit{sylu} & \ipa{/ʃlu˧/} & \rec{\ipa{ʃlu˧}} \\
+\end{longtblr}
+
+\subsection*{Artefacts}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`rope' & \textit{sîbhúpǎ} & \ipa{/si˥˩.βu˥.pa˩˥/} & \rec{\ipa{ti˥˩.ɸu˥.pa˩˥}} \\
+`boat' & \textit{lúa} & \ipa{/lu˥.a˧/} & \rec{\ipa{lu˥.ha˧}} \\
+`spear' & \textit{ksìlú} & \ipa{/ksi˩.lu˥/} & \rec{\ipa{ksi˩.lu˥}} \\
+`bow' & \textit{phaiǔ} & \ipa{/ɸa˧.ju˩˥/} & \rec{\ipa{ɸa˧.ju˩˥}} \\
+`axe' & \textit{pǎnì} & \ipa{/pa˩˥.ni˩/} & \rec{\ipa{pa˩˥.ni˩}} \\
+`pot' & \textit{purǔ} & \ipa{/pu˧.ɾu˩˥/} & \rec{\ipa{pu˧.tup˩˥}} \\
+`cloth' & \textit{lìzhǐnì} & \ipa{/li˩.ʒi˩˥.ni˩/} & \rec{\ipa{li˩.ʃi˩˥.ni˩}} \\
+\end{longtblr}
+
+\subsection*{Body}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`meat' & \textit{pí} & \ipa{/pi˥/} & \rec{\ipa{pi˥}} \\
+`blood' & \textit{pǔrû} & \ipa{/pu˩˥.ru˥˩/} & \rec{\ipa{pu˩˥.su˥˩}} \\
+`bone' & \textit{qínwà} & \ipa{/ʔi˥.nwa˩/} & \rec{\ipa{ʔi˥.nwa˩}} \\
+`fat (n.)' & \textit{kì} & \ipa{/ki˩/} & \rec{\ipa{ki˩}} \\
+`hair' & \textit{la} & \ipa{/la˧/} & \rec{\ipa{la˧}} \\
+`head' & \textit{wâzhâ} & \ipa{/wa˥˩.ʒa˥˩/} & \rec{\ipa{wa˥˩.ʃa˥˩}} \\
+`ear' & \textit{kùn} & \ipa{/kũ˩/} & \rec{\ipa{skun˩}} \\
+`eye' & \textit{syànǔpphìrǐ} & \ipa{/ʃa˩.nup˩˥.ɸi˩.ɾi˩˥/} & \rec{\ipa{ʃa˩.nup˩˥.ɸi˩.ɾi˩˥}} \\
+`nose' & \textit{phumph} & \ipa{/ɸumɸ˧/} & \rec{\ipa{ɸunɸ˧}} \\
+`mouth' & \textit{phín} & \ipa{/ɸĩ˥/} & \rec{\ipa{ɸiŋ˥}} \\
+`tooth' & \textit{síiâ} & \ipa{/si˥.ja˥˩/} & \rec{\ipa{ti˥.ja˥˩}} \\
+`tongue' & \textit{lân} & \ipa{/lã˥˩/} & \rec{\ipa{sklaŋ˥˩}} \\
+`fingernail; claw' & \textit{paphsú} & \ipa{/paɸ˧.su˥/} & \rec{\ipa{paɸ˧.su˥}} \\
+`foot' & \textit{ǎpiklu} & \ipa{/a˩˥.pi˧.klu˧/} & \rec{\ipa{ha˩˥.pi˧.klu˧}} \\
+`leg' & \textit{rumngìrtakù} & \ipa{/ɾum˧.ŋiɾ˩.ta˧.ku˩/} & \rec{\ipa{ɾuŋɸ˧.ŋiɾ˩.ta˧.ku˩}} \\
+`knee' & \textit{wâ} & \ipa{/wa˥˩/} & \rec{\ipa{wap˥˩}} \\
+`hand' & \textit{ngárǎ} & \ipa{/ŋa˥.ɾa˩˥/} & \rec{\ipa{ŋa˥.ta˩˥}} \\
+`belly' & \textit{angǔ} & \ipa{/a˧.ŋu˩˥/} & \rec{\ipa{sa˧.ŋu˩˥}} \\
+`guts' & \textit{qǐngǎrí} & \ipa{/ʔi˩˥.ŋa˩˥.ɾi˥/} & \rec{\ipa{ʔi˩˥.ŋa˩˥.ɾip˥}} \\
+`neck' & \textit{syungǎlu} & \ipa{/ʃu˧.ŋa˩˥.lu˧/} & \rec{\ipa{ʃu˧.ŋa˩˥.lu˧}} \\
+`back' & \textit{kǎ} & \ipa{/ka˩˥/} & \rec{\ipa{ska˩˥}} \\
+`breast' & \textit{mŷmǐw} & \ipa{/my˥˩.miw˩˥/} & \rec{\ipa{mum˥˩.hiw˩˥}} \\
+`heart' & \textit{tsyínlu} & \ipa{/tʃin˥.lu˧/} & \rec{\ipa{tʃin˥.lut˧}} \\
+`liver' & \textit{syi} & \ipa{/ʃi˧/} & \rec{\ipa{ʃi˧}} \\
+`arm' & \textit{ngâr} & \ipa{/ŋaɾ˥˩/} & \rec{\ipa{ŋaɾ˥˩}} \\
+\end{longtblr}
+
+\subsection*{Eating and the body}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`drink' & \textit{pǔpa} & \ipa{/pu˩˥.pa˧/} & \rec{\ipa{pu˩˥.pa˧}} \\
+`eat' & \textit{rú} & \ipa{/ɾu˥/} & \rec{\ipa{sɾu˥}} \\
+`bite' & \textit{pukǎsyrù} & \ipa{/pu˧.ka˩˥.ʃɾu˩/} & \rec{\ipa{pu˧.skaʃ˩˥.ɾu˩}} \\
+`suck' & \textit{àlún} & \ipa{/a˩.lũ˥/} & \rec{\ipa{sa˩.lun˥}} \\
+`spit' & \textit{rǐ} & \ipa{/ɾi˩˥/} & \rec{\ipa{sɾi˩˥}} \\
+`vomit' & \textit{rì} & \ipa{/ɾi˩/} & \rec{\ipa{ɾi˩}} \\
+`blow' & \textit{nârǐ} & \ipa{/na˥˩.ri˩˥/} & \rec{\ipa{na˥˩.ti˩˥}} \\
+`breathe' & \textit{ǎrírǔ} & \ipa{/a˩˥.ri˥.ɾu˩˥/} & \rec{\ipa{ha˩˥.ti˥.tu˩˥}} \\
+`laugh' & \textit{qîtlârá} & \ipa{/ʔit˥˩.la˥˩.ra˥/} & \rec{\ipa{ʔit˥˩.la˥˩.sat˥}} \\
+`swell' & \textit{zhǎwlǎ} & \ipa{/ʒaw˩˥.la˩˥/} & \rec{\ipa{jal˩˥.pla˩˥}} \\
+\end{longtblr}
+
+\subsection*{Perception and thought}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`see' & \textit{ku} & \ipa{/ku˧/} & \rec{\ipa{ku˧}} \\
+`hear' & \textit{nângî} & \ipa{/na˥˩.ŋi˥˩/} & \rec{\ipa{nas˥˩.ŋi˥˩}} \\
+`know' & \textit{îlà} & \ipa{/i˥˩.la˩/} & \rec{\ipa{si˥˩.la˩}} \\
+`think' & \textit{ru} & \ipa{/ɾu˧/} & \rec{\ipa{ɾu˧}} \\
+`smell' & \textit{páka} & \ipa{/pa˥.ka˧/} & \rec{\ipa{pa˥.ska˧}} \\
+`fear' & \textit{syakuilimp} & \ipa{/ʃa˧.kuj˧.limp˧/} & \rec{\ipa{ʃa˧.kuj˧.liŋp˧}} \\
+`want' & \textit{làrǔnsy} & \ipa{/la˩.runʃ˩˥/} & \rec{\ipa{la˩.sunʃ˩˥}} \\
+`love' & \textit{wǎsytarâ} & \ipa{/wa˩˥.ʃta˧.ɾa˥˩/} & \rec{\ipa{wa˩˥.ʃta˧.ta˥˩}} \\
+\end{longtblr}
+
+\subsection*{Life and death}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`sleep' & \textit{qàwqùù} & \ipa{/ʔaw˩.ʔu˩.u˩/} & \rec{\ipa{ʔal˩.ʔu˩.hu˩}} \\
+`live' & \textit{phǎkù} & \ipa{/ɸa˩˥.ku˩/} & \rec{\ipa{ɸa˩˥.ku˩}} \\
+`die' & \textit{syu} & \ipa{/ʃu˧/} & \rec{\ipa{ʃu˧}} \\
+`kill' & \textit{pǔnâ} & \ipa{/pu˩˥.na˥˩/} & \rec{\ipa{pu˩˥.na˥˩}} \\
+\end{longtblr}
+
+\subsection*{Actions}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`fight' & \textit{knú} & \ipa{/knu˥/} & \rec{\ipa{knu˥}} \\
+`hunt' & \textit{phǎ} & \ipa{/ɸa˩˥/} & \rec{\ipa{ɸa˩˥}} \\
+`hit' & \textit{rǎkǎ} & \ipa{/ɾa˩˥.ka˩˥/} & \rec{\ipa{ɾa˩˥.ka˩˥}} \\
+`cut' & \textit{pûsy} & \ipa{/puʃ˥˩/} & \rec{\ipa{puʃ˥˩}} \\
+`split' & \textit{táki} & \ipa{/ta˥.ki˧/} & \rec{\ipa{ta˥.ki˧}} \\
+`stab' & \textit{syukwà} & \ipa{/ʃu˧.kwa˩/} & \rec{\ipa{ʃu˧.kwa˩}} \\
+`scratch' & \textit{tu} & \ipa{/tu˧/} & \rec{\ipa{tu˧}} \\
+`dig' & \textit{syíràngùphphà} & \ipa{/ʃi˥.ɾa˩.ŋuɸ˩.ɸa˩/} & \rec{\ipa{ʃi˥.ta˩.ŋuɸ˩.kɸa˩}} \\
+`give' & \textit{phâwwâ} & \ipa{/ɸaw˥˩.wa˥˩/} & \rec{\ipa{ɸal˥˩.wa˥˩}} \\
+`hold' & \textit{wu} & \ipa{/wu˧/} & \rec{\ipa{wu˧}} \\
+`squeeze' & \textit{qî} & \ipa{/ʔi˥˩/} & \rec{\ipa{ʔi˥˩}} \\
+`rub' & \textit{rǎ} & \ipa{/ɾa˩˥/} & \rec{\ipa{ɾa˩˥}} \\
+`wash' & \textit{syǐngá} & \ipa{/ʃi˩˥.ŋa˥/} & \rec{\ipa{ʃi˩˥.ŋa˥}} \\
+`wipe' & \textit{kárâwk} & \ipa{/ka˥.ɾawk˥˩/} & \rec{\ipa{ka˥.ɾalk˥˩}} \\
+`pull' & \textit{syratrisyiû} & \ipa{/ʃɾa˧.tɾi˧.ʃju˥˩/} & \rec{\ipa{ʃtɾa˧.tɾi˧.ʃju˥˩}} \\
+`push' & \textit{ngîngìs} & \ipa{/ŋi˥˩.ŋis˩/} & \rec{\ipa{ŋi˥˩.ŋis˩}} \\
+`throw' & \textit{îmu} & \ipa{/i˥˩.mu˧/} & \rec{\ipa{si˥˩.mu˧}} \\
+`tie' & \textit{nǔrǎ} & \ipa{/nu˩˥.ɾa˩˥/} & \rec{\ipa{nu˩˥.tak˩˥}} \\
+`sew' & \textit{nŷní} & \ipa{/ny˥˩.ni˥/} & \rec{\ipa{nu˥˩.ni˥}} \\
+`make, do' & \textit{tǎqâ} & \ipa{/ta˩˥.ʔa˥˩/} & \rec{\ipa{ta˩˥.ʔa˥˩}} \\
+`take' & \textit{lan} & \ipa{/lã˧/} & \rec{\ipa{lam˧}} \\
+`carry' & \textit{wánâ} & \ipa{/wa˥.na˥˩/} & \rec{\ipa{wa˥.na˥˩}} \\
+`build' & \textit{phân} & \ipa{/ɸã˥˩/} & \rec{\ipa{ɸan˥˩}} \\
+\end{longtblr}
+
+\subsection*{Motion}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`swim' & \textit{syrîwsû} & \ipa{/ʃɾiw˥˩.su˥˩/} & \rec{\ipa{ʃtɾiw˥˩.su˥˩}} \\
+`fly' & \textit{lámà} & \ipa{/la˥.ma˩/} & \rec{\ipa{la˥.mat˩}} \\
+`walk' & \textit{nái} & \ipa{/naj˥/} & \rec{\ipa{naj˥}} \\
+`come' & \textit{prî} & \ipa{/pɾi˥˩/} & \rec{\ipa{pɾi˥˩}} \\
+`lie (down)' & \textit{qa} & \ipa{/ʔa˧/} & \rec{\ipa{ʔa˧}} \\
+`sit' & \textit{á} & \ipa{/a˥/} & \rec{\ipa{ha˥}} \\
+`stand' & \textit{nîmphǔ} & \ipa{/nim˥˩.ɸu˩˥/} & \rec{\ipa{nim˥˩.ɸu˩˥}} \\
+`turn' & \textit{phi} & \ipa{/ɸi˧/} & \rec{\ipa{ɸi˧}} \\
+`fall' & \textit{wâl} & \ipa{/wal˥˩/} & \rec{\ipa{wal˥˩}} \\
+`float' & \textit{nǔngà} & \ipa{/nu˩˥.ŋa˩/} & \rec{\ipa{nu˩˥.ŋa˩}} \\
+`flow' & \textit{katkǎtsyû} & \ipa{/kat˧.ka˩˥.tʃu˥˩/} & \rec{\ipa{kat˧.ka˩˥.tʃut˥˩}} \\
+`go' & \textit{lîpnì} & \ipa{/lip˥˩.ni˩/} & \rec{\ipa{lip˥˩.niʔ˩}} \\
+`run' & \textit{tsyàní} & \ipa{/tʃa˩.ni˥/} & \rec{\ipa{tʃa˩.nik˥}} \\
+`return' & \textit{lǔlàr} & \ipa{/lu˩˥.laɾ˩/} & \rec{\ipa{splu˩˥.laɾ˩}} \\
+\end{longtblr}
+
+\subsection*{Speech and play}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`count' & \textit{rungû} & \ipa{/ɾu˧.ŋu˥˩/} & \rec{\ipa{stɾu˧.ŋu˥˩}} \\
+`say' & \textit{sǐn} & \ipa{/sĩ˩˥/} & \rec{\ipa{tin˩˥}} \\
+`sing' & \textit{tŷpirú} & \ipa{/ty˥˩.pi˧.ɾu˥/} & \rec{\ipa{tu˥˩.pi˧.tu˥}} \\
+`play' & \textit{zhu} & \ipa{/ʒu˧/} & \rec{\ipa{ju˧}} \\
+`name' & \textit{qǎlǐ} & \ipa{/ʔa˩˥.li˩˥/} & \rec{\ipa{ʔa˩˥.li˩˥}} \\
+`speak' & \textit{zhâzhí} & \ipa{/ʒa˥˩.ʒi˥/} & \rec{\ipa{ja˥˩.ʃi˥}} \\
+`call' & \textit{qamàn} & \ipa{/ʔa˧.mã˩/} & \rec{\ipa{ʔa˧.mam˩}} \\
+\end{longtblr}
+
+\subsection*{Nature}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`freeze' & \textit{àzhìmp} & \ipa{/a˩.ʒimp˩/} & \rec{\ipa{ha˩.ʃiŋp˩}} \\
+\end{longtblr}
+
+\subsection*{Sky and weather}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`sun' & \textit{lîksî} & \ipa{/li˥˩.ksi˥˩/} & \rec{\ipa{lik˥˩.ti˥˩}} \\
+`moon; month' & \textit{kùngú} & \ipa{/ku˩.ŋu˥/} & \rec{\ipa{ku˩.ŋut˥}} \\
+`star' & \textit{ritphûs} & \ipa{/ɾi˧.tɸus˥˩/} & \rec{\ipa{ɾi˧.tɸus˥˩}} \\
+`rain' & \textit{rǔn} & \ipa{/ɾũ˩˥/} & \rec{\ipa{ɾun˩˥}} \\
+`cloud; fog' & \textit{zhúpàku} & \ipa{/ʒu˥.pa˩.ku˧/} & \rec{\ipa{ju˥.pa˩.ku˧}} \\
+`sky' & \textit{qîrî} & \ipa{/ʔi˥˩.ɾi˥˩/} & \rec{\ipa{ʔi˥˩.ɾiʔ˥˩}} \\
+`wind' & \textit{zhà} & \ipa{/ʒa˩/} & \rec{\ipa{ja˩}} \\
+`snow' & \textit{wùrluzhá} & \ipa{/wuɾ˩.lu˧.ʒa˥/} & \rec{\ipa{wuɾ˩.sklu˧.ʃa˥}} \\
+`ice' & \textit{sytâwarí} & \ipa{/ʃta˥˩.wa˧.ri˥/} & \rec{\ipa{ʃta˥˩.wa˧.siʔ˥}} \\
+\end{longtblr}
+
+\subsection*{Earth and water}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`water' & \textit{rùià} & \ipa{/ɾu˩.ja˩/} & \rec{\ipa{ɾu˩.ja˩}} \\
+`river' & \textit{ngî} & \ipa{/ŋi˥˩/} & \rec{\ipa{ŋit˥˩}} \\
+`lake' & \textit{nîw} & \ipa{/niw˥˩/} & \rec{\ipa{niw˥˩}} \\
+`sea' & \textit{mârmu} & \ipa{/maɾ˥˩.mu˧/} & \rec{\ipa{maɾ˥˩.mu˧}} \\
+`salt' & \textit{pîtsyîn} & \ipa{/pi˥˩.tʃĩ˥˩/} & \rec{\ipa{pi˥˩.tʃim˥˩}} \\
+`stone' & \textit{kmû} & \ipa{/kmu˥˩/} & \rec{\ipa{kmu˥˩}} \\
+`sand' & \textit{ǎnár} & \ipa{/a˩˥.naɾ˥/} & \rec{\ipa{sas˩˥.naɾ˥}} \\
+`dust' & \textit{mà} & \ipa{/ma˩/} & \rec{\ipa{ma˩}} \\
+`earth, soil' & \textit{ngàppilǐn} & \ipa{/ŋap˩.pi˧.lĩ˩˥/} & \rec{\ipa{ŋap˩.pi˧.lin˩˥}} \\
+`road, path' & \textit{phǔrqùn} & \ipa{/ɸuɾ˩˥.ʔũ˩/} & \rec{\ipa{ɸuɾɸ˩˥.ʔun˩}} \\
+`mountain' & \textit{syâplâw} & \ipa{/ʃa˥˩.plaw˥˩/} & \rec{\ipa{ʃa˥˩.plaw˥˩}} \\
+\end{longtblr}
+
+\subsection*{Fire}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`smoke' & \textit{wingngu} & \ipa{/wiŋ˧.ŋu˧/} & \rec{\ipa{wiŋ˧.ŋu˧}} \\
+`fire' & \textit{siqí} & \ipa{/si˧.ʔi˥/} & \rec{\ipa{ti˧.ʔi˥}} \\
+`ash' & \textit{nì} & \ipa{/ni˩/} & \rec{\ipa{niʔ˩}} \\
+`burn' & \textit{nu} & \ipa{/nu˧/} & \rec{\ipa{nut˧}} \\
+\end{longtblr}
+
+\subsection*{Colour}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`red' & \textit{ákâikù} & \ipa{/a˥.kaj˥˩.ku˩/} & \rec{\ipa{ha˥.kaj˥˩.ku˩}} \\
+`green' & \textit{ríní} & \ipa{/ɾi˥.ni˥/} & \rec{\ipa{ɾi˥.ni˥}} \\
+`yellow' & \textit{ngìlǔ} & \ipa{/ŋi˩.lu˩˥/} & \rec{\ipa{ŋi˩.lu˩˥}} \\
+`white' & \textit{rǎrkù} & \ipa{/ɾaɾ˩˥.ku˩/} & \rec{\ipa{ɾaɾ˩˥.ku˩}} \\
+`black' & \textit{klìrirá} & \ipa{/kli˩.ri˧.ɾa˥/} & \rec{\ipa{kli˩.ti˧.ta˥}} \\
+\end{longtblr}
+
+\subsection*{Time}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`night' & \textit{phàngûrân} & \ipa{/ɸa˩.ŋu˥˩.ɾã˥˩/} & \rec{\ipa{ɸa˩.ŋu˥˩.tan˥˩}} \\
+`day' & \textit{tngî} & \ipa{/tŋi˥˩/} & \rec{\ipa{tŋiʔ˥˩}} \\
+`year' & \textit{rà} & \ipa{/ɾa˩/} & \rec{\ipa{sɾa˩}} \\
+\end{longtblr}
+
+\subsection*{Qualities}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`warm' & \textit{mîká} & \ipa{/mi˥˩.ka˥/} & \rec{\ipa{mi˥˩.ka˥}} \\
+`cold' & \textit{nirǔ} & \ipa{/ni˧.ɾu˩˥/} & \rec{\ipa{ni˧.tu˩˥}} \\
+`full' & \textit{phǎlà} & \ipa{/ɸa˩˥.la˩/} & \rec{\ipa{ɸa˩˥.la˩}} \\
+`new' & \textit{tan} & \ipa{/tã˧/} & \rec{\ipa{tan˧}} \\
+`old' & \textit{ngírǔ} & \ipa{/ŋi˥.ɾu˩˥/} & \rec{\ipa{ŋi˥.ɾu˩˥}} \\
+`good' & \textit{zhúpǎ} & \ipa{/ʒu˥.pa˩˥/} & \rec{\ipa{ju˥.pa˩˥}} \\
+`bad' & \textit{zhîrâw} & \ipa{/ʒi˥˩.ɾaw˥˩/} & \rec{\ipa{ji˥˩.taw˥˩}} \\
+`rotten' & \textit{tâbhà} & \ipa{/ta˥˩.βa˩/} & \rec{\ipa{ta˥˩.ɸa˩}} \\
+`dirty' & \textit{zhǔsyiù} & \ipa{/ʒu˩˥.ʃju˩/} & \rec{\ipa{ju˩˥.ʃju˩}} \\
+`straight' & \textit{sylǐ} & \ipa{/ʃli˩˥/} & \rec{\ipa{ʃpli˩˥}} \\
+`round' & \textit{qúngỳnǐ} & \ipa{/ʔu˥.ŋy˩.ni˩˥/} & \rec{\ipa{ʔu˥.ŋu˩.ni˩˥}} \\
+`sharp' & \textit{wîmingkà} & \ipa{/wi˥˩.miŋ˧.ka˩/} & \rec{\ipa{skwi˥˩.mink˧.ka˩}} \\
+`dull, blunt' & \textit{psârà} & \ipa{/psa˥˩.ɾa˩/} & \rec{\ipa{psa˥˩.ɾak˩}} \\
+`smooth' & \textit{lárǐn} & \ipa{/la˥.ɾĩ˩˥/} & \rec{\ipa{laɾp˥.hin˩˥}} \\
+`wet' & \textit{zhâríri} & \ipa{/ʒa˥˩.ɾi˥.ri˧/} & \rec{\ipa{ja˥˩.ɾi˥.si˧}} \\
+`dry' & \textit{rûzhukǔmp} & \ipa{/ɾu˥˩.ʒu˧.kump˩˥/} & \rec{\ipa{sɾu˥˩.ʃu˧.kuŋp˩˥}} \\
+`correct, right' & \textit{sykàrá} & \ipa{/ʃka˩.ɾa˥/} & \rec{\ipa{ʃka˩.ta˥}} \\
+\end{longtblr}
+
+\subsection*{Space}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`near' & \textit{nàbhú} & \ipa{/na˩.βu˥/} & \rec{\ipa{na˩.ɸu˥}} \\
+`far' & \textit{syâ} & \ipa{/ʃa˥˩/} & \rec{\ipa{ʃa˥˩}} \\
+`right (side)' & \textit{wîn} & \ipa{/wĩ˥˩/} & \rec{\ipa{wiŋ˥˩}} \\
+`left (side)' & \textit{pîngúmp} & \ipa{/pi˥˩.ŋump˥/} & \rec{\ipa{pi˥˩.ŋuŋp˥}} \\
+\end{longtblr}
+
+\subsection*{Dwelling}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`house' & \textit{sírǐrph} & \ipa{/si˥.riɾɸ˩˥/} & \rec{\ipa{ti˥.siɾɸ˩˥}} \\
+`village' & \textit{lii} & \ipa{/lij˧/} & \rec{\ipa{lij˧}} \\
+`door' & \textit{muphsǐ} & \ipa{/muɸ˧.si˩˥/} & \rec{\ipa{muɸ˧.sip˩˥}} \\
+\end{longtblr}
+
+\subsection*{Society}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`chief, ruler' & \textit{tǎnkâsy} & \ipa{/tan˩˥.kaʃ˥˩/} & \rec{\ipa{tan˩˥.skaʃ˥˩}} \\
+`friend' & \textit{î} & \ipa{/i˥˩/} & \rec{\ipa{si˥˩}} \\
+`enemy' & \textit{qúpu} & \ipa{/ʔu˥.pu˧/} & \rec{\ipa{ʔu˥.pu˧}} \\
+`spirit, god' & \textit{sylá} & \ipa{/ʃla˥/} & \rec{\ipa{ʃlat˥}} \\
+\end{longtblr}
+
+\subsection*{Food}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`grain' & \textit{plûngansǎ} & \ipa{/plu˥˩.ŋan˧.sa˩˥/} & \rec{\ipa{plu˥˩.ŋaŋ˧.sa˩˥}} \\
+`bread' & \textit{û} & \ipa{/u˥˩/} & \rec{\ipa{su˥˩}} \\
+`milk' & \textit{ty̌mirîmp} & \ipa{/ty˩˥.mi˧.ɾimp˥˩/} & \rec{\ipa{tu˩˥.mi˧.ɾiŋp˥˩}} \\
+`honey' & \textit{zhúrkǎ} & \ipa{/ʒuɾ˥.ka˩˥/} & \rec{\ipa{juɾɸ˥.ka˩˥}} \\
+`cook' & \textit{rǎ} & \ipa{/ɾa˩˥/} & \rec{\ipa{ɾak˩˥}} \\
+\end{longtblr}
+
+\subsection*{Existence}
+\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+gloss & form & pronunciation & from \\
+`be' & \textit{syǔrǔ} & \ipa{/ʃu˩˥.ɾu˩˥/} & \rec{\ipa{ʃu˩˥.ɾu˩˥}} \\
+`have' & \textit{wàlûmǔ} & \ipa{/wa˩.lu˥˩.mu˩˥/} & \rec{\ipa{wa˩.lu˥˩.mu˩˥}} \\
+\end{longtblr}
+
 \backmatter
 \chapter*{Colophon}
 This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 31337, with data files of fingerprint \texttt{cd7238e70efc5732}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
