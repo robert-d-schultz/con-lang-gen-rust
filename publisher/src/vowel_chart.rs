@@ -7,6 +7,7 @@
 
 use std::collections::BTreeMap;
 
+use conlang_engine::history::VowelShift;
 use conlang_engine::phonology::segment::{Backness, Height};
 use conlang_engine::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use conlang_engine::record::Language;
@@ -205,8 +206,18 @@ pub fn charts(lang: &Language) -> VowelCharts {
 /// Lays out a chart of the parent's vowels with arrows to the qualities
 /// that a branch's sound laws turned them into, numbered by law.
 #[must_use]
-pub fn shift_chart(parent: &Language, shifts: &[VowelAllophone]) -> VowelCharts {
-    layout(&parent.phonology.vowel_space, shifts)
+pub fn shift_chart(parent: &Language, shifts: &[&VowelShift]) -> VowelCharts {
+    let moved: Vec<VowelAllophone> = shifts
+        .iter()
+        .map(|s| VowelAllophone {
+            rule: s.law,
+            phoneme: s.from,
+            allophone: s.to,
+            height: s.height,
+            backness: s.backness,
+        })
+        .collect();
+    layout(&parent.phonology.vowel_space, &moved)
 }
 
 fn layout(space: &[VowelMeasure], moved: &[VowelAllophone]) -> VowelCharts {

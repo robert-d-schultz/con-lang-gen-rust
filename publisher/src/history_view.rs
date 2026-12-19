@@ -1,10 +1,10 @@
-//! The view of one branch's history: its sound laws, their relative
-//! chronology, sample derivations, and a summary of what changed. Every
+//! The view of one branch's history: its sound laws in the order they
+//! applied, sample derivations, and a summary of what changed. Every
 //! fact comes from the daughter node's change log; nothing is re-derived.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::history::{History, InteractionKind};
+use conlang_engine::history::{History, VowelShift};
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::catalogue::{Complexity, StressRule};
 use conlang_engine::phonology::word::Word;
@@ -15,8 +15,6 @@ use crate::vowel_chart::{self, VowelCharts};
 
 /// How many examples a law shows.
 const LAW_EXAMPLES: usize = 3;
-/// How many interactions the chronology section discusses.
-const MAX_INTERACTIONS: usize = 12;
 /// How many words are traced through every law.
 const DERIVATIONS: usize = 8;
 
@@ -52,17 +50,6 @@ pub struct LawView {
     pub examples: Vec<Derivation>,
 }
 
-#[derive(Debug, Serialize)]
-pub struct InteractionView {
-    pub earlier: usize,
-    pub earlier_name: String,
-    pub later: usize,
-    pub later_name: String,
-    /// `feeds`, `bleeds`, `counterfeeds` or `counterbleeds`.
-    pub kind: String,
-    pub example: Derivation,
-}
-
 /// An affix whose form changed.
 #[derive(Debug, Serialize)]
 pub struct AffixChange {
@@ -79,12 +66,13 @@ pub struct HistoryView {
     pub epoch_years: u32,
     pub epochs: u32,
     pub laws: Vec<LawView>,
-    pub interactions: Vec<InteractionView>,
-    /// How many interactions the log records in all.
-    pub interaction_count: usize,
     pub derivations: Vec<Derivation>,
-    /// The parent's vowels with arrows for the laws that moved them.
+    /// The parent's vowels with arrows for the laws that moved them: only
+    /// shifts that changed most of a vowel's occurrences are drawn.
     pub shift_chart: VowelCharts,
+    /// The laws that changed vowel quality only in some positions, which
+    /// the chart leaves out, by number.
+    pub conditioned_vowel_laws: Vec<usize>,
     pub phonemes_lost: Vec<String>,
     pub phonemes_gained: Vec<String>,
     /// The stress patterns before and after, as adjectives ("penultimate").
@@ -202,29 +190,6 @@ pub fn build(
         })
         .collect();
 
-    let interactions = history
-        .interactions
-        .iter()
-        .take(MAX_INTERACTIONS)
-        .filter_map(|x| {
-            let id = *x.lexemes.first()?;
-            Some(InteractionView {
-                earlier: x.earlier + 1,
-                earlier_name: changes.get(x.earlier)?.name.clone(),
-                later: x.later + 1,
-                later_name: changes.get(x.later)?.name.clone(),
-                kind: match x.kind {
-                    InteractionKind::Feeds => "feeds",
-                    InteractionKind::Bleeds => "bleeds",
-                    InteractionKind::Counterfeeds => "counterfeeds",
-                    InteractionKind::Counterbleeds => "counterbleeds",
-                }
-                .to_owned(),
-                example: derive(id, &[x.earlier, x.later]),
-            })
-        })
-        .collect();
-
     // The words that went through the most laws, in lexicon order on ties.
     let mut count: BTreeMap<LexemeId, usize> = BTreeMap::new();
     for c in changes {
@@ -303,6 +268,16 @@ pub fn build(
         })
         .collect();
 
+    let (general, conditioned): (Vec<&VowelShift>, Vec<&VowelShift>) =
+        history.vowel_shifts.iter().partition(|s| is_general(s));
+    let conditioned_vowel_laws: Vec<usize> = conditioned
+        .iter()
+        .map(|s| s.law)
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .filter(|law| !general.iter().any(|g| g.law == *law))
+        .collect();
+
     HistoryView {
         start_bp: history.start_bp,
         end_bp: history.end_bp,
@@ -312,10 +287,9 @@ pub fn build(
             .saturating_sub(history.end_bp)
             .div_ceil(epoch_years.max(1)),
         laws,
-        interactions,
-        interaction_count: history.interactions.len(),
         derivations,
-        shift_chart: vowel_chart::shift_chart(parent, &history.vowel_shifts),
+        shift_chart: vowel_chart::shift_chart(parent, &general),
+        conditioned_vowel_laws,
         phonemes_lost: in_order(parent, &|s| !after.contains(s)),
         phonemes_gained: in_order(daughter, &|s| !before.contains(s)),
         stress_before: stress_adjective(parent.phonology.prosody.stress).to_owned(),
@@ -335,4 +309,13 @@ pub fn etyma(parent: &Language) -> BTreeMap<u32, Word> {
         .iter()
         .map(|l| (l.id.0, l.form.clone()))
         .collect()
+}
+
+/// Whether a law moved a vowel as a whole rather than in some positions:
+/// it changed more than half of the occurrences it could have changed.
+/// Conditioned changes in the catalogue reach about a third at most, while
+/// unconditioned ones reach all, so the line between them is not delicate.
+#[must_use]
+pub fn is_general(s: &VowelShift) -> bool {
+    u64::from(s.changed) * 2 > u64::from(s.of)
 }

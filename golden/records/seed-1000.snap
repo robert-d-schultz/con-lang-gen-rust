@@ -9367,11 +9367,13 @@ expression: json
           ],
           "vowel_shifts": [
             {
-              "rule": 4,
-              "phoneme": "u",
-              "allophone": "y",
+              "law": 4,
+              "from": "u",
+              "to": "y",
               "height": 0,
-              "backness": 0
+              "backness": 0,
+              "changed": 101,
+              "of": 101
             }
           ]
         },

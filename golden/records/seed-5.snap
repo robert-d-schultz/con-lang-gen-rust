@@ -10283,32 +10283,40 @@ expression: json
           ],
           "vowel_shifts": [
             {
-              "rule": 9,
-              "phoneme": "u",
-              "allophone": "y",
+              "law": 9,
+              "from": "u",
+              "to": "y",
               "height": 16,
-              "backness": 0
+              "backness": 0,
+              "changed": 5,
+              "of": 120
             },
             {
-              "rule": 11,
-              "phoneme": "i",
-              "allophone": "ə",
+              "law": 11,
+              "from": "i",
+              "to": "ə",
               "height": 495,
-              "backness": 517
+              "backness": 517,
+              "changed": 37,
+              "of": 126
             },
             {
-              "rule": 11,
-              "phoneme": "u",
-              "allophone": "ə",
+              "law": 11,
+              "from": "u",
+              "to": "ə",
               "height": 495,
-              "backness": 517
+              "backness": 517,
+              "changed": 21,
+              "of": 120
             },
             {
-              "rule": 11,
-              "phoneme": "a",
-              "allophone": "ə",
+              "law": 11,
+              "from": "a",
+              "to": "ə",
               "height": 495,
-              "backness": 517
+              "backness": 517,
+              "changed": 49,
+              "of": 185
             }
           ]
         },

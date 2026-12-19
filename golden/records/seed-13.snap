@@ -11482,60 +11482,76 @@ expression: json
           ],
           "vowel_shifts": [
             {
-              "rule": 6,
-              "phoneme": "u",
-              "allophone": "y",
+              "law": 6,
+              "from": "u",
+              "to": "y",
               "height": 0,
-              "backness": 0
+              "backness": 0,
+              "changed": 72,
+              "of": 72
             },
             {
-              "rule": 6,
-              "phoneme": "o",
-              "allophone": "u",
+              "law": 6,
+              "from": "o",
+              "to": "u",
               "height": 0,
-              "backness": 993
+              "backness": 993,
+              "changed": 54,
+              "of": 54
             },
             {
-              "rule": 6,
-              "phoneme": "ɔ",
-              "allophone": "o",
+              "law": 6,
+              "from": "ɔ",
+              "to": "o",
               "height": 404,
-              "backness": 977
+              "backness": 977,
+              "changed": 31,
+              "of": 31
             },
             {
-              "rule": 9,
-              "phoneme": "o",
-              "allophone": "y",
+              "law": 9,
+              "from": "o",
+              "to": "y",
               "height": 0,
-              "backness": 0
+              "backness": 0,
+              "changed": 6,
+              "of": 54
             },
             {
-              "rule": 9,
-              "phoneme": "ɔ",
-              "allophone": "ø",
+              "law": 9,
+              "from": "ɔ",
+              "to": "ø",
               "height": 402,
-              "backness": 2
+              "backness": 2,
+              "changed": 1,
+              "of": 31
             },
             {
-              "rule": 10,
-              "phoneme": "e",
-              "allophone": "i",
+              "law": 10,
+              "from": "e",
+              "to": "i",
               "height": 4,
-              "backness": 0
+              "backness": 0,
+              "changed": 7,
+              "of": 51
             },
             {
-              "rule": 10,
-              "phoneme": "ɛ",
-              "allophone": "e",
+              "law": 10,
+              "from": "ɛ",
+              "to": "e",
               "height": 395,
-              "backness": 0
+              "backness": 0,
+              "changed": 2,
+              "of": 39
             },
             {
-              "rule": 10,
-              "phoneme": "ɔ",
-              "allophone": "u",
+              "law": 10,
+              "from": "ɔ",
+              "to": "u",
               "height": 0,
-              "backness": 993
+              "backness": 993,
+              "changed": 3,
+              "of": 31
             }
           ]
         },

@@ -12938,18 +12938,22 @@ expression: json
           ],
           "vowel_shifts": [
             {
-              "rule": 4,
-              "phoneme": "u",
-              "allophone": "y",
+              "law": 4,
+              "from": "u",
+              "to": "y",
               "height": 7,
-              "backness": 0
+              "backness": 0,
+              "changed": 9,
+              "of": 97
             },
             {
-              "rule": 4,
-              "phoneme": "o",
-              "allophone": "ø",
+              "law": 4,
+              "from": "o",
+              "to": "ø",
               "height": 419,
-              "backness": 0
+              "backness": 0,
+              "changed": 4,
+              "of": 71
             }
           ]
         },

@@ -12095,11 +12095,13 @@ expression: json
           ],
           "vowel_shifts": [
             {
-              "rule": 1,
-              "phoneme": "u",
-              "allophone": "y",
+              "law": 1,
+              "from": "u",
+              "to": "y",
               "height": 0,
-              "backness": 3
+              "backness": 3,
+              "changed": 84,
+              "of": 84
             }
           ]
         },

@@ -12386,11 +12386,13 @@ expression: json
           ],
           "vowel_shifts": [
             {
-              "rule": 15,
-              "phoneme": "u",
-              "allophone": "y",
+              "law": 15,
+              "from": "u",
+              "to": "y",
               "height": 0,
-              "backness": 0
+              "backness": 0,
+              "changed": 10,
+              "of": 141
             }
           ]
         },

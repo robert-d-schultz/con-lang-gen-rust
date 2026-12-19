@@ -401,10 +401,10 @@
           "minimum": 0
         },
         "vowel_shifts": {
-          "description": "How the laws moved the parent's vowels, for a chain-shift chart:\neach change of vowel quality, credited to the parent's vowel and\nnumbered by law (from 1). A new quality that is a vowel of the\ndaughter is placed at its measured mean; any other is placed as far\nfrom the parent's vowel as the law moves the cardinal vowels.",
+          "description": "How the laws moved the parent's vowels, for a chain-shift chart:\neach change of vowel quality, credited to the parent's vowel.",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/VowelAllophone"
+            "$ref": "#/$defs/VowelShift"
           }
         }
       },
@@ -1290,6 +1290,59 @@
         "f2",
         "f1_spread",
         "f2_spread"
+      ]
+    },
+    "VowelShift": {
+      "description": "A law's change of one of the parent's vowels to a new quality, in some\nor all of the places that vowel still occurred.",
+      "type": "object",
+      "properties": {
+        "backness": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "changed": {
+          "description": "How many of the parent vowel's occurrences in the lexicon the law\nchanged to `to`, out of how many it could have changed: those that\nwere not already `to` just before the law. A conditioned change,\nsuch as reduction in final syllables, changes only a few.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "from": {
+          "description": "The parent's vowel (its quality: short and oral).",
+          "$ref": "#/$defs/Segment"
+        },
+        "height": {
+          "description": "Where `to` sits, as in a vowel measure: the daughter's measured mean\nwhen `to` is a vowel of the daughter, else the parent's vowel moved\nas far as the law moves the cardinal vowels.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "law": {
+          "description": "The law, counted from 1 in the order the laws applied.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "of": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "to": {
+          "description": "The quality the law gave it.",
+          "$ref": "#/$defs/Segment"
+        }
+      },
+      "required": [
+        "law",
+        "from",
+        "to",
+        "height",
+        "backness",
+        "changed",
+        "of"
       ]
     },
     "Word": {

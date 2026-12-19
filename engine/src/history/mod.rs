@@ -37,7 +37,7 @@ use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::{Edge, Rule, WORD_EDGES};
 use crate::phonology::segment::{Segment, Vowel};
-use crate::phonology::vowel_space::{VowelAllophone, quality};
+use crate::phonology::vowel_space::quality;
 use crate::phonology::word::{Morph, Word};
 use crate::phonology::{orthography, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
@@ -119,12 +119,32 @@ pub struct History {
     pub sound_changes: Vec<SoundChange>,
     pub interactions: Vec<Interaction>,
     /// How the laws moved the parent's vowels, for a chain-shift chart:
-    /// each change of vowel quality, credited to the parent's vowel and
-    /// numbered by law (from 1). A new quality that is a vowel of the
-    /// daughter is placed at its measured mean; any other is placed as far
-    /// from the parent's vowel as the law moves the cardinal vowels.
+    /// each change of vowel quality, credited to the parent's vowel.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub vowel_shifts: Vec<VowelAllophone>,
+    pub vowel_shifts: Vec<VowelShift>,
+}
+
+/// A law's change of one of the parent's vowels to a new quality, in some
+/// or all of the places that vowel still occurred.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct VowelShift {
+    /// The law, counted from 1 in the order the laws applied.
+    pub law: usize,
+    /// The parent's vowel (its quality: short and oral).
+    pub from: Segment,
+    /// The quality the law gave it.
+    pub to: Segment,
+    /// Where `to` sits, as in a vowel measure: the daughter's measured mean
+    /// when `to` is a vowel of the daughter, else the parent's vowel moved
+    /// as far as the law moves the cardinal vowels.
+    pub height: u16,
+    pub backness: u16,
+    /// How many of the parent vowel's occurrences in the lexicon the law
+    /// changed to `to`, out of how many it could have changed: those that
+    /// were not already `to` just before the law. A conditioned change,
+    /// such as reduction in final syllables, changes only a few.
+    pub changed: u32,
+    pub of: u32,
 }
 
 /// A law that can be drawn.
@@ -410,30 +430,45 @@ fn run_laws(
     (log, stages)
 }
 
-/// Every change of vowel quality a law made in the lexicon, as (law index,
-/// the parent's vowel, the new quality). Words whose length a law changes
-/// are not compared for that law, and inserted vowels are not followed.
-fn vowel_changes(stages: &[Vec<Vec<Unit>>]) -> BTreeSet<(usize, Vowel, Vowel)> {
-    let mut out = BTreeSet::new();
+/// Every change of vowel quality a law made in the lexicon, keyed by (law
+/// index, the parent's vowel, the new quality), with how many occurrences
+/// of the parent's vowel it changed and how many were there to change.
+/// Words whose length a law changes are not compared for that law, and
+/// inserted vowels are not followed.
+fn vowel_changes(stages: &[Vec<Vec<Unit>>]) -> BTreeMap<(usize, Vowel, Vowel), (u32, u32)> {
+    let mut changed: BTreeMap<(usize, Vowel, Vowel), u32> = BTreeMap::new();
+    // Occurrences of each parent vowel before each law, by current quality.
+    let mut present: BTreeMap<(usize, Vowel, Vowel), u32> = BTreeMap::new();
+    let mut total: BTreeMap<(usize, Vowel), u32> = BTreeMap::new();
     for (k, pair) in stages.windows(2).enumerate() {
         for (before, after) in pair[0].iter().zip(&pair[1]) {
             if before.len() != after.len() {
                 continue;
             }
             for (b, a) in before.iter().zip(after) {
-                if let (Some(bv), Some(av), Some(ov)) = (
-                    b.seg.vowel(),
-                    a.seg.vowel(),
-                    a.origin.and_then(|o| o.vowel()),
-                ) && quality(bv) != quality(av)
-                    && quality(ov) != quality(av)
+                let (Some(bv), Some(ov)) = (b.seg.vowel(), b.origin.and_then(|o| o.vowel())) else {
+                    continue;
+                };
+                let (bq, oq) = (quality(bv), quality(ov));
+                *total.entry((k, oq)).or_default() += 1;
+                *present.entry((k, oq, bq)).or_default() += 1;
+                if let Some(av) = a.seg.vowel()
+                    && bq != quality(av)
+                    && oq != quality(av)
                 {
-                    out.insert((k, quality(ov), quality(av)));
+                    *changed.entry((k, oq, quality(av))).or_default() += 1;
                 }
             }
         }
     }
-    out
+    changed
+        .into_iter()
+        .map(|((k, from, to), n)| {
+            let there = total.get(&(k, from)).copied().unwrap_or(n);
+            let already = present.get(&(k, from, to)).copied().unwrap_or(0);
+            ((k, from, to), (n, there.saturating_sub(already).max(n)))
+        })
+        .collect()
 }
 
 /// The stress rule that predicts where stress falls in every word that
@@ -788,23 +823,30 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, id: &str) -> (Lang
     };
     // A shift that ends in a vowel of the daughter ends at its measured
     // place, so the arrows of a merger meet at one point.
+    let counts = vowel_changes(&stages);
     let vowel_shifts = vowel_space::allophones(
         &cat.phonology.vowel_space,
         &parent.phonology.vowel_space,
-        &vowel_changes(&stages),
+        &counts.keys().copied().collect(),
     )
     .into_iter()
-    .map(|mut s| {
-        if let Some(m) = language
+    .filter_map(|s| {
+        let (from, to) = (s.phoneme.vowel()?, s.allophone.vowel()?);
+        let &(changed, of) = counts.get(&(s.rule - 1, from, to))?;
+        let measured = language
             .phonology
             .vowel_space
             .iter()
-            .find(|m| m.vowel == s.allophone)
-        {
-            s.height = m.height;
-            s.backness = m.backness;
-        }
-        s
+            .find(|m| m.vowel == s.allophone);
+        Some(VowelShift {
+            law: s.rule,
+            from: s.phoneme,
+            to: s.allophone,
+            height: measured.map_or(s.height, |m| m.height),
+            backness: measured.map_or(s.backness, |m| m.backness),
+            changed,
+            of,
+        })
     })
     .collect();
     let history = History {
@@ -840,4 +882,57 @@ pub fn replay(
             (l.id, finish(&units, phonotactics, prosody))
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::phonology::ipa::parse_segments;
+
+    fn vowel(s: &str) -> Vowel {
+        parse_segments(s).expect("parses")[0]
+            .vowel()
+            .expect("a vowel")
+    }
+
+    /// Runs laws over words and returns the vowel changes they made.
+    fn changes(words: &[&str], laws: &[&str]) -> BTreeMap<(usize, Vowel, Vowel), (u32, u32)> {
+        let mut stage: Vec<Vec<Unit>> = words
+            .iter()
+            .map(|w| units_of_segments(&parse_segments(w).expect("parses"), 0))
+            .collect();
+        let mut stages = vec![stage.clone()];
+        for law in laws {
+            let rule: Rule = law.parse().expect("rule parses");
+            stage = stage
+                .iter()
+                .map(|u| apply_law(std::slice::from_ref(&rule), u, WORD_EDGES, true))
+                .collect();
+            stages.push(stage.clone());
+        }
+        vowel_changes(&stages)
+    }
+
+    #[test]
+    fn an_unconditioned_shift_changes_every_occurrence() {
+        let c = changes(&["kuta", "pumu", "sila"], &["u > y"]);
+        assert_eq!(c.get(&(0, vowel("u"), vowel("y"))), Some(&(3, 3)));
+    }
+
+    #[test]
+    fn a_conditioned_change_counts_only_the_positions_it_reached() {
+        // Final a reduces; the other three a stay.
+        let c = changes(&["kata", "pama", "sila"], &["a > ə / _ #"]);
+        assert_eq!(c.get(&(0, vowel("a"), vowel("ə"))), Some(&(3, 5)));
+    }
+
+    #[test]
+    fn a_later_law_is_credited_to_the_parent_vowel() {
+        // o > u, then u > y: the o that became u is counted against o's
+        // occurrences, and the occurrences already u do not count as o.
+        let c = changes(&["kotu", "polo"], &["o > u", "u > y"]);
+        assert_eq!(c.get(&(0, vowel("o"), vowel("u"))), Some(&(3, 3)));
+        assert_eq!(c.get(&(1, vowel("o"), vowel("y"))), Some(&(3, 3)));
+        assert_eq!(c.get(&(1, vowel("u"), vowel("y"))), Some(&(1, 1)));
+    }
 }

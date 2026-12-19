@@ -21715,46 +21715,58 @@ expression: json
           ],
           "vowel_shifts": [
             {
-              "rule": 5,
-              "phoneme": "e",
-              "allophone": "i",
+              "law": 5,
+              "from": "e",
+              "to": "i",
               "height": 7,
-              "backness": 3
+              "backness": 3,
+              "changed": 4,
+              "of": 72
             },
             {
-              "rule": 5,
-              "phoneme": "o",
-              "allophone": "u",
+              "law": 5,
+              "from": "o",
+              "to": "u",
               "height": 71,
-              "backness": 996
+              "backness": 996,
+              "changed": 12,
+              "of": 110
             },
             {
-              "rule": 13,
-              "phoneme": "u",
-              "allophone": "y",
+              "law": 13,
+              "from": "u",
+              "to": "y",
               "height": 14,
-              "backness": 0
+              "backness": 0,
+              "changed": 59,
+              "of": 59
             },
             {
-              "rule": 13,
-              "phoneme": "o",
-              "allophone": "y",
+              "law": 13,
+              "from": "o",
+              "to": "y",
               "height": 71,
-              "backness": 0
+              "backness": 0,
+              "changed": 12,
+              "of": 66
             },
             {
-              "rule": 16,
-              "phoneme": "u",
-              "allophone": "i",
+              "law": 16,
+              "from": "u",
+              "to": "i",
               "height": 7,
-              "backness": 3
+              "backness": 3,
+              "changed": 53,
+              "of": 53
             },
             {
-              "rule": 16,
-              "phoneme": "o",
-              "allophone": "i",
+              "law": 16,
+              "from": "o",
+              "to": "i",
               "height": 7,
-              "backness": 3
+              "backness": 3,
+              "changed": 12,
+              "of": 63
             }
           ]
         },

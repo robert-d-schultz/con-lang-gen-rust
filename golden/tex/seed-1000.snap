@@ -607,7 +607,7 @@ This chapter traces the regular sound changes that separate Proto-Tiphati from i
 Proto-Tiphati was spoken about 1600 years before the present. In the four periods of 500 years that separate it from Tīphati, its sounds were reshaped by seven regular sound laws.
 Table~\ref{tab:a-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
 
-\begin{longtblr}[caption={The sound laws from Proto-Tiphati to Tīphati, in relative order}, label={tab:a-chron}]{colspec={rXlr}, width=\linewidth, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+\begin{longtblr}[caption={The sound laws from Proto-Tiphati to Tīphati, in the order they applied}, label={tab:a-chron}]{colspec={rXlr}, width=\linewidth, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 & law & period (BP) & words \\
 1 & Regressive voicing assimilation & 1600–1100 & 12 \\
 2 & Loss of h & 1600–1100 & 9 \\
@@ -619,7 +619,7 @@ Table~\ref{tab:a-chron} lists them in the order in which they applied; dates are
 \end{longtblr}
 
 \subsection{The sound laws}
-Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are reconstructed stages; unstarred forms are those of Tīphati itself. A subscript number on an arrow names the law responsible.
+Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Tīphati itself. A subscript number on an arrow names the law responsible.
 
 {\raggedright
 \begin{enumerate}
@@ -646,19 +646,6 @@ Nine words, for example \rec{\ipa{ˈas.wo}}\,>\textsubscript{5}\hspace{0.2em plu
 Ten words, for example \rec{\ipa{ˈtaː.nyv}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈtaː.nyf} `here'; \rec{\ipa{ˈfomz}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈfoms} `few'; \rec{\ipa{ˈɲoz}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈɲos} `wide'.
 \end{enumerate}
 \par}
-
-\subsection{Relative chronology}
-The order of the laws is not arbitrary. Several of them interact, so that applying them in another order would give other forms, and these interactions are the evidence for their relative chronology.
-
-\begin{itemize}
-\item Law 1 ({}regressive voicing assimilation) fed law 5 ({}debuccalization of s before consonants): it made forms that law 5 then changed, so it is the earlier of the two. Compare \rec{\ipa{ˈaz.ka.ni}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈas.ka.ni}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈah.ka.ni} `breathe'.
-\item Law 1 ({}regressive voicing assimilation) applied before law 6 ({}simplification of three-consonant clusters) could bleed it: had the order been reversed, law 6 would have removed the forms that law 1 changed. Compare \rec{\ipa{ˈinʃ.ʒji.pʰu}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈinʒ.ʒji.pʰu}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈin.ji.pʰy} `thin'.
-\item Law 2 ({}loss of h) fed law 3 ({}lengthening of stressed vowels in open syllables): it made forms that law 3 then changed, so it is the earlier of the two. Compare \rec{\ipa{ˈfuh.tʰas}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.tʰas}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfuː.tʰas}} `short'.
-\item Law 2 ({}loss of h) bled law 3 ({}lengthening of stressed vowels in open syllables): it removed forms that law 3 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{ˈɸa.ha.ʔa}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈɸa.a.ʔa} `fingernail'.
-\item Law 2 ({}loss of h) bled law 5 ({}debuccalization of s before consonants): it removed forms that law 5 would otherwise have changed, so it is the earlier of the two. Compare \rec{\ipa{ˈis.hi}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈi.si}} `old'.
-\item Law 5 ({}debuccalization of s before consonants) came too late to feed law 2 ({}loss of h): it made forms that law 2 would have changed, had it still applied. Compare \rec{\ipa{ˈas.wo}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈah.wo} `you (pl.)'.
-\item Law 5 ({}debuccalization of s before consonants) applied before law 6 ({}simplification of three-consonant clusters) could bleed it: had the order been reversed, law 6 would have removed the forms that law 5 changed. Compare \rec{\ipa{ˈyn.sjot}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈynh.jot}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈyn.jot} `egg'.
-\end{itemize}
 
 \subsection{Vowel shifts}
 Figure~\ref{fig:a-shifts} shows how the laws moved the vowels of Proto-Tiphati through the vowel space.
