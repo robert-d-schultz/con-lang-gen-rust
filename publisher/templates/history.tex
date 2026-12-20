@@ -6,18 +6,29 @@
 
 \subsection{Overview}
 ((* if variant(key ~ "/hist-intro", 2) == 0 *))
-((( pname ))) was spoken about ((( h.start_bp ))) years before the present. In the ((( h.epochs|words ))) periods of ((( h.epoch_years ))) years that separate it from ((( lname ))), its sounds were reshaped by ((( h.laws|length|words ))) regular sound laws.
+((( pname ))) was spoken about ((( h.start_bp ))) years before the present((* if h.end_bp *)), and ((( lname ))) about ((( h.end_bp )))((* endif *)). In the ((( h.epochs|words ))) periods of ((( h.epoch_years ))) years between them, the sounds of ((( pname ))) were reshaped by ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)).
 ((* else *))
-Some ((( h.start_bp ))) years separate ((( pname ))) from ((( lname ))). Over that time, which we divide into ((( h.epochs|words ))) periods of ((( h.epoch_years ))) years, ((( h.laws|length|words ))) regular sound laws transformed its sounds.
+Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over that time, which we divide into ((( h.epochs|words ))) ((* if h.epochs == 1 *))period((* else *))periods((* endif *)) of ((( h.epoch_years ))) years, ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)) transformed its sounds.
 ((* endif *))
 Table~\ref{tab:((( key )))-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
 
-\begin{longtblr}[caption={The sound laws from ((( pname ))) to ((( lname ))), in the order they applied}, label={tab:((( key )))-chron}]{colspec={rXlr}, width=\linewidth, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-& law & period (BP) & words \\
+((* set head *)) & \textit{law} & \textit{period (BP)} & \textit{words} \\((* endset *))
+\begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
+\caption{The sound laws from ((( pname ))) to ((( lname ))), in the order they applied}\label{tab:((( key )))-chron}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 ((* for law in h.laws *))
 ((( law.number ))) & ((( law.name|capitalize ))) & ((( law.dates ))) & ((( law.count ))) \\
 ((* endfor *))
-\end{longtblr}
+\end{longtable}
 
 ((* if h.inherited *))
 The laws acted on words as they were pronounced, so the allophones of ((( pname ))) were part of what they changed.
@@ -58,10 +69,21 @@ Figure~\ref{fig:((( key )))-shifts} shows how the laws moved the vowels of ((( p
 \subsection{Sample derivations}
 Table~\ref{tab:((( key )))-deriv} follows some of the words that changed most through every law that affected them.
 
-\begin{longtblr}[caption={Sample derivations from ((( pname ))) to ((( lname )))}, label={tab:((( key )))-deriv}]{colspec={Q[l,wd=0.22\linewidth]X[l]}, width=\linewidth, cells={valign=h}, cell{2-Z}{2}={cmd=\raggedright}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-gloss & derivation \\
+((* set head *))\textit{gloss} & \textit{derivation} \\((* endset *))
+\begin{longtable}{@{}L{0.22\linewidth}L{0.74\linewidth}@{}}
+\caption{Sample derivations from ((( pname ))) to ((( lname )))}\label{tab:((( key )))-deriv}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 ((* for d in h.derivations *))
 `((( d.gloss )))' & ((( steps(d) ))) \\
 ((* endfor *))
-\end{longtblr}
+\end{longtable}
 ((* endif *))

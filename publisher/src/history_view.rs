@@ -4,8 +4,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::history::{History, Split, SplitOutcome, VowelShift};
+use conlang_engine::history::{History, Split, SplitOutcome, Successor, VowelShift};
 use conlang_engine::lexicon::LexemeId;
+use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::{Complexity, StressRule};
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
@@ -82,10 +83,44 @@ pub struct AffixChange {
     pub after: String,
 }
 
+/// A core-vocabulary word that was replaced on a branch.
+#[derive(Debug, Serialize)]
+pub struct Replacement {
+    pub gloss: String,
+    /// The parent's word and the daughter's, phonemic.
+    pub before: String,
+    pub after: String,
+    /// For a word extended from a related concept, that concept's gloss;
+    /// `None` for a new word.
+    pub extended_from: Option<String>,
+    /// The start of the epoch it happened in, in years before the present.
+    pub date_bp: u32,
+    pub epoch_end_bp: u32,
+}
+
+/// What became of a parent's vocabulary on a branch.
+#[derive(Debug, Serialize)]
+pub struct VocabularyView {
+    /// Concepts whose word was replaced, counting every replacement.
+    pub changes: usize,
+    pub new_words: usize,
+    pub extensions: usize,
+    /// The parent's words that the daughter no longer has.
+    pub lost: usize,
+    /// Swadesh concepts the daughter expresses with the parent's word, out
+    /// of those the parent has a word for.
+    pub core_kept: usize,
+    pub core_of: usize,
+    /// The core concepts whose word changed, in the parent's lexicon order.
+    pub core: Vec<Replacement>,
+}
+
 #[derive(Debug, Serialize)]
 pub struct HistoryView {
     pub start_bp: u32,
     pub end_bp: u32,
+    /// The years between the parent and the daughter.
+    pub span_years: u32,
     pub epoch_years: u32,
     pub epochs: u32,
     pub laws: Vec<LawView>,
@@ -211,7 +246,7 @@ pub fn build(
                     .take(LAW_EXAMPLES)
                     .map(|a| derive(a.lexeme, &[k]))
                     .collect(),
-                split: c.split.as_ref().map(|s| split_view(s, changes)),
+                split: c.split.as_ref().map(|s| split_view(s, history)),
             }
         })
         .collect();
@@ -311,6 +346,7 @@ pub fn build(
     HistoryView {
         start_bp: history.start_bp,
         end_bp: history.end_bp,
+        span_years: history.start_bp.saturating_sub(history.end_bp),
         epoch_years,
         epochs: history
             .start_bp
@@ -326,7 +362,7 @@ pub fn build(
             .iter()
             .map(|i| InheritedView {
                 name: i.name.clone(),
-                split: split_view(&i.split, changes),
+                split: split_view(&i.split, history),
             })
             .collect(),
         phonemes_lost: in_order(parent, &|s| !after.contains(s)),
@@ -350,7 +386,7 @@ pub fn etyma(parent: &Language) -> BTreeMap<u32, Word> {
         .collect()
 }
 
-fn split_view(s: &Split, changes: &[conlang_engine::history::SoundChange]) -> SplitView {
+fn split_view(s: &Split, history: &History) -> SplitView {
     let (status, after) = match s.outcome {
         SplitOutcome::Allophonic => ("allophonic", None),
         SplitOutcome::Phonemic { after } => ("phonemic", after),
@@ -359,10 +395,106 @@ fn split_view(s: &Split, changes: &[conlang_engine::history::SoundChange]) -> Sp
     SplitView {
         status: status.to_owned(),
         to: s.sounds.iter().map(|p| p.to.to_string()).collect(),
-        from: s.sounds.iter().map(|p| p.from.to_string()).collect(),
+        // A sound still allophonic may come from a sound that is itself an
+        // allophone ([yː] of [y] of /u/): name the phoneme behind it.
+        from: s
+            .sounds
+            .iter()
+            .map(|p| {
+                if s.outcome == SplitOutcome::Allophonic {
+                    history
+                        .phonemic(&[p.from])
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect()
+                } else {
+                    p.from.to_string()
+                }
+            })
+            .collect(),
         after,
         after_name: after
-            .and_then(|n| changes.get(n.wrapping_sub(1)))
+            .and_then(|n| history.sound_changes.get(n.wrapping_sub(1)))
             .map(|c| c.name.clone()),
+    }
+}
+
+/// The lexeme a language uses for a concept.
+fn word_for<'a>(lang: &'a Language, c: &ConceptId) -> Option<&'a conlang_engine::lexicon::Lexeme> {
+    lang.lexicon.lexemes.iter().find(|l| l.concepts.contains(c))
+}
+
+/// What became of the parent's vocabulary on the branch to `daughter`.
+#[must_use]
+pub fn vocabulary(
+    record: &FamilyRecord,
+    parent: &Language,
+    daughter: &Language,
+    history: &History,
+) -> VocabularyView {
+    let changes = &history.lexical_changes;
+    let mut core = Vec::new();
+    let mut core_of = 0;
+    let mut core_kept = 0;
+    for l in &parent.lexicon.lexemes {
+        for c in &l.concepts {
+            if !record.concepts.get(c).is_some_and(|i| i.swadesh) {
+                continue;
+            }
+            core_of += 1;
+            let Some(now) = word_for(daughter, c) else {
+                continue;
+            };
+            if now.id == l.id {
+                core_kept += 1;
+                continue;
+            }
+            let Some(last) = changes.iter().rev().find(|x| x.concept == *c) else {
+                continue;
+            };
+            core.push(Replacement {
+                gloss: record
+                    .concepts
+                    .get(c)
+                    .map(|i| i.gloss.clone())
+                    .unwrap_or_default(),
+                before: l.form.to_string(),
+                after: now.form.to_string(),
+                extended_from: match &last.successor {
+                    Successor::Extension { from } => Some(
+                        record
+                            .concepts
+                            .get(from)
+                            .map_or_else(|| from.0.clone(), |i| i.gloss.clone()),
+                    ),
+                    Successor::NewWord { .. } => None,
+                },
+                date_bp: last.date_bp,
+                epoch_end_bp: last
+                    .date_bp
+                    .saturating_sub(history.epoch_years)
+                    .max(history.end_bp),
+            });
+        }
+    }
+    VocabularyView {
+        changes: changes.len(),
+        new_words: changes
+            .iter()
+            .filter(|c| matches!(c.successor, Successor::NewWord { .. }))
+            .count(),
+        extensions: changes
+            .iter()
+            .filter(|c| matches!(c.successor, Successor::Extension { .. }))
+            .count(),
+        lost: parent
+            .lexicon
+            .lexemes
+            .iter()
+            .filter(|l| daughter.lexicon.get(l.id).is_none())
+            .count(),
+        core_kept,
+        core_of,
+        core,
     }
 }

@@ -22,6 +22,10 @@ const TEMPLATES: &[(&str, &str)] = &[
     ("macros.tex", include_str!("../templates/macros.tex")),
     ("language.tex", include_str!("../templates/language.tex")),
     ("history.tex", include_str!("../templates/history.tex")),
+    (
+        "comparative.tex",
+        include_str!("../templates/comparative.tex"),
+    ),
 ];
 
 fn formatter(out: &mut Output, state: &mut State, value: &Value) -> Result<(), Error> {
@@ -90,6 +94,9 @@ pub fn environment(seed: Seed) -> Result<Environment<'static>, Error> {
     env.set_formatter(formatter);
     env.add_filter("tex", |s: String| Value::from_safe_string(tex::escape(&s)));
     env.add_filter("words", number_words);
+    env.add_filter("syllables", |s: String| {
+        Value::from_safe_string(syllable_breaks(&tex::escape(&s)))
+    });
     env.add_function(
         "variant",
         move |key: String, n: usize| -> Result<usize, Error> {
@@ -113,4 +120,22 @@ pub fn pamphlet(view: &View) -> Result<String, Error> {
     let env = environment(Seed(view.seed))?;
     env.get_template("pamphlet.tex")?
         .render(minijinja::context! { v => Value::from(minijinja::value::Serde(view)) })
+}
+
+/// Lets a transcription break after each syllable boundary, so a long
+/// form wraps inside a narrow table column instead of running into the
+/// next.
+fn syllable_breaks(tex: &str) -> String {
+    tex.replace('.', ".\\allowbreak{}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn syllable_boundaries_may_break() {
+        assert_eq!(syllable_breaks("ka.ˈta"), "ka.\\allowbreak{}ˈta");
+        assert_eq!(syllable_breaks("ta"), "ta");
+    }
 }

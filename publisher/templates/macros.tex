@@ -85,3 +85,45 @@
 ((* macro fate(s, lname) *))((* set one = s.to|length == 1 *))((* if s.status == "allophonic" *))In ((( lname ))), ((( phones(s.to) ))) ((* if one *))is still an allophone((* else *))are still allophones((* endif *)) of ((( phonemes(s.from) ))): ((* if one *))it is((* else *))they are((* endif *)) predictable from ((* if one *))its((* else *))their((* endif *)) surroundings.((* elif s.status == "phonemic" *))((( phones(s.to) ))) ((* if one *))was((* else *))were((* endif *)) at first ((* if one *))an allophone((* else *))allophones((* endif *)) of ((( phonemes(s.from) )));((* if s.after *)) law ((( s.after ))) ({}((( s.after_name )))) made ((* if one *))it((* else *))them((* endif *)) unpredictable,((* else *)) later changes made ((* if one *))it((* else *))them((* endif *)) unpredictable,((* endif *)) and ((* if one *))it is a phoneme((* else *))they are phonemes((* endif *)) of ((( lname ))).((* else *))((( phones(s.to) ))) did not last: ((* if s.after *))law ((( s.after ))) ({}((( s.after_name ))))((* else *))a later change((* endif *)) changed ((* if one *))it((* else *))them((* endif *)) again.((* endif *))((* endmacro *))
 
 ((* macro ipalist(list) *))((* for x in list *))\ipa{((( x )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+
+((= A list of names, as "A, B and C". =))
+((* macro names(list) *))((* for x in list *))((( x )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+
+((= The family tree as a circle: the proto-language at the centre, the
+   present on the outer circle, a dashed ring for each millennium. Each
+   language that split is an arc at its date, joining the radial lines to
+   its daughters. Coordinates are polar (angle:radius). =))
+((* macro treefigure(f, label) *))
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+((* for r in f.rings *))
+\draw[gray!45, dashed] (0,0) circle[radius=((( r.radius )))];
+\node[gray, font=\scriptsize, anchor=west, inner sep=1pt, xshift=0.5mm, fill=white] at ((( r.label_at ))) {((( r.years ))) BP};
+((* endfor *))
+\draw[gray!45] (0,0) circle[radius=((( f.outer )))];
+\node[gray, font=\scriptsize, anchor=north, inner sep=1pt] at ((( f.present_label ))) {present};
+((* for a in f.arcs *))
+\draw[thick] ((( a.start ))) arc[start angle=((( a.start_angle ))), end angle=((( a.end_angle ))), radius=((( a.radius )))];
+((* endfor *))
+((* for s in f.spokes *))
+\draw[thick] ((( s.from ))) -- ((( s.to )));
+((* endfor *))
+((* for p in f.points *))
+((* if p.status == "proto" *))
+\node[draw, fill=white, rounded corners=2pt, inner sep=2pt, font=\small\itshape] at (0,0) {((( p.name )))};
+((* elif p.status == "extinct" *))
+\draw[fill=white] ((( p.at ))) circle[radius=0.7mm];
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small] at ((( p.label_at ))) {((( p.name )))\,†};
+((* elif p.status == "ancestor" *))
+\fill ((( p.at ))) circle[radius=0.7mm];
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\scriptsize\itshape, fill=white, fill opacity=0.8, text opacity=1] at ((( p.label_at ))) {((( p.name )))};
+((* else *))
+\fill ((( p.at ))) circle[radius=0.7mm];
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small] at ((( p.label_at ))) {((( p.name )))};
+((* endif *))
+((* endfor *))
+\end{tikzpicture}
+\caption{((( caller() )))}\label{((( label )))}
+\end{figure}
+((* endmacro *))

@@ -47,6 +47,17 @@
   .drop.over { border-color: var(--accent); }
   pre { background: var(--panel); border: 1px solid var(--line); padding: 0.6rem; overflow: auto; max-height: 70vh; font-size: 0.8rem; }
   details summary { cursor: pointer; }
+  nav .date { color: var(--muted); font-size: 0.8rem; margin-left: 0.3rem; }
+  nav .family { margin-bottom: 0.6rem; }
+  svg.tree { max-width: 44rem; width: 100%; height: auto; display: block; margin: 0.5rem 0 1rem; }
+  svg.tree .ring { fill: none; stroke: var(--line); stroke-dasharray: 3 3; }
+  svg.tree .outer { fill: none; stroke: var(--line); }
+  svg.tree .edge { fill: none; stroke: var(--fg); stroke-width: 1.6; }
+  svg.tree text { fill: var(--fg); font-size: 11px; }
+  svg.tree text.small { fill: var(--muted); font-size: 9px; }
+  svg.tree .node { cursor: pointer; }
+  svg.tree .node:hover text { fill: var(--accent); }
+  td.num { text-align: right; }
 </style>
 </head>
 <body>
@@ -71,7 +82,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 0;
+const SUPPORTED_SCHEMA = 2;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -122,7 +133,7 @@ function load(text, source) {
     alert(`${source}: schema version ${r.schema_version}; this viewer reads version ${SUPPORTED_SCHEMA}. Showing it anyway.`);
   }
   record = r;
-  current = r.root;
+  current = null;
   document.title = `The ${r.family_name} languages`;
   document.getElementById("title").textContent = `The ${r.family_name} languages`;
   document.getElementById("meta").textContent =
@@ -131,22 +142,145 @@ function load(text, source) {
   renderLanguage();
 }
 
+function status(node) {
+  if (node === record.root) return "proto";
+  if ((node.children || []).length) return "ancestor";
+  return node.date_bp > 0 ? "extinct" : "living";
+}
+
+// As the pamphlet prints it: an ancestor of a branch is "Proto-" and its name.
+function displayName(node) {
+  const s = status(node);
+  return s === "proto" || s === "ancestor" ? `Proto-${node.language.name}` : node.language.name;
+}
+
+function dateText(node) {
+  return node.date_bp ? `${node.date_bp} BP` : "present";
+}
+
+function select(node) { current = node; renderTree(); renderLanguage(); }
+
 function renderTree() {
   const nav = document.getElementById("tree");
   nav.replaceChildren();
-  const item = (node, depth) => el("li", {},
-    el("button", { "aria-current": String(node === current), onclick: () => { current = node; renderTree(); renderLanguage(); } },
-      depth === 0 ? `Proto-${record.family_name}` : node.language.name),
-    node.children && node.children.length ? el("ul", {}, node.children.map((c) => item(c, depth + 1))) : null);
-  nav.append(el("ul", {}, item(record.root, 0)));
+  nav.append(el("div", { class: "family" },
+    el("button", { "aria-current": String(current === null), onclick: () => select(null) }, "The family")));
+  const item = (node) => el("li", {},
+    el("button", { "aria-current": String(node === current), onclick: () => select(node) },
+      displayName(node) + (status(node) === "extinct" ? " †" : "")),
+    el("span", { class: "date" }, dateText(node)),
+    node.children && node.children.length ? el("ul", {}, node.children.map(item)) : null);
+  nav.append(el("ul", {}, item(record.root)));
 }
 
-function displayName(node) {
-  return node === record.root ? `Proto-${record.family_name}` : node.language.name;
+// The circular tree: the proto-language at the centre, the present on the
+// outer circle, an arc at each split joining the lines to the daughters.
+function treeSvg() {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = (tag, attrs, ...kids) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    }
+    for (const c of kids) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return e;
+  };
+  const R = 200, age = Math.max(record.root.date_bp, 1);
+  const leaves = nodes(record.root).filter((n) => !(n.children || []).length);
+  const step = 360 / leaves.length;
+  const place = new Map();
+  let next = 0;
+  const visit = (n) => {
+    const r = R * (age - n.date_bp) / age;
+    if (!(n.children || []).length) { place.set(n, { a: 270 + step / 2 + step * next++, r }); return; }
+    n.children.forEach(visit);
+    const first = place.get(n.children[0]).a, last = place.get(n.children[n.children.length - 1]).a;
+    place.set(n, { a: (first + last) / 2, r });
+  };
+  visit(record.root);
+  // SVG's y axis points down: flip the angle so it runs counterclockwise.
+  const xy = (a, r) => [r * Math.cos(-a * Math.PI / 180), r * Math.sin(-a * Math.PI / 180)];
+  const g = svg("svg", { class: "tree", viewBox: `${-R - 120} ${-R - 120} ${2 * R + 240} ${2 * R + 240}` });
+  for (let y = 1000; y < age; y += 1000) {
+    const r = R * (age - y) / age;
+    g.append(svg("circle", { class: "ring", r }), svg("text", { class: "small", x: 3, y: r - 2 }, `${y} BP`));
+  }
+  g.append(svg("circle", { class: "outer", r: R }), svg("text", { class: "small", x: 3, y: R + 12 }, "present"));
+  for (const n of nodes(record.root)) {
+    const p = place.get(n);
+    const kids = n.children || [];
+    if (kids.length && p.r > 0) {
+      const a1 = place.get(kids[0]).a, a2 = place.get(kids[kids.length - 1]).a;
+      const [x1, y1] = xy(a1, p.r), [x2, y2] = xy(a2, p.r);
+      g.append(svg("path", { class: "edge", d: `M${x1},${y1} A${p.r},${p.r} 0 ${a2 - a1 > 180 ? 1 : 0} 0 ${x2},${y2}` }));
+    }
+    for (const c of kids) {
+      const q = place.get(c);
+      const [x1, y1] = xy(q.a, p.r), [x2, y2] = xy(q.a, q.r);
+      g.append(svg("line", { class: "edge", x1, y1, x2, y2 }));
+    }
+  }
+  for (const n of nodes(record.root)) {
+    const p = place.get(n), s = status(n);
+    const [x, y] = xy(p.a, p.r);
+    const node = svg("g", { class: "node", onclick: () => select(n) });
+    if (s === "proto") {
+      node.append(svg("text", { x: 0, y: 4, "text-anchor": "middle", "font-style": "italic", stroke: "var(--bg)", "stroke-width": 4, "paint-order": "stroke" }, displayName(n)));
+    } else {
+      node.append(svg("circle", { cx: x, cy: y, r: 3, fill: s === "extinct" ? "var(--bg)" : "var(--fg)", stroke: "var(--fg)" }));
+      const a = ((p.a % 360) + 360) % 360, left = a > 90 && a < 270;
+      const [lx, ly] = xy(p.a, p.r + 7);
+      const rot = left ? -(a + 180) : -a;
+      node.append(svg("text", {
+        x: lx, y: ly + 3.5, "text-anchor": left ? "end" : "start", transform: `rotate(${rot} ${lx} ${ly})`,
+        "font-style": s === "ancestor" ? "italic" : "normal", "font-size": s === "ancestor" ? 9 : 11,
+        stroke: "var(--bg)", "stroke-width": 3, "paint-order": "stroke",
+      }, displayName(n) + (s === "extinct" ? " †" : "")));
+    }
+    g.append(node);
+  }
+  return g;
+}
+
+function familyPage() {
+  const a = record.analysis;
+  const byId = new Map(nodes(record.root).map((n) => [n.id, n]));
+  const names = a.languages.map((id) => displayName(byId.get(id)));
+  const pct = (n, of) => (of ? String(Math.round(100 * n / of)) : "");
+  const proto = record.root.language;
+  const protoWord = (id) => proto.lexicon.lexemes.find((l) => l.id === id);
+  const cell = (rs) => {
+    const total = rs.reduce((t, r) => t + r.count, 0);
+    return total ? rs.map((r) => `${r.segment === null ? "∅" : r.segment} ×${r.count}`).join(", ") : "—";
+  };
+  return el("div", {},
+    el("p", {}, `${nodes(record.root).length} languages; Proto-${record.family_name} is dated ${record.root.date_bp} BP. Click a language to open it.`),
+    treeSvg(),
+    el("h3", {}, "Shared core vocabulary (%)"),
+    table(["", ...names, `from Proto-${record.family_name}`], a.languages.map((id, i) => [names[i],
+      ...a.languages.map((_, j) => {
+        const s = a.shared.find((x) => x.a === a.languages[j] && x.b === id);
+        return j < i && s ? pct(s.shared, s.of) : "";
+      }),
+      pct(a.retention[i].kept, a.retention[i].of)])),
+    el("h3", {}, "Reflexes of the proto-language's segments"),
+    table(["", ...names], a.correspondences.map((c) => [ipa(`*${c.proto}`), ...c.reflexes.map((r) => ipa(cell(r)))])),
+    el("details", {}, el("summary", {}, `Cognate sets (${a.cognate_sets.length})`),
+      table(["origin", "etymon", "gloss", ...names], a.cognate_sets.map((set) => {
+        const origin = byId.get(set.origin);
+        const etymon = origin.language.lexicon.lexemes.find((l) => l.id === set.lexeme) || protoWord(set.lexeme);
+        return [displayName(origin), etymon ? ipa(`*${etymon.form}`) : "",
+          etymon ? etymon.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ") : "",
+          ...a.languages.map((id) => {
+            const l = byId.get(id).language.lexicon.lexemes.find((x) => x.id === set.lexeme);
+            return l ? ipa(l.form) : "";
+          })];
+      }))));
 }
 
 const TABS = [
   ["phonology", "Phonology"],
+  ["history", "History"],
   ["grammar", "Grammar"],
   ["lexicon", "Lexicon"],
   ["orthography", "Orthography"],
@@ -156,11 +290,16 @@ const TABS = [
 function renderLanguage() {
   const sec = document.getElementById("lang");
   sec.replaceChildren();
+  if (current === null) {
+    sec.append(el("h2", {}, `The ${record.family_name} family`), familyPage());
+    return;
+  }
   const L = current.language;
   sec.append(el("h2", {}, displayName(current)),
+    el("p", { class: "muted" }, `${status(current) === "proto" ? "proto-language" : status(current)}, ${dateText(current)}`),
     el("div", { class: "tabs", role: "tablist" }, TABS.map(([id, name]) =>
       el("button", { role: "tab", "aria-selected": String(tab === id), onclick: () => { tab = id; renderLanguage(); } }, name))));
-  const body = { phonology, grammar, lexicon, orthography, json: rawJson }[tab](L);
+  const body = { phonology, history, grammar, lexicon, orthography, json: rawJson }[tab](L);
   sec.append(body);
 }
 
@@ -206,6 +345,43 @@ function phonology(L) {
             : "",
           el("p", { class: "muted" }, `${lexemes.filter((l) => (L.renderings[l.id] || {}).surface).length} of ${lexemes.length} citation forms differ phonetically from their phonemic form.`))
       : el("p", { class: "muted" }, "No allophonic rules."));
+}
+
+function parentOf(node) {
+  return nodes(record.root).find((n) => (n.children || []).includes(node)) || null;
+}
+
+function history() {
+  const h = current.history;
+  if (!h) return el("p", { class: "muted" }, "The proto-language has no recorded history: it is the root of the tree.");
+  const parent = parentOf(current);
+  const gloss = (lang, id) => {
+    const l = lang.lexicon.lexemes.find((x) => x.id === id);
+    return l ? l.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ") : `#${id}`;
+  };
+  const form = (lang, id) => {
+    const l = lang.lexicon.lexemes.find((x) => x.id === id);
+    return l ? l.form : null;
+  };
+  return el("div", {},
+    el("p", {}, `From ${displayName(parent)} (${h.start_bp} BP) to ${displayName(current)} (${dateText(current)}), in epochs of ${h.epoch_years} years.`),
+    el("h3", {}, `Sound laws (${h.sound_changes.length})`),
+    table(["#", "law", "rules", "epoch (BP)", "words", "split"], h.sound_changes.map((c, i) => [
+      String(i + 1), c.name, el("span", {}, c.rules.flatMap((r, j) => [j ? el("br") : "", ipa(r)])), String(c.date_bp),
+      el("details", {}, el("summary", {}, String(c.affected.length)),
+        el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(parent.language, x.lexeme) || gloss(current.language, x.lexeme)}’`))))),
+      c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}` : "",
+    ])),
+    el("h3", {}, `Replaced words (${(h.lexical_changes || []).length})`),
+    (h.lexical_changes || []).length
+      ? table(["epoch (BP)", "concept", "old word", "new word", "how"], h.lexical_changes.map((c) => {
+          const nw = c.successor.kind === "new_word";
+          return [String(c.date_bp), (record.concepts[c.concept] || { gloss: c.concept }).gloss,
+            ipa(form(parent.language, c.old) || "(a new word of this branch)"),
+            ipa(form(current.language, c.new) || (nw ? `${c.successor.source} (later lost)` : "")),
+            nw ? "new word" : `extended from ‘${(record.concepts[c.successor.from] || { gloss: c.successor.from }).gloss}’`];
+        }))
+      : el("p", { class: "muted" }, "None."));
 }
 
 function grammar(L) {

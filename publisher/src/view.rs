@@ -6,13 +6,16 @@ use std::collections::BTreeMap;
 
 use conlang_engine::grammar::catalogue::{Category, Host};
 use conlang_engine::grammar::{Cell, Expression, Paradigm, Placement};
+use conlang_engine::lexicon::Origin;
 use conlang_engine::phonology::catalogue::{CodaClass, Complexity, StressRule, ToneSystem};
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
 use conlang_engine::phonology::word::Word;
-use conlang_engine::record::{FamilyRecord, Language};
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use serde::Serialize;
 
-use crate::history_view::{self, HistoryView};
+use crate::comparative::{self, ComparativeView};
+use crate::history_view::{self, HistoryView, VocabularyView};
+use crate::tree_view::{self, TreeFigure};
 use crate::vowel_chart::VowelCharts;
 
 /// One row of a chart: a label and its cells.
@@ -60,6 +63,10 @@ pub struct LexEntry {
     pub surface: Option<String>,
     /// The parent language's form of the word, for a daughter.
     pub etymon: Option<String>,
+    /// The parent's meaning of the word, where it differs.
+    pub etymon_gloss: Option<String>,
+    /// Whether the word entered the language on the branch from its parent.
+    pub new_word: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -92,8 +99,15 @@ pub struct CategoryView {
 #[derive(Debug, Serialize)]
 pub struct LanguageView {
     pub name: String,
-    /// Whether this is the proto-language, described as reconstructed.
-    pub proto: bool,
+    /// Whether this is the proto-language at the root of the tree.
+    pub root: bool,
+    /// Whether the language is reconstructed (the proto-language or an
+    /// ancestor of a branch), so described in the hedged terms of
+    /// reconstruction.
+    pub reconstructed: bool,
+    /// Whether the language is spoken today, so could be recorded and
+    /// measured.
+    pub recorded: bool,
     pub consonants: Table,
     pub vowels: Table,
     /// The vowel charts: means, regions and allophones.
@@ -123,16 +137,62 @@ pub struct LanguageView {
     pub syntax: BTreeMap<String, String>,
     pub fields: Vec<Field>,
     pub lexeme_count: usize,
+    /// How many of its words entered it after its parent.
+    pub new_words: usize,
     pub colour_stage: String,
 }
 
-/// A daughter language: its sketch, and the history that made it.
+/// A language below the proto-language: its sketch, the history that made
+/// it, and its place in the tree.
 #[derive(Debug, Serialize)]
-pub struct DaughterView {
+pub struct NodeView {
     /// The node id, used in labels.
     pub key: String,
+    /// The name as printed: "Proto-" and the language's own name for an
+    /// ancestor.
+    pub name: String,
+    /// `ancestor`, `living` or `extinct`.
+    pub status: String,
+    pub date_bp: u32,
+    pub parent: String,
+    pub parent_key: String,
+    /// The daughters' printed names, for an ancestor.
+    pub daughters: Vec<String>,
     pub language: LanguageView,
     pub history: HistoryView,
+    pub vocabulary: VocabularyView,
+}
+
+/// A split, for the introduction's account of the family.
+#[derive(Debug, Serialize)]
+pub struct SplitView {
+    pub name: String,
+    pub key: String,
+    pub date_bp: u32,
+    pub daughters: Vec<String>,
+}
+
+/// A row of the introduction's table of languages.
+#[derive(Debug, Serialize)]
+pub struct LanguageRow {
+    pub name: String,
+    pub key: String,
+    pub status: String,
+    pub date_bp: u32,
+    pub parent: String,
+    /// Depth below the proto-language, for indenting.
+    pub depth: usize,
+}
+
+#[derive(Debug, Serialize)]
+pub struct IntroView {
+    pub proto_date: u32,
+    pub living: Vec<String>,
+    pub extinct: Vec<String>,
+    pub ancestors: usize,
+    pub splits: Vec<SplitView>,
+    pub languages: Vec<LanguageRow>,
+    pub figure: TreeFigure,
 }
 
 #[derive(Debug, Serialize)]
@@ -142,8 +202,11 @@ pub struct View {
     pub engine_version: String,
     pub data_fingerprint: String,
     pub abbreviations: Vec<(String, String)>,
+    pub intro: IntroView,
     pub proto: LanguageView,
-    pub daughters: Vec<DaughterView>,
+    /// Every language below the proto-language, parent before children.
+    pub nodes: Vec<NodeView>,
+    pub comparative: ComparativeView,
 }
 
 /// How many words with allophonic changes the allophony table shows.
@@ -392,13 +455,71 @@ const fn host_name(host: Host) -> &'static str {
     }
 }
 
-/// The view of one language; `etyma` holds its parent's forms by lexeme
-/// id, and is `None` for the proto-language.
+/// What kind of language a node is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Status {
+    Proto,
+    Ancestor,
+    Living,
+    Extinct,
+}
+
+impl Status {
+    #[must_use]
+    pub fn of(node: &LanguageNode) -> Self {
+        if node.history.is_none() {
+            Self::Proto
+        } else if !node.children.is_empty() {
+            Self::Ancestor
+        } else if node.date_bp > 0 {
+            Self::Extinct
+        } else {
+            Self::Living
+        }
+    }
+
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Proto => "proto",
+            Self::Ancestor => "ancestor",
+            Self::Living => "living",
+            Self::Extinct => "extinct",
+        }
+    }
+}
+
+/// A language's name as the pamphlet prints it: an ancestor of a branch,
+/// like the proto-language, is "Proto-" and its own name.
+#[must_use]
+pub fn display_name(node: &LanguageNode) -> String {
+    match Status::of(node) {
+        Status::Proto | Status::Ancestor => format!("Proto-{}", node.language.name),
+        Status::Living | Status::Extinct => node.language.name.clone(),
+    }
+}
+
+/// The glosses of a lexeme's concepts, joined.
+pub fn glosses(
+    record: &FamilyRecord,
+    concepts: &[conlang_engine::lexicon::catalogue::ConceptId],
+) -> String {
+    concepts
+        .iter()
+        .filter_map(|c| record.concepts.get(c).map(|i| i.gloss.clone()))
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+/// The view of one language; `parent` is `None` for the proto-language.
 fn language_view(
     record: &FamilyRecord,
     lang: &Language,
-    etyma: Option<&BTreeMap<u32, Word>>,
+    parent: Option<&Language>,
+    status: Status,
 ) -> LanguageView {
+    let etyma: Option<BTreeMap<u32, Word>> = parent.map(history_view::etyma);
+    let etyma = etyma.as_ref();
     let ph = &lang.phonology;
     let pt = &ph.phonotactics;
     let syn = &lang.grammar.syntax;
@@ -581,12 +702,17 @@ fn language_view(
                 surface: s.clone(),
             });
         }
+        let parent_word = parent.and_then(|p| p.lexicon.get(l.id));
         let entry = LexEntry {
-            gloss,
             spelling: rendering.map(|r| r.spelling.clone()).unwrap_or_default(),
             phonemic: l.form.to_string(),
             surface,
             etymon: etyma.and_then(|e| e.get(&l.id.0)).map(ToString::to_string),
+            etymon_gloss: parent_word
+                .filter(|p| p.concepts != l.concepts)
+                .map(|p| glosses(record, &p.concepts)),
+            new_word: l.origin == Origin::NewWord,
+            gloss,
         };
         match fields.iter_mut().find(|f| f.name == first.field) {
             Some(f) => f.entries.push(entry),
@@ -599,7 +725,9 @@ fn language_view(
 
     LanguageView {
         name: lang.name.clone(),
-        proto: etyma.is_none(),
+        root: status == Status::Proto,
+        reconstructed: matches!(status, Status::Proto | Status::Ancestor),
+        recorded: status == Status::Living,
         consonants: consonant_chart(lang),
         vowels: vowel_chart(lang),
         vowel_charts: crate::vowel_chart::charts(lang),
@@ -670,13 +798,97 @@ fn language_view(
         syntax,
         fields,
         lexeme_count: lang.lexicon.lexemes.len(),
+        new_words: lang
+            .lexicon
+            .lexemes
+            .iter()
+            .filter(|l| l.origin == Origin::NewWord)
+            .count(),
         colour_stage: lang.lexicon.colour_stage.clone(),
+    }
+}
+
+/// Every node with its parent, parent before children.
+fn walk<'a>(
+    node: &'a LanguageNode,
+    parent: Option<&'a LanguageNode>,
+    depth: usize,
+    out: &mut Vec<(&'a LanguageNode, Option<&'a LanguageNode>, usize)>,
+) {
+    out.push((node, parent, depth));
+    for c in &node.children {
+        walk(c, Some(node), depth + 1, out);
     }
 }
 
 /// Builds the view of a record.
 #[must_use]
 pub fn build(record: &FamilyRecord) -> View {
+    let mut all = Vec::new();
+    walk(&record.root, None, 0, &mut all);
+    let names = |n: &[LanguageNode]| n.iter().map(display_name).collect::<Vec<_>>();
+
+    let nodes = all
+        .iter()
+        .filter_map(|&(node, parent, _)| {
+            let parent = parent?;
+            let history = node.history.as_ref()?;
+            let status = Status::of(node);
+            Some(NodeView {
+                key: node.id.clone(),
+                name: display_name(node),
+                status: status.label().to_owned(),
+                date_bp: node.date_bp,
+                parent: display_name(parent),
+                parent_key: parent.id.clone(),
+                daughters: names(&node.children),
+                language: language_view(record, &node.language, Some(&parent.language), status),
+                history: history_view::build(record, &parent.language, &node.language, history),
+                vocabulary: history_view::vocabulary(
+                    record,
+                    &parent.language,
+                    &node.language,
+                    history,
+                ),
+            })
+        })
+        .collect();
+
+    let leaves = |s: Status| -> Vec<String> {
+        all.iter()
+            .filter(|(n, _, _)| Status::of(n) == s)
+            .map(|(n, _, _)| display_name(n))
+            .collect()
+    };
+    let intro = IntroView {
+        proto_date: record.root.date_bp,
+        living: leaves(Status::Living),
+        extinct: leaves(Status::Extinct),
+        ancestors: leaves(Status::Ancestor).len(),
+        splits: all
+            .iter()
+            .filter(|(n, _, _)| !n.children.is_empty())
+            .map(|(n, _, _)| SplitView {
+                name: display_name(n),
+                key: n.id.clone(),
+                date_bp: n.date_bp,
+                daughters: names(&n.children),
+            })
+            .collect(),
+        languages: all
+            .iter()
+            .map(|&(n, parent, depth)| LanguageRow {
+                name: display_name(n),
+                key: n.id.clone(),
+                status: Status::of(n).label().to_owned(),
+                date_bp: n.date_bp,
+                parent: parent.map(display_name).unwrap_or_default(),
+                depth,
+            })
+            .collect(),
+        figure: tree_view::figure(&record.root, &display_name),
+    };
+
     View {
         family: record.family_name.clone(),
         seed: record.seed.0,
@@ -687,24 +899,9 @@ pub fn build(record: &FamilyRecord) -> View {
             .iter()
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
-        proto: language_view(record, &record.root.language, None),
-        daughters: record
-            .root
-            .children
-            .iter()
-            .filter_map(|node| {
-                let history = node.history.as_ref()?;
-                let parent = &record.root.language;
-                Some(DaughterView {
-                    key: node.id.clone(),
-                    language: language_view(
-                        record,
-                        &node.language,
-                        Some(&history_view::etyma(parent)),
-                    ),
-                    history: history_view::build(record, parent, &node.language, history),
-                })
-            })
-            .collect(),
+        intro,
+        proto: language_view(record, &record.root.language, None, Status::Proto),
+        nodes,
+        comparative: comparative::build(record),
     }
 }

@@ -42,8 +42,13 @@ PDF needs [Tectonic](https://github.com/tectonic-typesetting/tectonic/releases)
 first use) or LuaLaTeX. To
 browse a record, open `viewer/index.html` and drop the record onto it.
 
-At milestone M1 the family is a proto-language only, and the pamphlet is a
-skeleton grammar sketch of it. See the roadmap in the design document.
+At milestone M3 the family is a dated tree of a proto-language, its
+descendants over three or four generations (some extinct), and the sound
+laws and word replacements on every branch. The pamphlet has an
+introduction with a circular family tree, a grammar sketch of every
+language, the historical phonology of every branch, and a comparative
+appendix with cognate sets and sound correspondences. See the roadmap in the
+design document.
 
 ## Licence
 

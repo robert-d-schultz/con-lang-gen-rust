@@ -1,0 +1,122 @@
+((= The comparative appendix: the attested languages side by side. Expects
+   `v` (the view) and `proto` (the proto-language's printed name). =))
+((* set c = v.comparative *))
+((* if c.languages|length >= 2 *))
+\appendix
+\chapter{Comparative tables}\label{ch:comparative}
+((* set n = c.languages|length *))
+These tables set the ((( n|words ))) attested languages of the family side by side((* if true in c.extinct *)), the extinct ones as their texts record them((* endif *)). The ancestors of the branches are reconstructions, and are left out. Forms are phonemic.
+
+\section{Core vocabulary}\label{sec:comp-core}
+((* if variant("comp/core", 2) == 0 *))
+Table~\ref{tab:comp-shared} gives, for each pair of languages, the share of the core vocabulary (the Swadesh list) that they express with cognate words, and for each language the share of the ((( proto ))) words for those concepts that it keeps.
+((* else *))
+How much of the core vocabulary (the Swadesh list) two languages express with cognate words is given, pair by pair, in Table~\ref{tab:comp-shared}, together with the share of the ((( proto ))) core words each language keeps.
+((* endif *))
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{((( n )))}{c}|c}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+((* for l in c.languages *))& ((( l ))) ((* endfor *))& ((( proto ))) \\
+((* for r in c.shared *))
+((( r.label ))) ((* for x in r.cells *))& ((( x ))) ((* endfor *))& ((( c.retention[loop.index0] ))) \\
+((* endfor *))
+\end{tblr}
+\end{adjustbox}
+\caption{Shared core vocabulary, in percent: below the diagonal, between two languages; in the last column, with ((( proto )))}\label{tab:comp-shared}
+\end{table}
+
+\section{Sound correspondences}\label{sec:comp-corr}
+((* if variant("comp/corr", 2) == 0 *))
+Table~\ref{tab:comp-corr} gives the reflexes of each ((( proto ))) phoneme in the words each language inherited, the commonest first.
+((* else *))
+For each phoneme of ((( proto ))), Table~\ref{tab:comp-corr} lists what it became in the inherited words of each language, the commonest outcome first.
+((* endif *))
+Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅} marks loss. A phoneme with several outcomes in one language was usually split by its surroundings; Chapter~\ref{ch:history} gives the laws.
+
+\begin{landscape}
+{\small
+((* set head *))\textit{((( proto )))} ((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
+\begin{longtable}{@{}l*{((( n )))}{L{((( c.widths.reflex|safe )))}}@{}}
+\caption{Reflexes of the ((( proto ))) phonemes}\label{tab:comp-corr}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+((* for r in c.correspondences *))
+\rec{\ipa{((( r.label )))}} ((* for x in r.cells *))& \ipa{((( x )))} ((* endfor *))\\
+((* endfor *))
+\end{longtable}
+\par}
+\end{landscape}
+
+\section{Cognate sets}\label{sec:comp-cognates}
+((* if variant("comp/cognates", 2) == 0 *))
+Table~\ref{tab:comp-cognates} lists the ((( c.cognates|length ))) words of ((( proto ))) that survive in two or more of the languages, with their reflexes; a blank marks a language that replaced the word.
+((* else *))
+The ((( c.cognates|length ))) words of ((( proto ))) that live on in at least two of the languages are listed in Table~\ref{tab:comp-cognates}; where a language replaced the word, its cell is blank.
+((* endif *))
+A word keeps its place in the table even where its meaning has shifted; the gloss is that of ((( proto ))).
+
+\begin{landscape}
+{\footnotesize
+((* set head *))\textit{((( proto )))} & \textit{gloss} ((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
+\begin{longtable}{@{}L{0.12\linewidth}L{0.11\linewidth}*{((( n )))}{L{((( c.widths.cognate|safe )))}}@{}}
+\caption{Cognate sets going back to ((( proto )))}\label{tab:comp-cognates}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+((* for r in c.cognates *))
+\rec{\ipa{((( r.etymon|syllables )))}} & `((( r.gloss )))' ((* for x in r.forms *))& \ipa{((( x|syllables )))} ((* endfor *))\\
+((* endfor *))
+\end{longtable}
+\par}
+\end{landscape}
+((* if c.branches *))
+((* set total = c.branches|map(attribute="rows")|map("length")|sum *))
+
+((* if total == 1 *))
+One word entered an ancestor of a branch and survives in two or more of its daughters. It is given in Table~\ref{tab:comp-branch-((( c.branches[0].key )))}.
+((* else *))
+((( total|words|capitalize ))) words entered an ancestor of a branch and survive in two or more of its daughters. Shared innovations of this kind are the evidence for a branch; ((* if c.branches|length == 1 *))Table~\ref{tab:comp-branch-((( c.branches[0].key )))} gives them((* else *))they are given branch by branch, in Tables~\ref{tab:comp-branch-((( c.branches[0].key )))}--\ref{tab:comp-branch-((( (c.branches|last).key )))}((* endif *)).
+((* endif *))
+((* for b in c.branches *))
+
+((* if b.landscape *))\begin{landscape}((* endif *))
+{\footnotesize\setlength{\tabcolsep}{4pt}
+((* set head *))\textit{form} & \textit{gloss} ((* for l in b.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
+\begin{longtable}{@{}L{0.16\linewidth}L{0.14\linewidth}*{((( b.languages|length )))}{L{((( b.width|safe )))}}@{}}
+\caption{Cognate sets going back to ((( b.ancestor )))}\label{tab:comp-branch-((( b.key )))}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+((* for r in b.rows *))
+\rec{\ipa{((( r.etymon|syllables )))}} & `((( r.gloss )))' ((* for x in r.forms *))& \ipa{((( x|syllables )))} ((* endfor *))\\
+((* endfor *))
+\end{longtable}
+\par}
+((* if b.landscape *))\end{landscape}((* endif *))
+((* endfor *))
+((* endif *))
+((* endif *))

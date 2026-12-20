@@ -13,14 +13,22 @@
   \setmainfont{DejaVu Serif}}
 \usepackage{tabularray}
 \UseTblrLibrary{booktabs}
+% Long tables use longtable, which typesets in one pass: tabularray's long
+% tables measure every row several times, and a family has hundreds.
+\usepackage{longtable}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{float}
 \usepackage{adjustbox}
 \usepackage{tikz}
+\usepackage{pdflscape}
 \usepackage[section]{placeins}
 % Keep floats inside their subsection too, not only their section.
 \makeatletter
 \let\pamph@subsection\subsection
 \renewcommand\subsection{\FloatBarrier\pamph@subsection}
+% Room for three-digit page numbers in the table of contents.
+\renewcommand\@pnumwidth{2em}
 \makeatother
 % Names, IPA strings and syllable templates do not hyphenate; let lines
 % stretch a little rather than overrun the margin.
@@ -52,11 +60,11 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 ((* endif *))
 
 ((* if v.abbreviations *))
-\begin{longtblr}[entry=none, label=none]{colspec={ll}, rowsep=1pt}
+\begin{longtable}{@{}ll@{}}
 ((* for a in v.abbreviations *))
 \gl{((( a[0] )))} & ((( a[1] ))) \\
 ((* endfor *))
-\end{longtblr}
+\end{longtable}
 ((* else *))
 No grammatical abbreviations are needed: the languages described here have no inflectional categories.
 ((* endif *))
@@ -68,47 +76,89 @@ Forms are cited in the International Phonetic Alphabet, between slashes for phon
 Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa{X} and before \ipa{Y}. Classes of sounds are written in square brackets as sets of distinctive features, such as \ipa{[+nasal]}.
 
 \mainmatter
+((* from "macros.tex" import names, phonemes, treefigure *))
+((* set i = v.intro *))
+\chapter{Introduction}\label{ch:intro}
+\section{The family}\label{sec:family}
+((* set attested = i.living|length + i.extinct|length *))
+((* if variant("intro/family", 2) == 0 *))
+The ((( v.family ))) family comprises ((( attested|words ))) known languages, ((* if i.extinct *))((( i.living|length|words ))) of them spoken today and ((( i.extinct|length|words ))) known only from older texts((* elif attested == 2 *))both of them spoken today((* else *))all of them spoken today((* endif *)). They descend from ((( proto ))), spoken about ((( i.proto_date ))) years before the present (BP).
+((* else *))
+((( attested|words|capitalize ))) languages make up the ((( v.family ))) family((* if i.extinct *)): ((( i.living|length|words ))) living and ((( i.extinct|length|words ))) extinct, known from older texts((* elif attested == 2 *)), both of them living((* else *)), all of them living((* endif *)). Their common ancestor is ((( proto ))), spoken about ((( i.proto_date ))) years before the present (BP).
+((* endif *))
+((* for s in i.splits *))
+((* if loop.first *))
+About ((( s.date_bp ))) BP, ((( s.name ))) split into ((( names(s.daughters) ))).
+((* elif variant("intro/split-" ~ s.key, 2) == 0 *))
+((( s.name ))) in turn divided about ((( s.date_bp ))) BP into ((( names(s.daughters) ))).
+((* else *))
+About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) ))).
+((* endif *))
+((* endfor *))
+((* if i.ancestors *))
+Each branch descends from an ancestor of its own, reconstructed like ((( proto ))) and named, like it, with the prefix \emph{Proto-}.
+((* endif *))
+Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists the languages with their dates.
+
+((* call treefigure(i.figure, "fig:tree") *))The ((( v.family ))) family. ((( proto ))) stands at the centre, and time runs outwards to the present, on the outer circle; each dashed ring marks a thousand years. A language that split is drawn as an arc at the date of the split, joining the lines to its daughters.((* if i.extinct *)) Extinct languages (\dag) end at the date of their texts.((* endif *))((* endcall *))
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={llrl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+language & status & date (BP) & descends from \\
+((* for l in i.languages *))
+\hspace{((( l.depth )))em}((( l.name ))) & ((* if l.status == "proto" *))proto-language((* elif l.status == "ancestor" *))ancestor((* else *))((( l.status )))((* endif *)) & ((* if l.date_bp *))((( l.date_bp )))((* else *))present((* endif *)) & ((( l.parent ))) \\
+((* endfor *))
+\end{tblr}
+\caption{The languages of the ((( v.family ))) family, parents before daughters. Dates are those of a language's split into daughters, of the texts it is known from, or the present.}\label{tab:languages}
+\end{table}
+
 \chapter{((( proto )))}\label{ch:proto}
 ((* with l = v.proto, lname = proto, key = "proto" *))
 ((* include "language.tex" *))
 ((* endwith *))
 
-((* if v.daughters *))
+((* if v.nodes *))
 \chapter{Historical phonology}\label{ch:history}
 ((* if variant("history/intro", 2) == 0 *))
-This chapter traces the regular sound changes that separate ((( proto ))) from its descendant((* if v.daughters|length > 1 *))s((* endif *)). The laws are numbered in the order in which they applied.
-((* elif v.daughters|length > 1 *))
-The descendants of ((( proto ))) owe their sound systems to the regular changes described here, numbered in the order in which they applied.
+This chapter traces the regular sound changes that divide the languages of the family, branch by branch: each section takes one language from its immediate ancestor, in the order of the family tree. The laws of each branch are numbered in the order in which they applied.
 ((* else *))
-The descendant of ((( proto ))) owes its sound system to the regular changes described here, numbered in the order in which they applied.
+The sound systems of the ((( v.family ))) languages are the outcome of the regular changes described here, one section for each branch of the family tree, from a language's immediate ancestor to the language itself. Within a section the laws are numbered in the order in which they applied.
 ((* endif *))
 
-((* for d in v.daughters *))
-((* with h = d.history, lname = d.language.name, pname = proto, key = d.key *))
+((* for d in v.nodes *))
+((* with h = d.history, lname = d.name, pname = d.parent, key = d.key *))
 ((* include "history.tex" *))
 ((* endwith *))
 ((* endfor *))
 ((* endif *))
 
-((* from "macros.tex" import phonemes *))
-((* for d in v.daughters *))
+((* for d in v.nodes *))
 ((* set h = d.history *))
-\chapter{((( d.language.name )))}\label{ch:((( d.key )))}
+((* set voc = d.vocabulary *))
+\chapter{((( d.name )))}\label{ch:((( d.key )))}
 \section{Origins}\label{sec:((( d.key )))-origins}
-((( d.language.name ))) is the modern descendant of ((( proto ))). Its sounds are the outcome of the ((( h.laws|length|words ))) sound laws described in Section~\ref{sec:((( d.key )))-history}; its grammar and vocabulary are inherited unchanged in structure, though sound change has reshaped their forms.
+((* if d.status == "ancestor" *))
+((( d.name ))), spoken about ((( d.date_bp ))) BP, is the common ancestor of ((( names(d.daughters) ))). It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
+((* elif d.status == "extinct" *))
+((( d.name ))) is extinct. It is known from texts of about ((( d.date_bp ))) BP and left no descendants. It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
+((* else *))
+((( d.name ))) is a living language, descended from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
+((* endif *))
+Its sounds are the outcome of the ((( h.laws|length|words ))) sound laws described in Section~\ref{sec:((( d.key )))-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms((* if voc.changes *)), and part of its vocabulary has been replaced((* endif *)).
 ((* set lost = "phoneme" if h.phonemes_lost|length == 1 else "phonemes" *))
 ((* if h.phonemes_lost and h.phonemes_gained *))
-In the process the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( proto ))) and gained ((( phonemes(h.phonemes_gained) ))).
+In the process the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
 ((* elif h.phonemes_lost *))
-In the process the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( proto ))), and gained none.
+In the process the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))), and gained none.
 ((* elif h.phonemes_gained *))
-In the process the language kept every phoneme of ((( proto ))) and gained ((( phonemes(h.phonemes_gained) ))).
+In the process the language kept every phoneme of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
 ((* endif *))
 ((* if h.stress_before != h.stress_after *))
-The ((( h.stress_before ))) stress of ((( proto ))) has become ((( h.stress_after ))) stress.
+The ((( h.stress_before ))) stress of ((( d.parent ))) has become ((( h.stress_after ))) stress.
 ((* endif *))
 ((* if h.complexity_before != h.complexity_after *))
-Syllable structure, ((( h.complexity_before ))) in ((( proto ))), is now ((( h.complexity_after ))).
+Syllable structure, ((( h.complexity_before ))) in ((( d.parent ))), is now ((( h.complexity_after ))).
 ((* endif *))
 ((* if h.affix_changes *))
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:((( d.key )))-affixes} shows.
@@ -116,19 +166,67 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:((( d
 \begin{table}[htbp]
 \centering\small
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-category & value & ((( proto ))) & ((( d.language.name ))) \\
+category & value & ((( d.parent ))) & ((( d.name ))) \\
 ((* for a in h.affix_changes *))
 ((( a.category ))) & \gl{((( a.value )))} & \ipa{((( a.before )))} & \ipa{((( a.after )))} \\
 ((* endfor *))
 \end{tblr}
-\caption{Inflectional affixes changed by sound law in ((( d.language.name )))}\label{tab:((( d.key )))-affixes}
+\caption{Inflectional affixes changed by sound law in ((( d.name )))}\label{tab:((( d.key )))-affixes}
 \end{table}
 ((* endif *))
 
-((* with l = d.language, lname = d.language.name, key = d.key, pname = proto *))
+\subsection{Vocabulary}\label{sec:((( d.key )))-vocabulary}
+((* if voc.changes *))
+((* if variant(d.key ~ "/vocab", 2) == 0 *))
+In the ((( h.span_years ))) years since ((( d.parent ))), ((( voc.changes ))) of its concepts came to be expressed by other words:
+((* else *))
+Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced ((( voc.changes ))) times:
+((* endif *))
+((* if voc.new_words and voc.extensions *))
+((( voc.new_words ))) times by a new word of unknown origin, and ((( voc.extensions ))) times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+((* elif voc.new_words *))
+each time by a new word of unknown origin.
+((* else *))
+each time by extending the word for a related concept.
+((* endif *))
+((* if voc.lost == 1 *))
+One word of ((( d.parent ))) went out of use altogether.
+((* elif voc.lost *))
+((( voc.lost|words|capitalize ))) words of ((( d.parent ))) went out of use altogether.
+((* endif *))
+Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), ((( d.name ))) still expresses ((( voc.core_kept ))) with the word ((( d.parent ))) used for them((* if voc.core *)); Table~\ref{tab:((( d.key )))-vocab} lists the others((* endif *)).
+((* if voc.core *))
+
+{\small\setlength{\tabcolsep}{4pt}
+((* set head *))\textit{gloss} & \textit{((( d.parent )))} & \textit{((( d.name )))} & \textit{source} & \textit{period (BP)} \\((* endset *))
+\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\caption{Replacements in the core vocabulary from ((( d.parent ))) to ((( d.name )))}\label{tab:((( d.key )))-vocab}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+((* for r in voc.core *))
+`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & \ipa{((( r.after|syllables )))} & ((* if r.extended_from *))`((( r.extended_from )))'((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
+((* endfor *))
+\end{longtable}
+\par}
+((* endif *))
+((* else *))
+The vocabulary of ((( d.parent ))) survives in ((( d.name ))) without replacement.
+((* endif *))
+
+((* with l = d.language, lname = d.name, key = d.key, pname = d.parent *))
 ((* include "language.tex" *))
 ((* endwith *))
 ((* endfor *))
+
+((* include "comparative.tex" *))
 
 \backmatter
 \chapter*{Colophon}

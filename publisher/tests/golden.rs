@@ -97,12 +97,35 @@ fn structure_ok(tex: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// The records of seeds `0..n`, each through its JSON, generated on as
+/// many threads as there are cores.
+fn records(n: u64, cat: &Catalogue) -> Vec<FamilyRecord> {
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get() as u64);
+    let mut out: Vec<(u64, FamilyRecord)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..threads)
+            .map(|t| {
+                scope.spawn(move || {
+                    (t..n)
+                        .step_by(threads as usize)
+                        .map(|seed| (seed, record(seed, cat)))
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|h| h.join().expect("generation does not panic"))
+            .collect()
+    });
+    out.sort_by_key(|(seed, _)| *seed);
+    out.into_iter().map(|(_, r)| r).collect()
+}
+
 #[test]
 fn pamphlets_are_well_formed_and_deterministic() {
     let cat = Catalogue::load_default().expect("data loads");
-    for seed in 0..60 {
-        let r = record(seed, &cat);
-        let tex = conlang_publisher::pamphlet_tex(&r).expect("renders");
+    for (seed, r) in records(60, &cat).iter().enumerate() {
+        let tex = conlang_publisher::pamphlet_tex(r).expect("renders");
         if let Err(e) = structure_ok(&tex) {
             panic!("seed {seed}: {e}");
         }
@@ -112,7 +135,7 @@ fn pamphlets_are_well_formed_and_deterministic() {
         );
         assert_eq!(
             tex,
-            conlang_publisher::pamphlet_tex(&r).expect("renders"),
+            conlang_publisher::pamphlet_tex(r).expect("renders"),
             "seed {seed}"
         );
     }

@@ -1,10 +1,10 @@
 ((= A synchronic sketch of one language. Expects `l` (a language view), `lname`
    (its name as printed) and `key` (a prefix for variant() keys and labels);
-   for a daughter (`l.proto` false) also `pname`, its parent's name. =))
+   below the root (`l.root` false) also `pname`, its parent's name. =))
 ((* from "macros.tex" import chart, grams, ipalist, vowelspace, allophonechart *))
 \section{Phonology}\label{sec:((( key )))-phonology}
 
-((* if l.proto *))
+((* if l.reconstructed *))
 ((* set k = variant(key ~ "/phon-intro", 3) *))
 ((* if k == 0 *))
 ((( lname ))) is reconstructed with ((( l.consonant_count ))) consonant and ((( l.vowel_count|words ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
@@ -28,7 +28,7 @@ These counts treat long and nasal vowels as separate phonemes.
 
 ((* call chart(l.vowels, "tab:" ~ key ~ "-vow") *))Vowel phonemes of ((( lname )))((* endcall *))
 
-((* if l.proto *))
+((* if not l.recorded *))
 ((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The probable qualities of the vowels of ((( lname ))). Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them((* endcall *))
 ((* else *))
 ((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The vowels of ((( lname ))) as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them((* endcall *))
@@ -107,7 +107,7 @@ gloss & phonemic & phonetic \\
 \end{table}
 ((* endif *))
 ((* else *))
-((* if l.proto *))
+((* if l.reconstructed *))
 No allophonic processes are reconstructed: phonemes are realized close to the values their IPA symbols suggest.
 ((* else *))
 No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
@@ -178,12 +178,23 @@ category & host & values & expression \\
 \caption{Grammatical categories of ((( lname )))}\label{tab:((( key )))-cats}
 \end{table}
 
-\begin{longtblr}[caption={Exponents of the grammatical categories of ((( lname ))). Zero exponents are written \ipa{∅}.}, label={tab:((( key )))-exps}]{colspec={llll}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-((* for h in l.exponents.header *))((( h )))((* if not loop.last *)) & ((* endif *))((* endfor *)) \\
+((* set head *))((* for h in l.exponents.header *))\textit{((( h )))}((* if not loop.last *)) & ((* endif *))((* endfor *)) \\((* endset *))
+\begin{longtable}{llll}
+\caption{Exponents of the grammatical categories of ((( lname ))). Zero exponents are written \ipa{∅}.}\label{tab:((( key )))-exps}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 ((* for r in l.exponents.rows *))
 ((( r.label ))) & \gl{((( r.cells[0] )))} & \ipa{((( r.cells[1] )))} & ((( r.cells[2] ))) \\
 ((* endfor *))
-\end{longtblr}
+\end{longtable}
 
 ((* if l.paradigms *))
 \subsection{Paradigms}
@@ -228,8 +239,8 @@ Polar questions are marked by ((( s.polar ))), and content-question words stand 
 The negator stands ((( s.negation ))) the verb.
 
 \section{Lexicon}\label{sec:((( key )))-lexicon}
-((* if not l.proto *))
-The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field, each with the ((( pname ))) form it continues.
+((* if not l.root *))
+The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field, each with the ((( pname ))) form it continues((* if l.new_words *)), or marked \emph{new} if it entered the language after ((( pname )))((* endif *)). Where the ((( pname ))) word meant something else, its meaning there is given too.
 ((* elif variant(key ~ "/lexicon", 2) == 0 *))
 The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) roots, is listed below by semantic field.
 ((* else *))
@@ -239,19 +250,33 @@ Where one root covers several concepts, all are given.((* if l.allophony *)) Pho
 ((* for f in l.fields *))
 
 \subsection*{((( f.name|capitalize )))}
-((* if l.proto *))
-\begin{longtblr}[entry=none, label=none]{colspec={Q[l,wd=0.3\linewidth]Q[l,wd=0.25\linewidth]Q[l]}, rowhead=1, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-gloss & form & pronunciation \\
+((* if l.root *))
+((* set head *))\textit{gloss} & \textit{form} & \textit{pronunciation} \\((* endset *))
+\begin{longtable}{@{}L{0.3\linewidth}L{0.25\linewidth}L{0.35\linewidth}@{}}
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 ((* for e in f.entries *))
-`((( e.gloss )))' & \textit{((( e.spelling )))} & ((* if e.surface *)){\ipa{/((( e.phonemic )))/}\\\ipa{[((( e.surface )))]}}((* else *))\ipa{/((( e.phonemic )))/}((* endif *)) \\
+`((( e.gloss )))' & \textit{((( e.spelling )))} & \ipa{/((( e.phonemic )))/}((* if e.surface *))\newline\ipa{[((( e.surface )))]}((* endif *)) \\
 ((* endfor *))
-\end{longtblr}
+\end{longtable}
 ((* else *))
-\begin{longtblr}[entry=none, label=none]{colspec={X[l]Q[l]Q[l]Q[l]}, width=\linewidth, rowhead=1, cells={font=\small}, row{1}={font=\small\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-gloss & form & pronunciation & from \\
+{\small\setlength{\tabcolsep}{4pt}
+((* set head *))\textit{gloss} & \textit{form} & \textit{pronunciation} & \textit{from} \\((* endset *))
+\begin{longtable}{@{}L{0.16\linewidth}L{0.23\linewidth}L{0.25\linewidth}L{0.26\linewidth}@{}}
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 ((* for e in f.entries *))
-`((( e.gloss )))' & \textit{((( e.spelling )))} & ((* if e.surface *)){\ipa{/((( e.phonemic )))/}\\\ipa{[((( e.surface )))]}}((* else *))\ipa{/((( e.phonemic )))/}((* endif *)) & \rec{\ipa{((( e.etymon )))}} \\
+`((( e.gloss )))' & \textit{((( e.spelling )))} & \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *))\newline\ipa{[((( e.surface|syllables )))]}((* endif *)) & ((* if e.new_word *))\emph{new}((* else *))\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *)) \\
 ((* endfor *))
-\end{longtblr}
+\end{longtable}
+\par}
 ((* endif *))
 ((* endfor *))
