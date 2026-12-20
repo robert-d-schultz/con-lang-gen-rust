@@ -895,7 +895,7 @@ Seven words, for example \rec{\ipa{ˈte.ʔu}}\,>\textsubscript{4}\hspace{0.2em p
 In Proto-Tassi, \ipa{[iː]}, \ipa{[uː]}, \ipa{[eː]}, \ipa{[oː]} and \ipa{[aː]} are still allophones of \ipa{/i/}, \ipa{/u/}, \ipa{/e/}, \ipa{/o/} and \ipa{/a/}: they are predictable from their surroundings.
 \item \textit{Rhotacism} ({}lenition, 2900–2600 BP).\\*
 \ipa{z > r / V \_ V}\\*
-Five words, for example \rec{\ipa{ˈtmaː.zo}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈtmaː.ro} `that'; \rec{\ipa{ˈknuː.ze.ze}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈknuː.re.re} `snow'; \rec{\ipa{ˈkaː.zak}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈkaː.rak} `'.
+Five words, for example \rec{\ipa{ˈtmaː.zo}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈtmaː.ro} `that'; \rec{\ipa{ˈknuː.ze.ze}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈknuː.re.re} `snow'; \rec{\ipa{ˈkaː.zak}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈkaː.rak} `cut'.
 In Proto-Tassi, \ipa{[r]} is still an allophone of \ipa{/z/}: it is predictable from its surroundings.
 \end{enumerate}
 \par}
@@ -1146,11 +1146,11 @@ Figure~\ref{fig:aab-shifts} shows how the laws moved the vowels of Proto-It thro
 \fill ( 550, 184 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 446, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 91, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 91, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 91, 50 );
-\draw[gray!70] ( 547, 52 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 547, 52 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 184 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 547, 52 );
-\draw[gray!70] ( 88, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{i}};
+\draw[gray!70] ( 88, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 176, 177 ) -- node[auto, font=\scriptsize, inner sep=1pt] {4} ( 88, 50 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-It. Arrows lead from a vowel of Proto-It to a quality that a law gave it, and carry the law's number.}\label{fig:aab-shifts}
@@ -1508,7 +1508,7 @@ Six words, for example \rec{\ipa{ˈt͡ʃi.pət͡ʃ}}\,>\textsubscript{14}\hspace
 Thirteen words, for example \rec{\ipa{ˈtoɲ}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtuɲ}} `suck'; \rec{\ipa{ˈto.vən}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{ˈto.vɘn} `think'; \rec{\ipa{ˈeɲ.nəs}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{ˈiɲ.nəs} `sun; day'.
 \item \textit{Tapping of intervocalic alveolar stops} ({}lenition, 900–400 BP).\\*
 \ipa{[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V \_ V}\\*
-Four words, for example \rec{\ipa{ˈfu.dəs}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.ɾəs}} `short'; \rec{\ipa{ˈa.dəβ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\ipa{ˈa.ɾəβ} `tooth'; \rec{\ipa{pji.ˈduvt͡ʃ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{pji.ˈɾuvt͡ʃ}} `'.
+Four words, for example \rec{\ipa{ˈfu.dəs}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.ɾəs}} `short'; \rec{\ipa{ˈa.dəβ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\ipa{ˈa.ɾəβ} `tooth'; \rec{\ipa{pji.ˈduvt͡ʃ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{pji.ˈɾuvt͡ʃ}} `round'.
 In Tibet, \ipa{[ɾ]} is still an allophone of \ipa{/d/}: it is predictable from its surroundings.
 \item \textit{Nasal place assimilation} ({}assimilation, 900–400 BP).\\*
 \ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}\\*
@@ -1535,19 +1535,19 @@ Figure~\ref{fig:b-shifts} shows how the laws moved the vowels of Proto-Tiphati t
 \fill ( 550, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 434, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 391, 238 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 391, 238 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 88, 54 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 541, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 176, 174 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 434, 366 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{i}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 176, 174 ) -- node[auto, font=\scriptsize, inner sep=1pt] {15} ( 85, 50 );
-\draw[gray!70] ( 550, 71 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 550, 71 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {15} ( 550, 71 );
-\draw[gray!70] ( 379, 94 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{ɘ}};
+\draw[gray!70] ( 379, 94 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ɘ}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 434, 366 ) -- node[auto, font=\scriptsize, inner sep=1pt] {15} ( 379, 94 );
-\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 541, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {18} ( 90, 56 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {18} ( 90, 56 );
 \end{tikzpicture}
@@ -3489,9 +3489,9 @@ Figure~\ref{fig:aaa-allo} shows how the rules move vowels, numbered as above.
 \fill ( 544, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 435, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 87, 52 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[y]}};
+\draw[gray!70] ( 87, 52 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[y]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 549, 52 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 87, 52 );
-\draw[gray!70] ( 177, 178 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[ø]}};
+\draw[gray!70] ( 177, 178 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[ø]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 544, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 177, 178 );
 \end{tikzpicture}
 \caption{Vowel allophones in Tsiptsi. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:aaa-allo}

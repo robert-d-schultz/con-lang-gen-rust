@@ -217,9 +217,9 @@ Figure~\ref{fig:proto-allo} shows how the rules move vowels, numbered as above.
 \fill ( 378, 208 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 447, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 163, 156 ) circle[radius=0.6mm] node[anchor=north, inner sep=2pt, text=black] {\ipa{[e]}};
+\draw[gray!70] ( 163, 156 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[e]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 87, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 163, 156 );
-\draw[gray!70] ( 547, 156 ) circle[radius=0.6mm] node[anchor=north, inner sep=2pt, text=black] {\ipa{[o]}};
+\draw[gray!70] ( 547, 156 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{[o]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 548, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 547, 156 );
 \end{tikzpicture}
 \caption{Vowel allophones in Proto-Lyamə. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:proto-allo}
@@ -961,7 +961,7 @@ Figure~\ref{fig:a-shifts} shows how the laws moved the vowels of Proto-Lyamə th
 \fill ( 378, 208 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 447, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 548, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {5} ( 85, 50 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Lyamə. Arrows lead from a vowel of Proto-Lyamə to a quality that a law gave it, and carry the law's number.}\label{fig:a-shifts}
@@ -1040,17 +1040,17 @@ Seventeen words, for example \rec{\ipa{ˈle.kit}}\,>\textsubscript{2}\hspace{0.2
 Eight words, for example \rec{\ipa{ˈkəː.ʃə.jĩ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈkəː.ʃjĩ} `egg'; \rec{\ipa{ˈkaː.la.lip}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkaːl.lip}} `river'; \rec{\ipa{ˈjəː.nə.mĩ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈjəːn.mĩ} `have'.
 \item \textit{Raising of mid vowels before nasals} ({}vowel change, 700–200 BP).\\*
 \ipa{[+syllabic -high -low -long] > [raise] / \_ [+nasal -syllabic]}\\*
-Four words, for example \rec{\ipa{ˈkəm.maɡʎ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈkɘm.maɡʎ} `bone'; \rec{\ipa{ˈruk.ʒə̃.mi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈruk.ʒɘ̃.mi}} `'; \rec{\ipa{ˈaː.rə̃ɲ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈaː.rɘ̃ɲ} `'.
+Four words, for example \rec{\ipa{ˈkəm.maɡʎ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈkɘm.maɡʎ} `bone'; \rec{\ipa{ˈruk.ʒə̃.mi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈruk.ʒɘ̃.mi}} `spear'; \rec{\ipa{ˈaː.rə̃ɲ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈaː.rɘ̃ɲ} `swell'.
 \item \textit{Reduction of unstressed final vowels} ({}vowel change, 700–200 BP).\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ \#}\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ C \#}\\*
 67 words, for example \rec{\ipa{ˈjak.xar}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈjak.xər} `when'; \rec{\ipa{ˈiː.ʎyp}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈiː.ʎəp} `how'; \rec{\ipa{ˈʃiː.jaʃ.kir}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈʃiː.jaʃ.kər} `two'.
 \item \textit{Vocalization of l before consonants} ({}lenition, 200–0 BP).\\*
 \ipa{l > w / V \_ C}\\*
-Four words, for example \rec{\ipa{ˈkaːl.ləp}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈkaːw.ləp} `river'; \rec{\ipa{ˈnaː.rãl.ʔə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈnaː.rãw.ʔə} `'; \rec{\ipa{ˈbʎal.blu.nə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈbʎaw.blu.nə} `'.
+Four words, for example \rec{\ipa{ˈkaːl.ləp}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈkaːw.ləp} `river'; \rec{\ipa{ˈnaː.rãl.ʔə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈnaː.rãw.ʔə} `honey'; \rec{\ipa{ˈbʎal.blu.nə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈbʎaw.blu.nə} `axe'.
 \item \textit{Debuccalization of s before consonants} ({}lenition, 200–0 BP).\\*
 \ipa{s > h / \_ C}\\*
-Four words, for example \rec{\ipa{ˈasr}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈahr} `one'; \rec{\ipa{ˈtusp.βək.ɲə}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈtuhp.βək.ɲə} `'; \rec{\ipa{ˈisn.ɲə}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈihn.ɲə} `'.
+Four words, for example \rec{\ipa{ˈasr}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈahr} `one'; \rec{\ipa{ˈtusp.βək.ɲə}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈtuhp.βək.ɲə} `rub'; \rec{\ipa{ˈisn.ɲə}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈihn.ɲə} `fly'.
 In Kiithably, \ipa{[h]} is still an allophone of \ipa{/s/}: it is predictable from its surroundings.
 \item \textit{Assimilation of stop clusters} ({}assimilation, 200–0 BP).\\*
 \ipa{[-sonorant -continuant -delrel] > [place=@next] / V \_ [-sonorant -continuant -delrel +consonantal]}\\*
@@ -1072,9 +1072,9 @@ Figure~\ref{fig:aa-shifts} shows how the laws moved the vowels of Proto-Qitably 
 \fill ( 398, 196 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 468, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 387, 102 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{ɘ}};
+\draw[gray!70] ( 387, 102 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ɘ}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 398, 196 ) -- node[auto, font=\scriptsize, inner sep=1pt] {5} ( 387, 102 );
-\draw[gray!70] ( 403, 256 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 403, 256 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 90, 56 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 403, 256 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 85, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 403, 256 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 187, 179 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 403, 256 );
@@ -1165,13 +1165,13 @@ Seven words, for example \rec{\ipa{ˈqi.tabʎ}}\,>\textsubscript{4}\hspace{0.2em
 Six words, for example \rec{\ipa{ˈθax.syx}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈθax.ʃyx} `guts'; \rec{\ipa{ˈsi.ryθ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈʃi.ryθ} `correct, right'; \rec{\ipa{ˈsiʎ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈʃiʎ} `daughter'.
 \item \textit{Loss of final stops} ({}loss, 700–200 BP).\\*
 \ipa{[-sonorant -continuant] > Ø / V \_ \#}\\*
-Five words, for example \rec{\ipa{ˈxaʔ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈxa} `not'; \rec{\ipa{ˈʃiʔ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈʃi} `eye'; \rec{\ipa{ˈje.χet}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈje.χe} `'.
+Five words, for example \rec{\ipa{ˈxaʔ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈxa} `not'; \rec{\ipa{ˈʃiʔ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈʃi} `eye'; \rec{\ipa{ˈje.χet}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈje.χe} `build'.
 \item \textit{Final devoicing} ({}fortition, 700–200 BP).\\*
 \ipa{[-sonorant +voice -constricted] > [-voice] / \_ \#}\\*
 Eleven words, for example \rec{\ipa{ˈnaχ.ʎyð}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈnaχ.ʎyθ} `other'; \rec{\ipa{ˈtað}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈtaθ} `big'; \rec{\ipa{ˈqaɣ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈqax} `back'.
 \item \textit{Debuccalization of initial s} ({}lenition, 200–0 BP).\\*
 \ipa{s > h / \# \_ V}\\*
-Six words, for example \rec{\ipa{ˈsəxl}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈhəxl} `red; yellow'; \rec{\ipa{ˈsa}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈha} `at'; \rec{\ipa{ˈse.ʒy}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈhe.ʒy} `'.
+Six words, for example \rec{\ipa{ˈsəxl}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈhəxl} `red; yellow'; \rec{\ipa{ˈsa}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈha} `at'; \rec{\ipa{ˈse.ʒy}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈhe.ʒy} `vomit'.
 In Khiraply, \ipa{[h]} is still an allophone of \ipa{/s/}: it is predictable from its surroundings.
 \end{enumerate}
 \par}
@@ -1284,7 +1284,7 @@ In Al, \ipa{[d͡ʒ]} is still an allophone of \ipa{/j/}: it is predictable from 
 \item \textit{Palatalization of velars before front vowels} ({}palatalization, 200–0 BP).\\*
 \ipa{k > t͡ʃ / \_ [+front +syllabic]}\\*
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
-Five words, for example \rec{\ipa{ˈkiɲ.ʔi}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃiɲ.ʔi} `sew'; \rec{\ipa{ˈkeχ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃeχ} `dust; earth, soil'; \rec{\ipa{ˈʃəʎ.ki}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈʃəʎ.t͡ʃi} `'.
+Five words, for example \rec{\ipa{ˈkiɲ.ʔi}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃiɲ.ʔi} `sew'; \rec{\ipa{ˈkeχ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃeχ} `dust; earth, soil'; \rec{\ipa{ˈʃəʎ.ki}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈʃəʎ.t͡ʃi} `return'.
 In Al, \ipa{[t͡ʃ]} is still an allophone of \ipa{/k/}: it is predictable from its surroundings.
 \end{enumerate}
 \par}
@@ -1303,7 +1303,7 @@ Figure~\ref{fig:ac-shifts} shows how the laws moved the vowels of Proto-Qitably 
 \fill ( 398, 196 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 468, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=north, inner sep=2pt, text=black] {\ipa{i}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 85, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 85, 50 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Qitably. Arrows lead from a vowel of Proto-Qitably to a quality that a law gave it, and carry the law's number.}\label{fig:ac-shifts}
@@ -1499,9 +1499,9 @@ Figure~\ref{fig:ba-shifts} shows how the laws moved the vowels of Proto-Diikkə 
 \fill ( 374, 204 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 445, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 92, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 92, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 545, 54 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 92, 50 );
-\draw[gray!70] ( 548, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 548, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 547, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 548, 50 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Diikkə. Arrows lead from a vowel of Proto-Diikkə to a quality that a law gave it, and carry the law's number.}\label{fig:ba-shifts}
@@ -1609,11 +1609,11 @@ Figure~\ref{fig:bb-shifts} shows how the laws moved the vowels of Proto-Diikkə 
 \fill ( 374, 204 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 445, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 89, 53 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 89, 53 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 545, 54 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 89, 53 );
-\draw[gray!70] ( 182, 186 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ø}};
+\draw[gray!70] ( 182, 186 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{ø}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 547, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 182, 186 );
-\draw[gray!70] ( 383, 93 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{ɘ}};
+\draw[gray!70] ( 383, 93 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ɘ}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 374, 204 ) -- node[auto, font=\scriptsize, inner sep=1pt] {7} ( 383, 93 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Diikkə. Arrows lead from a vowel of Proto-Diikkə to a quality that a law gave it, and carry the law's number.}\label{fig:bb-shifts}
@@ -1703,7 +1703,7 @@ In Gləgapril, \ipa{[t͡s]} and \ipa{[d͡z]} are still allophones of \ipa{/t/} a
 155 words, for example \rec{\ipa{ˈkaʃ.wam.rə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈkaʃ.wamr} `you (sg.)'; \rec{\ipa{ˈdjik.kə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈdjikk} `we'; \rec{\ipa{ˈan.də}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈand} `here'.
 \item \textit{Regressive voicing assimilation} ({}assimilation, 500–0 BP).\\*
 \ipa{[-sonorant] > [voice=@next] / \_ [-sonorant]}\\*
-Six words, for example \rec{\ipa{ˈqraqz}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈqraɢz} `salt'; \rec{\ipa{ˈʔi.lapʁ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈʔi.labʁ} `daughter'; \rec{\ipa{ˈtoq.zəs}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈtoɢ.zəs} `'.
+Six words, for example \rec{\ipa{ˈqraqz}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈqraɢz} `salt'; \rec{\ipa{ˈʔi.lapʁ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈʔi.labʁ} `daughter'; \rec{\ipa{ˈtoq.zəs}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈtoɢ.zəs} `dig'.
 \end{enumerate}
 \par}
 
@@ -1721,7 +1721,7 @@ Figure~\ref{fig:bc-shifts} shows how the laws moved the vowels of Proto-Diikkə 
 \fill ( 374, 204 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 445, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 377, 204 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 377, 204 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 85, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {4} ( 377, 204 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 545, 54 ) -- node[auto, font=\scriptsize, inner sep=1pt] {4} ( 377, 204 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 445, 370 ) -- node[auto, font=\scriptsize, inner sep=1pt] {4} ( 377, 204 );

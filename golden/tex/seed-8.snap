@@ -1080,7 +1080,7 @@ Figure~\ref{fig:aa-shifts} shows how the laws moved the vowels of Proto-Vui thro
 \fill ( 548, 177 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 424, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 373, 198 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 373, 198 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 90, 56 ) -- node[auto, font=\scriptsize, inner sep=1pt] {7} ( 373, 198 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 52 ) -- node[auto, font=\scriptsize, inner sep=1pt] {7} ( 373, 198 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 548, 177 ) -- node[auto, font=\scriptsize, inner sep=1pt] {7} ( 373, 198 );
@@ -1163,7 +1163,7 @@ Nine words, for example \rec{\ipa{ˈsju}}\,>\textsubscript{3}\hspace{0.2em plus 
 Five words, for example \rec{\ipa{ˈpon}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈpun} `one'; \rec{\ipa{ˈʃih.jon}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈʃih.jun} `rope'; \rec{\ipa{to.ˈna}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{tu.ˈna} `village'.
 \item \textit{Final devoicing} ({}fortition, 300–0 BP).\\*
 \ipa{[-sonorant +voice -constricted] > [-voice] / \_ \#}\\*
-Four words, for example \rec{\ipa{ˈpiːv}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈpiːf} `not'; \rec{\ipa{ˈkav}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈkaf} `'; \rec{\ipa{ˈmitzv}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈmitzf} `'.
+Four words, for example \rec{\ipa{ˈpiːv}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈpiːf} `not'; \rec{\ipa{ˈkav}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈkaf} `live'; \rec{\ipa{ˈmitzv}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈmitzf} `husband; man (adult male)'.
 \end{enumerate}
 \par}
 
@@ -1179,7 +1179,7 @@ Figure~\ref{fig:ab-shifts} shows how the laws moved the vowels of Proto-Vui thro
 \fill ( 548, 177 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 424, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 544, 53 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 544, 53 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 548, 177 ) -- node[auto, font=\scriptsize, inner sep=1pt] {5} ( 544, 53 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Vui. Arrows lead from a vowel of Proto-Vui to a quality that a law gave it, and carry the law's number.}\label{fig:ab-shifts}
@@ -1309,7 +1309,7 @@ Figure~\ref{fig:b-shifts} shows how the laws moved the vowels of Proto-Kunim thr
 \fill ( 550, 180 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 433, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 354, 202 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 354, 202 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 89, 55 ) -- node[auto, font=\scriptsize, inner sep=1pt] {12} ( 354, 202 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {12} ( 354, 202 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 180 ) -- node[auto, font=\scriptsize, inner sep=1pt] {12} ( 354, 202 );
@@ -1457,9 +1457,9 @@ Figure~\ref{fig:c-shifts} shows how the laws moved the vowels of Proto-Kunim thr
 \fill ( 550, 180 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 433, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 550, 72 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 550, 72 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 180 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 550, 72 );
-\draw[gray!70] ( 86, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 86, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {12} ( 86, 50 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 180 ) -- node[auto, font=\scriptsize, inner sep=1pt] {12} ( 86, 50 );
 \end{tikzpicture}
@@ -1666,9 +1666,9 @@ Figure~\ref{fig:a-allo} shows how the rules move vowels, numbered as above.
 \fill ( 548, 177 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 424, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 86, 51 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[y]}};
+\draw[gray!70] ( 86, 51 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[y]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 52 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 86, 51 );
-\draw[gray!70] ( 175, 176 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[ø]}};
+\draw[gray!70] ( 175, 176 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[ø]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 548, 177 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 175, 176 );
 \end{tikzpicture}
 \caption{Vowel allophones in Proto-Vui. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:a-allo}

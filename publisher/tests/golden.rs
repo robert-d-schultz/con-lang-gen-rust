@@ -94,6 +94,10 @@ fn structure_ok(tex: &str) -> Result<(), String> {
     if let Some(name) = stack.pop() {
         return Err(format!("\\begin{{{name}}} is never closed"));
     }
+    // Every quoted gloss has a meaning in it.
+    if let Some(pos) = tex.find("`'") {
+        return Err(format!("empty gloss at byte {pos}"));
+    }
     Ok(())
 }
 

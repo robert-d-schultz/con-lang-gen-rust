@@ -958,7 +958,7 @@ Fourteen words, for example \rec{\ipa{ˈlwaʃ}}\,>\textsubscript{6}\hspace{0.2em
 Twelve words, for example \rec{\ipa{ˈɸa.ɣə}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈɸa.ə} `father'; \rec{\ipa{xnu.ˈɣum}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{xnu.ˈum} `tooth'; \rec{\ipa{ˈfi.βəf}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈfi.əf} `come'.
 \item \textit{Loss of intervocalic glottal stop} ({}loss, 300–0 BP).\\*
 \ipa{ʔ > Ø / V \_ V}\\*
-Four words, for example \rec{\ipa{ˈsu.ʔaɱf}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈsu.aɱf} `long'; \rec{\ipa{ˈθa.ʔəs}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈθa.əs} `cut'; \rec{\ipa{la.ˈʔa}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{la.ˈa} `'.
+Four words, for example \rec{\ipa{ˈsu.ʔaɱf}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈsu.aɱf} `long'; \rec{\ipa{ˈθa.ʔəs}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈθa.əs} `cut'; \rec{\ipa{la.ˈʔa}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{la.ˈa} `rotten'.
 \item \textit{Raising of mid vowels before nasals} ({}vowel change, 300–0 BP).\\*
 \ipa{[+syllabic -high -low -long] > [raise] / \_ [+nasal -syllabic]}\\*
 Ten words, for example \rec{\ipa{ʔa.ˈʃru.xnəŋ}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{ʔa.ˈʃru.xnɘŋ} `mother'; \rec{\ipa{ˈtuj.θən}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{ˈtuj.θɘn} `dust'; \rec{\ipa{ˈθa.pəŋ}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{ˈθa.pɘŋ} `run'.
@@ -977,9 +977,9 @@ Figure~\ref{fig:aa-shifts} shows how the laws moved the vowels of Proto-Smil thr
 \fill ( 543, 55 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
 \fill ( 441, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 89, 53 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 89, 53 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 543, 55 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 89, 53 );
-\draw[gray!70] ( 382, 203 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 382, 203 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 91, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {8} ( 382, 203 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 543, 55 ) -- node[auto, font=\scriptsize, inner sep=1pt] {8} ( 382, 203 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 441, 370 ) -- node[auto, font=\scriptsize, inner sep=1pt] {8} ( 382, 203 );
@@ -1097,7 +1097,7 @@ Figure~\ref{fig:ab-shifts} shows how the laws moved the vowels of Proto-Smil thr
 \fill ( 543, 55 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
 \fill ( 441, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 369, 206 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 369, 206 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 91, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {7} ( 369, 206 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 543, 55 ) -- node[auto, font=\scriptsize, inner sep=1pt] {7} ( 369, 206 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 441, 370 ) -- node[auto, font=\scriptsize, inner sep=1pt] {7} ( 369, 206 );
@@ -1217,11 +1217,11 @@ Figure~\ref{fig:b-shifts} shows how the laws moved the vowels of Proto-Yu throug
 \fill ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
 \fill ( 431, 369 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 389, 196 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 389, 196 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 90, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 389, 196 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 389, 196 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 431, 369 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 389, 196 );
-\draw[gray!70] ( 90, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 90, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {8} ( 90, 50 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Yu. Arrows lead from a vowel of Proto-Yu to a quality that a law gave it, and carry the law's number.}\label{fig:b-shifts}
@@ -1303,13 +1303,13 @@ Four words, for example \rec{\ipa{ˈki}}\,>\textsubscript{4}\hspace{0.2em plus 0
 In Ameph, \ipa{[t͡ʃ]} is still an allophone of \ipa{/k/}: it is predictable from its surroundings.
 \item \textit{Palatalization of s before i} ({}palatalization, 800–300 BP).\\*
 \ipa{s > ʃ / \_ [+syllabic +high +front]}\\*
-Five words, for example \rec{\ipa{ˈsir.ŋyn.ʃjij}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈʃir.ŋyn.ʃjij} `'; \rec{\ipa{xsyj.ˈʔiːk}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{xʃyj.ˈʔiːk}} `'; \rec{\ipa{ˈsiːr}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃiːr}} `'.
+Five words, for example \rec{\ipa{ˈsir.ŋyn.ʃjij}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈʃir.ŋyn.ʃjij} `wipe'; \rec{\ipa{xsyj.ˈʔiːk}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{xʃyj.ˈʔiːk}} `snake'; \rec{\ipa{ˈsiːr}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃiːr}} `call'.
 \item \textit{Loss of vowel length} ({}merger, 800–300 BP).\\*
 \ipa{[+syllabic +long] > [-long]}\\*
 109 words, for example \rec{\ipa{ˈlaː}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈla} `I'; \rec{\ipa{ˈlyːŋ.fliː}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlyŋ.fli}} `you (pl.)'; \rec{\ipa{θyː.ˈxryk.ɸər}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{θy.ˈxryk.ɸər} `that'.
 \item \textit{Syncope} ({}loss, 300–0 BP).\\*
 \ipa{[+syllabic -long -stress] > Ø / V C \_ C V}\\*
-Four words, for example \rec{\ipa{i.ɸi.ˈwy.ləx}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{iɸ.ˈwy.ləx} `other'; \rec{\ipa{ˈŋli.xa.ɗat}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈŋlix.ɗat} `'; \rec{\ipa{pni.θi.ˈraθ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{pniθ.ˈraθ} `'.
+Four words, for example \rec{\ipa{i.ɸi.ˈwy.ləx}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{iɸ.ˈwy.ləx} `other'; \rec{\ipa{ˈŋli.xa.ɗat}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈŋlix.ɗat} `guts'; \rec{\ipa{pni.θi.ˈraθ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{pniθ.ˈraθ} `warm'.
 \item \textit{Intervocalic voicing of fricatives} ({}lenition, 300–0 BP).\\*
 \ipa{[-sonorant +continuant +consonantal -voice -spread] > [+voice] / V \_ V}\\*
 25 words, for example \rec{\ipa{ti.ˈmri.sɘm}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ti.ˈmri.zɘm} `long'; \rec{\ipa{ˈɸa.xy}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈɸa.ɣy} `father'; \rec{\ipa{ˈθy.xəɸ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈθy.ɣəɸ} `tail'.
@@ -1387,7 +1387,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 29 words, for example \rec{\ipa{ˈlyŋ.fli}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈly.ŋli} `you (pl.)'; \rec{\ipa{ˈpaŋθ.ʔys}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈpaŋ.ʔys} `where'; \rec{\ipa{ˈʃamʃ.θəj}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃam.θəj}} `many'.
 \item \textit{Palatalization of s before i} ({}palatalization, 1300–800 BP).\\*
 \ipa{s > ʃ / \_ [+syllabic +high +front]}\\*
-Four words, for example \rec{\ipa{ˈpsy.ɾylx}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈpʃy.ɾylx} `sew'; \rec{\ipa{ˈsi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈʃi} `'; \rec{\ipa{si.ˈməw.pi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ʃi.ˈməw.pi} `'.
+Four words, for example \rec{\ipa{ˈpsy.ɾylx}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈpʃy.ɾylx} `sew'; \rec{\ipa{ˈsi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈʃi} `far'; \rec{\ipa{si.ˈməw.pi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ʃi.ˈməw.pi} `turn'.
 \item \textit{Loss of glottalization} ({}merger, 1300–800 BP).\\*
 \ipa{[-sonorant +constricted +consonantal] > [-constricted]}\\*
 Ten words, for example \rec{\ipa{ˈɓam}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈbam} `three'; \rec{\ipa{ˈɗip}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈdip}} `tree'; \rec{\ipa{ɸy.ˈny.ɓəɸ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ɸy.ˈny.bəɸ} `root'.
@@ -2540,7 +2540,7 @@ Figure~\ref{fig:aa-allo} shows how the rules move vowels, numbered as above.
 \fill ( 382, 203 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 460, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 362, 149 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{[ɘ]}};
+\draw[gray!70] ( 362, 149 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[ɘ]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 382, 203 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 362, 149 );
 \end{tikzpicture}
 \caption{Vowel allophones in Thulx. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:aa-allo}
@@ -4225,7 +4225,7 @@ Figure~\ref{fig:b-allo} shows how the rules move vowels, numbered as above.
 \fill ( 389, 196 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 455, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 369, 142 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{[ɘ]}};
+\draw[gray!70] ( 369, 142 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[ɘ]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 389, 196 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 369, 142 );
 \end{tikzpicture}
 \caption{Vowel allophones in Proto-Xiriyiŋ. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:b-allo}
@@ -5064,7 +5064,7 @@ Figure~\ref{fig:ba-allo} shows how the rules move vowels, numbered as above.
 \fill ( 388, 185 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 457, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 368, 131 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{[ɘ]}};
+\draw[gray!70] ( 368, 131 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[ɘ]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 388, 185 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 368, 131 );
 \end{tikzpicture}
 \caption{Vowel allophones in Ameph. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:ba-allo}
@@ -5911,7 +5911,7 @@ Figure~\ref{fig:bb-allo} shows how the rules move vowels, numbered as above.
 \fill ( 389, 187 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
 \fill ( 459, 368 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 370, 133 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{[ɘ]}};
+\draw[gray!70] ( 370, 133 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[ɘ]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 389, 187 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 370, 133 );
 \end{tikzpicture}
 \caption{Vowel allophones in Liʼsa. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:bb-allo}

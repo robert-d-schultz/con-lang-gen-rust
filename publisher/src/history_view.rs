@@ -220,10 +220,23 @@ pub fn build(
                 attested: attested(id, k),
             });
         }
-        Derivation {
-            gloss: gloss_of(record, parent, id),
-            steps,
+        // A word that entered the branch has no gloss in the parent, and
+        // one that was replaced again before the branch ended none in the
+        // daughter either: it is glossed by the concepts it was coined for.
+        let mut gloss = gloss_of(record, parent, id);
+        if gloss.is_empty() {
+            gloss = gloss_of(record, daughter, id);
         }
+        if gloss.is_empty() {
+            gloss = history
+                .lexical_changes
+                .iter()
+                .filter(|c| c.new == id && matches!(c.successor, Successor::NewWord { .. }))
+                .filter_map(|c| record.concepts.get(&c.concept).map(|i| i.gloss.clone()))
+                .collect::<Vec<_>>()
+                .join("; ");
+        }
+        Derivation { gloss, steps }
     };
 
     let epoch_years = history.epoch_years;

@@ -974,7 +974,7 @@ Four words, for example \rec{\ipa{ki˩˥.nil˩}}\,>\textsubscript{1}\hspace{0.2e
 In Proto-Mǐrphǐ, \ipa{[h]} is still an allophone of \ipa{/s/}: it is predictable from its surroundings.
 \item \textit{Deaffrication} ({}lenition, 3700–3200 BP).\\*
 \ipa{[manner=affricate -lateral] > [+continuant]}\\*
-Four words, for example \rec{\ipa{t͡ʃi˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ʃi˩} `fat (n.)'; \rec{\ipa{ta˥.t͡ʃi˧}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ta˥.ʃi˧}} `split'; \rec{\ipa{t͡ʃi˧.ɾiɾ˧}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ʃi˧.ɾiɾ˧} `'.
+Four words, for example \rec{\ipa{t͡ʃi˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ʃi˩} `fat (n.)'; \rec{\ipa{ta˥.t͡ʃi˧}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ta˥.ʃi˧}} `split'; \rec{\ipa{t͡ʃi˧.ɾiɾ˧}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ʃi˧.ɾiɾ˧} `burn'.
 \item \textit{I-umlaut} ({}assimilation, 3200–2700 BP).\\*
 \ipa{[+syllabic +back -low] > [backness=front] / \_ C [+syllabic +high +front]}\\*
 Eight words, for example \rec{\ipa{ih.tu˥.ti˥˩}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ih.ty˥.ti˥˩} `dog'; \rec{\ipa{u˩˥.ŋiŋp˩˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{y˩˥.ŋiŋp˩˥}} `louse'; \rec{\ipa{mu˥˩.miw˩˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{my˥˩.miw˩˥}} `breast'.
@@ -1436,7 +1436,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 20 words, for example \rec{\ipa{t͡siŋ˩˥.xmiŋx˥}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{siŋ˩˥.xmiŋx˥} `how'; \rec{\ipa{θy˥.d͡zi˥˩}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{θy˥.zi˥˩} `dog'; \rec{\ipa{t͡si˥˩.ɸy˥.pa˩˥}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{si˥˩.ɸy˥.pa˩˥} `rope'.
 \item \textit{Loss of intervocalic glottal stop} ({}loss, 1000–500 BP).\\*
 \ipa{ʔ > Ø / V \_ V}\\*
-Four words, for example \rec{\ipa{ʃɸy˧.ʔiʔ˧.ʃyθ˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ʃɸy˧.iʔ˧.ʃyθ˥˩} `worm'; \rec{\ipa{si˧.ʔi˥}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{si˧.i˥} `fire'; \rec{\ipa{ti˩˥.ʔi˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ti˩˥.i˥˩} `'.
+Four words, for example \rec{\ipa{ʃɸy˧.ʔiʔ˧.ʃyθ˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ʃɸy˧.iʔ˧.ʃyθ˥˩} `worm'; \rec{\ipa{si˧.ʔi˥}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{si˧.i˥} `fire'; \rec{\ipa{ti˩˥.ʔi˥˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ti˩˥.i˥˩} `big'.
 \item \textit{Loss of final stops} ({}loss, 500–0 BP).\\*
 \ipa{[-sonorant -continuant] > Ø / V \_ \#}\\*
 Four words, for example \rec{\ipa{θaʔ˩˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{θa˩˥} `here'; \rec{\ipa{ʔaʔ˩}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ʔa˩} `bird'; \rec{\ipa{niʔ˩}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ni˩} `ash'.
@@ -1454,7 +1454,7 @@ Figure~\ref{fig:ba-shifts} shows how the laws moved the vowels of Proto-Syûrph
 \fill ( 549, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
 \fill ( 447, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 89, 55 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 89, 55 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 549, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 89, 55 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Syûrphthá. Arrows lead from a vowel of Proto-Syûrphthá to a quality that a law gave it, and carry the law's number.}\label{fig:ba-shifts}
@@ -1551,7 +1551,7 @@ Figure~\ref{fig:bb-shifts} shows how the laws moved the vowels of Proto-Syûrph
 \fill ( 549, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
 \fill ( 447, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 89, 55 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 89, 55 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 549, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 89, 55 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Syûrphthá. Arrows lead from a vowel of Proto-Syûrphthá to a quality that a law gave it, and carry the law's number.}\label{fig:bb-shifts}
@@ -1664,7 +1664,7 @@ Figure~\ref{fig:bc-shifts} shows how the laws moved the vowels of Proto-Syûrph
 \fill ( 549, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
 \fill ( 447, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 549, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 85, 50 );
 \draw[gray!70] ( 87, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 549, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {4} ( 87, 50 );
@@ -1760,7 +1760,7 @@ Nine words, for example \rec{\ipa{pil˥˩.ɾu˥˩}}\,>\textsubscript{3}\hspace{0
 20 words, for example \rec{\ipa{taʔ˩˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ta˩˥} `here'; \rec{\ipa{su˧.wat˩˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{su˧.wa˩˥}} `one'; \rec{\ipa{ʔaʔ˩}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ʔa˩} `bird'.
 \item \textit{Deaffrication} ({}lenition, 2700–2200 BP).\\*
 \ipa{[manner=affricate -lateral] > [+continuant]}\\*
-Four words, for example \rec{\ipa{t͡ʃi˩˥.nil˩}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ʃi˩˥.nil˩} `child'; \rec{\ipa{t͡ʃi˩}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ʃi˩} `fat (n.)'; \rec{\ipa{t͡ʃit˩.sa˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃit˩.sa˥}} `'.
+Four words, for example \rec{\ipa{t͡ʃi˩˥.nil˩}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ʃi˩˥.nil˩} `child'; \rec{\ipa{t͡ʃi˩}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ʃi˩} `fat (n.)'; \rec{\ipa{t͡ʃit˩.sa˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃit˩.sa˥}} `woman'.
 \item \textit{Simplification of three-consonant clusters} ({}loss, 2200–1700 BP).\\*
 \ipa{C > Ø / C \_ C}\\*
 Eighteen words, for example \rec{\ipa{ʃuɾp˥˩.ta˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃuɾ˥˩.ta˥}} `we'; \rec{\ipa{miɾp˩˥.ɸi˩˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{miɾ˩˥.ɸi˩˥} `man (adult male); husband'; \rec{\ipa{htɾa˩˥.ba˧}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{hɾa˩˥.ba˧}} `animal'.
@@ -2017,7 +2017,7 @@ Figure~\ref{fig:a-allo} shows how the rules move vowels, numbered as above.
 \fill ( 545, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
 \fill ( 433, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[y]}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[y]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 545, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 85, 50 );
 \end{tikzpicture}
 \caption{Vowel allophones in Proto-Mǐrphǐ. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:a-allo}
@@ -2942,7 +2942,7 @@ Figure~\ref{fig:aa-allo} shows how the rules move vowels, numbered as above.
 \fill ( 548, 54 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
 \fill ( 445, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 87, 53 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[y]}};
+\draw[gray!70] ( 87, 53 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[y]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 548, 54 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 87, 53 );
 \end{tikzpicture}
 \caption{Vowel allophones in Syûrtá. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:aa-allo}

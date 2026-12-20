@@ -988,7 +988,7 @@ Figure~\ref{fig:a-shifts} shows how the laws moved the vowels of Proto-Piɛ́npu
 \fill ( 544, 312 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
 \fill ( 452, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 376, 172 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 376, 172 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 87, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 376, 172 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 547, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 376, 172 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 156, 149 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 376, 172 );
@@ -1103,7 +1103,7 @@ Figure~\ref{fig:aa-shifts} shows how the laws moved the vowels of Proto-Pìmù
 \fill ( 550, 305 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
 \fill ( 461, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 87, 53 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 87, 53 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 545, 51 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 87, 53 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Pìmù. Arrows lead from a vowel of Proto-Pìmù to a quality that a law gave it, and carry the law's number.}\label{fig:aa-shifts}
@@ -1200,11 +1200,11 @@ Figure~\ref{fig:ab-shifts} shows how the laws moved the vowels of Proto-Pìmù
 \fill ( 550, 305 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
 \fill ( 461, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 545, 51 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 85, 50 );
-\draw[gray!70] ( 550, 51 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 550, 51 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 160 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 550, 51 );
-\draw[gray!70] ( 550, 178 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{o}};
+\draw[gray!70] ( 550, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{o}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 305 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 550, 178 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Pìmù. Arrows lead from a vowel of Proto-Pìmù to a quality that a law gave it, and carry the law's number.}\label{fig:ab-shifts}
@@ -1316,18 +1316,18 @@ Figure~\ref{fig:ac-shifts} shows how the laws moved the vowels of Proto-Pìmù
 \fill ( 550, 305 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
 \fill ( 461, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 87, 52 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 87, 52 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 545, 51 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 87, 52 );
-\draw[gray!70] ( 182, 186 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ø}};
+\draw[gray!70] ( 182, 186 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{ø}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 160 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 182, 186 );
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{i}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 159, 153 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 85, 50 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 160 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 87, 52 );
-\draw[gray!70] ( 550, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 160 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 550, 50 );
-\draw[gray!70] ( 180, 182 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{e}};
+\draw[gray!70] ( 180, 182 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{e}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 281, 318 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 180, 182 );
-\draw[gray!70] ( 550, 149 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{o}};
+\draw[gray!70] ( 550, 149 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{o}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 305 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 550, 149 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Pìmù. Arrows lead from a vowel of Proto-Pìmù to a quality that a law gave it, and carry the law's number.}\label{fig:ac-shifts}
@@ -1594,7 +1594,7 @@ In Klán, \ipa{[b]}, \ipa{[bʲ]}, \ipa{[d]}, \ipa{[dʲ]} and \ipa{[ɡ]} are sti
 \item \textit{Reduction of unstressed final vowels} ({}vowel change, 400–0 BP).\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ \#}\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ C \#}\\*
-Seven words, for example \rec{\ipa{ˈklen˩.taŋ˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈklen˩.təŋ˩} `rub'; \rec{\ipa{ˈkɛŋ˥.kwan˥.lit͡s˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈkɛŋ˥.kwan˥.lət͡s˩} `run'; \rec{\ipa{ˈtɔm˥.nir˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈtɔm˥.nər˩} `'.
+Seven words, for example \rec{\ipa{ˈklen˩.taŋ˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈklen˩.təŋ˩} `rub'; \rec{\ipa{ˈkɛŋ˥.kwan˥.lit͡s˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈkɛŋ˥.kwan˥.lət͡s˩} `run'; \rec{\ipa{ˈtɔm˥.nir˩}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈtɔm˥.nər˩} `root'.
 \item \textit{Debuccalization of s before consonants} ({}lenition, 400–0 BP).\\*
 \ipa{s > h / \_ C}\\*
 Fourteen words, for example \rec{\ipa{pi˩.ˈsjaː˥}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{pih˩.ˈjaː˥} `many'; \rec{\ipa{sjy˩.ˈɲeːmh˩}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{hjy˩.ˈɲeːmh˩} `egg'; \rec{\ipa{ˈmansj˥}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{ˈmanhj˥} `nose'.
@@ -1616,9 +1616,9 @@ Figure~\ref{fig:bb-shifts} shows how the laws moved the vowels of Proto-Ñɛ̀n 
 \fill ( 543, 309 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
 \fill ( 440, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 56 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 90, 56 );
-\draw[gray!70] ( 395, 177 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 395, 177 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 87, 53 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 395, 177 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 440, 370 ) -- node[auto, font=\scriptsize, inner sep=1pt] {10} ( 395, 177 );
 \end{tikzpicture}
@@ -2803,9 +2803,9 @@ Figure~\ref{fig:aa-allo} shows how the rules move vowels, numbered as above.
 \fill ( 544, 283 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
 \fill ( 467, 364 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 160, 91 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[ø]}};
+\draw[gray!70] ( 160, 91 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[ø]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 549, 92 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 160, 91 );
-\draw[gray!70] ( 251, 282 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[œ]}};
+\draw[gray!70] ( 251, 282 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[œ]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 544, 283 ) -- node[auto, font=\scriptsize, inner sep=1pt] {2} ( 251, 282 );
 \end{tikzpicture}
 \caption{Vowel allophones in Piɛ́mpỳ. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:aa-allo}
@@ -6650,11 +6650,11 @@ Figure~\ref{fig:ba-allo} shows how the rules move vowels, numbered as above.
 \fill ( 548, 310 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ɔ}};
 \fill ( 442, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[y]}};
+\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[y]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 56 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 90, 56 );
-\draw[gray!70] ( 159, 153 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[ø]}};
+\draw[gray!70] ( 159, 153 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[ø]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 548, 154 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 159, 153 );
-\draw[gray!70] ( 270, 309 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{[œ]}};
+\draw[gray!70] ( 270, 309 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[œ]}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 548, 310 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 270, 309 );
 \end{tikzpicture}
 \caption{Vowel allophones in Tɔ́ɔngiùkló. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:ba-allo}

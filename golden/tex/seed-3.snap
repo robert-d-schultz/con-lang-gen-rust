@@ -1001,11 +1001,11 @@ Figure~\ref{fig:a-shifts} shows how the laws moved the vowels of Proto-Tatï thr
 \fill ( 550, 188 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 435, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 85, 50 );
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{i}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 178, 180 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 85, 50 );
-\draw[gray!70] ( 550, 51 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 550, 51 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 188 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 550, 51 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Tatï. Arrows lead from a vowel of Proto-Tatï to a quality that a law gave it, and carry the law's number.}\label{fig:a-shifts}
@@ -1156,7 +1156,7 @@ Seven words, for example \rec{\ipa{po.ˈpy.ly}}\,>\textsubscript{1}\hspace{0.2em
 Six words, for example \rec{\ipa{ˈɨ.ɣe}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɨ.e}} `woman; wife'; \rec{\ipa{ˈbi.ɣa}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈbi.a}} `bone'; \rec{\ipa{ˈpi.ɣo}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpi.o}} `cut'.
 \item \textit{Loss of final stops} ({}loss, 700–200 BP).\\*
 \ipa{[-sonorant -continuant] > Ø / V \_ \#}\\*
-Eleven words, for example \rec{\ipa{o.ˈkun.jɨt}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{o.ˈkun.jɨ} `'; \rec{\ipa{ˈu.ŋamb.ʃɨk}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈu.ŋamb.ʃɨ} `'; \rec{\ipa{ˈbap}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈba} `'.
+Eleven words, for example \rec{\ipa{o.ˈkun.jɨt}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{o.ˈkun.jɨ} `big'; \rec{\ipa{ˈu.ŋamb.ʃɨk}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈu.ŋamb.ʃɨ} `heavy'; \rec{\ipa{ˈbap}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈba} `bird'.
 \item \textit{Elision of vowels in hiatus} ({}loss, 200–0 BP).\\*
 \ipa{V > Ø / \_ V}\\*
 21 words, for example \rec{\ipa{ne.ˈy}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈny} `you (pl.)'; \rec{\ipa{ˈa.e}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{e} `that'; \rec{\ipa{a.ˈa}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈa} `few'.
@@ -1181,9 +1181,9 @@ Figure~\ref{fig:ab-shifts} shows how the laws moved the vowels of Proto-Kanha th
 \fill ( 550, 184 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 446, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 51 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 85, 50 );
-\draw[gray!70] ( 185, 190 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ø}};
+\draw[gray!70] ( 185, 190 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{ø}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 184 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 185, 190 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Kanha. Arrows lead from a vowel of Proto-Kanha to a quality that a law gave it, and carry the law's number.}\label{fig:ab-shifts}
@@ -1321,15 +1321,15 @@ Figure~\ref{fig:b-shifts} shows how the laws moved the vowels of Proto-Tatï thr
 \fill ( 550, 188 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 435, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 85, 50 );
-\draw[gray!70] ( 183, 187 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ø}};
+\draw[gray!70] ( 183, 187 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{ø}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 188 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 183, 187 );
 \draw[gray!70] ( 92, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {12} ( 92, 50 );
 \draw[gray!70] ( 181, 184 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{e}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 188 ) -- node[auto, font=\scriptsize, inner sep=1pt] {12} ( 181, 184 );
-\draw[gray!70] ( 378, 218 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 378, 218 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 85, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {13} ( 378, 218 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 321, 52 ) -- node[auto, font=\scriptsize, inner sep=1pt] {13} ( 378, 218 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {13} ( 378, 218 );
@@ -1443,9 +1443,9 @@ Figure~\ref{fig:c-shifts} shows how the laws moved the vowels of Proto-Tatï thr
 \fill ( 550, 188 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 435, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{i}};
+\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 178, 180 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 90, 56 );
-\draw[gray!70] ( 542, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 542, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 188 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 542, 50 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Tatï. Arrows lead from a vowel of Proto-Tatï to a quality that a law gave it, and carry the law's number.}\label{fig:c-shifts}
@@ -1587,7 +1587,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 \begin{enumerate}
 \item \textit{Spirantization of intervocalic voiceless stops} ({}lenition, 1600–1100 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant] / V \_ V}\\*
-Six words, for example \rec{\ipa{ˈla.koː}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈla.xoː} `'; \rec{\ipa{ˈʃe.ta.pe}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃe.θa.ɸe}} `'; \rec{\ipa{mi.ˈpɨː}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{mi.ˈɸɨː} `'.
+Six words, for example \rec{\ipa{ˈla.koː}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈla.xoː} `husband'; \rec{\ipa{ˈʃe.ta.pe}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃe.θa.ɸe}} `rope'; \rec{\ipa{mi.ˈpɨː}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{mi.ˈɸɨː} `dig'.
 \item \textit{Syncope} ({}loss, 1600–1100 BP).\\*
 \ipa{[+syllabic -long -stress] > Ø / V C \_ C V}\\*
 57 words, for example \rec{\ipa{ˈeː.ðu.ni}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈeːð.ni}} `I'; \rec{\ipa{θi.lɨ.ˈðiː}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{θil.ˈðiː} `you (sg.)'; \rec{\ipa{ˈiː.ɣa.βɨ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈiːɣ.βɨ}} `what'.
@@ -1635,16 +1635,16 @@ Figure~\ref{fig:cb-shifts} shows how the laws moved the vowels of Proto-Jiu thro
 \fill ( 550, 182 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 431, 364 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 86, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{y}};
+\draw[gray!70] ( 86, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 542, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 86, 50 );
-\draw[gray!70] ( 179, 181 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ø}};
+\draw[gray!70] ( 179, 181 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{ø}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 182 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 179, 181 );
 \draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 542, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {8} ( 85, 50 );
 \draw[gray!70] ( 195, 203 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{e}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 182 ) -- node[auto, font=\scriptsize, inner sep=1pt] {8} ( 195, 203 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 542, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 86, 50 );
-\draw[gray!70] ( 549, 50 ) circle[radius=0.6mm] node[anchor=south, inner sep=2pt, text=black] {\ipa{u}};
+\draw[gray!70] ( 549, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 182 ) -- node[auto, font=\scriptsize, inner sep=1pt] {9} ( 549, 50 );
 \end{tikzpicture}
 \caption{How the sound laws moved the vowels of Proto-Jiu. Arrows lead from a vowel of Proto-Jiu to a quality that a law gave it, and carry the law's number.}\label{fig:cb-shifts}
@@ -1719,7 +1719,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 Six words, for example \rec{\ipa{ˈa.e}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈa.ə} `that'; \rec{\ipa{ˈʒiː.u}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʒiː.ə}} `husband; man (adult male)'; \rec{\ipa{ˈθa.ið}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈθa.əð} `wing'.
 \item \textit{Spirantization of intervocalic voiceless stops} ({}lenition, 1100–600 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant] / V \_ V}\\*
-Six words, for example \rec{\ipa{lu.ˈtoð}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{lu.ˈθoð} `'; \rec{\ipa{ko.ˈtɨ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ko.ˈθɨ} `'; \rec{\ipa{tɨ.ˈpox}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{tɨ.ˈɸox} `'.
+Six words, for example \rec{\ipa{lu.ˈtoð}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{lu.ˈθoð} `many'; \rec{\ipa{ko.ˈtɨ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ko.ˈθɨ} `root'; \rec{\ipa{tɨ.ˈpox}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{tɨ.ˈɸox} `fight'.
 \item \textit{Simplification of three-consonant clusters} ({}loss, 600–100 BP).\\*
 \ipa{C > Ø / C \_ C}\\*
 Six words, for example \rec{\ipa{ˈkaːlml}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkaːll}} `thick'; \rec{\ipa{ˈxɨːŋlɾ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈxɨːŋɾ}} `freeze'; \rec{\ipa{ˈŋaːðɾn}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈŋaːðn}} `correct, right'.
@@ -1750,7 +1750,7 @@ Figure~\ref{fig:cc-shifts} shows how the laws moved the vowels of Proto-Jiu thro
 \fill ( 550, 182 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
 \fill ( 431, 364 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
 
-\draw[gray!70] ( 379, 224 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{ə}};
+\draw[gray!70] ( 379, 224 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 90, 56 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 379, 224 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 542, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 379, 224 );
 \draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 184, 186 ) -- node[auto, font=\scriptsize, inner sep=1pt] {3} ( 379, 224 );

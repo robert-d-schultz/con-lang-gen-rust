@@ -111,6 +111,27 @@ fn anchor(height: Height, rounded: bool) -> &'static str {
     }
 }
 
+/// Where an arrow's target symbol sits: on its side of the dot by the
+/// IPA chart's convention, as for the vowels themselves, so that a target
+/// sharing a place with a vowel of the other rounding (/u/ fronted to [y]
+/// at /i/'s place) does not cover it. When the arrow comes in from that
+/// side, along `(dx, dy)`, the symbol moves up or down off the arrow.
+fn target_anchor(height: Height, rounded: bool, dx: i64, dy: i64) -> &'static str {
+    let from_label_side = if rounded { dx < 0 } else { dx > 0 };
+    if !from_label_side || dx.abs() <= dy.abs() {
+        return anchor(height, rounded);
+    }
+    // y runs downwards: dy > 0 means the arrow comes from above. Only a
+    // clearly falling arrow (steeper than about 1 in 3) puts the symbol
+    // below; a level one leaves it above.
+    match (3 * dy > dx.abs(), rounded) {
+        (true, false) => "north east",
+        (true, true) => "north west",
+        (false, false) => "south east",
+        (false, true) => "south west",
+    }
+}
+
 /// Which side of a cell's edge it came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Edge {
@@ -273,14 +294,9 @@ fn layout(space: &[VowelMeasure], moved: &[(VowelAllophone, bool)]) -> VowelChar
             let from = space.iter().find(|m| m.vowel == a.phoneme)?;
             let p = place(from.height, from.backness);
             let q = place(a.height, a.backness);
-            // The label goes on the far side from the arrow's approach.
-            let (dx, dy) = (q.x - p.x, q.y - p.y);
-            let anchor = if dy.abs() >= dx.abs() {
-                if dy >= 0 { "north" } else { "south" }
-            } else if dx > 0 {
-                "west"
-            } else {
-                "east"
+            let anchor = match a.allophone.vowel() {
+                Some(v) => target_anchor(v.height, v.rounded, q.x - p.x, q.y - p.y),
+                None => "west",
             };
             Some(Arrow {
                 line: Line {
@@ -369,5 +385,19 @@ mod tests {
                 assert!(p.x >= front + MARGIN && p.x <= WIDTH - MARGIN, "{p:?}");
             }
         }
+    }
+
+    #[test]
+    fn arrow_targets_keep_the_rounding_side_and_clear_the_arrow() {
+        // /u/ fronted to [y], arriving from the right on the rounded side:
+        // the symbol goes right of the dot, lifted off the arrow, not over
+        // the /i/ that shares its place.
+        assert_eq!(target_anchor(Height::Close, true, -400, 0), "south west");
+        assert_eq!(target_anchor(Height::Close, true, -400, 20), "south west");
+        // Arriving from the other side, or from above, it sits beside its dot.
+        assert_eq!(target_anchor(Height::Close, true, 400, 0), "west");
+        assert_eq!(target_anchor(Height::Close, false, 0, 200), "east");
+        // An unrounded target reached from the left and above goes below.
+        assert_eq!(target_anchor(Height::Mid, false, 300, 150), "north east");
     }
 }
