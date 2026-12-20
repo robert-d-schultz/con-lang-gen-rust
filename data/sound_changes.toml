@@ -24,10 +24,8 @@ min_affected_words = 4
 max_interaction_examples = 3
 
 [timing]
-# Age of the proto-language, in years before the present (rounded to 100).
-proto_age_min = 1500
-proto_age_max = 3500
-# Each epoch draws a few laws.
+# A branch is cut into epochs, and each epoch draws a few laws. The tree's
+# dates are in family.toml.
 epoch_years = 500
 laws_per_epoch_min = 1
 laws_per_epoch_max = 3

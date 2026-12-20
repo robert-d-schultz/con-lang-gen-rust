@@ -11,6 +11,10 @@
         "type": "string"
       }
     },
+    "analysis": {
+      "description": "The comparison of the attested languages: cognates,\ncorrespondences and core-vocabulary retention.",
+      "$ref": "#/$defs/Analysis"
+    },
     "concepts": {
       "description": "Every concept the lexicons mention.",
       "type": "object",
@@ -48,6 +52,7 @@
     "data_fingerprint",
     "family_name",
     "root",
+    "analysis",
     "concepts",
     "abbreviations"
   ],
@@ -96,6 +101,52 @@
       "required": [
         "name",
         "rule"
+      ]
+    },
+    "Analysis": {
+      "description": "The comparison of the attested languages.",
+      "type": "object",
+      "properties": {
+        "cognate_sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CognateSet"
+          }
+        },
+        "correspondences": {
+          "description": "One per segment of the proto-language, in inventory order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Correspondence"
+          }
+        },
+        "languages": {
+          "description": "The attested languages, by node id, in tree order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "retention": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Retention"
+          }
+        },
+        "shared": {
+          "description": "For every pair of attested languages, in tree order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SharedCognates"
+          }
+        }
+      },
+      "required": [
+        "languages",
+        "cognate_sets",
+        "correspondences",
+        "retention",
+        "shared"
       ]
     },
     "BasicOrder": {
@@ -226,6 +277,32 @@
         "obstruents_and_nasals"
       ]
     },
+    "CognateSet": {
+      "description": "Words that share an etymon across the attested languages.",
+      "type": "object",
+      "properties": {
+        "languages": {
+          "description": "The attested languages that have it, in the order of\n[`Analysis::languages`]. Always at least two.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lexeme": {
+          "description": "The lexeme, whose id is the same in every language that has it.",
+          "$ref": "#/$defs/LexemeId"
+        },
+        "origin": {
+          "description": "The node it goes back to: `proto`, or the ancestor in whose branch\nit entered as a new word.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lexeme",
+        "origin",
+        "languages"
+      ]
+    },
     "Complexity": {
       "description": "Syllable complexity class (WALS 12A).",
       "oneOf": [
@@ -272,6 +349,29 @@
         "pos",
         "field",
         "swadesh"
+      ]
+    },
+    "Correspondence": {
+      "description": "What one segment of the proto-language became in each attested\nlanguage.",
+      "type": "object",
+      "properties": {
+        "proto": {
+          "$ref": "#/$defs/Segment"
+        },
+        "reflexes": {
+          "description": "In the order of [`Analysis::languages`]: the segment's reflexes in\nthat language's inherited words, most frequent first. Empty where\nno word with the segment survives.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Reflex"
+            }
+          }
+        }
+      },
+      "required": [
+        "proto",
+        "reflexes"
       ]
     },
     "Exponent": {
@@ -383,6 +483,13 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/Interaction"
+          }
+        },
+        "lexical_changes": {
+          "description": "Concepts whose word was replaced, in the order it happened.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LexicalChange"
           }
         },
         "sound_changes": {
@@ -572,6 +679,12 @@
             "$ref": "#/$defs/LanguageNode"
           }
         },
+        "date_bp": {
+          "description": "When the language was spoken, in years before the present: the date\nof its split into daughters for an ancestor, the date of the texts\nit is known from for an extinct language, 0 for a living one.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
         "history": {
           "description": "How the language came from its parent; `None` for the root.",
           "anyOf": [
@@ -584,7 +697,7 @@
           ]
         },
         "id": {
-          "description": "Stable identifier, such as `proto`.",
+          "description": "Stable identifier: `proto` for the root, and otherwise the path of\nletters from the root, such as `ab` for the second daughter of the\nroot's first daughter.",
           "type": "string"
         },
         "language": {
@@ -593,6 +706,7 @@
       },
       "required": [
         "id",
+        "date_bp",
         "language",
         "children"
       ]
@@ -631,10 +745,49 @@
       ]
     },
     "LexemeId": {
-      "description": "A lexeme's identifier, unique within a language. A daughter's inherited\nlexeme keeps its parent's id, so the id follows one word down the tree.",
+      "description": "A lexeme's identifier, unique within the family. A daughter's inherited\nlexeme keeps its parent's id, so the id follows one word down the tree,\nand lexemes with the same id in two languages are cognate.",
       "type": "integer",
       "format": "uint32",
       "minimum": 0
+    },
+    "LexicalChange": {
+      "description": "One concept's word replaced.",
+      "type": "object",
+      "properties": {
+        "concept": {
+          "$ref": "#/$defs/ConceptId"
+        },
+        "date_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "epoch": {
+          "description": "The epoch it happened in, counted from 1, and that epoch's start in\nyears before the present.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "new": {
+          "description": "The lexeme that expresses it after.",
+          "$ref": "#/$defs/LexemeId"
+        },
+        "old": {
+          "description": "The lexeme that expressed the concept before.",
+          "$ref": "#/$defs/LexemeId"
+        },
+        "successor": {
+          "$ref": "#/$defs/Successor"
+        }
+      },
+      "required": [
+        "concept",
+        "epoch",
+        "date_bp",
+        "old",
+        "new",
+        "successor"
+      ]
     },
     "Lexicon": {
       "description": "A language's lexicon.",
@@ -738,6 +891,19 @@
             "kind": {
               "type": "string",
               "const": "inherited"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "A word of unknown origin that replaced an older one on the branch\nfrom the parent; the branch's lexical changes say when.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "new_word"
             }
           },
           "required": [
@@ -983,6 +1149,40 @@
         "tones"
       ]
     },
+    "Reflex": {
+      "description": "One outcome of a proto-language segment in one language.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "How many inherited words show it.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "examples": {
+          "description": "Some of them, in the proto-language's lexicon order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LexemeId"
+          }
+        },
+        "segment": {
+          "description": "The segment it became; `None` where it was lost.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Segment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "count",
+        "examples"
+      ]
+    },
     "Rendering": {
       "description": "Forms of one lexeme that the publisher needs ready-made.",
       "type": "object",
@@ -1007,6 +1207,31 @@
         "spelling"
       ]
     },
+    "Retention": {
+      "description": "How much of the proto-language's core vocabulary a language keeps.",
+      "type": "object",
+      "properties": {
+        "kept": {
+          "description": "Swadesh concepts still expressed by the proto-language's word for\nthem, out of those the proto-language has a word for.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "language": {
+          "type": "string"
+        },
+        "of": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "language",
+        "kept",
+        "of"
+      ]
+    },
     "Rule": {
       "description": "A rewrite rule in the notation `A > B / X _ Y`; see engine/src/phonology/rule.rs.",
       "type": "string"
@@ -1020,6 +1245,35 @@
     "Segment": {
       "description": "One segment in IPA: base letter(s), then one of ʼ ʰ ʱ, then ʷ or ʲ, then ː (consonants); base, then a combining tilde, then ː (vowels).",
       "type": "string"
+    },
+    "SharedCognates": {
+      "description": "The cognates two attested languages share in their core vocabulary.",
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "of": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "shared": {
+          "description": "Swadesh concepts both express with cognate words, out of those both\nhave a word for.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "shared",
+        "of"
+      ]
     },
     "SoundChange": {
       "description": "One sound law as it applied on a branch.",
@@ -1199,6 +1453,47 @@
           "description": "Not predictable: marked in each word.",
           "type": "string",
           "const": "lexical"
+        }
+      ]
+    },
+    "Successor": {
+      "description": "Where a concept's new word came from.",
+      "oneOf": [
+        {
+          "description": "A word of unknown origin: a new lexeme.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "new_word"
+            },
+            "source": {
+              "description": "Its form at the start of the branch, in the parent's phonology.\nThe branch's laws run on it from there.",
+              "$ref": "#/$defs/Word"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ]
+        },
+        {
+          "description": "The word for a related concept took this one over too, as a word\nfor 'tree' comes to mean 'wood'.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The related concept, whose word the new one is.",
+              "$ref": "#/$defs/ConceptId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "extension"
+            }
+          },
+          "required": [
+            "kind",
+            "from"
+          ]
         }
       ]
     },

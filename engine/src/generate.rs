@@ -4,6 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::data::Catalogue;
 use crate::grammar::{self, Grammar};
+use crate::history::{Alignments, Branch, History};
+use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{self, Lexeme, Lexicon};
 use crate::phonology::inventory::{self, Inventory};
@@ -13,6 +15,7 @@ use crate::phonology::word::Word;
 use crate::phonology::{allophony, orthography, prosody, vowel_space};
 use crate::record::{ConceptInfo, FamilyRecord, Language, LanguageNode, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
+use crate::tree::{self, NamingData, Shape};
 
 /// Every segment that occurs in the language's phonemic forms: lexemes,
 /// affixes and paradigm cells.
@@ -157,13 +160,9 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
         })
         .collect();
 
-    // A people's name for itself very often means "people" or "person".
-    let name = lexicon
-        .for_concept("person")
-        .map_or_else(|| "Proto".to_owned(), |l| orthography.spell_name(&l.form));
-
     Language {
-        name,
+        // Named once the whole family exists, so names stay distinct.
+        name: String::new(),
         phonology: Phonology {
             inventory,
             phonotactics,
@@ -179,18 +178,154 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
     }
 }
 
+/// Roman numerals for telling apart languages that would share a name.
+fn roman(n: usize) -> String {
+    const NUMERALS: [&str; 9] = ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+    NUMERALS
+        .get(n.wrapping_sub(2))
+        .map_or_else(|| n.to_string(), |s| (*s).to_owned())
+}
+
+/// The Levenshtein distance between two strings, by character, ignoring
+/// case.
+fn edit_distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().flat_map(char::to_lowercase).collect();
+    let b: Vec<char> = b.chars().flat_map(char::to_lowercase).collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.iter().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let substitute = diagonal + usize::from(ca != cb);
+            diagonal = row[j + 1];
+            row[j + 1] = substitute.min(row[j] + 1).min(row[j + 1] + 1);
+        }
+    }
+    row[b.len()]
+}
+
+/// A name for `lang` unlike every name in `taken`: its own word for the
+/// first naming concept that gives one, or failing that the first such
+/// word with a numeral.
+fn name_for(naming: &NamingData, lang: &Language, taken: &BTreeSet<String>) -> String {
+    let names: Vec<String> = naming
+        .concepts
+        .iter()
+        .filter_map(|c| lang.lexicon.for_concept(c))
+        .map(|l| lang.orthography.spell_name(&l.form))
+        .collect();
+    let unlike = |n: &String| {
+        taken
+            .iter()
+            .all(|t| edit_distance(n, t) >= naming.min_distance)
+    };
+    if let Some(n) = names.iter().find(|n| unlike(n)) {
+        return n.clone();
+    }
+    let base = names
+        .first()
+        .cloned()
+        .unwrap_or_else(|| "Language".to_owned());
+    (2..)
+        .map(|k| format!("{base} {}", roman(k)))
+        .find(|n| !taken.contains(n))
+        .unwrap_or(base)
+}
+
+/// Names every language, parent before children, so that no two names
+/// are alike.
+fn name_languages(naming: &NamingData, node: &mut LanguageNode, taken: &mut BTreeSet<String>) {
+    let name = name_for(naming, &node.language, taken);
+    taken.insert(name.clone());
+    node.language.name = name;
+    for c in &mut node.children {
+        name_languages(naming, c, taken);
+    }
+}
+
+/// What growing the tree passes down a lineage, and gathers from it.
+struct Growth<'a> {
+    seed: Seed,
+    cat: &'a Catalogue,
+    /// The id the next new word gets.
+    next_lexeme_id: u32,
+    /// Each node's inherited words aligned with their etyma in its parent.
+    alignments: BTreeMap<String, Alignments>,
+}
+
+/// Evolves a language's daughters along the drawn tree, and theirs in turn,
+/// parent before children. `used` holds the laws already applied on the
+/// lineage above `shape`.
+fn grow(
+    g: &mut Growth<'_>,
+    language: Language,
+    shape: &Shape,
+    history: Option<History>,
+    used: &BTreeSet<String>,
+) -> LanguageNode {
+    let mut children = Vec::with_capacity(shape.children.len());
+    for c in &shape.children {
+        let branch = Branch {
+            id: &c.id,
+            start_bp: shape.date_bp,
+            end_bp: c.date_bp,
+            used,
+            first_lexeme_id: g.next_lexeme_id,
+        };
+        let (daughter, h, alignments) = crate::history::evolve(g.seed, g.cat, &language, &branch);
+        let newest = h.lexical_changes.iter().map(|c| c.new.0 + 1).max();
+        g.next_lexeme_id = g.next_lexeme_id.max(newest.unwrap_or(0));
+        g.alignments.insert(c.id.clone(), alignments);
+        let mut lineage = used.clone();
+        lineage.extend(h.sound_changes.iter().map(|c| c.name.clone()));
+        children.push(grow(g, daughter, c, Some(h), &lineage));
+    }
+    LanguageNode {
+        id: shape.id.clone(),
+        date_bp: shape.date_bp,
+        language,
+        history,
+        children,
+    }
+}
+
 /// Generates a whole family record from a seed.
 #[must_use]
 pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
+    let shape = tree::draw(&cat.family.tree, &mut Stream::new(seed, "tree"));
     let proto = proto_language(seed, cat);
+    let mut growth = Growth {
+        seed,
+        cat,
+        next_lexeme_id: proto
+            .lexicon
+            .lexemes
+            .iter()
+            .map(|l| l.id.0 + 1)
+            .max()
+            .unwrap_or(0),
+        alignments: BTreeMap::new(),
+    };
+    let mut root = grow(&mut growth, proto, &shape, None, &BTreeSet::new());
+    name_languages(&cat.family.naming, &mut root, &mut BTreeSet::new());
+    let analysis = crate::analysis::analyse(cat, &root, &growth.alignments);
+    let proto = &root.language;
     let family_name = proto.name.clone();
-    let (daughter, history) = crate::history::evolve(seed, cat, &proto, "a");
 
-    let concepts: BTreeMap<_, _> = proto
-        .lexicon
-        .lexemes
-        .iter()
-        .flat_map(|l| l.concepts.iter())
+    let mut concept_ids: BTreeSet<&ConceptId> = BTreeSet::new();
+    let mut stack = vec![&root];
+    while let Some(node) = stack.pop() {
+        concept_ids.extend(
+            node.language
+                .lexicon
+                .lexemes
+                .iter()
+                .flat_map(|l| l.concepts.iter()),
+        );
+        stack.extend(node.children.iter());
+    }
+    let concepts: BTreeMap<_, _> = concept_ids
+        .into_iter()
         .filter_map(|id| {
             cat.lexicon.concept(id).map(|c| {
                 (
@@ -233,18 +368,22 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         seed,
         data_fingerprint: cat.fingerprint.clone(),
         family_name,
-        root: LanguageNode {
-            id: "proto".to_owned(),
-            language: proto,
-            history: None,
-            children: vec![LanguageNode {
-                id: "a".to_owned(),
-                language: daughter,
-                history: Some(history),
-                children: Vec::new(),
-            }],
-        },
+        root,
+        analysis,
         concepts,
         abbreviations,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::edit_distance;
+
+    #[test]
+    fn edit_distance_counts_insertions_deletions_and_changes() {
+        assert_eq!(edit_distance("kitten", "sitting"), 3);
+        assert_eq!(edit_distance("", "abc"), 3);
+        assert_eq!(edit_distance("Piémp", "piémp"), 0);
+        assert_eq!(edit_distance("Piémpun", "Piémpyn"), 1);
     }
 }

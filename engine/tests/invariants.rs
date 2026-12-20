@@ -2,6 +2,7 @@
 //! seeds.
 
 use std::collections::BTreeSet;
+use std::sync::OnceLock;
 
 use conlang_engine::generate::occurring_segments;
 use conlang_engine::history::replay;
@@ -10,6 +11,38 @@ use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 fn catalogue() -> Catalogue {
     Catalogue::load_default().expect("data loads")
+}
+
+/// How many seeds the invariants are checked over.
+const SEEDS: u64 = 60;
+
+/// The records of seeds `0..SEEDS`, generated once for all the tests, on
+/// as many threads as there are cores.
+fn records() -> &'static [FamilyRecord] {
+    static RECORDS: OnceLock<Vec<FamilyRecord>> = OnceLock::new();
+    RECORDS.get_or_init(|| {
+        let cat = catalogue();
+        let threads = std::thread::available_parallelism().map_or(4, |n| n.get() as u64);
+        let mut out: Vec<(u64, FamilyRecord)> = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..threads)
+                .map(|t| {
+                    let cat = &cat;
+                    scope.spawn(move || {
+                        (t..SEEDS)
+                            .step_by(threads as usize)
+                            .map(|seed| (seed, generate(Seed(seed), cat)))
+                            .collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            handles
+                .into_iter()
+                .flat_map(|h| h.join().expect("generation does not panic"))
+                .collect()
+        });
+        out.sort_by_key(|(seed, _)| *seed);
+        out.into_iter().map(|(_, r)| r).collect()
+    })
 }
 
 #[test]
@@ -41,9 +74,7 @@ fn nodes(node: &LanguageNode) -> Vec<&LanguageNode> {
 
 #[test]
 fn every_form_satisfies_phonotactics() {
-    let cat = catalogue();
-    for seed in 0..60 {
-        let record = generate(Seed(seed), &cat);
+    for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
             let id = &node.id;
             let lang = &node.language;
@@ -69,9 +100,7 @@ fn every_form_satisfies_phonotactics() {
 
 #[test]
 fn inventory_is_exactly_the_occurring_segments() {
-    let cat = catalogue();
-    for seed in 0..60 {
-        let record = generate(Seed(seed), &cat);
+    for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
             let id = &node.id;
             let lang = &node.language;
@@ -91,9 +120,7 @@ fn inventory_is_exactly_the_occurring_segments() {
 /// the log's last form of each lexeme is the node's form.
 #[test]
 fn replaying_the_log_reproduces_the_daughter() {
-    let cat = catalogue();
-    for seed in 0..60 {
-        let record = generate(Seed(seed), &cat);
+    for (seed, record) in records().iter().enumerate() {
         for parent in nodes(&record.root) {
             for child in &parent.children {
                 let id = &child.id;
@@ -139,9 +166,7 @@ fn replaying_the_log_reproduces_the_daughter() {
 #[test]
 fn allophones_are_not_phonemes() {
     use conlang_engine::history::SplitOutcome;
-    let cat = catalogue();
-    for seed in 0..60 {
-        let record = generate(Seed(seed), &cat);
+    for (seed, record) in records().iter().enumerate() {
         for parent in nodes(&record.root) {
             for child in &parent.children {
                 let history = child.history.as_ref().expect("a child has a history");
@@ -160,7 +185,16 @@ fn allophones_are_not_phonemes() {
                                 child.id,
                                 p.to
                             );
-                            assert!(inventory.contains(&p.from), "seed {seed}: /{}/", p.from);
+                            // The source may itself be an allophone, made by
+                            // an earlier change ([y] of /u/, then [yː] of
+                            // [y]): mapped all the way back, it is a phoneme.
+                            let phoneme = history.phonemic(&[p.from]);
+                            assert!(
+                                phoneme.iter().all(|s| inventory.contains(s)),
+                                "seed {seed} {}: [{}] comes from no phoneme",
+                                child.id,
+                                p.to
+                            );
                         }
                     }
                 }
@@ -170,17 +204,18 @@ fn allophones_are_not_phonemes() {
 }
 
 #[test]
-fn every_seed_has_a_daughter_with_sound_changes() {
-    let cat = catalogue();
-    for seed in 0..60 {
-        let record = generate(Seed(seed), &cat);
-        let daughter = record.root.children.first().expect("one daughter");
-        let history = daughter.history.as_ref().expect("history");
-        assert!(
-            history.sound_changes.len() >= 2,
-            "seed {seed}: only {} laws",
-            history.sound_changes.len()
-        );
+fn every_branch_has_sound_changes() {
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root).into_iter().skip(1) {
+            let history = node.history.as_ref().expect("history");
+            assert!(
+                !history.sound_changes.is_empty(),
+                "seed {seed} {}: no laws in {} years",
+                node.id,
+                history.start_bp - history.end_bp
+            );
+        }
+        assert!(record.root.children.len() >= 2, "seed {seed}: no split");
     }
 }
 
@@ -210,4 +245,93 @@ fn schema_file_is_current() {
         on_disk == generated,
         "schema/family-record.schema.json is out of date; regenerate it with\n  cargo run -p conlang-engine -- schema --out schema/family-record.schema.json"
     );
+}
+
+/// The analysis agrees with the lexicons: each cognate set's languages have
+/// the lexeme and no other attested language does, and the reflex counts
+/// account for every segment of every inherited proto-language word in
+/// every attested language exactly once.
+#[test]
+fn analysis_agrees_with_the_lexicons() {
+    use std::collections::BTreeMap;
+    for (seed, record) in records().iter().enumerate() {
+        let a = &record.analysis;
+        let leaves: Vec<&LanguageNode> = nodes(&record.root)
+            .into_iter()
+            .filter(|n| n.children.is_empty())
+            .collect();
+        let ids: Vec<&str> = leaves.iter().map(|n| n.id.as_str()).collect();
+        assert_eq!(a.languages, ids, "seed {seed}");
+        for set in &a.cognate_sets {
+            let have: Vec<&str> = leaves
+                .iter()
+                .filter(|n| n.language.lexicon.get(set.lexeme).is_some())
+                .map(|n| n.id.as_str())
+                .collect();
+            assert_eq!(set.languages, have, "seed {seed}: {:?}", set.lexeme);
+        }
+        let proto = &record.root.language;
+        for (i, leaf) in leaves.iter().enumerate() {
+            let mut expected: BTreeMap<_, u32> = BTreeMap::new();
+            for etymon in &proto.lexicon.lexemes {
+                if leaf.language.lexicon.get(etymon.id).is_some() {
+                    for s in etymon.form.segments() {
+                        *expected.entry(s).or_default() += 1;
+                    }
+                }
+            }
+            let counted: BTreeMap<_, u32> = a
+                .correspondences
+                .iter()
+                .map(|c| (c.proto, c.reflexes[i].iter().map(|r| r.count).sum()))
+                .filter(|(_, n)| *n > 0)
+                .collect();
+            assert_eq!(counted, expected, "seed {seed} {}", leaf.id);
+        }
+        for r in &a.retention {
+            assert!(r.kept <= r.of, "seed {seed}");
+        }
+        for s in &a.shared {
+            assert!(s.shared <= s.of, "seed {seed}");
+        }
+    }
+}
+
+/// Lexical replacement keeps every concept expressed, never reuses an id
+/// for an unrelated word, and leaves each new word's history in the log.
+#[test]
+fn lexical_change_keeps_every_concept_expressed() {
+    use conlang_engine::history::Successor;
+    use conlang_engine::lexicon::Origin;
+    for (seed, record) in records().iter().enumerate() {
+        let concepts = |n: &LanguageNode| -> BTreeSet<String> {
+            n.language
+                .lexicon
+                .lexemes
+                .iter()
+                .flat_map(|l| l.concepts.iter().map(|c| c.0.clone()))
+                .collect()
+        };
+        let proto = concepts(&record.root);
+        let mut new_ids = BTreeSet::new();
+        for node in nodes(&record.root).into_iter().skip(1) {
+            assert_eq!(concepts(node), proto, "seed {seed} {}", node.id);
+            let history = node.history.as_ref().expect("history");
+            for c in &history.lexical_changes {
+                if matches!(c.successor, Successor::NewWord { .. }) {
+                    assert!(new_ids.insert(c.new), "seed {seed}: id {:?} reused", c.new);
+                }
+            }
+            for l in &node.language.lexicon.lexemes {
+                if l.origin == Origin::NewWord {
+                    assert!(
+                        history.lexical_changes.iter().any(|c| c.new == l.id),
+                        "seed {seed} {}: {:?} has no change",
+                        node.id,
+                        l.id
+                    );
+                }
+            }
+        }
+    }
 }

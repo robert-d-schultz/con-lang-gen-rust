@@ -24,6 +24,10 @@ pub struct Unit {
     pub morph: u16,
     /// The parent's segment this one descends from; `None` if inserted.
     pub origin: Option<Segment>,
+    /// Where that segment stood in the parent's form, counted from 0; `None`
+    /// if inserted. This aligns a word with its etymon, for the
+    /// correspondences between cognates.
+    pub source: Option<u16>,
 }
 
 impl Carrier for Unit {
@@ -43,6 +47,7 @@ impl Carrier for Unit {
             tone: self.tone.filter(|_| vowel),
             morph: self.morph,
             origin: self.origin,
+            source: self.source,
         }
     }
 
@@ -53,11 +58,13 @@ impl Carrier for Unit {
             tone: None,
             morph: right.or(left).map_or(NO_MORPH, |u| u.morph),
             origin: None,
+            source: None,
         }
     }
 }
 
-/// A word's segments as units, all in morpheme `morph`.
+/// A word's segments as units, all in morpheme `morph`, each with its own
+/// place as its source.
 #[must_use]
 pub fn units_of(word: &Word, morph: u16) -> Vec<Unit> {
     let mut out = Vec::new();
@@ -70,6 +77,7 @@ pub fn units_of(word: &Word, morph: u16) -> Vec<Unit> {
                 tone: if nucleus { syl.tone } else { None },
                 morph,
                 origin: Some(seg),
+                source: u16::try_from(out.len()).ok(),
             });
         }
     }
@@ -80,12 +88,14 @@ pub fn units_of(word: &Word, morph: u16) -> Vec<Unit> {
 #[must_use]
 pub fn units_of_segments(segs: &[Segment], morph: u16) -> Vec<Unit> {
     segs.iter()
-        .map(|&seg| Unit {
+        .enumerate()
+        .map(|(i, &seg)| Unit {
             seg,
             stressed: false,
             tone: None,
             morph,
             origin: Some(seg),
+            source: u16::try_from(i).ok(),
         })
         .collect()
 }

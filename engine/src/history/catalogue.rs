@@ -47,8 +47,6 @@ impl ChangeKind {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Timing {
-    pub proto_age_min: u32,
-    pub proto_age_max: u32,
     pub epoch_years: u32,
     pub laws_per_epoch_min: u32,
     pub laws_per_epoch_max: u32,
@@ -99,10 +97,7 @@ impl SoundChangeData {
     /// names are unique (a law is never drawn twice on one branch, by name).
     pub fn validate(&self) -> Result<(), String> {
         let t = &self.timing;
-        if t.epoch_years == 0
-            || t.proto_age_min > t.proto_age_max
-            || t.laws_per_epoch_min > t.laws_per_epoch_max
-        {
+        if t.epoch_years == 0 || t.laws_per_epoch_min > t.laws_per_epoch_max {
             return Err("bad [timing]".to_owned());
         }
         let mut names = BTreeSet::new();

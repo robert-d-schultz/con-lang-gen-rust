@@ -11,14 +11,16 @@ use serde::de::DeserializeOwned;
 use crate::error::EngineError;
 use crate::grammar::catalogue::GrammarData;
 use crate::history::catalogue::SoundChangeData;
+use crate::history::lexical::LexicalChangeData;
 use crate::lexicon::catalogue::LexiconData;
 use crate::phonology::allophony::AllophonyData;
 use crate::phonology::catalogue::PhonologyData;
 use crate::phonology::orthography::RomanizationData;
 use crate::rng::fnv1a64;
+use crate::tree::FamilyData;
 
 /// The data files, in fingerprint order.
-pub const FILES: [&str; 7] = [
+pub const FILES: [&str; 9] = [
     "phonology.toml",
     "allophony.toml",
     "concepts.toml",
@@ -26,6 +28,8 @@ pub const FILES: [&str; 7] = [
     "grammar.toml",
     "romanization.toml",
     "sound_changes.toml",
+    "family.toml",
+    "lexical_change.toml",
 ];
 
 /// Every catalogue the engine reads.
@@ -37,6 +41,8 @@ pub struct Catalogue {
     pub grammar: GrammarData,
     pub romanization: RomanizationData,
     pub sound_changes: SoundChangeData,
+    pub family: FamilyData,
+    pub lexical_change: LexicalChangeData,
     /// FNV-1a over the files' contents (line endings normalized), as hex.
     pub fingerprint: String,
 }
@@ -83,6 +89,8 @@ impl Catalogue {
             grammar,
             romanization,
             sound_changes,
+            family,
+            lexical_change,
         ] = FILES;
         let phonology = read_one(phonology)?;
         let allophony = read_one(allophony)?;
@@ -91,6 +99,8 @@ impl Catalogue {
         let grammar = read_one(grammar)?;
         let romanization = read_one(romanization)?;
         let sound_changes = read_one(sound_changes)?;
+        let family = read_one(family)?;
+        let lexical_change = read_one(lexical_change)?;
 
         let lexicon = LexiconData::from_parts(
             parse(dir, FILES[2], &concepts)?,
@@ -107,6 +117,11 @@ impl Catalogue {
                 path: dir.join(FILES[6]),
                 message,
             })?;
+        let family: FamilyData = parse(dir, FILES[7], &family)?;
+        family.validate().map_err(|message| EngineError::Data {
+            path: dir.join(FILES[7]),
+            message,
+        })?;
         Ok(Self {
             phonology: parse(dir, FILES[0], &phonology)?,
             allophony: parse(dir, FILES[1], &allophony)?,
@@ -114,6 +129,8 @@ impl Catalogue {
             grammar: parse(dir, FILES[4], &grammar)?,
             romanization: parse(dir, FILES[5], &romanization)?,
             sound_changes,
+            family,
+            lexical_change: parse(dir, FILES[8], &lexical_change)?,
             fingerprint: format!("{:016x}", fnv1a64(&all)),
         })
     }

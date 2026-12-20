@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::analysis::Analysis;
 use crate::grammar::Grammar;
 use crate::history::History;
 use crate::lexicon::Lexicon;
@@ -60,8 +61,14 @@ pub struct Language {
 /// A node of the family tree.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct LanguageNode {
-    /// Stable identifier, such as `proto`.
+    /// Stable identifier: `proto` for the root, and otherwise the path of
+    /// letters from the root, such as `ab` for the second daughter of the
+    /// root's first daughter.
     pub id: String,
+    /// When the language was spoken, in years before the present: the date
+    /// of its split into daughters for an ancestor, the date of the texts
+    /// it is known from for an extinct language, 0 for a living one.
+    pub date_bp: u32,
     pub language: Language,
     /// How the language came from its parent; `None` for the root.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -89,6 +96,9 @@ pub struct FamilyRecord {
     /// The family's name, as in "the Varn languages".
     pub family_name: String,
     pub root: LanguageNode,
+    /// The comparison of the attested languages: cognates,
+    /// correspondences and core-vocabulary retention.
+    pub analysis: Analysis,
     /// Every concept the lexicons mention.
     pub concepts: BTreeMap<ConceptId, ConceptInfo>,
     /// Gloss abbreviations used anywhere in the record, with their meanings.

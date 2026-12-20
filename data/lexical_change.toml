@@ -1,0 +1,24 @@
+# Lexical replacement: a concept's word giving way to another.
+#
+# The chance that a concept's word is replaced within a thousand years, by
+# the concept's stability class in concepts.toml (1 most stable, 5 least).
+# Over the Swadesh list (25, 39, 62, 60 and 21 concepts in classes 1–5)
+# these average a loss of about 19% per millennium, the rate
+# glottochronology found for the 200-item list (Lees 1953, Swadesh 1955).
+# Pronouns, low numerals and 'who' or 'what' are replaced far more slowly
+# than the average, adjectives of dimension far faster (Pagel, Atkinson and
+# Meade 2007).
+replacement_per_millennium = [0.04, 0.09, 0.17, 0.27, 0.40]
+
+# Where the successor comes from, as weights. A `new_word` is a root of
+# unknown origin, as most replacements look to historians. An `extension`
+# is the word for a related concept taking this one over too, as a word
+# for 'tree' comes to mean 'wood': it is drawn only when one of the
+# concept's colexification partners (colexification.toml) has a word of
+# its own.
+new_word = 3
+extension = 2
+
+# Fields whose words are never replaced: the colour terms keep to the
+# Berlin–Kay stage drawn for the family.
+protected_fields = ["colour"]

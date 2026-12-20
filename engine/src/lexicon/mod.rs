@@ -13,8 +13,9 @@ use crate::rng::Stream;
 use catalogue::{ConceptId, LexiconData, PartOfSpeech};
 use forms::FormMaker;
 
-/// A lexeme's identifier, unique within a language. A daughter's inherited
-/// lexeme keeps its parent's id, so the id follows one word down the tree.
+/// A lexeme's identifier, unique within the family. A daughter's inherited
+/// lexeme keeps its parent's id, so the id follows one word down the tree,
+/// and lexemes with the same id in two languages are cognate.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
 )]
@@ -29,6 +30,9 @@ pub enum Origin {
     ProtoRoot,
     /// Inherited from the parent language's lexeme with the same id.
     Inherited,
+    /// A word of unknown origin that replaced an older one on the branch
+    /// from the parent; the branch's lexical changes say when.
+    NewWord,
 }
 
 /// One word of the lexicon.

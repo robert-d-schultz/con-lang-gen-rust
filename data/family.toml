@@ -1,0 +1,50 @@
+# The family tree: its shape, its dates, and how its languages are named.
+#
+# Until the world seed (milestone M6) drives splits, the tree is drawn
+# directly. DESIGN.md asks for 3–4 generations (the proto-language and two
+# or three more), loosely Bronze Age, Iron Age, medieval and modern, ending
+# in about five living languages, with some branches dying out on the way.
+
+[tree]
+# Age of the proto-language, in years before the present (rounded to 100).
+proto_age_min = 3000
+proto_age_max = 4500
+# The deepest a living language may sit below the proto-language, in
+# splits. Depth 2 is three generations; depth 3 is four.
+depth_min = 2
+depth_max = 3
+# How many living languages the family ends with: a triangular draw.
+living_min = 4
+living_mode = 5
+living_max = 7
+# How many daughters a language splits into. Binary splits are the most
+# common in reconstructed trees; three-way splits are rarer, and wider ones
+# usually mean the subgrouping is unresolved.
+splits = [
+    { daughters = 2, weight = 4 },
+    { daughters = 3, weight = 1 },
+]
+# Extinct languages, each a side branch off an ancestor, known from texts
+# dated somewhere between that ancestor and `min_extinct_bp`.
+extinct = [
+    { count = 0, weight = 2 },
+    { count = 1, weight = 3 },
+    { count = 2, weight = 1 },
+]
+min_extinct_bp = 500
+# Each split is placed at an even share of the time left along its
+# lineage, then moved by up to this percentage of that share.
+jitter_percent = 15
+# No branch is shorter than this.
+min_branch_years = 500
+
+[naming]
+# A language is named by its own word for the first of these concepts that
+# gives a name unlike those of the languages named before it (parents
+# before daughters). A people's name for itself very often means "people"
+# or "person".
+concepts = ["person", "man", "we", "earth", "tongue", "name"]
+# Unlike means at least this many letters must be added, removed or
+# changed to turn one name into the other. Cognate names such as Piémpun
+# and Piémpyn are hard to tell apart in running text.
+min_distance = 3

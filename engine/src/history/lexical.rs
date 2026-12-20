@@ -1,0 +1,395 @@
+//! Lexical change on a branch (DESIGN.md "Lexical change"): a concept's
+//! word gives way to a new word of unknown origin, or to the word for a
+//! related concept, at a rate set by the concept's stability.
+//!
+//! Replacements are drawn before the sound laws run. A new word is made in
+//! the parent's phonology and goes through every law of the branch along
+//! with the inherited words, as if it had been in marginal use all along (a
+//! slang word, a taboo substitute, a neighbour's word) until it displaced
+//! the old word in its epoch. So a new word is as regular as an inherited
+//! one: it shows every sound law since the branch began.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::data::Catalogue;
+use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
+use crate::lexicon::forms::FormMaker;
+use crate::lexicon::{LexemeId, Lexicon};
+use crate::phonology::word::Word;
+use crate::record::Language;
+use crate::rng::{Probability, Seed, Stream};
+
+/// `data/lexical_change.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LexicalChangeData {
+    /// The chance of replacement within a thousand years, by stability
+    /// class 1 to 5.
+    pub replacement_per_millennium: [Probability; 5],
+    /// Weights of the two kinds of successor.
+    pub new_word: u32,
+    pub extension: u32,
+    /// Semantic fields whose words are never replaced.
+    pub protected_fields: Vec<String>,
+}
+
+/// Where a concept's new word came from.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Successor {
+    /// A word of unknown origin: a new lexeme.
+    NewWord {
+        /// Its form at the start of the branch, in the parent's phonology.
+        /// The branch's laws run on it from there.
+        source: Word,
+    },
+    /// The word for a related concept took this one over too, as a word
+    /// for 'tree' comes to mean 'wood'.
+    Extension {
+        /// The related concept, whose word the new one is.
+        from: ConceptId,
+    },
+}
+
+/// One concept's word replaced.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct LexicalChange {
+    pub concept: ConceptId,
+    /// The epoch it happened in, counted from 1, and that epoch's start in
+    /// years before the present.
+    pub epoch: u32,
+    pub date_bp: u32,
+    /// The lexeme that expressed the concept before.
+    pub old: LexemeId,
+    /// The lexeme that expresses it after.
+    pub new: LexemeId,
+    pub successor: Successor,
+}
+
+/// What the changes leave of a lexicon.
+#[derive(Clone, Debug, Default)]
+pub struct Outcome {
+    /// Every lexeme the branch ever had, in lexicon order: the parent's,
+    /// with each new word right after the lexeme it first replaced.
+    pub order: Vec<LexemeId>,
+    /// Each lexeme's concepts at the end; empty for a lexeme that was lost.
+    pub concepts: BTreeMap<LexemeId, Vec<ConceptId>>,
+    /// The epoch each new word entered in.
+    pub born: BTreeMap<LexemeId, u32>,
+    /// The epoch each lost lexeme lost its last concept in.
+    pub died: BTreeMap<LexemeId, u32>,
+}
+
+impl Outcome {
+    /// Whether a lexeme was in use during `epoch`: entered in it or
+    /// before, and not lost in it or before.
+    #[must_use]
+    pub fn alive(&self, id: LexemeId, epoch: u32) -> bool {
+        self.born.get(&id).is_none_or(|&b| b <= epoch)
+            && self.died.get(&id).is_none_or(|&d| epoch < d)
+    }
+
+    /// The lexemes that survive the branch, in lexicon order.
+    pub fn survivors(&self) -> impl Iterator<Item = LexemeId> + '_ {
+        self.order.iter().copied().filter(|id| {
+            self.concepts
+                .get(id)
+                .is_some_and(|concepts| !concepts.is_empty())
+        })
+    }
+}
+
+/// Plays the changes over the parent's lexicon.
+#[must_use]
+pub fn outcome(parent: &Lexicon, changes: &[LexicalChange]) -> Outcome {
+    let mut out = Outcome {
+        order: parent.lexemes.iter().map(|l| l.id).collect(),
+        concepts: parent
+            .lexemes
+            .iter()
+            .map(|l| (l.id, l.concepts.clone()))
+            .collect(),
+        ..Outcome::default()
+    };
+    for c in changes {
+        if let Some(list) = out.concepts.get_mut(&c.old) {
+            list.retain(|x| *x != c.concept);
+            if list.is_empty() {
+                out.died.insert(c.old, c.epoch);
+            }
+        }
+        if matches!(c.successor, Successor::NewWord { .. }) {
+            let at = out
+                .order
+                .iter()
+                .position(|id| *id == c.old)
+                .map_or(out.order.len(), |i| i + 1);
+            out.order.insert(at, c.new);
+            out.born.insert(c.new, c.epoch);
+        }
+        out.concepts
+            .entry(c.new)
+            .or_default()
+            .push(c.concept.clone());
+    }
+    out
+}
+
+/// The branch as the draw needs it.
+pub struct Span {
+    pub id: String,
+    pub epochs: u32,
+    pub epoch_years: u32,
+    /// The start of each epoch, from the first.
+    pub dates: Vec<u32>,
+    /// The id the first new lexeme gets; later ones count up from it.
+    pub first_id: u32,
+}
+
+/// Draws the replacements of a branch, epoch by epoch, in concept-list
+/// order. The words of sample paradigms and of protected fields are kept.
+#[must_use]
+pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<LexicalChange> {
+    let data = &cat.lexical_change;
+    let mut rng = Stream::new(seed, &format!("{}/lexicon/change", span.id));
+    let protected: BTreeSet<LexemeId> = parent.grammar.paradigms.iter().map(|p| p.lexeme).collect();
+    let maker = FormMaker {
+        words: &cat.phonology.words,
+        frequency: &cat.phonology.segment_frequency,
+        inventory: &parent.phonology.inventory,
+        phonotactics: &parent.phonology.phonotactics,
+        prosody: &parent.phonology.prosody,
+    };
+    let mut used: BTreeSet<String> = parent
+        .lexicon
+        .lexemes
+        .iter()
+        .map(|l| l.form.phonemes())
+        .collect();
+    // Which lexeme expresses each concept now.
+    let mut owner: BTreeMap<ConceptId, LexemeId> = BTreeMap::new();
+    let mut pos: BTreeMap<LexemeId, PartOfSpeech> = BTreeMap::new();
+    for l in &parent.lexicon.lexemes {
+        pos.insert(l.id, l.pos);
+        for c in &l.concepts {
+            owner.insert(c.clone(), l.id);
+        }
+    }
+    let mut next = span.first_id;
+    let mut changes = Vec::new();
+    for epoch in 1..=span.epochs {
+        let date_bp = span.dates.get(epoch as usize - 1).copied().unwrap_or(0);
+        for concept in &cat.lexicon.concepts {
+            let Some(&old) = owner.get(&concept.id) else {
+                continue;
+            };
+            if protected.contains(&old) || data.protected_fields.contains(&concept.field) {
+                continue;
+            }
+            let rate =
+                data.replacement_per_millennium[usize::from(concept.stability.clamp(1, 5) - 1)];
+            let ppm = u64::from(rate.ppm()) * u64::from(span.epoch_years) / 1000;
+            let p = Probability::from_ppm(
+                u32::try_from(ppm.min(u64::from(Probability::SCALE))).unwrap_or(Probability::SCALE),
+            );
+            if !rng.chance(p) {
+                continue;
+            }
+            // Partners with a word of their own, in data order.
+            let partners: Vec<&ConceptId> = cat
+                .lexicon
+                .colex
+                .pairs
+                .iter()
+                .filter_map(|pair| match &pair.concepts {
+                    [a, b] if *a == concept.id => Some(b),
+                    [a, b] if *b == concept.id => Some(a),
+                    _ => None,
+                })
+                .filter(|p| owner.get(*p).is_some_and(|o| *o != old))
+                .collect();
+            let weights = [
+                data.new_word,
+                if partners.is_empty() {
+                    0
+                } else {
+                    data.extension
+                },
+            ];
+            let successor = match rng.weighted_index(&weights) {
+                Some(1) => {
+                    let Some(&from) = rng.choose(&partners) else {
+                        continue;
+                    };
+                    let new = owner.get(from).copied().unwrap_or(old);
+                    changes.push(LexicalChange {
+                        concept: concept.id.clone(),
+                        epoch,
+                        date_bp,
+                        old,
+                        new,
+                        successor: Successor::Extension { from: from.clone() },
+                    });
+                    owner.insert(concept.id.clone(), new);
+                    continue;
+                }
+                _ => {
+                    let mut word_rng = Stream::derive(
+                        seed,
+                        &format!("{}/lexicon", span.id),
+                        &format!("new/{}/{epoch}", concept.id),
+                    );
+                    let source = maker.root(concept.frequency, &mut word_rng, &used);
+                    used.insert(source.phonemes());
+                    Successor::NewWord { source }
+                }
+            };
+            let new = LexemeId(next);
+            next += 1;
+            pos.insert(new, concept.pos);
+            changes.push(LexicalChange {
+                concept: concept.id.clone(),
+                epoch,
+                date_bp,
+                old,
+                new,
+                successor,
+            });
+            owner.insert(concept.id.clone(), new);
+        }
+    }
+    changes
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::lexicon::{Lexeme, Origin};
+
+    fn lexeme(id: u32, concepts: &[&str]) -> Lexeme {
+        Lexeme {
+            id: LexemeId(id),
+            concepts: concepts
+                .iter()
+                .map(|c| ConceptId((*c).to_owned()))
+                .collect(),
+            pos: PartOfSpeech::Noun,
+            form: "ta".parse().expect("parses"),
+            origin: Origin::ProtoRoot,
+        }
+    }
+
+    fn change(concept: &str, epoch: u32, old: u32, new: u32, extension: bool) -> LexicalChange {
+        LexicalChange {
+            concept: ConceptId(concept.to_owned()),
+            epoch,
+            date_bp: 0,
+            old: LexemeId(old),
+            new: LexemeId(new),
+            successor: if extension {
+                Successor::Extension {
+                    from: ConceptId("x".to_owned()),
+                }
+            } else {
+                Successor::NewWord {
+                    source: "ka".parse().expect("parses"),
+                }
+            },
+        }
+    }
+
+    #[test]
+    fn outcome_follows_the_changes() {
+        let parent = Lexicon {
+            lexemes: vec![
+                lexeme(0, &["tree", "wood"]),
+                lexeme(1, &["dog"]),
+                lexeme(2, &["hand"]),
+            ],
+            colour_stage: String::new(),
+        };
+        let changes = [
+            // 'wood' gets a word of its own; 'dog' a new word, itself
+            // replaced later by the word for 'hand'.
+            change("wood", 1, 0, 10, false),
+            change("dog", 1, 1, 11, false),
+            change("dog", 3, 11, 2, true),
+        ];
+        let o = outcome(&parent, &changes);
+        let ids = |v: &[u32]| v.iter().map(|&i| LexemeId(i)).collect::<Vec<_>>();
+        assert_eq!(o.order, ids(&[0, 10, 1, 11, 2]));
+        assert_eq!(o.survivors().collect::<Vec<_>>(), ids(&[0, 10, 2]));
+        assert_eq!(o.concepts[&LexemeId(2)].len(), 2);
+        assert!(o.alive(LexemeId(1), 0) && !o.alive(LexemeId(1), 1));
+        assert!(!o.alive(LexemeId(11), 0) && o.alive(LexemeId(11), 2) && !o.alive(LexemeId(11), 3));
+    }
+
+    /// Over the Swadesh list, the replacement rates average about 19% a
+    /// millennium, as the data file's comment claims.
+    #[test]
+    fn swadesh_loss_per_millennium_is_about_nineteen_percent() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let rates = &cat.lexical_change.replacement_per_millennium;
+        let swadesh: Vec<_> = cat.lexicon.concepts.iter().filter(|c| c.swadesh).collect();
+        let total: u64 = swadesh
+            .iter()
+            .map(|c| u64::from(rates[usize::from(c.stability - 1)].ppm()))
+            .sum();
+        let mean = total / swadesh.len() as u64;
+        assert!((180_000..=200_000).contains(&mean), "mean loss {mean} ppm");
+    }
+
+    /// Drawn over many seeds, the share of concepts replaced in one epoch
+    /// matches the per-epoch rate of their stability class.
+    #[test]
+    fn replacement_rates_match_the_data() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let record = crate::generate(Seed(7), &cat);
+        let parent = &record.root.language;
+        let years = 1000;
+        let mut replaced = [0u64; 5];
+        let mut exposed = [0u64; 5];
+        let protected: BTreeSet<LexemeId> =
+            parent.grammar.paradigms.iter().map(|p| p.lexeme).collect();
+        for l in &parent.lexicon.lexemes {
+            for c in &l.concepts {
+                let Some(concept) = cat.lexicon.concept(c) else {
+                    continue;
+                };
+                if !protected.contains(&l.id)
+                    && !cat.lexical_change.protected_fields.contains(&concept.field)
+                {
+                    exposed[usize::from(concept.stability - 1)] += 400;
+                }
+            }
+        }
+        for s in 0..400 {
+            let span = Span {
+                id: format!("test{s}"),
+                epochs: 1,
+                epoch_years: years,
+                dates: vec![1000],
+                first_id: 10_000,
+            };
+            for c in draw(Seed(s), &cat, parent, &span) {
+                let Some(concept) = cat.lexicon.concept(&c.concept) else {
+                    continue;
+                };
+                replaced[usize::from(concept.stability - 1)] += 1;
+            }
+        }
+        for k in 0..5 {
+            let expected = f64::from(cat.lexical_change.replacement_per_millennium[k].ppm()) / 1e6;
+            #[allow(clippy::cast_precision_loss)]
+            let observed = replaced[k] as f64 / exposed[k].max(1) as f64;
+            assert!(
+                (observed - expected).abs() < 0.03,
+                "class {}: observed {observed:.3}, expected {expected:.3}",
+                k + 1
+            );
+        }
+    }
+}

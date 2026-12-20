@@ -1,0 +1,364 @@
+//! The shape and dates of the family tree, `data/family.toml`.
+//!
+//! Until the world seed (M6) motivates splits, the tree is drawn directly:
+//! the proto-language splits, and living languages keep splitting until the
+//! family has the number of living languages drawn for it, no deeper than
+//! the depth drawn for it (when every leaf is that deep, a split widens by
+//! one daughter instead). Each split is dated at an even share of the time
+//! left along its lineage, with some jitter, so the generations fall
+//! roughly into eras. Extinct languages are then added as side branches of
+//! ancestors, each ending at the date of the texts it is known from.
+
+use serde::Deserialize;
+
+use crate::rng::Stream;
+
+/// A choice of how many daughters a split gives, with its weight.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SplitWeight {
+    pub daughters: u32,
+    pub weight: u32,
+}
+
+/// A choice of how many extinct languages the family has, with its weight.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CountWeight {
+    pub count: u32,
+    pub weight: u32,
+}
+
+/// `[tree]`: the shape and dates of the tree.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TreeData {
+    pub proto_age_min: u32,
+    pub proto_age_max: u32,
+    pub depth_min: u32,
+    pub depth_max: u32,
+    pub living_min: u32,
+    pub living_mode: u32,
+    pub living_max: u32,
+    pub splits: Vec<SplitWeight>,
+    pub extinct: Vec<CountWeight>,
+    pub min_extinct_bp: u32,
+    pub jitter_percent: u32,
+    pub min_branch_years: u32,
+}
+
+/// `[naming]`: how languages are named.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NamingData {
+    /// Concepts whose word may name a language, in order of preference.
+    pub concepts: Vec<String>,
+    /// The fewest edits that must separate two names.
+    pub min_distance: usize,
+}
+
+/// `data/family.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FamilyData {
+    pub tree: TreeData,
+    pub naming: NamingData,
+}
+
+impl FamilyData {
+    /// Checks the numbers are usable.
+    pub fn validate(&self) -> Result<(), String> {
+        let t = &self.tree;
+        if t.proto_age_min > t.proto_age_max
+            || t.depth_min == 0
+            || t.depth_min > t.depth_max
+            || t.living_min < 2
+            || t.living_min > t.living_max
+            || t.min_branch_years == 0
+        {
+            return Err("bad [tree] ranges".to_owned());
+        }
+        if t.splits.iter().any(|s| s.daughters < 2) || t.splits.iter().all(|s| s.weight == 0) {
+            return Err("[tree] splits need two or more daughters and a weight".to_owned());
+        }
+        // Every lineage needs room for its splits.
+        if u64::from(t.proto_age_min) < u64::from(t.depth_max + 1) * u64::from(t.min_branch_years) {
+            return Err("[tree] proto_age_min is too short for depth_max".to_owned());
+        }
+        if self.naming.concepts.is_empty() {
+            return Err("[naming] needs at least one concept".to_owned());
+        }
+        Ok(())
+    }
+}
+
+/// A node of the drawn tree.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Shape {
+    /// `proto` for the root; otherwise the parent's id (empty for the
+    /// root's children) followed by a letter for the child's place.
+    pub id: String,
+    /// When the language was spoken: the date of its split for an
+    /// ancestor, the date of its texts for an extinct language, 0 for a
+    /// living one. In years before the present.
+    pub date_bp: u32,
+    pub children: Vec<Shape>,
+}
+
+impl Shape {
+    /// Every node, parent before children.
+    #[must_use]
+    pub fn nodes(&self) -> Vec<&Self> {
+        let mut out = vec![self];
+        for c in &self.children {
+            out.extend(c.nodes());
+        }
+        out
+    }
+}
+
+struct Node {
+    parent: Option<usize>,
+    depth: u32,
+    children: Vec<usize>,
+    date: u32,
+}
+
+fn round_100(years: u32) -> u32 {
+    (years + 50) / 100 * 100
+}
+
+fn daughters(data: &TreeData, rng: &mut Stream, room: usize) -> usize {
+    let k = rng
+        .choose_weighted(&data.splits, |s| s.weight)
+        .map_or(2, |s| s.daughters);
+    usize::try_from(k).unwrap_or(2).min(room).max(2)
+}
+
+fn split(nodes: &mut Vec<Node>, at: usize, k: usize) {
+    let depth = nodes[at].depth + 1;
+    for _ in 0..k {
+        let id = nodes.len();
+        nodes.push(Node {
+            parent: Some(at),
+            depth,
+            children: Vec::new(),
+            date: 0,
+        });
+        nodes[at].children.push(id);
+    }
+}
+
+/// The number of splits from a node down to its deepest leaf.
+fn height(nodes: &[Node], at: usize) -> u32 {
+    nodes[at]
+        .children
+        .iter()
+        .map(|&c| height(nodes, c) + 1)
+        .max()
+        .unwrap_or(0)
+}
+
+fn letter(i: usize) -> char {
+    // At most 26 daughters per node: far more than any split draws.
+    char::from(b'a' + u8::try_from(i % 26).unwrap_or(0))
+}
+
+fn to_shape(nodes: &[Node], at: usize, id: String) -> Shape {
+    let prefix = if at == 0 { String::new() } else { id.clone() };
+    Shape {
+        children: nodes[at]
+            .children
+            .iter()
+            .enumerate()
+            .map(|(i, &c)| to_shape(nodes, c, format!("{prefix}{}", letter(i))))
+            .collect(),
+        id,
+        date_bp: nodes[at].date,
+    }
+}
+
+/// Draws the family tree.
+#[must_use]
+pub fn draw(data: &TreeData, rng: &mut Stream) -> Shape {
+    let age = rng.range_inclusive(data.proto_age_min / 100, data.proto_age_max / 100) * 100;
+    let depth_max = rng.range_inclusive(data.depth_min, data.depth_max);
+    let living =
+        usize::try_from(rng.triangular(data.living_min, data.living_mode, data.living_max))
+            .unwrap_or(2);
+
+    let mut nodes = vec![Node {
+        parent: None,
+        depth: 0,
+        children: Vec::new(),
+        date: age,
+    }];
+    let k = daughters(data, rng, living);
+    split(&mut nodes, 0, k);
+    let mut leaves = k;
+    while leaves < living {
+        let open: Vec<usize> = (0..nodes.len())
+            .filter(|&i| nodes[i].children.is_empty() && nodes[i].depth < depth_max)
+            .collect();
+        if let Some(&at) = rng.choose(&open) {
+            let k = daughters(data, rng, living - leaves + 1);
+            split(&mut nodes, at, k);
+            leaves += k - 1;
+        } else {
+            // Every leaf is as deep as it may be: widen a split instead.
+            let ancestors: Vec<usize> = (0..nodes.len())
+                .filter(|&i| !nodes[i].children.is_empty())
+                .collect();
+            let Some(&at) = rng.choose(&ancestors) else {
+                break;
+            };
+            split(&mut nodes, at, 1);
+            leaves += 1;
+        }
+    }
+
+    // Dates, top down: each ancestor splits at an even share of the time
+    // left along its lineage, moved by the jitter, and leaves every branch
+    // at least the minimum length.
+    let min = data.min_branch_years;
+    for at in 1..nodes.len() {
+        if nodes[at].children.is_empty() {
+            continue;
+        }
+        let parent = nodes[at].parent.map_or(age, |p| nodes[p].date);
+        let h = height(&nodes, at);
+        let gap = parent / (h + 1);
+        let jitter = gap * data.jitter_percent / 100;
+        let moved = (parent - gap + rng.range_inclusive(0, 2 * jitter)).saturating_sub(jitter);
+        let latest = parent.saturating_sub(min);
+        let earliest = h * min;
+        nodes[at].date = round_100(moved).clamp(earliest.min(latest), latest);
+    }
+
+    // Extinct side branches.
+    let count = rng
+        .choose_weighted(&data.extinct, |c| c.weight)
+        .map_or(0, |c| c.count);
+    for _ in 0..count {
+        let ancestors: Vec<usize> = (0..nodes.len())
+            .filter(|&i| !nodes[i].children.is_empty())
+            .collect();
+        let Some(&at) = rng.choose(&ancestors) else {
+            break;
+        };
+        let hi = nodes[at].date.saturating_sub(min);
+        if hi < data.min_extinct_bp {
+            continue;
+        }
+        let date = round_100(rng.range_inclusive(data.min_extinct_bp, hi)).min(hi / 100 * 100);
+        let id = nodes.len();
+        nodes.push(Node {
+            parent: Some(at),
+            depth: nodes[at].depth + 1,
+            children: Vec::new(),
+            date: date.max(data.min_extinct_bp),
+        });
+        let place = rng.index(nodes[at].children.len() + 1);
+        nodes[at].children.insert(place, id);
+    }
+
+    to_shape(&nodes, 0, "proto".to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::Catalogue;
+    use crate::rng::Seed;
+
+    fn trees(n: u64) -> Vec<Shape> {
+        let cat = Catalogue::load_default().expect("data loads");
+        (0..n)
+            .map(|s| draw(&cat.family.tree, &mut Stream::new(Seed(s), "tree")))
+            .collect()
+    }
+
+    fn depth_of_living(s: &Shape, d: u32, out: &mut Vec<u32>) {
+        if s.children.is_empty() && s.date_bp == 0 {
+            out.push(d);
+        }
+        for c in &s.children {
+            depth_of_living(c, d + 1, out);
+        }
+    }
+
+    #[test]
+    fn trees_have_the_drawn_size_and_depth() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let t = &cat.family.tree;
+        for (seed, tree) in trees(500).iter().enumerate() {
+            let mut depths = Vec::new();
+            depth_of_living(tree, 0, &mut depths);
+            let living = u32::try_from(depths.len()).expect("small");
+            assert!(
+                (t.living_min..=t.living_max).contains(&living),
+                "seed {seed}: {living} living"
+            );
+            let deepest = depths.iter().copied().max().unwrap_or(0);
+            assert!(
+                (t.depth_min..=t.depth_max).contains(&deepest),
+                "seed {seed}: depth {deepest}"
+            );
+        }
+    }
+
+    #[test]
+    fn dates_fall_along_every_lineage() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let min = cat.family.tree.min_branch_years;
+        fn check(s: &Shape, min: u32, seed: usize) {
+            assert_eq!(s.date_bp % 100, 0, "seed {seed}: {} at {}", s.id, s.date_bp);
+            for c in &s.children {
+                assert!(
+                    s.date_bp >= c.date_bp + min,
+                    "seed {seed}: {} at {} has {} at {}",
+                    s.id,
+                    s.date_bp,
+                    c.id,
+                    c.date_bp
+                );
+                check(c, min, seed);
+            }
+        }
+        for (seed, tree) in trees(500).iter().enumerate() {
+            check(tree, min, seed);
+        }
+    }
+
+    #[test]
+    fn ids_are_unique_and_name_the_path() {
+        for tree in trees(200) {
+            let nodes = tree.nodes();
+            let ids: std::collections::BTreeSet<&str> =
+                nodes.iter().map(|n| n.id.as_str()).collect();
+            assert_eq!(ids.len(), nodes.len());
+            for n in &nodes {
+                for c in &n.children {
+                    let prefix = if n.id == "proto" { "" } else { n.id.as_str() };
+                    assert!(c.id.starts_with(prefix) && c.id.len() == prefix.len() + 1);
+                }
+            }
+        }
+    }
+
+    /// The number of living languages follows the triangular draw, so the
+    /// mode is the most common outcome.
+    #[test]
+    fn living_counts_peak_at_the_mode() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let mut counts = std::collections::BTreeMap::new();
+        for tree in trees(2000) {
+            let mut depths = Vec::new();
+            depth_of_living(&tree, 0, &mut depths);
+            *counts.entry(depths.len()).or_insert(0u32) += 1;
+        }
+        let mode = usize::try_from(cat.family.tree.living_mode).expect("small");
+        let top = counts.iter().max_by_key(|(_, n)| **n).map(|(k, _)| *k);
+        assert_eq!(top, Some(mode), "{counts:?}");
+    }
+}
