@@ -116,8 +116,10 @@ impl FormMaker<'_> {
     }
 
     /// Syllabifies segments canonically (maximal onsets), repairing if
-    /// needed, then gives each syllable a tone from `tones` (by position)
-    /// and assigns stress.
+    /// needed, then gives syllables their tones and assigns stress. `tones`
+    /// and `lexical_stress` go by the vowels of `segs`, and stay with those
+    /// vowels when the repair inserts others; an elided vowel's pass to the
+    /// vowel it gave way to, unless that has its own.
     #[must_use]
     pub fn finish(
         &self,
@@ -125,14 +127,14 @@ impl FormMaker<'_> {
         tones: &[Option<Tone>],
         lexical_stress: Option<usize>,
     ) -> Word {
-        let mut word = self
-            .phonotactics
-            .syllabify(segs)
-            .unwrap_or_else(|| self.phonotactics.repair(segs).0);
-        for (syl, tone) in word.syllables.iter_mut().zip(tones) {
-            syl.tone = *tone;
+        let (mut word, places, _) = self.phonotactics.repair_traced(segs);
+        for (&place, tone) in places.iter().zip(tones) {
+            if let Some(syl) = word.syllables.get_mut(place).filter(|_| tone.is_some()) {
+                syl.tone = *tone;
+            }
         }
-        self.prosody.apply(&mut word, lexical_stress);
+        let stress = lexical_stress.map(|v| places.get(v).copied().unwrap_or(v));
+        self.prosody.apply(&mut word, stress);
         word
     }
 
@@ -214,5 +216,69 @@ impl FormMaker<'_> {
             }
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::FormMaker;
+    use crate::data::Catalogue;
+    use crate::phonology::catalogue::{CodaClass, Complexity, StressRule, ToneSystem};
+    use crate::phonology::inventory::Inventory;
+    use crate::phonology::ipa::{parse_segment, parse_segments};
+    use crate::phonology::phonotactics::Phonotactics;
+    use crate::phonology::prosody::Prosody;
+    use crate::phonology::word::Tone;
+
+    /// Finishes `segs` in a CV language with lexical stress and two tones.
+    fn finish(segs: &str, tones: &[Option<Tone>], stress: usize) -> String {
+        let cat = Catalogue::load_default().expect("data loads");
+        let seg = |s: &str| parse_segment(s).expect("parses");
+        let inventory = Inventory::from_segments(parse_segments("dŋksaieə").expect("parses"));
+        let phonotactics = Phonotactics {
+            complexity: Complexity::Simple,
+            onset_required: false,
+            max_onset: 1,
+            max_coda: 0,
+            coda_class: CodaClass::Any,
+            min_onset_rise: 2,
+            s_clusters: false,
+            hiatus: false,
+            onset_clusters: vec![],
+            codas: vec![],
+            epenthetic_vowel: seg("ə"),
+            onset_filler: seg("k"),
+        };
+        let prosody = Prosody {
+            tone_system: ToneSystem::TwoLevel,
+            tones: vec![Tone::High, Tone::Low],
+            stress: Some(StressRule::Lexical),
+        };
+        let maker = FormMaker {
+            words: &cat.phonology.words,
+            frequency: &cat.phonology.segment_frequency,
+            inventory: &inventory,
+            phonotactics: &phonotactics,
+            prosody: &prosody,
+        };
+        maker
+            .finish(&parse_segments(segs).expect("parses"), tones, Some(stress))
+            .to_string()
+    }
+
+    #[test]
+    fn stress_and_tone_stay_on_their_vowel_through_epenthesis() {
+        // d- + ŋe: the inserted vowel takes neither.
+        assert_eq!(finish("dŋe", &[Some(Tone::High)], 0), "də˩.ˈŋe˥");
+    }
+
+    #[test]
+    fn an_elided_vowel_leaves_its_stress_and_tone() {
+        // sa + -i: the suffix has no tone of its own.
+        assert_eq!(finish("sai", &[Some(Tone::High), None], 0), "ˈsi˥");
+        // ka- + iŋa: the prefix gives way to the stem's vowel, which keeps
+        // its own.
+        let tones = [None, Some(Tone::High), Some(Tone::Low)];
+        assert_eq!(finish("kaiŋa", &tones, 1), "ˈki˥.ŋa˩");
     }
 }

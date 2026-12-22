@@ -359,52 +359,78 @@ impl Phonotactics {
     /// anything was repaired.
     #[must_use]
     pub fn repair(&self, segs: &[Segment]) -> (Word, bool) {
-        if let Some(w) = self.syllabify(segs) {
-            return (w, false);
-        }
-        let mut s = self.resolve_hiatus(segs);
-        if !s.iter().any(|x| x.is_vowel()) {
-            s.push(self.epenthetic_vowel);
-        }
-        if self.onset_required && s.first().is_some_and(|x| x.is_vowel()) {
-            s.insert(0, self.onset_filler);
-        }
-        let s = self.epenthesize(&s);
-        match self.syllabify(&s) {
-            Some(w) => (w, true),
-            // Epenthesis always yields CV-legal material, so this is only
-            // reachable with onset_required and a vowel-initial word; give it
-            // the default parse with each vowel a syllable.
-            None => (self.fallback(&s), true),
-        }
+        let (word, _, repaired) = self.repair_traced(segs);
+        (word, repaired)
     }
 
-    fn resolve_hiatus(&self, segs: &[Segment]) -> Vec<Segment> {
-        if self.hiatus {
-            return segs.to_vec();
+    /// Repairs a segment string, and says for each vowel of `segs`, in
+    /// order, which syllable of the word it ended up in. A vowel elided in
+    /// hiatus counts as part of the syllable of the vowel it gave way to,
+    /// so its stress and tone can pass to that vowel, as they do when a
+    /// vowel is lost but its tone is not (Goldsmith 1976). Syllables no
+    /// vowel maps to are epenthetic.
+    #[must_use]
+    pub fn repair_traced(&self, segs: &[Segment]) -> (Word, Vec<usize>, bool) {
+        let vowels = segs.iter().filter(|s| s.is_vowel()).count();
+        if let Some(w) = self.syllabify(segs) {
+            return (w, (0..vowels).collect(), false);
         }
-        let mut out: Vec<Segment> = Vec::with_capacity(segs.len());
+        // Each segment with whether it is the form's own, not inserted.
+        let mut s: Vec<(Segment, bool)> = Vec::with_capacity(segs.len() + 4);
+        // For each vowel of `segs`, which of the kept vowels it is part of.
+        let mut kept = Vec::with_capacity(vowels);
+        let mut n_kept = 0;
         for &seg in segs {
-            if seg.is_vowel() && out.last().is_some_and(|p| p.is_vowel()) {
-                out.pop();
+            if seg.is_vowel() {
+                if !self.hiatus && s.last().is_some_and(|(p, _)| p.is_vowel()) {
+                    s.pop();
+                } else {
+                    n_kept += 1;
+                }
+                kept.push(n_kept - 1);
             }
-            out.push(seg);
+            s.push((seg, true));
         }
-        out
+        if n_kept == 0 {
+            s.push((self.epenthetic_vowel, false));
+        }
+        if self.onset_required && s.first().is_some_and(|(x, _)| x.is_vowel()) {
+            s.insert(0, (self.onset_filler, false));
+        }
+        let s = self.epenthesize(&s);
+        // The syllable of each kept vowel.
+        let syllables: Vec<usize> = s
+            .iter()
+            .filter(|(x, _)| x.is_vowel())
+            .enumerate()
+            .filter_map(|(i, (_, own))| own.then_some(i))
+            .collect();
+        let places = kept
+            .iter()
+            .filter_map(|&k| syllables.get(k).copied())
+            .collect();
+        let s: Vec<Segment> = s.into_iter().map(|(x, _)| x).collect();
+        // Epenthesis always yields CV-legal material, so the fallback is only
+        // reachable with onset_required and a vowel-initial word; it gives
+        // the default parse with each vowel a syllable.
+        let word = self.syllabify(&s).unwrap_or_else(|| self.fallback(&s));
+        (word, places, true)
     }
 
     /// Breaks every illegal cluster with the epenthetic vowel. The longest
     /// legal coda stays with the preceding syllable; the rest is cut into
     /// legal onsets, each followed by the epenthetic vowel, except the last,
-    /// which joins the following nucleus.
-    fn epenthesize(&self, segs: &[Segment]) -> Vec<Segment> {
-        let v = self.epenthetic_vowel;
+    /// which joins the following nucleus. Each segment comes with whether it
+    /// is the form's own; the inserted ones are not.
+    fn epenthesize(&self, marked: &[(Segment, bool)]) -> Vec<(Segment, bool)> {
+        let v = (self.epenthetic_vowel, false);
+        let segs: Vec<Segment> = marked.iter().map(|(s, _)| *s).collect();
         let mut out = Vec::with_capacity(segs.len() + 4);
         let mut i = 0;
         let mut seen_vowel = false;
         while i < segs.len() {
             if segs[i].is_vowel() {
-                out.push(segs[i]);
+                out.push(marked[i]);
                 seen_vowel = true;
                 i += 1;
                 continue;
@@ -422,7 +448,7 @@ impl Phonotactics {
                 (false, false) => false,
             };
             if fine {
-                out.extend_from_slice(cluster);
+                out.extend_from_slice(&marked[start..i]);
                 continue;
             }
             let coda_len = if seen_vowel {
@@ -433,19 +459,20 @@ impl Phonotactics {
             } else {
                 0
             };
-            out.extend_from_slice(&cluster[..coda_len]);
-            let mut rest = &cluster[coda_len..];
-            while !rest.is_empty() {
+            out.extend_from_slice(&marked[start..start + coda_len]);
+            let mut at = start + coda_len;
+            while at < i {
+                let rest = &segs[at..i];
                 if has_right && self.onset_ok(rest) {
-                    out.extend_from_slice(rest);
+                    out.extend_from_slice(&marked[at..i]);
                     break;
                 }
                 let take = (1..=rest.len().min(self.max_onset.max(1)))
                     .rev()
                     .find(|&k| self.onset_ok(&rest[..k]))
                     .unwrap_or(1);
-                out.extend_from_slice(&rest[..take]);
-                rest = &rest[take..];
+                out.extend_from_slice(&marked[at..at + take]);
+                at += take;
                 out.push(v);
             }
         }
@@ -675,8 +702,18 @@ mod tests {
             let (inv, pt) = language(seed);
             let all: Vec<Segment> = inv.all().collect();
             let segs: Vec<Segment> = picks.iter().map(|&i| all[i % all.len()]).collect();
-            let (word, _) = pt.repair(&segs);
+            let (word, places, _) = pt.repair_traced(&segs);
             prop_assert!(pt.word_ok(&word), "seed {} {:?} -> {}", seed, render_segments(&segs), word);
+            // Every vowel has a place, in order; the last vowel at a place
+            // is its nucleus, the ones before it were elided.
+            let vowels: Vec<Segment> = segs.iter().copied().filter(|s| s.is_vowel()).collect();
+            prop_assert_eq!(places.len(), vowels.len());
+            prop_assert!(places.is_sorted());
+            for (i, (&p, &v)) in places.iter().zip(&vowels).enumerate() {
+                if places.get(i + 1) != Some(&p) {
+                    prop_assert_eq!(word.syllables[p].nucleus, v);
+                }
+            }
         }
     }
 }
