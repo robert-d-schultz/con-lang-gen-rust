@@ -11,6 +11,11 @@
 # with stress. A law is only drawn if it changes at least
 # `min_affected_words` words, and no law applies twice on one branch.
 # A law never removes the last vowel of a word (a minimal-word constraint).
+# Losses run from left to right, each seeing what the ones before it left;
+# all other changes are simultaneous. `σ` is the edge of a syllable, as the
+# branch's parent language divides clusters. Only losses may use it: a
+# change that leaves allophones must hold in the daughter too, which may
+# divide its clusters differently.
 # There are no phonologization laws: the parent's allophones are already in
 # the forms the laws act on, and become phonemes when a law makes them
 # unpredictable (engine/src/history/split.rs).
@@ -92,9 +97,9 @@ requires = ["[manner=affricate -lateral]"]
 example = "Old French ts > s, Portuguese"
 
 [[laws]]
-name = "debuccalization of s before consonants"
+name = "debuccalization of s before consonants and word-finally"
 kind = "lenition"
-rules = ["s > h / _ C"]
+rules = ["s > h / V _ C", "s > h / V _ #"]
 weight = 4
 requires = ["s"]
 example = "Andalusian and Caribbean Spanish"
@@ -218,13 +223,21 @@ example = "Greek, Brittonic Celtic"
 
 # ---------------------------------------------------------------- loss
 
+# The vowel goes after one consonant, or after two that fall in sonority
+# and so can end a word (Latin ponte > Old French pont, hoste > ost). After
+# other clusters it stays, as Old French kept one in pedre < patre.
 [[laws]]
 name = "apocope"
 kind = "loss"
-rules = ["[+syllabic -long -stress] > Ø / C _ #"]
+rules = [
+  "[+syllabic -long -stress] > Ø / V C _ #",
+  "[+syllabic -long -stress] > Ø / V [+sonorant -syllabic] [-sonorant +consonantal] _ #",
+  "[+syllabic -long -stress] > Ø / V [-sonorant +continuant +consonantal] [-sonorant -continuant -delrel +consonantal] _ #",
+]
 weight = 8
 example = "Old French, Middle English"
 
+# From left to right, so that no two vowels in a row are lost.
 [[laws]]
 name = "syncope"
 kind = "loss"
@@ -276,9 +289,9 @@ example = "Spanish, Portuguese"
 [[laws]]
 name = "simplification of three-consonant clusters"
 kind = "loss"
-rules = ["C > Ø / C _ C"]
+rules = ["C > Ø / C _ σ C"]
 weight = 4
-example = "Old English, Latin"
+example = "Old English godspell > gospel, Latin *forctis > fortis"
 
 [[laws]]
 name = "elision of vowels in hiatus"

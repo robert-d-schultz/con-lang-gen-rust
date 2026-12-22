@@ -126,8 +126,13 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
     let inventory = prune(cat, &inventory, &mut phonotactics, &used);
 
     let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
-    let allophony =
-        allophony::generate(cat, &inventory, &words, &mut stream("phonology/allophony"));
+    let allophony = allophony::generate(
+        cat,
+        &inventory,
+        &phonotactics,
+        &words,
+        &mut stream("phonology/allophony"),
+    );
     let vowel_space = vowel_space::generate(
         &cat.phonology.vowel_space,
         &inventory,
@@ -136,7 +141,7 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
     let vowel_allophones = vowel_space::allophones(
         &cat.phonology.vowel_space,
         &vowel_space,
-        &allophony::vowel_changes(&allophony, &words),
+        &allophony::vowel_changes(&allophony, &words, &phonotactics),
     );
     let orthography = orthography::generate(
         &cat.romanization,

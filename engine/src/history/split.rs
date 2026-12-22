@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 
 use super::form::{Unit, apply_law, segments};
 use crate::phonology::inventory::Inventory;
-use crate::phonology::rule::{Carrier, Rule, WORD_EDGES};
+use crate::phonology::rule::{Carrier, Frame, Rule};
 use crate::phonology::segment::Segment;
 
 /// A new sound a law made, and the sound it came from.
@@ -142,11 +142,12 @@ pub(super) fn occurs<'a>(
 
 /// Whether the new sounds in `words` are predictable by the law `rules`:
 /// each source still occurs where its new sound does, and the law run on
-/// the restored words gives back exactly the words.
+/// the restored words gives back exactly the words, which stand in `frame`.
 pub(super) fn predictable(
     rules: &[Rule],
     back: &BTreeMap<Segment, Segment>,
     words: &[&Vec<Unit>],
+    frame: Frame<'_>,
 ) -> bool {
     let present: BTreeSet<Segment> = words.iter().copied().flatten().map(|u| u.seg).collect();
     let sources_survive = back
@@ -156,7 +157,7 @@ pub(super) fn predictable(
     sources_survive
         && words.iter().all(|w| {
             let p = restore(w, back);
-            segments(&apply_law(rules, &p, WORD_EDGES, true)) == segments(w)
+            segments(&apply_law(rules, &p, frame, true)) == segments(w)
         })
 }
 
@@ -174,6 +175,7 @@ pub(super) fn follow(
     laws: &[&[Rule]],
     stages: &[Vec<Vec<Unit>>],
     inherited: usize,
+    frame: Frame<'_>,
 ) -> Vec<Option<Split>> {
     // Stage `s` follows change `s - 1`, which is law `s - inherited`.
     let law = |s: usize| s.checked_sub(inherited).filter(|&n| n > 0);
@@ -183,7 +185,7 @@ pub(super) fn follow(
             let back = new_sounds(stages.get(k)?, stages.get(k + 1)?)?;
             // A law that changed every occurrence leaves no source behind:
             // that is a shift, not a split.
-            if !predictable(rules, &back, &words(stages.get(k + 1)?)) {
+            if !predictable(rules, &back, &words(stages.get(k + 1)?), frame) {
                 return None;
             }
             let mut outcome = SplitOutcome::Allophonic;
@@ -192,7 +194,7 @@ pub(super) fn follow(
                     outcome = SplitOutcome::Lost { after: law(s) };
                     break;
                 }
-                if !predictable(rules, &back, &words(stage)) {
+                if !predictable(rules, &back, &words(stage), frame) {
                     outcome = SplitOutcome::Phonemic { after: law(s) };
                     break;
                 }
@@ -214,6 +216,7 @@ mod tests {
     use super::*;
     use crate::history::form::units_of_segments;
     use crate::phonology::ipa::parse_segments;
+    use crate::phonology::rule::WORD_EDGES;
 
     fn seg(s: &str) -> Segment {
         parse_segments(s).expect("parses")[0]
@@ -238,7 +241,7 @@ mod tests {
             stages.push(stage.clone());
         }
         let laws: Vec<&[Rule]> = rules.iter().map(Vec::as_slice).collect();
-        follow(&laws, &stages, 0)
+        follow(&laws, &stages, 0, WORD_EDGES)
     }
 
     const UMLAUT: &str = "u > y / _ C i";

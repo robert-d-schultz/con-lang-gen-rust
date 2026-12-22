@@ -11,21 +11,20 @@
 use super::form::{Unit, apply_law};
 use super::{Interaction, InteractionKind};
 use crate::lexicon::LexemeId;
-use crate::phonology::rule::{Rule, WORD_EDGES};
-
-fn apply(rules: &[Rule], units: &[Unit]) -> Vec<Unit> {
-    apply_law(rules, units, WORD_EDGES, true)
-}
+use crate::phonology::rule::{Frame, Rule};
 
 /// Finds every interaction. `stages[k]` is the lexicon before law `k`
-/// (so `stages[k + 1]` is after it), and `ids` names its lexemes.
+/// (so `stages[k + 1]` is after it), `ids` names its lexemes, and `word` is
+/// the frame its words stand in.
 #[must_use]
 pub fn find(
     stages: &[Vec<Vec<Unit>>],
     laws: &[&[Rule]],
     ids: &[LexemeId],
+    word: Frame<'_>,
     max_examples: usize,
 ) -> Vec<Interaction> {
+    let apply = |rules: &[Rule], units: &[Unit]| apply_law(rules, units, word, true);
     let mut out = Vec::new();
     for i in 0..laws.len() {
         for j in i + 1..laws.len() {
@@ -93,6 +92,7 @@ pub fn find(
 mod tests {
     use super::*;
     use crate::history::form::units_of;
+    use crate::phonology::rule::WORD_EDGES;
     use crate::phonology::word::Word;
 
     fn run(laws: &[&str], words: &[&str]) -> Vec<(usize, usize, InteractionKind, usize)> {
@@ -107,13 +107,16 @@ mod tests {
             .collect();
         let mut stages = vec![stage.clone()];
         for law in &refs {
-            stage = stage.iter().map(|u| apply(law, u)).collect();
+            stage = stage
+                .iter()
+                .map(|u| apply_law(law, u, WORD_EDGES, true))
+                .collect();
             stages.push(stage.clone());
         }
         let ids: Vec<LexemeId> = (0..words.len())
             .map(|i| LexemeId(u32::try_from(i).expect("small")))
             .collect();
-        find(&stages, &refs, &ids, 5)
+        find(&stages, &refs, &ids, WORD_EDGES, 5)
             .into_iter()
             .map(|x| (x.earlier, x.later, x.kind, x.lexemes.len()))
             .collect()

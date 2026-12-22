@@ -5,7 +5,7 @@
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::rule::{Carrier, Edge, Rule};
+use crate::phonology::rule::{Carrier, Frame, Rule, coda_share};
 use crate::phonology::segment::Segment;
 use crate::phonology::word::{Syllable, Tone, Word};
 
@@ -114,10 +114,10 @@ fn has_vowel(units: &[Unit]) -> bool {
 /// Applies a law's rules in order. With `protect`, a rule that would leave
 /// a word with no vowel does not apply to it: a law never empties a word.
 #[must_use]
-pub fn apply_law(rules: &[Rule], units: &[Unit], edges: (Edge, Edge), protect: bool) -> Vec<Unit> {
+pub fn apply_law(rules: &[Rule], units: &[Unit], frame: Frame<'_>, protect: bool) -> Vec<Unit> {
     let mut current = units.to_vec();
     for rule in rules {
-        let next = rule.apply_in(&current, edges);
+        let next = rule.apply_in(&current, frame);
         if !protect || has_vowel(&next) || !has_vowel(&current) {
             current = next;
         }
@@ -125,21 +125,12 @@ pub fn apply_law(rules: &[Rule], units: &[Unit], edges: (Edge, Edge), protect: b
     current
 }
 
-/// Whether an onset may stand in a syllabification that keeps to the
-/// parent's clusters: no consonant, one, or a cluster the parent allowed.
-fn loose_onset_ok(base: &Phonotactics, onset: &[Segment]) -> bool {
-    onset.len() <= 1
-        || base
-            .onset_clusters
-            .binary_search_by(|c| c.as_slice().cmp(onset))
-            .is_ok()
-}
-
 /// Syllabifies any string with at least one vowel: medial clusters give the
 /// following syllable the longest onset `base` allows, and the rest goes to
 /// the coda; word-edge clusters join the nearest syllable whatever their
 /// shape. Tone and stress are left unset. This is how forms are syllabified
-/// in the middle of a history, before the daughter's phonotactics exist.
+/// in the middle of a history, before the daughter's phonotactics exist, and
+/// it is the division that `σ` in a law refers to.
 #[must_use]
 pub fn loose_syllabify(segs: &[Segment], base: &Phonotactics) -> Option<Word> {
     let nuclei: Vec<usize> = segs
@@ -150,10 +141,7 @@ pub fn loose_syllabify(segs: &[Segment], base: &Phonotactics) -> Option<Word> {
     let mut starts = vec![0];
     for pair in nuclei.windows(2) {
         let cluster = &segs[pair[0] + 1..pair[1]];
-        let k = (0..cluster.len())
-            .find(|&k| loose_onset_ok(base, &cluster[k..]))
-            .unwrap_or(cluster.len());
-        starts.push(pair[0] + 1 + k);
+        starts.push(pair[0] + 1 + coda_share(cluster, &base.onset_clusters));
     }
     if nuclei.is_empty() {
         return None;
@@ -241,6 +229,7 @@ pub fn finish(units: &[Unit], phonotactics: &Phonotactics, prosody: &Prosody) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::phonology::rule::WORD_EDGES;
 
     fn base() -> Phonotactics {
         let seg = |s: &str| crate::phonology::ipa::parse_segments(s).expect("parses");
@@ -288,12 +277,7 @@ mod tests {
     fn deleting_the_stressed_vowel_takes_stress_with_it() {
         let rule: Rule = "[+syllabic +stress] > Ø".parse().expect("parses");
         let w = word("ka.ˈti.ra");
-        let after = apply_law(
-            &[rule],
-            &units_of(&w, 0),
-            crate::phonology::rule::WORD_EDGES,
-            true,
-        );
+        let after = apply_law(&[rule], &units_of(&w, 0), WORD_EDGES, true);
         let out = loose_word(&after, &base()).expect("has vowels");
         assert_eq!(out.to_string(), "ka.tra");
         assert_eq!(out.stress, None);
@@ -319,12 +303,11 @@ mod tests {
     fn a_law_never_empties_a_word() {
         let rule: Rule = "V > Ø".parse().expect("parses");
         let units = units_of(&word("ta"), 0);
-        let edges = crate::phonology::rule::WORD_EDGES;
         assert_eq!(
-            apply_law(std::slice::from_ref(&rule), &units, edges, true),
+            apply_law(std::slice::from_ref(&rule), &units, WORD_EDGES, true),
             units
         );
         // An affix may lose its vowel.
-        assert_eq!(apply_law(&[rule], &units, edges, false).len(), 1);
+        assert_eq!(apply_law(&[rule], &units, WORD_EDGES, false).len(), 1);
     }
 }

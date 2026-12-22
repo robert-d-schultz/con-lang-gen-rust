@@ -44,7 +44,7 @@ use crate::phonology::catalogue::StressRule;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::rule::{Edge, Rule, WORD_EDGES};
+use crate::phonology::rule::{Edge, Frame, Rule};
 use crate::phonology::segment::{Segment, Vowel};
 use crate::phonology::vowel_space::quality;
 use crate::phonology::word::{Morph, Word};
@@ -218,17 +218,23 @@ struct State {
 }
 
 impl State {
-    fn apply(&mut self, rules: &[Rule]) {
+    /// Applies a law to every form; `word` is the frame of a whole word.
+    fn apply(&mut self, rules: &[Rule], word: Frame<'_>) {
         for l in &mut self.lexemes {
-            *l = apply_law(rules, l, WORD_EDGES, true);
+            *l = apply_law(rules, l, word, true);
         }
         for cell in self.cells.iter_mut().flatten() {
             for w in &mut cell.words {
-                *w = apply_law(rules, w, WORD_EDGES, true);
+                *w = apply_law(rules, w, word, true);
             }
         }
-        for (e, edges) in &mut self.exponents {
-            *e = apply_law(rules, e, *edges, false);
+        for (e, (left, right)) in &mut self.exponents {
+            let frame = Frame {
+                left: *left,
+                right: *right,
+                ..word
+            };
+            *e = apply_law(rules, e, frame, false);
         }
     }
 
@@ -304,7 +310,7 @@ fn edges_of(placement: Placement) -> (Edge, Edge) {
     match placement {
         Placement::Prefix => (Edge::Word, Edge::Open),
         Placement::Suffix => (Edge::Open, Edge::Word),
-        Placement::ParticleBefore | Placement::ParticleAfter => WORD_EDGES,
+        Placement::ParticleBefore | Placement::ParticleAfter => (Edge::Word, Edge::Word),
     }
 }
 
@@ -443,11 +449,11 @@ fn candidates(
         .collect()
 }
 
-fn changed_count(rules: &[Rule], lexemes: &[Vec<Unit>], alive: &[bool]) -> usize {
+fn changed_count(rules: &[Rule], lexemes: &[Vec<Unit>], alive: &[bool], word: Frame<'_>) -> usize {
     lexemes
         .iter()
         .zip(alive)
-        .filter(|(l, a)| **a && apply_law(rules, l, WORD_EDGES, true) != **l)
+        .filter(|(l, a)| **a && apply_law(rules, l, word, true) != **l)
         .count()
 }
 
@@ -467,6 +473,7 @@ fn run_laws(
     let d = &cat.sound_changes;
     let t = &d.timing;
     let base = &parent.phonology.phonotactics;
+    let word = base.word_frame();
     let epochs = branch.epochs(t.epoch_years);
     let mut used = branch.used.clone();
     let mut log = Vec::new();
@@ -479,13 +486,15 @@ fn run_laws(
             let phonemes = state.phonemes_in_use(&alive);
             let pool: Vec<Candidate> = candidates(cat, parent, &used, &phonemes)
                 .into_iter()
-                .filter(|c| changed_count(&c.rules, &state.lexemes, &alive) >= d.min_affected_words)
+                .filter(|c| {
+                    changed_count(&c.rules, &state.lexemes, &alive, word) >= d.min_affected_words
+                })
                 .collect();
             let Some(law) = rng.choose_weighted(&pool, |c| c.weight) else {
                 break;
             };
             let before = state.lexemes.clone();
-            state.apply(&law.rules);
+            state.apply(&law.rules, word);
             let affected = before
                 .iter()
                 .zip(&state.lexemes)
@@ -688,6 +697,7 @@ fn inherited_allophony(
     parent: &Language,
     spoken: &[AllophonicRule],
     inventory: &Inventory,
+    phonotactics: &Phonotactics,
     words: &[&Word],
 ) -> Vec<AllophonicRule> {
     parent
@@ -707,7 +717,7 @@ fn inherited_allophony(
                 .iter()
                 .filter(|w| {
                     let segs = w.segments();
-                    r.rule.apply(&segs) != segs
+                    r.rule.apply_in(&segs, phonotactics.word_frame()) != segs
                 })
                 .count()
                 >= cat.allophony.min_affected_words
@@ -893,11 +903,13 @@ pub fn evolve(
     // are analysed, since stress may be what makes a sound predictable.
     let restressed_by = state.restress(&parent.phonology);
 
+    let word = parent.phonology.phonotactics.word_frame();
     let laws: Vec<&[Rule]> = log.iter().map(|c| c.rules.as_slice()).collect();
     let mut interactions = interactions::find(
         &law_stages,
         &laws,
         &ids,
+        word,
         cat.sound_changes.max_interaction_examples,
     );
     // A new word is evidence only for laws after it entered.
@@ -912,9 +924,9 @@ pub fn evolve(
         .chain(laws)
         .collect();
     stages.extend(law_stages.iter().skip(1).cloned());
-    let splits = split::follow(&changes, &stages, spoken.len());
+    let splits = split::follow(&changes, &stages, spoken.len(), word);
     let (kept_allophony, law_allophony, mut inherited) =
-        phonemicize(&spoken, &mut log, splits, &stages, &mut state);
+        phonemicize(&spoken, &mut log, splits, &stages, &mut state, word);
     let all_stages = stages;
     // The vowel shifts are those of the parent's own words.
     let from_parent: Vec<bool> = ids.iter().map(|i| !life.born.contains_key(i)).collect();
@@ -1017,6 +1029,7 @@ pub fn evolve(
         parent,
         &spoken,
         &inventory,
+        &phonotactics,
         &surfaced.iter().collect::<Vec<_>>(),
     ));
     let vowel_space = vowel_space::generate(
@@ -1027,7 +1040,7 @@ pub fn evolve(
     let vowel_allophones = vowel_space::allophones(
         &cat.phonology.vowel_space,
         &vowel_space,
-        &allophony::vowel_changes(&allophony, &words),
+        &allophony::vowel_changes(&allophony, &words, &phonotactics),
     );
     // One romanization serves the whole family: the same conventions as
     // the proto-language's, drawn from the same stream.
@@ -1124,6 +1137,7 @@ fn speak(
     state: &mut State,
     keep: &[bool],
 ) -> (Vec<AllophonicRule>, Vec<Vec<Vec<Unit>>>) {
+    let word = parent.phonology.phonotactics.word_frame();
     let mut spoken = Vec::new();
     let mut stages = vec![state.lexemes.clone()];
     for r in &parent.phonology.allophony {
@@ -1131,15 +1145,15 @@ fn speak(
         let before = select(&state.lexemes, keep);
         let after: Vec<Vec<Unit>> = before
             .iter()
-            .map(|l| apply_law(rules, l, WORD_EDGES, true))
+            .map(|l| apply_law(rules, l, word, true))
             .collect();
         // A rule that left none of its source behind would be no allophony
         // but a shift; the parent's rules always leave some.
         let keeps = split::new_sounds(&before, &after).is_some_and(|back| {
-            split::predictable(rules, &back, &after.iter().collect::<Vec<_>>())
+            split::predictable(rules, &back, &after.iter().collect::<Vec<_>>(), word)
         });
         if keeps {
-            state.apply(rules);
+            state.apply(rules, word);
             spoken.push(r.clone());
             stages.push(state.lexemes.clone());
         }
@@ -1160,6 +1174,7 @@ fn phonemicize(
     splits: Vec<Option<Split>>,
     stages: &[Vec<Vec<Unit>>],
     state: &mut State,
+    word: Frame<'_>,
 ) -> (
     Vec<AllophonicRule>,
     Vec<AllophonicRule>,
@@ -1180,7 +1195,7 @@ fn phonemicize(
             if s.outcome == SplitOutcome::Allophonic {
                 let back = s.restore_map();
                 let words = all_word_units(state);
-                if split::predictable(&rules_of(k, log), &back, &words) {
+                if split::predictable(&rules_of(k, log), &back, &words, word) {
                     // Only the new sounds still said are allophones now.
                     s.sounds
                         .retain(|p| words.iter().copied().flatten().any(|u| u.seg == p.to));
@@ -1227,7 +1242,7 @@ fn phonemicize(
                 .filter(move |r| {
                     stages[k]
                         .iter()
-                        .any(|w| apply_law(std::slice::from_ref(*r), w, WORD_EDGES, true) != *w)
+                        .any(|w| apply_law(std::slice::from_ref(*r), w, word, true) != *w)
                 })
                 .map(|r| AllophonicRule {
                     name: change.name.clone(),
@@ -1298,12 +1313,13 @@ pub fn replay(
             let Some(form) = sources.get(&id) else {
                 return (id, None);
             };
+            let word = parent.phonology.phonotactics.word_frame();
             let mut units = units_of(form, NO_MORPH);
             for i in &history.inherited {
-                units = apply_law(std::slice::from_ref(&i.rule), &units, WORD_EDGES, true);
+                units = apply_law(std::slice::from_ref(&i.rule), &units, word, true);
             }
             for change in &history.sound_changes {
-                units = apply_law(&change.rules, &units, WORD_EDGES, true);
+                units = apply_law(&change.rules, &units, word, true);
             }
             if let Some(rule) = history.restressed_by {
                 let p = &parent.phonology;
@@ -1321,6 +1337,7 @@ pub fn replay(
 mod tests {
     use super::*;
     use crate::phonology::ipa::parse_segments;
+    use crate::phonology::rule::WORD_EDGES;
 
     fn vowel(s: &str) -> Vowel {
         parse_segments(s).expect("parses")[0]

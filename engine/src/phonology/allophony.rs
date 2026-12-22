@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::inventory::Inventory;
 use super::phonotactics::Phonotactics;
-use super::rule::{Carrier, Pattern, Rule, WORD_EDGES};
+use super::rule::{Carrier, Pattern, Rule};
 use super::segment::Segment;
 use super::segment::Vowel;
 use super::vowel_space::quality;
@@ -103,16 +103,12 @@ fn phones(word: &Word) -> Vec<Phone> {
     out
 }
 
-fn apply(rule: &Rule, phones: &[Phone]) -> Vec<Phone> {
-    rule.apply_in(phones, WORD_EDGES)
-}
-
 /// The surface (phonetic) form of a phonemic word.
 #[must_use]
 pub fn surface(rules: &[AllophonicRule], phonotactics: &Phonotactics, word: &Word) -> Word {
     let mut ps = phones(word);
     for r in rules {
-        ps = apply(&r.rule, &ps);
+        ps = r.rule.apply_in(&ps, phonotactics.word_frame());
     }
     let segs: Vec<Segment> = ps.iter().map(|p| p.seg).collect();
     reshape(word, &segs, phonotactics)
@@ -126,13 +122,14 @@ pub fn surface(rules: &[AllophonicRule], phonotactics: &Phonotactics, word: &Wor
 pub fn vowel_changes(
     rules: &[AllophonicRule],
     words: &[&Word],
+    phonotactics: &Phonotactics,
 ) -> std::collections::BTreeSet<(usize, Vowel, Vowel)> {
     let mut out = std::collections::BTreeSet::new();
     for w in words {
         let mut segs = phones(w);
         let origin: Vec<Option<Vowel>> = segs.iter().map(|s| s.seg.vowel()).collect();
         for (i, r) in rules.iter().enumerate() {
-            let next = apply(&r.rule, &segs);
+            let next = r.rule.apply_in(&segs, phonotactics.word_frame());
             if next.len() != segs.len() {
                 break;
             }
@@ -186,6 +183,7 @@ fn reshape(word: &Word, segs: &[super::segment::Segment], phonotactics: &Phonota
 pub fn generate(
     data: &super::super::data::Catalogue,
     inventory: &Inventory,
+    phonotactics: &Phonotactics,
     words: &[&Word],
     rng: &mut Stream,
 ) -> Vec<AllophonicRule> {
@@ -200,7 +198,7 @@ pub fn generate(
                 .iter()
                 .filter(|w| {
                     let segs = w.segments();
-                    r.rule.apply(&segs) != segs
+                    r.rule.apply_in(&segs, phonotactics.word_frame()) != segs
                 })
                 .count()
                 >= d.min_affected_words
@@ -230,6 +228,7 @@ mod tests {
     use crate::data::Catalogue;
     use crate::history::form::{Unit, units_of_segments};
     use crate::phonology::ipa::{parse_segments, render_segments};
+    use crate::phonology::phonotactics::Phonotactics;
     use crate::phonology::rule::WORD_EDGES;
     use crate::phonology::word::Word;
 
@@ -252,7 +251,7 @@ mod tests {
             .map(|w| w.parse().expect("word parses"))
             .collect();
         let refs: Vec<&Word> = words.iter().collect();
-        let got: Vec<String> = vowel_changes(&rules, &refs)
+        let got: Vec<String> = vowel_changes(&rules, &refs, &Phonotactics::open_syllables())
             .iter()
             .map(|(i, a, b)| {
                 use crate::phonology::segment::Segment;
@@ -269,7 +268,12 @@ mod tests {
         let cat = Catalogue::load_default().expect("data loads");
         let rule = cat.allophony.rules.iter().find(|r| r.name == name);
         let segs = parse_segments(word).expect("parses");
-        render_segments(&rule.expect("the rule exists").rule.apply(&segs))
+        render_segments(
+            &rule
+                .expect("the rule exists")
+                .rule
+                .apply_in(&segs, WORD_EDGES),
+        )
     }
 
     #[test]

@@ -3,7 +3,8 @@
 //! One rule type serves both synchronic allophony and diachronic sound laws.
 //! `A` is a natural class, a literal segment, or `Ø` (insertion); `B` is a
 //! feature edit, a literal segment, or `Ø` (deletion); `X` and `Y` are
-//! sequences of classes, literals and the word boundary `#`.
+//! sequences of classes, literals, the word boundary `#` and the syllable
+//! boundary `σ`.
 //!
 //! Notation, as it appears in `data/` catalogues and in the record:
 //!
@@ -13,6 +14,7 @@
 //! k > t͡ʃ / _ [+front +syllabic]              velar palatalization
 //! V > Ø / _ #                                apocope
 //! Ø > ə / C _ C                              epenthesis
+//! C > Ø / C _ σ C                            cluster simplification
 //! ```
 //!
 //! Inside brackets: `±feature` for the binary features in [`Binary`],
@@ -23,15 +25,21 @@
 //! to copy a feature from a neighbour (assimilation). `C` and `V` abbreviate
 //! `[-syllabic]` and `[+syllabic]`.
 //!
-//! Rules apply simultaneously: every environment is checked against the
-//! input, then all changes are made at once. A feature edit that would yield
-//! a segment the engine does not model leaves that segment unchanged, so
-//! application is total.
+//! Changes and insertions apply simultaneously: every environment is checked
+//! against the input, then all changes are made at once. Deletions apply
+//! from left to right, each to what the ones before it left. So a loss that
+//! would remove its own surroundings alternates, as syncope does: Old Irish
+//! lost every second vowel, not every vowel in a row. A feature edit that
+//! would yield a segment the engine does not model leaves that segment
+//! unchanged, so application is total.
 //!
 //! A rule applies to a string of [`Carrier`]s: plain segments, or segments
 //! that carry stress, tone and other marks through the change. Each end of
 //! the string is either a word edge, which `#` matches, or open (an affix's
-//! stem side), which nothing matches.
+//! stem side), which nothing matches. `σ` matches wherever a syllable begins
+//! or ends, a word edge included. A cluster between two vowels is divided
+//! by the onsets the language allows (see [`Frame`]): the second syllable
+//! takes the longest one.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -74,6 +82,8 @@ pub enum Pattern {
 pub enum EnvItem {
     /// `#`: the edge of the word.
     Boundary,
+    /// `σ`: the edge of a syllable.
+    Syllable,
     Pattern(Pattern),
 }
 
@@ -274,8 +284,70 @@ pub enum Edge {
     Open,
 }
 
-/// The edges of a whole word.
-pub const WORD_EDGES: (Edge, Edge) = (Edge::Word, Edge::Word);
+/// What a rule needs to know about the string it applies to, besides the
+/// segments: what lies beyond each end, and how the language divides
+/// consonant clusters between syllables.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Frame<'a> {
+    pub left: Edge,
+    pub right: Edge,
+    /// The onsets of two or more consonants the language allows, sorted. A
+    /// single consonant is always an onset.
+    pub onsets: &'a [Vec<Segment>],
+}
+
+impl<'a> Frame<'a> {
+    /// A whole word of a language that allows these onset clusters.
+    #[must_use]
+    pub const fn word(onsets: &'a [Vec<Segment>]) -> Self {
+        Self {
+            left: Edge::Word,
+            right: Edge::Word,
+            onsets,
+        }
+    }
+}
+
+/// A whole word of a language with no onset clusters.
+#[cfg(test)]
+pub const WORD_EDGES: Frame<'static> = Frame::word(&[]);
+
+/// How many consonants of a cluster between two vowels close the first
+/// syllable, when the second takes the longest onset there is in `onsets`
+/// (the Maximal Onset Principle).
+#[must_use]
+pub fn coda_share(cluster: &[Segment], onsets: &[Vec<Segment>]) -> usize {
+    (0..cluster.len())
+        .find(|&k| {
+            let onset = &cluster[k..];
+            onset.len() == 1 || onsets.binary_search_by(|c| c.as_slice().cmp(onset)).is_ok()
+        })
+        .unwrap_or(cluster.len())
+}
+
+/// Where syllables begin or end in a string: entry `i` is the place before
+/// unit `i`, and the last entry the end. Beyond an open edge nothing is
+/// known, so no boundary is claimed there.
+fn syllable_edges<T: Carrier>(units: &[T], frame: Frame<'_>) -> Vec<bool> {
+    let segs: Vec<Segment> = units.iter().map(Carrier::segment).collect();
+    let mut edges = vec![false; segs.len() + 1];
+    let mut start = 0;
+    let mut after_vowel = false;
+    for (i, _) in segs.iter().enumerate().filter(|(_, s)| s.is_vowel()) {
+        let share = coda_share(&segs[start..i], frame.onsets);
+        // What an open edge's first cluster leaves over belongs to a
+        // syllable out of sight; if nothing is left over, that syllable may
+        // still claim part of it.
+        if after_vowel || (frame.left == Edge::Open && share > 0) {
+            edges[start + share] = true;
+        }
+        after_vowel = true;
+        start = i + 1;
+    }
+    edges[0] = frame.left == Edge::Word;
+    edges[segs.len()] = frame.right == Edge::Word;
+    edges
+}
 
 /// Something a rule can rewrite: a segment, possibly with marks (stress,
 /// tone, which morpheme it belongs to) that must follow it through a change.
@@ -307,12 +379,24 @@ impl Carrier for Segment {
 }
 
 /// Matches `items` leftwards, ending just before index `end` (exclusive).
-fn match_left<T: Carrier>(items: &[EnvItem], units: &[T], end: usize, edge: Edge) -> bool {
+/// `syllables` is [`syllable_edges`] of `units`.
+fn match_left<T: Carrier>(
+    items: &[EnvItem],
+    units: &[T],
+    end: usize,
+    edge: Edge,
+    syllables: &[bool],
+) -> bool {
     let mut pos = end; // number of segments still available to the left
     for item in items.iter().rev() {
         match item {
             EnvItem::Boundary => {
                 if pos != 0 || edge == Edge::Open {
+                    return false;
+                }
+            }
+            EnvItem::Syllable => {
+                if !syllables.get(pos).is_some_and(|e| *e) {
                     return false;
                 }
             }
@@ -327,13 +411,25 @@ fn match_left<T: Carrier>(items: &[EnvItem], units: &[T], end: usize, edge: Edge
     true
 }
 
-/// Matches `items` rightwards, starting at index `start`.
-fn match_right<T: Carrier>(items: &[EnvItem], units: &[T], start: usize, edge: Edge) -> bool {
+/// Matches `items` rightwards, starting at index `start`. `syllables` is
+/// [`syllable_edges`] of `units`.
+fn match_right<T: Carrier>(
+    items: &[EnvItem],
+    units: &[T],
+    start: usize,
+    edge: Edge,
+    syllables: &[bool],
+) -> bool {
     let mut pos = start;
     for item in items {
         match item {
             EnvItem::Boundary => {
                 if pos != units.len() || edge == Edge::Open {
+                    return false;
+                }
+            }
+            EnvItem::Syllable => {
+                if !syllables.get(pos).is_some_and(|e| *e) {
                     return false;
                 }
             }
@@ -667,21 +763,59 @@ fn apply_edits(
 // ---------------------------------------------------------------- applying
 
 impl Rule {
-    /// Applies the rule simultaneously to a word's segments.
+    /// Whether the environment mentions the syllable boundary `σ`.
     #[must_use]
-    pub fn apply(&self, segs: &[Segment]) -> Vec<Segment> {
-        self.apply_in(segs, WORD_EDGES)
+    pub fn mentions_syllables(&self) -> bool {
+        self.left
+            .iter()
+            .chain(&self.right)
+            .any(|e| *e == EnvItem::Syllable)
     }
 
-    /// Applies the rule simultaneously to a string of carriers whose ends
-    /// are `edges` (left, right).
+    /// The syllable edges of `units`, if the rule asks for them.
+    fn syllables<T: Carrier>(&self, units: &[T], frame: Frame<'_>) -> Vec<bool> {
+        if self.mentions_syllables() {
+            syllable_edges(units, frame)
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// Whether the environment fits around `units[start..end]`.
+    fn fits<T: Carrier>(
+        &self,
+        units: &[T],
+        (start, end): (usize, usize),
+        frame: Frame<'_>,
+        syllables: &[bool],
+    ) -> bool {
+        match_left(&self.left, units, start, frame.left, syllables)
+            && match_right(&self.right, units, end, frame.right, syllables)
+    }
+
+    /// Deletes what matches `pattern`, from left to right, each deletion
+    /// seeing what the ones before it left.
+    fn delete<T: Carrier>(&self, pattern: &Pattern, units: &[T], frame: Frame<'_>) -> Vec<T> {
+        let mut out = units.to_vec();
+        let mut syllables = self.syllables(&out, frame);
+        let mut i = 0;
+        while i < out.len() {
+            if pattern.matches_unit(&out[i]) && self.fits(&out, (i, i + 1), frame, &syllables) {
+                out.remove(i);
+                syllables = self.syllables(&out, frame);
+            } else {
+                i += 1;
+            }
+        }
+        out
+    }
+
+    /// Applies the rule to a string of carriers in `frame`: a deletion from
+    /// left to right, anything else simultaneously.
     #[must_use]
-    pub fn apply_in<T: Carrier>(&self, units: &[T], edges: (Edge, Edge)) -> Vec<T> {
-        let (left_edge, right_edge) = edges;
-        let fits = |start: usize, end: usize| {
-            match_left(&self.left, units, start, left_edge)
-                && match_right(&self.right, units, end, right_edge)
-        };
+    pub fn apply_in<T: Carrier>(&self, units: &[T], frame: Frame<'_>) -> Vec<T> {
+        let syllables = self.syllables(units, frame);
+        let fits = |start: usize, end: usize| self.fits(units, (start, end), frame, &syllables);
         match &self.target {
             Target::Nothing => {
                 let Output::Segment(insert) = self.output else {
@@ -699,6 +833,9 @@ impl Rule {
                 }
                 out
             }
+            Target::Pattern(pattern) if self.output == Output::Nothing => {
+                self.delete(pattern, units, frame)
+            }
             Target::Pattern(pattern) => {
                 let mut out = Vec::with_capacity(units.len());
                 for (i, unit) in units.iter().enumerate() {
@@ -708,6 +845,7 @@ impl Rule {
                     }
                     let seg = unit.segment();
                     match &self.output {
+                        // Deletions are handled above.
                         Output::Nothing => {}
                         Output::Segment(s) => out.push(unit.replaced(*s)),
                         Output::Edits(edits) => {
@@ -858,6 +996,7 @@ impl std::fmt::Display for EnvItem {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Boundary => f.write_str("#"),
+            Self::Syllable => f.write_str("σ"),
             Self::Pattern(p) => write!(f, "{p}"),
         }
     }
@@ -974,12 +1113,10 @@ fn parse_pattern(token: &str) -> Result<Pattern, RuleError> {
 fn parse_env(tokens: &[String]) -> Result<Vec<EnvItem>, RuleError> {
     tokens
         .iter()
-        .map(|t| {
-            if t == "#" {
-                Ok(EnvItem::Boundary)
-            } else {
-                parse_pattern(t).map(EnvItem::Pattern)
-            }
+        .map(|t| match t.as_str() {
+            "#" => Ok(EnvItem::Boundary),
+            "σ" => Ok(EnvItem::Syllable),
+            _ => parse_pattern(t).map(EnvItem::Pattern),
         })
         .collect()
 }
@@ -1120,7 +1257,7 @@ mod tests {
 
     fn run(rule: &str, word: &str) -> String {
         let rule: Rule = rule.parse().unwrap_or_else(|e| panic!("{rule}: {e}"));
-        render_segments(&rule.apply(&parse_segments(word).unwrap()))
+        render_segments(&rule.apply_in(&parse_segments(word).unwrap(), WORD_EDGES))
     }
 
     #[test]
@@ -1182,11 +1319,17 @@ mod tests {
         let final_v: Rule = "V > Ø / C _ #".parse().expect("parses");
         let initial: Rule = "t > d / # _".parse().expect("parses");
         // A suffix: its right edge ends the word, its left edge is the stem.
-        let suffix = (Edge::Open, Edge::Word);
+        let suffix = Frame {
+            left: Edge::Open,
+            ..WORD_EDGES
+        };
         assert_eq!(render_segments(&final_v.apply_in(&segs, suffix)), "t");
         assert_eq!(render_segments(&initial.apply_in(&segs, suffix)), "ta");
         // A prefix: the other way round.
-        let prefix = (Edge::Word, Edge::Open);
+        let prefix = Frame {
+            right: Edge::Open,
+            ..WORD_EDGES
+        };
         assert_eq!(render_segments(&final_v.apply_in(&segs, prefix)), "ta");
         assert_eq!(render_segments(&initial.apply_in(&segs, prefix)), "da");
         // Nor can an environment look into the open side.
@@ -1203,6 +1346,55 @@ mod tests {
     }
 
     #[test]
+    fn deletions_apply_from_left_to_right() {
+        let syncope = "V > Ø / V C _ C V";
+        assert_eq!(run(syncope, "kalidu"), "kaldu");
+        // The loss of the second vowel saves the third; the fourth goes.
+        assert_eq!(run(syncope, "minanoloɲi"), "minnolɲi");
+    }
+
+    #[test]
+    fn syllable_boundaries_follow_the_languages_onsets() {
+        let show = |rule: &str, word: &str, onsets: &[&str]| {
+            let mut onsets: Vec<Vec<Segment>> =
+                onsets.iter().map(|o| parse_segments(o).unwrap()).collect();
+            onsets.sort();
+            let rule: Rule = rule.parse().unwrap();
+            let segs = parse_segments(word).unwrap();
+            render_segments(&rule.apply_in(&segs, Frame::word(&onsets)))
+        };
+        let simplify = "C > Ø / C _ σ C";
+        // Where /kl/ is an onset, /ŋkl/ is ŋ.kl and nothing closes the
+        // syllable after ŋ; where it is not, ŋk.l loses its k.
+        assert_eq!(show(simplify, "soŋkli", &["kl"]), "soŋkli");
+        assert_eq!(show(simplify, "soŋkli", &[]), "soŋli");
+        // As in English castle, handsome.
+        assert_eq!(show(simplify, "kastla", &["st"]), "kasla");
+        // σ matches the edges of the word too.
+        assert_eq!(show("s > h / _ σ", "sasta", &[]), "sahta");
+        assert_eq!(show("s > h / _ σ", "tas", &[]), "tah");
+        assert_eq!(show("s > h / _ σ", "sasta", &["st"]), "sasta");
+    }
+
+    #[test]
+    fn no_syllable_boundary_is_claimed_at_an_open_edge() {
+        let rule: Rule = "s > h / _ σ".parse().unwrap();
+        let apply = |s: &str, left, right| {
+            let frame = Frame {
+                left,
+                right,
+                onsets: &[],
+            };
+            render_segments(&rule.apply_in(&parse_segments(s).unwrap(), frame))
+        };
+        // The suffix -sta follows some stem: its s closes that syllable.
+        assert_eq!(apply("sta", Edge::Open, Edge::Word), "hta");
+        // The prefix tas- may give its s to the stem.
+        assert_eq!(apply("tas", Edge::Word, Edge::Open), "tas");
+        assert_eq!(apply("tas", Edge::Word, Edge::Word), "tah");
+    }
+
+    #[test]
     fn impossible_edits_leave_segments_unchanged() {
         // There is no voiceless nasal in the model.
         assert_eq!(run("C > [-voice]", "nata"), "nata");
@@ -1214,6 +1406,7 @@ mod tests {
             "[-sonorant -voice] > [+voice] / V _ V",
             "k > t͡ʃ / _ [+front +syllabic]",
             "V > Ø / _ #",
+            "C > Ø / C _ σ C",
             "Ø > e / # _ s C",
             "[+nasal] > [place=@next] / _ C",
             "[place=velar manner=stop] > [+high]",
@@ -1234,13 +1427,15 @@ mod tests {
             .prop_map(|ix| ix.into_iter().map(|i| ALL_SEGMENTS[i]).collect())
     }
 
-    const PROPERTY_RULES: [&str; 6] = [
+    const PROPERTY_RULES: [&str; 8] = [
         "[-sonorant -voice] > [+voice] / V _ V",
         "[+nasal] > [place=@next] / _ C",
         "V > Ø / _ #",
         "Ø > ə / C _ C",
         "[+syllabic] > [raise]",
         "[-sonorant] > [-voice] / _ #",
+        "V > Ø / V C _ C V",
+        "C > Ø / C _ σ C",
     ];
 
     proptest! {
@@ -1249,9 +1444,9 @@ mod tests {
         #[test]
         fn rules_are_total_and_valid(word in arb_word(), r in 0..PROPERTY_RULES.len()) {
             let rule: Rule = PROPERTY_RULES[r].parse().unwrap();
-            let out = rule.apply(&word);
+            let out = rule.apply_in(&word, WORD_EDGES);
             prop_assert!(out.iter().all(|s| s.is_valid()));
-            prop_assert_eq!(rule.apply(&word), out, "deterministic");
+            prop_assert_eq!(rule.apply_in(&word, WORD_EDGES), out, "deterministic");
         }
 
         /// Feature-changing rules whose output cannot match their own target
@@ -1259,13 +1454,26 @@ mod tests {
         #[test]
         fn non_feeding_rules_are_idempotent(word in arb_word()) {
             let rule: Rule = "[-sonorant] > [-voice] / _ #".parse().unwrap();
-            let once = rule.apply(&word);
-            prop_assert_eq!(rule.apply(&once), once.clone());
+            let once = rule.apply_in(&word, WORD_EDGES);
+            prop_assert_eq!(rule.apply_in(&once, WORD_EDGES), once.clone());
             // Before obstruents only: nasals before nasals can feed each
             // other (/ɴɴp/ > /ɴmp/ > /mmp/), which the design exempts.
             let rule: Rule = "[+nasal] > [place=@next] / _ [-sonorant]".parse().unwrap();
-            let once = rule.apply(&word);
-            prop_assert_eq!(rule.apply(&once), once);
+            let once = rule.apply_in(&word, WORD_EDGES);
+            prop_assert_eq!(rule.apply_in(&once, WORD_EDGES), once);
+        }
+
+        /// Syncope never takes two vowels in a row: between two lost vowels
+        /// one stays, so it makes no cluster longer than two.
+        #[test]
+        fn syncope_alternates(syllables in prop::collection::vec(0..4_usize, 2..9)) {
+            let rule: Rule = "V > Ø / V C _ C V".parse().unwrap();
+            let cv: String = syllables.iter().map(|&i| ["ta", "ki", "mu", "se"][i]).collect();
+            let out = rule.apply_in(&parse_segments(&cv).unwrap(), WORD_EDGES);
+            let longest = out.split(|s| s.is_vowel()).map(<[Segment]>::len).max();
+            prop_assert!(longest <= Some(2), "{} > {}", cv, render_segments(&out));
+            // And it takes all it can: nothing is left for a second pass.
+            prop_assert_eq!(rule.apply_in(&out, WORD_EDGES), out);
         }
     }
 }
