@@ -138,19 +138,26 @@ pub fn outcome(parent: &Lexicon, changes: &[LexicalChange]) -> Outcome {
     out
 }
 
+/// One epoch of a branch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Epoch {
+    /// Its start, in years before the present.
+    pub start_bp: u32,
+    /// Its length: the last epoch of a branch may be cut short.
+    pub years: u32,
+}
+
 /// The branch as the draw needs it.
 pub struct Span {
     pub id: String,
-    pub epochs: u32,
-    pub epoch_years: u32,
-    /// The start of each epoch, from the first.
-    pub dates: Vec<u32>,
+    /// The epochs, from the first.
+    pub epochs: Vec<Epoch>,
     /// The id the first new lexeme gets; later ones count up from it.
     pub first_id: u32,
 }
 
 /// Draws the replacements of a branch, epoch by epoch, in concept-list
-/// order. The words of sample paradigms and of protected fields are kept.
+/// order, each with the chance its length gives. The words of sample paradigms and of protected fields are kept.
 #[must_use]
 pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<LexicalChange> {
     let data = &cat.lexical_change;
@@ -180,8 +187,8 @@ pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<
     }
     let mut next = span.first_id;
     let mut changes = Vec::new();
-    for epoch in 1..=span.epochs {
-        let date_bp = span.dates.get(epoch as usize - 1).copied().unwrap_or(0);
+    for (epoch, &Epoch { start_bp, years }) in (1..).zip(&span.epochs) {
+        let date_bp = start_bp;
         for concept in &cat.lexicon.concepts {
             let Some(&old) = owner.get(&concept.id) else {
                 continue;
@@ -191,7 +198,7 @@ pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<
             }
             let rate =
                 data.replacement_per_millennium[usize::from(concept.stability.clamp(1, 5) - 1)];
-            let ppm = u64::from(rate.ppm()) * u64::from(span.epoch_years) / 1000;
+            let ppm = u64::from(rate.ppm()) * u64::from(years) / 1000;
             let p = Probability::from_ppm(
                 u32::try_from(ppm.min(u64::from(Probability::SCALE))).unwrap_or(Probability::SCALE),
             );
@@ -342,14 +349,12 @@ mod tests {
         assert!((180_000..=200_000).contains(&mean), "mean loss {mean} ppm");
     }
 
-    /// Drawn over many seeds, the share of concepts replaced in one epoch
-    /// matches the per-epoch rate of their stability class.
-    #[test]
-    fn replacement_rates_match_the_data() {
+    /// Drawn over many seeds, the share of concepts replaced in one epoch of
+    /// `years` matches the rate of their stability class, within `tolerance`.
+    fn check_rates(years: u32, tolerance: f64) {
         let cat = Catalogue::load_default().expect("data loads");
         let record = crate::generate(Seed(7), &cat);
         let parent = &record.root.language;
-        let years = 1000;
         let mut replaced = [0u64; 5];
         let mut exposed = [0u64; 5];
         let protected: BTreeSet<LexemeId> =
@@ -369,9 +374,10 @@ mod tests {
         for s in 0..400 {
             let span = Span {
                 id: format!("test{s}"),
-                epochs: 1,
-                epoch_years: years,
-                dates: vec![1000],
+                epochs: vec![Epoch {
+                    start_bp: 1000,
+                    years,
+                }],
                 first_id: 10_000,
             };
             for c in draw(Seed(s), &cat, parent, &span) {
@@ -382,14 +388,26 @@ mod tests {
             }
         }
         for k in 0..5 {
-            let expected = f64::from(cat.lexical_change.replacement_per_millennium[k].ppm()) / 1e6;
+            let expected = f64::from(cat.lexical_change.replacement_per_millennium[k].ppm()) / 1e6
+                * f64::from(years)
+                / 1000.0;
             #[allow(clippy::cast_precision_loss)]
             let observed = replaced[k] as f64 / exposed[k].max(1) as f64;
             assert!(
-                (observed - expected).abs() < 0.03,
+                (observed - expected).abs() < tolerance,
                 "class {}: observed {observed:.3}, expected {expected:.3}",
                 k + 1
             );
         }
+    }
+
+    #[test]
+    fn replacement_rates_match_the_data() {
+        check_rates(1000, 0.03);
+    }
+
+    #[test]
+    fn a_short_epoch_replaces_in_proportion() {
+        check_rates(200, 0.012);
     }
 }

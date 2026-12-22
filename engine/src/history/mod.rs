@@ -777,6 +777,15 @@ impl Branch<'_> {
             .div_ceil(epoch_years.max(1))
     }
 
+    /// The years an epoch (counted from 1) covers: all of `epoch_years`,
+    /// except that the last epoch stops at the daughter's date.
+    #[must_use]
+    pub fn epoch_length(&self, epoch: u32, epoch_years: u32) -> u32 {
+        self.epoch_start(epoch, epoch_years)
+            .saturating_sub(self.end_bp)
+            .min(epoch_years)
+    }
+
     /// The start of an epoch (counted from 1), in years before the present.
     #[must_use]
     pub fn epoch_start(&self, epoch: u32, epoch_years: u32) -> u32 {
@@ -812,13 +821,13 @@ pub fn evolve(
 
     // Which words are replaced, and when. New words join the forms from the
     // start, so every law of the branch shapes them.
-    let epochs = branch.epochs(t.epoch_years);
     let span = lexical::Span {
         id: id.to_owned(),
-        epochs,
-        epoch_years: t.epoch_years,
-        dates: (1..=epochs)
-            .map(|e| branch.epoch_start(e, t.epoch_years))
+        epochs: (1..=branch.epochs(t.epoch_years))
+            .map(|e| lexical::Epoch {
+                start_bp: branch.epoch_start(e, t.epoch_years),
+                years: branch.epoch_length(e, t.epoch_years),
+            })
             .collect(),
         first_id: branch.first_lexeme_id,
     };
@@ -1279,6 +1288,25 @@ mod tests {
             stages.push(stage.clone());
         }
         vowel_changes(&stages)
+    }
+
+    #[test]
+    fn the_epochs_cover_the_branch_exactly() {
+        let used = BTreeSet::new();
+        for (start_bp, end_bp) in [(3000, 2400), (3000, 2000), (700, 0), (400, 0)] {
+            let b = Branch {
+                id: "a",
+                start_bp,
+                end_bp,
+                used: &used,
+                first_lexeme_id: 0,
+            };
+            let lengths: Vec<u32> = (1..=b.epochs(500))
+                .map(|e| b.epoch_length(e, 500))
+                .collect();
+            assert_eq!(lengths.iter().sum::<u32>(), start_bp - end_bp);
+            assert!(lengths.iter().all(|&y| (1..=500).contains(&y)));
+        }
     }
 
     #[test]
