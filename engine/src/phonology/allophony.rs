@@ -228,6 +228,9 @@ pub fn generate(
 mod tests {
     use super::{AllophonicRule, vowel_changes};
     use crate::data::Catalogue;
+    use crate::history::form::{Unit, units_of_segments};
+    use crate::phonology::ipa::{parse_segments, render_segments};
+    use crate::phonology::rule::WORD_EDGES;
     use crate::phonology::word::Word;
 
     fn rule(name: &str, notation: &str) -> AllophonicRule {
@@ -260,6 +263,78 @@ mod tests {
         // quality; raising undoes the lowering, which is credited to the
         // original phonemes, so it adds nothing.
         assert_eq!(got, ["0:e>ɛ", "0:o>ɔ"]);
+    }
+
+    fn catalogue_rule(name: &str, word: &str) -> String {
+        let cat = Catalogue::load_default().expect("data loads");
+        let rule = cat.allophony.rules.iter().find(|r| r.name == name);
+        let segs = parse_segments(word).expect("parses");
+        render_segments(&rule.expect("the rule exists").rule.apply(&segs))
+    }
+
+    #[test]
+    fn velars_palatalize_before_front_vowels() {
+        let name = "palatalization of velars before front vowels";
+        assert_eq!(catalogue_rule(name, "kika"), "kʲika");
+    }
+
+    #[test]
+    fn high_vowels_lax_in_closed_final_syllables() {
+        let name = "laxing of high vowels in closed final syllables";
+        assert_eq!(catalogue_rule(name, "tik"), "tɪk");
+        assert_eq!(catalogue_rule(name, "kuti"), "kuti");
+    }
+
+    /// No rule of the catalogues is idle by construction, as one that sets
+    /// a feature its targets already have would be.
+    #[test]
+    fn every_catalogue_rule_can_change_something() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let consonants = [
+            "p", "b", "t", "d", "k", "ɡ", "kʷ", "q", "ʔ", "s", "z", "ʃ", "x", "ɣ", "ɸ", "β", "h",
+            "t͡s", "tʰ", "bʱ", "tʼ", "ʈ", "tʲ", "tː", "ɲ", "m", "n", "r", "l", "j", "w",
+        ];
+        let vowels = ["i", "e", "ɛ", "a", "ɔ", "o", "u", "y", "aː", "ã"];
+        // V, CV, VC, VCV, VCCV and VCVCV words, stressed or not.
+        let mut words = Vec::new();
+        for c in consonants {
+            for v in vowels {
+                for w in vowels {
+                    words.push(format!("{v}{c}{w}"));
+                    words.push(format!("{v}{w}"));
+                    words.push(format!("t{v}t{w}{c}"));
+                    words.push(format!("{c}{v}t{w}"));
+                    words.push(format!("a{c}{v}ta"));
+                }
+            }
+            for d in consonants {
+                words.push(format!("a{c}{d}a"));
+                words.push(format!("{c}{d}a"));
+                words.push(format!("a{c}t{d}a"));
+            }
+        }
+        let words: Vec<Vec<Unit>> = words
+            .iter()
+            .map(|w| units_of_segments(&parse_segments(w).expect("parses"), 0))
+            .flat_map(|units| {
+                let mut stressed = units.clone();
+                if let Some(u) = stressed.iter_mut().find(|u| u.seg.is_vowel()) {
+                    u.stressed = true;
+                }
+                [units, stressed]
+            })
+            .collect();
+        let allophonic = cat.allophony.rules.iter().map(|r| (&r.name, &r.rule));
+        let laws = &cat.sound_changes.laws;
+        let laws = laws
+            .iter()
+            .flat_map(|l| l.rules.iter().map(move |r| (&l.name, r)));
+        for (name, rule) in allophonic.chain(laws) {
+            assert!(
+                words.iter().any(|w| rule.apply_in(w, WORD_EDGES) != *w),
+                "{name}: {rule} changes nothing"
+            );
+        }
     }
 
     #[test]

@@ -59,7 +59,7 @@ example = "English, Portuguese"
 
 [[rules]]
 name = "palatalization of velars before front vowels"
-rule = "[place=velar -sonorant secondary=none] > [+high] / _ [+front +syllabic]"
+rule = "[place=velar -sonorant secondary=none] > [secondary=palatalized] / _ [+front +syllabic]"
 weight = 10
 forbids = ["[secondary=palatalized]"]
 example = "Turkish, many Slavic dialects"
@@ -100,7 +100,8 @@ example = "the French loi de position"
 
 [[rules]]
 name = "laxing of high vowels in closed final syllables"
-rule = "[+syllabic +high -long] > [lower] / _ C #"
+# Not [lower], which steps past the lax heights to [e o].
+rule = "[+syllabic +high -long] > [height=near_close] / _ C #"
 weight = 3
 forbids = ["[+syllabic height=near_close]"]
 example = "Quebec French"
