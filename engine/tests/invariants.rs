@@ -184,6 +184,70 @@ fn replaying_the_log_reproduces_the_daughter() {
     });
 }
 
+/// The allophonic rules that the log accounts for turn each daughter form
+/// back into exactly the sounds the laws left it with.
+#[test]
+fn allophony_gives_back_the_laws_output() {
+    use conlang_engine::history::SplitOutcome;
+    use conlang_engine::phonology::allophony::surface;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root).into_iter().skip(1) {
+            let history = node.history.as_ref().expect("history");
+            let phonology = &node.language.phonology;
+            let changes = &history.sound_changes;
+            let mut rules = phonology.allophony.clone();
+            rules.retain(|r| {
+                history
+                    .inherited
+                    .iter()
+                    .any(|i| i.rule == r.rule && i.split.outcome == SplitOutcome::Allophonic)
+                    || changes.iter().any(|c| {
+                        c.rules.contains(&r.rule)
+                            && c.split
+                                .as_ref()
+                                .is_some_and(|s| s.outcome == SplitOutcome::Allophonic)
+                    })
+            });
+            let mut last = std::collections::BTreeMap::new();
+            for a in changes.iter().flat_map(|c| &c.affected) {
+                last.insert(a.lexeme, a.after.segments());
+            }
+            for l in &node.language.lexicon.lexemes {
+                if let Some(after) = last.get(&l.id) {
+                    let said = surface(&rules, &phonology.phonotactics, &l.form);
+                    assert_eq!(
+                        said.segments(),
+                        *after,
+                        "seed {seed} {}: {}",
+                        node.id,
+                        l.form
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// Particles stay unstressed down the tree; every other word of a language
+/// with stress has it.
+#[test]
+fn each_word_but_a_particle_is_stressed() {
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let want = usize::from(lang.phonology.prosody.stress.is_some());
+            for l in &lang.lexicon.lexemes {
+                let got = usize::from(l.form.stress.is_some());
+                assert_eq!(got, want, "seed {seed} {}: {}", node.id, l.form);
+            }
+            for c in lang.grammar.paradigms.iter().flat_map(|p| &p.cells) {
+                let got = c.words.iter().filter(|w| w.stress.is_some()).count();
+                assert_eq!(got, want, "seed {seed} {}: {:?}", node.id, c.grams);
+            }
+        }
+    }
+}
+
 #[test]
 fn allophones_are_not_phonemes() {
     use conlang_engine::history::SplitOutcome;

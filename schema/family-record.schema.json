@@ -492,6 +492,17 @@
             "$ref": "#/$defs/LexicalChange"
           }
         },
+        "restressed_by": {
+          "description": "The rule that gave stress back to words whose stressed vowel the laws\nremoved, after the last law; absent when no word needed it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StressRule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "sound_changes": {
           "description": "The sound laws in the order they applied: the relative chronology.",
           "type": "array",

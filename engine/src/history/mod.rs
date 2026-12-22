@@ -29,7 +29,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub use catalogue::ChangeKind;
-use form::{NO_MORPH, Unit, apply_law, finish, loose_word, segments, units_of, units_of_segments};
+use form::{
+    NO_MORPH, Unit, apply_law, finish, loose_word, restress, segments, units_of, units_of_segments,
+};
 pub use lexical::{LexicalChange, Successor};
 pub use split::{SoundPair, Split, SplitOutcome};
 
@@ -137,6 +139,10 @@ pub struct History {
     /// in the parent's order, and what became of those sounds.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub inherited: Vec<InheritedAllophony>,
+    /// The rule that gave stress back to words whose stressed vowel the laws
+    /// removed, after the last law; absent when no word needed it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub restressed_by: Option<StressRule>,
     /// Concepts whose word was replaced, in the order it happened.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lexical_changes: Vec<LexicalChange>,
@@ -193,6 +199,8 @@ struct CellTrace {
     /// after. Each unit's morph is the index of its morpheme in the cell's
     /// morpheme list, when the parent's form could be segmented.
     words: Vec<Vec<Unit>>,
+    /// Whether each word bears stress in the parent; particles do not.
+    stressed: Vec<bool>,
     /// The exponent each of the parent cell's morphemes realizes, `None`
     /// for the stem.
     exponents: Vec<Option<usize>>,
@@ -237,6 +245,36 @@ impl State {
         for (e, _) in &mut self.exponents {
             *e = split::restore(e, back);
         }
+    }
+
+    /// Gives stress back to the words that lost their stressed vowel, by the
+    /// stress rule that the other words show. Returns the rule if any word
+    /// needed it.
+    fn restress(&mut self, parent: &Phonology) -> Option<StressRule> {
+        let base = &parent.phonotactics;
+        let words: Vec<Word> = all_word_units(self)
+            .iter()
+            .filter_map(|u| loose_word(u, base))
+            .collect();
+        let rule = derive_stress(&parent.prosody, &words)?;
+        let mut any = false;
+        let mut fix = |units: &mut Vec<Unit>| {
+            let next = restress(units, rule, (&parent.prosody, base));
+            any |= next != *units;
+            *units = next;
+        };
+        self.lexemes.iter_mut().for_each(&mut fix);
+        for cell in self.cells.iter_mut().flatten() {
+            for (w, _) in cell
+                .words
+                .iter_mut()
+                .zip(&cell.stressed)
+                .filter(|(_, s)| **s)
+            {
+                fix(w);
+            }
+        }
+        any.then_some(rule)
     }
 
     /// The segments that occur in words: the current phonemes.
@@ -344,6 +382,7 @@ fn trace_cell(grammar: &Grammar, host: Host, cell: &Cell) -> CellTrace {
         .collect();
     CellTrace {
         words,
+        stressed: cell.words.iter().map(|w| w.stress.is_some()).collect(),
         exponents,
         traced,
     }
@@ -626,21 +665,16 @@ fn rebuild_phonology(
     let units = all_word_units(state);
     let loose: Vec<Word> = units.iter().filter_map(|u| loose_word(u, base)).collect();
     // First pass: syllabify by the clusters that occur, allowing anything
-    // the forms show, with only the stress the words inherited.
+    // the forms show.
     let mut open = Phonotactics::from_words(base, &loose, inventory, prefs);
     open.onset_required = false;
     open.hiatus = true;
-    let inherited = Prosody {
-        stress: None,
-        ..parent.phonology.prosody.clone()
-    };
-    let words = finish_all(&units, &open, &inherited);
+    let words = finish_all(&units, &open, &parent.phonology.prosody);
     let prosody = Prosody {
         stress: derive_stress(&parent.phonology.prosody, &words),
         ..parent.phonology.prosody.clone()
     };
     // The phonotactics are exactly what the finished words show.
-    let words = finish_all(&units, &open, &prosody);
     let pt = Phonotactics::from_words(base, &words, inventory, prefs);
     (pt, prosody)
 }
@@ -855,6 +889,9 @@ pub fn evolve(
     let mut stages: Vec<Vec<Vec<Unit>>> = stages.iter().map(|s| select(s, &keep)).collect();
     let law_stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &keep)).collect();
     let ids = select(&ids, &keep);
+    // A word that lost its stressed vowel is stressed anew before its sounds
+    // are analysed, since stress may be what makes a sound predictable.
+    let restressed_by = state.restress(&parent.phonology);
 
     let laws: Vec<&[Rule]> = log.iter().map(|c| c.rules.as_slice()).collect();
     let mut interactions = interactions::find(
@@ -1054,6 +1091,7 @@ pub fn evolve(
         interactions,
         vowel_shifts,
         inherited,
+        restressed_by,
         lexical_changes,
     };
     (language, history, alignments)
@@ -1218,8 +1256,8 @@ impl History {
 }
 
 /// Replays a branch on the parent's lexicon: its lexical changes, then its
-/// laws on every word, inherited or new, finishing the forms with the
-/// daughter's phonotactics and prosody and mapping the new sounds that are
+/// laws on every word, inherited or new, stressing anew the words that lost
+/// their stress, finishing the forms with the daughter's phonotactics and prosody and mapping the new sounds that are
 /// allophones back to their sources. For a daughter made by [`evolve`],
 /// this gives exactly its lexicon's ids and forms, in order.
 #[must_use]
@@ -1252,6 +1290,10 @@ pub fn replay(
             }
             for change in &history.sound_changes {
                 units = apply_law(&change.rules, &units, WORD_EDGES, true);
+            }
+            if let Some(rule) = history.restressed_by {
+                let p = &parent.phonology;
+                units = restress(&units, rule, (&p.prosody, &p.phonotactics));
             }
             for back in history.restore_maps() {
                 units = split::restore(&units, &back);

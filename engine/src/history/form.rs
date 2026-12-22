@@ -2,6 +2,7 @@
 //! syllable's stress and tone, and the morpheme they belong to, through
 //! every sound law, and the syllabification of such strings.
 
+use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::{Carrier, Edge, Rule};
@@ -198,10 +199,30 @@ pub fn loose_word(units: &[Unit], base: &Phonotactics) -> Option<Word> {
     loose_syllabify(&segments(units), base).map(|w| mark(w, units))
 }
 
+/// Stresses a word whose stressed vowel the laws removed, by `rule`;
+/// `parent` is the parent's prosody and phonotactics, by which the word is
+/// loosely syllabified. A word that still has its stress is left alone.
+#[must_use]
+pub fn restress(units: &[Unit], rule: StressRule, parent: (&Prosody, &Phonotactics)) -> Vec<Unit> {
+    let mut out = units.to_vec();
+    if units.iter().any(|u| u.stressed) {
+        return out;
+    }
+    let (prosody, base) = parent;
+    let prosody = Prosody {
+        stress: Some(rule),
+        ..prosody.clone()
+    };
+    let nucleus = loose_word(units, base).and_then(|w| prosody.stress_position(&w, None));
+    if let Some(u) = nucleus.and_then(|n| out.iter_mut().filter(|u| u.seg.is_vowel()).nth(n)) {
+        u.stressed = true;
+    }
+    out
+}
+
 /// A unit string as a finished word of the daughter: syllabified by its
 /// phonotactics, with the units' stress and tone. A syllable with no tone
-/// of its own (an inserted vowel) gets the default tone, and a word whose
-/// stressed vowel was lost is stressed by the daughter's rule.
+/// of its own (an inserted vowel) gets the default tone.
 #[must_use]
 pub fn finish(units: &[Unit], phonotactics: &Phonotactics, prosody: &Prosody) -> Option<Word> {
     let segs = segments(units);
@@ -213,9 +234,6 @@ pub fn finish(units: &[Unit], phonotactics: &Phonotactics, prosody: &Prosody) ->
         for s in &mut word.syllables {
             s.tone.get_or_insert(t);
         }
-    }
-    if prosody.stress.is_some() && word.stress.is_none() {
-        word.stress = prosody.stress_position(&word, None);
     }
     Some(word)
 }
@@ -279,6 +297,22 @@ mod tests {
         let out = loose_word(&after, &base()).expect("has vowels");
         assert_eq!(out.to_string(), "ka.tra");
         assert_eq!(out.stress, None);
+    }
+
+    #[test]
+    fn only_a_word_without_stress_is_restressed() {
+        let prosody = Prosody {
+            tone_system: crate::phonology::catalogue::ToneSystem::None,
+            tones: vec![],
+            stress: Some(StressRule::Initial),
+        };
+        let b = base();
+        let show = |s: &str| {
+            let units = restress(&units_of(&word(s), 0), StressRule::Final, (&prosody, &b));
+            loose_word(&units, &b).expect("has vowels").to_string()
+        };
+        assert_eq!(show("ka.ti"), "ka.ˈti");
+        assert_eq!(show("ˈka.ti"), "ˈka.ti");
     }
 
     #[test]

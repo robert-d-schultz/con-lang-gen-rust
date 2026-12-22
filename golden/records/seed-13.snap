@@ -26852,6 +26852,7 @@ expression: json
                   }
                 }
               ],
+              "restressed_by": "initial",
               "lexical_changes": [
                 {
                   "concept": "few",
@@ -34147,6 +34148,7 @@ expression: json
                   }
                 }
               ],
+              "restressed_by": "initial",
               "lexical_changes": [
                 {
                   "concept": "how",
@@ -50657,6 +50659,7 @@ expression: json
                   }
                 }
               ],
+              "restressed_by": "initial",
               "lexical_changes": [
                 {
                   "concept": "he",
@@ -58978,6 +58981,7 @@ expression: json
                   }
                 }
               ],
+              "restressed_by": "initial",
               "lexical_changes": [
                 {
                   "concept": "that",
@@ -60202,13 +60206,21 @@ expression: json
                   ],
                   "vowels": [
                     "i",
+                    "iː",
                     "y",
+                    "yː",
                     "e",
+                    "eː",
                     "o",
+                    "oː",
                     "ə",
+                    "əː",
                     "ɛ",
+                    "ɛː",
                     "ɔ",
-                    "a"
+                    "ɔː",
+                    "a",
+                    "aː"
                   ]
                 },
                 "phonotactics": {
@@ -60437,12 +60449,7 @@ expression: json
                   "tones": [],
                   "stress": "initial"
                 },
-                "allophony": [
-                  {
-                    "name": "lengthening of stressed vowels in open syllables",
-                    "rule": "[+syllabic +stress -long] > [+long] / _ C V"
-                  }
-                ],
+                "allophony": [],
                 "vowel_space": [
                   {
                     "vowel": "i",
@@ -60541,13 +60548,21 @@ expression: json
                   "ħ": "ḥ",
                   "ʕ": "ʿ",
                   "i": "i",
+                  "iː": "ī",
                   "y": "ü",
+                  "yː": "ǖ",
                   "e": "e",
+                  "eː": "ē",
                   "o": "o",
+                  "oː": "ō",
                   "ə": "ə",
+                  "əː": "ə̄",
                   "ɛ": "è",
+                  "ɛː": "è̄",
                   "ɔ": "ò",
-                  "a": "a"
+                  "ɔː": "ò̄",
+                  "a": "a",
+                  "aː": "ā"
                 },
                 "tone_marks": "none"
               },
@@ -60691,7 +60706,7 @@ expression: json
                       "where"
                     ],
                     "pos": "question",
-                    "form": "ˈte.ləx",
+                    "form": "ˈteː.ləx",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -60801,7 +60816,7 @@ expression: json
                       "two"
                     ],
                     "pos": "numeral",
-                    "form": "ˈmɛ.nəx",
+                    "form": "ˈmɛː.nəx",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -60823,7 +60838,7 @@ expression: json
                       "four"
                     ],
                     "pos": "numeral",
-                    "form": "ˈθa.ʃe",
+                    "form": "ˈθaː.ʃe",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -60889,7 +60904,7 @@ expression: json
                       "heavy"
                     ],
                     "pos": "adjective",
-                    "form": "ˈpy.ʃo",
+                    "form": "ˈpyː.ʃo",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -60989,7 +61004,7 @@ expression: json
                       "husband"
                     ],
                     "pos": "noun",
-                    "form": "ˈŋa.ɸoj.ħa",
+                    "form": "ˈŋaː.ɸoj.ħa",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61243,7 +61258,7 @@ expression: json
                       "blood"
                     ],
                     "pos": "noun",
-                    "form": "ˈry.kɛxɸ",
+                    "form": "ˈryː.kɛxɸ",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61298,7 +61313,7 @@ expression: json
                       "tail"
                     ],
                     "pos": "noun",
-                    "form": "ˈko.ʃiθθ",
+                    "form": "ˈkoː.ʃiθθ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61309,7 +61324,7 @@ expression: json
                       "feather"
                     ],
                     "pos": "noun",
-                    "form": "ˈħy.ʃa.prəʃ",
+                    "form": "ˈħyː.ʃa.prəʃ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61331,7 +61346,7 @@ expression: json
                       "head"
                     ],
                     "pos": "noun",
-                    "form": "ˈʃji.ʃe.ʒjyɸ",
+                    "form": "ˈʃjiː.ʃe.ʒjyɸ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61419,7 +61434,7 @@ expression: json
                       "claw"
                     ],
                     "pos": "noun",
-                    "form": "ˈne.ji.xlyħl",
+                    "form": "ˈneː.ji.xlyħl",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61464,7 +61479,7 @@ expression: json
                       "wing"
                     ],
                     "pos": "noun",
-                    "form": "ˈro.ʃəj",
+                    "form": "ˈroː.ʃəj",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61475,7 +61490,7 @@ expression: json
                       "belly"
                     ],
                     "pos": "noun",
-                    "form": "ˈxli.lɛ",
+                    "form": "ˈxliː.lɛ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61486,7 +61501,7 @@ expression: json
                       "guts"
                     ],
                     "pos": "noun",
-                    "form": "ˈŋi.ry",
+                    "form": "ˈŋiː.ry",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61497,7 +61512,7 @@ expression: json
                       "neck"
                     ],
                     "pos": "noun",
-                    "form": "ˈko.mi",
+                    "form": "ˈkoː.mi",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61508,7 +61523,7 @@ expression: json
                       "back"
                     ],
                     "pos": "noun",
-                    "form": "ˈni.ləx",
+                    "form": "ˈniː.ləx",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61596,7 +61611,7 @@ expression: json
                       "spit"
                     ],
                     "pos": "verb",
-                    "form": "ˈmo.py",
+                    "form": "ˈmoː.py",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61685,7 +61700,7 @@ expression: json
                       "think"
                     ],
                     "pos": "verb",
-                    "form": "ˈe.jəx",
+                    "form": "ˈeː.jəx",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61718,7 +61733,7 @@ expression: json
                       "live"
                     ],
                     "pos": "verb",
-                    "form": "ˈri.ħirx",
+                    "form": "ˈriː.ħirx",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61729,7 +61744,7 @@ expression: json
                       "die"
                     ],
                     "pos": "verb",
-                    "form": "ˈry.lɛ",
+                    "form": "ˈryː.lɛ",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61751,7 +61766,7 @@ expression: json
                       "fight"
                     ],
                     "pos": "verb",
-                    "form": "ˈmə.jyx",
+                    "form": "ˈməː.jyx",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61806,7 +61821,7 @@ expression: json
                       "stab"
                     ],
                     "pos": "verb",
-                    "form": "ˈpe.mivʃ",
+                    "form": "ˈpeː.mivʃ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61839,7 +61854,7 @@ expression: json
                       "swim"
                     ],
                     "pos": "verb",
-                    "form": "ˈxli.ʃo",
+                    "form": "ˈxliː.ʃo",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -61949,7 +61964,7 @@ expression: json
                       "hold"
                     ],
                     "pos": "verb",
-                    "form": "ˈa.nat.ɸa",
+                    "form": "ˈaː.nat.ɸa",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -61960,7 +61975,7 @@ expression: json
                       "squeeze"
                     ],
                     "pos": "verb",
-                    "form": "ˈy.rə",
+                    "form": "ˈyː.rə",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -62026,7 +62041,7 @@ expression: json
                       "throw"
                     ],
                     "pos": "verb",
-                    "form": "ˈky.nəʃ",
+                    "form": "ˈkyː.nəʃ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -62059,7 +62074,7 @@ expression: json
                       "count"
                     ],
                     "pos": "verb",
-                    "form": "ˈrɛ.ʃi",
+                    "form": "ˈrɛː.ʃi",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -62180,7 +62195,7 @@ expression: json
                       "month"
                     ],
                     "pos": "noun",
-                    "form": "ˈŋə.ne",
+                    "form": "ˈŋəː.ne",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -62468,7 +62483,7 @@ expression: json
                       "black"
                     ],
                     "pos": "adjective",
-                    "form": "ˈna.ħəʃ",
+                    "form": "ˈnaː.ħəʃ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -62490,7 +62505,7 @@ expression: json
                       "day"
                     ],
                     "pos": "noun",
-                    "form": "ˈra.ʃiθ",
+                    "form": "ˈraː.ʃiθ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -62523,7 +62538,7 @@ expression: json
                       "cold"
                     ],
                     "pos": "adjective",
-                    "form": "ˈe.məl",
+                    "form": "ˈeː.məl",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -62600,7 +62615,7 @@ expression: json
                       "dirty"
                     ],
                     "pos": "adjective",
-                    "form": "ˈʒy.lɛx.neŋx",
+                    "form": "ˈʒyː.lɛx.neŋx",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -62721,7 +62736,7 @@ expression: json
                       "right"
                     ],
                     "pos": "adjective",
-                    "form": "ˈpɔ.ħər",
+                    "form": "ˈpɔː.ħər",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -62732,7 +62747,7 @@ expression: json
                       "left"
                     ],
                     "pos": "adjective",
-                    "form": "ˈjy.tym",
+                    "form": "ˈjyː.tym",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -62831,7 +62846,7 @@ expression: json
                       "arm"
                     ],
                     "pos": "noun",
-                    "form": "ˈmo.tət.ŋəŋ",
+                    "form": "ˈmoː.tət.ŋəŋ",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -62842,7 +62857,7 @@ expression: json
                       "house"
                     ],
                     "pos": "noun",
-                    "form": "ˈjy.ħy",
+                    "form": "ˈjyː.ħy",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -62864,7 +62879,7 @@ expression: json
                       "door"
                     ],
                     "pos": "noun",
-                    "form": "ˈŋa.nəɸ",
+                    "form": "ˈŋaː.nəɸ",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -62886,7 +62901,7 @@ expression: json
                       "friend"
                     ],
                     "pos": "noun",
-                    "form": "ˈi.θa",
+                    "form": "ˈiː.θa",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -63227,7 +63242,7 @@ expression: json
                       "run"
                     ],
                     "pos": "verb",
-                    "form": "ˈe.lemɸ",
+                    "form": "ˈeː.lemɸ",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -63303,8 +63318,7 @@ expression: json
                   "spelling": "phül"
                 },
                 "12": {
-                  "spelling": "teləx",
-                  "surface": "ˈteː.ləx"
+                  "spelling": "tēləx"
                 },
                 "13": {
                   "spelling": "phè"
@@ -63325,8 +63339,7 @@ expression: json
                   "spelling": "atx"
                 },
                 "22": {
-                  "spelling": "mènəx",
-                  "surface": "ˈmɛː.nəx"
+                  "spelling": "mè̄nəx"
                 },
                 "23": {
                   "spelling": "pa"
@@ -63398,15 +63411,13 @@ expression: json
                   "spelling": "ox"
                 },
                 "66": {
-                  "spelling": "košithth",
-                  "surface": "ˈkoː.ʃiθθ"
+                  "spelling": "kōšithth"
                 },
                 "68": {
                   "spelling": "ḥü"
                 },
                 "69": {
-                  "spelling": "šyišezhyüph",
-                  "surface": "ˈʃjiː.ʃe.ʒjyɸ"
+                  "spelling": "šyīšezhyüph"
                 },
                 "70": {
                   "spelling": "tavx"
@@ -63436,8 +63447,7 @@ expression: json
                   "spelling": "yax"
                 },
                 "81": {
-                  "spelling": "xlilè",
-                  "surface": "ˈxliː.lɛ"
+                  "spelling": "xlīlè"
                 },
                 "87": {
                   "spelling": "phü"
@@ -63467,8 +63477,7 @@ expression: json
                   "spelling": "phaš"
                 },
                 "100": {
-                  "spelling": "eyəx",
-                  "surface": "ˈeː.jəx"
+                  "spelling": "ēyəx"
                 },
                 "102": {
                   "spelling": "ši"
@@ -63483,8 +63492,7 @@ expression: json
                   "spelling": "è"
                 },
                 "112": {
-                  "spelling": "pemivš",
-                  "surface": "ˈpeː.mivʃ"
+                  "spelling": "pēmivš"
                 },
                 "118": {
                   "spelling": "aḥl"
@@ -63568,19 +63576,16 @@ expression: json
                   "spelling": "xa"
                 },
                 "171": {
-                  "spelling": "naḥəš",
-                  "surface": "ˈnaː.ħəʃ"
+                  "spelling": "nāḥəš"
                 },
                 "172": {
                   "spelling": "bhyith"
                 },
                 "173": {
-                  "spelling": "rašith",
-                  "surface": "ˈraː.ʃiθ"
+                  "spelling": "rāšith"
                 },
                 "176": {
-                  "spelling": "eməl",
-                  "surface": "ˈeː.məl"
+                  "spelling": "ēməl"
                 },
                 "177": {
                   "spelling": "thabhšəḥ"
@@ -63604,8 +63609,7 @@ expression: json
                   "spelling": "raphtòl"
                 },
                 "205": {
-                  "spelling": "yüḥü",
-                  "surface": "ˈjyː.ħy"
+                  "spelling": "yǖḥü"
                 },
                 "211": {
                   "spelling": "zhaḥ"
@@ -63635,8 +63639,7 @@ expression: json
                   "spelling": "èmyəph"
                 },
                 "240": {
-                  "spelling": "elemph",
-                  "surface": "ˈeː.lemɸ"
+                  "spelling": "ēlemph"
                 },
                 "242": {
                   "spelling": "pher"
@@ -63651,8 +63654,7 @@ expression: json
                   "spelling": "šüthr"
                 },
                 "628": {
-                  "spelling": "xlišo",
-                  "surface": "ˈxliː.ʃo"
+                  "spelling": "xlīšo"
                 },
                 "629": {
                   "spelling": "xür"
@@ -63676,8 +63678,7 @@ expression: json
                   "spelling": "trü"
                 },
                 "647": {
-                  "spelling": "rošəy",
-                  "surface": "ˈroː.ʃəj"
+                  "spelling": "rōšəy"
                 },
                 "649": {
                   "spelling": "yoš"
@@ -63710,8 +63711,7 @@ expression: json
                   "spelling": "phath"
                 },
                 "676": {
-                  "spelling": "riḥirx",
-                  "surface": "ˈriː.ħirx"
+                  "spelling": "rīḥirx"
                 },
                 "677": {
                   "spelling": "šithno"
@@ -63723,8 +63723,7 @@ expression: json
                   "spelling": "xavravkəx"
                 },
                 "685": {
-                  "spelling": "zhülèxneŋx",
-                  "surface": "ˈʒyː.lɛx.neŋx"
+                  "spelling": "zhǖlèxneŋx"
                 },
                 "689": {
                   "spelling": "šaḥrəth"
@@ -63733,8 +63732,7 @@ expression: json
                   "spelling": "la"
                 },
                 "694": {
-                  "spelling": "ḥüšaprəš",
-                  "surface": "ˈħyː.ʃa.prəʃ"
+                  "spelling": "ḥǖšaprəš"
                 },
                 "697": {
                   "spelling": "bho"
@@ -63752,8 +63750,7 @@ expression: json
                   "spelling": "tüphr"
                 },
                 "705": {
-                  "spelling": "pòḥər",
-                  "surface": "ˈpɔː.ħər"
+                  "spelling": "pò̄ḥər"
                 },
                 "708": {
                   "spelling": "naš"
@@ -63774,8 +63771,7 @@ expression: json
                   "spelling": "phnò"
                 },
                 "716": {
-                  "spelling": "niləx",
-                  "surface": "ˈniː.ləx"
+                  "spelling": "nīləx"
                 },
                 "717": {
                   "spelling": "nòx"
@@ -63787,8 +63783,7 @@ expression: json
                   "spelling": "phü"
                 },
                 "724": {
-                  "spelling": "künəš",
-                  "surface": "ˈkyː.nəʃ"
+                  "spelling": "kǖnəš"
                 },
                 "726": {
                   "spelling": "xəš"
@@ -63818,26 +63813,22 @@ expression: json
                   "spelling": "epyè"
                 },
                 "923": {
-                  "spelling": "püšo",
-                  "surface": "ˈpyː.ʃo"
+                  "spelling": "pǖšo"
                 },
                 "924": {
                   "spelling": "thütrirèy"
                 },
                 "925": {
-                  "spelling": "rükèxph",
-                  "surface": "ˈryː.kɛxɸ"
+                  "spelling": "rǖkèxph"
                 },
                 "926": {
-                  "spelling": "komi",
-                  "surface": "ˈkoː.mi"
+                  "spelling": "kōmi"
                 },
                 "927": {
                   "spelling": "pü"
                 },
                 "928": {
-                  "spelling": "mopü",
-                  "surface": "ˈmoː.py"
+                  "spelling": "mōpü"
                 },
                 "929": {
                   "spelling": "išše"
@@ -63867,15 +63858,13 @@ expression: json
                   "spelling": "tüph"
                 },
                 "943": {
-                  "spelling": "thaše",
-                  "surface": "ˈθaː.ʃe"
+                  "spelling": "thāše"
                 },
                 "944": {
                   "spelling": "xe"
                 },
                 "946": {
-                  "spelling": "rülè",
-                  "surface": "ˈryː.lɛ"
+                  "spelling": "rǖlè"
                 },
                 "949": {
                   "spelling": "ni"
@@ -63893,8 +63882,7 @@ expression: json
                   "spelling": "dhixph"
                 },
                 "956": {
-                  "spelling": "ŋəne",
-                  "surface": "ˈŋəː.ne"
+                  "spelling": "ŋə̄ne"
                 },
                 "957": {
                   "spelling": "ŋi"
@@ -63921,8 +63909,7 @@ expression: json
                   "spelling": "zhi"
                 },
                 "967": {
-                  "spelling": "ŋirü",
-                  "surface": "ˈŋiː.ry"
+                  "spelling": "ŋīrü"
                 },
                 "968": {
                   "spelling": "òl"
@@ -63934,8 +63921,7 @@ expression: json
                   "spelling": "xmür"
                 },
                 "971": {
-                  "spelling": "ürə",
-                  "surface": "ˈyː.rə"
+                  "spelling": "ǖrə"
                 },
                 "972": {
                   "spelling": "zhaphpül"
@@ -63950,16 +63936,13 @@ expression: json
                   "spelling": "phorbhya"
                 },
                 "977": {
-                  "spelling": "motətŋəŋ",
-                  "surface": "ˈmoː.tət.ŋəŋ"
+                  "spelling": "mōtətŋəŋ"
                 },
                 "978": {
-                  "spelling": "neyixlüḥl",
-                  "surface": "ˈneː.ji.xlyħl"
+                  "spelling": "nēyixlüḥl"
                 },
                 "979": {
-                  "spelling": "ŋanəph",
-                  "surface": "ˈŋaː.nəɸ"
+                  "spelling": "ŋānəph"
                 },
                 "980": {
                   "spelling": "phliph"
@@ -63992,26 +63975,22 @@ expression: json
                   "spelling": "ʿi"
                 },
                 "990": {
-                  "spelling": "ŋaphoyḥa",
-                  "surface": "ˈŋaː.ɸoj.ħa"
+                  "spelling": "ŋāphoyḥa"
                 },
                 "991": {
-                  "spelling": "məyüx",
-                  "surface": "ˈməː.jyx"
+                  "spelling": "mə̄yüx"
                 },
                 "992": {
                   "spelling": "ròyphəth"
                 },
                 "993": {
-                  "spelling": "anatpha",
-                  "surface": "ˈaː.nat.ɸa"
+                  "spelling": "ānatpha"
                 },
                 "994": {
                   "spelling": "ko"
                 },
                 "995": {
-                  "spelling": "rèši",
-                  "surface": "ˈrɛː.ʃi"
+                  "spelling": "rè̄ši"
                 },
                 "996": {
                   "spelling": "məytha"
@@ -64023,8 +64002,7 @@ expression: json
                   "spelling": "phòlmə"
                 },
                 "999": {
-                  "spelling": "yütüm",
-                  "surface": "ˈjyː.tym"
+                  "spelling": "yǖtüm"
                 },
                 "1000": {
                   "spelling": "ŋò"
@@ -64039,8 +64017,7 @@ expression: json
                   "spelling": "ŋa"
                 },
                 "1004": {
-                  "spelling": "itha",
-                  "surface": "ˈiː.θa"
+                  "spelling": "ītha"
                 },
                 "1005": {
                   "spelling": "yüx"
@@ -64515,11 +64492,11 @@ expression: json
                           "INDF"
                         ],
                         "words": [
-                          "ˈzi.nəʃ"
+                          "ˈziː.nəʃ"
                         ],
                         "morphemes": [
                           {
-                            "form": "zi",
+                            "form": "ziː",
                             "gloss": "water"
                           },
                           {
@@ -64930,11 +64907,11 @@ expression: json
                           "1SG"
                         ],
                         "words": [
-                          "ˈɸa.məθ"
+                          "ˈɸaː.məθ"
                         ],
                         "morphemes": [
                           {
-                            "form": "ɸam",
+                            "form": "ɸaːm",
                             "gloss": "eat"
                           },
                           {
@@ -64955,11 +64932,11 @@ expression: json
                           "2SG"
                         ],
                         "words": [
-                          "ˈɸa.məɸ"
+                          "ˈɸaː.məɸ"
                         ],
                         "morphemes": [
                           {
-                            "form": "ɸam",
+                            "form": "ɸaːm",
                             "gloss": "eat"
                           },
                           {
@@ -64980,11 +64957,11 @@ expression: json
                           "1PL"
                         ],
                         "words": [
-                          "ˈɸa.məl"
+                          "ˈɸaː.məl"
                         ],
                         "morphemes": [
                           {
-                            "form": "ɸam",
+                            "form": "ɸaːm",
                             "gloss": "eat"
                           },
                           {
@@ -65005,11 +64982,11 @@ expression: json
                           "2PL"
                         ],
                         "words": [
-                          "ˈɸa.mər"
+                          "ˈɸaː.mər"
                         ],
                         "morphemes": [
                           {
-                            "form": "ɸam",
+                            "form": "ɸaːm",
                             "gloss": "eat"
                           },
                           {
@@ -65030,11 +65007,11 @@ expression: json
                           "3PL"
                         ],
                         "words": [
-                          "ˈɸa.məɸ"
+                          "ˈɸaː.məɸ"
                         ],
                         "morphemes": [
                           {
-                            "form": "ɸam",
+                            "form": "ɸaːm",
                             "gloss": "eat"
                           },
                           {
@@ -65055,7 +65032,7 @@ expression: json
                           "3SG"
                         ],
                         "words": [
-                          "ˈɸa.məʃ"
+                          "ˈɸaː.məʃ"
                         ],
                         "morphemes": [
                           {
@@ -67695,7 +67672,8 @@ expression: json
                       }
                     ],
                     "outcome": {
-                      "status": "allophonic"
+                      "status": "phonemic",
+                      "after": null
                     }
                   }
                 }
@@ -67859,6 +67837,7 @@ expression: json
                   }
                 }
               ],
+              "restressed_by": "initial",
               "lexical_changes": [
                 {
                   "concept": "all",
@@ -94359,7 +94338,7 @@ expression: json
           [
             {
               "segment": "i",
-              "count": 19,
+              "count": 18,
               "examples": [
                 20,
                 25,
@@ -94381,6 +94360,13 @@ expression: json
               "examples": [
                 3,
                 100
+              ]
+            },
+            {
+              "segment": "iː",
+              "count": 1,
+              "examples": [
+                81
               ]
             }
           ],
@@ -94517,10 +94503,17 @@ expression: json
           [
             {
               "segment": "i",
-              "count": 7,
+              "count": 6,
               "examples": [
                 36,
                 43,
+                154
+              ]
+            },
+            {
+              "segment": "iː",
+              "count": 1,
+              "examples": [
                 69
               ]
             }
@@ -94679,7 +94672,7 @@ expression: json
           [
             {
               "segment": "y",
-              "count": 18,
+              "count": 17,
               "examples": [
                 0,
                 2,
@@ -94702,6 +94695,13 @@ expression: json
                 157,
                 171,
                 177
+              ]
+            },
+            {
+              "segment": "yː",
+              "count": 1,
+              "examples": [
+                205
               ]
             }
           ],
@@ -95035,11 +95035,20 @@ expression: json
           [
             {
               "segment": "e",
-              "count": 15,
+              "count": 11,
+              "examples": [
+                15,
+                58,
+                62
+              ]
+            },
+            {
+              "segment": "eː",
+              "count": 4,
               "examples": [
                 12,
-                15,
-                58
+                112,
+                176
               ]
             },
             {
@@ -95159,11 +95168,18 @@ expression: json
           [
             {
               "segment": "e",
-              "count": 4,
+              "count": 3,
               "examples": [
-                100,
                 143,
-                158
+                158,
+                242
+              ]
+            },
+            {
+              "segment": "eː",
+              "count": 1,
+              "examples": [
+                100
               ]
             }
           ],
@@ -95335,7 +95351,7 @@ expression: json
           [
             {
               "segment": "o",
-              "count": 9,
+              "count": 8,
               "examples": [
                 1,
                 60,
@@ -95358,6 +95374,13 @@ expression: json
                 22,
                 76,
                 176
+              ]
+            },
+            {
+              "segment": "oː",
+              "count": 1,
+              "examples": [
+                66
               ]
             }
           ],
@@ -95651,11 +95674,11 @@ expression: json
           [
             {
               "segment": "ɛ",
-              "count": 9,
+              "count": 8,
               "examples": [
                 13,
                 19,
-                22
+                41
               ]
             },
             {
@@ -95664,6 +95687,13 @@ expression: json
               "examples": [
                 33,
                 45
+              ]
+            },
+            {
+              "segment": "ɛː",
+              "count": 1,
+              "examples": [
+                22
               ]
             },
             {
@@ -96321,7 +96351,7 @@ expression: json
           [
             {
               "segment": "a",
-              "count": 30,
+              "count": 29,
               "examples": [
                 7,
                 17,
@@ -96344,6 +96374,13 @@ expression: json
                 12,
                 53,
                 108
+              ]
+            },
+            {
+              "segment": "aː",
+              "count": 1,
+              "examples": [
+                171
               ]
             }
           ],
@@ -96491,7 +96528,7 @@ expression: json
           [
             {
               "segment": "a",
-              "count": 9,
+              "count": 8,
               "examples": [
                 4,
                 8,
@@ -96504,6 +96541,13 @@ expression: json
               "examples": [
                 8,
                 178
+              ]
+            },
+            {
+              "segment": "aː",
+              "count": 1,
+              "examples": [
+                173
               ]
             }
           ],
