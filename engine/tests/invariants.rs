@@ -228,6 +228,21 @@ fn allophony_gives_back_the_laws_output() {
     }
 }
 
+/// The syntax puts negation on the side of the verb where the morphology
+/// marks it.
+#[test]
+fn syntax_and_morphology_agree_on_negation() {
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let g = &node.language.grammar;
+            if let Some(before) = g.morphology.negates_before() {
+                let id = &node.id;
+                assert_eq!(g.syntax.negation_before_verb, before, "seed {seed} {id}");
+            }
+        }
+    }
+}
+
 /// Particles stay unstressed down the tree; every other word of a language
 /// with stress has it.
 #[test]

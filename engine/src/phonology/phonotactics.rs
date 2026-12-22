@@ -224,6 +224,11 @@ pub fn generate(data: &PhonologyData, inventory: &Inventory, rng: &mut Stream) -
         }
     }
 
+    // The longest shapes there are, not the longest the type would allow: a
+    // complex language may have no cluster of three.
+    let max_onset = onsets.iter().map(Vec::len).max().unwrap_or(1);
+    let max_coda = codas.iter().map(Vec::len).max().unwrap_or(0);
+
     let epenthetic_vowel = d
         .epenthetic
         .iter()
@@ -666,6 +671,16 @@ mod tests {
         // Hiatus is resolved by eliding the first vowel.
         assert_eq!(fix("tai"), "ti");
         assert_eq!(fix("k"), "kə");
+    }
+
+    #[test]
+    fn the_syllable_shape_is_the_longest_permitted() {
+        for seed in 0..200 {
+            let (_, pt) = language(seed);
+            let onset = pt.onset_clusters.iter().map(Vec::len).max().unwrap_or(1);
+            let coda = pt.codas.iter().map(Vec::len).max().unwrap_or(0);
+            assert_eq!((pt.max_onset, pt.max_coda), (onset, coda), "seed {seed}");
+        }
     }
 
     #[test]

@@ -404,6 +404,16 @@ impl Morphology {
         v
     }
 
+    /// Whether negation is marked before the verb's stem, where it is a
+    /// category of the verb: the place of its overt exponents.
+    #[must_use]
+    pub fn negates_before(&self) -> Option<bool> {
+        self.exponents
+            .iter()
+            .find(|e| e.categories.contains(&Category::Negation) && !e.form.0.is_empty())
+            .map(|e| matches!(e.placement, Placement::Prefix | Placement::ParticleBefore))
+    }
+
     /// The exponents realizing `grams` (one value per category of the
     /// host), inner first.
     pub(crate) fn exponents_for(&self, host: Host, grams: &[(Category, Gram)]) -> Vec<&Exponent> {
@@ -609,6 +619,9 @@ pub fn generate(
         exponents: Vec::new(),
     };
     morphology.exponents = exponents(data, &morphology, &syntax, maker, rng);
+    if let Some(before) = morphology.negates_before() {
+        syntax.negation_before_verb = before;
+    }
 
     let paradigms = paradigm_lexemes(lexicon)
         .into_iter()
