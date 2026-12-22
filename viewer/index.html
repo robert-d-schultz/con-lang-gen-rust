@@ -355,9 +355,16 @@ function history() {
   const h = current.history;
   if (!h) return el("p", { class: "muted" }, "The proto-language has no recorded history: it is the root of the tree.");
   const parent = parentOf(current);
-  const gloss = (lang, id) => {
-    const l = lang.lexicon.lexemes.find((x) => x.id === id);
-    return l ? l.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ") : `#${id}`;
+  const conceptGloss = (c) => (record.concepts[c] || { gloss: c }).gloss;
+  // The parent's meaning, else the daughter's, else (for a word that came
+  // and went on this branch) that of the concept it was coined for.
+  const gloss = (id) => {
+    for (const lang of [parent.language, current.language]) {
+      const l = lang.lexicon.lexemes.find((x) => x.id === id);
+      if (l) return l.concepts.map(conceptGloss).join("; ");
+    }
+    const coined = (h.lexical_changes || []).filter((c) => c.new === id && c.successor.kind === "new_word");
+    return coined.map((c) => conceptGloss(c.concept)).join("; ") || `#${id}`;
   };
   const form = (lang, id) => {
     const l = lang.lexicon.lexemes.find((x) => x.id === id);
@@ -369,7 +376,7 @@ function history() {
     table(["#", "law", "rules", "epoch (BP)", "words", "split"], h.sound_changes.map((c, i) => [
       String(i + 1), c.name, el("span", {}, c.rules.flatMap((r, j) => [j ? el("br") : "", ipa(r)])), String(c.date_bp),
       el("details", {}, el("summary", {}, String(c.affected.length)),
-        el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(parent.language, x.lexeme) || gloss(current.language, x.lexeme)}’`))))),
+        el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(x.lexeme)}’`))))),
       c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}${(c.split.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}` : "",
     ])),
     el("h3", {}, `Replaced words (${(h.lexical_changes || []).length})`),

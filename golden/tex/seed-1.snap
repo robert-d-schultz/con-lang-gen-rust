@@ -430,7 +430,7 @@ Proto-Kidanobi has postpositions; a genitive comes before the noun it modifies, 
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
-The negator stands after the verb.
+Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:proto-lexicon}
 The 248 roots below, grouped by semantic field, make up the core vocabulary of Proto-Kidanobi.
@@ -1037,20 +1037,20 @@ Table~\ref{tab:a-chron} lists them in the order in which they applied; dates are
 \end{longtable}
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Shidhno; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Shidhno itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
 \item \textit{Fortition of initial j} ({}fortition, 3100–2600 BP).\\*
 \ipa{j > d͡ʒ / \# \_}\\*
-Ten words, for example \rec{\ipa{ˈji.kʼi}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒi.kʼi}} `how'; \rec{\ipa{ˈji}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈd͡ʒi} `skin'; \rec{\ipa{ˈja.de}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒa.de}} `neck'.
+Ten words, for example \rec{\ipa{ˈji.kʼi}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒi.kʼi}} `how'; \rec{\ipa{ˈji}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒi}} `skin'; \rec{\ipa{ˈja.de}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡ʒa.de}} `neck'.
 \item \textit{Palatalization of velars before front vowels} ({}palatalization, 3100–2600 BP).\\*
 \ipa{k > t͡ʃ / \_ [+front +syllabic]}\\*
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
 Thirteen words, for example \rec{\ipa{tu.ˈka.ɡi}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{tu.ˈka.d͡ʒi}} `not'; \rec{\ipa{ki.da.ˈno.bi}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃi.da.ˈno.bi}} `person'; \rec{\ipa{ˈte.ke}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈte.t͡ʃe}} `animal'.
 \item \textit{Apocope} ({}loss, 3100–2600 BP).\\*
 \ipa{[+syllabic -long -stress] > Ø / C \_ \#}\\*
-211 words, for example \rec{\ipa{ˈŋo.ji}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈŋoj} `I'; \rec{\ipa{ɲi.ˈno.ɾa}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ɲi.ˈnoɾ} `you (sg.)'; \rec{\ipa{ˈt͡ʃʼa.mi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃʼam} `we'.
+211 words, for example \rec{\ipa{ˈŋo.ji}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈŋoj} `I'; \rec{\ipa{ɲi.ˈno.ɾa}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ɲi.ˈnoɾ} `you (sg.)'; \rec{\ipa{ˈt͡ʃʼa.mi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃʼam}} `we'.
 \item \textit{Spirantization of intervocalic voiced stops} ({}lenition, 2600–2100 BP).\\*
 \ipa{[-sonorant -continuant -delrel +voice -constricted -spread] > [+continuant] / V \_ V}\\*
 Thirteen words, for example \rec{\ipa{xo.ˈbakʼ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{xo.ˈβakʼ}} `many'; \rec{\ipa{ɲi.ˈbid͡ʒ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲi.ˈβid͡ʒ}} `heavy'; \rec{\ipa{t͡ʃi.da.ˈnob}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃi.ða.ˈnob}} `person'.
@@ -1059,7 +1059,7 @@ Thirteen words, for example \rec{\ipa{xo.ˈbakʼ}}\,>\textsubscript{4}\hspace{0.
 Sixteen words, for example \rec{\ipa{xi.ˈŋem}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{xi.ˈŋim}} `who'; \rec{\ipa{ʃo.ŋi.ˈliɲ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃu.ŋi.ˈliɲ}} `one'; \rec{\ipa{lu.t͡ʃo.ˈɲoʔ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{lu.t͡ʃu.ˈɲoʔ}} `bark'.
 \item \textit{Fronting of u} ({}vowel change, 2600–2100 BP).\\*
 \ipa{[+syllabic +high +back +round] > [backness=front]}\\*
-60 words, for example \rec{\ipa{ˈmuʔ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈmyʔ} `here'; \rec{\ipa{ˈɣu}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɣy}} `where'; \rec{\ipa{tu.ˈkad͡ʒ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ty.ˈkad͡ʒ}} `not'.
+60 words, for example \rec{\ipa{ˈmuʔ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmyʔ}} `here'; \rec{\ipa{ˈɣu}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɣy}} `where'; \rec{\ipa{tu.ˈkad͡ʒ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ty.ˈkad͡ʒ}} `not'.
 \item \textit{Nasal vowels from final nasals} ({}loss, 2100–1600 BP).\\*
 \ipa{V > [+nasal] / \_ [+nasal -syllabic] \#}\\*
 \ipa{[+nasal -syllabic] > Ø / [+syllabic +nasal] \_ \#}\\*
@@ -1072,7 +1072,7 @@ Twelve words, for example \rec{\ipa{tʼi.ne.ˈwoɾ}}\,>\textsubscript{8}\hspace{
 21 words, for example \rec{\ipa{tʼi.ne.ˈvoɾ}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{tʼin.ˈvoɾ} `few'; \rec{\ipa{ʃy.ŋi.ˈlĩ}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃyŋ.ˈlĩ}} `one'; \rec{\ipa{t͡ʃi.ða.ˈnob}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃið.ˈnob}} `person'.
 \item \textit{Spirantization of intervocalic voiceless stops} ({}lenition, 1600–1100 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant] / V \_ V}\\*
-Eighteen words, for example \rec{\ipa{ty.ˈkad͡ʒ}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{ty.ˈxad͡ʒ}} `not'; \rec{\ipa{ny.ˈtã}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{ny.ˈθã}} `long'; \rec{\ipa{xy.ˈtyt}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{xy.ˈθyt} `flower'.
+Eighteen words, for example \rec{\ipa{ty.ˈkad͡ʒ}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{ty.ˈxad͡ʒ}} `not'; \rec{\ipa{ny.ˈtã}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{ny.ˈθã}} `long'; \rec{\ipa{xy.ˈtyt}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\rec{\ipa{xy.ˈθyt}} `flower'.
 \item \textit{Assibilation of alveolar stops before i} ({}palatalization, 1600–1100 BP).\\*
 \ipa{[place=alveolar manner=stop -spread -constricted] > [+delrel] / \_ [+syllabic +high +front]}\\*
 Eight words, for example \rec{\ipa{ty.ˈxad͡ʒ}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡sy.ˈxad͡ʒ}} `not'; \rec{\ipa{ot͡ʃ.ˈtỹ}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{ot͡ʃ.ˈt͡sỹ}} `drink'; \rec{\ipa{ˈti}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si}} `come'.
@@ -1181,7 +1181,7 @@ Table~\ref{tab:b-chron} lists them in the order in which they applied; dates are
 \end{longtable}
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Proto-Go; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Proto-Go itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
@@ -1280,7 +1280,7 @@ Table~\ref{tab:ba-chron} lists them in the order in which they applied; dates ar
 \end{longtable}
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Shitnop; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Shitnop itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
@@ -1300,7 +1300,7 @@ Thirteen words, for example \rec{\ipa{ʃo.ŋi.ˈliɲ}}\,>\textsubscript{3}\hspac
 34 words, for example \rec{\ipa{ˈt͡ʃʼam}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃʼam}} `we'; \rec{\ipa{θe.ˈt͡ʃam}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{θe.ˈʃam}} `you (pl.)'; \rec{\ipa{ɲi.ˈpid͡ʒ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲi.ˈpiʒ}} `heavy'.
 \item \textit{Intervocalic voicing of stops} ({}lenition, 1000–500 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V \_ V}\\*
-Ten words, for example \rec{\ipa{ɲi.ˈpiʒ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ɲi.ˈbiʒ} `heavy'; \rec{\ipa{ɾo.ˈtoʃʼ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ɾo.ˈdoʃʼ} `father'; \rec{\ipa{pʼo.ˈtoʃ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{pʼo.ˈdoʃ} `forest'.
+Ten words, for example \rec{\ipa{ɲi.ˈpiʒ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ɲi.ˈbiʒ]} `heavy'; \rec{\ipa{ɾo.ˈtoʃʼ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ɾo.ˈdoʃʼ]} `father'; \rec{\ipa{pʼo.ˈtoʃ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[pʼo.ˈdoʃ]} `forest'.
 In Shitnop, \ipa{[b]}, \ipa{[d]} and \ipa{[ɡ]} are still allophones of \ipa{/p/}, \ipa{/t/} and \ipa{/k/}: they are predictable from their surroundings.
 \item \textit{Nasal vowels from final nasals} ({}loss, 500–0 BP).\\*
 \ipa{V > [+nasal] / \_ [+nasal -syllabic] \#}\\*
@@ -1308,7 +1308,7 @@ In Shitnop, \ipa{[b]}, \ipa{[d]} and \ipa{[ɡ]} are still allophones of \ipa{/p/
 39 words, for example \rec{\ipa{ˈʃʼam}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈʃʼã} `we'; \rec{\ipa{θe.ˈʃam}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{θe.ˈʃã} `you (pl.)'; \rec{\ipa{ˈɣan}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈɣã} `this'.
 \item \textit{Elision of vowels in hiatus} ({}loss, 500–0 BP).\\*
 \ipa{V > Ø / \_ V}\\*
-Fifteen words, for example \rec{\ipa{ˈmu.ə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{mə} `here'; \rec{\ipa{luʃ.ˈɲo.ə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{luʃ.ɲə} `bark'; \rec{\ipa{θi.ˈox}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈθox} `blood'.
+Fifteen words, for example \rec{\ipa{ˈmu.ə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈmə} `here'; \rec{\ipa{luʃ.ˈɲo.ə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{luʃ.ˈɲə} `bark'; \rec{\ipa{θi.ˈox}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈθox} `blood'.
 \end{enumerate}
 \par}
 
@@ -1329,11 +1329,11 @@ Table~\ref{tab:ba-deriv} follows some of the words that changed most through eve
 \bottomrule
 \endlastfoot
 `you (pl.)' & \rec{\ipa{te.ˈt͡ʃa.mə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{te.ˈt͡ʃam}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{θe.ˈt͡ʃam}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{θe.ˈʃam}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{θe.ˈʃã} \\
-`heavy' & \rec{\ipa{ɲi.ˈbi.d͡ʒə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲi.ˈbid͡ʒ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲi.ˈpid͡ʒ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲi.ˈpiʒ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ɲi.ˈbiʒ} \\
+`heavy' & \rec{\ipa{ɲi.ˈbi.d͡ʒə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲi.ˈbid͡ʒ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲi.ˈpid͡ʒ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲi.ˈpiʒ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ɲi.ˈbiʒ]} \\
 `person' & \rec{\ipa{t͡ʃi.da.ˈno.bə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃi.da.ˈnob}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃi.ta.ˈnop}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃit.ˈnop}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ʃit.ˈnop} \\
-`father' & \rec{\ipa{ɾo.ˈdo.t͡ʃʼə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ɾo.ˈdot͡ʃʼ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ɾo.ˈtot͡ʃʼ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ɾo.ˈtoʃʼ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ɾo.ˈdoʃʼ} \\
-`dust; earth, soil' & \rec{\ipa{kʼu.ˈbu.ɲə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{kʼu.ˈbuɲ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{kʼu.ˈpuɲ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{kʼu.ˈbuɲ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{kʼu.ˈbũ} \\
-`dirty' & \rec{\ipa{d͡ʒi.ˈba.ɡə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒi.ˈbaɡ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒi.ˈpak}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ʒi.ˈpak}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ʒi.ˈbak} \\
+`father' & \rec{\ipa{ɾo.ˈdo.t͡ʃʼə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ɾo.ˈdot͡ʃʼ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ɾo.ˈtot͡ʃʼ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ɾo.ˈtoʃʼ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ɾo.ˈdoʃʼ]} \\
+`dust; earth, soil' & \rec{\ipa{kʼu.ˈbu.ɲə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{kʼu.ˈbuɲ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{kʼu.ˈpuɲ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{kʼu.ˈbuɲ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{[kʼu.ˈbũ]} \\
+`dirty' & \rec{\ipa{d͡ʒi.ˈba.ɡə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒi.ˈbaɡ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡ʒi.ˈpak}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ʒi.ˈpak}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ʒi.ˈbak]} \\
 `at' & \rec{\ipa{t͡ʃu.pʼa.ˈʃi.ɲə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃu.pʼa.ˈʃiɲ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃupʼ.ˈʃiɲ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃupʼ.ˈʃiɲ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ʃupʼ.ˈʃĩ} \\
 `we' & \rec{\ipa{ˈt͡ʃʼa.mə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃʼam}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃʼam}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈʃʼã} \\
 \end{longtable}
@@ -1362,7 +1362,7 @@ Table~\ref{tab:bb-chron} lists them in the order in which they applied; dates ar
 \end{longtable}
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Cidhanubhə; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Cidhanubhə itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
@@ -1379,7 +1379,7 @@ Five words, for example \rec{\ipa{tʼy.ˈny.ɣə}}\,>\textsubscript{2}\hspace{0.
 32 words, for example \rec{\ipa{ˈe.bə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈe.βə} `they'; \rec{\ipa{xu.ˈba.kʼə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{xu.ˈβa.kʼə} `many'; \rec{\ipa{ˈtʼa.də}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈtʼa.ðə} `some'.
 \item \textit{Elision of vowels in hiatus} ({}loss, 1000–900 BP).\\*
 \ipa{V > Ø / \_ V}\\*
-Seventeen words, for example \rec{\ipa{ˈmy.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{mə} `here'; \rec{\ipa{tʼy.ˈny.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{tʼy.nə} `mother'; \rec{\ipa{ɾy.ˈθa.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ɾy.θə} `stick'.
+Seventeen words, for example \rec{\ipa{ˈmy.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈmə} `here'; \rec{\ipa{tʼy.ˈny.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈtʼy.nə} `mother'; \rec{\ipa{ɾy.ˈθa.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈɾy.θə} `stick'.
 \end{enumerate}
 \par}
 
@@ -1420,10 +1420,10 @@ Table~\ref{tab:bb-deriv} follows some of the words that changed most through eve
 \endhead
 \bottomrule
 \endlastfoot
-`mother' & \rec{\ipa{tʼu.ˈnu.ɣə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{tʼy.ˈny.ɣə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{tʼy.ˈny.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{tʼy.nə} \\
-`laugh' & \rec{\ipa{u.ɸe.ˈʃu.ɣə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{y.ɸe.ˈʃy.ɣə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{y.ɸe.ˈʃy.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{y.ɸe.ʃə} \\
+`mother' & \rec{\ipa{tʼu.ˈnu.ɣə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{tʼy.ˈny.ɣə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{tʼy.ˈny.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈtʼy.nə} \\
+`laugh' & \rec{\ipa{u.ɸe.ˈʃu.ɣə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{y.ɸe.ˈʃy.ɣə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{y.ɸe.ˈʃy.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{y.ˈɸe.ʃə} \\
 `freeze' & \rec{\ipa{ni.ˈɣu.ɲə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ni.ˈɣy.ɲə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ni.ˈy.ɲə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈny.ɲə} \\
-`here' & \rec{\ipa{ˈmu.ə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmy.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{mə} \\
+`here' & \rec{\ipa{ˈmu.ə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmy.ə}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈmə} \\
 `many' & \rec{\ipa{xo.ˈba.kʼə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{xu.ˈba.kʼə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{xu.ˈβa.kʼə} \\
 `person' & \rec{\ipa{t͡ʃi.da.ˈno.bə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃi.da.ˈnu.bə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{t͡ʃi.ða.ˈnu.βə} \\
 `father' & \rec{\ipa{ɾo.ˈdo.t͡ʃʼə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ɾu.ˈdu.t͡ʃʼə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ɾu.ˈðu.t͡ʃʼə} \\
@@ -1454,7 +1454,7 @@ Table~\ref{tab:bc-chron} lists them in the order in which they applied; dates ar
 \end{longtable}
 
 \subsection{The sound laws}
-Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Proto-Cidnob itself. A subscript number on an arrow names the law responsible.
+Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Proto-Cidnob itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms. A subscript number on an arrow names the law responsible.
 
 {\raggedright
 \begin{enumerate}
@@ -1463,7 +1463,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 201 words, for example \rec{\ipa{ɲi.ˈno.ɾə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ɲi.ˈnoɾ} `you (sg.)'; \rec{\ipa{ˈt͡ʃʼa.mə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃʼam} `we'; \rec{\ipa{te.ˈt͡ʃa.mə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{te.ˈt͡ʃam} `you (pl.)'.
 \item \textit{Elision of vowels in hiatus} ({}loss, 2000–1500 BP).\\*
 \ipa{V > Ø / \_ V}\\*
-Twelve words, for example \rec{\ipa{ˈmu.ə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{mə} `here'; \rec{\ipa{ɾu.ˈθa.ə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ɾu.θə} `stick'; \rec{\ipa{lu.t͡ʃo.ˈɲo.ə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{lu.t͡ʃo.ɲə}} `bark'.
+Twelve words, for example \rec{\ipa{ˈmu.ə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{mə}} `here'; \rec{\ipa{ɾu.ˈθa.ə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ɾu.ˈθə} `stick'; \rec{\ipa{lu.t͡ʃo.ˈɲo.ə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{lu.t͡ʃo.ɲə}} `bark'.
 \item \textit{Syncope} ({}loss, 2000–1500 BP).\\*
 \ipa{[+syllabic -long -stress] > Ø / V C \_ C V}\\*
 Twelve words, for example \rec{\ipa{tʼi.ne.ˈvoɾ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{tʼin.ˈvoɾ} `few'; \rec{\ipa{t͡ʃi.da.ˈnob}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{t͡ʃid.ˈnob} `person'; \rec{\ipa{ba.ɾi.ˈθoθ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{baɾ.ˈθoθ} `leaf'.
@@ -1494,7 +1494,7 @@ Table~\ref{tab:bc-deriv} follows some of the words that changed most through eve
 `person' & \rec{\ipa{t͡ʃi.da.ˈno.bə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡ʃi.da.ˈnob}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{t͡ʃid.ˈnob} \\
 `father' & \rec{\ipa{ɾo.ˈdo.t͡ʃʼə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ɾo.ˈdot͡ʃʼ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ɾo.ˈðot͡ʃʼ} \\
 `leaf' & \rec{\ipa{ba.ɾi.ˈθo.θə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ba.ɾi.ˈθoθ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{baɾ.ˈθoθ} \\
-`bark' & \rec{\ipa{lu.t͡ʃo.ˈɲo.ə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{lu.t͡ʃo.ɲə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{lut͡ʃ.ɲə} \\
+`bark' & \rec{\ipa{lu.t͡ʃo.ˈɲo.ə}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{lu.t͡ʃo.ɲə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{lut͡ʃ.ˈɲə} \\
 `rope' & \rec{\ipa{xa.ˈda.ɾə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{xa.ˈdaɾ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{xa.ˈðaɾ} \\
 `blood' & \rec{\ipa{ti.ˈo.xə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ti.ˈox}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈtox} \\
 \end{longtable}
@@ -1525,7 +1525,7 @@ Table~\ref{tab:bca-chron} lists them in the order in which they applied; dates a
 \end{longtable}
 
 \subsection{The sound laws}
-Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Tuth itself. A subscript number on an arrow names the law responsible.
+Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Tuth itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms. A subscript number on an arrow names the law responsible.
 
 {\raggedright
 \begin{enumerate}
@@ -1534,14 +1534,14 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 46 words, for example \rec{\ipa{i.ˈjud}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{i.ˈju} `I'; \rec{\ipa{ˈeb}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈe} `they'; \rec{\ipa{ˈpapʼ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈpa} `when'.
 \item \textit{Intervocalic voicing of stops} ({}lenition, 1100–600 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V \_ V}\\*
-Ten words, for example \rec{\ipa{ʒi.ˈpul}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ʒi.ˈbul} `narrow'; \rec{\ipa{po.ˈtoɾ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{po.ˈdoɾ} `thin'; \rec{\ipa{ɲu.ˈkaʃ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ɲu.ˈɡaʃ} `tail'.
+Ten words, for example \rec{\ipa{ʒi.ˈpul}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ʒi.ˈbul} `narrow'; \rec{\ipa{po.ˈtoɾ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{po.ˈdoɾ} `thin'; \rec{\ipa{ɲu.ˈkaʃ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲu.ˈɡaʃ}} `tail'.
 \item \textit{Nasal vowels from final nasals} ({}loss, 600–100 BP).\\*
 \ipa{V > [+nasal] / \_ [+nasal -syllabic] \#}\\*
 \ipa{[+nasal -syllabic] > Ø / [+syllabic +nasal] \_ \#}\\*
 35 words, for example \rec{\ipa{ˈt͡ʃʼam}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃʼã} `we'; \rec{\ipa{ˈɣan}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈɣã} `this'; \rec{\ipa{ˈθun}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈθũ} `here'.
 \item \textit{Assibilation of alveolar stops before i} ({}palatalization, 600–100 BP).\\*
 \ipa{[place=alveolar manner=stop -spread -constricted] > [+delrel] / \_ [+syllabic +high +front]}\\*
-Four words, for example \rec{\ipa{ˈti}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈt͡si} `come'; \rec{\ipa{ŋo.ɡo.ˈdi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ŋo.ɡo.ˈd͡zi} `vomit'; \rec{\ipa{ˈtiɾ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈt͡siɾ} `you (pl.)'.
+Four words, for example \rec{\ipa{ˈti}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{[ˈt͡si]} `come'; \rec{\ipa{ŋo.ɡo.ˈdi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{[ŋo.ɡo.ˈd͡zi]} `vomit'; \rec{\ipa{ˈtiɾ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{[ˈt͡siɾ]} `you (pl.)'.
 In Tuth, \ipa{[t͡s]} and \ipa{[d͡z]} are still allophones of \ipa{/t/} and \ipa{/d/}: they are predictable from their surroundings.
 \item \textit{Simplification of three-consonant clusters} ({}loss, 100–0 BP).\\*
 \ipa{C > Ø / C \_ C}\\*
@@ -1595,7 +1595,7 @@ Table~\ref{tab:bcb-chron} lists them in the order in which they applied; dates a
 \end{longtable}
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Cam; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Cam itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
@@ -1604,7 +1604,7 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 Seven words, for example \rec{\ipa{ʒi.ˈpul}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ʒi.ˈbul}} `narrow'; \rec{\ipa{po.ˈtoɾ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{po.ˈdoɾ}} `thin'; \rec{\ipa{ɲu.ˈkaʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲu.ˈɡaʃ}} `tail'.
 \item \textit{I-umlaut} ({}assimilation, 600–100 BP).\\*
 \ipa{[+syllabic +back -low] > [backness=front] / \_ C [+syllabic +high +front]}\\*
-Four words, for example \rec{\ipa{o.ˈkʼim}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ø.ˈkʼim} `tree'; \rec{\ipa{tʼo.ˈlitʼ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{tʼø.ˈlitʼ} `spit'; \rec{\ipa{to.ˈvid}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{tø.ˈvid}} `dry'.
+Four words, for example \rec{\ipa{o.ˈkʼim}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{[ø.ˈkʼim]} `tree'; \rec{\ipa{tʼo.ˈlitʼ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{[tʼø.ˈlitʼ]} `spit'; \rec{\ipa{to.ˈvid}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{tø.ˈvid}} `dry'.
 In Cam, \ipa{[y]} and \ipa{[ø]} are still allophones of \ipa{/u/} and \ipa{/o/}: they are predictable from their surroundings.
 \item \textit{Consonant shift (stops to fricatives, voiced stops devoiced)} ({}chain shift, 100–0 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant]}\\*
@@ -1635,7 +1635,7 @@ Table~\ref{tab:bcb-deriv} follows some of the words that changed most through ev
 `tail' & \rec{\ipa{ɲu.ˈkaʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲu.ˈɡaʃ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ɲu.ˈkaʃ} \\
 `dust' & \rec{\ipa{u.ˈtad͡ʒ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{u.ˈdad͡ʒ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{u.ˈtad͡ʒ} \\
 `ice' & \rec{\ipa{u.ˈton}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{u.ˈdon}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{u.ˈton} \\
-`dry' & \rec{\ipa{to.ˈvid}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{tø.ˈvid}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{θø.ˈvit} \\
+`dry' & \rec{\ipa{to.ˈvid}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{tø.ˈvid}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{[θø.ˈvit]} \\
 `near' & \rec{\ipa{də.ˈkaθ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{də.ˈɡaθ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{tə.ˈkaθ} \\
 \end{longtable}
 
@@ -1867,7 +1867,7 @@ No allophonic processes need describing: phonemes are realized close to the valu
 \section{Phonotactics}\label{sec:a-phonotactics}
 Syllables have the shape \ipa{(C)V(C)(C)(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
-Any consonant may close a syllable. The attested codas are \ipa{pʼ}, \ipa{β}, \ipa{m}, \ipa{f}, \ipa{ð}, \ipa{ðn}, \ipa{ðnβ}, \ipa{ðnββ}, \ipa{ðnβtʼ}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kβ}, \ipa{ktʼ}, \ipa{x}, \ipa{ŋ}, \ipa{ʔ}.
+The permitted codas are \ipa{pʼ}, \ipa{β}, \ipa{m}, \ipa{f}, \ipa{ð}, \ipa{ðn}, \ipa{ðnβ}, \ipa{ðnββ}, \ipa{ðnβtʼ}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kβ}, \ipa{ktʼ}, \ipa{x}, \ipa{ŋ}, \ipa{ʔ}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
@@ -2054,7 +2054,7 @@ Shidhno has postpositions; a genitive comes before the noun it modifies, an adje
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
-The negator stands after the verb.
+Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:a-lexicon}
 The core vocabulary of Shidhno, 242 words, is listed below by semantic field, each with the Proto-Kidanobi form it continues, or marked \emph{new} if it entered the language after Proto-Kidanobi. Where the Proto-Kidanobi word meant something else, its meaning there is given too.
@@ -3041,7 +3041,7 @@ Proto-Go has postpositions; a genitive comes before the noun it modifies, an adj
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
-The negator stands after the verb.
+Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:b-lexicon}
 The core vocabulary of Proto-Go, 247 words, is listed below by semantic field, each with the Proto-Kidanobi form it continues, or marked \emph{new} if it entered the language after Proto-Kidanobi. Where the Proto-Kidanobi word meant something else, its meaning there is given too.
@@ -3906,7 +3906,7 @@ gloss & phonemic & phonetic \\
 \section{Phonotactics}\label{sec:ba-phonotactics}
 The maximal syllable is \ipa{(C)V(C)(C)(C)(C)}, which makes Shitnop's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 A syllable may begin with a vowel.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{pʼ}, \ipa{ɸ}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{tn}, \ipa{tnp}, \ipa{tnpp}, \ipa{tnptʼ}, \ipa{tʼ}, \ipa{ɾ}, \ipa{l}, \ipa{ʃ}, \ipa{ʃʼ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kʼ}, \ipa{x}, \ipa{xp}, \ipa{xtʼ}, \ipa{ɣ}, \ipa{ŋ}.
+The permitted codas are \ipa{p}, \ipa{pʼ}, \ipa{ɸ}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{tn}, \ipa{tnp}, \ipa{tnpp}, \ipa{tnptʼ}, \ipa{tʼ}, \ipa{ɾ}, \ipa{l}, \ipa{ʃ}, \ipa{ʃʼ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kʼ}, \ipa{x}, \ipa{xp}, \ipa{xtʼ}, \ipa{ɣ}, \ipa{ŋ}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
@@ -4093,7 +4093,7 @@ Shitnop has postpositions; a genitive comes before the noun it modifies, an adje
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
-The negator stands after the verb.
+Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:ba-lexicon}
 The core vocabulary of Shitnop, 246 words, is listed below by semantic field, each with the Proto-Go form it continues, or marked \emph{new} if it entered the language after Proto-Go. Where the Proto-Go word meant something else, its meaning there is given too.
@@ -5046,7 +5046,7 @@ Cidhanubhə has postpositions; a genitive comes before the noun it modifies, an 
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
-The negator stands after the verb.
+Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:bb-lexicon}
 The core vocabulary of Cidhanubhə, 249 words, is listed below by semantic field, each with the Proto-Go form it continues, or marked \emph{new} if it entered the language after Proto-Go. Where the Proto-Go word meant something else, its meaning there is given too.
@@ -5852,7 +5852,7 @@ gloss & phonemic & phonetic \\
 \section{Phonotactics}\label{sec:bc-phonotactics}
 The maximal syllable is \ipa{(C)V(C)(C)(C)(C)}, which makes Proto-Cidnob's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 A syllable may begin with a vowel.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{pʼ}, \ipa{b}, \ipa{ɸ}, \ipa{m}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{tʼ}, \ipa{d}, \ipa{dn}, \ipa{dnb}, \ipa{dnbb}, \ipa{dnbtʼ}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{t͡ʃ}, \ipa{t͡ʃʼ}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kʼ}, \ipa{ɡ}, \ipa{x}, \ipa{xb}, \ipa{xtʼ}, \ipa{ɣ}, \ipa{ŋ}, \ipa{ʔ}.
+The permitted codas are \ipa{p}, \ipa{pʼ}, \ipa{b}, \ipa{ɸ}, \ipa{m}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{tʼ}, \ipa{d}, \ipa{dn}, \ipa{dnb}, \ipa{dnbb}, \ipa{dnbtʼ}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{t͡ʃ}, \ipa{t͡ʃʼ}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kʼ}, \ipa{ɡ}, \ipa{x}, \ipa{xb}, \ipa{xtʼ}, \ipa{ɣ}, \ipa{ŋ}, \ipa{ʔ}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} breaks it up.
 
@@ -6039,7 +6039,7 @@ Proto-Cidnob has postpositions; a genitive comes before the noun it modifies, an
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
-The negator stands after the verb.
+Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:bc-lexicon}
 The core vocabulary of Proto-Cidnob, 249 words, is listed below by semantic field, each with the Proto-Go form it continues, or marked \emph{new} if it entered the language after Proto-Go. Where the Proto-Go word meant something else, its meaning there is given too.
@@ -6870,7 +6870,7 @@ gloss & phonemic & phonetic \\
 \section{Phonotactics}\label{sec:bca-phonotactics}
 Syllables have the shape \ipa{(C)V(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
-Any consonant may close a syllable. The attested codas are \ipa{pʼ}, \ipa{ɸ}, \ipa{m}, \ipa{f}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{d}, \ipa{dn}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{t͡ʃ}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{x}, \ipa{xtʼ}, \ipa{ŋ}.
+The permitted codas are \ipa{pʼ}, \ipa{ɸ}, \ipa{m}, \ipa{f}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{d}, \ipa{dn}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{t͡ʃ}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{x}, \ipa{xtʼ}, \ipa{ŋ}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
@@ -7057,7 +7057,7 @@ Tuth has postpositions; a genitive comes before the noun it modifies, an adjecti
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
-The negator stands after the verb.
+Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:bca-lexicon}
 The core vocabulary of Tuth, 246 words, is listed below by semantic field, each with the Proto-Cidnob form it continues, or marked \emph{new} if it entered the language after Proto-Cidnob. Where the Proto-Cidnob word meant something else, its meaning there is given too.
@@ -7888,7 +7888,7 @@ gloss & phonemic & phonetic \\
 \section{Phonotactics}\label{sec:bcb-phonotactics}
 Syllables have the shape \ipa{(C)V(C)(C)(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{pʼ}, \ipa{ɸ}, \ipa{m}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{tn}, \ipa{tnp}, \ipa{tnpp}, \ipa{tnptʼ}, \ipa{tʼ}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{t͡ʃ}, \ipa{t͡ʃʼ}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kʼ}, \ipa{x}, \ipa{xp}, \ipa{xtʼ}, \ipa{ɣ}, \ipa{ŋ}, \ipa{ʔ}.
+The permitted codas are \ipa{p}, \ipa{pʼ}, \ipa{ɸ}, \ipa{m}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{tn}, \ipa{tnp}, \ipa{tnpp}, \ipa{tnptʼ}, \ipa{tʼ}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{t͡ʃ}, \ipa{t͡ʃʼ}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kʼ}, \ipa{x}, \ipa{xp}, \ipa{xtʼ}, \ipa{ɣ}, \ipa{ŋ}, \ipa{ʔ}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} breaks it up.
 
@@ -8075,7 +8075,7 @@ Cam has postpositions; a genitive comes before the noun it modifies, an adjectiv
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
-The negator stands after the verb.
+Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:bcb-lexicon}
 The core vocabulary of Cam, 247 words, is listed below by semantic field, each with the Proto-Cidnob form it continues, or marked \emph{new} if it entered the language after Proto-Cidnob. Where the Proto-Cidnob word meant something else, its meaning there is given too.

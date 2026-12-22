@@ -26,6 +26,8 @@ pub struct Step {
     /// The law that produced this form; `None` for the starting form.
     pub law: Option<usize>,
     /// Whether this is the daughter's own form, which carries no asterisk.
+    /// It is in brackets when the law made an allophone, which the
+    /// daughter's phonemic form does not show.
     pub attested: bool,
 }
 
@@ -192,6 +194,27 @@ pub const fn complexity_label(c: Complexity) -> &'static str {
     }
 }
 
+/// The daughter's own form of a word, given the laws' output for it:
+/// phonemic if that is what the laws left, else in brackets, with the
+/// laws' sounds in the daughter's syllables.
+fn own_form(form: &Word, output: &Word) -> String {
+    let sounds = output.segments();
+    if form.segments() == sounds {
+        return form.to_string();
+    }
+    let mut said = form.clone();
+    let slots = said.syllables.iter_mut().flat_map(|s| {
+        s.onset
+            .iter_mut()
+            .chain(std::iter::once(&mut s.nucleus))
+            .chain(s.coda.iter_mut())
+    });
+    for (slot, sound) in slots.zip(sounds) {
+        *slot = sound;
+    }
+    format!("[{said}]")
+}
+
 /// Builds the view of the history that turned `parent` into `daughter`.
 #[must_use]
 pub fn build(
@@ -202,14 +225,18 @@ pub fn build(
 ) -> HistoryView {
     let changes = &history.sound_changes;
     // The last law to change each lexeme: its form after that law is the
-    // daughter's, and so attested.
+    // daughter's, if the daughter still has the word.
     let mut last: BTreeMap<LexemeId, usize> = BTreeMap::new();
     for (k, c) in changes.iter().enumerate() {
         for a in &c.affected {
             last.insert(a.lexeme, k);
         }
     }
-    let attested = |id: LexemeId, k: usize| last.get(&id) == Some(&k);
+    let own = |id: LexemeId, k: usize, output: &Word| -> Option<String> {
+        let is_last = last.get(&id) == Some(&k);
+        let lexeme = daughter.lexicon.get(id).filter(|_| is_last)?;
+        Some(own_form(&lexeme.form, output))
+    };
     // The steps of one word through some laws, in order.
     let derive = |id: LexemeId, laws: &[usize]| -> Derivation {
         let mut steps: Vec<Step> = Vec::new();
@@ -227,10 +254,11 @@ pub fn build(
                     attested: false,
                 });
             }
+            let own = own(id, k, &a.after);
             steps.push(Step {
-                form: a.after.to_string(),
+                attested: own.is_some(),
+                form: own.unwrap_or_else(|| a.after.to_string()),
                 law: Some(k + 1),
-                attested: attested(id, k),
             });
         }
         // A word that entered the branch has no gloss in the parent, and

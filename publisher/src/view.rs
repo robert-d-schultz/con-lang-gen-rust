@@ -581,7 +581,19 @@ fn language_view(
         "alignment".to_owned(),
         format!("{:?}", syn.alignment).to_lowercase(),
     );
-    syntax.insert("pro_drop".to_owned(), syn.pro_drop.to_string());
+    let agreement = morph
+        .categories
+        .iter()
+        .any(|c| c.category == Category::Agreement);
+    syntax.insert(
+        "pro_drop".to_owned(),
+        match (syn.pro_drop, agreement) {
+            (true, true) => "by_agreement",
+            (true, false) => "by_context",
+            (false, _) => "no",
+        }
+        .to_owned(),
+    );
     syntax.insert(
         "polar".to_owned(),
         match (syn.polar_question, syn.question_particle_final) {
@@ -612,12 +624,17 @@ fn language_view(
         }
         .to_owned(),
     );
+    let affixal_negation = morph
+        .categories
+        .iter()
+        .any(|c| c.category == Category::Negation && c.expression == Expression::Affix);
     syntax.insert(
         "negation".to_owned(),
-        if syn.negation_before_verb {
-            "before"
-        } else {
-            "after"
+        match (affixal_negation, syn.negation_before_verb) {
+            (true, true) => "Negation is marked on the verb by a prefix.",
+            (true, false) => "Negation is marked on the verb by a suffix.",
+            (false, true) => "The negator stands before the verb.",
+            (false, false) => "The negator stands after the verb.",
         }
         .to_owned(),
     );
@@ -753,7 +770,15 @@ fn language_view(
             .map(|c| c.iter().map(ToString::to_string).collect())
             .collect(),
         coda_class: match pt.coda_class {
-            CodaClass::Any => "any",
+            // The class only says that no narrower one fits.
+            CodaClass::Any => {
+                let closes = |s| pt.codas.iter().any(|c| c.contains(s));
+                if ph.inventory.consonants.iter().all(closes) {
+                    "any"
+                } else {
+                    "some"
+                }
+            }
             CodaClass::Sonorants => "sonorants",
             CodaClass::Nasals => "nasals",
             CodaClass::ObstruentsAndNasals => "obstruents_nasals",

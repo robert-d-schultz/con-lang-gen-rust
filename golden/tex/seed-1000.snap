@@ -209,7 +209,7 @@ No allophonic processes are reconstructed: phonemes are realized close to the va
 Syllables have the shape \ipa{(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pɲ}, \ipa{pj}, \ipa{ɸj}, \ipa{vj}, \ipa{tm}, \ipa{tɲ}, \ipa{tw}, \ipa{sj}, \ipa{t͡ʃw}, \ipa{ʃw}, \ipa{ʒj}, \ipa{ʒw}, \ipa{kn}.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mz}, \ipa{mʒ}, \ipa{mk}, \ipa{f}, \ipa{v}, \ipa{t}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{nɸ}, \ipa{nβ}, \ipa{nʃ}, \ipa{nʒ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲt}, \ipa{ɲs}, \ipa{ɲz}, \ipa{ɲk}, \ipa{j}, \ipa{k}, \ipa{w}, \ipa{ʔ}, \ipa{h}.
+The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mz}, \ipa{mʒ}, \ipa{mk}, \ipa{f}, \ipa{v}, \ipa{t}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{nɸ}, \ipa{nβ}, \ipa{nʃ}, \ipa{nʒ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲt}, \ipa{ɲs}, \ipa{ɲz}, \ipa{ɲk}, \ipa{j}, \ipa{k}, \ipa{w}, \ipa{ʔ}, \ipa{h}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} breaks it up.
 
@@ -871,13 +871,13 @@ Table~\ref{tab:a-chron} lists them in the order in which they applied; dates are
 \end{longtable}
 
 \subsection{The sound laws}
-Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Proto-Tassi itself. A subscript number on an arrow names the law responsible.
+Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Proto-Tassi itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms. A subscript number on an arrow names the law responsible.
 
 {\raggedright
 \begin{enumerate}
 \item \textit{Assibilation of alveolar stops before i} ({}palatalization, 3900–3400 BP).\\*
 \ipa{[place=alveolar manner=stop -spread -constricted] > [+delrel] / \_ [+syllabic +high +front]}\\*
-Nine words, for example \rec{\ipa{ˈti.ʒuʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.ʒuʃ}} `narrow'; \rec{\ipa{ˈti.pʰa.ti}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.pʰa.t͡si}} `person'; \rec{\ipa{ˈtʰak.ti}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈtʰak.t͡si} `skin'.
+Nine words, for example \rec{\ipa{ˈti.ʒuʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.ʒuʃ}} `narrow'; \rec{\ipa{ˈti.pʰa.ti}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.pʰa.t͡si}} `person'; \rec{\ipa{ˈtʰak.ti}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{[ˈtʰak.t͡si]} `skin'.
 In Proto-Tassi, \ipa{[t͡s]} is still an allophone of \ipa{/t/}: it is predictable from its surroundings.
 \item \textit{Loss of h} ({}loss, 3400–2900 BP).\\*
 \ipa{[place=glottal manner=fricative] > Ø}\\*
@@ -891,11 +891,11 @@ In Proto-Tassi, \ipa{[b]}, \ipa{[d]} and \ipa{[ɡ]} are still allophones of \ipa
 Six words, for example \rec{\ipa{ˈte.ʔu}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈte.u} `mother'; \rec{\ipa{ˈva.ɲu.ʔe}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈva.ɲu.e}} `leaf'; \rec{\ipa{ˈɸa.a.ʔa}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈɸa.a.a} `fingernail'.
 \item \textit{Lengthening of stressed vowels in open syllables} ({}vowel change, 2900–2600 BP).\\*
 \ipa{[+syllabic +stress -long] > [+long] / \_ C V}\\*
-82 words, for example \rec{\ipa{ˈe.ʃo}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈeː.ʃo} `I'; \rec{\ipa{ˈtma.tʰi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈtmaː.tʰi} `they'; \rec{\ipa{ˈpe.da}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈpeː.da} `this'.
+82 words, for example \rec{\ipa{ˈe.ʃo}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈeː.ʃo]} `I'; \rec{\ipa{ˈtma.tʰi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈtmaː.tʰi]} `they'; \rec{\ipa{ˈpe.da}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈpeː.da]} `this'.
 In Proto-Tassi, \ipa{[iː]}, \ipa{[uː]}, \ipa{[eː]}, \ipa{[oː]} and \ipa{[aː]} are still allophones of \ipa{/i/}, \ipa{/u/}, \ipa{/e/}, \ipa{/o/} and \ipa{/a/}: they are predictable from their surroundings.
 \item \textit{Final devoicing} ({}fortition, 2900–2600 BP).\\*
 \ipa{[-sonorant +voice -constricted] > [-voice] / \_ \#}\\*
-Eleven words, for example \rec{\ipa{ˈtaː.nuv}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈtaː.nuf} `here'; \rec{\ipa{ˈfomz}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈfoms} `few'; \rec{\ipa{ˈɲoz}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈɲos} `wide'.
+Eleven words, for example \rec{\ipa{ˈtaː.nuv}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{[ˈtaː.nuf]} `here'; \rec{\ipa{ˈfomz}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈfoms} `few'; \rec{\ipa{ˈɲoz}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈɲos} `wide'.
 \end{enumerate}
 \par}
 
@@ -915,14 +915,14 @@ Table~\ref{tab:a-deriv} follows some of the words that changed most through ever
 \endhead
 \bottomrule
 \endlastfoot
-`leg' & \rec{\ipa{ˈki.tuʒ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.duʒ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkiː.duʒ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈkiː.duʃ} \\
-`this' & \rec{\ipa{ˈpe.ta}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpe.da}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈpeː.da} \\
-`here' & \rec{\ipa{ˈta.nuv}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtaː.nuv}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈtaː.nuf} \\
-`how' & \rec{\ipa{ˈtu.pi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtu.bi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈtuː.bi} \\
-`not' & \rec{\ipa{ˈpu.tuɲk}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpu.duɲk}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈpuː.duɲk} \\
-`narrow' & \rec{\ipa{ˈti.ʒuʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.ʒuʃ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈt͡siː.ʒuʃ} \\
-`person' & \rec{\ipa{ˈti.pʰa.ti}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.pʰa.t͡si}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈt͡siː.pʰa.t͡si} \\
-`leaf' & \rec{\ipa{ˈva.ɲu.ʔe}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈva.ɲu.e}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈvaː.ɲu.e} \\
+`leg' & \rec{\ipa{ˈki.tuʒ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.duʒ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkiː.duʒ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{[ˈkiː.duʃ]} \\
+`this' & \rec{\ipa{ˈpe.ta}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpe.da}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈpeː.da]} \\
+`here' & \rec{\ipa{ˈta.nuv}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtaː.nuv}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{[ˈtaː.nuf]} \\
+`how' & \rec{\ipa{ˈtu.pi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtu.bi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈtuː.bi]} \\
+`not' & \rec{\ipa{ˈpu.tuɲk}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpu.duɲk}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈpuː.duɲk]} \\
+`narrow' & \rec{\ipa{ˈti.ʒuʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.ʒuʃ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈt͡siː.ʒuʃ]} \\
+`person' & \rec{\ipa{ˈti.pʰa.ti}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.pʰa.t͡si}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈt͡siː.pʰa.t͡si]} \\
+`leaf' & \rec{\ipa{ˈva.ɲu.ʔe}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈva.ɲu.e}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈvaː.ɲu.e]} \\
 \end{longtable}
 \section{From Proto-Tassi to Proto-It}\label{sec:aa-history}
 
@@ -955,7 +955,7 @@ In Proto-Tassi, \ipa{[b]}, \ipa{[d]} and \ipa{[ɡ]} were allophones of \ipa{/p/}
 In Proto-Tassi, \ipa{[iː]}, \ipa{[uː]}, \ipa{[eː]}, \ipa{[oː]} and \ipa{[aː]} were allophones of \ipa{/i/}, \ipa{/u/}, \ipa{/e/}, \ipa{/o/} and \ipa{/a/} ({}lengthening of stressed vowels in open syllables). Law 2 ({}loss of intervocalic voiced fricatives) made them unpredictable, but they are not phonemes of Proto-It: law 4 ({}loss of vowel length) removed \ipa{[iː]}, \ipa{[uː]}, \ipa{[eː]}, \ipa{[oː]} and \ipa{[aː]}. 
 
 \subsection{The sound laws}
-Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Proto-It itself. A subscript number on an arrow names the law responsible.
+Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Proto-It itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms. A subscript number on an arrow names the law responsible.
 
 {\raggedright
 \begin{enumerate}
@@ -973,7 +973,7 @@ Fourteen words, for example \rec{\ipa{ˈtuː.bi}}\,>\textsubscript{3}\hspace{0.2
 85 words, for example \rec{\ipa{ˈeː.ʃo}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈe.ʃo} `I'; \rec{\ipa{ˈtmaː.tʰi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈtma.tʰi} `they'; \rec{\ipa{ˈpeː.ɾa}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈpe.ɾa} `this'.
 \item \textit{I-umlaut} ({}assimilation, 1600–1200 BP).\\*
 \ipa{[+syllabic +back -low] > [backness=front] / \_ C [+syllabic +high +front]}\\*
-Eight words, for example \rec{\ipa{ˈtu.βi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈty.βi} `how'; \rec{\ipa{ˈmo.t͡ʃi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈmø.t͡ʃi} `flower'; \rec{\ipa{ˈu.ɸi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈy.ɸi} `eye'.
+Eight words, for example \rec{\ipa{ˈtu.βi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈty.βi]} `how'; \rec{\ipa{ˈmo.t͡ʃi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈmø.t͡ʃi]} `flower'; \rec{\ipa{ˈu.ɸi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈy.ɸi]} `eye'.
 In Proto-It, \ipa{[y]} and \ipa{[ø]} are still allophones of \ipa{/u/} and \ipa{/o/}: they are predictable from their surroundings.
 \end{enumerate}
 \par}
@@ -994,13 +994,13 @@ Table~\ref{tab:aa-deriv} follows some of the words that changed most through eve
 \endhead
 \bottomrule
 \endlastfoot
-`how' & \rec{\ipa{ˈtuː.bi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtuː.βi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtu.βi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈty.βi} \\
-`stone' & \rec{\ipa{ˈoː.bi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈoː.βi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈo.βi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈø.βi} \\
+`how' & \rec{\ipa{ˈtuː.bi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtuː.βi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtu.βi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈty.βi]} \\
+`stone' & \rec{\ipa{ˈoː.bi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈoː.βi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈo.βi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈø.βi]} \\
 `this' & \rec{\ipa{ˈpeː.da}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpeː.ɾa}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈpe.ɾa} \\
 `who' & \rec{\ipa{ˈʒjaː.βot͡ʃ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʒjaː.ot͡ʃ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈʒja.ot͡ʃ} \\
 `not' & \rec{\ipa{ˈpuː.duɲk}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpuː.ɾuɲk}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈpu.ɾuɲk} \\
 `stick' & \rec{\ipa{ˈviː.bo}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈviː.βo}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈvi.βo} \\
-`flower' & \rec{\ipa{ˈmoː.t͡ʃi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmo.t͡ʃi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈmø.t͡ʃi} \\
+`flower' & \rec{\ipa{ˈmoː.t͡ʃi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmo.t͡ʃi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈmø.t͡ʃi]} \\
 `meat' & \rec{\ipa{ˈkaː.bonʃ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkaː.βonʃ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈka.βonʃ} \\
 \end{longtable}
 \section{From Proto-It to Tsipatsi}\label{sec:aaa-history}
@@ -1034,7 +1034,7 @@ The laws acted on words as they were pronounced, so the allophones of Proto-It w
 In Proto-It, \ipa{[y]} and \ipa{[ø]} were allophones of \ipa{/u/} and \ipa{/o/} ({}i-umlaut), and they still are in Tsipatsi. 
 
 \subsection{The sound laws}
-Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Tsipatsi itself. A subscript number on an arrow names the law responsible.
+Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Tsipatsi itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms. A subscript number on an arrow names the law responsible.
 
 {\raggedright
 \begin{enumerate}
@@ -1047,13 +1047,13 @@ Eleven words, for example \rec{\ipa{ˈinʃ.ʒji.pʰu}}\,>\textsubscript{1}\hspac
 Eight words, for example \rec{\ipa{ˈki.pʰa.t͡ʃe}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.pʰa.t͡ʃe}} `where'; \rec{\ipa{ˈki}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃi} `fruit'; \rec{\ipa{ˈkik}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃik}} `nose'.
 \item \textit{Deaspiration} ({}merger, 1200–700 BP).\\*
 \ipa{[-sonorant +spread +consonantal] > [-spread]}\\*
-35 words, for example \rec{\ipa{ˈtma.tʰi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈtma.ti} `they'; \rec{\ipa{ˈt͡ʃi.pʰa.t͡ʃe}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃi.pa.t͡ʃe} `where'; \rec{\ipa{ˈze.pʰenʃ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈze.penʃ} `all'.
+35 words, for example \rec{\ipa{ˈtma.tʰi}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈtma.ti} `they'; \rec{\ipa{ˈt͡ʃi.pʰa.t͡ʃe}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.pa.t͡ʃe}} `where'; \rec{\ipa{ˈze.pʰenʃ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈze.penʃ}} `all'.
 \item \textit{Nasal place assimilation} ({}assimilation, 700–200 BP).\\*
 \ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}\\*
 Fifteen words, for example \rec{\ipa{ˈpu.ɾuɲk}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈpu.ɾuŋk} `not'; \rec{\ipa{ˈnuɲk.ta}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈnuŋk.ta} `heavy'; \rec{\ipa{ˈnaɲk.jo.so}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈnaŋk.jo.so} `snake'.
 \item \textit{Fortition of w} ({}fortition, 700–200 BP).\\*
 \ipa{w > v}\\*
-Thirteen words, for example \rec{\ipa{ˈas.wo}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈas.vo} `you (pl.)'; \rec{\ipa{ˈwem.t͡ʃuk}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈvem.t͡ʃuk}} `fish'; \rec{\ipa{pi.ˈpɲa.twi.kni}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{pi.ˈpɲat.vi.kni} `pull'.
+Thirteen words, for example \rec{\ipa{ˈas.wo}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈas.vo} `you (pl.)'; \rec{\ipa{ˈwem.t͡ʃuk}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈvem.t͡ʃuk}} `fish'; \rec{\ipa{pi.ˈpɲa.twi.kni}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{pi.ˈpɲa.tvi.kni} `pull'.
 \item \textit{Nasal vowels from final nasals} ({}loss, 700–200 BP).\\*
 \ipa{V > [+nasal] / \_ [+nasal -syllabic] \#}\\*
 \ipa{[+nasal -syllabic] > Ø / [+syllabic +nasal] \_ \#}\\*
@@ -1080,7 +1080,7 @@ Table~\ref{tab:aaa-deriv} follows some of the words that changed most through ev
 \endhead
 \bottomrule
 \endlastfoot
-`where' & \rec{\ipa{ˈki.pʰa.t͡ʃe}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.pʰa.t͡ʃe}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃi.pa.t͡ʃe} \\
+`where' & \rec{\ipa{ˈki.pʰa.t͡ʃe}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.pʰa.t͡ʃe}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.pa.t͡ʃe}} \\
 `many' & \rec{\ipa{ˈt͡ʃʰan}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃan}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃã} \\
 `thin' & \rec{\ipa{ˈinʃ.ʒji.pʰu}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈinʒ.ʒji.pʰu}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈinʒ.ʒji.pu} \\
 `fish' & \rec{\ipa{ˈwem.t͡ʃuk}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈvem.t͡ʃuk}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈvem.t͡ʃu} \\
@@ -1117,7 +1117,7 @@ The laws acted on words as they were pronounced, so the allophones of Proto-It w
 In Proto-It, \ipa{[y]} and \ipa{[ø]} were allophones of \ipa{/u/} and \ipa{/o/} ({}i-umlaut). Law 1 ({}apocope) made them unpredictable, and they are phonemes of Čutuaa. 
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Čutuaa; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Čutuaa itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
@@ -1194,13 +1194,13 @@ In Proto-Tassi, \ipa{[b]}, \ipa{[d]} and \ipa{[ɡ]} were allophones of \ipa{/p/}
 In Proto-Tassi, \ipa{[iː]}, \ipa{[uː]}, \ipa{[eː]}, \ipa{[oː]} and \ipa{[aː]} were allophones of \ipa{/i/}, \ipa{/u/}, \ipa{/e/}, \ipa{/o/} and \ipa{/a/} ({}lengthening of stressed vowels in open syllables). Law 7 ({}apocope) made them unpredictable, and they are phonemes of Proto-Tẽ. 
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Proto-Tẽ; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Proto-Tẽ itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
 \item \textit{Elision of vowels in hiatus} ({}loss, 2600–2100 BP).\\*
 \ipa{V > Ø / \_ V}\\*
-Eight words, for example \rec{\ipa{ˈte.u}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{tu} `mother'; \rec{\ipa{ˈvaː.ɲu.e}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈvaː.ɲe}} `leaf'; \rec{\ipa{ˈtma.a}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{tma} `grass'.
+Eight words, for example \rec{\ipa{ˈte.u}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈtu} `mother'; \rec{\ipa{ˈvaː.ɲu.e}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈvaː.ɲe}} `leaf'; \rec{\ipa{ˈtma.a}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈtma} `grass'.
 \item \textit{Debuccalization of initial s} ({}lenition, 2100–1600 BP).\\*
 \ipa{s > h / \# \_ V}\\*
 Nine words, for example \rec{\ipa{ˈso.ʒja.ʒi}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈho.ʒja.ʒi}} `there'; \rec{\ipa{ˈsiː.siɲk}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈhiː.siɲk}} `village'; \rec{\ipa{su.ˈtʰanβ.ɗa}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{hu.ˈtʰanβ.ɗa}} `bread'.
@@ -1244,7 +1244,7 @@ Table~\ref{tab:ab-deriv} follows some of the words that changed most through eve
 `think' & \rec{\ipa{ˈtʰoː.fa.ne}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtʰoː.va.ne}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtoː.va.ne}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈtoː.van} \\
 `green; black' & \rec{\ipa{ˈʃwaː.vin}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃwaː.vĩ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃvaː.vĩ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈʃvaːv} \\
 `yellow' & \rec{\ipa{ˈmuʃ.t͡si.ʃiɲ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmuʃ.t͡si.ʃĩ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmuʃ.t͡si.ʒĩ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈmuʃ.t͡siʒ} \\
-`bread' & \rec{\ipa{su.ˈtʰanβ.ɗa}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{hu.ˈtʰanβ.ɗa}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{hu.ˈtanβ.ɗa}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{hu.ˈtanβɗ} \\
+`bread' & \rec{\ipa{su.ˈtʰanβ.ɗa}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{hu.ˈtʰanβ.ɗa}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{hu.ˈtanβ.ɗa}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{[hu.ˈtanβɗ]} \\
 `I' & \rec{\ipa{ˈeː.ʃo}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈeː.ʒo}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈeːʒ} \\
 `you (pl.)' & \rec{\ipa{ˈas.wo}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈas.vo}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈasv} \\
 `they' & \rec{\ipa{ˈtmaː.tʰi}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtmaː.ti}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈtmaːt} \\
@@ -1278,14 +1278,14 @@ The laws acted on words as they were pronounced, so the allophones of Proto-Tẽ
 In Proto-Tẽ, \ipa{[h]} was an allophone of \ipa{/s/} ({}debuccalization of initial s), and it still is in Tsīpa. 
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Tsīpa; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Tsīpa itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
 \item \textit{Palatalization of velars before front vowels} ({}palatalization, 1200–700 BP).\\*
 \ipa{k > t͡ʃ / \_ [+front +syllabic]}\\*
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
-Eight words, for example \rec{\ipa{ˈkiː.pat͡ʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃiː.pat͡ʃ}} `where'; \rec{\ipa{ˈkik}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃik}} `nose'; \rec{\ipa{ˈke}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃe} `fight'.
+Eight words, for example \rec{\ipa{ˈkiː.pat͡ʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃiː.pat͡ʃ}} `where'; \rec{\ipa{ˈkik}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃik}} `nose'; \rec{\ipa{ˈke}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃe}} `fight'.
 \item \textit{Denasalization of vowels} ({}merger, 1200–700 BP).\\*
 \ipa{[+syllabic +nasal] > [-nasal]}\\*
 Fifteen words, for example \rec{\ipa{ˈβũ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈβu} `long'; \rec{\ipa{ˈɲẽ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈɲe} `wide'; \rec{\ipa{ˈõ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈo} `head'.
@@ -1353,13 +1353,13 @@ The laws acted on words as they were pronounced, so the allophones of Proto-Tẽ
 In Proto-Tẽ, \ipa{[h]} was an allophone of \ipa{/s/} ({}debuccalization of initial s), and it still is in Tsīphats. 
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Tsīphats; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Tsīphats itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
 \item \textit{Rhotacism} ({}lenition, 1200–700 BP).\\*
 \ipa{z > r / V \_ V}\\*
-Six words, for example \rec{\ipa{ˈeː.zep}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈeː.rep}} `tail'; \rec{\ipa{ˈkaː.zak}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkaː.rak}} `cut'; \rec{\ipa{ˈkuː.zuʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈkuː.ruʃ} `warm'.
+Six words, for example \rec{\ipa{ˈeː.zep}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈeː.rep}} `tail'; \rec{\ipa{ˈkaː.zak}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkaː.rak}} `cut'; \rec{\ipa{ˈkuː.zuʃ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkuː.ruʃ}} `warm'.
 In Tsīphats, \ipa{[r]} is still an allophone of \ipa{/z/}: it is predictable from its surroundings.
 \item \textit{Nasal place assimilation} ({}assimilation, 700–200 BP).\\*
 \ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}\\*
@@ -1375,7 +1375,7 @@ Five words, for example \rec{\ipa{ˈɸuː.ɲit͡ʃ}}\,>\textsubscript{4}\hspace{
 \ipa{[yː]} and \ipa{[ø]} did not last: law 5 ({}unrounding of front rounded vowels) changed them again.
 \item \textit{Unrounding of front rounded vowels} ({}merger, 200–0 BP).\\*
 \ipa{[+syllabic +front +round] > [-round]}\\*
-Five words, for example \rec{\ipa{ˈɸyː.ɲit͡ʃ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈɸiː.ɲit͡ʃ} `bone'; \rec{\ipa{ɸju.ˈvyː.ʒiʒ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ɸju.ˈviː.ʒiʒ} `horse'; \rec{\ipa{ˈθø.ri}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈθe.ri} `husband'.
+Five words, for example \rec{\ipa{ˈɸyː.ɲit͡ʃ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈɸiː.ɲit͡ʃ} `bone'; \rec{\ipa{ɸju.ˈvyː.ʒiʒ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ɸju.ˈviː.ʒiʒ} `horse'; \rec{\ipa{ˈθø.ri}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈθe.ri]} `husband'.
 \end{enumerate}
 \par}
 
@@ -1419,9 +1419,9 @@ Table~\ref{tab:abb-deriv} follows some of the words that changed most through ev
 `not' & \rec{\ipa{ˈpuː.duɲk}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpuː.duŋk}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈɸuː.tuŋx} \\
 `seed' & \rec{\ipa{ˈov.fe.pjuɲs}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈov.fe.pjuns}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈov.fe.ɸjuns} \\
 `bone' & \rec{\ipa{ˈɸuː.ɲit͡ʃ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɸyː.ɲit͡ʃ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈɸiː.ɲit͡ʃ} \\
-`tail' & \rec{\ipa{ˈeː.zep}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈeː.rep}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈeː.reɸ} \\
+`tail' & \rec{\ipa{ˈeː.zep}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈeː.rep}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{[ˈeː.reɸ]} \\
 `belly' & \rec{\ipa{ˈʔims.ʒot}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʔins.ʒot}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈʔins.ʒoθ} \\
-`cut' & \rec{\ipa{ˈkaː.zak}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkaː.rak}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈxaː.rax} \\
+`cut' & \rec{\ipa{ˈkaː.zak}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkaː.rak}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈxaː.rax}} \\
 `hold' & \rec{\ipa{ˈtaɲt͡s}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtant͡s}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈθant͡s} \\
 \end{longtable}
 \section{From Proto-Tiphati to Tibet}\label{sec:b-history}
@@ -1464,20 +1464,20 @@ Table~\ref{tab:b-chron} lists them in the order in which they applied; dates are
 \end{longtable}
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the attested forms of Tibet; the number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Tibet itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 
 {\raggedright
 \begin{enumerate}
 \item \textit{Final devoicing} ({}fortition, 3900–3400 BP).\\*
 \ipa{[-sonorant +voice -constricted] > [-voice] / \_ \#}\\*
-Nine words, for example \rec{\ipa{ˈfomz}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈfoms} `few'; \rec{\ipa{ˈɲoz}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈɲos} `wide'; \rec{\ipa{ˈpʰemz}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈpʰems} `bark'.
+Nine words, for example \rec{\ipa{ˈfomz}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfoms}} `few'; \rec{\ipa{ˈɲoz}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\ipa{ˈɲos} `wide'; \rec{\ipa{ˈpʰemz}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpʰems}} `bark'.
 \item \textit{Simplification of three-consonant clusters} ({}loss, 3900–3400 BP).\\*
 \ipa{C > Ø / C \_ C}\\*
 23 words, for example \rec{\ipa{ˈinʃ.ʒji.pʰu}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈin.ji.pʰu}} `thin'; \rec{\ipa{ˈvan.ʒjeʔ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈvan.jeʔ}} `father'; \rec{\ipa{ˈnaɲk.jo.so}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈnaɲ.jo.so}} `snake'.
 \item \textit{Nasal vowels from final nasals} ({}loss, 3900–3400 BP).\\*
 \ipa{V > [+nasal] / \_ [+nasal -syllabic] \#}\\*
 \ipa{[+nasal -syllabic] > Ø / [+syllabic +nasal] \_ \#}\\*
-Seventeen words, for example \rec{\ipa{ˈt͡ʃʰan}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃʰã} `many'; \rec{\ipa{ˈmu.sam}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmu.sã}} `one'; \rec{\ipa{ˈkna.tɲi.ɓum}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkna.tɲi.ɓũ}} `woman; wife'.
+Seventeen words, for example \rec{\ipa{ˈt͡ʃʰan}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃʰã}} `many'; \rec{\ipa{ˈmu.sam}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈmu.sã}} `one'; \rec{\ipa{ˈkna.tɲi.ɓum}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkna.tɲi.ɓũ}} `woman; wife'.
 \item \textit{Debuccalization of s before consonants} ({}lenition, 3400–2900 BP).\\*
 \ipa{s > h / \_ C}\\*
 Seven words, for example \rec{\ipa{ˈas.wo}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈah.wo}} `you (pl.)'; \rec{\ipa{ˈtas.si}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtah.si}} `man (adult male); husband'; \rec{\ipa{ˈsjat.ji}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈhjat.ji}} `dog'.
@@ -1490,7 +1490,7 @@ Seven words, for example \rec{\ipa{ˈas.wo}}\,>\textsubscript{4}\hspace{0.2em pl
 56 words, for example \rec{\ipa{ˈso.ʒjaʒ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈso.ʒjəʒ} `there'; \rec{\ipa{ˈʒja.βot͡ʃ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈʒja.βət͡ʃ} `who'; \rec{\ipa{ˈki.pʰat͡ʃ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.pʰət͡ʃ}} `where'.
 \item \textit{Loss of glottalization} ({}merger, 2900–2400 BP).\\*
 \ipa{[-sonorant +constricted +consonantal] > [-constricted]}\\*
-Thirteen words, for example \rec{\ipa{ˈɗitt}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈditt} `you (sg.)'; \rec{\ipa{ˈɗi}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈdi} `small'; \rec{\ipa{ˈkna.tɲəɓ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈkna.tɲəb} `woman; wife'.
+Thirteen words, for example \rec{\ipa{ˈɗitt}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈditt} `you (sg.)'; \rec{\ipa{ˈɗi}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈdi}} `small'; \rec{\ipa{ˈkna.tɲəɓ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkna.tɲəb}} `woman; wife'.
 \item \textit{Loss of h} ({}loss, 2900–2400 BP).\\*
 \ipa{[place=glottal manner=fricative] > Ø}\\*
 Fifteen words, for example \rec{\ipa{ˈahw}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈaw}} `you (pl.)'; \rec{\ipa{ˈfuh.tʰəs}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.tʰəs}} `short'; \rec{\ipa{ˈtahs}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈtas} `man (adult male); husband'.
@@ -1509,7 +1509,7 @@ Eighteen words, for example \rec{\ipa{ˈpu.θuɲk}}\,>\textsubscript{12}\hspace{
 \item \textit{Palatalization of velars before front vowels} ({}palatalization, 1900–1400 BP).\\*
 \ipa{k > t͡ʃ / \_ [+front +syllabic]}\\*
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
-Six words, for example \rec{\ipa{ˈki.pət͡ʃ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.pət͡ʃ}} `where'; \rec{\ipa{ˈkik}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃik} `nose'; \rec{\ipa{ˈki.ðəʃ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃi.ðəʃ} `leg'.
+Six words, for example \rec{\ipa{ˈki.pət͡ʃ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.pət͡ʃ}} `where'; \rec{\ipa{ˈkik}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃik} `nose'; \rec{\ipa{ˈki.ðəʃ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.ðəʃ}} `leg'.
 \item \textit{Intervocalic voicing of stops} ({}lenition, 1400–900 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V \_ V}\\*
 Six words, for example \rec{\ipa{ˈt͡ʃi.pət͡ʃ}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃi.bət͡ʃ} `where'; \rec{\ipa{ˈfu.təs}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.dəs}} `short'; \rec{\ipa{ˈti.pət}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\ipa{ˈti.bət} `person'.
@@ -1518,7 +1518,7 @@ Six words, for example \rec{\ipa{ˈt͡ʃi.pət͡ʃ}}\,>\textsubscript{14}\hspace
 Thirteen words, for example \rec{\ipa{ˈtoɲ}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtuɲ}} `suck'; \rec{\ipa{ˈto.vən}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{ˈto.vɘn} `think'; \rec{\ipa{ˈeɲ.nəs}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{ˈiɲ.nəs} `sun; day'.
 \item \textit{Tapping of intervocalic alveolar stops} ({}lenition, 900–400 BP).\\*
 \ipa{[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V \_ V}\\*
-Four words, for example \rec{\ipa{ˈfu.dəs}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.ɾəs}} `short'; \rec{\ipa{ˈa.dəβ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\ipa{ˈa.ɾəβ} `tooth'; \rec{\ipa{pji.ˈduvt͡ʃ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{pji.ˈɾuvt͡ʃ}} `round'.
+Four words, for example \rec{\ipa{ˈfu.dəs}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.ɾəs}} `short'; \rec{\ipa{ˈa.dəβ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\ipa{[ˈa.ɾəβ]} `tooth'; \rec{\ipa{pji.ˈduvt͡ʃ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{pji.ˈɾuvt͡ʃ}} `round'.
 In Tibet, \ipa{[ɾ]} is still an allophone of \ipa{/d/}: it is predictable from its surroundings.
 \item \textit{Nasal place assimilation} ({}assimilation, 900–400 BP).\\*
 \ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}\\*
@@ -1579,10 +1579,10 @@ Table~\ref{tab:b-deriv} follows some of the words that changed most through ever
 \endhead
 \bottomrule
 \endlastfoot
-`short' & \rec{\ipa{ˈfuh.tʰas}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfuh.tʰəs}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.tʰəs}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.təs}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.dəs}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.ɾəs}}\,>\textsubscript{18}\hspace{0.2em plus 0.1em}\ipa{ˈfy.ɾəs} \\
+`short' & \rec{\ipa{ˈfuh.tʰas}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfuh.tʰəs}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.tʰəs}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.təs}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.dəs}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈfu.ɾəs}}\,>\textsubscript{18}\hspace{0.2em plus 0.1em}\ipa{[ˈfy.ɾəs]} \\
 `where' & \rec{\ipa{ˈki.pʰa.t͡ʃe}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.pʰat͡ʃ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.pʰət͡ʃ}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.pət͡ʃ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.pət͡ʃ}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃi.bət͡ʃ} \\
-`tooth' & \rec{\ipa{ˈa.tʰa.βe}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.tʰaβ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.tʰəβ}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.təβ}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.dəβ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\ipa{ˈa.ɾəβ} \\
-`leg' & \rec{\ipa{ˈki.tuʒ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.tuʃ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.təʃ}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.θəʃ}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.ðəʃ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃi.ðəʃ} \\
+`tooth' & \rec{\ipa{ˈa.tʰa.βe}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.tʰaβ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.tʰəβ}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.təβ}}\,>\textsubscript{14}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.dəβ}}\,>\textsubscript{16}\hspace{0.2em plus 0.1em}\ipa{[ˈa.ɾəβ]} \\
+`leg' & \rec{\ipa{ˈki.tuʒ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.tuʃ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.təʃ}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.θəʃ}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈki.ðəʃ}}\,>\textsubscript{13}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃi.ðəʃ}} \\
 `think' & \rec{\ipa{ˈtʰo.fa.ne}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtʰo.fan}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtʰo.fən}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈto.fən}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈto.vən}}\,>\textsubscript{15}\hspace{0.2em plus 0.1em}\ipa{ˈto.vɘn} \\
 `rotten' & \rec{\ipa{ma.ˈtumk.t͡ʃi}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ma.ˈtum.t͡ʃi}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ma.ˈtumt͡ʃ}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ma.ˈθumt͡ʃ}}\,>\textsubscript{12}\hspace{0.2em plus 0.1em}\rec{\ipa{ma.ˈðumt͡ʃ}}\,>\textsubscript{18}\hspace{0.2em plus 0.1em}\ipa{ma.ˈðymt͡ʃ} \\
 `you (pl.)' & \rec{\ipa{ˈas.wo}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈah.wo}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈahw}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈaw}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈav} \\
@@ -1768,7 +1768,7 @@ gloss & phonemic & phonetic \\
 The maximal syllable is \ipa{(C)(C)V(C)(C)}, which makes Proto-Tassi's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pɲ}, \ipa{pj}, \ipa{ɸj}, \ipa{vj}, \ipa{tm}, \ipa{tɲ}, \ipa{tw}, \ipa{sj}, \ipa{ʃw}, \ipa{ʒj}, \ipa{ʒw}, \ipa{kn}.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{ms}, \ipa{mʃ}, \ipa{mʒ}, \ipa{mk}, \ipa{f}, \ipa{v}, \ipa{t}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{nɸ}, \ipa{nβ}, \ipa{nʃ}, \ipa{nʒ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲs}, \ipa{ɲk}, \ipa{j}, \ipa{k}, \ipa{w}, \ipa{ʔ}.
+The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{ms}, \ipa{mʃ}, \ipa{mʒ}, \ipa{mk}, \ipa{f}, \ipa{v}, \ipa{t}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{nɸ}, \ipa{nβ}, \ipa{nʃ}, \ipa{nʒ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲs}, \ipa{ɲk}, \ipa{j}, \ipa{k}, \ipa{w}, \ipa{ʔ}.
 Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} breaks it up.
 
 \section{Morphology}\label{sec:a-morphology}
@@ -2640,7 +2640,7 @@ gloss & phonemic & phonetic \\
 The maximal syllable is \ipa{(C)(C)V(C)(C)}, which makes Proto-It's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pɲ}, \ipa{pj}, \ipa{ɸj}, \ipa{vj}, \ipa{tm}, \ipa{tɲ}, \ipa{tw}, \ipa{sj}, \ipa{ʃw}, \ipa{ʒj}, \ipa{ʒw}, \ipa{kn}.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{ms}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{v}, \ipa{t}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{nɸ}, \ipa{nʃ}, \ipa{nʒ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲs}, \ipa{ɲk}, \ipa{j}, \ipa{k}, \ipa{w}, \ipa{ʔ}.
+The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{ms}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{v}, \ipa{t}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{nɸ}, \ipa{nʃ}, \ipa{nʒ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲs}, \ipa{ɲk}, \ipa{j}, \ipa{k}, \ipa{w}, \ipa{ʔ}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
 \section{Morphology}\label{sec:aa-morphology}
@@ -3531,7 +3531,7 @@ gloss & phonemic & phonetic \\
 Syllables have the shape \ipa{(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pɲ}, \ipa{pj}, \ipa{ɸj}, \ipa{vj}, \ipa{tm}, \ipa{tv}, \ipa{tɲ}, \ipa{sj}, \ipa{ʃv}, \ipa{ʒv}, \ipa{ʒj}, \ipa{kn}.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{b}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mɸ}, \ipa{mʃ}, \ipa{f}, \ipa{v}, \ipa{ɱ}, \ipa{ɱf}, \ipa{t}, \ipa{d}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{ns}, \ipa{nʃ}, \ipa{nʒ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{j}, \ipa{k}, \ipa{ŋk}, \ipa{ŋɡ}, \ipa{ʔ}.
+The permitted codas are \ipa{p}, \ipa{b}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mɸ}, \ipa{mʃ}, \ipa{f}, \ipa{v}, \ipa{ɱ}, \ipa{ɱf}, \ipa{t}, \ipa{d}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{ns}, \ipa{nʃ}, \ipa{nʒ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʒ}, \ipa{j}, \ipa{k}, \ipa{ŋk}, \ipa{ŋɡ}, \ipa{ʔ}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
 \section{Morphology}\label{sec:aaa-morphology}
@@ -6118,7 +6118,7 @@ gloss & phonemic & phonetic \\
 Syllables have the shape \ipa{(C)(C)V(C)(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pɲ}, \ipa{pj}, \ipa{ɸj}, \ipa{vj}, \ipa{tm}, \ipa{tɲ}, \ipa{sj}, \ipa{ʃv}, \ipa{ʒv}, \ipa{ʒj}, \ipa{kn}.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{pp}, \ipa{pz}, \ipa{pj}, \ipa{b}, \ipa{ɸ}, \ipa{ɸj}, \ipa{β}, \ipa{m}, \ipa{mp}, \ipa{mɸ}, \ipa{mɸn}, \ipa{f}, \ipa{fʔ}, \ipa{v}, \ipa{vj}, \ipa{ɱf}, \ipa{t}, \ipa{tm}, \ipa{tt}, \ipa{tɲ}, \ipa{tj}, \ipa{s}, \ipa{sv}, \ipa{ss}, \ipa{sj}, \ipa{z}, \ipa{n}, \ipa{nt}, \ipa{ns}, \ipa{nsk}, \ipa{nʃ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʃv}, \ipa{ʒ}, \ipa{ʒm}, \ipa{ʒj}, \ipa{ɲ}, \ipa{j}, \ipa{jz}, \ipa{k}, \ipa{kt͡s}, \ipa{ks}, \ipa{kn}, \ipa{ɡ}, \ipa{ŋk}, \ipa{ŋkt}, \ipa{ʔ}.
+The permitted codas are \ipa{p}, \ipa{pp}, \ipa{pz}, \ipa{pj}, \ipa{b}, \ipa{ɸ}, \ipa{ɸj}, \ipa{β}, \ipa{m}, \ipa{mp}, \ipa{mɸ}, \ipa{mɸn}, \ipa{f}, \ipa{fʔ}, \ipa{v}, \ipa{vj}, \ipa{ɱf}, \ipa{t}, \ipa{tm}, \ipa{tt}, \ipa{tɲ}, \ipa{tj}, \ipa{s}, \ipa{sv}, \ipa{ss}, \ipa{sj}, \ipa{z}, \ipa{n}, \ipa{nt}, \ipa{ns}, \ipa{nsk}, \ipa{nʃ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʃv}, \ipa{ʒ}, \ipa{ʒm}, \ipa{ʒj}, \ipa{ɲ}, \ipa{j}, \ipa{jz}, \ipa{k}, \ipa{kt͡s}, \ipa{ks}, \ipa{kn}, \ipa{ɡ}, \ipa{ŋk}, \ipa{ŋkt}, \ipa{ʔ}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
@@ -7927,7 +7927,7 @@ gloss & phonemic & phonetic \\
 Syllables have the shape \ipa{(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pɲ}, \ipa{pj}, \ipa{ɸj}, \ipa{vj}, \ipa{tm}, \ipa{tɲ}, \ipa{d͡ʒv}, \ipa{ʒv}, \ipa{ʒj}, \ipa{kn}.
-Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{pt}, \ipa{pɲ}, \ipa{pj}, \ipa{pʔ}, \ipa{b}, \ipa{bz}, \ipa{ɸ}, \ipa{ɸʃ}, \ipa{ɸj}, \ipa{β}, \ipa{βv}, \ipa{βɲ}, \ipa{m}, \ipa{mp}, \ipa{mɸ}, \ipa{mt͡ʃ}, \ipa{mʃ}, \ipa{mj}, \ipa{f}, \ipa{ft}, \ipa{ft͡ʃ}, \ipa{fj}, \ipa{fʔ}, \ipa{v}, \ipa{vj}, \ipa{ɱ}, \ipa{ɱf}, \ipa{ɱv}, \ipa{t}, \ipa{tɸ}, \ipa{tt}, \ipa{tʃ}, \ipa{tɲ}, \ipa{tj}, \ipa{d}, \ipa{dv}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{ns}, \ipa{nʃ}, \ipa{nɲ}, \ipa{t͡ʃ}, \ipa{t͡ʃt}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʃf}, \ipa{ʃk}, \ipa{ʒ}, \ipa{ʒj}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kt}, \ipa{kn}, \ipa{kt͡ʃ}, \ipa{ŋk}, \ipa{ʔ}, \ipa{ʔp}.
+The permitted codas are \ipa{p}, \ipa{pt}, \ipa{pɲ}, \ipa{pj}, \ipa{pʔ}, \ipa{b}, \ipa{bz}, \ipa{ɸ}, \ipa{ɸʃ}, \ipa{ɸj}, \ipa{β}, \ipa{βv}, \ipa{βɲ}, \ipa{m}, \ipa{mp}, \ipa{mɸ}, \ipa{mt͡ʃ}, \ipa{mʃ}, \ipa{mj}, \ipa{f}, \ipa{ft}, \ipa{ft͡ʃ}, \ipa{fj}, \ipa{fʔ}, \ipa{v}, \ipa{vj}, \ipa{ɱ}, \ipa{ɱf}, \ipa{ɱv}, \ipa{t}, \ipa{tɸ}, \ipa{tt}, \ipa{tʃ}, \ipa{tɲ}, \ipa{tj}, \ipa{d}, \ipa{dv}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{ns}, \ipa{nʃ}, \ipa{nɲ}, \ipa{t͡ʃ}, \ipa{t͡ʃt}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʃf}, \ipa{ʃk}, \ipa{ʒ}, \ipa{ʒj}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{kt}, \ipa{kn}, \ipa{kt͡ʃ}, \ipa{ŋk}, \ipa{ʔ}, \ipa{ʔp}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} breaks it up.
 

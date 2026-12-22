@@ -132,6 +132,8 @@ The permitted onset clusters are ((( ipalist(l.onset_clusters) ))).
 ((* if l.codas *))
 ((* if l.coda_class == "any" *))
 Any consonant may close a syllable. The attested codas are ((( ipalist(l.codas) ))).
+((* elif l.coda_class == "some" *))
+The permitted codas are ((( ipalist(l.codas) ))).
 ((* elif l.coda_class == "sonorants" *))
 Only sonorants may close a syllable: ((( ipalist(l.codas) ))).
 ((* elif l.coda_class == "nasals" *))
@@ -230,13 +232,15 @@ Alignment is ergative: the single argument of an intransitive verb is treated li
 ((* else *))
 Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
 ((* endif *))
-((* if s.pro_drop == "true" *))
+((* if s.pro_drop == "by_agreement" *))
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
+((* elif s.pro_drop == "by_context" *))
+Pronominal subjects are usually omitted where the context makes them clear.
 ((* else *))
 Pronominal subjects are normally expressed.
 ((* endif *))
 Polar questions are marked by ((( s.polar ))), and content-question words stand ((( s.wh ))).
-The negator stands ((( s.negation ))) the verb.
+((( s.negation )))
 
 \section{Lexicon}\label{sec:((( key )))-lexicon}
 ((* if not l.root *))

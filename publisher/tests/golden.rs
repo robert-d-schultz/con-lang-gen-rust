@@ -3,7 +3,11 @@
 //! the engine's golden test; a change here with no change there is a
 //! publisher change. Review with `cargo insta review`, one snapshot at a time.
 
+use std::collections::BTreeSet;
+
+use conlang_engine::record::LanguageNode;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
+use conlang_publisher::history_view::build;
 
 fn seeds() -> Vec<u64> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../golden/seeds.txt");
@@ -143,4 +147,44 @@ fn pamphlets_are_well_formed_and_deterministic() {
             "seed {seed}"
         );
     }
+}
+
+/// Unstarred forms in a history are forms of the daughter: its own phonemic
+/// ones, or bracketed pronunciations.
+#[test]
+fn unstarred_forms_are_the_daughters() {
+    fn check(seed: usize, r: &FamilyRecord, parent: &LanguageNode, seen: &mut [usize; 2]) {
+        for node in &parent.children {
+            let history = node.history.as_ref().expect("history");
+            let view = build(r, &parent.language, &node.language, history);
+            let lexemes = &node.language.lexicon.lexemes;
+            let forms: BTreeSet<String> = lexemes.iter().map(|l| l.form.to_string()).collect();
+            let steps = view.laws.iter().flat_map(|l| &l.examples);
+            for s in steps.chain(&view.derivations).flat_map(|d| &d.steps) {
+                let bracketed = s.form.starts_with('[');
+                if s.attested && !bracketed {
+                    assert!(
+                        forms.contains(&s.form),
+                        "seed {seed} {}: {}",
+                        node.id,
+                        s.form
+                    );
+                }
+                assert!(
+                    s.attested || !bracketed,
+                    "seed {seed} {}: {}",
+                    node.id,
+                    s.form
+                );
+                seen[usize::from(bracketed)] += usize::from(s.attested);
+            }
+            check(seed, r, node, seen);
+        }
+    }
+    let cat = Catalogue::load_default().expect("data loads");
+    let mut seen = [0; 2];
+    for (seed, r) in records(20, &cat).iter().enumerate() {
+        check(seed, r, &r.root, &mut seen);
+    }
+    assert!(seen.iter().all(|&n| n > 0), "both kinds occur: {seen:?}");
 }
