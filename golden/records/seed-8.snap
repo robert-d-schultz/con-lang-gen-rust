@@ -27189,7 +27189,13 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 1
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "t͡ʃ",
+                        "after": 4
+                      }
+                    ]
                   }
                 }
               ],

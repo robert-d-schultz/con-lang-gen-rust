@@ -10447,7 +10447,17 @@ expression: json
                 "outcome": {
                   "status": "phonemic",
                   "after": 4
-                }
+                },
+                "lost": [
+                  {
+                    "sound": "t͡ʃ",
+                    "after": 8
+                  },
+                  {
+                    "sound": "d͡ʒ",
+                    "after": 8
+                  }
+                ]
               }
             },
             {
@@ -31797,7 +31807,25 @@ expression: json
                 "outcome": {
                   "status": "phonemic",
                   "after": 5
-                }
+                },
+                "lost": [
+                  {
+                    "sound": "y",
+                    "after": 12
+                  },
+                  {
+                    "sound": "yː",
+                    "after": 12
+                  },
+                  {
+                    "sound": "ø",
+                    "after": 12
+                  },
+                  {
+                    "sound": "øː",
+                    "after": 12
+                  }
+                ]
               }
             },
             {
@@ -32237,7 +32265,25 @@ expression: json
                 "outcome": {
                   "status": "phonemic",
                   "after": 5
-                }
+                },
+                "lost": [
+                  {
+                    "sound": "β",
+                    "after": 10
+                  },
+                  {
+                    "sound": "ð",
+                    "after": 10
+                  },
+                  {
+                    "sound": "ɣ",
+                    "after": 10
+                  },
+                  {
+                    "sound": "ʁ",
+                    "after": 10
+                  }
+                ]
               }
             },
             {
@@ -42787,7 +42833,17 @@ expression: json
                 "outcome": {
                   "status": "phonemic",
                   "after": 5
-                }
+                },
+                "lost": [
+                  {
+                    "sound": "t͡ʃ",
+                    "after": 8
+                  },
+                  {
+                    "sound": "d͡ʒ",
+                    "after": 8
+                  }
+                ]
               }
             },
             {
@@ -43443,7 +43499,13 @@ expression: json
                 "outcome": {
                   "status": "phonemic",
                   "after": 5
-                }
+                },
+                "lost": [
+                  {
+                    "sound": "ʁ",
+                    "after": 6
+                  }
+                ]
               }
             },
             {
@@ -58548,7 +58610,17 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 4
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "ø",
+                        "after": 8
+                      },
+                      {
+                        "sound": "øː",
+                        "after": 8
+                      }
+                    ]
                   }
                 },
                 {

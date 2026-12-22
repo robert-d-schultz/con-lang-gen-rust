@@ -14683,7 +14683,29 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 2
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "iː",
+                        "after": 4
+                      },
+                      {
+                        "sound": "uː",
+                        "after": 4
+                      },
+                      {
+                        "sound": "eː",
+                        "after": 4
+                      },
+                      {
+                        "sound": "oː",
+                        "after": 4
+                      },
+                      {
+                        "sound": "aː",
+                        "after": 4
+                      }
+                    ]
                   }
                 }
               ],

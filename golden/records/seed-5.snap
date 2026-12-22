@@ -14459,7 +14459,13 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 8
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "y",
+                        "after": 11
+                      }
+                    ]
                   }
                 },
                 {
@@ -16226,7 +16232,17 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 2
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "ð",
+                        "after": 9
+                      },
+                      {
+                        "sound": "ɣ",
+                        "after": 9
+                      }
+                    ]
                   }
                 }
               ],
@@ -22898,7 +22914,13 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 2
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "ð",
+                        "after": 5
+                      }
+                    ]
                   }
                 }
               ],

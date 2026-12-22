@@ -263,6 +263,15 @@ fn allophones_are_not_phonemes() {
                     .chain(history.inherited.iter().map(|i| &i.split));
                 for s in splits {
                     for p in &s.sounds {
+                        if let SplitOutcome::Phonemic { .. } = s.outcome {
+                            assert_ne!(
+                                inventory.contains(&p.to),
+                                s.lost.iter().any(|l| l.sound == p.to),
+                                "seed {seed} {}: [{}] is a phoneme or was lost",
+                                child.id,
+                                p.to
+                            );
+                        }
                         if s.outcome == SplitOutcome::Allophonic {
                             assert!(
                                 !inventory.contains(&p.to),

@@ -825,6 +825,27 @@
         "colour_stage"
       ]
     },
+    "LostSound": {
+      "description": "A new sound that became a phoneme and then disappeared.",
+      "type": "object",
+      "properties": {
+        "after": {
+          "description": "The law (counted from 1) after which no word had it, when one law\nremoved it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0
+        },
+        "sound": {
+          "$ref": "#/$defs/Segment"
+        }
+      },
+      "required": [
+        "sound"
+      ]
+    },
     "Morph": {
       "description": "A string of segments in IPA with no syllable marks; empty for a zero morph.",
       "type": "string"
@@ -1372,6 +1393,13 @@
       "description": "A law's new sounds and what became of them.",
       "type": "object",
       "properties": {
+        "lost": {
+          "description": "Of new sounds that became phonemes, those the daughter no longer has.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LostSound"
+          }
+        },
         "outcome": {
           "$ref": "#/$defs/SplitOutcome"
         },
@@ -1404,7 +1432,7 @@
           ]
         },
         {
-          "description": "Phonemes in the daughter. `after` is the law (counted from 1) that\nmade them unpredictable, when one law did.",
+          "description": "They became phonemes, and are phonemes of the daughter except those\nin [`Split::lost`]. `after` is the law (counted from 1) that made\nthem unpredictable, when one law did.",
           "type": "object",
           "properties": {
             "after": {

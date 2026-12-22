@@ -32129,7 +32129,17 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 5
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "y",
+                        "after": 6
+                      },
+                      {
+                        "sound": "øː",
+                        "after": 6
+                      }
+                    ]
                   }
                 },
                 {

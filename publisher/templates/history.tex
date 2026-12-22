@@ -1,7 +1,7 @@
 ((= The historical phonology of one branch. Expects `h` (a history view),
    `lname` (the daughter's name), `pname` (the parent's name) and `key` (a
    prefix for variant() keys and labels). =))
-((* from "macros.tex" import allophonechart, deriv, steps, fate, phones, phonemes *))
+((* from "macros.tex" import allophonechart, deriv, steps, fate, phones, phonemes, phonemehood *))
 \section{From ((( pname ))) to ((( lname )))}\label{sec:((( key )))-history}
 
 \subsection{Overview}
@@ -33,7 +33,7 @@ Table~\ref{tab:((( key )))-chron} lists them in the order in which they applied;
 ((* if h.inherited *))
 The laws acted on words as they were pronounced, so the allophones of ((( pname ))) were part of what they changed.
 ((* for i in h.inherited *))
-In ((( pname ))), ((( phones(i.split.to) ))) ((* if i.split.to|length == 1 *))was an allophone((* else *))were allophones((* endif *)) of ((( phonemes(i.split.from) ))) ({}((( i.name ))))((* if i.split.status == "allophonic" *)), and ((* if i.split.to|length == 1 *))it still is((* else *))they still are((* endif *)) in ((( lname ))).((* elif i.split.status == "phonemic" *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name )))) made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, and ((* else *)) Later changes made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, and ((* endif *))((* if i.split.to|length == 1 *))it is a phoneme((* else *))they are phonemes((* endif *)) of ((( lname ))).((* else *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name ))))((* else *)) A later change((* endif *)) changed ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) again.((* endif *))
+In ((( pname ))), ((( phones(i.split.to) ))) ((* if i.split.to|length == 1 *))was an allophone((* else *))were allophones((* endif *)) of ((( phonemes(i.split.from) ))) ({}((( i.name ))))((* if i.split.status == "allophonic" *)), and ((* if i.split.to|length == 1 *))it still is((* else *))they still are((* endif *)) in ((( lname ))).((* elif i.split.status == "phonemic" *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name )))) made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* else *)) Later changes made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* endif *))((( phonemehood(i.split, lname) )))((* else *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name ))))((* else *)) A later change((* endif *)) changed ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) again.((* endif *))((( " " )))
 ((* endfor *))
 
 ((* endif *))

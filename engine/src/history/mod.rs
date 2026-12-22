@@ -33,7 +33,7 @@ use form::{
     NO_MORPH, Unit, apply_law, finish, loose_word, restress, segments, units_of, units_of_segments,
 };
 pub use lexical::{LexicalChange, Successor};
-pub use split::{SoundPair, Split, SplitOutcome};
+pub use split::{LostSound, SoundPair, Split, SplitOutcome};
 
 use crate::data::Catalogue;
 use crate::grammar::catalogue::Host;
@@ -913,8 +913,9 @@ pub fn evolve(
         .collect();
     stages.extend(law_stages.iter().skip(1).cloned());
     let splits = split::follow(&changes, &stages, spoken.len());
-    let (kept_allophony, law_allophony, inherited) =
+    let (kept_allophony, law_allophony, mut inherited) =
         phonemicize(&spoken, &mut log, splits, &stages, &mut state);
+    let all_stages = stages;
     // The vowel shifts are those of the parent's own words.
     let from_parent: Vec<bool> = ids.iter().map(|i| !life.born.contains_key(i)).collect();
     let stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &from_parent)).collect();
@@ -927,6 +928,19 @@ pub fn evolve(
             .into_iter()
             .chain(exponent_forms.iter().flat_map(|m| m.0.iter().copied())),
     );
+    // Change `k` (the parent's rules, then the laws) led to stage `k + 1`.
+    let since = |k: usize| -> Vec<(Option<usize>, &Vec<Vec<Unit>>)> {
+        let law = |s: usize| s.checked_sub(spoken.len()).filter(|&n| n > 0);
+        (0..).map(law).zip(&all_stages).skip(k + 1).collect()
+    };
+    for (k, i) in inherited.iter_mut().enumerate() {
+        i.split.note_lost(&inventory, &since(k));
+    }
+    for (k, c) in log.iter_mut().enumerate() {
+        if let Some(s) = &mut c.split {
+            s.note_lost(&inventory, &since(spoken.len() + k));
+        }
+    }
     let (phonotactics, prosody) = rebuild_phonology(cat, parent, &state, &inventory);
 
     let units: BTreeMap<LexemeId, &Vec<Unit>> = ids.iter().copied().zip(&state.lexemes).collect();

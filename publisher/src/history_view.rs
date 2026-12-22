@@ -65,6 +65,19 @@ pub struct SplitView {
     /// The law that made them unpredictable or changed them again.
     pub after: Option<usize>,
     pub after_name: Option<String>,
+    /// Of sounds that became phonemes, those the daughter still has, and
+    /// the others by the law that removed them.
+    pub kept: Vec<String>,
+    pub removed: Vec<RemovalView>,
+}
+
+/// Sounds that became phonemes and were then removed.
+#[derive(Debug, Serialize)]
+pub struct RemovalView {
+    /// The law that removed them, when one did.
+    pub law: Option<usize>,
+    pub law_name: Option<String>,
+    pub sounds: Vec<String>,
 }
 
 /// One of the parent's allophonic rules, and what became of its sounds.
@@ -405,6 +418,17 @@ fn split_view(s: &Split, history: &History) -> SplitView {
         SplitOutcome::Phonemic { after } => ("phonemic", after),
         SplitOutcome::Lost { after } => ("lost", after),
     };
+    let law_name = |law: Option<usize>| {
+        law.and_then(|n| history.sound_changes.get(n.wrapping_sub(1)))
+            .map(|c| c.name.clone())
+    };
+    let mut removed: BTreeMap<Option<usize>, Vec<String>> = BTreeMap::new();
+    for l in &s.lost {
+        removed
+            .entry(l.after)
+            .or_default()
+            .push(l.sound.to_string());
+    }
     SplitView {
         status: status.to_owned(),
         to: s.sounds.iter().map(|p| p.to.to_string()).collect(),
@@ -426,9 +450,21 @@ fn split_view(s: &Split, history: &History) -> SplitView {
             })
             .collect(),
         after,
-        after_name: after
-            .and_then(|n| history.sound_changes.get(n.wrapping_sub(1)))
-            .map(|c| c.name.clone()),
+        after_name: law_name(after),
+        kept: s
+            .sounds
+            .iter()
+            .filter(|p| !s.lost.iter().any(|l| l.sound == p.to))
+            .map(|p| p.to.to_string())
+            .collect(),
+        removed: removed
+            .into_iter()
+            .map(|(law, sounds)| RemovalView {
+                law,
+                law_name: law_name(law),
+                sounds,
+            })
+            .collect(),
     }
 }
 

@@ -17187,7 +17187,17 @@ expression: json
                 "outcome": {
                   "status": "phonemic",
                   "after": 16
-                }
+                },
+                "lost": [
+                  {
+                    "sound": "t͡s",
+                    "after": 19
+                  },
+                  {
+                    "sound": "d͡z",
+                    "after": 19
+                  }
+                ]
               }
             },
             {

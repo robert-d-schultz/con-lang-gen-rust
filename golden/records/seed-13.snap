@@ -26833,7 +26833,17 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 3
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "t͡s",
+                        "after": 4
+                      },
+                      {
+                        "sound": "d͡z",
+                        "after": 4
+                      }
+                    ]
                   }
                 },
                 {
@@ -67833,7 +67843,17 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 5
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "t͡s",
+                        "after": 7
+                      },
+                      {
+                        "sound": "d͡z",
+                        "after": 7
+                      }
+                    ]
                   }
                 }
               ],

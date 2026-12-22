@@ -21,6 +21,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::form::{Unit, apply_law, segments};
+use crate::phonology::inventory::Inventory;
 use crate::phonology::rule::{Carrier, Rule, WORD_EDGES};
 use crate::phonology::segment::Segment;
 
@@ -39,12 +40,22 @@ pub enum SplitOutcome {
     /// Still predictable in the daughter: allophones of their sources, and
     /// the law is one of the daughter's allophonic rules.
     Allophonic,
-    /// Phonemes in the daughter. `after` is the law (counted from 1) that
-    /// made them unpredictable, when one law did.
+    /// They became phonemes, and are phonemes of the daughter except those
+    /// in [`Split::lost`]. `after` is the law (counted from 1) that made
+    /// them unpredictable, when one law did.
     Phonemic { after: Option<usize> },
     /// Changed again by a later law (counted from 1) before they could
     /// become phonemes.
     Lost { after: Option<usize> },
+}
+
+/// A new sound that became a phoneme and then disappeared.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct LostSound {
+    pub sound: Segment,
+    /// The law (counted from 1) after which no word had it, when one law
+    /// removed it.
+    pub after: Option<usize>,
 }
 
 /// A law's new sounds and what became of them.
@@ -52,9 +63,37 @@ pub enum SplitOutcome {
 pub struct Split {
     pub sounds: Vec<SoundPair>,
     pub outcome: SplitOutcome,
+    /// Of new sounds that became phonemes, those the daughter no longer has.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lost: Vec<LostSound>,
 }
 
 impl Split {
+    /// Notes which sounds of a split that made phonemes are not in the
+    /// daughter's `inventory`, and when each went. `stages` runs from just
+    /// after the split's own change, each with the law that led to it.
+    pub(super) fn note_lost(
+        &mut self,
+        inventory: &Inventory,
+        stages: &[(Option<usize>, &Vec<Vec<Unit>>)],
+    ) {
+        if !matches!(self.outcome, SplitOutcome::Phonemic { .. }) {
+            return;
+        }
+        self.lost = self
+            .sounds
+            .iter()
+            .filter(|p| !inventory.contains(p.to))
+            .map(|p| LostSound {
+                sound: p.to,
+                after: stages
+                    .iter()
+                    .find(|(_, words)| !words.iter().flatten().any(|u| u.seg == p.to))
+                    .and_then(|(law, _)| *law),
+            })
+            .collect();
+    }
+
     /// The map from each new sound back to its source.
     #[must_use]
     pub fn restore_map(&self) -> BTreeMap<Segment, Segment> {
@@ -164,6 +203,7 @@ pub(super) fn follow(
                     .map(|(&to, &from)| SoundPair { from, to })
                     .collect(),
                 outcome,
+                lost: Vec::new(),
             })
         })
         .collect()

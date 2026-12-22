@@ -25765,7 +25765,13 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 7
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "z",
+                        "after": 5
+                      }
+                    ]
                   }
                 }
               ],
@@ -48794,7 +48800,13 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 1
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "t͡ʃ",
+                        "after": 4
+                      }
+                    ]
                   }
                 }
               ],
@@ -56309,7 +56321,13 @@ expression: json
                     "outcome": {
                       "status": "phonemic",
                       "after": 1
-                    }
+                    },
+                    "lost": [
+                      {
+                        "sound": "t͡ʃ",
+                        "after": 2
+                      }
+                    ]
                   }
                 }
               ],
@@ -71298,7 +71316,21 @@ expression: json
                 "outcome": {
                   "status": "phonemic",
                   "after": 10
-                }
+                },
+                "lost": [
+                  {
+                    "sound": "b",
+                    "after": 13
+                  },
+                  {
+                    "sound": "d",
+                    "after": 13
+                  },
+                  {
+                    "sound": "ɡ",
+                    "after": 13
+                  }
+                ]
               }
             },
             {
