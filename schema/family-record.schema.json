@@ -537,12 +537,17 @@
           "description": "The rule's name in the parent.",
           "type": "string"
         },
+        "rule": {
+          "description": "The rule itself: the rules of one law share its name.",
+          "$ref": "#/$defs/Rule"
+        },
         "split": {
           "$ref": "#/$defs/Split"
         }
       },
       "required": [
         "name",
+        "rule",
         "split"
       ]
     },

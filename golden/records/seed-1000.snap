@@ -1,6 +1,5 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
@@ -14749,6 +14748,7 @@ expression: json
               "inherited": [
                 {
                   "name": "assibilation of alveolar stops before i",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -14763,6 +14763,7 @@ expression: json
                 },
                 {
                   "name": "intervocalic voicing of stops",
+                  "rule": "[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -14786,6 +14787,7 @@ expression: json
                 },
                 {
                   "name": "lengthening of stressed vowels in open syllables",
+                  "rule": "[+syllabic +stress -long] > [+long] / _ C V",
                   "split": {
                     "sounds": [
                       {
@@ -14817,6 +14819,7 @@ expression: json
                 },
                 {
                   "name": "rhotacism",
+                  "rule": "z > r / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -20488,6 +20491,7 @@ expression: json
                   "inherited": [
                     {
                       "name": "assibilation of alveolar stops before i",
+                      "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                       "split": {
                         "sounds": [
                           {
@@ -20503,6 +20507,7 @@ expression: json
                     },
                     {
                       "name": "rhotacism",
+                      "rule": "z > r / V _ V",
                       "split": {
                         "sounds": [
                           {
@@ -26916,6 +26921,7 @@ expression: json
                   "inherited": [
                     {
                       "name": "assibilation of alveolar stops before i",
+                      "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                       "split": {
                         "sounds": [
                           {
@@ -26935,6 +26941,7 @@ expression: json
                     },
                     {
                       "name": "rhotacism",
+                      "rule": "z > r / V _ V",
                       "split": {
                         "sounds": [
                           {
@@ -33339,6 +33346,7 @@ expression: json
               "inherited": [
                 {
                   "name": "assibilation of alveolar stops before i",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -33354,6 +33362,7 @@ expression: json
                 },
                 {
                   "name": "intervocalic voicing of stops",
+                  "rule": "[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -33377,6 +33386,7 @@ expression: json
                 },
                 {
                   "name": "lengthening of stressed vowels in open syllables",
+                  "rule": "[+syllabic +stress -long] > [+long] / _ C V",
                   "split": {
                     "sounds": [
                       {
@@ -33408,6 +33418,7 @@ expression: json
                 },
                 {
                   "name": "rhotacism",
+                  "rule": "z > r / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -39047,6 +39058,7 @@ expression: json
                   "inherited": [
                     {
                       "name": "debuccalization of initial s",
+                      "rule": "s > h / # _ V",
                       "split": {
                         "sounds": [
                           {
@@ -45374,6 +45386,7 @@ expression: json
                   "inherited": [
                     {
                       "name": "debuccalization of initial s",
+                      "rule": "s > h / # _ V",
                       "split": {
                         "sounds": [
                           {

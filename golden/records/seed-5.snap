@@ -1,6 +1,5 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
@@ -16341,6 +16340,7 @@ expression: json
               "inherited": [
                 {
                   "name": "spirantization of intervocalic voiced stops",
+                  "rule": "[-sonorant -continuant -delrel +voice -constricted -spread] > [+continuant] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -23215,6 +23215,7 @@ expression: json
               "inherited": [
                 {
                   "name": "spirantization of intervocalic voiced stops",
+                  "rule": "[-sonorant -continuant -delrel +voice -constricted -spread] > [+continuant] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -38215,6 +38216,7 @@ expression: json
               "inherited": [
                 {
                   "name": "raising of mid vowels before nasals",
+                  "rule": "[+syllabic -high -low -long] > [raise] / _ [+nasal -syllabic]",
                   "split": {
                     "sounds": [
                       {
@@ -38229,6 +38231,7 @@ expression: json
                 },
                 {
                   "name": "tapping of intervocalic alveolar stops",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -44374,6 +44377,7 @@ expression: json
               "inherited": [
                 {
                   "name": "raising of mid vowels before nasals",
+                  "rule": "[+syllabic -high -low -long] > [raise] / _ [+nasal -syllabic]",
                   "split": {
                     "sounds": [
                       {
@@ -44388,6 +44392,7 @@ expression: json
                 },
                 {
                   "name": "tapping of intervocalic alveolar stops",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -50317,6 +50322,7 @@ expression: json
               "inherited": [
                 {
                   "name": "raising of mid vowels before nasals",
+                  "rule": "[+syllabic -high -low -long] > [raise] / _ [+nasal -syllabic]",
                   "split": {
                     "sounds": [
                       {
@@ -50332,6 +50338,7 @@ expression: json
                 },
                 {
                   "name": "tapping of intervocalic alveolar stops",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V",
                   "split": {
                     "sounds": [
                       {

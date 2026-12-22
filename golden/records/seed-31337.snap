@@ -1,6 +1,5 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
@@ -19217,6 +19216,7 @@ expression: json
               "inherited": [
                 {
                   "name": "debuccalization of s before consonants",
+                  "rule": "s > h / _ C",
                   "split": {
                     "sounds": [
                       {
@@ -19231,6 +19231,7 @@ expression: json
                 },
                 {
                   "name": "i-umlaut",
+                  "rule": "[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -19245,6 +19246,7 @@ expression: json
                 },
                 {
                   "name": "final devoicing",
+                  "rule": "[-sonorant +voice -constricted] > [-voice] / _ #",
                   "split": {
                     "sounds": [
                       {
@@ -19259,6 +19261,7 @@ expression: json
                 },
                 {
                   "name": "intervocalic voicing of fricatives",
+                  "rule": "[-sonorant +continuant +consonantal -voice -spread] > [+voice] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -25988,6 +25991,7 @@ expression: json
               "inherited": [
                 {
                   "name": "debuccalization of s before consonants",
+                  "rule": "s > h / _ C",
                   "split": {
                     "sounds": [
                       {
@@ -26002,6 +26006,7 @@ expression: json
                 },
                 {
                   "name": "i-umlaut",
+                  "rule": "[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -26017,6 +26022,7 @@ expression: json
                 },
                 {
                   "name": "final devoicing",
+                  "rule": "[-sonorant +voice -constricted] > [-voice] / _ #",
                   "split": {
                     "sounds": [
                       {
@@ -26032,6 +26038,7 @@ expression: json
                 },
                 {
                   "name": "intervocalic voicing of fricatives",
+                  "rule": "[-sonorant +continuant +consonantal -voice -spread] > [+voice] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -33273,6 +33280,7 @@ expression: json
               "inherited": [
                 {
                   "name": "debuccalization of s before consonants",
+                  "rule": "s > h / _ C",
                   "split": {
                     "sounds": [
                       {
@@ -33288,6 +33296,7 @@ expression: json
                 },
                 {
                   "name": "i-umlaut",
+                  "rule": "[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -33303,6 +33312,7 @@ expression: json
                 },
                 {
                   "name": "final devoicing",
+                  "rule": "[-sonorant +voice -constricted] > [-voice] / _ #",
                   "split": {
                     "sounds": [
                       {
@@ -33317,6 +33327,7 @@ expression: json
                 },
                 {
                   "name": "intervocalic voicing of fricatives",
+                  "rule": "[-sonorant +continuant +consonantal -voice -spread] > [+voice] / V _ V",
                   "split": {
                     "sounds": [
                       {
@@ -49191,6 +49202,7 @@ expression: json
               "inherited": [
                 {
                   "name": "palatalization of velars before front vowels",
+                  "rule": "k > t͡ʃ / _ [+front +syllabic]",
                   "split": {
                     "sounds": [
                       {
@@ -56742,6 +56754,7 @@ expression: json
               "inherited": [
                 {
                   "name": "palatalization of velars before front vowels",
+                  "rule": "k > t͡ʃ / _ [+front +syllabic]",
                   "split": {
                     "sounds": [
                       {
@@ -64849,6 +64862,7 @@ expression: json
               "inherited": [
                 {
                   "name": "palatalization of velars before front vowels",
+                  "rule": "k > t͡ʃ / _ [+front +syllabic]",
                   "split": {
                     "sounds": [
                       {

@@ -1,6 +1,5 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
@@ -47376,6 +47375,7 @@ expression: json
               "inherited": [
                 {
                   "name": "palatalization of s before i",
+                  "rule": "s > ʃ / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -55899,6 +55899,7 @@ expression: json
               "inherited": [
                 {
                   "name": "palatalization of s before i",
+                  "rule": "s > ʃ / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {

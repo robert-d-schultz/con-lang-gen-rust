@@ -1,6 +1,5 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
@@ -10097,6 +10096,7 @@ expression: json
           "inherited": [
             {
               "name": "lowering of high vowels next to uvulars",
+              "rule": "[+syllabic +high] > [height=close_mid] / _ [place=uvular]",
               "split": {
                 "sounds": [
                   {
@@ -37346,6 +37346,7 @@ expression: json
           "inherited": [
             {
               "name": "lowering of high vowels next to uvulars",
+              "rule": "[+syllabic +high] > [height=close_mid] / _ [place=uvular]",
               "split": {
                 "sounds": [
                   {

@@ -1,6 +1,5 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
@@ -26969,6 +26968,7 @@ expression: json
               "inherited": [
                 {
                   "name": "assibilation of alveolar stops before i",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -26988,6 +26988,7 @@ expression: json
                 },
                 {
                   "name": "vocalization of l before consonants",
+                  "rule": "l > w / V _ C",
                   "split": {
                     "sounds": [
                       {
@@ -34437,6 +34438,7 @@ expression: json
               "inherited": [
                 {
                   "name": "assibilation of alveolar stops before i",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -34456,6 +34458,7 @@ expression: json
                 },
                 {
                   "name": "vocalization of l before consonants",
+                  "rule": "l > w / V _ C",
                   "split": {
                     "sounds": [
                       {
@@ -51081,6 +51084,7 @@ expression: json
               "inherited": [
                 {
                   "name": "assibilation of alveolar stops before i",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -59401,6 +59405,7 @@ expression: json
               "inherited": [
                 {
                   "name": "assibilation of alveolar stops before i",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -68281,6 +68286,7 @@ expression: json
               "inherited": [
                 {
                   "name": "assibilation of alveolar stops before i",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -75527,6 +75533,7 @@ expression: json
               "inherited": [
                 {
                   "name": "assibilation of alveolar stops before i",
+                  "rule": "[place=alveolar manner=stop -spread -constricted] > [+delrel] / _ [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {

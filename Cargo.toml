@@ -15,3 +15,7 @@ unsafe_code = "forbid"
 # Panicking shortcuts: return a typed error, or use expect() with a reason.
 unwrap_used = "warn"
 dbg_macro = "warn"
+
+# The tests generate hundreds of families: optimized, they run far faster.
+[profile.test]
+opt-level = 1

@@ -16,6 +16,27 @@ fn catalogue() -> Catalogue {
 /// How many seeds the invariants are checked over.
 const SEEDS: u64 = 60;
 
+/// How many seeds the replay is checked over. Its failures are rare: five
+/// of the first 300 seeds broke it when it was checked over only 60.
+const REPLAY_SEEDS: u64 = 300;
+
+/// Generates each seed's record and gives it to `check`, on as many threads
+/// as there are cores, without keeping the records.
+fn for_each_record(seeds: std::ops::Range<u64>, check: impl Fn(u64, &FamilyRecord) + Sync) {
+    let cat = catalogue();
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    std::thread::scope(|scope| {
+        for t in 0..threads {
+            let (cat, check, seeds) = (&cat, &check, seeds.clone());
+            scope.spawn(move || {
+                for seed in seeds.skip(t).step_by(threads) {
+                    check(seed, &generate(Seed(seed), cat));
+                }
+            });
+        }
+    });
+}
+
 /// The records of seeds `0..SEEDS`, generated once for all the tests, on
 /// as many threads as there are cores.
 fn records() -> &'static [FamilyRecord] {
@@ -120,7 +141,7 @@ fn inventory_is_exactly_the_occurring_segments() {
 /// the log's last form of each lexeme is the node's form.
 #[test]
 fn replaying_the_log_reproduces_the_daughter() {
-    for (seed, record) in records().iter().enumerate() {
+    for_each_record(0..REPLAY_SEEDS, |seed, record| {
         for parent in nodes(&record.root) {
             for child in &parent.children {
                 let id = &child.id;
@@ -160,7 +181,7 @@ fn replaying_the_log_reproduces_the_daughter() {
                 assert_eq!(names.len(), history.sound_changes.len(), "a law repeats");
             }
         }
-    }
+    });
 }
 
 #[test]

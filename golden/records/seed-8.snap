@@ -1,6 +1,5 @@
 ---
 source: engine/tests/golden.rs
-assertion_line: 30
 expression: json
 ---
 {
@@ -19834,6 +19833,7 @@ expression: json
               "inherited": [
                 {
                   "name": "i-umlaut",
+                  "rule": "[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -19853,6 +19853,7 @@ expression: json
                 },
                 {
                   "name": "regressive voicing assimilation",
+                  "rule": "[-sonorant] > [voice=@next] / _ [-sonorant]",
                   "split": {
                     "sounds": [
                       {
@@ -19876,6 +19877,7 @@ expression: json
                 },
                 {
                   "name": "lengthening of stressed vowels in open syllables",
+                  "rule": "[+syllabic +stress -long] > [+long] / _ C V",
                   "split": {
                     "sounds": [
                       {
@@ -19911,6 +19913,7 @@ expression: json
                 },
                 {
                   "name": "fortition of initial j",
+                  "rule": "j > d͡ʒ / # _",
                   "split": {
                     "sounds": [
                       {
@@ -19925,6 +19928,7 @@ expression: json
                 },
                 {
                   "name": "palatalization of velars before front vowels",
+                  "rule": "k > t͡ʃ / _ [+front +syllabic]",
                   "split": {
                     "sounds": [
                       {
@@ -27043,6 +27047,7 @@ expression: json
               "inherited": [
                 {
                   "name": "i-umlaut",
+                  "rule": "[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front]",
                   "split": {
                     "sounds": [
                       {
@@ -27062,6 +27067,7 @@ expression: json
                 },
                 {
                   "name": "regressive voicing assimilation",
+                  "rule": "[-sonorant] > [voice=@next] / _ [-sonorant]",
                   "split": {
                     "sounds": [
                       {
@@ -27089,6 +27095,7 @@ expression: json
                 },
                 {
                   "name": "lengthening of stressed vowels in open syllables",
+                  "rule": "[+syllabic +stress -long] > [+long] / _ C V",
                   "split": {
                     "sounds": [
                       {
@@ -27124,6 +27131,7 @@ expression: json
                 },
                 {
                   "name": "fortition of initial j",
+                  "rule": "j > d͡ʒ / # _",
                   "split": {
                     "sounds": [
                       {
@@ -27139,6 +27147,7 @@ expression: json
                 },
                 {
                   "name": "palatalization of velars before front vowels",
+                  "rule": "k > t͡ʃ / _ [+front +syllabic]",
                   "split": {
                     "sounds": [
                       {

@@ -151,6 +151,8 @@ pub type Alignments = BTreeMap<LexemeId, Vec<Option<u16>>>;
 pub struct InheritedAllophony {
     /// The rule's name in the parent.
     pub name: String,
+    /// The rule itself: the rules of one law share its name.
+    pub rule: Rule,
     pub split: Split,
 }
 
@@ -658,7 +660,7 @@ fn inherited_allophony(
         .phonology
         .allophony
         .iter()
-        .filter(|r| !spoken.iter().any(|s| s.name == r.name))
+        .filter(|r| !spoken.contains(r))
         .filter(|r| {
             cat.allophony
                 .rules
@@ -833,13 +835,13 @@ pub fn evolve(
 
     // Sound change acts on how words are said: the branch begins with the
     // parent's allophones in its forms.
-    let (spoken, stages) = speak(parent, &mut state);
+    let survivors: BTreeSet<LexemeId> = life.survivors().collect();
+    let keep: Vec<bool> = ids.iter().map(|i| survivors.contains(i)).collect();
+    let (spoken, stages) = speak(parent, &mut state, &keep);
     let (mut log, law_stages) = run_laws(cat, parent, &mut state, &mut rng, branch, &ids, &life);
 
     // From here on only the words that survive count: the forms the
     // daughter's phonology is analysed from.
-    let survivors: BTreeSet<LexemeId> = life.survivors().collect();
-    let keep: Vec<bool> = ids.iter().map(|i| survivors.contains(i)).collect();
     state.lexemes = select(&state.lexemes, &keep);
     let mut stages: Vec<Vec<Vec<Unit>>> = stages.iter().map(|s| select(s, &keep)).collect();
     let law_stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &keep)).collect();
@@ -1050,21 +1052,29 @@ pub fn evolve(
 
 /// Puts the parent's allophones into the forms, rule by rule, where the
 /// rule's new sounds can be mapped back to one source each (a split, in
-/// the sense of [`split`]): every such rule is recorded in the history. Returns those
-/// rules and the stages of the lexemes: before them, then after each.
-fn speak(parent: &Language, state: &mut State) -> (Vec<AllophonicRule>, Vec<Vec<Vec<Unit>>>) {
+/// the sense of [`split`]): every such rule is recorded in the history. Only
+/// the lexemes flagged in `keep`, those that survive the branch, are
+/// evidence, as they are when [`split::follow`] judges the outcome; judged
+/// by other words, a rule could act on the forms and be missing from the
+/// history. Returns those rules and the stages of the lexemes: before them,
+/// then after each.
+fn speak(
+    parent: &Language,
+    state: &mut State,
+    keep: &[bool],
+) -> (Vec<AllophonicRule>, Vec<Vec<Vec<Unit>>>) {
     let mut spoken = Vec::new();
     let mut stages = vec![state.lexemes.clone()];
     for r in &parent.phonology.allophony {
         let rules = std::slice::from_ref(&r.rule);
-        let after: Vec<Vec<Unit>> = state
-            .lexemes
+        let before = select(&state.lexemes, keep);
+        let after: Vec<Vec<Unit>> = before
             .iter()
             .map(|l| apply_law(rules, l, WORD_EDGES, true))
             .collect();
         // A rule that left none of its source behind would be no allophony
         // but a shift; the parent's rules always leave some.
-        let keeps = split::new_sounds(&state.lexemes, &after).is_some_and(|back| {
+        let keeps = split::new_sounds(&before, &after).is_some_and(|back| {
             split::predictable(rules, &back, &after.iter().collect::<Vec<_>>())
         });
         if keeps {
@@ -1130,6 +1140,7 @@ fn phonemicize(
             if let Some(split) = s {
                 inherited.push(InheritedAllophony {
                     name: spoken[k].name.clone(),
+                    rule: spoken[k].rule.clone(),
                     split,
                 });
             }
@@ -1227,10 +1238,8 @@ pub fn replay(
                 return (id, None);
             };
             let mut units = units_of(form, NO_MORPH);
-            for r in &parent.phonology.allophony {
-                if history.inherited.iter().any(|i| i.name == r.name) {
-                    units = apply_law(std::slice::from_ref(&r.rule), &units, WORD_EDGES, true);
-                }
+            for i in &history.inherited {
+                units = apply_law(std::slice::from_ref(&i.rule), &units, WORD_EDGES, true);
             }
             for change in &history.sound_changes {
                 units = apply_law(&change.rules, &units, WORD_EDGES, true);
