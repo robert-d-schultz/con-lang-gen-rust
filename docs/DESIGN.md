@@ -366,9 +366,185 @@ The current Haskell program (about 6,400 lines) already generates a family tree 
 
 "Port" means rewriting the module in Rust with the same design. The current program stays on master until the new engine's milestone M2 produces a better pamphlet.
 
-## Roadmap
+## Phase two: the next level of detail
 
-The work runs in nine milestones, and every one ends with a buildable pamphlet, so the project is useful at each step. M0 lays the Rust foundations, and the viewer grows alongside from M1.
+Phase one (M0–M8, below) built every part of the program once, most of them in a first, simple version. Phase two goes through the same parts again and takes each one level deeper. It adds no new kind of output: the result is still one record and one pamphlet, but the languages in it hold more that is worth describing.
+
+| | Milestone | Today | After |
+| --- | --- | --- | --- |
+| M9 | Phonology | An inventory, syllable shapes, up to 3 allophonic rules | Harmony, geminates, secondary stress, alternations, phoneme statistics |
+| M10 | Sound change | 48 laws; no metathesis, tonogenesis or compensatory lengthening | About 80 laws, those three included, and sporadic changes |
+| M11 | Words | 253 concepts, every word a bare root | About 600 concepts, derivation, compounds, numerals, directed shifts of meaning |
+| M12 | Inflection | One regular pattern per category, affixes and particles only | Gender, inflection classes, irregular words, stem change, voice, inflected pronouns |
+| M13 | Syntax | 22 examples of basic clauses, 3 short texts | About 40 examples, more clause types, linkers that change, longer texts |
+| M14 | World and contact | Loans only as a branch begins, only within the family | Outside peoples, contact at any date, spreading features, words for new lands |
+| M15 | Writing | Letters and marks, left to right | Numerals, punctuation, digraphs, ligatures, letter names, direction, inscriptions |
+| M16 | The book | Accurate but anonymous | An author, sources, a bibliography, arguments for the order of changes, an index |
+
+**The order follows the dependencies.** Sounds come first because every form is made of them, and words come before inflection because gender and inflection classes belong to words. Writing waits for numerals (M11) and for outside peoples to borrow from (M14). The book comes last, when there is most to write about. M14 and M15 could swap if foreign scripts were left out.
+
+### Rules for every milestone
+
+- **A feature must be able to change.** It is generated in the proto-language, altered or lost on the branches, logged, and replayed exactly. A feature that only the proto-language can have is half done. This is what makes phase two more than a longer list of options.
+- **New layers get random streams of their own,** so that turning on one feature does not reshuffle the rest. Golden snapshots will still change in every milestone, since new sounds or words show up everywhere; the commit says which part of the change is which.
+- **Frequencies come from a source** (a WALS chapter, or a named handbook), and are marked as guesses where there is none. `examples/survey.rs` gains a line for each new parameter, for the living languages as well as the proto-language.
+- **Engine, record, pamphlet and viewer move together.** A milestone ends when the feature shows in all four, seed 42 has been rebuilt and read through, and an "as built" section is written here.
+- **Say it only when it is so.** A language without harmony gets no sentence about harmony. Rare features should make languages differ, not make every chapter longer.
+- **Watch the length.** Seed 42 is at 244 pages. The target is to stay under about 320, mostly by setting lexicons more tightly (M11), and by describing a daughter's feature in full only where it differs from the parent's.
+
+### M9 Phonology
+
+The sketch of a sound system stops at what there is. This milestone adds how the sounds behave together.
+
+- **Phoneme statistics, first, since they need no new simulation.** How often each phoneme occurs, which ones never stand at the start or end of a word, and a minimal pair for each important contrast, or a near-minimal pair where there is none. All are counted from the lexicon by the engine.
+- **Geminates** as a contrast in the proto-language, between vowels. So far they arise only by sound law.
+- **Vowel harmony** (backness, rounding or tongue root), within roots and from root to affix, so that an affix has two shapes. It needs a rule that looks past any number of consonants and applies from vowel to vowel. This is the largest item of the milestone.
+- **Secondary stress** on alternate syllables, counted from the main stress or a word edge. It is predictable, so it is a rule of the language and not part of each form. Laws that mention stress may then tell the three degrees apart.
+- **Tone rules:** one or two per tonal language, such as spreading, or a change before a like tone.
+- **Alternations.** A new pamphlet section collects what happens where morphemes meet: elision, epenthesis, assimilation and harmony, each with a stem and an affix before and after.
+- **More allophony:** from 15 to about 30 rules in the catalogue, and up to 5 in a language.
+
+*On the branches:* a law can make harmony unpredictable, after which it survives only as frozen pairs of affix shapes, or is levelled away.
+
+*Tests:* every root and every affixed form obeys harmony where the language has it; each minimal pair differs in exactly one segment, tone or stress.
+
+*Not in this phase:* phrase-level intonation, clicks, sign languages.
+
+### M10 Sound change
+
+A law is used once per lineage, and a long lineage can use nearly twenty, so 48 laws make families resemble one another. Three famous types of change are also still missing.
+
+- **Losses that leave a trace.** One mechanism covers three: a lost coda lengthens the vowel before it (compensatory lengthening), a lost coda or a lost voicing contrast leaves a tone (tonogenesis), and a lost vowel leaves its quality on its neighbour. Tonogenesis turns a toneless language into a tonal one, which touches prosody, romanization and spelling.
+- **Metathesis,** of liquids and vowels, and of stop and *s*.
+- **Diphthongs,** written as a vowel and a glide: long and stressed vowels break, and diphthongs become plain vowels again.
+- **About 30 more laws** of the existing kinds, chosen where the survey shows that few laws can apply: languages with small inventories, open syllables or tone.
+- **Sporadic changes:** dissimilation, haplology and the like strike a few single words, not all. They are logged as such, and are the honest exceptions a real correspondence table has.
+- **Stress shifts,** as a change of rule and not only a result of lost vowels.
+
+*Pamphlet:* the correspondence tables gain the condition of each split reflex ("*f* between vowels, *p* elsewhere"), taken from the log.
+
+*Tests:* replay, as now, with tone and length included; a sporadic change touches no more than its share of the lexicon. The phonemic analysis (`split.rs`) needs special care, since a tone born from a consonant is a split conditioned by something that has gone.
+
+*Not in this phase:* laws conditioned by word class, or spreading word by word.
+
+### M11 Words
+
+Every word of a language is now an unanalysable root. Real dictionaries are mostly made of smaller words, and those families of words are what etymology is about.
+
+- **Derivation.** Each language gets 5 to 8 affixes from a catalogue: agent, instrument, place, action, abstract quality, diminutive, causative, "having" and "lacking".
+- **Compounds,** with the head on the side where the language puts it in phrases, unless an older order is frozen in them.
+- **About 600 concepts,** picked from `basic-english.toml` and from what the world needs (herding, sailing, farming, trade, ritual), without modern objects. A concept can list how languages often express it, such as "tear" as "eye-water". The Swadesh words mostly stay roots.
+- **Numerals.** A base (10, 20, 5 and 20, or a restricted system; WALS 131A), words for the powers, and rules that build the numbers between. The pamphlet lists the numbers to 20, the tens, and some large ones.
+- **Directed shifts of meaning,** along about 60 attested paths ("head" to "chief", "grasp" to "understand"), beside today's extension to a neighbouring concept. A lost word can also be replaced by a new derivation or compound of the language's own.
+- **Kinship systems** as patterns of sharing a word, like the colour stages: elder and younger siblings, mother's and father's side.
+
+*On the branches:* a derived word changes as a whole, so its parts drift away from the words they came from. The record keeps the link, and the pamphlet can point to a compound that no speaker would recognize any more. Affixes stop being productive, and new ones come from second members of compounds.
+
+*Pamphlet:* a section on word formation, a numeral table, and etymologies in the lexicon. The lexicon is set in two columns, with derived words under their root.
+
+*Tests:* every derived or compound word follows from its parts by the rules of the language that made it; every number up to the system's limit has exactly one form.
+
+*Not in this phase:* the full list of 1,000 concepts, idioms, registers.
+
+### M12 Inflection
+
+Every noun now inflects like every other, and so does every verb, apart from what sound laws do to them.
+
+- **Gender or noun class** (WALS 30A–32A): two or three by sex or animacy, or a larger set of classes. A word gets its gender from its meaning, its form, or both, and adjectives, demonstratives and verbs agree. Some languages without gender get numeral classifiers instead.
+- **Inflection classes:** two or three declensions or conjugations in some languages, by the shape of the stem or arbitrarily.
+- **Irregular words:** a few very frequent ones with suppletive forms (WALS 79A), like *go* and *went*. They arise on the branches too, when two words' paradigms are joined.
+- **More kinds of exponent.** Reduplication (WALS 27A) is generated outright. Stem change comes from history: where a law has worn off an ending and only its effect on the stem still marks the value, as in *foot* and *feet*, the engine records the stem change as the exponent. This is the best item of the milestone, since the grammar then visibly grows out of the sound laws.
+- **Pronouns and demonstratives inflect.** Pronouns take case where nouns do, possession may be marked on the noun (WALS 57A), and demonstratives have two or three degrees of distance (WALS 41A).
+- **Verb forms:** imperative and prohibitive, passive or antipassive, causative, a participle and a verbal noun.
+
+*On the branches:* genders merge, inflection classes empty into the largest one, and dying ones survive in a few words. Pronouns keep cases that nouns have lost. These join today's levelling, renewal and loss.
+
+*Pamphlet:* a paradigm for each class and gender and one for each irregular word, a pronoun table, and a list of principal parts. Classes are shown side by side in one table to save room.
+
+*Tests:* agreement is right in every generated sentence; every lexeme belongs to one class and inflects without gaps; replay covers all new events.
+
+*Not in this phase:* root-and-pattern morphology, polysynthesis, switch reference.
+
+### M13 Syntax
+
+M12 gives the forms; this milestone gives them something to do, and lets complex sentences have a history.
+
+- **The noun phrase:** demonstratives, numerals (with classifiers) and quantifiers, with their order as new levers (WALS 88A, 89A).
+- **More clause types:** commands and prohibitions, passives, causatives, comparison (WALS 121A), existence ("there is"), possession by verb, case or existence (WALS 117A), "want to" and "begin to", clauses of time and purpose.
+- **One strategy for chains of actions** per language: coordination, converbs, or serial verbs.
+- **Differential object marking,** where only definite or animate objects take the case.
+- **Focus:** a fronted, clefted or marked phrase as the answer to a question.
+- **Linkers with a history.** Relativizers and complementizers arise from demonstratives, question words and "say", and are renewed, by the machinery that makes case and tense.
+- **An example for every exception** of a lever, which closes a gap left by M5.
+- **Texts:** eight in place of three, of about 12 sentences, with some parts filled by the world (the animal, the place, the people's work).
+
+*Pamphlet:* about 40 examples in the proto-language and wherever a construction has changed. A daughter that agrees with its parent on a point gets one example and a reference, not the whole set again.
+
+*Tests:* every example is composed without a fallback in every language of 300 seeds; no word lacks a gloss.
+
+*Not in this phase:* binding, scope, a full account of information structure.
+
+### M14 World and contact
+
+The world explains why languages part, but does little to them afterwards.
+
+- **Contact at any date.** Loans may enter between any two epochs. This means the analysis of allophones must accept words that join halfway through, which is the hard part and comes first.
+- **Outside peoples:** one to three languages unrelated to the family, each with sounds, a lexicon and a name but no grammar, chapter or change over time. They lend words, and in M15 scripts, and give the first daughters someone to meet.
+- **Features spread.** A neighbour's setting makes the same rival likelier to arise, and its recent sound laws likelier to be drawn. The log names the neighbour as the trigger.
+- **Isolation and dominance act.** Isolated peoples change more slowly in some respects and keep odd features; a dominated language simplifies its inflection faster.
+- **New lands need new words.** A people that reaches the sea gets words for it, by loan, coinage or shift of meaning; one that leaves loses them. Languages may then lack a word for a concept, which the sentences must allow for.
+- **Names:** persons and places named from the languages' own words, with their meanings, for use in texts and on the map.
+
+*Pamphlet:* a section on contact that sets the layers of loans side by side, with the sound laws each layer missed as evidence for its date. An areal map shows a feature that has spread.
+
+*Tests:* loans still replay; with contact off, languages are as before; no loan comes from a language not yet known or no longer spoken.
+
+*Not in this phase:* mixed languages, creoles, dialects, wars told in detail.
+
+### M15 Writing
+
+- **Numerals:** signs for the numbers in the language's own base, by addition or by place, some of them made from letters or tallies.
+- **Punctuation:** a divider between words, or none, and marks for the end of a sentence or text.
+- **Digraphs and ligatures:** two letters for one new sound, as an alternative to inventing a letter, and joined shapes for frequent pairs.
+- **Letter names and order.** Letters are named by words that begin with their sound, so names go out of step with sounds as spelling does. The order is inherited, with new letters at the end.
+- **Direction:** right to left as well as left to right. The publisher sets the signs in reverse, since Private Use characters have no direction of their own. Columns wait.
+- **Determinatives:** in scripts with word signs, silent signs for the kind of meaning.
+- **Foreign scripts,** borrowed from the outside peoples of M14.
+- **Loans in spelling:** a borrowed word may keep its spelling from the lender.
+
+*Pamphlet:* a figure of a few signs changing step by step, which the record already holds, the signs for numbers, and for each extinct language an inscription with gaps, transliterated, glossed and translated.
+
+*Tests:* the present ones, and that a number read back from its signs is the same number.
+
+*Not in this phase:* cursive joining, columns, separate printed and written hands.
+
+### M16 The book
+
+The pamphlet still lacks what makes a monograph read like one. Most of this was planned in "Document generation" and never built.
+
+- **An author with a voice:** a name, an affiliation, a preface, and a manner (cautious, brisk) that weighs the prose variants.
+- **Scholarship:** 10 to 25 fictional works with authors, dates and titles that fit the family, cited where they apply. Sound laws get names, "first identified by" someone. The bibliography is written directly into the LaTeX, so Biber is not needed.
+- **Arguments for the order of sound laws,** from the feeding and bleeding already in the record.
+- **Disagreement grounded in data.** Where two branches share laws by accident, a scholar is said to have grouped them wrongly, and the pamphlet says why. No dispute is made up without a fact behind it.
+- **An index** of forms and one of subjects, and cross-references between a law, the words it changed and the grammar it wore down.
+- **Better variety:** more variants for the sentences that recur in every chapter, picked so that neighbours differ.
+- **A reconstruction check** in the engine: a simple comparative method run over the attested languages, reported as a figure for how much of the proto-language could be recovered. It is a sanity check now and the groundwork for the reconstruction view later.
+
+*Tests:* every citation has its entry and every entry is cited; every claim about a law refers to one in the log.
+
+*Not in this phase:* the pamphlet written backwards from the modern languages, and the loss filter. They are the natural start of phase three.
+
+### To settle on the way
+
+Each has a default, so that none holds up the work.
+
+- [ ] **Golden snapshots.** They take 44 MB, and M11 will at least double the lexicon in them. Every milestone rewrites them all. *Default:* before M9, keep full snapshots for four seeds and only hashes and a short summary for the other six.
+- [ ] **How rare is rare?** At true frequencies, many families will have no gender, harmony or tonogenesis, and seed 42 may show little of a milestone's work. *Default:* keep true frequencies, and choose golden seeds so that every feature occurs in at least one.
+- [ ] **Size of the lexicon.** *Default:* 600 concepts, printed in full only for the proto-language and the living languages; other chapters list the words that are new or have changed in meaning.
+
+## Phase one roadmap (done)
+
+The work ran in nine milestones, M0 to M8, all of them built. Every one ended with a buildable pamphlet, so the project was useful at each step. What each left open is listed under its "as built" section; most of it is taken up in phase two.
 
 ```mermaid
 flowchart LR
