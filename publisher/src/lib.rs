@@ -6,6 +6,7 @@ pub mod comparative;
 pub mod font;
 pub mod grammar_view;
 pub mod history_view;
+pub mod polish;
 pub mod render;
 pub mod sentence_view;
 pub mod tex;

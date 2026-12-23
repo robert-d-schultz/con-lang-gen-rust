@@ -5,3 +5,7 @@
 # Claude Code: personal settings and hook cache
 /.claude/settings.local.json
 /.claude/.cache/
+
+# Prose polish: settings (may hold an API key) and cached replies
+/polish.toml
+/polish-cache/

@@ -42,7 +42,15 @@ PDF needs [Tectonic](https://github.com/tectonic-typesetting/tectonic/releases)
 first use) or LuaLaTeX. To
 browse a record, open `viewer/index.html` and drop the record onto it.
 
-At milestone M7 the family is a dated tree of a proto-language, its
+The prose comes from templates. A language model can polish it for style,
+which is off by default and costs money. Copy `polish.example.toml` to
+`polish.toml`, fill in the provider, model, key and spending cap, and add
+`--polish polish.toml` to the second command. Add `--estimate` as well to see
+the likely cost without sending anything. The model never handles the forms,
+numbers and names, a rewrite that breaks a rule is thrown away, and polished
+paragraphs are cached so that none is paid for twice.
+
+At milestone M8 the family is a dated tree of a proto-language, its
 descendants over three or four generations (some extinct), and the sound
 laws, grammatical changes and word replacements on every branch. Its peoples
 live on a small map, and neighbours borrow words from each other. The pamphlet has an

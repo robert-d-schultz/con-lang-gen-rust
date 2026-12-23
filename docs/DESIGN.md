@@ -231,7 +231,7 @@ The publisher turns the family record into LaTeX in two layers. Deterministic te
 **The optional LLM polish pass**
 
 - Off by default. When on, an LLM rewrites prose paragraph by paragraph for flow and variety. The pass is model-agnostic: a small adapter per provider, with the provider, model and API key set in the user's config. Tables, glosses, trees and forms are never sent for rewriting.
-- **Facts are frozen.** Every form, number, gloss and reference in a paragraph is tagged before rewriting. After rewriting, the publisher checks that each tag survived unchanged, and falls back to the template paragraph if not.
+- **Facts are frozen.** Every form, number, gloss and reference in a paragraph is replaced by a numbered marker before rewriting. After rewriting, the publisher checks that each marker survived, once and in its old order, puts the facts back, and falls back to the template paragraph if not.
 - Results are cached by a hash of the input paragraph, so rebuilding is cheap and repeatable once polished. The budget is a spending cap in the config: the publisher estimates the cost before starting, shows it, and stops polishing when the cap is reached, keeping template prose for the rest.
 - The colophon states that the prose was machine-polished, and which model did it.
 
@@ -353,6 +353,26 @@ flowchart LR
 ```
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
+
+### M8 as built
+
+The polish pass is on when the publisher is given `--polish polish.toml`; `polish.example.toml` explains the settings. Without it nothing has changed: the golden pamphlets are the same to the byte. The code is in `publisher/src/polish/`.
+
+**It works on the finished LaTeX** (`prose.rs`), so the templates need no markup for it. A line is prose when it stands in the main matter outside every environment, group and example, begins with a letter, and has no command but the inline ones (`\ipa`, `\ref` and the like). Runs of such lines are the paragraphs. One with fewer than 12 words of its own is left alone. Captions, tables, examples, translations and the colophon are never sent.
+
+**What the model sees** is English with numbered markers: "[1] split into [2] and [3]." Frozen are all commands, quoted glosses, digits, number words, names from the record, capitalized words inside a sentence and everything not ASCII. A list under the paragraph says what each marker stands for, but the model never writes a fact out, so it can't misspell one.
+
+**What is checked.** The markers are all there, once each and in their old order. The rest holds only plain English, no number, no new name, no more or fewer negatives, no new word from a list of loaded ones ("usually", "before", "voiced"), a similar length and the same closing punctuation. This is strict on purpose, since a good rewrite refused costs little. It is not proof: a word list can't catch every changed claim, which is one more reason the pass is off by default.
+
+**Providers** (`provider.rs`): Anthropic's API; OpenAI's, which local servers such as Ollama also offer; and any program that reads a prompt and writes a reply, such as `claude -p`. A provider that fails stops the polishing, never the pamphlet.
+
+**Cost.** Paragraphs go ten to a request, four requests at a time. `--estimate` shows the price and sends nothing. A request is only sent if the most it could cost still fits under the cap. The prices come from the settings, so the cap is as right as they are, and for a program, which reports no token counts, it is an estimate. By that estimate, seed 42 costs about $0.46 with Claude Opus 5.6 and has 218 paragraphs, 166 of them different.
+
+**Cache.** One JSON file per paragraph, named by a hash of the instructions' version, the model, the effort and the paragraph, and holding the reply as it came. Replies are checked again each time they are used. Refused ones are kept too, so they are not paid for again; delete the file to have another go.
+
+**Marking.** Each polished paragraph has a comment above it in the LaTeX, and the colophon says how many there are, which model polished them and that its wording does not follow from the seed.
+
+**Not yet done:** captions are not polished, and paragraphs are polished without seeing their neighbours, so the same turn of phrase can recur across a chapter.
 
 ### M7 as built
 
