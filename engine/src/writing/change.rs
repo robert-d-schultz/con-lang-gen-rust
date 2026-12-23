@@ -1,0 +1,358 @@
+//! How scripts change as they are handed down: signs are redrawn one at a
+//! time, and now and then the whole hand changes. Everything here is a
+//! function of the signs and what was drawn, so the log of a branch can be
+//! run again.
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use super::catalogue::Change as Rates;
+use super::hand::LETTER_HEIGHT;
+use super::script::{Hand, Nib, Sign, SignId};
+use super::stroke::{Glyph, Piece, Point, Raster, Stroke};
+use crate::phonology::segment::Segment;
+use crate::rng::Stream;
+
+/// How far an end of a stroke moves when it is moved or drawn out.
+const STEP: i32 = 110;
+
+/// How one sign came to be redrawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Redrawing {
+    /// Its smallest stroke was left out.
+    DropStroke,
+    /// Two strokes that met became one movement of the pen.
+    JoinStrokes,
+    /// A stroke with corners was rounded off, or a curve got corners.
+    Bend,
+    /// An end of a stroke moved.
+    MoveEnd,
+    /// A stroke was drawn out above or below the line.
+    Lengthen,
+    /// A stroke was cut short.
+    Shorten,
+    /// It was turned round.
+    Mirror,
+}
+
+/// A change of the whole hand.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum HandChange {
+    /// Corners became curves, as when carving gives way to ink.
+    Rounded,
+    /// Curves became corners, as when letters are cut in stone or wood.
+    Straightened,
+    Slant {
+        to: u16,
+    },
+    Pen {
+        nib: Nib,
+        thickness: u16,
+    },
+    Headline {
+        on: bool,
+    },
+}
+
+/// One thing that happened to a script.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Change {
+    Hand {
+        how: HandChange,
+        /// Signs left as they were, since the change would have made them
+        /// like another.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        spared: Vec<SignId>,
+    },
+    Redrawn {
+        sign: SignId,
+        how: Redrawing,
+        before: Glyph,
+        after: Glyph,
+    },
+    /// Signs were made for a sound that had none, from those of another
+    /// where `model` is given.
+    NewLetter {
+        sound: Segment,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        model: Option<Segment>,
+        signs: Vec<SignId>,
+    },
+    /// The signs of a sound the language lacked were given to another.
+    Reassigned {
+        from: Segment,
+        to: Segment,
+        signs: Vec<SignId>,
+    },
+    /// The signs of a sound went out of use.
+    Dropped { sound: Segment },
+    /// Words came to be spelled as they were then said.
+    Reform,
+}
+
+/// A change of a script, with its date.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct ScriptChange {
+    pub date_bp: u32,
+    pub change: Change,
+}
+
+fn drop_stroke(g: &Glyph) -> Option<Glyph> {
+    if g.0.len() < 2 {
+        return None;
+    }
+    let (k, _) = g.0.iter().enumerate().min_by_key(|(_, s)| s.length())?;
+    let mut strokes = g.0.clone();
+    strokes.remove(k);
+    Some(Glyph(strokes))
+}
+
+fn join_strokes(g: &Glyph, round: bool) -> Option<Glyph> {
+    let open = |s: &Stroke| !s.pieces.is_empty() && !s.closed();
+    for i in 0..g.0.len() {
+        for j in 0..g.0.len() {
+            let (a, b) = (&g.0[i], &g.0[j]);
+            if i == j || !open(a) || !open(b) {
+                continue;
+            }
+            // Turn either stroke so that the first ends where the second
+            // begins.
+            let turned = [
+                (a.clone(), b.clone()),
+                (a.reversed(), b.clone()),
+                (a.clone(), b.reversed()),
+            ];
+            let Some((mut one, two)) = turned.into_iter().find(|(x, y)| x.end() == y.start) else {
+                continue;
+            };
+            one.pieces.extend(two.pieces);
+            if round {
+                one = one.rounded();
+            }
+            let mut strokes = g.0.clone();
+            strokes[i.min(j)] = one;
+            strokes.remove(i.max(j));
+            return Some(Glyph(strokes));
+        }
+    }
+    None
+}
+
+/// The glyph with stroke `k` replaced.
+fn with(g: &Glyph, k: usize, s: Stroke) -> Glyph {
+    let mut strokes = g.0.clone();
+    strokes[k] = s;
+    Glyph(strokes)
+}
+
+/// A stroke with its last end elsewhere.
+fn ending(s: &Stroke, to: Point) -> Stroke {
+    let mut s = s.clone();
+    if let Some(last) = s.pieces.last_mut() {
+        *last = match *last {
+            Piece::Line(_) => Piece::Line(to),
+            Piece::Curve(c, _) => Piece::Curve(c, to),
+        };
+    }
+    s
+}
+
+/// Where a stroke was before its last piece.
+fn before_end(s: &Stroke) -> Point {
+    let n = s.pieces.len();
+    n.checked_sub(2)
+        .and_then(|k| s.pieces.get(k))
+        .map_or(s.start, |p| p.end())
+}
+
+/// Redraws a glyph in one way. `None` if that way does not apply to it.
+fn redraw(how: Redrawing, g: &Glyph, round: bool, rng: &mut Stream) -> Option<Glyph> {
+    match how {
+        Redrawing::DropStroke => return drop_stroke(g),
+        Redrawing::JoinStrokes => return join_strokes(g, round),
+        Redrawing::Mirror => return Some(settled(g.map(|p| Point::new(-p.x, p.y)))),
+        _ => {}
+    }
+    let k = rng.index(g.0.len());
+    let s = g.0.get(k)?;
+    if s.pieces.is_empty() {
+        return None;
+    }
+    if how == Redrawing::Bend {
+        let rounded = s.rounded();
+        let bent = if rounded == *s {
+            s.straightened()
+        } else {
+            rounded
+        };
+        return Some(with(g, k, bent));
+    }
+    if s.closed() {
+        return None;
+    }
+    // Either end may be the one that changes.
+    let s = if rng.index(2) == 0 {
+        s.clone()
+    } else {
+        s.reversed()
+    };
+    let end = s.end();
+    let to = match how {
+        Redrawing::MoveEnd => {
+            let steps = [(STEP, 0), (-STEP, 0), (0, STEP), (0, -STEP)];
+            let (dx, dy) = *rng.choose(&steps)?;
+            Point::new(end.x + dx, end.y + dy)
+        }
+        Redrawing::Lengthen => match end.y {
+            0 => Point::new(end.x, -STEP * 2),
+            LETTER_HEIGHT => Point::new(end.x, LETTER_HEIGHT + STEP),
+            _ => return None,
+        },
+        _ => end.towards(before_end(&s), 1, 2),
+    };
+    // The limits keep lines of text apart.
+    if !(-2 * STEP..=LETTER_HEIGHT + STEP).contains(&to.y) || to == before_end(&s) {
+        return None;
+    }
+    Some(settled(with(g, k, ending(&s, to))))
+}
+
+/// A glyph moved so that its left edge is at 0.
+fn settled(g: Glyph) -> Glyph {
+    let left = g.bounds().map_or(0, |b| b.left);
+    g.map(|p| Point::new(p.x - left, p.y))
+}
+
+/// Draws a way to redraw a glyph, and the result. `others` are the signs it
+/// must stay unlike.
+pub fn redrawn(
+    rates: &Rates,
+    g: &Glyph,
+    others: &[Raster],
+    least: u32,
+    round: bool,
+    rng: &mut Stream,
+) -> Option<(Redrawing, Glyph)> {
+    let ways = [
+        (Redrawing::DropStroke, rates.drop_stroke),
+        (Redrawing::JoinStrokes, rates.join_strokes),
+        (Redrawing::Bend, rates.bend),
+        (Redrawing::MoveEnd, rates.move_end),
+        (Redrawing::Lengthen, rates.lengthen),
+        (Redrawing::Shorten, rates.shorten),
+        (Redrawing::Mirror, rates.mirror),
+    ];
+    let &(how, _) = rng.choose_weighted(&ways, |w| w.1)?;
+    let after = redraw(how, g, round, rng)?;
+    let raster = after.raster();
+    let distinct = others.iter().all(|o| o.distance(&raster) >= least);
+    (after != *g && distinct).then_some((how, after))
+}
+
+/// Draws a change of the whole hand that would change it.
+pub fn hand_change(
+    rates: &Rates,
+    hands: &[super::catalogue::HandData],
+    hand: &Hand,
+    rng: &mut Stream,
+) -> Option<HandChange> {
+    let ways = [
+        if hand.round { 0 } else { rates.rounded },
+        if hand.round { rates.straightened } else { 0 },
+        rates.slant,
+        rates.pen,
+        rates.headline,
+    ];
+    let change = match rng.weighted_index(&ways)? {
+        0 => HandChange::Rounded,
+        1 => HandChange::Straightened,
+        2 => HandChange::Slant {
+            to: u16::try_from(rng.range_inclusive(0, 4) * 45).unwrap_or(0),
+        },
+        3 => {
+            let pen = rng.choose_weighted(hands, |h| h.weight)?;
+            let [lo, hi] = pen.thickness;
+            HandChange::Pen {
+                nib: pen.nib,
+                thickness: u16::try_from(rng.range_inclusive(lo, hi)).unwrap_or(hand.thickness),
+            }
+        }
+        _ => HandChange::Headline { on: !hand.headline },
+    };
+    let mut after = hand.clone();
+    turn(&mut after, change);
+    (after != *hand).then_some(change)
+}
+
+/// Changes what is recorded of a hand.
+fn turn(hand: &mut Hand, how: HandChange) {
+    match how {
+        HandChange::Rounded => hand.round = true,
+        HandChange::Straightened => hand.round = false,
+        HandChange::Slant { to } => hand.slant = to,
+        HandChange::Pen { nib, thickness } => (hand.nib, hand.thickness) = (nib, thickness),
+        HandChange::Headline { on } => hand.headline = on,
+    }
+}
+
+/// What a change of the hand makes of a glyph.
+#[must_use]
+pub fn restyled(how: HandChange, g: &Glyph) -> Glyph {
+    match how {
+        HandChange::Rounded => g.rounded(),
+        HandChange::Straightened => g.straightened(),
+        _ => g.clone(),
+    }
+}
+
+/// Changes the hand and every sign it draws, sparing those that would
+/// become too like another. Returns the spared ones.
+pub fn change_hand(hand: &mut Hand, signs: &mut [Sign], how: HandChange) -> Vec<SignId> {
+    turn(hand, how);
+    let mut rasters: Vec<Raster> = signs.iter().map(Sign::raster).collect();
+    let mut spared = Vec::new();
+    for k in 0..signs.len() {
+        let after = restyled(how, &signs[k].glyph);
+        if after == signs[k].glyph {
+            continue;
+        }
+        let raster = if signs[k].mark.is_some() {
+            after.mark_raster()
+        } else {
+            after.raster()
+        };
+        let clash = rasters
+            .iter()
+            .enumerate()
+            .any(|(j, r)| j != k && signs[j].mark == signs[k].mark && r.distance(&raster) < 2);
+        if clash {
+            spared.push(signs[k].id);
+        } else {
+            signs[k].glyph = after;
+            rasters[k] = raster;
+        }
+    }
+    spared
+}
+
+/// The form of a letter at the end of a word: its last downstroke swept
+/// below the line.
+#[must_use]
+pub fn final_form(g: &Glyph, round: bool) -> Glyph {
+    let from =
+        g.0.iter()
+            .flat_map(Stroke::points)
+            .min_by_key(|p| (p.y, -p.x));
+    let from = from.unwrap_or(Point::new(0, 0));
+    let sweep = [
+        from,
+        Point::new(from.x, from.y.min(0) - 190),
+        Point::new(from.x - 210, from.y.min(0) - 190),
+    ];
+    let sweep = Stroke::through(&sweep, false, LETTER_HEIGHT);
+    let sweep = if round { sweep.rounded() } else { sweep };
+    Glyph(g.0.iter().cloned().chain([sweep]).collect())
+}

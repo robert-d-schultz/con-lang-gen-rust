@@ -20,6 +20,7 @@ use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
 use crate::rng::Seed;
 use crate::sentence::Sentences;
+use crate::writing::Writing;
 
 /// A language's sound system.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -59,6 +60,9 @@ pub struct Language {
     pub grammar: Grammar,
     /// Example sentences, and the family's parallel text, in the language.
     pub sentences: Sentences,
+    /// Its writing; `None` for a language that is not written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub writing: Option<Writing>,
 }
 
 /// A node of the family tree.

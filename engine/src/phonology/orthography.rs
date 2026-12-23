@@ -72,7 +72,7 @@ pub struct Orthography {
 
 /// The base letter of a segment: its IPA without length, aspiration,
 /// ejective or secondary marks.
-fn base(seg: Segment) -> Segment {
+pub(crate) fn base(seg: Segment) -> Segment {
     match seg {
         Segment::Vowel(v) => Segment::Vowel(Vowel::new(v.height, v.backness, v.rounded)),
         Segment::Consonant(c) => Segment::Consonant(Consonant {
@@ -202,6 +202,22 @@ impl Orthography {
             .unwrap_or_else(|| seg.to_string())
     }
 
+    /// Spells one segment, with the accent for its tone where tone is written.
+    #[must_use]
+    pub fn spell_with_tone(&self, seg: Segment, tone: Option<Tone>) -> String {
+        let mark = match (self.tone_marks, tone) {
+            (ToneMarks::Accents, Some(Tone::High)) => Some('\u{0301}'),
+            (ToneMarks::Accents, Some(Tone::Low)) => Some('\u{0300}'),
+            (ToneMarks::Accents, Some(Tone::Rising)) => Some('\u{030C}'),
+            (ToneMarks::Accents, Some(Tone::Falling)) => Some('\u{0302}'),
+            _ => None,
+        };
+        let spelled = self.spell_segment(seg);
+        let mut chars = spelled.chars();
+        // The accent goes on the first letter.
+        chars.next().into_iter().chain(mark).chain(chars).collect()
+    }
+
     /// Spells a word.
     #[must_use]
     pub fn spell(&self, word: &Word) -> String {
@@ -210,22 +226,7 @@ impl Orthography {
             for &s in &syl.onset {
                 out.push_str(&self.spell_segment(s));
             }
-            let nucleus = self.spell_segment(syl.nucleus);
-            let mark = match (self.tone_marks, syl.tone) {
-                (ToneMarks::Accents, Some(Tone::High)) => Some('\u{0301}'),
-                (ToneMarks::Accents, Some(Tone::Low)) => Some('\u{0300}'),
-                (ToneMarks::Accents, Some(Tone::Rising)) => Some('\u{030C}'),
-                (ToneMarks::Accents, Some(Tone::Falling)) => Some('\u{0302}'),
-                _ => None,
-            };
-            let mut chars = nucleus.chars();
-            if let Some(first) = chars.next() {
-                out.push(first);
-                if let Some(m) = mark {
-                    out.push(m);
-                }
-                out.extend(chars);
-            }
+            out.push_str(&self.spell_with_tone(syl.nucleus, syl.tone));
             for &s in &syl.coda {
                 out.push_str(&self.spell_segment(s));
             }

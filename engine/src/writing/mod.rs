@@ -1,0 +1,866 @@
+//! Writing systems (DESIGN.md "Writing systems and fonts", "M6 as built").
+//!
+//! Scripts are added once the whole family exists, on random streams of
+//! their own, so they change nothing else. Languages come to be written at
+//! some date on their branch, with a script they make or borrow, and hand
+//! it down to their daughters. All branches are run together in order of
+//! date, so that a script is borrowed as it was at the time.
+//!
+//! A word is spelled as it was said when its language was first written, or
+//! when its spelling was last reformed. The letters of a spelling are thus
+//! the sounds of an older form, and what they stand for now follows from
+//! the sound laws since.
+
+pub mod catalogue;
+pub mod change;
+pub mod hand;
+mod making;
+pub mod script;
+pub mod stroke;
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+pub use change::{Change, HandChange, Redrawing, ScriptChange};
+pub use script::{
+    Convention, Feature, Hand, MarkPlace, Nib, Role, Script, ScriptKind, Sign, SignId,
+};
+pub use stroke::Glyph;
+
+use crate::data::Catalogue;
+use crate::history::Stage;
+use crate::lexicon::LexemeId;
+use crate::phonology::inventory::Inventory;
+use crate::phonology::orthography::{self, Orthography};
+use crate::phonology::segment::Segment;
+use crate::phonology::word::Morph;
+use crate::record::{Language, LanguageNode};
+use crate::rng::{Probability, Seed, Stream};
+use crate::sentence::{GlossedMorph, Token};
+use making::{Maker, Speech, distance};
+use script::Letter;
+
+/// The first code point of the first script: the start of the private-use
+/// area.
+const FIRST_CHAR: u32 = 0xE000;
+/// The private-use area ends here; scripts that do not fit go on in the
+/// private-use plane.
+const LAST_CHAR: u32 = 0xF8FF;
+const NEXT_PLANE: u32 = 0xF_0000;
+
+/// How a language came by its script.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ScriptOrigin {
+    /// Its speakers made it.
+    Invented { date_bp: u32 },
+    /// It is the parent's.
+    Inherited { from: String },
+    /// It was taken from another language of the family.
+    Borrowed { from: String, date_bp: u32 },
+}
+
+/// What a letter stands for today, going by the words it is written in.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct LetterValue {
+    /// The phonemes it writes, commonest first. Those that make up less than
+    /// a tenth of its uses are left out.
+    pub sounds: Vec<Segment>,
+    /// Whether it is silent in at least a tenth of its uses.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub silent: bool,
+}
+
+/// How a language is spelled.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Spelling {
+    /// The date whose pronunciation the spelling of its older words follows.
+    pub follows_bp: u32,
+    /// By the sound each letter was made for or given to.
+    pub values: BTreeMap<Segment, LetterValue>,
+    /// How each phoneme is spelled where no older form decides: in endings,
+    /// and in words that entered later.
+    pub phonemes: BTreeMap<Segment, Segment>,
+}
+
+/// The written form of a word.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Written {
+    /// In the script's own characters.
+    pub text: String,
+    /// What the signs show of its sounds, romanized.
+    pub transliteration: String,
+    /// The pronunciation the spelling follows, where the word is no longer
+    /// said that way.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub once: Option<Morph>,
+}
+
+/// A language's writing.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Writing {
+    pub origin: ScriptOrigin,
+    /// The language whose speakers first made the script, by node id.
+    pub maker: String,
+    pub script: Script,
+    pub spelling: Spelling,
+    /// The written citation form of each lexeme, by id.
+    pub words: BTreeMap<u32, Written>,
+    /// What happened to the script on this branch, in order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub changes: Vec<ScriptChange>,
+}
+
+/// A word's spelling, and which of its letters each segment of the present
+/// form is spelled by.
+#[derive(Clone, Debug)]
+struct Spelt {
+    letters: Vec<Letter>,
+    places: Vec<Option<u16>>,
+}
+
+/// The writing of one language as it stands at some moment.
+#[derive(Clone)]
+struct Practice {
+    script: Script,
+    origin: ScriptOrigin,
+    maker: usize,
+    /// The index into the branch's stages whose forms the words follow, if
+    /// that is a stage of this branch.
+    stage: Option<usize>,
+    follows_bp: u32,
+    /// The words' letters, by lexeme. Their places are those of the forms at
+    /// the start of the branch, or, once `stage` is set, still to be found.
+    words: BTreeMap<LexemeId, Spelt>,
+    spelling: Option<Spelling>,
+    changes: Vec<ScriptChange>,
+}
+
+/// One branch of the tree, or the root.
+struct Branch<'a> {
+    id: String,
+    parent: Option<usize>,
+    language: &'a Language,
+    /// The date of the language itself.
+    end_bp: u32,
+    /// The start of each epoch, then the end of the last one.
+    dates: Vec<u32>,
+    leaf: bool,
+    stages: &'a [Stage],
+}
+
+/// What a language's branch means to do about writing, and when: an index
+/// into its dates.
+#[derive(Clone, Copy, Default)]
+struct Plan {
+    /// Comes to be written.
+    adopts: Option<usize>,
+    /// Gives up its inherited script, if there is another to take.
+    replaces: Option<usize>,
+    reforms: Option<usize>,
+}
+
+/// A chance per 500 years, over `years`.
+fn over(p: Probability, years: u32) -> Probability {
+    let ppm = u64::from(p.ppm()) * u64::from(years) / 500;
+    Probability::from_ppm(u32::try_from(ppm).unwrap_or(Probability::SCALE))
+}
+
+fn flatten<'a>(
+    node: &'a LanguageNode,
+    parent: Option<usize>,
+    stages: &'a BTreeMap<String, Vec<Stage>>,
+    out: &mut Vec<Branch<'a>>,
+) {
+    let mut dates = Vec::new();
+    if let Some(h) = &node.history {
+        let mut at = h.start_bp;
+        while at > h.end_bp {
+            dates.push(at);
+            at = at.saturating_sub(h.epoch_years.max(1));
+        }
+    }
+    dates.push(node.date_bp);
+    let at = out.len();
+    out.push(Branch {
+        id: node.id.clone(),
+        parent,
+        language: &node.language,
+        end_bp: node.date_bp,
+        dates,
+        leaf: node.children.is_empty(),
+        stages: stages.get(&node.id).map_or(&[], Vec::as_slice),
+    });
+    for c in &node.children {
+        flatten(c, Some(at), stages, out);
+    }
+}
+
+/// Decides which languages come to be written on their own branch, and
+/// when, parents first.
+fn plan(seed: Seed, cat: &Catalogue, branches: &[Branch<'_>]) -> Vec<Plan> {
+    let d = &cat.writing.literacy;
+    let mut plans: Vec<Plan> = vec![Plan::default(); branches.len()];
+    let mut literate = vec![false; branches.len()];
+    for (k, b) in branches.iter().enumerate() {
+        let Some(parent) = b.parent else {
+            // The proto-language is known from no writing.
+            continue;
+        };
+        let mut rng = Stream::new(seed, &format!("{}/writing/literacy", b.id));
+        // A living language's last date is the present; nobody waited for
+        // the linguist to write.
+        let living = b.leaf && b.end_bp == 0;
+        let moments = b.dates.len() - usize::from(living);
+        if literate[parent] {
+            literate[k] = true;
+            if rng.chance(d.replacement) {
+                plans[k].replaces = Some(rng.index(moments));
+            }
+            plans[k].reforms =
+                (1..moments).find(|&e| rng.chance(over(d.reform, b.dates[e - 1] - b.dates[e])));
+            continue;
+        }
+        let mut adopts = (0..moments).find(|&e| {
+            let years = b.dates.get(e + 1).map_or(0, |next| b.dates[e] - next);
+            b.dates[e] <= d.earliest_bp && rng.chance(over(d.adoption, years))
+        });
+        // Those that must be written, and have not come to it.
+        if adopts.is_none() && b.leaf && (!living || rng.chance(d.living)) {
+            let late: Vec<usize> = (0..moments)
+                .filter(|&e| b.dates[e] <= d.earliest_bp)
+                .collect();
+            adopts = rng.choose(&late).copied().or(Some(moments - 1));
+        }
+        plans[k].adopts = adopts;
+        literate[k] = adopts.is_some();
+    }
+    // A family has at least one script.
+    if !literate.contains(&true)
+        && let Some(k) = branches.iter().position(|b| b.leaf && b.parent.is_some())
+    {
+        plans[k].adopts = Some(0);
+    }
+    plans
+}
+
+/// The letters of every word as said at a stage.
+fn said_at(stage: &Stage) -> BTreeMap<LexemeId, Vec<Letter>> {
+    let words = stage.iter();
+    words
+        .map(|(id, units)| {
+            let letters = units.iter().map(|u| Letter {
+                seg: u.seg,
+                tone: u.tone,
+            });
+            (*id, letters.collect())
+        })
+        .collect()
+}
+
+struct Scribe<'a> {
+    seed: Seed,
+    cat: &'a Catalogue,
+    branches: Vec<Branch<'a>>,
+    practices: Vec<Option<Practice>>,
+    next_id: u32,
+}
+
+impl Scribe<'_> {
+    /// What a language sounds like at a stage of its branch, for making or
+    /// fitting a script.
+    fn speech(&self, k: usize, stage: usize) -> Speech {
+        let b = &self.branches[k];
+        let said = b.stages.get(stage).map(said_at).unwrap_or_default();
+        let mut phonemes: BTreeSet<Segment> = said.values().flatten().map(|l| l.seg).collect();
+        // The endings are known only as they are at the end.
+        if stage + 1 == b.dates.len() {
+            phonemes.extend(b.language.phonology.inventory.all());
+        }
+        Speech {
+            words: said,
+            phonemes,
+        }
+    }
+
+    /// The writing of the languages spoken now that a language could borrow
+    /// from. `other_than` leaves out the scripts of one maker.
+    fn lenders(&self, k: usize, date_bp: u32, other_than: Option<usize>) -> Vec<usize> {
+        (0..self.branches.len())
+            .filter(|&j| j != k && self.branches[j].end_bp <= date_bp)
+            .filter(|&j| {
+                let p = self.practices[j].as_ref();
+                p.is_some_and(|p| Some(p.maker) != other_than)
+            })
+            .collect()
+    }
+
+    /// Gives a language a script: a lender's, fitted to its sounds, or, if
+    /// `may_invent`, one of its own.
+    fn adopt(&mut self, k: usize, e: usize, may_invent: bool, rng: &mut Stream) {
+        let date_bp = self.branches[k].dates[e];
+        let speech = self.speech(k, e);
+        let current = self.practices[k].as_ref().map(|p| p.maker);
+        let lenders = self.lenders(k, date_bp, current);
+        let borrows = !may_invent || rng.chance(self.cat.writing.literacy.borrowing);
+        let mut maker = Maker {
+            data: &self.cat.writing,
+            lexicon: &self.cat.lexicon,
+            next_id: self.next_id,
+        };
+        let mut taken = None;
+        if borrows && let Some(&j) = rng.choose(&lenders) {
+            let lender = self.practices[j].as_ref();
+            taken = lender.and_then(|p| {
+                let (script, changes) = maker.borrow(&p.script, &speech, rng)?;
+                let origin = ScriptOrigin::Borrowed {
+                    from: self.branches[j].id.clone(),
+                    date_bp,
+                };
+                Some((script, changes, origin, p.maker))
+            });
+        }
+        if taken.is_none() && may_invent {
+            let script = maker.invent(&speech, self.branches[k].language, rng);
+            taken = Some((script, Vec::new(), ScriptOrigin::Invented { date_bp }, k));
+        }
+        self.next_id = maker.next_id;
+        let Some((mut script, changes, origin, maker)) = taken else {
+            return;
+        };
+        for s in &mut script.signs {
+            s.first = Some(s.glyph.clone());
+        }
+        self.practices[k] = Some(Practice {
+            script,
+            origin,
+            maker,
+            stage: Some(e),
+            follows_bp: date_bp,
+            words: spelt(speech.words),
+            spelling: None,
+            changes: dated(date_bp, changes),
+        });
+    }
+
+    /// Hands a parent's writing down to a daughter. New words of the branch
+    /// are spelled by the values the letters have.
+    fn inherit(&self, k: usize) -> Option<Practice> {
+        let b = &self.branches[k];
+        let parent = b.parent?;
+        let mut p = self.practices[parent].clone()?;
+        let spelling = p.spelling.take();
+        for s in &mut p.script.signs {
+            s.first = None;
+        }
+        let known = |id| self.branches[parent].language.lexicon.get(id).is_some();
+        for (id, letters) in b.stages.first().map(said_at).unwrap_or_default() {
+            if !known(id) {
+                let letters = letters.into_iter().map(|l| Letter {
+                    seg: spelling
+                        .as_ref()
+                        .and_then(|s| s.phonemes.get(&l.seg))
+                        .copied()
+                        .unwrap_or_else(|| nearest(&p.script, l.seg)),
+                    ..l
+                });
+                let letters: Vec<Letter> = letters.collect();
+                p.words.insert(id, whole(letters));
+            }
+        }
+        Some(Practice {
+            origin: ScriptOrigin::Inherited {
+                from: self.branches[parent].id.clone(),
+            },
+            stage: None,
+            changes: Vec::new(),
+            ..p
+        })
+    }
+
+    fn reform(&mut self, k: usize, e: usize, rng: &mut Stream) {
+        let date_bp = self.branches[k].dates[e];
+        let speech = self.speech(k, e);
+        let Some(p) = &mut self.practices[k] else {
+            return;
+        };
+        let mut maker = Maker {
+            data: &self.cat.writing,
+            lexicon: &self.cat.lexicon,
+            next_id: self.next_id,
+        };
+        let known: BTreeSet<SignId> = p.script.signs.iter().map(|s| s.id).collect();
+        // A syllabary may be too small for how the language sounds now.
+        let Some((mut script, mut changes)) = maker.refit(&p.script, &speech, rng) else {
+            return;
+        };
+        self.next_id = maker.next_id;
+        for s in &mut script.signs {
+            if !known.contains(&s.id) {
+                s.first = Some(s.glyph.clone());
+            }
+        }
+        p.script = script;
+        p.words = spelt(speech.words);
+        p.stage = Some(e);
+        p.follows_bp = date_bp;
+        changes.insert(0, Change::Reform);
+        p.changes.extend(dated(date_bp, changes));
+    }
+
+    /// The changes that creep into a script over an epoch.
+    fn drift(&mut self, k: usize, e: usize, rng: &mut Stream) {
+        let b = &self.branches[k];
+        let date_bp = b.dates[e];
+        let years = date_bp - b.dates[e + 1];
+        let d = &self.cat.writing;
+        let Some(p) = &mut self.practices[k] else {
+            return;
+        };
+        let mut changes = Vec::new();
+        let script = &mut p.script;
+        if rng.chance(over(d.change.hand, years))
+            && let Some(how) = change::hand_change(&d.change, &d.hands, &script.hand, rng)
+        {
+            let spared = change::change_hand(&mut script.hand, &mut script.signs, how);
+            changes.push(Change::Hand { how, spared });
+        }
+        let mut rasters: Vec<_> = script.signs.iter().map(|s| s.glyph.raster()).collect();
+        for i in 0..script.signs.len() {
+            let sign = &script.signs[i];
+            // Marks are too small to change, and there are many signs for
+            // words, each of them rarer.
+            let rate = match sign.role {
+                Role::Word { .. } => over(d.change.sign, years / 2),
+                _ if sign.mark.is_some() => continue,
+                _ => over(d.change.sign, years),
+            };
+            if !rng.chance(rate) {
+                continue;
+            }
+            let others: Vec<_> = (0..script.signs.len())
+                .filter(|&j| j != i && script.signs[j].mark.is_none())
+                .map(|j| rasters[j])
+                .collect();
+            let least = d.shapes.min_distance / 2;
+            let round = script.hand.round;
+            if let Some((how, after)) =
+                change::redrawn(&d.change, &sign.glyph, &others, least, round, rng)
+            {
+                rasters[i] = after.raster();
+                let sign = &mut script.signs[i];
+                changes.push(Change::Redrawn {
+                    sign: sign.id,
+                    how,
+                    before: std::mem::replace(&mut sign.glyph, after.clone()),
+                    after,
+                });
+            }
+        }
+        for s in &mut script.signs {
+            if s.final_form.is_some() {
+                s.final_form = Some(change::final_form(&s.glyph, script.hand.round));
+            }
+        }
+        p.changes.extend(dated(date_bp, changes));
+    }
+
+    /// Settles a language's spelling at the end of its branch: which letter
+    /// each segment of its words is spelled by, what the letters stand for
+    /// by now, and which have gone out of use.
+    fn settle(&mut self, k: usize) {
+        let b = &self.branches[k];
+        let Some(mut p) = self.practices[k].take() else {
+            return;
+        };
+        let last = b.stages.last();
+        let mut words = BTreeMap::new();
+        for l in &b.language.lexicon.lexemes {
+            let Some(spelt) = p.words.remove(&l.id) else {
+                continue;
+            };
+            let form = l.form.segments();
+            let sources = last.and_then(|s| s.get(&l.id));
+            let places = match (sources, p.stage) {
+                // Aligned through the source both forms have at the start
+                // of the branch.
+                (Some(now), Some(stage)) => {
+                    let then = b.stages.get(stage).and_then(|s| s.get(&l.id));
+                    now.iter()
+                        .map(|u| {
+                            let at = then?
+                                .iter()
+                                .position(|t| u.source.is_some() && t.source == u.source)?;
+                            u16::try_from(at).ok()
+                        })
+                        .collect()
+                }
+                (Some(now), None) => now
+                    .iter()
+                    .map(|u| *spelt.places.get(usize::from(u.source?))?)
+                    .collect(),
+                (None, _) => Vec::new(),
+            };
+            let places: Vec<Option<u16>> = if places.len() == form.len() {
+                places
+            } else {
+                vec![None; form.len()]
+            };
+            words.insert(l.id, Spelt { places, ..spelt });
+        }
+        p.words = words;
+        let spelling = self.spelling(k, &p);
+        // Letters no word needs any more are forgotten. A syllabary is
+        // learned as a whole.
+        if p.script.kind != ScriptKind::Syllabary {
+            let used: BTreeSet<Segment> = p
+                .words
+                .values()
+                .flat_map(|w| &w.letters)
+                .map(|l| l.seg)
+                .chain(spelling.phonemes.values().copied())
+                .filter(|&s| p.script.needs_letter(s))
+                .map(|s| p.script.key(s))
+                .collect();
+            let dropped = making::drop_unused(&mut p.script, &used);
+            let date_bp = b.end_bp;
+            p.changes.extend(dated(date_bp, dropped));
+        }
+        // What was done to signs since lost is of no more interest.
+        let kept: BTreeSet<SignId> = p.script.signs.iter().map(|s| s.id).collect();
+        for c in &mut p.changes {
+            if let Change::Hand { spared, .. } = &mut c.change {
+                spared.retain(|s| kept.contains(s));
+            }
+        }
+        p.changes.retain(|c| match &c.change {
+            Change::Redrawn { sign, .. } => kept.contains(sign),
+            _ => true,
+        });
+        for s in &mut p.script.signs {
+            if s.first.as_ref() == Some(&s.glyph) {
+                s.first = None;
+            }
+        }
+        p.spelling = Some(spelling);
+        self.practices[k] = Some(p);
+    }
+
+    fn spelling(&self, k: usize, p: &Practice) -> Spelling {
+        let b = &self.branches[k];
+        // How often each letter writes each sound, or none.
+        let mut uses: BTreeMap<Segment, BTreeMap<Option<Segment>, u32>> = BTreeMap::new();
+        let mut spells: BTreeMap<Segment, BTreeMap<Segment, u32>> = BTreeMap::new();
+        let marked = |s: Segment| {
+            let mut all = Feature::ALL.into_iter();
+            all.any(|f| f.of(s) && p.script.convention(f) == Convention::Mark)
+        };
+        for l in &b.language.lexicon.lexemes {
+            let Some(w) = p.words.get(&l.id) else {
+                continue;
+            };
+            let form = l.form.segments();
+            for (j, letter) in w.letters.iter().enumerate() {
+                let place = u16::try_from(j).ok();
+                let mut now: Vec<Option<Segment>> = form
+                    .iter()
+                    .zip(&w.places)
+                    .filter(|(_, at)| at.is_some() && **at == place)
+                    .map(|(s, _)| Some(*s))
+                    .collect();
+                for s in now.iter().flatten() {
+                    *spells.entry(*s).or_default().entry(letter.seg).or_default() += 1;
+                }
+                if now.is_empty() {
+                    now.push(None);
+                }
+                if !marked(letter.seg) && p.script.needs_letter(letter.seg) {
+                    let tally = uses.entry(p.script.key(letter.seg)).or_default();
+                    for s in now {
+                        *tally.entry(s).or_default() += 1;
+                    }
+                }
+            }
+        }
+        let values = uses
+            .into_iter()
+            .map(|(letter, tally)| {
+                let all: u32 = tally.values().sum();
+                let common = |n: u32| n * 10 >= all;
+                let mut sounds: Vec<(Segment, u32)> = tally
+                    .iter()
+                    .filter_map(|(s, &n)| Some((((*s)?), n)))
+                    .filter(|(_, n)| common(*n))
+                    .collect();
+                sounds.sort_by_key(|&(s, n)| (std::cmp::Reverse(n), s));
+                let value = LetterValue {
+                    sounds: sounds.into_iter().map(|(s, _)| s).collect(),
+                    silent: tally.get(&None).is_some_and(|&n| common(n)),
+                };
+                (letter, value)
+            })
+            .collect();
+        let phonemes = b
+            .language
+            .phonology
+            .inventory
+            .all()
+            .map(|s| {
+                let usual = spells.get(&s).and_then(|t| {
+                    t.iter()
+                        .max_by_key(|&(l, n)| (*n, *l == s, std::cmp::Reverse(*l)))
+                        .map(|(l, _)| *l)
+                });
+                (s, usual.unwrap_or_else(|| nearest(&p.script, s)))
+            })
+            .collect();
+        Spelling {
+            follows_bp: p.follows_bp,
+            values,
+            phonemes,
+        }
+    }
+}
+
+fn dated(date_bp: u32, changes: Vec<Change>) -> Vec<ScriptChange> {
+    let changes = changes.into_iter();
+    changes
+        .map(|change| ScriptChange { date_bp, change })
+        .collect()
+}
+
+/// A word whose every segment is spelled by its own letter.
+fn whole(letters: Vec<Letter>) -> Spelt {
+    Spelt {
+        places: (0..letters.len()).map(|i| u16::try_from(i).ok()).collect(),
+        letters,
+    }
+}
+
+fn spelt(words: BTreeMap<LexemeId, Vec<Letter>>) -> BTreeMap<LexemeId, Spelt> {
+    words.into_iter().map(|(id, l)| (id, whole(l))).collect()
+}
+
+/// A sound that the script can write, as like `seg` as possible.
+fn nearest(script: &Script, seg: Segment) -> Segment {
+    let letters = script.letters();
+    if !script.needs_letter(seg) || letters.contains(&script.key(seg)) {
+        return seg;
+    }
+    letters
+        .into_iter()
+        .min_by_key(|&l| (distance(script.key(seg), l), l))
+        .unwrap_or(seg)
+}
+
+/// Gives the languages of a family their writing. `stages` holds the forms
+/// of each branch's words at the ends of its epochs.
+pub fn write_family(
+    seed: Seed,
+    cat: &Catalogue,
+    root: &mut LanguageNode,
+    stages: &BTreeMap<String, Vec<Stage>>,
+) {
+    let mut branches = Vec::new();
+    flatten(root, None, stages, &mut branches);
+    let plans = plan(seed, cat, &branches);
+    let mut scribe = Scribe {
+        seed,
+        cat,
+        practices: vec![None; branches.len()],
+        branches,
+        next_id: 0,
+    };
+    let mut moments: Vec<(u32, usize, usize)> = Vec::new();
+    for (k, b) in scribe.branches.iter().enumerate() {
+        if b.parent.is_some() {
+            let dates = b.dates.iter().enumerate();
+            moments.extend(dates.map(|(e, &date)| (date, k, e)));
+        }
+    }
+    // The earliest first; at one date, parents before daughters.
+    moments.sort_by_key(|&(date, k, e)| (std::cmp::Reverse(date), k, e));
+    for (_, k, e) in moments {
+        scribe.step(k, e, plans[k]);
+    }
+    let written = scribe.finish();
+    apply(root, written);
+}
+
+impl Scribe<'_> {
+    fn step(&mut self, k: usize, e: usize, plan: Plan) {
+        let name = format!("{}/writing/{e}", self.branches[k].id);
+        let mut rng = Stream::new(self.seed, &name);
+        if e == 0 {
+            self.practices[k] = self.inherit(k);
+        }
+        if plan.adopts == Some(e) {
+            self.adopt(k, e, true, &mut rng);
+        } else if plan.replaces == Some(e) {
+            self.adopt(k, e, false, &mut rng);
+        } else if plan.reforms == Some(e) {
+            self.reform(k, e, &mut rng);
+        }
+        if e + 1 < self.branches[k].dates.len() {
+            self.drift(k, e, &mut rng);
+        } else {
+            self.settle(k);
+        }
+    }
+
+    /// The finished writing of each language, with the written form of each
+    /// word of its sentences, by node id.
+    fn finish(self) -> BTreeMap<String, (Writing, Vec<Option<String>>)> {
+        let mut next_char = FIRST_CHAR;
+        let mut out = BTreeMap::new();
+        for (k, b) in self.branches.iter().enumerate() {
+            let Some(mut p) = self.practices[k].clone() else {
+                continue;
+            };
+            let Some(spelling) = p.spelling.take() else {
+                continue;
+            };
+            // The older sounds need spellings too, by the same conventions.
+            let letters = p.words.values().flat_map(|w| &w.letters).map(|l| l.seg);
+            let sounds = letters
+                .chain(p.script.letters())
+                .chain(b.language.phonology.inventory.all());
+            let romanization = orthography::generate(
+                &self.cat.romanization,
+                &Inventory::from_segments(sounds.collect::<BTreeSet<_>>()),
+                !b.language.phonology.prosody.tones.is_empty(),
+                &mut Stream::new(self.seed, "proto/orthography"),
+            );
+            self.encode(&mut p.script, &romanization, &mut next_char);
+            let words = b
+                .language
+                .lexicon
+                .lexemes
+                .iter()
+                .filter_map(|l| {
+                    let w = p.words.get(&l.id)?;
+                    let sign = p.script.word_sign(&l.concepts);
+                    let then: Vec<Segment> = w.letters.iter().map(|x| x.seg).collect();
+                    let written = Written {
+                        text: sign
+                            .map_or_else(|| p.script.spell(&w.letters), |s| s.char.to_string()),
+                        transliteration: sign.map_or_else(
+                            || p.script.transliterate(&w.letters, &romanization),
+                            |s| s.transliteration.clone(),
+                        ),
+                        once: (then != l.form.segments()).then_some(Morph(then)),
+                    };
+                    Some((l.id.0, written))
+                })
+                .collect();
+            let sentences = &b.language.sentences;
+            let tokens = sentences.examples.iter().chain(&sentences.text);
+            let tokens = tokens
+                .flat_map(|s| &s.words)
+                .map(|t| {
+                    let text = write_token(t, b.language, &p, &spelling);
+                    (!text.is_empty()).then_some(text)
+                })
+                .collect();
+            let writing = Writing {
+                origin: p.origin,
+                maker: self.branches[p.maker].id.clone(),
+                script: p.script,
+                spelling,
+                words,
+                changes: p.changes,
+            };
+            out.insert(b.id.clone(), (writing, tokens));
+        }
+        out
+    }
+
+    /// Gives the signs their code points and names.
+    fn encode(&self, script: &mut Script, romanization: &Orthography, next: &mut u32) {
+        let n = u32::try_from(script.signs.len()).unwrap_or(0);
+        if *next <= LAST_CHAR && *next + n > LAST_CHAR + 1 {
+            *next = NEXT_PLANE;
+        }
+        let named = |s: Segment| romanization.spell_segment(s);
+        for (s, c) in script.signs.iter_mut().zip(*next..) {
+            // Private-use code points are all characters.
+            s.char = char::from_u32(c).unwrap_or('\u{E000}');
+            s.transliteration = match &s.role {
+                Role::Letter { sound } => named(*sound),
+                Role::Syllable { consonant, vowel } => {
+                    consonant.map(named).unwrap_or_default() + &named(*vowel)
+                }
+                Role::VowelMark { vowel } => named(*vowel),
+                Role::Carrier => "ʾ".to_owned(),
+                Role::Mute | Role::FeatureMark { .. } | Role::ToneMark { .. } => String::new(),
+                Role::Word { concept, .. } => {
+                    let concept = self.cat.lexicon.concept(concept);
+                    concept.map_or_else(String::new, |c| c.short_gloss().to_uppercase())
+                }
+            };
+        }
+        // Each script begins a new row of sixteen.
+        *next += n.div_ceil(16) * 16;
+    }
+}
+
+/// A word of a sentence as text in the script: its stem as the dictionary
+/// form is spelled, whatever sandhi did to it, and its endings by the sounds
+/// they have.
+fn write_token(t: &Token, language: &Language, p: &Practice, spelling: &Spelling) -> String {
+    let plain = |seg: Segment| {
+        let known = spelling.phonemes.get(&seg).copied();
+        known.unwrap_or_else(|| nearest(&p.script, seg))
+    };
+    let stem = t
+        .lexeme
+        .and_then(|id| language.lexicon.get(id))
+        .and_then(|l| {
+            let form = l.form.segments();
+            let own = t.morphs.iter().position(|m| !m.grammatical);
+            // A word with a grammatical gloss may be a bare lexeme too, such
+            // as the negator.
+            let at = own.or_else(|| t.morphs.iter().position(|m| m.form.0 == form))?;
+            Some((l, at, p.words.get(&l.id)?))
+        });
+    let Some((lexeme, at, word)) = stem else {
+        let letters = Letter::of_word(&t.word).into_iter().map(|l| Letter {
+            seg: plain(l.seg),
+            ..l
+        });
+        return p.script.spell(&letters.collect::<Vec<_>>());
+    };
+    let sounds = |morphs: &[GlossedMorph]| -> Vec<Letter> {
+        let sounds = morphs.iter().flat_map(|m| m.form.0.iter());
+        sounds
+            .map(|&s| Letter {
+                seg: plain(s),
+                tone: None,
+            })
+            .collect()
+    };
+    let (before, after) = (sounds(&t.morphs[..at]), sounds(&t.morphs[at + 1..]));
+    if let Some(sign) = p.script.word_sign(&lexeme.concepts) {
+        let (before, after) = (p.script.spell(&before), p.script.spell(&after));
+        return format!("{before}{}{after}", sign.char);
+    }
+    p.script
+        .spell(&[before, word.letters.clone(), after].concat())
+}
+
+fn apply(node: &mut LanguageNode, mut written: BTreeMap<String, (Writing, Vec<Option<String>>)>) {
+    let mut stack = vec![node];
+    while let Some(node) = stack.pop() {
+        if let Some((writing, tokens)) = written.remove(&node.id) {
+            let sentences = &mut node.language.sentences;
+            let all = sentences.examples.iter_mut().chain(&mut sentences.text);
+            for (t, text) in all.flat_map(|s| &mut s.words).zip(tokens) {
+                t.written = text;
+            }
+            node.language.writing = Some(writing);
+        }
+        stack.extend(node.children.iter_mut());
+    }
+}

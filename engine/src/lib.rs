@@ -16,6 +16,7 @@ pub mod record;
 pub mod rng;
 pub mod sentence;
 pub mod tree;
+pub mod writing;
 
 pub use data::Catalogue;
 pub use error::EngineError;
@@ -24,4 +25,4 @@ pub use record::FamilyRecord;
 pub use rng::Seed;
 
 /// Version of the family-record schema this engine writes.
-pub const RECORD_SCHEMA_VERSION: u32 = 6;
+pub const RECORD_SCHEMA_VERSION: u32 = 7;

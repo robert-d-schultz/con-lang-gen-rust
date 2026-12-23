@@ -48,7 +48,7 @@ use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::segment::{Segment, Vowel};
 use crate::phonology::vowel_space::quality;
-use crate::phonology::word::Word;
+use crate::phonology::word::{Tone, Word};
 use crate::phonology::{orthography, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
@@ -157,6 +157,30 @@ pub struct History {
 /// For each lexeme a daughter inherited, where each segment of its form
 /// stood in the parent's form (`None` for an inserted segment).
 pub type Alignments = BTreeMap<LexemeId, Vec<Option<u16>>>;
+
+/// A segment of a word at some moment of a branch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StageUnit {
+    /// The phoneme, as an analyst of the time would have it.
+    pub seg: Segment,
+    pub tone: Option<Tone>,
+    /// Where it stood in the word's form at the start of the branch; `None`
+    /// if inserted.
+    pub source: Option<u16>,
+}
+
+/// The forms, at some moment of a branch, of the words that survive it.
+pub type Stage = BTreeMap<LexemeId, Vec<StageUnit>>;
+
+/// What [`evolve`] makes of a parent.
+pub struct Evolved {
+    pub language: Language,
+    pub history: History,
+    pub alignments: Alignments,
+    /// The words at the start of the branch, then at the end of each epoch.
+    /// They are not in the record, which has the laws they follow from.
+    pub stages: Vec<Stage>,
+}
 
 /// One of the parent's allophonic rules, as the branch inherited it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -464,16 +488,58 @@ fn select<T: Clone>(items: &[T], keep: &[bool]) -> Vec<T> {
         .collect()
 }
 
-/// Evolves `parent` into a daughter along one edge of the tree. Returns the
-/// daughter, the history of the branch, and how the daughter's inherited
-/// words align with their etyma.
+/// The words at the start of a branch and at the end of each epoch.
+/// `law_stages` holds them before the first law and after each. Sounds that
+/// were allophones at the time are mapped back to their phonemes.
+fn epoch_stages(
+    epochs: u32,
+    ids: &[LexemeId],
+    law_stages: &[Vec<Vec<Unit>>],
+    history: &History,
+) -> Vec<Stage> {
+    let laws = &history.sound_changes;
+    (0..=epochs)
+        .map(|epoch| {
+            let done = laws.iter().filter(|c| c.epoch <= epoch).count();
+            // A split whose sounds a later law was still to make phonemes,
+            // or to change again, had left them allophones until then.
+            let allophonic = |s: &Split| match s.outcome {
+                SplitOutcome::Allophonic => true,
+                SplitOutcome::Phonemic { after } | SplitOutcome::Lost { after } => {
+                    after.is_some_and(|law| law > done)
+                }
+            };
+            let maps: Vec<BTreeMap<Segment, Segment>> = laws[..done]
+                .iter()
+                .rev()
+                .filter_map(|c| c.split.as_ref())
+                .chain(history.inherited.iter().rev().map(|i| &i.split))
+                .filter(|s| allophonic(s))
+                .map(Split::restore_map)
+                .collect();
+            let phoneme = |seg: Segment| {
+                maps.iter()
+                    .fold(seg, |s, back| back.get(&s).copied().unwrap_or(s))
+            };
+            let words = law_stages.get(done).into_iter().flatten();
+            ids.iter()
+                .zip(words)
+                .map(|(id, units)| {
+                    let units = units.iter().map(|u| StageUnit {
+                        seg: phoneme(u.seg),
+                        tone: u.tone,
+                        source: u.source,
+                    });
+                    (*id, units.collect())
+                })
+                .collect()
+        })
+        .collect()
+}
+
+/// Evolves `parent` into a daughter along one edge of the tree.
 #[must_use]
-pub fn evolve(
-    seed: Seed,
-    cat: &Catalogue,
-    parent: &Language,
-    branch: &Branch<'_>,
-) -> (Language, History, Alignments) {
+pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Evolved {
     let id = branch.id;
     let stream = |name: &str| Stream::new(seed, &format!("{id}/{name}"));
     let t = &cat.sound_changes.timing;
@@ -711,6 +777,7 @@ pub fn evolve(
         grammar,
         // Composed once the whole family exists.
         sentences: Sentences::default(),
+        writing: None,
     };
     // A shift that ends in a vowel of the daughter ends at its measured
     // place, so the arrows of a merger meet at one point.
@@ -752,7 +819,14 @@ pub fn evolve(
         grammar_changes,
         lexical_changes,
     };
-    (language, history, alignments)
+    let epochs = branch.epochs(t.epoch_years);
+    let stages = epoch_stages(epochs, &ids, &law_stages, &history);
+    Evolved {
+        language,
+        history,
+        alignments,
+        stages,
+    }
 }
 
 /// Puts the parent's allophones into the forms, rule by rule, where the

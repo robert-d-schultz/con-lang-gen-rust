@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::data::Catalogue;
 use crate::grammar::{self, Grammar};
-use crate::history::{Alignments, Branch, History};
+use crate::history::{Alignments, Branch, Evolved, History, Stage};
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{self, Lexeme, Lexicon};
@@ -185,6 +185,7 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
         grammar,
         // Composed once the whole family exists.
         sentences: Sentences::default(),
+        writing: None,
     }
 }
 
@@ -261,6 +262,8 @@ struct Growth<'a> {
     next_lexeme_id: u32,
     /// Each node's inherited words aligned with their etyma in its parent.
     alignments: BTreeMap<String, Alignments>,
+    /// The forms of each branch's words at the ends of its epochs.
+    stages: BTreeMap<String, Vec<Stage>>,
 }
 
 /// Evolves a language's daughters along the drawn tree, and theirs in turn,
@@ -282,10 +285,16 @@ fn grow(
             used,
             first_lexeme_id: g.next_lexeme_id,
         };
-        let (daughter, h, alignments) = crate::history::evolve(g.seed, g.cat, &language, &branch);
+        let Evolved {
+            language: daughter,
+            history: h,
+            alignments,
+            stages,
+        } = crate::history::evolve(g.seed, g.cat, &language, &branch);
         let newest = h.lexical_changes.iter().map(|c| c.new.0 + 1).max();
         g.next_lexeme_id = g.next_lexeme_id.max(newest.unwrap_or(0));
         g.alignments.insert(c.id.clone(), alignments);
+        g.stages.insert(c.id.clone(), stages);
         let mut lineage = used.clone();
         lineage.extend(h.sound_changes.iter().map(|c| c.name.clone()));
         children.push(grow(g, daughter, c, Some(h), &lineage));
@@ -315,10 +324,12 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
             .max()
             .unwrap_or(0),
         alignments: BTreeMap::new(),
+        stages: BTreeMap::new(),
     };
     let mut root = grow(&mut growth, proto, &shape, None, &BTreeSet::new());
     name_languages(&cat.family.naming, &mut root, &mut BTreeSet::new());
     let text_title = sentence::compose_family(seed, cat, &mut root);
+    crate::writing::write_family(seed, cat, &mut root, &growth.stages);
     let analysis = crate::analysis::analyse(cat, &root, &growth.alignments);
     let proto = &root.language;
     let family_name = proto.name.clone();

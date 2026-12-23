@@ -44,6 +44,9 @@ pub struct Token {
     /// The word of the lexicon it is a form of; `None` for a particle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lexeme: Option<LexemeId>,
+    /// The word in the language's own script, in private-use characters.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub written: Option<String>,
 }
 
 /// The kind of a phrase.

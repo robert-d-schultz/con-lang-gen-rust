@@ -1,0 +1,331 @@
+//! Invariants of writing systems, from DESIGN.md "Writing systems and
+//! fonts" and "M6 as built".
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
+
+use conlang_engine::record::LanguageNode;
+use conlang_engine::writing::change::restyled;
+use conlang_engine::writing::script::Letter;
+use conlang_engine::writing::{Change, Glyph, Role, ScriptOrigin, SignId, Writing};
+use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
+
+const SEEDS: u64 = 80;
+
+fn records() -> &'static [FamilyRecord] {
+    static RECORDS: OnceLock<Vec<FamilyRecord>> = OnceLock::new();
+    RECORDS.get_or_init(|| {
+        let cat = Catalogue::load_default().expect("data loads");
+        let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+        std::thread::scope(|scope| {
+            let cat = &cat;
+            let part = move |t| {
+                let seeds = (0..SEEDS).skip(t).step_by(threads);
+                seeds.map(|s| generate(Seed(s), cat)).collect::<Vec<_>>()
+            };
+            let handles: Vec<_> = (0..threads).map(|t| scope.spawn(move || part(t))).collect();
+            let done = handles.into_iter().map(|h| h.join().expect("no panic"));
+            done.flatten().collect()
+        })
+    })
+}
+
+/// Calls `check` for every language, with its parent and a label.
+fn each(mut check: impl FnMut(&str, &LanguageNode, Option<&LanguageNode>)) {
+    fn walk<'a>(
+        seed: u64,
+        node: &'a LanguageNode,
+        parent: Option<&'a LanguageNode>,
+        check: &mut dyn FnMut(&str, &LanguageNode, Option<&LanguageNode>),
+    ) {
+        check(&format!("seed {seed} {}", node.id), node, parent);
+        for c in &node.children {
+            walk(seed, c, Some(node), check);
+        }
+    }
+    for r in records() {
+        walk(r.seed.0, &r.root, None, &mut check);
+    }
+}
+
+fn find<'a>(node: &'a LanguageNode, id: &str) -> Option<&'a LanguageNode> {
+    if node.id == id {
+        return Some(node);
+    }
+    node.children.iter().find_map(|c| find(c, id))
+}
+
+#[test]
+fn the_right_languages_are_written() {
+    each(|at, node, parent| {
+        let written = node.language.writing.is_some();
+        if parent.is_none() {
+            assert!(!written, "{at}: the proto-language has no writing");
+        }
+        if node.children.is_empty() && node.date_bp > 0 {
+            assert!(written, "{at}: known from texts, but not written");
+        }
+        if parent.is_some_and(|p| p.language.writing.is_some()) {
+            assert!(written, "{at}: writing was forgotten");
+        }
+    });
+    for r in records() {
+        let mut stack = vec![&r.root];
+        let mut any = false;
+        while let Some(n) = stack.pop() {
+            any |= n.language.writing.is_some();
+            stack.extend(&n.children);
+        }
+        assert!(any, "seed {}: no script", r.seed.0);
+    }
+}
+
+#[test]
+fn everything_is_written_in_the_languages_own_signs() {
+    each(|at, node, _| {
+        let l = &node.language;
+        let words = l.sentences.examples.iter().chain(&l.sentences.text);
+        let mut tokens = words.flat_map(|s| &s.words);
+        let Some(w) = &l.writing else {
+            assert!(tokens.all(|t| t.written.is_none()), "{at}");
+            return;
+        };
+        let signs: BTreeSet<char> = w.script.signs.iter().map(|s| s.char).collect();
+        let ok = |s: &str| !s.is_empty() && s.chars().all(|c| signs.contains(&c));
+        for x in &l.lexicon.lexemes {
+            let written = &w.words[&x.id.0];
+            assert!(ok(&written.text), "{at}: {} is {written:?}", x.form);
+            assert!(!written.transliteration.is_empty(), "{at}: {}", x.form);
+        }
+        for t in tokens {
+            // Only an ending with no sounds the script writes may vanish.
+            match &t.written {
+                Some(s) => assert!(ok(s), "{at}: {}", t.spelling),
+                None => assert!(t.lexeme.is_none(), "{at}: {} is blank", t.spelling),
+            }
+        }
+    });
+}
+
+/// No sound is left out for want of a sign.
+#[test]
+fn every_letter_has_a_sign() {
+    each(|at, node, _| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let s = &w.script;
+        let check = |segs: Vec<conlang_engine::phonology::Segment>| {
+            let letters: Vec<Letter> = segs
+                .into_iter()
+                .map(|seg| Letter { seg, tone: None })
+                .collect();
+            for role in s.roles(&letters) {
+                assert!(s.sign(&role).is_some(), "{at}: no sign for {role:?}");
+            }
+        };
+        for x in &node.language.lexicon.lexemes {
+            let once = w.words[&x.id.0].once.clone();
+            check(once.map_or_else(|| x.form.segments(), |m| m.0));
+        }
+        for seg in node.language.phonology.inventory.all() {
+            check(vec![w.spelling.phonemes[&seg]]);
+        }
+    });
+}
+
+#[test]
+fn signs_are_told_apart() {
+    let mut chars = 0;
+    for r in records() {
+        let mut seen = BTreeSet::new();
+        let mut stack = vec![&r.root];
+        while let Some(n) = stack.pop() {
+            stack.extend(&n.children);
+            let Some(w) = &n.language.writing else {
+                continue;
+            };
+            let signs = &w.script.signs;
+            let rasters: Vec<_> = signs
+                .iter()
+                .map(conlang_engine::writing::Sign::raster)
+                .collect();
+            let ids: BTreeSet<SignId> = signs.iter().map(|s| s.id).collect();
+            assert_eq!(ids.len(), signs.len());
+            for (i, a) in signs.iter().enumerate() {
+                assert!(seen.insert(a.char), "a code point serves two signs");
+                assert!(matches!(u32::from(a.char), 0xE000..=0xF8FF | 0xF0000..=0xFFFFD));
+                assert!(!a.glyph.0.is_empty());
+                chars += 1;
+                for (j, b) in signs.iter().enumerate().skip(i + 1) {
+                    assert!(
+                        a.mark != b.mark || rasters[i].distance(&rasters[j]) > 0,
+                        "seed {} {}: {:?} and {:?} look alike: {} | {}",
+                        r.seed.0,
+                        n.id,
+                        a.role,
+                        b.role,
+                        a.glyph,
+                        b.glyph
+                    );
+                    assert!(a.role != b.role, "{} twice", a.transliteration);
+                }
+            }
+        }
+    }
+    assert!(chars > 1000);
+}
+
+/// Runs a branch's log on the signs it began with.
+fn replay(w: &Writing, parent: Option<&LanguageNode>) -> BTreeMap<SignId, Glyph> {
+    let mut signs: BTreeMap<SignId, Glyph> = BTreeMap::new();
+    let first = |id: &SignId| {
+        let s = w.script.signs.iter().find(|s| s.id == *id)?;
+        Some(s.first.clone().unwrap_or_else(|| s.glyph.clone()))
+    };
+    let made: BTreeSet<SignId> = w
+        .changes
+        .iter()
+        .flat_map(|c| match &c.change {
+            Change::NewLetter { signs, .. } => signs.clone(),
+            _ => Vec::new(),
+        })
+        .collect();
+    let inherited = matches!(w.origin, ScriptOrigin::Inherited { .. });
+    let old = parent.and_then(|p| p.language.writing.as_ref());
+    for s in &w.script.signs {
+        let from_parent = old
+            .filter(|_| inherited)
+            .and_then(|o| o.script.signs.iter().find(|x| x.id == s.id));
+        match from_parent {
+            Some(x) => {
+                signs.insert(s.id, x.glyph.clone());
+            }
+            // One made in a reform joins when the log says so; the marks
+            // made then are not in it, and never change.
+            None if inherited && made.contains(&s.id) => {}
+            None => signs.extend(first(&s.id).map(|g| (s.id, g))),
+        }
+    }
+    for c in &w.changes {
+        match &c.change {
+            Change::NewLetter { signs: new, .. } => {
+                signs.extend(new.iter().filter_map(|id| Some((*id, first(id)?))));
+            }
+            Change::Hand { how, spared } => {
+                for (id, g) in &mut signs {
+                    if !spared.contains(id) {
+                        *g = restyled(*how, g);
+                    }
+                }
+            }
+            Change::Redrawn {
+                sign,
+                before,
+                after,
+                ..
+            } => {
+                let g = signs.get_mut(sign).expect("a sign of the script");
+                assert_eq!(g, before);
+                *g = after.clone();
+            }
+            _ => {}
+        }
+    }
+    signs
+}
+
+#[test]
+fn the_log_gives_the_signs() {
+    each(|at, node, parent| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let replayed = replay(w, parent);
+        for s in &w.script.signs {
+            assert_eq!(replayed.get(&s.id), Some(&s.glyph), "{at}: {:?}", s.role);
+        }
+        let dates: Vec<u32> = w.changes.iter().map(|c| c.date_bp).collect();
+        assert!(dates.is_sorted_by(|a, b| a >= b), "{at}: {dates:?}");
+    });
+}
+
+#[test]
+fn scripts_come_from_somewhere() {
+    let mut borrowed = 0;
+    for r in records() {
+        let mut stack: Vec<(&LanguageNode, Option<&LanguageNode>)> = vec![(&r.root, None)];
+        while let Some((n, parent)) = stack.pop() {
+            stack.extend(n.children.iter().map(|c| (c, Some(n))));
+            let Some(w) = &n.language.writing else {
+                continue;
+            };
+            let begun = n.history.as_ref().map_or(0, |h| h.start_bp);
+            match &w.origin {
+                ScriptOrigin::Invented { date_bp } => {
+                    assert_eq!(w.maker, n.id);
+                    assert!((n.date_bp..=begun).contains(date_bp));
+                }
+                ScriptOrigin::Inherited { from } => {
+                    let p = parent.expect("a daughter");
+                    assert_eq!(*from, p.id);
+                    let old = p.language.writing.as_ref().expect("written");
+                    assert_eq!(old.maker, w.maker);
+                }
+                ScriptOrigin::Borrowed { from, date_bp } => {
+                    borrowed += 1;
+                    assert!((n.date_bp..=begun).contains(date_bp));
+                    let lender = find(&r.root, from).expect("a language");
+                    // It was spoken, and written, at the time.
+                    let start = lender.history.as_ref().map_or(u32::MAX, |h| h.start_bp);
+                    assert!((lender.date_bp..=start).contains(date_bp));
+                    assert!(lender.language.writing.is_some());
+                }
+            }
+        }
+    }
+    assert!(borrowed > 20);
+}
+
+/// What an older spelling says a word sounded like is what it sounded like:
+/// it has a spelling of its own only where sound laws have changed it since.
+#[test]
+fn older_spellings_are_common_but_not_everywhere() {
+    let (mut old, mut all) = (0, 0);
+    each(|_, node, _| {
+        if let Some(w) = &node.language.writing {
+            old += w.words.values().filter(|x| x.once.is_some()).count();
+            all += w.words.len();
+            let silent = w.spelling.values.values();
+            for v in silent {
+                assert!(v.silent || !v.sounds.is_empty());
+            }
+        }
+    });
+    assert!(old * 10 > all && old * 10 < all * 9, "{old} of {all}");
+}
+
+#[test]
+fn word_signs_share_an_element_by_field() {
+    let mut found = false;
+    each(|at, node, _| {
+        let Some(w) = node
+            .language
+            .writing
+            .as_ref()
+            .filter(|w| w.script.logograms)
+        else {
+            return;
+        };
+        found = true;
+        for s in &w.script.signs {
+            if let Role::Word { concept, element } = &s.role {
+                assert!(
+                    element.is_none() || s.glyph.0.len() > 1 || w.changes.len() > 1,
+                    "{at} {concept}"
+                );
+            }
+        }
+    });
+    assert!(found, "no seed has word signs");
+}

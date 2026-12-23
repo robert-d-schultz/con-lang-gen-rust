@@ -20,9 +20,10 @@ use crate::phonology::orthography::RomanizationData;
 use crate::rng::fnv1a64;
 use crate::sentence::catalogue::SentenceData;
 use crate::tree::FamilyData;
+use crate::writing::catalogue::WritingData;
 
 /// The data files, in fingerprint order.
-pub const FILES: [&str; 11] = [
+pub const FILES: [&str; 12] = [
     "phonology.toml",
     "allophony.toml",
     "concepts.toml",
@@ -34,6 +35,7 @@ pub const FILES: [&str; 11] = [
     "lexical_change.toml",
     "grammar_change.toml",
     "sentences.toml",
+    "writing.toml",
 ];
 
 /// Every catalogue the engine reads.
@@ -49,6 +51,7 @@ pub struct Catalogue {
     pub lexical_change: LexicalChangeData,
     pub grammar_change: GrammarChangeData,
     pub sentences: SentenceData,
+    pub writing: WritingData,
     /// FNV-1a over the files' contents (line endings normalized), as hex.
     pub fingerprint: String,
 }
@@ -99,6 +102,7 @@ impl Catalogue {
             lexical_change,
             grammar_change,
             sentences,
+            writing,
         ] = FILES;
         let phonology = read_one(phonology)?;
         let allophony = read_one(allophony)?;
@@ -111,6 +115,7 @@ impl Catalogue {
         let lexical_change = read_one(lexical_change)?;
         let grammar_change = read_one(grammar_change)?;
         let sentences = read_one(sentences)?;
+        let writing = read_one(writing)?;
 
         let lexicon = LexiconData::from_parts(
             parse(dir, FILES[2], &concepts)?,
@@ -146,6 +151,11 @@ impl Catalogue {
                 path: dir.join(FILES[10]),
                 message,
             })?;
+        let writing: WritingData = parse(dir, FILES[11], &writing)?;
+        writing.validate().map_err(|message| EngineError::Data {
+            path: dir.join(FILES[11]),
+            message,
+        })?;
         Ok(Self {
             phonology: parse(dir, FILES[0], &phonology)?,
             allophony: parse(dir, FILES[1], &allophony)?,
@@ -157,6 +167,7 @@ impl Catalogue {
             lexical_change: parse(dir, FILES[8], &lexical_change)?,
             grammar_change,
             sentences,
+            writing,
             fingerprint: format!("{:016x}", fnv1a64(&all)),
         })
     }

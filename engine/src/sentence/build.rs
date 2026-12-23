@@ -181,6 +181,7 @@ impl<'a> Speaker<'a> {
             word,
             morphs,
             lexeme: lexeme.map(|l| l.id),
+            written: None,
         }
     }
 

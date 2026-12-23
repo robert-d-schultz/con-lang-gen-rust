@@ -1,0 +1,360 @@
+# Writing systems: when languages come to be written, what kinds of script
+# there are, how their glyphs are built from strokes, and how scripts change.
+# The rates and weights are tuned by eye, not measured. Kinds of script follow
+# Daniels and Bright, "The World's Writing Systems" (1996).
+
+[literacy]
+# No language is written before this date.
+earliest_bp = 3500
+# The chance, per 500 years, that an unwritten language comes to be written.
+adoption = 0.1
+# The chance that a language still unwritten at the present is written after
+# all, since some time on its own branch. Extinct languages always are: they
+# are known from their texts.
+living = 0.9
+# The chance that a people in need of a script borrows one from a written
+# language of the family, if there is one, instead of making its own.
+borrowing = 0.65
+# The chance that a branch gives up its inherited script for another one of
+# the family, when there is one of a different descent.
+replacement = 0.12
+# The chance, per 500 years, that spelling is reformed to follow speech.
+reform = 0.1
+
+[kinds]
+# Weights before the language is looked at.
+alphabet = 35
+abjad = 20
+abugida = 25
+syllabary = 22
+logosyllabary = 16
+# An abjad leaves most vowels unwritten, so it needs consonants to go by: at
+# least this many phonemes, and this many tenths per word. More vowel
+# qualities than the maximum rule it out.
+abjad_min_consonants = 13
+abjad_min_per_word = 22
+abjad_max_vowels = 5
+# The most syllabic signs (consonants times vowels) people will learn.
+max_syllabary = 120
+# How much likelier a syllabary is with simple syllables, and a
+# logosyllabary in an isolating language.
+simple_syllables = 4
+isolating = 8
+# The chance that people who borrow an abjad write all vowels, making it an
+# alphabet, as the Greeks did.
+abjad_to_alphabet = 0.5
+
+# How each feature that adds to a plain sound is written: by a letter of its
+# own, by a mark on the plain letter, by doubling, or not at all.
+[[convention]]
+feature = "long"
+mark = 40
+doubled = 30
+unwritten = 30
+
+[[convention]]
+feature = "nasal"
+mark = 75
+unwritten = 25
+
+[[convention]]
+feature = "aspirated"
+letter = 45
+mark = 45
+unwritten = 10
+
+[[convention]]
+feature = "breathy"
+letter = 45
+mark = 45
+unwritten = 10
+
+[[convention]]
+feature = "ejective"
+letter = 45
+mark = 45
+unwritten = 10
+
+[[convention]]
+feature = "labialized"
+letter = 40
+mark = 50
+unwritten = 10
+
+[[convention]]
+feature = "palatalized"
+letter = 30
+mark = 60
+unwritten = 10
+
+[[convention]]
+feature = "tone"
+mark = 30
+unwritten = 70
+
+# Hands: the pen, and the shapes it favours. `thickness` is that of the pen
+# in font units, 1,000 to the em; `width` is that of a typical letter;
+# `slant` is in units of sideways shift per 1,000 of height. `attachments`
+# are the weights of adding 0, 1, 2 or 3 strokes to a frame.
+[[hand]]
+name = "carved"
+weight = 25
+nib = "round"
+round = false
+thickness = [62, 84]
+width = [320, 430]
+slant = [0, 0]
+headline = 0.0
+attachments = [2, 6, 3, 0]
+
+[[hand]]
+name = "reed"
+weight = 30
+nib = "broad"
+round = true
+thickness = [96, 124]
+width = [400, 500]
+slant = [0, 90]
+headline = 0.25
+attachments = [3, 6, 2, 0]
+
+[[hand]]
+name = "brush"
+weight = 15
+nib = "brush"
+round = false
+thickness = [92, 116]
+width = [440, 540]
+slant = [0, 0]
+headline = 0.1
+attachments = [1, 5, 4, 1]
+
+[[hand]]
+name = "stylus"
+weight = 30
+nib = "round"
+round = true
+thickness = [48, 66]
+width = [420, 540]
+slant = [0, 120]
+headline = 0.1
+attachments = [3, 6, 3, 0]
+
+# Frames: the main stroke of a glyph, as places on a grid of three columns
+# (0 to 2) and five rows (0, on the baseline, to 4), such as "04" for the
+# top of the left column. A path that ends in z closes on itself, and a
+# semicolon begins another stroke. The weights are for hands with corners
+# and for round ones.
+[[frame]]
+path = "04 00"
+angular = 10
+round = 6
+[[frame]]
+path = "14 10"
+angular = 10
+round = 6
+[[frame]]
+path = "24 20"
+angular = 8
+round = 5
+[[frame]]
+path = "04 00 20"
+angular = 6
+round = 6
+[[frame]]
+path = "04 24 20"
+angular = 6
+round = 6
+[[frame]]
+path = "24 04 00"
+angular = 6
+round = 6
+[[frame]]
+path = "24 20 00"
+angular = 5
+round = 6
+[[frame]]
+path = "24 04 00 20"
+angular = 3
+round = 9
+[[frame]]
+path = "04 24 20 00"
+angular = 3
+round = 8
+[[frame]]
+path = "04 00 20 24"
+angular = 4
+round = 9
+[[frame]]
+path = "00 04 24 20"
+angular = 4
+round = 8
+[[frame]]
+path = "00 14 20"
+angular = 9
+round = 2
+[[frame]]
+path = "04 10 24"
+angular = 9
+round = 3
+[[frame]]
+path = "24 02 20"
+angular = 8
+round = 4
+[[frame]]
+path = "04 22 00"
+angular = 8
+round = 4
+[[frame]]
+path = "04 20; 24 00"
+angular = 7
+round = 3
+[[frame]]
+path = "04 24 00 20"
+angular = 6
+round = 5
+[[frame]]
+path = "24 04 02 22 20 00"
+angular = 2
+round = 7
+[[frame]]
+path = "04 24 22 02 00 20"
+angular = 2
+round = 5
+[[frame]]
+path = "00 04 24 20z"
+angular = 3
+round = 7
+[[frame]]
+path = "00 02 22 20z"
+angular = 3
+round = 8
+[[frame]]
+path = "02 04 24 22z"
+angular = 3
+round = 6
+[[frame]]
+path = "02 14 22 10z"
+angular = 7
+round = 3
+[[frame]]
+path = "14 11 21"
+angular = 3
+round = 4
+[[frame]]
+path = "04 02 22; 24 20"
+angular = 6
+round = 5
+[[frame]]
+path = "00 04 20 24"
+angular = 5
+round = 2
+[[frame]]
+path = "02 00 20 22"
+angular = 2
+round = 7
+[[frame]]
+path = "00 03 23 20"
+angular = 2
+round = 7
+[[frame]]
+path = "24 04 02 22 20 00 01"
+angular = 0
+round = 4
+[[frame]]
+path = "23 24 04 00 20 22 12"
+angular = 1
+round = 5
+[[frame]]
+path = "01 21; 03 23"
+angular = 3
+round = 2
+
+# What may be added to a frame, starting from a place it passes through.
+[attachments]
+# A straight stroke to another place.
+branch = 30
+# A stroke with one corner, or a curve.
+elbow = 22
+# A loop between two places of one column.
+bowl = 18
+# A short stroke across.
+bar = 16
+# A curl at the end of a stroke.
+hook = 10
+# A small ring at the end of a stroke.
+ring = 6
+# A dot in an empty place.
+dot = 9
+
+# Marks set above or below a letter, on a grid of three columns and three
+# rows of their own.
+[[mark]]
+path = "01 21"
+[[mark]]
+path = "00 22"
+[[mark]]
+path = "02 20"
+[[mark]]
+path = "11"
+[[mark]]
+path = "01; 21"
+[[mark]]
+path = "00 12 20"
+[[mark]]
+path = "02 10 22"
+[[mark]]
+path = "12 10"
+[[mark]]
+path = "00 02 22 20z"
+[[mark]]
+path = "02 00 20 22"
+[[mark]]
+path = "00 02 22 20"
+[[mark]]
+path = "22 02 00 20"
+[[mark]]
+path = "02 22 20 00"
+[[mark]]
+path = "00; 20; 12"
+[[mark]]
+path = "12 10; 01 21"
+[[mark]]
+path = "00 20; 02 22"
+[[mark]]
+path = "02 22 20"
+[[mark]]
+path = "00 02 11 22 20"
+
+[shapes]
+# The least unlikeness of two signs, in cells of a coarse raster (50 units
+# to a side) that the other sign has nothing near.
+min_distance = 8
+min_mark_distance = 4
+# How many of the consonant letters take another form at the end of a word,
+# in scripts that do this, and the chance that a script does.
+final_forms = [2, 5]
+final_form_chance = 0.3
+# Of the signs for words, how many are drawn whole and not built from two
+# elements.
+simple_logograms = 0.2
+
+[change]
+# The chances, per 500 years, that one sign is redrawn, and that the whole
+# hand changes.
+sign = 0.22
+hand = 0.3
+# Weights of the ways to redraw a sign.
+drop_stroke = 14
+join_strokes = 26
+bend = 20
+move_end = 20
+lengthen = 14
+shorten = 10
+mirror = 2
+# Weights of the changes of a whole hand.
+rounded = 30
+straightened = 10
+slant = 20
+pen = 20
+headline = 12

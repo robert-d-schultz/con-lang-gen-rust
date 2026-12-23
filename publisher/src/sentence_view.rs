@@ -244,6 +244,7 @@ mod tests {
             spelling: "k_a".to_owned(),
             morphs: Vec::new(),
             lexeme: None,
+            written: None,
         };
         assert_eq!(
             forest(&t, &[token], None),

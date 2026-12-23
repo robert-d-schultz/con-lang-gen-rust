@@ -301,6 +301,154 @@
         "morphemes"
       ]
     },
+    "Change": {
+      "description": "One thing that happened to a script.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "how": {
+              "$ref": "#/$defs/HandChange"
+            },
+            "kind": {
+              "type": "string",
+              "const": "hand"
+            },
+            "spared": {
+              "description": "Signs left as they were, since the change would have made them\nlike another.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SignId"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "how"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "after": {
+              "$ref": "#/$defs/Glyph"
+            },
+            "before": {
+              "$ref": "#/$defs/Glyph"
+            },
+            "how": {
+              "$ref": "#/$defs/Redrawing"
+            },
+            "kind": {
+              "type": "string",
+              "const": "redrawn"
+            },
+            "sign": {
+              "$ref": "#/$defs/SignId"
+            }
+          },
+          "required": [
+            "kind",
+            "sign",
+            "how",
+            "before",
+            "after"
+          ]
+        },
+        {
+          "description": "Signs were made for a sound that had none, from those of another\nwhere `model` is given.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "new_letter"
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Segment"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "signs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SignId"
+              }
+            },
+            "sound": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "sound",
+            "signs"
+          ]
+        },
+        {
+          "description": "The signs of a sound the language lacked were given to another.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/Segment"
+            },
+            "kind": {
+              "type": "string",
+              "const": "reassigned"
+            },
+            "signs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SignId"
+              }
+            },
+            "to": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "to",
+            "signs"
+          ]
+        },
+        {
+          "description": "The signs of a sound went out of use.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "dropped"
+            },
+            "sound": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "sound"
+          ]
+        },
+        {
+          "description": "Words came to be spelled as they were then said.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "reform"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
     "ChangeKind": {
       "description": "What sort of change a law is, for the history chapter's prose.",
       "type": "string",
@@ -400,6 +548,31 @@
         "swadesh"
       ]
     },
+    "Convention": {
+      "description": "How a feature is written.",
+      "oneOf": [
+        {
+          "description": "Sounds with it have letters of their own.",
+          "type": "string",
+          "const": "letter"
+        },
+        {
+          "description": "A mark on the letter of the plain sound.",
+          "type": "string",
+          "const": "mark"
+        },
+        {
+          "description": "The letter of the plain sound twice.",
+          "type": "string",
+          "const": "doubled"
+        },
+        {
+          "description": "Not at all.",
+          "type": "string",
+          "const": "unwritten"
+        }
+      ]
+    },
     "Correspondence": {
       "description": "What one segment of the proto-language became in each attested\nlanguage.",
       "type": "object",
@@ -495,6 +668,20 @@
         }
       ]
     },
+    "Feature": {
+      "description": "Something that adds to a plain sound, and may be written apart from it.",
+      "type": "string",
+      "enum": [
+        "long",
+        "nasal",
+        "aspirated",
+        "breathy",
+        "ejective",
+        "labialized",
+        "palatalized",
+        "tone"
+      ]
+    },
     "FormChange": {
       "description": "An inflected form before and after an event.",
       "type": "object",
@@ -548,6 +735,10 @@
         "form",
         "gloss"
       ]
+    },
+    "Glyph": {
+      "description": "The strokes of a glyph as an SVG path (commands M, L and Q), in font units with y upwards. An M with nothing after it is a dot.",
+      "type": "string"
     },
     "Gram": {
       "description": "A grammatical value, glossed with its Leipzig abbreviation (`PL`, `ACC`).",
@@ -910,6 +1101,145 @@
         }
       ]
     },
+    "Hand": {
+      "description": "How a script is drawn as a whole. Lengths are in font units, 1,000 to\nthe em.",
+      "type": "object",
+      "properties": {
+        "headline": {
+          "description": "Whether a line along the top joins the letters of a word.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The kind of hand its shapes come from, as named in the data.",
+          "type": "string"
+        },
+        "nib": {
+          "$ref": "#/$defs/Nib"
+        },
+        "round": {
+          "description": "Whether corners are rounded off.",
+          "type": "boolean"
+        },
+        "slant": {
+          "description": "Sideways shift per 1,000 units of height.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "thickness": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "width": {
+          "description": "The width of a typical letter.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "name",
+        "nib",
+        "thickness",
+        "width",
+        "slant",
+        "round",
+        "headline"
+      ]
+    },
+    "HandChange": {
+      "description": "A change of the whole hand.",
+      "oneOf": [
+        {
+          "description": "Corners became curves, as when carving gives way to ink.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rounded"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Curves became corners, as when letters are cut in stone or wood.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "straightened"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "slant"
+            },
+            "to": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "pen"
+            },
+            "nib": {
+              "$ref": "#/$defs/Nib"
+            },
+            "thickness": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "nib",
+            "thickness"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "headline"
+            },
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "on"
+          ]
+        }
+      ]
+    },
     "History": {
       "description": "Everything that happened on the edge from a parent to this language.",
       "type": "object",
@@ -1172,6 +1502,17 @@
         "sentences": {
           "description": "Example sentences, and the family's parallel text, in the language.",
           "$ref": "#/$defs/Sentences"
+        },
+        "writing": {
+          "description": "Its writing; `None` for a language that is not written.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Writing"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1224,6 +1565,26 @@
         "date_bp",
         "language",
         "children"
+      ]
+    },
+    "LetterValue": {
+      "description": "What a letter stands for today, going by the words it is written in.",
+      "type": "object",
+      "properties": {
+        "silent": {
+          "description": "Whether it is silent in at least a tenth of its uses.",
+          "type": "boolean"
+        },
+        "sounds": {
+          "description": "The phonemes it writes, commonest first. Those that make up less than\na tenth of its uses are left out.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        }
+      },
+      "required": [
+        "sounds"
       ]
     },
     "Lever": {
@@ -1399,6 +1760,14 @@
         "sound"
       ]
     },
+    "MarkPlace": {
+      "description": "Where a mark sits on its letter.",
+      "type": "string",
+      "enum": [
+        "above",
+        "below"
+      ]
+    },
     "Morph": {
       "description": "A string of segments in IPA with no syllable marks; empty for a zero morph.",
       "type": "string"
@@ -1472,6 +1841,26 @@
       "required": [
         "lexeme",
         "gloss"
+      ]
+    },
+    "Nib": {
+      "description": "The point of a pen, which gives strokes their contrast.",
+      "oneOf": [
+        {
+          "description": "Strokes of one thickness.",
+          "type": "string",
+          "const": "round"
+        },
+        {
+          "description": "A flat pen held at a slant: strokes rising to the right are thin.",
+          "type": "string",
+          "const": "broad"
+        },
+        {
+          "description": "A brush or an upright pen: thick downstrokes, thin crosswise ones.",
+          "type": "string",
+          "const": "brush"
+        }
       ]
     },
     "Niche": {
@@ -1837,6 +2226,46 @@
         "tones"
       ]
     },
+    "Redrawing": {
+      "description": "How one sign came to be redrawn.",
+      "oneOf": [
+        {
+          "description": "Its smallest stroke was left out.",
+          "type": "string",
+          "const": "drop_stroke"
+        },
+        {
+          "description": "Two strokes that met became one movement of the pen.",
+          "type": "string",
+          "const": "join_strokes"
+        },
+        {
+          "description": "A stroke with corners was rounded off, or a curve got corners.",
+          "type": "string",
+          "const": "bend"
+        },
+        {
+          "description": "An end of a stroke moved.",
+          "type": "string",
+          "const": "move_end"
+        },
+        {
+          "description": "A stroke was drawn out above or below the line.",
+          "type": "string",
+          "const": "lengthen"
+        },
+        {
+          "description": "A stroke was cut short.",
+          "type": "string",
+          "const": "shorten"
+        },
+        {
+          "description": "It was turned round.",
+          "type": "string",
+          "const": "mirror"
+        }
+      ]
+    },
     "Reflex": {
       "description": "One outcome of a proto-language segment in one language.",
       "type": "object",
@@ -1941,9 +2370,335 @@
         "share"
       ]
     },
+    "Role": {
+      "description": "What a sign stands for.",
+      "oneOf": [
+        {
+          "description": "A consonant, with its inherent vowel in an abugida, or a vowel.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "letter"
+            },
+            "sound": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "sound"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "consonant": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Segment"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "syllable"
+            },
+            "vowel": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "vowel"
+          ]
+        },
+        {
+          "description": "The letter that carries a vowel no consonant precedes.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "carrier"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "A mark for a vowel other than the inherent one.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "vowel_mark"
+            },
+            "vowel": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "vowel"
+          ]
+        },
+        {
+          "description": "The mark that silences the inherent vowel.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "mute"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "A mark for a feature of the sound.",
+          "type": "object",
+          "properties": {
+            "feature": {
+              "$ref": "#/$defs/Feature"
+            },
+            "kind": {
+              "type": "string",
+              "const": "feature_mark"
+            }
+          },
+          "required": [
+            "kind",
+            "feature"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tone_mark"
+            },
+            "tone": {
+              "$ref": "#/$defs/Tone"
+            }
+          },
+          "required": [
+            "kind",
+            "tone"
+          ]
+        },
+        {
+          "description": "A word, by the concept it was made for.",
+          "type": "object",
+          "properties": {
+            "concept": {
+              "$ref": "#/$defs/ConceptId"
+            },
+            "element": {
+              "description": "The semantic field whose shared element it contains.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "word"
+            }
+          },
+          "required": [
+            "kind",
+            "concept"
+          ]
+        }
+      ]
+    },
     "Rule": {
       "description": "A rewrite rule in the notation `A > B / X _ Y`; see engine/src/phonology/rule.rs.",
       "type": "string"
+    },
+    "Script": {
+      "description": "A script as one language writes it.",
+      "type": "object",
+      "properties": {
+        "conventions": {
+          "description": "How each feature is written that the script has had to deal with.",
+          "type": "object",
+          "properties": {
+            "aspirated": {
+              "$ref": "#/$defs/Convention"
+            },
+            "breathy": {
+              "$ref": "#/$defs/Convention"
+            },
+            "ejective": {
+              "$ref": "#/$defs/Convention"
+            },
+            "labialized": {
+              "$ref": "#/$defs/Convention"
+            },
+            "long": {
+              "$ref": "#/$defs/Convention"
+            },
+            "nasal": {
+              "$ref": "#/$defs/Convention"
+            },
+            "palatalized": {
+              "$ref": "#/$defs/Convention"
+            },
+            "tone": {
+              "$ref": "#/$defs/Convention"
+            }
+          },
+          "additionalProperties": false
+        },
+        "hand": {
+          "$ref": "#/$defs/Hand"
+        },
+        "inherent": {
+          "description": "The vowel a consonant sign has by itself in an abugida, or that a\nsyllabary uses to write a consonant alone.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Segment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/ScriptKind"
+        },
+        "logograms": {
+          "description": "Whether words that have a sign of their own are written with it.",
+          "type": "boolean"
+        },
+        "signs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Sign"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "logograms",
+        "hand",
+        "conventions",
+        "signs"
+      ]
+    },
+    "ScriptChange": {
+      "description": "A change of a script, with its date.",
+      "type": "object",
+      "properties": {
+        "change": {
+          "$ref": "#/$defs/Change"
+        },
+        "date_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "date_bp",
+        "change"
+      ]
+    },
+    "ScriptKind": {
+      "description": "What the phonetic signs of a script stand for.",
+      "oneOf": [
+        {
+          "description": "A letter for every consonant and vowel.",
+          "type": "string",
+          "const": "alphabet"
+        },
+        {
+          "description": "Letters for consonants, and for long vowels. Short vowels are left\nout, except that a carrier stands for one that begins a word.",
+          "type": "string",
+          "const": "abjad"
+        },
+        {
+          "description": "Letters for consonants with a vowel of their own, which a mark\nreplaces with another or silences.",
+          "type": "string",
+          "const": "abugida"
+        },
+        {
+          "description": "A sign for each syllable of a consonant and a vowel.",
+          "type": "string",
+          "const": "syllabary"
+        }
+      ]
+    },
+    "ScriptOrigin": {
+      "description": "How a language came by its script.",
+      "oneOf": [
+        {
+          "description": "Its speakers made it.",
+          "type": "object",
+          "properties": {
+            "date_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "kind": {
+              "type": "string",
+              "const": "invented"
+            }
+          },
+          "required": [
+            "kind",
+            "date_bp"
+          ]
+        },
+        {
+          "description": "It is the parent's.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "inherited"
+            }
+          },
+          "required": [
+            "kind",
+            "from"
+          ]
+        },
+        {
+          "description": "It was taken from another language of the family.",
+          "type": "object",
+          "properties": {
+            "date_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "from": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "borrowed"
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "date_bp"
+          ]
+        }
+      ]
     },
     "Seed": {
       "description": "The master seed of a family.",
@@ -2063,6 +2818,76 @@
         "of"
       ]
     },
+    "Sign": {
+      "description": "One sign of a script.",
+      "type": "object",
+      "properties": {
+        "char": {
+          "description": "Its code point, in a private-use block of the script's own.",
+          "type": "string",
+          "maxLength": 1,
+          "minLength": 1
+        },
+        "final_form": {
+          "description": "Its shape at the end of a word, if it has another there.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Glyph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first": {
+          "description": "Its shape when it was made or borrowed, if that happened on this\nbranch and it has been redrawn since.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Glyph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "glyph": {
+          "$ref": "#/$defs/Glyph"
+        },
+        "id": {
+          "$ref": "#/$defs/SignId"
+        },
+        "mark": {
+          "description": "For a mark, where it sits.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarkPlace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "transliteration": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "char",
+        "role",
+        "transliteration",
+        "glyph"
+      ]
+    },
+    "SignId": {
+      "description": "A sign's identity. A sign keeps it when its script is inherited or\nborrowed, so signs with one id in two scripts have one origin.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
     "SoundChange": {
       "description": "One sound law as it applied on a branch.",
       "type": "object",
@@ -2155,6 +2980,37 @@
       "required": [
         "lexeme",
         "concept"
+      ]
+    },
+    "Spelling": {
+      "description": "How a language is spelled.",
+      "type": "object",
+      "properties": {
+        "follows_bp": {
+          "description": "The date whose pronunciation the spelling of its older words follows.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phonemes": {
+          "description": "How each phoneme is spelled where no older form decides: in endings,\nand in words that entered later.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "values": {
+          "description": "By the sound each letter was made for or given to.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/LetterValue"
+          }
+        }
+      },
+      "required": [
+        "follows_bp",
+        "values",
+        "phonemes"
       ]
     },
     "Split": {
@@ -2397,6 +3253,13 @@
         },
         "word": {
           "$ref": "#/$defs/Word"
+        },
+        "written": {
+          "description": "The word in the language's own script, in private-use characters.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -2758,6 +3621,78 @@
           "type": "string",
           "const": "complementizer"
         }
+      ]
+    },
+    "Writing": {
+      "description": "A language's writing.",
+      "type": "object",
+      "properties": {
+        "changes": {
+          "description": "What happened to the script on this branch, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScriptChange"
+          }
+        },
+        "maker": {
+          "description": "The language whose speakers first made the script, by node id.",
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/ScriptOrigin"
+        },
+        "script": {
+          "$ref": "#/$defs/Script"
+        },
+        "spelling": {
+          "$ref": "#/$defs/Spelling"
+        },
+        "words": {
+          "description": "The written citation form of each lexeme, by id.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^\\d+$": {
+              "$ref": "#/$defs/Written"
+            }
+          }
+        }
+      },
+      "required": [
+        "origin",
+        "maker",
+        "script",
+        "spelling",
+        "words"
+      ]
+    },
+    "Written": {
+      "description": "The written form of a word.",
+      "type": "object",
+      "properties": {
+        "once": {
+          "description": "The pronunciation the spelling follows, where the word is no longer\nsaid that way.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Morph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "In the script's own characters.",
+          "type": "string"
+        },
+        "transliteration": {
+          "description": "What the signs show of its sounds, romanized.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "transliteration"
       ]
     }
   }
