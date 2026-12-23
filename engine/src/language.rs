@@ -13,7 +13,7 @@ use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
-use crate::phonology::{orthography, vowel_space};
+use crate::phonology::{orthography, statistics, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
 use crate::sentence::Sentences;
@@ -97,6 +97,7 @@ impl Draft {
                 (l.id.0, rendering)
             })
             .collect();
+        let statistics = statistics::count(&inventory, &prosody.tones, &lexicon);
         Language {
             name: String::new(),
             phonology: Phonology {
@@ -106,6 +107,7 @@ impl Draft {
                 allophony,
                 vowel_space,
                 vowel_allophones,
+                statistics,
             },
             orthography,
             lexicon,

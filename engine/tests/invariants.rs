@@ -152,6 +152,55 @@ fn inventory_is_exactly_the_occurring_segments() {
     }
 }
 
+/// The phoneme counts add up, and the two words of each minimal pair differ
+/// in exactly the one segment, tone or place of stress it is given for.
+#[test]
+fn minimal_pairs_differ_in_one_thing() {
+    use conlang_engine::phonology::statistics::Contrast;
+    let mut seen = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let s = &lang.phonology.statistics;
+            let lengths = lang.lexicon.lexemes.iter().map(|l| l.form.segments().len());
+            assert_eq!(s.total as usize, lengths.sum::<usize>(), "seed {seed}");
+            for p in &s.pairs {
+                let at = format!("seed {seed} {}: {p:?}", node.id);
+                let [a, b] = p
+                    .words
+                    .map(|id| &lang.lexicon.get(id).expect("a word").form);
+                let (x, y) = (a.segments(), b.segments());
+                let tones = |w: &conlang_engine::phonology::word::Word| {
+                    w.syllables.iter().map(|s| s.tone).collect::<Vec<_>>()
+                };
+                let (s, t) = (tones(a), tones(b));
+                if let Some([one, other]) = p.sounds {
+                    assert!(x.contains(&one) && y.contains(&other), "{at}");
+                }
+                if !p.exact {
+                    continue;
+                }
+                seen.insert(p.contrast);
+                assert_eq!((x.len(), s.len()), (y.len(), t.len()), "{at}");
+                let sounds: Vec<_> = x.iter().zip(&y).filter(|(a, b)| a != b).collect();
+                let tones: Vec<_> = s.iter().zip(&t).filter(|(a, b)| a != b).collect();
+                let stress = usize::from(a.stress != b.stress);
+                assert_eq!(sounds.len() + tones.len() + stress, 1, "{at}");
+                match (p.sounds, p.tones) {
+                    (Some([one, other]), _) => assert_eq!(sounds, [(&one, &other)], "{at}"),
+                    (_, Some([one, other])) => {
+                        assert_eq!(tones, [(&Some(one), &Some(other))], "{at}");
+                    }
+                    _ => assert_eq!((p.contrast, stress), (Contrast::Stress, 1), "{at}"),
+                }
+            }
+        }
+    }
+    for c in [Contrast::Voicing, Contrast::Tone, Contrast::VowelHeight] {
+        assert!(seen.contains(&c), "no minimal pair for {c:?}");
+    }
+}
+
 /// Replaying a node's change log from its parent reproduces the node, and
 /// the log's last form of each lexeme is the node's form.
 #[test]

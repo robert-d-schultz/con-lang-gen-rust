@@ -16,6 +16,7 @@ use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
+use crate::phonology::statistics::Statistics;
 use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
 use crate::rng::Seed;
@@ -36,6 +37,8 @@ pub struct Phonology {
     /// Allophones that move a vowel on the chart, by rule.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vowel_allophones: Vec<VowelAllophone>,
+    /// How often each phoneme occurs, and minimal pairs.
+    pub statistics: Statistics,
 }
 
 /// Forms of one lexeme that the publisher needs ready-made.

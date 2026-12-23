@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 8;
+const SUPPORTED_SCHEMA = 9;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -512,7 +512,27 @@ function phonology(L) {
                   [String(a.rule), `/${a.phoneme}/`, `[${a.allophone}]`])))
             : "",
           el("p", { class: "muted" }, `${lexemes.filter((l) => (L.renderings[l.id] || {}).surface).length} of ${lexemes.length} citation forms differ phonetically from their phonemic form.`))
-      : el("p", { class: "muted" }, "No allophonic rules."));
+      : el("p", { class: "muted" }, "No allophonic rules."),
+    ...statistics(L));
+}
+
+function statistics(L) {
+  const s = L.phonology.statistics;
+  if (!s) return [];
+  const word = (id) => {
+    const l = L.lexicon.lexemes.find((x) => x.id === id);
+    const c = l.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ");
+    return el("span", {}, `/${l.form}/ `, el("em", {}, c));
+  };
+  const counts = s.phonemes.slice().sort((a, b) => b.count - a.count);
+  return [
+    el("h3", {}, "Frequency"),
+    table(["phoneme", "count", "share", "word-initial", "word-final"], counts.map((c) =>
+      [ipa(c.phoneme), String(c.count), `${(100 * c.count / Math.max(1, s.total)).toFixed(1)} %`, String(c.initial), String(c.last)])),
+    el("h3", {}, "Minimal pairs"),
+    table(["contrast", "sounds", "", "", ""], s.pairs.map((p) =>
+      [label(p.contrast), (p.sounds || p.tones || []).join(" : "), word(p.words[0]), p.exact ? "" : "≈", word(p.words[1])])),
+  ];
 }
 
 function parentOf(node) {

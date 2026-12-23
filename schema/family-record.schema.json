@@ -575,6 +575,53 @@
         "swadesh"
       ]
     },
+    "Contrast": {
+      "description": "The kind of difference that a pair of sounds shows.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "voicing",
+            "aspiration",
+            "consonant_length",
+            "vowel_length",
+            "nasality",
+            "tone",
+            "stress"
+          ]
+        },
+        {
+          "description": "Ejective or implosive against plain.",
+          "type": "string",
+          "const": "glottalization"
+        },
+        {
+          "description": "Labialized or palatalized against plain.",
+          "type": "string",
+          "const": "secondary_articulation"
+        },
+        {
+          "description": "Neighbouring places of articulation, all else being equal.",
+          "type": "string",
+          "const": "place"
+        },
+        {
+          "description": "Two liquids, such as /l/ and /r/.",
+          "type": "string",
+          "const": "liquids"
+        },
+        {
+          "description": "Neighbouring heights, all else being equal.",
+          "type": "string",
+          "const": "vowel_height"
+        },
+        {
+          "description": "Front against back, rounded against unrounded, at one height.",
+          "type": "string",
+          "const": "vowel_backness"
+        }
+      ]
+    },
     "Convention": {
       "description": "How a feature is written.",
       "oneOf": [
@@ -1909,6 +1956,56 @@
         "path"
       ]
     },
+    "MinimalPair": {
+      "description": "Two words that show a contrast.",
+      "type": "object",
+      "properties": {
+        "contrast": {
+          "$ref": "#/$defs/Contrast"
+        },
+        "exact": {
+          "description": "Whether the words differ in nothing else. In a near-minimal pair the\ntwo sounds have the same neighbours, and the two tones are on the\nsame syllable, but the words differ elsewhere too.",
+          "type": "boolean"
+        },
+        "sounds": {
+          "description": "The two sounds, unless the contrast is of tone or stress.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Segment"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "tones": {
+          "description": "The two tones, for a contrast of tone.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Tone"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LexemeId"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "required": [
+        "contrast",
+        "words",
+        "exact"
+      ]
+    },
     "Morph": {
       "description": "A string of segments in IPA with no syllable marks; empty for a zero morph.",
       "type": "string"
@@ -2220,6 +2317,38 @@
         "society"
       ]
     },
+    "PhonemeCount": {
+      "description": "How often a phoneme occurs in the citation forms of the lexicon.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "initial": {
+          "description": "How many words begin with it.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "last": {
+          "description": "How many words end in it.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phoneme": {
+          "$ref": "#/$defs/Segment"
+        }
+      },
+      "required": [
+        "phoneme",
+        "count",
+        "initial",
+        "last"
+      ]
+    },
     "Phonology": {
       "description": "A language's sound system.",
       "type": "object",
@@ -2239,6 +2368,10 @@
         },
         "prosody": {
           "$ref": "#/$defs/Prosody"
+        },
+        "statistics": {
+          "description": "How often each phoneme occurs, and minimal pairs.",
+          "$ref": "#/$defs/Statistics"
         },
         "vowel_allophones": {
           "description": "Allophones that move a vowel on the chart, by rule.",
@@ -2260,7 +2393,8 @@
         "phonotactics",
         "prosody",
         "allophony",
-        "vowel_space"
+        "vowel_space",
+        "statistics"
       ]
     },
     "Phonotactics": {
@@ -3364,6 +3498,37 @@
             "status"
           ]
         }
+      ]
+    },
+    "Statistics": {
+      "description": "What the lexicon shows of the phonemes.",
+      "type": "object",
+      "properties": {
+        "pairs": {
+          "description": "For each two neighbouring phonemes or tones, and for stress where it\nis not predictable, the pair of words that shows the contrast best,\nif any does.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MinimalPair"
+          }
+        },
+        "phonemes": {
+          "description": "Every phoneme of the inventory, in its order. One that occurs only in\naffixes counts 0.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PhonemeCount"
+          }
+        },
+        "total": {
+          "description": "How many phonemes the citation forms hold in all.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "total",
+        "phonemes",
+        "pairs"
       ]
     },
     "StressRule": {

@@ -2,9 +2,130 @@
 
 use conlang_engine::phonology::catalogue::StressRule;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
-use conlang_engine::record::Language;
+use conlang_engine::phonology::statistics::{Contrast, PhonemeCount};
+use conlang_engine::record::{FamilyRecord, Language};
+use serde::Serialize;
 
-use crate::shared::{Row, Table};
+use crate::shared::{Row, Table, gloss_of};
+
+/// How many minimal pairs are shown for one kind of contrast.
+const PAIRS_PER_CONTRAST: usize = 2;
+/// How many of the commonest consonants and vowels are named.
+const COMMONEST: usize = 5;
+
+/// A phoneme and its share of all phonemes in the lexicon.
+#[derive(Debug, Serialize)]
+pub struct Share {
+    pub ipa: String,
+    pub count: u32,
+    /// In percent, to one decimal.
+    pub percent: String,
+}
+
+/// Two words that show a contrast.
+#[derive(Debug, Serialize)]
+pub struct PairView {
+    pub contrast: String,
+    /// The two sounds or tones; empty for stress.
+    pub sounds: Vec<String>,
+    pub words: [String; 2],
+    pub glosses: [String; 2],
+    pub exact: bool,
+}
+
+/// What the lexicon shows of the phonemes.
+#[derive(Debug, Serialize)]
+pub struct StatisticsView {
+    pub total: u32,
+    /// Every phoneme that occurs in the lexicon, commonest first.
+    pub shares: Vec<Share>,
+    pub consonants: Vec<Share>,
+    pub vowels: Vec<Share>,
+    /// Consonants that begin no word of the lexicon, and those that end
+    /// none, where any consonant ends a word.
+    pub never_initial: Vec<String>,
+    pub never_final: Vec<String>,
+    /// The only consonants that end a word, where they are few.
+    pub only_final: Vec<String>,
+    pub pairs: Vec<PairView>,
+    pub near_pairs: bool,
+}
+
+pub fn statistics(record: &FamilyRecord, lang: &Language) -> StatisticsView {
+    let s = &lang.phonology.statistics;
+    let mut order: Vec<&PhonemeCount> = s.phonemes.iter().filter(|c| c.count > 0).collect();
+    order.sort_by_key(|c| std::cmp::Reverse(c.count));
+    let share = |c: &&PhonemeCount| {
+        let tenths =
+            (u64::from(c.count) * 1000 + u64::from(s.total / 2)) / u64::from(s.total.max(1));
+        Share {
+            ipa: c.phoneme.to_string(),
+            count: c.count,
+            percent: format!("{}.{}", tenths / 10, tenths % 10),
+        }
+    };
+    let commonest = |vowels: bool| {
+        let of_kind = order.iter().filter(|c| c.phoneme.is_vowel() == vowels);
+        of_kind.take(COMMONEST).map(share).collect()
+    };
+    let consonants = || {
+        s.phonemes
+            .iter()
+            .filter(|c| c.count > 0 && !c.phoneme.is_vowel())
+    };
+    let names = |test: &dyn Fn(&PhonemeCount) -> bool| -> Vec<String> {
+        consonants()
+            .filter(|c| test(c))
+            .map(|c| c.phoneme.to_string())
+            .collect()
+    };
+    let last = names(&|c| c.last > 0);
+    let never_final = names(&|c| c.last == 0);
+    // The shorter list says it.
+    let few = !last.is_empty() && last.len() < never_final.len();
+    let mut shown: Vec<Contrast> = Vec::new();
+    let mut pairs = Vec::new();
+    // Exact pairs come first within each contrast.
+    let mut by_contrast: Vec<_> = s.pairs.iter().collect();
+    by_contrast.sort_by_key(|p| (p.contrast, !p.exact));
+    for p in by_contrast {
+        let already = shown.iter().filter(|c| **c == p.contrast).count();
+        if already == PAIRS_PER_CONTRAST {
+            continue;
+        }
+        shown.push(p.contrast);
+        let sounds = match (p.sounds, p.tones) {
+            (Some(s), _) => s.iter().map(ToString::to_string).collect(),
+            (_, Some(t)) => t.iter().map(|t| t.chao().to_owned()).collect(),
+            _ => Vec::new(),
+        };
+        pairs.push(PairView {
+            contrast: p.contrast.label().to_owned(),
+            sounds,
+            words: p.words.map(|id| {
+                let word = lang.lexicon.get(id);
+                word.map(|l| l.form.to_string()).unwrap_or_default()
+            }),
+            glosses: p.words.map(|id| gloss_of(record, lang, id)),
+            exact: p.exact,
+        });
+    }
+    StatisticsView {
+        total: s.total,
+        shares: order.iter().map(share).collect(),
+        consonants: commonest(false),
+        vowels: commonest(true),
+        never_initial: names(&|c| c.initial == 0),
+        never_final: if few || last.is_empty() {
+            Vec::new()
+        } else {
+            never_final
+        },
+        only_final: if few { last } else { Vec::new() },
+        near_pairs: pairs.iter().any(|p| !p.exact),
+        pairs,
+    }
+}
 
 fn place_order(p: Place) -> usize {
     Place::ALL.iter().position(|x| *x == p).unwrap_or(0)

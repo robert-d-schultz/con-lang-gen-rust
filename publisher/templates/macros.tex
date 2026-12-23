@@ -82,7 +82,10 @@
 ((* macro deriv(d) *))((( steps(d) ))) `((( d.gloss )))'((* endmacro *))
 
 ((= Phonemes between slashes, as "/a/, /b/ and /c/". =))
-((* macro phonemes(list) *))((* for x in list *))\ipa{/((( x )))/}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+((* macro phonemes(list, word="and") *))((* for x in list *))\ipa{/((( x )))/}((* if loop.revindex == 2 *)) ((( word ))) ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+
+((= Phonemes with their shares, as "/a/ (12.1 %) and /i/ (8.0 %)". =))
+((* macro shares(list) *))((* for x in list *))\ipa{/((( x.ipa )))/} ({}((( x.percent )))\,\%)((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 
 ((= Sounds in brackets, as "[a], [b] and [c]". =))
 ((* macro phones(list) *))((* for x in list *))\ipa{[((( x )))]}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))

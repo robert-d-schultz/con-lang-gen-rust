@@ -1,10 +1,43 @@
 //! Typological survey over many seeds: prints how often each parameter
-//! value comes out, to compare against the weights in `data/`.
+//! value comes out, in the proto-languages and in the living languages, to
+//! compare against the weights in `data/`.
 //! `cargo run -p conlang-engine --example survey -- 300`
 
 use std::collections::BTreeMap;
 
+use conlang_engine::record::Language;
 use conlang_engine::{Catalogue, Seed, generate};
+
+/// Parameter, then value, then how many languages have it.
+type Tally = BTreeMap<String, BTreeMap<String, u64>>;
+
+fn measure(l: &Language, tally: &mut Tally) {
+    let mut add =
+        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let p = &l.phonology;
+    add("stress", format!("{:?}", p.prosody.stress));
+    add("tone", format!("{:?}", p.prosody.tone_system));
+    add("syllables", format!("{:?}", p.phonotactics.complexity));
+    add(
+        "consonants",
+        format!("{:02}", p.inventory.consonants.len() / 3 * 3),
+    );
+    add("vowels", format!("{:02}", p.inventory.vowels.len()));
+    add("order", format!("{:?}", l.grammar.syntax.order()));
+    add("morph type", format!("{:?}", l.grammar.morphology.kind));
+    add("allophony rules", format!("{:02}", p.allophony.len()));
+    add("colour stage", l.lexicon.colour_stage.clone());
+    add("lexemes", format!("{:03}", l.lexicon.lexemes.len() / 5 * 5));
+    let syllables: usize = l.lexicon.lexemes.iter().map(|x| x.form.len()).sum();
+    let mean = syllables * 10 / l.lexicon.lexemes.len().max(1);
+    add("mean syllables x10", format!("{mean}"));
+    let pairs = &p.statistics.pairs;
+    let exact = pairs.iter().filter(|x| x.exact).count();
+    add(
+        "exact minimal pairs %",
+        format!("{:03}", exact * 100 / pairs.len().max(1) / 10 * 10),
+    );
+}
 
 fn main() {
     let n: u64 = std::env::args()
@@ -12,42 +45,25 @@ fn main() {
         .and_then(|s| s.parse().ok())
         .unwrap_or(200);
     let cat = Catalogue::load_default().expect("data loads");
-    let mut tally: BTreeMap<String, BTreeMap<String, u64>> = BTreeMap::new();
-    let mut add =
-        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let (mut proto, mut living) = (Tally::new(), Tally::new());
     for seed in 0..n {
         let r = generate(Seed(seed), &cat);
-        let l = &r.root.language;
-        let p = &l.phonology;
-        add("stress", format!("{:?}", p.prosody.stress));
-        add("tone", format!("{:?}", p.prosody.tone_system));
-        add("syllables", format!("{:?}", p.phonotactics.complexity));
-        add(
-            "consonants",
-            format!("{:02}", p.inventory.consonants.len() / 3 * 3),
-        );
-        add("vowels", format!("{:02}", p.inventory.vowels.len()));
-        add("order", format!("{:?}", l.grammar.syntax.order()));
-        add("morph type", format!("{:?}", l.grammar.morphology.kind));
-        add("allophony rules", format!("{}", p.allophony.len()));
-        add("colour stage", l.lexicon.colour_stage.clone());
-        add("lexemes", format!("{}", l.lexicon.lexemes.len() / 5 * 5));
-        let mean_syl = l
-            .lexicon
-            .lexemes
-            .iter()
-            .map(|x| x.form.len())
-            .sum::<usize>()
-            * 10
-            / l.lexicon.lexemes.len();
-        add("mean syllables x10", format!("{mean_syl}"));
+        measure(&r.root.language, &mut proto);
+        for node in r.root.nodes() {
+            if node.children.is_empty() && node.id != r.root.id {
+                measure(&node.language, &mut living);
+            }
+        }
     }
-    for (k, m) in tally {
-        let total: u64 = m.values().sum();
-        let parts: Vec<String> = m
-            .iter()
-            .map(|(v, c)| format!("{v}: {}%", c * 100 / total))
-            .collect();
-        println!("{k:18} {}", parts.join(", "));
+    for (title, tally) in [("proto-languages", proto), ("leaf languages", living)] {
+        println!("== {title}");
+        for (k, m) in tally {
+            let total: u64 = m.values().sum();
+            let parts: Vec<String> = m
+                .iter()
+                .map(|(v, c)| format!("{v}: {}%", c * 100 / total))
+                .collect();
+            println!("{k:22} {}", parts.join(", "));
+        }
     }
 }

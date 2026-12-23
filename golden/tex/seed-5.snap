@@ -329,6 +329,47 @@ gloss & phonemic & phonetic \\
 \caption{Allophony in Proto-Yu}\label{tab:proto-allo}
 \end{table}
 
+\subsection{Frequency and contrast}
+The words listed in Section~\ref{sec:proto-lexicon} hold 1124 phonemes. The commonest consonants among them are \ipa{/n/} ({}5.3\,\%), \ipa{/t/} ({}5.0\,\%), \ipa{/s/} ({}4.9\,\%), \ipa{/d/} ({}4.1\,\%) and \ipa{/l/} ({}3.9\,\%), and the commonest vowels \ipa{/a/} ({}12.7\,\%), \ipa{/i/} ({}9.0\,\%), \ipa{/u/} ({}7.8\,\%), \ipa{/aː/} ({}3.7\,\%) and \ipa{/uː/} ({}2.8\,\%).
+No word ends in \ipa{/ɓ/}, \ipa{/ɗ/} or \ipa{/ʔ/}.
+Table~\ref{tab:proto-freq} counts every phoneme.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={*{4}{lrr}}, colsep=4pt, column{4,7,10}={leftsep=14pt}, hline{1,Z}={0.08em}}
+\ipa{a} & 143 & 12.7\,\% & \ipa{i} & 101 & 9.0\,\% & \ipa{u} & 88 & 7.8\,\% & \ipa{n} & 60 & 5.3\,\% \\
+\ipa{t} & 56 & 5.0\,\% & \ipa{s} & 55 & 4.9\,\% & \ipa{d} & 46 & 4.1\,\% & \ipa{l} & 44 & 3.9\,\% \\
+\ipa{ŋ} & 42 & 3.7\,\% & \ipa{aː} & 42 & 3.7\,\% & \ipa{m} & 38 & 3.4\,\% & \ipa{r} & 37 & 3.3\,\% \\
+\ipa{ʃ} & 37 & 3.3\,\% & \ipa{p} & 36 & 3.2\,\% & \ipa{k} & 36 & 3.2\,\% & \ipa{x} & 36 & 3.2\,\% \\
+\ipa{uː} & 32 & 2.8\,\% & \ipa{f} & 31 & 2.8\,\% & \ipa{j} & 31 & 2.8\,\% & \ipa{ɸ} & 25 & 2.2\,\% \\
+\ipa{iː} & 25 & 2.2\,\% & \ipa{b} & 22 & 2.0\,\% & \ipa{ɡ} & 22 & 2.0\,\% & \ipa{w} & 13 & 1.2\,\% \\
+\ipa{ʔ} & 13 & 1.2\,\% & \ipa{ɗ} & 8 & 0.7\,\% & \ipa{ɓ} & 5 & 0.4\,\% \\
+\end{tblr}
+\caption{How often each phoneme of Proto-Yu occurs in the lexicon}\label{tab:proto-freq}
+\end{table}
+
+Table~\ref{tab:proto-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+voicing & \ipa{p} : \ipa{b} & \ipa{/ˈpi/} `forest' &  & \ipa{/ˈbi/} `live' \\
+voicing & \ipa{t} : \ipa{d} & \ipa{/ˈtu/} `snow' &  & \ipa{/ˈdu/} `heart' \\
+glottalization & \ipa{b} : \ipa{ɓ} & \ipa{/ˈba/} `what' & ≈ & \ipa{/ˈɓam/} `three' \\
+glottalization & \ipa{d} : \ipa{ɗ} & \ipa{/ˈdan/} `eye' & ≈ & \ipa{/ˈɗax/} `short' \\
+place & \ipa{p} : \ipa{t} & \ipa{/ˈpu/} `ash' &  & \ipa{/ˈtu/} `snow' \\
+place & \ipa{b} : \ipa{d} & \ipa{/ˈbu/} `head' &  & \ipa{/ˈdu/} `heart' \\
+liquids & \ipa{r} : \ipa{l} & \ipa{/ˈruɸ/} `wide' & ≈ & \ipa{/ˈlu/} `louse' \\
+vowel backness or rounding & \ipa{i} : \ipa{u} & \ipa{/ˈki/} `not' &  & \ipa{/ˈku/} `here' \\
+vowel length & \ipa{i} : \ipa{iː} & \ipa{/ˈsi/} `leaf' &  & \ipa{/ˈsiː/} `fly' \\
+vowel length & \ipa{u} : \ipa{uː} & \ipa{/ˈku/} `here' &  & \ipa{/ˈkuː/} `leg' \\
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in Proto-Yu}\label{tab:proto-pairs}
+\end{table}
+
 \section{Phonotactics}\label{sec:proto-phonotactics}
 The maximal syllable is \ipa{C(C)(C)V(C)(C)}, which makes Proto-Yu's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 Every syllable begins with a consonant.
@@ -2095,6 +2136,35 @@ gloss & phonemic & phonetic \\
 \caption{Allophony in Proto-Smil}\label{tab:a-allo}
 \end{table}
 
+\subsection{Frequency and contrast}
+The words listed in Section~\ref{sec:a-lexicon} hold 1114 phonemes. The commonest consonants among them are \ipa{/n/} ({}5.0\,\%), \ipa{/t/} ({}4.2\,\%), \ipa{/r/} ({}4.0\,\%), \ipa{/l/} ({}3.9\,\%) and \ipa{/s/} ({}3.7\,\%), and the commonest vowels \ipa{/ə/} ({}10.4\,\%), \ipa{/a/} ({}8.5\,\%), \ipa{/u/} ({}5.8\,\%), \ipa{/i/} ({}5.7\,\%) and \ipa{/aː/} ({}3.6\,\%).
+No word of that list begins with \ipa{/β/}, \ipa{/v/}, \ipa{/ð/}, \ipa{/z/}, \ipa{/ʒ/}, \ipa{/ɣ/} or \ipa{/ɣʲ/}.
+The only consonants that end a word are \ipa{/ɸ/}, \ipa{/f/}, \ipa{/d/}, \ipa{/s/}, \ipa{/r/}, \ipa{/l/}, \ipa{/ʃ/}, \ipa{/j/}, \ipa{/x/} and \ipa{/w/}.
+
+Table~\ref{tab:a-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+voicing & \ipa{p} : \ipa{b} & \ipa{/ˈpã/} `laugh' &  & \ipa{/ˈbã/} `three' \\
+voicing & \ipa{kʲ} : \ipa{ɡʲ} & \ipa{/ˈkʲi/} `not' &  & \ipa{/ˈɡʲi/} `blood' \\
+secondary articulation & \ipa{ɣ} : \ipa{ɣʲ} & \ipa{/ˈda.ɣə/} `star' & ≈ & \ipa{/ˈta.ɣʲəx/} `swell' \\
+place & \ipa{p} : \ipa{t} & \ipa{/ˈŋa.pə/} `fight' &  & \ipa{/ˈŋa.tə/} `wind' \\
+place & \ipa{b} : \ipa{d} & \ipa{/ˈbã/} `three' &  & \ipa{/ˈdã/} `eye' \\
+liquids & \ipa{r} : \ipa{l} & \ipa{/ˈra/} `stab' &  & \ipa{/ˈla/} `road, path' \\
+vowel height & \ipa{ə} : \ipa{a} & \ipa{/ˈla.prə/} `some' & ≈ & \ipa{/ˈspra/} `be' \\
+vowel backness or rounding & \ipa{i} : \ipa{u} & \ipa{/ˈʃi/} `leaf' &  & \ipa{/ˈʃu/} `he, she, it' \\
+vowel length & \ipa{i} : \ipa{iː} & \ipa{/ˈʃi/} `leaf' &  & \ipa{/ˈʃiː/} `five' \\
+vowel length & \ipa{u} : \ipa{uː} & \ipa{/ˈku/} `here' &  & \ipa{/ˈkuː/} `leg' \\
+nasality & \ipa{i} : \ipa{ĩ} & \ipa{/ˈbi/} `live' &  & \ipa{/ˈbĩ/} `take' \\
+nasality & \ipa{a} : \ipa{ã} & \ipa{/ˈba/} `what' &  & \ipa{/ˈbã/} `three' \\
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in Proto-Smil}\label{tab:a-pairs}
+\end{table}
+
 \section{Phonotactics}\label{sec:a-phonotactics}
 The maximal syllable is \ipa{C(C)(C)V(C)(C)}, which makes Proto-Smil's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 Every syllable begins with a consonant.
@@ -3247,6 +3317,31 @@ gloss & phonemic & phonetic \\
 `earth, soil' & \ipa{/ˈsa/} & \ipa{[ˈha]} \\
 \end{tblr}
 \caption{Allophony in Miŋʼa}\label{tab:aa-allo}
+\end{table}
+
+\subsection{Frequency and contrast}
+The words listed in Section~\ref{sec:aa-lexicon} hold 1043 phonemes. The commonest consonants among them are \ipa{/x/} ({}5.5\,\%), \ipa{/n/} ({}4.5\,\%), \ipa{/s/} ({}4.3\,\%), \ipa{/l/} ({}4.0\,\%) and \ipa{/ʃ/} ({}3.9\,\%), and the commonest vowels \ipa{/a/} ({}13.1\,\%), \ipa{/i/} ({}10.5\,\%), \ipa{/u/} ({}10.0\,\%) and \ipa{/ə/} ({}7.5\,\%).
+The only consonants that end a word are \ipa{/ɸ/}, \ipa{/m/}, \ipa{/f/}, \ipa{/θ/}, \ipa{/s/}, \ipa{/n/}, \ipa{/r/}, \ipa{/l/}, \ipa{/ʃ/}, \ipa{/j/}, \ipa{/x/} and \ipa{/ŋ/}.
+
+Table~\ref{tab:aa-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+voicing & \ipa{f} : \ipa{v} & \ipa{/ˈfu/} `here' &  & \ipa{/ˈvu/} `grain' \\
+voicing & \ipa{t͡s} : \ipa{d͡z} & \ipa{/ˈt͡si/} `many' &  & \ipa{/ˈd͡zi/} `water' \\
+secondary articulation & \ipa{x} : \ipa{xʲ} & \ipa{/ˈxi/} `drink' &  & \ipa{/ˈxʲi/} `this' \\
+secondary articulation & \ipa{k} : \ipa{kʲ} & \ipa{/ˈka/} `in' & ≈ & \ipa{/ˈkʲam/} `bite' \\
+place & \ipa{p} : \ipa{t} & \ipa{/ˈpa/} `what' &  & \ipa{/ˈta/} `eye' \\
+place & \ipa{ɸ} : \ipa{f} & \ipa{/ˈɸu/} `knee' &  & \ipa{/ˈfu/} `here' \\
+liquids & \ipa{r} : \ipa{l} & \ipa{/ˈxru/} `four' & ≈ & \ipa{/ˈxlu.uʃ/} `freeze' \\
+vowel height & \ipa{ə} : \ipa{a} & \ipa{/ˈwa.tə/} `eat' & ≈ & \ipa{/ˈpa.ta/} `bread' \\
+vowel backness or rounding & \ipa{i} : \ipa{u} & \ipa{/ˈʃi/} `five' &  & \ipa{/ˈʃu/} `he, she, it' \\
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in Miŋʼa}\label{tab:aa-pairs}
 \end{table}
 
 \section{Phonotactics}\label{sec:aa-phonotactics}
@@ -4507,6 +4602,33 @@ Stress is lexical: its position must be learnt for each word, and it is marked i
 \subsection{Allophony}
 No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
 
+\subsection{Frequency and contrast}
+The words listed in Section~\ref{sec:ab-lexicon} hold 1032 phonemes. The commonest consonants among them are \ipa{/n/} ({}5.4\,\%), \ipa{/t/} ({}5.1\,\%), \ipa{/ʃ/} ({}4.7\,\%), \ipa{/l/} ({}4.5\,\%) and \ipa{/d/} ({}4.1\,\%), and the commonest vowels \ipa{/a/} ({}11.0\,\%), \ipa{/i/} ({}9.6\,\%), \ipa{/u/} ({}7.5\,\%), \ipa{/ə/} ({}5.5\,\%) and \ipa{/ã/} ({}2.0\,\%).
+No word of that list begins with \ipa{/s/}.
+No word ends in \ipa{/β/}, \ipa{/v/}, \ipa{/ð/}, \ipa{/xʲ/} or \ipa{/ɣ/}.
+
+Table~\ref{tab:ab-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+voicing & \ipa{p} : \ipa{b} & \ipa{/ˈpa/} `far' &  & \ipa{/ˈba/} `what' \\
+voicing & \ipa{t} : \ipa{d} & \ipa{/ˈtid/} `and' &  & \ipa{/ˈdid/} `lie (down)' \\
+secondary articulation & \ipa{k} : \ipa{kʲ} & \ipa{/ˈkik/} `dig' & ≈ & \ipa{/ˈkʲi/} `not' \\
+secondary articulation & \ipa{ɡ} : \ipa{ɡʲ} & \ipa{/ˈduɡ/} `other' & ≈ & \ipa{/ˈjuɡʲ/} `short' \\
+place & \ipa{p} : \ipa{t} & \ipa{/ˈpa/} `far' &  & \ipa{/ˈta/} `thick' \\
+place & \ipa{b} : \ipa{d} & \ipa{/ˈbã/} `three' &  & \ipa{/ˈdã/} `eye' \\
+liquids & \ipa{r} : \ipa{l} & \ipa{/ˈri/} `swim' &  & \ipa{/ˈli/} `honey' \\
+vowel height & \ipa{ə} : \ipa{a} & \ipa{/ˈmə/} `throw' &  & \ipa{/ˈma/} `hair' \\
+nasality & \ipa{i} : \ipa{ĩ} & \ipa{/ˈmi/} `correct, right' &  & \ipa{/ˈmĩ/} `sing' \\
+nasality & \ipa{u} : \ipa{ũ} & \ipa{/ˈlu/} `louse' &  & \ipa{/ˈlũ/} `bow' \\
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in Nąl}\label{tab:ab-pairs}
+\end{table}
+
 \section{Phonotactics}\label{sec:ab-phonotactics}
 The maximal syllable is \ipa{(C)(C)(C)V(C)(C)}, which makes Nąl's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 A syllable may begin with a vowel.
@@ -5689,6 +5811,28 @@ gloss & phonemic & phonetic \\
 \caption{Allophony in Proto-Xjiriyiŋ}\label{tab:b-allo}
 \end{table}
 
+\subsection{Frequency and contrast}
+The words listed in Section~\ref{sec:b-lexicon} hold 1149 phonemes. The commonest consonants among them are \ipa{/x/} ({}5.6\,\%), \ipa{/ɸ/} ({}5.4\,\%), \ipa{/θ/} ({}5.4\,\%), \ipa{/n/} ({}5.0\,\%) and \ipa{/t/} ({}4.1\,\%), and the commonest vowels \ipa{/a/} ({}11.5\,\%), \ipa{/ə/} ({}9.9\,\%), \ipa{/i/} ({}9.7\,\%) and \ipa{/y/} ({}8.3\,\%).
+No word of that list begins with \ipa{/s/}.
+No word ends in \ipa{/p/}, \ipa{/ɓ/}, \ipa{/t/}, \ipa{/ɗ/}, \ipa{/k/}, \ipa{/kʲ/}, \ipa{/xʲ/} or \ipa{/ʔ/}.
+
+Table~\ref{tab:b-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+place & \ipa{p} : \ipa{t} & \ipa{/ˈpy/} `head' &  & \ipa{/ˈty/} `heart' \\
+place & \ipa{f} : \ipa{θ} & \ipa{/ˈfa/} `brother' &  & \ipa{/ˈθa/} `fat (n.)' \\
+liquids & \ipa{r} : \ipa{l} & \ipa{/ˈryx/} `not' &  & \ipa{/ˈlyx/} `float' \\
+vowel height & \ipa{ə} : \ipa{a} & \ipa{/ˈra.ʔə/} `spit' & ≈ & \ipa{/ˈθa.ʔa/} `cut' \\
+vowel backness or rounding & \ipa{i} : \ipa{y} & \ipa{/ˈθi/} `five' &  & \ipa{/ˈθy/} `snow' \\
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in Proto-Xjiriyiŋ}\label{tab:b-pairs}
+\end{table}
+
 \section{Phonotactics}\label{sec:b-phonotactics}
 Syllables have the shape \ipa{(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
@@ -6803,6 +6947,31 @@ gloss & phonemic & phonetic \\
 `husband' & \ipa{/ty.ˈɸip/} & \ipa{[t͡sy.ˈβip]} \\
 \end{tblr}
 \caption{Allophony in Ameph}\label{tab:ba-allo}
+\end{table}
+
+\subsection{Frequency and contrast}
+The words listed in Section~\ref{sec:ba-lexicon} hold 1056 phonemes. The commonest consonants among them are \ipa{/ɸ/} ({}6.1\,\%), \ipa{/n/} ({}6.1\,\%), \ipa{/x/} ({}5.0\,\%), \ipa{/r/} ({}4.8\,\%) and \ipa{/θ/} ({}4.7\,\%), and the commonest vowels \ipa{/a/} ({}12.9\,\%), \ipa{/i/} ({}10.3\,\%), \ipa{/y/} ({}7.9\,\%) and \ipa{/ə/} ({}5.6\,\%).
+No word of that list begins with \ipa{/ɱ/}, \ipa{/n̪/} or \ipa{/ɾ/}.
+No word ends in \ipa{/ɱ/}, \ipa{/n̪/}, \ipa{/k/} or \ipa{/kʲ/}.
+
+Table~\ref{tab:ba-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+secondary articulation & \ipa{k} : \ipa{kʲ} & \ipa{/ˈkaɸ/} `ear' & ≈ & \ipa{/ˈkʲam/} `say' \\
+secondary articulation & \ipa{x} : \ipa{xʲ} & \ipa{/ˈɸix/} `all' & ≈ & \ipa{/ˈnixʲ/} `cloud' \\
+place & \ipa{p} : \ipa{t} & \ipa{/ˈpy/} `head' &  & \ipa{/ˈty/} `heart' \\
+place & \ipa{ɸ} : \ipa{f} & \ipa{/ˈɸi/} `forest' &  & \ipa{/ˈfi/} `good' \\
+liquids & \ipa{r} : \ipa{l} & \ipa{/ˈra/} `river' &  & \ipa{/ˈla/} `I' \\
+liquids & \ipa{r} : \ipa{ɾ} & \ipa{/ˈmir/} `breathe' & ≈ & \ipa{/ˈkiɾ/} `return' \\
+vowel height & \ipa{ə} : \ipa{a} & \ipa{/ˈa.məɸ/} `name' & ≈ & \ipa{/ja.ˈmaɸ/} `throw' \\
+vowel backness or rounding & \ipa{i} : \ipa{y} & \ipa{/ˈʃi/} `where' &  & \ipa{/ˈʃy/} `he, she, it' \\
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in Ameph}\label{tab:ba-pairs}
 \end{table}
 
 \section{Phonotactics}\label{sec:ba-phonotactics}
@@ -7973,6 +8142,28 @@ gloss & phonemic & phonetic \\
 `hold' & \ipa{/θi.ˈɸaː.təŋ/} & \ipa{[θi.ˈɸaː.tɘŋ]} \\
 \end{tblr}
 \caption{Allophony in Tiʼri}\label{tab:bb-allo}
+\end{table}
+
+\subsection{Frequency and contrast}
+The words listed in Section~\ref{sec:bb-lexicon} hold 1095 phonemes. The commonest consonants among them are \ipa{/x/} ({}5.4\,\%), \ipa{/θ/} ({}5.3\,\%), \ipa{/n/} ({}5.3\,\%), \ipa{/t/} ({}4.7\,\%) and \ipa{/ŋ/} ({}4.7\,\%), and the commonest vowels \ipa{/i/} ({}14.9\,\%), \ipa{/a/} ({}9.6\,\%), \ipa{/ə/} ({}6.8\,\%), \ipa{/iː/} ({}3.4\,\%) and \ipa{/aː/} ({}2.6\,\%).
+No word ends in \ipa{/ɓ/} or \ipa{/t͡ʃ/}.
+
+Table~\ref{tab:bb-pairs} shows the main contrasts with a minimal pair each.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+place & \ipa{p} : \ipa{t} & \ipa{/ˈpi/} `head' &  & \ipa{/ˈti/} `heart' \\
+place & \ipa{ɸ} : \ipa{f} & \ipa{/ˈɸaːx/} `father' &  & \ipa{/ˈfaːx/} `bark' \\
+liquids & \ipa{r} : \ipa{l} & \ipa{/ˈra/} `squeeze' &  & \ipa{/ˈla/} `I' \\
+vowel height & \ipa{ə} : \ipa{a} & \ipa{/ˈpə/} `hit' &  & \ipa{/ˈpa/} `what' \\
+vowel length & \ipa{i} : \ipa{iː} & \ipa{/ˈmir/} `come' &  & \ipa{/ˈmiːr/} `breathe' \\
+vowel length & \ipa{a} : \ipa{aː} & \ipa{/ˈlaŋ/} `if' &  & \ipa{/ˈlaːŋ/} `right (side)' \\
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in Tiʼri}\label{tab:bb-pairs}
 \end{table}
 
 \section{Phonotactics}\label{sec:bb-phonotactics}
@@ -9156,6 +9347,31 @@ gloss & phonemic & phonetic \\
 `near' & \ipa{/ŋə.ˈnỹ/} & \ipa{[ŋɘ.ˈnỹ]} \\
 \end{tblr}
 \caption{Allophony in Kfanil}\label{tab:bc-allo}
+\end{table}
+
+\subsection{Frequency and contrast}
+The words listed in Section~\ref{sec:bc-lexicon} hold 1059 phonemes. The commonest consonants among them are \ipa{/x/} ({}5.8\,\%), \ipa{/θ/} ({}5.6\,\%), \ipa{/r/} ({}5.1\,\%), \ipa{/l/} ({}5.0\,\%) and \ipa{/ɸ/} ({}4.6\,\%), and the commonest vowels \ipa{/a/} ({}13.2\,\%), \ipa{/i/} ({}10.7\,\%), \ipa{/y/} ({}6.3\,\%), \ipa{/ə/} ({}5.6\,\%) and \ipa{/ĩ/} ({}1.0\,\%).
+No word ends in \ipa{/b/}, \ipa{/m/}, \ipa{/d/}, \ipa{/t͡s/}, \ipa{/n/}, \ipa{/k/}, \ipa{/ŋ/} or \ipa{/ʔ/}.
+
+Table~\ref{tab:bc-pairs} shows the main contrasts with a minimal pair each.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+voicing & \ipa{p} : \ipa{b} & \ipa{/ˈpy/} `in' &  & \ipa{/ˈby/} `what' \\
+voicing & \ipa{t} : \ipa{d} & \ipa{/ˈtax/} `star' &  & \ipa{/ˈdax/} `short' \\
+place & \ipa{p} : \ipa{t} & \ipa{/ˈpa/} `skin' &  & \ipa{/ˈta/} `speak' \\
+place & \ipa{m} : \ipa{n} & \ipa{/ˈmi/} `when' &  & \ipa{/ˈni/} `wing' \\
+liquids & \ipa{r} : \ipa{l} & \ipa{/ˈra/} `spit' &  & \ipa{/ˈla/} `I' \\
+vowel height & \ipa{ə} : \ipa{a} & \ipa{/ˈə/} `bite' &  & \ipa{/ˈa/} `stand' \\
+vowel backness or rounding & \ipa{i} : \ipa{y} & \ipa{/ˈxi/} `this' &  & \ipa{/ˈxy/} `leg' \\
+nasality & \ipa{i} : \ipa{ĩ} & \ipa{/ˈt͡si/} `day' &  & \ipa{/ˈt͡sĩ/} `who' \\
+nasality & \ipa{y} : \ipa{ỹ} & \ipa{/ˈθy/} `snow' &  & \ipa{/ˈθỹ/} `foot' \\
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in Kfanil}\label{tab:bc-pairs}
 \end{table}
 
 \section{Phonotactics}\label{sec:bc-phonotactics}

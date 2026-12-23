@@ -11,6 +11,7 @@ use serde::Serialize;
 
 use crate::grammar_view::{self, VariationView};
 use crate::paradigm_view::{self, ParadigmView};
+use crate::phonology_view::StatisticsView;
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
     Row, Status, Table, affix_form, category_labels, complexity_label, glosses, host_name,
@@ -97,6 +98,7 @@ pub struct LanguageView {
     pub stress: String,
     pub allophony: Vec<RuleView>,
     pub allophony_examples: Vec<Example>,
+    pub statistics: StatisticsView,
     pub morph_type: String,
     pub suffixing: bool,
     pub categories: Vec<CategoryView>,
@@ -333,6 +335,7 @@ pub fn build(
             })
             .collect(),
         allophony_examples,
+        statistics: phonology_view::statistics(record, lang),
         morph_type: format!("{:?}", morph.kind).to_lowercase(),
         suffixing: morph.suffixing,
         categories,

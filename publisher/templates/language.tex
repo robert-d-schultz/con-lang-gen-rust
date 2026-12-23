@@ -1,7 +1,7 @@
 ((= A synchronic sketch of one language. Expects `l` (a language view), `lname`
    (its name as printed) and `key` (a prefix for variant() keys and labels);
    below the root (`l.root` false) also `pname`, its parent's name. =))
-((* from "macros.tex" import chart, grams, ipalist, vowelspace, shiftcharts, native *))
+((* from "macros.tex" import chart, grams, ipalist, phonemes, shares, vowelspace, shiftcharts, native *))
 \section{Phonology}\label{sec:((( key )))-phonology}
 
 ((* if l.reconstructed *))
@@ -112,6 +112,47 @@ No allophonic processes are reconstructed: phonemes are realized close to the va
 ((* else *))
 No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
 ((* endif *))
+((* endif *))
+
+\subsection{Frequency and contrast}
+((* set s = l.statistics *))
+The words listed in Section~\ref{sec:((( key )))-lexicon} hold ((( s.total ))) phonemes. The commonest consonants among them are ((( shares(s.consonants) ))), and the commonest vowels ((( shares(s.vowels) ))).
+((* if s.never_initial *))
+No word of that list begins with ((( phonemes(s.never_initial, "or") ))).
+((* endif *))
+((* if s.only_final *))
+The only consonants that end a word are ((( phonemes(s.only_final) ))).
+((* elif s.never_final *))
+No word ends in ((( phonemes(s.never_final, "or") ))).
+((* endif *))
+((* if l.root *))
+Table~\ref{tab:((( key )))-freq} counts every phoneme.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={*{4}{lrr}}, colsep=4pt, column{4,7,10}={leftsep=14pt}, hline{1,Z}={0.08em}}
+((* for x in s.shares *))\ipa{((( x.ipa )))} & ((( x.count ))) & ((( x.percent )))\,\%((* if loop.last or loop.index is divisibleby 4 *)) \\
+((* else *)) & ((* endif *))((* endfor *))
+\end{tblr}
+\caption{How often each phoneme of ((( lname ))) occurs in the lexicon}\label{tab:((( key )))-freq}
+\end{table}
+((* endif *))
+((* if s.pairs *))
+
+Table~\ref{tab:((( key )))-pairs} shows the main contrasts with a minimal pair each((* if s.near_pairs *)), or, marked ≈, a near-minimal pair where the lexicon has none better((* endif *)).
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+contrast & sounds & & & \\
+((* for p in s.pairs *))
+((( p.contrast ))) & ((* for x in p.sounds *))\ipa{((( x )))}((* if not loop.last *)) : ((* endif *))((* endfor *)) & \ipa{/((( p.words[0] )))/} `((( p.glosses[0] )))' & ((* if not p.exact *))≈((* endif *)) & \ipa{/((( p.words[1] )))/} `((( p.glosses[1] )))' \\
+((* endfor *))
+\end{tblr}
+\end{adjustbox}
+\caption{Minimal pairs in ((( lname )))}\label{tab:((( key )))-pairs}
+\end{table}
 ((* endif *))
 
 \section{Phonotactics}\label{sec:((( key )))-phonotactics}

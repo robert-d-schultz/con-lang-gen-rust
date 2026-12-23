@@ -10,6 +10,7 @@ pub mod phonotactics;
 pub mod prosody;
 pub mod rule;
 pub mod segment;
+pub mod statistics;
 pub mod vowel_space;
 pub mod word;
 
