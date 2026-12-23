@@ -8,20 +8,50 @@ use std::collections::BTreeSet;
 use super::catalogue::DisputeData;
 use super::{Chronology, LawRef, Objection, SharedLaw, Wear};
 use crate::grammar::Placement;
-use crate::history::History;
 use crate::history::form::{NO_MORPH, apply_law, segments, units_of_segments};
+use crate::history::{History, Interaction, InteractionKind};
+use crate::lexicon::LexemeId;
 use crate::phonology::rule::{Edge, Frame};
 use crate::phonology::word::Morph;
 use crate::record::{Language, LanguageNode};
 
+/// Whether a word's own history shows what an interaction says.
+///
+/// An interaction that says what the later law would have done if it had
+/// come first is about a history that did not happen. Laws between the two
+/// may have changed the word so that the later one never touched it. The
+/// word shows the point only if the later law changed the very form that
+/// the earlier one had left.
+#[must_use]
+pub fn shows(history: &History, x: &Interaction, word: LexemeId) -> bool {
+    let changed = |k: usize| {
+        let law = history.sound_changes.get(k);
+        law.is_some_and(|c| c.affected.iter().any(|a| a.lexeme == word))
+    };
+    let between = || (x.earlier + 1..x.later).any(changed);
+    let (earlier, later) = (changed(x.earlier), changed(x.later));
+    match x.kind {
+        InteractionKind::Feeds => earlier && later,
+        InteractionKind::Bleeds => earlier && !later,
+        InteractionKind::Counterfeeds => !earlier && later && !between(),
+        InteractionKind::Counterbleeds => earlier && later && !between(),
+    }
+}
+
 /// The arguments for the order of a branch's laws.
 ///
-/// An interaction between two laws shows that one came before the other.
-/// What two others show together need not be argued again, so only the
-/// interactions that no chain of shorter ones implies are kept.
+/// An interaction between two laws shows that one came before the other,
+/// if one of its words does ([`shows`]). What two others show together need
+/// not be argued again, so only the interactions that no chain of shorter
+/// ones implies are kept.
 pub(super) fn chronology(branch: &str, history: &History) -> Chronology {
     let n = history.sound_changes.len();
-    let mut order: Vec<usize> = (0..history.interactions.len()).collect();
+    let mut order: Vec<usize> = (0..history.interactions.len())
+        .filter(|&k| {
+            let x = &history.interactions[k];
+            x.lexemes.iter().any(|&w| shows(history, x, w))
+        })
+        .collect();
     order.sort_by_key(|&k| {
         let x = &history.interactions[k];
         (x.later - x.earlier, x.earlier, x.kind)
@@ -282,8 +312,9 @@ pub(super) fn accidents(data: &DisputeData, root: &LanguageNode) -> Vec<Accident
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::history::{Interaction, InteractionKind};
+    use crate::history::Affected;
 
+    /// A history in which every law changes word 0, and the pairs feed.
     fn history(laws: usize, pairs: &[(usize, usize)]) -> History {
         let law = |k: usize| {
             format!(
@@ -298,13 +329,20 @@ mod tests {
             laws.join(",")
         ))
         .expect("a history");
+        for law in &mut h.sound_changes {
+            law.affected.push(Affected {
+                lexeme: LexemeId(0),
+                before: "ta".parse().expect("a word"),
+                after: "da".parse().expect("a word"),
+            });
+        }
         h.interactions = pairs
             .iter()
             .map(|&(earlier, later)| Interaction {
                 earlier,
                 later,
                 kind: InteractionKind::Feeds,
-                lexemes: Vec::new(),
+                lexemes: vec![LexemeId(0)],
             })
             .collect();
         h
@@ -317,6 +355,23 @@ mod tests {
         let got = chronology("a", &h);
         assert_eq!(got.arguments, [1, 2, 3]);
         assert_eq!(got.open, [3], "laws 3 and 4 could change places");
+    }
+
+    #[test]
+    fn an_argument_needs_a_word_that_shows_it() {
+        // Law 3 would have fed law 1, had it come first. Law 2 has changed
+        // the word in between, so the word does not show it.
+        let mut h = history(3, &[(0, 2)]);
+        h.interactions[0].kind = InteractionKind::Counterfeeds;
+        h.sound_changes[0].affected.clear();
+        assert!(!shows(&h, &h.interactions[0], LexemeId(0)));
+        assert!(chronology("a", &h).arguments.is_empty());
+        h.sound_changes[1].affected.clear();
+        assert!(shows(&h, &h.interactions[0], LexemeId(0)));
+        assert_eq!(chronology("a", &h).arguments, [0]);
+        // Nor does it if law 3 never touched the word.
+        h.sound_changes[2].affected.clear();
+        assert!(chronology("a", &h).arguments.is_empty());
     }
 
     #[test]

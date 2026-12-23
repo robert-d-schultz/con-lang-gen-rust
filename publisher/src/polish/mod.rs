@@ -270,13 +270,15 @@ impl<'a> Job<'a> {
     }
 }
 
-/// The proper names of a record: its family, languages and regions.
+/// The proper names of a record: its family, languages, regions and scholars.
 #[must_use]
 pub fn names(record: &FamilyRecord) -> BTreeSet<String> {
     let mut full = BTreeSet::from([record.family_name.clone()]);
     let nodes = record.root.nodes();
     full.extend(nodes.iter().map(|n| n.language.name.clone()));
     full.extend(record.world.regions.iter().filter_map(|r| r.name.clone()));
+    let scholars = record.scholarship.scholars.iter();
+    full.extend(scholars.map(|s| s.surname.clone()));
     // Prose is read word by word, and so are names of more than one.
     full.iter()
         .flat_map(|name| name.split_whitespace())

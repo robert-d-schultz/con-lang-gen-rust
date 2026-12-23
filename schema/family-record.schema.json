@@ -704,7 +704,7 @@
       "type": "object",
       "properties": {
         "arguments": {
-          "description": "The interactions that together show all that can be shown, by place\nin the history's `interactions`. Any other follows from them.",
+          "description": "The interactions that together show all that single words can show,\nby place in the history's `interactions`. Any other that a word shows\nfollows from them.",
           "type": "array",
           "items": {
             "type": "integer",

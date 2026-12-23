@@ -11,6 +11,8 @@
 pub mod catalogue;
 mod evidence;
 
+pub use evidence::shows;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use schemars::JsonSchema;
@@ -172,8 +174,9 @@ pub struct Dispute {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Chronology {
     pub branch: String,
-    /// The interactions that together show all that can be shown, by place
-    /// in the history's `interactions`. Any other follows from them.
+    /// The interactions that together show all that single words can show,
+    /// by place in the history's `interactions`. Any other that a word shows
+    /// follows from them.
     pub arguments: Vec<usize>,
     /// The laws, counted from 1, that no word shows to have come before the
     /// next one.

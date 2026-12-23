@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use conlang_engine::history::SoundChange;
 use conlang_engine::reconstruction;
 use conlang_engine::record::LanguageNode;
-use conlang_engine::scholarship::{LawRef, Objection, ScholarId, Subject, Work};
+use conlang_engine::scholarship::{LawRef, Objection, ScholarId, Subject, Work, shows};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 const SEEDS: u64 = 40;
@@ -191,8 +191,18 @@ fn chronologies(seed: u64, r: &FamilyRecord) {
         let n = h.sound_changes.len();
         let pair = |k: &usize| (h.interactions[*k].earlier, h.interactions[*k].later);
         let argued = closure(n, c.arguments.iter().map(pair));
+        // They come to all that some word shows.
+        let shown = |k: &usize| {
+            let x = &h.interactions[*k];
+            x.lexemes.iter().any(|&w| shows(h, x, w))
+        };
         let all: Vec<usize> = (0..h.interactions.len()).collect();
-        assert_eq!(argued, closure(n, all.iter().map(pair)), "seed {seed}");
+        let by_words = all.iter().filter(|k| shown(k)).map(pair);
+        assert_eq!(argued, closure(n, by_words), "seed {seed}");
+        // Nothing lies between neighbours, so there every interaction counts.
+        for (i, j) in all.iter().map(pair).filter(|(i, j)| i + 1 == *j) {
+            assert!(argued.contains(&(i, j)), "seed {seed}");
+        }
         // No argument could be left out.
         for k in &c.arguments {
             let others = c.arguments.iter().filter(|o| *o != k).map(pair);
