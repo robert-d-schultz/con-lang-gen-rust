@@ -6,7 +6,7 @@ expression: json
   "schema_version": 9,
   "engine_version": "0.1.0",
   "seed": 8,
-  "data_fingerprint": "c653d4b301ec666e",
+  "data_fingerprint": "1e9b38fdca8fd566",
   "family_name": "Kunim",
   "world": {
     "width": 1000,
@@ -21701,10 +21701,6 @@ expression: json
                   {
                     "name": "debuccalization of initial s",
                     "rule": "s > h / # _ V"
-                  },
-                  {
-                    "name": "lengthening of stressed vowels in open syllables",
-                    "rule": "[+syllabic +stress -long] > [+long] / _ [-syllabic -long] V"
                   }
                 ],
                 "vowel_space": [
@@ -24983,8 +24979,7 @@ expression: json
                   "spelling": "ol"
                 },
                 "27": {
-                  "spelling": "abe",
-                  "surface": "ˈaː.bə"
+                  "spelling": "abe"
                 },
                 "34": {
                   "spelling": "mali"
@@ -25029,8 +25024,7 @@ expression: json
                   "spelling": "miopme"
                 },
                 "53": {
-                  "spelling": "nupsame",
-                  "surface": "nu.ˈpsaː.mə"
+                  "spelling": "nupsame"
                 },
                 "54": {
                   "spelling": "mrarne"
@@ -25060,8 +25054,7 @@ expression: json
                   "surface": "ˈhop.nə"
                 },
                 "69": {
-                  "spelling": "mule",
-                  "surface": "ˈmuː.lə"
+                  "spelling": "mule"
                 },
                 "70": {
                   "spelling": "so",
@@ -25069,7 +25062,7 @@ expression: json
                 },
                 "71": {
                   "spelling": "puseh",
-                  "surface": "ˈpuː.zəx"
+                  "surface": "ˈpu.zəx"
                 },
                 "72": {
                   "spelling": "nrȫser",
@@ -25121,8 +25114,7 @@ expression: json
                   "spelling": "nakreh"
                 },
                 "97": {
-                  "spelling": "karlanirk",
-                  "surface": "kar.ˈlaː.nirk"
+                  "spelling": "karlanirk"
                 },
                 "98": {
                   "spelling": "nvudor"
@@ -25139,7 +25131,7 @@ expression: json
                 },
                 "104": {
                   "spelling": "pisev",
-                  "surface": "ˈpiː.zəv"
+                  "surface": "ˈpi.zəv"
                 },
                 "105": {
                   "spelling": "tusa",
@@ -25215,8 +25207,7 @@ expression: json
                   "spelling": "uhre"
                 },
                 "154": {
-                  "spelling": "tapvune",
-                  "surface": "tap.ˈvuː.nə"
+                  "spelling": "tapvune"
                 },
                 "159": {
                   "spelling": "attir"
@@ -25287,7 +25278,7 @@ expression: json
                 },
                 "196": {
                   "spelling": "posalel",
-                  "surface": "po.ˈzaː.ləl"
+                  "surface": "po.ˈza.ləl"
                 },
                 "201": {
                   "spelling": "va"
@@ -25296,8 +25287,7 @@ expression: json
                   "spelling": "puh"
                 },
                 "205": {
-                  "spelling": "timajsolle",
-                  "surface": "ˈtiː.maj.sol.lə"
+                  "spelling": "timajsolle"
                 },
                 "206": {
                   "spelling": "syi"
@@ -25354,8 +25344,7 @@ expression: json
                   "surface": "ˈd͡ʒa"
                 },
                 "252": {
-                  "spelling": "uvunhh",
-                  "surface": "ˈuː.vuŋx"
+                  "spelling": "uvunhh"
                 },
                 "256": {
                   "spelling": "juduphi",
@@ -25374,8 +25363,7 @@ expression: json
                   "spelling": "la"
                 },
                 "262": {
-                  "spelling": "syilel",
-                  "surface": "ˈʃiː.ləl"
+                  "spelling": "syilel"
                 },
                 "263": {
                   "spelling": "tuju"
@@ -25405,8 +25393,7 @@ expression: json
                   "spelling": "valu"
                 },
                 "282": {
-                  "spelling": "tuneh",
-                  "surface": "ˈtuː.nəx"
+                  "spelling": "tuneh"
                 },
                 "284": {
                   "spelling": "slopme"
@@ -25418,26 +25405,23 @@ expression: json
                   "spelling": "poro"
                 },
                 "291": {
-                  "spelling": "pirer",
-                  "surface": "ˈpiː.rər"
+                  "spelling": "pirer"
                 },
                 "296": {
                   "spelling": "lantal"
                 },
                 "297": {
-                  "spelling": "rore",
-                  "surface": "ˈroː.rə"
+                  "spelling": "rore"
                 },
                 "298": {
                   "spelling": "kmat"
                 },
                 "299": {
                   "spelling": "kimen",
-                  "surface": "ˈt͡ʃiː.mən"
+                  "surface": "ˈt͡ʃi.mən"
                 },
                 "300": {
-                  "spelling": "umen",
-                  "surface": "ˈuː.mən"
+                  "spelling": "umen"
                 },
                 "302": {
                   "spelling": "lvi"
@@ -25484,8 +25468,7 @@ expression: json
                   "spelling": "tun"
                 },
                 "324": {
-                  "spelling": "riber",
-                  "surface": "ˈriː.bər"
+                  "spelling": "riber"
                 },
                 "325": {
                   "spelling": "i"
@@ -25504,8 +25487,7 @@ expression: json
                   "spelling": "lamrel"
                 },
                 "597": {
-                  "spelling": "tugusmume",
-                  "surface": "ˈtuː.ɡu.smu.mə"
+                  "spelling": "tugusmume"
                 },
                 "598": {
                   "spelling": "a"
@@ -25516,14 +25498,13 @@ expression: json
                 },
                 "600": {
                   "spelling": "nuduset",
-                  "surface": "ˈnuː.du.zət"
+                  "surface": "ˈnu.du.zət"
                 },
                 "601": {
                   "spelling": "vat"
                 },
                 "602": {
-                  "spelling": "tine",
-                  "surface": "ˈtiː.nə"
+                  "spelling": "tine"
                 },
                 "603": {
                   "spelling": "karu"
@@ -25536,7 +25517,7 @@ expression: json
                 },
                 "606": {
                   "spelling": "rujase",
-                  "surface": "ru.ˈjaː.zə"
+                  "surface": "ru.ˈja.zə"
                 },
                 "607": {
                   "spelling": "nǖ"
@@ -25558,8 +25539,7 @@ expression: json
                   "spelling": "tanmrȫ"
                 },
                 "618": {
-                  "spelling": "tive",
-                  "surface": "ˈtiː.və"
+                  "spelling": "tive"
                 },
                 "619": {
                   "spelling": "ün"
@@ -25609,19 +25589,16 @@ expression: json
                   "spelling": "kump"
                 },
                 "637": {
-                  "spelling": "ülökme",
-                  "surface": "ˈyː.lø.kmə"
+                  "spelling": "ülökme"
                 },
                 "638": {
-                  "spelling": "psyire",
-                  "surface": "ˈpʃiː.rə"
+                  "spelling": "psyire"
                 },
                 "639": {
                   "spelling": "luk"
                 },
                 "640": {
-                  "spelling": "kavǖ",
-                  "surface": "ˈkaː.vyː"
+                  "spelling": "kavǖ"
                 },
                 "641": {
                   "spelling": "inhklüe"
@@ -25647,14 +25624,13 @@ expression: json
                 },
                 "649": {
                   "spelling": "tahe",
-                  "surface": "ˈtaː.ɣə"
+                  "surface": "ˈta.ɣə"
                 },
                 "650": {
                   "spelling": "rimȫ"
                 },
                 "651": {
-                  "spelling": "tonem",
-                  "surface": "ˈtoː.nəm"
+                  "spelling": "tonem"
                 },
                 "652": {
                   "spelling": "norȫla"
@@ -25664,7 +25640,7 @@ expression: json
                 },
                 "654": {
                   "spelling": "nrise",
-                  "surface": "ˈnriː.zə"
+                  "surface": "ˈnri.zə"
                 },
                 "655": {
                   "spelling": "pukkse"
@@ -25688,8 +25664,7 @@ expression: json
                   "spelling": "lama"
                 },
                 "662": {
-                  "spelling": "lüne",
-                  "surface": "ˈlyː.nə"
+                  "spelling": "lüne"
                 },
                 "663": {
                   "spelling": "kurkme"
@@ -25698,8 +25673,7 @@ expression: json
                   "spelling": "nöl"
                 },
                 "665": {
-                  "spelling": "pader",
-                  "surface": "ˈpaː.dər"
+                  "spelling": "pader"
                 },
                 "666": {
                   "spelling": "porlaja"
@@ -25712,7 +25686,7 @@ expression: json
                 },
                 "669": {
                   "spelling": "pasüret",
-                  "surface": "pa.ˈzyː.rət"
+                  "surface": "pa.ˈzy.rət"
                 }
               },
               "grammar": {
@@ -35257,10 +35231,6 @@ expression: json
                   {
                     "name": "debuccalization of initial s",
                     "rule": "s > h / # _ V"
-                  },
-                  {
-                    "name": "lengthening of stressed vowels in open syllables",
-                    "rule": "[+syllabic +stress -long] > [+long] / _ [-syllabic -long] V"
                   }
                 ],
                 "vowel_space": [
@@ -38456,8 +38426,7 @@ expression: json
                   "spelling": "ol"
                 },
                 "27": {
-                  "spelling": "ape",
-                  "surface": "ˈaː.pə"
+                  "spelling": "ape"
                 },
                 "30": {
                   "spelling": "zinsum"
@@ -38466,8 +38435,7 @@ expression: json
                   "spelling": "mu"
                 },
                 "32": {
-                  "spelling": "pupel",
-                  "surface": "ˈpuː.pəl"
+                  "spelling": "pupel"
                 },
                 "35": {
                   "spelling": "unhh"
@@ -38505,8 +38473,7 @@ expression: json
                   "spelling": "mopme"
                 },
                 "53": {
-                  "spelling": "nupsame",
-                  "surface": "nu.ˈpsaː.mə"
+                  "spelling": "nupsame"
                 },
                 "54": {
                   "spelling": "mrarne"
@@ -38524,23 +38491,20 @@ expression: json
                   "spelling": "nriku"
                 },
                 "65": {
-                  "spelling": "usmimel",
-                  "surface": "u.ˈsmiː.məl"
+                  "spelling": "usmimel"
                 },
                 "67": {
                   "spelling": "lvamrel"
                 },
                 "69": {
-                  "spelling": "mule",
-                  "surface": "ˈmuː.lə"
+                  "spelling": "mule"
                 },
                 "70": {
                   "spelling": "so",
                   "surface": "ˈho"
                 },
                 "71": {
-                  "spelling": "puseh",
-                  "surface": "ˈpuː.səx"
+                  "spelling": "puseh"
                 },
                 "72": {
                   "spelling": "nrȫser"
@@ -38564,8 +38528,7 @@ expression: json
                   "spelling": "mitokun"
                 },
                 "80": {
-                  "spelling": "rapojpe",
-                  "surface": "ˈraː.poj.pə"
+                  "spelling": "rapojpe"
                 },
                 "81": {
                   "spelling": "tunsle"
@@ -38607,8 +38570,7 @@ expression: json
                   "spelling": "nakreh"
                 },
                 "97": {
-                  "spelling": "karlanirk",
-                  "surface": "kar.ˈlaː.nirk"
+                  "spelling": "karlanirk"
                 },
                 "99": {
                   "spelling": "pa"
@@ -38702,8 +38664,7 @@ expression: json
                   "spelling": "tasappji"
                 },
                 "154": {
-                  "spelling": "tapvune",
-                  "surface": "tap.ˈvuː.nə"
+                  "spelling": "tapvune"
                 },
                 "159": {
                   "spelling": "azir"
@@ -38721,8 +38682,7 @@ expression: json
                   "spelling": "küzinhh"
                 },
                 "171": {
-                  "spelling": "atanhh",
-                  "surface": "ˈaː.taŋx"
+                  "spelling": "atanhh"
                 },
                 "172": {
                   "spelling": "mji"
@@ -38768,15 +38728,13 @@ expression: json
                   "spelling": "mjil"
                 },
                 "196": {
-                  "spelling": "posalel",
-                  "surface": "po.ˈsaː.ləl"
+                  "spelling": "posalel"
                 },
                 "204": {
                   "spelling": "puh"
                 },
                 "205": {
-                  "spelling": "zimajsolle",
-                  "surface": "ˈt͡siː.maj.sol.lə"
+                  "spelling": "zimajsolle"
                 },
                 "206": {
                   "spelling": "si",
@@ -38837,8 +38795,7 @@ expression: json
                   "surface": "ˈd͡ʒa"
                 },
                 "252": {
-                  "spelling": "uvunhh",
-                  "surface": "ˈuː.vuŋx"
+                  "spelling": "uvunhh"
                 },
                 "254": {
                   "spelling": "avmen"
@@ -38858,7 +38815,7 @@ expression: json
                 },
                 "262": {
                   "spelling": "silel",
-                  "surface": "ˈhiː.ləl"
+                  "surface": "ˈhi.ləl"
                 },
                 "267": {
                   "spelling": "ita"
@@ -38900,15 +38857,13 @@ expression: json
                   "spelling": "lantal"
                 },
                 "297": {
-                  "spelling": "rore",
-                  "surface": "ˈroː.rə"
+                  "spelling": "rore"
                 },
                 "299": {
                   "spelling": "kimjen"
                 },
                 "300": {
-                  "spelling": "umen",
-                  "surface": "ˈuː.mən"
+                  "spelling": "umen"
                 },
                 "301": {
                   "spelling": "mjisi"
@@ -38921,7 +38876,7 @@ expression: json
                 },
                 "311": {
                   "spelling": "sisinhh",
-                  "surface": "ˈhiː.siŋx"
+                  "surface": "ˈhi.siŋx"
                 },
                 "312": {
                   "spelling": "um"
@@ -38949,8 +38904,7 @@ expression: json
                   "spelling": "tjun"
                 },
                 "324": {
-                  "spelling": "riper",
-                  "surface": "ˈriː.pər"
+                  "spelling": "riper"
                 },
                 "325": {
                   "spelling": "i"
@@ -38968,15 +38922,13 @@ expression: json
                   "spelling": "uva"
                 },
                 "334": {
-                  "spelling": "atkutet",
-                  "surface": "at.ˈkuː.tət"
+                  "spelling": "atkutet"
                 },
                 "336": {
                   "spelling": "lü"
                 },
                 "337": {
-                  "spelling": "phület",
-                  "surface": "ˈpxyː.lət"
+                  "spelling": "phület"
                 },
                 "339": {
                   "spelling": "ipirvel"
@@ -39000,8 +38952,7 @@ expression: json
                   "spelling": "utje"
                 },
                 "351": {
-                  "spelling": "nitunhhnrötȫ",
-                  "surface": "ni.tuŋx.ˈnrøː.tøː"
+                  "spelling": "nitunhhnrötȫ"
                 },
                 "353": {
                   "spelling": "nhalü"
@@ -39031,12 +38982,10 @@ expression: json
                   "surface": "hyː.ˈxy"
                 },
                 "362": {
-                  "spelling": "runhe",
-                  "surface": "ˈruː.ŋə"
+                  "spelling": "runhe"
                 },
                 "363": {
-                  "spelling": "tape",
-                  "surface": "ˈtaː.pə"
+                  "spelling": "tape"
                 },
                 "364": {
                   "spelling": "tupu"
@@ -39057,8 +39006,7 @@ expression: json
                   "spelling": "slü"
                 },
                 "370": {
-                  "spelling": "hüke",
-                  "surface": "ˈxyː.kə"
+                  "spelling": "hüke"
                 },
                 "371": {
                   "spelling": "trirkta"
@@ -39073,8 +39021,7 @@ expression: json
                   "spelling": "rovtope"
                 },
                 "375": {
-                  "spelling": "kuke",
-                  "surface": "ˈkuː.kə"
+                  "spelling": "kuke"
                 },
                 "376": {
                   "spelling": "üjlüta"
@@ -39089,8 +39036,7 @@ expression: json
                   "spelling": "nhul"
                 },
                 "381": {
-                  "spelling": "zikel",
-                  "surface": "ˈt͡siː.kəl"
+                  "spelling": "zikel"
                 },
                 "382": {
                   "spelling": "psǖle"
@@ -39121,8 +39067,7 @@ expression: json
                   "spelling": "lonke"
                 },
                 "391": {
-                  "spelling": "krape",
-                  "surface": "ˈkraː.pə"
+                  "spelling": "krape"
                 },
                 "392": {
                   "spelling": "jimp",
@@ -39147,8 +39092,7 @@ expression: json
                   "spelling": "mü"
                 },
                 "399": {
-                  "spelling": "pöme",
-                  "surface": "ˈpøː.mə"
+                  "spelling": "pöme"
                 },
                 "400": {
                   "spelling": "sü",
@@ -39158,8 +39102,7 @@ expression: json
                   "spelling": "tȫnhe"
                 },
                 "402": {
-                  "spelling": "kmame",
-                  "surface": "ˈkmaː.mə"
+                  "spelling": "kmame"
                 },
                 "403": {
                   "spelling": "nal"
@@ -39186,8 +39129,7 @@ expression: json
                   "spelling": "nir"
                 },
                 "411": {
-                  "spelling": "honipe",
-                  "surface": "ˈxoː.ni.pə"
+                  "spelling": "honipe"
                 },
                 "412": {
                   "spelling": "rilö"

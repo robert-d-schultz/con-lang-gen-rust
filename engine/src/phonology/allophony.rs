@@ -45,12 +45,15 @@ pub struct AllophonicRule {
 }
 
 impl CatalogueRule {
-    /// Whether a language with this inventory may have the rule.
+    /// Whether a language with this inventory, and with stress or without,
+    /// may have the rule.
     #[must_use]
-    pub fn eligible(&self, inventory: &Inventory) -> bool {
-        self.requires
-            .iter()
-            .all(|p| inventory.all().any(|s| p.matches(s)))
+    pub fn eligible(&self, inventory: &Inventory, has_stress: bool) -> bool {
+        (has_stress || !self.rule.mentions_stress())
+            && self
+                .requires
+                .iter()
+                .all(|p| inventory.all().any(|s| p.matches(s)))
             && !self
                 .forbids
                 .iter()
@@ -101,6 +104,19 @@ fn phones(word: &Word) -> Vec<Phone> {
         }
     }
     out
+}
+
+/// How many of `words` a rule changes, on its own.
+#[must_use]
+pub fn words_changed(rule: &Rule, words: &[&Word], phonotactics: &Phonotactics) -> usize {
+    let segs = |ps: &[Phone]| -> Vec<Segment> { ps.iter().map(|p| p.seg).collect() };
+    words
+        .iter()
+        .filter(|w| {
+            let before = phones(w);
+            segs(&rule.apply_in(&before, phonotactics.word_frame())) != segs(&before)
+        })
+        .count()
 }
 
 /// The surface (phonetic) form of a phonemic word.
@@ -188,21 +204,13 @@ pub fn generate(
     rng: &mut Stream,
 ) -> Vec<AllophonicRule> {
     let d = &data.allophony;
+    let has_stress = words.iter().any(|w| w.stress.is_some());
     let candidates: Vec<(usize, &CatalogueRule)> = d
         .rules
         .iter()
         .enumerate()
-        .filter(|(_, r)| r.eligible(inventory))
-        .filter(|(_, r)| {
-            words
-                .iter()
-                .filter(|w| {
-                    let segs = w.segments();
-                    r.rule.apply_in(&segs, phonotactics.word_frame()) != segs
-                })
-                .count()
-                >= d.min_affected_words
-        })
+        .filter(|(_, r)| r.eligible(inventory, has_stress))
+        .filter(|(_, r)| words_changed(&r.rule, words, phonotactics) >= d.min_affected_words)
         .collect();
     let weights: Vec<u32> = candidates.iter().map(|(_, r)| r.weight).collect();
     let count = rng.range_inclusive(0, u32::try_from(d.max_rules).unwrap_or(u32::MAX));

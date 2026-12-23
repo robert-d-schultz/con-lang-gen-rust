@@ -8,12 +8,14 @@
 # already contrasts aspirated stops).
 # Geminates resist lenition, so the lenition rules leave out long consonants.
 # Rules are applied in the order listed here. A rule is only adopted if it
-# changes at least a few words of the lexicon.
+# changes at least a few words of the lexicon, and one that mentions stress
+# only by a language with stress.
 #
 # Sources: Hayes 2009 (Introductory Phonology); Kümmel 2007 and Bybee 2015
 # on common lenition and assimilation patterns.
 
-max_rules = 3
+# How many rules a language has is drawn evenly from 0 to `max_rules`.
+max_rules = 5
 min_affected_words = 3
 
 [[rules]]
@@ -121,3 +123,170 @@ weight = 6
 requires = ["[place=uvular]"]
 forbids = ["[+syllabic height=close_mid]"]
 example = "Quechua, Greenlandic"
+
+# --------------------------------------------------- more consonant rules
+
+[[rules]]
+name = "voicing of stops after nasals"
+rule = "[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / [+nasal -syllabic] _"
+weight = 8
+forbids = ["[-sonorant -continuant +voice -constricted]"]
+example = "Modern Greek, Ecuadorian Quechua"
+
+[[rules]]
+name = "aspiration of voiceless stops before stressed vowels"
+rule = "[-sonorant -continuant -delrel -voice -spread -constricted] > [+spread] / _ [+syllabic +stress]"
+weight = 8
+forbids = ["[+spread -sonorant -continuant]"]
+example = "English"
+
+[[rules]]
+name = "affrication of alveolar stops before high front vowels"
+rule = "[place=alveolar manner=stop -spread -constricted -long secondary=none] > [+delrel] / _ [+syllabic +high +front]"
+weight = 7
+forbids = ["[place=alveolar manner=affricate -lateral]"]
+example = "Japanese, Quebec French"
+
+[[rules]]
+name = "palatalization of s before high front vowels"
+rule = "s > ʃ / _ [+syllabic +high +front]"
+weight = 8
+requires = ["s"]
+forbids = ["ʃ"]
+example = "Japanese, Korean"
+
+[[rules]]
+name = "spirantization of voiceless stops between vowels"
+rule = "[-sonorant -continuant -delrel -voice -spread -constricted -long] > [+continuant] / V _ V"
+weight = 4
+forbids = ["[-sonorant +continuant -voice -strident +consonantal]"]
+example = "Tuscan Italian"
+
+[[rules]]
+name = "voicing of fricatives between vowels"
+rule = "[-sonorant +continuant +consonantal -voice -spread -long] > [+voice] / V _ V"
+weight = 7
+forbids = ["[-sonorant +continuant +consonantal +voice]"]
+example = "Old English"
+
+[[rules]]
+name = "voicing of h between vowels"
+rule = "h > ɦ / V _ V"
+weight = 7
+requires = ["h"]
+forbids = ["ɦ"]
+example = "English, Finnish"
+
+[[rules]]
+name = "weakening of final s to h"
+rule = "s > h / V _ #"
+weight = 4
+requires = ["s"]
+forbids = ["h"]
+example = "Andalusian and Caribbean Spanish"
+
+[[rules]]
+name = "glottalling of final t"
+rule = "t > ʔ / V _ #"
+weight = 4
+requires = ["t"]
+forbids = ["ʔ"]
+example = "many English dialects"
+
+[[rules]]
+name = "velarization of final n"
+rule = "n > ŋ / V _ #"
+weight = 5
+requires = ["n"]
+forbids = ["ŋ"]
+example = "Andalusian, Galician and Caribbean Spanish"
+
+[[rules]]
+name = "vocalization of final l"
+rule = "l > w / V _ #"
+weight = 3
+requires = ["l"]
+forbids = ["w"]
+example = "Brazilian Portuguese"
+
+[[rules]]
+name = "tapping of l between vowels"
+rule = "l > ɾ / V _ V"
+weight = 3
+requires = ["l"]
+forbids = ["r", "ɾ"]
+example = "Korean, whose /l/ is a tap there"
+
+[[rules]]
+name = "friction of initial j"
+rule = "j > ʝ / # _"
+weight = 3
+requires = ["j"]
+forbids = ["ʝ"]
+example = "many varieties of Spanish"
+
+[[rules]]
+name = "rounding of velars before rounded vowels"
+rule = "[place=velar -sonorant secondary=none -long] > [secondary=labialized] / _ [+round +syllabic]"
+weight = 5
+forbids = ["[secondary=labialized]"]
+example = "a common coarticulation"
+
+[[rules]]
+name = "lengthening of consonants after stressed short vowels"
+rule = "[+consonantal -syllabic -long secondary=none] > [+long] / [+syllabic +stress -long] _ V"
+weight = 3
+forbids = ["[-syllabic +long]"]
+example = "Swedish and Norwegian"
+
+# ------------------------------------------------------- more vowel rules
+
+[[rules]]
+name = "nasalization of vowels after nasals"
+rule = "V > [+nasal] / [+nasal -syllabic] _"
+weight = 5
+forbids = ["[+syllabic +nasal]"]
+example = "Sundanese, Malay"
+
+[[rules]]
+name = "lengthening of stressed vowels in open syllables"
+rule = "[+syllabic +stress -long] > [+long] / _ [-syllabic -long] V"
+weight = 9
+forbids = ["[+syllabic +long]"]
+example = "Italian"
+
+[[rules]]
+name = "lengthening of vowels before voiced obstruents"
+rule = "[+syllabic -long] > [+long] / _ [-sonorant +voice]"
+weight = 4
+requires = ["[-sonorant +voice]"]
+forbids = ["[+syllabic +long]"]
+example = "English"
+
+[[rules]]
+name = "reduction of unstressed a"
+rule = "[+syllabic +low -stress -long -nasal] > ə"
+weight = 7
+requires = ["a"]
+forbids = ["ə"]
+example = "Catalan, English"
+
+[[rules]]
+name = "backing of a before uvulars"
+rule = "a > ɑ / _ [place=uvular]"
+weight = 5
+requires = ["a", "[place=uvular]"]
+forbids = ["ɑ"]
+example = "Quechua, Greenlandic"
+
+[[rules]]
+name = "glide after a high front vowel in hiatus"
+rule = "Ø > j / [+syllabic +high +front] _ V"
+weight = 5
+example = "Dutch, Malay"
+
+[[rules]]
+name = "glide after a high back vowel in hiatus"
+rule = "Ø > w / [+syllabic +high +back +round] _ V"
+weight = 5
+example = "Dutch, Malay"

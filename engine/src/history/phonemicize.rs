@@ -9,7 +9,7 @@ use super::split::{self, Split, SplitOutcome};
 use super::state::State;
 use super::{InheritedAllophony, SoundChange, select};
 use crate::data::Catalogue;
-use crate::phonology::allophony::AllophonicRule;
+use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::rule::{Frame, Rule};
@@ -165,6 +165,7 @@ pub(super) fn unspoken(
     phonotactics: &Phonotactics,
     words: &[&Word],
 ) -> Vec<AllophonicRule> {
+    let has_stress = parent.phonology.prosody.stress.is_some();
     parent
         .phonology
         .allophony
@@ -175,16 +176,10 @@ pub(super) fn unspoken(
                 .rules
                 .iter()
                 .find(|c| c.name == r.name)
-                .is_none_or(|c| c.eligible(inventory))
+                .is_none_or(|c| c.eligible(inventory, has_stress))
         })
         .filter(|r| {
-            words
-                .iter()
-                .filter(|w| {
-                    let segs = w.segments();
-                    r.rule.apply_in(&segs, phonotactics.word_frame()) != segs
-                })
-                .count()
+            allophony::words_changed(&r.rule, words, phonotactics)
                 >= cat.allophony.min_affected_words
         })
         .cloned()

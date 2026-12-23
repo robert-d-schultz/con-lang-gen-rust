@@ -836,7 +836,16 @@ fn sentences_follow_the_grammar() {
                     .filter(|m| m.grammatical)
                     .any(|m| m.gloss.split('.').any(|g| g == gloss))
             };
-            assert!(glossed(example("negation"), "NEG"), "{at}");
+            // Where sound change has worn the negative affix away but not the
+            // affirmative one, a verb is negative for want of the latter.
+            let mut exponents = lang.grammar.morphology.exponents.iter();
+            let worn = exponents.any(|e| e.gloss() == "NEG" && e.form.0.is_empty());
+            if worn && !glossed(example("negation"), "NEG") {
+                assert!(glossed(example("transitive"), "AFF"), "{at}");
+                assert!(!glossed(example("negation"), "AFF"), "{at}");
+            } else {
+                assert!(glossed(example("negation"), "NEG"), "{at}");
+            }
             assert!(!glossed(example("transitive"), "NEG"), "{at}");
             let s = example("polar_question");
             match syntax.polar_question {

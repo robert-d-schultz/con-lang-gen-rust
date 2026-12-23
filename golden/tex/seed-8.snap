@@ -3366,7 +3366,6 @@ Phonetic forms are derived from phonemic ones by these ordered rules:
 \item \textit{Palatalization of velars before front vowels:}\\\ipa{k > t͡ʃ / \_ [+front +syllabic]}
 \item \textit{Intervocalic voicing of fricatives:}\\\ipa{[-sonorant +continuant +consonantal -voice -spread -long] > [+voice] / V \_ V}
 \item \textit{Debuccalization of initial s:}\\\ipa{s > h / \# \_ V}
-\item \textit{Lengthening of stressed vowels in open syllables:}\\\ipa{[+syllabic +stress -long] > [+long] / \_ [-syllabic -long] V}
 \end{enumerate}
 \par}
 Table~\ref{tab:aa-allo} gives examples.
@@ -3380,9 +3379,9 @@ gloss & phonemic & phonetic \\
 `how' & \ipa{/ˈsu/} & \ipa{[ˈhu]} \\
 `all' & \ipa{/ˈsø.pːə/} & \ipa{[ˈhø.pːə]} \\
 `many' & \ipa{/ˈji/} & \ipa{[ˈd͡ʒi]} \\
-`long' & \ipa{/ˈa.bə/} & \ipa{[ˈaː.bə]} \\
-`heavy' & \ipa{/ˈti.nə/} & \ipa{[ˈtiː.nə]} \\
-`small' & \ipa{/ˈti.və/} & \ipa{[ˈtiː.və]} \\
+`person' & \ipa{/ˈkyː.nəm/} & \ipa{[ˈt͡ʃyː.nəm]} \\
+`louse' & \ipa{/ˈju/} & \ipa{[ˈd͡ʒu]} \\
+`worm' & \ipa{/jav.ˈnu/} & \ipa{[d͡ʒav.ˈnu]} \\
 \end{tblr}
 \caption{Allophony in Kǖnem}\label{tab:aa-allo}
 \end{table}
@@ -3894,11 +3893,11 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `big' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ol} & \ipa{/ˈol/} & \rec{\ipa{ˈol}} \\
-`long' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{abe} & \ipa{/ˈa.\allowbreak{}bə/}\newline\ipa{[ˈaː.\allowbreak{}bə]} & \rec{\ipa{ˈa.\allowbreak{}puh}} \\
+`long' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{abe} & \ipa{/ˈa.\allowbreak{}bə/} & \rec{\ipa{ˈa.\allowbreak{}puh}} \\
 `wide' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tanmrȫ} & \ipa{/ˈtan.\allowbreak{}mrøː/} & \emph{new} \\
 `thick' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{vat} & \ipa{/ˈvat/} & \emph{new} \\
-`heavy' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tine} & \ipa{/ˈti.\allowbreak{}nə/}\newline\ipa{[ˈtiː.\allowbreak{}nə]} & \emph{new} \\
-`small' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tive} & \ipa{/ˈti.\allowbreak{}və/}\newline\ipa{[ˈtiː.\allowbreak{}və]} & \emph{new} \\
+`heavy' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tine} & \ipa{/ˈti.\allowbreak{}nə/} & \emph{new} \\
+`small' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tive} & \ipa{/ˈti.\allowbreak{}və/} & \emph{new} \\
 `short' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ün} & \ipa{/ˈyn/} & \emph{new} \\
 `narrow' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{karu} & \ipa{/ka.\allowbreak{}ˈru/} & \emph{new} \\
 `thin' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{mali} & \ipa{/ma.\allowbreak{}ˈli/} & \rec{\ipa{ma.\allowbreak{}ˈli}} \\
@@ -3932,7 +3931,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endlastfoot
 `wife' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lantal} & \ipa{/lan.\allowbreak{}ˈtal/} & \rec{\ipa{lan.\allowbreak{}ˈtal}} \\
 `husband' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pak} & \ipa{/ˈpak/} & \emph{new} \\
-`mother' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rore} & \ipa{/ˈro.\allowbreak{}rə/}\newline\ipa{[ˈroː.\allowbreak{}rə]} & \rec{\ipa{ˈroh.\allowbreak{}ra}} \\
+`mother' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rore} & \ipa{/ˈro.\allowbreak{}rə/} & \rec{\ipa{ˈroh.\allowbreak{}ra}} \\
 `father' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ta} & \ipa{/ˈta/} & \rec{\ipa{ˈta}} \\
 `son' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{syili} & \ipa{/ʃi.\allowbreak{}ˈli/} & \rec{\ipa{si.\allowbreak{}ˈli}} \\
 `daughter' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{norȫla} & \ipa{/no.\allowbreak{}røː.\allowbreak{}ˈla/} & \emph{new} \\
@@ -3964,7 +3963,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `claw' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ravt} & \ipa{/ˈravt/} & \rec{\ipa{ˈravt}} \\
 `wing' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ǖrlu} & \ipa{/yːr.\allowbreak{}ˈlu/} & \emph{new} \\
 `cattle' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{poro} & \ipa{/po.\allowbreak{}ˈro/} & \rec{\ipa{po.\allowbreak{}ˈro}} \\
-`sheep' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pirer} & \ipa{/ˈpi.\allowbreak{}rər/}\newline\ipa{[ˈpiː.\allowbreak{}rər]} & \rec{\ipa{ˈpi.\allowbreak{}rar}} \\
+`sheep' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pirer} & \ipa{/ˈpi.\allowbreak{}rər/} & \rec{\ipa{ˈpi.\allowbreak{}rar}} \\
 `horse' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{a} & \ipa{/ˈa/} & from Syünin \\
 `wolf' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pin} & \ipa{/ˈpin/} & \rec{\ipa{ˈpin}} \\
 `bear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tuju} & \ipa{/tu.\allowbreak{}ˈju/} & \rec{\ipa{tu.\allowbreak{}ˈjuh}} \\
@@ -3985,7 +3984,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `forest' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nukke} & \ipa{/ˈnu.\allowbreak{}kːə/} & \emph{new} \\
 `stick' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tadomp} & \ipa{/ta.\allowbreak{}ˈdomp/} & \rec{\ipa{ta.\allowbreak{}ˈtomp}} \\
 `fruit' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{miopme} & \ipa{/ˈmi.\allowbreak{}op.\allowbreak{}mə/} & \rec{\ipa{ˈmi.\allowbreak{}op.\allowbreak{}mu}} \\
-`seed' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nupsame} & \ipa{/nu.\allowbreak{}ˈpsa.\allowbreak{}mə/}\newline\ipa{[nu.\allowbreak{}ˈpsaː.\allowbreak{}mə]} & \rec{\ipa{nu.\allowbreak{}ˈpsah.\allowbreak{}ma}} \\
+`seed' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nupsame} & \ipa{/nu.\allowbreak{}ˈpsa.\allowbreak{}mə/} & \rec{\ipa{nu.\allowbreak{}ˈpsah.\allowbreak{}ma}} \\
 `leaf' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{mrarne} & \ipa{/ˈmrar.\allowbreak{}nə/} & \rec{\ipa{ˈmrar.\allowbreak{}ni}} \\
 `root' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ki} & \ipa{/ˈki/}\newline\ipa{[ˈt͡ʃi]} & \rec{\ipa{ˈki}} \\
 `bark' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pipsve} & \ipa{/ˈpip.\allowbreak{}svə/} & \rec{\ipa{ˈpip.\allowbreak{}svu}} \\
@@ -4003,12 +4002,12 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`rope' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{kimen} & \ipa{/ˈki.\allowbreak{}mən/}\newline\ipa{[ˈt͡ʃiː.\allowbreak{}mən]} & \rec{\ipa{ˈkih.\allowbreak{}mjon}} \\
+`rope' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{kimen} & \ipa{/ˈki.\allowbreak{}mən/}\newline\ipa{[ˈt͡ʃi.\allowbreak{}mən]} & \rec{\ipa{ˈkih.\allowbreak{}mjon}} \\
 `boat' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{phurkmo} & \ipa{/pxur.\allowbreak{}ˈkmo/} & \rec{\ipa{pxur.\allowbreak{}ˈkmo}} \\
 `spear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{uva} & \ipa{/u.\allowbreak{}ˈva/} & \rec{\ipa{uh.\allowbreak{}ˈva}} \\
 `bow' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{hitno} & \ipa{/xit.\allowbreak{}ˈno/} & \rec{\ipa{xit.\allowbreak{}ˈno}} \\
 `axe' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{appop} & \ipa{/a.\allowbreak{}ˈpːop/} & \rec{\ipa{a.\allowbreak{}ˈpːop}} \\
-`pot' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nuduset} & \ipa{/ˈnu.\allowbreak{}du.\allowbreak{}sət/}\newline\ipa{[ˈnuː.\allowbreak{}du.\allowbreak{}zət]} & from Syünin \\
+`pot' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nuduset} & \ipa{/ˈnu.\allowbreak{}du.\allowbreak{}sət/}\newline\ipa{[ˈnu.\allowbreak{}du.\allowbreak{}zət]} & from Syünin \\
 `cloth' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tada} & \ipa{/ta.\allowbreak{}ˈda/} & \rec{\ipa{ta.\allowbreak{}ˈta}} \\
 \end{longtable}
 \par}
@@ -4027,9 +4026,9 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `blood' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nrigu} & \ipa{/nri.\allowbreak{}ˈɡu/} & \rec{\ipa{nri.\allowbreak{}ˈku}} \\
 `bone' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ran} & \ipa{/ˈran/} & \rec{\ipa{ˈran}} \\
 `fat (n.)' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nurpe} & \ipa{/ˈnur.\allowbreak{}pə/} & \rec{\ipa{ˈnur.\allowbreak{}pu}} \\
-`hair' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{mule} & \ipa{/ˈmu.\allowbreak{}lə/}\newline\ipa{[ˈmuː.\allowbreak{}lə]} & \rec{\ipa{ˈmuh.\allowbreak{}lu}} \\
+`hair' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{mule} & \ipa{/ˈmu.\allowbreak{}lə/} & \rec{\ipa{ˈmuh.\allowbreak{}lu}} \\
 `head' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{so} & \ipa{/ˈso/}\newline\ipa{[ˈho]} & \rec{\ipa{ˈso}} \\
-`ear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{puseh} & \ipa{/ˈpu.\allowbreak{}səx/}\newline\ipa{[ˈpuː.\allowbreak{}zəx]} & \rec{\ipa{ˈpu.\allowbreak{}sux}} \\
+`ear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{puseh} & \ipa{/ˈpu.\allowbreak{}səx/}\newline\ipa{[ˈpu.\allowbreak{}zəx]} & \rec{\ipa{ˈpu.\allowbreak{}sux}} \\
 `eye' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nrȫser} & \ipa{/ˈnrøː.\allowbreak{}sər/}\newline\ipa{[ˈnrøː.\allowbreak{}zər]} & \rec{\ipa{ˈnrøː.\allowbreak{}sir}} \\
 `nose' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ran} & \ipa{/ˈran/} & \rec{\ipa{ˈran}} \\
 `mouth' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nǖtto} & \ipa{/nyː.\allowbreak{}ˈtːo/} & \emph{new} \\
@@ -4066,7 +4065,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `spit' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{li} & \ipa{/ˈli/} & \emph{new} \\
 `vomit' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{jursyinti} & \ipa{/jur.\allowbreak{}ʃin.\allowbreak{}ˈti/}\newline\ipa{[d͡ʒur.\allowbreak{}ʃin.\allowbreak{}ˈti]} & \rec{\ipa{jur.\allowbreak{}sin.\allowbreak{}ˈti}} \\
 `blow' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nakreh} & \ipa{/ˈna.\allowbreak{}krəx/} & \rec{\ipa{ˈnah.\allowbreak{}krix}} \\
-`breathe' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{karlanirk} & \ipa{/kar.\allowbreak{}ˈla.\allowbreak{}nirk/}\newline\ipa{[kar.\allowbreak{}ˈlaː.\allowbreak{}nirk]} & \rec{\ipa{kar.\allowbreak{}ˈla.\allowbreak{}nirk}} \\
+`breathe' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{karlanirk} & \ipa{/kar.\allowbreak{}ˈla.\allowbreak{}nirk/} & \rec{\ipa{kar.\allowbreak{}ˈla.\allowbreak{}nirk}} \\
 `laugh' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nvudor} & \ipa{/nvu.\allowbreak{}ˈdor/} & \rec{\ipa{nvu.\allowbreak{}ˈtor}} \\
 `swell' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{slopme} & \ipa{/ˈslop.\allowbreak{}mə/} & \rec{\ipa{ˈslop.\allowbreak{}mi}} \\
 \end{longtable}
@@ -4085,9 +4084,9 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `know' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{jaa} & \ipa{/ja.\allowbreak{}ˈa/}\newline\ipa{[d͡ʒa.\allowbreak{}ˈa]} & \rec{\ipa{ja.\allowbreak{}ˈa}} \\
 `think' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{u} & \ipa{/ˈu/} & \rec{\ipa{ˈhu}} \\
 `smell; hear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{polviga} & \ipa{/po.\allowbreak{}lvi.\allowbreak{}ˈɡa/} & \emph{new} \\
-`fear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pisev} & \ipa{/ˈpi.\allowbreak{}səv/}\newline\ipa{[ˈpiː.\allowbreak{}zəv]} & \rec{\ipa{ˈpi.\allowbreak{}suv}} \\
+`fear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pisev} & \ipa{/ˈpi.\allowbreak{}səv/}\newline\ipa{[ˈpi.\allowbreak{}zəv]} & \rec{\ipa{ˈpi.\allowbreak{}suv}} \\
 `want' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pukkse} & \ipa{/ˈpuk.\allowbreak{}ksə/} & \emph{new} \\
-`love' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pasüret} & \ipa{/pa.\allowbreak{}ˈsy.\allowbreak{}rət/}\newline\ipa{[pa.\allowbreak{}ˈzyː.\allowbreak{}rət]} & \emph{new} \\
+`love' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pasüret} & \ipa{/pa.\allowbreak{}ˈsy.\allowbreak{}rət/}\newline\ipa{[pa.\allowbreak{}ˈzy.\allowbreak{}rət]} & \emph{new} \\
 \end{longtable}
 \par}
 
@@ -4118,11 +4117,11 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endlastfoot
 `fight' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{kanhk} & \ipa{/ˈkaŋk/} & \rec{\ipa{ˈkaŋk}} \\
 `hunt' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ja} & \ipa{/ˈja/}\newline\ipa{[ˈd͡ʒa]} & \rec{\ipa{ˈja}} \\
-`hit' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{umen} & \ipa{/ˈu.\allowbreak{}mən/}\newline\ipa{[ˈuː.\allowbreak{}mən]} & \rec{\ipa{ˈhu.\allowbreak{}mun}} \\
+`hit' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{umen} & \ipa{/ˈu.\allowbreak{}mən/} & \rec{\ipa{ˈhu.\allowbreak{}mun}} \\
 `cut' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{uk} & \ipa{/ˈuk/} & \rec{\ipa{ˈuk}} \\
 `split' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{smanhok} & \ipa{/sma.\allowbreak{}ˈŋok/} & \emph{new} \\
 `stab' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tar} & \ipa{/ˈtar/} & \rec{\ipa{ˈtar}} \\
-`scratch' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ülökme} & \ipa{/ˈy.\allowbreak{}lø.\allowbreak{}kmə/}\newline\ipa{[ˈyː.\allowbreak{}lø.\allowbreak{}kmə]} & \emph{new} \\
+`scratch' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ülökme} & \ipa{/ˈy.\allowbreak{}lø.\allowbreak{}kmə/} & \emph{new} \\
 `dig' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{kapru} & \ipa{/kap.\allowbreak{}ˈru/} & \rec{\ipa{kap.\allowbreak{}ˈru}} \\
 `give' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{sanhh} & \ipa{/ˈsaŋx/}\newline\ipa{[ˈhaŋx]} & \rec{\ipa{ˈsaŋx}} \\
 `hold' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{luk} & \ipa{/ˈluk/} & \emph{new} \\
@@ -4132,8 +4131,8 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `wipe' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lu} & \ipa{/ˈlu/} & \rec{\ipa{ˈluh}} \\
 `pull' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{valu} & \ipa{/va.\allowbreak{}ˈlu/} & \rec{\ipa{va.\allowbreak{}ˈlju}} \\
 `push' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lama} & \ipa{/la.\allowbreak{}ˈma/} & \emph{new} \\
-`throw' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tuneh} & \ipa{/ˈtu.\allowbreak{}nəx/}\newline\ipa{[ˈtuː.\allowbreak{}nəx]} & \rec{\ipa{ˈtu.\allowbreak{}nux}} \\
-`tie' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{kavǖ} & \ipa{/ˈka.\allowbreak{}vyː/}\newline\ipa{[ˈkaː.\allowbreak{}vyː]} & \emph{new} \\
+`throw' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tuneh} & \ipa{/ˈtu.\allowbreak{}nəx/} & \rec{\ipa{ˈtu.\allowbreak{}nux}} \\
+`tie' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{kavǖ} & \ipa{/ˈka.\allowbreak{}vyː/} & \emph{new} \\
 `sew' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ukse} & \ipa{/ˈu.\allowbreak{}ksə/} & \rec{\ipa{ˈu.\allowbreak{}ksa}} \\
 `make, do' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{üt} & \ipa{/ˈyt/} & \emph{new} \\
 `take' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ön} & \ipa{/ˈøn/} & \emph{new} \\
@@ -4151,14 +4150,14 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`swim' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rujase} & \ipa{/ru.\allowbreak{}ˈja.\allowbreak{}sə/}\newline\ipa{[ru.\allowbreak{}ˈjaː.\allowbreak{}zə]} & \emph{new} \\
+`swim' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rujase} & \ipa{/ru.\allowbreak{}ˈja.\allowbreak{}sə/}\newline\ipa{[ru.\allowbreak{}ˈja.\allowbreak{}zə]} & \emph{new} \\
 `fly' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{mrop} & \ipa{/ˈmrop/} & \emph{new} \\
 `walk' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{mavnon} & \ipa{/mav.\allowbreak{}ˈnon/} & \rec{\ipa{mav.\allowbreak{}ˈnon}} \\
 `come' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{vu} & \ipa{/ˈvu/} & \rec{\ipa{ˈvu}} \\
 `lie (down)' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tujte} & \ipa{/ˈtuj.\allowbreak{}tə/} & \rec{\ipa{ˈtuj.\allowbreak{}tah}} \\
 `sit' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{kmo} & \ipa{/ˈkmo/} & \rec{\ipa{ˈkmo}} \\
 `stand' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lvi} & \ipa{/ˈlvi/} & \rec{\ipa{ˈlvi}} \\
-`turn' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{psyire} & \ipa{/ˈpʃi.\allowbreak{}rə/}\newline\ipa{[ˈpʃiː.\allowbreak{}rə]} & \emph{new} \\
+`turn' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{psyire} & \ipa{/ˈpʃi.\allowbreak{}rə/} & \emph{new} \\
 `fall' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{toimle} & \ipa{/to.\allowbreak{}ˈim.\allowbreak{}lə/} & \rec{\ipa{to.\allowbreak{}ˈim.\allowbreak{}la}} \\
 `float' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{linh} & \ipa{/ˈliŋ/} & \emph{new} \\
 `flow' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{linhh} & \ipa{/ˈliŋx/} & \rec{\ipa{ˈliŋx}} \\
@@ -4179,10 +4178,10 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endlastfoot
 `count' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{inhksa} & \ipa{/iŋ.\allowbreak{}ˈksa/} & \rec{\ipa{iŋ.\allowbreak{}ˈksa}} \\
 `speak' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ma} & \ipa{/ˈma/} & \rec{\ipa{ˈma}} \\
-`say' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{riber} & \ipa{/ˈri.\allowbreak{}bər/}\newline\ipa{[ˈriː.\allowbreak{}bər]} & \rec{\ipa{ˈri.\allowbreak{}pur}} \\
-`sing' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lüne} & \ipa{/ˈly.\allowbreak{}nə/}\newline\ipa{[ˈlyː.\allowbreak{}nə]} & \emph{new} \\
+`say' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{riber} & \ipa{/ˈri.\allowbreak{}bər/} & \rec{\ipa{ˈri.\allowbreak{}pur}} \\
+`sing' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lüne} & \ipa{/ˈly.\allowbreak{}nə/} & \emph{new} \\
 `play' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{inhklüe} & \ipa{/ˈiŋk.\allowbreak{}ly.\allowbreak{}ə/} & \emph{new} \\
-`name' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{timajsolle} & \ipa{/ˈti.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lə/}\newline\ipa{[ˈtiː.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lə]} & \rec{\ipa{ˈti.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lih}} \\
+`name' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{timajsolle} & \ipa{/ˈti.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lə/} & \rec{\ipa{ˈti.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lih}} \\
 `call' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ra} & \ipa{/ˈra/} & \rec{\ipa{ˈra}} \\
 \end{longtable}
 \par}
@@ -4196,7 +4195,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`freeze' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{uvunhh} & \ipa{/ˈu.\allowbreak{}vuŋx/}\newline\ipa{[ˈuː.\allowbreak{}vuŋx]} & \rec{\ipa{ˈu.\allowbreak{}vuŋx}} \\
+`freeze' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{uvunhh} & \ipa{/ˈu.\allowbreak{}vuŋx/} & \rec{\ipa{ˈu.\allowbreak{}vuŋx}} \\
 \end{longtable}
 \par}
 
@@ -4234,7 +4233,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `river' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{uhre} & \ipa{/ˈu.\allowbreak{}xrə/} & \rec{\ipa{ˈu.\allowbreak{}xro}} \\
 `lake; sea' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{i} & \ipa{/ˈi/} & \rec{\ipa{ˈi}} `lake' \\
 `salt' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nittiltökrenh} & \ipa{/ni.\allowbreak{}tːil.\allowbreak{}ˈtø.\allowbreak{}krəŋ/} & \emph{new} \\
-`stone' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tapvune} & \ipa{/tap.\allowbreak{}ˈvu.\allowbreak{}nə/}\newline\ipa{[tap.\allowbreak{}ˈvuː.\allowbreak{}nə]} & \rec{\ipa{tap.\allowbreak{}ˈvuh.\allowbreak{}ni}} \\
+`stone' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tapvune} & \ipa{/tap.\allowbreak{}ˈvu.\allowbreak{}nə/} & \rec{\ipa{tap.\allowbreak{}ˈvuh.\allowbreak{}ni}} \\
 `sand' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{kurkme} & \ipa{/ˈkur.\allowbreak{}kmə/} & \emph{new} \\
 `dust' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{juduphi} & \ipa{/ju.\allowbreak{}du.\allowbreak{}ˈpxi/}\newline\ipa{[d͡ʒu.\allowbreak{}du.\allowbreak{}ˈpxi]} & \rec{\ipa{ju.\allowbreak{}tu.\allowbreak{}ˈpxi}} `earth, soil; dust' \\
 `earth, soil' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pho} & \ipa{/ˈpxo/} & \emph{new} \\
@@ -4313,8 +4312,8 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `round' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pǖpse} & \ipa{/ˈpyː.\allowbreak{}psə/} & \emph{new} \\
 `sharp' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{vop} & \ipa{/ˈvop/} & \rec{\ipa{ˈvop}} \\
 `dull, blunt' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nȫnvonhk} & \ipa{/nøː.\allowbreak{}ˈnvoŋk/} & \emph{new} \\
-`smooth' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tahe} & \ipa{/ˈta.\allowbreak{}xə/}\newline\ipa{[ˈtaː.\allowbreak{}ɣə]} & \emph{new} \\
-`wet' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pader} & \ipa{/ˈpa.\allowbreak{}dər/}\newline\ipa{[ˈpaː.\allowbreak{}dər]} & \emph{new} \\
+`smooth' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tahe} & \ipa{/ˈta.\allowbreak{}xə/}\newline\ipa{[ˈta.\allowbreak{}ɣə]} & \emph{new} \\
+`wet' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pader} & \ipa{/ˈpa.\allowbreak{}dər/} & \emph{new} \\
 `dry' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{arksu} & \ipa{/ar.\allowbreak{}ˈksu/} & \rec{\ipa{ar.\allowbreak{}ˈksu}} \\
 `correct, right' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{o} & \ipa{/ˈo/} & \rec{\ipa{ˈo}} \\
 \end{longtable}
@@ -4330,7 +4329,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `near' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{va} & \ipa{/ˈva/} & \emph{new} \\
-`far' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{posalel} & \ipa{/po.\allowbreak{}ˈsa.\allowbreak{}ləl/}\newline\ipa{[po.\allowbreak{}ˈzaː.\allowbreak{}ləl]} & \rec{\ipa{poh.\allowbreak{}ˈsa.\allowbreak{}lul}} \\
+`far' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{posalel} & \ipa{/po.\allowbreak{}ˈsa.\allowbreak{}ləl/}\newline\ipa{[po.\allowbreak{}ˈza.\allowbreak{}ləl]} & \rec{\ipa{poh.\allowbreak{}ˈsa.\allowbreak{}lul}} \\
 `right (side)' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{jajle} & \ipa{/ˈjaj.\allowbreak{}lə/}\newline\ipa{[ˈd͡ʒaj.\allowbreak{}lə]} & \emph{new} \\
 `left (side)' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rimȫ} & \ipa{/ri.\allowbreak{}ˈmøː/} & \emph{new} \\
 \end{longtable}
@@ -4346,7 +4345,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `house' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lüdil} & \ipa{/ly.\allowbreak{}ˈdil/} & \rec{\ipa{ly.\allowbreak{}ˈtil}} \\
-`village' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tugusmume} & \ipa{/ˈtu.\allowbreak{}ɡu.\allowbreak{}smu.\allowbreak{}mə/}\newline\ipa{[ˈtuː.\allowbreak{}ɡu.\allowbreak{}smu.\allowbreak{}mə]} & from Syünin \\
+`village' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tugusmume} & \ipa{/ˈtu.\allowbreak{}ɡu.\allowbreak{}smu.\allowbreak{}mə/} & from Syünin \\
 `door' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rarh} & \ipa{/ˈrarx/} & \rec{\ipa{ˈrarx}} \\
 \end{longtable}
 \par}
@@ -4360,9 +4359,9 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`chief, ruler' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{syilel} & \ipa{/ˈʃi.\allowbreak{}ləl/}\newline\ipa{[ˈʃiː.\allowbreak{}ləl]} & \rec{\ipa{ˈsi.\allowbreak{}lol}} \\
+`chief, ruler' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{syilel} & \ipa{/ˈʃi.\allowbreak{}ləl/} & \rec{\ipa{ˈsi.\allowbreak{}lol}} \\
 `friend' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{syi} & \ipa{/ˈʃi/} & \rec{\ipa{ˈsih}} \\
-`enemy' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tonem} & \ipa{/ˈto.\allowbreak{}nəm/}\newline\ipa{[ˈtoː.\allowbreak{}nəm]} & \emph{new} \\
+`enemy' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tonem} & \ipa{/ˈto.\allowbreak{}nəm/} & \emph{new} \\
 `spirit, god' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{jirsa} & \ipa{/jir.\allowbreak{}ˈsa/}\newline\ipa{[d͡ʒir.\allowbreak{}ˈsa]} & \rec{\ipa{jir.\allowbreak{}ˈsa}} \\
 \end{longtable}
 \par}
@@ -4380,7 +4379,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `bread' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pum} & \ipa{/ˈpum/} & \emph{new} \\
 `milk' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{sminut} & \ipa{/smi.\allowbreak{}ˈnut/} & \rec{\ipa{smi.\allowbreak{}ˈnut}} \\
 `honey' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lirpübih} & \ipa{/lir.\allowbreak{}py.\allowbreak{}ˈbix/} & \rec{\ipa{lir.\allowbreak{}py.\allowbreak{}ˈpix}} \\
-`cook' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nrise} & \ipa{/ˈnri.\allowbreak{}sə/}\newline\ipa{[ˈnriː.\allowbreak{}zə]} & \emph{new} \\
+`cook' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nrise} & \ipa{/ˈnri.\allowbreak{}sə/}\newline\ipa{[ˈnri.\allowbreak{}zə]} & \emph{new} \\
 \end{longtable}
 \par}
 
@@ -4671,7 +4670,6 @@ Phonetic forms are derived from phonemic ones by these ordered rules:
 \begin{enumerate}
 \item \textit{Fortition of initial j:}\\\ipa{j > d͡ʒ / \# \_}
 \item \textit{Debuccalization of initial s:}\\\ipa{s > h / \# \_ V}
-\item \textit{Lengthening of stressed vowels in open syllables:}\\\ipa{[+syllabic +stress -long] > [+long] / \_ [-syllabic -long] V}
 \end{enumerate}
 \par}
 Table~\ref{tab:ab-allo} gives examples.
@@ -4683,11 +4681,11 @@ gloss & phonemic & phonetic \\
 `we' & \ipa{/ˈsu/} & \ipa{[ˈhu]} \\
 `many' & \ipa{/ˈji/} & \ipa{[ˈd͡ʒi]} \\
 `few' & \ipa{/ˈsuk/} & \ipa{[ˈhuk]} \\
-`long' & \ipa{/ˈa.pə/} & \ipa{[ˈaː.pə]} \\
-`wide' & \ipa{/at.ˈku.tət/} & \ipa{[at.ˈkuː.tət]} \\
-`short' & \ipa{/ˈpu.pəl/} & \ipa{[ˈpuː.pəl]} \\
-`mother' & \ipa{/ˈro.rə/} & \ipa{[ˈroː.rə]} \\
 `dog' & \ipa{/syː.ˈxy/} & \ipa{[hyː.ˈxy]} \\
+`louse' & \ipa{/ˈju/} & \ipa{[ˈd͡ʒu]} \\
+`worm' & \ipa{/jav.ˈnu/} & \ipa{[d͡ʒav.ˈnu]} \\
+`head' & \ipa{/ˈso/} & \ipa{[ˈho]} \\
+`back' & \ipa{/ˈsor/} & \ipa{[ˈhor]} \\
 \end{tblr}
 \caption{Allophony in Mitsle}\label{tab:ab-allo}
 \end{table}
@@ -5196,12 +5194,12 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `big' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ol} & \ipa{/ˈol/} & \rec{\ipa{ˈol}} \\
-`long' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ape} & \ipa{/ˈa.\allowbreak{}pə/}\newline\ipa{[ˈaː.\allowbreak{}pə]} & \rec{\ipa{ˈa.\allowbreak{}puh}} \\
-`wide' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{atkutet} & \ipa{/at.\allowbreak{}ˈku.\allowbreak{}tət/}\newline\ipa{[at.\allowbreak{}ˈkuː.\allowbreak{}tət]} & \emph{new} \\
+`long' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ape} & \ipa{/ˈa.\allowbreak{}pə/} & \rec{\ipa{ˈa.\allowbreak{}puh}} \\
+`wide' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{atkutet} & \ipa{/at.\allowbreak{}ˈku.\allowbreak{}tət/} & \emph{new} \\
 `thick' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nvo} & \ipa{/ˈnvo/} & \emph{new} \\
 `heavy' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{zinsum} & \ipa{/t͡sin.\allowbreak{}ˈsum/} & \rec{\ipa{tin.\allowbreak{}ˈsum}} \\
 `small' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mu} & \ipa{/ˈmu/} & \rec{\ipa{ˈmu}} \\
-`short' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{pupel} & \ipa{/ˈpu.\allowbreak{}pəl/}\newline\ipa{[ˈpuː.\allowbreak{}pəl]} & \rec{\ipa{ˈpu.\allowbreak{}pol}} \\
+`short' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{pupel} & \ipa{/ˈpu.\allowbreak{}pəl/} & \rec{\ipa{ˈpu.\allowbreak{}pol}} \\
 `narrow' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nhannüh} & \ipa{/ŋan.\allowbreak{}ˈnyx/} & \emph{new} \\
 `thin' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{kra} & \ipa{/ˈkra/} & \emph{new} \\
 \end{longtable}
@@ -5233,12 +5231,12 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endlastfoot
 `wife' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{lantal} & \ipa{/lan.\allowbreak{}ˈtal/} & \rec{\ipa{lan.\allowbreak{}ˈtal}} \\
 `husband; man (adult male)' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mitsle} & \ipa{/ˈmit.\allowbreak{}slə/} & \emph{new} \\
-`mother' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rore} & \ipa{/ˈro.\allowbreak{}rə/}\newline\ipa{[ˈroː.\allowbreak{}rə]} & \rec{\ipa{ˈroh.\allowbreak{}ra}} \\
+`mother' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rore} & \ipa{/ˈro.\allowbreak{}rə/} & \rec{\ipa{ˈroh.\allowbreak{}ra}} \\
 `father' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ta} & \ipa{/ˈta/} & \rec{\ipa{ˈta}} \\
 `son' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{sili} & \ipa{/si.\allowbreak{}ˈli/}\newline\ipa{[hi.\allowbreak{}ˈli]} & \rec{\ipa{si.\allowbreak{}ˈli}} \\
 `daughter' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{zir} & \ipa{/ˈt͡sir/} & \rec{\ipa{ˈtir}} \\
 `brother' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mi} & \ipa{/ˈmi/} & \rec{\ipa{ˈmi}} \\
-`sister' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{pöme} & \ipa{/ˈpø.\allowbreak{}mə/}\newline\ipa{[ˈpøː.\allowbreak{}mə]} & \emph{new} \\
+`sister' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{pöme} & \ipa{/ˈpø.\allowbreak{}mə/} & \emph{new} \\
 \end{longtable}
 \par}
 
@@ -5258,7 +5256,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `louse' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ju} & \ipa{/ˈju/}\newline\ipa{[ˈd͡ʒu]} & \rec{\ipa{ˈju}} \\
 `snake' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ru} & \ipa{/ˈru/} & \rec{\ipa{ˈru}} \\
 `worm' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{javnu} & \ipa{/jav.\allowbreak{}ˈnu/}\newline\ipa{[d͡ʒav.\allowbreak{}ˈnu]} & \rec{\ipa{jav.\allowbreak{}ˈnu}} \\
-`egg' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{usmimel} & \ipa{/u.\allowbreak{}ˈsmi.\allowbreak{}məl/}\newline\ipa{[u.\allowbreak{}ˈsmiː.\allowbreak{}məl]} & \rec{\ipa{uh.\allowbreak{}ˈsmi.\allowbreak{}mal}} \\
+`egg' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{usmimel} & \ipa{/u.\allowbreak{}ˈsmi.\allowbreak{}məl/} & \rec{\ipa{uh.\allowbreak{}ˈsmi.\allowbreak{}mal}} \\
 `horn' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ipirvel} & \ipa{/i.\allowbreak{}ˈpi.\allowbreak{}rvəl/} & \emph{new} \\
 `tail' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{lvamrel} & \ipa{/ˈlva.\allowbreak{}mrəl/} & \rec{\ipa{ˈlva.\allowbreak{}mral}} \\
 `feather' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tupu} & \ipa{/tu.\allowbreak{}ˈpu/} & \emph{new} \\
@@ -5268,7 +5266,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `sheep' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tȫnhe} & \ipa{/ˈtøː.\allowbreak{}ŋə/} & \emph{new} \\
 `horse' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{hri} & \ipa{/ˈxri/} & \rec{\ipa{ˈxri}} \\
 `wolf' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{pin} & \ipa{/ˈpin/} & \rec{\ipa{ˈpin}} \\
-`bear' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{kmame} & \ipa{/ˈkma.\allowbreak{}mə/}\newline\ipa{[ˈkmaː.\allowbreak{}mə]} & \emph{new} \\
+`bear' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{kmame} & \ipa{/ˈkma.\allowbreak{}mə/} & \emph{new} \\
 `deer' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rupo} & \ipa{/ru.\allowbreak{}ˈpo/} & \rec{\ipa{ru.\allowbreak{}ˈpo}} \\
 \end{longtable}
 \par}
@@ -5284,14 +5282,14 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endlastfoot
 `tree' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{kohzel} & \ipa{/ˈkox.\allowbreak{}t͡səl/} & \rec{\ipa{ˈkox.\allowbreak{}til}} \\
 `forest' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{lü} & \ipa{/ˈly/} & \emph{new} \\
-`stick' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{runhe} & \ipa{/ˈru.\allowbreak{}ŋə/}\newline\ipa{[ˈruː.\allowbreak{}ŋə]} & \emph{new} \\
+`stick' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{runhe} & \ipa{/ˈru.\allowbreak{}ŋə/} & \emph{new} \\
 `fruit' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mopme} & \ipa{/ˈmop.\allowbreak{}mə/} & \rec{\ipa{ˈmi.\allowbreak{}op.\allowbreak{}mu}} \\
-`seed' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nupsame} & \ipa{/nu.\allowbreak{}ˈpsa.\allowbreak{}mə/}\newline\ipa{[nu.\allowbreak{}ˈpsaː.\allowbreak{}mə]} & \rec{\ipa{nu.\allowbreak{}ˈpsah.\allowbreak{}ma}} \\
+`seed' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nupsame} & \ipa{/nu.\allowbreak{}ˈpsa.\allowbreak{}mə/} & \rec{\ipa{nu.\allowbreak{}ˈpsah.\allowbreak{}ma}} \\
 `leaf' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mrarne} & \ipa{/ˈmrar.\allowbreak{}nə/} & \rec{\ipa{ˈmrar.\allowbreak{}ni}} \\
 `root' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ki} & \ipa{/ˈki/} & \rec{\ipa{ˈki}} \\
 `bark' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{pipsve} & \ipa{/ˈpip.\allowbreak{}svə/} & \rec{\ipa{ˈpip.\allowbreak{}svu}} \\
 `flower' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{irno} & \ipa{/ir.\allowbreak{}ˈno/} & \rec{\ipa{hir.\allowbreak{}ˈno}} \\
-`grass' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tape} & \ipa{/ˈta.\allowbreak{}pə/}\newline\ipa{[ˈtaː.\allowbreak{}pə]} & \emph{new} \\
+`grass' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tape} & \ipa{/ˈta.\allowbreak{}pə/} & \emph{new} \\
 `wood' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{sihru} & \ipa{/si.\allowbreak{}ˈxru/}\newline\ipa{[hi.\allowbreak{}ˈxru]} & \rec{\ipa{si.\allowbreak{}ˈxru}} \\
 \end{longtable}
 \par}
@@ -5327,11 +5325,11 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `skin' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rok} & \ipa{/ˈrok/} & \rec{\ipa{ˈrok}} \\
 `meat' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{zupse} & \ipa{/ˈt͡su.\allowbreak{}psə/} & \rec{\ipa{ti.\allowbreak{}ˈu.\allowbreak{}psa}} \\
 `blood' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nriku} & \ipa{/nri.\allowbreak{}ˈku/} & \rec{\ipa{nri.\allowbreak{}ˈku}} \\
-`bone' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{phület} & \ipa{/ˈpxy.\allowbreak{}lət/}\newline\ipa{[ˈpxyː.\allowbreak{}lət]} & \emph{new} \\
+`bone' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{phület} & \ipa{/ˈpxy.\allowbreak{}lət/} & \emph{new} \\
 `fat (n.)' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ah} & \ipa{/ˈax/} & \emph{new} \\
-`hair' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mule} & \ipa{/ˈmu.\allowbreak{}lə/}\newline\ipa{[ˈmuː.\allowbreak{}lə]} & \rec{\ipa{ˈmuh.\allowbreak{}lu}} \\
+`hair' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mule} & \ipa{/ˈmu.\allowbreak{}lə/} & \rec{\ipa{ˈmuh.\allowbreak{}lu}} \\
 `head' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{so} & \ipa{/ˈso/}\newline\ipa{[ˈho]} & \rec{\ipa{ˈso}} \\
-`ear' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{puseh} & \ipa{/ˈpu.\allowbreak{}səx/}\newline\ipa{[ˈpuː.\allowbreak{}səx]} & \rec{\ipa{ˈpu.\allowbreak{}sux}} \\
+`ear' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{puseh} & \ipa{/ˈpu.\allowbreak{}səx/} & \rec{\ipa{ˈpu.\allowbreak{}sux}} \\
 `eye' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nrȫser} & \ipa{/ˈnrøː.\allowbreak{}sər/} & \rec{\ipa{ˈnrøː.\allowbreak{}sir}} \\
 `nose' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ran} & \ipa{/ˈran/} & \rec{\ipa{ˈran}} \\
 `mouth' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rvi} & \ipa{/ˈrvi/} & \rec{\ipa{ˈrvi}} \\
@@ -5339,7 +5337,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `tongue' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tu} & \ipa{/ˈtu/} & \rec{\ipa{ˈtu}} \\
 `fingernail' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ikmajsiroh} & \ipa{/i.\allowbreak{}kmaj.\allowbreak{}si.\allowbreak{}ˈrox/} & \rec{\ipa{i.\allowbreak{}kmaj.\allowbreak{}si.\allowbreak{}ˈrox}} \\
 `leg; foot' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mitokun} & \ipa{/mi.\allowbreak{}to.\allowbreak{}ˈkun/} & \rec{\ipa{mit.\allowbreak{}ho.\allowbreak{}ˈkːun}} `leg' \\
-`knee' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rapojpe} & \ipa{/ˈra.\allowbreak{}poj.\allowbreak{}pə/}\newline\ipa{[ˈraː.\allowbreak{}poj.\allowbreak{}pə]} & \rec{\ipa{ˈra.\allowbreak{}poj.\allowbreak{}pah}} \\
+`knee' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rapojpe} & \ipa{/ˈra.\allowbreak{}poj.\allowbreak{}pə/} & \rec{\ipa{ˈra.\allowbreak{}poj.\allowbreak{}pah}} \\
 `hand' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tunsle} & \ipa{/ˈtun.\allowbreak{}slə/} & \rec{\ipa{ˈtun.\allowbreak{}sla}} \\
 `arm' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{la} & \ipa{/ˈla/} & \rec{\ipa{ˈlah}} \\
 `belly' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{trum} & \ipa{/ˈtrum/} & \rec{\ipa{ˈtrum}} \\
@@ -5368,7 +5366,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `spit' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{to} & \ipa{/ˈto/} & \rec{\ipa{ˈto}} \\
 `vomit' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{jursinzi} & \ipa{/jur.\allowbreak{}sin.\allowbreak{}ˈt͡si/}\newline\ipa{[d͡ʒur.\allowbreak{}sin.\allowbreak{}ˈt͡si]} & \rec{\ipa{jur.\allowbreak{}sin.\allowbreak{}ˈti}} \\
 `blow' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nakreh} & \ipa{/ˈna.\allowbreak{}krəx/} & \rec{\ipa{ˈnah.\allowbreak{}krix}} \\
-`breathe' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{karlanirk} & \ipa{/kar.\allowbreak{}ˈla.\allowbreak{}nirk/}\newline\ipa{[kar.\allowbreak{}ˈlaː.\allowbreak{}nirk]} & \rec{\ipa{kar.\allowbreak{}ˈla.\allowbreak{}nirk}} \\
+`breathe' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{karlanirk} & \ipa{/kar.\allowbreak{}ˈla.\allowbreak{}nirk/} & \rec{\ipa{kar.\allowbreak{}ˈla.\allowbreak{}nirk}} \\
 `laugh' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nhünh} & \ipa{/ˈŋyŋ/} & \emph{new} \\
 `swell' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{slopme} & \ipa{/ˈslop.\allowbreak{}mə/} & \rec{\ipa{ˈslop.\allowbreak{}mi}} \\
 \end{longtable}
@@ -5389,7 +5387,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `think' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{u} & \ipa{/ˈu/} & \rec{\ipa{ˈhu}} \\
 `smell' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rǖsilre} & \ipa{/ˈryː.\allowbreak{}sil.\allowbreak{}rə/} & \rec{\ipa{ˈryː.\allowbreak{}sil.\allowbreak{}ru}} \\
 `fear' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{phak} & \ipa{/ˈpxak/} & \emph{new} \\
-`want' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{zikel} & \ipa{/ˈt͡si.\allowbreak{}kəl/}\newline\ipa{[ˈt͡siː.\allowbreak{}kəl]} & \emph{new} \\
+`want' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{zikel} & \ipa{/ˈt͡si.\allowbreak{}kəl/} & \emph{new} \\
 `love' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{smonhh} & \ipa{/ˈsmoŋx/} & \rec{\ipa{ˈsmoŋx}} \\
 \end{longtable}
 \par}
@@ -5421,7 +5419,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endlastfoot
 `fight' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ruka} & \ipa{/ru.\allowbreak{}ˈka/} & \emph{new} \\
 `hunt' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ja} & \ipa{/ˈja/}\newline\ipa{[ˈd͡ʒa]} & \rec{\ipa{ˈja}} \\
-`hit' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{umen} & \ipa{/ˈu.\allowbreak{}mən/}\newline\ipa{[ˈuː.\allowbreak{}mən]} & \rec{\ipa{ˈhu.\allowbreak{}mun}} \\
+`hit' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{umen} & \ipa{/ˈu.\allowbreak{}mən/} & \rec{\ipa{ˈhu.\allowbreak{}mun}} \\
 `cut' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{uk} & \ipa{/ˈuk/} & \rec{\ipa{ˈuk}} \\
 `split' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ju} & \ipa{/ˈju/}\newline\ipa{[ˈd͡ʒu]} & \rec{\ipa{ˈju}} \\
 `stab' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nhanhre} & \ipa{/ˈŋaŋ.\allowbreak{}rə/} & \emph{new} \\
@@ -5464,7 +5462,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `turn' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{hansolh} & \ipa{/ˈxan.\allowbreak{}solx/} & \rec{\ipa{ˈxan.\allowbreak{}solx}} \\
 `fall' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{timle} & \ipa{/ˈtim.\allowbreak{}lə/} & \rec{\ipa{to.\allowbreak{}ˈim.\allowbreak{}la}} \\
 `float' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{saller} & \ipa{/ˈsal.\allowbreak{}lər/}\newline\ipa{[ˈhal.\allowbreak{}lər]} & \rec{\ipa{ˈsal.\allowbreak{}lar}} \\
-`flow' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{krape} & \ipa{/ˈkra.\allowbreak{}pə/}\newline\ipa{[ˈkraː.\allowbreak{}pə]} & \emph{new} \\
+`flow' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{krape} & \ipa{/ˈkra.\allowbreak{}pə/} & \emph{new} \\
 `go' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{si} & \ipa{/ˈsi/}\newline\ipa{[ˈhi]} & \rec{\ipa{ˈsi}} \\
 `run' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{suj} & \ipa{/ˈsuj/}\newline\ipa{[ˈhuj]} & \rec{\ipa{ˈsuj}} \\
 `return' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{lol} & \ipa{/ˈlol/} & \rec{\ipa{ˈlol}} \\
@@ -5482,10 +5480,10 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endlastfoot
 `count' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{inhksa} & \ipa{/iŋ.\allowbreak{}ˈksa/} & \rec{\ipa{iŋ.\allowbreak{}ˈksa}} \\
 `speak' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ma} & \ipa{/ˈma/} & \rec{\ipa{ˈma}} \\
-`say' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{riper} & \ipa{/ˈri.\allowbreak{}pər/}\newline\ipa{[ˈriː.\allowbreak{}pər]} & \rec{\ipa{ˈri.\allowbreak{}pur}} \\
+`say' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{riper} & \ipa{/ˈri.\allowbreak{}pər/} & \rec{\ipa{ˈri.\allowbreak{}pur}} \\
 `sing' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{lonke} & \ipa{/ˈlon.\allowbreak{}kə/} & \emph{new} \\
 `play' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{slü} & \ipa{/ˈsly/} & \emph{new} \\
-`name' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{zimajsolle} & \ipa{/ˈt͡si.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lə/}\newline\ipa{[ˈt͡siː.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lə]} & \rec{\ipa{ˈti.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lih}} \\
+`name' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{zimajsolle} & \ipa{/ˈt͡si.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lə/} & \rec{\ipa{ˈti.\allowbreak{}maj.\allowbreak{}sol.\allowbreak{}lih}} \\
 `call' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tjo} & \ipa{/ˈtjo/} & \emph{new} \\
 \end{longtable}
 \par}
@@ -5499,7 +5497,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`freeze' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{uvunhh} & \ipa{/ˈu.\allowbreak{}vuŋx/}\newline\ipa{[ˈuː.\allowbreak{}vuŋx]} & \rec{\ipa{ˈu.\allowbreak{}vuŋx}} \\
+`freeze' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{uvunhh} & \ipa{/ˈu.\allowbreak{}vuŋx/} & \rec{\ipa{ˈu.\allowbreak{}vuŋx}} \\
 \end{longtable}
 \par}
 
@@ -5538,10 +5536,10 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `lake' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{i} & \ipa{/ˈi/} & \rec{\ipa{ˈi}} \\
 `sea' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{avmen} & \ipa{/ˈav.\allowbreak{}mən/} & \rec{\ipa{ˈav.\allowbreak{}man}} \\
 `salt' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tasappji} & \ipa{/ta.\allowbreak{}sap.\allowbreak{}ˈpji/} & \rec{\ipa{ta.\allowbreak{}sap.\allowbreak{}ˈpji}} \\
-`stone' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tapvune} & \ipa{/tap.\allowbreak{}ˈvu.\allowbreak{}nə/}\newline\ipa{[tap.\allowbreak{}ˈvuː.\allowbreak{}nə]} & \rec{\ipa{tap.\allowbreak{}ˈvuh.\allowbreak{}ni}} \\
+`stone' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tapvune} & \ipa{/tap.\allowbreak{}ˈvu.\allowbreak{}nə/} & \rec{\ipa{tap.\allowbreak{}ˈvuh.\allowbreak{}ni}} \\
 `sand' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tunu} & \ipa{/tu.\allowbreak{}ˈnu/} & \emph{new} \\
 `earth, soil' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{jutuphi} & \ipa{/ju.\allowbreak{}tu.\allowbreak{}ˈpxi/}\newline\ipa{[d͡ʒu.\allowbreak{}tu.\allowbreak{}ˈpxi]} & \rec{\ipa{ju.\allowbreak{}tu.\allowbreak{}ˈpxi}} `earth, soil; dust' \\
-`dust' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{hüke} & \ipa{/ˈxy.\allowbreak{}kə/}\newline\ipa{[ˈxyː.\allowbreak{}kə]} & \emph{new} \\
+`dust' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{hüke} & \ipa{/ˈxy.\allowbreak{}kə/} & \emph{new} \\
 `road, path' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{trirkta} & \ipa{/trirk.\allowbreak{}ˈta/} & \emph{new} \\
 `mountain' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{lur} & \ipa{/ˈlur/} & \rec{\ipa{ˈlur}} \\
 \end{longtable}
@@ -5573,7 +5571,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `red' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{küzinhh} & \ipa{/ky.\allowbreak{}ˈt͡siŋx/} & \rec{\ipa{ky.\allowbreak{}ˈtiŋx}} \\
-`green' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{atanhh} & \ipa{/ˈa.\allowbreak{}taŋx/}\newline\ipa{[ˈaː.\allowbreak{}taŋx]} & \rec{\ipa{ˈa.\allowbreak{}tːaŋx}} \\
+`green' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{atanhh} & \ipa{/ˈa.\allowbreak{}taŋx/} & \rec{\ipa{ˈa.\allowbreak{}tːaŋx}} \\
 `yellow' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mji} & \ipa{/ˈmji/} & \rec{\ipa{ˈmji}} \\
 `white' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{raj} & \ipa{/ˈraj/} & \rec{\ipa{ˈraj}} \\
 `black' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mulso} & \ipa{/mul.\allowbreak{}ˈso/} & \rec{\ipa{mul.\allowbreak{}ˈso}} \\
@@ -5608,7 +5606,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `warm' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ni} & \ipa{/ˈni/} & \emph{new} \\
 `cold' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ap} & \ipa{/ˈap/} & \rec{\ipa{ˈhap}} \\
 `full' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{ljam} & \ipa{/ˈljam/} & \rec{\ipa{ˈljam}} \\
-`new' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nitunhhnrötȫ} & \ipa{/ni.\allowbreak{}tuŋx.\allowbreak{}ˈnrø.\allowbreak{}tøː/}\newline\ipa{[ni.\allowbreak{}tuŋx.\allowbreak{}ˈnrøː.\allowbreak{}tøː]} & \emph{new} \\
+`new' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nitunhhnrötȫ} & \ipa{/ni.\allowbreak{}tuŋx.\allowbreak{}ˈnrø.\allowbreak{}tøː/} & \emph{new} \\
 `old' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{lin} & \ipa{/ˈlin/} & \rec{\ipa{ˈlin}} \\
 `good' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{tjasi} & \ipa{/tja.\allowbreak{}ˈsi/} & \rec{\ipa{tja.\allowbreak{}ˈsi}} \\
 `bad' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{pihrö} & \ipa{/pi.\allowbreak{}ˈxrø/} & \emph{new} \\
@@ -5618,10 +5616,10 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `round' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{rovtope} & \ipa{/ˈrov.\allowbreak{}to.\allowbreak{}pə/} & \emph{new} \\
 `sharp' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{vop} & \ipa{/ˈvop/} & \rec{\ipa{ˈvop}} \\
 `dull, blunt' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nrisork} & \ipa{/nri.\allowbreak{}ˈsork/} & \rec{\ipa{nri.\allowbreak{}ˈsork}} \\
-`smooth' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{sisinhh} & \ipa{/ˈsi.\allowbreak{}siŋx/}\newline\ipa{[ˈhiː.\allowbreak{}siŋx]} & \rec{\ipa{sy.\allowbreak{}ˈhi.\allowbreak{}siŋx}} \\
+`smooth' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{sisinhh} & \ipa{/ˈsi.\allowbreak{}siŋx/}\newline\ipa{[ˈhi.\allowbreak{}siŋx]} & \rec{\ipa{sy.\allowbreak{}ˈhi.\allowbreak{}siŋx}} \\
 `wet' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{nho} & \ipa{/ˈŋo/} & \emph{new} \\
 `dry' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{arksu} & \ipa{/ar.\allowbreak{}ˈksu/} & \rec{\ipa{ar.\allowbreak{}ˈksu}} \\
-`correct, right' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{kuke} & \ipa{/ˈku.\allowbreak{}kə/}\newline\ipa{[ˈkuː.\allowbreak{}kə]} & \emph{new} \\
+`correct, right' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{kuke} & \ipa{/ˈku.\allowbreak{}kə/} & \emph{new} \\
 \end{longtable}
 \par}
 
@@ -5635,8 +5633,8 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `near' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{mjil} & \ipa{/ˈmjil/} & \rec{\ipa{ˈmjil}} \\
-`far' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{posalel} & \ipa{/po.\allowbreak{}ˈsa.\allowbreak{}ləl/}\newline\ipa{[po.\allowbreak{}ˈsaː.\allowbreak{}ləl]} & \rec{\ipa{poh.\allowbreak{}ˈsa.\allowbreak{}lul}} \\
-`right (side)' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{honipe} & \ipa{/ˈxo.\allowbreak{}ni.\allowbreak{}pə/}\newline\ipa{[ˈxoː.\allowbreak{}ni.\allowbreak{}pə]} & \emph{new} \\
+`far' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{posalel} & \ipa{/po.\allowbreak{}ˈsa.\allowbreak{}ləl/} & \rec{\ipa{poh.\allowbreak{}ˈsa.\allowbreak{}lul}} \\
+`right (side)' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{honipe} & \ipa{/ˈxo.\allowbreak{}ni.\allowbreak{}pə/} & \emph{new} \\
 `left (side)' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{üjlüta} & \ipa{/yj.\allowbreak{}ly.\allowbreak{}ˈta/} & \emph{new} \\
 \end{longtable}
 \par}
@@ -5665,7 +5663,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`chief, ruler' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{silel} & \ipa{/ˈsi.\allowbreak{}ləl/}\newline\ipa{[ˈhiː.\allowbreak{}ləl]} & \rec{\ipa{ˈsi.\allowbreak{}lol}} \\
+`chief, ruler' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{silel} & \ipa{/ˈsi.\allowbreak{}ləl/}\newline\ipa{[ˈhi.\allowbreak{}ləl]} & \rec{\ipa{ˈsi.\allowbreak{}lol}} \\
 `friend' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{amra} & \ipa{/a.\allowbreak{}ˈmra/} & \emph{new} \\
 `enemy' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{kanhe} & \ipa{/ˈkan.\allowbreak{}xə/} & \emph{new} \\
 `spirit, god' & \adjustbox{max width=\linewidth}{{\nativeab }} & \textit{jirsa} & \ipa{/jir.\allowbreak{}ˈsa/}\newline\ipa{[d͡ʒir.\allowbreak{}ˈsa]} & \rec{\ipa{jir.\allowbreak{}ˈsa}} \\
@@ -9172,7 +9170,7 @@ The sun and the moon were sisters. The moon had a white dog. The dog bit the sun
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{c653d4b301ec666e}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{1e9b38fdca8fd566}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}
