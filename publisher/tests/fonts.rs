@@ -148,7 +148,8 @@ fn golden_fonts() {
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(|l| l.parse().expect("a seed per line"))
+        .map(|l| l.split(' ').next().expect("a seed"))
+        .map(|s| s.parse().expect("a seed per line"))
         .collect();
     let lists = for_families(&seeds, |r| {
         let mut list = String::new();

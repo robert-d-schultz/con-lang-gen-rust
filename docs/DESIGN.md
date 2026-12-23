@@ -328,7 +328,7 @@ flowchart TD
 
 Three kinds of tests guard the project: golden seeds catch any unintended change, property tests catch broken logic, and linguistic sanity checks catch output that is valid but implausible. The recent migration slipped in silent logic changes, and these tests exist so that can't happen again.
 
-- **Golden seeds.** About 10 fixed seeds, with their family records and rendered `.tex` checked in under `golden/`. Any diff fails the test until it is reviewed and accepted. Intended changes update the snapshots in the same commit.
+- **Golden seeds.** Ten fixed seeds, with their family records and rendered `.tex` checked in under `golden/`: in full for four of them, as a hash and a summary for the rest. Any diff fails the test until it is reviewed and accepted. Intended changes update the snapshots in the same commit.
 - **Distribution tests.** Each random helper (weighted choice, sampling without replacement, Zipf, triangular) is sampled many times and compared against its expected distribution.
 - **Property tests.**
   - Every generated and every evolved form satisfies its language's phonotactics.
@@ -538,7 +538,7 @@ The pamphlet still lacks what makes a monograph read like one. Most of this was 
 
 Each has a default, so that none holds up the work.
 
-- [ ] **Golden snapshots.** They take 44 MB, and M11 will at least double the lexicon in them. Every milestone rewrites them all. *Default:* before M9, keep full snapshots for four seeds and only hashes and a short summary for the other six.
+- [x] **Golden snapshots.** They took 44 MB, and M11 will at least double the lexicon in them. **Decided:** full snapshots for four seeds (5, 8, 21 and 42), and a hash with a short summary for the other six.
 - [ ] **How rare is rare?** At true frequencies, many families will have no gender, harmony or tonogenesis, and seed 42 may show little of a milestone's work. *Default:* keep true frequencies, and choose golden seeds so that every feature occurs in at least one.
 - [ ] **Size of the lexicon.** *Default:* 600 concepts, printed in full only for the proto-language and the living languages; other chapters list the words that are new or have changed in meaning.
 

@@ -1,23 +1,38 @@
 //! Golden pamphlets: the LaTeX source for each seed in `golden/seeds.txt` is
-//! snapshotted under `golden/tex/`. The records themselves are guarded by
+//! snapshotted under `golden/tex/`, in full for those marked `full` and as a
+//! hash for the others. The records themselves are guarded by
 //! the engine's golden test; a change here with no change there is a
 //! publisher change. Review with `cargo insta review`, one snapshot at a time.
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 
 use conlang_engine::record::LanguageNode;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 use conlang_publisher::history_view::build;
 
-fn seeds() -> Vec<u64> {
+/// The golden seeds, and whether each has a full snapshot.
+fn seeds() -> Vec<(u64, bool)> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../golden/seeds.txt");
     std::fs::read_to_string(path)
         .expect("golden/seeds.txt exists")
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(|l| l.parse().expect("a seed per line"))
+        .map(|l| {
+            let (seed, full) = l
+                .split_once(' ')
+                .map_or((l, false), |(s, w)| (s, w == "full"));
+            (seed.parse().expect("a seed per line"), full)
+        })
         .collect()
+}
+
+/// FNV-1a.
+fn hash(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, b| {
+        (h ^ u64::from(*b)).wrapping_mul(0x100_0000_01b3)
+    })
 }
 
 /// The record as the publisher sees it: through its JSON.
@@ -27,16 +42,16 @@ fn record(seed: u64, cat: &Catalogue) -> FamilyRecord {
 }
 
 /// Makes something of each seed, on a thread each: there are only ten.
-fn for_seeds<T: Send>(make: impl Fn(u64) -> T + Sync) -> Vec<(u64, T)> {
+fn for_seeds<T: Send>(make: impl Fn(u64) -> T + Sync) -> Vec<(u64, bool, T)> {
     std::thread::scope(|scope| {
         let make = &make;
         let handles: Vec<_> = seeds()
             .into_iter()
-            .map(|seed| (seed, scope.spawn(move || make(seed))))
+            .map(|(seed, full)| (seed, full, scope.spawn(move || make(seed))))
             .collect();
         handles
             .into_iter()
-            .map(|(seed, h)| (seed, h.join().expect("generation does not panic")))
+            .map(|(seed, full, h)| (seed, full, h.join().expect("generation does not panic")))
             .collect()
     })
 }
@@ -50,7 +65,22 @@ fn golden_pamphlets() {
     let mut changed = Vec::new();
     let pamphlets =
         for_seeds(|seed| conlang_publisher::pamphlet_tex(&record(seed, &cat)).expect("renders"));
-    for (seed, tex) in pamphlets {
+    let mut summaries = String::new();
+    for (seed, full, tex) in pamphlets {
+        if !full {
+            let (n, h) = (tex.len(), hash(tex.as_bytes()));
+            let count = |what: &str| tex.matches(what).count();
+            writeln!(
+                summaries,
+                "seed {seed}: {n} bytes {h:016x}, {} sections, {} tables, {} figures, {} examples",
+                count("\\section"),
+                count("\\begin{table}") + count("\\begin{longtable}"),
+                count("\\begin{figure}"),
+                count("\\begingl"),
+            )
+            .expect("writing to a string");
+            continue;
+        }
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             settings.bind(|| insta::assert_snapshot!(format!("seed-{seed}"), tex));
         }));
@@ -58,6 +88,7 @@ fn golden_pamphlets() {
             changed.push(seed);
         }
     }
+    settings.bind(|| insta::assert_snapshot!("summaries", summaries));
     assert!(
         changed.is_empty(),
         "golden pamphlets changed for seeds {changed:?}; review with `cargo insta review`"
