@@ -7,5 +7,6 @@ directly: `index.html?record=family.json`.
 
 It shows the family tree and, for each language, its phonology (inventory,
 phonotactics, prosody, allophony), grammar (syntax parameters, categories,
-exponents and every paradigm cell with its morphemes), lexicon (filterable,
+exponents and every paradigm cell with its morphemes), sentences (glossed,
+with their structure), lexicon (filterable,
 with spellings and phonetic forms), orthography, and the raw record.

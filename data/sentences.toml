@@ -1,0 +1,292 @@
+# Example sentences and parallel texts, as meanings (DESIGN.md "M5 as
+# built"). A clause here says who does what to whom, and nothing about word
+# order, case, agreement or which words are left out: each language's own
+# grammar decides those.
+#
+# Clause fields:
+#   subject, object    noun phrases (below)
+#   verb               the concept of the verb
+#   adjective, noun    what the subject is said to be, with the verb `be`
+#   that               a clause as the object
+#   obliques           { role, np } with role = place, goal, instrument or
+#                      recipient, and `word`, the adposition to use where no
+#                      case marks the role
+#   tense              past (the default), remote, present, future
+#   aspect             completed (the default), ongoing, habitual
+#   negative, question ("polar"), topic (the object is what it is about)
+#   and, because, if   a further clause
+# Noun phrase fields: one of noun, pronoun ("1sg" to "3pl"), question
+# ("who", "what") or gap (the place a relative clause is about); and
+# adjective, plural, indefinite, of (a possessor), relative (a clause), and
+# (a second noun phrase), same (a pronoun for the subject of the clause
+# before).
+#
+# "$x" is filled from one of the template's `choices`, each a set of concepts
+# that make sense together. In `english`, {x} is the English word for a slot
+# or a concept, and {x:past}, {x:s}, {x:pl} and {x:a} its past tense, third
+# person singular, plural, and the word with its indefinite article.
+
+# Adjectives frequent enough to keep an old position (the common_adjective
+# niche of a lever).
+common_adjectives = ["good", "bad", "big", "small", "new", "old"]
+
+# English forms that the regular rules do not give.
+[english]
+past = { be = "was", have = "had", see = "saw", hear = "heard", know = "knew", sleep = "slept", bite = "bit", cut = "cut", hit = "hit", eat = "ate", drink = "drank", give = "gave", say = "said", sing = "sang", fall = "fell", come = "came", go = "went", run = "ran", swim = "swam", fly = "flew", stand = "stood", sit = "sat", build = "built", make = "made", take = "took", throw = "threw", hold = "held", carry = "carried", tie = "tied", die = "died", love = "loved", stab = "stabbed" }
+present = { be = "is", have = "has", go = "goes", fly = "flies", carry = "carries", wash = "washes", push = "pushes" }
+plural = { man = "men", woman = "women", child = "children", person = "people", wolf = "wolves", wife = "wives", fish = "fish", deer = "deer", sheep = "sheep", foot = "feet", tooth = "teeth", leaf = "leaves", enemy = "enemies" }
+
+# ---------------------------------------------------------------- examples
+
+[[examples]]
+id = "intransitive"
+english = "The {a} {v:past}."
+clause = { subject = { noun = "$a" }, verb = "$v" }
+choices = [
+    { a = "woman", v = "sleep" }, { a = "child", v = "laugh" }, { a = "man", v = "sing" },
+    { a = "dog", v = "run" }, { a = "horse", v = "fall" }, { a = "chief", v = "die" },
+    { a = "bird", v = "fly" }, { a = "wolf", v = "come" },
+]
+
+[[examples]]
+id = "transitive"
+english = "The {a} {v:past} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" } }
+choices = [
+    { a = "woman", v = "see", p = "dog" }, { a = "man", v = "kill", p = "wolf" },
+    { a = "dog", v = "bite", p = "child" }, { a = "chief", v = "hunt", p = "bear" },
+    { a = "wolf", v = "eat", p = "sheep" }, { a = "child", v = "wash", p = "horse" },
+    { a = "bear", v = "fear", p = "fire" }, { a = "man", v = "build", p = "house" },
+]
+
+[[examples]]
+id = "pronouns"
+english = "I {v:past} them."
+clause = { subject = { pronoun = "1sg" }, verb = "$v", object = { pronoun = "3pl" } }
+choices = [{ v = "see" }, { v = "hear" }, { v = "call" }, { v = "wash" }, { v = "hit" }, { v = "carry" }]
+
+[[examples]]
+id = "topic"
+niche = "topic"
+english = "As for the {p}, the {a} {v:past} it."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, topic = true }
+choices = [
+    { a = "child", v = "eat", p = "honey" }, { a = "woman", v = "wash", p = "cloth" },
+    { a = "man", v = "carry", p = "wood" }, { a = "sister", v = "cook", p = "fish" },
+]
+
+[[examples]]
+id = "place"
+english = "The {a} {v:past} in the {n}."
+clause = { subject = { noun = "$a" }, verb = "$v", obliques = [{ role = "place", word = "in", np = { noun = "$n" } }] }
+choices = [
+    { a = "child", v = "sleep", n = "house" }, { a = "bear", v = "sleep", n = "forest" },
+    { a = "woman", v = "sit", n = "boat" }, { a = "fish", v = "swim", n = "lake" },
+    { a = "chief", v = "stand", n = "river" }, { a = "dog", v = "play", n = "snow" },
+]
+
+[[examples]]
+id = "instrument"
+english = "The {a} {v:past} the {p} with {t:a}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, obliques = [{ role = "instrument", word = "with", np = { noun = "$t", indefinite = true } }] }
+choices = [
+    { a = "man", v = "kill", p = "deer", t = "spear" }, { a = "woman", v = "cut", p = "rope", t = "axe" },
+    { a = "child", v = "hit", p = "snake", t = "stick" }, { a = "father", v = "split", p = "wood", t = "axe" },
+    { a = "sister", v = "tie", p = "boat", t = "rope" }, { a = "brother", v = "stab", p = "bear", t = "spear" },
+]
+
+[[examples]]
+id = "recipient"
+english = "The {a} gave the {r} {t:a}."
+clause = { subject = { noun = "$a" }, verb = "give", object = { noun = "$t", indefinite = true }, obliques = [{ role = "recipient", np = { noun = "$r" } }] }
+choices = [
+    { a = "woman", r = "child", t = "egg" }, { a = "chief", r = "man", t = "horse" },
+    { a = "mother", r = "daughter", t = "pot" }, { a = "man", r = "dog", t = "bone" },
+    { a = "father", r = "son", t = "bow" }, { a = "friend", r = "chief", t = "boat" },
+]
+
+[[examples]]
+id = "copula"
+english = "The {a} is {q}."
+clause = { subject = { noun = "$a" }, verb = "be", adjective = "$q", tense = "present", aspect = "ongoing" }
+choices = [
+    { a = "water", q = "cold" }, { a = "road", q = "long" }, { a = "snow", q = "white" },
+    { a = "house", q = "old" }, { a = "cloth", q = "wet" }, { a = "stone", q = "heavy" },
+]
+
+[[examples]]
+id = "adjective"
+english = "The {a} {v:past} the {q} {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", adjective = "$q" } }
+choices = [
+    { a = "woman", v = "wash", q = "dirty", p = "cloth" }, { a = "man", v = "carry", q = "heavy", p = "stone" },
+    { a = "child", v = "throw", q = "round", p = "stone" }, { a = "chief", v = "see", q = "black", p = "horse" },
+    { a = "sister", v = "burn", q = "dry", p = "grass" }, { a = "dog", v = "eat", q = "rotten", p = "meat" },
+]
+
+[[examples]]
+id = "common_adjective"
+niche = "common_adjective"
+english = "The {a} {v:past} the {q} {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", adjective = "$q" } }
+choices = [
+    { a = "man", v = "build", q = "big", p = "house" }, { a = "woman", v = "love", q = "old", p = "dog" },
+    { a = "child", v = "hold", q = "small", p = "bird" }, { a = "brother", v = "make", q = "good", p = "bow" },
+]
+
+[[examples]]
+id = "genitive"
+english = "The {a} {v:past} the {o}'s {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", of = { noun = "$o" } } }
+choices = [
+    { a = "dog", v = "bite", o = "chief", p = "hand" }, { a = "man", v = "see", o = "woman", p = "house" },
+    { a = "child", v = "hold", o = "father", p = "axe" }, { a = "enemy", v = "burn", o = "friend", p = "boat" },
+    { a = "wolf", v = "kill", o = "man", p = "sheep" }, { a = "woman", v = "wash", o = "child", p = "foot" },
+]
+
+[[examples]]
+id = "possessive_pronoun"
+english = "My {k} {v:past}."
+clause = { subject = { noun = "$k", of = { pronoun = "1sg" } }, verb = "$v" }
+choices = [
+    { k = "mother", v = "laugh" }, { k = "brother", v = "come" }, { k = "friend", v = "sleep" },
+    { k = "horse", v = "fall" }, { k = "daughter", v = "sing" }, { k = "dog", v = "run" },
+]
+
+[[examples]]
+id = "negation"
+english = "The {a} did not {v} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, negative = true }
+choices = [
+    { a = "child", v = "eat", p = "meat" }, { a = "man", v = "see", p = "snake" },
+    { a = "dog", v = "hear", p = "wolf" }, { a = "woman", v = "take", p = "horse" },
+    { a = "chief", v = "drink", p = "milk" }, { a = "brother", v = "build", p = "boat" },
+]
+
+[[examples]]
+id = "polar_question"
+english = "Did the {a} {v} the {p}?"
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, question = "polar" }
+choices = [
+    { a = "man", v = "kill", p = "deer" }, { a = "child", v = "drink", p = "milk" },
+    { a = "wolf", v = "eat", p = "bird" }, { a = "woman", v = "cook", p = "fish" },
+    { a = "chief", v = "hear", p = "horse" }, { a = "son", v = "make", p = "spear" },
+]
+
+[[examples]]
+id = "object_question"
+english = "What did the {a} {v}?"
+clause = { subject = { noun = "$a" }, verb = "$v", object = { question = "what" } }
+choices = [
+    { a = "woman", v = "see" }, { a = "child", v = "eat" }, { a = "man", v = "build" },
+    { a = "dog", v = "bite" }, { a = "chief", v = "want" }, { a = "daughter", v = "carry" },
+]
+
+[[examples]]
+id = "subject_question"
+english = "Who {v:past} the {p}?"
+clause = { subject = { question = "who" }, verb = "$v", object = { noun = "$p" } }
+choices = [
+    { v = "kill", p = "bear" }, { v = "take", p = "axe" }, { v = "eat", p = "bread" },
+    { v = "see", p = "spirit" }, { v = "build", p = "house" }, { v = "burn", p = "village" },
+]
+
+[[examples]]
+id = "relative_subject"
+english = "I know the {h} who {v:past} the {p}."
+clause = { subject = { pronoun = "1sg" }, verb = "know", tense = "present", aspect = "ongoing", object = { noun = "$h", relative = { subject = { gap = true }, verb = "$v", object = { noun = "$p" } } } }
+choices = [
+    { h = "man", v = "kill", p = "wolf" }, { h = "woman", v = "build", p = "boat" },
+    { h = "child", v = "take", p = "honey" }, { h = "chief", v = "burn", p = "forest" },
+    { h = "man", v = "carry", p = "stone" }, { h = "woman", v = "cook", p = "bird" },
+]
+
+[[examples]]
+id = "relative_object"
+english = "The {h} that the {a} {v:past} {w:past}."
+clause = { subject = { noun = "$h", relative = { subject = { noun = "$a" }, verb = "$v", object = { gap = true } } }, verb = "$w" }
+choices = [
+    { h = "deer", a = "man", v = "hunt", w = "fall" }, { h = "sheep", a = "wolf", v = "bite", w = "die" },
+    { h = "dog", a = "child", v = "love", w = "come" }, { h = "bird", a = "woman", v = "hear", w = "fly" },
+    { h = "bear", a = "brother", v = "see", w = "sleep" }, { h = "house", a = "chief", v = "build", w = "burn" },
+]
+
+[[examples]]
+id = "complement"
+english = "The {a} said that the {b} {v:past}."
+clause = { subject = { noun = "$a" }, verb = "say", that = { subject = { noun = "$b" }, verb = "$v" } }
+choices = [
+    { a = "woman", b = "wolf", v = "come" }, { a = "chief", b = "enemy", v = "sleep" },
+    { a = "child", b = "bird", v = "sing" }, { a = "man", b = "horse", v = "die" },
+    { a = "mother", b = "tree", v = "fall" }, { a = "son", b = "house", v = "burn" },
+]
+
+[[examples]]
+id = "coordination"
+english = "The {a} {v:past} and {w:past} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", and = { subject = { pronoun = "3sg", same = true }, verb = "$w", object = { noun = "$p" } } }
+choices = [
+    { a = "man", v = "come", w = "see", p = "fire" }, { a = "child", v = "sit", w = "eat", p = "fruit" },
+    { a = "wolf", v = "run", w = "bite", p = "dog" }, { a = "woman", v = "return", w = "wash", p = "pot" },
+    { a = "bird", v = "fly", w = "see", p = "sea" }, { a = "chief", v = "stand", w = "call", p = "son" },
+]
+
+[[examples]]
+id = "cause"
+english = "The {a} {v:past} because the {b} {w:past}."
+clause = { subject = { noun = "$a" }, verb = "$v", because = { subject = { noun = "$b" }, verb = "$w" } }
+choices = [
+    { a = "child", v = "laugh", b = "dog", w = "fall" }, { a = "horse", v = "run", b = "wolf", w = "come" },
+    { a = "woman", v = "return", b = "child", w = "sleep" }, { a = "bird", v = "fly", b = "tree", w = "fall" },
+    { a = "man", v = "sing", b = "sun", w = "return" }, { a = "sheep", v = "die", b = "grass", w = "burn" },
+]
+
+[[examples]]
+id = "condition"
+english = "If the {b} {w:s}, the {a} will {v}."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "future", if = { subject = { noun = "$b" }, verb = "$w", tense = "present" } }
+choices = [
+    { b = "wolf", w = "come", a = "dog", v = "run" }, { b = "house", w = "burn", a = "chief", v = "return" },
+    { b = "mother", w = "sing", a = "child", v = "sleep" }, { b = "tree", w = "fall", a = "bird", v = "fly" },
+    { b = "snow", w = "fall", a = "sheep", v = "die" }, { b = "father", w = "laugh", a = "son", v = "play" },
+]
+
+# ---------------------------------------------------------- parallel texts
+#
+# One is chosen for the family, and every language tells it.
+
+[[texts]]
+title = "The Wolf and the Fire"
+sentences = [
+    { english = "A wolf came to the village.", clause = { subject = { noun = "wolf", indefinite = true }, verb = "come", tense = "remote", obliques = [{ role = "goal", word = "at", np = { noun = "village" } }] } },
+    { english = "The wolf was old.", clause = { subject = { noun = "wolf" }, verb = "be", adjective = "old", tense = "remote", aspect = "ongoing" } },
+    { english = "He saw a fire and feared it.", clause = { subject = { pronoun = "3sg" }, verb = "see", object = { noun = "fire", indefinite = true }, tense = "remote", and = { subject = { pronoun = "3sg", same = true }, verb = "fear", object = { pronoun = "3sg" }, tense = "remote", aspect = "ongoing" } } },
+    { english = "The dogs did not hear him, because they were sleeping.", clause = { subject = { noun = "dog", plural = true }, verb = "hear", object = { pronoun = "3sg" }, tense = "remote", negative = true, because = { subject = { pronoun = "3pl", same = true }, verb = "sleep", tense = "remote", aspect = "ongoing" } } },
+    { english = "A woman gave the wolf meat.", clause = { subject = { noun = "woman", indefinite = true }, verb = "give", object = { noun = "meat", indefinite = true }, tense = "remote", obliques = [{ role = "recipient", np = { noun = "wolf" } }] } },
+    { english = "The wolf said that the night was cold.", clause = { subject = { noun = "wolf" }, verb = "say", tense = "remote", that = { subject = { noun = "night" }, verb = "be", adjective = "cold", tense = "remote", aspect = "ongoing" } } },
+    { english = "The dogs that live in the village are the children of the wolf.", clause = { subject = { noun = "dog", plural = true, relative = { subject = { gap = true }, verb = "live", tense = "present", aspect = "habitual", obliques = [{ role = "place", word = "in", np = { noun = "village" } }] } }, verb = "be", noun = { noun = "child", plural = true, of = { noun = "wolf" } }, tense = "present", aspect = "ongoing" } },
+]
+
+[[texts]]
+title = "The Chief and the River"
+sentences = [
+    { english = "A chief built a big house.", clause = { subject = { noun = "chief", indefinite = true }, verb = "build", object = { noun = "house", adjective = "big", indefinite = true }, tense = "remote" } },
+    { english = "The house stood at the river.", clause = { subject = { noun = "house" }, verb = "stand", tense = "remote", aspect = "ongoing", obliques = [{ role = "place", word = "at", np = { noun = "river" } }] } },
+    { english = "A woman said that the river was the road of a spirit.", clause = { subject = { noun = "woman", indefinite = true }, verb = "say", tense = "remote", that = { subject = { noun = "river" }, verb = "be", noun = { noun = "road", of = { noun = "spirit", indefinite = true } }, tense = "remote", aspect = "ongoing" } } },
+    { english = "The chief laughed and did not hear her.", clause = { subject = { noun = "chief" }, verb = "laugh", tense = "remote", and = { subject = { pronoun = "3sg", same = true }, verb = "hear", object = { pronoun = "3sg" }, negative = true, tense = "remote" } } },
+    { english = "The rain fell, and the river took the house.", clause = { subject = { noun = "rain" }, verb = "fall", tense = "remote", and = { subject = { noun = "river" }, verb = "take", object = { noun = "house" }, tense = "remote" } } },
+    { english = "Who hears the river now?", clause = { subject = { question = "who" }, verb = "hear", object = { noun = "river" }, tense = "present", aspect = "ongoing" } },
+    { english = "If the spirit calls, we will hear him.", clause = { subject = { pronoun = "1pl" }, verb = "hear", object = { pronoun = "3sg" }, tense = "future", if = { subject = { noun = "spirit" }, verb = "call", tense = "present" } } },
+]
+
+[[texts]]
+title = "The Sun and the Moon"
+sentences = [
+    { english = "The sun and the moon were sisters.", clause = { subject = { noun = "sun", and = { noun = "moon" } }, verb = "be", noun = { noun = "sister", plural = true, indefinite = true }, tense = "remote", aspect = "ongoing" } },
+    { english = "The moon had a white dog.", clause = { subject = { noun = "moon" }, verb = "have", object = { noun = "dog", adjective = "white", indefinite = true }, tense = "remote", aspect = "ongoing" } },
+    { english = "The dog bit the sun's hand.", clause = { subject = { noun = "dog" }, verb = "bite", object = { noun = "hand", of = { noun = "sun" } }, tense = "remote" } },
+    { english = "The sun held the dog and threw it into the sea.", clause = { subject = { noun = "sun" }, verb = "hold", object = { noun = "dog" }, tense = "remote", and = { subject = { pronoun = "3sg", same = true }, verb = "throw", object = { pronoun = "3sg" }, tense = "remote", obliques = [{ role = "goal", word = "in", np = { noun = "sea" } }] } } },
+    { english = "The moon went to the sea, because she loved the dog.", clause = { subject = { noun = "moon" }, verb = "go", tense = "remote", obliques = [{ role = "goal", word = "at", np = { noun = "sea" } }], because = { subject = { pronoun = "3sg", same = true }, verb = "love", object = { noun = "dog" }, tense = "remote", aspect = "ongoing" } } },
+    { english = "She did not see it.", clause = { subject = { pronoun = "3sg" }, verb = "see", object = { pronoun = "3sg" }, negative = true, tense = "remote" } },
+    { english = "The moon walks in the sky and calls the dog that she loved.", clause = { subject = { noun = "moon" }, verb = "walk", tense = "present", aspect = "habitual", obliques = [{ role = "place", word = "in", np = { noun = "sky" } }], and = { subject = { pronoun = "3sg", same = true }, verb = "call", tense = "present", aspect = "habitual", object = { noun = "dog", relative = { subject = { pronoun = "3sg", same = true }, verb = "love", object = { gap = true }, tense = "remote", aspect = "ongoing" } } } } },
+]

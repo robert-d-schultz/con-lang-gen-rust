@@ -43,6 +43,10 @@
     },
     "seed": {
       "$ref": "#/$defs/Seed"
+    },
+    "text_title": {
+      "description": "The title of the parallel text that every language tells.",
+      "type": "string"
     }
   },
   "required": [
@@ -52,6 +56,7 @@
     "data_fingerprint",
     "family_name",
     "root",
+    "text_title",
     "analysis",
     "concepts",
     "abbreviations"
@@ -522,6 +527,26 @@
         "grams",
         "before",
         "after"
+      ]
+    },
+    "GlossedMorph": {
+      "description": "One morph of a word in a sentence.",
+      "type": "object",
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/Morph"
+        },
+        "gloss": {
+          "type": "string"
+        },
+        "grammatical": {
+          "description": "Whether the gloss is an abbreviation (`PST`) rather than an English\nword.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "form",
+        "gloss"
       ]
     },
     "Gram": {
@@ -1143,6 +1168,10 @@
               "$ref": "#/$defs/Rendering"
             }
           }
+        },
+        "sentences": {
+          "description": "Example sentences, and the family's parallel text, in the language.",
+          "$ref": "#/$defs/Sentences"
         }
       },
       "required": [
@@ -1151,7 +1180,8 @@
         "orthography",
         "lexicon",
         "renderings",
-        "grammar"
+        "grammar",
+        "sentences"
       ]
     },
     "LanguageNode": {
@@ -1732,6 +1762,30 @@
         "onset_filler"
       ]
     },
+    "PhraseLabel": {
+      "description": "The kind of a phrase.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "sentence",
+            "verb",
+            "noun",
+            "adposition"
+          ]
+        },
+        {
+          "description": "A clause with the word that introduces it, or with something moved to\nits front.",
+          "type": "string",
+          "const": "complementizer"
+        },
+        {
+          "description": "A verb and the particles beside it.",
+          "type": "string",
+          "const": "verb_group"
+        }
+      ]
+    },
     "Placement": {
       "description": "Where an exponent attaches.",
       "type": "string",
@@ -1900,6 +1954,56 @@
     "Segment": {
       "description": "One segment in IPA: base letter(s), then one of ʼ ʰ ʱ, then ʷ or ʲ, then ː (consonants); base, then a combining tilde, then ː (vowels).",
       "type": "string"
+    },
+    "Sentence": {
+      "description": "A sentence in one language.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "What it exemplifies, as named in the data; a text's sentences are\nnumbered.",
+          "type": "string"
+        },
+        "translation": {
+          "type": "string"
+        },
+        "tree": {
+          "$ref": "#/$defs/Tree"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Token"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "translation",
+        "words",
+        "tree"
+      ]
+    },
+    "Sentences": {
+      "description": "A language's example sentences and its telling of the parallel text.",
+      "type": "object",
+      "properties": {
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Sentence"
+          }
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Sentence"
+          }
+        }
+      },
+      "required": [
+        "examples",
+        "text"
+      ]
     },
     "Setting": {
       "description": "How a lever is set.",
@@ -2212,6 +2316,17 @@
         "alignment": {
           "$ref": "#/$defs/Alignment"
         },
+        "complementizer": {
+          "description": "The concept whose word introduces complement clauses, if one does.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "levers": {
           "type": "object",
           "additionalProperties": {
@@ -2235,6 +2350,17 @@
               "type": "null"
             }
           ]
+        },
+        "relativizer": {
+          "description": "The concept whose word introduces relative clauses, if one does.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -2242,6 +2368,41 @@
         "levers",
         "alignment",
         "polar_question"
+      ]
+    },
+    "Token": {
+      "description": "One word of a sentence.",
+      "type": "object",
+      "properties": {
+        "lexeme": {
+          "description": "The word of the lexicon it is a form of; `None` for a particle.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LexemeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "morphs": {
+          "description": "Its morphs in order, before any repair where they meet.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GlossedMorph"
+          }
+        },
+        "spelling": {
+          "type": "string"
+        },
+        "word": {
+          "$ref": "#/$defs/Word"
+        }
+      },
+      "required": [
+        "word",
+        "spelling",
+        "morphs"
       ]
     },
     "Tone": {
@@ -2286,6 +2447,126 @@
           "description": "Three levels plus rising and falling contours.",
           "type": "string",
           "const": "contour"
+        }
+      ]
+    },
+    "Tree": {
+      "description": "A sentence's phrase-structure tree.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "phrase": {
+              "type": "object",
+              "properties": {
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Tree"
+                  }
+                },
+                "label": {
+                  "$ref": "#/$defs/PhraseLabel"
+                }
+              },
+              "required": [
+                "label",
+                "children"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "phrase"
+          ]
+        },
+        {
+          "description": "A word, by its place in the sentence, counted from 0.",
+          "type": "object",
+          "properties": {
+            "word": {
+              "type": "object",
+              "properties": {
+                "class": {
+                  "$ref": "#/$defs/WordClass"
+                },
+                "index": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "class",
+                "index"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "word"
+          ]
+        },
+        {
+          "description": "A constituent moved to the front from where its trace is.",
+          "type": "object",
+          "properties": {
+            "moved": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                "tree": {
+                  "$ref": "#/$defs/Tree"
+                }
+              },
+              "required": [
+                "id",
+                "tree"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "moved"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trace": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "trace"
+          ]
+        },
+        {
+          "description": "A subject pronoun left out.",
+          "type": "string",
+          "const": "dropped"
+        },
+        {
+          "description": "The place of the noun that a relative clause modifies.",
+          "type": "string",
+          "const": "gap"
         }
       ]
     },
@@ -2456,6 +2737,28 @@
     "Word": {
       "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ', each syllable's tone (if any) in Chao tone letters after it.",
       "type": "string"
+    },
+    "WordClass": {
+      "description": "The class of a word in a tree.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "noun",
+            "pronoun",
+            "verb",
+            "adjective",
+            "adposition",
+            "conjunction",
+            "particle"
+          ]
+        },
+        {
+          "description": "A word that introduces a clause.",
+          "type": "string",
+          "const": "complementizer"
+        }
+      ]
     }
   }
 }

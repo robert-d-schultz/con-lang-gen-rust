@@ -6,6 +6,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::syntax::Lever;
+use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::AffixShape;
 use crate::phonology::catalogue::Weighted;
 use crate::rng::Probability;
@@ -198,6 +199,11 @@ pub struct SyntaxData {
     pub wh_initial_given_ov: Probability,
     pub wh_initial_given_vo: Probability,
     pub negation_before_verb: Probability,
+    pub relativizer_given_relative_first: Probability,
+    pub relativizer_otherwise: Probability,
+    pub relativizers: Vec<Weighted<ConceptId>>,
+    pub complementizer: Probability,
+    pub complementizers: Vec<Weighted<ConceptId>>,
 }
 
 impl SyntaxData {

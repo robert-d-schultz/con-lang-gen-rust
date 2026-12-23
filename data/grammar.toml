@@ -188,6 +188,21 @@ wh_initial_given_ov = 0.1
 wh_initial_given_vo = 0.5
 # WALS 143A: negation mostly precedes the verb.
 negation_before_verb = 0.7
+# The words that introduce relative and complement clauses, each a use of an
+# ordinary word: a demonstrative or question word as relativizer, a
+# demonstrative or 'say' as complementizer (Heine & Kuteva 2002). Relative
+# clauses before the noun seldom have one. These shares are rough guesses.
+relativizer_given_relative_first = 0.25
+relativizer_otherwise = 0.65
+relativizers = [
+    { value = "that", weight = 65 },
+    { value = "who", weight = 35 },
+]
+complementizer = 0.6
+complementizers = [
+    { value = "that", weight = 55 },
+    { value = "say", weight = 45 },
+]
 
 # Gloss abbreviations used above (Leipzig Glossing Rules where available).
 [abbreviations]
@@ -236,4 +251,6 @@ NVIS = "non-visual evidential"
 AFF = "affirmative"
 NEG = "negation, negative"
 DECL = "declarative"
+REL = "relativizer"
+COMP = "complementizer"
 Q = "interrogative"

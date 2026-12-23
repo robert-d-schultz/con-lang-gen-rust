@@ -16,6 +16,7 @@ use serde::Serialize;
 use crate::comparative::{self, ComparativeView};
 use crate::grammar_view::{self, VariationView};
 use crate::history_view::{self, HistoryView, VocabularyView};
+use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::tree_view::{self, TreeFigure};
 use crate::vowel_chart::VowelCharts;
 
@@ -141,6 +142,12 @@ pub struct LanguageView {
     /// The sets of persons that share an agreement form somewhere in the
     /// sample paradigms.
     pub merged_persons: Vec<Vec<String>>,
+    /// Glossed example sentences, by what they illustrate.
+    pub examples: BTreeMap<String, SentenceView>,
+    /// What the examples show of how the language marks things.
+    pub marking: MarkingView,
+    /// A syntax tree, for the few languages of a pamphlet that show one.
+    pub tree: Option<TreeView>,
     pub fields: Vec<Field>,
     pub lexeme_count: usize,
     /// How many of its words entered it after its parent.
@@ -213,6 +220,23 @@ pub struct View {
     /// Every language below the proto-language, parent before children.
     pub nodes: Vec<NodeView>,
     pub comparative: ComparativeView,
+    pub text: TextView,
+}
+
+/// The parallel text as one language tells it.
+#[derive(Debug, Serialize)]
+pub struct Telling {
+    pub name: String,
+    pub key: String,
+    pub sentences: Vec<SentenceView>,
+}
+
+/// The parallel text, in the proto-language and each attested language.
+#[derive(Debug, Serialize)]
+pub struct TextView {
+    pub title: String,
+    pub translation: Vec<String>,
+    pub tellings: Vec<Telling>,
 }
 
 /// How many words with allophonic changes the allophony table shows.
@@ -904,6 +928,9 @@ fn language_view(
         syntax,
         variation: grammar_view::variation(&lang.grammar.syntax),
         merged_persons: merged_persons(&lang.grammar),
+        examples: sentence_view::examples(lang),
+        marking: sentence_view::marking(lang),
+        tree: None,
         fields,
         lexeme_count: lang.lexicon.lexemes.len(),
         new_words: lang
@@ -929,6 +956,50 @@ fn walk<'a>(
     }
 }
 
+/// The parallel text in the proto-language and the attested languages.
+fn text_view(record: &FamilyRecord, all: &[&LanguageNode]) -> TextView {
+    let told = all.iter().filter(|n| Status::of(n) != Status::Ancestor);
+    let root = &record.root.language.sentences.text;
+    TextView {
+        title: record.text_title.clone(),
+        translation: root.iter().map(|s| s.translation.clone()).collect(),
+        tellings: told
+            .map(|n| Telling {
+                name: display_name(n),
+                key: n.id.clone(),
+                sentences: n
+                    .language
+                    .sentences
+                    .text
+                    .iter()
+                    .map(sentence_view::sentence)
+                    .collect(),
+            })
+            .collect(),
+    }
+}
+
+/// Gives a few languages a syntax tree: the first whose verb has moved, the
+/// first whose question word has, and, if there is neither, the
+/// proto-language's relative clause. Glossed examples do for the rest.
+fn choose_trees(languages: &[&Language], views: &mut [&mut LanguageView]) {
+    for kind in ["verb", "question"] {
+        let mut free = languages.iter().zip(views.iter_mut());
+        let found = free.find_map(|(l, v)| {
+            let tree = sentence_view::tree(l, kind).filter(|_| v.tree.is_none())?;
+            Some((v, tree))
+        });
+        if let Some((view, tree)) = found {
+            view.tree = Some(tree);
+        }
+    }
+    if views.iter().all(|v| v.tree.is_none())
+        && let (Some(l), Some(v)) = (languages.first(), views.first_mut())
+    {
+        v.tree = sentence_view::tree(l, "relative");
+    }
+}
+
 /// Builds the view of a record.
 #[must_use]
 pub fn build(record: &FamilyRecord) -> View {
@@ -936,7 +1007,7 @@ pub fn build(record: &FamilyRecord) -> View {
     walk(&record.root, None, 0, &mut all);
     let names = |n: &[LanguageNode]| n.iter().map(display_name).collect::<Vec<_>>();
 
-    let nodes = all
+    let mut nodes: Vec<NodeView> = all
         .iter()
         .filter_map(|&(node, parent, _)| {
             let parent = parent?;
@@ -997,6 +1068,13 @@ pub fn build(record: &FamilyRecord) -> View {
         figure: tree_view::figure(&record.root, &display_name),
     };
 
+    let mut proto = language_view(record, &record.root.language, None, Status::Proto);
+    let languages: Vec<&Language> = all.iter().map(|(n, _, _)| &n.language).collect();
+    let mut views = vec![&mut proto];
+    views.extend(nodes.iter_mut().map(|n| &mut n.language));
+    choose_trees(&languages, &mut views);
+    let every: Vec<&LanguageNode> = all.iter().map(|(n, _, _)| *n).collect();
+
     View {
         family: record.family_name.clone(),
         seed: record.seed.0,
@@ -1008,8 +1086,9 @@ pub fn build(record: &FamilyRecord) -> View {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
         intro,
-        proto: language_view(record, &record.root.language, None, Status::Proto),
+        proto,
         nodes,
         comparative: comparative::build(record),
+        text: text_view(record, &every),
     }
 }

@@ -1,0 +1,253 @@
+//! The view of example sentences: glossed words, what the examples show of
+//! how a language marks things, and syntax trees as `forest` source.
+
+use std::collections::BTreeMap;
+
+use conlang_engine::record::Language;
+use conlang_engine::sentence::{PhraseLabel, Sentence, Token, Tree, WordClass};
+use serde::Serialize;
+
+use crate::tex;
+
+#[derive(Debug, Serialize)]
+pub struct MorphView {
+    pub form: String,
+    pub gloss: String,
+    /// Whether the gloss is an abbreviation.
+    pub grammatical: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct WordView {
+    pub spelling: String,
+    pub morphs: Vec<MorphView>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct SentenceView {
+    pub words: Vec<WordView>,
+    pub translation: String,
+}
+
+/// A syntax tree, chosen because the order of its words hides its structure.
+#[derive(Debug, Serialize)]
+pub struct TreeView {
+    /// What it shows: `verb`, `question` or `relative`.
+    pub kind: &'static str,
+    pub translation: String,
+    /// The tree in `forest`'s bracket notation, ready for LaTeX.
+    pub forest: String,
+}
+
+/// How a language marks what its examples show, as keys for the template.
+#[derive(Debug, Serialize)]
+pub struct MarkingView {
+    /// Whether case marks each of these, going by the examples.
+    pub place_by_case: bool,
+    pub instrument_by_case: bool,
+    /// The name of the case, if one marks recipients.
+    pub recipient_case: Option<&'static str>,
+    pub possessor_by_case: bool,
+    /// Whether the second of two joined clauses leaves out a subject that
+    /// is the first one's too.
+    pub shared_subject_dropped: bool,
+    /// The glosses of the words behind the relativizer and complementizer.
+    pub relativizer: Option<String>,
+    pub complementizer: Option<String>,
+    /// Whether conjunctions end their clauses, which then come first.
+    pub conjunction_last: bool,
+}
+
+#[must_use]
+pub fn sentence(s: &Sentence) -> SentenceView {
+    let words = s.words.iter().map(|w| WordView {
+        spelling: w.spelling.clone(),
+        morphs: w
+            .morphs
+            .iter()
+            .map(|m| MorphView {
+                form: m.form.to_string(),
+                gloss: m.gloss.clone(),
+                grammatical: m.grammatical,
+            })
+            .collect(),
+    });
+    SentenceView {
+        words: words.collect(),
+        translation: s.translation.clone(),
+    }
+}
+
+/// The examples by id.
+#[must_use]
+pub fn examples(lang: &Language) -> BTreeMap<String, SentenceView> {
+    let all = lang.sentences.examples.iter();
+    all.map(|s| (s.id.clone(), sentence(s))).collect()
+}
+
+fn find<'a>(lang: &'a Language, id: &str) -> Option<&'a Sentence> {
+    lang.sentences.examples.iter().find(|s| s.id == id)
+}
+
+/// Whether a node of the tree passes.
+fn any(tree: &Tree, pass: &dyn Fn(&Tree) -> bool) -> bool {
+    pass(tree)
+        || match tree {
+            Tree::Phrase { children, .. } => children.iter().any(|c| any(c, pass)),
+            Tree::Moved { tree, .. } => any(tree, pass),
+            Tree::Word { .. } | Tree::Trace { .. } | Tree::Dropped | Tree::Gap => false,
+        }
+}
+
+#[must_use]
+pub fn marking(lang: &Language) -> MarkingView {
+    let shows = |id: &str, grams: &[&str]| {
+        find(lang, id).is_some_and(|s| {
+            let morphs = s.words.iter().flat_map(|w| &w.morphs);
+            morphs
+                .filter(|m| m.grammatical)
+                .any(|m| m.gloss.split('.').any(|g| grams.contains(&g)))
+        })
+    };
+    let in_tree =
+        |id: &str, pass: &dyn Fn(&Tree) -> bool| find(lang, id).is_some_and(|s| any(&s.tree, pass));
+    let introduced_last = |t: &Tree| {
+        matches!(t, Tree::Phrase { label: PhraseLabel::Complementizer, children }
+            if matches!(children.last(), Some(Tree::Word { class: WordClass::Complementizer, .. })))
+    };
+    let syntax = &lang.grammar.syntax;
+    MarkingView {
+        place_by_case: shows("place", &["LOC"]),
+        instrument_by_case: shows("instrument", &["INS", "COM"]),
+        recipient_case: [("DAT", "dative"), ("ALL", "allative")]
+            .into_iter()
+            .find(|(gram, _)| shows("recipient", &[*gram]))
+            .map(|(_, name)| name),
+        possessor_by_case: shows("genitive", &["GEN"]),
+        shared_subject_dropped: in_tree("coordination", &|t| *t == Tree::Dropped),
+        relativizer: syntax.relativizer.as_ref().map(|c| c.0.clone()),
+        complementizer: syntax.complementizer.as_ref().map(|c| c.0.clone()),
+        conjunction_last: in_tree("cause", &introduced_last),
+    }
+}
+
+/// Which trees a language could show, best first within each kind.
+#[must_use]
+pub fn tree(lang: &Language, kind: &'static str) -> Option<TreeView> {
+    let has_moved = |t: &Tree, class: WordClass| {
+        any(
+            t,
+            &|t| matches!(t, Tree::Moved { tree, .. } if any(tree, &|w| matches!(w, Tree::Word { class: c, .. } if *c == class))),
+        )
+    };
+    let s = match kind {
+        "verb" => find(lang, "transitive").filter(|s| has_moved(&s.tree, WordClass::Verb)),
+        "question" => {
+            find(lang, "object_question").filter(|s| has_moved(&s.tree, WordClass::Pronoun))
+        }
+        _ => find(lang, "relative_object"),
+    }?;
+    Some(TreeView {
+        kind,
+        translation: s.translation.trim_end_matches('.').to_owned(),
+        forest: forest(&s.tree, &s.words, None),
+    })
+}
+
+const fn phrase_label(l: PhraseLabel) -> &'static str {
+    match l {
+        PhraseLabel::Sentence => "S",
+        PhraseLabel::Complementizer => "CP",
+        PhraseLabel::Verb => "VP",
+        PhraseLabel::VerbGroup => "V′",
+        PhraseLabel::Noun => "NP",
+        PhraseLabel::Adposition => "PP",
+    }
+}
+
+const fn class_label(c: WordClass) -> &'static str {
+    match c {
+        WordClass::Noun => "N",
+        WordClass::Pronoun => "Pron",
+        WordClass::Verb => "V",
+        WordClass::Adjective => "A",
+        WordClass::Adposition => "P",
+        WordClass::Conjunction => "Conj",
+        WordClass::Complementizer => "C",
+        WordClass::Particle => "Prt",
+    }
+}
+
+/// The letter that ties a moved phrase to its trace.
+fn letter(id: u8) -> char {
+    char::from(b'i' + id.saturating_sub(1).min(17))
+}
+
+/// `moved` is the number of the movement that brought this phrase here.
+fn forest(tree: &Tree, words: &[Token], moved: Option<u8>) -> String {
+    let mark = moved.map_or_else(String::new, |id| {
+        format!("\\textsubscript{{{}}}", letter(id))
+    });
+    match tree {
+        Tree::Phrase { label, children } => {
+            let inner: Vec<String> = children.iter().map(|c| forest(c, words, None)).collect();
+            format!("[{{{}{mark}}} {}]", phrase_label(*label), inner.join(" "))
+        }
+        Tree::Word { class, index } => {
+            let word = words.get(*index).map_or_else(String::new, |w| {
+                let gloss: Vec<String> = w
+                    .morphs
+                    .iter()
+                    .map(|m| {
+                        let g = tex::escape(&m.gloss);
+                        if m.grammatical {
+                            format!("\\gl{{{g}}}")
+                        } else {
+                            g
+                        }
+                    })
+                    .collect();
+                let spelling = tex::escape(&w.spelling);
+                format!("\\textit{{{spelling}}}\\\\{}", gloss.join("-"))
+            });
+            format!("[{{{}{mark}}} [{{{word}}}]]", class_label(*class))
+        }
+        Tree::Moved { id, tree } => forest(tree, words, Some(*id)),
+        Tree::Trace { id } => format!("[{{t\\textsubscript{{{}}}}}]", letter(*id)),
+        Tree::Dropped => "[{NP} [{\\textit{pro}}]]".to_owned(),
+        Tree::Gap => "[{NP} [{∅}]]".to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tree_ties_what_moved_to_its_trace() {
+        let word = |class, index| Tree::Word { class, index };
+        let t = Tree::Phrase {
+            label: PhraseLabel::Sentence,
+            children: vec![
+                Tree::Moved {
+                    id: 1,
+                    tree: Box::new(word(WordClass::Verb, 0)),
+                },
+                Tree::Phrase {
+                    label: PhraseLabel::Verb,
+                    children: vec![Tree::Trace { id: 1 }, Tree::Gap],
+                },
+            ],
+        };
+        let token = Token {
+            word: "ka".parse().expect("parses"),
+            spelling: "k_a".to_owned(),
+            morphs: Vec::new(),
+            lexeme: None,
+        };
+        assert_eq!(
+            forest(&t, &[token], None),
+            "[{S} [{V\\textsubscript{i}} [{\\textit{k\\_a}\\\\}]] [{VP} [{t\\textsubscript{i}}] [{NP} [{∅}]]]]"
+        );
+    }
+}

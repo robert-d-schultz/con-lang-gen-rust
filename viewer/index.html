@@ -27,6 +27,9 @@
   nav button { all: unset; cursor: pointer; padding: 0.1rem 0.3rem; border-radius: 3px; display: inline-block; }
   nav button[aria-current=true] { background: var(--hl); color: var(--accent); }
   section#lang { padding: 1rem 1.5rem 3rem; max-width: 72rem; }
+  .sentence { margin: 0 0 1rem; }
+  .gloss { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+  .gloss > span { display: inline-flex; flex-direction: column; }
   .tabs { display: flex; gap: 0.2rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; flex-wrap: wrap; }
   .tabs button { all: unset; cursor: pointer; padding: 0.35rem 0.8rem; border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0; }
   .tabs button[aria-selected=true] { border-color: var(--line); background: var(--panel); color: var(--accent); margin-bottom: -1px; }
@@ -82,7 +85,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 5;
+const SUPPORTED_SCHEMA = 6;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -282,6 +285,7 @@ const TABS = [
   ["phonology", "Phonology"],
   ["history", "History"],
   ["grammar", "Grammar"],
+  ["sentences", "Sentences"],
   ["lexicon", "Lexicon"],
   ["orthography", "Orthography"],
   ["json", "Record"],
@@ -299,7 +303,7 @@ function renderLanguage() {
     el("p", { class: "muted" }, `${status(current) === "proto" ? "proto-language" : status(current)}, ${dateText(current)}`),
     el("div", { class: "tabs", role: "tablist" }, TABS.map(([id, name]) =>
       el("button", { role: "tab", "aria-selected": String(tab === id), onclick: () => { tab = id; renderLanguage(); } }, name))));
-  const body = { phonology, history, grammar, lexicon, orthography, json: rawJson }[tab](L);
+  const body = { phonology, history, grammar, sentences, lexicon, orthography, json: rawJson }[tab](L);
   sec.append(body);
 }
 
@@ -431,6 +435,8 @@ function grammar(L) {
       ["pro-drop", where("pro_drop", on("pro_drop") ? "yes" : "no")],
       ["polar questions", label(s.polar_question) + (s.question_particle ? where("question_particle_final", ` /${s.question_particle}/ ${on("question_particle_final") ? "final" : "initial"}`) : "")],
       ["content questions", where("wh_initial", on("wh_initial") ? "wh-word initial" : "in situ")],
+      ["relativizer", s.relativizer ? `the word for ‘${s.relativizer}’` : "none"],
+      ["complementizer", s.complementizer ? `the word for ‘${s.complementizer}’` : "none"],
       ["negator", where("negation_before_verb", on("negation_before_verb") ? "before verb" : "after verb")],
     ]),
     el("h3", {}, "Morphology"),
@@ -452,6 +458,36 @@ function grammar(L) {
       ]))));
   }
   return out;
+}
+
+const PHRASES = { sentence: "S", complementizer: "CP", verb: "VP", verb_group: "V′", noun: "NP", adposition: "PP" };
+
+// A sentence's tree as labelled brackets, with the words' spellings.
+function brackets(tree, words) {
+  if (tree === "dropped") return "[NP pro]";
+  if (tree === "gap") return "[NP ∅]";
+  if (tree.phrase) return `[${PHRASES[tree.phrase.label]} ${tree.phrase.children.map((c) => brackets(c, words)).join(" ")}]`;
+  if (tree.word) return words[tree.word.index].spelling;
+  if (tree.moved) return `${brackets(tree.moved.tree, words)}₍${tree.moved.id}₎`;
+  return `t₍${tree.trace.id}₎`;
+}
+
+function sentence(s) {
+  const morphs = (w, f) => w.morphs.flatMap((m, i) => (i ? ["-", f(m)] : [f(m)]));
+  return el("div", { class: "sentence" },
+    el("div", { class: "muted" }, label(s.id)),
+    el("div", { class: "gloss" }, s.words.map((w) => el("span", { title: `/${w.word}/` },
+      el("em", {}, w.spelling),
+      el("span", {}, morphs(w, (m) => ipa(m.form))),
+      el("span", {}, morphs(w, (m) => (m.grammatical ? gram(m.gloss) : m.gloss)))))),
+    el("div", {}, `‘${s.translation}’`),
+    el("details", {}, el("summary", {}, "structure"), el("span", { class: "ipa" }, brackets(s.tree, s.words))));
+}
+
+function sentences(L) {
+  return el("div", {},
+    el("h3", {}, "Examples"), L.sentences.examples.map(sentence),
+    el("h3", {}, record.text_title), L.sentences.text.map(sentence));
 }
 
 function lexicon(L) {

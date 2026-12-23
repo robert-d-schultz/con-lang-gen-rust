@@ -1,6 +1,6 @@
 # con-lang-gen: design document
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Purpose and goals
 
@@ -22,7 +22,7 @@ con-lang-gen turns one seed into a fictional language family and a typeset PDF d
 
 ## The pamphlet
 
-The deliverable is a LaTeX monograph of roughly 40–120 pages, titled something like *The Varn Languages: A Comparative and Historical Sketch*. Its structure is fixed and its contents are generated. Language names and section titles here are placeholders.
+The deliverable is a LaTeX monograph of roughly 40–120 pages (more for large families: see "M5 as built"), titled something like *The Varn Languages: A Comparative and Historical Sketch*. Its structure is fixed and its contents are generated. Language names and section titles here are placeholders.
 
 1. **Front matter.** Title page, fictional author and affiliation, preface, abbreviations list (Leipzig glossing abbreviations), conventions (IPA, romanization, the asterisk for reconstructed forms).
 2. **Introduction.**
@@ -45,7 +45,7 @@ The deliverable is a LaTeX monograph of roughly 40–120 pages, titled something
    1. Cognate sets across the modern languages.
    2. Sound-correspondence tables.
    3. A Swadesh-list comparison.
-   4. One parallel text in every language.
+   4. One parallel text in every language (set in each language's own chapter: see "M5 as built").
 7. **Back matter.** Bibliography, index of forms.
 
 **Artifacts and how they are typeset**
@@ -54,7 +54,7 @@ The deliverable is a LaTeX monograph of roughly 40–120 pages, titled something
 | --- | --- | --- |
 | Phoneme charts | IPA consonant grid, vowel trapezoid | `tabularray`; TikZ for the vowel space |
 | Paradigm tables | Noun case × number | `tabularray`, with romanization and IPA; `longtable` for tables that run over pages |
-| Glossed examples | Three-line interlinear gloss with translation | `expex` (or `gb4e` + `cgloss4e`) |
+| Glossed examples | Three-line interlinear gloss with translation | `expex` |
 | Syntax trees | Rare, one to three per pamphlet: an ambiguity, a displaced verb or question word, a reanalysis. Descriptive grammars rely on glossed examples | `forest` |
 | Family tree | A circular tree: the proto-language at the centre, time running outwards, an arc at each split | TikZ |
 | Sound laws | \*p > f / V\_V, with examples | Custom macro; `tabularray` for the chronology |
@@ -352,11 +352,40 @@ flowchart LR
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
 
+### M5 as built
+
+After M4 a language had word order, but nothing to say with it. M5 gives every language of the family sentences: up to 22 examples in its syntax section, and a short text.
+
+**Meanings are data.** `data/sentences.toml` says who does what to whom, with slots filled from sets of concepts that make sense together, and an English pattern. It says nothing about order, case, agreement or what is left out: each language's own grammar decides those. Two of the examples are given only where a language treats topics or common adjectives as exceptions. The examples cover intransitive and transitive clauses, pronouns, topics, place, instrument, recipient, nominal and adjectival predicates, possession, negation, yes–no and content questions, relative clauses on the subject and the object, complement clauses, coordination, and clauses of cause and condition. A family tells one of three texts, the same in every language.
+
+**One structure for everything.** The levers give the order of the clause, exceptions in their niches included, and the sentence code (`engine/src/sentence/`) puts phrases in the place of its words. The result is a tree whose words, read off in order, are the sentence. The gloss, spelling and translation hang on the same words. What has moved is numbered with its trace.
+
+**How words are formed:**
+
+- A word with a sample paradigm has the forms given there. Any other word is inflected regularly, from its citation form and the usual shape of each affix, as if it had been levelled. Irregular forms therefore show only in the sample words.
+- A role such as place or instrument is marked by case where the language has one that is still distinct from the object's form, and by an adposition otherwise. An adposition thus visibly takes over when the case is lost.
+- Subject pronouns are dropped where the grammar allows it.
+
+**Linkers.** Two new facts of the grammar are the words that introduce relative clauses ('that', 'who') and complement clauses ('that', 'say'), or their absence. They are drawn for the proto-language with shares in `data/grammar.toml` that are rough guesses, and are inherited unchanged.
+
+**Randomness.** Sentences are composed after the whole family exists, on streams of their own, so no sound, word or change of an existing seed moved.
+
+**The pamphlet.** The syntax section states each fact and follows it with an example, set with `expex`. Trees are set with `forest`: one for the first language whose verb leaves its phrase and one for the first other language whose question word moves, or, if there is neither, one for the proto-language's relative clause. A pamphlet thus has one or two. The parallel text, glossed, closes the chapter of the proto-language and of every attested language, rather than standing in the appendix. Seed 42 grew from 192 pages to about 220.
+
+**The record** is at schema version 6. Each language holds its `sentences`, with trees and glosses, and a family record is now 2–4 MB. The viewer has a *Sentences* tab that shows them with their structure.
+
+**Not yet done:**
+
+- Linkers never change, and nothing is grammaticalized into one after the proto-language.
+- There are no numerals, demonstratives, imperatives, passives or clause chains in the examples.
+- Exceptions of a lever under emphasis, in prohibitions, with new or old adpositions and with long relative clauses are stated but have no example.
+- All three texts are fixed plots. They do not draw on the culture of the speakers, which waits for M7.
+
 ### M4 as built
 
 After M3, every daughter had exactly the proto-language's syntax and categories, however much its endings had eroded. M4 gives the grammar a history of its own.
 
-**The mechanism.** Syntax is a small generative core (`engine/src/grammar/syntax.rs`): a clause is a phrase-structure tree, and a handful of two-way *levers* decide how the tree is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) yield the six basic orders, so SOV or VSO is derived. The record carries the derived order too, for readers that have no engine, and it is kept in step with the levers. The other levers order adpositions, genitives, adjectives, relative clauses, question words, negation and question particles, and allow subject pronouns to be dropped. This is deliberately less than the Minimalist Program, whose feature checking no reader would see. The trees are the engine's own representation; the pamphlet rarely prints one (see "The pamphlet"). Only the plain transitive clause has a tree so far: M5 adds the rest.
+**The mechanism.** Syntax is a small generative core (`engine/src/grammar/syntax.rs`): a clause is a phrase-structure tree, and a handful of two-way *levers* decide how the tree is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) yield the six basic orders, so SOV or VSO is derived. The record carries the derived order too, for readers that have no engine, and it is kept in step with the levers. The other levers order adpositions, genitives, adjectives, relative clauses, question words, negation and question particles, and allow subject pronouns to be dropped. This is deliberately less than the Minimalist Program, whose feature checking no reader would see. The trees are the engine's own representation; the pamphlet rarely prints one (see "The pamphlet"). The core covers the plain clause; M5 hangs whole phrases on it (see "M5 as built").
 
 **How a lever shifts** (after Kroch's competing grammars):
 
@@ -382,7 +411,7 @@ After M3, every daughter had exactly the proto-language's syntax and categories,
 
 **Not yet done:**
 
-- Adpositions and word order do not visibly take over from a lost case. The case is lost, and the pull on SOV is all that follows.
+- When a case is lost, the pull on SOV is all that follows in the grammar. Since M5 the example sentences use an adposition in its place.
 - An affix wears down only by sound law and by the reduction when it is bound.
 - Sample paradigms cover two nouns and two verbs, all frequent words, so rare words' faster levelling hardly shows.
 
@@ -394,7 +423,7 @@ M0 and M1 are in place. Where the code departs from the plan above, or settles s
 - **Morphological type is derived.** The type is drawn first, but the recorded type follows the categories actually expressed: a language with no inflectional affix is isolating, and a fusional draw with fewer than two affixal categories is recorded as agglutinating, since there is nothing to fuse (cumulative exponence, WALS 21A). Fusional languages fuse their two outermost affixal categories into portmanteau exponents. Isolating languages express tense, aspect, definiteness and negation as particles and drop the other categories.
 - **Deferred morphology.** Templatic morphology, gender, exponence by stem change, tone or reduplication, irregular forms, and derivation and compounding are not generated yet. Verb paradigms cross agreement with tense and add each other value in the third person singular; noun paradigms are complete.
 - **Lexicon size.** The concept list is the Swadesh 207 plus about 45 extra concepts. The roughly 1,000-concept list is converted to `data/basic-english.toml` but not read yet. Colexification pairs (after CLICS) and Berlin–Kay colour stages can merge several concepts into one root. Number systems are not generated yet.
-- **Syntax** is a parameter set only. Example sentences and trees wait for M5.
+- **Syntax** was a parameter set only. Example sentences and trees came with M5.
 - **Orthography.** Each language gets a romanization, with conventions drawn from `data/romanization.toml`. Tone languages use Africanist-style accents on plain vowel letters. The record stores every lexeme's spelling and, where allophony changes it, its phonetic form (`renderings`), so the publisher and viewer never apply rules themselves.
 - **Allophony** is drawn from a catalogue of common processes (`data/allophony.toml`). A rule is kept only if it affects enough words to be visible.
 - **Record encoding.** Segments, words, morphs and rules are serialized as IPA strings and rule notation (`ˈka˥.tu˩`, `[+nasal -syllabic] > [place=@next] / _ [-sonorant]`), not as feature bundles. They parse back losslessly, and the record stays readable in a diff. The code's names for the feature types are `FeatureSpec` and `NaturalClass`. A segment's romanization lives in the language's orthography, not in the segment.
@@ -442,9 +471,9 @@ The engine now grows a whole family tree, replaces words as well as sounds, and 
 - **The pamphlet follows the tree.** A new *Introduction* chapter tells the family's history in prose (each split and its date) and shows the family tree as a circle: the proto-language at the centre, time running outwards to the present on the outer circle, dashed rings at each millennium, and each language that split drawn as an arc at its date joining the radial lines to its daughters. Extinct languages end inside the circle at the date of their texts, marked †. The figure is TikZ in integer polar coordinates (tenths of a degree, tenths of a millimetre), so TikZ does the trigonometry and no floating-point result in the publisher depends on the platform. A table lists every language with its status, date and parent. *Historical phonology* has one section per branch, in tree order, and every language below the proto-language gets a chapter, parents before daughters.
 - **Ancestors are proto-languages.** An ancestor of a branch is printed as "Proto-" and its own name, like the root, and is described in the hedged terms of reconstruction. Only living languages get a measured vowel chart and formant table: nobody recorded an extinct language either.
 - **Vocabulary.** Each language's *Origins* section gains a *Vocabulary* subsection: how many words were replaced, by new words or by extension, how many of the parent's words went out of use, how much of the Swadesh list it keeps, and a table of the core-vocabulary replacements with their dates. The lexicon marks new words as *new*, and gives the parent's meaning where a word's meaning has shifted.
-- **Comparative appendix.** The appendix sets the attested languages side by side: a table of shared core vocabulary (percentages between each pair, and each language's retention from the proto-language), the reflexes of every proto-language phoneme in each language (commonest first; rare ones in parentheses), the cognate sets going back to the proto-language, and the words that entered an ancestor of a branch and survive in several of its daughters (the shared innovations that are the evidence for a branch), in one table per branch with columns for that branch's languages only. The reflex table and the proto-language's cognate sets are set in landscape, and a branch's table too when it has more than three languages. In table cells a transcription may break after a syllable boundary, so long forms wrap instead of running into the next column. The parallel text waits for the syntax of M5.
+- **Comparative appendix.** The appendix sets the attested languages side by side: a table of shared core vocabulary (percentages between each pair, and each language's retention from the proto-language), the reflexes of every proto-language phoneme in each language (commonest first; rare ones in parentheses), the cognate sets going back to the proto-language, and the words that entered an ancestor of a branch and survive in several of its daughters (the shared innovations that are the evidence for a branch), in one table per branch with columns for that branch's languages only. The reflex table and the proto-language's cognate sets are set in landscape, and a branch's table too when it has more than three languages. In table cells a transcription may break after a syllable boundary, so long forms wrap instead of running into the next column. The parallel text came with M5, in the languages' own chapters.
 - **Long tables use `longtable`.** tabularray measures every row of a long table several times, and a family pamphlet has hundreds of long tables (the lexicons alone are about 30 per language), which took a build past half an hour. Lexicons, chronologies, derivations and the appendix now use `longtable` with `booktabs` rules; small floating tables stay in tabularray.
-- **Viewer.** The viewer reads schema version 4. A *Family* page draws the same circular tree in SVG, whose languages open their pages, with the comparative tables below it. Each language has a *History* tab with its sound laws (each with every word it changed) and its replaced words. The tree navigation shows each language's date and marks extinct ones.
+- **Viewer.** A *Family* page draws the same circular tree in SVG, whose languages open their pages, with the comparative tables below it. Each language has a *History* tab with its sound laws (each with every word it changed) and its replaced words. The tree navigation shows each language's date and marks extinct ones.
 
 ## Decisions and open questions
 

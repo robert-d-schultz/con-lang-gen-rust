@@ -8,6 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::{Alignment, BasicOrder, PolarQuestion};
+use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::word::Word;
 
 /// A two-way choice in how structure is spelled out.
@@ -140,6 +141,12 @@ pub struct Syntax {
     /// The question particle, if questions use one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub question_particle: Option<Word>,
+    /// The concept whose word introduces relative clauses, if one does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relativizer: Option<ConceptId>,
+    /// The concept whose word introduces complement clauses, if one does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub complementizer: Option<ConceptId>,
 }
 
 /// What a word does in a clause.
@@ -258,6 +265,8 @@ impl Syntax {
             alignment,
             polar_question,
             question_particle: None,
+            relativizer: None,
+            complementizer: None,
         }
     }
 
@@ -293,6 +302,25 @@ impl Syntax {
         self.levers
             .get(&lever)
             .is_some_and(|s| s.value != s.exceptions.contains(&niche))
+    }
+
+    /// A lever's setting in a clause that is in all of these niches at once:
+    /// the other way from its main one if it is an exception in any of them,
+    /// or a rival setting arose there.
+    #[must_use]
+    pub fn is_among(&self, lever: Lever, niches: &[Niche]) -> bool {
+        self.levers.get(&lever).is_some_and(|s| {
+            let apart = |n: &Niche| {
+                s.exceptions.contains(n) || s.rival.as_ref().is_some_and(|r| r.niche == *n)
+            };
+            s.value != niches.iter().any(apart)
+        })
+    }
+
+    /// The tree of a transitive clause that is in all of these niches.
+    #[must_use]
+    pub fn clause_among(&self, niches: &[Niche]) -> Node {
+        clause(Lever::CLAUSE.map(|l| self.is_among(l, niches)))
     }
 
     /// The tree of a plain transitive clause.
@@ -379,6 +407,20 @@ mod tests {
         assert_eq!(children[0], Node::Word(Role::Verb));
         assert_eq!(tree.words(), [Role::Verb, Role::Subject, Role::Object]);
         assert!(format!("{tree:?}").contains("Trace(Verb)"));
+    }
+
+    #[test]
+    fn a_rival_rules_the_niche_it_arose_in() {
+        let mut s = syntax(BasicOrder::Svo);
+        let rival = Rival {
+            niche: Niche::Question,
+            share: 20,
+        };
+        s.adjust(Lever::VerbFinal, |l| l.rival = Some(rival));
+        let order = |niches: &[Niche]| order_of(&s.clause_among(niches));
+        assert_eq!(order(&[]), BasicOrder::Svo);
+        assert_eq!(order(&[Niche::Topic]), BasicOrder::Svo);
+        assert_eq!(order(&[Niche::Topic, Niche::Question]), BasicOrder::Sov);
     }
 
     #[test]

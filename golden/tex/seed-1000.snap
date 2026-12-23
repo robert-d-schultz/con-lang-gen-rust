@@ -24,6 +24,9 @@ expression: tex
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usepackage{pdflscape}
+\usepackage{expex}
+\lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
+\usepackage[linguistics]{forest}
 \usepackage[section]{placeins}
 % Keep floats inside their subsection too, not only their section.
 \makeatletter
@@ -60,12 +63,17 @@ expression: tex
 Grammatical glosses follow the Leipzig Glossing Rules where these provide an abbreviation.
 
 \begin{longtable}{@{}ll@{}}
+\gl{1} & first person \\
+\gl{3} & third person \\
+\gl{COMP} & complementizer \\
 \gl{DEF} & definite \\
 \gl{DIR} & direct evidential \\
 \gl{FUT} & future \\
 \gl{INDF} & indefinite \\
+\gl{NEG} & negation, negative \\
 \gl{NFUT} & non-future \\
 \gl{PL} & plural \\
+\gl{REL} & relativizer \\
 \gl{REP} & reportative \\
 \gl{SG} & singular \\
 \end{longtable}
@@ -73,6 +81,8 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \chapter*{Conventions}
 \addcontentsline{toc}{chapter}{Conventions}
 Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics. Reconstructed forms of a proto-language carry an asterisk (\rec{ta}) in running text; in tables devoted to a proto-language the asterisk is left out. Glosses are given in single quotation marks.
+
+Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed. The asterisk is left out of the examples of a proto-language.
 
 Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa{X} and before \ipa{Y}. Classes of sounds are written in square brackets as sets of distinctive features, such as \ipa{[+nasal]}.
 
@@ -148,6 +158,7 @@ language & status & date (BP) & descends from \\
 \end{table}
 
 \chapter{Proto-Tiphati}\label{ch:proto}
+\excnt=1
 \section{Phonology}\label{sec:proto-phonology}
 
 Tables~\ref{tab:proto-cons} and~\ref{tab:proto-vow} give the consonants and vowels that can be reconstructed for Proto-Tiphati: 24 and five respectively.
@@ -278,12 +289,226 @@ Sample paradigms follow, in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:proto-syntax}
+\subsection{The clause}
 The basic order of the clause is SVO.
-Proto-Tiphati has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {teha} {nuy} //
+\glb {\ipa{te}-\ipa{ha}} {\ipa{nuj}} //
+\glc {bird-\gl{DEF}} {fly} //
+\glft `The bird flew.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {syatyiha} {nafi} {vyapheha} //
+\glb {\ipa{sjatji}-\ipa{ha}} {\ipa{nafi}} {\ipa{vjapʰe}-\ipa{ha}} //
+\glc {dog-\gl{DEF}} {bite} {child-\gl{DEF}} //
+\glft `The dog bit the child.'//
+\endgl
+\xe
+
+
 Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {ešo} {phithu} {tmathi} //
+\glb {\ipa{eʃo}} {\ipa{ɸitʰu}} {\ipa{tmatʰi}} //
+\glc {\gl{1SG}} {hit} {\gl{3PL}} //
+\glft `I hit them.'//
+\endgl
+\xe
+
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {ka'ha} {šek} {'asye} {pisha} //
+\glb {\ipa{kaʔ}-\ipa{ha}} {\ipa{ʃek}} {\ipa{ʔasje}} {\ipa{pis}-\ipa{ha}} //
+\glc {bear-\gl{DEF}} {sleep} {in} {forest-\gl{DEF}} //
+\glft `The bear slept in the forest.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {fasha} {ša} {ka'ha} {zopša} {maštuñiš} //
+\glb {\ipa{fas}-\ipa{ha}} {\ipa{ʃa}} {\ipa{kaʔ}-\ipa{ha}} {\ipa{zopʃa}} {\ipa{maʃtuɲiʃ}} //
+\glc {brother-\gl{DEF}} {stab} {bear-\gl{DEF}} {with} {spear} //
+\glft `The brother stabbed the bear with a spear.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {tassiha} {abhi} {syatyiha} {satše} //
+\glb {\ipa{tassi}-\ipa{ha}} {\ipa{aβi}} {\ipa{sjatji}-\ipa{ha}} {\ipa{satʃe}} //
+\glc {man-\gl{DEF}} {give} {dog-\gl{DEF}} {bone} //
+\glft `The man gave the dog a bone.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {knuzezeha} {iy} {mešo} //
+\glb {\ipa{knuzeze}-\ipa{ha}} {\ipa{ij}} {\ipa{meʃo}} //
+\glc {snow-\gl{DEF}} {be} {white} //
+\glft `The snow is white.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes before the noun it modifies, but a genitive after it.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {tñišha} {kikin} {mižu} {d'anuha} //
+\glb {\ipa{tɲiʃ}-\ipa{ha}} {\ipa{kikin}} {\ipa{miʒu}} {\ipa{ɗanu}-\ipa{ha}} //
+\glc {sister-\gl{DEF}} {burn} {dry} {grass-\gl{DEF}} //
+\glft `The sister burned the dry grass.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {'iha} {noču} {zayuhha} {tassiha} //
+\glb {\ipa{ʔi}-\ipa{ha}} {\ipa{not͡ʃu}} {\ipa{zajuh}-\ipa{ha}} {\ipa{tassi}-\ipa{ha}} //
+\glc {wolf-\gl{DEF}} {kill} {sheep-\gl{DEF}} {man-\gl{DEF}} //
+\glft `The wolf killed the man's sheep.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {fasha} {ešo} {b'athi} //
+\glb {\ipa{fas}-\ipa{ha}} {\ipa{eʃo}} {\ipa{ɓatʰi}} //
+\glc {brother-\gl{DEF}} {\gl{1SG}} {come} //
+\glft `My brother came.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpu.tuɲk/}, stands before the verb.
+\ex
+\begingl
+\gla {fasha} {putuñk} {čunu} {pamkuha} //
+\glb {\ipa{fas}-\ipa{ha}} {\ipa{putuɲk}} {\ipa{t͡ʃunu}} {\ipa{pamku}-\ipa{ha}} //
+\glc {brother-\gl{DEF}} {\gl{NEG}} {build} {boat-\gl{DEF}} //
+\glft `The brother did not build the boat.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {nañtup} {knatñib'umha} {wemčukha} //
+\glb {\ipa{naɲtup}} {\ipa{knatɲiɓum}-\ipa{ha}} {\ipa{wemt͡ʃuk}-\ipa{ha}} //
+\glc {cook} {woman-\gl{DEF}} {fish-\gl{DEF}} //
+\glft `Did the woman cook the fish?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {wiye} {vyapheha} {tašo} //
+\glb {\ipa{wije}} {\ipa{vjapʰe}-\ipa{ha}} {\ipa{taʃo}} //
+\glc {what} {child-\gl{DEF}} {eat} //
+\glft `What did the child eat?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyabhoč} {tašo} {suthanbhd'aha} //
+\glb {\ipa{ʒjaβot͡ʃ}} {\ipa{taʃo}} {\ipa{sutʰanβɗa}-\ipa{ha}} //
+\glc {who} {eat} {bread-\gl{DEF}} //
+\glft `Who ate the bread?'//
+\endgl
+\xe
+
+
+Figure~\ref{fig:proto-tree} shows how the question word is related to the place of the object, from which it has moved.
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {ešo} {tmuša} {tassiha} {tmazo} {noču} {'iha} //
+\glb {\ipa{eʃo}} {\ipa{tmuʃa}} {\ipa{tassi}-\ipa{ha}} {\ipa{tmazo}} {\ipa{not͡ʃu}} {\ipa{ʔi}-\ipa{ha}} //
+\glc {\gl{1SG}} {know} {man-\gl{DEF}} {\gl{REL}} {kill} {wolf-\gl{DEF}} //
+\glft `I know the man who killed the wolf.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {teha} {tmazo} {knatñib'umha} {šinšfitho} {nuy} //
+\glb {\ipa{te}-\ipa{ha}} {\ipa{tmazo}} {\ipa{knatɲiɓum}-\ipa{ha}} {\ipa{ʃinʃfitʰo}} {\ipa{nuj}} //
+\glc {bird-\gl{DEF}} {\gl{REL}} {woman-\gl{DEF}} {hear} {fly} //
+\glft `The bird that the woman heard flew.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {vyapheha} {ñephaksu} {tmazo} {teha} {tano} //
+\glb {\ipa{vjapʰe}-\ipa{ha}} {\ipa{ɲeɸaksu}} {\ipa{tmazo}} {\ipa{te}-\ipa{ha}} {\ipa{tano}} //
+\glc {child-\gl{DEF}} {say} {\gl{COMP}} {bird-\gl{DEF}} {sing} //
+\glft `The child said that the bird sang.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {teha} {nuy} {nefti} {kaphyo} {kubhsyikšač} {tuha} //
+\glb {\ipa{te}-\ipa{ha}} {\ipa{nuj}} {\ipa{nefti}} {\ipa{kaɸjo}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{tu}-\ipa{ha}} //
+\glc {bird-\gl{DEF}} {fly} {and} {\gl{3SG}} {see} {sea-\gl{DEF}} //
+\glft `The bird flew and saw the sea.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {tassiha} {tano} {twiphyunuñ} {eñfnosha} {ina'} //
+\glb {\ipa{tassi}-\ipa{ha}} {\ipa{tano}} {\ipa{twiɸjunuɲ}} {\ipa{eɲfnos}-\ipa{ha}} {\ipa{inaʔ}} //
+\glc {man-\gl{DEF}} {sing} {because} {sun-\gl{DEF}} {return} //
+\glft `The man sang because the sun returned.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tmo} {tiha} {kikin} {žakaha} {ina'} //
+\glb {\ipa{tmo}} {\ipa{ti}-\ipa{ha}} {\ipa{kikin}} {\ipa{ʒaka}-\ipa{ha}} {\ipa{inaʔ}} //
+\glc {if} {house-\gl{DEF}} {burn} {chief-\gl{DEF}} {return} //
+\glft `If the house burns, the chief will return.'//
+\endgl
+\xe
+
+
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{forest}
+for tree={align=center, parent anchor=south, child anchor=north, l sep=4mm, s sep=4mm}
+[{CP} [{Pron\textsubscript{i}} [{\textit{wiye}\\what}]] [{S} [{NP} [{N} [{\textit{vyapheha}\\child-\gl{DEF}}]]] [{VP} [{V} [{\textit{tašo}\\eat}]] [{t\textsubscript{i}}]]]]
+\end{forest}
+\end{adjustbox}
+\caption{`What did the child eat?' in Proto-Tiphati}\label{fig:proto-tree}
+\end{figure}
 
 \section{Lexicon}\label{sec:proto-lexicon}
 The 246 roots below, grouped by semantic field, make up the core vocabulary of Proto-Tiphati.
@@ -1602,6 +1827,7 @@ Table~\ref{tab:b-deriv} follows some of the words that changed most through ever
 \end{longtable}
 
 \chapter{Proto-Tassi}\label{ch:a}
+\excnt=1
 \section{Origins}\label{sec:a-origins}
 Proto-Tassi, spoken about 2600 BP, is the common ancestor of Proto-It and Proto-Tẽ. It descends from Proto-Tiphati (Chapter~\ref{ch:proto}).
 Its sounds are the outcome of the six sound laws described in Section~\ref{sec:a-history}. Its grammar has changed too, as Section~\ref{sec:a-grammar} tells, and part of its vocabulary has been replaced.
@@ -1851,14 +2077,216 @@ The following tables give sample paradigms in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:a-syntax}
+\subsection{The clause}
 The basic order of the clause is SVO.
-Proto-Tassi has prepositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {pitñea} {napthu} //
+\glb {\ipa{pitɲe}-\ipa{a}} {\ipa{naptʰu}} //
+\glc {chief-\gl{DEF}} {die} //
+\glft `The chief died.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {'ia} {tašo} {phavaa} //
+\glb {\ipa{ʔi}-\ipa{a}} {\ipa{taʃo}} {\ipa{ɸava}-\ipa{a}} //
+\glc {wolf-\gl{DEF}} {eat} {sheep-\gl{DEF}} //
+\glft `The wolf ate the sheep.'//
+\endgl
+\xe
+
+
+Pronominal subjects are normally expressed.
+\ex
+\begingl
+\gla {phithu} {ešo} {tmathi} //
+\glb {\ipa{ɸitʰu}} {\ipa{eʃo}} {\ipa{tmatʰi}} //
+\glc {hit} {\gl{1SG}} {\gl{3PL}} //
+\glft `I hit them.'//
+\endgl
+\xe
+
+
 VSO order is also found, chiefly with pronoun objects.
 Genitives after the noun are, however, the rule with pronoun possessors.
-Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
-Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {knatñib'uma} {vukthepzu} {'asye} {pamkua} //
+\glb {\ipa{knatɲiɓum}-\ipa{a}} {\ipa{vuktʰepzu}} {\ipa{ʔasje}} {\ipa{pamku}-\ipa{a}} //
+\glc {woman-\gl{DEF}} {sit} {in} {boat-\gl{DEF}} //
+\glft `The woman sat in the boat.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {vyaphea} {phithu} {nañkyosoa} {čhebhši} {vipo} //
+\glb {\ipa{vjapʰe}-\ipa{a}} {\ipa{ɸitʰu}} {\ipa{naɲkjoso}-\ipa{a}} {\ipa{t͡ʃʰeβʃi}} {\ipa{vipo}} //
+\glc {child-\gl{DEF}} {hit} {snake-\gl{DEF}} {with} {stick} //
+\glft `The child hit the snake with a stick.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {vanžye'a} {abhi} {zea} {sepha} //
+\glb {\ipa{vanʒjeʔ}-\ipa{a}} {\ipa{aβi}} {\ipa{ze}-\ipa{a}} {\ipa{seɸa}} //
+\glc {father-\gl{DEF}} {give} {son-\gl{DEF}} {bow} //
+\glft `The father gave the son a bow.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {pua} {iy} {'i''uke} //
+\glb {\ipa{pu}-\ipa{a}} {\ipa{ij}} {\ipa{ʔiʔʔuke}} //
+\glc {water-\gl{DEF}} {be} {cold} //
+\glft `The water is cold.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+Adjectives and genitives both come before the noun they modify.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {pitñea} {kubhsyikšač} {šwavin} {čhakeša} //
+\glb {\ipa{pitɲe}-\ipa{a}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{ʃwavin}} {\ipa{t͡ʃʰakeʃ}-\ipa{a}} //
+\glc {chief-\gl{DEF}} {see} {black} {horse-\gl{DEF}} //
+\glft `The chief saw the black horse.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {tassia} {kubhsyikšač} {knatñib'uma} {tia} //
+\glb {\ipa{tassi}-\ipa{a}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{knatɲiɓum}-\ipa{a}} {\ipa{ti}-\ipa{a}} //
+\glc {man-\gl{DEF}} {see} {woman-\gl{DEF}} {house-\gl{DEF}} //
+\glft `The man saw the woman's house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {b'añafaa} {ešo} {šek} //
+\glb {\ipa{ɓaɲafa}-\ipa{a}} {\ipa{eʃo}} {\ipa{ʃek}} //
+\glc {friend-\gl{DEF}} {\gl{1SG}} {sleep} //
+\glft `My friend slept.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpu.tuɲk/}, stands before the verb.
+\ex
+\begingl
+\gla {knatñib'uma} {putuñk} {fi'} {čhakeša} //
+\glb {\ipa{knatɲiɓum}-\ipa{a}} {\ipa{putuɲk}} {\ipa{fiʔ}} {\ipa{t͡ʃʰakeʃ}-\ipa{a}} //
+\glc {woman-\gl{DEF}} {\gl{NEG}} {take} {horse-\gl{DEF}} //
+\glft `The woman did not take the horse.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {to'} {zea} {čaa} //
+\glb {\ipa{toʔ}} {\ipa{ze}-\ipa{a}} {\ipa{t͡ʃa}-\ipa{a}} //
+\glc {make} {son-\gl{DEF}} {spear-\gl{DEF}} //
+\glft `Did the son make the spear?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {wiye} {vyaphea} {tašo} //
+\glb {\ipa{wije}} {\ipa{vjapʰe}-\ipa{a}} {\ipa{taʃo}} //
+\glc {what} {child-\gl{DEF}} {eat} //
+\glft `What did the child eat?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyabhoč} {tašo} {suthanbhd'aa} //
+\glb {\ipa{ʒjaβot͡ʃ}} {\ipa{taʃo}} {\ipa{sutʰanβɗa}-\ipa{a}} //
+\glc {who} {eat} {bread-\gl{DEF}} //
+\glft `Who ate the bread?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {ešo} {yo} {vyaphea} {tmazo} {fi'} {čhaw'ikea} //
+\glb {\ipa{eʃo}} {\ipa{jo}} {\ipa{vjapʰe}-\ipa{a}} {\ipa{tmazo}} {\ipa{fiʔ}} {\ipa{t͡ʃʰawʔike}-\ipa{a}} //
+\glc {\gl{1SG}} {know} {child-\gl{DEF}} {\gl{REL}} {take} {honey-\gl{DEF}} //
+\glft `I know the child who took the honey.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tea} {tmazo} {knatñib'uma} {uyuy} {nuy} //
+\glb {\ipa{te}-\ipa{a}} {\ipa{tmazo}} {\ipa{knatɲiɓum}-\ipa{a}} {\ipa{ujuj}} {\ipa{nuj}} //
+\glc {bird-\gl{DEF}} {\gl{REL}} {woman-\gl{DEF}} {hear} {fly} //
+\glft `The bird that the woman heard flew.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {knatñib'uma} {ñephaksu} {tmazo} {'ia} {b'athi} //
+\glb {\ipa{knatɲiɓum}-\ipa{a}} {\ipa{ɲeɸaksu}} {\ipa{tmazo}} {\ipa{ʔi}-\ipa{a}} {\ipa{ɓatʰi}} //
+\glc {woman-\gl{DEF}} {say} {\gl{COMP}} {wolf-\gl{DEF}} {come} //
+\glft `The woman said that the wolf came.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {pitñea} {zun} {nefti} {kaphyo} {nip} {zea} //
+\glb {\ipa{pitɲe}-\ipa{a}} {\ipa{zun}} {\ipa{nefti}} {\ipa{kaɸjo}} {\ipa{nip}} {\ipa{ze}-\ipa{a}} //
+\glc {chief-\gl{DEF}} {stand} {and} {\gl{3SG}} {call} {son-\gl{DEF}} //
+\glft `The chief stood and called the son.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {vyaphea} {šu} {twiphyunuñ} {syatyia} {momis} //
+\glb {\ipa{vjapʰe}-\ipa{a}} {\ipa{ʃu}} {\ipa{twiɸjunuɲ}} {\ipa{sjatji}-\ipa{a}} {\ipa{momis}} //
+\glc {child-\gl{DEF}} {laugh} {because} {dog-\gl{DEF}} {fall} //
+\glft `The child laughed because the dog fell.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {bhe} {ñethia} {momis} {phavaa} {napthu} //
+\glb {\ipa{βe}} {\ipa{ɲetʰi}-\ipa{a}} {\ipa{momis}} {\ipa{ɸava}-\ipa{a}} {\ipa{naptʰu}} //
+\glc {if} {snow-\gl{DEF}} {fall} {sheep-\gl{DEF}} {die} //
+\glft `If the snow falls, the sheep will die.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:a-lexicon}
 The core vocabulary of Proto-Tassi, 245 words, is listed below by semantic field, each with the Proto-Tiphati form it continues, or marked \emph{new} if it entered the language after Proto-Tiphati. Where the Proto-Tiphati word meant something else, its meaning there is given too.
@@ -2481,6 +2909,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Proto-It}\label{ch:aa}
+\excnt=1
 \section{Origins}\label{sec:aa-origins}
 Proto-It, spoken about 1200 BP, is the common ancestor of Tsipatsi and Čutuaa. It descends from Proto-Tassi (Chapter~\ref{ch:a}).
 Its sounds are the outcome of the five sound laws described in Section~\ref{sec:aa-history}. Its grammar has changed too, as Section~\ref{sec:aa-grammar} tells, and part of its vocabulary has been replaced.
@@ -2736,15 +3165,217 @@ The following tables give sample paradigms in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:aa-syntax}
+\subsection{The clause}
 In a basic transitive clause the constituents appear in the order SVO.
-Proto-It has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {syatyia} {tñiphi} //
+\glb {\ipa{sjatji}-\ipa{a}} {\ipa{tɲiɸi}} //
+\glc {dog-\gl{DEF}} {run} //
+\glft `The dog ran.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {čhešua} {kubhsyikšač} {syatyia} //
+\glb {\ipa{t͡ʃʰeʃu}-\ipa{a}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{sjatji}-\ipa{a}} //
+\glc {woman-\gl{DEF}} {see} {dog-\gl{DEF}} //
+\glft `The woman saw the dog.'//
+\endgl
+\xe
+
+
+Pronominal subjects are normally expressed.
+\ex
+\begingl
+\gla {ešo} {kubhsyikšač} {tmathi} //
+\glb {\ipa{eʃo}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{tmatʰi}} //
+\glc {\gl{1SG}} {see} {\gl{3PL}} //
+\glft `I saw them.'//
+\endgl
+\xe
+
+
 Genitives before the noun are, however, the rule with pronoun possessors.
 Adjectives after the noun are, however, the rule under emphasis.
 Negation after the verb is also in use, and by now commoner than the older pattern.
-Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
-Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {vyaphea} {šek} {phip} {tsia} //
+\glb {\ipa{vjapʰe}-\ipa{a}} {\ipa{ʃek}} {\ipa{ɸip}} {\ipa{t͡si}-\ipa{a}} //
+\glc {child-\gl{DEF}} {sleep} {in} {house-\gl{DEF}} //
+\glft `The child slept in the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {vanžye'a} {pñup} {phapñatñia} {pad'uy} {ay} //
+\glb {\ipa{vanʒjeʔ}-\ipa{a}} {\ipa{pɲup}} {\ipa{ɸapɲatɲi}-\ipa{a}} {\ipa{paɗuj}} {\ipa{aj}} //
+\glc {father-\gl{DEF}} {split} {wood-\gl{DEF}} {with} {axe} //
+\glft `The father splited the wood with an axe.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {teua} {ai} {umua} {žyažarhu} //
+\glb {\ipa{teu}-\ipa{a}} {\ipa{ai}} {\ipa{umu}-\ipa{a}} {\ipa{ʒjaʒaɾu}} //
+\glc {mother-\gl{DEF}} {give} {daughter-\gl{DEF}} {pot} //
+\glft `The mother gave the daughter a pot.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {ñethia} {iy} {mešo} //
+\glb {\ipa{ɲetʰi}-\ipa{a}} {\ipa{ij}} {\ipa{meʃo}} //
+\glc {snow-\gl{DEF}} {be} {white} //
+\glft `The snow is white.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes before the noun it modifies, but a genitive after it.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {syatyia} {tašo} {mikkno} {kabhonša} //
+\glb {\ipa{sjatji}-\ipa{a}} {\ipa{taʃo}} {\ipa{mikkno}} {\ipa{kaβonʃ}-\ipa{a}} //
+\glc {dog-\gl{DEF}} {eat} {rotten} {meat-\gl{DEF}} //
+\glft `The dog ate the rotten meat.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {vyaphea} {čezu} {aya} {vanžye'a} //
+\glb {\ipa{vjapʰe}-\ipa{a}} {\ipa{t͡ʃezu}} {\ipa{aj}-\ipa{a}} {\ipa{vanʒjeʔ}-\ipa{a}} //
+\glc {child-\gl{DEF}} {hold} {axe-\gl{DEF}} {father-\gl{DEF}} //
+\glft `The child held the father's axe.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ešo} {čhagheša} {momis} //
+\glb {\ipa{eʃo}} {\ipa{t͡ʃʰaɣeʃ}-\ipa{a}} {\ipa{momis}} //
+\glc {\gl{1SG}} {horse-\gl{DEF}} {fall} //
+\glft `My horse fell.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpu.ɾuɲk/}, stands before the verb.
+\ex
+\begingl
+\gla {fasa} {purhuñk} {čunu} {pamkua} //
+\glb {\ipa{fas}-\ipa{a}} {\ipa{puɾuɲk}} {\ipa{t͡ʃunu}} {\ipa{pamku}-\ipa{a}} //
+\glc {brother-\gl{DEF}} {\gl{NEG}} {build} {boat-\gl{DEF}} //
+\glft `The brother did not build the boat.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {sosya} {čhešua} {wemčuka} //
+\glb {\ipa{sosja}} {\ipa{t͡ʃʰeʃu}-\ipa{a}} {\ipa{wemt͡ʃuk}-\ipa{a}} //
+\glc {cook} {woman-\gl{DEF}} {fish-\gl{DEF}} //
+\glft `Did the woman cook the fish?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {wiye} {anavphia} {kut} //
+\glb {\ipa{wije}} {\ipa{anavpʰi}-\ipa{a}} {\ipa{kut}} //
+\glc {what} {chief-\gl{DEF}} {want} //
+\glft `What did the chief want?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyaoč} {čunu} {tsia} //
+\glb {\ipa{ʒjaot͡ʃ}} {\ipa{t͡ʃunu}} {\ipa{t͡si}-\ipa{a}} //
+\glc {who} {build} {house-\gl{DEF}} //
+\glft `Who built the house?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {ešo} {thofane} {tassia} {tmazo} {tafub'i} {obhia} //
+\glb {\ipa{eʃo}} {\ipa{tʰofane}} {\ipa{tassi}-\ipa{a}} {\ipa{tmazo}} {\ipa{tafuɓi}} {\ipa{oβi}-\ipa{a}} //
+\glc {\gl{1SG}} {know} {man-\gl{DEF}} {\gl{REL}} {carry} {stone-\gl{DEF}} //
+\glft `I know the man who carried the stone.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tsia} {tmazo} {anavphia} {čunu} {žaph} //
+\glb {\ipa{t͡si}-\ipa{a}} {\ipa{tmazo}} {\ipa{anavpʰi}-\ipa{a}} {\ipa{t͡ʃunu}} {\ipa{ʒaɸ}} //
+\glc {house-\gl{DEF}} {\gl{REL}} {chief-\gl{DEF}} {build} {burn} //
+\glft `The house that the chief built burned.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {anavphia} {ñephaksu} {tmazo} {ithia} {šek} //
+\glb {\ipa{anavpʰi}-\ipa{a}} {\ipa{ɲeɸaksu}} {\ipa{tmazo}} {\ipa{itʰi}-\ipa{a}} {\ipa{ʃek}} //
+\glc {chief-\gl{DEF}} {say} {\gl{COMP}} {enemy-\gl{DEF}} {sleep} //
+\glft `The chief said that the enemy slept.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {'ia} {tñiphi} {neftsi} {kaphyo} {žatte} {syatyia} //
+\glb {\ipa{ʔi}-\ipa{a}} {\ipa{tɲiɸi}} {\ipa{neft͡si}} {\ipa{kaɸjo}} {\ipa{ʒatte}} {\ipa{sjatji}-\ipa{a}} //
+\glc {wolf-\gl{DEF}} {run} {and} {\gl{3SG}} {bite} {dog-\gl{DEF}} //
+\glft `The wolf ran and bit the dog.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {čhešua} {ina'} {twiphyunuñ} {vyaphea} {šek} //
+\glb {\ipa{t͡ʃʰeʃu}-\ipa{a}} {\ipa{inaʔ}} {\ipa{twiɸjunuɲ}} {\ipa{vjapʰe}-\ipa{a}} {\ipa{ʃek}} //
+\glc {woman-\gl{DEF}} {return} {because} {child-\gl{DEF}} {sleep} //
+\glft `The woman returned because the child slept.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {bhe} {ñethia} {momis} {phavaa} {napthu} //
+\glb {\ipa{βe}} {\ipa{ɲetʰi}-\ipa{a}} {\ipa{momis}} {\ipa{ɸava}-\ipa{a}} {\ipa{naptʰu}} //
+\glc {if} {snow-\gl{DEF}} {fall} {sheep-\gl{DEF}} {die} //
+\glft `If the snow falls, the sheep will die.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:aa-lexicon}
 The core vocabulary of Proto-It, 248 words, is listed below by semantic field, each with the Proto-Tassi form it continues, or marked \emph{new} if it entered the language after Proto-Tassi. Where the Proto-Tassi word meant something else, its meaning there is given too.
@@ -3370,6 +4001,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Tsipatsi}\label{ch:aaa}
+\excnt=1
 \section{Origins}\label{sec:aaa-origins}
 Tsipatsi is a living language, descended from Proto-It (Chapter~\ref{ch:aa}).
 Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:aaa-history}. Its grammar has changed too, as Section~\ref{sec:aaa-grammar} tells, and part of its vocabulary has been replaced.
@@ -3632,14 +4264,216 @@ The following tables give sample paradigms in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:aaa-syntax}
+\subsection{The clause}
 The basic order of the clause is SVO.
-Tsipatsi has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {češua} {še} //
+\glb {\ipa{t͡ʃeʃu}-\ipa{a}} {\ipa{ʃe}} //
+\glc {woman-\gl{DEF}} {sleep} //
+\glft `The woman slept.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tsua} {tu} {phoa} //
+\glb {\ipa{t͡su}-\ipa{a}} {\ipa{tu}} {\ipa{ɸo}-\ipa{a}} //
+\glc {bear-\gl{DEF}} {fear} {fire-\gl{DEF}} //
+\glft `The bear feared the fire.'//
+\endgl
+\xe
+
+
+Pronominal subjects are normally expressed.
+\ex
+\begingl
+\gla {ešo} {kuphsyikša} {tmati} //
+\glb {\ipa{eʃo}} {\ipa{kuɸsjikʃa}} {\ipa{tmati}} //
+\glc {\gl{1SG}} {see} {\gl{3PL}} //
+\glft `I saw them.'//
+\endgl
+\xe
+
+
 Genitives before the noun are, however, the rule with pronoun possessors.
 Adjectives after the noun are, however, the rule under emphasis.
-Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
-Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {vyapea} {še} {phi} {tsia} //
+\glb {\ipa{vjape}-\ipa{a}} {\ipa{ʃe}} {\ipa{ɸi}} {\ipa{t͡si}-\ipa{a}} //
+\glc {child-\gl{DEF}} {sleep} {in} {house-\gl{DEF}} //
+\glft `The child slept in the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tsipatsia} {no} {nõa} {pad'uy} {čisa} //
+\glb {\ipa{t͡sipat͡si}-\ipa{a}} {\ipa{no}} {\ipa{nõ}-\ipa{a}} {\ipa{paɗuj}} {\ipa{t͡ʃisa}} //
+\glc {man-\gl{DEF}} {kill} {deer-\gl{DEF}} {with} {spear} //
+\glft `The man killed the deer with a spear.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {minatia} {ai} {anafpia} {e} //
+\glb {\ipa{minati}-\ipa{a}} {\ipa{ai}} {\ipa{anafpi}-\ipa{a}} {\ipa{e}} //
+\glc {friend-\gl{DEF}} {give} {chief-\gl{DEF}} {boat} //
+\glft `The friend gave the chief a boat.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {ñetia} {mavtse} {mešo} //
+\glb {\ipa{ɲeti}-\ipa{a}} {\ipa{mavt͡se}} {\ipa{meʃo}} //
+\glc {snow-\gl{DEF}} {be} {white} //
+\glft `The snow is white.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes before the noun it modifies, but a genitive after it.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {vyapea} {i} {yansi} {obhia} //
+\glb {\ipa{vjape}-\ipa{a}} {\ipa{i}} {\ipa{jansi}} {\ipa{oβi}-\ipa{a}} //
+\glc {child-\gl{DEF}} {throw} {round} {stone-\gl{DEF}} //
+\glft `The child threw the round stone.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {češua} {ñužya} {saa} {vyapea} //
+\glb {\ipa{t͡ʃeʃu}-\ipa{a}} {\ipa{ɲuʒja}} {\ipa{sa}-\ipa{a}} {\ipa{vjape}-\ipa{a}} //
+\glc {woman-\gl{DEF}} {wash} {foot-\gl{DEF}} {child-\gl{DEF}} //
+\glft `The woman washed the child's foot.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ešo} {teua} {šu} //
+\glb {\ipa{eʃo}} {\ipa{teu}-\ipa{a}} {\ipa{ʃu}} //
+\glc {\gl{1SG}} {mother-\gl{DEF}} {laugh} //
+\glft `My mother laughed.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpu.ɾuŋk/}, stands after the verb.
+\ex
+\begingl
+\gla {anafpia} {nefo} {purhuŋk} {knua} //
+\glb {\ipa{anafpi}-\ipa{a}} {\ipa{nefo}} {\ipa{puɾuŋk}} {\ipa{knu}-\ipa{a}} //
+\glc {chief-\gl{DEF}} {drink} {\gl{NEG}} {milk-\gl{DEF}} //
+\glft `The chief did not drink the milk.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {d'ita} {anafpia} {čagheša} //
+\glb {\ipa{ɗita}} {\ipa{anafpi}-\ipa{a}} {\ipa{t͡ʃaɣeʃ}-\ipa{a}} //
+\glc {hear} {chief-\gl{DEF}} {horse-\gl{DEF}} //
+\glft `Did the chief hear the horse?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {rhešẽ} {anafpia} {ku} //
+\glb {\ipa{ɾeʃẽ}} {\ipa{anafpi}-\ipa{a}} {\ipa{ku}} //
+\glc {what} {chief-\gl{DEF}} {want} //
+\glft `What did the chief want?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyao} {no} {tsua} //
+\glb {\ipa{ʒjao}} {\ipa{no}} {\ipa{t͡su}-\ipa{a}} //
+\glc {who} {kill} {bear-\gl{DEF}} //
+\glft `Who killed the bear?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {ešo} {tofane} {tsipatsia} {tmazo} {no} {kasa} //
+\glb {\ipa{eʃo}} {\ipa{tofane}} {\ipa{t͡sipat͡si}-\ipa{a}} {\ipa{tmazo}} {\ipa{no}} {\ipa{kas}-\ipa{a}} //
+\glc {\gl{1SG}} {know} {man-\gl{DEF}} {\gl{REL}} {kill} {wolf-\gl{DEF}} //
+\glft `I know the man who killed the wolf.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tsua} {tmazo} {nañapaa} {kuphsyikša} {še} //
+\glb {\ipa{t͡su}-\ipa{a}} {\ipa{tmazo}} {\ipa{naɲapa}-\ipa{a}} {\ipa{kuɸsjikʃa}} {\ipa{ʃe}} //
+\glc {bear-\gl{DEF}} {\gl{REL}} {brother-\gl{DEF}} {see} {sleep} //
+\glft `The bear that the brother saw slept.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {vyapea} {ñephaksu} {tmazo} {tea} {tans} //
+\glb {\ipa{vjape}-\ipa{a}} {\ipa{ɲeɸaksu}} {\ipa{tmazo}} {\ipa{te}-\ipa{a}} {\ipa{tans}} //
+\glc {child-\gl{DEF}} {say} {\gl{COMP}} {bird-\gl{DEF}} {sing} //
+\glft `The child said that the bird sang.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {anafpia} {oghoš} {neftsi} {kaphyo} {ni} {zea} //
+\glb {\ipa{anafpi}-\ipa{a}} {\ipa{oɣoʃ}} {\ipa{neft͡si}} {\ipa{kaɸjo}} {\ipa{ni}} {\ipa{ze}-\ipa{a}} //
+\glc {chief-\gl{DEF}} {stand} {and} {\gl{3SG}} {call} {son-\gl{DEF}} //
+\glft `The chief stood and called the son.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {tsipatsia} {tans} {tviphyunũ} {ñaa} {ina} //
+\glb {\ipa{t͡sipat͡si}-\ipa{a}} {\ipa{tans}} {\ipa{tviɸjunũ}} {\ipa{ɲa}-\ipa{a}} {\ipa{ina}} //
+\glc {man-\gl{DEF}} {sing} {because} {sun-\gl{DEF}} {return} //
+\glft `The man sang because the sun returned.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {rhuphẽ} {ñetia} {momis} {phavaa} {naptu} //
+\glb {\ipa{ɾuɸẽ}} {\ipa{ɲeti}-\ipa{a}} {\ipa{momis}} {\ipa{ɸava}-\ipa{a}} {\ipa{naptu}} //
+\glc {if} {snow-\gl{DEF}} {fall} {sheep-\gl{DEF}} {die} //
+\glft `If the snow falls, the sheep will die.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:aaa-lexicon}
 The core vocabulary of Tsipatsi, 246 words, is listed below by semantic field, each with the Proto-It form it continues, or marked \emph{new} if it entered the language after Proto-It. Where the Proto-It word meant something else, its meaning there is given too.
@@ -4263,6 +5097,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Čutuaa}\label{ch:aab}
+\excnt=1
 \section{Origins}\label{sec:aab-origins}
 Čutuaa is a living language, descended from Proto-It (Chapter~\ref{ch:aa}).
 Its sounds are the outcome of the four sound laws described in Section~\ref{sec:aab-history}. Its grammar has changed too, as Section~\ref{sec:aab-grammar} tells, and part of its vocabulary has been replaced.
@@ -4526,15 +5361,217 @@ The following tables give sample paradigms in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:aab-syntax}
+\subsection{The clause}
 In a basic transitive clause the constituents appear in the order SVO.
-Čutuaa has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {tassia} {bho} //
+\glb {\ipa{tassi}-\ipa{a}} {\ipa{βo}} //
+\glc {man-\gl{DEF}} {sing} //
+\glft `The man sang.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {češa} {kubhsyikšač} {isyatyia} //
+\glb {\ipa{t͡ʃeʃ}-\ipa{a}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{isjatji}-\ipa{a}} //
+\glc {woman-\gl{DEF}} {see} {dog-\gl{DEF}} //
+\glft `The woman saw the dog.'//
+\endgl
+\xe
+
+
+Pronominal subjects are normally expressed.
+\ex
+\begingl
+\gla {eš} {tsattñu} {tmat} //
+\glb {\ipa{eʃ}} {\ipa{t͡sattɲu}} {\ipa{tmat}} //
+\glc {\gl{1SG}} {call} {\gl{3PL}} //
+\glft `I called them.'//
+\endgl
+\xe
+
+
 Genitives before the noun are, however, the rule with pronoun possessors.
 Negation before the verb is, however, the rule in prohibitions.
 Negation before the verb is also found, chiefly under emphasis.
-Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
-Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {ivyapa} {šek} {ižwophphu} {tsia} //
+\glb {\ipa{ivjap}-\ipa{a}} {\ipa{ʃek}} {\ipa{iʒwoɸɸu}} {\ipa{t͡si}-\ipa{a}} //
+\glc {child-\gl{DEF}} {sleep} {in} {house-\gl{DEF}} //
+\glft `The child slept in the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tñiša} {ghanpño} {yofažwaa} {fek} {uz} //
+\glb {\ipa{tɲiʃ}-\ipa{a}} {\ipa{ɣanpɲo}} {\ipa{jofaʒwa}-\ipa{a}} {\ipa{fek}} {\ipa{uz}} //
+\glc {sister-\gl{DEF}} {tie} {boat-\gl{DEF}} {with} {rope} //
+\glft `The sister tied the boat with a rope.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {kebaphyia} {ai} {anavpa} {yofažwa} //
+\glb {\ipa{kebaɸji}-\ipa{a}} {\ipa{ai}} {\ipa{anavp}-\ipa{a}} {\ipa{jofaʒwa}} //
+\glc {friend-\gl{DEF}} {give} {chief-\gl{DEF}} {boat} //
+\glft `The friend gave the chief a boat.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {öbha} {iy} {nuñkta} //
+\glb {\ipa{øβ}-\ipa{a}} {\ipa{ij}} {\ipa{nuɲkta}} //
+\glc {stone-\gl{DEF}} {be} {heavy} //
+\glft `The stone is heavy.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes before the noun it modifies, but a genitive after it.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {češa} {tambh} {ča'} {'uma} //
+\glb {\ipa{t͡ʃeʃ}-\ipa{a}} {\ipa{tamβ}} {\ipa{t͡ʃaʔ}} {\ipa{ʔum}-\ipa{a}} //
+\glc {woman-\gl{DEF}} {wash} {dirty} {cloth-\gl{DEF}} //
+\glft `The woman washed the dirty cloth.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {češa} {tambh} {saa} {ivyapa} //
+\glb {\ipa{t͡ʃeʃ}-\ipa{a}} {\ipa{tamβ}} {\ipa{sa}-\ipa{a}} {\ipa{ivjap}-\ipa{a}} //
+\glc {woman-\gl{DEF}} {wash} {foot-\gl{DEF}} {child-\gl{DEF}} //
+\glft `The woman washed the child's foot.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {eš} {fasa} {bat} //
+\glb {\ipa{eʃ}} {\ipa{fas}-\ipa{a}} {\ipa{bat}} //
+\glc {\gl{1SG}} {brother-\gl{DEF}} {come} //
+\glft `My brother came.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpu.ɾuɲk/}, stands after the verb.
+\ex
+\begingl
+\gla {tassia} {kubhsyikšač} {purhuñk} {nañkyosa} //
+\glb {\ipa{tassi}-\ipa{a}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{puɾuɲk}} {\ipa{naɲkjos}-\ipa{a}} //
+\glc {man-\gl{DEF}} {see} {\gl{NEG}} {snake-\gl{DEF}} //
+\glft `The man did not see the snake.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {no} {tassia} {noma} //
+\glb {\ipa{no}} {\ipa{tassi}-\ipa{a}} {\ipa{nom}-\ipa{a}} //
+\glc {kill} {man-\gl{DEF}} {deer-\gl{DEF}} //
+\glft `Did the man kill the deer?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {wiy} {ivyapa} {taš} //
+\glb {\ipa{wij}} {\ipa{ivjap}-\ipa{a}} {\ipa{taʃ}} //
+\glc {what} {child-\gl{DEF}} {eat} //
+\glft `What did the child eat?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ižyaoč} {kubhsyikšač} {kotmufa} //
+\glb {\ipa{iʒjaot͡ʃ}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{kotmuf}-\ipa{a}} //
+\glc {who} {see} {spirit-\gl{DEF}} //
+\glft `Who saw the spirit?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {eš} {tofan} {tassia} {tmaz} {tafüb} {öbha} //
+\glb {\ipa{eʃ}} {\ipa{tofan}} {\ipa{tassi}-\ipa{a}} {\ipa{tmaz}} {\ipa{tafyb}} {\ipa{øβ}-\ipa{a}} //
+\glc {\gl{1SG}} {know} {man-\gl{DEF}} {\gl{REL}} {carry} {stone-\gl{DEF}} //
+\glft `I know the man who carried the stone.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {noma} {tmaz} {tassia} {ghaut} {mömis} //
+\glb {\ipa{nom}-\ipa{a}} {\ipa{tmaz}} {\ipa{tassi}-\ipa{a}} {\ipa{ɣaut}} {\ipa{mømis}} //
+\glc {deer-\gl{DEF}} {\gl{REL}} {man-\gl{DEF}} {hunt} {fall} //
+\glft `The deer that the man hunted fell.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {uta} {ñephaksu} {tmaz} {phapñatñia} {mömis} //
+\glb {\ipa{ut}-\ipa{a}} {\ipa{ɲeɸaksu}} {\ipa{tmaz}} {\ipa{ɸapɲatɲi}-\ipa{a}} {\ipa{mømis}} //
+\glc {mother-\gl{DEF}} {say} {\gl{COMP}} {tree-\gl{DEF}} {fall} //
+\glft `The mother said that the tree fell.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {tea} {nuy} {neftsi} {kaphyo} {kubhsyikšač} {tua} //
+\glb {\ipa{te}-\ipa{a}} {\ipa{nuj}} {\ipa{neft͡si}} {\ipa{kaɸjo}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{tu}-\ipa{a}} //
+\glc {bird-\gl{DEF}} {fly} {and} {\gl{3SG}} {see} {sea-\gl{DEF}} //
+\glft `The bird flew and saw the sea.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {čagheša} {tñiph} {twiphyunuñ} {'ia} {bat} //
+\glb {\ipa{t͡ʃaɣeʃ}-\ipa{a}} {\ipa{tɲiɸ}} {\ipa{twiɸjunuɲ}} {\ipa{ʔi}-\ipa{a}} {\ipa{bat}} //
+\glc {horse-\gl{DEF}} {run} {because} {wolf-\gl{DEF}} {come} //
+\glft `The horse ran because the wolf came.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {bhe} {uta} {bho} {ivyapa} {fi'} {šek} //
+\glb {\ipa{βe}} {\ipa{ut}-\ipa{a}} {\ipa{βo}} {\ipa{ivjap}-\ipa{a}} {\ipa{fiʔ}} {\ipa{ʃek}} //
+\glc {if} {mother-\gl{DEF}} {sing} {child-\gl{DEF}} {\gl{FUT}} {sleep} //
+\glft `If the mother sings, the child will sleep.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:aab-lexicon}
 The core vocabulary of Čutuaa, 246 words, is listed below by semantic field, each with the Proto-It form it continues, or marked \emph{new} if it entered the language after Proto-It. Where the Proto-It word meant something else, its meaning there is given too.
@@ -5158,6 +6195,7 @@ Where one root covers several concepts, all are given. The colour vocabulary is 
 \end{longtable}
 \par}
 \chapter{Proto-Tẽ}\label{ch:ab}
+\excnt=1
 \section{Origins}\label{sec:ab-origins}
 Proto-Tẽ, spoken about 1200 BP, is the common ancestor of Tsīpa and Tsīphats. It descends from Proto-Tassi (Chapter~\ref{ch:a}).
 Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:ab-history}. Its grammar has changed too, as Section~\ref{sec:ab-grammar} tells, and part of its vocabulary has been replaced.
@@ -5407,16 +6445,231 @@ The following tables give sample paradigms in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:ab-syntax}
+\subsection{The clause}
 In a basic transitive clause the constituents appear in the order VSO.
-Proto-Tẽ has prepositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {naptu} {pitñe} //
+\glb {\ipa{naptu}} {\ipa{pitɲe}} //
+\glc {die} {chief} //
+\glft `The chief died.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ñužya} {vyāp} {pyuvūžiž} //
+\glb {\ipa{ɲuʒja}} {\ipa{vjaːp}} {\ipa{pjuvuːʒiʒ}} //
+\glc {wash} {child} {horse} //
+\glft `The child washed the horse.'//
+\endgl
+\xe
+
+
+The verb belongs with its object, as the tree in Figure~\ref{fig:ab-tree} shows: it has moved to the front from the place marked by its trace, \textit{t}.
+
+Pronominal subjects are normally expressed.
+\ex
+\begingl
+\gla {kubhsyikšač} {ēž} {tmāt} //
+\glb {\ipa{kuβsjikʃat͡ʃ}} {\ipa{eːʒ}} {\ipa{tmaːt}} //
+\glc {see} {\gl{1SG}} {\gl{3PL}} //
+\glft `I saw them.'//
+\endgl
+\xe
+
+
 SVO order is, however, the rule in subordinate clauses.
 Genitives after the noun are, however, the rule with pronoun possessors.
 Adjectives after the noun are, however, the rule under emphasis.
 Negation after the verb is also found, chiefly under emphasis.
-Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
-Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {zũ} {pitñe} {sād} {čanph} //
+\glb {\ipa{zũ}} {\ipa{pitɲe}} {\ipa{saːd}} {\ipa{t͡ʃanɸ}} //
+\glc {stand} {chief} {in} {river} //
+\glft `The chief stood in the river.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {no} {tassi} {nõ} {minpyodamp} {ča} //
+\glb {\ipa{no}} {\ipa{tassi}} {\ipa{nõ}} {\ipa{minpjodamp}} {\ipa{t͡ʃa}} //
+\glc {kill} {man} {deer} {with} {spear} //
+\glft `The man killed the deer with a spear.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {ābh} {vanžye'} {žeñt} {d'a} //
+\glb {\ipa{aːβ}} {\ipa{vanʒjeʔ}} {\ipa{ʒeɲt}} {\ipa{ɗa}} //
+\glc {give} {father} {son} {bow} //
+\glft `The father gave the son a bow.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {kims} {ye} {nuñkta} //
+\glb {\ipa{kims}} {\ipa{je}} {\ipa{nuɲkta}} //
+\glc {be} {stone} {heavy} //
+\glft `The stone is heavy.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+Adjectives and genitives both come before the noun they modify.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {ñužya} {knatñib'} {knotña} {ã} //
+\glb {\ipa{ɲuʒja}} {\ipa{knatɲiɓ}} {\ipa{knotɲa}} {\ipa{ã}} //
+\glc {wash} {woman} {dirty} {cloth} //
+\glft `The woman washed the dirty cloth.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {ñužya} {knatñib'} {vyāp} {kūg} //
+\glb {\ipa{ɲuʒja}} {\ipa{knatɲiɓ}} {\ipa{vjaːp}} {\ipa{kuːɡ}} //
+\glc {wash} {woman} {child} {foot} //
+\glft `The woman washed the child's foot.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {īž} {pyuvūžiž} {ēž} //
+\glb {\ipa{iːʒ}} {\ipa{pjuvuːʒiʒ}} {\ipa{eːʒ}} //
+\glc {fall} {horse} {\gl{1SG}} //
+\glft `My horse fell.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpuː.duɲk/}, stands before the verb.
+\ex
+\begingl
+\gla {pūduñk} {kubhsyikšač} {tassi} {pižme} //
+\glb {\ipa{puːduɲk}} {\ipa{kuβsjikʃat͡ʃ}} {\ipa{tassi}} {\ipa{piʒme}} //
+\glc {\gl{NEG}} {see} {man} {snake} //
+\glft `The man did not see the snake.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {žeñt} {pēz} {ča} //
+\glb {\ipa{ʒeɲt}} {\ipa{peːz}} {\ipa{t͡ʃa}} //
+\glc {son} {make} {spear} //
+\glft `Did the son make the spear?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {vīy} {žatte} {syatyi} //
+\glb {\ipa{viːj}} {\ipa{ʒatte}} {\ipa{sjatji}} //
+\glc {what} {bite} {dog} //
+\glft `What did the dog bite?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyābhoč} {tāž} {sutanbhd'a} //
+\glb {\ipa{ʒjaːβot͡ʃ}} {\ipa{taːʒ}} {\ipa{sutanβɗa}} //
+\glc {who} {eat} {bread} //
+\glft `Who ate the bread?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {yo} {ēž} {pitñe} {tmāz} {'ošve} {pis} //
+\glb {\ipa{jo}} {\ipa{eːʒ}} {\ipa{pitɲe}} {\ipa{tmaːz}} {\ipa{ʔoʃve}} {\ipa{pis}} //
+\glc {know} {\gl{1SG}} {chief} {\gl{REL}} {burn} {forest} //
+\glft `I know the chief who burned the forest.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {b'āt} {syatyi} {tmāz} {vyāp} {šaš'iy} //
+\glb {\ipa{ɓaːt}} {\ipa{sjatji}} {\ipa{tmaːz}} {\ipa{vjaːp}} {\ipa{ʃaʃʔij}} //
+\glc {come} {dog} {\gl{REL}} {child} {love} //
+\glft `The dog that the child loved came.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {ñebhaksu} {tassi} {tmāz} {pyuvūžiž} {naptu} //
+\glb {\ipa{ɲeβaksu}} {\ipa{tassi}} {\ipa{tmaːz}} {\ipa{pjuvuːʒiʒ}} {\ipa{naptu}} //
+\glc {say} {man} {\gl{COMP}} {horse} {die} //
+\glft `The man said that the horse died.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {zũ} {pitñe} {neftsi} {nip} {kaphyo} {žeñt} //
+\glb {\ipa{zũ}} {\ipa{pitɲe}} {\ipa{neft͡si}} {\ipa{nip}} {\ipa{kaɸjo}} {\ipa{ʒeɲt}} //
+\glc {stand} {chief} {and} {call} {\gl{3SG}} {son} //
+\glft `The chief stood and called the son.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {ōn} {te} {kne} {žyes} {īž} //
+\glb {\ipa{oːn}} {\ipa{te}} {\ipa{kne}} {\ipa{ʒjes}} {\ipa{iːʒ}} //
+\glc {fly} {bird} {because} {tree} {fall} //
+\glft `The bird flew because the tree fell.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {bhe} {oy} {'ošve} {īna'} {pitñe} //
+\glb {\ipa{βe}} {\ipa{oj}} {\ipa{ʔoʃve}} {\ipa{iːnaʔ}} {\ipa{pitɲe}} //
+\glc {if} {house} {burn} {return} {chief} //
+\glft `If the house burns, the chief will return.'//
+\endgl
+\xe
+
+
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{forest}
+for tree={align=center, parent anchor=south, child anchor=north, l sep=4mm, s sep=4mm}
+[{S} [{V\textsubscript{i}} [{\textit{ñužya}\\wash}]] [{S} [{NP} [{N} [{\textit{vyāp}\\child}]]] [{VP} [{t\textsubscript{i}}] [{NP} [{N} [{\textit{pyuvūžiž}\\horse}]]]]]]
+\end{forest}
+\end{adjustbox}
+\caption{`The child washed the horse' in Proto-Tẽ}\label{fig:ab-tree}
+\end{figure}
 
 \section{Lexicon}\label{sec:ab-lexicon}
 The core vocabulary of Proto-Tẽ, 246 words, is listed below by semantic field, each with the Proto-Tassi form it continues, or marked \emph{new} if it entered the language after Proto-Tassi. Where the Proto-Tassi word meant something else, its meaning there is given too.
@@ -6040,6 +7293,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Tsīpa}\label{ch:aba}
+\excnt=1
 \section{Origins}\label{sec:aba-origins}
 Tsīpa is a living language, descended from Proto-Tẽ (Chapter~\ref{ch:ab}).
 Its sounds are the outcome of the five sound laws described in Section~\ref{sec:aba-history}. Its grammar has changed too, as Section~\ref{sec:aba-grammar} tells, and part of its vocabulary has been replaced.
@@ -6274,17 +7528,219 @@ The following tables give sample paradigms in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:aba-syntax}
+\subsection{The clause}
 In a basic transitive clause the constituents appear in the order VSO.
-Tsīpa has prepositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {tñičbhif} {tassi} //
+\glb {\ipa{tɲit͡ʃβif}} {\ipa{tassi}} //
+\glc {sing} {man} //
+\glft `The man sang.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {šāpīzvaž} {tassi} {yōzbu} //
+\glb {\ipa{ʃaːpiːzvaʒ}} {\ipa{tassi}} {\ipa{joːzbu}} //
+\glc {build} {man} {house} //
+\glft `The man built the house.'//
+\endgl
+\xe
+
+
+Pronominal subjects are normally expressed.
+\ex
+\begingl
+\gla {ni} {ēž} {tmā} //
+\glb {\ipa{ni}} {\ipa{eːʒ}} {\ipa{tmaː}} //
+\glc {call} {\gl{1SG}} {\gl{3PL}} //
+\glft `I called them.'//
+\endgl
+\xe
+
+
 SVO order is, however, the rule in subordinate clauses.
 Genitives after the noun are, however, the rule with pronoun possessors.
 Genitives after the noun are also in use, and by now commoner than the older pattern.
 Adjectives after the noun are, however, the rule under emphasis.
 Question words in situ are also in use, and by now commoner than the older pattern.
-Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
-Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {še} {syapšetñū} {sā} {pis} //
+\glb {\ipa{ʃe}} {\ipa{sjapʃetɲuː}} {\ipa{saː}} {\ipa{pis}} //
+\glc {sleep} {bear} {in} {forest} //
+\glft `The bear slept in the forest.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tīn} {tñiš} {dīne} {mimpyodamp} {švā} //
+\glb {\ipa{tiːn}} {\ipa{tɲiʃ}} {\ipa{diːne}} {\ipa{mimpjodamp}} {\ipa{ʃvaː}} //
+\glc {tie} {sister} {boat} {with} {rope} //
+\glft `The sister tied the boat with a rope.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {ābh} {tassi} {syatyi} {phūñi} //
+\glb {\ipa{aːβ}} {\ipa{tassi}} {\ipa{sjatji}} {\ipa{ɸuːɲi}} //
+\glc {give} {man} {dog} {bone} //
+\glft `The man gave the dog a bone.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {u} {āskasuf} {že} //
+\glb {\ipa{u}} {\ipa{aːskasuf}} {\ipa{ʒe}} //
+\glc {be} {cloth} {wet} //
+\glft `The cloth is wet.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+Adjectives and genitives both come before the noun they modify.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {i} {vyā} {šunsče} {ye} //
+\glb {\ipa{i}} {\ipa{vjaː}} {\ipa{ʃunst͡ʃe}} {\ipa{je}} //
+\glc {throw} {child} {round} {stone} //
+\glft `The child threw the round stone.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {'ošve} {phumpyu} {b'āñav} {dīne} //
+\glb {\ipa{ʔoʃve}} {\ipa{ɸumpju}} {\ipa{ɓaːɲav}} {\ipa{diːne}} //
+\glc {burn} {enemy} {friend} {boat} //
+\glft `The enemy burned the friend's boat.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {bhānž} {fas} {ēž} //
+\glb {\ipa{βaːnʒ}} {\ipa{fas}} {\ipa{eːʒ}} //
+\glc {come} {brother} {\gl{1SG}} //
+\glft `My brother came.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈiː.t͡su/}, stands after the verb.
+\ex
+\begingl
+\gla {ya} {ītsu} {syatyi} {'i} //
+\glb {\ipa{ja}} {\ipa{iːt͡su}} {\ipa{sjatji}} {\ipa{ʔi}} //
+\glc {hear} {\gl{NEG}} {dog} {wolf} //
+\glft `The dog did not hear the wolf.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {žent} {pēz} {ča} //
+\glb {\ipa{ʒent}} {\ipa{peːz}} {\ipa{t͡ʃa}} //
+\glc {son} {make} {spear} //
+\glft `Did the son make the spear?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {vīy} {tāž} {vyā} //
+\glb {\ipa{viːj}} {\ipa{taːʒ}} {\ipa{vjaː}} //
+\glc {what} {eat} {child} //
+\glft `What did the child eat?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyābho} {'ošve} {'ukne} //
+\glb {\ipa{ʒjaːβo}} {\ipa{ʔoʃve}} {\ipa{ʔukne}} //
+\glc {who} {burn} {village} //
+\glft `Who burned the village?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {yo} {ēž} {phyi} {tmāz} {'ošve} {pis} //
+\glb {\ipa{jo}} {\ipa{eːʒ}} {\ipa{ɸji}} {\ipa{tmaːz}} {\ipa{ʔoʃve}} {\ipa{pis}} //
+\glc {know} {\gl{1SG}} {chief} {\gl{REL}} {burn} {forest} //
+\glft `I know the chief who burned the forest.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ōn} {te} {tmāz} {knatñi} {ya} //
+\glb {\ipa{oːn}} {\ipa{te}} {\ipa{tmaːz}} {\ipa{knatɲi}} {\ipa{ja}} //
+\glc {fly} {bird} {\gl{REL}} {woman} {hear} //
+\glft `The bird that the woman heard flew.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {ñebhaksu} {vyā} {tmāz} {te} {tñičbhif} //
+\glb {\ipa{ɲeβaksu}} {\ipa{vjaː}} {\ipa{tmaːz}} {\ipa{te}} {\ipa{tɲit͡ʃβif}} //
+\glc {say} {child} {\gl{COMP}} {bird} {sing} //
+\glft `The child said that the bird sang.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {īna} {knatñi} {dipa} {ñužya} {kaphyo} {žyāža} //
+\glb {\ipa{iːna}} {\ipa{knatɲi}} {\ipa{dipa}} {\ipa{ɲuʒja}} {\ipa{kaɸjo}} {\ipa{ʒjaːʒa}} //
+\glc {return} {woman} {and} {wash} {\gl{3SG}} {pot} //
+\glft `The woman returned and washed the pot.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {īna} {knatñi} {mañnū} {vyā} {še} //
+\glb {\ipa{iːna}} {\ipa{knatɲi}} {\ipa{maɲnuː}} {\ipa{vjaː}} {\ipa{ʃe}} //
+\glc {return} {woman} {because} {child} {sleep} //
+\glft `The woman returned because the child slept.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {bhe} {yōzbu} {'ošve} {īna} {phyi} //
+\glb {\ipa{βe}} {\ipa{joːzbu}} {\ipa{ʔoʃve}} {\ipa{iːna}} {\ipa{ɸji}} //
+\glc {if} {house} {burn} {return} {chief} //
+\glft `If the house burns, the chief will return.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:aba-lexicon}
 The core vocabulary of Tsīpa, 243 words, is listed below by semantic field, each with the Proto-Tẽ form it continues, or marked \emph{new} if it entered the language after Proto-Tẽ. Where the Proto-Tẽ word meant something else, its meaning there is given too.
@@ -6905,6 +8361,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Tsīphats}\label{ch:abb}
+\excnt=1
 \section{Origins}\label{sec:abb-origins}
 Tsīphats is a living language, descended from Proto-Tẽ (Chapter~\ref{ch:ab}).
 Its sounds are the outcome of the five sound laws described in Section~\ref{sec:abb-history}. Its grammar has changed too, as Section~\ref{sec:abb-grammar} tells, and part of its vocabulary has been replaced.
@@ -7159,17 +8616,219 @@ The following tables give sample paradigms in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:abb-syntax}
+\subsection{The clause}
 In a basic transitive clause the constituents appear in the order VSO.
-Tsīphats has prepositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {phaphya} {syathyi} //
+\glb {\ipa{ɸaɸja}} {\ipa{sjaθji}} //
+\glc {run} {dog} //
+\glft `The dog ran.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {thāž} {'i} {'ophthu} //
+\glb {\ipa{θaːʒ}} {\ipa{ʔi}} {\ipa{ʔoɸθu}} //
+\glc {eat} {wolf} {sheep} //
+\glft `The wolf ate the sheep.'//
+\endgl
+\xe
+
+
+Pronominal subjects are normally expressed.
+\ex
+\begingl
+\gla {hubhsyihšač} {ēž} {thmāth} //
+\glb {\ipa{xuβsjixʃat͡ʃ}} {\ipa{eːʒ}} {\ipa{θmaːθ}} //
+\glc {see} {\gl{1SG}} {\gl{3PL}} //
+\glft `I saw them.'//
+\endgl
+\xe
+
+
 SVO order is, however, the rule in subordinate clauses.
 Genitives after the noun are, however, the rule with pronoun possessors.
 Genitives after the noun are also found, chiefly with pronoun possessors.
 Adjectives after the noun are, however, the rule under emphasis.
 Negation after the verb is also found, chiefly under emphasis.
-Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
-Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {fañ} {hnathñib'} {sāt} {phaŋh} //
+\glb {\ipa{faɲ}} {\ipa{xnaθɲiɓ}} {\ipa{saːt}} {\ipa{ɸaŋx}} //
+\glc {sit} {woman} {in} {boat} //
+\glft `The woman sat in the boat.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {no} {hnãnthãvōf} {nõ} {tepa} {ča} //
+\glb {\ipa{no}} {\ipa{xnãnθãvoːf}} {\ipa{nõ}} {\ipa{tepa}} {\ipa{t͡ʃa}} //
+\glc {kill} {man} {deer} {with} {spear} //
+\glft `The man killed the deer with a spear.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {ābh} {phithñe} {hnãnthãvōf} {phyuvīžiž} //
+\glb {\ipa{aːβ}} {\ipa{ɸiθɲe}} {\ipa{xnãnθãvoːf}} {\ipa{ɸjuviːʒiʒ}} //
+\glc {give} {chief} {man} {horse} //
+\glft `The chief gave the man a horse.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {hins} {thãphmi} {bhũ} //
+\glb {\ipa{xins}} {\ipa{θãɸmi}} {\ipa{βũ}} //
+\glc {be} {road} {long} //
+\glft `The road is long.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+Adjectives and genitives both come before the noun they modify.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {thāž} {syathyi} {yīth} {phñē} //
+\glb {\ipa{θaːʒ}} {\ipa{sjaθji}} {\ipa{jiːθ}} {\ipa{ɸɲeː}} //
+\glc {eat} {dog} {rotten} {meat} //
+\glft `The dog ate the rotten meat.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {thants} {vyāph} {čūč} {phuphye} //
+\glb {\ipa{θant͡s}} {\ipa{vjaːɸ}} {\ipa{t͡ʃuːt͡ʃ}} {\ipa{ɸuɸje}} //
+\glc {hold} {child} {father} {axe} //
+\glft `The child held the father's axe.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hophã} {thu} {ēž} //
+\glb {\ipa{xoɸã}} {\ipa{θu}} {\ipa{eːʒ}} //
+\glc {laugh} {mother} {\gl{1SG}} //
+\glft `My mother laughed.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈɸuː.tuŋx/}, stands before the verb.
+\ex
+\begingl
+\gla {phūtuŋh} {nēv} {phithñe} {bhīphphõ} //
+\glb {\ipa{ɸuːtuŋx}} {\ipa{neːv}} {\ipa{ɸiθɲe}} {\ipa{βiːɸɸõ}} //
+\glc {\gl{NEG}} {drink} {chief} {milk} //
+\glft `The chief did not drink the milk.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {phithñe} {ya} {phyuvīžiž} //
+\glb {\ipa{ɸiθɲe}} {\ipa{ja}} {\ipa{ɸjuviːʒiʒ}} //
+\glc {chief} {hear} {horse} //
+\glft `Did the chief hear the horse?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {vīy} {thuphh} {hnãnthãvōf} //
+\glb {\ipa{viːj}} {\ipa{θuɸx}} {\ipa{xnãnθãvoːf}} //
+\glc {what} {build} {man} //
+\glft `What did the man build?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyābhoč} {'ošve} {ithiph} //
+\glb {\ipa{ʒjaːβot͡ʃ}} {\ipa{ʔoʃve}} {\ipa{itxiɸ}} //
+\glc {who} {burn} {village} //
+\glft `Who burned the village?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {thōvan} {ēž} {hnãnthãvōf} {thmāz} {thāvub'} {ye} //
+\glb {\ipa{θoːvan}} {\ipa{eːʒ}} {\ipa{xnãnθãvoːf}} {\ipa{θmaːz}} {\ipa{θaːvuɓ}} {\ipa{je}} //
+\glc {know} {\gl{1SG}} {man} {\gl{REL}} {carry} {stone} //
+\glft `I know the man who carried the stone.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {'ošve} {oy} {thmāz} {phithñe} {thuphh} //
+\glb {\ipa{ʔoʃve}} {\ipa{oj}} {\ipa{θmaːz}} {\ipa{ɸiθɲe}} {\ipa{θuɸx}} //
+\glc {burn} {house} {\gl{REL}} {chief} {build} //
+\glft `The house that the chief built burned.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {ñebhahsu} {hnãnthãvōf} {thmāz} {phyuvīžiž} {naphthu} //
+\glb {\ipa{ɲeβaxsu}} {\ipa{xnãnθãvoːf}} {\ipa{θmaːz}} {\ipa{ɸjuviːʒiʒ}} {\ipa{naɸθu}} //
+\glc {say} {man} {\gl{COMP}} {horse} {die} //
+\glft `The man said that the horse died.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {phaphya} {'i} {neftsi} {isu} {haphyo} {syathyi} //
+\glb {\ipa{ɸaɸja}} {\ipa{ʔi}} {\ipa{neft͡si}} {\ipa{isu}} {\ipa{xaɸjo}} {\ipa{sjaθji}} //
+\glc {run} {wolf} {and} {bite} {\gl{3SG}} {dog} //
+\glft `The wolf ran and bit the dog.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {hophã} {vyāph} {hi} {syathyi} {švõ'ñof} //
+\glb {\ipa{xoɸã}} {\ipa{vjaːɸ}} {\ipa{xi}} {\ipa{sjaθji}} {\ipa{ʃvõʔɲof}} //
+\glc {laugh} {child} {because} {dog} {fall} //
+\glft `The child laughed because the dog fell.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {phī} {oy} {'ošve} {īna'} {phithñe} //
+\glb {\ipa{ɸiː}} {\ipa{oj}} {\ipa{ʔoʃve}} {\ipa{iːnaʔ}} {\ipa{ɸiθɲe}} //
+\glc {if} {house} {burn} {return} {chief} //
+\glft `If the house burns, the chief will return.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:abb-lexicon}
 The core vocabulary of Tsīphats, 245 words, is listed below by semantic field, each with the Proto-Tẽ form it continues, or marked \emph{new} if it entered the language after Proto-Tẽ. Where the Proto-Tẽ word meant something else, its meaning there is given too.
@@ -7792,6 +9451,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Tibet}\label{ch:b}
+\excnt=1
 \section{Origins}\label{sec:b-origins}
 Tibet is a living language, descended from Proto-Tiphati (Chapter~\ref{ch:proto}).
 Its sounds are the outcome of the nineteen sound laws described in Section~\ref{sec:b-history}. Its grammar has changed too, as Section~\ref{sec:b-grammar} tells, and part of its vocabulary has been replaced.
@@ -8139,14 +9799,224 @@ The following tables give sample paradigms in phonemic transcription.
 \end{table}
 
 \section{Syntax}\label{sec:b-syntax}
+\subsection{The clause}
 The basic order of the clause is SVO.
-Tibet has prepositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+\ex
+\begingl
+\gla {syatye} {papye} //
+\glb {\ipa{sjatjə}} {\ipa{papjə}} //
+\glc {dog} {run} //
+\glft `The dog ran.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {syatye} {naf} {vyap} //
+\glb {\ipa{sjatjə}} {\ipa{naf}} {\ipa{vjap}} //
+\glc {dog} {bite} {child} //
+\glft `The dog bit the child.'//
+\endgl
+\xe
+
+
+Pronominal subjects are normally expressed.
+\ex
+\begingl
+\gla {eš} {dit} {bhintanš} //
+\glb {\ipa{eʃ}} {\ipa{dit}} {\ipa{βintanʃ}} //
+\glc {\gl{1SG}} {hear} {\gl{3PL}} //
+\glft `I heard them.'//
+\endgl
+\xe
+
+
 Genitives after the noun are also in use, and by now commoner than the older pattern.
 Adjectives before the noun are, however, the rule with a few common adjectives.
-Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
-Pronominal subjects are normally expressed.
-Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+
+
+Place and instrument are expressed by prepositions.
+\ex
+\begingl
+\gla {zažye} {meštef} {'aye} {piž} //
+\glb {\ipa{zaʒjə}} {\ipa{meʃtəf}} {\ipa{ʔajə}} {\ipa{piʒ}} //
+\glc {fish} {swim} {in} {lake} //
+\glft `The fish swam in the lake.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {še'še} {tin} {šažye} {pay} {ta} //
+\glb {\ipa{ʃeʔʃə}} {\ipa{tin}} {\ipa{ʃaʒjə}} {\ipa{paj}} {\ipa{ta}} //
+\glc {sister} {tie} {boat} {with} {rope} //
+\glft `The sister tied the boat with a rope.'//
+\endgl
+\xe
+
+The recipient of a gift has no marking of its own, and stands before the thing given.
+\ex
+\begingl
+\gla {vanžye'} {abh} {bhoghimep} {nišphe} //
+\glb {\ipa{vanʒjəʔ}} {\ipa{aβ}} {\ipa{βoɣiməp}} {\ipa{niʃɸə}} //
+\glc {father} {give} {son} {bow} //
+\glft `The father gave the son a bow.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {ti} {e} {ie} //
+\glb {\ipa{ti}} {\ipa{e}} {\ipa{iə}} //
+\glc {house} {be} {old} //
+\glft `The house is old.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes after the noun it modifies, but a genitive before it.
+The possessor is known by its position alone.
+\ex
+\begingl
+\gla {taze} {ün} {nis} {bhekče} //
+\glb {\ipa{tazə}} {\ipa{yn}} {\ipa{nis}} {\ipa{βekt͡ʃə}} //
+\glc {man} {carry} {stone} {heavy} //
+\glft `The man carried the heavy stone.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tmačte} {nafsye} {ie} {syatye} //
+\glb {\ipa{tmat͡ʃtə}} {\ipa{nafsjə}} {\ipa{iə}} {\ipa{sjatjə}} //
+\glc {woman} {love} {old} {dog} //
+\glft `The woman loved the old dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {taze} {küphsyikšeč} {tmačte} {ti} //
+\glb {\ipa{tazə}} {\ipa{kyɸsjikʃət͡ʃ}} {\ipa{tmat͡ʃtə}} {\ipa{ti}} //
+\glc {man} {see} {woman} {house} //
+\glft `The man saw the woman's house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {našfe} {eš} {ño} //
+\glb {\ipa{naʃfə}} {\ipa{eʃ}} {\ipa{ɲo}} //
+\glc {brother} {\gl{1SG}} {come} //
+\glft `My brother came.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpy.ðyŋk/}, stands before the verb.
+\ex
+\begingl
+\gla {syatye} {püdhüŋk} {dit} {'i} //
+\glb {\ipa{sjatjə}} {\ipa{pyðyŋk}} {\ipa{dit}} {\ipa{ʔi}} //
+\glc {dog} {\gl{NEG}} {hear} {wolf} //
+\glft `The dog did not hear the wolf.'//
+\endgl
+\xe
+
+Polar questions are marked by a change of word order, and content-question words stand clause-initially.
+\ex
+\begingl
+\gla {nef} {vyap} {knü} //
+\glb {\ipa{nef}} {\ipa{vjap}} {\ipa{kny}} //
+\glc {drink} {child} {milk} //
+\glft `Did the child drink the milk?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {viy} {vif} {ün} //
+\glb {\ipa{vij}} {\ipa{vif}} {\ipa{yn}} //
+\glc {what} {daughter} {carry} //
+\glft `What did the daughter carry?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyabheč} {ñaph} {püphye} //
+\glb {\ipa{ʒjaβət͡ʃ}} {\ipa{ɲaɸ}} {\ipa{pyɸjə}} //
+\glc {who} {take} {axe} //
+\glft `Who took the axe?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+It is introduced by the word for `that', which stands between the two as a relativizer.
+\ex
+\begingl
+\gla {eš} {čo} {taze} {tmaz} {noč} {'i} //
+\glb {\ipa{eʃ}} {\ipa{t͡ʃo}} {\ipa{tazə}} {\ipa{tmaz}} {\ipa{not͡ʃ}} {\ipa{ʔi}} //
+\glc {\gl{1SG}} {know} {man} {\gl{REL}} {kill} {wolf} //
+\glft `I know the man who killed the wolf.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {süšk} {tmaz} {tmačte} {dit} {nüy} //
+\glb {\ipa{syʃk}} {\ipa{tmaz}} {\ipa{tmat͡ʃtə}} {\ipa{dit}} {\ipa{nyj}} //
+\glc {bird} {\gl{REL}} {woman} {hear} {fly} //
+\glft `The bird that the woman heard flew.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, introduced by the word for `that'.
+\ex
+\begingl
+\gla {te'} {küt} {tmaz} {žye} {taye} //
+\glb {\ipa{teʔ}} {\ipa{kyt}} {\ipa{tmaz}} {\ipa{ʒje}} {\ipa{tajə}} //
+\glc {mother} {say} {\gl{COMP}} {tree} {fall} //
+\glft `The mother said that the tree fell.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {šüdve} {zü̃} {phiññet} {kaphye} {no'} {bhoghimep} //
+\glb {\ipa{ʃydvə}} {\ipa{zỹ}} {\ipa{ɸiɲɲət}} {\ipa{kaɸjə}} {\ipa{noʔ}} {\ipa{βoɣiməp}} //
+\glc {chief} {stand} {and} {\gl{3SG}} {call} {son} //
+\glft `The chief stood and called the son.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {tmačte} {pov} {ma} {vyap} {šek} //
+\glb {\ipa{tmat͡ʃtə}} {\ipa{pov}} {\ipa{ma}} {\ipa{vjap}} {\ipa{ʃek}} //
+\glc {woman} {return} {because} {child} {sleep} //
+\glft `The woman returned because the child slept.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {pize} {te'} {tan} {vyap} {ñaph} {šek} //
+\glb {\ipa{pizə}} {\ipa{teʔ}} {\ipa{tan}} {\ipa{vjap}} {\ipa{ɲaɸ}} {\ipa{ʃek}} //
+\glc {if} {mother} {sing} {child} {\gl{FUT}} {sleep} //
+\glft `If the mother sings, the child will sleep.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:b-lexicon}
 The core vocabulary of Tibet, 243 words, is listed below by semantic field, each with the Proto-Tiphati form it continues, or marked \emph{new} if it entered the language after Proto-Tiphati. Where the Proto-Tiphati word meant something else, its meaning there is given too.
@@ -9165,8 +11035,411 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \end{longtable}
 \par}
 
+\section{A parallel text}\label{sec:comp-text}
+The short text below, \emph{The Chief and the River}, was put into each of the attested languages, and into Proto-Tiphati as far as that is reconstructed.
+In translation it runs:
+\begin{quote}
+A chief built a big house. The house stood at the river. A woman said that the river was the road of a spirit. The chief laughed and did not hear her. The rain fell, and the river took the house. Who hears the river now? If the spirit calls, we will hear him.
+\end{quote}
+
+\subsection*{Proto-Tiphati}
+\excnt=1
+\ex
+\begingl
+\gla {žaka} {čunu} {ču} {ti} //
+\glb {\ipa{ʒaka}} {\ipa{t͡ʃunu}} {\ipa{t͡ʃu}} {\ipa{ti}} //
+\glc {chief} {build} {big} {house} //
+\glft `A chief built a big house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tiha} {zun} {thunbhše} {čanbhha} //
+\glb {\ipa{ti}-\ipa{ha}} {\ipa{zun}} {\ipa{tʰunβʃe}} {\ipa{t͡ʃanβ}-\ipa{ha}} //
+\glc {house-\gl{DEF}} {stand} {at} {river-\gl{DEF}} //
+\glft `The house stood at the river.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {knatñib'um} {ñephaksu} {tmazo} {čanbhha} {iy} {phyožučha} {apot} //
+\glb {\ipa{knatɲiɓum}} {\ipa{ɲeɸaksu}} {\ipa{tmazo}} {\ipa{t͡ʃanβ}-\ipa{ha}} {\ipa{ij}} {\ipa{ɸjoʒut͡ʃ}-\ipa{ha}} {\ipa{apot}} //
+\glc {woman} {say} {\gl{COMP}} {river-\gl{DEF}} {be} {road-\gl{DEF}} {spirit} //
+\glft `A woman said that the river was the road of a spirit.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žakaha} {nepñuph} {nefti} {kaphyo} {putuñk} {šinšfitho} {kaphyo} //
+\glb {\ipa{ʒaka}-\ipa{ha}} {\ipa{nepɲuɸ}} {\ipa{nefti}} {\ipa{kaɸjo}} {\ipa{putuɲk}} {\ipa{ʃinʃfitʰo}} {\ipa{kaɸjo}} //
+\glc {chief-\gl{DEF}} {laugh} {and} {\gl{3SG}} {\gl{NEG}} {hear} {\gl{3SG}} //
+\glft `The chief laughed and did not hear her.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ošha} {momiz} {nefti} {čanbhha} {fi'} {tiha} //
+\glb {\ipa{oʃ}-\ipa{ha}} {\ipa{momiz}} {\ipa{nefti}} {\ipa{t͡ʃanβ}-\ipa{ha}} {\ipa{fiʔ}} {\ipa{ti}-\ipa{ha}} //
+\glc {rain-\gl{DEF}} {fall} {and} {river-\gl{DEF}} {take} {house-\gl{DEF}} //
+\glft `The rain fell, and the river took the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyabhoč} {šinšfitho} {čanbhha} //
+\glb {\ipa{ʒjaβot͡ʃ}} {\ipa{ʃinʃfitʰo}} {\ipa{t͡ʃanβ}-\ipa{ha}} //
+\glc {who} {hear} {river-\gl{DEF}} //
+\glft `Who hears the river now?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tmo} {apotha} {čhača} {it} {šinšfitho} {kaphyo} //
+\glb {\ipa{tmo}} {\ipa{apot}-\ipa{ha}} {\ipa{t͡ʃʰat͡ʃa}} {\ipa{it}} {\ipa{ʃinʃfitʰo}} {\ipa{kaɸjo}} //
+\glc {if} {spirit-\gl{DEF}} {call} {\gl{1PL}} {hear} {\gl{3SG}} //
+\glft `If the spirit calls, we will hear him.'//
+\endgl
+\xe
+
+
+\subsection*{Tsipatsi}
+\excnt=1
+\ex
+\begingl
+\gla {anafpi} {čunu} {ñuphu} {tsi} //
+\glb {\ipa{anafpi}} {\ipa{t͡ʃunu}} {\ipa{ɲuɸu}} {\ipa{t͡si}} //
+\glc {chief} {build} {big} {house} //
+\glft `A chief built a big house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tsia} {oghoš} {bhe} {čampha} //
+\glb {\ipa{t͡si}-\ipa{a}} {\ipa{oɣoʃ}} {\ipa{βe}} {\ipa{t͡ʃamɸ}-\ipa{a}} //
+\glc {house-\gl{DEF}} {stand} {at} {river-\gl{DEF}} //
+\glft `The house stood at the river.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {češu} {ñephaksu} {tmazo} {čampha} {mavtse} {d'ovea} {kotmuf} //
+\glb {\ipa{t͡ʃeʃu}} {\ipa{ɲeɸaksu}} {\ipa{tmazo}} {\ipa{t͡ʃamɸ}-\ipa{a}} {\ipa{mavt͡se}} {\ipa{ɗove}-\ipa{a}} {\ipa{kotmuf}} //
+\glc {woman} {say} {\gl{COMP}} {river-\gl{DEF}} {be} {road-\gl{DEF}} {spirit} //
+\glft `A woman said that the river was the road of a spirit.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {anafpia} {šu} {neftsi} {kaphyo} {d'ita} {purhuŋk} {kaphyo} //
+\glb {\ipa{anafpi}-\ipa{a}} {\ipa{ʃu}} {\ipa{neft͡si}} {\ipa{kaɸjo}} {\ipa{ɗita}} {\ipa{puɾuŋk}} {\ipa{kaɸjo}} //
+\glc {chief-\gl{DEF}} {laugh} {and} {\gl{3SG}} {hear} {\gl{NEG}} {\gl{3SG}} //
+\glft `The chief laughed and did not hear her.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {oša} {momis} {neftsi} {čampha} {fi} {tsia} //
+\glb {\ipa{oʃ}-\ipa{a}} {\ipa{momis}} {\ipa{neft͡si}} {\ipa{t͡ʃamɸ}-\ipa{a}} {\ipa{fi}} {\ipa{t͡si}-\ipa{a}} //
+\glc {rain-\gl{DEF}} {fall} {and} {river-\gl{DEF}} {take} {house-\gl{DEF}} //
+\glft `The rain fell, and the river took the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyao} {d'ita} {čampha} //
+\glb {\ipa{ʒjao}} {\ipa{ɗita}} {\ipa{t͡ʃamɸ}-\ipa{a}} //
+\glc {who} {hear} {river-\gl{DEF}} //
+\glft `Who hears the river now?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {rhuphẽ} {kotmufa} {ni} {i} {d'ita} {kaphyo} //
+\glb {\ipa{ɾuɸẽ}} {\ipa{kotmuf}-\ipa{a}} {\ipa{ni}} {\ipa{i}} {\ipa{ɗita}} {\ipa{kaɸjo}} //
+\glc {if} {spirit-\gl{DEF}} {call} {\gl{1PL}} {hear} {\gl{3SG}} //
+\glft `If the spirit calls, we will hear him.'//
+\endgl
+\xe
+
+
+\subsection*{Čutuaa}
+\excnt=1
+\ex
+\begingl
+\gla {anavp} {čun} {ču} {tsi} //
+\glb {\ipa{anavp}} {\ipa{t͡ʃun}} {\ipa{t͡ʃu}} {\ipa{t͡si}} //
+\glc {chief} {build} {big} {house} //
+\glft `A chief built a big house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tsia} {oghoš} {ža} {čanpha} //
+\glb {\ipa{t͡si}-\ipa{a}} {\ipa{oɣoʃ}} {\ipa{ʒa}} {\ipa{t͡ʃanɸ}-\ipa{a}} //
+\glc {house-\gl{DEF}} {stand} {at} {river-\gl{DEF}} //
+\glft `The house stood at the river.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {češ} {ñephaksu} {tmaz} {čanpha} {iy} {dova} {kotmuf} //
+\glb {\ipa{t͡ʃeʃ}} {\ipa{ɲeɸaksu}} {\ipa{tmaz}} {\ipa{t͡ʃanɸ}-\ipa{a}} {\ipa{ij}} {\ipa{dov}-\ipa{a}} {\ipa{kotmuf}} //
+\glc {woman} {say} {\gl{COMP}} {river-\gl{DEF}} {be} {road-\gl{DEF}} {spirit} //
+\glft `A woman said that the river was the road of a spirit.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {anavpa} {rhek} {neftsi} {kaphyo} {uyuy} {purhuñk} {kaphyo} //
+\glb {\ipa{anavp}-\ipa{a}} {\ipa{ɾek}} {\ipa{neft͡si}} {\ipa{kaɸjo}} {\ipa{ujuj}} {\ipa{puɾuɲk}} {\ipa{kaɸjo}} //
+\glc {chief-\gl{DEF}} {laugh} {and} {\gl{3SG}} {hear} {\gl{NEG}} {\gl{3SG}} //
+\glft `The chief laughed and did not hear her.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {oša} {mömis} {neftsi} {čanpha} {opugh} {tsia} //
+\glb {\ipa{oʃ}-\ipa{a}} {\ipa{mømis}} {\ipa{neft͡si}} {\ipa{t͡ʃanɸ}-\ipa{a}} {\ipa{opuɣ}} {\ipa{t͡si}-\ipa{a}} //
+\glc {rain-\gl{DEF}} {fall} {and} {river-\gl{DEF}} {take} {house-\gl{DEF}} //
+\glft `The rain fell, and the river took the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ižyaoč} {uyuy} {čanpha} //
+\glb {\ipa{iʒjaot͡ʃ}} {\ipa{ujuj}} {\ipa{t͡ʃanɸ}-\ipa{a}} //
+\glc {who} {hear} {river-\gl{DEF}} //
+\glft `Who hears the river now?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {bhe} {kotmufa} {tsattñu} {it} {fi'} {uyuy} {kaphyo} //
+\glb {\ipa{βe}} {\ipa{kotmuf}-\ipa{a}} {\ipa{t͡sattɲu}} {\ipa{it}} {\ipa{fiʔ}} {\ipa{ujuj}} {\ipa{kaɸjo}} //
+\glc {if} {spirit-\gl{DEF}} {call} {\gl{1PL}} {\gl{FUT}} {hear} {\gl{3SG}} //
+\glft `If the spirit calls, we will hear him.'//
+\endgl
+\xe
+
+
+\subsection*{Tsīpa}
+\excnt=1
+\ex
+\begingl
+\gla {šāpīzvaž} {phyi} {zāmo} {yōzbu} //
+\glb {\ipa{ʃaːpiːzvaʒ}} {\ipa{ɸji}} {\ipa{zaːmo}} {\ipa{joːzbu}} //
+\glc {build} {chief} {big} {house} //
+\glft `A chief built a big house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {sa} {yōzbu} {kni} {čamph} //
+\glb {\ipa{sa}} {\ipa{joːzbu}} {\ipa{kni}} {\ipa{t͡ʃamɸ}} //
+\glc {stand} {house} {at} {river} //
+\glft `The house stood at the river.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ñebhaksu} {knatñi} {tmāz} {čamph} {u} {ābo} {b'u} //
+\glb {\ipa{ɲeβaksu}} {\ipa{knatɲi}} {\ipa{tmaːz}} {\ipa{t͡ʃamɸ}} {\ipa{u}} {\ipa{aːbo}} {\ipa{ɓu}} //
+\glc {say} {woman} {\gl{COMP}} {river} {be} {spirit} {road} //
+\glft `A woman said that the river was the road of a spirit.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {šu} {phyi} {dipa} {ya} {ītsu} {kaphyo} {kaphyo} //
+\glb {\ipa{ʃu}} {\ipa{ɸji}} {\ipa{dipa}} {\ipa{ja}} {\ipa{iːt͡su}} {\ipa{kaɸjo}} {\ipa{kaɸjo}} //
+\glc {laugh} {chief} {and} {hear} {\gl{NEG}} {\gl{3SG}} {\gl{3SG}} //
+\glft `The chief laughed and did not hear her.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {īž} {oš} {dipa} {fi} {čamph} {yōzbu} //
+\glb {\ipa{iːʒ}} {\ipa{oʃ}} {\ipa{dipa}} {\ipa{fi}} {\ipa{t͡ʃamɸ}} {\ipa{joːzbu}} //
+\glc {fall} {rain} {and} {take} {river} {house} //
+\glft `The rain fell, and the river took the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyābho} {ya} {čamph} //
+\glb {\ipa{ʒjaːβo}} {\ipa{ja}} {\ipa{t͡ʃamɸ}} //
+\glc {who} {hear} {river} //
+\glft `Who hears the river now?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {bhe} {ābo} {ni} {ya} {i} {kaphyo} //
+\glb {\ipa{βe}} {\ipa{aːbo}} {\ipa{ni}} {\ipa{ja}} {\ipa{i}} {\ipa{kaɸjo}} //
+\glc {if} {spirit} {call} {hear} {\gl{1PL}} {\gl{3SG}} //
+\glft `If the spirit calls, we will hear him.'//
+\endgl
+\xe
+
+
+\subsection*{Tsīphats}
+\excnt=1
+\ex
+\begingl
+\gla {thuphh} {phithñe} {zāmoph} {oy} //
+\glb {\ipa{θuɸx}} {\ipa{ɸiθɲe}} {\ipa{zaːmoɸ}} {\ipa{oj}} //
+\glc {build} {chief} {big} {house} //
+\glft `A chief built a big house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {zũ} {oy} {ñe} {čamph} //
+\glb {\ipa{zũ}} {\ipa{oj}} {\ipa{ɲe}} {\ipa{t͡ʃamɸ}} //
+\glc {stand} {house} {at} {river} //
+\glft `The house stood at the river.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ñebhahsu} {hnathñib'} {thmāz} {čamph} {hins} {nesu} {thãphmi} //
+\glb {\ipa{ɲeβaxsu}} {\ipa{xnaθɲiɓ}} {\ipa{θmaːz}} {\ipa{t͡ʃamɸ}} {\ipa{xins}} {\ipa{nesu}} {\ipa{θãɸmi}} //
+\glc {say} {woman} {\gl{COMP}} {river} {be} {spirit} {road} //
+\glft `A woman said that the river was the road of a spirit.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hophã} {phithñe} {neftsi} {phūtuŋh} {ya} {haphyo} {haphyo} //
+\glb {\ipa{xoɸã}} {\ipa{ɸiθɲe}} {\ipa{neft͡si}} {\ipa{ɸuːtuŋx}} {\ipa{ja}} {\ipa{xaɸjo}} {\ipa{xaɸjo}} //
+\glc {laugh} {chief} {and} {\gl{NEG}} {hear} {\gl{3SG}} {\gl{3SG}} //
+\glft `The chief laughed and did not hear her.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {švõ'ñof} {u} {neftsi} {yũphñib'} {čamph} {oy} //
+\glb {\ipa{ʃvõʔɲof}} {\ipa{u}} {\ipa{neft͡si}} {\ipa{jũɸɲiɓ}} {\ipa{t͡ʃamɸ}} {\ipa{oj}} //
+\glc {fall} {rain} {and} {take} {river} {house} //
+\glft `The rain fell, and the river took the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyābhoč} {ya} {čamph} //
+\glb {\ipa{ʒjaːβot͡ʃ}} {\ipa{ja}} {\ipa{t͡ʃamɸ}} //
+\glc {who} {hear} {river} //
+\glft `Who hears the river now?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {phī} {nesu} {niph} {ya} {ith} {haphyo} //
+\glb {\ipa{ɸiː}} {\ipa{nesu}} {\ipa{niɸ}} {\ipa{ja}} {\ipa{iθ}} {\ipa{xaɸjo}} //
+\glc {if} {spirit} {call} {hear} {\gl{1PL}} {\gl{3SG}} //
+\glft `If the spirit calls, we will hear him.'//
+\endgl
+\xe
+
+
+\subsection*{Tibet}
+\excnt=1
+\ex
+\begingl
+\gla {šüdve} {ñebhakse} {daŋk} {čü} {ti} //
+\glb {\ipa{ʃydvə}} {\ipa{ɲeβaksə}} {\ipa{daŋk}} {\ipa{t͡ʃy}} {\ipa{ti}} //
+\glc {chief} {\gl{REP}} {build} {big} {house} //
+\glft `A chief built a big house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ti} {ñebhakse} {zü̃} {siph} {važ} //
+\glb {\ipa{ti}} {\ipa{ɲeβaksə}} {\ipa{zỹ}} {\ipa{siɸ}} {\ipa{vaʒ}} //
+\glc {house} {\gl{REP}} {stand} {at} {river} //
+\glft `The house stood at the river.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tmačte} {ñebhakse} {küt} {tmaz} {važ} {ñebhakse} {e} {de} {phyožeč} //
+\glb {\ipa{tmat͡ʃtə}} {\ipa{ɲeβaksə}} {\ipa{kyt}} {\ipa{tmaz}} {\ipa{vaʒ}} {\ipa{ɲeβaksə}} {\ipa{e}} {\ipa{de}} {\ipa{ɸjoʒət͡ʃ}} //
+\glc {woman} {\gl{REP}} {say} {\gl{COMP}} {river} {\gl{REP}} {be} {spirit} {road} //
+\glft `A woman said that the river was the road of a spirit.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {šüdve} {ñebhakse} {nepñeph} {phiññet} {kaphye} {püdhüŋk} {ñebhakse} {dit} {kaphye} //
+\glb {\ipa{ʃydvə}} {\ipa{ɲeβaksə}} {\ipa{nepɲəɸ}} {\ipa{ɸiɲɲət}} {\ipa{kaɸjə}} {\ipa{pyðyŋk}} {\ipa{ɲeβaksə}} {\ipa{dit}} {\ipa{kaɸjə}} //
+\glc {chief} {\gl{REP}} {laugh} {and} {\gl{3SG}} {\gl{NEG}} {\gl{REP}} {hear} {\gl{3SG}} //
+\glft `The chief laughed and did not hear her.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {oš} {ñebhakse} {taye} {phiññet} {važ} {ñebhakse} {ñaph} {ti} //
+\glb {\ipa{oʃ}} {\ipa{ɲeβaksə}} {\ipa{tajə}} {\ipa{ɸiɲɲət}} {\ipa{vaʒ}} {\ipa{ɲeβaksə}} {\ipa{ɲaɸ}} {\ipa{ti}} //
+\glc {rain} {\gl{REP}} {fall} {and} {river} {\gl{REP}} {take} {house} //
+\glft `The rain fell, and the river took the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {žyabheč} {ñebhakse} {dit} {važ} //
+\glb {\ipa{ʒjaβət͡ʃ}} {\ipa{ɲeβaksə}} {\ipa{dit}} {\ipa{vaʒ}} //
+\glc {who} {\gl{REP}} {hear} {river} //
+\glft `Who hears the river now?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {pize} {de} {ñebhakse} {no'} {it} {ñebhakse} {ñaph} {dit} {kaphye} //
+\glb {\ipa{pizə}} {\ipa{de}} {\ipa{ɲeβaksə}} {\ipa{noʔ}} {\ipa{it}} {\ipa{ɲeβaksə}} {\ipa{ɲaɸ}} {\ipa{dit}} {\ipa{kaɸjə}} //
+\glc {if} {spirit} {\gl{REP}} {call} {\gl{1PL}} {\gl{REP}} {\gl{FUT}} {hear} {\gl{3SG}} //
+\glft `If the spirit calls, we will hear him.'//
+\endgl
+\xe
+
+
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 1000, with data files of fingerprint \texttt{bdd825b7e767215b}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 1000, with data files of fingerprint \texttt{151271ee0451da21}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}

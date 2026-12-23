@@ -12,7 +12,7 @@ use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::forms::{AffixShape, FormMaker};
 use crate::lexicon::{Lexeme, LexemeId};
-use crate::phonology::catalogue::pick;
+use crate::phonology::catalogue::{Weighted, pick};
 use crate::phonology::word::{Morph, Word};
 use crate::rng::{Probability, Stream};
 use catalogue::{
@@ -421,6 +421,27 @@ fn shown_alignment(drawn: Alignment, categories: &[CategorySystem]) -> Alignment
     } else {
         Alignment::Neutral
     }
+}
+
+/// Draws the words that introduce relative and complement clauses.
+pub fn draw_linkers(data: &GrammarData, syntax: &mut Syntax, rng: &mut Stream) {
+    let d = &data.syntax;
+    let share = if syntax.is(Lever::RelativeFirst) {
+        d.relativizer_given_relative_first
+    } else {
+        d.relativizer_otherwise
+    };
+    if rng.chance(share) {
+        syntax.relativizer = pick_ref(rng, &d.relativizers);
+    }
+    if rng.chance(d.complementizer) {
+        syntax.complementizer = pick_ref(rng, &d.complementizers);
+    }
+}
+
+fn pick_ref(rng: &mut Stream, items: &[Weighted<ConceptId>]) -> Option<ConceptId> {
+    rng.choose_weighted(items, |w| w.weight)
+        .map(|w| w.value.clone())
 }
 
 impl Grammar {

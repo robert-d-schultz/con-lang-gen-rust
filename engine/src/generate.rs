@@ -15,6 +15,7 @@ use crate::phonology::word::Word;
 use crate::phonology::{allophony, orthography, prosody, vowel_space};
 use crate::record::{ConceptInfo, FamilyRecord, Language, LanguageNode, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
+use crate::sentence::{self, Sentences};
 use crate::tree::{self, NamingData, Shape};
 
 /// Every segment that occurs in the language's phonemic forms: lexemes,
@@ -107,13 +108,18 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
     };
     let mut lexicon = lexicon::generate(&cat.lexicon, &maker, seed, "proto/lexicon");
     let gloss_of = |l: &Lexeme| gloss(cat, l);
-    let grammar = grammar::generate(
+    let mut grammar = grammar::generate(
         &cat.grammar,
         &lexicon,
         &gloss_of,
         &maker,
         &mut stream("grammar"),
         &mut stream("grammar/questions"),
+    );
+    grammar::draw_linkers(
+        &cat.grammar,
+        &mut grammar.syntax,
+        &mut stream("grammar/linkers"),
     );
     if grammar.has_clusivity() {
         lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
@@ -177,6 +183,8 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
         lexicon,
         renderings,
         grammar,
+        // Composed once the whole family exists.
+        sentences: Sentences::default(),
     }
 }
 
@@ -310,6 +318,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     };
     let mut root = grow(&mut growth, proto, &shape, None, &BTreeSet::new());
     name_languages(&cat.family.naming, &mut root, &mut BTreeSet::new());
+    let text_title = sentence::compose_family(seed, cat, &mut root);
     let analysis = crate::analysis::analyse(cat, &root, &growth.alignments);
     let proto = &root.language;
     let family_name = proto.name.clone();
@@ -345,23 +354,30 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         .collect();
 
     let mut used_grams: BTreeSet<String> = BTreeSet::new();
-    let mut systems = Vec::new();
+    let mut note = |gloss: &str| {
+        used_grams.extend(gloss.split('.').map(str::to_owned));
+        // Person-number values like 1SG gloss as 1 + SG.
+        let digits = gloss.find(|c: char| !c.is_ascii_digit()).unwrap_or(0);
+        let (digits, rest) = gloss.split_at(digits);
+        if !digits.is_empty() {
+            used_grams.insert(digits.to_owned());
+            used_grams.extend(rest.split('.').map(str::to_owned));
+        }
+    };
     let mut stack = vec![&root];
     while let Some(node) = stack.pop() {
-        systems.extend(&node.language.grammar.morphology.categories);
-        stack.extend(node.children.iter());
-    }
-    for c in systems {
-        for g in &c.values {
-            used_grams.extend(g.0.split('.').map(str::to_owned));
-            // Person-number values like 1SG gloss as 1 + SG.
-            let (digits, rest) =
-                g.0.split_at(g.0.find(|c: char| !c.is_ascii_digit()).unwrap_or(0));
-            if !digits.is_empty() {
-                used_grams.insert(digits.to_owned());
-                used_grams.extend(rest.split('.').map(str::to_owned));
-            }
+        let language = &node.language;
+        for c in &language.grammar.morphology.categories {
+            c.values.iter().for_each(|g| note(&g.0));
         }
+        let sentences = &language.sentences;
+        for s in sentences.examples.iter().chain(&sentences.text) {
+            let morphs = s.words.iter().flat_map(|w| &w.morphs);
+            morphs
+                .filter(|m| m.grammatical)
+                .for_each(|m| note(&m.gloss));
+        }
+        stack.extend(node.children.iter());
     }
     let abbreviations = cat
         .grammar
@@ -378,6 +394,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         data_fingerprint: cat.fingerprint.clone(),
         family_name,
         root,
+        text_title,
         analysis,
         concepts,
         abbreviations,

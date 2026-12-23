@@ -6,7 +6,8 @@ use std::sync::OnceLock;
 
 use conlang_engine::generate::occurring_segments;
 use conlang_engine::history::replay;
-use conlang_engine::record::LanguageNode;
+use conlang_engine::record::{Language, LanguageNode};
+use conlang_engine::sentence::{Sentence, Token, Tree};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 fn catalogue() -> Catalogue {
@@ -93,6 +94,11 @@ fn nodes(node: &LanguageNode) -> Vec<&LanguageNode> {
     out
 }
 
+/// A language's example sentences and its telling of the parallel text.
+fn sentences(lang: &Language) -> impl Iterator<Item = &Sentence> {
+    lang.sentences.examples.iter().chain(&lang.sentences.text)
+}
+
 #[test]
 fn every_form_satisfies_phonotactics() {
     for (seed, record) in records().iter().enumerate() {
@@ -116,6 +122,12 @@ fn every_form_satisfies_phonotactics() {
                     for w in &c.words {
                         assert!(pt.word_ok(w), "seed {seed} {id}: paradigm form /{w}/");
                     }
+                }
+            }
+            for s in sentences(lang) {
+                for w in &s.words {
+                    let form = &w.word;
+                    assert!(pt.word_ok(form), "seed {seed} {id} {}: /{form}/", s.id);
                 }
             }
         }
@@ -614,4 +626,197 @@ fn lexical_change_keeps_every_concept_expressed() {
             }
         }
     }
+}
+
+/// Every language says every example it should and tells the whole text; a
+/// sentence is its tree read aloud; its sounds are the language's; and every
+/// trace has something that moved.
+#[test]
+fn sentences_are_whole() {
+    fn movements(tree: &Tree, moved: &mut Vec<u8>, traces: &mut Vec<u8>) {
+        match tree {
+            Tree::Phrase { children, .. } => {
+                assert!(!children.is_empty(), "an empty phrase");
+                children.iter().for_each(|c| movements(c, moved, traces));
+            }
+            Tree::Moved { id, tree } => {
+                moved.push(*id);
+                assert!(!tree.words().is_empty(), "something silent moved");
+                movements(tree, moved, traces);
+            }
+            Tree::Trace { id } => traces.push(*id),
+            Tree::Word { .. } | Tree::Dropped | Tree::Gap => {}
+        }
+    }
+    let cat = catalogue();
+    let always = cat.sentences.examples.iter().filter(|t| t.niche.is_none());
+    let always: Vec<&str> = always.map(|t| t.id.as_str()).collect();
+    for (seed, record) in records().iter().enumerate() {
+        let text = cat.sentences.texts.iter();
+        let text = text.clone().find(|t| t.title == record.text_title);
+        let length = text.expect("a text of the data").sentences.len();
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let own = &lang.sentences;
+            let ids: BTreeSet<&str> = own.examples.iter().map(|s| s.id.as_str()).collect();
+            assert!(always.iter().all(|a| ids.contains(a)), "seed {seed}");
+            assert_eq!(own.text.len(), length, "seed {seed} {}", node.id);
+            let inventory: BTreeSet<_> = lang.phonology.inventory.all().collect();
+            for s in sentences(lang) {
+                let at = format!("seed {seed} {} {}", node.id, s.id);
+                let places: Vec<usize> = (0..s.words.len()).collect();
+                assert_eq!(s.tree.words(), places, "{at}");
+                let (mut moved, mut traces) = (Vec::new(), Vec::new());
+                movements(&s.tree, &mut moved, &mut traces);
+                moved.sort_unstable();
+                traces.sort_unstable();
+                assert_eq!(moved, traces, "{at}");
+                moved.dedup();
+                assert_eq!(moved.len(), traces.len(), "{at}: a number twice");
+                for w in &s.words {
+                    let sounds = w.word.segments();
+                    assert!(sounds.iter().all(|x| inventory.contains(x)), "{at}");
+                    assert!(!w.morphs.is_empty(), "{at}: /{}/ has no gloss", w.word);
+                }
+            }
+        }
+    }
+}
+
+/// The examples show what the grammar says: the orders of the clause and the
+/// noun phrase, question words, negation, dropped subjects, and markers of
+/// questions and clauses.
+#[test]
+fn sentences_follow_the_grammar() {
+    use conlang_engine::grammar::catalogue::{BasicOrder, PolarQuestion};
+    use conlang_engine::grammar::{Lever, Niche};
+    use conlang_engine::lexicon::catalogue::ConceptId;
+    let cat = catalogue();
+    let mut orders = BTreeSet::new();
+    let mut inverted = 0;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let syntax = &lang.grammar.syntax;
+            let example = |id: &str| -> &Sentence {
+                let mut all = lang.sentences.examples.iter();
+                all.find(|s| s.id == id).expect("always there")
+            };
+            // The place of the first word whose lexeme passes.
+            let place = |s: &Sentence, pass: &dyn Fn(&Token) -> bool| s.words.iter().position(pass);
+            // Where the word is that fills a slot of the sentence's template.
+            let slot = |s: &Sentence, x: &str| {
+                let mut all = cat.sentences.examples.iter();
+                let template = all.find(|t| t.id == s.id).expect("a template");
+                let choice = template.choices.iter().find(|c| {
+                    let english = cat.sentences.translate(&cat.lexicon, &template.english, c);
+                    english.is_ok_and(|e| e == s.translation)
+                });
+                let concept = &choice.expect("a choice")[x];
+                let lexeme = lang.lexicon.for_concept(&concept.0).map(|l| l.id);
+                place(s, &|w| lexeme.is_some() && w.lexeme == lexeme)
+                    .expect("the slot's word is said")
+            };
+            let is = |w: &Token, c: &ConceptId| {
+                w.lexeme.is_some() && lang.lexicon.for_concept(&c.0).map(|l| l.id) == w.lexeme
+            };
+            let at = format!("seed {seed} {}", node.id);
+
+            let order_of = |s: &Sentence| {
+                let (a, v, p) = (slot(s, "a"), slot(s, "v"), slot(s, "p"));
+                match (a < v, v < p, a < p) {
+                    (true, true, _) => BasicOrder::Svo,
+                    (true, false, true) => BasicOrder::Sov,
+                    (true, false, false) => BasicOrder::Osv,
+                    (false, true, true) => BasicOrder::Vso,
+                    (false, true, false) => BasicOrder::Vos,
+                    (false, false, _) => BasicOrder::Ovs,
+                }
+            };
+            assert_eq!(order_of(example("transitive")), syntax.order(), "{at}");
+            orders.insert(syntax.order());
+            assert_eq!(order_of(example("negation")), syntax.order(), "{at}");
+
+            let s = example("adjective");
+            let first = slot(s, "q") < slot(s, "p");
+            assert_eq!(first, syntax.is(Lever::AdjectiveFirst), "{at}");
+            let s = example("genitive");
+            let first = slot(s, "o") < slot(s, "p");
+            assert_eq!(first, syntax.is(Lever::GenitiveFirst), "{at}");
+            let s = example("relative_subject");
+            let first = slot(s, "v") < slot(s, "h");
+            assert_eq!(first, syntax.is(Lever::RelativeFirst), "{at}");
+
+            let s = example("object_question");
+            if syntax.is_among(Lever::WhInitial, &[Niche::Question]) {
+                let what = ConceptId("what".to_owned());
+                let first = &s.words[0];
+                let particle = first.lexeme.is_none();
+                assert!(particle || is(first, &what), "{at}");
+            }
+
+            let glossed = |s: &Sentence, gloss: &str| {
+                let morphs = s.words.iter().flat_map(|w| &w.morphs);
+                morphs
+                    .filter(|m| m.grammatical)
+                    .any(|m| m.gloss.split('.').any(|g| g == gloss))
+            };
+            assert!(glossed(example("negation"), "NEG"), "{at}");
+            assert!(!glossed(example("transitive"), "NEG"), "{at}");
+            let s = example("polar_question");
+            match syntax.polar_question {
+                PolarQuestion::Particle => assert!(glossed(s, "Q"), "{at}"),
+                PolarQuestion::WordOrder => {
+                    let asked = [Niche::Question];
+                    let moved = Lever::CLAUSE
+                        .iter()
+                        .any(|l| syntax.is_among(*l, &asked) != syntax.is(*l));
+                    assert!(moved || order_of(s) != syntax.order(), "{at}");
+                    inverted += 1;
+                }
+                PolarQuestion::VerbMorphology | PolarQuestion::Intonation => {}
+            }
+            let relativized = glossed(example("relative_object"), "REL");
+            assert_eq!(relativized, syntax.relativizer.is_some(), "{at}");
+            let embedded = glossed(example("complement"), "COMP");
+            assert_eq!(embedded, syntax.complementizer.is_some(), "{at}");
+
+            let i = ConceptId("i".to_owned());
+            let dropped = !example("pronouns").words.iter().any(|w| is(w, &i));
+            let drops = syntax.is(Lever::ProDrop);
+            assert_eq!(dropped, drops, "{at}");
+        }
+    }
+    assert!(orders.len() >= 4, "too few orders seen: {orders:?}");
+    assert!(inverted > 0, "no question by word order seen");
+}
+
+/// Where no case marks a role, an adposition does.
+#[test]
+fn places_are_marked() {
+    use conlang_engine::grammar::catalogue::Category;
+    let (mut by_case, mut by_adposition) = (0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let mut all = lang.sentences.examples.iter();
+            let place = all.find(|s| s.id == "place").expect("always there");
+            let case = place
+                .words
+                .iter()
+                .flat_map(|w| &w.morphs)
+                .any(|m| m.grammatical && m.gloss.split('.').any(|g| g == "LOC"));
+            let inside = lang.lexicon.for_concept("in").map(|l| l.id);
+            let adposition = place.words.iter().any(|w| w.lexeme == inside);
+            assert!(case || adposition, "seed {seed} {}", node.id);
+            let categories = &lang.grammar.morphology.categories;
+            let has = categories
+                .iter()
+                .any(|s| s.category == Category::Case && s.values.iter().any(|g| g.0 == "LOC"));
+            assert!(has || !case, "seed {seed} {}", node.id);
+            by_case += usize::from(case);
+            by_adposition += usize::from(adposition);
+        }
+    }
+    assert!(by_case > 0 && by_adposition > 0);
 }

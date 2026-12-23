@@ -22,6 +22,9 @@
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usepackage{pdflscape}
+\usepackage{expex}
+\lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
+\usepackage[linguistics]{forest}
 \usepackage[section]{placeins}
 % Keep floats inside their subsection too, not only their section.
 \makeatletter
@@ -73,6 +76,8 @@ No grammatical abbreviations are needed: the languages described here have no in
 \addcontentsline{toc}{chapter}{Conventions}
 Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics. Reconstructed forms of a proto-language carry an asterisk (\rec{ta}) in running text; in tables devoted to a proto-language the asterisk is left out. Glosses are given in single quotation marks.
 
+Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed. The asterisk is left out of the examples of a proto-language.
+
 Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa{X} and before \ipa{Y}. Classes of sounds are written in square brackets as sets of distinctive features, such as \ipa{[+nasal]}.
 
 \mainmatter
@@ -114,6 +119,7 @@ language & status & date (BP) & descends from \\
 \end{table}
 
 \chapter{((( proto )))}\label{ch:proto}
+\excnt=1
 ((* with l = v.proto, lname = proto, key = "proto" *))
 ((* include "language.tex" *))
 ((* endwith *))
@@ -137,6 +143,7 @@ The sound systems of the ((( v.family ))) languages are the outcome of the regul
 ((* set h = d.history *))
 ((* set voc = d.vocabulary *))
 \chapter{((( d.name )))}\label{ch:((( d.key )))}
+\excnt=1
 \section{Origins}\label{sec:((( d.key )))-origins}
 ((* if d.status == "ancestor" *))
 ((( d.name ))), spoken about ((( d.date_bp ))) BP, is the common ancestor of ((( names(d.daughters) ))). It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).

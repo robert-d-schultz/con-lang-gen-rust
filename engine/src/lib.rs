@@ -14,6 +14,7 @@ pub mod lexicon;
 pub mod phonology;
 pub mod record;
 pub mod rng;
+pub mod sentence;
 pub mod tree;
 
 pub use data::Catalogue;
@@ -23,4 +24,4 @@ pub use record::FamilyRecord;
 pub use rng::Seed;
 
 /// Version of the family-record schema this engine writes.
-pub const RECORD_SCHEMA_VERSION: u32 = 5;
+pub const RECORD_SCHEMA_VERSION: u32 = 6;

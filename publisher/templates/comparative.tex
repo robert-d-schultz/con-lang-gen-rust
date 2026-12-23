@@ -119,4 +119,25 @@ One word entered an ancestor of a branch and survives in two or more of its daug
 ((* if b.landscape *))\end{landscape}((* endif *))
 ((* endfor *))
 ((* endif *))
+
+((* from "macros.tex" import glossed *))
+\section{A parallel text}\label{sec:comp-text}
+((* set t = v.text *))
+((* if variant("comp/text", 2) == 0 *))
+The short text below, \emph{((( t.title )))}, was put into each of the attested languages, and into ((( proto ))) as far as that is reconstructed.
+((* else *))
+To let the languages be compared in use, this section gives one short text, \emph{((( t.title )))}, in ((( proto ))) as reconstructed and in each of the attested languages.
+((* endif *))
+In translation it runs:
+\begin{quote}
+((( t.translation|join(" ") )))
+\end{quote}
+((* for x in t.tellings *))
+
+\subsection*{((( x.name )))}
+\excnt=1
+((* for y in x.sentences *))
+((( glossed(y) )))
+((* endfor *))
+((* endfor *))
 ((* endif *))

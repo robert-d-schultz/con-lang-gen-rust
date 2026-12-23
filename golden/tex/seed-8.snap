@@ -24,6 +24,9 @@ expression: tex
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usepackage{pdflscape}
+\usepackage{expex}
+\lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
+\usepackage[linguistics]{forest}
 \usepackage[section]{placeins}
 % Keep floats inside their subsection too, not only their section.
 \makeatletter
@@ -73,6 +76,7 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \gl{INS} & instrumental \\
 \gl{IPFV} & imperfective \\
 \gl{LOC} & locative \\
+\gl{NEG} & negation, negative \\
 \gl{NOM} & nominative \\
 \gl{OPT} & optative \\
 \gl{PFV} & perfective \\
@@ -87,6 +91,8 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \chapter*{Conventions}
 \addcontentsline{toc}{chapter}{Conventions}
 Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics. Reconstructed forms of a proto-language carry an asterisk (\rec{ta}) in running text; in tables devoted to a proto-language the asterisk is left out. Glosses are given in single quotation marks.
+
+Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed. The asterisk is left out of the examples of a proto-language.
 
 Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa{X} and before \ipa{Y}. Classes of sounds are written in square brackets as sets of distinctive features, such as \ipa{[+nasal]}.
 
@@ -146,6 +152,7 @@ language & status & date (BP) & descends from \\
 \end{table}
 
 \chapter{Proto-Kunim}\label{ch:proto}
+\excnt=1
 \section{Phonology}\label{sec:proto-phonology}
 
 Tables~\ref{tab:proto-cons} and~\ref{tab:proto-vow} give the consonants and vowels that can be reconstructed for Proto-Kunim: 12 and four respectively.
@@ -336,12 +343,226 @@ Other forms of `see': \ipa{ˈpa.a} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.wos} `se
 Other forms of `eat': \ipa{i.ˈsma.a} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.wos} `eat.\gl{PFV.PRS.3SG.DECL}'.
 
 \section{Syntax}\label{sec:proto-syntax}
+\subsection{The clause}
 The basic order of the clause is SOV.
-Proto-Kunim has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+\ex
+\begingl
+\gla {suwahual} {sujawoso} //
+\glb {\ipa{suwaxu}-\ipa{al}} {\ipa{suja}-\ipa{wos}-\ipa{o}} //
+\glc {dog-\gl{SG}} {run-\gl{PFV}-\gl{PST}} //
+\glft `The dog ran.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hual} {kuhmrumhsaalhi} {pisuwwoso} //
+\glb {\ipa{xu}-\ipa{al}} {\ipa{kuxmrumxsa}-\ipa{al}-\ipa{xi}} {\ipa{pisuw}-\ipa{wos}-\ipa{o}} //
+\glc {bear-\gl{SG}} {fire-\gl{SG}-\gl{ACC}} {fear-\gl{PFV}-\gl{PST}} //
+\glft `The bear feared the fire.'//
+\endgl
+\xe
+
+
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {psuhi} {pawosot} //
+\glb {\ipa{psu}-\ipa{xi}} {\ipa{pa}-\ipa{wos}-\ipa{o}-\ipa{t}} //
+\glc {\gl{3PL}-\gl{ACC}} {see-\gl{PFV}-\gl{PST}-\gl{1SG}} //
+\glft `I saw them.'//
+\endgl
+\xe
+
+
+
+Place is expressed by case, and an instrument by a postposition.
+\ex
+\begingl
+\gla {suwahual} {tismaalli} {ajawoso} //
+\glb {\ipa{suwaxu}-\ipa{al}} {\ipa{tisma}-\ipa{al}-\ipa{l}} {\ipa{aja}-\ipa{wos}-\ipa{o}} //
+\glc {dog-\gl{SG}} {snow-\gl{SG}-\gl{LOC}} {play-\gl{PFV}-\gl{PST}} //
+\glft `The dog played in the snow.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {taal} {arnirsjualhi} {wasa} {sihrualhi} {jutwoso} //
+\glb {\ipa{ta}-\ipa{al}} {\ipa{arnirsju}-\ipa{al}-\ipa{xi}} {\ipa{wasa}} {\ipa{sixru}-\ipa{al}-\ipa{xi}} {\ipa{jut}-\ipa{wos}-\ipa{o}} //
+\glc {father-\gl{SG}} {axe-\gl{SG}-\gl{ACC}} {with} {wood-\gl{SG}-\gl{ACC}} {split-\gl{PFV}-\gl{PST}} //
+\glft `The father splited the wood with an axe.'//
+\endgl
+\xe
+
+The recipient of a gift is in the dative case.
+\ex
+\begingl
+\gla {taal} {silialri} {hitnoalhi} {samhwoso} //
+\glb {\ipa{ta}-\ipa{al}} {\ipa{sili}-\ipa{al}-\ipa{r}} {\ipa{xitno}-\ipa{al}-\ipa{xi}} {\ipa{samx}-\ipa{wos}-\ipa{o}} //
+\glc {father-\gl{SG}} {son-\gl{SG}-\gl{DAT}} {bow-\gl{SG}-\gl{ACC}} {give-\gl{PFV}-\gl{PST}} //
+\glft `The father gave the son a bow.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {lutilal} {lina} {hohi} //
+\glb {\ipa{lutil}-\ipa{al}} {\ipa{lina}} {\ipa{xoxi}} //
+\glc {house-\gl{SG}} {old} {be} //
+\glft `The house is old.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes after the noun it modifies, but a genitive before it.
+The possessor is marked by the genitive case.
+\ex
+\begingl
+\gla {hunhual} {tataalhi} {ala} {rowoso} //
+\glb {\ipa{hunxu}-\ipa{al}} {\ipa{tata}-\ipa{al}-\ipa{xi}} {\ipa{ala}} {\ipa{ro}-\ipa{wos}-\ipa{o}} //
+\glc {woman-\gl{SG}} {cloth-\gl{SG}-\gl{ACC}} {dirty} {wash-\gl{PFV}-\gl{PST}} //
+\glft `The woman washed the dirty cloth.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {hunhual} {tialhuj} {ualhi} {rowoso} //
+\glb {\ipa{hunxu}-\ipa{al}} {\ipa{ti}-\ipa{al}-\ipa{xuj}} {\ipa{u}-\ipa{al}-\ipa{xi}} {\ipa{ro}-\ipa{wos}-\ipa{o}} //
+\glc {woman-\gl{SG}} {child-\gl{SG}-\gl{GEN}} {foot-\gl{SG}-\gl{ACC}} {wash-\gl{PFV}-\gl{PST}} //
+\glft `The woman washed the child's foot.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tauhuj} {aljinal} {nwutorwoso} //
+\glb {\ipa{tau}-\ipa{xuj}} {\ipa{aljin}-\ipa{al}} {\ipa{nwutor}-\ipa{wos}-\ipa{o}} //
+\glc {\gl{1SG}-\gl{GEN}} {mother-\gl{SG}} {laugh-\gl{PFV}-\gl{PST}} //
+\glft `My mother laughed.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpi.wu/}, stands before the verb.
+\ex
+\begingl
+\gla {tial} {sujsualhi} {piwu} {ismawoso} //
+\glb {\ipa{ti}-\ipa{al}} {\ipa{sujsu}-\ipa{al}-\ipa{xi}} {\ipa{piwu}} {\ipa{isma}-\ipa{wos}-\ipa{o}} //
+\glc {child-\gl{SG}} {meat-\gl{SG}-\gl{ACC}} {\gl{NEG}} {eat-\gl{PFV}-\gl{PST}} //
+\glft `The child did not eat the meat.'//
+\endgl
+\xe
+
+Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {tial} {sminutaalhi} {sujhilawosoa} //
+\glb {\ipa{ti}-\ipa{al}} {\ipa{sminuta}-\ipa{al}-\ipa{xi}} {\ipa{sujxila}-\ipa{wos}-\ipa{o}-\ipa{a}} //
+\glc {child-\gl{SG}} {milk-\gl{SG}-\gl{ACC}} {drink-\gl{PFV}-\gl{PST}-\gl{Q}} //
+\glft `Did the child drink the milk?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ksotatal} {nohoksahi} {sawoso} //
+\glb {\ipa{ksotat}-\ipa{al}} {\ipa{noxoksa}-\ipa{xi}} {\ipa{sa}-\ipa{wos}-\ipa{o}} //
+\glc {daughter-\gl{SG}} {what-\gl{ACC}} {carry-\gl{PFV}-\gl{PST}} //
+\glft `What did the daughter carry?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {li} {lutilalhi} {tolowoso} //
+\glb {\ipa{li}} {\ipa{lutil}-\ipa{al}-\ipa{xi}} {\ipa{tolo}-\ipa{wos}-\ipa{o}} //
+\glc {who} {house-\gl{SG}-\gl{ACC}} {build-\gl{PFV}-\gl{PST}} //
+\glft `Who built the house?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+No word introduces it.
+\ex
+\begingl
+\gla {tialhi} {lirkpupihalhi} {hwikwoso} {jaat} //
+\glb {\ipa{ti}-\ipa{al}-\ipa{xi}} {\ipa{lirkpupix}-\ipa{al}-\ipa{xi}} {\ipa{xwik}-\ipa{wos}-\ipa{o}} {\ipa{jaa}-\ipa{t}} //
+\glc {child-\gl{SG}-\gl{ACC}} {honey-\gl{SG}-\gl{ACC}} {take-\gl{PFV}-\gl{PST}} {know-\gl{1SG}} //
+\glft `I know the child who took the honey.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {rupoal} {hlomlual} {mjasiswoso} {toimlawoso} //
+\glb {\ipa{rupo}-\ipa{al}} {\ipa{xlomlu}-\ipa{al}} {\ipa{mjasis}-\ipa{wos}-\ipa{o}} {\ipa{toimla}-\ipa{wos}-\ipa{o}} //
+\glc {deer-\gl{SG}} {man-\gl{SG}} {hunt-\gl{PFV}-\gl{PST}} {fall-\gl{PFV}-\gl{PST}} //
+\glft `The deer that the man hunted fell.'//
+\endgl
+\xe
+
+
+In the tree in Figure~\ref{fig:proto-tree}, \ipa{∅} marks the place of the noun within the relative clause.
+
+The object of a verb of speaking may be a clause, which nothing introduces.
+\ex
+\begingl
+\gla {hunhual} {pinal} {wuwoso} {mawoso} //
+\glb {\ipa{hunxu}-\ipa{al}} {\ipa{pin}-\ipa{al}} {\ipa{wu}-\ipa{wos}-\ipa{o}} {\ipa{ma}-\ipa{wos}-\ipa{o}} //
+\glc {woman-\gl{SG}} {wolf-\gl{SG}} {come-\gl{PFV}-\gl{PST}} {say-\gl{PFV}-\gl{PST}} //
+\glft `The woman said that the wolf came.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+\ex
+\begingl
+\gla {pinal} {sujawoso} {ni} {suwahualhi} {inawoso} //
+\glb {\ipa{pin}-\ipa{al}} {\ipa{suja}-\ipa{wos}-\ipa{o}} {\ipa{ni}} {\ipa{suwaxu}-\ipa{al}-\ipa{xi}} {\ipa{ina}-\ipa{wos}-\ipa{o}} //
+\glc {wolf-\gl{SG}} {run-\gl{PFV}-\gl{PST}} {and} {dog-\gl{SG}-\gl{ACC}} {bite-\gl{PFV}-\gl{PST}} //
+\glft `The wolf ran and bit the dog.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' end their clauses, which come before the main clause.
+\ex
+\begingl
+\gla {kohtilal} {toimlawoso} {puh} {smual} {mimhwoso} //
+\glb {\ipa{koxtil}-\ipa{al}} {\ipa{toimla}-\ipa{wos}-\ipa{o}} {\ipa{pux}} {\ipa{smu}-\ipa{al}} {\ipa{mimx}-\ipa{wos}-\ipa{o}} //
+\glc {tree-\gl{SG}} {fall-\gl{PFV}-\gl{PST}} {because} {bird-\gl{SG}} {fly-\gl{PFV}-\gl{PST}} //
+\glft `The bird flew because the tree fell.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {taal} {nwutor} {tini} {silial} {ajaip} //
+\glb {\ipa{ta}-\ipa{al}} {\ipa{nwutor}} {\ipa{tini}} {\ipa{sili}-\ipa{al}} {\ipa{aja}-\ipa{ip}} //
+\glc {father-\gl{SG}} {laugh} {if} {son-\gl{SG}} {play-\gl{FUT}} //
+\glft `If the father laughs, the son will play.'//
+\endgl
+\xe
+
+
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{forest}
+for tree={align=center, parent anchor=south, child anchor=north, l sep=4mm, s sep=4mm}
+[{S} [{NP} [{NP} [{N} [{\textit{rupoal}\\deer-\gl{SG}}]]] [{S} [{NP} [{N} [{\textit{hlomlual}\\man-\gl{SG}}]]] [{VP} [{NP} [{∅}]] [{V} [{\textit{mjasiswoso}\\hunt-\gl{PFV}-\gl{PST}}]]]]] [{VP} [{V} [{\textit{toimlawoso}\\fall-\gl{PFV}-\gl{PST}}]]]]
+\end{forest}
+\end{adjustbox}
+\caption{`The deer that the man hunted fell' in Proto-Kunim}\label{fig:proto-tree}
+\end{figure}
 
 \section{Lexicon}\label{sec:proto-lexicon}
 The 249 roots below, grouped by semantic field, make up the core vocabulary of Proto-Kunim.
@@ -1517,6 +1738,7 @@ Table~\ref{tab:c-deriv} follows some of the words that changed most through ever
 \end{longtable}
 
 \chapter{Proto-Hlomlu}\label{ch:a}
+\excnt=1
 \section{Origins}\label{sec:a-origins}
 Proto-Hlomlu, spoken about 1800 BP, is the common ancestor of Čǖnem and Syǖnim. It descends from Proto-Kunim (Chapter~\ref{ch:proto}).
 Its sounds are the outcome of the eleven sound laws described in Section~\ref{sec:a-history}. Its grammar has changed too, as Section~\ref{sec:a-grammar} tells, and part of its vocabulary has been replaced.
@@ -1849,16 +2071,218 @@ Other forms of `see': \ipa{ˈpa.a} `see.\gl{PRS.3SG.Q}'.
 Other forms of `eat': \ipa{i.ˈsma.a} `eat.\gl{PRS.3SG.Q}'.
 
 \section{Syntax}\label{sec:a-syntax}
+\subsection{The clause}
 The basic order of the clause is SOV.
-Proto-Hlomlu has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+\ex
+\begingl
+\gla {smual} {mimho} //
+\glb {\ipa{smu}-\ipa{al}} {\ipa{mimx}-\ipa{o}} //
+\glc {bird-\gl{SG}} {fly-\gl{PST}} //
+\glft `The bird flew.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hlomlual} {pinalhi} {tuhio} //
+\glb {\ipa{xlomlu}-\ipa{al}} {\ipa{pin}-\ipa{al}-\ipa{xi}} {\ipa{tuxi}-\ipa{o}} //
+\glc {man-\gl{SG}} {wolf-\gl{SG}-\gl{ACC}} {kill-\gl{PST}} //
+\glft `The man killed the wolf.'//
+\endgl
+\xe
+
+
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
+\ex
+\begingl
+\gla {psuhi} {roo} //
+\glb {\ipa{psu}-\ipa{xi}} {\ipa{ro}-\ipa{o}} //
+\glc {\gl{3PL}-\gl{ACC}} {wash-\gl{PST}} //
+\glft `I washed them.'//
+\endgl
+\xe
+
+
 SVO order is also found, chiefly in questions.
 Relative clauses before the noun are, however, the rule with long relative clauses.
 Negation before the verb is, however, the rule in prohibitions.
-Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
-Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
-in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
-Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+
+
+Place is expressed by case, and an instrument by a postposition.
+\ex
+\begingl
+\gla {onjaal} {lutilalli} {tjusao} //
+\glb {\ipa{onja}-\ipa{al}} {\ipa{lutil}-\ipa{al}-\ipa{l}} {\ipa{tjusa}-\ipa{o}} //
+\glc {child-\gl{SG}} {house-\gl{SG}-\gl{LOC}} {sleep-\gl{PST}} //
+\glft `The child slept in the house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {onjaal} {tatonpialhi} {vasa} {rualhi} {humuno} //
+\glb {\ipa{onja}-\ipa{al}} {\ipa{tatonpi}-\ipa{al}-\ipa{xi}} {\ipa{vasa}} {\ipa{ru}-\ipa{al}-\ipa{xi}} {\ipa{humun}-\ipa{o}} //
+\glc {child-\gl{SG}} {stick-\gl{SG}-\gl{ACC}} {with} {snake-\gl{SG}-\gl{ACC}} {hit-\gl{PST}} //
+\glft `The child hit the snake with a stick.'//
+\endgl
+\xe
+
+The recipient of a gift is in the dative case.
+\ex
+\begingl
+\gla {taal} {syilialri} {hitnoalhi} {samho} //
+\glb {\ipa{ta}-\ipa{al}} {\ipa{ʃili}-\ipa{al}-\ipa{r}} {\ipa{xitno}-\ipa{al}-\ipa{xi}} {\ipa{samx}-\ipa{o}} //
+\glc {father-\gl{SG}} {son-\gl{SG}-\gl{DAT}} {bow-\gl{SG}-\gl{ACC}} {give-\gl{PST}} //
+\glft `The father gave the son a bow.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {lutilal} {lina} {hohi} //
+\glb {\ipa{lutil}-\ipa{al}} {\ipa{lina}} {\ipa{xoxi}} //
+\glc {house-\gl{SG}} {old} {be} //
+\glft `The house is old.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes after the noun it modifies, but a genitive before it.
+The possessor is marked by the genitive case.
+\ex
+\begingl
+\gla {syilolal} {hrialhi} {mulso} {pao} //
+\glb {\ipa{ʃilol}-\ipa{al}} {\ipa{xri}-\ipa{al}-\ipa{xi}} {\ipa{mulso}} {\ipa{pa}-\ipa{o}} //
+\glc {chief-\gl{SG}} {horse-\gl{SG}-\gl{ACC}} {black} {see-\gl{PST}} //
+\glft `The chief saw the black horse.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {kmatial} {syilolalhuj} {tunslaalhi} {inao} //
+\glb {\ipa{kmati}-\ipa{al}} {\ipa{ʃilol}-\ipa{al}-\ipa{xuj}} {\ipa{tunsla}-\ipa{al}-\ipa{xi}} {\ipa{ina}-\ipa{o}} //
+\glc {dog-\gl{SG}} {chief-\gl{SG}-\gl{GEN}} {hand-\gl{SG}-\gl{ACC}} {bite-\gl{PST}} //
+\glft `The dog bit the chief's hand.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tauhuj} {hrial} {toimlao} //
+\glb {\ipa{tau}-\ipa{xuj}} {\ipa{xri}-\ipa{al}} {\ipa{toimla}-\ipa{o}} //
+\glc {\gl{1SG}-\gl{GEN}} {horse-\gl{SG}} {fall-\gl{PST}} //
+\glft `My horse fell.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpi.vu/}, stands after the verb.
+\ex
+\begingl
+\gla {kmatial} {pinalhi} {umao} {pivu} //
+\glb {\ipa{kmati}-\ipa{al}} {\ipa{pin}-\ipa{al}-\ipa{xi}} {\ipa{uma}-\ipa{o}} {\ipa{pivu}} //
+\glc {dog-\gl{SG}} {wolf-\gl{SG}-\gl{ACC}} {hear-\gl{PST}} {\gl{NEG}} //
+\glft `The dog did not hear the wolf.'//
+\endgl
+\xe
+
+Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {hunhual} {nurkinioa} {naalhi} //
+\glb {\ipa{hunxu}-\ipa{al}} {\ipa{nurkini}-\ipa{o}-\ipa{a}} {\ipa{na}-\ipa{al}-\ipa{xi}} //
+\glc {woman-\gl{SG}} {cook-\gl{PST}-\gl{Q}} {fish-\gl{SG}-\gl{ACC}} //
+\glft `Did the woman cook the fish?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hunhual} {pao} {nohoksahi} //
+\glb {\ipa{hunxu}-\ipa{al}} {\ipa{pa}-\ipa{o}} {\ipa{noxoksa}-\ipa{xi}} //
+\glc {woman-\gl{SG}} {see-\gl{PST}} {what-\gl{ACC}} //
+\glft `What did the woman see?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {li} {kumo} {appopualhi} //
+\glb {\ipa{li}} {\ipa{kum}-\ipa{o}} {\ipa{appopu}-\ipa{al}-\ipa{xi}} //
+\glc {who} {take-\gl{PST}} {axe-\gl{SG}-\gl{ACC}} //
+\glft `Who took the axe?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+No word introduces it.
+\ex
+\begingl
+\gla {hlomlualhi} {tapvuhnialhi} {sao} {jaa} //
+\glb {\ipa{xlomlu}-\ipa{al}-\ipa{xi}} {\ipa{tapvuhni}-\ipa{al}-\ipa{xi}} {\ipa{sa}-\ipa{o}} {\ipa{jaa}} //
+\glc {man-\gl{SG}-\gl{ACC}} {stone-\gl{SG}-\gl{ACC}} {carry-\gl{PST}} {know} //
+\glft `I know the man who carried the stone.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {lutilal} {syilolal} {toloo} {lojao} //
+\glb {\ipa{lutil}-\ipa{al}} {\ipa{ʃilol}-\ipa{al}} {\ipa{tolo}-\ipa{o}} {\ipa{loja}-\ipa{o}} //
+\glc {house-\gl{SG}} {chief-\gl{SG}} {build-\gl{PST}} {burn-\gl{PST}} //
+\glft `The house that the chief built burned.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, which nothing introduces.
+\ex
+\begingl
+\gla {hunhual} {pinal} {vuo} {ripuro} //
+\glb {\ipa{hunxu}-\ipa{al}} {\ipa{pin}-\ipa{al}} {\ipa{vu}-\ipa{o}} {\ipa{ripur}-\ipa{o}} //
+\glc {woman-\gl{SG}} {wolf-\gl{SG}} {come-\gl{PST}} {say-\gl{PST}} //
+\glft `The woman said that the wolf came.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+\ex
+\begingl
+\gla {hunhual} {lolo} {im} {itaalhi} {roo} //
+\glb {\ipa{hunxu}-\ipa{al}} {\ipa{lol}-\ipa{o}} {\ipa{im}} {\ipa{ita}-\ipa{al}-\ipa{xi}} {\ipa{ro}-\ipa{o}} //
+\glc {woman-\gl{SG}} {return-\gl{PST}} {and} {pot-\gl{SG}-\gl{ACC}} {wash-\gl{PST}} //
+\glft `The woman returned and washed the pot.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' end their clauses, which come before the main clause.
+\ex
+\begingl
+\gla {hoal} {lolo} {puh} {hlomlual} {tamhamo} //
+\glb {\ipa{ho}-\ipa{al}} {\ipa{lol}-\ipa{o}} {\ipa{pux}} {\ipa{xlomlu}-\ipa{al}} {\ipa{tamxam}-\ipa{o}} //
+\glc {sun-\gl{SG}} {return-\gl{PST}} {because} {man-\gl{SG}} {sing-\gl{PST}} //
+\glft `The man sang because the sun returned.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {pinal} {vu} {ha} {kmatial} {sujaip} //
+\glb {\ipa{pin}-\ipa{al}} {\ipa{vu}} {\ipa{xa}} {\ipa{kmati}-\ipa{al}} {\ipa{suja}-\ipa{ip}} //
+\glc {wolf-\gl{SG}} {come} {if} {dog-\gl{SG}} {run-\gl{FUT}} //
+\glft `If the wolf comes, the dog will run.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:a-lexicon}
 The core vocabulary of Proto-Hlomlu, 250 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
@@ -2486,6 +2910,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Čǖnem}\label{ch:aa}
+\excnt=1
 \section{Origins}\label{sec:aa-origins}
 Čǖnem is a living language, descended from Proto-Hlomlu (Chapter~\ref{ch:a}).
 Its sounds are the outcome of the eight sound laws described in Section~\ref{sec:aa-history}. Its grammar has changed too, as Section~\ref{sec:aa-grammar} tells, and part of its vocabulary has been replaced.
@@ -2839,15 +3264,217 @@ Other forms of `see': \ipa{ˈpa.ə} `see.\gl{PRS.3SG.Q}'.
 Other forms of `eat': \ipa{i.ˈsma.ə} `eat.\gl{PRS.3SG.Q}'.
 
 \section{Syntax}\label{sec:aa-syntax}
+\subsection{The clause}
 In a basic transitive clause the constituents appear in the order SVO.
-Čǖnem has postpositions; a genitive comes after the noun it modifies, an adjective after it, and a relative clause after it.
-Prepositions are also in use, and by now commoner than the older pattern.
-Negation before the verb is, however, the rule in prohibitions.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+\ex
+\begingl
+\gla {unhel} {tjurao} //
+\glb {\ipa{unx}-\ipa{əl}} {\ipa{tjura}-\ipa{o}} //
+\glc {woman-\gl{SG}} {sleep-\gl{PST}} //
+\glft `The woman slept.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {pinel} {ismae} {pīrerelh} //
+\glb {\ipa{pin}-\ipa{əl}} {\ipa{isma}-\ipa{ə}} {\ipa{piːrər}-\ipa{əl}-\ipa{x}} //
+\glc {wolf-\gl{SG}} {eat-\gl{PST}} {sheep-\gl{SG}-\gl{ACC}} //
+\glft `The wolf ate the sheep.'//
+\endgl
+\xe
+
+
 Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
 in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
-Polar questions are marked by a suffix on the verb, \ipa{/-ə/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {pae} {psuh} //
+\glb {\ipa{pa}-\ipa{ə}} {\ipa{psu}-\ipa{x}} //
+\glc {see-\gl{PST}} {\gl{3PL}-\gl{ACC}} //
+\glft `I saw them.'//
+\endgl
+\xe
+
+
+Prepositions are also in use, and by now commoner than the older pattern.
+Negation before the verb is, however, the rule in prohibitions.
+
+
+Place and instrument are expressed by case.
+\ex
+\begingl
+\gla {nael} {rujāno} {ielli} //
+\glb {\ipa{na}-\ipa{əl}} {\ipa{ruʒaːn}-\ipa{o}} {\ipa{i}-\ipa{əl}-\ipa{l}} //
+\glc {fish-\gl{SG}} {swim-\gl{PST}} {lake-\gl{SG}-\gl{LOC}} //
+\glft `The fish swam in the lake.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {onjael} {ūmeno} {ruelh} {tadonpeltu} //
+\glb {\ipa{onja}-\ipa{əl}} {\ipa{uːmən}-\ipa{o}} {\ipa{ru}-\ipa{əl}-\ipa{x}} {\ipa{tadonp}-\ipa{əl}-\ipa{tu}} //
+\glc {child-\gl{SG}} {hit-\gl{PST}} {snake-\gl{SG}-\gl{ACC}} {stick-\gl{SG}-\gl{INS}} //
+\glft `The child hit the snake with a stick.'//
+\endgl
+\xe
+
+The recipient of a gift is in the dative case.
+\ex
+\begingl
+\gla {hlomluel} {samho} {ranelh} {kmāzelri} //
+\glb {\ipa{xlomlu}-\ipa{əl}} {\ipa{samx}-\ipa{o}} {\ipa{ran}-\ipa{əl}-\ipa{x}} {\ipa{kmaːt͡s}-\ipa{əl}-\ipa{r}} //
+\glc {man-\gl{SG}} {give-\gl{PST}} {bone-\gl{SG}-\gl{ACC}} {dog-\gl{SG}-\gl{DAT}} //
+\glft `The man gave the dog a bone.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {tadael} {trurhpija} {psyāden} //
+\glb {\ipa{tada}-\ipa{əl}} {\ipa{trurxpija}} {\ipa{pʃaːdən}} //
+\glc {cloth-\gl{SG}} {be} {wet} //
+\glft `The cloth is wet.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+Adjectives and genitives both come after the noun they modify.
+The possessor is marked by the genitive case.
+\ex
+\begingl
+\gla {radvemel} {lojao} {joelh} {arksu} //
+\glb {\ipa{radvəm}-\ipa{əl}} {\ipa{loja}-\ipa{o}} {\ipa{jo}-\ipa{əl}-\ipa{x}} {\ipa{arksu}} //
+\glc {sister-\gl{SG}} {burn-\gl{PST}} {grass-\gl{SG}-\gl{ACC}} {dry} //
+\glft `The sister burned the dry grass.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {pinel} {zǖgho} {pīrerelh} {hlomluelhej} //
+\glb {\ipa{pin}-\ipa{əl}} {\ipa{t͡syːɣ}-\ipa{o}} {\ipa{piːrər}-\ipa{əl}-\ipa{x}} {\ipa{xlomlu}-\ipa{əl}-\ipa{xəj}} //
+\glc {wolf-\gl{SG}} {kill-\gl{PST}} {sheep-\gl{SG}-\gl{ACC}} {man-\gl{SG}-\gl{GEN}} //
+\glft `The wolf killed the man's sheep.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {syisel} {taehej} {tjurao} //
+\glb {\ipa{ʃis}-\ipa{əl}} {\ipa{taə}-\ipa{xəj}} {\ipa{tjura}-\ipa{o}} //
+\glc {friend-\gl{SG}} {\gl{1SG}-\gl{GEN}} {sleep-\gl{PST}} //
+\glft `My friend slept.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpiːv/}, stands after the verb.
+\ex
+\begingl
+\gla {unhel} {oso} {pīv} {hrielh} //
+\glb {\ipa{unx}-\ipa{əl}} {\ipa{os}-\ipa{o}} {\ipa{piːv}} {\ipa{xri}-\ipa{əl}-\ipa{x}} //
+\glc {woman-\gl{SG}} {take-\gl{PST}} {\gl{NEG}} {horse-\gl{SG}-\gl{ACC}} //
+\glft `The woman did not take the horse.'//
+\endgl
+\xe
+
+Polar questions are marked by a suffix on the verb, \ipa{/-ə/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {pinel} {ismaoe} {ismuelh} //
+\glb {\ipa{pin}-\ipa{əl}} {\ipa{isma}-\ipa{o}-\ipa{ə}} {\ipa{ismu}-\ipa{əl}-\ipa{x}} //
+\glc {wolf-\gl{SG}} {eat-\gl{PST}-\gl{Q}} {bird-\gl{SG}-\gl{ACC}} //
+\glft `Did the wolf eat the bird?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {noroljael} {loro} {noghokseh} //
+\glb {\ipa{norolja}-\ipa{əl}} {\ipa{lor}-\ipa{o}} {\ipa{noɣoksə}-\ipa{x}} //
+\glc {daughter-\gl{SG}} {carry-\gl{PST}} {what-\gl{ACC}} //
+\glft `What did the daughter carry?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {li} {oso} {appōbelh} //
+\glb {\ipa{li}} {\ipa{os}-\ipa{o}} {\ipa{appoːb}-\ipa{əl}-\ipa{x}} //
+\glc {who} {take-\gl{PST}} {axe-\gl{SG}-\gl{ACC}} //
+\glft `Who took the axe?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+No word introduces it.
+\ex
+\begingl
+\gla {jaa} {hlomluelh} {zǖgho} {pinelh} //
+\glb {\ipa{jaa}} {\ipa{xlomlu}-\ipa{əl}-\ipa{x}} {\ipa{t͡syːɣ}-\ipa{o}} {\ipa{pin}-\ipa{əl}-\ipa{x}} //
+\glc {know} {man-\gl{SG}-\gl{ACC}} {kill-\gl{PST}} {wolf-\gl{SG}-\gl{ACC}} //
+\glft `I know the man who killed the wolf.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ruboel} {hlomluel} {jao} {toimleo} //
+\glb {\ipa{rubo}-\ipa{əl}} {\ipa{xlomlu}-\ipa{əl}} {\ipa{ja}-\ipa{o}} {\ipa{toimlə}-\ipa{o}} //
+\glc {deer-\gl{SG}} {man-\gl{SG}} {hunt-\gl{PST}} {fall-\gl{PST}} //
+\glft `The deer that the man hunted fell.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, which nothing introduces.
+\ex
+\begingl
+\gla {syiliel} {rībero} {lüzilel} {lojao} //
+\glb {\ipa{ʃili}-\ipa{əl}} {\ipa{riːbər}-\ipa{o}} {\ipa{lyt͡sil}-\ipa{əl}} {\ipa{loja}-\ipa{o}} //
+\glc {son-\gl{SG}} {say-\gl{PST}} {house-\gl{SG}} {burn-\gl{PST}} //
+\glft `The son said that the house burned.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+\ex
+\begingl
+\gla {ismuel} {phapo} {pjuju} {pae} {ielh} //
+\glb {\ipa{ismu}-\ipa{əl}} {\ipa{pxap}-\ipa{o}} {\ipa{pjuju}} {\ipa{pa}-\ipa{ə}} {\ipa{i}-\ipa{əl}-\ipa{x}} //
+\glc {bird-\gl{SG}} {fly-\gl{PST}} {and} {see-\gl{PST}} {sea-\gl{SG}-\gl{ACC}} //
+\glft `The bird flew and saw the sea.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {ismuel} {phapo} {puh} {kohzelel} {toimleo} //
+\glb {\ipa{ismu}-\ipa{əl}} {\ipa{pxap}-\ipa{o}} {\ipa{pux}} {\ipa{koxt͡səl}-\ipa{əl}} {\ipa{toimlə}-\ipa{o}} //
+\glc {bird-\gl{SG}} {fly-\gl{PST}} {because} {tree-\gl{SG}} {fall-\gl{PST}} //
+\glft `The bird flew because the tree fell.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ha} {tael} {nvudor} {syiliel} {ilhlieeb} //
+\glb {\ipa{xa}} {\ipa{ta}-\ipa{əl}} {\ipa{nvudor}} {\ipa{ʃili}-\ipa{əl}} {\ipa{ilxliə}-\ipa{əb}} //
+\glc {if} {father-\gl{SG}} {laugh} {son-\gl{SG}} {play-\gl{FUT}} //
+\glft `If the father laughs, the son will play.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:aa-lexicon}
 The core vocabulary of Čǖnem, 246 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or marked \emph{new} if it entered the language after Proto-Hlomlu. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
@@ -3471,6 +4098,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Syǖnim}\label{ch:ab}
+\excnt=1
 \section{Origins}\label{sec:ab-origins}
 Syǖnim is a living language, descended from Proto-Hlomlu (Chapter~\ref{ch:a}).
 Its sounds are the outcome of the six sound laws described in Section~\ref{sec:ab-history}. Its grammar has changed too, as Section~\ref{sec:ab-grammar} tells, and part of its vocabulary has been replaced.
@@ -3805,18 +4433,220 @@ Other forms of `see': \ipa{ˈpa tiː.kur} `see.\gl{PRS.DECL.OPT}'.
 Other forms of `eat': \ipa{i.ˈsma tiː.kur} `eat.\gl{PRS.DECL.OPT}'.
 
 \section{Syntax}\label{sec:ab-syntax}
+\subsection{The clause}
 The basic order of the clause is SVO.
-Syǖnim has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+\ex
+\begingl
+\gla {syīlolal} {tjuno} //
+\glb {\ipa{ʃiːlol}-\ipa{al}} {\ipa{tjun}-\ipa{o}} //
+\glc {chief-\gl{SG}} {die-\gl{PST}} //
+\glft `The chief died.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hüsyal} {majo} {unjalh} //
+\glb {\ipa{hyʃi}-\ipa{al}} {\ipa{maj}-\ipa{o}} {\ipa{unja}-\ipa{al}-\ipa{x}} //
+\glc {dog-\gl{SG}} {bite-\gl{PST}} {child-\gl{SG}-\gl{ACC}} //
+\glft `The dog bit the child.'//
+\endgl
+\xe
+
+
+Pronominal subjects are usually omitted where the context makes them clear.
+\ex
+\begingl
+\gla {hūmuno} {psuh} //
+\glb {\ipa{huːmun}-\ipa{o}} {\ipa{psu}-\ipa{x}} //
+\glc {hit-\gl{PST}} {\gl{3PL}-\gl{ACC}} //
+\glft `I hit them.'//
+\endgl
+\xe
+
+
 Prepositions are also in use, and by now commoner than the older pattern.
 Genitives after the noun are also in use, and by now commoner than the older pattern.
 Relative clauses before the noun are, however, the rule with long relative clauses.
 Clause-initial question words are, however, the rule under emphasis.
 Negation before the verb is also found, chiefly under emphasis.
 Expressed subject pronouns are also found, chiefly where the subject is that of the preceding clause.
-Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
-Pronominal subjects are usually omitted where the context makes them clear.
-Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+
+
+Place is expressed by case, and an instrument by a postposition.
+\ex
+\begingl
+\gla {ljāmal} {tjuso} {nōpuralli} //
+\glb {\ipa{ljaːm}-\ipa{al}} {\ipa{tjusa}-\ipa{o}} {\ipa{noːpur}-\ipa{al}-\ipa{l}} //
+\glc {bear-\gl{SG}} {sleep-\gl{PST}} {forest-\gl{SG}-\gl{LOC}} //
+\glft `The bear slept in the forest.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hunhal} {ǖsyo} {syihmjunalh} {kalalh} {pjin} //
+\glb {\ipa{hunx}-\ipa{al}} {\ipa{yːʃ}-\ipa{o}} {\ipa{ʃihmjun}-\ipa{al}-\ipa{x}} {\ipa{kalu}-\ipa{al}-\ipa{x}} {\ipa{pjin}} //
+\glc {woman-\gl{SG}} {cut-\gl{PST}} {rope-\gl{SG}-\gl{ACC}} {axe-\gl{SG}-\gl{ACC}} {with} //
+\glft `The woman cut the rope with an axe.'//
+\endgl
+\xe
+
+The recipient of a gift is in the dative case.
+\ex
+\begingl
+\gla {aphal} {hamho} {rilalh} {syīlolalri} //
+\glb {\ipa{apxa}-\ipa{al}} {\ipa{hamx}-\ipa{o}} {\ipa{rilo}-\ipa{al}-\ipa{x}} {\ipa{ʃiːlol}-\ipa{al}-\ipa{r}} //
+\glc {friend-\gl{SG}} {give-\gl{PST}} {boat-\gl{SG}-\gl{ACC}} {chief-\gl{SG}-\gl{DAT}} //
+\glft `The friend gave the chief a boat.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {lakkal} {psǖl} {ka} //
+\glb {\ipa{lakko}-\ipa{al}} {\ipa{psyːl}} {\ipa{ka}} //
+\glc {cloth-\gl{SG}} {be} {wet} //
+\glft `The cloth is wet.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes after the noun it modifies, but a genitive before it.
+The possessor is marked by the genitive case.
+\ex
+\begingl
+\gla {hunhal} {lijōpo} {lakkalh} {nin} //
+\glb {\ipa{hunx}-\ipa{al}} {\ipa{lijoːp}-\ipa{o}} {\ipa{lakko}-\ipa{al}-\ipa{x}} {\ipa{nin}} //
+\glc {woman-\gl{SG}} {wash-\gl{PST}} {cloth-\gl{SG}-\gl{ACC}} {dirty} //
+\glft `The woman washed the dirty cloth.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {hüsyal} {majo} {syīlolalhuj} {tunslalh} //
+\glb {\ipa{hyʃi}-\ipa{al}} {\ipa{maj}-\ipa{o}} {\ipa{ʃiːlol}-\ipa{al}-\ipa{xuj}} {\ipa{tunsla}-\ipa{al}-\ipa{x}} //
+\glc {dog-\gl{SG}} {bite-\gl{PST}} {chief-\gl{SG}-\gl{GEN}} {hand-\gl{SG}-\gl{ACC}} //
+\glft `The dog bit the chief's hand.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hral} {nipsuhuj} {timlo} //
+\glb {\ipa{xri}-\ipa{al}} {\ipa{nipsu}-\ipa{xuj}} {\ipa{timla}-\ipa{o}} //
+\glc {horse-\gl{SG}} {\gl{1SG}-\gl{GEN}} {fall-\gl{PST}} //
+\glft `My horse fell.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpiːv/}, stands after the verb.
+\ex
+\begingl
+\gla {mitsval} {po} {pīv} {ralh} //
+\glb {\ipa{mitsvu}-\ipa{al}} {\ipa{p}-\ipa{o}} {\ipa{piːv}} {\ipa{ru}-\ipa{al}-\ipa{x}} //
+\glc {man-\gl{SG}} {see-\gl{PST}} {\gl{NEG}} {snake-\gl{SG}-\gl{ACC}} //
+\glft `The man did not see the snake.'//
+\endgl
+\xe
+
+Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {mitsval} {tǖha} {rupalh} //
+\glb {\ipa{mitsvu}-\ipa{al}} {\ipa{tyːx}-\ipa{o}-\ipa{a}} {\ipa{rupo}-\ipa{al}-\ipa{x}} //
+\glc {man-\gl{SG}} {kill-\gl{PST}-\gl{Q}} {deer-\gl{SG}-\gl{ACC}} //
+\glft `Did the man kill the deer?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {syīlolal} {tīkuro} {nohoksah} //
+\glb {\ipa{ʃiːlol}-\ipa{al}} {\ipa{tiːkur}-\ipa{o}} {\ipa{noxoksa}-\ipa{x}} //
+\glc {chief-\gl{SG}} {want-\gl{PST}} {what-\gl{ACC}} //
+\glft `What did the chief want?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {li} {ismo} {naralh} //
+\glb {\ipa{li}} {\ipa{ism}-\ipa{o}} {\ipa{nar}-\ipa{al}-\ipa{x}} //
+\glc {who} {eat-\gl{PST}} {bread-\gl{SG}-\gl{ACC}} //
+\glft `Who ate the bread?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+No word introduces it.
+\ex
+\begingl
+\gla {troho} {unjalh} {kuro} {lirpüpihalh} //
+\glb {\ipa{troxo}} {\ipa{unja}-\ipa{al}-\ipa{x}} {\ipa{kur}-\ipa{o}} {\ipa{lirpypix}-\ipa{al}-\ipa{x}} //
+\glc {know} {child-\gl{SG}-\gl{ACC}} {take-\gl{PST}} {honey-\gl{SG}-\gl{ACC}} //
+\glft `I know the child who took the honey.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {rupal} {mitsval} {jo} {timlo} //
+\glb {\ipa{rupo}-\ipa{al}} {\ipa{mitsvu}-\ipa{al}} {\ipa{ʒa}-\ipa{o}} {\ipa{timla}-\ipa{o}} //
+\glc {deer-\gl{SG}} {man-\gl{SG}} {hunt-\gl{PST}} {fall-\gl{PST}} //
+\glft `The deer that the man hunted fell.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, which nothing introduces.
+\ex
+\begingl
+\gla {mitsval} {rīpuro} {hral} {tjuno} //
+\glb {\ipa{mitsvu}-\ipa{al}} {\ipa{riːpur}-\ipa{o}} {\ipa{xri}-\ipa{al}} {\ipa{tjun}-\ipa{o}} //
+\glc {man-\gl{SG}} {say-\gl{PST}} {horse-\gl{SG}} {die-\gl{PST}} //
+\glft `The man said that the horse died.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+\ex
+\begingl
+\gla {pinal} {hūjo} {tark} {kāh} {majo} {hüsyalh} //
+\glb {\ipa{pin}-\ipa{al}} {\ipa{huːj}-\ipa{o}} {\ipa{tark}} {\ipa{kaːx}} {\ipa{maj}-\ipa{o}} {\ipa{hyʃi}-\ipa{al}-\ipa{x}} //
+\glc {wolf-\gl{SG}} {run-\gl{PST}} {and} {\gl{3SG}} {bite-\gl{PST}} {dog-\gl{SG}-\gl{ACC}} //
+\glft `The wolf ran and bit the dog.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+\ex
+\begingl
+\gla {tōkal} {tjuno} {puh} {tāpal} {lojo} //
+\glb {\ipa{toːk}-\ipa{al}} {\ipa{tjun}-\ipa{o}} {\ipa{pux}} {\ipa{taːp}-\ipa{al}} {\ipa{loja}-\ipa{o}} //
+\glc {sheep-\gl{SG}} {die-\gl{PST}} {because} {grass-\gl{SG}} {burn-\gl{PST}} //
+\glft `The sheep died because the grass burned.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {jit} {tismal} {timla} {tōkal} {tjuni} //
+\glb {\ipa{ʒit}} {\ipa{tisma}-\ipa{al}} {\ipa{timla}} {\ipa{toːk}-\ipa{al}} {\ipa{tjun}-\ipa{i}} //
+\glc {if} {snow-\gl{SG}} {fall} {sheep-\gl{SG}} {die-\gl{FUT}} //
+\glft `If the snow falls, the sheep will die.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:ab-lexicon}
 The core vocabulary of Syǖnim, 249 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or marked \emph{new} if it entered the language after Proto-Hlomlu. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
@@ -4443,6 +5273,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Su}\label{ch:b}
+\excnt=1
 \section{Origins}\label{sec:b-origins}
 Su is a living language, descended from Proto-Kunim (Chapter~\ref{ch:proto}).
 Its sounds are the outcome of the thirteen sound laws described in Section~\ref{sec:b-history}. Its grammar has changed too, as Section~\ref{sec:b-grammar} tells, and part of its vocabulary has been replaced.
@@ -4833,13 +5664,214 @@ Other forms of `see': \ipa{ˈpa.ə} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.wəs} `
 Other forms of `eat': \ipa{i.ˈsma.ə} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.wəs} `eat.\gl{PFV.PRS.3SG.DECL}'.
 
 \section{Syntax}\label{sec:b-syntax}
+\subsection{The clause}
 The basic order of the clause is SOV.
-Su has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause before it.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+\ex
+\begingl
+\gla {smual} {murulhmuweso} //
+\glb {\ipa{smu}-\ipa{al}} {\ipa{murulxmu}-\ipa{wəs}-\ipa{o}} //
+\glc {bird-\gl{SG}} {fly-\gl{PFV}-\gl{PST}} //
+\glft `The bird flew.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {unhheal} {suwahealhe} {paweso} //
+\glb {\ipa{uŋxə}-\ipa{al}} {\ipa{suwaxə}-\ipa{al}-\ipa{xə}} {\ipa{pa}-\ipa{wəs}-\ipa{o}} //
+\glc {woman-\gl{SG}} {dog-\gl{SG}-\gl{ACC}} {see-\gl{PFV}-\gl{PST}} //
+\glft `The woman saw the dog.'//
+\endgl
+\xe
+
+
 Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
 in the sample paradigms \gl{2SG} and \gl{2PL} share a form in places.
-Polar questions are marked by a suffix on the verb, \ipa{/-ə/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {kabehe} {pawesot} //
+\glb {\ipa{kabə}-\ipa{xə}} {\ipa{pa}-\ipa{wəs}-\ipa{o}-\ipa{t}} //
+\glc {\gl{3PL}-\gl{ACC}} {see-\gl{PFV}-\gl{PST}-\gl{1SG}} //
+\glft `I saw them.'//
+\endgl
+\xe
+
+
+
+Place is expressed by case, and an instrument by a postposition.
+\ex
+\begingl
+\gla {sjoweal} {trolalli} {tjusaweso} //
+\glb {\ipa{sjowə}-\ipa{al}} {\ipa{trol}-\ipa{al}-\ipa{l}} {\ipa{tjusa}-\ipa{wəs}-\ipa{o}} //
+\glc {bear-\gl{SG}} {forest-\gl{SG}-\gl{LOC}} {sleep-\gl{PFV}-\gl{PST}} //
+\glft `The bear slept in the forest.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mial} {rokalhe} {usyir} {sjowealhe} {hanislukweso} //
+\glb {\ipa{mi}-\ipa{al}} {\ipa{rok}-\ipa{al}-\ipa{xə}} {\ipa{uʃir}} {\ipa{sjowə}-\ipa{al}-\ipa{xə}} {\ipa{xanisluk}-\ipa{wəs}-\ipa{o}} //
+\glc {brother-\gl{SG}} {spear-\gl{SG}-\gl{ACC}} {with} {bear-\gl{SG}-\gl{ACC}} {stab-\gl{PFV}-\gl{PST}} //
+\glft `The brother stabbed the bear with a spear.'//
+\endgl
+\xe
+
+The recipient of a gift is in the dative case.
+\ex
+\begingl
+\gla {kwubeal} {ksabaalri} {tosekalhe} {sanhhweso} //
+\glb {\ipa{kwubə}-\ipa{al}} {\ipa{ksaba}-\ipa{al}-\ipa{r}} {\ipa{tosək}-\ipa{al}-\ipa{xə}} {\ipa{saŋx}-\ipa{wəs}-\ipa{o}} //
+\glc {friend-\gl{SG}} {chief-\gl{SG}-\gl{DAT}} {boat-\gl{SG}-\gl{ACC}} {give-\gl{PFV}-\gl{PST}} //
+\glft `The friend gave the chief a boat.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {jinial} {abes} {hohi} //
+\glb {\ipa{jini}-\ipa{al}} {\ipa{abəs}} {\ipa{xoxi}} //
+\glc {road-\gl{SG}} {long} {be} //
+\glft `The road is long.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes after the noun it modifies, but a genitive before it.
+The possessor is marked by the genitive case.
+\ex
+\begingl
+\gla {suwaheal} {sujsealhe} {ii} {ismaweso} //
+\glb {\ipa{suwaxə}-\ipa{al}} {\ipa{sujsə}-\ipa{al}-\ipa{xə}} {\ipa{ii}} {\ipa{isma}-\ipa{wəs}-\ipa{o}} //
+\glc {dog-\gl{SG}} {meat-\gl{SG}-\gl{ACC}} {rotten} {eat-\gl{PFV}-\gl{PST}} //
+\glft `The dog ate the rotten meat.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {hlomlual} {unhhealhej} {ludilalhe} {paweso} //
+\glb {\ipa{xlomlu}-\ipa{al}} {\ipa{uŋxə}-\ipa{al}-\ipa{xəj}} {\ipa{ludil}-\ipa{al}-\ipa{xə}} {\ipa{pa}-\ipa{wəs}-\ipa{o}} //
+\glc {man-\gl{SG}} {woman-\gl{SG}-\gl{GEN}} {house-\gl{SG}-\gl{ACC}} {see-\gl{PFV}-\gl{PST}} //
+\glft `The man saw the woman's house.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {taehej} {kwubeal} {tjusaweso} //
+\glb {\ipa{taə}-\ipa{xəj}} {\ipa{kwubə}-\ipa{al}} {\ipa{tjusa}-\ipa{wəs}-\ipa{o}} //
+\glc {\gl{1SG}-\gl{GEN}} {friend-\gl{SG}} {sleep-\gl{PFV}-\gl{PST}} //
+\glft `My friend slept.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpi.wə/}, stands before the verb.
+\ex
+\begingl
+\gla {unhheal} {aalhe} {piwe} {kapweso} //
+\glb {\ipa{uŋxə}-\ipa{al}} {\ipa{a}-\ipa{al}-\ipa{xə}} {\ipa{piwə}} {\ipa{kap}-\ipa{wəs}-\ipa{o}} //
+\glc {woman-\gl{SG}} {horse-\gl{SG}-\gl{ACC}} {\gl{NEG}} {take-\gl{PFV}-\gl{PST}} //
+\glft `The woman did not take the horse.'//
+\endgl
+\xe
+
+Polar questions are marked by a suffix on the verb, \ipa{/-ə/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {hlomlual} {tasealhe} {tuhewesoe} //
+\glb {\ipa{xlomlu}-\ipa{al}} {\ipa{tasə}-\ipa{al}-\ipa{xə}} {\ipa{tuxə}-\ipa{wəs}-\ipa{o}-\ipa{ə}} //
+\glc {man-\gl{SG}} {deer-\gl{SG}-\gl{ACC}} {kill-\gl{PFV}-\gl{PST}-\gl{Q}} //
+\glft `Did the man kill the deer?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ksabaal} {nohoksehe} {makwiweso} //
+\glb {\ipa{ksaba}-\ipa{al}} {\ipa{noxoksə}-\ipa{xə}} {\ipa{makwi}-\ipa{wəs}-\ipa{o}} //
+\glc {chief-\gl{SG}} {what-\gl{ACC}} {want-\gl{PFV}-\gl{PST}} //
+\glft `What did the chief want?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {li} {tugusmumealhe} {syisjaweso} //
+\glb {\ipa{li}} {\ipa{tuɡusmumə}-\ipa{al}-\ipa{xə}} {\ipa{ʃisja}-\ipa{wəs}-\ipa{o}} //
+\glc {who} {village-\gl{SG}-\gl{ACC}} {burn-\gl{PFV}-\gl{PST}} //
+\glft `Who burned the village?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes before the noun it modifies, and the noun is not repeated inside it.
+No word introduces it.
+\ex
+\begingl
+\gla {rurhpisretalhe} {kapweso} {tialhe} {jaat} //
+\glb {\ipa{rurxpisrət}-\ipa{al}-\ipa{xə}} {\ipa{kap}-\ipa{wəs}-\ipa{o}} {\ipa{ti}-\ipa{al}-\ipa{xə}} {\ipa{jaa}-\ipa{t}} //
+\glc {honey-\gl{SG}-\gl{ACC}} {take-\gl{PFV}-\gl{PST}} {child-\gl{SG}-\gl{ACC}} {know-\gl{1SG}} //
+\glft `I know the child who took the honey.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tial} {tjaweso} {suwaheal} {wuweso} //
+\glb {\ipa{ti}-\ipa{al}} {\ipa{tja}-\ipa{wəs}-\ipa{o}} {\ipa{suwaxə}-\ipa{al}} {\ipa{wu}-\ipa{wəs}-\ipa{o}} //
+\glc {child-\gl{SG}} {love-\gl{PFV}-\gl{PST}} {dog-\gl{SG}} {come-\gl{PFV}-\gl{PST}} //
+\glft `The dog that the child loved came.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, which nothing introduces.
+\ex
+\begingl
+\gla {tial} {smual} {tanhhaweso} {maweso} //
+\glb {\ipa{ti}-\ipa{al}} {\ipa{smu}-\ipa{al}} {\ipa{taŋxa}-\ipa{wəs}-\ipa{o}} {\ipa{ma}-\ipa{wəs}-\ipa{o}} //
+\glc {child-\gl{SG}} {bird-\gl{SG}} {sing-\gl{PFV}-\gl{PST}} {say-\gl{PFV}-\gl{PST}} //
+\glft `The child said that the bird sang.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+\ex
+\begingl
+\gla {smual} {murulhmuweso} {up} {tjialhe} {paweso} //
+\glb {\ipa{smu}-\ipa{al}} {\ipa{murulxmu}-\ipa{wəs}-\ipa{o}} {\ipa{up}} {\ipa{tji}-\ipa{al}-\ipa{xə}} {\ipa{pa}-\ipa{wəs}-\ipa{o}} //
+\glc {bird-\gl{SG}} {fly-\gl{PFV}-\gl{PST}} {and} {sea-\gl{SG}-\gl{ACC}} {see-\gl{PFV}-\gl{PST}} //
+\glft `The bird flew and saw the sea.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' end their clauses, which come before the main clause.
+\ex
+\begingl
+\gla {nonteal} {wuweso} {so} {aal} {sujeweso} //
+\glb {\ipa{nontə}-\ipa{al}} {\ipa{wu}-\ipa{wəs}-\ipa{o}} {\ipa{so}} {\ipa{a}-\ipa{al}} {\ipa{sujə}-\ipa{wəs}-\ipa{o}} //
+\glc {wolf-\gl{SG}} {come-\gl{PFV}-\gl{PST}} {because} {horse-\gl{SG}} {run-\gl{PFV}-\gl{PST}} //
+\glft `The horse ran because the wolf came.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {aljial} {tanhha} {tra} {tial} {tjusaib} //
+\glb {\ipa{alji}-\ipa{al}} {\ipa{taŋxa}} {\ipa{tra}} {\ipa{ti}-\ipa{al}} {\ipa{tjusa}-\ipa{ib}} //
+\glc {mother-\gl{SG}} {sing} {if} {child-\gl{SG}} {sleep-\gl{FUT}} //
+\glft `If the mother sings, the child will sleep.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:b-lexicon}
 The core vocabulary of Su, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
@@ -5463,6 +6495,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \end{longtable}
 \par}
 \chapter{Süpi}\label{ch:c}
+\excnt=1
 \section{Origins}\label{sec:c-origins}
 Süpi is a living language, descended from Proto-Kunim (Chapter~\ref{ch:proto}).
 Its sounds are the outcome of the seventeen sound laws described in Section~\ref{sec:c-history}. Its grammar has changed too, as Section~\ref{sec:c-grammar} tells, and part of its vocabulary has been replaced.
@@ -5912,14 +6945,216 @@ Other forms of `see': \ipa{ˈpa.a} `see.\gl{IPFV.PRS.3SG.Q}'.
 Other forms of `eat': \ipa{ˈi.sma} `eat.\gl{IPFV.PRS.3SG.Q}'.
 
 \section{Syntax}\label{sec:c-syntax}
+\subsection{The clause}
 In a basic transitive clause the constituents appear in the order SOV.
-Süpi has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
-Negation before the verb is also found, chiefly under emphasis.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+\ex
+\begingl
+\gla {matatrawal} {wüwos} //
+\glb {\ipa{matatraw}-\ipa{al}} {\ipa{wy}-\ipa{wos}} //
+\glc {wolf-\gl{SG}} {come-\gl{PFV}} //
+\glft `The wolf came.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {ünhhüal} {süwawüalhi} {pawos} //
+\glb {\ipa{yŋxy}-\ipa{al}} {\ipa{sywaɰy}-\ipa{al}-\ipa{xi}} {\ipa{pa}-\ipa{wos}} //
+\glc {woman-\gl{SG}} {dog-\gl{SG}-\gl{ACC}} {see-\gl{PFV}} //
+\glft `The woman saw the dog.'//
+\endgl
+\xe
+
+
 Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
 in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
-Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {psühi} {mrowos} //
+\glb {\ipa{psy}-\ipa{xi}} {\ipa{mro}-\ipa{wos}} //
+\glc {\gl{3PL}-\gl{ACC}} {hit-\gl{PFV}} //
+\glft `I hit them.'//
+\endgl
+\xe
+
+
+Negation before the verb is also found, chiefly under emphasis.
+
+
+Place is expressed by case, and an instrument by a postposition.
+\ex
+\begingl
+\gla {türoral} {hlüntokriall} {tjürawos} //
+\glb {\ipa{tyror}-\ipa{al}} {\ipa{xlyntokri}-\ipa{al}-\ipa{l}} {\ipa{tjyra}-\ipa{wos}} //
+\glc {bear-\gl{SG}} {forest-\gl{SG}-\gl{LOC}} {sleep-\gl{PFV}} //
+\glft `The bear slept in the forest.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {taal} {arnirsjüalhi} {malanhhwa} {lünalhi} {jüwos} //
+\glb {\ipa{ta}-\ipa{al}} {\ipa{arnirsjy}-\ipa{al}-\ipa{xi}} {\ipa{malaŋxwa}} {\ipa{lyn}-\ipa{al}-\ipa{xi}} {\ipa{jy}-\ipa{wos}} //
+\glc {father-\gl{SG}} {axe-\gl{SG}-\gl{ACC}} {with} {wood-\gl{SG}-\gl{ACC}} {split-\gl{PFV}} //
+\glft `The father splited the wood with an axe.'//
+\endgl
+\xe
+
+The recipient of a gift is in the dative case.
+\ex
+\begingl
+\gla {wahralüal} {wialr} {müjalhi} {sanhhwos} //
+\glb {\ipa{waxraly}-\ipa{al}} {\ipa{wi}-\ipa{al}-\ipa{r}} {\ipa{myj}-\ipa{al}-\ipa{xi}} {\ipa{saŋx}-\ipa{wos}} //
+\glc {chief-\gl{SG}} {man-\gl{SG}-\gl{DAT}} {horse-\gl{SG}-\gl{ACC}} {give-\gl{PFV}} //
+\glft `The chief gave the man a horse.'//
+\endgl
+\xe
+
+Qualities are predicated with a copula, which is a verb like any other.
+\ex
+\begingl
+\gla {rarüjal} {raja} {howi} //
+\glb {\ipa{raryj}-\ipa{al}} {\ipa{raja}} {\ipa{xoɰi}} //
+\glc {snow-\gl{SG}} {white} {be} //
+\glft `The snow is white.'//
+\endgl
+\xe
+
+
+\subsection{The noun phrase}
+An adjective comes after the noun it modifies, but a genitive before it.
+The possessor is marked by the genitive case.
+\ex
+\begingl
+\gla {ünhhüal} {alalhi} {atkü} {lürüswos} //
+\glb {\ipa{yŋxy}-\ipa{al}} {\ipa{al}-\ipa{al}-\ipa{xi}} {\ipa{atky}} {\ipa{lyrys}-\ipa{wos}} //
+\glc {woman-\gl{SG}} {cloth-\gl{SG}-\gl{ACC}} {dirty} {wash-\gl{PFV}} //
+\glft `The woman washed the dirty cloth.'//
+\endgl
+\xe
+
+
+\ex
+\begingl
+\gla {ünhhüal} {tialhüj} {üalhi} {lürüswos} //
+\glb {\ipa{yŋxy}-\ipa{al}} {\ipa{ti}-\ipa{al}-\ipa{xyj}} {\ipa{y}-\ipa{al}-\ipa{xi}} {\ipa{lyrys}-\ipa{wos}} //
+\glc {woman-\gl{SG}} {child-\gl{SG}-\gl{GEN}} {foot-\gl{SG}-\gl{ACC}} {wash-\gl{PFV}} //
+\glft `The woman washed the child's foot.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {tühüj} {müjal} {timlawos} //
+\glb {\ipa{ty}-\ipa{xyj}} {\ipa{myj}-\ipa{al}} {\ipa{timla}-\ipa{wos}} //
+\glc {\gl{1SG}-\gl{GEN}} {horse-\gl{SG}} {fall-\gl{PFV}} //
+\glft `My horse fell.'//
+\endgl
+\xe
+
+
+\subsection{Negation and questions}
 The negator, \ipa{/ˈpi.wy/}, stands after the verb.
+\ex
+\begingl
+\gla {ünhhüal} {müjalhi} {apsawos} {piwü} //
+\glb {\ipa{yŋxy}-\ipa{al}} {\ipa{myj}-\ipa{al}-\ipa{xi}} {\ipa{apsa}-\ipa{wos}} {\ipa{piwy}} //
+\glc {woman-\gl{SG}} {horse-\gl{SG}-\gl{ACC}} {take-\gl{PFV}} {\gl{NEG}} //
+\glft `The woman did not take the horse.'//
+\endgl
+\xe
+
+Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+\ex
+\begingl
+\gla {wial} {rüpoalhi} {lowwosa} //
+\glb {\ipa{wi}-\ipa{al}} {\ipa{rypo}-\ipa{al}-\ipa{xi}} {\ipa{low}-\ipa{wos}-\ipa{a}} //
+\glc {man-\gl{SG}} {deer-\gl{SG}-\gl{ACC}} {kill-\gl{PFV}-\gl{Q}} //
+\glft `Did the man kill the deer?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {süwawüal} {nowoksahi} {inawos} //
+\glb {\ipa{sywaɰy}-\ipa{al}} {\ipa{noɰoksa}-\ipa{xi}} {\ipa{ina}-\ipa{wos}} //
+\glc {dog-\gl{SG}} {what-\gl{ACC}} {bite-\gl{PFV}} //
+\glft `What did the dog bite?'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {li} {arnirsjüalhi} {apsawos} //
+\glb {\ipa{li}} {\ipa{arnirsjy}-\ipa{al}-\ipa{xi}} {\ipa{apsa}-\ipa{wos}} //
+\glc {who} {axe-\gl{SG}-\gl{ACC}} {take-\gl{PFV}} //
+\glft `Who took the axe?'//
+\endgl
+\xe
+
+
+\subsection{Complex sentences}
+A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
+No word introduces it.
+\ex
+\begingl
+\gla {ünhhüalhi} {tahsyialhi} {howos} {litaj} //
+\glb {\ipa{yŋxy}-\ipa{al}-\ipa{xi}} {\ipa{taxʃi}-\ipa{al}-\ipa{xi}} {\ipa{xo}-\ipa{wos}} {\ipa{litaj}} //
+\glc {woman-\gl{SG}-\gl{ACC}} {bird-\gl{SG}-\gl{ACC}} {cook-\gl{PFV}} {know} //
+\glft `I know the woman who cooked the bird.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {süwawüal} {tial} {nramwos} {wüwos} //
+\glb {\ipa{sywaɰy}-\ipa{al}} {\ipa{ti}-\ipa{al}} {\ipa{nram}-\ipa{wos}} {\ipa{wy}-\ipa{wos}} //
+\glc {dog-\gl{SG}} {child-\gl{SG}} {love-\gl{PFV}} {come-\gl{PFV}} //
+\glft `The dog that the child loved came.'//
+\endgl
+\xe
+
+
+The object of a verb of speaking may be a clause, which nothing introduces.
+\ex
+\begingl
+\gla {syilial} {lütilal} {jawiwos} {paksürwos} //
+\glb {\ipa{ʃili}-\ipa{al}} {\ipa{lytil}-\ipa{al}} {\ipa{jaɰi}-\ipa{wos}} {\ipa{paksyr}-\ipa{wos}} //
+\glc {son-\gl{SG}} {house-\gl{SG}} {burn-\gl{PFV}} {say-\gl{PFV}} //
+\glft `The son said that the house burned.'//
+\endgl
+\xe
+
+Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+\ex
+\begingl
+\gla {wahralüal} {olinwos} {ni} {syilialhi} {kajaklatnürwos} //
+\glb {\ipa{waxraly}-\ipa{al}} {\ipa{olin}-\ipa{wos}} {\ipa{ni}} {\ipa{ʃili}-\ipa{al}-\ipa{xi}} {\ipa{kajaklatnyr}-\ipa{wos}} //
+\glc {chief-\gl{SG}} {stand-\gl{PFV}} {and} {son-\gl{SG}-\gl{ACC}} {call-\gl{PFV}} //
+\glft `The chief stood and called the son.'//
+\endgl
+\xe
+
+Conjunctions such as `because' and `if' end their clauses, which come before the main clause.
+\ex
+\begingl
+\gla {kohtilal} {timlawos} {inhhlan} {tahsyial} {rorüwos} //
+\glb {\ipa{koxtil}-\ipa{al}} {\ipa{timla}-\ipa{wos}} {\ipa{iŋxlan}} {\ipa{taxʃi}-\ipa{al}} {\ipa{rory}-\ipa{wos}} //
+\glc {tree-\gl{SG}} {fall-\gl{PFV}} {because} {bird-\gl{SG}} {fly-\gl{PFV}} //
+\glft `The bird flew because the tree fell.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {rarüjal} {timla} {tini} {imaal} {mramriip} //
+\glb {\ipa{raryj}-\ipa{al}} {\ipa{timla}} {\ipa{tini}} {\ipa{ima}-\ipa{al}} {\ipa{mramri}-\ipa{ip}} //
+\glc {snow-\gl{SG}} {fall} {if} {sheep-\gl{SG}} {die-\gl{FUT}} //
+\glft `If the snow falls, the sheep will die.'//
+\endgl
+\xe
+
 
 \section{Lexicon}\label{sec:c-lexicon}
 The core vocabulary of Süpi, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
@@ -6841,8 +8076,345 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \end{longtable}
 \par}
 
+\section{A parallel text}\label{sec:comp-text}
+To let the languages be compared in use, this section gives one short text, \emph{The Sun and the Moon}, in Proto-Kunim as reconstructed and in each of the attested languages.
+In translation it runs:
+\begin{quote}
+The sun and the moon were sisters. The moon had a white dog. The dog bit the sun's hand. The sun held the dog and threw it into the sea. The moon went to the sea, because she loved the dog. She did not see it. The moon walks in the sky and calls the dog that she loved.
+\end{quote}
+
+\subsection*{Proto-Kunim}
+\excnt=1
+\ex
+\begingl
+\gla {hoal} {ni} {mrurkal} {ratwumiut} {hohioit} //
+\glb {\ipa{ho}-\ipa{al}} {\ipa{ni}} {\ipa{mrurk}-\ipa{al}} {\ipa{ratwumi}-\ipa{ut}} {\ipa{xoxi}-\ipa{o}-\ipa{it}} //
+\glc {sun-\gl{SG}} {and} {moon-\gl{SG}} {sister-\gl{PL}} {be-\gl{PST}-\gl{3PL}} //
+\glft `The sun and the moon were sisters.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkal} {suwahualhi} {raja} {parkruto} //
+\glb {\ipa{mrurk}-\ipa{al}} {\ipa{suwaxu}-\ipa{al}-\ipa{xi}} {\ipa{raja}} {\ipa{parkrut}-\ipa{o}} //
+\glc {moon-\gl{SG}} {dog-\gl{SG}-\gl{ACC}} {white} {have-\gl{PST}} //
+\glft `The moon had a white dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {suwahual} {hoalhuj} {tunslaalhi} {inawoso} //
+\glb {\ipa{suwaxu}-\ipa{al}} {\ipa{ho}-\ipa{al}-\ipa{xuj}} {\ipa{tunsla}-\ipa{al}-\ipa{xi}} {\ipa{ina}-\ipa{wos}-\ipa{o}} //
+\glc {dog-\gl{SG}} {sun-\gl{SG}-\gl{GEN}} {hand-\gl{SG}-\gl{ACC}} {bite-\gl{PFV}-\gl{PST}} //
+\glft `The dog bit the sun's hand.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hoal} {suwahualhi} {riwoso} {ni} {tjialri} {kahithi} {tujasowoso} //
+\glb {\ipa{ho}-\ipa{al}} {\ipa{suwaxu}-\ipa{al}-\ipa{xi}} {\ipa{ri}-\ipa{wos}-\ipa{o}} {\ipa{ni}} {\ipa{tji}-\ipa{al}-\ipa{r}} {\ipa{kaxit}-\ipa{xi}} {\ipa{tujaso}-\ipa{wos}-\ipa{o}} //
+\glc {sun-\gl{SG}} {dog-\gl{SG}-\gl{ACC}} {hold-\gl{PFV}-\gl{PST}} {and} {sea-\gl{SG}-\gl{DAT}} {\gl{3SG}-\gl{ACC}} {throw-\gl{PFV}-\gl{PST}} //
+\glft `The sun held the dog and threw it into the sea.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {suwahualhi} {tjano} {puh} {mrurkal} {tjialri} {siwoso} //
+\glb {\ipa{suwaxu}-\ipa{al}-\ipa{xi}} {\ipa{tjan}-\ipa{o}} {\ipa{pux}} {\ipa{mrurk}-\ipa{al}} {\ipa{tji}-\ipa{al}-\ipa{r}} {\ipa{si}-\ipa{wos}-\ipa{o}} //
+\glc {dog-\gl{SG}-\gl{ACC}} {love-\gl{PST}} {because} {moon-\gl{SG}} {sea-\gl{SG}-\gl{DAT}} {go-\gl{PFV}-\gl{PST}} //
+\glft `The moon went to the sea, because she loved the dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {kahithi} {piwu} {pawoso} //
+\glb {\ipa{kaxit}-\ipa{xi}} {\ipa{piwu}} {\ipa{pa}-\ipa{wos}-\ipa{o}} //
+\glc {\gl{3SG}-\gl{ACC}} {\gl{NEG}} {see-\gl{PFV}-\gl{PST}} //
+\glft `She did not see it.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkal} {lihastaalli} {mawnon} {ni} {suwahualhi} {tjano} {kajaklatnur} //
+\glb {\ipa{mrurk}-\ipa{al}} {\ipa{lixasta}-\ipa{al}-\ipa{l}} {\ipa{mawnon}} {\ipa{ni}} {\ipa{suwaxu}-\ipa{al}-\ipa{xi}} {\ipa{tjan}-\ipa{o}} {\ipa{kajaklatnur}} //
+\glc {moon-\gl{SG}} {sky-\gl{SG}-\gl{LOC}} {walk} {and} {dog-\gl{SG}-\gl{ACC}} {love-\gl{PST}} {call} //
+\glft `The moon walks in the sky and calls the dog that she loved.'//
+\endgl
+\xe
+
+
+\subsection*{Čǖnem}
+\excnt=1
+\ex
+\begingl
+\gla {jalel} {pjuju} {mrurkel} {trurhpijaoe} {radvemut} //
+\glb {\ipa{jal}-\ipa{əl}} {\ipa{pjuju}} {\ipa{mrurk}-\ipa{əl}} {\ipa{trurxpija}-\ipa{o}-\ipa{ə}} {\ipa{radvəm}-\ipa{ut}} //
+\glc {sun-\gl{SG}} {and} {moon-\gl{SG}} {be-\gl{PST}-\gl{3PL}} {sister-\gl{PL}} //
+\glft `The sun and the moon were sisters.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkel} {parkreo} {kmāzelh} {rāj} //
+\glb {\ipa{mrurk}-\ipa{əl}} {\ipa{parkrə}-\ipa{o}} {\ipa{kmaːt͡s}-\ipa{əl}-\ipa{x}} {\ipa{raːj}} //
+\glc {moon-\gl{SG}} {have-\gl{PST}} {dog-\gl{SG}-\gl{ACC}} {white} //
+\glft `The moon had a white dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {kmāzel} {inao} {tunsleelh} {jalelhej} //
+\glb {\ipa{kmaːt͡s}-\ipa{əl}} {\ipa{ina}-\ipa{o}} {\ipa{tunslə}-\ipa{əl}-\ipa{x}} {\ipa{jal}-\ipa{əl}-\ipa{xəj}} //
+\glc {dog-\gl{SG}} {bite-\gl{PST}} {hand-\gl{SG}-\gl{ACC}} {sun-\gl{SG}-\gl{GEN}} //
+\glft `The dog bit the sun's hand.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {jalel} {ljulo} {kmāzelh} {pjuju} {tūneho} {kāghhi} {ielri} //
+\glb {\ipa{jal}-\ipa{əl}} {\ipa{ljul}-\ipa{o}} {\ipa{kmaːt͡s}-\ipa{əl}-\ipa{x}} {\ipa{pjuju}} {\ipa{tuːnəx}-\ipa{o}} {\ipa{kaːɣ}-\ipa{x}} {\ipa{i}-\ipa{əl}-\ipa{r}} //
+\glc {sun-\gl{SG}} {hold-\gl{PST}} {dog-\gl{SG}-\gl{ACC}} {and} {throw-\gl{PST}} {\gl{3SG}-\gl{ACC}} {sea-\gl{SG}-\gl{DAT}} //
+\glft `The sun held the dog and threw it into the sea.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkel} {syio} {ielri} {puh} {paslūreto} {kmāzelh} //
+\glb {\ipa{mrurk}-\ipa{əl}} {\ipa{ʃi}-\ipa{o}} {\ipa{i}-\ipa{əl}-\ipa{r}} {\ipa{pux}} {\ipa{pasluːrət}-\ipa{o}} {\ipa{kmaːt͡s}-\ipa{əl}-\ipa{x}} //
+\glc {moon-\gl{SG}} {go-\gl{PST}} {sea-\gl{SG}-\gl{DAT}} {because} {love-\gl{PST}} {dog-\gl{SG}-\gl{ACC}} //
+\glft `The moon went to the sea, because she loved the dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {pae} {pīv} {kāghhi} //
+\glb {\ipa{pa}-\ipa{ə}} {\ipa{piːv}} {\ipa{kaːɣ}-\ipa{x}} //
+\glc {see-\gl{PST}} {\gl{NEG}} {\gl{3SG}-\gl{ACC}} //
+\glft `She did not see it.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkel} {mavnon} {lighastaelli} {pjuju} {ra} {kmāzelh} {paslūreto} //
+\glb {\ipa{mrurk}-\ipa{əl}} {\ipa{mavnon}} {\ipa{liɣasta}-\ipa{əl}-\ipa{l}} {\ipa{pjuju}} {\ipa{ra}} {\ipa{kmaːt͡s}-\ipa{əl}-\ipa{x}} {\ipa{pasluːrət}-\ipa{o}} //
+\glc {moon-\gl{SG}} {walk} {sky-\gl{SG}-\gl{LOC}} {and} {call} {dog-\gl{SG}-\gl{ACC}} {love-\gl{PST}} //
+\glft `The moon walks in the sky and calls the dog that she loved.'//
+\endgl
+\xe
+
+
+\subsection*{Syǖnim}
+\excnt=1
+\ex
+\begingl
+\gla {syimhal} {tark} {mrurkal} {psǖlo} {pōvut} //
+\glb {\ipa{ʃimx}-\ipa{al}} {\ipa{tark}} {\ipa{mrurk}-\ipa{al}} {\ipa{psyːl}-\ipa{o}} {\ipa{poːv}-\ipa{ut}} //
+\glc {sun-\gl{SG}} {and} {moon-\gl{SG}} {be-\gl{PST}} {sister-\gl{PL}} //
+\glft `The sun and the moon were sisters.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkal} {parkro} {hüsyalh} {rāj} //
+\glb {\ipa{mrurk}-\ipa{al}} {\ipa{parkru}-\ipa{o}} {\ipa{hyʃi}-\ipa{al}-\ipa{x}} {\ipa{raːj}} //
+\glc {moon-\gl{SG}} {have-\gl{PST}} {dog-\gl{SG}-\gl{ACC}} {white} //
+\glft `The moon had a white dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {hüsyal} {majo} {syimhalhuj} {tunslalh} //
+\glb {\ipa{hyʃi}-\ipa{al}} {\ipa{maj}-\ipa{o}} {\ipa{ʃimx}-\ipa{al}-\ipa{xuj}} {\ipa{tunsla}-\ipa{al}-\ipa{x}} //
+\glc {dog-\gl{SG}} {bite-\gl{PST}} {sun-\gl{SG}-\gl{GEN}} {hand-\gl{SG}-\gl{ACC}} //
+\glft `The dog bit the sun's hand.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {syimhal} {ro} {hüsyalh} {tark} {kāh} {ako} {kāhhi} {avmanalri} //
+\glb {\ipa{ʃimx}-\ipa{al}} {\ipa{ri}-\ipa{o}} {\ipa{hyʃi}-\ipa{al}-\ipa{x}} {\ipa{tark}} {\ipa{kaːx}} {\ipa{ak}-\ipa{o}} {\ipa{kaːx}-\ipa{x}} {\ipa{avman}-\ipa{al}-\ipa{r}} //
+\glc {sun-\gl{SG}} {hold-\gl{PST}} {dog-\gl{SG}-\gl{ACC}} {and} {\gl{3SG}} {throw-\gl{PST}} {\gl{3SG}-\gl{ACC}} {sea-\gl{SG}-\gl{DAT}} //
+\glft `The sun held the dog and threw it into the sea.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkal} {syo} {avmanalri} {puh} {kāh} {ismumho} {hüsyalh} //
+\glb {\ipa{mrurk}-\ipa{al}} {\ipa{ʃi}-\ipa{o}} {\ipa{avman}-\ipa{al}-\ipa{r}} {\ipa{pux}} {\ipa{kaːx}} {\ipa{ismumx}-\ipa{o}} {\ipa{hyʃi}-\ipa{al}-\ipa{x}} //
+\glc {moon-\gl{SG}} {go-\gl{PST}} {sea-\gl{SG}-\gl{DAT}} {because} {\gl{3SG}} {love-\gl{PST}} {dog-\gl{SG}-\gl{ACC}} //
+\glft `The moon went to the sea, because she loved the dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {po} {pīv} {kāhhi} //
+\glb {\ipa{p}-\ipa{o}} {\ipa{piːv}} {\ipa{kaːx}-\ipa{x}} //
+\glc {see-\gl{PST}} {\gl{NEG}} {\gl{3SG}-\gl{ACC}} //
+\glft `She did not see it.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkal} {mavnun} {hutralli} {tark} {kāh} {tjoh} {hüsyalh} {kāh} {ismumho} //
+\glb {\ipa{mrurk}-\ipa{al}} {\ipa{mavnun}} {\ipa{hutra}-\ipa{al}-\ipa{l}} {\ipa{tark}} {\ipa{kaːx}} {\ipa{tjoh}} {\ipa{hyʃi}-\ipa{al}-\ipa{x}} {\ipa{kaːx}} {\ipa{ismumx}-\ipa{o}} //
+\glc {moon-\gl{SG}} {walk} {sky-\gl{SG}-\gl{LOC}} {and} {\gl{3SG}} {call} {dog-\gl{SG}-\gl{ACC}} {\gl{3SG}} {love-\gl{PST}} //
+\glft `The moon walks in the sky and calls the dog that she loved.'//
+\endgl
+\xe
+
+
+\subsection*{Su}
+\excnt=1
+\ex
+\begingl
+\gla {manrapposeal} {up} {mrurkal} {ronohut} {hohioet} //
+\glb {\ipa{manrapposə}-\ipa{al}} {\ipa{up}} {\ipa{mrurk}-\ipa{al}} {\ipa{ronox}-\ipa{ut}} {\ipa{xoxi}-\ipa{o}-\ipa{ət}} //
+\glc {sun-\gl{SG}} {and} {moon-\gl{SG}} {sister-\gl{PL}} {be-\gl{PST}-\gl{3PL}} //
+\glft `The sun and the moon were sisters.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkal} {suwahealhe} {raje} {krapo} //
+\glb {\ipa{mrurk}-\ipa{al}} {\ipa{suwaxə}-\ipa{al}-\ipa{xə}} {\ipa{rajə}} {\ipa{krap}-\ipa{o}} //
+\glc {moon-\gl{SG}} {dog-\gl{SG}-\gl{ACC}} {white} {have-\gl{PST}} //
+\glft `The moon had a white dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {suwaheal} {manrapposealhej} {tunslealhe} {modiweso} //
+\glb {\ipa{suwaxə}-\ipa{al}} {\ipa{manrapposə}-\ipa{al}-\ipa{xəj}} {\ipa{tunslə}-\ipa{al}-\ipa{xə}} {\ipa{modi}-\ipa{wəs}-\ipa{o}} //
+\glc {dog-\gl{SG}} {sun-\gl{SG}-\gl{GEN}} {hand-\gl{SG}-\gl{ACC}} {bite-\gl{PFV}-\gl{PST}} //
+\glft `The dog bit the sun's hand.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {manrapposeal} {suwahealhe} {tumontunhhweso} {up} {tjialri} {orjehe} {tujseweso} //
+\glb {\ipa{manrapposə}-\ipa{al}} {\ipa{suwaxə}-\ipa{al}-\ipa{xə}} {\ipa{tumontuŋx}-\ipa{wəs}-\ipa{o}} {\ipa{up}} {\ipa{tji}-\ipa{al}-\ipa{r}} {\ipa{orjə}-\ipa{xə}} {\ipa{tujsə}-\ipa{wəs}-\ipa{o}} //
+\glc {sun-\gl{SG}} {dog-\gl{SG}-\gl{ACC}} {hold-\gl{PFV}-\gl{PST}} {and} {sea-\gl{SG}-\gl{DAT}} {\gl{3SG}-\gl{ACC}} {throw-\gl{PFV}-\gl{PST}} //
+\glft `The sun held the dog and threw it into the sea.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {suwahealhe} {tjao} {so} {mrurkal} {tjialri} {swaweso} //
+\glb {\ipa{suwaxə}-\ipa{al}-\ipa{xə}} {\ipa{tja}-\ipa{o}} {\ipa{so}} {\ipa{mrurk}-\ipa{al}} {\ipa{tji}-\ipa{al}-\ipa{r}} {\ipa{swa}-\ipa{wəs}-\ipa{o}} //
+\glc {dog-\gl{SG}-\gl{ACC}} {love-\gl{PST}} {because} {moon-\gl{SG}} {sea-\gl{SG}-\gl{DAT}} {go-\gl{PFV}-\gl{PST}} //
+\glft `The moon went to the sea, because she loved the dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {orjehe} {piwe} {paweso} //
+\glb {\ipa{orjə}-\ipa{xə}} {\ipa{piwə}} {\ipa{pa}-\ipa{wəs}-\ipa{o}} //
+\glc {\gl{3SG}-\gl{ACC}} {\gl{NEG}} {see-\gl{PFV}-\gl{PST}} //
+\glft `She did not see it.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrurkal} {syinealli} {ir} {up} {tjao} {suwahealhe} {tunul} //
+\glb {\ipa{mrurk}-\ipa{al}} {\ipa{ʃinə}-\ipa{al}-\ipa{l}} {\ipa{ir}} {\ipa{up}} {\ipa{tja}-\ipa{o}} {\ipa{suwaxə}-\ipa{al}-\ipa{xə}} {\ipa{tunul}} //
+\glc {moon-\gl{SG}} {sky-\gl{SG}-\gl{LOC}} {walk} {and} {love-\gl{PST}} {dog-\gl{SG}-\gl{ACC}} {call} //
+\glft `The moon walks in the sky and calls the dog that she loved.'//
+\endgl
+\xe
+
+
+\subsection*{Süpi}
+\excnt=1
+\ex
+\begingl
+\gla {oal} {ni} {mrürkal} {isphaüt} {howii} //
+\glb {\ipa{o}-\ipa{al}} {\ipa{ni}} {\ipa{mryrk}-\ipa{al}} {\ipa{ispxa}-\ipa{yt}} {\ipa{xoɰi}-\ipa{i}} //
+\glc {sun-\gl{SG}} {and} {moon-\gl{SG}} {sister-\gl{PL}} {be-\gl{3PL}} //
+\glft `The sun and the moon were sisters.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrürkal} {süwawüalhi} {raja} {parkrü} //
+\glb {\ipa{mryrk}-\ipa{al}} {\ipa{sywaɰy}-\ipa{al}-\ipa{xi}} {\ipa{raja}} {\ipa{parkry}} //
+\glc {moon-\gl{SG}} {dog-\gl{SG}-\gl{ACC}} {white} {have} //
+\glft `The moon had a white dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {süwawüal} {oalhüj} {aranalhi} {inawos} //
+\glb {\ipa{sywaɰy}-\ipa{al}} {\ipa{o}-\ipa{al}-\ipa{xyj}} {\ipa{aran}-\ipa{al}-\ipa{xi}} {\ipa{ina}-\ipa{wos}} //
+\glc {dog-\gl{SG}} {sun-\gl{SG}-\gl{GEN}} {hand-\gl{SG}-\gl{ACC}} {bite-\gl{PFV}} //
+\glft `The dog bit the sun's hand.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {oal} {süwawüalhi} {tattilawos} {ni} {tjialr} {wipürhhi} {tüliwos} //
+\glb {\ipa{o}-\ipa{al}} {\ipa{sywaɰy}-\ipa{al}-\ipa{xi}} {\ipa{tattila}-\ipa{wos}} {\ipa{ni}} {\ipa{tji}-\ipa{al}-\ipa{r}} {\ipa{wipyrx}-\ipa{xi}} {\ipa{tyli}-\ipa{wos}} //
+\glc {sun-\gl{SG}} {dog-\gl{SG}-\gl{ACC}} {hold-\gl{PFV}} {and} {sea-\gl{SG}-\gl{DAT}} {\gl{3SG}-\gl{ACC}} {throw-\gl{PFV}} //
+\glft `The sun held the dog and threw it into the sea.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {süwawüalhi} {nram} {inhhlan} {mrürkal} {tjialr} {nrürlüwos} //
+\glb {\ipa{sywaɰy}-\ipa{al}-\ipa{xi}} {\ipa{nram}} {\ipa{iŋxlan}} {\ipa{mryrk}-\ipa{al}} {\ipa{tji}-\ipa{al}-\ipa{r}} {\ipa{nryrly}-\ipa{wos}} //
+\glc {dog-\gl{SG}-\gl{ACC}} {love} {because} {moon-\gl{SG}} {sea-\gl{SG}-\gl{DAT}} {go-\gl{PFV}} //
+\glft `The moon went to the sea, because she loved the dog.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {wipürhhi} {pawos} {piwü} //
+\glb {\ipa{wipyrx}-\ipa{xi}} {\ipa{pa}-\ipa{wos}} {\ipa{piwy}} //
+\glc {\gl{3SG}-\gl{ACC}} {see-\gl{PFV}} {\gl{NEG}} //
+\glft `She did not see it.'//
+\endgl
+\xe
+
+\ex
+\begingl
+\gla {mrürkal} {liwastaall} {mawnün} {ni} {süwawüalhi} {nram} {kajaklatnür} //
+\glb {\ipa{mryrk}-\ipa{al}} {\ipa{liɰasta}-\ipa{al}-\ipa{l}} {\ipa{mawnyn}} {\ipa{ni}} {\ipa{sywaɰy}-\ipa{al}-\ipa{xi}} {\ipa{nram}} {\ipa{kajaklatnyr}} //
+\glc {moon-\gl{SG}} {sky-\gl{SG}-\gl{LOC}} {walk} {and} {dog-\gl{SG}-\gl{ACC}} {love} {call} //
+\glft `The moon walks in the sky and calls the dog that she loved.'//
+\endgl
+\xe
+
+
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{bdd825b7e767215b}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{151271ee0451da21}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}

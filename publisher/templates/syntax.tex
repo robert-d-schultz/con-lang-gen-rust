@@ -1,0 +1,163 @@
+((= The syntax of one language, with glossed examples. Expects `l`, `lname`
+   and `key`, as language.tex does. An example follows the statement it
+   illustrates; `example` prints nothing for one the language does not have. =))
+((* from "macros.tex" import example *))
+\section{Syntax}\label{sec:((( key )))-syntax}
+((* set s = l.syntax *))
+((* set m = l.marking *))
+((* set e = l.examples *))
+\subsection{The clause}
+((* if variant(key ~ "/order", 2) == 0 *))
+The basic order of the clause is ((( s.order ))).
+((* else *))
+In a basic transitive clause the constituents appear in the order ((( s.order ))).
+((* endif *))
+((* if s.alignment == "ergative" *))
+Alignment is ergative: the single argument of an intransitive verb takes the same case, the absolutive, as the object of a transitive one.
+((* if s.agreement is defined *))
+The verb, however, agrees with its subject in both kinds of clause.
+((* endif *))
+((* elif s.alignment == "accusative" *))
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+((* elif s.alignment == "by_agreement" *))
+((* if s.common_case is defined *))Case does not tell the subject from the object((* else *))Nouns do not inflect for case((* endif *)), but the verb agrees with its subject in intransitive and transitive clauses alike, so alignment is accusative.
+((* else *))
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+((* endif *))
+((* if s.core_cases_alike is defined *))
+In the sample paradigms, though, the two cases have the same form throughout.
+((* endif *))
+((( example(e, "intransitive") )))
+((( example(e, "transitive") )))
+((* if l.tree and l.tree.kind == "verb" *))
+
+The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tree} shows: it has moved to the front from the place marked by its trace, \textit{t}.
+((* endif *))
+
+((* if s.pro_drop == "by_agreement" *))
+Pronominal subjects are usually omitted, since the verb's agreement identifies them.
+((* elif s.pro_drop == "by_worn_agreement" *))
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+((* if l.merged_persons|length > 3 *))
+many of the persons share a form somewhere in the sample paradigms.
+((* else *))
+in the sample paradigms ((* for set in l.merged_persons *))((* for g in set *))\gl{((( g )))}((* if loop.revindex > 2 *)), ((* elif not loop.last *)) and ((* endif *))((* endfor *))((* if loop.revindex > 2 *)), ((* elif not loop.last *)), and ((* endif *))((* endfor *)) share a form in places.
+((* endif *))
+((* elif s.pro_drop == "by_context" *))
+Pronominal subjects are usually omitted where the context makes them clear.
+((* else *))
+Pronominal subjects are normally expressed.
+((* endif *))
+((( example(e, "pronouns") )))
+
+((* if l.variation *))
+((* for x in l.variation *))
+((* set v = "are" if x.plural else "is" *))
+((* if x.kind == "exception" *))
+((( x.setting|upfirst ))) ((( v ))), however, the rule ((( x.niche ))).
+((* elif x.kind == "majority" *))
+((( x.setting|upfirst ))) ((( v ))) also in use, and by now commoner than the older pattern.
+((* else *))
+((( x.setting|upfirst ))) ((( v ))) also found, chiefly ((( x.niche ))).
+((* endif *))
+((* endfor *))
+((( example(e, "topic") )))
+((* endif *))
+
+((* if m.place_by_case and m.instrument_by_case *))
+Place and instrument are expressed by case.
+((* elif m.place_by_case *))
+Place is expressed by case, and an instrument by ((( "a postposition" if s.adpositions == "postpositions" else "a preposition" ))).
+((* elif m.instrument_by_case *))
+An instrument is expressed by case, and place by ((( "a postposition" if s.adpositions == "postpositions" else "a preposition" ))).
+((* else *))
+Place and instrument are expressed by ((( s.adpositions ))).
+((* endif *))
+((( example(e, "place") )))
+((( example(e, "instrument") )))
+((* if m.recipient_case *))
+The recipient of a gift is in the ((( m.recipient_case ))) case.
+((* else *))
+The recipient of a gift has no marking of its own, and stands before the thing given.
+((* endif *))
+((( example(e, "recipient") )))
+Qualities are predicated with a copula, which is a verb like any other.
+((( example(e, "copula") )))
+
+\subsection{The noun phrase}
+((* if s.adjective == s.genitive *))
+Adjectives and genitives both come ((( s.adjective ))) the noun they modify.
+((* else *))
+An adjective comes ((( s.adjective ))) the noun it modifies, but a genitive ((( s.genitive ))) it.
+((* endif *))
+The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* else *))known by its position alone((* endif *)).
+((( example(e, "adjective") )))
+((( example(e, "common_adjective") )))
+((( example(e, "genitive") )))
+((( example(e, "possessive_pronoun") )))
+
+\subsection{Negation and questions}
+((* if s.negation == "prefix" or s.negation == "suffix" *))
+Negation is marked on the verb by a ((( s.negation ))).
+((* else *))
+The negator((* if s.negator is defined *)), \ipa{/((( s.negator )))/},((* endif *)) stands ((( s.negation ))) the verb.
+((* endif *))
+((( example(e, "negation") )))
+Polar questions are marked by ((( s.polar )))((* if s.polar_form is defined *)), \ipa{/((( s.polar_form )))/}((* endif *)), and content-question words stand ((( s.wh ))).
+((( example(e, "polar_question") )))
+((( example(e, "object_question") )))
+((( example(e, "subject_question") )))
+((* if l.tree and l.tree.kind == "question" *))
+
+Figure~\ref{fig:((( key )))-tree} shows how the question word is related to the place of the object, from which it has moved.
+((* endif *))
+
+\subsection{Complex sentences}
+A relative clause comes ((( s.relative ))) the noun it modifies, and the noun is not repeated inside it.
+((* if m.relativizer *))
+It is introduced by the word for `((( m.relativizer )))', which stands between the two as a relativizer.
+((* else *))
+No word introduces it.
+((* endif *))
+((( example(e, "relative_subject") )))
+((( example(e, "relative_object") )))
+((* if l.tree and l.tree.kind == "relative" *))
+
+In the tree in Figure~\ref{fig:((( key )))-tree}, \ipa{∅} marks the place of the noun within the relative clause.
+((* endif *))
+
+((* if m.complementizer == "say" *))
+The object of a verb of speaking may be a clause. It is introduced by a complementizer that is the verb `say' itself, no longer inflected.
+((* elif m.complementizer *))
+The object of a verb of speaking may be a clause, introduced by the word for `((( m.complementizer )))'.
+((* else *))
+The object of a verb of speaking may be a clause, which nothing introduces.
+((* endif *))
+((( example(e, "complement") )))
+((* if m.shared_subject_dropped *))
+Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+((* else *))
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+((* endif *))
+((( example(e, "coordination") )))
+((* if m.conjunction_last *))
+Conjunctions such as `because' and `if' end their clauses, which come before the main clause.
+((* else *))
+Conjunctions such as `because' and `if' begin their clauses. A reason follows the main clause, and a condition precedes it.
+((* endif *))
+((( example(e, "cause") )))
+((( example(e, "condition") )))
+((* if l.tree *))
+
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{forest}
+for tree={align=center, parent anchor=south, child anchor=north, l sep=4mm, s sep=4mm}
+((( l.tree.forest|safe )))
+\end{forest}
+\end{adjustbox}
+\caption{`((( l.tree.translation )))' in ((( lname )))}\label{fig:((( key )))-tree}
+\end{figure}
+((* endif *))
+

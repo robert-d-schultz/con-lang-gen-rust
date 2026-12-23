@@ -1,0 +1,202 @@
+//! Example sentences (DESIGN.md "M5 as built"): a meaning from
+//! `data/sentences.toml`, put into words by a language's own grammar.
+//!
+//! The order of the clause is that of [`Syntax::clause_among`]: this module
+//! replaces the subject, object and verb of that tree with phrases, and
+//! never orders them itself. Everything a sentence shows is in its tree,
+//! whose words, read off in order, are the sentence.
+//!
+//! [`Syntax::clause_among`]: crate::grammar::Syntax::clause_among
+
+mod build;
+pub mod catalogue;
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::data::Catalogue;
+use crate::grammar::Niche;
+use crate::lexicon::LexemeId;
+use crate::phonology::word::{Morph, Word};
+use crate::record::{Language, LanguageNode};
+use crate::rng::{Seed, Stream};
+use build::Speaker;
+use catalogue::Choice;
+
+/// One morph of a word in a sentence.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct GlossedMorph {
+    pub form: Morph,
+    pub gloss: String,
+    /// Whether the gloss is an abbreviation (`PST`) rather than an English
+    /// word.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub grammatical: bool,
+}
+
+/// One word of a sentence.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Token {
+    pub word: Word,
+    pub spelling: String,
+    /// Its morphs in order, before any repair where they meet.
+    pub morphs: Vec<GlossedMorph>,
+    /// The word of the lexicon it is a form of; `None` for a particle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lexeme: Option<LexemeId>,
+}
+
+/// The kind of a phrase.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum PhraseLabel {
+    Sentence,
+    /// A clause with the word that introduces it, or with something moved to
+    /// its front.
+    Complementizer,
+    Verb,
+    /// A verb and the particles beside it.
+    VerbGroup,
+    Noun,
+    Adposition,
+}
+
+/// The class of a word in a tree.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum WordClass {
+    Noun,
+    Pronoun,
+    Verb,
+    Adjective,
+    Adposition,
+    Conjunction,
+    /// A word that introduces a clause.
+    Complementizer,
+    Particle,
+}
+
+/// A sentence's phrase-structure tree.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Tree {
+    Phrase {
+        label: PhraseLabel,
+        children: Vec<Tree>,
+    },
+    /// A word, by its place in the sentence, counted from 0.
+    Word {
+        class: WordClass,
+        index: usize,
+    },
+    /// A constituent moved to the front from where its trace is.
+    Moved {
+        id: u8,
+        tree: Box<Tree>,
+    },
+    Trace {
+        id: u8,
+    },
+    /// A subject pronoun left out.
+    Dropped,
+    /// The place of the noun that a relative clause modifies.
+    Gap,
+}
+
+impl Tree {
+    /// The places of its words, in the tree's order.
+    #[must_use]
+    pub fn words(&self) -> Vec<usize> {
+        match self {
+            Self::Phrase { children, .. } => children.iter().flat_map(Self::words).collect(),
+            Self::Word { index, .. } => vec![*index],
+            Self::Moved { tree, .. } => tree.words(),
+            Self::Trace { .. } | Self::Dropped | Self::Gap => Vec::new(),
+        }
+    }
+}
+
+/// A sentence in one language.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Sentence {
+    /// What it exemplifies, as named in the data; a text's sentences are
+    /// numbered.
+    pub id: String,
+    pub translation: String,
+    pub words: Vec<Token>,
+    pub tree: Tree,
+}
+
+/// A language's example sentences and its telling of the parallel text.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Sentences {
+    pub examples: Vec<Sentence>,
+    pub text: Vec<Sentence>,
+}
+
+/// Whether some lever of the language is set apart in a niche.
+fn has_niche(lang: &Language, niche: Niche) -> bool {
+    let levers = lang.grammar.syntax.levers().values();
+    levers.into_iter().any(|s| {
+        s.exceptions.contains(&niche) || s.rival.as_ref().is_some_and(|r| r.niche == niche)
+    })
+}
+
+fn compose(
+    seed: Seed,
+    cat: &Catalogue,
+    id: &str,
+    lang: &Language,
+    text: Option<&catalogue::Text>,
+) -> Sentences {
+    let data = &cat.sentences;
+    let translate = |english: &str, choice: &Choice| {
+        data.translate(&cat.lexicon, english, choice)
+            .unwrap_or_else(|_| english.to_owned())
+    };
+    let examples = data
+        .examples
+        .iter()
+        .filter(|t| t.niche.is_none_or(|n| has_niche(lang, n)))
+        .filter_map(|t| {
+            // A stream each, so a new example changes no other.
+            let mut rng = Stream::derive(seed, &format!("{id}/sentences"), &t.id);
+            let choice = rng.choose(&t.choices)?;
+            let (tree, words) = Speaker::new(cat, lang, choice, false).say(&t.clause)?;
+            Some(Sentence {
+                id: t.id.clone(),
+                translation: translate(&t.english, choice),
+                words,
+                tree,
+            })
+        })
+        .collect();
+    let nothing = Choice::new();
+    let text = text
+        .iter()
+        .flat_map(|t| &t.sentences)
+        .enumerate()
+        .filter_map(|(i, s)| {
+            let (tree, words) = Speaker::new(cat, lang, &nothing, true).say(&s.clause)?;
+            Some(Sentence {
+                id: (i + 1).to_string(),
+                translation: s.english.clone(),
+                words,
+                tree,
+            })
+        })
+        .collect();
+    Sentences { examples, text }
+}
+
+/// Gives every language of a family its sentences. Returns the title of the
+/// text they all tell.
+pub fn compose_family(seed: Seed, cat: &Catalogue, root: &mut LanguageNode) -> String {
+    let text = Stream::new(seed, "text").choose(&cat.sentences.texts);
+    let mut stack = vec![root];
+    while let Some(node) = stack.pop() {
+        node.language.sentences = compose(seed, cat, &node.id, &node.language, text);
+        stack.extend(node.children.iter_mut());
+    }
+    text.map(|t| t.title.clone()).unwrap_or_default()
+}

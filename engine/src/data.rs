@@ -18,10 +18,11 @@ use crate::phonology::allophony::AllophonyData;
 use crate::phonology::catalogue::PhonologyData;
 use crate::phonology::orthography::RomanizationData;
 use crate::rng::fnv1a64;
+use crate::sentence::catalogue::SentenceData;
 use crate::tree::FamilyData;
 
 /// The data files, in fingerprint order.
-pub const FILES: [&str; 10] = [
+pub const FILES: [&str; 11] = [
     "phonology.toml",
     "allophony.toml",
     "concepts.toml",
@@ -32,6 +33,7 @@ pub const FILES: [&str; 10] = [
     "family.toml",
     "lexical_change.toml",
     "grammar_change.toml",
+    "sentences.toml",
 ];
 
 /// Every catalogue the engine reads.
@@ -46,6 +48,7 @@ pub struct Catalogue {
     pub family: FamilyData,
     pub lexical_change: LexicalChangeData,
     pub grammar_change: GrammarChangeData,
+    pub sentences: SentenceData,
     /// FNV-1a over the files' contents (line endings normalized), as hex.
     pub fingerprint: String,
 }
@@ -95,6 +98,7 @@ impl Catalogue {
             family,
             lexical_change,
             grammar_change,
+            sentences,
         ] = FILES;
         let phonology = read_one(phonology)?;
         let allophony = read_one(allophony)?;
@@ -106,6 +110,7 @@ impl Catalogue {
         let family = read_one(family)?;
         let lexical_change = read_one(lexical_change)?;
         let grammar_change = read_one(grammar_change)?;
+        let sentences = read_one(sentences)?;
 
         let lexicon = LexiconData::from_parts(
             parse(dir, FILES[2], &concepts)?,
@@ -134,6 +139,13 @@ impl Catalogue {
                 path: dir.join(FILES[9]),
                 message,
             })?;
+        let sentences: SentenceData = parse(dir, FILES[10], &sentences)?;
+        sentences
+            .validate(&lexicon)
+            .map_err(|message| EngineError::Data {
+                path: dir.join(FILES[10]),
+                message,
+            })?;
         Ok(Self {
             phonology: parse(dir, FILES[0], &phonology)?,
             allophony: parse(dir, FILES[1], &allophony)?,
@@ -144,6 +156,7 @@ impl Catalogue {
             family,
             lexical_change: parse(dir, FILES[8], &lexical_change)?,
             grammar_change,
+            sentences,
             fingerprint: format!("{:016x}", fnv1a64(&all)),
         })
     }

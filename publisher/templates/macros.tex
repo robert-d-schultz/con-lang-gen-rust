@@ -131,3 +131,19 @@
 \caption{((( caller() )))}\label{((( label )))}
 \end{figure}
 ((* endmacro *))
+
+((= A glossed sentence: its spelling, its morphemes, their glosses, and a
+   translation. Each word is braced, so that expex aligns it as one. =))
+((* macro glossed(x) *))
+\ex
+\begingl
+\gla ((* for w in x.words *)){((( w.spelling )))} ((* endfor *))//
+\glb ((* for w in x.words *)){((* for g in w.morphs *))\ipa{((( g.form )))}((* if not loop.last *))-((* endif *))((* endfor *))} ((* endfor *))//
+\glc ((* for w in x.words *)){((* for g in w.morphs *))((* if g.grammatical *))\gl{((( g.gloss )))}((* else *))((( g.gloss )))((* endif *))((* if not loop.last *))-((* endif *))((* endfor *))} ((* endfor *))//
+\glft `((( x.translation )))'//
+\endgl
+\xe
+((* endmacro *))
+
+((= The example `id` of a language's examples `e`, if it has one. =))
+((* macro example(e, id) *))((* if e[id] is defined *))((( glossed(e[id]) )))((* endif *))((* endmacro *))

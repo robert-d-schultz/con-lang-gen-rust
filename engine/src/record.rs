@@ -19,6 +19,7 @@ use crate::phonology::prosody::Prosody;
 use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
 use crate::rng::Seed;
+use crate::sentence::Sentences;
 
 /// A language's sound system.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -56,6 +57,8 @@ pub struct Language {
     /// Spelling and surface form per lexeme, keyed by lexeme id.
     pub renderings: BTreeMap<u32, Rendering>,
     pub grammar: Grammar,
+    /// Example sentences, and the family's parallel text, in the language.
+    pub sentences: Sentences,
 }
 
 /// A node of the family tree.
@@ -96,6 +99,8 @@ pub struct FamilyRecord {
     /// The family's name, as in "the Varn languages".
     pub family_name: String,
     pub root: LanguageNode,
+    /// The title of the parallel text that every language tells.
+    pub text_title: String,
     /// The comparison of the attested languages: cognates,
     /// correspondences and core-vocabulary retention.
     pub analysis: Analysis,

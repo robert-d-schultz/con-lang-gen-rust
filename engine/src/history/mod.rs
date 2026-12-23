@@ -52,6 +52,7 @@ use crate::phonology::word::Word;
 use crate::phonology::{orthography, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
+use crate::sentence::Sentences;
 
 /// What set a change off.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -708,6 +709,8 @@ pub fn evolve(
         lexicon,
         renderings,
         grammar,
+        // Composed once the whole family exists.
+        sentences: Sentences::default(),
     };
     // A shift that ends in a vowel of the daughter ends at its measured
     // place, so the arrows of a merger meet at one point.
