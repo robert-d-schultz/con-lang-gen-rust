@@ -20,10 +20,11 @@ use crate::phonology::orthography::RomanizationData;
 use crate::rng::fnv1a64;
 use crate::sentence::catalogue::SentenceData;
 use crate::tree::FamilyData;
+use crate::world::catalogue::WorldData;
 use crate::writing::catalogue::WritingData;
 
 /// The data files, in fingerprint order.
-pub const FILES: [&str; 12] = [
+pub const FILES: [&str; 13] = [
     "phonology.toml",
     "allophony.toml",
     "concepts.toml",
@@ -36,6 +37,7 @@ pub const FILES: [&str; 12] = [
     "grammar_change.toml",
     "sentences.toml",
     "writing.toml",
+    "world.toml",
 ];
 
 /// Every catalogue the engine reads.
@@ -52,6 +54,7 @@ pub struct Catalogue {
     pub grammar_change: GrammarChangeData,
     pub sentences: SentenceData,
     pub writing: WritingData,
+    pub world: WorldData,
     /// FNV-1a over the files' contents (line endings normalized), as hex.
     pub fingerprint: String,
 }
@@ -103,6 +106,7 @@ impl Catalogue {
             grammar_change,
             sentences,
             writing,
+            world,
         ] = FILES;
         let phonology = read_one(phonology)?;
         let allophony = read_one(allophony)?;
@@ -116,6 +120,7 @@ impl Catalogue {
         let grammar_change = read_one(grammar_change)?;
         let sentences = read_one(sentences)?;
         let writing = read_one(writing)?;
+        let world = read_one(world)?;
 
         let lexicon = LexiconData::from_parts(
             parse(dir, FILES[2], &concepts)?,
@@ -156,6 +161,13 @@ impl Catalogue {
             path: dir.join(FILES[11]),
             message,
         })?;
+        let world: WorldData = parse(dir, FILES[12], &world)?;
+        world
+            .validate(&lexicon)
+            .map_err(|message| EngineError::Data {
+                path: dir.join(FILES[12]),
+                message,
+            })?;
         Ok(Self {
             phonology: parse(dir, FILES[0], &phonology)?,
             allophony: parse(dir, FILES[1], &allophony)?,
@@ -168,6 +180,7 @@ impl Catalogue {
             grammar_change,
             sentences,
             writing,
+            world,
             fingerprint: format!("{:016x}", fnv1a64(&all)),
         })
     }

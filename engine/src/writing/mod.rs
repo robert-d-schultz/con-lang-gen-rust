@@ -34,12 +34,13 @@ use crate::history::Stage;
 use crate::lexicon::LexemeId;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::{self, Orthography};
-use crate::phonology::segment::Segment;
+use crate::phonology::segment::{Segment, distance};
 use crate::phonology::word::Morph;
 use crate::record::{Language, LanguageNode};
 use crate::rng::{Probability, Seed, Stream};
 use crate::sentence::{GlossedMorph, Token};
-use making::{Maker, Speech, distance};
+use crate::world::World;
+use making::{Maker, Speech};
 use script::Letter;
 
 /// The first code point of the first script: the start of the private-use
@@ -263,6 +264,7 @@ fn said_at(stage: &Stage) -> BTreeMap<LexemeId, Vec<Letter>> {
 struct Scribe<'a> {
     seed: Seed,
     cat: &'a Catalogue,
+    world: &'a World,
     branches: Vec<Branch<'a>>,
     practices: Vec<Option<Practice>>,
     next_id: u32,
@@ -311,7 +313,15 @@ impl Scribe<'_> {
             next_id: self.next_id,
         };
         let mut taken = None;
-        if borrows && let Some(&j) = rng.choose(&lenders) {
+        let near = |&j: &usize| {
+            let (a, b) = (&self.branches[k].id, &self.branches[j].id);
+            if self.world.in_reach(&self.cat.world, a, b) {
+                self.cat.writing.literacy.near
+            } else {
+                1
+            }
+        };
+        if borrows && let Some(&j) = rng.choose_weighted(&lenders, near) {
             let lender = self.practices[j].as_ref();
             taken = lender.and_then(|p| {
                 let (script, changes) = maker.borrow(&p.script, &speech, rng)?;
@@ -656,10 +666,12 @@ fn nearest(script: &Script, seg: Segment) -> Segment {
 }
 
 /// Gives the languages of a family their writing. `stages` holds the forms
-/// of each branch's words at the ends of its epochs.
+/// of each branch's words at the ends of its epochs; `world` says who lives
+/// near whom.
 pub fn write_family(
     seed: Seed,
     cat: &Catalogue,
+    world: &World,
     root: &mut LanguageNode,
     stages: &BTreeMap<String, Vec<Stage>>,
 ) {
@@ -669,6 +681,7 @@ pub fn write_family(
     let mut scribe = Scribe {
         seed,
         cat,
+        world,
         practices: vec![None; branches.len()],
         branches,
         next_id: 0,

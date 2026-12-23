@@ -222,7 +222,7 @@ Other forms of `((( p.gloss )))': ((* for o in p.others *))\ipa{((( o.form )))} 
 ((* include "syntax.tex" *))
 \section{Lexicon}\label{sec:((( key )))-lexicon}
 ((* if not l.root *))
-The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field, each with the ((( pname ))) form it continues((* if l.new_words *)), or marked \emph{new} if it entered the language after ((( pname )))((* endif *)). Where the ((( pname ))) word meant something else, its meaning there is given too.
+The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field, each with the ((( pname ))) form it continues((* if l.new_words *)), or, if it entered the language after ((( pname ))), marked \emph{new} or with the language it was borrowed from((* endif *)). Where the ((( pname ))) word meant something else, its meaning there is given too.
 ((* elif variant(key ~ "/lexicon", 2) == 0 *))
 The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) roots, is listed below by semantic field.
 ((* else *))
@@ -256,7 +256,7 @@ Where one root covers several concepts, all are given.((* if l.allophony *)) Pho
 \bottomrule
 \endlastfoot
 ((* for e in f.entries *))
-`((( e.gloss )))' & ((* if l.font *))((* if e.native *))\adjustbox{max width=\linewidth}{((( native(l.font, e.native) )))}((* endif *)) & ((* endif *))\textit{((( e.spelling )))} & \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *))\newline\ipa{[((( e.surface|syllables )))]}((* endif *)) & ((* if e.new_word *))\emph{new}((* else *))\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *)) \\
+`((( e.gloss )))' & ((* if l.font *))((* if e.native *))\adjustbox{max width=\linewidth}{((( native(l.font, e.native) )))}((* endif *)) & ((* endif *))\textit{((( e.spelling )))} & \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *))\newline\ipa{[((( e.surface|syllables )))]}((* endif *)) & ((* if e.new_word *))\emph{new}((* elif e.borrowed_from *))from ((( e.borrowed_from )))((* else *))\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *)) \\
 ((* endfor *))
 \end{longtable}
 \par}

@@ -20,6 +20,7 @@ use crate::lexicon::LexemeId;
 use crate::phonology::word::{Morph, Word};
 use crate::record::{Language, LanguageNode};
 use crate::rng::{Seed, Stream};
+use crate::world::World;
 use build::Speaker;
 use catalogue::Choice;
 
@@ -193,9 +194,21 @@ fn compose(
 }
 
 /// Gives every language of a family its sentences. Returns the title of the
-/// text they all tell.
-pub fn compose_family(seed: Seed, cat: &Catalogue, root: &mut LanguageNode) -> String {
-    let text = Stream::new(seed, "text").choose(&cat.sentences.texts);
+/// text they all tell, which suits the life of the first people.
+pub fn compose_family(
+    seed: Seed,
+    cat: &Catalogue,
+    world: &World,
+    root: &mut LanguageNode,
+) -> String {
+    let first = world.people(&root.id);
+    let land = first.and_then(|p| world.region(p.home)).map(|r| r.terrain);
+    let suits = |t: &catalogue::Text| {
+        let living = first.is_some_and(|p| t.suits.livelihoods.contains(&p.livelihood));
+        let there = land.is_some_and(|l| t.suits.terrains.contains(&l));
+        1 + 2 * u32::from(living) + 2 * u32::from(there)
+    };
+    let text = Stream::new(seed, "text").choose_weighted(&cat.sentences.texts, suits);
     let mut stack = vec![root];
     while let Some(node) = stack.pop() {
         node.language.sentences = compose(seed, cat, &node.id, &node.language, text);

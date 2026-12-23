@@ -22,6 +22,7 @@ pub mod form;
 pub mod grammatical;
 mod interactions;
 pub mod lexical;
+pub mod loans;
 pub mod split;
 mod state;
 
@@ -32,8 +33,10 @@ use serde::{Deserialize, Serialize};
 
 pub use catalogue::ChangeKind;
 use form::{Unit, apply_law, finish, loose_word};
+pub(crate) use grammatical::words_in;
 pub use grammatical::{Cause, FormChange, GrammarChange, GrammarEvent, Innovation, NewParadigm};
 pub use lexical::{LexicalChange, Successor};
+pub use loans::Exposure;
 pub use split::{LostSound, SoundPair, Split, SplitOutcome};
 use state::{State, derive_stress};
 
@@ -171,6 +174,23 @@ pub struct StageUnit {
 
 /// The forms, at some moment of a branch, of the words that survive it.
 pub type Stage = BTreeMap<LexemeId, Vec<StageUnit>>;
+
+/// A word as said at a stage, syllabified loosely by `base`; the stages do
+/// not keep its stress.
+pub(crate) fn stage_word(units: &[StageUnit], base: &Phonotactics) -> Option<Word> {
+    let units: Vec<Unit> = units
+        .iter()
+        .map(|u| Unit {
+            seg: u.seg,
+            stressed: false,
+            tone: u.tone,
+            morph: 0,
+            origin: None,
+            source: u.source,
+        })
+        .collect();
+    loose_word(&units, base)
+}
 
 /// What [`evolve`] makes of a parent.
 pub struct Evolved {
@@ -450,6 +470,8 @@ pub struct Branch<'a> {
     /// The id for the branch's first new word. Ids are unique across the
     /// family, so lexemes with one id are always cognate.
     pub first_lexeme_id: u32,
+    /// The neighbour whose words the people met as the branch began.
+    pub contact: Option<&'a Exposure>,
 }
 
 impl Branch<'_> {
@@ -557,7 +579,10 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             .collect(),
         first_id: branch.first_lexeme_id,
     };
-    let lexical_changes = lexical::draw(seed, cat, parent, &span);
+    let loans = branch
+        .contact
+        .map(|c| loans::draw(seed, cat, parent, &span, c));
+    let lexical_changes = lexical::draw(seed, cat, parent, &span, loans.unwrap_or_default());
     let life = lexical::outcome(&parent.lexicon, &lexical_changes);
     let mut state = State::new(parent, &lexical_changes);
 
@@ -697,7 +722,16 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
                         concepts,
                         pos,
                         form: form?,
-                        origin: Origin::NewWord,
+                        origin: lexical_changes
+                            .iter()
+                            .find(|c| c.new == lid)
+                            .and_then(|c| match &c.successor {
+                                Successor::Loan { from, .. } => {
+                                    Some(Origin::Loan { from: from.clone() })
+                                }
+                                _ => None,
+                            })
+                            .unwrap_or(Origin::NewWord),
                     })
                 }
             }
@@ -1087,6 +1121,7 @@ mod tests {
                 end_bp,
                 used: &used,
                 first_lexeme_id: 0,
+                contact: None,
             };
             let lengths: Vec<u32> = (1..=b.epochs(500))
                 .map(|e| b.epoch_length(e, 500))

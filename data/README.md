@@ -15,6 +15,7 @@ no recompiling. Their fingerprint goes into every family record.
 | `sentences.toml` | Example sentences and parallel texts, as meanings with English translations |
 | `writing.toml` | Writing systems: when languages come to be written, kinds of script, hands and their strokes, and how scripts change |
 | `family.toml` | The family tree's shape and dates, and how languages are named |
+| `world.toml` | The map, the peoples and their societies, contact, and which words are borrowed |
 | `romanization.toml` | Spelling conventions for romanizations |
 | `basic-english.toml` | The larger concept list from the Haskell `raw/meanings`; not read yet |
 

@@ -15,7 +15,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
-use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
+use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::word::Word;
@@ -52,6 +52,29 @@ pub enum Successor {
         /// The related concept, whose word the new one is.
         from: ConceptId,
     },
+    /// A word of a neighbour's language: a new lexeme.
+    Loan {
+        /// Its form as the borrowers first said it, in the parent's
+        /// phonology. The branch's laws run on it from there.
+        source: Word,
+        /// The lender, by node id, and its word.
+        from: String,
+        word: LexemeId,
+        /// The word as the lender said it at the time, without its stress.
+        model: Word,
+    },
+}
+
+impl Successor {
+    /// The first form of a word that was new to the language; `None` for
+    /// an extension, which makes no new lexeme.
+    #[must_use]
+    pub const fn source(&self) -> Option<&Word> {
+        match self {
+            Self::NewWord { source } | Self::Loan { source, .. } => Some(source),
+            Self::Extension { .. } => None,
+        }
+    }
 }
 
 /// One concept's word replaced.
@@ -121,7 +144,7 @@ pub fn outcome(parent: &Lexicon, changes: &[LexicalChange]) -> Outcome {
                 out.died.insert(c.old, c.epoch);
             }
         }
-        if matches!(c.successor, Successor::NewWord { .. }) {
+        if c.successor.source().is_some() {
             let at = out
                 .order
                 .iter()
@@ -156,27 +179,33 @@ pub struct Span {
     pub first_id: u32,
 }
 
+/// The words no change replaces: those of the sample paradigms, and the
+/// word for 'not' where it is the grammar's negative particle.
+pub(super) fn protected_lexemes(parent: &Language) -> BTreeSet<LexemeId> {
+    let mut out: BTreeSet<LexemeId> = parent.grammar.paradigms.iter().map(|p| p.lexeme).collect();
+    if parent.grammar.negates_by_particle() {
+        out.extend(parent.lexicon.for_concept("not").map(|l| l.id));
+    }
+    out
+}
+
 /// Draws the replacements of a branch, epoch by epoch, in concept-list
 /// order, each with the chance its length gives. The words of sample
 /// paradigms and of protected fields are kept, and so is the word for 'not'
-/// where it is a particle of the grammar.
+/// where it is a particle of the grammar. `loans` are the words borrowed as
+/// the branch began, which come first; they last out their first epoch.
 #[must_use]
-pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<LexicalChange> {
+pub fn draw(
+    seed: Seed,
+    cat: &Catalogue,
+    parent: &Language,
+    span: &Span,
+    loans: Vec<LexicalChange>,
+) -> Vec<LexicalChange> {
     let data = &cat.lexical_change;
     let mut rng = Stream::new(seed, &format!("{}/lexicon/change", span.id));
-    let mut protected: BTreeSet<LexemeId> =
-        parent.grammar.paradigms.iter().map(|p| p.lexeme).collect();
-    // The grammar's negative particle is the word for 'not', and stays.
-    if parent.grammar.negates_by_particle() {
-        protected.extend(parent.lexicon.for_concept("not").map(|l| l.id));
-    }
-    let maker = FormMaker {
-        words: &cat.phonology.words,
-        frequency: &cat.phonology.segment_frequency,
-        inventory: &parent.phonology.inventory,
-        phonotactics: &parent.phonology.phonotactics,
-        prosody: &parent.phonology.prosody,
-    };
+    let protected = protected_lexemes(parent);
+    let maker = FormMaker::of(cat, parent);
     let mut used: BTreeSet<String> = parent
         .lexicon
         .lexemes
@@ -185,15 +214,19 @@ pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<
         .collect();
     // Which lexeme expresses each concept now.
     let mut owner: BTreeMap<ConceptId, LexemeId> = BTreeMap::new();
-    let mut pos: BTreeMap<LexemeId, PartOfSpeech> = BTreeMap::new();
     for l in &parent.lexicon.lexemes {
-        pos.insert(l.id, l.pos);
         for c in &l.concepts {
             owner.insert(c.clone(), l.id);
         }
     }
-    let mut next = span.first_id;
-    let mut changes = Vec::new();
+    let borrowed: BTreeSet<ConceptId> = loans.iter().map(|c| c.concept.clone()).collect();
+    for c in &loans {
+        owner.insert(c.concept.clone(), c.new);
+        used.extend(c.successor.source().map(Word::phonemes));
+    }
+    let newest = loans.iter().map(|c| c.new.0 + 1).max();
+    let mut next = newest.unwrap_or(span.first_id);
+    let mut changes = loans;
     for (epoch, &Epoch { start_bp, years }) in (1..).zip(&span.epochs) {
         let date_bp = start_bp;
         for concept in &cat.lexicon.concepts {
@@ -209,7 +242,7 @@ pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<
             let p = Probability::from_ppm(
                 u32::try_from(ppm.min(u64::from(Probability::SCALE))).unwrap_or(Probability::SCALE),
             );
-            if !rng.chance(p) {
+            if !rng.chance(p) || (epoch == 1 && borrowed.contains(&concept.id)) {
                 continue;
             }
             // Partners with a word of their own, in data order.
@@ -263,7 +296,6 @@ pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<
             };
             let new = LexemeId(next);
             next += 1;
-            pos.insert(new, concept.pos);
             changes.push(LexicalChange {
                 concept: concept.id.clone(),
                 epoch,
@@ -281,6 +313,7 @@ pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::lexicon::catalogue::PartOfSpeech;
     use crate::lexicon::{Lexeme, Origin};
 
     fn lexeme(id: u32, concepts: &[&str]) -> Lexeme {
@@ -387,7 +420,7 @@ mod tests {
                 }],
                 first_id: 10_000,
             };
-            for c in draw(Seed(s), &cat, parent, &span) {
+            for c in draw(Seed(s), &cat, parent, &span, Vec::new()) {
                 let Some(concept) = cat.lexicon.concept(&c.concept) else {
                     continue;
                 };

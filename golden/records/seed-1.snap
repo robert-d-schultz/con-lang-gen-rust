@@ -3,11 +3,333 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "engine_version": "0.1.0",
   "seed": 1,
-  "data_fingerprint": "fcb0f96fa01beab9",
+  "data_fingerprint": "d96adfc97f5cfd44",
   "family_name": "Kidanobi",
+  "world": {
+    "width": 1000,
+    "height": 800,
+    "sea": "south",
+    "regions": [
+      {
+        "name": "Uhheghə",
+        "terrain": "coast",
+        "x": 74,
+        "y": 72
+      },
+      {
+        "terrain": "mountain",
+        "x": 98,
+        "y": 270
+      },
+      {
+        "terrain": "river_valley",
+        "x": 80,
+        "y": 530
+      },
+      {
+        "name": "Okikege",
+        "terrain": "coast",
+        "x": 302,
+        "y": 87
+      },
+      {
+        "terrain": "river_valley",
+        "x": 311,
+        "y": 274
+      },
+      {
+        "terrain": "forest",
+        "x": 275,
+        "y": 512
+      },
+      {
+        "terrain": "mountain",
+        "x": 286,
+        "y": 726
+      },
+      {
+        "name": "Phith",
+        "terrain": "coast",
+        "x": 515,
+        "y": 83
+      },
+      {
+        "name": "Thaghorh",
+        "terrain": "steppe",
+        "x": 504,
+        "y": 295
+      },
+      {
+        "terrain": "coast",
+        "x": 700,
+        "y": 91
+      },
+      {
+        "terrain": "mountain",
+        "x": 689,
+        "y": 297
+      },
+      {
+        "name": "Shiki",
+        "terrain": "island",
+        "x": 873,
+        "y": 82
+      }
+    ],
+    "borders": [
+      {
+        "between": [
+          0,
+          1
+        ],
+        "hard": true
+      },
+      {
+        "between": [
+          0,
+          3
+        ],
+        "hard": false
+      },
+      {
+        "between": [
+          1,
+          2
+        ],
+        "hard": true
+      },
+      {
+        "between": [
+          1,
+          4
+        ],
+        "hard": true
+      },
+      {
+        "between": [
+          2,
+          5
+        ],
+        "hard": false
+      },
+      {
+        "between": [
+          3,
+          4
+        ],
+        "hard": true
+      },
+      {
+        "between": [
+          3,
+          7
+        ],
+        "hard": false
+      },
+      {
+        "between": [
+          4,
+          5
+        ],
+        "hard": false
+      },
+      {
+        "between": [
+          4,
+          8
+        ],
+        "hard": false
+      },
+      {
+        "between": [
+          5,
+          6
+        ],
+        "hard": true
+      },
+      {
+        "between": [
+          7,
+          8
+        ],
+        "hard": false
+      },
+      {
+        "between": [
+          7,
+          9
+        ],
+        "hard": true
+      },
+      {
+        "between": [
+          8,
+          10
+        ],
+        "hard": true
+      },
+      {
+        "between": [
+          9,
+          10
+        ],
+        "hard": true
+      },
+      {
+        "between": [
+          9,
+          11
+        ],
+        "hard": true
+      }
+    ],
+    "peoples": [
+      {
+        "language": "proto",
+        "home": 3,
+        "livelihood": "forager",
+        "society": "tribe"
+      },
+      {
+        "language": "a",
+        "home": 11,
+        "livelihood": "farmer",
+        "society": "chiefdom"
+      },
+      {
+        "language": "b",
+        "home": 3,
+        "livelihood": "forager",
+        "society": "tribe"
+      },
+      {
+        "language": "ba",
+        "home": 7,
+        "livelihood": "farmer",
+        "society": "chiefdom"
+      },
+      {
+        "language": "bb",
+        "home": 0,
+        "livelihood": "forager",
+        "society": "tribe"
+      },
+      {
+        "language": "bc",
+        "home": 3,
+        "livelihood": "forager",
+        "society": "tribe"
+      },
+      {
+        "language": "bca",
+        "home": 3,
+        "livelihood": "forager",
+        "society": "tribe"
+      },
+      {
+        "language": "bcb",
+        "home": 8,
+        "livelihood": "trader",
+        "society": "chiefdom"
+      }
+    ],
+    "events": [
+      {
+        "date_bp": 3100,
+        "event": {
+          "kind": "split",
+          "language": "proto",
+          "motive": "war",
+          "stayed": "b",
+          "migrations": [
+            {
+              "language": "a",
+              "path": [
+                3,
+                7,
+                9,
+                11
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "date_bp": 2000,
+        "event": {
+          "kind": "split",
+          "language": "b",
+          "motive": "war",
+          "stayed": "bc",
+          "migrations": [
+            {
+              "language": "ba",
+              "path": [
+                3,
+                7
+              ]
+            },
+            {
+              "language": "bb",
+              "path": [
+                3,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "date_bp": 1100,
+        "event": {
+          "kind": "split",
+          "language": "bc",
+          "motive": "crowding",
+          "stayed": "bca",
+          "migrations": [
+            {
+              "language": "bcb",
+              "path": [
+                3,
+                7,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "date_bp": 1100,
+        "event": {
+          "kind": "contact",
+          "borrower": "bcb",
+          "lender": "ba",
+          "relation": "neighbours"
+        }
+      }
+    ],
+    "eras": [
+      {
+        "name": "Bronze Age",
+        "from_bp": 3100
+      },
+      {
+        "name": "Iron Age",
+        "from_bp": 3000
+      },
+      {
+        "name": "Middle Ages",
+        "from_bp": 1500
+      },
+      {
+        "name": "modern period",
+        "from_bp": 500
+      }
+    ]
+  },
   "root": {
     "id": "proto",
     "date_bp": 3100,
@@ -99915,25 +100237,25 @@ expression: json
                         }
                       },
                       {
-                        "id": 707,
+                        "id": 15,
                         "concepts": [
                           "not"
                         ],
                         "pos": "particle",
-                        "form": "ʒal.ˈtu",
+                        "form": "θu.ˈxa",
                         "origin": {
-                          "kind": "new_word"
+                          "kind": "inherited"
                         }
                       },
                       {
-                        "id": 16,
+                        "id": 714,
                         "concepts": [
                           "all"
                         ],
                         "pos": "determiner",
-                        "form": "mo.ˈŋij",
+                        "form": "θa.luθ.ˈʔeθ",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "new_word"
                         }
                       },
                       {
@@ -100069,7 +100391,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 689,
+                        "id": 697,
                         "concepts": [
                           "thick"
                         ],
@@ -100080,7 +100402,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 690,
+                        "id": 698,
                         "concepts": [
                           "heavy"
                         ],
@@ -100190,14 +100512,14 @@ expression: json
                         }
                       },
                       {
-                        "id": 39,
+                        "id": 715,
                         "concepts": [
                           "wife"
                         ],
                         "pos": "noun",
-                        "form": "xa.ˈɾin",
+                        "form": "ˈxi",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "new_word"
                         }
                       },
                       {
@@ -100313,7 +100635,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 692,
+                        "id": 700,
                         "concepts": [
                           "stick"
                         ],
@@ -100336,7 +100658,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 693,
+                        "id": 701,
                         "concepts": [
                           "leaf"
                         ],
@@ -100490,7 +100812,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 708,
+                        "id": 716,
                         "concepts": [
                           "feather"
                         ],
@@ -100644,14 +100966,15 @@ expression: json
                         }
                       },
                       {
-                        "id": 83,
+                        "id": 689,
                         "concepts": [
                           "wing"
                         ],
                         "pos": "noun",
-                        "form": "ˈmi",
+                        "form": "ˈmiʃ",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "loan",
+                          "from": "ba"
                         }
                       },
                       {
@@ -100666,7 +100989,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 709,
+                        "id": 717,
                         "concepts": [
                           "guts"
                         ],
@@ -100688,7 +101011,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 694,
+                        "id": 702,
                         "concepts": [
                           "back"
                         ],
@@ -100798,7 +101121,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 710,
+                        "id": 718,
                         "concepts": [
                           "blow"
                         ],
@@ -100888,14 +101211,15 @@ expression: json
                         }
                       },
                       {
-                        "id": 107,
+                        "id": 690,
                         "concepts": [
                           "live"
                         ],
                         "pos": "verb",
-                        "form": "ˈxə",
+                        "form": "ˈxaθ",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "loan",
+                          "from": "ba"
                         }
                       },
                       {
@@ -100932,7 +101256,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 711,
+                        "id": 719,
                         "concepts": [
                           "hunt"
                         ],
@@ -100943,7 +101267,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 712,
+                        "id": 720,
                         "concepts": [
                           "hit"
                         ],
@@ -100976,7 +101300,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 713,
+                        "id": 721,
                         "concepts": [
                           "stab"
                         ],
@@ -101009,7 +101333,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 714,
+                        "id": 722,
                         "concepts": [
                           "swim"
                         ],
@@ -101020,7 +101344,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 715,
+                        "id": 723,
                         "concepts": [
                           "fly"
                         ],
@@ -101086,7 +101410,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 716,
+                        "id": 724,
                         "concepts": [
                           "turn"
                         ],
@@ -101130,7 +101454,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 696,
+                        "id": 704,
                         "concepts": [
                           "squeeze"
                         ],
@@ -101152,7 +101476,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 717,
+                        "id": 725,
                         "concepts": [
                           "wash"
                         ],
@@ -101163,7 +101487,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 697,
+                        "id": 705,
                         "concepts": [
                           "wipe"
                         ],
@@ -101295,7 +101619,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 718,
+                        "id": 726,
                         "concepts": [
                           "flow"
                         ],
@@ -101330,8 +101654,7 @@ expression: json
                       {
                         "id": 146,
                         "concepts": [
-                          "day",
-                          "sun"
+                          "day"
                         ],
                         "pos": "noun",
                         "form": "ˈŋa",
@@ -101340,7 +101663,19 @@ expression: json
                         }
                       },
                       {
-                        "id": 698,
+                        "id": 691,
+                        "concepts": [
+                          "sun"
+                        ],
+                        "pos": "noun",
+                        "form": "ŋa.ˈtʼi",
+                        "origin": {
+                          "kind": "loan",
+                          "from": "ba"
+                        }
+                      },
+                      {
+                        "id": 706,
                         "concepts": [
                           "moon"
                         ],
@@ -101483,14 +101818,15 @@ expression: json
                         }
                       },
                       {
-                        "id": 605,
+                        "id": 692,
                         "concepts": [
                           "fog"
                         ],
                         "pos": "noun",
-                        "form": "ʃi.ˈθu",
+                        "form": "mu.ˈxiɾ",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "loan",
+                          "from": "ba"
                         }
                       },
                       {
@@ -101516,7 +101852,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 719,
+                        "id": 727,
                         "concepts": [
                           "snow"
                         ],
@@ -101571,14 +101907,15 @@ expression: json
                         }
                       },
                       {
-                        "id": 167,
+                        "id": 693,
                         "concepts": [
                           "burn"
                         ],
                         "pos": "verb",
                         "form": "ˈɸej",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "loan",
+                          "from": "ba"
                         }
                       },
                       {
@@ -101758,7 +102095,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 720,
+                        "id": 728,
                         "concepts": [
                           "rotten"
                         ],
@@ -101813,7 +102150,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 700,
+                        "id": 708,
                         "concepts": [
                           "dull"
                         ],
@@ -101835,7 +102172,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 721,
+                        "id": 729,
                         "concepts": [
                           "wet"
                         ],
@@ -101934,7 +102271,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 727,
+                        "id": 735,
                         "concepts": [
                           "with"
                         ],
@@ -102033,7 +102370,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 702,
+                        "id": 710,
                         "concepts": [
                           "house"
                         ],
@@ -102044,18 +102381,19 @@ expression: json
                         }
                       },
                       {
-                        "id": 703,
+                        "id": 694,
                         "concepts": [
                           "village"
                         ],
                         "pos": "noun",
-                        "form": "θə.ˈpo",
+                        "form": "o.ˈtʼi",
                         "origin": {
-                          "kind": "new_word"
+                          "kind": "loan",
+                          "from": "ba"
                         }
                       },
                       {
-                        "id": 728,
+                        "id": 736,
                         "concepts": [
                           "door"
                         ],
@@ -102088,7 +102426,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 722,
+                        "id": 730,
                         "concepts": [
                           "enemy"
                         ],
@@ -102154,25 +102492,25 @@ expression: json
                         }
                       },
                       {
-                        "id": 704,
+                        "id": 634,
                         "concepts": [
                           "cattle"
                         ],
                         "pos": "noun",
-                        "form": "ɣi.ˈnav",
+                        "form": "ˈɸu",
                         "origin": {
-                          "kind": "new_word"
+                          "kind": "inherited"
                         }
                       },
                       {
-                        "id": 221,
+                        "id": 711,
                         "concepts": [
                           "sheep"
                         ],
                         "pos": "noun",
-                        "form": "ˈɸoɾ",
+                        "form": "ŋax.no.ˈtaɸ",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "new_word"
                         }
                       },
                       {
@@ -102198,7 +102536,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 723,
+                        "id": 731,
                         "concepts": [
                           "bear"
                         ],
@@ -102220,14 +102558,15 @@ expression: json
                         }
                       },
                       {
-                        "id": 422,
+                        "id": 696,
                         "concepts": [
                           "grain"
                         ],
                         "pos": "noun",
-                        "form": "a.ŋa.ˈnaɾ",
+                        "form": "aŋ.ˈnaɾ",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "loan",
+                          "from": "ba"
                         }
                       },
                       {
@@ -102253,18 +102592,18 @@ expression: json
                         }
                       },
                       {
-                        "id": 705,
+                        "id": 229,
                         "concepts": [
                           "honey"
                         ],
                         "pos": "noun",
-                        "form": "tə.ˈŋuʃ",
+                        "form": "ˈt͡ʃiv",
                         "origin": {
-                          "kind": "new_word"
+                          "kind": "inherited"
                         }
                       },
                       {
-                        "id": 724,
+                        "id": 732,
                         "concepts": [
                           "boat"
                         ],
@@ -102319,7 +102658,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 725,
+                        "id": 733,
                         "concepts": [
                           "cloth"
                         ],
@@ -102407,7 +102746,7 @@ expression: json
                         }
                       },
                       {
-                        "id": 726,
+                        "id": 734,
                         "concepts": [
                           "love"
                         ],
@@ -102418,14 +102757,14 @@ expression: json
                         }
                       },
                       {
-                        "id": 244,
+                        "id": 713,
                         "concepts": [
                           "run"
                         ],
                         "pos": "verb",
-                        "form": "ˈɾiɸ",
+                        "form": "ˈmo",
                         "origin": {
-                          "kind": "inherited"
+                          "kind": "new_word"
                         }
                       },
                       {
@@ -102504,9 +102843,8 @@ expression: json
                     "13": {
                       "spelling": "pha"
                     },
-                    "16": {
-                      "spelling": "moŋiy",
-                      "surface": "mø.ˈŋij"
+                    "15": {
+                      "spelling": "thuha"
                     },
                     "17": {
                       "spelling": "hopa"
@@ -102550,9 +102888,6 @@ expression: json
                     },
                     "38": {
                       "spelling": "shun"
-                    },
-                    "39": {
-                      "spelling": "harhin"
                     },
                     "41": {
                       "spelling": "t'unugh"
@@ -102650,9 +102985,6 @@ expression: json
                     "82": {
                       "spelling": "me"
                     },
-                    "83": {
-                      "spelling": "mi"
-                    },
                     "86": {
                       "spelling": "ya"
                     },
@@ -102690,9 +103022,6 @@ expression: json
                     },
                     "106": {
                       "spelling": "yi"
-                    },
-                    "107": {
-                      "spelling": "hə"
                     },
                     "108": {
                       "spelling": "'a"
@@ -102801,9 +103130,6 @@ expression: json
                     "166": {
                       "spelling": "ne"
                     },
-                    "167": {
-                      "spelling": "phey"
-                    },
                     "168": {
                       "spelling": "nyish"
                     },
@@ -102901,9 +103227,6 @@ expression: json
                     "219": {
                       "spelling": "ŋaŋu"
                     },
-                    "221": {
-                      "spelling": "phorh"
-                    },
                     "222": {
                       "spelling": "tanyarh"
                     },
@@ -102916,6 +103239,9 @@ expression: json
                     },
                     "227": {
                       "spelling": "shin"
+                    },
+                    "229": {
+                      "spelling": "civ"
                     },
                     "231": {
                       "spelling": "tudži",
@@ -102941,9 +103267,6 @@ expression: json
                     },
                     "241": {
                       "spelling": "hah"
-                    },
-                    "244": {
-                      "spelling": "rhiph"
                     },
                     "245": {
                       "spelling": "t'e"
@@ -102977,9 +103300,6 @@ expression: json
                     },
                     "420": {
                       "spelling": "le"
-                    },
-                    "422": {
-                      "spelling": "aŋanarh"
                     },
                     "425": {
                       "spelling": "nay"
@@ -103034,9 +103354,6 @@ expression: json
                     },
                     "604": {
                       "spelling": "urha"
-                    },
-                    "605": {
-                      "spelling": "shithu"
                     },
                     "606": {
                       "spelling": "nye"
@@ -103104,6 +103421,9 @@ expression: json
                     "632": {
                       "spelling": "rhuketh"
                     },
+                    "634": {
+                      "spelling": "phu"
+                    },
                     "635": {
                       "spelling": "phu'any"
                     },
@@ -103111,110 +103431,133 @@ expression: json
                       "spelling": "phezhazh"
                     },
                     "689": {
-                      "spelling": "rhilə"
+                      "spelling": "mish"
                     },
                     "690": {
-                      "spelling": "thorhany"
+                      "spelling": "hath"
+                    },
+                    "691": {
+                      "spelling": "ŋat'i"
                     },
                     "692": {
-                      "spelling": "shupoŋ"
+                      "spelling": "muhirh",
+                      "surface": "my.ˈxiɾ"
                     },
                     "693": {
-                      "spelling": "thashzhumthə"
+                      "spelling": "phey"
                     },
                     "694": {
-                      "spelling": "tapuhesh"
+                      "spelling": "ot'i",
+                      "surface": "ø.ˈtʼi"
                     },
                     "696": {
-                      "spelling": "thaphrhuthshoŋ"
+                      "spelling": "aŋnarh"
                     },
                     "697": {
-                      "spelling": "anmosh"
+                      "spelling": "rhilə"
                     },
                     "698": {
-                      "spelling": "ukə"
+                      "spelling": "thorhany"
                     },
                     "700": {
-                      "spelling": "thun"
+                      "spelling": "shupoŋ"
+                    },
+                    "701": {
+                      "spelling": "thashzhumthə"
                     },
                     "702": {
-                      "spelling": "zherhnyazheh"
-                    },
-                    "703": {
-                      "spelling": "thəpo"
+                      "spelling": "tapuhesh"
                     },
                     "704": {
-                      "spelling": "ghinav"
+                      "spelling": "thaphrhuthshoŋ"
                     },
                     "705": {
-                      "spelling": "təŋush"
+                      "spelling": "anmosh"
                     },
-                    "707": {
-                      "spelling": "zhaltu"
+                    "706": {
+                      "spelling": "ukə"
                     },
                     "708": {
-                      "spelling": "t'iphta"
-                    },
-                    "709": {
-                      "spelling": "ŋuv"
+                      "spelling": "thun"
                     },
                     "710": {
-                      "spelling": "rhun"
+                      "spelling": "zherhnyazheh"
                     },
                     "711": {
-                      "spelling": "phela"
-                    },
-                    "712": {
-                      "spelling": "nyalav"
+                      "spelling": "ŋahnotaph"
                     },
                     "713": {
-                      "spelling": "'ənyrhu"
+                      "spelling": "mo"
                     },
                     "714": {
-                      "spelling": "ho"
+                      "spelling": "thaluth'eth"
                     },
                     "715": {
-                      "spelling": "'ihhu"
+                      "spelling": "hi"
                     },
                     "716": {
+                      "spelling": "t'iphta"
+                    },
+                    "717": {
+                      "spelling": "ŋuv"
+                    },
+                    "718": {
+                      "spelling": "rhun"
+                    },
+                    "719": {
+                      "spelling": "phela"
+                    },
+                    "720": {
+                      "spelling": "nyalav"
+                    },
+                    "721": {
+                      "spelling": "'ənyrhu"
+                    },
+                    "722": {
+                      "spelling": "ho"
+                    },
+                    "723": {
+                      "spelling": "'ihhu"
+                    },
+                    "724": {
                       "spelling": "voti",
                       "surface": "vø.ˈti"
                     },
-                    "717": {
+                    "725": {
                       "spelling": "thanyo"
                     },
-                    "718": {
+                    "726": {
                       "spelling": "'amarhum"
                     },
-                    "719": {
+                    "727": {
                       "spelling": "cahimthe"
                     },
-                    "720": {
+                    "728": {
                       "spelling": "yanə"
                     },
-                    "721": {
+                    "729": {
                       "spelling": "nupinyeth",
                       "surface": "ny.pi.ˈɲeθ"
                     },
-                    "722": {
+                    "730": {
                       "spelling": "hegha"
                     },
-                    "723": {
+                    "731": {
                       "spelling": "cunuŋrheth"
                     },
-                    "724": {
+                    "732": {
                       "spelling": "ituy"
                     },
-                    "725": {
+                    "733": {
                       "spelling": "nalnyay"
                     },
-                    "726": {
+                    "734": {
                       "spelling": "puŋ"
                     },
-                    "727": {
+                    "735": {
                       "spelling": "hen"
                     },
-                    "728": {
+                    "736": {
                       "spelling": "p'əthturhany"
                     }
                   },
@@ -107685,7 +108028,7 @@ expression: json
                                 "gloss": "cloth"
                               }
                             ],
-                            "lexeme": 725,
+                            "lexeme": 733,
                             "written": ""
                           },
                           {
@@ -107697,7 +108040,7 @@ expression: json
                                 "gloss": "wet"
                               }
                             ],
-                            "lexeme": 721,
+                            "lexeme": 729,
                             "written": ""
                           },
                           {
@@ -108124,7 +108467,7 @@ expression: json
                                 "grammatical": true
                               }
                             ],
-                            "lexeme": 724,
+                            "lexeme": 732,
                             "written": ""
                           },
                           {
@@ -108685,7 +109028,7 @@ expression: json
                                 "grammatical": true
                               }
                             ],
-                            "lexeme": 726,
+                            "lexeme": 734,
                             "written": ""
                           },
                           {
@@ -109169,7 +109512,7 @@ expression: json
                                 "grammatical": true
                               }
                             ],
-                            "lexeme": 715,
+                            "lexeme": 723,
                             "written": ""
                           }
                         ],
@@ -109318,11 +109661,11 @@ expression: json
                             "written": ""
                           },
                           {
-                            "word": "ɾiɸ.ˈʒu",
-                            "spelling": "rhiphzhu",
+                            "word": "mo.ˈʒu",
+                            "spelling": "mozhu",
                             "morphs": [
                               {
-                                "form": "ɾiɸ",
+                                "form": "mo",
                                 "gloss": "run"
                               },
                               {
@@ -109331,8 +109674,8 @@ expression: json
                                 "grammatical": true
                               }
                             ],
-                            "lexeme": 244,
-                            "written": ""
+                            "lexeme": 713,
+                            "written": ""
                           }
                         ],
                         "tree": {
@@ -109441,11 +109784,11 @@ expression: json
                             "written": ""
                           },
                           {
-                            "word": "θə.po.ˈxə",
-                            "spelling": "thəpohə",
+                            "word": "o.tʼi.ˈxə",
+                            "spelling": "ot'ihə",
                             "morphs": [
                               {
-                                "form": "θəpo",
+                                "form": "otʼi",
                                 "gloss": "village"
                               },
                               {
@@ -109454,8 +109797,8 @@ expression: json
                                 "grammatical": true
                               }
                             ],
-                            "lexeme": 703,
-                            "written": ""
+                            "lexeme": 694,
+                            "written": ""
                           },
                           {
                             "word": "ˈʃoɸ",
@@ -110285,11 +110628,11 @@ expression: json
                             "written": ""
                           },
                           {
-                            "word": "θə.po.ˈxə",
-                            "spelling": "thəpohə",
+                            "word": "o.tʼi.ˈxə",
+                            "spelling": "ot'ihə",
                             "morphs": [
                               {
-                                "form": "θəpo",
+                                "form": "otʼi",
                                 "gloss": "village"
                               },
                               {
@@ -110298,8 +110641,8 @@ expression: json
                                 "grammatical": true
                               }
                             ],
-                            "lexeme": 703,
-                            "written": ""
+                            "lexeme": 694,
+                            "written": ""
                           },
                           {
                             "word": "ˈvu",
@@ -110314,11 +110657,11 @@ expression: json
                             "written": ""
                           },
                           {
-                            "word": "xəɲ.ˈni",
-                            "spelling": "hənyni",
+                            "word": "xa.θəɲ.ˈni",
+                            "spelling": "hathənyni",
                             "morphs": [
                               {
-                                "form": "xə",
+                                "form": "xaθ",
                                 "gloss": "live"
                               },
                               {
@@ -110332,8 +110675,8 @@ expression: json
                                 "grammatical": true
                               }
                             ],
-                            "lexeme": 107,
-                            "written": ""
+                            "lexeme": 690,
+                            "written": ""
                           },
                           {
                             "word": "ŋa.vav.ˈji",
@@ -111139,9 +111482,10 @@ expression: json
                         "transliteration": "pa",
                         "once": "pa"
                       },
-                      "16": {
-                        "text": "",
-                        "transliteration": "moŋiy"
+                      "15": {
+                        "text": "",
+                        "transliteration": "tuha",
+                        "once": "tuxa"
                       },
                       "17": {
                         "text": "",
@@ -111201,10 +111545,6 @@ expression: json
                       "38": {
                         "text": "",
                         "transliteration": "shun"
-                      },
-                      "39": {
-                        "text": "",
-                        "transliteration": "harhin"
                       },
                       "41": {
                         "text": "",
@@ -111343,10 +111683,6 @@ expression: json
                         "text": "",
                         "transliteration": "me"
                       },
-                      "83": {
-                        "text": "",
-                        "transliteration": "mi"
-                      },
                       "86": {
                         "text": "",
                         "transliteration": "ya"
@@ -111396,11 +111732,6 @@ expression: json
                       "106": {
                         "text": "",
                         "transliteration": "yi"
-                      },
-                      "107": {
-                        "text": "",
-                        "transliteration": "kə",
-                        "once": "kə"
                       },
                       "108": {
                         "text": "",
@@ -111553,11 +111884,6 @@ expression: json
                         "text": "",
                         "transliteration": "ne"
                       },
-                      "167": {
-                        "text": "",
-                        "transliteration": "pey",
-                        "once": "pej"
-                      },
                       "168": {
                         "text": "",
                         "transliteration": "nyish"
@@ -111697,11 +112023,6 @@ expression: json
                         "text": "",
                         "transliteration": "ŋaŋu"
                       },
-                      "221": {
-                        "text": "",
-                        "transliteration": "porh",
-                        "once": "poɾ"
-                      },
                       "222": {
                         "text": "",
                         "transliteration": "danyarh",
@@ -111718,6 +112039,10 @@ expression: json
                       "227": {
                         "text": "",
                         "transliteration": "shin"
+                      },
+                      "229": {
+                        "text": "",
+                        "transliteration": "civ"
                       },
                       "231": {
                         "text": "",
@@ -111754,10 +112079,6 @@ expression: json
                       "241": {
                         "text": "",
                         "transliteration": "hah"
-                      },
-                      "244": {
-                        "text": "",
-                        "transliteration": "rhiph"
                       },
                       "245": {
                         "text": "",
@@ -111803,10 +112124,6 @@ expression: json
                       "420": {
                         "text": "",
                         "transliteration": "le"
-                      },
-                      "422": {
-                        "text": "",
-                        "transliteration": "aŋanarh"
                       },
                       "425": {
                         "text": "",
@@ -111881,10 +112198,6 @@ expression: json
                       "604": {
                         "text": "",
                         "transliteration": "urha"
-                      },
-                      "605": {
-                        "text": "",
-                        "transliteration": "shithu"
                       },
                       "606": {
                         "text": "",
@@ -111982,6 +112295,10 @@ expression: json
                         "transliteration": "rhugeth",
                         "once": "ɾuɡeθ"
                       },
+                      "634": {
+                        "text": "",
+                        "transliteration": "phu"
+                      },
                       "635": {
                         "text": "",
                         "transliteration": "phu'any"
@@ -111991,161 +112308,188 @@ expression: json
                         "transliteration": "phezhazh"
                       },
                       "689": {
+                        "text": "",
+                        "transliteration": "mish"
+                      },
+                      "690": {
+                        "text": "",
+                        "transliteration": "hath"
+                      },
+                      "691": {
+                        "text": "",
+                        "transliteration": "ŋat'i"
+                      },
+                      "692": {
+                        "text": "",
+                        "transliteration": "muhirh"
+                      },
+                      "693": {
+                        "text": "",
+                        "transliteration": "phey"
+                      },
+                      "694": {
+                        "text": "",
+                        "transliteration": "ot'i"
+                      },
+                      "696": {
+                        "text": "",
+                        "transliteration": "aŋnarh"
+                      },
+                      "697": {
                         "text": "",
                         "transliteration": "rhilə"
                       },
-                      "690": {
+                      "698": {
                         "text": "",
                         "transliteration": "thorhany"
                       },
-                      "692": {
+                      "700": {
                         "text": "",
                         "transliteration": "shuboŋ",
                         "once": "ʃuboŋ"
                       },
-                      "693": {
+                      "701": {
                         "text": "",
                         "transliteration": "tashzhumtə",
                         "once": "taʃʒumtə"
                       },
-                      "694": {
+                      "702": {
                         "text": "",
                         "transliteration": "dabuhesh",
                         "once": "dabuxeʃ"
                       },
-                      "696": {
+                      "704": {
                         "text": "",
                         "transliteration": "taphrhuthshoŋ",
                         "once": "taɸɾuθʃoŋ"
                       },
-                      "697": {
+                      "705": {
                         "text": "",
                         "transliteration": "anmosh"
                       },
-                      "698": {
+                      "706": {
                         "text": "",
                         "transliteration": "ugə",
                         "once": "uɡə"
                       },
-                      "700": {
+                      "708": {
                         "text": "",
                         "transliteration": "tun",
                         "once": "tun"
                       },
-                      "702": {
+                      "710": {
                         "text": "",
                         "transliteration": "zherhnyazheh"
                       },
-                      "703": {
-                        "text": "",
-                        "transliteration": "thəbo",
-                        "once": "θəbo"
+                      "711": {
+                        "text": "",
+                        "transliteration": "ŋahnodaph",
+                        "once": "ŋaxnodaɸ"
                       },
-                      "704": {
-                        "text": "",
-                        "transliteration": "ghinav"
+                      "713": {
+                        "text": "",
+                        "transliteration": "mo"
                       },
-                      "705": {
-                        "text": "",
-                        "transliteration": "dəŋush",
-                        "once": "dəŋuʃ"
+                      "714": {
+                        "text": "",
+                        "transliteration": "thaluth'eth"
                       },
-                      "707": {
-                        "text": "",
-                        "transliteration": "zhaldu",
-                        "once": "ʒaldu"
+                      "715": {
+                        "text": "",
+                        "transliteration": "ki",
+                        "once": "ki"
                       },
-                      "708": {
+                      "716": {
                         "text": "",
                         "transliteration": "t'iphda",
                         "once": "tʼiɸda"
                       },
-                      "709": {
+                      "717": {
                         "text": "",
                         "transliteration": "ŋuv"
                       },
-                      "710": {
+                      "718": {
                         "text": "",
                         "transliteration": "rhun"
                       },
-                      "711": {
+                      "719": {
                         "text": "",
                         "transliteration": "phela"
                       },
-                      "712": {
+                      "720": {
                         "text": "",
                         "transliteration": "nyalav"
                       },
-                      "713": {
+                      "721": {
                         "text": "",
                         "transliteration": "'ənyrhu"
                       },
-                      "714": {
+                      "722": {
                         "text": "",
                         "transliteration": "ko",
                         "once": "ko"
                       },
-                      "715": {
+                      "723": {
                         "text": "",
                         "transliteration": "'ihku",
                         "once": "ʔixku"
                       },
-                      "716": {
+                      "724": {
                         "text": "",
                         "transliteration": "vodi",
                         "once": "vodi"
                       },
-                      "717": {
+                      "725": {
                         "text": "",
                         "transliteration": "tanyo",
                         "once": "tanjo"
                       },
-                      "718": {
+                      "726": {
                         "text": "",
                         "transliteration": "'amarhum"
                       },
-                      "719": {
+                      "727": {
                         "text": "",
                         "transliteration": "cahimthe"
                       },
-                      "720": {
+                      "728": {
                         "text": "",
                         "transliteration": "yanə"
                       },
-                      "721": {
+                      "729": {
                         "text": "",
                         "transliteration": "nubinyeth",
                         "once": "nubiɲeθ"
                       },
-                      "722": {
+                      "730": {
                         "text": "",
                         "transliteration": "kegha",
                         "once": "keɣa"
                       },
-                      "723": {
+                      "731": {
                         "text": "",
                         "transliteration": "cunuŋrheth"
                       },
-                      "724": {
+                      "732": {
                         "text": "",
                         "transliteration": "iduy",
                         "once": "iduj"
                       },
-                      "725": {
+                      "733": {
                         "text": "",
                         "transliteration": "nalnyay"
                       },
-                      "726": {
+                      "734": {
                         "text": "",
                         "transliteration": "buŋ",
                         "once": "buŋ"
                       },
-                      "727": {
+                      "735": {
                         "text": "",
                         "transliteration": "ken",
                         "once": "ken"
                       },
-                      "728": {
+                      "736": {
                         "text": "",
                         "transliteration": "p'əthdurhany",
                         "once": "pʼəθduɾaɲ"
@@ -112256,17 +112600,22 @@ expression: json
                           "after": "də.ˈɡaθ"
                         },
                         {
-                          "lexeme": 692,
+                          "lexeme": 695,
+                          "before": "ʒa.na.ˈpi",
+                          "after": "ʒa.na.ˈbi"
+                        },
+                        {
+                          "lexeme": 700,
                           "before": "ʃu.ˈpoŋ",
                           "after": "ʃu.ˈboŋ"
                         },
                         {
-                          "lexeme": 695,
+                          "lexeme": 703,
                           "before": "ʔa.ˈpov",
                           "after": "ʔa.ˈbov"
                         },
                         {
-                          "lexeme": 698,
+                          "lexeme": 706,
                           "before": "u.ˈkə",
                           "after": "u.ˈɡə"
                         }
@@ -112282,11 +112631,6 @@ expression: json
                       "date_bp": 600,
                       "trigger": "internal",
                       "affected": [
-                        {
-                          "lexeme": 16,
-                          "before": "mo.ˈŋij",
-                          "after": "mø.ˈŋij"
-                        },
                         {
                           "lexeme": 21,
                           "before": "ʃo.ŋi.ˈliɲ",
@@ -112328,12 +112672,22 @@ expression: json
                           "after": "dy.ˈd͡ʒi"
                         },
                         {
-                          "lexeme": 716,
+                          "lexeme": 692,
+                          "before": "mu.ˈxiɾ",
+                          "after": "my.ˈxiɾ"
+                        },
+                        {
+                          "lexeme": 694,
+                          "before": "o.ˈtʼi",
+                          "after": "ø.ˈtʼi"
+                        },
+                        {
+                          "lexeme": 724,
                           "before": "vo.ˈdi",
                           "after": "vø.ˈdi"
                         },
                         {
-                          "lexeme": 721,
+                          "lexeme": 729,
                           "before": "nu.bi.ˈɲeθ",
                           "after": "ny.bi.ˈɲeθ"
                         }
@@ -112390,6 +112744,11 @@ expression: json
                           "lexeme": 13,
                           "before": "ˈpa",
                           "after": "ˈɸa"
+                        },
+                        {
+                          "lexeme": 15,
+                          "before": "tu.ˈxa",
+                          "after": "θu.ˈxa"
                         },
                         {
                           "lexeme": 17,
@@ -112487,11 +112846,6 @@ expression: json
                           "after": "a.ˈpij"
                         },
                         {
-                          "lexeme": 107,
-                          "before": "ˈkə",
-                          "after": "ˈxə"
-                        },
-                        {
                           "lexeme": 109,
                           "before": "ta.ˈtʼa",
                           "after": "θa.ˈtʼa"
@@ -112550,11 +112904,6 @@ expression: json
                           "lexeme": 157,
                           "before": "kʼu.ˈbuɲ",
                           "after": "kʼu.ˈpuɲ"
-                        },
-                        {
-                          "lexeme": 167,
-                          "before": "ˈpej",
-                          "after": "ˈɸej"
                         },
                         {
                           "lexeme": 169,
@@ -112632,11 +112981,6 @@ expression: json
                           "after": "i.mi.ˈkux"
                         },
                         {
-                          "lexeme": 221,
-                          "before": "ˈpoɾ",
-                          "after": "ˈɸoɾ"
-                        },
-                        {
                           "lexeme": 222,
                           "before": "da.ˈɲaɾ",
                           "after": "ta.ˈɲaɾ"
@@ -112662,102 +113006,97 @@ expression: json
                           "after": "ˈθon"
                         },
                         {
-                          "lexeme": 692,
+                          "lexeme": 700,
                           "before": "ʃu.ˈboŋ",
                           "after": "ʃu.ˈpoŋ"
                         },
                         {
-                          "lexeme": 693,
+                          "lexeme": 701,
                           "before": "taʃ.ʒum.ˈtə",
                           "after": "θaʃ.ʒum.ˈθə"
                         },
                         {
-                          "lexeme": 694,
+                          "lexeme": 702,
                           "before": "da.bu.ˈxeʃ",
                           "after": "ta.pu.ˈxeʃ"
                         },
                         {
-                          "lexeme": 696,
+                          "lexeme": 704,
                           "before": "taɸ.ɾuθ.ˈʃoŋ",
                           "after": "θaɸ.ɾuθ.ˈʃoŋ"
                         },
                         {
-                          "lexeme": 698,
+                          "lexeme": 706,
                           "before": "u.ˈɡə",
                           "after": "u.ˈkə"
                         },
                         {
-                          "lexeme": 700,
+                          "lexeme": 708,
                           "before": "ˈtun",
                           "after": "ˈθun"
                         },
                         {
-                          "lexeme": 703,
-                          "before": "θə.ˈbo",
-                          "after": "θə.ˈpo"
+                          "lexeme": 711,
+                          "before": "ŋax.no.ˈdaɸ",
+                          "after": "ŋax.no.ˈtaɸ"
                         },
                         {
-                          "lexeme": 705,
-                          "before": "də.ˈŋuʃ",
-                          "after": "tə.ˈŋuʃ"
+                          "lexeme": 715,
+                          "before": "ˈki",
+                          "after": "ˈxi"
                         },
                         {
-                          "lexeme": 707,
-                          "before": "ʒal.ˈdu",
-                          "after": "ʒal.ˈtu"
-                        },
-                        {
-                          "lexeme": 708,
+                          "lexeme": 716,
                           "before": "tʼiɸ.ˈda",
                           "after": "tʼiɸ.ˈta"
                         },
                         {
-                          "lexeme": 714,
+                          "lexeme": 722,
                           "before": "ˈko",
                           "after": "ˈxo"
                         },
                         {
-                          "lexeme": 715,
+                          "lexeme": 723,
                           "before": "ʔix.ˈku",
                           "after": "ʔix.ˈxu"
                         },
                         {
-                          "lexeme": 716,
+                          "lexeme": 724,
                           "before": "vø.ˈdi",
                           "after": "vø.ˈti"
                         },
                         {
-                          "lexeme": 717,
+                          "lexeme": 725,
                           "before": "tan.ˈjo",
                           "after": "θan.ˈjo"
                         },
                         {
-                          "lexeme": 721,
+                          "lexeme": 729,
                           "before": "ny.bi.ˈɲeθ",
                           "after": "ny.pi.ˈɲeθ"
                         },
                         {
-                          "lexeme": 722,
+                          "lexeme": 730,
                           "before": "ke.ˈɣa",
                           "after": "xe.ˈɣa"
                         },
                         {
-                          "lexeme": 724,
+                          "lexeme": 732,
                           "before": "i.ˈduj",
                           "after": "i.ˈtuj"
                         },
                         {
-                          "lexeme": 726,
+                          "lexeme": 734,
                           "before": "ˈbuŋ",
                           "after": "ˈpuŋ"
                         },
                         {
-                          "lexeme": 727,
+                          "lexeme": 735,
                           "before": "ˈken",
                           "after": "ˈxen"
                         },
                         {
-                          "lexeme": 728,
+                          "lexeme": 736,
                           "before": "pʼəθ.du.ˈɾaɲ",
                           "after": "pʼəθ.tu.ˈɾaɲ"
                         }
@@ -112782,7 +113121,7 @@ expression: json
                       "lexemes": [
                         616,
                         608,
-                        692
+                        700
                       ]
                     }
                   ],
@@ -112794,7 +113133,7 @@ expression: json
                       "height": 11,
                       "backness": 0,
                       "changed": 3,
-                      "of": 54
+                      "of": 55
                     },
                     {
                       "law": 2,
@@ -112802,8 +113141,8 @@ expression: json
                       "to": "ø",
                       "height": 380,
                       "backness": 0,
-                      "changed": 6,
-                      "of": 55
+                      "changed": 5,
+                      "of": 53
                     }
                   ],
                   "grammar_changes": [
@@ -112859,11 +113198,123 @@ expression: json
                   ],
                   "lexical_changes": [
                     {
+                      "concept": "wing",
+                      "epoch": 1,
+                      "date_bp": 1100,
+                      "old": 83,
+                      "new": 689,
+                      "successor": {
+                        "kind": "loan",
+                        "source": "ˈmiʃ",
+                        "from": "ba",
+                        "word": 83,
+                        "model": "miʃʼ"
+                      }
+                    },
+                    {
+                      "concept": "live",
+                      "epoch": 1,
+                      "date_bp": 1100,
+                      "old": 107,
+                      "new": 690,
+                      "successor": {
+                        "kind": "loan",
+                        "source": "ˈxaθ",
+                        "from": "ba",
+                        "word": 453,
+                        "model": "xaθ"
+                      }
+                    },
+                    {
+                      "concept": "sun",
+                      "epoch": 1,
+                      "date_bp": 1100,
+                      "old": 146,
+                      "new": 691,
+                      "successor": {
+                        "kind": "loan",
+                        "source": "ŋa.ˈtʼi",
+                        "from": "ba",
+                        "word": 146,
+                        "model": "ŋatʼ"
+                      }
+                    },
+                    {
+                      "concept": "fog",
+                      "epoch": 1,
+                      "date_bp": 1100,
+                      "old": 605,
+                      "new": 692,
+                      "successor": {
+                        "kind": "loan",
+                        "source": "mu.ˈxiɾ",
+                        "from": "ba",
+                        "word": 460,
+                        "model": "mu.xiɾ"
+                      }
+                    },
+                    {
+                      "concept": "burn",
+                      "epoch": 1,
+                      "date_bp": 1100,
+                      "old": 167,
+                      "new": 693,
+                      "successor": {
+                        "kind": "loan",
+                        "source": "ˈɸej",
+                        "from": "ba",
+                        "word": 167,
+                        "model": "ɸej"
+                      }
+                    },
+                    {
+                      "concept": "village",
+                      "epoch": 1,
+                      "date_bp": 1100,
+                      "old": 210,
+                      "new": 694,
+                      "successor": {
+                        "kind": "loan",
+                        "source": "o.ˈtʼi",
+                        "from": "ba",
+                        "word": 210,
+                        "model": "otʼ"
+                      }
+                    },
+                    {
+                      "concept": "door",
+                      "epoch": 1,
+                      "date_bp": 1100,
+                      "old": 419,
+                      "new": 695,
+                      "successor": {
+                        "kind": "loan",
+                        "source": "ʒa.na.ˈpi",
+                        "from": "ba",
+                        "word": 419,
+                        "model": "ʒa.nap"
+                      }
+                    },
+                    {
+                      "concept": "grain",
+                      "epoch": 1,
+                      "date_bp": 1100,
+                      "old": 422,
+                      "new": 696,
+                      "successor": {
+                        "kind": "loan",
+                        "source": "aŋ.ˈnaɾ",
+                        "from": "ba",
+                        "word": 422,
+                        "model": "aŋ.naɾ"
+                      }
+                    },
+                    {
                       "concept": "thick",
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 29,
-                      "new": 689,
+                      "new": 697,
                       "successor": {
                         "kind": "new_word",
                         "source": "ɾi.ˈlə"
@@ -112874,7 +113325,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 614,
-                      "new": 690,
+                      "new": 698,
                       "successor": {
                         "kind": "new_word",
                         "source": "θo.ˈɾaɲ"
@@ -112885,7 +113336,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 48,
-                      "new": 691,
+                      "new": 699,
                       "successor": {
                         "kind": "new_word",
                         "source": "ŋu.ˈma"
@@ -112896,7 +113347,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 52,
-                      "new": 692,
+                      "new": 700,
                       "successor": {
                         "kind": "new_word",
                         "source": "ʃu.ˈpoŋ"
@@ -112907,7 +113358,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 55,
-                      "new": 693,
+                      "new": 701,
                       "successor": {
                         "kind": "new_word",
                         "source": "taʃ.ʒum.ˈtə"
@@ -112918,7 +113369,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 87,
-                      "new": 694,
+                      "new": 702,
                       "successor": {
                         "kind": "new_word",
                         "source": "da.bu.ˈxeʃ"
@@ -112940,7 +113391,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 115,
-                      "new": 695,
+                      "new": 703,
                       "successor": {
                         "kind": "new_word",
                         "source": "ʔa.ˈpov"
@@ -112951,7 +113402,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 129,
-                      "new": 696,
+                      "new": 704,
                       "successor": {
                         "kind": "new_word",
                         "source": "taɸ.ɾuθ.ˈʃoŋ"
@@ -112962,7 +113413,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 132,
-                      "new": 697,
+                      "new": 705,
                       "successor": {
                         "kind": "new_word",
                         "source": "an.ˈmoʃ"
@@ -112973,7 +113424,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 147,
-                      "new": 698,
+                      "new": 706,
                       "successor": {
                         "kind": "new_word",
                         "source": "u.ˈkə"
@@ -112984,7 +113435,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 607,
-                      "new": 699,
+                      "new": 707,
                       "successor": {
                         "kind": "new_word",
                         "source": "moj.ˈdam"
@@ -112995,7 +113446,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 434,
-                      "new": 700,
+                      "new": 708,
                       "successor": {
                         "kind": "new_word",
                         "source": "ˈtun"
@@ -113006,7 +113457,7 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 200,
-                      "new": 701,
+                      "new": 709,
                       "successor": {
                         "kind": "new_word",
                         "source": "on.ˈʃiɲ"
@@ -113017,72 +113468,72 @@ expression: json
                       "epoch": 1,
                       "date_bp": 1100,
                       "old": 209,
-                      "new": 702,
+                      "new": 710,
                       "successor": {
                         "kind": "new_word",
                         "source": "ʒeɾ.ɲa.ˈʒex"
                       }
                     },
                     {
-                      "concept": "village",
+                      "concept": "sheep",
                       "epoch": 1,
                       "date_bp": 1100,
-                      "old": 210,
-                      "new": 703,
+                      "old": 221,
+                      "new": 711,
                       "successor": {
                         "kind": "new_word",
-                        "source": "θə.ˈbo"
+                        "source": "ŋax.no.ˈdaɸ"
                       }
                     },
                     {
-                      "concept": "cattle",
+                      "concept": "boat",
                       "epoch": 1,
                       "date_bp": 1100,
-                      "old": 634,
-                      "new": 704,
+                      "old": 423,
+                      "new": 712,
                       "successor": {
                         "kind": "new_word",
-                        "source": "ɣi.ˈnav"
+                        "source": "ˈpiɸ"
                       }
                     },
                     {
-                      "concept": "honey",
+                      "concept": "run",
                       "epoch": 1,
                       "date_bp": 1100,
-                      "old": 229,
-                      "new": 705,
+                      "old": 244,
+                      "new": 713,
                       "successor": {
                         "kind": "new_word",
-                        "source": "də.ˈŋuʃ"
+                        "source": "ˈmo"
                       }
                     },
                     {
-                      "concept": "love",
-                      "epoch": 1,
-                      "date_bp": 1100,
-                      "old": 243,
-                      "new": 706,
-                      "successor": {
-                        "kind": "new_word",
-                        "source": "ə.ˈbej"
-                      }
-                    },
-                    {
-                      "concept": "not",
+                      "concept": "all",
                       "epoch": 2,
                       "date_bp": 600,
-                      "old": 15,
-                      "new": 707,
+                      "old": 16,
+                      "new": 714,
                       "successor": {
                         "kind": "new_word",
-                        "source": "ʒal.ˈdu"
+                        "source": "θa.luθ.ˈʔeθ"
+                      }
+                    },
+                    {
+                      "concept": "wife",
+                      "epoch": 2,
+                      "date_bp": 600,
+                      "old": 39,
+                      "new": 715,
+                      "successor": {
+                        "kind": "new_word",
+                        "source": "ˈki"
                       }
                     },
                     {
                       "concept": "snake",
                       "epoch": 2,
                       "date_bp": 600,
-                      "old": 691,
+                      "old": 699,
                       "new": 405,
                       "successor": {
                         "kind": "extension",
@@ -113094,7 +113545,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 426,
-                      "new": 708,
+                      "new": 716,
                       "successor": {
                         "kind": "new_word",
                         "source": "tʼiɸ.ˈda"
@@ -113105,7 +113556,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 623,
-                      "new": 709,
+                      "new": 717,
                       "successor": {
                         "kind": "new_word",
                         "source": "ˈŋuv"
@@ -113116,7 +113567,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 97,
-                      "new": 710,
+                      "new": 718,
                       "successor": {
                         "kind": "new_word",
                         "source": "ˈɾun"
@@ -113127,7 +113578,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 597,
-                      "new": 711,
+                      "new": 719,
                       "successor": {
                         "kind": "new_word",
                         "source": "ɸe.ˈla"
@@ -113138,7 +113589,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 112,
-                      "new": 712,
+                      "new": 720,
                       "successor": {
                         "kind": "new_word",
                         "source": "ɲa.ˈlav"
@@ -113148,8 +113599,8 @@ expression: json
                       "concept": "stab",
                       "epoch": 2,
                       "date_bp": 600,
-                      "old": 695,
-                      "new": 713,
+                      "old": 703,
+                      "new": 721,
                       "successor": {
                         "kind": "new_word",
                         "source": "ʔəɲ.ˈɾu"
@@ -113160,7 +113611,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 598,
-                      "new": 714,
+                      "new": 722,
                       "successor": {
                         "kind": "new_word",
                         "source": "ˈko"
@@ -113171,7 +113622,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 119,
-                      "new": 715,
+                      "new": 723,
                       "successor": {
                         "kind": "new_word",
                         "source": "ʔix.ˈku"
@@ -113182,7 +113633,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 625,
-                      "new": 716,
+                      "new": 724,
                       "successor": {
                         "kind": "new_word",
                         "source": "vo.ˈdi"
@@ -113193,7 +113644,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 411,
-                      "new": 717,
+                      "new": 725,
                       "successor": {
                         "kind": "new_word",
                         "source": "tan.ˈjo"
@@ -113204,7 +113655,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 603,
-                      "new": 718,
+                      "new": 726,
                       "successor": {
                         "kind": "new_word",
                         "source": "ʔa.ma.ˈɾum"
@@ -113215,7 +113666,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 162,
-                      "new": 719,
+                      "new": 727,
                       "successor": {
                         "kind": "new_word",
                         "source": "t͡ʃa.xim.ˈθe"
@@ -113225,8 +113676,8 @@ expression: json
                       "concept": "rotten",
                       "epoch": 2,
                       "date_bp": 600,
-                      "old": 699,
-                      "new": 720,
+                      "old": 707,
+                      "new": 728,
                       "successor": {
                         "kind": "new_word",
                         "source": "ja.ˈnə"
@@ -113237,7 +113688,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 435,
-                      "new": 721,
+                      "new": 729,
                       "successor": {
                         "kind": "new_word",
                         "source": "nu.pi.ˈɲeθ"
@@ -113259,7 +113710,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 439,
-                      "new": 722,
+                      "new": 730,
                       "successor": {
                         "kind": "new_word",
                         "source": "ke.ˈɣa"
@@ -113270,7 +113721,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 224,
-                      "new": 723,
+                      "new": 731,
                       "successor": {
                         "kind": "new_word",
                         "source": "t͡ʃu.nuŋ.ˈɾeθ"
@@ -113280,8 +113731,8 @@ expression: json
                       "concept": "boat",
                       "epoch": 2,
                       "date_bp": 600,
-                      "old": 423,
-                      "new": 724,
+                      "old": 712,
+                      "new": 732,
                       "successor": {
                         "kind": "new_word",
                         "source": "i.ˈduj"
@@ -113292,7 +113743,7 @@ expression: json
                       "epoch": 2,
                       "date_bp": 600,
                       "old": 441,
-                      "new": 725,
+                      "new": 733,
                       "successor": {
                         "kind": "new_word",
                         "source": "nal.ˈɲaj"
@@ -113302,8 +113753,8 @@ expression: json
                       "concept": "love",
                       "epoch": 2,
                       "date_bp": 600,
-                      "old": 706,
-                      "new": 726,
+                      "old": 243,
+                      "new": 734,
                       "successor": {
                         "kind": "new_word",
                         "source": "ˈbuŋ"
@@ -113313,8 +113764,8 @@ expression: json
                       "concept": "with",
                       "epoch": 3,
                       "date_bp": 100,
-                      "old": 701,
-                      "new": 727,
+                      "old": 709,
+                      "new": 735,
                       "successor": {
                         "kind": "new_word",
                         "source": "ˈken"
@@ -113324,8 +113775,8 @@ expression: json
                       "concept": "door",
                       "epoch": 3,
                       "date_bp": 100,
-                      "old": 419,
-                      "new": 728,
+                      "old": 695,
+                      "new": 736,
                       "successor": {
                         "kind": "new_word",
                         "source": "pʼəθ.du.ˈɾaɲ"
@@ -113502,7 +113953,8 @@ expression: json
           "a",
           "ba",
           "bb",
-          "bca"
+          "bca",
+          "bcb"
         ]
       },
       {
@@ -113510,8 +113962,7 @@ expression: json
         "origin": "proto",
         "languages": [
           "bb",
-          "bca",
-          "bcb"
+          "bca"
         ]
       },
       {
@@ -113695,8 +114146,7 @@ expression: json
         "origin": "proto",
         "languages": [
           "a",
-          "bb",
-          "bcb"
+          "bb"
         ]
       },
       {
@@ -114075,8 +114525,7 @@ expression: json
           "a",
           "ba",
           "bb",
-          "bca",
-          "bcb"
+          "bca"
         ]
       },
       {
@@ -114253,8 +114702,7 @@ expression: json
         "languages": [
           "a",
           "bb",
-          "bca",
-          "bcb"
+          "bca"
         ]
       },
       {
@@ -114690,8 +115138,7 @@ expression: json
         "languages": [
           "ba",
           "bb",
-          "bca",
-          "bcb"
+          "bca"
         ]
       },
       {
@@ -115075,8 +115522,7 @@ expression: json
         "languages": [
           "ba",
           "bb",
-          "bca",
-          "bcb"
+          "bca"
         ]
       },
       {
@@ -115131,7 +115577,8 @@ expression: json
         "origin": "proto",
         "languages": [
           "ba",
-          "bca"
+          "bca",
+          "bcb"
         ]
       },
       {
@@ -115225,8 +115672,7 @@ expression: json
           "a",
           "ba",
           "bb",
-          "bca",
-          "bcb"
+          "bca"
         ]
       },
       {
@@ -115369,8 +115815,7 @@ expression: json
         "origin": "b",
         "languages": [
           "ba",
-          "bca",
-          "bcb"
+          "bca"
         ]
       },
       {
@@ -115544,14 +115989,6 @@ expression: json
         ]
       },
       {
-        "lexeme": 605,
-        "origin": "bc",
-        "languages": [
-          "bca",
-          "bcb"
-        ]
-      },
-      {
         "lexeme": 608,
         "origin": "bc",
         "languages": [
@@ -115688,6 +116125,14 @@ expression: json
         ]
       },
       {
+        "lexeme": 634,
+        "origin": "bc",
+        "languages": [
+          "bca",
+          "bcb"
+        ]
+      },
+      {
         "lexeme": 635,
         "origin": "bc",
         "languages": [
@@ -115791,7 +116236,7 @@ expression: json
           [
             {
               "segment": "ɸ",
-              "count": 19,
+              "count": 16,
               "examples": [
                 9,
                 13,
@@ -116058,7 +116503,7 @@ expression: json
           [
             {
               "segment": "m",
-              "count": 18,
+              "count": 16,
               "examples": [
                 3,
                 4,
@@ -116162,11 +116607,11 @@ expression: json
           [
             {
               "segment": "θ",
-              "count": 33,
+              "count": 34,
               "examples": [
                 4,
                 11,
-                25
+                15
               ]
             }
           ]
@@ -116461,7 +116906,7 @@ expression: json
           [
             {
               "segment": "n",
-              "count": 27,
+              "count": 26,
               "examples": [
                 1,
                 6,
@@ -116521,11 +116966,11 @@ expression: json
           [
             {
               "segment": "ɾ",
-              "count": 24,
+              "count": 21,
               "examples": [
                 1,
                 7,
-                39
+                60
               ]
             }
           ]
@@ -116650,7 +117095,7 @@ expression: json
           [
             {
               "segment": "t͡ʃ",
-              "count": 7,
+              "count": 8,
               "examples": [
                 4,
                 57,
@@ -116723,13 +117168,6 @@ expression: json
               "count": 1,
               "examples": [
                 3
-              ]
-            },
-            {
-              "segment": null,
-              "count": 1,
-              "examples": [
-                83
               ]
             }
           ]
@@ -117089,11 +117527,11 @@ expression: json
           [
             {
               "segment": "j",
-              "count": 14,
+              "count": 12,
               "examples": [
-                16,
                 54,
-                61
+                61,
+                67
               ]
             }
           ]
@@ -117222,8 +117660,8 @@ expression: json
               "count": 19,
               "examples": [
                 248,
-                43,
-                63
+                15,
+                43
               ]
             },
             {
@@ -117457,21 +117895,21 @@ expression: json
               ]
             },
             {
+              "segment": null,
+              "count": 4,
+              "examples": [
+                15,
+                153,
+                204
+              ]
+            },
+            {
               "segment": "d͡ʒ",
               "count": 4,
               "examples": [
                 76,
                 96,
                 165
-              ]
-            },
-            {
-              "segment": null,
-              "count": 3,
-              "examples": [
-                153,
-                204,
-                245
               ]
             }
           ]
@@ -117535,7 +117973,7 @@ expression: json
           [
             {
               "segment": "x",
-              "count": 14,
+              "count": 13,
               "examples": [
                 2,
                 7,
@@ -117710,11 +118148,11 @@ expression: json
           [
             {
               "segment": "ŋ",
-              "count": 13,
+              "count": 12,
               "examples": [
                 10,
-                16,
-                21
+                21,
+                23
               ]
             }
           ]
@@ -117770,7 +118208,7 @@ expression: json
           [
             {
               "segment": "v",
-              "count": 10,
+              "count": 11,
               "examples": [
                 22,
                 46,
@@ -117864,7 +118302,7 @@ expression: json
           [
             {
               "segment": null,
-              "count": 13,
+              "count": 12,
               "examples": [
                 8,
                 57,
@@ -117995,7 +118433,7 @@ expression: json
           [
             {
               "segment": "i",
-              "count": 60,
+              "count": 57,
               "examples": [
                 1,
                 248,
@@ -118008,7 +118446,7 @@ expression: json
               "examples": [
                 3,
                 13,
-                16
+                15
               ]
             }
           ]
@@ -118136,16 +118574,16 @@ expression: json
           [
             {
               "segment": "u",
-              "count": 34,
+              "count": 35,
               "examples": [
                 12,
-                26,
-                27
+                15,
+                26
               ]
             },
             {
               "segment": null,
-              "count": 31,
+              "count": 27,
               "examples": [
                 4,
                 8,
@@ -118291,7 +118729,7 @@ expression: json
           [
             {
               "segment": "e",
-              "count": 24,
+              "count": 23,
               "examples": [
                 4,
                 5,
@@ -118309,7 +118747,7 @@ expression: json
             },
             {
               "segment": "ə",
-              "count": 4,
+              "count": 3,
               "examples": [
                 8,
                 81,
@@ -118455,16 +118893,16 @@ expression: json
           [
             {
               "segment": "o",
-              "count": 44,
+              "count": 42,
               "examples": [
                 1,
                 9,
-                16
+                17
               ]
             },
             {
               "segment": null,
-              "count": 28,
+              "count": 27,
               "examples": [
                 27,
                 31,
@@ -118663,7 +119101,7 @@ expression: json
       },
       {
         "language": "bcb",
-        "kept": 133,
+        "kept": 128,
         "of": 207
       }
     ],
@@ -118689,7 +119127,7 @@ expression: json
       {
         "a": "a",
         "b": "bcb",
-        "shared": 94,
+        "shared": 91,
         "of": 207
       },
       {
@@ -118707,7 +119145,7 @@ expression: json
       {
         "a": "ba",
         "b": "bcb",
-        "shared": 111,
+        "shared": 109,
         "of": 207
       },
       {
@@ -118719,13 +119157,13 @@ expression: json
       {
         "a": "bb",
         "b": "bcb",
-        "shared": 126,
+        "shared": 122,
         "of": 207
       },
       {
         "a": "bca",
         "b": "bcb",
-        "shared": 146,
+        "shared": 141,
         "of": 207
       }
     ]

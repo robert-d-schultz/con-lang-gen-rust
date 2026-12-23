@@ -593,7 +593,6 @@ fn analysis_agrees_with_the_lexicons() {
 /// for an unrelated word, and leaves each new word's history in the log.
 #[test]
 fn lexical_change_keeps_every_concept_expressed() {
-    use conlang_engine::history::Successor;
     use conlang_engine::lexicon::Origin;
     for (seed, record) in records().iter().enumerate() {
         let concepts = |n: &LanguageNode| -> BTreeSet<String> {
@@ -610,12 +609,12 @@ fn lexical_change_keeps_every_concept_expressed() {
             assert_eq!(concepts(node), proto, "seed {seed} {}", node.id);
             let history = node.history.as_ref().expect("history");
             for c in &history.lexical_changes {
-                if matches!(c.successor, Successor::NewWord { .. }) {
+                if c.successor.source().is_some() {
                     assert!(new_ids.insert(c.new), "seed {seed}: id {:?} reused", c.new);
                 }
             }
             for l in &node.language.lexicon.lexemes {
-                if l.origin == Origin::NewWord {
+                if matches!(l.origin, Origin::NewWord | Origin::Loan { .. }) {
                     assert!(
                         history.lexical_changes.iter().any(|c| c.new == l.id),
                         "seed {seed} {}: {:?} has no change",
@@ -819,4 +818,66 @@ fn places_are_marked() {
         }
     }
     assert!(by_case > 0 && by_adposition > 0);
+}
+
+/// Every loan comes from the people the world says the borrowers met, at the
+/// start of the branch; its model is the lender's word of the time, and its
+/// adapted form is a word the borrowers could say.
+#[test]
+fn loans_come_from_the_neighbours_met() {
+    use conlang_engine::history::Successor;
+    use conlang_engine::lexicon::Origin;
+    let mut loans = 0;
+    for (seed, record) in records().iter().enumerate() {
+        let all = nodes(&record.root);
+        for parent in &all {
+            for node in &parent.children {
+                let at = format!("seed {seed} {}", node.id);
+                let history = node.history.as_ref().expect("history");
+                let met = record.world.lender(&node.id).map(|(id, _)| id);
+                for c in &history.lexical_changes {
+                    let Successor::Loan {
+                        source, from, word, ..
+                    } = &c.successor
+                    else {
+                        continue;
+                    };
+                    loans += 1;
+                    assert_eq!(Some(from.as_str()), met, "{at}");
+                    assert_eq!((c.epoch, c.date_bp), (1, parent.date_bp), "{at}");
+                    let lender = all.iter().find(|n| n.id == *from).expect("a lender");
+                    assert!(
+                        lender.language.lexicon.get(*word).is_some(),
+                        "{at}: {word:?}"
+                    );
+                    let ph = &parent.language.phonology;
+                    assert!(ph.phonotactics.word_ok(source), "{at}: {source}");
+                    let own = |s| ph.inventory.contains(s);
+                    assert!(source.segments().into_iter().all(own), "{at}: {source}");
+                }
+                for l in &node.language.lexicon.lexemes {
+                    if let Origin::Loan { from } = &l.origin {
+                        assert_eq!(Some(from.as_str()), met, "{at}");
+                    }
+                }
+            }
+        }
+    }
+    assert!(loans > 1000, "{loans} loans in {SEEDS} families");
+}
+
+/// Every land the family lived in has a name, and no two share one.
+#[test]
+fn settled_lands_have_names_of_their_own() {
+    for (seed, record) in records().iter().enumerate() {
+        let world = &record.world;
+        let mut names = BTreeSet::new();
+        for (i, r) in world.regions.iter().enumerate() {
+            let settled = world.peoples.iter().any(|p| p.home.0 == i);
+            assert_eq!(settled, r.name.is_some(), "seed {seed}: region {i}");
+            if let Some(n) = &r.name {
+                assert!(names.insert(n), "seed {seed}: {n} twice");
+            }
+        }
+    }
 }

@@ -109,9 +109,25 @@ pub struct Replacement {
     /// For a word extended from a related concept, that concept's gloss;
     /// `None` for a new word.
     pub extended_from: Option<String>,
+    /// For a loanword, the lender's name.
+    pub borrowed_from: Option<String>,
     /// The start of the epoch it happened in, in years before the present.
     pub date_bp: u32,
     pub epoch_end_bp: u32,
+}
+
+/// A word borrowed on a branch.
+#[derive(Debug, Serialize)]
+pub struct Loan {
+    pub gloss: String,
+    /// The lender's word at the time, phonemic.
+    pub model: String,
+    /// As the borrowers first said it.
+    pub adapted: String,
+    /// As the daughter has it; `None` if it was lost again.
+    pub now: Option<String>,
+    /// The parent's word that it replaced.
+    pub replaced: String,
 }
 
 /// What became of a parent's vocabulary on a branch.
@@ -121,6 +137,9 @@ pub struct VocabularyView {
     pub changes: usize,
     pub new_words: usize,
     pub extensions: usize,
+    pub loans: Vec<Loan>,
+    /// The lender's name and node id, if there are loans.
+    pub lender: Option<(String, String)>,
     /// The parent's words that the daughter no longer has.
     pub lost: usize,
     /// Swadesh concepts the daughter expresses with the parent's word, out
@@ -275,7 +294,7 @@ pub fn build(
             gloss = history
                 .lexical_changes
                 .iter()
-                .filter(|c| c.new == id && matches!(c.successor, Successor::NewWord { .. }))
+                .filter(|c| c.new == id && c.successor.source().is_some())
                 .filter_map(|c| record.concepts.get(&c.concept).map(|i| i.gloss.clone()))
                 .collect::<Vec<_>>()
                 .join("; ");
@@ -520,6 +539,7 @@ pub fn vocabulary(
     parent: &Language,
     daughter: &Language,
     history: &History,
+    name_of: &dyn Fn(&str) -> String,
 ) -> VocabularyView {
     let changes = &history.lexical_changes;
     let mut core = Vec::new();
@@ -556,7 +576,11 @@ pub fn vocabulary(
                             .get(from)
                             .map_or_else(|| from.0.clone(), |i| i.gloss.clone()),
                     ),
-                    Successor::NewWord { .. } => None,
+                    Successor::NewWord { .. } | Successor::Loan { .. } => None,
+                },
+                borrowed_from: match &last.successor {
+                    Successor::Loan { from, .. } => Some(name_of(from)),
+                    _ => None,
                 },
                 date_bp: last.date_bp,
                 epoch_end_bp: last
@@ -566,7 +590,37 @@ pub fn vocabulary(
             });
         }
     }
+    let mut lender = None;
+    let loans = changes
+        .iter()
+        .filter_map(|c| {
+            let Successor::Loan {
+                source,
+                from,
+                model,
+                ..
+            } = &c.successor
+            else {
+                return None;
+            };
+            lender = Some((name_of(from), from.clone()));
+            let form = |l: &Language, id| l.lexicon.get(id).map(|l| l.form.to_string());
+            Some(Loan {
+                gloss: record
+                    .concepts
+                    .get(&c.concept)
+                    .map(|i| i.gloss.clone())
+                    .unwrap_or_default(),
+                model: model.to_string(),
+                adapted: source.to_string(),
+                now: form(daughter, c.new),
+                replaced: form(parent, c.old).unwrap_or_default(),
+            })
+        })
+        .collect();
     VocabularyView {
+        loans,
+        lender,
         changes: changes.len(),
         new_words: changes
             .iter()
@@ -586,4 +640,13 @@ pub fn vocabulary(
         core_of,
         core,
     }
+}
+
+/// How many words were borrowed on a branch.
+#[must_use]
+pub fn loan_count(history: &History) -> usize {
+    let changes = history.lexical_changes.iter();
+    changes
+        .filter(|c| matches!(c.successor, Successor::Loan { .. }))
+        .count()
 }

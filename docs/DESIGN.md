@@ -354,6 +354,37 @@ flowchart LR
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
 
+### M7 as built
+
+The family now lives somewhere. A small world gives its languages speakers, lands and neighbours, and neighbours lend words. This is a first, simple version; what was left out is listed at the end.
+
+**The world is laid over the tree.** This departs from "events drive splits" above. `engine/src/tree.rs` still draws the shape and dates of the tree, whose numbers are tuned, and `engine/src/world/` then gives each split a reason and a place. The order is that way round so that the tree's distributions stay as they were. With contact switched off, the ten golden seeds gave the same languages and histories as under M6.
+
+**The map** (`data/world.toml` has all the numbers). 12 to 18 regions on a grid of 5 by 4 cells, grown cell by cell from the side the sea is on, so the land is in one piece. Each has a terrain, and borders are easy or hard to cross. A region is named by a word of the first people of the family to live there.
+
+**Peoples.** Each language has one, with a home, a livelihood that suits the land, and a society whose size depends on the era. When a language splits, one daughter's people stays and the others move to free land, near and suitable land being likelier. Peoples of one time never share a region. The motive of a split (crowding, drought, war, pasture, trade) is told in the pamphlet and has no other effect.
+
+**Contact and loans.** When a branch begins, its people may borrow from one people in reach whose own branch began earlier.
+
+- Because the lender's branch is always the older, there is an order in which every lender's language is known first. `generate.rs` grows the languages in that order.
+- The chance that a word is borrowed depends on its semantic field, in the order of the World Loanword Database (Haspelmath and Tadmor 2009). It is higher for what the lender's people knows best, and 2.5 times as high where the lender was dominant.
+- A word is taken in the lender's form at the end of whichever of its epochs is nearest the contact. Its sounds are replaced by the likest the borrower has, and its syllables, stress and tone are made to fit. It then goes through all the branch's laws, but has missed the borrower's earlier ones.
+- A loan is a new lexeme, so it is not counted as a cognate of its model or of an inherited word from the same root. The log keeps the lender, its word, the model and the adapted form, and replaying a branch reproduces its loans.
+
+**Culture elsewhere.** Scripts are borrowed from peoples in reach more often than from others. The parallel text is likelier to be one that suits the first people's livelihood and land.
+
+**The pamphlet** has a section *The speakers and their world*, with an account of each split and contact, a map (TikZ, integer coordinates) and a table of peoples. A language that borrowed has a table of its loans, from the lender's form to the present one. Lexicons name the lender of a borrowed word.
+
+**The record** is at schema version 8: `world`, the `loan` successor and the `loan` origin. The viewer's family page has the map, the peoples and the events.
+
+**Not yet done:**
+
+- Contact happens only as a branch begins, so long branches and the first daughters of the proto-language, which have no neighbours yet, borrow nothing. Later loans would have to enter among the sound laws, which the analysis of allophones does not allow for.
+- Isolation does not change the rate of change, dominance does not simplify grammar, and no feature but words spreads between neighbours.
+- New land and livelihoods bring no new words and lose none: every language still has a word for every concept.
+- There are no peoples outside the family, so no loans or scripts from them.
+- Words the lender itself lost later on its branch are never borrowed, since their forms are not kept.
+
 ### M6 as built
 
 Languages now come to be written, and every script has a font.
@@ -389,7 +420,7 @@ Languages now come to be written, and every script has a font.
 **Not yet done:**
 
 - Ligatures, kerning and digraphs. All scripts run from left to right.
-- Scripts from outside the family, which wait for the contact of M7.
+- Scripts from outside the family.
 - Abjads are not tied to templatic morphology, which is not generated.
 - A figure of single signs changing step by step. The record has every step, but the pamphlet compares only first and last shapes.
 
@@ -420,7 +451,7 @@ After M4 a language had word order, but nothing to say with it. M5 gives every l
 - Linkers never change, and nothing is grammaticalized into one after the proto-language.
 - There are no numerals, demonstratives, imperatives, passives or clause chains in the examples.
 - Exceptions of a lever under emphasis, in prohibitions, with new or old adpositions and with long relative clauses are stated but have no example.
-- All three texts are fixed plots. They do not draw on the culture of the speakers, which waits for M7.
+- All three texts are fixed plots. Since M7 the culture of the first people weighs which one is told.
 
 ### M4 as built
 
@@ -499,7 +530,7 @@ The engine now evolves the proto-language into one daughter (node id `a`) by sou
 
 The engine now grows a whole family tree, replaces words as well as sounds, and compares the attested languages. Where the code departs from the plan above, or settles something it left open:
 
-- **The tree is drawn, not motivated.** Until the world seed (M7) supplies splits, `engine/src/tree.rs` draws the tree from `data/family.toml`. The proto-language is 3,000–4,500 years old. The family ends with four to seven living languages (a triangular draw peaking at five), no deeper than two or three splits below the proto-language (three or four generations). Languages split into two daughters, sometimes three; when every leaf is as deep as allowed, an existing split gains a daughter instead. Each ancestor splits at an even share of the time left along its lineage, moved by up to 15%, and no branch is shorter than 500 years. Zero to two extinct languages are then added as side branches off ancestors, each ending at the date of the texts it is known from, no later than 500 BP. Node ids are paths of letters (`a`, `ab`), and each node records its date (`date_bp`).
+- **The tree is drawn, not motivated.** `engine/src/tree.rs` draws the tree from `data/family.toml`. The proto-language is 3,000–4,500 years old. The family ends with four to seven living languages (a triangular draw peaking at five), no deeper than two or three splits below the proto-language (three or four generations). Languages split into two daughters, sometimes three; when every leaf is as deep as allowed, an existing split gains a daughter instead. Each ancestor splits at an even share of the time left along its lineage, moved by up to 15%, and no branch is shorter than 500 years. Zero to two extinct languages are then added as side branches off ancestors, each ending at the date of the texts it is known from, no later than 500 BP. Node ids are paths of letters (`a`, `ab`), and each node records its date (`date_bp`).
 - **Every edge runs the M2 engine.** `history::evolve` takes the branch's dates and runs its epochs from the parent's date to the daughter's, so an internal node is a dated ancestor (a reconstructed intermediate proto-language) and its daughters evolve from it. A law applies at most once along a lineage, so each stage of a language's history has changes of its own; sister branches may share a law, as parallel developments do. A check run while building M3 confirmed that with M2's dates and no lexical change, the new code reproduces every M2 golden daughter exactly.
 - **Names are distinct.** Every language is still named by its own word for 'person', but parents are named before daughters, and a name must differ from every name already taken by at least three letters. Otherwise the next concept in `[naming]` is tried ('man', 'we', 'earth' and so on). Cognate self-names like *Piémpun* and *Piémpyn* are too alike to read.
 - **Lexical replacement.** Each epoch, each concept's word is replaced with a chance set by the concept's stability class (`data/lexical_change.toml`) and the epoch's length, since a branch's last epoch may be cut short. The rates average a 19% loss per millennium over the Swadesh list, as in glottochronology, from 4% for the most stable class to 40% for the least. A successor is either a new word of unknown origin or, when a colexification partner has a word of its own, that word extended to the concept too (as a word for 'tree' comes to mean 'wood'). The words of the sample paradigms and the colour terms (which follow the Berlin–Kay stage) are never replaced. A lexeme that loses its last concept is lost. Derivation and borrowing wait for later milestones.

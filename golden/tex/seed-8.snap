@@ -164,6 +164,72 @@ language & status & date (BP) & descends from \\
 \caption{The languages of the Kunim family, parents before daughters. Dates are those of a language's split into daughters, of the texts it is known from, or the present.}\label{tab:languages}
 \end{table}
 
+\section{The speakers and their world}\label{sec:world}
+The speakers of Proto-Kunim were farmers living in tribes. Their homeland was Tji, a coast. Regions are called here by a word from the language of the first people of the family to live in them. Figure~\ref{fig:map} is a sketch of the area, and Table~\ref{tab:peoples} lists the peoples.
+
+As the land grew crowded, about 3600 BP ({}Bronze Age), part of the Proto-Kunim people left: the later speakers of Su for Nakrork ({}steppe) and those of Süpi for Mikriti ({}coast). Those who stayed became the speakers of Proto-Hlomlu.
+
+After years of drought, about 1800 BP ({}Iron Age), part of the Proto-Hlomlu people left: the later speakers of Čǖnem for Nūj ({}forest). Those who stayed became the speakers of Syǖnim.
+The speakers of Čǖnem had the Su people for neighbours, from whom they borrowed six words.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.1mm, y=0.1mm]
+\draw[gray!60] (0,0) rectangle ( 1240, 992 );
+\node[gray, font=\itshape, fill=white, rotate=0] at ( 620, 992 ) {sea};
+\draw[gray!60] ( 100, 900 ) -- ( 342, 886 );
+\draw[gray!60] ( 362, 582 ) -- ( 342, 886 );
+\draw[gray!60] ( 362, 582 ) -- ( 642, 582 );
+\draw[gray!60, dotted] ( 342, 886 ) -- ( 611, 860 );
+\draw[gray!60, dotted] ( 620, 384 ) -- ( 642, 582 );
+\draw[gray!60] ( 642, 582 ) -- ( 611, 860 );
+\draw[gray!60, dotted] ( 642, 582 ) -- ( 855, 603 );
+\draw[gray!60, dotted] ( 611, 860 ) -- ( 849, 881 );
+\draw[gray!60, dotted] ( 855, 603 ) -- ( 849, 881 );
+\draw[gray!60, dotted] ( 855, 603 ) -- ( 1127, 653 );
+\draw[gray!60, dotted] ( 849, 881 ) -- ( 1129, 854 );
+\draw[gray!60] ( 1093, 95 ) -- ( 1116, 353 );
+\draw[gray!60] ( 1116, 353 ) -- ( 1127, 653 );
+\draw[gray!60, dotted] ( 1127, 653 ) -- ( 1129, 854 );
+\node (r0) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt, draw, rounded corners=2pt] at ( 100, 900 ) {\textbf{Syǖnim}\\\textit{Tji}\\\textcolor{gray}{coast}};
+\node (r1) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 362, 582 ) {\textbf{Čǖnem}\\\textit{Nūj}\\\textcolor{gray}{forest}};
+\node (r2) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 342, 886 ) {\textbf{Süpi}\\\textit{Mikriti}\\\textcolor{gray}{coast}};
+\node (r3) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 620, 384 ) {\textcolor{gray}{river valley}};
+\node (r4) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 642, 582 ) {\textbf{Su}\\\textit{Nakrork}\\\textcolor{gray}{steppe}};
+\node (r5) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 611, 860 ) {\textcolor{gray}{coast}};
+\node (r6) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 855, 603 ) {\textcolor{gray}{river valley}};
+\node (r7) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 849, 881 ) {\textcolor{gray}{island}};
+\node (r8) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 1093, 95 ) {\textcolor{gray}{steppe}};
+\node (r9) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 1116, 353 ) {\textcolor{gray}{river valley}};
+\node (r10) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 1127, 653 ) {\textcolor{gray}{forest}};
+\node (r11) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 1129, 854 ) {\textcolor{gray}{coast}};
+\draw[thick] (r0) to[bend left=20] (r2);
+\draw[thick] (r2) to[bend left=20] (r1);
+\draw[->, >=stealth, thick] (r1) to[bend left=20] (r4);
+\draw[->, >=stealth, thick] (r0) to[bend left=20] (r2);
+\draw[thick] (r0) to[bend left=20] (r2);
+\draw[->, >=stealth, thick] (r2) to[bend left=20] (r1);
+\end{tikzpicture}
+\caption{The lands of the Kunim languages, with the languages known from each in bold. The homeland is framed. Lines join regions that touch, dotted where the way is hard, and arrows show migrations. The map is a sketch and has no scale.}\label{fig:map}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+speakers of & region & land & livelihood & society \\
+Proto-Kunim & \textit{Tji} & coast & farmers & tribes \\
+Proto-Hlomlu & \textit{Tji} & coast & farmers & bands \\
+Čǖnem & \textit{Nūj} & forest & farmers & bands \\
+Syǖnim & \textit{Tji} & coast & herders & bands \\
+Su & \textit{Nakrork} & steppe & farmers & tribes \\
+Süpi & \textit{Mikriti} & coast & herders & tribes \\
+\end{tblr}
+\end{adjustbox}
+\caption{The peoples of the family, in the lands where each language arose or came to be spoken}\label{tab:peoples}
+\end{table}
+
 \section{Writing}\label{sec:writing}
 All of the known languages are written, in scripts of four independent origins. Proto-Kunim itself was never written, and everything said of it in this book is reconstruction.
 
@@ -1268,13 +1334,13 @@ Table~\ref{tab:aa-chron} lists them in the order in which they applied; dates ar
 \endhead
 \bottomrule
 \endlastfoot
-1 & Assibilation of alveolar stops before i & 1800–1300 & 15 \\
+1 & Assibilation of alveolar stops before i & 1800–1300 & 14 \\
 2 & Prothesis before s-clusters & 1300–800 & 5 \\
 3 & Intervocalic voicing of stops & 800–300 & 23 \\
 4 & Loss of h & 800–300 & 16 \\
 5 & Intervocalic voicing of fricatives & 800–300 & 22 \\
-6 & Apocope & 300–0 & 53 \\
-7 & Reduction of unstressed final vowels & 300–0 & 57 \\
+6 & Apocope & 300–0 & 56 \\
+7 & Reduction of unstressed final vowels & 300–0 & 58 \\
 8 & Rhotacism & 300–0 & 5 \\
 \end{longtable}
 
@@ -1292,7 +1358,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 \begin{enumerate}
 \item \textit{Assibilation of alveolar stops before i} ({}palatalization, 1800–1300 BP).\\*
 \ipa{[place=alveolar manner=stop -spread -constricted] > [+delrel] / \_ [+syllabic +high +front]}\\*
-Fifteen words, for example \rec{\ipa{ˈkmaː.ti}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkmaː.t͡si}} `dog'; \rec{\ipa{ˈkox.til}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkox.t͡sil}} `tree'; \rec{\ipa{ti.ˈu.psa}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{t͡si.ˈu.psa}} `meat'.
+Fourteen words, for example \rec{\ipa{ˈkmaː.ti}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkmaː.t͡si}} `dog'; \rec{\ipa{ˈkox.til}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkox.t͡sil}} `tree'; \rec{\ipa{ˈir.ty.li}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈir.t͡sy.li}} `tooth'.
 \ipa{[t͡s]} was at first an allophone of \ipa{/t/}; law 6 ({}apocope) made it unpredictable, and it is a phoneme of Čǖnem.
 \item \textit{Prothesis before s-clusters} ({}insertion, 1300–800 BP).\\*
 \ipa{Ø > i / \# \_ [+strident +continuant] C}\\*
@@ -1310,11 +1376,11 @@ Sixteen words, for example \rec{\ipa{ˈhun.xu}}\,>\textsubscript{4}\hspace{0.2em
 \ipa{[+syllabic -long -stress] > Ø / V C \_ \#}\\*
 \ipa{[+syllabic -long -stress] > Ø / V [+sonorant -syllabic] [-sonorant +consonantal] \_ \#}\\*
 \ipa{[+syllabic -long -stress] > Ø / V [-sonorant +continuant +consonantal] [-sonorant -continuant -delrel +consonantal] \_ \#}\\*
-53 words, for example \rec{\ipa{ˈkaː.ɣi}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈkaːɣ} `he, she, it'; \rec{\ipa{ˈpiː.vu}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈpiːv} `not'; \rec{\ipa{ˈoː.lo}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈoːl} `big'.
+56 words, for example \rec{\ipa{ˈkaː.ɣi}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈkaːɣ} `he, she, it'; \rec{\ipa{ˈpiː.vu}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈpiːv} `not'; \rec{\ipa{ˈoː.lo}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈoːl} `big'.
 \item \textit{Reduction of unstressed final vowels} ({}vowel change, 300–0 BP).\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ \#}\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ C \#}\\*
-57 words, for example \rec{\ipa{ˈta.u}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈta.ə} `I'; \rec{\ipa{ˈmup.mri}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈmup.mrə} `you (sg.)'; \rec{\ipa{no.ˈɣo.ksa}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{no.ˈɣo.ksə} `what'.
+58 words, for example \rec{\ipa{ˈta.u}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈta.ə} `I'; \rec{\ipa{ˈmup.mri}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈmup.mrə} `you (sg.)'; \rec{\ipa{no.ˈɣo.ksa}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{no.ˈɣo.ksə} `what'.
 \item \textit{Rhotacism} ({}lenition, 300–0 BP).\\*
 \ipa{z > r / V \_ V}\\*
 Five words, for example \rec{\ipa{ˈpuː.zəx}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈpuː.rəx} `ear'; \rec{\ipa{ˈpiː.zəv}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈpiː.rəv} `fear'; \rec{\ipa{tju.ˈza}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{tju.ˈra} `sleep'.
@@ -1787,12 +1853,12 @@ Compare \gl{FUT.3SG.DECL} \rec{\ipa{i.ˈsma.i}}, later \rec{\ipa{i.ˈsma.ip}}; \
 \end{itemize}
 \subsection{Vocabulary}\label{sec:a-vocabulary}
 In the 1800 years since Proto-Kunim, 89 of its concepts came to be expressed by other words:
-85 times by a new word of unknown origin, and 4 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+85 times by a new word of unknown origin and 4 times by extending the word for a related concept.
 67 words of Proto-Kunim went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Proto-Hlomlu still expresses 159 with the word Proto-Kunim used for them; Table~\ref{tab:a-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Kunim to Proto-Hlomlu}\label{tab:a-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Kunim} & \textit{Proto-Hlomlu} & \textit{source} & \textit{period (BP)} \\
@@ -2301,7 +2367,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:a-lexicon}
-The core vocabulary of Proto-Hlomlu, 250 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
+The core vocabulary of Proto-Hlomlu, 250 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or, if it entered the language after Proto-Kunim, marked \emph{new} or with the language it was borrowed from. Where the Proto-Kunim word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -2967,13 +3033,13 @@ Compare `person' \gl{SG.INS} \rec{\ipa{ˈt͡ʃyː.ni.məl tun.slə}}, later \rec
 
 \end{itemize}
 \subsection{Vocabulary}\label{sec:aa-vocabulary}
-Between Proto-Hlomlu and Čǖnem, the word for a concept was replaced 74 times:
-69 times by a new word of unknown origin, and 5 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
-64 words of Proto-Hlomlu went out of use altogether.
-Of the 207 concepts of the core vocabulary (the Swadesh list), Čǖnem still expresses 155 with the word Proto-Hlomlu used for them; Table~\ref{tab:aa-vocab} lists the others.
+Between Proto-Hlomlu and Čǖnem, the word for a concept was replaced 80 times:
+69 times by a new word of unknown origin, 5 times by extending the word for a related concept and 6 times by a word borrowed from Su.
+70 words of Proto-Hlomlu went out of use altogether.
+Of the 207 concepts of the core vocabulary (the Swadesh list), Čǖnem still expresses 153 with the word Proto-Hlomlu used for them; Table~\ref{tab:aa-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Hlomlu to Čǖnem}\label{tab:aa-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Hlomlu} & \textit{Čǖnem} & \textit{source} & \textit{period (BP)} \\
@@ -2996,7 +3062,9 @@ Of the 207 concepts of the core vocabulary (the Swadesh list), Čǖnem still e
 `husband' & \rec{\ipa{vu.\allowbreak{}ˈi}} & \ipa{ˈpaj} & new & 1800–1300 \\
 `animal' & \rec{\ipa{ˈku.\allowbreak{}tu}} & \ipa{ˈkot.\allowbreak{}kə} & new & 1300–800 \\
 `forest' & \rec{\ipa{xlom.\allowbreak{}to.\allowbreak{}ˈkri}} & \ipa{ˈnuːj} & new & 800–300 \\
+`meat' & \rec{\ipa{ti.\allowbreak{}ˈu.\allowbreak{}psa}} & \ipa{ˈsujs} & Su & 1800–1300 \\
 `egg' & \rec{\ipa{us.\allowbreak{}ˈsmi.\allowbreak{}mal}} & \ipa{ˈksa} & new & 800–300 \\
+`tail' & \rec{\ipa{ˈlva.\allowbreak{}mral}} & \ipa{ˈlja.\allowbreak{}mrəl} & Su & 1800–1300 \\
 `feather' & \rec{\ipa{li.\allowbreak{}ˈja}} & \ipa{ˈsol.\allowbreak{}rəv} & new & 800–300 \\
 `mouth' & \rec{\ipa{ˈrvi}} & \ipa{nu.\allowbreak{}ˈro} & new & 1300–800 \\
 `fingernail' & \rec{\ipa{i.\allowbreak{}kmaj.\allowbreak{}ʃi.\allowbreak{}ˈrox}} & \ipa{lu.\allowbreak{}ˈɣufp} & new & 1300–800 \\
@@ -3037,6 +3105,30 @@ Of the 207 concepts of the core vocabulary (the Swadesh list), Čǖnem still e
 `left (side)' & \rec{\ipa{ra.\allowbreak{}ˈlo}} & \ipa{ri.\allowbreak{}ˈmro} & new & 800–300 \\
 `at' & \rec{\ipa{ˈsmo}} & \ipa{par.\allowbreak{}lal.\allowbreak{}ˈʃa} & new & 300–0 \\
 `and' & \rec{\ipa{ˈim}} & \ipa{pju.\allowbreak{}ˈju} & new & 300–0 \\
+\end{longtable}
+\par}
+
+Table~\ref{tab:aa-loans} lists the words taken from Su about 1800 BP, when the two peoples came to be neighbours (Section~\ref{sec:world}). Each was fitted to the sounds of Proto-Hlomlu, and has gone through the sound laws of Čǖnem since, but not through those that Proto-Hlomlu had already undergone.
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{0.17\linewidth}L{0.19\linewidth}L{0.19\linewidth}L{0.19\linewidth}L{0.17\linewidth}@{}}
+\caption{Words borrowed from Su into Čǖnem}\label{tab:aa-loans}\\
+\toprule
+\textit{gloss} & \textit{in Su then} & \textit{as borrowed} & \textit{Čǖnem} & \textit{replaced} \\
+\midrule
+\endfirsthead
+\toprule
+\textit{gloss} & \textit{in Su then} & \textit{as borrowed} & \textit{Čǖnem} & \textit{replaced} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+`meat' & \rec{\ipa{suj.\allowbreak{}su}} & \rec{\ipa{ˈsuj.\allowbreak{}su}} & \ipa{ˈsujs} & \rec{\ipa{ti.\allowbreak{}ˈu.\allowbreak{}psa}} \\
+`tail' & \rec{\ipa{lwa.\allowbreak{}mral}} & \rec{\ipa{ˈlja.\allowbreak{}mral}} & \ipa{ˈlja.\allowbreak{}mrəl} & \rec{\ipa{ˈlva.\allowbreak{}mral}} \\
+`village' & \rec{\ipa{tu.\allowbreak{}ɡu.\allowbreak{}smu.\allowbreak{}mo}} & \rec{\ipa{ˈtu.\allowbreak{}ku.\allowbreak{}smu.\allowbreak{}mo}} & \ipa{ˈtuː.\allowbreak{}ɡu.\allowbreak{}sməm} & \rec{\ipa{ˈlu}} \\
+`horse' & \rec{\ipa{a}} & \rec{\ipa{ˈa}} & \ipa{ˈa} & \rec{\ipa{ˈxri}} \\
+`grain' & \rec{\ipa{xla.\allowbreak{}tror.\allowbreak{}xi}} & \rec{\ipa{ˈxla.\allowbreak{}tror.\allowbreak{}xi}} & \ipa{ˈxla.\allowbreak{}trorx} & \rec{\ipa{ˈtom}} \\
+`pot' & \rec{\ipa{nud.\allowbreak{}sut}} & \rec{\ipa{ˈnut.\allowbreak{}sut}} & \ipa{ˈnut.\allowbreak{}sət} & \rec{\ipa{i.\allowbreak{}ˈta}} \\
 \end{longtable}
 \par}
 
@@ -3154,7 +3246,7 @@ gloss & phonemic & phonetic \\
 The maximal syllable is \ipa{(C)(C)V(C)(C)}, which makes Čǖnem's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{ps}, \ipa{pʃ}, \ipa{pj}, \ipa{px}, \ipa{mr}, \ipa{mj}, \ipa{tr}, \ipa{tj}, \ipa{sm}, \ipa{sl}, \ipa{sj}, \ipa{nv}, \ipa{nr}, \ipa{rv}, \ipa{lv}, \ipa{lj}, \ipa{km}, \ipa{ks}, \ipa{kr}, \ipa{xr}, \ipa{xl}.
-The permitted codas are \ipa{p}, \ipa{b}, \ipa{m}, \ipa{ms}, \ipa{mx}, \ipa{fp}, \ipa{ft}, \ipa{v}, \ipa{t}, \ipa{d}, \ipa{t͡s}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{np}, \ipa{nk}, \ipa{nx}, \ipa{r}, \ipa{rp}, \ipa{rk}, \ipa{rx}, \ipa{l}, \ipa{lx}, \ipa{t͡ʃ}, \ipa{ʒ}, \ipa{j}, \ipa{jt͡ʃ}, \ipa{k}, \ipa{ɡ}, \ipa{x}, \ipa{ɣ}.
+The permitted codas are \ipa{p}, \ipa{b}, \ipa{m}, \ipa{ms}, \ipa{mx}, \ipa{fp}, \ipa{ft}, \ipa{v}, \ipa{t}, \ipa{d}, \ipa{t͡s}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{np}, \ipa{nk}, \ipa{nx}, \ipa{r}, \ipa{rp}, \ipa{rk}, \ipa{rx}, \ipa{l}, \ipa{lx}, \ipa{t͡ʃ}, \ipa{ʒ}, \ipa{j}, \ipa{js}, \ipa{jt͡ʃ}, \ipa{k}, \ipa{ɡ}, \ipa{x}, \ipa{ɣ}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
 \section{Morphology}\label{sec:aa-morphology}
@@ -3404,9 +3496,9 @@ The possessor is marked by the genitive case.
 The negator, \ipa{/ˈpiːv/}, stands after the verb.
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
-\glb {unhel} {oso} {pīv} {hrielh} //
-\glc {\ipa{unx}-\ipa{əl}} {\ipa{os}-\ipa{o}} {\ipa{piːv}} {\ipa{xri}-\ipa{əl}-\ipa{x}} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\glb {unhel} {oso} {pīv} {aelh} //
+\glc {\ipa{unx}-\ipa{əl}} {\ipa{os}-\ipa{o}} {\ipa{piːv}} {\ipa{a}-\ipa{əl}-\ipa{x}} //
 \gld {woman-\gl{SG}} {take-\gl{PST}} {\gl{NEG}} {horse-\gl{SG}-\gl{ACC}} //
 \glft `The woman did not take the horse.'//
 \endgl
@@ -3513,7 +3605,7 @@ Conjunctions such as `because' and `if' begin their clauses. A reason follows th
 
 
 \section{Lexicon}\label{sec:aa-lexicon}
-The core vocabulary of Čǖnem, 246 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or marked \emph{new} if it entered the language after Proto-Hlomlu. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
+The core vocabulary of Čǖnem, 246 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or, if it entered the language after Proto-Hlomlu, marked \emph{new} or with the language it was borrowed from. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -3695,13 +3787,13 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `worm' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{javnu} & \ipa{/jav.\allowbreak{}ˈnu/}\newline\ipa{[d͡ʒav.\allowbreak{}ˈnu]} & \rec{\ipa{jav.\allowbreak{}ˈnu}} \\
 `egg' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ksa} & \ipa{/ˈksa/} & \emph{new} \\
 `horn' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{sopne} & \ipa{/ˈsop.\allowbreak{}nə/} & \rec{\ipa{ˈsop.\allowbreak{}nu}} \\
-`tail' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lvamrel} & \ipa{/ˈlva.\allowbreak{}mrəl/} & \rec{\ipa{ˈlva.\allowbreak{}mral}} \\
+`tail' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ljamrel} & \ipa{/ˈlja.\allowbreak{}mrəl/} & from Su \\
 `feather' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{solrev} & \ipa{/ˈsol.\allowbreak{}rəv/} & \emph{new} \\
 `claw' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{raft} & \ipa{/ˈraft/} & \rec{\ipa{ˈrav.\allowbreak{}tu}} \\
 `wing' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{unlu} & \ipa{/un.\allowbreak{}ˈlu/} & \emph{new} \\
 `cattle' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{poro} & \ipa{/po.\allowbreak{}ˈro/} & \rec{\ipa{po.\allowbreak{}ˈro}} \\
 `sheep' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pīrer} & \ipa{/ˈpiː.\allowbreak{}rər/} & \rec{\ipa{ˈpi.\allowbreak{}rar}} \\
-`horse' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{hri} & \ipa{/ˈxri/} & \rec{\ipa{ˈxri}} \\
+`horse' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{a} & \ipa{/ˈa/} & from Su \\
 `wolf' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pin} & \ipa{/ˈpin/} & \rec{\ipa{ˈpin}} \\
 `bear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tujūz} & \ipa{/tu.\allowbreak{}ˈjuːz/} & \rec{\ipa{tu.\allowbreak{}ˈju.\allowbreak{}so}} \\
 `deer' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rubo} & \ipa{/ru.\allowbreak{}ˈbo/} & \rec{\ipa{ru.\allowbreak{}ˈpo}} \\
@@ -3744,7 +3836,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `spear' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{uzva} & \ipa{/uz.\allowbreak{}ˈva/} & \rec{\ipa{u.\allowbreak{}ˈsva}} \\
 `bow' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{hitno} & \ipa{/xit.\allowbreak{}ˈno/} & \rec{\ipa{xit.\allowbreak{}ˈno}} \\
 `axe' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{appōb} & \ipa{/ap.\allowbreak{}ˈpoːb/} & \rec{\ipa{ap.\allowbreak{}ˈpo.\allowbreak{}pu}} \\
-`pot' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ida} & \ipa{/i.\allowbreak{}ˈda/} & \rec{\ipa{i.\allowbreak{}ˈta}} \\
+`pot' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nutset} & \ipa{/ˈnut.\allowbreak{}sət/} & from Su \\
 `cloth' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tada} & \ipa{/ta.\allowbreak{}ˈda/} & \rec{\ipa{ta.\allowbreak{}ˈta}} \\
 \end{longtable}
 \par}
@@ -3759,7 +3851,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `skin' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rōg} & \ipa{/ˈroːɡ/} & \rec{\ipa{ˈro.\allowbreak{}ko}} \\
-`meat' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ziupse} & \ipa{/t͡si.\allowbreak{}ˈu.\allowbreak{}psə/} & \rec{\ipa{ti.\allowbreak{}ˈu.\allowbreak{}psa}} \\
+`meat' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{sujs} & \ipa{/ˈsujs/} & from Su \\
 `blood' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nrigu} & \ipa{/nri.\allowbreak{}ˈɡu/} & \rec{\ipa{nri.\allowbreak{}ˈku}} \\
 `bone' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{ran} & \ipa{/ˈran/} & \rec{\ipa{ˈran}} \\
 `fat (n.)' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{nurp} & \ipa{/ˈnurp/} & \rec{\ipa{ˈnur.\allowbreak{}pu}} \\
@@ -4082,7 +4174,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `house' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lüzil} & \ipa{/ly.\allowbreak{}ˈt͡sil/} & \rec{\ipa{lu.\allowbreak{}ˈtil}} \\
-`village' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lu} & \ipa{/ˈlu/} & \rec{\ipa{ˈlu}} \\
+`village' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tūgusmem} & \ipa{/ˈtuː.\allowbreak{}ɡu.\allowbreak{}sməm/} & from Su \\
 `door' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{rarh} & \ipa{/ˈrarx/} & \rec{\ipa{ˈrarx}} \\
 \end{longtable}
 \par}
@@ -4112,7 +4204,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`grain' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{tom} & \ipa{/ˈtom/} & \rec{\ipa{ˈtom}} \\
+`grain' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{hlatrorh} & \ipa{/ˈxla.\allowbreak{}trorx/} & from Su \\
 `bread' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{pum} & \ipa{/ˈpum/} & \emph{new} \\
 `milk' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{isminūd} & \ipa{/i.\allowbreak{}smi.\allowbreak{}ˈnuːd/} & \rec{\ipa{smi.\allowbreak{}ˈnu.\allowbreak{}ta}} \\
 `honey' & \adjustbox{max width=\linewidth}{{\nativeaa }} & \textit{lirpübih} & \ipa{/lir.\allowbreak{}py.\allowbreak{}ˈbix/} & \rec{\ipa{lir.\allowbreak{}pu.\allowbreak{}ˈpix}} \\
@@ -4145,7 +4237,7 @@ Table~\ref{tab:aa-letters} shows the letters.
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
 {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{p}\\\ipa{/p/, /b/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{m}\\\ipa{/m/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{v}\\\ipa{/v/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{t}\\\ipa{/t/, /t͡s/, /d/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{s}\\\ipa{/s/, /z/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{n}\\\ipa{/n/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{r}\\\ipa{/r/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{l}\\\ipa{/l/}}\\
-{{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{sy}\\\ipa{/ʃ/, /ʒ/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{j}\\\ipa{/j/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{k}\\\ipa{/k/, /t͡ʃ/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{h}\\\ipa{/x/, /ɣ/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{h}\\–} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{ʾ}\\\strut}\\
+{{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{sy}\\\ipa{/ʃ/, /ʒ/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{j}\\\ipa{/j/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{k}\\\ipa{/k/, /t͡ʃ/, /ɡ/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{h}\\\ipa{/x/, /ɣ/}} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{h}\\–} & {{\Large\nativeaa }\rule[-1.3ex]{0pt}{4ex}\\\textit{ʾ}\\\strut}\\
 \end{tblr}
 \end{adjustbox}
 
@@ -4153,8 +4245,8 @@ Table~\ref{tab:aa-letters} shows the letters.
 \end{table}
 
 \subsection{Spelling}
-Spelling follows the pronunciation of about 800 BP. Sound laws have since changed 138 of the 246 words of the lexicon, which are still written as they were said then.
-Spelling keeps some words apart that now sound the same: \ipa{/ˈu/} is written {\nativeaa } for `foot; leg' and {\nativeaa } for `think'.
+Spelling follows the pronunciation of about 800 BP. Sound laws have since changed 140 of the 246 words of the lexicon, which are still written as they were said then.
+Spelling keeps some words apart that now sound the same: \ipa{/ˈa/} is written {\nativeaa } for `short' and {\nativeaa } for `horse'.
 Table~\ref{tab:aa-spellings} gives words whose spelling is furthest from their pronunciation.
 
 \begin{table}[htbp]
@@ -4167,9 +4259,9 @@ gloss & written & transliteration & 800 BP & now \\
 `cold' & {\nativeaa } & \textit{hp} & \rec{\ipa{hapo}} & \ipa{/ˈaːb/} \\
 `name' & {\nativeaa } & \textit{tmjsllh} & \rec{\ipa{timajsollih}} & \ipa{/ˈt͡siː.maj.sol.lə/} \\
 `smoke' & {\nativeaa } & \textit{ʾsvt} & \rec{\ipa{isvito}} & \ipa{/iz.ˈviːd/} \\
+`village' & {\nativeaa } & \textit{tksmm} & \rec{\ipa{tukusmumo}} & \ipa{/ˈtuː.ɡu.sməm/} \\
 `he, she, it' & {\nativeaa } & \textit{kh} & \rec{\ipa{kaxi}} & \ipa{/ˈkaːɣ/} \\
 `long' & {\nativeaa } & \textit{ʾps} & \rec{\ipa{apus}} & \ipa{/ˈaː.bəs/} \\
-`person' & {\nativeaa } & \textit{knm} & \rec{\ipa{kunim}} & \ipa{/ˈt͡ʃyː.nəm/} \\
 \end{tblr}
 \end{adjustbox}
 \caption{Historical spellings in Čǖnem: the sounds each word was spelled by, and those it has}\label{tab:aa-spellings}
@@ -4231,12 +4323,12 @@ Compare `see' \gl{PRS.3SG.DECL.OPT} \rec{\ipa{ˈpa}}, later \rec{\ipa{ˈpa tiː.
 \end{itemize}
 \subsection{Vocabulary}\label{sec:ab-vocabulary}
 Between Proto-Hlomlu and Syǖnim, the word for a concept was replaced 81 times:
-79 times by a new word of unknown origin, and 2 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+79 times by a new word of unknown origin and twice by extending the word for a related concept.
 70 words of Proto-Hlomlu went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Syǖnim still expresses 154 with the word Proto-Hlomlu used for them; Table~\ref{tab:ab-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Hlomlu to Syǖnim}\label{tab:ab-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Hlomlu} & \textit{Syǖnim} & \textit{source} & \textit{period (BP)} \\
@@ -4761,7 +4853,7 @@ Conjunctions such as `because' and `if' begin their clauses. A reason follows th
 
 
 \section{Lexicon}\label{sec:ab-lexicon}
-The core vocabulary of Syǖnim, 249 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or marked \emph{new} if it entered the language after Proto-Hlomlu. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
+The core vocabulary of Syǖnim, 249 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or, if it entered the language after Proto-Hlomlu, marked \emph{new} or with the language it was borrowed from. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -5513,12 +5605,12 @@ Compare `see' \gl{IPFV.PRS.3SG.DECL.NEG} \rec{\ipa{ˈpa}}, later \rec{\ipa{pi.ˈ
 \end{itemize}
 \subsection{Vocabulary}\label{sec:b-vocabulary}
 Between Proto-Kunim and Su, the word for a concept was replaced 190 times:
-182 times by a new word of unknown origin, and 8 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+182 times by a new word of unknown origin and 8 times by extending the word for a related concept.
 125 words of Proto-Kunim went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Su still expresses 112 with the word Proto-Kunim used for them; Table~\ref{tab:b-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Kunim to Su}\label{tab:b-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Kunim} & \textit{Su} & \textit{source} & \textit{period (BP)} \\
@@ -6091,7 +6183,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:b-lexicon}
-The core vocabulary of Su, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
+The core vocabulary of Su, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or, if it entered the language after Proto-Kunim, marked \emph{new} or with the language it was borrowed from. Where the Proto-Kunim word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -6820,12 +6912,12 @@ Compare `person' \gl{DU.NOM} \rec{\ipa{ˈky.ni.mal}}, later \rec{\ipa{ˈky.nim p
 \end{itemize}
 \subsection{Vocabulary}\label{sec:c-vocabulary}
 In the 3600 years since Proto-Kunim, 179 of its concepts came to be expressed by other words:
-171 times by a new word of unknown origin, and 8 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+171 times by a new word of unknown origin and 8 times by extending the word for a related concept.
 114 words of Proto-Kunim went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Süpi still expresses 117 with the word Proto-Kunim used for them; Table~\ref{tab:c-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Kunim to Süpi}\label{tab:c-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Kunim} & \textit{Süpi} & \textit{source} & \textit{period (BP)} \\
@@ -7454,7 +7546,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:c-lexicon}
-The core vocabulary of Süpi, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
+The core vocabulary of Süpi, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or, if it entered the language after Proto-Kunim, marked \emph{new} or with the language it was borrowed from. Where the Proto-Kunim word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -8153,9 +8245,9 @@ How much of the core vocabulary (the Swadesh list) two languages express with co
 \begin{tblr}{colspec={l*{4}{c}|c}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 & Čǖnem & Syǖnim & Su & Süpi & Proto-Kunim \\
 Čǖnem &  &  &  &  & 57 \\
-Syǖnim & 59 &  &  &  & 58 \\
+Syǖnim & 58 &  &  &  & 58 \\
 Su & 34 & 33 &  &  & 54 \\
-Süpi & 39 & 40 & 35 &  & 57 \\
+Süpi & 38 & 40 & 35 &  & 57 \\
 \end{tblr}
 \end{adjustbox}
 \caption{Shared core vocabulary, in percent: below the diagonal, between two languages; in the last column, with Proto-Kunim}\label{tab:comp-shared}
@@ -8200,7 +8292,7 @@ Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅}
 \end{landscape}
 
 \section{Cognate sets}\label{sec:comp-cognates}
-The 166 words of Proto-Kunim that live on in at least two of the languages are listed in Table~\ref{tab:comp-cognates}; where a language replaced the word, its cell is blank.
+The 165 words of Proto-Kunim that live on in at least two of the languages are listed in Table~\ref{tab:comp-cognates}; where a language replaced the word, its cell is blank.
 A word keeps its place in the table even where its meaning has shifted; the gloss is that of Proto-Kunim.
 
 \begin{landscape}
@@ -8272,7 +8364,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈran}} & `bone' & \ipa{ˈran} & \ipa{} & \ipa{ˈra} & \ipa{ˈran} \\
 \rec{\ipa{us.\allowbreak{}ˈsmi.\allowbreak{}mal}} & `egg' & \ipa{} & \ipa{us.\allowbreak{}ˈsmiː.\allowbreak{}mal} & \ipa{} & \ipa{ys.\allowbreak{}ˈsmi.\allowbreak{}mal} \\
 \rec{\ipa{ˈso.\allowbreak{}po.\allowbreak{}nu}} & `horn' & \ipa{ˈsop.\allowbreak{}nə} & \ipa{} & \ipa{} & \ipa{ˈso.\allowbreak{}py.\allowbreak{}ny} \\
-\rec{\ipa{ˈlwa.\allowbreak{}mral}} & `tail' & \ipa{ˈlva.\allowbreak{}mrəl} & \ipa{ˈlva.\allowbreak{}mral} & \ipa{ˈlwa.\allowbreak{}mrəl} & \ipa{ˈlwa.\allowbreak{}mral} \\
+\rec{\ipa{ˈlwa.\allowbreak{}mral}} & `tail' & \ipa{} & \ipa{ˈlva.\allowbreak{}mral} & \ipa{ˈlwa.\allowbreak{}mrəl} & \ipa{ˈlwa.\allowbreak{}mral} \\
 \rec{\ipa{ˈmu.\allowbreak{}slu}} & `hair' & \ipa{ˈmu.\allowbreak{}slə} & \ipa{ˈmu.\allowbreak{}slu} & \ipa{} & \ipa{ˈmy.\allowbreak{}sly} \\
 \rec{\ipa{ˈso}} & `head' & \ipa{ˈso} & \ipa{ˈho} & \ipa{ˈso} & \ipa{ˈso} \\
 \rec{\ipa{ˈpu.\allowbreak{}sux}} & `ear' & \ipa{ˈpuː.\allowbreak{}rəx} & \ipa{ˈpuː.\allowbreak{}sux} & \ipa{ˈpu.\allowbreak{}səx} & \ipa{ˈpy.\allowbreak{}ryx} \\
@@ -8371,7 +8463,6 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{jir.\allowbreak{}ˈsa}} & `spirit, god' & \ipa{jir.\allowbreak{}ˈsa} & \ipa{ʒir.\allowbreak{}ˈsa} & \ipa{} & \ipa{} \\
 \rec{\ipa{si.\allowbreak{}ˈli}} & `son' & \ipa{ʃi.\allowbreak{}ˈli} & \ipa{ʃi.\allowbreak{}ˈli} & \ipa{} & \ipa{ʃi.\allowbreak{}ˈli} \\
 \rec{\ipa{ˈmi}} & `brother' & \ipa{ˈmi} & \ipa{ˈmi} & \ipa{ˈmi} & \ipa{ˈmi} \\
-\rec{\ipa{ˈxri}} & `horse' & \ipa{ˈxri} & \ipa{ˈxri} & \ipa{} & \ipa{} \\
 \rec{\ipa{ˈpin}} & `wolf' & \ipa{ˈpin} & \ipa{ˈpin} & \ipa{} & \ipa{} \\
 \rec{\ipa{ru.\allowbreak{}ˈpo}} & `deer' & \ipa{ru.\allowbreak{}ˈbo} & \ipa{ru.\allowbreak{}ˈpo} & \ipa{} & \ipa{ry.\allowbreak{}ˈpo} \\
 \rec{\ipa{smi.\allowbreak{}ˈnu.\allowbreak{}ta}} & `milk' & \ipa{i.\allowbreak{}smi.\allowbreak{}ˈnuːd} & \ipa{i.\allowbreak{}smi.\allowbreak{}ˈnuːt} & \ipa{smi.\allowbreak{}ˈnu.\allowbreak{}də} & \ipa{i.\allowbreak{}smi.\allowbreak{}ˈny.\allowbreak{}ta} \\
@@ -8387,7 +8478,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \par}
 \end{landscape}
 
-33 words entered an ancestor of a branch and survive in two or more of its daughters. Shared innovations of this kind are the evidence for a branch; Table~\ref{tab:comp-branch-a} gives them.
+29 words entered an ancestor of a branch and survive in two or more of its daughters. Shared innovations of this kind are the evidence for a branch; Table~\ref{tab:comp-branch-a} gives them.
 
 {\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}L{0.16\linewidth}L{0.14\linewidth}*{2}{L{0.270\linewidth}}@{}}
@@ -8409,14 +8500,12 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈvoj}} & `ash' & \ipa{ˈvoj} & \ipa{ˈvoj} \\
 \rec{\ipa{ˈla.\allowbreak{}sa}} & `arm' & \ipa{ˈlaːz} & \ipa{ˈlaːs} \\
 \rec{\ipa{ˈʃi.\allowbreak{}lol}} & `chief, ruler' & \ipa{ˈʃiː.\allowbreak{}ləl} & \ipa{ˈʃiː.\allowbreak{}lol} \\
-\rec{\ipa{i.\allowbreak{}ˈta}} & `pot' & \ipa{i.\allowbreak{}ˈda} & \ipa{i.\allowbreak{}ˈta} \\
 \rec{\ipa{ˈam.\allowbreak{}ni}} & `some' & \ipa{ˈam.\allowbreak{}nə} & \ipa{ˈam.\allowbreak{}ni} \\
 \rec{\ipa{ˈtrum}} & `belly' & \ipa{ˈtrum} & \ipa{ˈtrum} \\
 \rec{\ipa{ˈxu.\allowbreak{}ku}} & `neck' & \ipa{ˈxuːɡ} & \ipa{ˈxuːk} \\
 \rec{\ipa{va.\allowbreak{}ˈlju}} & `pull' & \ipa{va.\allowbreak{}ˈlju} & \ipa{va.\allowbreak{}ˈlju} \\
 \rec{\ipa{ˈslop.\allowbreak{}mi}} & `swell' & \ipa{i.\allowbreak{}ˈslop.\allowbreak{}mə} & \ipa{i.\allowbreak{}ˈslop.\allowbreak{}mi} \\
 \rec{\ipa{ˈrav.\allowbreak{}tu}} & `claw' & \ipa{ˈraft} & \ipa{ˈravt} \\
-\rec{\ipa{ˈtom}} & `grain' & \ipa{ˈtom} & \ipa{ˈtum} \\
 \rec{\ipa{lam.\allowbreak{}ˈtal}} & `wife' & \ipa{lam.\allowbreak{}ˈtal} & \ipa{lam.\allowbreak{}ˈtal} \\
 \rec{\ipa{ˈros.\allowbreak{}ra}} & `mother' & \ipa{ˈros.\allowbreak{}rə} & \ipa{ˈros.\allowbreak{}ra} \\
 \rec{\ipa{ˈkih.\allowbreak{}mjon}} & `rope' & \ipa{ˈt͡ʃi.\allowbreak{}mjən} & \ipa{ˈʃih.\allowbreak{}mjun} \\
@@ -8427,13 +8516,11 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈnu}} & `that' & \ipa{ˈnu} & \ipa{ˈnu} \\
 \rec{\ipa{on.\allowbreak{}ˈja}} & `child' & \ipa{on.\allowbreak{}ˈja} & \ipa{un.\allowbreak{}ˈja} \\
 \rec{\ipa{ˈro.\allowbreak{}ko}} & `skin' & \ipa{ˈroːɡ} & \ipa{ˈroːk} \\
-\rec{\ipa{ti.\allowbreak{}ˈu.\allowbreak{}psa}} & `meat' & \ipa{t͡si.\allowbreak{}ˈu.\allowbreak{}psə} & \ipa{ˈtu.\allowbreak{}psa} \\
 \rec{\ipa{ˈso.\allowbreak{}ri}} & `back' & \ipa{ˈsøːr} & \ipa{ˈhøːr} \\
 \rec{\ipa{ˈtjun}} & `die' & \ipa{ˈtjun} & \ipa{ˈtjun} \\
 \rec{\ipa{ˈri.\allowbreak{}pur}} & `say' & \ipa{ˈriː.\allowbreak{}bər} & \ipa{ˈriː.\allowbreak{}pur} \\
 \rec{\ipa{ˈi}} & `lake' & \ipa{ˈi} & \ipa{ˈi} \\
 \rec{\ipa{ta.\allowbreak{}ˈmar.\allowbreak{}ni}} & `straight' & \ipa{ta.\allowbreak{}ˈmar.\allowbreak{}nə} & \ipa{ta.\allowbreak{}ˈmar.\allowbreak{}ni} \\
-\rec{\ipa{ˈlu}} & `village' & \ipa{ˈlu} & \ipa{ˈlu} \\
 \rec{\ipa{u.\allowbreak{}ˈsva}} & `spear' & \ipa{uz.\allowbreak{}ˈva} & \ipa{u.\allowbreak{}ˈsva} \\
 \end{longtable}
 \par}
@@ -8805,7 +8892,7 @@ The sun and the moon were sisters. The moon had a white dog. The dog bit the sun
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{fcb0f96fa01beab9}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{d96adfc97f5cfd44}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

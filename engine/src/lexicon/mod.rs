@@ -33,6 +33,11 @@ pub enum Origin {
     /// A word of unknown origin that replaced an older one on the branch
     /// from the parent; the branch's lexical changes say when.
     NewWord,
+    /// A word borrowed from another language on the branch from the parent.
+    Loan {
+        /// The lender's node id.
+        from: String,
+    },
 }
 
 /// One word of the lexicon.

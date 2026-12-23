@@ -1,0 +1,59 @@
+((= The speakers and their world: where they lived, why they parted, whom
+   they met. `v.world` is the view of the record's world. =))
+((* from "macros.tex" import names *))
+((* set o = v.world *))
+((* set home = o.peoples[0] *))
+((* macro land(terrain) *))((* if terrain == "island" *))an ((* elif terrain != "mountains" *))a ((* endif *))((( terrain )))((* endmacro *))
+\section{The speakers and their world}\label{sec:world}
+The speakers of ((( proto ))) were ((( home.livelihood ))) living in ((( home.society ))). Their homeland was ((( home.region ))), ((( land(home.terrain) ))). Regions are called here by a word from the language of the first people of the family to live in them. Figure~\ref{fig:map} is a sketch of the area, and Table~\ref{tab:peoples} lists the peoples.
+
+((* for p in o.partings *))
+((* if p.motive == "crowding" *))((* set why = "As the land grew crowded" *))
+((* elif p.motive == "drought" *))((* set why = "After years of drought" *))
+((* elif p.motive == "war" *))((* set why = "In a time of war" *))
+((* elif p.motive == "pasture" *))((* set why = "In search of pasture" *))
+((* else *))((* set why = "Following trade" *))((* endif *))
+((( why ))), about ((( p.date_bp ))) BP ({}((( p.era )))), part of the ((( p.name ))) people left((* if p.leavers *)): the later speakers of ((* for l in p.leavers *))((( l.name ))) for ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endif *)). Those who stayed became the speakers of ((( p.stayed ))).
+((* for c in p.contacts *))
+((* if c.dominant *))
+The speakers of ((( c.borrower ))) came under the sway of the ((( c.lender ))) people,((* else *))
+The speakers of ((( c.borrower ))) had the ((( c.lender ))) people for neighbours,((* endif *)) ((* if c.words == 0 *))but no word borrowed from them is known((* elif c.words == 1 *))from whom they borrowed one word((* else *))from whom they borrowed ((( c.words|words ))) words((* endif *)).
+((* endfor *))
+
+((* endfor *))
+((* if not o.contacts *))
+No contact between the peoples has left its mark on their languages.
+((* endif *))
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.1mm, y=0.1mm]
+\draw[gray!60] (0,0) rectangle ( ((( o.width ))), ((( o.height ))) );
+\node[gray, font=\itshape, fill=white, rotate=((( o.sea.rotate )))] at ( ((( o.sea.at.x ))), ((( o.sea.at.y ))) ) {sea};
+((* for b in o.borders *))
+\draw[gray!60((* if b.hard *)), dotted((* endif *))] ( ((( b.from.x ))), ((( b.from.y ))) ) -- ( ((( b.to.x ))), ((( b.to.y ))) );
+((* endfor *))
+((* for r in o.regions *))
+\node (r((( loop.index0 )))) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt((* if r.homeland *)), draw, rounded corners=2pt((* endif *))] at ( ((( r.at.x ))), ((( r.at.y ))) ) {((* for l in r.languages *))\textbf{((( l[0] )))((* if l[1] *))\,†((* endif *))}\\((* endfor *))((* if r.name *))\textit{((( r.name )))}\\((* endif *))\textcolor{gray}{((( r.terrain )))}};
+((* endfor *))
+((* for way in o.routes *))
+((* for hop in way *))
+\draw[((* if loop.last *))->, >=stealth, ((* endif *))thick] (r((( hop[0] )))) to[bend left=20] (r((( hop[1] ))));
+((* endfor *))
+((* endfor *))
+\end{tikzpicture}
+\caption{The lands of the ((( v.family ))) languages, with the languages known from each in bold. The homeland is framed. Lines join regions that touch, dotted where the way is hard, and arrows show migrations. The map is a sketch and has no scale.}\label{fig:map}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+speakers of & region & land & livelihood & society \\
+((* for p in o.peoples *))
+((( p.name ))) & \textit{((( p.region )))} & ((( p.terrain ))) & ((( p.livelihood ))) & ((( p.society ))) \\
+((* endfor *))
+\end{tblr}
+\end{adjustbox}
+\caption{The peoples of the family, in the lands where each language arose or came to be spoken}\label{tab:peoples}
+\end{table}

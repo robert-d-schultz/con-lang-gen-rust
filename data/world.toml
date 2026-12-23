@@ -1,0 +1,174 @@
+# The world the family lives in: a small map, a people for every language,
+# and who meets whom. DESIGN.md "World seed": it exists to motivate splits
+# and contact, not for its own sake. The rates and weights are tuned by eye,
+# not measured, except where a source is named.
+
+[map]
+# The map is a grid of cells, some of which are regions; the sea lies along
+# one side. A region sits in the middle of its cell, moved by up to `jitter`
+# units each way. A cell is 200 units wide and high.
+columns = 5
+rows = 4
+jitter = 30
+# How many regions there are. There must be more than there are ever peoples
+# at one time, so that each has a land of its own.
+regions_min = 12
+regions_max = 18
+# The chance that a border is hard to cross though neither side is a
+# mountain or an island.
+hard_border = 0.15
+# What it costs to cross a border.
+easy_cost = 1
+hard_cost = 3
+
+# The kinds of land. `sea` and `inland` weigh how often a region on the sea
+# or away from it is one. `rugged` land is hard to get into. `livelihoods`
+# weighs how people live there: foragers, herders, farmers, traders.
+# `names` are the concepts whose word may name a region, in order.
+[terrains.coast]
+sea = 4
+inland = 0
+rugged = false
+livelihoods = { forager = 2, herder = 1, farmer = 3, trader = 4 }
+names = ["sea", "sand", "salt", "fish"]
+[terrains.island]
+sea = 1
+inland = 0
+rugged = true
+livelihoods = { forager = 4, herder = 1, farmer = 3, trader = 3 }
+names = ["bird", "stone", "sea", "wind"]
+[terrains.steppe]
+sea = 0
+inland = 3
+rugged = false
+livelihoods = { forager = 1, herder = 7, farmer = 2, trader = 1 }
+names = ["grass", "wind", "sky", "horse"]
+[terrains.forest]
+sea = 0
+inland = 4
+rugged = false
+livelihoods = { forager = 5, herder = 1, farmer = 4, trader = 1 }
+names = ["forest", "tree", "deer", "wood"]
+[terrains.mountain]
+sea = 0
+inland = 2
+rugged = true
+livelihoods = { forager = 2, herder = 6, farmer = 2, trader = 1 }
+names = ["mountain", "snow", "stone", "cloud"]
+[terrains.river_valley]
+sea = 0
+inland = 3
+rugged = false
+livelihoods = { forager = 1, herder = 1, farmer = 8, trader = 3 }
+names = ["river", "water", "earth", "grain"]
+
+# How large societies are, by the date a people settles its land. An era
+# runs from `from_bp` to the start of the next.
+[[eras]]
+name = "Bronze Age"
+from_bp = 10000
+sizes = { band = 2, tribe = 5, chiefdom = 3, state = 0 }
+[[eras]]
+name = "Iron Age"
+from_bp = 3000
+sizes = { band = 1, tribe = 4, chiefdom = 4, state = 2 }
+[[eras]]
+name = "Middle Ages"
+from_bp = 1500
+sizes = { band = 1, tribe = 2, chiefdom = 4, state = 4 }
+[[eras]]
+name = "modern period"
+from_bp = 500
+sizes = { band = 1, tribe = 2, chiefdom = 2, state = 6 }
+
+[peoples]
+# The chance that people who stay where they are keep their livelihood.
+keep_livelihood = 0.75
+# How much likelier those who leave are to go on living as they did, as a
+# factor on the weight of that livelihood in the new land.
+familiar = 3
+# Foragers form no larger societies than this.
+largest_foragers = "tribe"
+
+# Why part of a people leaves when a language splits. `livelihoods` limits a
+# motive to peoples who live that way; an empty list is anyone.
+[[motives]]
+motive = "crowding"
+weight = 3
+livelihoods = []
+[[motives]]
+motive = "drought"
+weight = 2
+livelihoods = []
+[[motives]]
+motive = "war"
+weight = 3
+livelihoods = []
+[[motives]]
+motive = "pasture"
+weight = 5
+livelihoods = ["herder"]
+[[motives]]
+motive = "trade"
+weight = 5
+livelihoods = ["trader"]
+
+[contact]
+# Peoples meet when a language's branch begins: those who left find new
+# neighbours, and those who stayed turn to the ones they have. `reach` is how
+# much border can lie between two homes; where one side trades, it is larger.
+reach = 3
+trader_reach = 4
+# The chance that a people with neighbours borrows from one of them.
+chance = 0.8
+# The chance that a neighbour with a larger society is dominant.
+dominance = 0.5
+# How much more is borrowed from a dominant people, in percent.
+dominant_percent = 250
+
+# The chance that a word is borrowed from a neighbour, by semantic field.
+# Fields not listed are never borrowed from. The order of the fields follows
+# the World Loanword Database (Haspelmath and Tadmor 2009): much for society,
+# the house, tools and food; little for body parts, kin and perception.
+[loans]
+society = 0.16
+artefacts = 0.14
+dwelling = 0.14
+food = 0.13
+animals = 0.09
+plants = 0.09
+fire = 0.05
+time = 0.07
+quantity = 0.05
+"speech and play" = 0.07
+"perception and thought" = 0.04
+"earth and water" = 0.05
+"sky and weather" = 0.05
+actions = 0.05
+motion = 0.04
+qualities = 0.05
+dimensions = 0.04
+people = 0.04
+kinship = 0.04
+"life and death" = 0.03
+"eating and the body" = 0.03
+space = 0.03
+body = 0.03
+numerals = 0.02
+
+# What a people knows best, by its livelihood or its land. Its words for
+# these are borrowed `factor` times as often.
+[specialties]
+factor = 4
+[specialties.livelihoods]
+forager = ["hunt", "bow", "honey", "deer", "bear", "bark", "root"]
+herder = ["cattle", "sheep", "horse", "milk", "meat", "grass"]
+farmer = ["grain", "bread", "seed", "pot", "house", "door", "village"]
+trader = ["cloth", "boat", "salt", "road", "count", "friend"]
+[specialties.terrains]
+coast = ["sea", "fish", "salt", "boat", "sand"]
+island = ["sea", "fish", "boat", "swim", "bird"]
+steppe = ["horse", "grass", "wind"]
+forest = ["forest", "tree", "wood", "axe", "deer"]
+mountain = ["mountain", "snow", "ice", "stone"]
+river_valley = ["river", "fish", "boat", "earth"]

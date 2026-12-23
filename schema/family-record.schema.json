@@ -47,6 +47,10 @@
     "text_title": {
       "description": "The title of the parallel text that every language tells.",
       "type": "string"
+    },
+    "world": {
+      "description": "The land the family lives in, its peoples, and what happened to them.",
+      "$ref": "#/$defs/World"
     }
   },
   "required": [
@@ -55,6 +59,7 @@
     "seed",
     "data_fingerprint",
     "family_name",
+    "world",
     "root",
     "text_title",
     "analysis",
@@ -173,6 +178,28 @@
         "vos",
         "ovs",
         "osv"
+      ]
+    },
+    "Border": {
+      "description": "Two regions that touch.",
+      "type": "object",
+      "properties": {
+        "between": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RegionId"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "hard": {
+          "description": "Whether it is hard to cross.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "between",
+        "hard"
       ]
     },
     "Category": {
@@ -594,6 +621,89 @@
       "required": [
         "proto",
         "reflexes"
+      ]
+    },
+    "Era": {
+      "description": "A named stretch of time.",
+      "type": "object",
+      "properties": {
+        "from_bp": {
+          "description": "When it began; it lasted until the next.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "from_bp"
+      ]
+    },
+    "Event": {
+      "description": "Something that happened in the world.",
+      "oneOf": [
+        {
+          "description": "A people parted, and its language with it.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "split"
+            },
+            "language": {
+              "description": "The language that split, by node id.",
+              "type": "string"
+            },
+            "migrations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Migration"
+              }
+            },
+            "motive": {
+              "$ref": "#/$defs/Motive"
+            },
+            "stayed": {
+              "description": "The daughter whose people stayed.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "language",
+            "motive",
+            "stayed",
+            "migrations"
+          ]
+        },
+        {
+          "description": "One people began to borrow words from another.",
+          "type": "object",
+          "properties": {
+            "borrower": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "contact"
+            },
+            "lender": {
+              "type": "string"
+            },
+            "relation": {
+              "$ref": "#/$defs/Relation"
+            }
+          },
+          "required": [
+            "kind",
+            "borrower",
+            "lender",
+            "relation"
+          ]
+        }
       ]
     },
     "Exponent": {
@@ -1739,6 +1849,16 @@
         "colour_stage"
       ]
     },
+    "Livelihood": {
+      "description": "How a people lives.",
+      "type": "string",
+      "enum": [
+        "forager",
+        "herder",
+        "farmer",
+        "trader"
+      ]
+    },
     "LostSound": {
       "description": "A new sound that became a phoneme and then disappeared.",
       "type": "object",
@@ -1766,6 +1886,27 @@
       "enum": [
         "above",
         "below"
+      ]
+    },
+    "Migration": {
+      "description": "A people's move to a new land.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "description": "The node id of the language those who left came to speak.",
+          "type": "string"
+        },
+        "path": {
+          "description": "The regions of the way, from the old home to the new.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RegionId"
+          }
+        }
+      },
+      "required": [
+        "language",
+        "path"
       ]
     },
     "Morph": {
@@ -1825,6 +1966,17 @@
         "suffixing",
         "categories",
         "exponents"
+      ]
+    },
+    "Motive": {
+      "description": "Why part of a people left.",
+      "type": "string",
+      "enum": [
+        "crowding",
+        "drought",
+        "war",
+        "pasture",
+        "trade"
       ]
     },
     "NewParadigm": {
@@ -1962,6 +2114,24 @@
           "required": [
             "kind"
           ]
+        },
+        {
+          "description": "A word borrowed from another language on the branch from the parent.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The lender's node id.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "loan"
+            }
+          },
+          "required": [
+            "kind",
+            "from"
+          ]
         }
       ]
     },
@@ -2023,6 +2193,31 @@
         "particle",
         "determiner",
         "question"
+      ]
+    },
+    "People": {
+      "description": "The speakers of one language, from the start of its branch to its date.",
+      "type": "object",
+      "properties": {
+        "home": {
+          "$ref": "#/$defs/RegionId"
+        },
+        "language": {
+          "description": "The language's node id.",
+          "type": "string"
+        },
+        "livelihood": {
+          "$ref": "#/$defs/Livelihood"
+        },
+        "society": {
+          "$ref": "#/$defs/Society"
+        }
+      },
+      "required": [
+        "language",
+        "home",
+        "livelihood",
+        "society"
       ]
     },
     "Phonology": {
@@ -2298,6 +2493,58 @@
       "required": [
         "count",
         "examples"
+      ]
+    },
+    "Region": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "What the first people to live there called it; `None` for a region\nwhere nobody of the family ever lived.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "terrain": {
+          "$ref": "#/$defs/Terrain"
+        },
+        "x": {
+          "description": "Its place on the map, in units from the south-western corner.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "terrain",
+        "x",
+        "y"
+      ]
+    },
+    "RegionId": {
+      "description": "A region, by its place in `World::regions`.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "Relation": {
+      "description": "What two peoples in contact were to each other.",
+      "oneOf": [
+        {
+          "description": "Neighbours on equal terms.",
+          "type": "string",
+          "const": "neighbours"
+        },
+        {
+          "description": "The lender was the dominant people.",
+          "type": "string",
+          "const": "dominance"
+        }
       ]
     },
     "Rendering": {
@@ -2818,6 +3065,16 @@
         "of"
       ]
     },
+    "Side": {
+      "description": "A side of the map.",
+      "type": "string",
+      "enum": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ]
+    },
     "Sign": {
       "description": "One sign of a script.",
       "type": "object",
@@ -2887,6 +3144,16 @@
       "type": "integer",
       "format": "uint32",
       "minimum": 0
+    },
+    "Society": {
+      "description": "How large a society a people forms, smallest first.",
+      "type": "string",
+      "enum": [
+        "band",
+        "tribe",
+        "chiefdom",
+        "state"
+      ]
     },
     "SoundChange": {
       "description": "One sound law as it applied on a branch.",
@@ -3162,6 +3429,38 @@
             "kind",
             "from"
           ]
+        },
+        {
+          "description": "A word of a neighbour's language: a new lexeme.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The lender, by node id, and its word.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "loan"
+            },
+            "model": {
+              "description": "The word as the lender said it at the time, without its stress.",
+              "$ref": "#/$defs/Word"
+            },
+            "source": {
+              "description": "Its form as the borrowers first said it, in the parent's\nphonology. The branch's laws run on it from there.",
+              "$ref": "#/$defs/Word"
+            },
+            "word": {
+              "$ref": "#/$defs/LexemeId"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "from",
+            "word",
+            "model"
+          ]
         }
       ]
     },
@@ -3224,6 +3523,18 @@
         "levers",
         "alignment",
         "polar_question"
+      ]
+    },
+    "Terrain": {
+      "description": "A kind of land.",
+      "type": "string",
+      "enum": [
+        "coast",
+        "island",
+        "steppe",
+        "forest",
+        "mountain",
+        "river_valley"
       ]
     },
     "Token": {
@@ -3621,6 +3932,87 @@
           "type": "string",
           "const": "complementizer"
         }
+      ]
+    },
+    "World": {
+      "description": "The world of a family.",
+      "type": "object",
+      "properties": {
+        "borders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Border"
+          }
+        },
+        "eras": {
+          "description": "The eras the family lived through, the oldest first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Era"
+          }
+        },
+        "events": {
+          "description": "In order of date.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorldEvent"
+          }
+        },
+        "height": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "peoples": {
+          "description": "One for each language, parents before daughters.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/People"
+          }
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Region"
+          }
+        },
+        "sea": {
+          "description": "The side the sea is on.",
+          "$ref": "#/$defs/Side"
+        },
+        "width": {
+          "description": "The size of the map, in units.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "sea",
+        "regions",
+        "borders",
+        "peoples",
+        "events",
+        "eras"
+      ]
+    },
+    "WorldEvent": {
+      "type": "object",
+      "properties": {
+        "date_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "event": {
+          "$ref": "#/$defs/Event"
+        }
+      },
+      "required": [
+        "date_bp",
+        "event"
       ]
     },
     "Writing": {

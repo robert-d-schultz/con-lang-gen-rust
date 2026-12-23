@@ -175,6 +175,78 @@ language & status & date (BP) & descends from \\
 \caption{The languages of the Kidanobi family, parents before daughters. Dates are those of a language's split into daughters, of the texts it is known from, or the present.}\label{tab:languages}
 \end{table}
 
+\section{The speakers and their world}\label{sec:world}
+The speakers of Proto-Kidanobi were foragers living in tribes. Their homeland was Okikege, a coast. Regions are called here by a word from the language of the first people of the family to live in them. Figure~\ref{fig:map} is a sketch of the area, and Table~\ref{tab:peoples} lists the peoples.
+
+In a time of war, about 3100 BP ({}Bronze Age), part of the Proto-Kidanobi people left: the later speakers of Shidhno for Shiki ({}island). Those who stayed became the speakers of Proto-Go.
+
+In a time of war, about 2000 BP ({}Iron Age), part of the Proto-Go people left: the later speakers of Shitnop for Phith ({}coast) and those of Cidhnubhə for Uhheghə ({}coast). Those who stayed became the speakers of Proto-Cirhano.
+
+As the land grew crowded, about 1100 BP ({}Middle Ages), part of the Proto-Cirhano people left: the later speakers of Cam for Thaghorh ({}steppe). Those who stayed became the speakers of Tuth.
+The speakers of Cam had the Shitnop people for neighbours, from whom they borrowed eight words.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.1mm, y=0.1mm]
+\draw[gray!60] (0,0) rectangle ( 1240, 992 );
+\node[gray, font=\itshape, fill=white, rotate=0] at ( 620, 0 ) {sea};
+\draw[gray!60, dotted] ( 91, 89 ) -- ( 121, 334 );
+\draw[gray!60] ( 91, 89 ) -- ( 374, 107 );
+\draw[gray!60, dotted] ( 121, 334 ) -- ( 99, 657 );
+\draw[gray!60, dotted] ( 121, 334 ) -- ( 385, 339 );
+\draw[gray!60] ( 99, 657 ) -- ( 341, 634 );
+\draw[gray!60, dotted] ( 374, 107 ) -- ( 385, 339 );
+\draw[gray!60] ( 374, 107 ) -- ( 638, 102 );
+\draw[gray!60] ( 385, 339 ) -- ( 341, 634 );
+\draw[gray!60] ( 385, 339 ) -- ( 624, 365 );
+\draw[gray!60, dotted] ( 341, 634 ) -- ( 354, 900 );
+\draw[gray!60] ( 638, 102 ) -- ( 624, 365 );
+\draw[gray!60, dotted] ( 638, 102 ) -- ( 868, 112 );
+\draw[gray!60, dotted] ( 624, 365 ) -- ( 854, 368 );
+\draw[gray!60, dotted] ( 868, 112 ) -- ( 854, 368 );
+\draw[gray!60, dotted] ( 868, 112 ) -- ( 1082, 101 );
+\node (r0) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 91, 89 ) {\textbf{Cidhnubhə\,†}\\\textit{Uhheghə}\\\textcolor{gray}{coast}};
+\node (r1) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 121, 334 ) {\textcolor{gray}{mountains}};
+\node (r2) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 99, 657 ) {\textcolor{gray}{river valley}};
+\node (r3) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt, draw, rounded corners=2pt] at ( 374, 107 ) {\textbf{Tuth}\\\textit{Okikege}\\\textcolor{gray}{coast}};
+\node (r4) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 385, 339 ) {\textcolor{gray}{river valley}};
+\node (r5) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 341, 634 ) {\textcolor{gray}{forest}};
+\node (r6) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 354, 900 ) {\textcolor{gray}{mountains}};
+\node (r7) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 638, 102 ) {\textbf{Shitnop}\\\textit{Phith}\\\textcolor{gray}{coast}};
+\node (r8) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 624, 365 ) {\textbf{Cam}\\\textit{Thaghorh}\\\textcolor{gray}{steppe}};
+\node (r9) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 868, 112 ) {\textcolor{gray}{coast}};
+\node (r10) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 854, 368 ) {\textcolor{gray}{mountains}};
+\node (r11) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 1082, 101 ) {\textbf{Shidhno}\\\textit{Shiki}\\\textcolor{gray}{island}};
+\draw[thick] (r3) to[bend left=20] (r7);
+\draw[thick] (r7) to[bend left=20] (r9);
+\draw[->, >=stealth, thick] (r9) to[bend left=20] (r11);
+\draw[->, >=stealth, thick] (r3) to[bend left=20] (r7);
+\draw[->, >=stealth, thick] (r3) to[bend left=20] (r0);
+\draw[thick] (r3) to[bend left=20] (r7);
+\draw[->, >=stealth, thick] (r7) to[bend left=20] (r8);
+\end{tikzpicture}
+\caption{The lands of the Kidanobi languages, with the languages known from each in bold. The homeland is framed. Lines join regions that touch, dotted where the way is hard, and arrows show migrations. The map is a sketch and has no scale.}\label{fig:map}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={lllll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+speakers of & region & land & livelihood & society \\
+Proto-Kidanobi & \textit{Okikege} & coast & foragers & tribes \\
+Shidhno & \textit{Shiki} & island & farmers & chiefdoms \\
+Proto-Go & \textit{Okikege} & coast & foragers & tribes \\
+Shitnop & \textit{Phith} & coast & farmers & chiefdoms \\
+Cidhnubhə & \textit{Uhheghə} & coast & foragers & tribes \\
+Proto-Cirhano & \textit{Okikege} & coast & foragers & tribes \\
+Tuth & \textit{Okikege} & coast & foragers & tribes \\
+Cam & \textit{Thaghorh} & steppe & traders & chiefdoms \\
+\end{tblr}
+\end{adjustbox}
+\caption{The peoples of the family, in the lands where each language arose or came to be spoken}\label{tab:peoples}
+\end{table}
+
 \section{Writing}\label{sec:writing}
 All of the known languages are written, in scripts of four independent origins. Section~\ref{sec:comp-scripts} sets the related ones side by side. Proto-Kidanobi itself was never written, and everything said of it in this book is reconstruction.
 
@@ -1864,9 +1936,9 @@ Table~\ref{tab:bcb-chron} lists them in the order in which they applied; dates a
 \endhead
 \bottomrule
 \endlastfoot
-1 & Intervocalic voicing of stops & 1100–600 & 6 \\
-2 & I-umlaut & 600–100 & 11 \\
-3 & Consonant shift (stops to fricatives, voiced stops devoiced) & 100–0 & 79 \\
+1 & Intervocalic voicing of stops & 1100–600 & 7 \\
+2 & I-umlaut & 600–100 & 12 \\
+3 & Consonant shift (stops to fricatives, voiced stops devoiced) & 100–0 & 76 \\
 \end{longtable}
 
 \subsection{The sound laws}
@@ -1876,16 +1948,16 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \begin{enumerate}
 \item \textit{Intervocalic voicing of stops} ({}lenition, 1100–600 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V \_ V}\\*
-Six words, for example \rec{\ipa{ʒi.ˈpul}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ʒi.ˈbul}} `narrow'; \rec{\ipa{nu.pə.ˈxiθ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{nu.bə.ˈxiθ}} `hunt'; \rec{\ipa{də.ˈkaθ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{də.ˈɡaθ}} `near'.
+Seven words, for example \rec{\ipa{ʒi.ˈpul}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ʒi.ˈbul}} `narrow'; \rec{\ipa{nu.pə.ˈxiθ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{nu.bə.ˈxiθ}} `hunt'; \rec{\ipa{də.ˈkaθ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{də.ˈɡaθ}} `near'.
 \item \textit{I-umlaut} ({}assimilation, 600–100 BP).\\*
 \ipa{[+syllabic +back -low] > [backness=front] / \_ C [+syllabic +high +front]}\\*
-Eleven words, for example \rec{\ipa{mo.ˈŋij}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{[mø.ˈŋij]} `all'; \rec{\ipa{ʃo.ŋi.ˈliɲ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{[ʃø.ŋi.ˈliɲ]} `one'; \rec{\ipa{o.xi.ˈθom}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{[ø.xi.ˈθom]} `drink'.
+Twelve words, for example \rec{\ipa{ʃo.ŋi.ˈliɲ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{[ʃø.ŋi.ˈliɲ]} `one'; \rec{\ipa{o.xi.ˈθom}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{[ø.xi.ˈθom]} `drink'; \rec{\ipa{tʼo.ˈli}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{[tʼø.ˈli]} `spit'.
 In Cam, \ipa{[y]} and \ipa{[ø]} are still allophones of \ipa{/u/} and \ipa{/o/}: they are predictable from their surroundings.
 \item \textit{Consonant shift (stops to fricatives, voiced stops devoiced)} ({}chain shift, 100–0 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant]}\\*
 \ipa{[-sonorant -continuant -delrel +voice -spread -constricted] > [-voice]}\\*
 \ipa{[-sonorant -continuant -delrel +voice +spread] > [-spread]}\\*
-79 words, for example \rec{\ipa{tʼi.xa.ˈɡal}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{tʼi.xa.ˈkal} `we (inclusive)'; \rec{\ipa{te.ˈt͡ʃam}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{θe.ˈt͡ʃam} `you (pl.)'; \rec{\ipa{ˈɡoɸ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈkoɸ} `there'.
+76 words, for example \rec{\ipa{tʼi.xa.ˈɡal}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{tʼi.xa.ˈkal} `we (inclusive)'; \rec{\ipa{te.ˈt͡ʃam}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{θe.ˈt͡ʃam} `you (pl.)'; \rec{\ipa{ˈɡoɸ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈkoɸ} `there'.
 \end{enumerate}
 \par}
 
@@ -1967,12 +2039,12 @@ Compare \gl{SG.NOM.DEF} \rec{\ipa{ʃið.no.ˈi}}, later \rec{\ipa{ʃið.ˈno}}; 
 \end{itemize}
 \subsection{Vocabulary}\label{sec:a-vocabulary}
 Between Proto-Kidanobi and Shidhno, the word for a concept was replaced 164 times:
-154 times by a new word of unknown origin, and 10 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+154 times by a new word of unknown origin and 10 times by extending the word for a related concept.
 110 words of Proto-Kidanobi went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Shidhno still expresses 124 with the word Proto-Kidanobi used for them; Table~\ref{tab:a-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Kidanobi to Shidhno}\label{tab:a-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Kidanobi} & \textit{Shidhno} & \textit{source} & \textit{period (BP)} \\
@@ -2561,7 +2633,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:a-lexicon}
-The core vocabulary of Shidhno, 246 words, is listed below by semantic field, each with the Proto-Kidanobi form it continues, or marked \emph{new} if it entered the language after Proto-Kidanobi. Where the Proto-Kidanobi word meant something else, its meaning there is given too.
+The core vocabulary of Shidhno, 246 words, is listed below by semantic field, each with the Proto-Kidanobi form it continues, or, if it entered the language after Proto-Kidanobi, marked \emph{new} or with the language it was borrowed from. Where the Proto-Kidanobi word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -3320,12 +3392,12 @@ The grammar of Proto-Kidanobi did not come down to Proto-Go unchanged. The chang
 \end{itemize}
 \subsection{Vocabulary}\label{sec:b-vocabulary}
 In the 1100 years since Proto-Kidanobi, 43 of its concepts came to be expressed by other words:
-40 times by a new word of unknown origin, and 3 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+40 times by a new word of unknown origin and 3 times by extending the word for a related concept.
 40 words of Proto-Kidanobi went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Proto-Go still expresses 177 with the word Proto-Kidanobi used for them; Table~\ref{tab:b-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Kidanobi to Proto-Go}\label{tab:b-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Kidanobi} & \textit{Proto-Go} & \textit{source} & \textit{period (BP)} \\
@@ -3855,7 +3927,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:b-lexicon}
-The core vocabulary of Proto-Go, 247 words, is listed below by semantic field, each with the Proto-Kidanobi form it continues, or marked \emph{new} if it entered the language after Proto-Kidanobi. Where the Proto-Kidanobi word meant something else, its meaning there is given too.
+The core vocabulary of Proto-Go, 247 words, is listed below by semantic field, each with the Proto-Kidanobi form it continues, or, if it entered the language after Proto-Kidanobi, marked \emph{new} or with the language it was borrowed from. Where the Proto-Kidanobi word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -4532,12 +4604,12 @@ The grammar of Proto-Go did not come down to Shitnop unchanged. The changes were
 \end{itemize}
 \subsection{Vocabulary}\label{sec:ba-vocabulary}
 In the 2000 years since Proto-Go, 103 of its concepts came to be expressed by other words:
-100 times by a new word of unknown origin, and 3 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+100 times by a new word of unknown origin and 3 times by extending the word for a related concept.
 80 words of Proto-Go went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Shitnop still expresses 137 with the word Proto-Go used for them; Table~\ref{tab:ba-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Go to Shitnop}\label{tab:ba-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Go} & \textit{Shitnop} & \textit{source} & \textit{period (BP)} \\
@@ -5142,7 +5214,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:ba-lexicon}
-The core vocabulary of Shitnop, 247 words, is listed below by semantic field, each with the Proto-Go form it continues, or marked \emph{new} if it entered the language after Proto-Go. Where the Proto-Go word meant something else, its meaning there is given too.
+The core vocabulary of Shitnop, 247 words, is listed below by semantic field, each with the Proto-Go form it continues, or, if it entered the language after Proto-Go, marked \emph{new} or with the language it was borrowed from. Where the Proto-Go word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -5863,12 +5935,12 @@ Between Proto-Go and Cidhnubhə the grammar changed as follows (dates are approx
 \end{itemize}
 \subsection{Vocabulary}\label{sec:bb-vocabulary}
 In the 1100 years since Proto-Go, 52 of its concepts came to be expressed by other words:
-51 times by a new word of unknown origin, and 1 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+51 times by a new word of unknown origin and once by extending the word for a related concept.
 48 words of Proto-Go went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Cidhnubhə still expresses 170 with the word Proto-Go used for them; Table~\ref{tab:bb-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Go to Cidhnubhə}\label{tab:bb-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Go} & \textit{Cidhnubhə} & \textit{source} & \textit{period (BP)} \\
@@ -6381,7 +6453,7 @@ for tree={align=center, parent anchor=south, child anchor=north, l sep=4mm, s se
 \end{figure}
 
 \section{Lexicon}\label{sec:bb-lexicon}
-The core vocabulary of Cidhnubhə, 248 words, is listed below by semantic field, each with the Proto-Go form it continues, or marked \emph{new} if it entered the language after Proto-Go. Where the Proto-Go word meant something else, its meaning there is given too.
+The core vocabulary of Cidhnubhə, 248 words, is listed below by semantic field, each with the Proto-Go form it continues, or, if it entered the language after Proto-Go, marked \emph{new} or with the language it was borrowed from. Where the Proto-Go word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -7112,12 +7184,12 @@ Between Proto-Go and Proto-Cirhano the grammar changed as follows (dates are app
 \end{itemize}
 \subsection{Vocabulary}\label{sec:bc-vocabulary}
 In the 900 years since Proto-Go, 45 of its concepts came to be expressed by other words:
-43 times by a new word of unknown origin, and 2 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+43 times by a new word of unknown origin and twice by extending the word for a related concept.
 39 words of Proto-Go went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Proto-Cirhano still expresses 171 with the word Proto-Go used for them; Table~\ref{tab:bc-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Go to Proto-Cirhano}\label{tab:bc-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Go} & \textit{Proto-Cirhano} & \textit{source} & \textit{period (BP)} \\
@@ -7631,7 +7703,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:bc-lexicon}
-The core vocabulary of Proto-Cirhano, 250 words, is listed below by semantic field, each with the Proto-Go form it continues, or marked \emph{new} if it entered the language after Proto-Go. Where the Proto-Go word meant something else, its meaning there is given too.
+The core vocabulary of Proto-Cirhano, 250 words, is listed below by semantic field, each with the Proto-Go form it continues, or, if it entered the language after Proto-Go, marked \emph{new} or with the language it was borrowed from. Where the Proto-Go word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -8287,12 +8359,12 @@ Compare \gl{SG.NOM.DEF} \rec{\ipa{ŋi.ˈxo}}, later \rec{\ipa{ˈŋix}}; \gl{SG.A
 \end{itemize}
 \subsection{Vocabulary}\label{sec:bca-vocabulary}
 In the 1100 years since Proto-Cirhano, 56 of its concepts came to be expressed by other words:
-52 times by a new word of unknown origin, and 4 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
+52 times by a new word of unknown origin and 4 times by extending the word for a related concept.
 54 words of Proto-Cirhano went out of use altogether.
 Of the 207 concepts of the core vocabulary (the Swadesh list), Tuth still expresses 168 with the word Proto-Cirhano used for them; Table~\ref{tab:bca-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Cirhano to Tuth}\label{tab:bca-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Cirhano} & \textit{Tuth} & \textit{source} & \textit{period (BP)} \\
@@ -8849,7 +8921,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:bca-lexicon}
-The core vocabulary of Tuth, 246 words, is listed below by semantic field, each with the Proto-Cirhano form it continues, or marked \emph{new} if it entered the language after Proto-Cirhano. Where the Proto-Cirhano word meant something else, its meaning there is given too.
+The core vocabulary of Tuth, 246 words, is listed below by semantic field, each with the Proto-Cirhano form it continues, or, if it entered the language after Proto-Cirhano, marked \emph{new} or with the language it was borrowed from. Where the Proto-Cirhano word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -9566,13 +9638,13 @@ The grammar of Proto-Cirhano did not come down to Cam unchanged. The changes wer
 
 \end{itemize}
 \subsection{Vocabulary}\label{sec:bcb-vocabulary}
-In the 1100 years since Proto-Cirhano, 43 of its concepts came to be expressed by other words:
-40 times by a new word of unknown origin, and 3 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
-38 words of Proto-Cirhano went out of use altogether.
-Of the 207 concepts of the core vocabulary (the Swadesh list), Cam still expresses 180 with the word Proto-Cirhano used for them; Table~\ref{tab:bcb-vocab} lists the others.
+In the 1100 years since Proto-Cirhano, 51 of its concepts came to be expressed by other words:
+40 times by a new word of unknown origin, 3 times by extending the word for a related concept and 8 times by a word borrowed from Shitnop.
+44 words of Proto-Cirhano went out of use altogether.
+Of the 207 concepts of the core vocabulary (the Swadesh list), Cam still expresses 174 with the word Proto-Cirhano used for them; Table~\ref{tab:bcb-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from Proto-Cirhano to Cam}\label{tab:bcb-vocab}\\
 \toprule
 \textit{gloss} & \textit{Proto-Cirhano} & \textit{Cam} & \textit{source} & \textit{period (BP)} \\
@@ -9584,17 +9656,20 @@ Of the 207 concepts of the core vocabulary (the Swadesh list), Cam still express
 \endhead
 \bottomrule
 \endlastfoot
-`not' & \rec{\ipa{tu.\allowbreak{}ˈxa}} & \ipa{ʒal.\allowbreak{}ˈtu} & new & 600–100 \\
+`all' & \rec{\ipa{mo.\allowbreak{}ˈŋij}} & \ipa{θa.\allowbreak{}luθ.\allowbreak{}ˈʔeθ} & new & 600–100 \\
 `thick' & \rec{\ipa{ˈxi}} & \ipa{ɾi.\allowbreak{}ˈlə} & new & 1100–600 \\
 `heavy' & \rec{\ipa{ˈaŋ}} & \ipa{θo.\allowbreak{}ˈɾaɲ} & new & 1100–600 \\
+`wife' & \rec{\ipa{xa.\allowbreak{}ˈɾin}} & \ipa{ˈxi} & new & 600–100 \\
 `snake' & \rec{\ipa{ˈɲox}} & \ipa{no.\allowbreak{}ˈɣaʃ} & `worm' & 600–100 \\
 `stick' & \rec{\ipa{ˈta}} & \ipa{ʃu.\allowbreak{}ˈpoŋ} & new & 1100–600 \\
 `leaf' & \rec{\ipa{ba.\allowbreak{}ɾi.\allowbreak{}ˈθoθ}} & \ipa{θaʃ.\allowbreak{}ʒum.\allowbreak{}ˈθə} & new & 1100–600 \\
 `feather' & \rec{\ipa{li.\allowbreak{}ɸa.\allowbreak{}ˈɸi}} & \ipa{tʼiɸ.\allowbreak{}ˈta} & new & 600–100 \\
+`wing' & \rec{\ipa{ˈmi}} & \ipa{ˈmiʃ} & Shitnop & 1100–600 \\
 `guts' & \rec{\ipa{ˈkʼo}} & \ipa{ˈŋuv} & new & 600–100 \\
 `back' & \rec{\ipa{e.\allowbreak{}ˈjel}} & \ipa{ta.\allowbreak{}pu.\allowbreak{}ˈxeʃ} & new & 1100–600 \\
 `blow' & \rec{\ipa{ŋo.\allowbreak{}ˈnon}} & \ipa{ˈɾun} & new & 600–100 \\
 `think' & \rec{\ipa{ˈeɲ}} & \ipa{a.\allowbreak{}ˈpij} & `know' & 1100–600 \\
+`live' & \rec{\ipa{ˈkə}} & \ipa{ˈxaθ} & Shitnop & 1100–600 \\
 `hunt' & \rec{\ipa{nu.\allowbreak{}pə.\allowbreak{}ˈxiθ}} & \ipa{ɸe.\allowbreak{}ˈla} & new & 600–100 \\
 `hit' & \rec{\ipa{ˈla}} & \ipa{ɲa.\allowbreak{}ˈlav} & new & 600–100 \\
 `stab' & \rec{\ipa{ˈpuɣ}} & \ipa{ʔəɲ.\allowbreak{}ˈɾu} & new & 600–100 \\
@@ -9605,12 +9680,41 @@ Of the 207 concepts of the core vocabulary (the Swadesh list), Cam still express
 `wash' & \rec{\ipa{ta.\allowbreak{}ˈxuɸ}} & \ipa{θan.\allowbreak{}ˈjo} & new & 600–100 \\
 `wipe' & \rec{\ipa{ˈa}} & \ipa{an.\allowbreak{}ˈmoʃ} & new & 1100–600 \\
 `flow' & \rec{\ipa{ˈxu}} & \ipa{ʔa.\allowbreak{}ma.\allowbreak{}ˈɾum} & new & 600–100 \\
+`sun' & \rec{\ipa{ˈŋa}} & \ipa{ŋa.\allowbreak{}ˈtʼi} & Shitnop & 1100–600 \\
 `moon' & \rec{\ipa{t͡ʃi.\allowbreak{}ˈθun}} & \ipa{u.\allowbreak{}ˈkə} & new & 1100–600 \\
+`fog' & \rec{\ipa{ʃi.\allowbreak{}ˈθu}} & \ipa{mu.\allowbreak{}ˈxiɾ} & Shitnop & 1100–600 \\
 `snow' & \rec{\ipa{ˈʔaʃ}} & \ipa{t͡ʃa.\allowbreak{}xim.\allowbreak{}ˈθe} & new & 600–100 \\
+`burn' & \rec{\ipa{ˈpej}} & \ipa{ˈɸej} & Shitnop & 1100–600 \\
 `rotten' & \rec{\ipa{ʃe.\allowbreak{}ˈxaθ}} & \ipa{ja.\allowbreak{}ˈnə} & new & 600–100 \\
 `dull, blunt' & \rec{\ipa{vu.\allowbreak{}ˈxoʃ}} & \ipa{ˈθun} & new & 1100–600 \\
 `wet' & \rec{\ipa{ˈma}} & \ipa{nu.\allowbreak{}pi.\allowbreak{}ˈɲeθ} & new & 600–100 \\
 `with' & \rec{\ipa{ˈba}} & \ipa{ˈxen} & new & 100–0 \\
+\end{longtable}
+\par}
+
+Table~\ref{tab:bcb-loans} lists the words taken from Shitnop about 1100 BP, when the two peoples came to be neighbours (Section~\ref{sec:world}). Each was fitted to the sounds of Proto-Cirhano, and has gone through the sound laws of Cam since, but not through those that Proto-Cirhano had already undergone.
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{0.17\linewidth}L{0.19\linewidth}L{0.19\linewidth}L{0.19\linewidth}L{0.17\linewidth}@{}}
+\caption{Words borrowed from Shitnop into Cam}\label{tab:bcb-loans}\\
+\toprule
+\textit{gloss} & \textit{in Shitnop then} & \textit{as borrowed} & \textit{Cam} & \textit{replaced} \\
+\midrule
+\endfirsthead
+\toprule
+\textit{gloss} & \textit{in Shitnop then} & \textit{as borrowed} & \textit{Cam} & \textit{replaced} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+`wing' & \rec{\ipa{miʃʼ}} & \rec{\ipa{ˈmiʃ}} & \ipa{ˈmiʃ} & \rec{\ipa{ˈmi}} \\
+`live' & \rec{\ipa{xaθ}} & \rec{\ipa{ˈxaθ}} & \ipa{ˈxaθ} & \rec{\ipa{ˈkə}} \\
+`sun' & \rec{\ipa{ŋatʼ}} & \rec{\ipa{ŋa.\allowbreak{}ˈtʼi}} & \ipa{ŋa.\allowbreak{}ˈtʼi} & \rec{\ipa{ˈŋa}} \\
+`fog' & \rec{\ipa{mu.\allowbreak{}xiɾ}} & \rec{\ipa{mu.\allowbreak{}ˈxiɾ}} & \ipa{mu.\allowbreak{}ˈxiɾ} & \rec{\ipa{ʃi.\allowbreak{}ˈθu}} \\
+`burn' & \rec{\ipa{ɸej}} & \rec{\ipa{ˈɸej}} & \ipa{ˈɸej} & \rec{\ipa{ˈpej}} \\
+`village' & \rec{\ipa{otʼ}} & \rec{\ipa{o.\allowbreak{}ˈtʼi}} & \ipa{o.\allowbreak{}ˈtʼi} & \rec{\ipa{ˈo}} \\
+`door' & \rec{\ipa{ʒa.\allowbreak{}nap}} & \rec{\ipa{ʒa.\allowbreak{}na.\allowbreak{}ˈpi}} & lost & \rec{\ipa{ʒa.\allowbreak{}ˈna}} \\
+`grain' & \rec{\ipa{aŋ.\allowbreak{}naɾ}} & \rec{\ipa{aŋ.\allowbreak{}ˈnaɾ}} & \ipa{aŋ.\allowbreak{}ˈnaɾ} & \rec{\ipa{a.\allowbreak{}ŋa.\allowbreak{}ˈnaɾ}} \\
 \end{longtable}
 \par}
 
@@ -9728,13 +9832,13 @@ Table~\ref{tab:bcb-allo} gives examples.
 \centering\small
 \begin{tblr}{colspec={lll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 gloss & phonemic & phonetic \\
-`all' & \ipa{/mo.ˈŋij/} & \ipa{[mø.ˈŋij]} \\
 `one' & \ipa{/ʃo.ŋi.ˈliɲ/} & \ipa{[ʃø.ŋi.ˈliɲ]} \\
 `drink' & \ipa{/o.xi.ˈθom/} & \ipa{[ø.xi.ˈθom]} \\
 `spit' & \ipa{/tʼo.ˈli/} & \ipa{[tʼø.ˈli]} \\
 `turn' & \ipa{/vo.ˈti/} & \ipa{[vø.ˈti]} \\
 `sea' & \ipa{/o.xi.ˈxe/} & \ipa{[ø.xi.ˈxe]} \\
 `cloud' & \ipa{/na.ɾu.ˈniɸ/} & \ipa{[na.ɾy.ˈniɸ]} \\
+`fog' & \ipa{/mu.ˈxiɾ/} & \ipa{[my.ˈxiɾ]} \\
 `wet' & \ipa{/nu.pi.ˈɲeθ/} & \ipa{[ny.pi.ˈɲeθ]} \\
 \end{tblr}
 \caption{Allophony in Cam}\label{tab:bcb-allo}
@@ -10146,9 +10250,9 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} //
-\glb {ŋavav} {thəny} {shacacel} {ghov} {rhiphzhu} //
-\glc {\ipa{ŋavav}} {\ipa{θi}-\ipa{əɲ}} {\ipa{ʃat͡ʃat͡ʃel}} {\ipa{ɣov}} {\ipa{ɾiɸ}-\ipa{ʒu}} //
+\gla {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} //
+\glb {ŋavav} {thəny} {shacacel} {ghov} {mozhu} //
+\glc {\ipa{ŋavav}} {\ipa{θi}-\ipa{əɲ}} {\ipa{ʃat͡ʃat͡ʃel}} {\ipa{ɣov}} {\ipa{mo}-\ipa{ʒu}} //
 \gld {wolf} {come-\gl{PRS}} {if} {dog} {run-\gl{FUT}} //
 \glft `If the wolf comes, the dog will run.'//
 \endgl
@@ -10156,7 +10260,7 @@ Conjunctions such as `because' and `if' end their clauses, which come before the
 
 
 \section{Lexicon}\label{sec:bcb-lexicon}
-The core vocabulary of Cam, 247 words, is listed below by semantic field, each with the Proto-Cirhano form it continues, or marked \emph{new} if it entered the language after Proto-Cirhano. Where the Proto-Cirhano word meant something else, its meaning there is given too.
+The core vocabulary of Cam, 248 words, is listed below by semantic field, each with the Proto-Cirhano form it continues, or, if it entered the language after Proto-Cirhano, marked \emph{new} or with the language it was borrowed from. Where the Proto-Cirhano word meant something else, its meaning there is given too.
 Where one root covers several concepts, all are given. Phonetic forms are given, below the phonemic ones, only where they differ. The colour vocabulary is at Berlin and Kay's stage IV.
 
 \subsection*{Pronouns}
@@ -10220,7 +10324,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`not' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{zhaltu} & \ipa{/ʒal.\allowbreak{}ˈtu/} & \emph{new} \\
+`not' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{thuha} & \ipa{/θu.\allowbreak{}ˈxa/} & \rec{\ipa{tu.\allowbreak{}ˈxa}} \\
 `at' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{shoph} & \ipa{/ˈʃoɸ/} & \rec{\ipa{ˈʃoɸ}} \\
 `in' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{vu} & \ipa{/ˈvu/} & \rec{\ipa{ˈvu}} \\
 `with' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{hen} & \ipa{/ˈxen/} & \emph{new} \\
@@ -10239,7 +10343,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`all' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{moŋiy} & \ipa{/mo.\allowbreak{}ˈŋij/}\newline\ipa{[mø.\allowbreak{}ˈŋij]} & \rec{\ipa{mo.\allowbreak{}ˈŋij}} \\
+`all' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{thaluth'eth} & \ipa{/θa.\allowbreak{}luθ.\allowbreak{}ˈʔeθ/} & \emph{new} \\
 `many' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{hopa} & \ipa{/xo.\allowbreak{}ˈpa/} & \rec{\ipa{xo.\allowbreak{}ˈba}} \\
 `some' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{t'a} & \ipa{/ˈtʼa/} & \rec{\ipa{ˈtʼa}} \\
 `few' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{nay} & \ipa{/ˈnaj/} & \rec{\ipa{ˈnaj}} \\
@@ -10311,7 +10415,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `husband' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ko} & \ipa{/ˈko/} & \rec{\ipa{ˈɡo}} \\
-`wife' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{harhin} & \ipa{/xa.\allowbreak{}ˈɾin/} & \rec{\ipa{xa.\allowbreak{}ˈɾin}} \\
+`wife' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{hi} & \ipa{/ˈxi/} & \emph{new} \\
 `mother' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{t'unugh} & \ipa{/tʼu.\allowbreak{}ˈnuɣ/} & \rec{\ipa{tʼu.\allowbreak{}ˈnuɣ}} \\
 `father' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{o} & \ipa{/ˈo/} & \rec{\ipa{ˈo}} \\
 `son' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ghil} & \ipa{/ˈɣil/} & \rec{\ipa{ˈɣil}} \\
@@ -10340,10 +10444,10 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `horn' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ghiy} & \ipa{/ˈɣij/} & \rec{\ipa{ˈɣij}} \\
 `tail' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{lolash} & \ipa{/lo.\allowbreak{}ˈlaʃ/} & \rec{\ipa{lo.\allowbreak{}ˈlaʃ}} \\
 `feather' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{t'iphta} & \ipa{/tʼiɸ.\allowbreak{}ˈta/} & \emph{new} \\
-`wing' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{mi} & \ipa{/ˈmi/} & \rec{\ipa{ˈmi}} \\
+`wing' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{mish} & \ipa{/ˈmiʃ/} & from Shitnop \\
 `claw' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{rhathuth} & \ipa{/ɾa.\allowbreak{}ˈθuθ/} & \rec{\ipa{ɾa.\allowbreak{}ˈθuθ}} \\
-`cattle' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ghinav} & \ipa{/ɣi.\allowbreak{}ˈnav/} & \emph{new} \\
-`sheep' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{phorh} & \ipa{/ˈɸoɾ/} & \rec{\ipa{ˈpoɾ}} \\
+`cattle' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{phu} & \ipa{/ˈɸu/} & \rec{\ipa{ˈɸu}} \\
+`sheep' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ŋahnotaph} & \ipa{/ŋax.\allowbreak{}no.\allowbreak{}ˈtaɸ/} & \emph{new} \\
 `horse' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{tanyarh} & \ipa{/ta.\allowbreak{}ˈɲaɾ/} & \rec{\ipa{da.\allowbreak{}ˈɲaɾ}} \\
 `wolf' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ŋavav} & \ipa{/ŋa.\allowbreak{}ˈvav/} & \rec{\ipa{ŋa.\allowbreak{}ˈvav}} \\
 `bear' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{cunuŋrheth} & \ipa{/t͡ʃu.\allowbreak{}nuŋ.\allowbreak{}ˈɾeθ/} & \emph{new} \\
@@ -10479,7 +10583,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `sleep' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{yi} & \ipa{/ˈji/} & \rec{\ipa{ˈji}} \\
-`live' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{hə} & \ipa{/ˈxə/} & \rec{\ipa{ˈkə}} \\
+`live' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{hath} & \ipa{/ˈxaθ/} & from Shitnop \\
 `die' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{'a} & \ipa{/ˈʔa/} & \rec{\ipa{ˈʔa}} \\
 `kill' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{that'a} & \ipa{/θa.\allowbreak{}ˈtʼa/} & \rec{\ipa{ta.\allowbreak{}ˈtʼa}} \\
 \end{longtable}
@@ -10541,7 +10645,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `float' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{'in} & \ipa{/ˈʔin/} & \rec{\ipa{ˈʔin}} \\
 `flow' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{'amarhum} & \ipa{/ʔa.\allowbreak{}ma.\allowbreak{}ˈɾum/} & \emph{new} \\
 `go' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{tho} & \ipa{/ˈθo/} & \rec{\ipa{ˈto}} \\
-`run' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{rhiph} & \ipa{/ˈɾiɸ/} & \rec{\ipa{ˈɾiɸ}} \\
+`run' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{mo} & \ipa{/ˈmo/} & \emph{new} \\
 `return' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{t'e} & \ipa{/ˈtʼe/} & \rec{\ipa{ˈtʼe}} \\
 \end{longtable}
 \par}
@@ -10587,7 +10691,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`day; sun' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ŋa} & \ipa{/ˈŋa/} & \rec{\ipa{ˈŋa}} \\
+`day' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ŋa} & \ipa{/ˈŋa/} & \rec{\ipa{ˈŋa}} `day; sun' \\
 `night' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{alil} & \ipa{/a.\allowbreak{}ˈlil/} & \rec{\ipa{a.\allowbreak{}ˈlil}} \\
 `year' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{hogh} & \ipa{/ˈxoɣ/} & \rec{\ipa{ˈkoɣ}} \\
 `month' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{hiphev} & \ipa{/xi.\allowbreak{}ˈɸev/} & \rec{\ipa{xi.\allowbreak{}ˈɸev}} \\
@@ -10603,11 +10707,12 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
+`sun' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ŋat'i} & \ipa{/ŋa.\allowbreak{}ˈtʼi/} & from Shitnop \\
 `moon' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ukə} & \ipa{/u.\allowbreak{}ˈkə/} & \emph{new} \\
 `star' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{laŋ} & \ipa{/ˈlaŋ/} & \rec{\ipa{ˈlaŋ}} \\
 `rain' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{le} & \ipa{/ˈle/} & \rec{\ipa{ˈle}} \\
 `cloud' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{narhuniph} & \ipa{/na.\allowbreak{}ɾu.\allowbreak{}ˈniɸ/}\newline\ipa{[na.\allowbreak{}ɾy.\allowbreak{}ˈniɸ]} & \rec{\ipa{na.\allowbreak{}ɾu.\allowbreak{}ˈniɸ}} \\
-`fog' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{shithu} & \ipa{/ʃi.\allowbreak{}ˈθu/} & \rec{\ipa{ʃi.\allowbreak{}ˈθu}} \\
+`fog' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{muhirh} & \ipa{/mu.\allowbreak{}ˈxiɾ/}\newline\ipa{[my.\allowbreak{}ˈxiɾ]} & from Shitnop \\
 `sky' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{nye} & \ipa{/ˈɲe/} & \rec{\ipa{ˈɲe}} \\
 `wind' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{zhuph} & \ipa{/ˈʒuɸ/} & \rec{\ipa{ˈʒuɸ}} \\
 `snow' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{cahimthe} & \ipa{/t͡ʃa.\allowbreak{}xim.\allowbreak{}ˈθe/} & \emph{new} \\
@@ -10650,7 +10755,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 `smoke' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{horh} & \ipa{/ˈxoɾ/} & \rec{\ipa{ˈxoɾ}} \\
 `fire' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{džirh} & \ipa{/ˈd͡ʒiɾ/} & \rec{\ipa{ˈd͡ʒiɾ}} \\
 `ash' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ne} & \ipa{/ˈne/} & \rec{\ipa{ˈne}} \\
-`burn' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{phey} & \ipa{/ˈɸej/} & \rec{\ipa{ˈpej}} \\
+`burn' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{phey} & \ipa{/ˈɸej/} & from Shitnop \\
 \end{longtable}
 \par}
 
@@ -10726,7 +10831,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \bottomrule
 \endlastfoot
 `house' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{zherhnyazheh} & \ipa{/ʒeɾ.\allowbreak{}ɲa.\allowbreak{}ˈʒex/} & \emph{new} \\
-`village' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{thəpo} & \ipa{/θə.\allowbreak{}ˈpo/} & \emph{new} \\
+`village' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{ot'i} & \ipa{/o.\allowbreak{}ˈtʼi/}\newline\ipa{[ø.\allowbreak{}ˈtʼi]} & from Shitnop \\
 `door' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{p'əthturhany} & \ipa{/pʼəθ.\allowbreak{}tu.\allowbreak{}ˈɾaɲ/} & \emph{new} \\
 \end{longtable}
 \par}
@@ -10756,10 +10861,10 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \endhead
 \bottomrule
 \endlastfoot
-`grain' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{aŋanarh} & \ipa{/a.\allowbreak{}ŋa.\allowbreak{}ˈnaɾ/} & \rec{\ipa{a.\allowbreak{}ŋa.\allowbreak{}ˈnaɾ}} \\
+`grain' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{aŋnarh} & \ipa{/aŋ.\allowbreak{}ˈnaɾ/} & from Shitnop \\
 `bread' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{shin} & \ipa{/ˈʃin/} & \rec{\ipa{ˈʃin}} \\
 `milk' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{muth} & \ipa{/ˈmuθ/} & \rec{\ipa{ˈmuθ}} \\
-`honey' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{təŋush} & \ipa{/tə.\allowbreak{}ˈŋuʃ/} & \emph{new} \\
+`honey' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{civ} & \ipa{/ˈt͡ʃiv/} & \rec{\ipa{ˈt͡ʃiv}} \\
 `cook' & \adjustbox{max width=\linewidth}{{\nativebcb }} & \textit{phu'any} & \ipa{/ɸu.\allowbreak{}ˈʔaɲ/} & \rec{\ipa{ɸu.\allowbreak{}ˈʔaɲ}} \\
 \end{longtable}
 \par}
@@ -10809,7 +10914,7 @@ Table~\ref{tab:bcb-letters} shows the letters, and Table~\ref{tab:bcb-marks} the
 \end{table}
 
 \subsection{Spelling}
-The words are spelled as they were said about 600 BP. Of the 247 in the lexicon, 79 have since come to be pronounced otherwise, but kept their spellings.
+The words are spelled as they were said about 600 BP. Of the 248 in the lexicon, 76 have since come to be pronounced otherwise, but kept their spellings.
 Spelling keeps some words apart that now sound the same: \ipa{/ˈxa/} is written {\nativebcb } for `he, she, it' and {\nativebcb } for `mountain'.
 Table~\ref{tab:bcb-spellings} gives words whose spelling is furthest from their pronunciation.
 
@@ -10825,7 +10930,7 @@ gloss & written & transliteration & 600 BP & now \\
 `there' & {\nativebcb } & \textit{goph} & \rec{\ipa{ɡoɸ}} & \ipa{/ˈkoɸ/} \\
 `what' & {\nativebcb } & \textit{dath} & \rec{\ipa{daθ}} & \ipa{/ˈtaθ/} \\
 `when' & {\nativebcb } & \textit{pa} & \rec{\ipa{pa}} & \ipa{/ˈɸa/} \\
-`many' & {\nativebcb } & \textit{hoba} & \rec{\ipa{xoba}} & \ipa{/xo.ˈpa/} \\
+`not' & {\nativebcb } & \textit{tuha} & \rec{\ipa{tuxa}} & \ipa{/θu.ˈxa/} \\
 \end{tblr}
 \end{adjustbox}
 \caption{Historical spellings in Cam: the sounds each word was spelled by, and those it has}\label{tab:bcb-spellings}
@@ -10861,7 +10966,7 @@ Shidhno &  &  &  &  &  & 60 \\
 Shitnop & 41 &  &  &  &  & 58 \\
 Cidhnubhə & 48 & 55 &  &  &  & 71 \\
 Tuth & 42 & 49 & 57 &  &  & 60 \\
-Cam & 45 & 54 & 61 & 71 &  & 64 \\
+Cam & 44 & 53 & 59 & 68 &  & 62 \\
 \end{tblr}
 \end{adjustbox}
 \caption{Shared core vocabulary, in percent: below the diagonal, between two languages; in the last column, with Proto-Kidanobi}\label{tab:comp-shared}
@@ -10896,7 +11001,7 @@ Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅}
 \rec{\ipa{ɾ}} & \ipa{ɾ} & \ipa{ɾ} & \ipa{ɾ} & \ipa{ɾ} & \ipa{ɾ} \\
 \rec{\ipa{l}} & \ipa{l} & \ipa{l} & \ipa{l} & \ipa{l} & \ipa{l} \\
 \rec{\ipa{t͡ʃ}} & \ipa{ʃ} & \ipa{ʃ} & \ipa{t͡ʃ} & \ipa{ʃ, ∅} & \ipa{t͡ʃ, ∅} \\
-\rec{\ipa{t͡ʃʼ}} & \ipa{ʃʼ} & \ipa{ʃʼ} & \ipa{t͡ʃʼ} & \ipa{ʃʼ, ∅} & \ipa{t͡ʃʼ, ∅} \\
+\rec{\ipa{t͡ʃʼ}} & \ipa{ʃʼ} & \ipa{ʃʼ} & \ipa{t͡ʃʼ} & \ipa{ʃʼ, ∅} & \ipa{t͡ʃʼ} \\
 \rec{\ipa{d͡ʒ}} & \ipa{ʃ, ʒ} & \ipa{ʒ} & \ipa{d͡ʒ} & \ipa{ʒ, ∅} & \ipa{d͡ʒ, ∅} \\
 \rec{\ipa{ʃ}} & \ipa{ʃ} & \ipa{ʃ} & \ipa{ʃ} & \ipa{ʃ} & \ipa{ʃ} \\
 \rec{\ipa{ʒ}} & \ipa{ʒ, ʃ} & \ipa{ʒ} & \ipa{ʒ} & \ipa{ʒ} & \ipa{ʒ} \\
@@ -10904,7 +11009,7 @@ Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅}
 \rec{\ipa{j}} & \ipa{j, ʒ} & \ipa{j} & \ipa{j} & \ipa{j} & \ipa{j} \\
 \rec{\ipa{k}} & \ipa{∅, k, ʃ, ɡ} & \ipa{x, ʃ} & \ipa{x, k, t͡ʃ} & \ipa{x, k, (ʃ)} & \ipa{x, (t͡ʃ)} \\
 \rec{\ipa{kʼ}} & \ipa{∅, kʼ} & \ipa{kʼ} & \ipa{kʼ} & \ipa{∅, kʼ} & \ipa{∅, kʼ} \\
-\rec{\ipa{ɡ}} & \ipa{ɡ, ʒ, ∅, ɣ, ʃ} & \ipa{k, ʒ} & \ipa{ɣ, ɡ, d͡ʒ} & \ipa{ɡ, ∅, ʒ} & \ipa{k, d͡ʒ, ∅} \\
+\rec{\ipa{ɡ}} & \ipa{ɡ, ʒ, ∅, ɣ, ʃ} & \ipa{k, ʒ} & \ipa{ɣ, ɡ, d͡ʒ} & \ipa{ɡ, ∅, ʒ} & \ipa{k, ∅, d͡ʒ} \\
 \rec{\ipa{x}} & \ipa{x, ∅} & \ipa{x} & \ipa{x} & \ipa{x} & \ipa{x} \\
 \rec{\ipa{ɣ}} & \ipa{ɣ, x, (∅)} & \ipa{ɣ} & \ipa{ɣ, ∅} & \ipa{ɣ, ∅} & \ipa{ɣ} \\
 \rec{\ipa{ŋ}} & \ipa{ŋ, (∅)} & \ipa{ŋ, ∅} & \ipa{ŋ} & \ipa{ŋ, ∅} & \ipa{ŋ} \\
@@ -10951,8 +11056,8 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈda.\allowbreak{}tu}} & `what' & \ipa{ˈda} & \ipa{ˈtaθ} & \ipa{ˈda.\allowbreak{}θə} & \ipa{ˈdaθ} & \ipa{ˈtaθ} \\
 \rec{\ipa{ˈɣu}} & `where' & \ipa{ˈɣy} & \ipa{ˈɣy} & \ipa{ˈɣy} & \ipa{ˈɣu} & \ipa{ˈɣu} \\
 \rec{\ipa{ˈpa.\allowbreak{}pʼi}} & `when' & \ipa{ˈpa} & \ipa{ˈɸapʼ} & \ipa{} & \ipa{ˈpa} & \ipa{ˈɸa} \\
-\rec{\ipa{tu.\allowbreak{}ˈka.\allowbreak{}ɡi}} & `not' & \ipa{sy.\allowbreak{}ˈɡaʃ} & \ipa{θy.\allowbreak{}ˈxak} & \ipa{ty.\allowbreak{}ˈxa.\allowbreak{}ɣə} & \ipa{tu.\allowbreak{}ˈxa} & \ipa{} \\
-\rec{\ipa{mo.\allowbreak{}ˈŋi.\allowbreak{}ji}} & `all' & \ipa{} & \ipa{} & \ipa{mu.\allowbreak{}ˈŋi.\allowbreak{}jə} & \ipa{mø.\allowbreak{}ˈŋij} & \ipa{mo.\allowbreak{}ˈŋij} \\
+\rec{\ipa{tu.\allowbreak{}ˈka.\allowbreak{}ɡi}} & `not' & \ipa{sy.\allowbreak{}ˈɡaʃ} & \ipa{θy.\allowbreak{}ˈxak} & \ipa{ty.\allowbreak{}ˈxa.\allowbreak{}ɣə} & \ipa{tu.\allowbreak{}ˈxa} & \ipa{θu.\allowbreak{}ˈxa} \\
+\rec{\ipa{mo.\allowbreak{}ˈŋi.\allowbreak{}ji}} & `all' & \ipa{} & \ipa{} & \ipa{mu.\allowbreak{}ˈŋi.\allowbreak{}jə} & \ipa{mø.\allowbreak{}ˈŋij} & \ipa{} \\
 \rec{\ipa{xo.\allowbreak{}ˈba.\allowbreak{}kʼa}} & `many' & \ipa{ˈxa} & \ipa{} & \ipa{xu.\allowbreak{}ˈβa.\allowbreak{}kʼə} & \ipa{xo.\allowbreak{}ˈba} & \ipa{xo.\allowbreak{}ˈpa} \\
 \rec{\ipa{ˈtʼa.\allowbreak{}du}} & `some' & \ipa{ˈtʼa} & \ipa{} & \ipa{} & \ipa{ˈtʼa} & \ipa{ˈtʼa} \\
 \rec{\ipa{ʃo.\allowbreak{}ŋi.\allowbreak{}ˈli.\allowbreak{}ɲe}} & `one' & \ipa{ʃyŋ.\allowbreak{}ˈli} & \ipa{ʃoŋ.\allowbreak{}ˈlĩ} & \ipa{} & \ipa{ʃoŋ.\allowbreak{}ˈlĩ} & \ipa{ʃo.\allowbreak{}ŋi.\allowbreak{}ˈliɲ} \\
@@ -10971,7 +11076,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈɡo}} & `man (adult male)' & \ipa{ˈɡo} & \ipa{ˈko} & \ipa{ˈɡu} & \ipa{ˈɡo} & \ipa{ˈko} \\
 \rec{\ipa{ki.\allowbreak{}da.\allowbreak{}ˈno.\allowbreak{}bi}} & `person' & \ipa{ʃið.\allowbreak{}ˈno} & \ipa{ʃit.\allowbreak{}ˈnop} & \ipa{t͡ʃið.\allowbreak{}ˈnu.\allowbreak{}βə} & \ipa{ʃiɾ.\allowbreak{}ˈno} & \ipa{t͡ʃi.\allowbreak{}ɾa.\allowbreak{}ˈno} \\
 \rec{\ipa{ˈʃu.\allowbreak{}ni}} & `child' & \ipa{ˈʃy} & \ipa{ˈʃỹ} & \ipa{ˈʃy.\allowbreak{}nə} & \ipa{} & \ipa{ˈʃun} \\
-\rec{\ipa{xa.\allowbreak{}ˈɾi.\allowbreak{}nu}} & `wife' & \ipa{xa.\allowbreak{}ˈɾi} & \ipa{} & \ipa{xa.\allowbreak{}ˈɾi.\allowbreak{}nə} & \ipa{} & \ipa{xa.\allowbreak{}ˈɾin} \\
+\rec{\ipa{xa.\allowbreak{}ˈɾi.\allowbreak{}nu}} & `wife' & \ipa{xa.\allowbreak{}ˈɾi} & \ipa{} & \ipa{xa.\allowbreak{}ˈɾi.\allowbreak{}nə} & \ipa{} & \ipa{} \\
 \rec{\ipa{tʼu.\allowbreak{}ˈnu.\allowbreak{}ɣa}} & `mother' & \ipa{tʼy.\allowbreak{}ˈnyx} & \ipa{tʼy.\allowbreak{}ˈnyɣ} & \ipa{tʼy.\allowbreak{}ˈny.\allowbreak{}ə} & \ipa{tʼu.\allowbreak{}ˈnuɣ} & \ipa{tʼu.\allowbreak{}ˈnuɣ} \\
 \rec{\ipa{ˈo}} & `father' & \ipa{ˈo} & \ipa{ˈo} & \ipa{ˈu} & \ipa{ˈo} & \ipa{ˈo} \\
 \rec{\ipa{ˈte.\allowbreak{}ke}} & `animal' & \ipa{ˈteʃ} & \ipa{} & \ipa{ˈte.\allowbreak{}xə} & \ipa{ˈtex} & \ipa{ˈθex} \\
@@ -11008,7 +11113,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{o.\allowbreak{}ˈŋo.\allowbreak{}t͡ʃa}} & `leg' & \ipa{y.\allowbreak{}ˈŋoʃ} & \ipa{o.\allowbreak{}ˈŋoʃ} & \ipa{u.\allowbreak{}ˈŋu.\allowbreak{}t͡ʃə} & \ipa{o.\allowbreak{}ˈŋo} & \ipa{o.\allowbreak{}ˈŋo} \\
 \rec{\ipa{ˈbu.\allowbreak{}ʔe}} & `knee' & \ipa{} & \ipa{ˈpy.\allowbreak{}ə} & \ipa{ˈby.\allowbreak{}ə} & \ipa{ˈbə} & \ipa{ˈpə} \\
 \rec{\ipa{ˈme}} & `hand' & \ipa{} & \ipa{ˈme} & \ipa{ˈme} & \ipa{ˈme} & \ipa{ˈme} \\
-\rec{\ipa{ˈmi.\allowbreak{}t͡ʃʼu}} & `wing' & \ipa{ˈmiʃʼ} & \ipa{ˈmiʃʼ} & \ipa{ˈmi.\allowbreak{}t͡ʃʼə} & \ipa{ˈmi} & \ipa{ˈmi} \\
+\rec{\ipa{ˈmi.\allowbreak{}t͡ʃʼu}} & `wing' & \ipa{ˈmiʃʼ} & \ipa{ˈmiʃʼ} & \ipa{ˈmi.\allowbreak{}t͡ʃʼə} & \ipa{ˈmi} & \ipa{} \\
 \rec{\ipa{ˈʃi}} & `guts' & \ipa{ˈʃi} & \ipa{} & \ipa{ˈʃi} & \ipa{} & \ipa{} \\
 \rec{\ipa{ˈja.\allowbreak{}de}} & `neck' & \ipa{} & \ipa{} & \ipa{ˈja.\allowbreak{}ðə} & \ipa{ˈja} & \ipa{ˈja} \\
 \rec{\ipa{e.\allowbreak{}ˈje.\allowbreak{}la}} & `back' & \ipa{} & \ipa{e.\allowbreak{}ˈjel} & \ipa{e.\allowbreak{}ˈje.\allowbreak{}lə} & \ipa{e.\allowbreak{}ˈjel} & \ipa{} \\
@@ -11026,7 +11131,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈe.\allowbreak{}ɲi}} & `think' & \ipa{ˈi} & \ipa{ˈẽ} & \ipa{ˈe.\allowbreak{}ɲə} & \ipa{} & \ipa{} \\
 \rec{\ipa{ˈxa.\allowbreak{}ɲi}} & `fear' & \ipa{ˈxa} & \ipa{} & \ipa{ˈxa.\allowbreak{}ɲə} & \ipa{} & \ipa{} \\
 \rec{\ipa{ˈji.\allowbreak{}kʼo}} & `sleep' & \ipa{ˈʒi} & \ipa{ˈjikʼ} & \ipa{} & \ipa{ˈji} & \ipa{ˈji} \\
-\rec{\ipa{ˈku.\allowbreak{}ʔe}} & `live' & \ipa{ˈky} & \ipa{} & \ipa{ˈky.\allowbreak{}ə} & \ipa{ˈkə} & \ipa{ˈxə} \\
+\rec{\ipa{ˈku.\allowbreak{}ʔe}} & `live' & \ipa{ˈky} & \ipa{} & \ipa{ˈky.\allowbreak{}ə} & \ipa{ˈkə} & \ipa{} \\
 \rec{\ipa{ˈʔa.\allowbreak{}be}} & `die' & \ipa{} & \ipa{ˈʔap} & \ipa{ˈʔa.\allowbreak{}βə} & \ipa{ˈʔa} & \ipa{ˈʔa} \\
 \rec{\ipa{ta.\allowbreak{}ˈtʼa.\allowbreak{}di}} & `kill' & \ipa{ta.\allowbreak{}ˈtʼa} & \ipa{θa.\allowbreak{}ˈtʼat} & \ipa{ta.\allowbreak{}ˈtʼa.\allowbreak{}ðə} & \ipa{ta.\allowbreak{}ˈtʼa} & \ipa{θa.\allowbreak{}ˈtʼa} \\
 \rec{\ipa{ˈla.\allowbreak{}t͡ʃi}} & `hit' & \ipa{} & \ipa{} & \ipa{ˈla.\allowbreak{}t͡ʃə} & \ipa{ˈla} & \ipa{} \\
@@ -11072,7 +11177,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈxo.\allowbreak{}ɾa}} & `smoke' & \ipa{ˈxoɾ} & \ipa{} & \ipa{ˈxu.\allowbreak{}ɾə} & \ipa{ˈxoɾ} & \ipa{ˈxoɾ} \\
 \rec{\ipa{ˈɡi.\allowbreak{}ɾe}} & `fire' & \ipa{ˈʒiɾ} & \ipa{ˈʒiɾ} & \ipa{ˈd͡ʒi.\allowbreak{}ɾə} & \ipa{ˈʒiɾ} & \ipa{ˈd͡ʒiɾ} \\
 \rec{\ipa{ˈne}} & `ash' & \ipa{ˈne} & \ipa{} & \ipa{ˈne} & \ipa{ˈne} & \ipa{ˈne} \\
-\rec{\ipa{ˈpe.\allowbreak{}ji}} & `burn' & \ipa{} & \ipa{ˈɸej} & \ipa{ˈpe.\allowbreak{}jə} & \ipa{ˈpej} & \ipa{ˈɸej} \\
+\rec{\ipa{ˈpe.\allowbreak{}ji}} & `burn' & \ipa{} & \ipa{ˈɸej} & \ipa{ˈpe.\allowbreak{}jə} & \ipa{ˈpej} & \ipa{} \\
 \rec{\ipa{ˈɲi.\allowbreak{}ʃa}} & `road, path' & \ipa{ˈɲiʃ} & \ipa{ˈɲiʃ} & \ipa{ˈɲi.\allowbreak{}ʃə} & \ipa{ˈɲiʃ} & \ipa{ˈɲiʃ} \\
 \rec{\ipa{ˈka.\allowbreak{}kʼi}} & `mountain' & \ipa{} & \ipa{} & \ipa{ˈka.\allowbreak{}kʼə} & \ipa{ˈka} & \ipa{ˈxa} \\
 \rec{\ipa{na.\allowbreak{}ˈpa.\allowbreak{}ʒo}} & `red' & \ipa{na.\allowbreak{}ˈbaʃ} & \ipa{na.\allowbreak{}ˈɸaʒ} & \ipa{na.\allowbreak{}ˈɸa.\allowbreak{}ʒə} & \ipa{na.\allowbreak{}ˈɸaʒ} & \ipa{na.\allowbreak{}ˈɸaʒ} \\
@@ -11111,13 +11216,13 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈi.\allowbreak{}ma}} & `daughter' & \ipa{} & \ipa{} & \ipa{ˈi.\allowbreak{}mə} & \ipa{ˈĩ} & \ipa{ˈim} \\
 \rec{\ipa{ˈu.\allowbreak{}t͡ʃa}} & `brother' & \ipa{} & \ipa{ˈyʃ} & \ipa{ˈy.\allowbreak{}t͡ʃə} & \ipa{ˈu} & \ipa{ˈu} \\
 \rec{\ipa{ŋa.\allowbreak{}ˈŋu.\allowbreak{}du}} & `sister' & \ipa{} & \ipa{ŋa.\allowbreak{}ˈŋyt} & \ipa{ŋa.\allowbreak{}ˈŋy.\allowbreak{}ðə} & \ipa{ŋa.\allowbreak{}ˈŋu} & \ipa{ŋa.\allowbreak{}ˈŋu} \\
-\rec{\ipa{ˈpo.\allowbreak{}ɾo}} & `sheep' & \ipa{} & \ipa{ˈɸoɾ} & \ipa{ˈpu.\allowbreak{}ɾə} & \ipa{ˈpoɾ} & \ipa{ˈɸoɾ} \\
+\rec{\ipa{ˈpo.\allowbreak{}ɾo}} & `sheep' & \ipa{} & \ipa{ˈɸoɾ} & \ipa{ˈpu.\allowbreak{}ɾə} & \ipa{ˈpoɾ} & \ipa{} \\
 \rec{\ipa{da.\allowbreak{}ˈɲa.\allowbreak{}ɾi}} & `horse' & \ipa{da.\allowbreak{}ˈɲaɾ} & \ipa{ta.\allowbreak{}ˈɲaɾ} & \ipa{} & \ipa{da.\allowbreak{}ˈɲaɾ} & \ipa{ta.\allowbreak{}ˈɲaɾ} \\
 \rec{\ipa{ŋa.\allowbreak{}ˈwa.\allowbreak{}wi}} & `wolf' & \ipa{ŋa.\allowbreak{}ˈwaw} & \ipa{} & \ipa{ŋa.\allowbreak{}ˈva.\allowbreak{}və} & \ipa{ŋa.\allowbreak{}ˈvav} & \ipa{ŋa.\allowbreak{}ˈvav} \\
 \rec{\ipa{ˈe.\allowbreak{}ti}} & `bear' & \ipa{} & \ipa{ˈeθ} & \ipa{ˈe.\allowbreak{}θə} & \ipa{ˈeθ} & \ipa{} \\
 \rec{\ipa{ɲu.\allowbreak{}li.\allowbreak{}ˈʒi.\allowbreak{}po}} & `deer' & \ipa{ɲyl.\allowbreak{}ˈʒi} & \ipa{ɲyl.\allowbreak{}ˈʒiɸ} & \ipa{} & \ipa{ɲul.\allowbreak{}ˈʒiɸ} & \ipa{ɲu.\allowbreak{}li.\allowbreak{}ˈʒiɸ} \\
 \rec{\ipa{ˈʃi.\allowbreak{}nu}} & `bread' & \ipa{} & \ipa{ˈʃĩ} & \ipa{} & \ipa{} & \ipa{ˈʃin} \\
-\rec{\ipa{ˈt͡ʃi.\allowbreak{}wi}} & `honey' & \ipa{} & \ipa{ˈʃiv} & \ipa{} & \ipa{ˈʃiv} & \ipa{} \\
+\rec{\ipa{ˈt͡ʃi.\allowbreak{}wi}} & `honey' & \ipa{} & \ipa{ˈʃiv} & \ipa{} & \ipa{ˈʃiv} & \ipa{ˈt͡ʃiv} \\
 \rec{\ipa{ˈɾu.\allowbreak{}ba}} & `bow' & \ipa{ˈɾy} & \ipa{ˈɾyp} & \ipa{ˈɾy.\allowbreak{}βə} & \ipa{} & \ipa{} \\
 \rec{\ipa{ˈe}} & `axe' & \ipa{} & \ipa{ˈe} & \ipa{ˈe} & \ipa{ˈe} & \ipa{ˈe} \\
 \rec{\ipa{u.\allowbreak{}ˈɡu.\allowbreak{}ʃe}} & `pot' & \ipa{ˈyʃ} & \ipa{y.\allowbreak{}ˈkyʃ} & \ipa{y.\allowbreak{}ˈɣy.\allowbreak{}ʃə} & \ipa{} & \ipa{u.\allowbreak{}ˈkuʃ} \\
@@ -11127,7 +11232,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈja.\allowbreak{}ji}} & `build' & \ipa{ˈʒaj} & \ipa{ˈjaj} & \ipa{ˈja.\allowbreak{}jə} & \ipa{ˈjaj} & \ipa{ˈjaj} \\
 \rec{\ipa{ˈxa.\allowbreak{}ka}} & `call' & \ipa{} & \ipa{ˈxax} & \ipa{} & \ipa{ˈxax} & \ipa{ˈxax} \\
 \rec{\ipa{ˈɾi}} & `love' & \ipa{} & \ipa{ˈɾi} & \ipa{ˈɾi} & \ipa{ˈɾi} & \ipa{} \\
-\rec{\ipa{ˈɾi.\allowbreak{}pu}} & `run' & \ipa{ˈɾi} & \ipa{ˈɾiɸ} & \ipa{ˈɾi.\allowbreak{}ɸə} & \ipa{ˈɾiɸ} & \ipa{ˈɾiɸ} \\
+\rec{\ipa{ˈɾi.\allowbreak{}pu}} & `run' & \ipa{ˈɾi} & \ipa{ˈɾiɸ} & \ipa{ˈɾi.\allowbreak{}ɸə} & \ipa{ˈɾiɸ} & \ipa{} \\
 \rec{\ipa{ˈtʼe.\allowbreak{}ɡu}} & `return' & \ipa{ˈtʼe} & \ipa{ˈtʼek} & \ipa{ˈtʼe.\allowbreak{}ɣə} & \ipa{ˈtʼe} & \ipa{ˈtʼe} \\
 \rec{\ipa{ˈda.\allowbreak{}ʃa}} & `be' & \ipa{} & \ipa{ˈtaʃ} & \ipa{ˈda.\allowbreak{}ʃə} & \ipa{} & \ipa{} \\
 \rec{\ipa{ˈʒo.\allowbreak{}to}} & `have' & \ipa{} & \ipa{ˈʒoθ} & \ipa{} & \ipa{ˈʒoθ} & \ipa{ˈʒoθ} \\
@@ -11162,7 +11267,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{t͡ʃe.\allowbreak{}ˈlo.\allowbreak{}ɸə}} & `left (side)' & \ipa{ʃe.\allowbreak{}ˈloɸ} & \ipa{t͡ʃe.\allowbreak{}ˈlu.\allowbreak{}ɸə} & \ipa{ʃe.\allowbreak{}ˈloɸ} & \ipa{t͡ʃe.\allowbreak{}ˈloɸ} \\
 \rec{\ipa{ʒa.\allowbreak{}ˈna.\allowbreak{}bə}} & `door' & \ipa{ʒa.\allowbreak{}ˈnap} & \ipa{ʒa.\allowbreak{}ˈna.\allowbreak{}βə} & \ipa{ʒa.\allowbreak{}ˈna} & \ipa{} \\
 \rec{\ipa{ˈle}} & `friend' & \ipa{} & \ipa{ˈle} & \ipa{} & \ipa{ˈle} \\
-\rec{\ipa{a.\allowbreak{}ŋa.\allowbreak{}ˈna.\allowbreak{}ɾə}} & `grain' & \ipa{aŋ.\allowbreak{}ˈnaɾ} & \ipa{} & \ipa{aŋ.\allowbreak{}ˈnaɾ} & \ipa{a.\allowbreak{}ŋa.\allowbreak{}ˈnaɾ} \\
+\rec{\ipa{a.\allowbreak{}ŋa.\allowbreak{}ˈna.\allowbreak{}ɾə}} & `grain' & \ipa{aŋ.\allowbreak{}ˈnaɾ} & \ipa{} & \ipa{aŋ.\allowbreak{}ˈnaɾ} & \ipa{} \\
 \rec{\ipa{ˈka}} & `boat' & \ipa{ˈxa} & \ipa{ˈka} & \ipa{} & \ipa{} \\
 \rec{\ipa{ˈna.\allowbreak{}jə}} & `few' & \ipa{} & \ipa{} & \ipa{ˈnaj} & \ipa{ˈnaj} \\
 \rec{\ipa{li.\allowbreak{}ɸa.\allowbreak{}ˈɸi.\allowbreak{}t͡ʃə}} & `feather' & \ipa{} & \ipa{liɸ.\allowbreak{}ˈɸi.\allowbreak{}t͡ʃə} & \ipa{liɸ.\allowbreak{}ˈɸi} & \ipa{} \\
@@ -11199,7 +11304,6 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈθu}} & `tree' & \ipa{ˈθu} & \ipa{ˈθu} \\
 \rec{\ipa{ʃo.\allowbreak{}ˈne}} & `sew' & \ipa{ʃo.\allowbreak{}ˈne} & \ipa{ʃo.\allowbreak{}ˈne} \\
 \rec{\ipa{u.\allowbreak{}ˈɾa}} & `dust' & \ipa{u.\allowbreak{}ˈɾa} & \ipa{u.\allowbreak{}ˈɾa} \\
-\rec{\ipa{ʃi.\allowbreak{}ˈθu}} & `fog' & \ipa{ʃi.\allowbreak{}ˈθu} & \ipa{ʃi.\allowbreak{}ˈθu} \\
 \rec{\ipa{də.\allowbreak{}ˈkaθ}} & `near' & \ipa{də.\allowbreak{}ˈɡaθ} & \ipa{tə.\allowbreak{}ˈkaθ} \\
 \rec{\ipa{ˈvu}} & `in' & \ipa{ˈvu} & \ipa{ˈvu} \\
 \rec{\ipa{ˈθi}} & `be' & \ipa{ˈθi} & \ipa{ˈθi} \\
@@ -11217,6 +11321,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \rec{\ipa{ˈkoɣ}} & `year' & \ipa{ˈkoɣ} & \ipa{ˈxoɣ} \\
 \rec{\ipa{ˈa}} & `good' & \ipa{ˈa} & \ipa{ˈa} \\
 \rec{\ipa{ɾu.\allowbreak{}ˈɡeθ}} & `straight' & \ipa{ɾu.\allowbreak{}ˈɡeθ} & \ipa{ɾu.\allowbreak{}ˈkeθ} \\
+\rec{\ipa{ˈɸu}} & `cattle' & \ipa{ˈɸu} & \ipa{ˈɸu} \\
 \rec{\ipa{ɸu.\allowbreak{}ˈʔaɲ}} & `cook' & \ipa{ɸu.\allowbreak{}ˈʔã} & \ipa{ɸu.\allowbreak{}ˈʔaɲ} \\
 \rec{\ipa{ɸe.\allowbreak{}ˈʒaʒ}} & `speak' & \ipa{ɸe.\allowbreak{}ˈʒaʒ} & \ipa{ɸe.\allowbreak{}ˈʒaʒ} \\
 \end{longtable}
@@ -11591,9 +11696,9 @@ A wolf came to the village. The wolf was old. He saw a fire and feared it. The d
 \excnt=1
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} //
-\glb {ŋavav} {thəpohə} {shoph} {thiŋu} //
-\glc {\ipa{ŋavav}} {\ipa{θəpo}-\ipa{xə}} {\ipa{ʃoɸ}} {\ipa{θi}-\ipa{ŋu}} //
+\gla {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} //
+\glb {ŋavav} {ot'ihə} {shoph} {thiŋu} //
+\glc {\ipa{ŋavav}} {\ipa{otʼi}-\ipa{xə}} {\ipa{ʃoɸ}} {\ipa{θi}-\ipa{ŋu}} //
 \gld {wolf} {village-\gl{ACC.DEF}} {at} {come-\gl{REM}} //
 \glft `A wolf came to the village.'//
 \endgl
@@ -11651,9 +11756,9 @@ A wolf came to the village. The wolf was old. He saw a fire and feared it. The d
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} //
-\glb {ghov} {thəpohə} {vu} {hənyni} {ŋavavyi} {shun} {thənyni} //
-\glc {\ipa{ɣov}} {\ipa{θəpo}-\ipa{xə}} {\ipa{vu}} {\ipa{xə}-\ipa{əɲ}-\ipa{n}} {\ipa{ŋavav}-\ipa{j}} {\ipa{ʃun}} {\ipa{θi}-\ipa{əɲ}-\ipa{n}} //
+\gla {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} {{\nativebcb }} //
+\glb {ghov} {ot'ihə} {vu} {hathənyni} {ŋavavyi} {shun} {thənyni} //
+\glc {\ipa{ɣov}} {\ipa{otʼi}-\ipa{xə}} {\ipa{vu}} {\ipa{xaθ}-\ipa{əɲ}-\ipa{n}} {\ipa{ŋavav}-\ipa{j}} {\ipa{ʃun}} {\ipa{θi}-\ipa{əɲ}-\ipa{n}} //
 \gld {dog} {village-\gl{ACC.DEF}} {in} {live-\gl{PRS}-\gl{3PL.AFF}} {wolf-\gl{GEN.DEF}} {child} {be-\gl{PRS}-\gl{3PL.AFF}} //
 \glft `The dogs that live in the village are the children of the wolf.'//
 \endgl
@@ -11677,7 +11782,7 @@ for tree={align=left, font=\small, grow'=east, parent anchor=east, child anchor=
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 1, with data files of fingerprint \texttt{fcb0f96fa01beab9}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 1, with data files of fingerprint \texttt{d96adfc97f5cfd44}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

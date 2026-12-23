@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 7;
+const SUPPORTED_SCHEMA = 8;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -303,6 +303,73 @@ function treeSvg() {
   return g;
 }
 
+// The map: regions with their peoples, borders (dashed where hard to cross)
+// and migrations.
+function mapSvg() {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = (tag, attrs, ...kids) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    }
+    for (const c of kids) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return e;
+  };
+  const w = record.world;
+  const at = (i) => [w.regions[i].x, w.height - w.regions[i].y];
+  const g = svg("svg", { viewBox: `-20 -20 ${w.width + 40} ${w.height + 40}`, style: "max-width: 50rem; width: 100%; display: block" },
+    svg("defs", {}, svg("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" },
+      svg("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--accent)" }))),
+    svg("rect", { x: 0, y: 0, width: w.width, height: w.height, fill: "none", stroke: "var(--line)" }));
+  const side = { north: [w.width / 2, 0], south: [w.width / 2, w.height], west: [0, w.height / 2], east: [w.width, w.height / 2] }[w.sea];
+  g.append(svg("text", { x: side[0], y: side[1] + 5, "text-anchor": "middle", "font-size": 18, "font-style": "italic", fill: "var(--muted)", stroke: "var(--bg)", "stroke-width": 8, "paint-order": "stroke" }, "sea"));
+  for (const b of w.borders) {
+    const [[x1, y1], [x2, y2]] = b.between.map(at);
+    g.append(svg("line", { x1, y1, x2, y2, stroke: "var(--line)", "stroke-width": 2, ...(b.hard ? { "stroke-dasharray": "3 6" } : {}) }));
+  }
+  for (const e of w.events) {
+    for (const m of e.event.migrations || []) {
+      for (let i = 1; i < m.path.length; i++) {
+        const [x1, y1] = at(m.path[i - 1]), [x2, y2] = at(m.path[i]);
+        const p = (t) => `${x1 + (x2 - x1) * t + (y2 - y1) * 0.12},${y1 + (y2 - y1) * t - (x2 - x1) * 0.12}`;
+        const last = i === m.path.length - 1;
+        g.append(svg("path", { d: `M${p(0.2)} L${p(0.8)}`, fill: "none", stroke: "var(--accent)", "stroke-width": 2, ...(last ? { "marker-end": "url(#arrow)" } : {}) }));
+      }
+    }
+  }
+  const all = nodes(record.root);
+  w.regions.forEach((r, i) => {
+    const [x, y] = at(i);
+    const lines = w.peoples.filter((p) => p.home === i).map((p) => all.find((n) => n.id === p.language))
+      .map((n) => ({ text: displayName(n) + (status(n) === "extinct" ? " †" : ""), node: n }));
+    if (r.name) lines.push({ text: r.name, italic: true });
+    lines.push({ text: label(r.terrain), muted: true });
+    lines.forEach((l, k) => g.append(svg("text", {
+      x, y: y + 5 + 17 * (k - (lines.length - 1) / 2), "text-anchor": "middle", "font-size": 15,
+      "font-style": l.italic ? "italic" : "normal", "font-weight": l.node && !(l.node.children || []).length ? "bold" : "normal",
+      fill: l.muted ? "var(--muted)" : "var(--fg)", stroke: "var(--bg)", "stroke-width": 5, "paint-order": "stroke",
+      ...(l.node ? { style: "cursor: pointer", onclick: () => select(l.node) } : {}),
+    }, l.text)));
+  });
+  return g;
+}
+
+function worldPart() {
+  const w = record.world;
+  const name = (id) => displayName(nodes(record.root).find((n) => n.id === id));
+  const region = (i) => `${w.regions[i].name || "?"} (${label(w.regions[i].terrain)})`;
+  const tell = ({ event: e }) => e.kind === "split"
+    ? `${name(e.language)} split (${label(e.motive)}): ${name(e.stayed)} stayed` +
+      e.migrations.map((m) => `; ${name(m.language)} went to ${region(m.path[m.path.length - 1])}`).join("")
+    : `${name(e.borrower)} borrowed from ${name(e.lender)} (${label(e.relation)})`;
+  return el("div", {},
+    el("h3", {}, "World"),
+    mapSvg(),
+    table(["people", "home", "livelihood", "society"], w.peoples.map((p) => [name(p.language), region(p.home), label(p.livelihood), label(p.society)])),
+    el("h3", {}, "Events"),
+    table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])));
+}
+
 function familyPage() {
   const a = record.analysis;
   const byId = new Map(nodes(record.root).map((n) => [n.id, n]));
@@ -317,6 +384,7 @@ function familyPage() {
   return el("div", {},
     el("p", {}, `${nodes(record.root).length} languages; Proto-${record.family_name} is dated ${record.root.date_bp} BP. Click a language to open it.`),
     treeSvg(),
+    ...(record.world ? [worldPart()] : []),
     el("h3", {}, "Shared core vocabulary (%)"),
     table(["", ...names, `from Proto-${record.family_name}`], a.languages.map((id, i) => [names[i],
       ...a.languages.map((_, j) => {
@@ -426,7 +494,7 @@ function history() {
       const l = lang.lexicon.lexemes.find((x) => x.id === id);
       if (l) return l.concepts.map(conceptGloss).join("; ");
     }
-    const coined = (h.lexical_changes || []).filter((c) => c.new === id && c.successor.kind === "new_word");
+    const coined = (h.lexical_changes || []).filter((c) => c.new === id && c.successor.source);
     return coined.map((c) => conceptGloss(c.concept)).join("; ") || `#${id}`;
   };
   const form = (lang, id) => {
@@ -457,11 +525,12 @@ function history() {
     el("h3", {}, `Replaced words (${(h.lexical_changes || []).length})`),
     (h.lexical_changes || []).length
       ? table(["epoch (BP)", "concept", "old word", "new word", "how"], h.lexical_changes.map((c) => {
-          const nw = c.successor.kind === "new_word";
+          const nw = c.successor.source;
+          const lender = c.successor.kind === "loan" ? displayName(nodes(record.root).find((n) => n.id === c.successor.from)) : null;
           return [String(c.date_bp), (record.concepts[c.concept] || { gloss: c.concept }).gloss,
             ipa(form(parent.language, c.old) || "(a new word of this branch)"),
             ipa(form(current.language, c.new) || (nw ? `${c.successor.source} (later lost)` : "")),
-            nw ? "new word" : `extended from ‘${(record.concepts[c.successor.from] || { gloss: c.successor.from }).gloss}’`];
+            lender ? `borrowed from ${lender}: ${c.successor.model} > ${c.successor.source}` : nw ? "new word" : `extended from ‘${(record.concepts[c.successor.from] || { gloss: c.successor.from }).gloss}’`];
         }))
       : el("p", { class: "muted" }, "None."));
 }
@@ -573,7 +642,7 @@ function lexicon(L) {
         const r = L.renderings[l.id] || {};
         return [infos.map((i) => i.gloss).join("; "), [...new Set(infos.map((i) => i.field))].join(", "), l.pos,
           ...(L.writing ? [(L.writing.words[l.id] ? native(L.writing.words[l.id].text, L.writing) : "")] : []),
-          el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind)];
+          el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind) + (l.origin.from ? ` (${displayName(nodes(record.root).find((n) => n.id === l.origin.from))})` : "")];
       })));
   };
   search.addEventListener("input", draw);

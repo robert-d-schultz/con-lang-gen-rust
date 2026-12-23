@@ -253,10 +253,13 @@ choices = [
 
 # ---------------------------------------------------------- parallel texts
 #
-# One is chosen for the family, and every language tells it.
+# One is chosen for the family, and every language tells it. A text that
+# suits the way the first people lived or its land (`suits`, by the names in
+# world.toml) is likelier to be theirs.
 
 [[texts]]
 title = "The Wolf and the Fire"
+suits = { livelihoods = ["forager", "herder"], terrains = ["steppe", "forest"] }
 sentences = [
     { english = "A wolf came to the village.", clause = { subject = { noun = "wolf", indefinite = true }, verb = "come", tense = "remote", obliques = [{ role = "goal", word = "at", np = { noun = "village" } }] } },
     { english = "The wolf was old.", clause = { subject = { noun = "wolf" }, verb = "be", adjective = "old", tense = "remote", aspect = "ongoing" } },
@@ -269,6 +272,7 @@ sentences = [
 
 [[texts]]
 title = "The Chief and the River"
+suits = { livelihoods = ["farmer"], terrains = ["river_valley"] }
 sentences = [
     { english = "A chief built a big house.", clause = { subject = { noun = "chief", indefinite = true }, verb = "build", object = { noun = "house", adjective = "big", indefinite = true }, tense = "remote" } },
     { english = "The house stood at the river.", clause = { subject = { noun = "house" }, verb = "stand", tense = "remote", aspect = "ongoing", obliques = [{ role = "place", word = "at", np = { noun = "river" } }] } },
@@ -281,6 +285,7 @@ sentences = [
 
 [[texts]]
 title = "The Sun and the Moon"
+suits = { livelihoods = ["trader"], terrains = ["coast", "island", "mountain"] }
 sentences = [
     { english = "The sun and the moon were sisters.", clause = { subject = { noun = "sun", and = { noun = "moon" } }, verb = "be", noun = { noun = "sister", plural = true, indefinite = true }, tense = "remote", aspect = "ongoing" } },
     { english = "The moon had a white dog.", clause = { subject = { noun = "moon" }, verb = "have", object = { noun = "dog", adjective = "white", indefinite = true }, tense = "remote", aspect = "ongoing" } },

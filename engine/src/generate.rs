@@ -4,7 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::data::Catalogue;
 use crate::grammar::{self, Grammar};
-use crate::history::{Alignments, Branch, Evolved, History, Stage};
+use crate::history::loans::{Exposure, Model};
+use crate::history::{self, Alignments, Branch, Evolved, History, Stage};
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{self, Lexeme, Lexicon};
@@ -17,6 +18,7 @@ use crate::record::{ConceptInfo, FamilyRecord, Language, LanguageNode, Phonology
 use crate::rng::{Seed, Stream};
 use crate::sentence::{self, Sentences};
 use crate::tree::{self, NamingData, Shape};
+use crate::world::{self, Relation, World};
 
 /// Every segment that occurs in the language's phonemic forms: lexemes,
 /// affixes, paradigm cells and the question particle.
@@ -215,21 +217,20 @@ fn edit_distance(a: &str, b: &str) -> usize {
     row[b.len()]
 }
 
-/// A name for `lang` unlike every name in `taken`: its own word for the
-/// first naming concept that gives one, or failing that the first such
+/// A name in `lang` unlike every name in `taken`: its own word for the first
+/// of `concepts` that gives one, or failing that the first such
 /// word with a numeral.
-fn name_for(naming: &NamingData, lang: &Language, taken: &BTreeSet<String>) -> String {
-    let names: Vec<String> = naming
-        .concepts
-        .iter()
+fn name_for<'a>(
+    concepts: impl Iterator<Item = &'a str>,
+    min_distance: usize,
+    lang: &Language,
+    taken: &BTreeSet<String>,
+) -> String {
+    let names: Vec<String> = concepts
         .filter_map(|c| lang.lexicon.for_concept(c))
         .map(|l| lang.orthography.spell_name(&l.form))
         .collect();
-    let unlike = |n: &String| {
-        taken
-            .iter()
-            .all(|t| edit_distance(n, t) >= naming.min_distance)
-    };
+    let unlike = |n: &String| taken.iter().all(|t| edit_distance(n, t) >= min_distance);
     if let Some(n) = names.iter().find(|n| unlike(n)) {
         return n.clone();
     }
@@ -246,7 +247,8 @@ fn name_for(naming: &NamingData, lang: &Language, taken: &BTreeSet<String>) -> S
 /// Names every language, parent before children, so that no two names
 /// are alike.
 fn name_languages(naming: &NamingData, node: &mut LanguageNode, taken: &mut BTreeSet<String>) {
-    let name = name_for(naming, &node.language, taken);
+    let concepts = naming.concepts.iter().map(String::as_str);
+    let name = name_for(concepts, naming.min_distance, &node.language, taken);
     taken.insert(name.clone());
     node.language.name = name;
     for c in &mut node.children {
@@ -254,57 +256,203 @@ fn name_languages(naming: &NamingData, node: &mut LanguageNode, taken: &mut BTre
     }
 }
 
-/// What growing the tree passes down a lineage, and gathers from it.
-struct Growth<'a> {
-    seed: Seed,
-    cat: &'a Catalogue,
-    /// The id the next new word gets.
-    next_lexeme_id: u32,
-    /// Each node's inherited words aligned with their etyma in its parent.
-    alignments: BTreeMap<String, Alignments>,
-    /// The forms of each branch's words at the ends of its epochs.
-    stages: BTreeMap<String, Vec<Stage>>,
+/// A language that has been grown, with what others may need of it.
+struct Grown {
+    language: Language,
+    history: Option<History>,
+    /// The laws applied on its lineage.
+    used: BTreeSet<String>,
+    /// The forms of its words at the ends of its branch's epochs.
+    stages: Vec<Stage>,
+    /// Its inherited words aligned with their etyma in its parent.
+    alignments: Alignments,
 }
 
-/// Evolves a language's daughters along the drawn tree, and theirs in turn,
-/// parent before children. `used` holds the laws already applied on the
-/// lineage above `shape`.
+/// Which people meets which lender's words as its branch begins at
+/// `date_bp`: the lender's words as they were then.
+fn exposure(
+    cat: &Catalogue,
+    world: &World,
+    grown: &BTreeMap<String, Grown>,
+    (lender, relation): (&str, Relation),
+    (lender_parent, date_bp): (&Language, u32),
+) -> Option<Exposure> {
+    let g = grown.get(lender)?;
+    let history = g.history.as_ref()?;
+    // Its forms are known as they were at the ends of its epochs: the nearest
+    // of those will do.
+    let away = |epoch: usize| {
+        let years = u32::try_from(epoch).unwrap_or(0) * history.epoch_years;
+        let end = history.start_bp.saturating_sub(years).max(history.end_bp);
+        end.abs_diff(date_bp)
+    };
+    let epoch = (0..g.stages.len()).min_by_key(|&e| away(e))?;
+    let stage = &g.stages[epoch];
+    let epoch = u32::try_from(epoch).unwrap_or(0);
+    let base = &lender_parent.phonology.phonotactics;
+    let words = history::words_in(&lender_parent.lexicon, &history.lexical_changes, epoch)
+        .into_iter()
+        .filter_map(|(concept, lexeme)| {
+            // Words the lender has lost since are not known.
+            let units = stage.get(&lexeme)?.clone();
+            let form = history::stage_word(&units, base)?;
+            Some((
+                concept,
+                Model {
+                    lexeme,
+                    units,
+                    form,
+                },
+            ))
+        })
+        .collect();
+    Some(Exposure {
+        lender: lender.to_owned(),
+        percent: match relation {
+            Relation::Neighbours => 100,
+            Relation::Dominance => cat.world.contact.dominant_percent,
+        },
+        specialties: world.specialties(&cat.world, lender),
+        words,
+    })
+}
+
+/// Evolves every language of the drawn tree. A language comes after its
+/// parent and after the language it borrows from, and otherwise in the order
+/// of the tree. New words are numbered in that order.
 fn grow(
-    g: &mut Growth<'_>,
-    language: Language,
+    seed: Seed,
+    cat: &Catalogue,
+    proto: Language,
     shape: &Shape,
-    history: Option<History>,
-    used: &BTreeSet<String>,
-) -> LanguageNode {
-    let mut children = Vec::with_capacity(shape.children.len());
-    for c in &shape.children {
+    world: &World,
+) -> BTreeMap<String, Grown> {
+    let mut next_lexeme_id = proto.lexicon.lexemes.iter().map(|l| l.id.0 + 1).max();
+    let mut grown = BTreeMap::from([(
+        shape.id.clone(),
+        Grown {
+            language: proto,
+            history: None,
+            used: BTreeSet::new(),
+            stages: Vec::new(),
+            alignments: Alignments::new(),
+        },
+    )]);
+    let parents: BTreeMap<&str, &str> = shape
+        .nodes()
+        .into_iter()
+        .flat_map(|n| n.children.iter().map(|c| (c.id.as_str(), n.id.as_str())))
+        .collect();
+    let mut waiting: Vec<(&Shape, &Shape)> = shape
+        .nodes()
+        .into_iter()
+        .flat_map(|n| n.children.iter().map(move |c| (n, c)))
+        .collect();
+    // In the order of the tree: ids are paths.
+    waiting.sort_by(|a, b| a.1.id.cmp(&b.1.id));
+    // A lender's branch begins before its borrower's, so there is always one
+    // that is ready.
+    while let Some(at) = waiting.iter().position(|(parent, c)| {
+        let lender = world.lender(&c.id);
+        grown.contains_key(&parent.id) && lender.is_none_or(|(id, _)| grown.contains_key(id))
+    }) {
+        let (parent, c) = waiting.remove(at);
+        let contact = world.lender(&c.id).and_then(|lender| {
+            let above = grown.get(*parents.get(lender.0)?)?;
+            exposure(
+                cat,
+                world,
+                &grown,
+                lender,
+                (&above.language, parent.date_bp),
+            )
+        });
+        let Some(from) = grown.get(&parent.id) else {
+            break;
+        };
         let branch = Branch {
             id: &c.id,
-            start_bp: shape.date_bp,
+            start_bp: parent.date_bp,
             end_bp: c.date_bp,
-            used,
-            first_lexeme_id: g.next_lexeme_id,
+            used: &from.used,
+            first_lexeme_id: next_lexeme_id.unwrap_or(0),
+            contact: contact.as_ref(),
         };
         let Evolved {
-            language: daughter,
-            history: h,
+            language,
+            history,
             alignments,
             stages,
-        } = crate::history::evolve(g.seed, g.cat, &language, &branch);
-        let newest = h.lexical_changes.iter().map(|c| c.new.0 + 1).max();
-        g.next_lexeme_id = g.next_lexeme_id.max(newest.unwrap_or(0));
-        g.alignments.insert(c.id.clone(), alignments);
-        g.stages.insert(c.id.clone(), stages);
-        let mut lineage = used.clone();
-        lineage.extend(h.sound_changes.iter().map(|c| c.name.clone()));
-        children.push(grow(g, daughter, c, Some(h), &lineage));
+        } = history::evolve(seed, cat, &from.language, &branch);
+        next_lexeme_id =
+            next_lexeme_id.max(history.lexical_changes.iter().map(|c| c.new.0 + 1).max());
+        let mut used = from.used.clone();
+        used.extend(history.sound_changes.iter().map(|c| c.name.clone()));
+        grown.insert(
+            c.id.clone(),
+            Grown {
+                language,
+                history: Some(history),
+                used,
+                stages,
+                alignments,
+            },
+        );
     }
-    LanguageNode {
+    grown
+}
+
+/// Puts the grown languages in their places in the tree.
+fn assemble(shape: &Shape, grown: &mut BTreeMap<String, Grown>) -> Option<LanguageNode> {
+    let g = grown.remove(&shape.id)?;
+    Some(LanguageNode {
         id: shape.id.clone(),
         date_bp: shape.date_bp,
-        language,
-        history,
-        children,
+        language: g.language,
+        history: g.history,
+        children: shape
+            .children
+            .iter()
+            .filter_map(|c| assemble(c, grown))
+            .collect(),
+    })
+}
+
+/// Names each region that was ever a home by a word of the first people to
+/// live there, unlike every name in `taken`.
+fn name_regions(
+    cat: &Catalogue,
+    world: &mut World,
+    root: &LanguageNode,
+    taken: &mut BTreeSet<String>,
+) {
+    let mut nodes = vec![root];
+    let mut at = 0;
+    while let Some(n) = nodes.get(at) {
+        nodes.extend(&n.children);
+        at += 1;
+    }
+    // A people came when its branch began, the first of them always there.
+    let came = |n: &LanguageNode| n.history.as_ref().map_or(u32::MAX, |h| h.start_bp);
+    nodes.sort_by_key(|n| std::cmp::Reverse(came(n)));
+    for n in nodes {
+        let Some(home) = world.people(&n.id).map(|p| p.home) else {
+            continue;
+        };
+        let Some(region) = world.regions.get_mut(home.0) else {
+            continue;
+        };
+        if region.name.is_some() {
+            continue;
+        }
+        let Some(land) = cat.world.terrains.get(&region.terrain) else {
+            continue;
+        };
+        let concepts = land.names.iter().map(|c| c.0.as_str());
+        let min = cat.family.naming.min_distance;
+        let name = name_for(concepts, min, &n.language, taken);
+        taken.insert(name.clone());
+        region.name = Some(name);
     }
 }
 
@@ -312,25 +460,22 @@ fn grow(
 #[must_use]
 pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     let shape = tree::draw(&cat.family.tree, &mut Stream::new(seed, "tree"));
+    let mut world = world::draw(seed, &cat.world, &shape);
     let proto = proto_language(seed, cat);
-    let mut growth = Growth {
-        seed,
-        cat,
-        next_lexeme_id: proto
-            .lexicon
-            .lexemes
-            .iter()
-            .map(|l| l.id.0 + 1)
-            .max()
-            .unwrap_or(0),
-        alignments: BTreeMap::new(),
-        stages: BTreeMap::new(),
-    };
-    let mut root = grow(&mut growth, proto, &shape, None, &BTreeSet::new());
-    name_languages(&cat.family.naming, &mut root, &mut BTreeSet::new());
-    let text_title = sentence::compose_family(seed, cat, &mut root);
-    crate::writing::write_family(seed, cat, &mut root, &growth.stages);
-    let analysis = crate::analysis::analyse(cat, &root, &growth.alignments);
+    let mut grown = grow(seed, cat, proto, &shape, &world);
+    let mut stages: BTreeMap<String, Vec<Stage>> = BTreeMap::new();
+    let mut alignments: BTreeMap<String, Alignments> = BTreeMap::new();
+    for (id, g) in grown.iter_mut().filter(|(_, g)| g.history.is_some()) {
+        stages.insert(id.clone(), std::mem::take(&mut g.stages));
+        alignments.insert(id.clone(), std::mem::take(&mut g.alignments));
+    }
+    let mut root = assemble(&shape, &mut grown).expect("the proto-language is always grown");
+    let mut names = BTreeSet::new();
+    name_languages(&cat.family.naming, &mut root, &mut names);
+    name_regions(cat, &mut world, &root, &mut names);
+    let text_title = sentence::compose_family(seed, cat, &world, &mut root);
+    crate::writing::write_family(seed, cat, &world, &mut root, &stages);
+    let analysis = crate::analysis::analyse(cat, &root, &alignments);
     let proto = &root.language;
     let family_name = proto.name.clone();
 
@@ -404,6 +549,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         seed,
         data_fingerprint: cat.fingerprint.clone(),
         family_name,
+        world,
         root,
         text_title,
         analysis,

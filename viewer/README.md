@@ -5,7 +5,7 @@ Open `index.html` in a browser and drop a family record onto it, or use
 "Open record…". When the folder is served over HTTP, a record can be loaded
 directly: `index.html?record=family.json`.
 
-It shows the family tree and, for each language, its phonology (inventory,
+It shows the family tree, the map with its peoples and events, and, for each language, its phonology (inventory,
 phonotactics, prosody, allophony), grammar (syntax parameters, categories,
 exponents and every paradigm cell with its morphemes), sentences (glossed,
 with their structure), lexicon (filterable,

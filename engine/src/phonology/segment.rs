@@ -737,6 +737,33 @@ fn consonant_is_valid(c: Consonant) -> bool {
     crate::phonology::ipa::render(Segment::Consonant(c)).is_some()
 }
 
+/// How unlike two sounds are, for giving one the other's letter or putting
+/// it in the other's place in a loanword. Vowels and consonants are further apart than any two of either.
+#[must_use]
+pub fn distance(a: Segment, b: Segment) -> u32 {
+    match (a, b) {
+        (Segment::Vowel(a), Segment::Vowel(b)) => {
+            u32::from(a.height.rank().abs_diff(b.height.rank()))
+                + 2 * (a.backness as u32).abs_diff(b.backness as u32)
+                + u32::from(a.rounded != b.rounded)
+                + u32::from(a.long != b.long)
+                + u32::from(a.nasal != b.nasal)
+        }
+        (Segment::Consonant(a), Segment::Consonant(b)) => {
+            let at = |p: Place| Place::ALL.iter().position(|x| *x == p).unwrap_or(0);
+            let place = u32::try_from(at(a.place).abs_diff(at(b.place))).unwrap_or(0);
+            place.min(4)
+                + 3 * u32::from(a.manner != b.manner)
+                + 2 * u32::from(a.lateral != b.lateral)
+                + u32::from(a.phonation != b.phonation)
+                + u32::from(a.airstream != b.airstream)
+                + u32::from(a.secondary != b.secondary)
+                + u32::from(a.long != b.long)
+        }
+        _ => 100,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

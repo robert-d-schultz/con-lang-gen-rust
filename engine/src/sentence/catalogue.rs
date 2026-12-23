@@ -7,6 +7,7 @@ use serde::Deserialize;
 
 use crate::grammar::Niche;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
+use crate::world::{Livelihood, Terrain};
 
 /// A personal pronoun, or the person a verb agrees with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -272,11 +273,20 @@ pub struct TextSentence {
     pub clause: Clause,
 }
 
+/// The peoples a text is likeliest to come from.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Suits {
+    pub livelihoods: Vec<Livelihood>,
+    pub terrains: Vec<Terrain>,
+}
+
 /// A short text that every language of the family tells.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Text {
     pub title: String,
+    pub suits: Suits,
     pub sentences: Vec<TextSentence>,
 }
 

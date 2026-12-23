@@ -20,6 +20,7 @@ use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
 use crate::rng::Seed;
 use crate::sentence::Sentences;
+use crate::world::World;
 use crate::writing::Writing;
 
 /// A language's sound system.
@@ -102,6 +103,8 @@ pub struct FamilyRecord {
     pub data_fingerprint: String,
     /// The family's name, as in "the Varn languages".
     pub family_name: String,
+    /// The land the family lives in, its peoples, and what happened to them.
+    pub world: World,
     pub root: LanguageNode,
     /// The title of the parallel text that every language tells.
     pub text_title: String,

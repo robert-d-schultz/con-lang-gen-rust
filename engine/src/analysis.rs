@@ -16,7 +16,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
-use crate::history::{Alignments, Successor};
+use crate::history::Alignments;
 use crate::lexicon::LexemeId;
 use crate::phonology::segment::Segment;
 use crate::record::LanguageNode;
@@ -166,7 +166,7 @@ pub fn analyse(
         .collect();
     for (node, _) in &all {
         for c in node.history.iter().flat_map(|h| &h.lexical_changes) {
-            if matches!(c.successor, Successor::NewWord { .. }) {
+            if c.successor.source().is_some() {
                 origin.insert(c.new, node.id.clone());
             }
         }

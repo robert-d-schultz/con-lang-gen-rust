@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::lexical::{LexicalChange, Successor};
+use super::lexical::LexicalChange;
 use super::state::State;
 use crate::data::Catalogue;
 use crate::grammar::catalogue::{BasicOrder, Category, Gram, Host, PolarQuestion};
@@ -280,7 +280,7 @@ pub(super) struct Moment<'a> {
 }
 
 /// Which lexeme expresses each concept in an epoch.
-pub(super) fn words_in(
+pub(crate) fn words_in(
     parent: &Lexicon,
     changes: &[LexicalChange],
     epoch: u32,
@@ -291,7 +291,7 @@ pub(super) fn words_in(
         .flat_map(|l| l.concepts.iter().map(|c| (c.clone(), l.id)))
         .collect();
     for c in changes.iter().filter(|c| c.epoch <= epoch) {
-        debug_assert!(!matches!(c.successor, Successor::NewWord { .. }) || c.new != c.old);
+        debug_assert!(c.successor.source().is_none() || c.new != c.old);
         out.insert(c.concept.clone(), c.new);
     }
     out

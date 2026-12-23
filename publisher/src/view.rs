@@ -19,6 +19,7 @@ use crate::history_view::{self, HistoryView, VocabularyView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::tree_view::{self, TreeFigure};
 use crate::vowel_chart::VowelCharts;
+use crate::world_view::{self, WorldView};
 use crate::writing_view::{self, ScriptsView, WritingView};
 
 /// One row of a chart: a label and its cells.
@@ -72,6 +73,8 @@ pub struct LexEntry {
     pub etymon_gloss: Option<String>,
     /// Whether the word entered the language on the branch from its parent.
     pub new_word: bool,
+    /// The lender's name, if the word was borrowed on that branch.
+    pub borrowed_from: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -223,6 +226,7 @@ pub struct View {
     pub data_fingerprint: String,
     pub abbreviations: Vec<(String, String)>,
     pub intro: IntroView,
+    pub world: WorldView,
     pub proto: LanguageView,
     /// Every language below the proto-language, parent before children.
     pub nodes: Vec<NodeView>,
@@ -857,6 +861,10 @@ fn language_view(
                 .filter(|p| p.concepts != l.concepts)
                 .map(|p| glosses(record, &p.concepts)),
             new_word: l.origin == Origin::NewWord,
+            borrowed_from: match &l.origin {
+                Origin::Loan { from } => Some(name_of(from)),
+                _ => None,
+            },
             gloss,
         };
         match fields.iter_mut().find(|f| f.name == first.field) {
@@ -962,7 +970,7 @@ fn language_view(
             .lexicon
             .lexemes
             .iter()
-            .filter(|l| l.origin == Origin::NewWord)
+            .filter(|l| matches!(l.origin, Origin::NewWord | Origin::Loan { .. }))
             .count(),
         colour_stage: lang.lexicon.colour_stage.clone(),
     }
@@ -1057,6 +1065,7 @@ pub fn build(record: &FamilyRecord) -> View {
                     &parent.language,
                     &node.language,
                     history,
+                    &name_of,
                 ),
             })
         })
@@ -1115,6 +1124,7 @@ pub fn build(record: &FamilyRecord) -> View {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
         intro,
+        world: world_view::build(record, &name_of),
         proto,
         nodes,
         comparative: comparative::build(record),

@@ -42,10 +42,11 @@ PDF needs [Tectonic](https://github.com/tectonic-typesetting/tectonic/releases)
 first use) or LuaLaTeX. To
 browse a record, open `viewer/index.html` and drop the record onto it.
 
-At milestone M6 the family is a dated tree of a proto-language, its
+At milestone M7 the family is a dated tree of a proto-language, its
 descendants over three or four generations (some extinct), and the sound
-laws, grammatical changes and word replacements on every branch. The pamphlet has an
-introduction with a circular family tree, a grammar sketch of every
+laws, grammatical changes and word replacements on every branch. Its peoples
+live on a small map, and neighbours borrow words from each other. The pamphlet has an
+introduction with a circular family tree and a map, a grammar sketch of every
 language with glossed example sentences, one short text told in the
 proto-language and every attested language, the historical phonology of every branch, the writing system of each
 written language, and a comparative appendix with cognate sets, sound

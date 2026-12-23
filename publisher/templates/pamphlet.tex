@@ -132,6 +132,8 @@ language & status & date (BP) & descends from \\
 \caption{The languages of the ((( v.family ))) family, parents before daughters. Dates are those of a language's split into daughters, of the texts it is known from, or the present.}\label{tab:languages}
 \end{table}
 
+((* include "world.tex" *))
+
 ((* set w = v.scripts *))
 ((* if w.written *))
 \section{Writing}\label{sec:writing}
@@ -210,13 +212,11 @@ In the ((( h.span_years ))) years since ((( d.parent ))), ((( voc.changes ))) of
 ((* else *))
 Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced ((( voc.changes ))) times:
 ((* endif *))
-((* if voc.new_words and voc.extensions *))
-((( voc.new_words ))) times by a new word of unknown origin, and ((( voc.extensions ))) times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
-((* elif voc.new_words *))
-each time by a new word of unknown origin.
-((* else *))
-each time by extending the word for a related concept.
-((* endif *))
+((* set sources = [] *))
+((* if voc.new_words *))((* set sources = sources + [voc.new_words|times ~ " by a new word of unknown origin"] *))((* endif *))
+((* if voc.extensions *))((* set sources = sources + [voc.extensions|times ~ " by extending the word for a related concept"] *))((* endif *))
+((* if voc.loans *))((* set sources = sources + [voc.loans|length|times ~ " by a word borrowed from " ~ voc.lender[0]] *))((* endif *))
+((( names(sources) ))).
 ((* if voc.lost == 1 *))
 One word of ((( d.parent ))) went out of use altogether.
 ((* elif voc.lost *))
@@ -227,7 +227,7 @@ Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), (
 
 {\small\setlength{\tabcolsep}{4pt}
 ((* set head *))\textit{gloss} & \textit{((( d.parent )))} & \textit{((( d.name )))} & \textit{source} & \textit{period (BP)} \\((* endset *))
-\begin{longtable}{@{}L{0.17\linewidth}L{0.22\linewidth}L{0.22\linewidth}L{0.1\linewidth}l@{}}
+\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from ((( d.parent ))) to ((( d.name )))}\label{tab:((( d.key )))-vocab}\\
 \toprule
 ((( head|safe )))
@@ -240,7 +240,31 @@ Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), (
 \bottomrule
 \endlastfoot
 ((* for r in voc.core *))
-`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & \ipa{((( r.after|syllables )))} & ((* if r.extended_from *))`((( r.extended_from )))'((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
+`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & \ipa{((( r.after|syllables )))} & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
+((* endfor *))
+\end{longtable}
+\par}
+((* endif *))
+((* if voc.loans *))
+
+Table~\ref{tab:((( d.key )))-loans} lists the words taken from ((( voc.lender[0] ))) about ((( h.start_bp ))) BP, when the two peoples came to be neighbours (Section~\ref{sec:world}). Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.
+
+{\small\setlength{\tabcolsep}{4pt}
+((* set head *))\textit{gloss} & \textit{in ((( voc.lender[0] ))) then} & \textit{as borrowed} & \textit{((( d.name )))} & \textit{replaced} \\((* endset *))
+\begin{longtable}{@{}L{0.17\linewidth}L{0.19\linewidth}L{0.19\linewidth}L{0.19\linewidth}L{0.17\linewidth}@{}}
+\caption{Words borrowed from ((( voc.lender[0] ))) into ((( d.name )))}\label{tab:((( d.key )))-loans}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+((* for r in voc.loans *))
+`((( r.gloss )))' & \rec{\ipa{((( r.model|syllables )))}} & \rec{\ipa{((( r.adapted|syllables )))}} & ((* if r.now *))((* if d.status == "ancestor" *))\rec{\ipa{((( r.now|syllables )))}}((* else *))\ipa{((( r.now|syllables )))}((* endif *))((* else *))lost((* endif *)) & \rec{\ipa{((( r.replaced|syllables )))}} \\
 ((* endfor *))
 \end{longtable}
 \par}

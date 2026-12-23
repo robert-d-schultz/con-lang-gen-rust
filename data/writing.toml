@@ -15,6 +15,9 @@ living = 0.9
 # The chance that a people in need of a script borrows one from a written
 # language of the family, if there is one, instead of making its own.
 borrowing = 0.65
+# How much likelier it is to borrow from a people in reach (world.toml
+# `[contact]`) than from one further away.
+near = 6
 # The chance that a branch gives up its inherited script for another one of
 # the family, when there is one of a different descent.
 replacement = 0.12

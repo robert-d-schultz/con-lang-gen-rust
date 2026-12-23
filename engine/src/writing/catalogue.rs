@@ -16,6 +16,8 @@ pub struct Literacy {
     pub adoption: Probability,
     pub living: Probability,
     pub borrowing: Probability,
+    /// The weight of a lender in reach; one further away has 1.
+    pub near: u32,
     pub replacement: Probability,
     pub reform: Probability,
 }

@@ -19,6 +19,7 @@ use crate::view::View;
 /// The templates, compiled into the binary: they are the publisher's code.
 const TEMPLATES: &[(&str, &str)] = &[
     ("pamphlet.tex", include_str!("../templates/pamphlet.tex")),
+    ("world.tex", include_str!("../templates/world.tex")),
     ("macros.tex", include_str!("../templates/macros.tex")),
     ("language.tex", include_str!("../templates/language.tex")),
     ("syntax.tex", include_str!("../templates/syntax.tex")),
@@ -74,6 +75,15 @@ fn number_words(n: u64) -> String {
         .map_or_else(|| n.to_string(), |w| (*w).to_owned())
 }
 
+/// How often: "once", "twice", or "12 times".
+fn times(n: u64) -> String {
+    match n {
+        1 => "once".to_owned(),
+        2 => "twice".to_owned(),
+        _ => format!("{n} times"),
+    }
+}
+
 /// Builds the template environment for a record with this seed.
 pub fn environment(seed: Seed) -> Result<Environment<'static>, Error> {
     let mut env = Environment::new();
@@ -97,6 +107,7 @@ pub fn environment(seed: Seed) -> Result<Environment<'static>, Error> {
     env.set_formatter(formatter);
     env.add_filter("tex", |s: String| Value::from_safe_string(tex::escape(&s)));
     env.add_filter("words", number_words);
+    env.add_filter("times", times);
     env.add_filter("upfirst", upfirst);
     env.add_filter("syllables", |s: String| {
         Value::from_safe_string(syllable_breaks(&tex::escape(&s)))

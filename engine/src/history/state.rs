@@ -12,7 +12,7 @@ use super::form::{
     units_of_segments,
 };
 use super::grammatical::{GrammarEvent, Innovation};
-use super::lexical::{LexicalChange, Successor};
+use super::lexical::LexicalChange;
 use super::split;
 use crate::grammar::catalogue::{Alignment, Category, Gram, Host, MorphType, PolarQuestion};
 use crate::grammar::{
@@ -310,7 +310,7 @@ impl<'a> State<'a> {
             allophony: Vec::new(),
         };
         for c in changes {
-            if let Successor::NewWord { source } = &c.successor {
+            if let Some(source) = c.successor.source() {
                 state.lexemes.push(units_of(source, NO_MORPH));
                 state.ids.push(c.new);
             }

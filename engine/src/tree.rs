@@ -1,6 +1,7 @@
 //! The shape and dates of the family tree, `data/family.toml`.
 //!
-//! Until the world seed motivates splits, the tree is drawn directly:
+//! The tree is drawn directly, and the world (`crate::world`) then gives
+//! its splits their reasons and places:
 //! the proto-language splits, and living languages keep splitting until the
 //! family has the number of living languages drawn for it, no deeper than
 //! the depth drawn for it (when every leaf is that deep, a split widens by
