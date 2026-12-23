@@ -1,15 +1,17 @@
-//! The vowel charts: measured means on the IPA trapezoid, the regions each
-//! phoneme claims, and arrows from phonemes to their allophones.
+//! The vowel charts: measured means on the IPA trapezoid with the regions
+//! each phoneme claims, and small charts of vowel changes, one for each
+//! allophonic rule or sound law.
 //!
-//! Coordinates are chart units (tenths of a millimetre), y growing from
-//! close to open. Everything is integer arithmetic, so the `.tex` is the
-//! same on every platform.
+//! Coordinates are chart units (tenths of a millimetre on the measured
+//! chart), y growing from close to open. Everything is integer arithmetic,
+//! so the `.tex` is the same on every platform.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::history::VowelShift;
-use conlang_engine::phonology::segment::{Backness, Height};
-use conlang_engine::phonology::vowel_space::{VowelAllophone, VowelMeasure};
+use conlang_engine::history::SoundChange;
+use conlang_engine::phonology::rule::{FeatureSpec, Pattern, Rule, Target};
+use conlang_engine::phonology::segment::{Backness, Binary, Height, Segment, Vowel};
+use conlang_engine::phonology::vowel_space::quality;
 use conlang_engine::record::Language;
 use serde::Serialize;
 
@@ -21,6 +23,22 @@ const SLANT: i64 = 300;
 const HEIGHT: i64 = 420;
 /// How far dots stay in from the outline, so no dot or arrow sits on an edge.
 const MARGIN: i64 = 50;
+/// On a chart of changes, how far a symbol stands from its place: to the
+/// left if unrounded, to the right if rounded. A rounding pair thus has two
+/// places, and an arrow plainly leads to one of them.
+const ROUNDING: i64 = 34;
+/// How much further in from the sides the places are on a chart of changes,
+/// to leave room for that.
+const INSET: i64 = 20;
+/// The least distance between two symbols on a chart of changes.
+const APART: i64 = 46;
+/// How near an arrow may come to the middle of a symbol it does not join.
+const CLEARANCE: i64 = 22;
+/// How far an arrow's middle may be pulled aside to clear other symbols,
+/// the least first.
+const BENDS: [i64; 15] = [
+    0, 15, -15, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180, -180,
+];
 
 /// A vowel symbol on a chart, beside its dot.
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -28,6 +46,9 @@ pub struct VowelPoint {
     pub ipa: String,
     pub x: i64,
     pub y: i64,
+    /// Whether it draws the dot: of a rounding pair, which shares one,
+    /// only the first does.
+    pub dot: bool,
     /// Where the symbol sits relative to its dot, as a TikZ anchor: left of
     /// the dot if unrounded, right if rounded (the IPA chart's convention),
     /// and raised off the bottom edge for open vowels.
@@ -43,20 +64,37 @@ pub struct Line {
     pub y2: i64,
 }
 
-/// An arrow from a phoneme to one of its allophones.
+/// A vowel symbol on a chart of changes.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct Symbol {
+    pub ipa: String,
+    pub x: i64,
+    pub y: i64,
+    /// Whether an arrow leaves or reaches it; the others are drawn grey.
+    pub active: bool,
+    /// Whether it is an allophone, which the template brackets.
+    pub allophone: bool,
+}
+
+/// An arrow between two symbols of a chart, by their places in its list.
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub struct Arrow {
-    pub line: Line,
-    /// The allophone, which the template brackets.
-    pub allophone: String,
-    /// Where its label sits: beyond the arrowhead, clear of the arrow.
-    pub anchor: &'static str,
-    /// The rule's number in the allophony list.
-    pub rule: usize,
-    /// Whether this arrow draws its target's dot and label: only the first
-    /// of several arrows that meet at one point does.
-    pub label: bool,
-    /// Whether the change reached only some of the vowel's occurrences.
+    pub from: usize,
+    pub to: usize,
+    /// For an arrow that has to go round a symbol, the control points of
+    /// its curve.
+    pub curve: Option<Line>,
+}
+
+/// The vowel changes of one rule or law, on a chart of their own.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct Panel {
+    /// The number of the rule or law in its list.
+    pub number: usize,
+    pub name: String,
+    pub symbols: Vec<Symbol>,
+    pub arrows: Vec<Arrow>,
+    /// Whether the change happened in some surroundings only.
     pub dashed: bool,
 }
 
@@ -68,8 +106,8 @@ pub struct VowelCharts {
     /// The boundaries between the regions of vowels (or rounding pairs),
     /// each drawn once.
     pub boundaries: Vec<Line>,
-    /// Vowel allophones; empty when no rule moves a vowel.
-    pub arrows: Vec<Arrow>,
+    /// Vowel allophones, a chart for each rule that moves a vowel.
+    pub panels: Vec<Panel>,
     /// Mean formants, for the measurements table.
     pub formants: Vec<Formants>,
 }
@@ -111,25 +149,207 @@ fn anchor(height: Height, rounded: bool) -> &'static str {
     }
 }
 
-/// Where an arrow's target symbol sits: on its side of the dot by the
-/// IPA chart's convention, as for the vowels themselves, so that a target
-/// sharing a place with a vowel of the other rounding (/u/ fronted to [y]
-/// at /i/'s place) does not cover it. When the arrow comes in from that
-/// side, along `(dx, dy)`, the symbol moves up or down off the arrow.
-fn target_anchor(height: Height, rounded: bool, dx: i64, dy: i64) -> &'static str {
-    let from_label_side = if rounded { dx < 0 } else { dx > 0 };
-    if !from_label_side || dx.abs() <= dy.abs() {
-        return anchor(height, rounded);
+/// Where a vowel's symbol stands on a chart of changes: at its cardinal
+/// place, moved aside for its rounding.
+fn stand(v: Vowel) -> Pt {
+    let height = Height::ALL.iter().position(|&h| h == v.height).unwrap_or(0);
+    let height = u16::try_from(height * 1000 / (Height::ALL.len() - 1)).unwrap_or(1000);
+    let (backness, inset) = match v.backness {
+        Backness::Front => (0, INSET),
+        Backness::Central => (500, 0),
+        Backness::Back => (1000, -INSET),
+    };
+    let p = place(height, backness);
+    // The open vowels have the least room between front, central and back.
+    let column = (place(height, 1000).x - place(height, 0).x - 2 * INSET) / 2;
+    let aside = ROUNDING.min((column - APART) / 2);
+    Pt {
+        x: p.x + inset + if v.rounded { aside } else { -aside },
+        y: p.y,
     }
-    // y runs downwards: dy > 0 means the arrow comes from above. Only a
-    // clearly falling arrow (steeper than about 1 in 3) puts the symbol
-    // below; a level one leaves it above.
-    match (3 * dy > dx.abs(), rounded) {
-        (true, false) => "north east",
-        (true, true) => "north west",
-        (false, false) => "south east",
-        (false, true) => "south west",
+}
+
+/// Whether a point lies on the chart.
+const fn inside(p: Pt) -> bool {
+    p.y >= 0 && p.y <= HEIGHT && p.x >= SLANT * p.y / HEIGHT - 1 && p.x <= WIDTH
+}
+
+/// The square of the least distance from any of `others` to the curve from
+/// `p` to `q` that is pulled towards `m` (a quadratic Bézier curve), or 0
+/// if the curve leaves the chart.
+fn clearance(p: Pt, m: Pt, q: Pt, others: &[Pt]) -> i64 {
+    const STEPS: i64 = 24;
+    let at = |a: i64, b: i64, c: i64, k: i64| {
+        let r = STEPS - k;
+        (r * r * a + 2 * r * k * b + k * k * c) / (STEPS * STEPS)
+    };
+    let curve: Vec<Pt> = (0..=STEPS)
+        .map(|k| Pt {
+            x: at(p.x, m.x, q.x, k),
+            y: at(p.y, m.y, q.y, k),
+        })
+        .collect();
+    if !curve.iter().all(|&c| inside(c)) {
+        return 0;
     }
+    curve
+        .iter()
+        .flat_map(|c| {
+            others
+                .iter()
+                .map(|o| (o.x - c.x).pow(2) + (o.y - c.y).pow(2))
+        })
+        .min()
+        .unwrap_or(i64::MAX)
+}
+
+/// The curve of an arrow from `p` to `q` that keeps clear of `others`:
+/// `None` if a straight one does, else the control points of the gentlest
+/// curve that does, or of the one that comes nearest to it.
+fn route(p: Pt, q: Pt, others: &[Pt]) -> Option<Line> {
+    let (dx, dy) = (q.x - p.x, q.y - p.y);
+    let length = (dx * dx + dy * dy).isqrt().max(1);
+    let pulled = |bend: i64| Pt {
+        x: i64::midpoint(p.x, q.x) - dy * bend / length,
+        y: i64::midpoint(p.y, q.y) + dx * bend / length,
+    };
+    let clear = |bend: i64| clearance(p, pulled(bend), q, others).min(CLEARANCE * CLEARANCE);
+    let mut best = BENDS[0];
+    for bend in BENDS {
+        if clear(bend) > clear(best) {
+            best = bend;
+        }
+    }
+    // The same curve as a cubic, which is what TikZ draws.
+    let m = pulled(best);
+    (best != 0).then_some(Line {
+        x1: p.x + (m.x - p.x) * 2 / 3,
+        y1: p.y + (m.y - p.y) * 2 / 3,
+        x2: q.x + (m.x - q.x) * 2 / 3,
+        y2: q.y + (m.y - q.y) * 2 / 3,
+    })
+}
+
+/// The chart of one rule's or law's `moves`, over the language's `vowels`.
+/// With `phonetic`, qualities that are not among them are allophones.
+fn panel(
+    number: usize,
+    name: &str,
+    vowels: &BTreeSet<Vowel>,
+    moves: &BTreeSet<(Vowel, Vowel)>,
+    phonetic: bool,
+    dashed: bool,
+) -> Panel {
+    let moving: BTreeSet<Vowel> = moves.iter().flat_map(|&(a, b)| [a, b]).collect();
+    let shown: Vec<Vowel> = vowels.union(&moving).copied().collect();
+    let index = |v: Vowel| shown.iter().position(|&s| s == v);
+    let arrows = moves
+        .iter()
+        .filter_map(|&(a, b)| {
+            let (from, to) = (index(a)?, index(b)?);
+            let others: Vec<Pt> = shown
+                .iter()
+                .filter(|&&v| v != a && v != b)
+                .map(|&v| stand(v))
+                .collect();
+            Some(Arrow {
+                from,
+                to,
+                curve: route(stand(a), stand(b), &others),
+            })
+        })
+        .collect();
+    let symbols = shown
+        .iter()
+        .map(|&v| {
+            let p = stand(v);
+            Symbol {
+                ipa: Segment::Vowel(v).to_string(),
+                x: p.x,
+                y: p.y,
+                active: moving.contains(&v),
+                allophone: phonetic && !vowels.contains(&v),
+            }
+        })
+        .collect();
+    Panel {
+        number,
+        name: name.to_owned(),
+        symbols,
+        arrows,
+        dashed,
+    }
+}
+
+/// A language's vowel qualities.
+fn qualities(lang: &Language) -> BTreeSet<Vowel> {
+    let vowels = lang.phonology.inventory.vowels.iter();
+    vowels.filter_map(|s| s.vowel()).map(quality).collect()
+}
+
+/// Whether a rule reaches only some occurrences of the sounds it changes.
+fn conditioned(rule: &Rule) -> bool {
+    let picky = |s: &FeatureSpec| {
+        matches!(
+            s,
+            FeatureSpec::Stress(_) | FeatureSpec::Binary(Binary::Long | Binary::Nasal, _)
+        )
+    };
+    !rule.left.is_empty()
+        || !rule.right.is_empty()
+        || matches!(&rule.target, Target::Pattern(Pattern::Class(c)) if c.0.iter().any(picky))
+}
+
+/// The changes of vowel quality a law made, from the words it changed: the
+/// quality just before the law and the one just after, so that a vowel
+/// moved by two laws takes one step on the chart of each. Words whose
+/// length the law changed are not compared.
+fn moves(law: &SoundChange) -> BTreeSet<(Vowel, Vowel)> {
+    law.affected
+        .iter()
+        .map(|a| (a.before.segments(), a.after.segments()))
+        .filter(|(before, after)| before.len() == after.len())
+        .flat_map(|(before, after)| before.into_iter().zip(after))
+        .filter_map(|(b, a)| Some((quality(b.vowel()?), quality(a.vowel()?))))
+        .filter(|(b, a)| b != a)
+        .collect()
+}
+
+/// A chart, over the parent's vowels, for each law that moved a vowel.
+/// `laws` are the laws with their numbers.
+#[must_use]
+pub fn shift_panels<'a>(
+    parent: &Language,
+    laws: impl IntoIterator<Item = (usize, &'a SoundChange)>,
+) -> Vec<Panel> {
+    let vowels = qualities(parent);
+    laws.into_iter()
+        .map(|(number, law)| (number, law, moves(law)))
+        .filter(|(_, _, moves)| !moves.is_empty())
+        .map(|(number, law, moves)| {
+            let dashed = law.rules.iter().any(conditioned);
+            panel(number, &law.name, &vowels, &moves, false, dashed)
+        })
+        .collect()
+}
+
+/// A chart for each allophonic rule that moves a vowel.
+fn allophone_panels(lang: &Language) -> Vec<Panel> {
+    let mut by_rule: BTreeMap<usize, BTreeSet<(Vowel, Vowel)>> = BTreeMap::new();
+    for a in &lang.phonology.vowel_allophones {
+        if let (Some(from), Some(to)) = (a.phoneme.vowel(), a.allophone.vowel()) {
+            by_rule.entry(a.rule).or_default().insert((from, to));
+        }
+    }
+    let vowels = qualities(lang);
+    by_rule
+        .iter()
+        .map(|(&number, moves)| {
+            let rule = lang.phonology.allophony.get(number.wrapping_sub(1));
+            let name = rule.map_or("", |r| r.name.as_str());
+            panel(number, name, &vowels, moves, true, false)
+        })
+        .collect()
 }
 
 /// Which side of a cell's edge it came from.
@@ -218,56 +438,21 @@ fn boundaries(sites: &[Pt]) -> Vec<Line> {
     lines
 }
 
-/// Lays out the vowel charts of a language: its measured vowels, and
-/// arrows to its vowel allophones.
+/// Lays out the vowel charts of a language: its measured vowels, and its
+/// vowel allophones.
 #[must_use]
 pub fn charts(lang: &Language) -> VowelCharts {
-    let ph = &lang.phonology;
-    let moved: Vec<(VowelAllophone, bool)> = ph
-        .vowel_allophones
-        .iter()
-        .map(|a| (a.clone(), false))
-        .collect();
-    layout(&ph.vowel_space, &moved)
-}
-
-/// Lays out a chart of the parent's vowels with arrows to the qualities
-/// that a branch's sound laws turned them into, numbered by law. A shift
-/// that reached only some of a vowel's occurrences is dashed.
-#[must_use]
-pub fn shift_chart(parent: &Language, shifts: &[&VowelShift]) -> VowelCharts {
-    let moved: Vec<(VowelAllophone, bool)> = shifts
-        .iter()
-        .map(|s| {
-            (
-                VowelAllophone {
-                    rule: s.law,
-                    phoneme: s.from,
-                    allophone: s.to,
-                    height: s.height,
-                    backness: s.backness,
-                },
-                s.changed < s.of,
-            )
-        })
-        .collect();
-    layout(&parent.phonology.vowel_space, &moved)
-}
-
-fn layout(space: &[VowelMeasure], moved: &[(VowelAllophone, bool)]) -> VowelCharts {
-    let mut points = Vec::new();
+    let mut points: Vec<VowelPoint> = Vec::new();
     let mut groups: BTreeMap<(Height, Backness), Vec<Pt>> = BTreeMap::new();
     let mut formants = Vec::new();
-    for m in space {
-        let Some(v) = m.vowel.vowel() else { continue };
+    let measured: Vec<_> = lang
+        .phonology
+        .vowel_space
+        .iter()
+        .filter_map(|m| Some((m, m.vowel.vowel()?)))
+        .collect();
+    for (m, v) in &measured {
         let p = place(m.height, m.backness);
-        points.push(VowelPoint {
-            ipa: m.vowel.to_string(),
-            x: p.x,
-            y: p.y,
-            anchor: anchor(v.height, v.rounded),
-        });
-        // A rounding pair shares one region: the chart has no rounding axis.
         groups.entry((v.height, v.backness)).or_default().push(p);
         formants.push(Formants {
             ipa: m.vowel.to_string(),
@@ -277,46 +462,37 @@ fn layout(space: &[VowelMeasure], moved: &[(VowelAllophone, bool)]) -> VowelChar
             f2_spread: m.f2_spread,
         });
     }
-    let sites: Vec<Pt> = groups
-        .values()
-        .map(|ps| {
+    // A rounding pair shares one dot and one region, at its mean: the chart
+    // has no rounding axis, and two dots so close would run together.
+    let sites: BTreeMap<(Height, Backness), Pt> = groups
+        .into_iter()
+        .map(|(key, ps)| {
             let n = i64::try_from(ps.len()).unwrap_or(1).max(1);
-            Pt {
+            let mean = Pt {
                 x: ps.iter().map(|p| p.x).sum::<i64>() / n,
                 y: ps.iter().map(|p| p.y).sum::<i64>() / n,
-            }
-        })
-        .collect();
-    let mut targets = std::collections::BTreeSet::new();
-    let arrows = moved
-        .iter()
-        .filter_map(|(a, dashed)| {
-            let from = space.iter().find(|m| m.vowel == a.phoneme)?;
-            let p = place(from.height, from.backness);
-            let q = place(a.height, a.backness);
-            let anchor = match a.allophone.vowel() {
-                Some(v) => target_anchor(v.height, v.rounded, q.x - p.x, q.y - p.y),
-                None => "west",
             };
-            Some(Arrow {
-                line: Line {
-                    x1: p.x,
-                    y1: p.y,
-                    x2: q.x,
-                    y2: q.y,
-                },
-                allophone: a.allophone.to_string(),
-                anchor,
-                rule: a.rule,
-                label: targets.insert((q.x, q.y, a.allophone)),
-                dashed: *dashed,
-            })
+            (key, mean)
         })
         .collect();
+    let mut dotted = BTreeSet::new();
+    for (m, v) in &measured {
+        let key = (v.height, v.backness);
+        if let Some(p) = sites.get(&key) {
+            points.push(VowelPoint {
+                ipa: m.vowel.to_string(),
+                x: p.x,
+                y: p.y,
+                dot: dotted.insert(key),
+                anchor: anchor(v.height, v.rounded),
+            });
+        }
+    }
+    let sites: Vec<Pt> = sites.into_values().collect();
     VowelCharts {
         points,
         boundaries: boundaries(&sites),
-        arrows,
+        panels: allophone_panels(lang),
         formants,
     }
 }
@@ -324,10 +500,6 @@ fn layout(space: &[VowelMeasure], moved: &[(VowelAllophone, bool)]) -> VowelChar
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn inside(p: Pt) -> bool {
-        p.y >= 0 && p.y <= HEIGHT && p.x >= SLANT * p.y / HEIGHT - 1 && p.x <= WIDTH
-    }
 
     #[test]
     fn two_sites_split_the_chart_down_the_bisector() {
@@ -387,17 +559,56 @@ mod tests {
         }
     }
 
+    fn vowel(height: Height, backness: Backness, rounded: bool) -> Vowel {
+        Vowel {
+            height,
+            backness,
+            rounded,
+            nasal: false,
+            long: false,
+        }
+    }
+
     #[test]
-    fn arrow_targets_keep_the_rounding_side_and_clear_the_arrow() {
-        // /u/ fronted to [y], arriving from the right on the rounded side:
-        // the symbol goes right of the dot, lifted off the arrow, not over
-        // the /i/ that shares its place.
-        assert_eq!(target_anchor(Height::Close, true, -400, 0), "south west");
-        assert_eq!(target_anchor(Height::Close, true, -400, 20), "south west");
-        // Arriving from the other side, or from above, it sits beside its dot.
-        assert_eq!(target_anchor(Height::Close, true, 400, 0), "west");
-        assert_eq!(target_anchor(Height::Close, false, 0, 200), "east");
-        // An unrounded target reached from the left and above goes below.
-        assert_eq!(target_anchor(Height::Mid, false, 300, 150), "north east");
+    fn every_vowel_has_a_place_of_its_own() {
+        let mut places = Vec::new();
+        for h in Height::ALL {
+            for b in Backness::ALL {
+                for r in [false, true] {
+                    places.push(stand(vowel(h, b, r)));
+                }
+            }
+        }
+        for (i, a) in places.iter().enumerate() {
+            assert!(inside(*a), "{a:?}");
+            for b in &places[i + 1..] {
+                let apart = (a.x - b.x).pow(2) + (a.y - b.y).pow(2);
+                assert!(apart >= 45 * 45, "{a:?} and {b:?} would overlap");
+            }
+        }
+    }
+
+    #[test]
+    fn a_fronted_vowel_goes_to_the_rounded_symbol() {
+        let i = vowel(Height::Close, Backness::Front, false);
+        let y = vowel(Height::Close, Backness::Front, true);
+        let u = vowel(Height::Close, Backness::Back, true);
+        let p = panel(1, "", &[i, u].into(), &[(u, y)].into(), false, false);
+        assert_eq!(p.symbols[p.arrows[0].to].ipa, "y");
+        assert_eq!(p.arrows[0].curve, None, "nothing is in the way");
+        let of = |ipa: &str| p.symbols.iter().find(|s| s.ipa == ipa).expect("is shown");
+        assert!(!of("i").active, "/i/ takes no part");
+        assert!(of("i").x < of("y").x && of("y").x < of("u").x);
+    }
+
+    #[test]
+    fn arrows_go_round_the_symbols_between() {
+        let front = |rounded| stand(vowel(Height::Close, Backness::Front, rounded));
+        let back = stand(vowel(Height::Close, Backness::Back, true));
+        // From /i/ to /u/, /y/ is in the way.
+        let (p, q, y) = (front(false), back, front(true));
+        assert!(clearance(p, p, q, &[y]) < CLEARANCE * CLEARANCE);
+        let c = route(p, q, &[y]).expect("the arrow bends");
+        assert!(c.y1 == c.y2 && c.y1 != p.y, "{c:?}");
     }
 }

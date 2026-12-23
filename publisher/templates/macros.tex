@@ -28,7 +28,8 @@
 
 ((* macro dots(points) *))
 ((* for p in points *))
-\fill ( ((( p.x ))), ((( p.y ))) ) circle[radius=0.6mm] node[anchor=((( p.anchor ))), inner sep=2pt] {\ipa{((( p.ipa )))}};
+((* if p.dot *))\fill ( ((( p.x ))), ((( p.y ))) ) circle[radius=0.6mm];((* endif *))
+\node at ( ((( p.x ))), ((( p.y ))) ) [anchor=((( p.anchor ))), inner sep=2pt] {\ipa{((( p.ipa )))}};
 ((* endfor *))
 ((* endmacro *))
 
@@ -47,21 +48,27 @@
 \end{figure}
 ((* endmacro *))
 
-((= Arrows from phonemes to their allophones, numbered by rule; with
-   `brackets` false, arrows to the qualities sound laws gave the vowels. =))
-((* macro allophonechart(c, label, brackets=true, unit="0.1mm") *))
+((= Small charts of vowel changes, two to a row, each under the number and
+   name of its rule or law (`word` says which). Every symbol is a node, and
+   the arrows run from one symbol to another. =))
+((* macro shiftcharts(panels, label, word) *))
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=((( unit ))), y=-((( unit )))]
+((* for p in panels *))
+\begin{minipage}[t]{0.48\linewidth}
+\centering\vspace{0pt}
+\begin{tikzpicture}[x=0.09mm, y=-0.09mm, vowel/.style={circle, inner sep=0.2mm, minimum size=3.6mm}]
 ((( outline() )))
-((( dots(c.points) )))
-((* for a in c.arrows *))
-((* if a.label *))
-\draw[gray!70] ( ((( a.line.x2 ))), ((( a.line.y2 ))) ) circle[radius=0.6mm] node[anchor=((( a.anchor ))), inner sep=2pt, text=black] {((* if brackets *))\ipa{[((( a.allophone )))]}((* else *))\ipa{((( a.allophone )))}((* endif *))};
-((* endif *))
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm((* if a.dashed *)), dashed((* endif *))] ( ((( a.line.x1 ))), ((( a.line.y1 ))) ) -- node[auto, font=\scriptsize, inner sep=1pt] {((( a.rule )))} ( ((( a.line.x2 ))), ((( a.line.y2 ))) );
+((* for s in p.symbols *))
+\node[vowel((* if not s.active *)), text=gray!80((* endif *))] (v((( loop.index0 )))) at ( ((( s.x ))), ((( s.y ))) ) {((* if s.allophone *))\ipa{[((( s.ipa )))]}((* else *))\ipa{((( s.ipa )))}((* endif *))};
 ((* endfor *))
-\end{tikzpicture}
+((* for a in p.arrows *))
+\draw[->, >=stealth((* if p.dashed *)), dashed((* endif *))] (v((( a.from )))) ((* if a.curve *)).. controls ( ((( a.curve.x1 ))), ((( a.curve.y1 ))) ) and ( ((( a.curve.x2 ))), ((( a.curve.y2 ))) ) ..((* else *))--((* endif *)) (v((( a.to ))));
+((* endfor *))
+\end{tikzpicture}\\[0.5ex]
+{\small ((( word ))) ((( p.number ))): ((( p.name )))\par}
+\end{minipage}((* if not loop.last *))((* if loop.index is odd *))\hfill((* else *))\par\vspace{2ex}((* endif *))((* endif *))
+((* endfor *))
 \caption{((( caller() )))}\label{((( label )))}
 \end{figure}
 ((* endmacro *))
@@ -103,7 +110,7 @@
 \begin{tikzpicture}
 ((* for r in f.rings *))
 \draw[gray!45, dashed] (0,0) circle[radius=((( r.radius )))];
-\node[gray, font=\scriptsize, anchor=west, inner sep=1pt, xshift=0.5mm, fill=white] at ((( r.label_at ))) {((( r.years ))) BP};
+\node[gray, font=\scriptsize, inner sep=1pt, fill=white] at ((( r.label_at ))) {((( r.years ))) BP};
 ((* endfor *))
 \draw[gray!45] (0,0) circle[radius=((( f.outer )))];
 \node[gray, font=\scriptsize, anchor=north, inner sep=1pt] at ((( f.present_label ))) {present};
@@ -118,10 +125,10 @@
 \node[draw, fill=white, rounded corners=2pt, inner sep=2pt, font=\small\itshape] at (0,0) {((( p.name )))};
 ((* elif p.status == "extinct" *))
 \draw[fill=white] ((( p.at ))) circle[radius=0.7mm];
-\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small] at ((( p.label_at ))) {((( p.name )))\,†};
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small, fill=white] at ((( p.label_at ))) {((( p.name )))\,†};
 ((* elif p.status == "ancestor" *))
 \fill ((( p.at ))) circle[radius=0.7mm];
-\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\scriptsize\itshape, fill=white, fill opacity=0.8, text opacity=1] at ((( p.label_at ))) {((( p.name )))};
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\scriptsize\itshape, fill=white] at ((( p.label_at ))) {((( p.name )))};
 ((* else *))
 \fill ((( p.at ))) circle[radius=0.7mm];
 \node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small] at ((( p.label_at ))) {((( p.name )))};

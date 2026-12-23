@@ -1,7 +1,7 @@
 ((= The historical phonology of one branch. Expects `h` (a history view),
    `lname` (the daughter's name), `pname` (the parent's name) and `key` (a
    prefix for variant() keys and labels). =))
-((* from "macros.tex" import allophonechart, deriv, steps, fate, phones, phonemes, phonemehood *))
+((* from "macros.tex" import shiftcharts, deriv, steps, fate, phones, phonemes, phonemehood *))
 \section{From ((( pname ))) to ((( lname )))}\label{sec:((( key )))-history}
 
 \subsection{Overview}
@@ -58,11 +58,11 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \end{enumerate}
 \par}
 
-((* if h.shift_chart.arrows *))
+((* if h.shifts *))
 \subsection{Vowel shifts}
-Figure~\ref{fig:((( key )))-shifts} shows how the laws moved the vowels of ((( pname ))) through the vowel space.((* if h.dashed_shifts *)) A solid arrow is a change to every occurrence of a vowel; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.((* endif *))((* if h.hidden_shifts *)) Changes whose results are still allophones in ((( lname ))) are left out; its own vowel chart shows them.((* endif *))
+Figure~\ref{fig:((( key )))-shifts} shows what the laws did to the vowels of ((( pname ))), law by law.((* if h.dashed_shifts *)) A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.((* endif *))((* if h.hidden_shifts *)) Changes whose results are still allophones in ((( lname ))) are left out; its own vowel charts show them.((* endif *))
 
-((* call allophonechart(h.shift_chart, "fig:" ~ key ~ "-shifts", false, "0.15mm") *))How the sound laws moved the vowels of ((( pname ))). Arrows lead from a vowel of ((( pname ))) to a quality that a law gave it, and carry the law's number.((* endcall *))
+((* call shiftcharts(h.shifts, "fig:" ~ key ~ "-shifts", "Law") *))Vowel changes from ((( pname ))) to ((( lname ))). Vowels stand at their places on the IPA chart, rounded ones to the right of unrounded ones; vowels of ((( pname ))) that a law left alone are grey.((* endcall *))
 ((* endif *))
 
 ((* if h.derivations *))

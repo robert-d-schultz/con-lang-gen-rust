@@ -14,7 +14,7 @@ use serde::Serialize;
 
 /// The radius of the present, in tenths of a millimetre.
 const OUTER: u32 = 520;
-/// Where the leaves leave a gap for the ring labels: straight down.
+/// The middle of the gap the leaves leave for the ring labels: straight down.
 const GAP: u32 = 2700;
 /// Rings closer to the centre than this, in tenths of a millimetre, would
 /// sit under the proto-language's name and are left out.
@@ -93,6 +93,8 @@ struct Placed<'a> {
     node: &'a LanguageNode,
     angle: u32,
     radius: u32,
+    /// The angles of the first and last leaf below it (or its own).
+    span: (u32, u32),
     children: Vec<Placed<'a>>,
 }
 
@@ -104,18 +106,21 @@ fn leaves(node: &LanguageNode) -> usize {
     }
 }
 
-/// Places the leaves at even angles in tree order, from just past the gap
-/// round to just before it, and each ancestor midway between its first
-/// and last daughter.
+/// Places the leaves at even angles in tree order, a whole step from the
+/// middle of the gap on either side. An ancestor goes halfway between two
+/// neighbouring daughters' leaves, as near the middle of its daughters as
+/// can be. Nothing else lies on that line further out, so its name has room
+/// there, and no two ancestors share one.
 fn place<'a>(node: &'a LanguageNode, age: u32, next: &mut u32, step: u32) -> Placed<'a> {
     let radius = OUTER * age.saturating_sub(node.date_bp) / age.max(1);
     if node.children.is_empty() {
-        let angle = GAP + step / 2 + *next * step;
         *next += 1;
+        let angle = GAP + *next * step;
         return Placed {
             node,
             angle,
             radius,
+            span: (angle, angle),
             children: Vec::new(),
         };
     }
@@ -124,12 +129,19 @@ fn place<'a>(node: &'a LanguageNode, age: u32, next: &mut u32, step: u32) -> Pla
         .iter()
         .map(|c| place(c, age, next, step))
         .collect();
-    let first = children.first().map_or(0, |c| c.angle);
-    let last = children.last().map_or(0, |c| c.angle);
+    let first = children.first().map_or((0, 0), |c| (c.angle, c.span.0));
+    let last = children.last().map_or((0, 0), |c| (c.angle, c.span.1));
+    let middle = u32::midpoint(first.0, last.0);
+    let angle = children
+        .windows(2)
+        .map(|w| u32::midpoint(w[0].span.1, w[1].span.0))
+        .min_by_key(|a| a.abs_diff(middle))
+        .unwrap_or(middle);
     Placed {
         node,
-        angle: (first + last) / 2,
+        angle,
         radius,
+        span: (first.1, last.1),
         children,
     }
 }
@@ -190,7 +202,7 @@ fn walk(p: &Placed<'_>, name_of: &dyn Fn(&LanguageNode) -> String, fig: &mut Tre
 pub fn figure(root: &LanguageNode, name_of: &dyn Fn(&LanguageNode) -> String) -> TreeFigure {
     let age = root.date_bp.max(1);
     let n = u32::try_from(leaves(root)).unwrap_or(1).max(1);
-    let placed = place(root, age, &mut 0, 3600 / n);
+    let placed = place(root, age, &mut 0, 3600 / (n + 1));
     let mut fig = TreeFigure {
         spokes: Vec::new(),
         arcs: Vec::new(),

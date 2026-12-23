@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::history::{History, Split, SplitOutcome, Successor, VowelShift};
+use conlang_engine::history::{History, Split, SplitOutcome, Successor};
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::{Complexity, StressRule};
@@ -13,7 +13,7 @@ use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::grammar_view::{self, GrammarItem};
-use crate::vowel_chart::{self, VowelCharts};
+use crate::vowel_chart::{self, Panel};
 
 /// How many examples a law shows.
 const LAW_EXAMPLES: usize = 3;
@@ -160,9 +160,9 @@ pub struct HistoryView {
     pub epochs: u32,
     pub laws: Vec<LawView>,
     pub derivations: Vec<Derivation>,
-    /// The parent's vowels with arrows for the laws that moved them, but
-    /// not for changes that are still allophonic.
-    pub shift_chart: VowelCharts,
+    /// A chart for each law that moved vowels, but not for changes that are
+    /// still allophonic.
+    pub shifts: Vec<Panel>,
     /// Whether any arrow is dashed.
     pub dashed_shifts: bool,
     /// Whether vowel changes that are still allophonic were left out.
@@ -414,18 +414,13 @@ pub fn build(
         .collect();
 
     // Changes that are still allophonic are no shifts of the phonemes:
-    // the daughter's own chart shows them.
-    let shifts: Vec<&VowelShift> = history
-        .vowel_shifts
-        .iter()
-        .filter(|s| {
-            changes
-                .get(s.law.wrapping_sub(1))
-                .and_then(|c| c.split.as_ref())
-                .is_none_or(|sp| sp.outcome != SplitOutcome::Allophonic)
-        })
-        .collect();
-    let shift_chart = vowel_chart::shift_chart(parent, &shifts);
+    // the daughter's own charts show them.
+    let (hidden, shown): (Vec<_>, Vec<_>) = (1..).zip(changes).partition(|(_, c)| {
+        c.split
+            .as_ref()
+            .is_some_and(|s| s.outcome == SplitOutcome::Allophonic)
+    });
+    let shifts = vowel_chart::shift_panels(parent, shown);
 
     HistoryView {
         start_bp: history.start_bp,
@@ -438,9 +433,9 @@ pub fn build(
             .div_ceil(epoch_years.max(1)),
         laws,
         derivations,
-        dashed_shifts: shift_chart.arrows.iter().any(|a| a.dashed),
-        hidden_shifts: shifts.len() < history.vowel_shifts.len(),
-        shift_chart,
+        dashed_shifts: shifts.iter().any(|p| p.dashed),
+        hidden_shifts: !vowel_chart::shift_panels(parent, hidden).is_empty(),
+        shifts,
         inherited: history
             .inherited
             .iter()

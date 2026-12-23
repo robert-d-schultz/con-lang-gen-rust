@@ -1,7 +1,7 @@
 ((= A synchronic sketch of one language. Expects `l` (a language view), `lname`
    (its name as printed) and `key` (a prefix for variant() keys and labels);
    below the root (`l.root` false) also `pname`, its parent's name. =))
-((* from "macros.tex" import chart, grams, ipalist, vowelspace, allophonechart, native *))
+((* from "macros.tex" import chart, grams, ipalist, vowelspace, shiftcharts, native *))
 \section{Phonology}\label{sec:((( key )))-phonology}
 
 ((* if l.reconstructed *))
@@ -29,9 +29,9 @@ These counts treat long and nasal vowels as separate phonemes.
 ((* call chart(l.vowels, "tab:" ~ key ~ "-vow") *))Vowel phonemes of ((( lname )))((* endcall *))
 
 ((* if not l.recorded *))
-((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The probable qualities of the vowels of ((( lname ))). Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them((* endcall *))
+((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The probable qualities of the vowels of ((( lname ))). Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.((* endcall *))
 ((* else *))
-((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The vowels of ((( lname ))) as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them((* endcall *))
+((* call vowelspace(l.vowel_charts, "fig:" ~ key ~ "-vow") *))The vowels of ((( lname ))) as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.((* endcall *))
 ((* if l.vowel_charts.formants *))
 
 Table~\ref{tab:((( key )))-formants} gives the mean formant frequencies behind Figure~\ref{fig:((( key )))-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.
@@ -87,10 +87,10 @@ Phonetic forms are derived from phonemic ones by these ordered rules:
 ((* endfor *))
 \end{enumerate}
 \par}
-((* if l.vowel_charts.arrows *))
-Figure~\ref{fig:((( key )))-allo} shows how the rules move vowels, numbered as above.
+((* if l.vowel_charts.panels *))
+Figure~\ref{fig:((( key )))-allo} shows how the rules move vowels.
 
-((* call allophonechart(l.vowel_charts, "fig:" ~ key ~ "-allo") *))Vowel allophones in ((( lname ))). Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible((* endcall *))
+((* call shiftcharts(l.vowel_charts.panels, "fig:" ~ key ~ "-allo", "Rule") *))Vowel allophones in ((( lname ))), rule by rule. Arrows lead from a phoneme to its allophone, shown in brackets. Vowels stand at their places on the IPA chart, rounded ones to the right of unrounded ones; those a rule leaves alone are grey.((* endcall *))
 ((* endif *))
 ((* if l.allophony_examples *))
 Table~\ref{tab:((( key )))-allo} gives examples.

@@ -23,6 +23,7 @@ expression: tex
 \usepackage{float}
 \usepackage{adjustbox}
 \usepackage{tikz}
+\usetikzlibrary{patterns}
 \usepackage{pdflscape}
 \usepackage{expex}
 \lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
@@ -114,41 +115,41 @@ Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists
 \centering
 \begin{tikzpicture}
 \draw[gray!45, dashed] (0,0) circle[radius=38.6mm];
-\node[gray, font=\scriptsize, anchor=west, inner sep=1pt, xshift=0.5mm, fill=white] at (270.0:38.6mm) {1000 BP};
+\node[gray, font=\scriptsize, inner sep=1pt, fill=white] at (270.0:38.6mm) {1000 BP};
 \draw[gray!45, dashed] (0,0) circle[radius=25.3mm];
-\node[gray, font=\scriptsize, anchor=west, inner sep=1pt, xshift=0.5mm, fill=white] at (270.0:25.3mm) {2000 BP};
+\node[gray, font=\scriptsize, inner sep=1pt, fill=white] at (270.0:25.3mm) {2000 BP};
 \draw[gray!45, dashed] (0,0) circle[radius=12.0mm];
-\node[gray, font=\scriptsize, anchor=west, inner sep=1pt, xshift=0.5mm, fill=white] at (270.0:12.0mm) {3000 BP};
+\node[gray, font=\scriptsize, inner sep=1pt, fill=white] at (270.0:12.0mm) {3000 BP};
 \draw[gray!45] (0,0) circle[radius=52.0mm];
 \node[gray, font=\scriptsize, anchor=north, inner sep=1pt] at (270.0:54.5mm) {present};
-\draw[thick] (342.0:17.3mm) arc[start angle=342.0, end angle=486.0, radius=17.3mm];
-\draw[thick] (306.0:36.0mm) arc[start angle=306.0, end angle=378.0, radius=36.0mm];
-\draw[thick] (90.0:36.0mm) arc[start angle=450.0, end angle=522.0, radius=36.0mm];
-\draw[thick] (54.0:0.0mm) -- (54.0:17.3mm);
-\draw[thick] (342.0:17.3mm) -- (342.0:36.0mm);
-\draw[thick] (306.0:36.0mm) -- (306.0:52.0mm);
-\draw[thick] (18.0:36.0mm) -- (18.0:52.0mm);
-\draw[thick] (126.0:17.3mm) -- (126.0:36.0mm);
+\draw[thick] (0.0:17.3mm) arc[start angle=360.0, end angle=480.0, radius=17.3mm];
+\draw[thick] (330.0:36.0mm) arc[start angle=330.0, end angle=390.0, radius=36.0mm];
+\draw[thick] (90.0:36.0mm) arc[start angle=450.0, end angle=510.0, radius=36.0mm];
+\draw[thick] (60.0:0.0mm) -- (60.0:17.3mm);
+\draw[thick] (0.0:17.3mm) -- (0.0:36.0mm);
+\draw[thick] (330.0:36.0mm) -- (330.0:52.0mm);
+\draw[thick] (30.0:36.0mm) -- (30.0:52.0mm);
+\draw[thick] (120.0:17.3mm) -- (120.0:36.0mm);
 \draw[thick] (90.0:36.0mm) -- (90.0:52.0mm);
-\draw[thick] (162.0:36.0mm) -- (162.0:52.0mm);
-\draw[thick] (234.0:0.0mm) -- (234.0:52.0mm);
+\draw[thick] (150.0:36.0mm) -- (150.0:52.0mm);
+\draw[thick] (210.0:0.0mm) -- (210.0:52.0mm);
 \node[draw, fill=white, rounded corners=2pt, inner sep=2pt, font=\small\itshape] at (0,0) {Proto-Tiphati};
-\fill (54.0:17.3mm) circle[radius=0.7mm];
-\node[rotate=54.0, anchor=west, inner sep=1pt, font=\scriptsize\itshape, fill=white, fill opacity=0.8, text opacity=1] at (54.0:19.3mm) {Proto-Tassi};
-\fill (342.0:36.0mm) circle[radius=0.7mm];
-\node[rotate=342.0, anchor=west, inner sep=1pt, font=\scriptsize\itshape, fill=white, fill opacity=0.8, text opacity=1] at (342.0:38.0mm) {Proto-It};
-\fill (306.0:52.0mm) circle[radius=0.7mm];
-\node[rotate=306.0, anchor=west, inner sep=1pt, font=\small] at (306.0:54.0mm) {Tsiptsi};
-\fill (18.0:52.0mm) circle[radius=0.7mm];
-\node[rotate=18.0, anchor=west, inner sep=1pt, font=\small] at (18.0:54.0mm) {Čutuaa};
-\fill (126.0:36.0mm) circle[radius=0.7mm];
-\node[rotate=306.0, anchor=east, inner sep=1pt, font=\scriptsize\itshape, fill=white, fill opacity=0.8, text opacity=1] at (126.0:38.0mm) {Proto-Tsīpats};
+\fill (60.0:17.3mm) circle[radius=0.7mm];
+\node[rotate=60.0, anchor=west, inner sep=1pt, font=\scriptsize\itshape, fill=white] at (60.0:19.3mm) {Proto-Tassi};
+\fill (0.0:36.0mm) circle[radius=0.7mm];
+\node[rotate=0.0, anchor=west, inner sep=1pt, font=\scriptsize\itshape, fill=white] at (0.0:38.0mm) {Proto-It};
+\fill (330.0:52.0mm) circle[radius=0.7mm];
+\node[rotate=330.0, anchor=west, inner sep=1pt, font=\small] at (330.0:54.0mm) {Tsiptsi};
+\fill (30.0:52.0mm) circle[radius=0.7mm];
+\node[rotate=30.0, anchor=west, inner sep=1pt, font=\small] at (30.0:54.0mm) {Čutuaa};
+\fill (120.0:36.0mm) circle[radius=0.7mm];
+\node[rotate=300.0, anchor=east, inner sep=1pt, font=\scriptsize\itshape, fill=white] at (120.0:38.0mm) {Proto-Tsīpats};
 \fill (90.0:52.0mm) circle[radius=0.7mm];
 \node[rotate=270.0, anchor=east, inner sep=1pt, font=\small] at (90.0:54.0mm) {Šiphyi};
-\fill (162.0:52.0mm) circle[radius=0.7mm];
-\node[rotate=342.0, anchor=east, inner sep=1pt, font=\small] at (162.0:54.0mm) {Hnãnthãvōf};
-\fill (234.0:52.0mm) circle[radius=0.7mm];
-\node[rotate=54.0, anchor=east, inner sep=1pt, font=\small] at (234.0:54.0mm) {Tibet};
+\fill (150.0:52.0mm) circle[radius=0.7mm];
+\node[rotate=330.0, anchor=east, inner sep=1pt, font=\small] at (150.0:54.0mm) {Hnãnthãvōf};
+\fill (210.0:52.0mm) circle[radius=0.7mm];
+\node[rotate=30.0, anchor=east, inner sep=1pt, font=\small] at (210.0:54.0mm) {Tibet};
 \end{tikzpicture}
 \caption{The Tiphati family. Proto-Tiphati stands at the centre, and time runs outwards to the present, on the outer circle; each dashed ring marks a thousand years. A language that split is drawn as an arc at the date of the split, joining the lines to its daughters.}\label{fig:tree}
 \end{figure}
@@ -187,47 +188,54 @@ After years of drought, about 1200 BP ({}Middle Ages), part of the Proto-Tsīpa
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[x=0.1mm, y=0.1mm]
-\draw[gray!60] (0,0) rectangle ( 1240, 992 );
-\node[gray, font=\itshape, fill=white, rotate=90] at ( 0, 496 ) {sea};
-\draw[gray!60] ( 136, 132 ) -- ( 116, 407 );
-\draw[gray!60] ( 136, 132 ) -- ( 370, 100 );
-\draw[gray!60, dotted] ( 116, 407 ) -- ( 141, 629 );
-\draw[gray!60, dotted] ( 116, 407 ) -- ( 367, 368 );
-\draw[gray!60, dotted] ( 141, 629 ) -- ( 107, 874 );
-\draw[gray!60, dotted] ( 141, 629 ) -- ( 393, 646 );
-\draw[gray!60, dotted] ( 107, 874 ) -- ( 399, 877 );
-\draw[gray!60, dotted] ( 370, 100 ) -- ( 367, 368 );
-\draw[gray!60] ( 370, 100 ) -- ( 596, 110 );
-\draw[gray!60, dotted] ( 367, 368 ) -- ( 393, 646 );
-\draw[gray!60, dotted] ( 367, 368 ) -- ( 612, 362 );
-\draw[gray!60, dotted] ( 393, 646 ) -- ( 399, 877 );
-\draw[gray!60] ( 393, 646 ) -- ( 616, 642 );
-\draw[gray!60] ( 596, 110 ) -- ( 612, 362 );
-\draw[gray!60] ( 612, 362 ) -- ( 616, 642 );
-\draw[gray!60, dotted] ( 612, 362 ) -- ( 894, 345 );
-\node (r0) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 136, 132 ) {\textbf{Čutuaa}\\\textit{Epwüts}\\\textcolor{gray}{coast}};
-\node (r1) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 116, 407 ) {\textbf{Tsiptsi}\\\textit{Yana}\\\textcolor{gray}{coast}};
-\node (r2) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 141, 629 ) {\textcolor{gray}{island}};
-\node (r3) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 107, 874 ) {\textcolor{gray}{island}};
-\node (r4) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 370, 100 ) {\textbf{Šiphyi}\\\textit{Tmaa}\\\textcolor{gray}{steppe}};
-\node (r5) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 367, 368 ) {\textcolor{gray}{mountains}};
-\node (r6) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 393, 646 ) {\textcolor{gray}{forest}};
-\node (r7) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 399, 877 ) {\textcolor{gray}{steppe}};
-\node (r8) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 596, 110 ) {\textcolor{gray}{river valley}};
-\node (r9) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 612, 362 ) {\textcolor{gray}{river valley}};
-\node (r10) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at ( 616, 642 ) {\textbf{Hnãnthãvōf}\\\textit{Phis}\\\textcolor{gray}{forest}};
-\node (r11) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt, draw, rounded corners=2pt] at ( 894, 345 ) {\textbf{Tibet}\\\textit{Petho}\\\textcolor{gray}{mountains}};
-\draw[thick] (r11) to[bend left=20] (r9);
-\draw[thick] (r9) to[bend left=20] (r8);
-\draw[->, >=stealth, thick] (r8) to[bend left=20] (r4);
-\draw[thick] (r4) to[bend left=20] (r0);
-\draw[->, >=stealth, thick] (r0) to[bend left=20] (r1);
-\draw[->, >=stealth, thick] (r1) to[bend left=20] (r0);
-\draw[thick] (r4) to[bend left=20] (r8);
-\draw[thick] (r8) to[bend left=20] (r9);
-\draw[->, >=stealth, thick] (r9) to[bend left=20] (r10);
+\fill[gray!20] ( 0, 0 ) rectangle ( 70, 944 );
+\node[gray, font=\itshape, rotate=90] at ( 35, 472 ) {sea};
+\fill[pattern=north east lines, pattern color=gray!40] ( 70, 0 ) rectangle ( 1250, 944 );
+\draw[gray!50, fill=white] ( 70, 0 ) rectangle ( 306, 236 );
+\node[font=\scriptsize, inner sep=0pt] at ( 188, 118 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textbf{Čutuaa}\\\textit{Epwüts}\\\textcolor{gray}{coast}\end{tabular}}};
+\draw[gray!50, fill=white] ( 70, 236 ) rectangle ( 306, 472 );
+\node[font=\scriptsize, inner sep=0pt] at ( 188, 354 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textbf{Tsiptsi}\\\textit{Yana}\\\textcolor{gray}{coast}\end{tabular}}};
+\draw[gray!50, fill=white] ( 70, 472 ) rectangle ( 306, 708 );
+\node[font=\scriptsize, inner sep=0pt] at ( 188, 590 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textcolor{gray}{island}\end{tabular}}};
+\draw[gray!50, fill=white] ( 70, 708 ) rectangle ( 306, 944 );
+\node[font=\scriptsize, inner sep=0pt] at ( 188, 826 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textcolor{gray}{island}\end{tabular}}};
+\draw[gray!50, fill=white] ( 306, 0 ) rectangle ( 542, 236 );
+\node[font=\scriptsize, inner sep=0pt] at ( 424, 118 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textbf{Šiphyi}\\\textit{Tmaa}\\\textcolor{gray}{steppe}\end{tabular}}};
+\draw[gray!50, fill=white] ( 306, 236 ) rectangle ( 542, 472 );
+\node[font=\scriptsize, inner sep=0pt] at ( 424, 354 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textcolor{gray}{mountains}\end{tabular}}};
+\draw[gray!50, fill=white] ( 306, 472 ) rectangle ( 542, 708 );
+\node[font=\scriptsize, inner sep=0pt] at ( 424, 590 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textcolor{gray}{forest}\end{tabular}}};
+\draw[gray!50, fill=white] ( 306, 708 ) rectangle ( 542, 944 );
+\node[font=\scriptsize, inner sep=0pt] at ( 424, 826 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textcolor{gray}{steppe}\end{tabular}}};
+\draw[gray!50, fill=white] ( 542, 0 ) rectangle ( 778, 236 );
+\node[font=\scriptsize, inner sep=0pt] at ( 660, 118 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textcolor{gray}{river valley}\end{tabular}}};
+\draw[gray!50, fill=white] ( 542, 236 ) rectangle ( 778, 472 );
+\node[font=\scriptsize, inner sep=0pt] at ( 660, 354 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textcolor{gray}{river valley}\end{tabular}}};
+\draw[gray!50, fill=white] ( 542, 472 ) rectangle ( 778, 708 );
+\node[font=\scriptsize, inner sep=0pt] at ( 660, 590 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textbf{Hnãnthãvōf}\\\textit{Phis}\\\textcolor{gray}{forest}\end{tabular}}};
+\draw[gray!50, fill=gray!12] ( 778, 236 ) rectangle ( 1014, 472 );
+\node[font=\scriptsize, inner sep=0pt] at ( 896, 354 ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}\textbf{Tibet}\\\textit{Petho}\\\textcolor{gray}{mountains}\end{tabular}}};
+\draw[gray, line width=0.7mm] ( 70, 472 ) -- ( 306, 472 );
+\draw[gray, line width=0.7mm] ( 306, 236 ) -- ( 306, 472 );
+\draw[gray, line width=0.7mm] ( 70, 708 ) -- ( 306, 708 );
+\draw[gray, line width=0.7mm] ( 306, 472 ) -- ( 306, 708 );
+\draw[gray, line width=0.7mm] ( 306, 708 ) -- ( 306, 944 );
+\draw[gray, line width=0.7mm] ( 306, 236 ) -- ( 542, 236 );
+\draw[gray, line width=0.7mm] ( 306, 472 ) -- ( 542, 472 );
+\draw[gray, line width=0.7mm] ( 542, 236 ) -- ( 542, 472 );
+\draw[gray, line width=0.7mm] ( 306, 708 ) -- ( 542, 708 );
+\draw[gray, line width=0.7mm] ( 778, 236 ) -- ( 778, 472 );
+\draw[thick, ->, >=stealth] ( 148, 210 ) -- ( 148, 262 );
+\draw[thick, ->, >=stealth] ( 228, 262 ) -- ( 228, 210 );
+\draw[thick, ->, >=stealth] ( 332, 26 ) -- ( 280, 26 );
+\draw[thick, ->, >=stealth] ( 516, 210 ) -- ( 568, 210 );
+\draw[thick, ->, >=stealth] ( 568, 26 ) -- ( 516, 26 );
+\draw[thick, ->, >=stealth] ( 620, 210 ) -- ( 620, 262 );
+\draw[thick, ->, >=stealth] ( 700, 262 ) -- ( 700, 210 );
+\draw[thick, ->, >=stealth] ( 620, 446 ) -- ( 620, 498 );
+\draw[thick, ->, >=stealth] ( 804, 262 ) -- ( 752, 262 );
 \end{tikzpicture}
-\caption{The lands of the Tiphati languages, with the languages known from each in bold. The homeland is framed. Lines join regions that touch, dotted where the way is hard, and arrows show migrations. The map is a sketch and has no scale.}\label{fig:map}
+\caption{The lands of the Tiphati languages. Each square is a region, with the languages known from it in bold; the homeland is shaded, and nothing is known of the hatched land. Thick lines are borders that are hard to cross, and arrows show where peoples moved from one region into the next. The map is a sketch and has no scale.}\label{fig:map}
 \end{figure}
 
 \begin{table}[htbp]
@@ -297,14 +305,14 @@ Tables~\ref{tab:proto-cons} and~\ref{tab:proto-vow} give the consonants and vowe
 \draw[gray, dashed] ( 363, 126 ) -- ( 363, 192 );
 \draw[gray, dashed] ( 363, 192 ) -- ( 248, 347 );
 \draw[gray, dashed] ( 600, 338 ) -- ( 362, 193 );
-\fill ( 88, 54 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 541, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 176, 174 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 550, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 434, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 88, 54 ) circle[radius=0.6mm];\node at ( 88, 54 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 541, 50 ) circle[radius=0.6mm];\node at ( 541, 50 ) [anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 176, 174 ) circle[radius=0.6mm];\node at ( 176, 174 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 178 ) circle[radius=0.6mm];\node at ( 550, 178 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 434, 366 ) circle[radius=0.6mm];\node at ( 434, 366 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The probable qualities of the vowels of Proto-Tiphati. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:proto-vow}
+\caption{The probable qualities of the vowels of Proto-Tiphati. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:proto-vow}
 \end{figure}
 
 
@@ -1709,24 +1717,42 @@ Five words, for example \rec{\ipa{ˈɸyː.ɲit͡ʃ}}\,>\textsubscript{5}\hspace{
 \par}
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:abb-shifts} shows how the laws moved the vowels of Proto-Tsīpats through the vowel space. A solid arrow is a change to every occurrence of a vowel; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
+Figure~\ref{fig:abb-shifts} shows what the laws did to the vowels of Proto-Tsīpats, law by law. A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.15mm, y=-0.15mm]
+\begin{minipage}[t]{0.48\linewidth}
+\centering\vspace{0pt}
+\begin{tikzpicture}[x=0.09mm, y=-0.09mm, vowel/.style={circle, inner sep=0.2mm, minimum size=3.6mm}]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
 
-\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 549, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 178, 180 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 550, 177 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 433, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\node[vowel, text=gray!80] (v0) at ( 71, 50 ) {\ipa{i}};
+\node[vowel] (v1) at ( 139, 50 ) {\ipa{y}};
+\node[vowel] (v2) at ( 564, 50 ) {\ipa{u}};
+\node[vowel, text=gray!80] (v3) at ( 147, 156 ) {\ipa{e}};
+\node[vowel] (v4) at ( 215, 156 ) {\ipa{ø}};
+\node[vowel] (v5) at ( 564, 156 ) {\ipa{o}};
+\node[vowel, text=gray!80] (v6) at ( 406, 370 ) {\ipa{a}};
+\draw[->, >=stealth, dashed] (v2) -- (v1);
+\draw[->, >=stealth, dashed] (v5) -- (v4);
+\end{tikzpicture}\\[0.5ex]
+{\small Law 4: i-umlaut\par}
+\end{minipage}\hfill\begin{minipage}[t]{0.48\linewidth}
+\centering\vspace{0pt}
+\begin{tikzpicture}[x=0.09mm, y=-0.09mm, vowel/.style={circle, inner sep=0.2mm, minimum size=3.6mm}]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
 
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 549, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {4} ( 85, 50 );
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 549, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {5} ( 85, 50 );
-\end{tikzpicture}
-\caption{How the sound laws moved the vowels of Proto-Tsīpats. Arrows lead from a vowel of Proto-Tsīpats to a quality that a law gave it, and carry the law's number.}\label{fig:abb-shifts}
+\node[vowel] (v0) at ( 71, 50 ) {\ipa{i}};
+\node[vowel] (v1) at ( 139, 50 ) {\ipa{y}};
+\node[vowel, text=gray!80] (v2) at ( 564, 50 ) {\ipa{u}};
+\node[vowel] (v3) at ( 147, 156 ) {\ipa{e}};
+\node[vowel] (v4) at ( 215, 156 ) {\ipa{ø}};
+\node[vowel, text=gray!80] (v5) at ( 564, 156 ) {\ipa{o}};
+\node[vowel, text=gray!80] (v6) at ( 406, 370 ) {\ipa{a}};
+\draw[->, >=stealth] (v1) -- (v0);
+\draw[->, >=stealth] (v4) -- (v3);
+\end{tikzpicture}\\[0.5ex]
+{\small Law 5: unrounding of front rounded vowels\par}
+\end{minipage}\caption{Vowel changes from Proto-Tsīpats to Hnãnthãvōf. Vowels stand at their places on the IPA chart, rounded ones to the right of unrounded ones; vowels of Proto-Tsīpats that a law left alone are grey.}\label{fig:abb-shifts}
 \end{figure}
 
 \subsection{Sample derivations}
@@ -1865,35 +1891,59 @@ Sixteen words, for example \rec{\ipa{ˈt͡ʃvy}}\,>\textsubscript{19}\hspace{0.2
 \par}
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:b-shifts} shows how the laws moved the vowels of Proto-Tiphati through the vowel space. A solid arrow is a change to every occurrence of a vowel; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
+Figure~\ref{fig:b-shifts} shows what the laws did to the vowels of Proto-Tiphati, law by law. A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.15mm, y=-0.15mm]
+\begin{minipage}[t]{0.48\linewidth}
+\centering\vspace{0pt}
+\begin{tikzpicture}[x=0.09mm, y=-0.09mm, vowel/.style={circle, inner sep=0.2mm, minimum size=3.6mm}]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
 
-\fill ( 88, 54 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 541, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 176, 174 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 550, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 434, 366 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\node[vowel] (v0) at ( 71, 50 ) {\ipa{i}};
+\node[vowel] (v1) at ( 564, 50 ) {\ipa{u}};
+\node[vowel] (v2) at ( 147, 156 ) {\ipa{e}};
+\node[vowel] (v3) at ( 564, 156 ) {\ipa{o}};
+\node[vowel] (v4) at ( 341, 210 ) {\ipa{ə}};
+\node[vowel] (v5) at ( 406, 370 ) {\ipa{a}};
+\draw[->, >=stealth, dashed] (v0) -- (v4);
+\draw[->, >=stealth, dashed] (v1) -- (v4);
+\draw[->, >=stealth, dashed] (v2) -- (v4);
+\draw[->, >=stealth, dashed] (v3) -- (v4);
+\draw[->, >=stealth, dashed] (v5) -- (v4);
+\end{tikzpicture}\\[0.5ex]
+{\small Law 6: reduction of unstressed final vowels\par}
+\end{minipage}\hfill\begin{minipage}[t]{0.48\linewidth}
+\centering\vspace{0pt}
+\begin{tikzpicture}[x=0.09mm, y=-0.09mm, vowel/.style={circle, inner sep=0.2mm, minimum size=3.6mm}]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
 
-\draw[gray!70] ( 391, 238 ) circle[radius=0.6mm] node[anchor=north east, inner sep=2pt, text=black] {\ipa{ə}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 88, 54 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 541, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 176, 174 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 434, 366 ) -- node[auto, font=\scriptsize, inner sep=1pt] {6} ( 391, 238 );
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{i}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 176, 174 ) -- node[auto, font=\scriptsize, inner sep=1pt] {15} ( 85, 50 );
-\draw[gray!70] ( 550, 71 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt, text=black] {\ipa{u}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {15} ( 550, 71 );
-\draw[gray!70] ( 379, 94 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt, text=black] {\ipa{ɘ}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 434, 366 ) -- node[auto, font=\scriptsize, inner sep=1pt] {15} ( 379, 94 );
-\draw[gray!70] ( 90, 56 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{y}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 541, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {18} ( 90, 56 );
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm, dashed] ( 550, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {18} ( 90, 56 );
-\end{tikzpicture}
-\caption{How the sound laws moved the vowels of Proto-Tiphati. Arrows lead from a vowel of Proto-Tiphati to a quality that a law gave it, and carry the law's number.}\label{fig:b-shifts}
+\node[vowel] (v0) at ( 71, 50 ) {\ipa{i}};
+\node[vowel] (v1) at ( 564, 50 ) {\ipa{u}};
+\node[vowel] (v2) at ( 147, 156 ) {\ipa{e}};
+\node[vowel] (v3) at ( 321, 156 ) {\ipa{ɘ}};
+\node[vowel] (v4) at ( 564, 156 ) {\ipa{o}};
+\node[vowel] (v5) at ( 341, 210 ) {\ipa{ə}};
+\node[vowel, text=gray!80] (v6) at ( 406, 370 ) {\ipa{a}};
+\draw[->, >=stealth, dashed] (v2) -- (v0);
+\draw[->, >=stealth, dashed] (v4) -- (v1);
+\draw[->, >=stealth, dashed] (v5) -- (v3);
+\end{tikzpicture}\\[0.5ex]
+{\small Law 15: raising of mid vowels before nasals\par}
+\end{minipage}\par\vspace{2ex}\begin{minipage}[t]{0.48\linewidth}
+\centering\vspace{0pt}
+\begin{tikzpicture}[x=0.09mm, y=-0.09mm, vowel/.style={circle, inner sep=0.2mm, minimum size=3.6mm}]
+\draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
+
+\node[vowel, text=gray!80] (v0) at ( 71, 50 ) {\ipa{i}};
+\node[vowel] (v1) at ( 139, 50 ) {\ipa{y}};
+\node[vowel] (v2) at ( 564, 50 ) {\ipa{u}};
+\node[vowel, text=gray!80] (v3) at ( 147, 156 ) {\ipa{e}};
+\node[vowel, text=gray!80] (v4) at ( 564, 156 ) {\ipa{o}};
+\node[vowel, text=gray!80] (v5) at ( 406, 370 ) {\ipa{a}};
+\draw[->, >=stealth] (v2) -- (v1);
+\end{tikzpicture}\\[0.5ex]
+{\small Law 18: fronting of u\par}
+\end{minipage}\caption{Vowel changes from Proto-Tiphati to Tibet. Vowels stand at their places on the IPA chart, rounded ones to the right of unrounded ones; vowels of Proto-Tiphati that a law left alone are grey.}\label{fig:b-shifts}
 \end{figure}
 
 \subsection{Sample derivations}
@@ -2062,14 +2112,14 @@ Tables~\ref{tab:a-cons} and~\ref{tab:a-vow} give the consonants and vowels that 
 \draw[gray, dashed] ( 360, 114 ) -- ( 360, 202 );
 \draw[gray, dashed] ( 360, 202 ) -- ( 253, 353 );
 \draw[gray, dashed] ( 600, 330 ) -- ( 361, 203 );
-\fill ( 89, 55 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 545, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 177, 179 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 545, 176 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 441, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 89, 55 ) circle[radius=0.6mm];\node at ( 89, 55 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 545, 50 ) circle[radius=0.6mm];\node at ( 545, 50 ) [anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 177, 179 ) circle[radius=0.6mm];\node at ( 177, 179 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 545, 176 ) circle[radius=0.6mm];\node at ( 545, 176 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 441, 370 ) circle[radius=0.6mm];\node at ( 441, 370 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The probable qualities of the vowels of Proto-Tassi. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:a-vow}
+\caption{The probable qualities of the vowels of Proto-Tassi. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:a-vow}
 \end{figure}
 
 
@@ -3132,14 +3182,14 @@ Proto-It is reconstructed with 26 consonant and five vowel phonemes, set out in 
 \draw[gray, dashed] ( 364, 117 ) -- ( 363, 201 );
 \draw[gray, dashed] ( 363, 201 ) -- ( 254, 355 );
 \draw[gray, dashed] ( 600, 334 ) -- ( 362, 202 );
-\fill ( 90, 56 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 176, 177 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 550, 184 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 446, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 90, 56 ) circle[radius=0.6mm];\node at ( 90, 56 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 550, 50 ) circle[radius=0.6mm];\node at ( 550, 50 ) [anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 176, 177 ) circle[radius=0.6mm];\node at ( 176, 177 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 184 ) circle[radius=0.6mm];\node at ( 550, 184 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 446, 370 ) circle[radius=0.6mm];\node at ( 446, 370 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The probable qualities of the vowels of Proto-It. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:aa-vow}
+\caption{The probable qualities of the vowels of Proto-It. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:aa-vow}
 \end{figure}
 
 
@@ -3154,25 +3204,27 @@ The following allophonic rules apply, in this order, to derive phonetic forms fr
 \item \textit{I-umlaut:}\\\ipa{[+syllabic +back -low] > [backness=front] / \_ C [+syllabic +high +front]}
 \end{enumerate}
 \par}
-Figure~\ref{fig:aa-allo} shows how the rules move vowels, numbered as above.
+Figure~\ref{fig:aa-allo} shows how the rules move vowels.
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.1mm, y=-0.1mm]
+\begin{minipage}[t]{0.48\linewidth}
+\centering\vspace{0pt}
+\begin{tikzpicture}[x=0.09mm, y=-0.09mm, vowel/.style={circle, inner sep=0.2mm, minimum size=3.6mm}]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
 
-\fill ( 90, 56 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 176, 177 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 550, 184 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 446, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
-
-\draw[gray!70] ( 85, 50 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[y]}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 50 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 85, 50 );
-\draw[gray!70] ( 180, 183 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[ø]}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 550, 184 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 180, 183 );
-\end{tikzpicture}
-\caption{Vowel allophones in Proto-It. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:aa-allo}
+\node[vowel, text=gray!80] (v0) at ( 71, 50 ) {\ipa{i}};
+\node[vowel] (v1) at ( 139, 50 ) {\ipa{[y]}};
+\node[vowel] (v2) at ( 564, 50 ) {\ipa{u}};
+\node[vowel, text=gray!80] (v3) at ( 147, 156 ) {\ipa{e}};
+\node[vowel] (v4) at ( 215, 156 ) {\ipa{[ø]}};
+\node[vowel] (v5) at ( 564, 156 ) {\ipa{o}};
+\node[vowel, text=gray!80] (v6) at ( 406, 370 ) {\ipa{a}};
+\draw[->, >=stealth] (v2) -- (v1);
+\draw[->, >=stealth] (v5) -- (v4);
+\end{tikzpicture}\\[0.5ex]
+{\small Rule 1: i-umlaut\par}
+\end{minipage}\caption{Vowel allophones in Proto-It, rule by rule. Arrows lead from a phoneme to its allophone, shown in brackets. Vowels stand at their places on the IPA chart, rounded ones to the right of unrounded ones; those a rule leaves alone are grey.}\label{fig:aa-allo}
 \end{figure}
 Table~\ref{tab:aa-allo} gives examples.
 
@@ -4260,14 +4312,14 @@ These counts treat long and nasal vowels as separate phonemes.
 \draw[gray, dashed] ( 361, 109 ) -- ( 362, 201 );
 \draw[gray, dashed] ( 362, 201 ) -- ( 252, 353 );
 \draw[gray, dashed] ( 600, 336 ) -- ( 363, 202 );
-\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 549, 52 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 180, 183 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 544, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 435, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 85, 50 ) circle[radius=0.6mm];\node at ( 85, 50 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 549, 52 ) circle[radius=0.6mm];\node at ( 549, 52 ) [anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 180, 183 ) circle[radius=0.6mm];\node at ( 180, 183 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 544, 178 ) circle[radius=0.6mm];\node at ( 544, 178 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 435, 370 ) circle[radius=0.6mm];\node at ( 435, 370 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The vowels of Tsiptsi as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:aaa-vow}
+\caption{The vowels of Tsiptsi as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:aaa-vow}
 \end{figure}
 
 Table~\ref{tab:aaa-formants} gives the mean formant frequencies behind Figure~\ref{fig:aaa-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.
@@ -4298,25 +4350,27 @@ The following allophonic rules apply, in this order, to derive phonetic forms fr
 \item \textit{I-umlaut:}\\\ipa{[+syllabic +back -low] > [backness=front] / \_ C [+syllabic +high +front]}
 \end{enumerate}
 \par}
-Figure~\ref{fig:aaa-allo} shows how the rules move vowels, numbered as above.
+Figure~\ref{fig:aaa-allo} shows how the rules move vowels.
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.1mm, y=-0.1mm]
+\begin{minipage}[t]{0.48\linewidth}
+\centering\vspace{0pt}
+\begin{tikzpicture}[x=0.09mm, y=-0.09mm, vowel/.style={circle, inner sep=0.2mm, minimum size=3.6mm}]
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
 
-\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 549, 52 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 180, 183 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 544, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 435, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
-
-\draw[gray!70] ( 87, 52 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[y]}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 549, 52 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 87, 52 );
-\draw[gray!70] ( 177, 178 ) circle[radius=0.6mm] node[anchor=south west, inner sep=2pt, text=black] {\ipa{[ø]}};
-\draw[->, >=stealth, shorten <=1mm, shorten >=1mm] ( 544, 178 ) -- node[auto, font=\scriptsize, inner sep=1pt] {1} ( 177, 178 );
-\end{tikzpicture}
-\caption{Vowel allophones in Tsiptsi. Arrows lead from a phoneme to its allophone, shown in brackets, and carry the number of the rule responsible}\label{fig:aaa-allo}
+\node[vowel, text=gray!80] (v0) at ( 71, 50 ) {\ipa{i}};
+\node[vowel] (v1) at ( 139, 50 ) {\ipa{[y]}};
+\node[vowel] (v2) at ( 564, 50 ) {\ipa{u}};
+\node[vowel, text=gray!80] (v3) at ( 147, 156 ) {\ipa{e}};
+\node[vowel] (v4) at ( 215, 156 ) {\ipa{[ø]}};
+\node[vowel] (v5) at ( 564, 156 ) {\ipa{o}};
+\node[vowel, text=gray!80] (v6) at ( 406, 370 ) {\ipa{a}};
+\draw[->, >=stealth] (v2) -- (v1);
+\draw[->, >=stealth] (v5) -- (v4);
+\end{tikzpicture}\\[0.5ex]
+{\small Rule 1: i-umlaut\par}
+\end{minipage}\caption{Vowel allophones in Tsiptsi, rule by rule. Arrows lead from a phoneme to its allophone, shown in brackets. Vowels stand at their places on the IPA chart, rounded ones to the right of unrounded ones; those a rule leaves alone are grey.}\label{fig:aaa-allo}
 \end{figure}
 Table~\ref{tab:aaa-allo} gives examples.
 
@@ -5484,16 +5538,16 @@ Table~\ref{tab:aab-loans} lists the words taken from Proto-Tsīpats about 1200 
 \draw[gray, dashed] ( 366, 120 ) -- ( 367, 204 );
 \draw[gray, dashed] ( 367, 204 ) -- ( 259, 363 );
 \draw[gray, dashed] ( 600, 328 ) -- ( 368, 206 );
-\fill ( 88, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 91, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{y}};
-\fill ( 547, 52 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 185, 187 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 186, 188 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{ø}};
-\fill ( 550, 180 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 449, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 89, 50 ) circle[radius=0.6mm];\node at ( 89, 50 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\node at ( 89, 50 ) [anchor=west, inner sep=2pt] {\ipa{y}};
+\fill ( 547, 52 ) circle[radius=0.6mm];\node at ( 547, 52 ) [anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 185, 187 ) circle[radius=0.6mm];\node at ( 185, 187 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\node at ( 185, 187 ) [anchor=west, inner sep=2pt] {\ipa{ø}};
+\fill ( 550, 180 ) circle[radius=0.6mm];\node at ( 550, 180 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 449, 370 ) circle[radius=0.6mm];\node at ( 449, 370 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The vowels of Čutuaa as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:aab-vow}
+\caption{The vowels of Čutuaa as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:aab-vow}
 \end{figure}
 
 Table~\ref{tab:aab-formants} gives the mean formant frequencies behind Figure~\ref{fig:aab-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.
@@ -6593,14 +6647,14 @@ These counts treat long and nasal vowels as separate phonemes.
 \draw[gray, dashed] ( 363, 114 ) -- ( 363, 196 );
 \draw[gray, dashed] ( 363, 196 ) -- ( 250, 350 );
 \draw[gray, dashed] ( 600, 339 ) -- ( 364, 197 );
-\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 549, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 178, 180 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 550, 177 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 433, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 85, 50 ) circle[radius=0.6mm];\node at ( 85, 50 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 549, 50 ) circle[radius=0.6mm];\node at ( 549, 50 ) [anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 178, 180 ) circle[radius=0.6mm];\node at ( 178, 180 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 177 ) circle[radius=0.6mm];\node at ( 550, 177 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 433, 370 ) circle[radius=0.6mm];\node at ( 433, 370 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The probable qualities of the vowels of Proto-Tsīpats. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:ab-vow}
+\caption{The probable qualities of the vowels of Proto-Tsīpats. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:ab-vow}
 \end{figure}
 
 Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
@@ -7663,14 +7717,14 @@ These counts treat long and nasal vowels as separate phonemes.
 \draw[gray, dashed] ( 362, 113 ) -- ( 362, 193 );
 \draw[gray, dashed] ( 362, 193 ) -- ( 251, 351 );
 \draw[gray, dashed] ( 600, 330 ) -- ( 361, 194 );
-\fill ( 90, 57 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 173, 173 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 550, 178 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 443, 364 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 90, 57 ) circle[radius=0.6mm];\node at ( 90, 57 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 550, 50 ) circle[radius=0.6mm];\node at ( 550, 50 ) [anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 173, 173 ) circle[radius=0.6mm];\node at ( 173, 173 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 178 ) circle[radius=0.6mm];\node at ( 550, 178 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 443, 364 ) circle[radius=0.6mm];\node at ( 443, 364 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The vowels of Šiphyi as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:aba-vow}
+\caption{The vowels of Šiphyi as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:aba-vow}
 \end{figure}
 
 Table~\ref{tab:aba-formants} gives the mean formant frequencies behind Figure~\ref{fig:aba-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.
@@ -8840,14 +8894,14 @@ These counts treat long and nasal vowels as separate phonemes.
 \draw[gray, dashed] ( 363, 113 ) -- ( 363, 197 );
 \draw[gray, dashed] ( 363, 197 ) -- ( 249, 349 );
 \draw[gray, dashed] ( 600, 336 ) -- ( 362, 197 );
-\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 550, 50 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{u}};
-\fill ( 177, 174 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 550, 177 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 436, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 85, 50 ) circle[radius=0.6mm];\node at ( 85, 50 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\fill ( 550, 50 ) circle[radius=0.6mm];\node at ( 550, 50 ) [anchor=west, inner sep=2pt] {\ipa{u}};
+\fill ( 177, 174 ) circle[radius=0.6mm];\node at ( 177, 174 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 550, 177 ) circle[radius=0.6mm];\node at ( 550, 177 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 436, 370 ) circle[radius=0.6mm];\node at ( 436, 370 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The vowels of Hnãnthãvōf as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:abb-vow}
+\caption{The vowels of Hnãnthãvōf as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:abb-vow}
 \end{figure}
 
 Table~\ref{tab:abb-formants} gives the mean formant frequencies behind Figure~\ref{fig:abb-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.
@@ -10087,16 +10141,16 @@ These counts treat long and nasal vowels as separate phonemes.
 \draw[gray, dashed] ( 600, 281 ) -- ( 515, 253 );
 \draw[gray, dashed] ( 515, 253 ) -- ( 453, 161 );
 \draw[gray, dashed] ( 515, 253 ) -- ( 282, 394 );
-\fill ( 85, 50 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{i}};
-\fill ( 90, 56 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{y}};
-\fill ( 185, 190 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{e}};
-\fill ( 379, 94 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ɘ}};
-\fill ( 550, 132 ) circle[radius=0.6mm] node[anchor=west, inner sep=2pt] {\ipa{o}};
-\fill ( 391, 238 ) circle[radius=0.6mm] node[anchor=east, inner sep=2pt] {\ipa{ə}};
-\fill ( 470, 370 ) circle[radius=0.6mm] node[anchor=south east, inner sep=2pt] {\ipa{a}};
+\fill ( 87, 53 ) circle[radius=0.6mm];\node at ( 87, 53 ) [anchor=east, inner sep=2pt] {\ipa{i}};
+\node at ( 87, 53 ) [anchor=west, inner sep=2pt] {\ipa{y}};
+\fill ( 185, 190 ) circle[radius=0.6mm];\node at ( 185, 190 ) [anchor=east, inner sep=2pt] {\ipa{e}};
+\fill ( 379, 94 ) circle[radius=0.6mm];\node at ( 379, 94 ) [anchor=east, inner sep=2pt] {\ipa{ɘ}};
+\fill ( 550, 132 ) circle[radius=0.6mm];\node at ( 550, 132 ) [anchor=west, inner sep=2pt] {\ipa{o}};
+\fill ( 391, 238 ) circle[radius=0.6mm];\node at ( 391, 238 ) [anchor=east, inner sep=2pt] {\ipa{ə}};
+\fill ( 470, 370 ) circle[radius=0.6mm];\node at ( 470, 370 ) [anchor=south east, inner sep=2pt] {\ipa{a}};
 
 \end{tikzpicture}
-\caption{The vowels of Tibet as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; dashed lines divide the vowel space between them}\label{fig:b-vow}
+\caption{The vowels of Tibet as measured. Dots mark each vowel's mean quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:b-vow}
 \end{figure}
 
 Table~\ref{tab:b-formants} gives the mean formant frequencies behind Figure~\ref{fig:b-vow}, with their standard deviations across tokens. Long and nasal vowels are counted with the short oral vowel of the same quality.

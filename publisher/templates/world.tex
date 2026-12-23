@@ -28,21 +28,21 @@ No contact between the peoples has left its mark on their languages.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[x=0.1mm, y=0.1mm]
-\draw[gray!60] (0,0) rectangle ( ((( o.width ))), ((( o.height ))) );
-\node[gray, font=\itshape, fill=white, rotate=((( o.sea.rotate )))] at ( ((( o.sea.at.x ))), ((( o.sea.at.y ))) ) {sea};
-((* for b in o.borders *))
-\draw[gray!60((* if b.hard *)), dotted((* endif *))] ( ((( b.from.x ))), ((( b.from.y ))) ) -- ( ((( b.to.x ))), ((( b.to.y ))) );
-((* endfor *))
+\fill[gray!20] ( ((( o.sea.from.x ))), ((( o.sea.from.y ))) ) rectangle ( ((( o.sea.to.x ))), ((( o.sea.to.y ))) );
+\node[gray, font=\itshape, rotate=((( o.sea.rotate )))] at ( ((( o.sea.at.x ))), ((( o.sea.at.y ))) ) {sea};
+\fill[pattern=north east lines, pattern color=gray!40] ( ((( o.land[0].x ))), ((( o.land[0].y ))) ) rectangle ( ((( o.land[1].x ))), ((( o.land[1].y ))) );
 ((* for r in o.regions *))
-\node (r((( loop.index0 )))) [align=center, font=\scriptsize, fill=white, inner sep=1.5pt((* if r.homeland *)), draw, rounded corners=2pt((* endif *))] at ( ((( r.at.x ))), ((( r.at.y ))) ) {((* for l in r.languages *))\textbf{((( l[0] )))((* if l[1] *))\,†((* endif *))}\\((* endfor *))((* if r.name *))\textit{((( r.name )))}\\((* endif *))\textcolor{gray}{((( r.terrain )))}};
+\draw[gray!50, fill=((* if r.homeland *))gray!12((* else *))white((* endif *))] ( ((( r.from.x ))), ((( r.from.y ))) ) rectangle ( ((( r.to.x ))), ((( r.to.y ))) );
+\node[font=\scriptsize, inner sep=0pt] at ( ((( r.at.x ))), ((( r.at.y ))) ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}((* for l in r.languages *))\textbf{((( l[0] )))((* if l[1] *))\,†((* endif *))}\\((* endfor *))((* if r.name *))\textit{((( r.name )))}\\((* endif *))\textcolor{gray}{((( r.terrain )))}\end{tabular}}};
 ((* endfor *))
-((* for way in o.routes *))
-((* for hop in way *))
-\draw[((* if loop.last *))->, >=stealth, ((* endif *))thick] (r((( hop[0] )))) to[bend left=20] (r((( hop[1] ))));
+((* for b in o.hard_borders *))
+\draw[gray, line width=0.7mm] ( ((( b.from.x ))), ((( b.from.y ))) ) -- ( ((( b.to.x ))), ((( b.to.y ))) );
 ((* endfor *))
+((* for c in o.crossings *))
+\draw[thick, ->, >=stealth] ( ((( c.from.x ))), ((( c.from.y ))) ) -- ( ((( c.to.x ))), ((( c.to.y ))) );
 ((* endfor *))
 \end{tikzpicture}
-\caption{The lands of the ((( v.family ))) languages, with the languages known from each in bold. The homeland is framed. Lines join regions that touch, dotted where the way is hard, and arrows show migrations. The map is a sketch and has no scale.}\label{fig:map}
+\caption{The lands of the ((( v.family ))) languages. Each square is a region, with the languages known from it in bold; the homeland is shaded, and nothing is known of the hatched land. Thick lines are borders that are hard to cross, and arrows show where peoples moved from one region into the next. The map is a sketch and has no scale.}\label{fig:map}
 \end{figure}
 
 \begin{table}[htbp]
