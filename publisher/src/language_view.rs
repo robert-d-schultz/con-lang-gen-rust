@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::grammar_view::{self, VariationView};
 use crate::paradigm_view::{self, ParadigmView};
-use crate::phonology_view::StatisticsView;
+use crate::phonology_view::{RhythmView, StatisticsView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
     Row, Status, Table, affix_form, category_labels, complexity_label, glosses, host_name,
@@ -97,6 +97,7 @@ pub struct LanguageView {
     pub tone: String,
     pub tones: Vec<String>,
     pub stress: String,
+    pub rhythm: Option<RhythmView>,
     pub allophony: Vec<RuleView>,
     pub allophony_examples: Vec<Example>,
     pub statistics: StatisticsView,
@@ -155,18 +156,19 @@ fn lexicon(
         };
         let gloss = glosses(record, &l.concepts);
         let rendering = lang.renderings.get(&l.id.0);
-        let surface = rendering
-            .and_then(|r| r.surface.as_ref())
-            .map(ToString::to_string);
-        if let Some(s) = &surface
+        let surface = rendering.and_then(|r| r.surface.as_ref());
+        // A surface form may differ only in showing secondary stress.
+        if let Some(s) = surface
+            && s.segments() != l.form.segments()
             && allophony_examples.len() < MAX_ALLOPHONY_EXAMPLES
         {
             allophony_examples.push(Example {
                 gloss: gloss.clone(),
                 phonemic: l.form.to_string(),
-                surface: s.clone(),
+                surface: s.to_string(),
             });
         }
+        let surface = surface.map(ToString::to_string);
         let parent_word = parent.and_then(|p| p.lexicon.get(l.id));
         let entry = LexEntry {
             native: written
@@ -328,6 +330,7 @@ pub fn build(
             .map(|t| format!("{} {}", t.label(), t.chao()))
             .collect(),
         stress: phonology_view::stress_text(ph.prosody.stress),
+        rhythm: phonology_view::rhythm(record, lang),
         allophony: ph
             .allophony
             .iter()

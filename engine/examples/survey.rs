@@ -17,6 +17,8 @@ fn measure(l: &Language, tally: &mut Tally) {
         |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
     let p = &l.phonology;
     add("stress", format!("{:?}", p.prosody.stress));
+    let rhythm = p.prosody.secondary.map(|r| r.from);
+    add("secondary stress", format!("{rhythm:?}"));
     add("tone", format!("{:?}", p.prosody.tone_system));
     add("syllables", format!("{:?}", p.phonotactics.complexity));
     add(

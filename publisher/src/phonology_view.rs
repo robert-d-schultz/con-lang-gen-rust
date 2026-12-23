@@ -1,6 +1,7 @@
 //! The charts of a language's sounds, its syllable template and its stress.
 
-use conlang_engine::phonology::catalogue::StressRule;
+use conlang_engine::phonology::catalogue::{RhythmOrigin, StressRule};
+use conlang_engine::phonology::prosody::Rhythm;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment, is_geminate};
 use conlang_engine::phonology::statistics::{Contrast, PhonemeCount};
 use conlang_engine::record::{FamilyRecord, Language};
@@ -270,6 +271,48 @@ pub fn template(lang: &Language) -> String {
         s.push_str("(C)");
     }
     s
+}
+
+/// The secondary stress, with a word that shows it.
+#[derive(Debug, Serialize)]
+pub struct RhythmView {
+    pub text: String,
+    pub example: String,
+    pub gloss: String,
+}
+
+/// Where a rhythm puts secondary stress, as the end of a sentence.
+pub fn rhythm_text(r: Rhythm) -> String {
+    let count = match (r.from, r.spares_final) {
+        (RhythmOrigin::Main, _) => "counting from the main stress",
+        (RhythmOrigin::Start, _) => "counting from the first, except next to the main stress",
+        (RhythmOrigin::End, false) => "counting back from the last, except next to the main stress",
+        (RhythmOrigin::End, true) => {
+            "counting back from the last but one, except next to the main stress"
+        }
+    };
+    let spared = r.spares_final && r.from != RhythmOrigin::End;
+    let end = if spared {
+        ", but never on the last"
+    } else {
+        ""
+    };
+    format!("every second syllable, {count}{end}")
+}
+
+pub fn rhythm(record: &FamilyRecord, lang: &Language) -> Option<RhythmView> {
+    let r = lang.phonology.prosody.secondary?;
+    // The word that shows it best: the first with the most of it.
+    let words = lang.lexicon.lexemes.iter();
+    let (id, said) = words
+        .filter_map(|l| Some((l.id, lang.renderings.get(&l.id.0)?.surface.as_ref()?)))
+        .rev()
+        .max_by_key(|(_, w)| w.secondary.len())?;
+    Some(RhythmView {
+        text: rhythm_text(r),
+        example: said.to_string(),
+        gloss: gloss_of(record, lang, id),
+    })
 }
 
 pub fn stress_text(rule: Option<StressRule>) -> String {

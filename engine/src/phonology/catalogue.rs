@@ -178,7 +178,13 @@ pub struct VowelData {
 /// One weighted option of an enum-valued choice.
 #[derive(Clone, Debug, Deserialize)]
 pub struct Weighted<T> {
-    #[serde(alias = "kind", alias = "system", alias = "rule", alias = "rise")]
+    #[serde(
+        alias = "kind",
+        alias = "system",
+        alias = "rule",
+        alias = "rise",
+        alias = "from"
+    )]
     pub value: T,
     pub weight: u32,
 }
@@ -301,6 +307,44 @@ pub struct ProsodyData {
     pub tone: Vec<Weighted<ToneSystem>>,
     pub stress: Vec<Weighted<StressRule>>,
     pub stressless_if_tonal: Probability,
+    pub rhythm: RhythmData,
+}
+
+/// Where the count of alternate syllables begins.
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Deserialize,
+    serde::Serialize,
+    schemars::JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum RhythmOrigin {
+    /// The main stress, both ways.
+    Main,
+    /// The first syllable.
+    Start,
+    /// The last syllable, or the last but one where the last never counts.
+    End,
+}
+
+/// How often secondary stress occurs, and how it changes.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RhythmData {
+    pub p: Probability,
+    pub from: Vec<Weighted<RhythmOrigin>>,
+    pub spares_final: Probability,
+    pub min_words: usize,
+    pub arises: Probability,
+    pub lost: Probability,
+    pub shifts: Probability,
 }
 
 /// Draws one value from a weighted list.

@@ -14,7 +14,6 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::{CodaClass, Complexity, PhonologyData, pick};
 use super::inventory::Inventory;
-use super::rule::Frame;
 use super::segment::{Articulator, Manner, Phonation, Place, Segment, Sonority};
 use super::word::{Syllable, Word};
 use crate::rng::Stream;
@@ -273,32 +272,6 @@ pub fn generate(data: &PhonologyData, inventory: &Inventory, rng: &mut Stream) -
 }
 
 impl Phonotactics {
-    /// The phonotactics of a language with only CV and V syllables.
-    #[cfg(test)]
-    pub(crate) fn open_syllables() -> Self {
-        let seg = |s: &str| super::ipa::parse_segment(s).expect("parses");
-        Self {
-            complexity: Complexity::Simple,
-            onset_required: false,
-            max_onset: 1,
-            max_coda: 0,
-            coda_class: CodaClass::Any,
-            min_onset_rise: 2,
-            s_clusters: false,
-            hiatus: true,
-            onset_clusters: vec![],
-            codas: vec![],
-            epenthetic_vowel: seg("ə"),
-            onset_filler: seg("ʔ"),
-        }
-    }
-
-    /// What a rule needs to know to apply to a whole word of this language.
-    #[must_use]
-    pub fn word_frame(&self) -> Frame<'_> {
-        Frame::word(&self.onset_clusters)
-    }
-
     /// Whether `cluster` may begin a syllable. The empty onset is legal
     /// unless onsets are required.
     #[must_use]
@@ -368,6 +341,7 @@ impl Phonotactics {
         Some(Word {
             syllables,
             stress: None,
+            secondary: Vec::new(),
         })
     }
 
@@ -639,6 +613,7 @@ impl Phonotactics {
         Word {
             syllables,
             stress: None,
+            secondary: Vec::new(),
         }
     }
 }

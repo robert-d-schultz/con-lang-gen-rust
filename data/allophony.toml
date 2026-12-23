@@ -234,7 +234,7 @@ example = "a common coarticulation"
 
 [[rules]]
 name = "lengthening of consonants after stressed short vowels"
-rule = "[+consonantal -syllabic -long secondary=none] > [+long] / [+syllabic +stress -long] _ V"
+rule = "[+consonantal -syllabic -long secondary=none] > [+long] / [+syllabic +main -long] _ V"
 weight = 3
 forbids = ["[-syllabic +long]"]
 example = "Swedish and Norwegian"
@@ -250,7 +250,7 @@ example = "Sundanese, Malay"
 
 [[rules]]
 name = "lengthening of stressed vowels in open syllables"
-rule = "[+syllabic +stress -long] > [+long] / _ [-syllabic -long] V"
+rule = "[+syllabic +main -long] > [+long] / _ [-syllabic -long] V"
 weight = 9
 forbids = ["[+syllabic +long]"]
 example = "Italian"

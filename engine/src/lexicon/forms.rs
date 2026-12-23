@@ -279,6 +279,7 @@ mod tests {
             tone_system: ToneSystem::TwoLevel,
             tones: vec![Tone::High, Tone::Low],
             stress: Some(StressRule::Lexical),
+            secondary: None,
         };
         let maker = FormMaker {
             words: &cat.phonology.words,

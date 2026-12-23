@@ -250,6 +250,27 @@ stress = [
 ]
 stressless_if_tonal = 0.8
 
+[prosody.rhythm]
+# Secondary stress on alternate syllables. WALS 17A (Goedemans & van der
+# Hulst): of 323 languages, 98 have no rhythmic stress.
+p = 0.7
+# Where the count begins, and the chance that the last syllable never bears
+# it (extrametricality; Hayes 1995). The shares are guesses: 17A sorts by
+# foot type and not by direction.
+from = [
+    { from = "main", weight = 3 },
+    { from = "start", weight = 1 },
+    { from = "end", weight = 1 },
+]
+spares_final = 0.35
+# A language has secondary stress only if this many of its words are long
+# enough to show it.
+min_words = 4
+# What may happen to it on a branch, as chances per thousand years. Guesses.
+arises = 0.1
+lost = 0.1
+shifts = 0.07
+
 [words]
 # Weights for roots of 1, 2, 3 and 4 syllables, by syllable complexity:
 # languages with simple syllables have longer words (Fenk-Oczlon and Fenk

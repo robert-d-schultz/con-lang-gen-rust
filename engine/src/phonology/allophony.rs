@@ -5,11 +5,13 @@ use serde::{Deserialize, Serialize};
 
 use super::inventory::Inventory;
 use super::phonotactics::Phonotactics;
-use super::rule::{Carrier, Pattern, Rule};
+use super::prosody::Prosody;
+use super::rule::{Carrier, Frame, Pattern, Rule, StressDegree};
 use super::segment::Segment;
 use super::segment::Vowel;
 use super::vowel_space::quality;
 use super::word::Word;
+use crate::phonology::word_frame;
 use crate::rng::Stream;
 
 /// The contents of `data/allophony.toml`.
@@ -61,31 +63,45 @@ impl CatalogueRule {
     }
 }
 
-/// A segment and whether its syllable's nucleus is stressed, so that a
+/// A segment and how its syllable is stressed, if it is the nucleus, so that a
 /// rule conditioned on stress (one that began as a sound law) applies.
 #[derive(Clone, Copy)]
 struct Phone {
     seg: Segment,
-    stressed: Option<bool>,
+    stress: Option<StressDegree>,
 }
 
 impl Carrier for Phone {
     fn segment(&self) -> Segment {
         self.seg
     }
-    fn stressed(&self) -> Option<bool> {
-        self.stressed
+    fn stress(&self) -> Option<StressDegree> {
+        self.stress
+    }
+    fn with_secondary(self, secondary: bool) -> Self {
+        let stress = self.stress.map(|s| match (s, secondary) {
+            (StressDegree::Main, _) => s,
+            (_, true) => StressDegree::Secondary,
+            (_, false) => StressDegree::Unstressed,
+        });
+        Self { stress, ..self }
     }
     fn replaced(&self, seg: Segment) -> Self {
         Self {
             seg,
-            stressed: self.stressed.map(|s| s && seg.is_vowel()),
+            stress: self.stress.map(|s| {
+                if seg.is_vowel() {
+                    s
+                } else {
+                    StressDegree::Unstressed
+                }
+            }),
         }
     }
     fn inserted(seg: Segment, _: Option<&Self>, _: Option<&Self>) -> Self {
         Self {
             seg,
-            stressed: Some(false),
+            stress: Some(StressDegree::Unstressed),
         }
     }
 }
@@ -99,7 +115,13 @@ fn phones(word: &Word) -> Vec<Phone> {
             let nucleus = seg == syl.nucleus && seg.is_vowel();
             out.push(Phone {
                 seg,
-                stressed: word.stress.map(|s| nucleus && s == i),
+                stress: word.stress.map(|s| {
+                    if nucleus && s == i {
+                        StressDegree::Main
+                    } else {
+                        StressDegree::Unstressed
+                    }
+                }),
             });
         }
     }
@@ -108,26 +130,37 @@ fn phones(word: &Word) -> Vec<Phone> {
 
 /// How many of `words` a rule changes, on its own.
 #[must_use]
-pub fn words_changed(rule: &Rule, words: &[&Word], phonotactics: &Phonotactics) -> usize {
+pub fn words_changed(rule: &Rule, words: &[&Word], frame: Frame<'_>) -> usize {
     let segs = |ps: &[Phone]| -> Vec<Segment> { ps.iter().map(|p| p.seg).collect() };
     words
         .iter()
         .filter(|w| {
             let before = phones(w);
-            segs(&rule.apply_in(&before, phonotactics.word_frame())) != segs(&before)
+            segs(&rule.apply_in(&before, frame)) != segs(&before)
         })
         .count()
 }
 
-/// The surface (phonetic) form of a phonemic word.
+/// The surface (phonetic) form of a phonemic word, with its secondary
+/// stress.
 #[must_use]
-pub fn surface(rules: &[AllophonicRule], phonotactics: &Phonotactics, word: &Word) -> Word {
+pub fn surface(
+    rules: &[AllophonicRule],
+    phonotactics: &Phonotactics,
+    prosody: &Prosody,
+    word: &Word,
+) -> Word {
+    let frame = word_frame(phonotactics, prosody);
     let mut ps = phones(word);
     for r in rules {
-        ps = r.rule.apply_in(&ps, phonotactics.word_frame());
+        ps = r.rule.apply_in(&ps, frame);
     }
     let segs: Vec<Segment> = ps.iter().map(|p| p.seg).collect();
-    reshape(word, &segs, phonotactics)
+    let mut out = reshape(word, &segs, phonotactics);
+    if let (Some(rhythm), Some(main)) = (prosody.secondary, out.stress) {
+        out.secondary = rhythm.syllables(out.len(), main);
+    }
+    out
 }
 
 /// For each rule (counted from 0), the vowel qualities it changes in
@@ -138,14 +171,14 @@ pub fn surface(rules: &[AllophonicRule], phonotactics: &Phonotactics, word: &Wor
 pub fn vowel_changes(
     rules: &[AllophonicRule],
     words: &[&Word],
-    phonotactics: &Phonotactics,
+    frame: Frame<'_>,
 ) -> std::collections::BTreeSet<(usize, Vowel, Vowel)> {
     let mut out = std::collections::BTreeSet::new();
     for w in words {
         let mut segs = phones(w);
         let origin: Vec<Option<Vowel>> = segs.iter().map(|s| s.seg.vowel()).collect();
         for (i, r) in rules.iter().enumerate() {
-            let next = r.rule.apply_in(&segs, phonotactics.word_frame());
+            let next = r.rule.apply_in(&segs, frame);
             if next.len() != segs.len() {
                 break;
             }
@@ -199,7 +232,7 @@ fn reshape(word: &Word, segs: &[super::segment::Segment], phonotactics: &Phonota
 pub fn generate(
     data: &super::super::data::Catalogue,
     inventory: &Inventory,
-    phonotactics: &Phonotactics,
+    frame: Frame<'_>,
     words: &[&Word],
     rng: &mut Stream,
 ) -> Vec<AllophonicRule> {
@@ -210,7 +243,7 @@ pub fn generate(
         .iter()
         .enumerate()
         .filter(|(_, r)| r.eligible(inventory, has_stress))
-        .filter(|(_, r)| words_changed(&r.rule, words, phonotactics) >= d.min_affected_words)
+        .filter(|(_, r)| words_changed(&r.rule, words, frame) >= d.min_affected_words)
         .collect();
     let weights: Vec<u32> = candidates.iter().map(|(_, r)| r.weight).collect();
     let count = rng.range_inclusive(0, u32::try_from(d.max_rules).unwrap_or(u32::MAX));
@@ -236,7 +269,6 @@ mod tests {
     use crate::data::Catalogue;
     use crate::history::form::{Unit, units_of_segments};
     use crate::phonology::ipa::{parse_segments, render_segments};
-    use crate::phonology::phonotactics::Phonotactics;
     use crate::phonology::rule::WORD_EDGES;
     use crate::phonology::word::Word;
 
@@ -259,7 +291,7 @@ mod tests {
             .map(|w| w.parse().expect("word parses"))
             .collect();
         let refs: Vec<&Word> = words.iter().collect();
-        let got: Vec<String> = vowel_changes(&rules, &refs, &Phonotactics::open_syllables())
+        let got: Vec<String> = vowel_changes(&rules, &refs, WORD_EDGES)
             .iter()
             .map(|(i, a, b)| {
                 use crate::phonology::segment::Segment;

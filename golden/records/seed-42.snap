@@ -6,7 +6,7 @@ expression: json
   "schema_version": 9,
   "engine_version": "0.1.0",
   "seed": 42,
-  "data_fingerprint": "1e9b38fdca8fd566",
+  "data_fingerprint": "18e08181ed04dd7b",
   "family_name": "Piɛ́npùuñ",
   "world": {
     "width": 1000,
@@ -34,7 +34,7 @@ expression: json
         "y": 90
       },
       {
-        "name": "Néklíx",
+        "name": "Néklíxò",
         "terrain": "steppe",
         "x": 499,
         "y": 300
@@ -9285,7 +9285,11 @@ expression: json
                 "high",
                 "low"
               ],
-              "stress": "lexical"
+              "stress": "lexical",
+              "secondary": {
+                "from": "main",
+                "spares_final": false
+              }
             },
             "allophony": [],
             "vowel_space": [
@@ -13022,13 +13026,15 @@ expression: json
               "spelling": "ngíntə́"
             },
             "25": {
-              "spelling": "pòotètiə̀"
+              "spelling": "pòotètiə̀",
+              "surface": "ˈpoː˩.te˩.ˌtjə˩"
             },
             "27": {
               "spelling": "'à"
             },
             "29": {
-              "spelling": "néeiìkwín"
+              "spelling": "néeiìkwín",
+              "surface": "ˌneː˥.ji˩.ˈkwĩ˥"
             },
             "30": {
               "spelling": "ngè"
@@ -13037,7 +13043,8 @@ expression: json
               "spelling": "tyìizə̀n"
             },
             "33": {
-              "spelling": "língènmɔ́n"
+              "spelling": "língènmɔ́n",
+              "surface": "ˌli˥.ŋen˩.ˈmɔ̃˥"
             },
             "34": {
               "spelling": "piáa"
@@ -13055,10 +13062,12 @@ expression: json
               "spelling": "sàamùu"
             },
             "40": {
-              "spelling": "iɔ̀ɔ'ùtóo"
+              "spelling": "iɔ̀ɔ'ùtóo",
+              "surface": "ˈjɔː˩.ʔu˩.ˌtoː˥"
             },
             "42": {
-              "spelling": "pyóontúungùun"
+              "spelling": "pyóontúungùun",
+              "surface": "ˌpʲoːn˥.tuː˥.ˈŋũː˩"
             },
             "44": {
               "spelling": "'àntyán"
@@ -13106,7 +13115,8 @@ expression: json
               "spelling": "lìingə̀"
             },
             "67": {
-              "spelling": "kùnnàñə̀n"
+              "spelling": "kùnnàñə̀n",
+              "surface": "ˈkun˩.na˩.ˌɲə̃˩"
             },
             "71": {
               "spelling": "túungñé"
@@ -13118,7 +13128,8 @@ expression: json
               "spelling": "mánsiə̀n"
             },
             "74": {
-              "spelling": "sióngnúnsón"
+              "spelling": "sióngnúnsón",
+              "surface": "ˌsjoŋ˥.nun˥.ˈsõ˥"
             },
             "75": {
               "spelling": "siɔ́ɔnàa"
@@ -13127,7 +13138,8 @@ expression: json
               "spelling": "tèn"
             },
             "78": {
-              "spelling": "siàatyìingngə̀n"
+              "spelling": "siàatyìingngə̀n",
+              "surface": "ˈsjaː˩.tʲiːŋ˩.ˌŋə̃˩"
             },
             "79": {
               "spelling": "àalə̀"
@@ -13154,7 +13166,8 @@ expression: json
               "spelling": "siòngklìn"
             },
             "88": {
-              "spelling": "lɔ́ɔngìpyə̀n"
+              "spelling": "lɔ́ɔngìpyə̀n",
+              "surface": "ˈlɔː˥.ŋi˩.ˌpʲə̃˩"
             },
             "89": {
               "spelling": "káaié"
@@ -13193,7 +13206,8 @@ expression: json
               "spelling": "pàn"
             },
             "103": {
-              "spelling": "nɔ̀nlìiñlàkwə́"
+              "spelling": "nɔ̀nlìiñlàkwə́",
+              "surface": "ˈnɔn˩.liːɲ˩.ˌla˩.kwə˥"
             },
             "104": {
               "spelling": "mɛ́mpù"
@@ -13226,7 +13240,8 @@ expression: json
               "spelling": "nɔ̀"
             },
             "123": {
-              "spelling": "túngánsìi"
+              "spelling": "túngánsìi",
+              "surface": "ˌtu˥.ŋan˥.ˈsiː˩"
             },
             "125": {
               "spelling": "tómwə́"
@@ -13250,16 +13265,19 @@ expression: json
               "spelling": "tùtiíi"
             },
             "137": {
-              "spelling": "'úniànán"
+              "spelling": "'úniànán",
+              "surface": "ˌʔun˥.ja˩.ˈnã˥"
             },
             "138": {
               "spelling": "mònsiə́n"
             },
             "139": {
-              "spelling": "nóommɔ̀ɔ'é"
+              "spelling": "nóommɔ̀ɔ'é",
+              "surface": "ˌnoːm˥.mɔː˩.ˈʔe˥"
             },
             "143": {
-              "spelling": "iápùlì"
+              "spelling": "iápùlì",
+              "surface": "ˌja˥.pu˩.ˈli˩"
             },
             "144": {
               "spelling": "mèsiɔ̀ɔn"
@@ -13313,7 +13331,8 @@ expression: json
               "spelling": "nèen"
             },
             "168": {
-              "spelling": "ñúnóolìn"
+              "spelling": "ñúnóolìn",
+              "surface": "ˌɲu˥.noː˥.ˈlĩ˩"
             },
             "169": {
               "spelling": "màmèeñùu"
@@ -13364,13 +13383,15 @@ expression: json
               "spelling": "líñó"
             },
             "189": {
-              "spelling": "tóongɔ̀ngiə̀n"
+              "spelling": "tóongɔ̀ngiə̀n",
+              "surface": "ˈtoː˥.ŋɔŋ˩.ˌjə̃˩"
             },
             "190": {
               "spelling": "kúuntə́n"
             },
             "192": {
-              "spelling": "náñmìñmə́"
+              "spelling": "náñmìñmə́",
+              "surface": "ˈnaɲ˥.miɲ˩.ˌmə˥"
             },
             "195": {
               "spelling": "tù"
@@ -13382,10 +13403,12 @@ expression: json
               "spelling": "klán"
             },
             "209": {
-              "spelling": "siíiklùusiə́n"
+              "spelling": "siíiklùusiə́n",
+              "surface": "ˈsjiː˥.kluː˩.ˌsjə̃˥"
             },
             "210": {
-              "spelling": "púuñngùuzà"
+              "spelling": "púuñngùuzà",
+              "surface": "ˌpuːɲ˥.ŋuː˩.ˈza˩"
             },
             "211": {
               "spelling": "làpéeñnée"
@@ -13394,7 +13417,8 @@ expression: json
               "spelling": "tépòn"
             },
             "213": {
-              "spelling": "nànnàkàan"
+              "spelling": "nànnàkàan",
+              "surface": "ˈnan˩.na˩.ˌkãː˩"
             },
             "216": {
               "spelling": "àanté"
@@ -13457,7 +13481,8 @@ expression: json
               "spelling": "símí"
             },
             "258": {
-              "spelling": "lɛ́ɛpèntèe"
+              "spelling": "lɛ́ɛpèntèe",
+              "surface": "ˈlɛː˥.pen˩.ˌteː˩"
             },
             "259": {
               "spelling": "klàan"
@@ -13487,10 +13512,12 @@ expression: json
               "spelling": "iùungə́n"
             },
             "272": {
-              "spelling": "siánsiɛ̀mñà"
+              "spelling": "siánsiɛ̀mñà",
+              "surface": "ˌsjan˥.sjɛm˩.ˈɲa˩"
             },
             "273": {
-              "spelling": "nòolìmèe"
+              "spelling": "nòolìmèe",
+              "surface": "ˈnoː˩.li˩.ˌmeː˩"
             },
             "274": {
               "spelling": "pyùsiə̀"
@@ -13505,7 +13532,8 @@ expression: json
               "spelling": "ngúpiá"
             },
             "279": {
-              "spelling": "sɔ̀kàmnèngkɔ̀n"
+              "spelling": "sɔ̀kàmnèngkɔ̀n",
+              "surface": "sɔ˩.ˌkam˩.neŋ˩.ˈkɔ̃˩"
             },
             "280": {
               "spelling": "sá"
@@ -13517,7 +13545,8 @@ expression: json
               "spelling": "ngù"
             },
             "283": {
-              "spelling": "nɔ́ɔnómnèngə̀"
+              "spelling": "nɔ́ɔnómnèngə̀",
+              "surface": "nɔː˥.ˈnom˥.ne˩.ˌŋə˩"
             },
             "284": {
               "spelling": "'ó"
@@ -13601,7 +13630,8 @@ expression: json
               "spelling": "nɔ́tù"
             },
             "323": {
-              "spelling": "ènlántà"
+              "spelling": "ènlántà",
+              "surface": "ˌen˩.lan˥.ˈta˩"
             },
             "324": {
               "spelling": "siúntùupóo"
@@ -13616,13 +13646,15 @@ expression: json
               "spelling": "náang'ə̀"
             },
             "328": {
-              "spelling": "púnùngklà"
+              "spelling": "púnùngklà",
+              "surface": "ˌpu˥.nuŋ˩.ˈkla˩"
             },
             "329": {
               "spelling": "siòosùu"
             },
             "330": {
-              "spelling": "xì'ɛ́ɛñìin"
+              "spelling": "xì'ɛ́ɛñìin",
+              "surface": "ˌʃi˩.ʔɛː˥.ˈɲĩː˩"
             },
             "331": {
               "spelling": "iɛ̀"
@@ -13637,7 +13669,8 @@ expression: json
               "spelling": "xɛ̀ɛmə̀"
             },
             "335": {
-              "spelling": "kàsiíiə̀n"
+              "spelling": "kàsiíiə̀n",
+              "surface": "ˈka˩.sjiː˥.ˌə̃˩"
             },
             "336": {
               "spelling": "lìng'éen"
@@ -13646,7 +13679,8 @@ expression: json
               "spelling": "pɛ̀n"
             },
             "338": {
-              "spelling": "xèpàmóo"
+              "spelling": "xèpàmóo",
+              "surface": "ˌʃe˩.pa˩.ˈmoː˥"
             },
             "339": {
               "spelling": "làñiɔ́ɔn"
@@ -13661,10 +13695,12 @@ expression: json
               "spelling": "wɔ̀ɔñngé"
             },
             "344": {
-              "spelling": "tyóopyáñìi"
+              "spelling": "tyóopyáñìi",
+              "surface": "ˈtʲoː˥.pʲa˥.ˌɲiː˩"
             },
             "345": {
-              "spelling": "sángnáangkwà"
+              "spelling": "sángnáangkwà",
+              "surface": "ˌsaŋ˥.naːŋ˥.ˈkwa˩"
             },
             "346": {
               "spelling": "lònngúu"
@@ -13673,7 +13709,8 @@ expression: json
               "spelling": "móongklà"
             },
             "348": {
-              "spelling": "séñútá"
+              "spelling": "séñútá",
+              "surface": "ˌse˥.ɲu˥.ˈta˥"
             },
             "349": {
               "spelling": "kwón"
@@ -13694,7 +13731,8 @@ expression: json
               "spelling": "siúu"
             },
             "355": {
-              "spelling": "wèemùtiə́"
+              "spelling": "wèemùtiə́",
+              "surface": "ˈweː˩.mu˩.ˌtjə˥"
             },
             "356": {
               "spelling": "siɛ̀ɛxìi"
@@ -19690,7 +19728,7 @@ expression: json
               "name": "lengthening of stressed vowels in open syllables",
               "kind": "vowel_change",
               "rules": [
-                "[+syllabic +stress -long] > [+long] / _ [-syllabic -long] V"
+                "[+syllabic +main -long] > [+long] / _ [-syllabic -long] V"
               ],
               "epoch": 3,
               "date_bp": 3300,
@@ -20340,6 +20378,15 @@ expression: json
               "backness": 542,
               "changed": 5,
               "of": 64
+            }
+          ],
+          "prosody_changes": [
+            {
+              "kind": "secondary_stress_arose",
+              "rhythm": {
+                "from": "main",
+                "spares_final": false
+              }
             }
           ],
           "grammar_changes": [
@@ -34850,6 +34897,11 @@ expression: json
                   "of": 28
                 }
               ],
+              "prosody_changes": [
+                {
+                  "kind": "secondary_stress_lost"
+                }
+              ],
               "grammar_changes": [
                 {
                   "epoch": 1,
@@ -36599,14 +36651,6 @@ expression: json
                       "j"
                     ],
                     [
-                      "j",
-                      "l"
-                    ],
-                    [
-                      "j",
-                      "ʔ"
-                    ],
-                    [
                       "k"
                     ],
                     [
@@ -36629,7 +36673,11 @@ expression: json
                     "high",
                     "low"
                   ],
-                  "stress": "lexical"
+                  "stress": "lexical",
+                  "secondary": {
+                    "from": "start",
+                    "spares_final": true
+                  }
                 },
                 "allophony": [
                   {
@@ -36712,7 +36760,7 @@ expression: json
                   }
                 ],
                 "statistics": {
-                  "total": 1063,
+                  "total": 1065,
                   "phonemes": [
                     {
                       "phoneme": "p",
@@ -36724,7 +36772,7 @@ expression: json
                       "phoneme": "pʲ",
                       "count": 7,
                       "initial": 4,
-                      "last": 2
+                      "last": 1
                     },
                     {
                       "phoneme": "m",
@@ -36736,7 +36784,7 @@ expression: json
                       "phoneme": "t",
                       "count": 77,
                       "initial": 22,
-                      "last": 20
+                      "last": 19
                     },
                     {
                       "phoneme": "tʲ",
@@ -36796,7 +36844,7 @@ expression: json
                       "phoneme": "ŋ",
                       "count": 46,
                       "initial": 14,
-                      "last": 5
+                      "last": 4
                     },
                     {
                       "phoneme": "w",
@@ -36814,7 +36862,7 @@ expression: json
                       "phoneme": "i",
                       "count": 25,
                       "initial": 4,
-                      "last": 6
+                      "last": 7
                     },
                     {
                       "phoneme": "iː",
@@ -36932,15 +36980,15 @@ expression: json
                     },
                     {
                       "phoneme": "ə",
-                      "count": 19,
+                      "count": 20,
                       "initial": 0,
-                      "last": 13
+                      "last": 14
                     },
                     {
                       "phoneme": "ə̃",
-                      "count": 15,
+                      "count": 16,
                       "initial": 0,
-                      "last": 14
+                      "last": 15
                     },
                     {
                       "phoneme": "ɛ",
@@ -37962,7 +38010,7 @@ expression: json
                       "father"
                     ],
                     "pos": "noun",
-                    "form": "ˈtaːn˩.nynt˥",
+                    "form": "ˈtaːn˩.nyn˥.ti˥",
                     "origin": {
                       "kind": "loan",
                       "from": "ba"
@@ -38460,7 +38508,7 @@ expression: json
                       "heart"
                     ],
                     "pos": "noun",
-                    "form": "ˈloː˥.ŋipʲ˩",
+                    "form": "ˈloːŋ˥.pʲə̃˩",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -38671,7 +38719,7 @@ expression: json
                       "fight"
                     ],
                     "pos": "verb",
-                    "form": "noː˥.ˈnum˥.neŋ˩",
+                    "form": "noː˥.ˈnum˥.ne˩.ŋə˩",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -40289,7 +40337,8 @@ expression: json
                   "spelling": "tyìiz"
                 },
                 "33": {
-                  "spelling": "língènmón"
+                  "spelling": "língènmón",
+                  "surface": "ˌli˥.ŋen˩.ˈmõ˥"
                 },
                 "35": {
                   "spelling": "tiéngián"
@@ -40348,7 +40397,8 @@ expression: json
                   "spelling": "mánsiə̀n"
                 },
                 "74": {
-                  "spelling": "siúngnýnsún"
+                  "spelling": "siúngnýnsún",
+                  "surface": "ˌsjuŋ˥.nyn˥.ˈsũ˥"
                 },
                 "75": {
                   "spelling": "sióonàa"
@@ -40370,7 +40420,7 @@ expression: json
                   "spelling": "látiú"
                 },
                 "88": {
-                  "spelling": "lóongìpy"
+                  "spelling": "lóongpyə̀n"
                 },
                 "89": {
                   "spelling": "káaié"
@@ -40422,7 +40472,8 @@ expression: json
                   "spelling": "tiàñnỳ"
                 },
                 "123": {
-                  "spelling": "týngánsìi"
+                  "spelling": "týngánsìi",
+                  "surface": "ˌty˥.ŋan˥.ˈsiː˩"
                 },
                 "125": {
                   "spelling": "túmwə́"
@@ -40483,7 +40534,8 @@ expression: json
                   "spelling": "nèen"
                 },
                 "168": {
-                  "spelling": "ñýnúulìn"
+                  "spelling": "ñýnúulìn",
+                  "surface": "ˌɲy˥.nuː˥.ˈlĩ˩"
                 },
                 "169": {
                   "spelling": "màmèeñỳy"
@@ -40526,7 +40578,8 @@ expression: json
                   "spelling": "siíiklỳysiə́n"
                 },
                 "210": {
-                  "spelling": "pýyñngỳyzà"
+                  "spelling": "pýyñngỳyzà",
+                  "surface": "ˌpyːɲ˥.ŋyː˩.ˈza˩"
                 },
                 "213": {
                   "spelling": "nànnàkàan",
@@ -40602,7 +40655,7 @@ expression: json
                 },
                 "279": {
                   "spelling": "sòkàmnèngkòn",
-                  "surface": "so˩.ɡam˩.neŋ˩.ˈkõ˩"
+                  "surface": "ˌso˩.ɡam˩.neŋ˩.ˈkõ˩"
                 },
                 "281": {
                   "spelling": "mùunáan"
@@ -40611,7 +40664,7 @@ expression: json
                   "spelling": "ngỳ"
                 },
                 "283": {
-                  "spelling": "nóonúmnèng"
+                  "spelling": "nóonúmnèngə̀"
                 },
                 "284": {
                   "spelling": "'ú"
@@ -40675,7 +40728,8 @@ expression: json
                   "spelling": "siùusỳy"
                 },
                 "330": {
-                  "spelling": "xìɛ́ɛñìin"
+                  "spelling": "xìɛ́ɛñìin",
+                  "surface": "ˌʃi˩.ɛː˥.ˈɲĩː˩"
                 },
                 "331": {
                   "spelling": "iɛ̀"
@@ -40701,7 +40755,8 @@ expression: json
                   "spelling": "ngàn"
                 },
                 "345": {
-                  "spelling": "sángnáangkwà"
+                  "spelling": "sángnáangkwà",
+                  "surface": "ˌsaŋ˥.naːŋ˥.ˈkwa˩"
                 },
                 "346": {
                   "spelling": "lùnngýy"
@@ -40740,7 +40795,7 @@ expression: json
                   "spelling": "sáaó"
                 },
                 "570": {
-                  "spelling": "tàannýnt"
+                  "spelling": "tàannýntí"
                 },
                 "571": {
                   "spelling": "tùpòún",
@@ -40778,7 +40833,8 @@ expression: json
                   "spelling": "íxànm"
                 },
                 "585": {
-                  "spelling": "klàamýynpiýym"
+                  "spelling": "klàamýynpiýym",
+                  "surface": "ˌklaː˩.myːn˥.ˈpjyːm˥"
                 },
                 "586": {
                   "spelling": "ìnnníi"
@@ -40833,7 +40889,8 @@ expression: json
                   "spelling": "ñə̀wtngɛ́"
                 },
                 "609": {
-                  "spelling": "átiúunngɛ́"
+                  "spelling": "átiúunngɛ́",
+                  "surface": "ˌa˥.tjũː˥.ˈŋɛ˥"
                 },
                 "610": {
                   "spelling": "ñútiùwtsò"
@@ -40936,7 +40993,8 @@ expression: json
                   "spelling": "nìim"
                 },
                 "648": {
-                  "spelling": "sángkwɛ́kwə̀"
+                  "spelling": "sángkwɛ́kwə̀",
+                  "surface": "ˌsaŋ˥.kwɛ˥.ˈkwə˩"
                 },
                 "649": {
                   "spelling": "kỳtə̀w",
@@ -41015,24 +41073,17 @@ expression: json
                       "value": false
                     },
                     "postpositions": {
-                      "value": true,
-                      "rival": {
-                        "niche": "new_adposition",
-                        "share": 60
-                      }
+                      "value": true
                     },
                     "genitive_first": {
-                      "value": true,
-                      "rival": {
-                        "niche": "pronoun_possessor",
-                        "share": 20
-                      }
+                      "value": true
                     },
                     "adjective_first": {
                       "value": true,
-                      "exceptions": [
-                        "emphasis"
-                      ]
+                      "rival": {
+                        "niche": "emphasis",
+                        "share": 60
+                      }
                     },
                     "relative_first": {
                       "value": true
@@ -41041,7 +41092,11 @@ expression: json
                       "value": false
                     },
                     "negation_before_verb": {
-                      "value": false
+                      "value": false,
+                      "rival": {
+                        "niche": "emphasis",
+                        "share": 20
+                      }
                     },
                     "question_particle_final": {
                       "value": true
@@ -41112,8 +41167,18 @@ expression: json
                         "PFV",
                         "PROG"
                       ],
-                      "expression": "affix",
+                      "expression": "mixed",
                       "rank": 6
+                    },
+                    {
+                      "category": "tense",
+                      "host": "verb",
+                      "values": [
+                        "NFUT",
+                        "FUT"
+                      ],
+                      "expression": "particle",
+                      "rank": 8
                     }
                   ],
                   "exponents": [
@@ -41157,7 +41222,7 @@ expression: json
                       "grams": [
                         "ERG"
                       ],
-                      "form": "",
+                      "form": "ə",
                       "placement": "suffix",
                       "rank": 2
                     },
@@ -41288,17 +41353,43 @@ expression: json
                     },
                     {
                       "categories": [
+                        "tense"
+                      ],
+                      "grams": [
+                        "NFUT"
+                      ],
+                      "form": "",
+                      "placement": "particle_after",
+                      "rank": 8
+                    },
+                    {
+                      "categories": [
+                        "tense"
+                      ],
+                      "grams": [
+                        "FUT"
+                      ],
+                      "form": "sjaɲlĩ",
+                      "placement": "particle_after",
+                      "rank": 8,
+                      "source": {
+                        "lexeme": 359,
+                        "concept": "want"
+                      }
+                    },
+                    {
+                      "categories": [
                         "aspect"
                       ],
                       "grams": [
                         "PROG"
                       ],
-                      "form": "ty",
-                      "placement": "suffix",
+                      "form": "pjuː",
+                      "placement": "particle_before",
                       "rank": 9,
                       "source": {
-                        "lexeme": 123,
-                        "concept": "stand"
+                        "lexeme": 652,
+                        "concept": "lie"
                       }
                     }
                   ]
@@ -41329,7 +41420,7 @@ expression: json
                           "ERG"
                         ],
                         "words": [
-                          "ˈpjɛm˥.pyːɲ˩"
+                          "ˈpjɛm˥.pyː˩.ɲə˩"
                         ],
                         "morphemes": [
                           {
@@ -41337,7 +41428,7 @@ expression: json
                             "gloss": "person"
                           },
                           {
-                            "form": "",
+                            "form": "ə",
                             "gloss": "ERG"
                           }
                         ]
@@ -41348,7 +41439,7 @@ expression: json
                           "DAT"
                         ],
                         "words": [
-                          "ˈpjɛm˥.pyːnt˩"
+                          "ˈpjɛm˥.pyːn˩.tə˩"
                         ],
                         "morphemes": [
                           {
@@ -41409,7 +41500,7 @@ expression: json
                           "DAT"
                         ],
                         "words": [
-                          "ˈpjɛm˥.pyːɲ˩.wit˩"
+                          "ˈpjɛm˥.pyː˩.ɲyw˩.tə˩"
                         ],
                         "morphemes": [
                           {
@@ -41510,7 +41601,7 @@ expression: json
                           "ERG"
                         ],
                         "words": [
-                          "ˈpʲa˩.yw˩"
+                          "ˈpʲa˩.y˩.wə˩"
                         ],
                         "morphemes": [
                           {
@@ -41522,7 +41613,7 @@ expression: json
                             "gloss": "PL"
                           },
                           {
-                            "form": "",
+                            "form": "ə",
                             "gloss": "ERG"
                           }
                         ]
@@ -41560,7 +41651,8 @@ expression: json
                         "grams": [
                           "IND",
                           "3SG",
-                          "IPFV"
+                          "IPFV",
+                          "NFUT"
                         ],
                         "words": [
                           "jɛ˥.ˈtyːj˥.ŋə˩"
@@ -41583,11 +41675,42 @@ expression: json
                       {
                         "grams": [
                           "IND",
-                          "1SG",
-                          "IPFV"
+                          "3SG",
+                          "IPFV",
+                          "FUT"
                         ],
                         "words": [
-                          "jɛ˥.ˈtyː˥.jəl˩"
+                          "jɛ˥.ˈtyːj˥.ŋə˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "jɛtyː",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "ŋə",
+                            "gloss": "3SG"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
+                          "1SG",
+                          "IPFV",
+                          "NFUT"
+                        ],
+                        "words": [
+                          "jɛ˥.ˈtyːj˥.lə˩"
                         ],
                         "morphemes": [
                           {
@@ -41607,11 +41730,42 @@ expression: json
                       {
                         "grams": [
                           "IND",
-                          "2SG",
-                          "IPFV"
+                          "1SG",
+                          "IPFV",
+                          "FUT"
                         ],
                         "words": [
-                          "jɛ˥.ˈtyː˥.jəp˩"
+                          "jɛ˥.ˈtyːj˥.lə˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "jɛtyː",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "əl",
+                            "gloss": "1SG"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
+                          "2SG",
+                          "IPFV",
+                          "NFUT"
+                        ],
+                        "words": [
+                          "jɛ˥.ˈtyːj˥.pə˩"
                         ],
                         "morphemes": [
                           {
@@ -41631,11 +41785,42 @@ expression: json
                       {
                         "grams": [
                           "IND",
-                          "1PL",
-                          "IPFV"
+                          "2SG",
+                          "IPFV",
+                          "FUT"
                         ],
                         "words": [
-                          "jɛ˥.ˈtyːjʔ˥"
+                          "jɛ˥.ˈtyːj˥.pə˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "jɛtyː",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "əp",
+                            "gloss": "2SG"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
+                          "1PL",
+                          "IPFV",
+                          "NFUT"
+                        ],
+                        "words": [
+                          "jɛ˥.ˈtyː˥.ji˩.ə˩"
                         ],
                         "morphemes": [
                           {
@@ -41655,11 +41840,42 @@ expression: json
                       {
                         "grams": [
                           "IND",
-                          "2PL",
-                          "IPFV"
+                          "1PL",
+                          "IPFV",
+                          "FUT"
                         ],
                         "words": [
-                          "jɛ˥.ˈtyːj˥.pəj˩"
+                          "jɛ˥.ˈtyː˥.ji˩.ə˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "jɛtyː",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "ʔ",
+                            "gloss": "1PL"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
+                          "2PL",
+                          "IPFV",
+                          "NFUT"
+                        ],
+                        "words": [
+                          "jɛ˥.ˈtyːj˥.pyj˩"
                         ],
                         "morphemes": [
                           {
@@ -41679,11 +41895,42 @@ expression: json
                       {
                         "grams": [
                           "IND",
-                          "3PL",
-                          "IPFV"
+                          "2PL",
+                          "IPFV",
+                          "FUT"
                         ],
                         "words": [
-                          "jɛ˥.ˈtyːjl˥"
+                          "jɛ˥.ˈtyːj˥.pyj˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "jɛtyː",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "pəj",
+                            "gloss": "2PL"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
+                          "3PL",
+                          "IPFV",
+                          "NFUT"
+                        ],
+                        "words": [
+                          "jɛ˥.ˈtyːj˥.lə˩"
                         ],
                         "morphemes": [
                           {
@@ -41702,12 +41949,43 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IRR",
-                          "3SG",
-                          "IPFV"
+                          "IND",
+                          "3PL",
+                          "IPFV",
+                          "FUT"
                         ],
                         "words": [
-                          "jɛ˥.ˈtyːk˥.ŋə˩"
+                          "jɛ˥.ˈtyːj˥.lə˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "jɛtyː",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "l",
+                            "gloss": "3PL"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IRR",
+                          "3SG",
+                          "IPFV",
+                          "NFUT"
+                        ],
+                        "words": [
+                          "jɛ˥.ˈtyːʃ˥.ŋə˩"
                         ],
                         "morphemes": [
                           {
@@ -41728,10 +42006,11 @@ expression: json
                         "grams": [
                           "IND",
                           "3SG",
-                          "PFV"
+                          "PFV",
+                          "NFUT"
                         ],
                         "words": [
-                          "jɛ˥.ˈtyːj˥.ŋə˩.ʔa˩"
+                          "jɛ˥.ˈtyːj˥.ŋə˩.a˩"
                         ],
                         "morphemes": [
                           {
@@ -41756,10 +42035,12 @@ expression: json
                         "grams": [
                           "IND",
                           "3SG",
-                          "PROG"
+                          "PROG",
+                          "NFUT"
                         ],
                         "words": [
-                          "jɛ˥.ˈtyːj˥.ŋə˩.ty˥"
+                          "pjuː˩",
+                          "jɛ˥.ˈtyːj˥.ŋə˩"
                         ],
                         "morphemes": [
                           {
@@ -41775,7 +42056,7 @@ expression: json
                             "gloss": "3SG"
                           },
                           {
-                            "form": "ty",
+                            "form": "pjuː",
                             "gloss": "PROG"
                           }
                         ]
@@ -41790,7 +42071,8 @@ expression: json
                         "grams": [
                           "IND",
                           "3SG",
-                          "IPFV"
+                          "IPFV",
+                          "NFUT"
                         ],
                         "words": [
                           "ˈtoː˩.naː˥.jiŋ˩"
@@ -41813,8 +42095,39 @@ expression: json
                       {
                         "grams": [
                           "IND",
+                          "3SG",
+                          "IPFV",
+                          "FUT"
+                        ],
+                        "words": [
+                          "ˈtoː˩.naː˥.jiŋ˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "toːnaː",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "ŋə",
+                            "gloss": "3SG"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
                           "1SG",
-                          "IPFV"
+                          "IPFV",
+                          "NFUT"
                         ],
                         "words": [
                           "ˈtoː˩.naː˥.jul˩"
@@ -41837,8 +42150,39 @@ expression: json
                       {
                         "grams": [
                           "IND",
+                          "1SG",
+                          "IPFV",
+                          "FUT"
+                        ],
+                        "words": [
+                          "ˈtoː˩.naː˥.jul˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "toːnaː",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "əl",
+                            "gloss": "1SG"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
                           "2SG",
-                          "IPFV"
+                          "IPFV",
+                          "NFUT"
                         ],
                         "words": [
                           "ˈtoː˩.naː˥.jap˩"
@@ -41861,8 +42205,39 @@ expression: json
                       {
                         "grams": [
                           "IND",
+                          "2SG",
+                          "IPFV",
+                          "FUT"
+                        ],
+                        "words": [
+                          "ˈtoː˩.naː˥.jap˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "toːnaː",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "əp",
+                            "gloss": "2SG"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
                           "1PL",
-                          "IPFV"
+                          "IPFV",
+                          "NFUT"
                         ],
                         "words": [
                           "ˈtoː˩.naː˥.ji˩.ə˩"
@@ -41885,11 +42260,42 @@ expression: json
                       {
                         "grams": [
                           "IND",
-                          "2PL",
-                          "IPFV"
+                          "1PL",
+                          "IPFV",
+                          "FUT"
                         ],
                         "words": [
-                          "ˈtoː˩.naːj˥.pyj˩"
+                          "ˈtoː˩.naː˥.ji˩.ə˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "toːnaː",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "ʔ",
+                            "gloss": "1PL"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
+                          "2PL",
+                          "IPFV",
+                          "NFUT"
+                        ],
+                        "words": [
+                          "ˈtoː˩.naː˥.ji˩.pjə˩"
                         ],
                         "morphemes": [
                           {
@@ -41909,8 +42315,39 @@ expression: json
                       {
                         "grams": [
                           "IND",
+                          "2PL",
+                          "IPFV",
+                          "FUT"
+                        ],
+                        "words": [
+                          "ˈtoː˩.naː˥.ji˩.pjə˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "toːnaː",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "pəj",
+                            "gloss": "2PL"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IND",
                           "3PL",
-                          "IPFV"
+                          "IPFV",
+                          "NFUT"
                         ],
                         "words": [
                           "ˈtoː˩.naː˥.jil˩"
@@ -41932,9 +42369,40 @@ expression: json
                       },
                       {
                         "grams": [
+                          "IND",
+                          "3PL",
+                          "IPFV",
+                          "FUT"
+                        ],
+                        "words": [
+                          "ˈtoː˩.naː˥.jil˩",
+                          "sjaɲ˥.lĩ˥"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "toːnaː",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "j",
+                            "gloss": "IND"
+                          },
+                          {
+                            "form": "l",
+                            "gloss": "3PL"
+                          },
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
                           "IRR",
                           "3SG",
-                          "IPFV"
+                          "IPFV",
+                          "NFUT"
                         ],
                         "words": [
                           "ˈtoː˩.naː˥.ʃiŋ˩"
@@ -41958,10 +42426,11 @@ expression: json
                         "grams": [
                           "IND",
                           "3SG",
-                          "PFV"
+                          "PFV",
+                          "NFUT"
                         ],
                         "words": [
-                          "ˈtoː˩.naːj˥.ŋə˩.a˩"
+                          "ˈtoː˩.naː˥.ji˩.ŋə˩.a˩"
                         ],
                         "morphemes": [
                           {
@@ -41986,10 +42455,12 @@ expression: json
                         "grams": [
                           "IND",
                           "3SG",
-                          "PROG"
+                          "PROG",
+                          "NFUT"
                         ],
                         "words": [
-                          "ˈtoː˩.naːj˥.ŋə˩.ty˥"
+                          "pjuː˩",
+                          "ˈtoː˩.naːj˥.ŋə˩"
                         ],
                         "morphemes": [
                           {
@@ -42005,7 +42476,7 @@ expression: json
                             "gloss": "3SG"
                           },
                           {
-                            "form": "ty",
+                            "form": "pjuː",
                             "gloss": "PROG"
                           }
                         ]
@@ -42099,20 +42570,25 @@ expression: json
                     "translation": "The wolf ate the sheep.",
                     "words": [
                       {
-                        "word": "ʃin˥.ˈtʲã˥",
-                        "spelling": "xíntyán",
+                        "word": "ʃin˥.ˈtʲã˥.ə˩",
+                        "spelling": "xíntyánə̀",
                         "morphs": [
                           {
                             "form": "ʃintʲã",
                             "gloss": "wolf"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 225,
-                        "written": ""
+                        "written": ""
                       },
                       {
-                        "word": "ˈtoː˩.naːj˥.ŋə˩.a˩",
-                        "spelling": "tòonáaingə̀à",
+                        "word": "ˈtoː˩.naː˥.ji˩.ŋə˩.a˩",
+                        "spelling": "tòonáaiìngə̀à",
                         "morphs": [
                           {
                             "form": "toːnaː",
@@ -42403,16 +42879,21 @@ expression: json
                     "translation": "The woman cut the rope with an axe.",
                     "words": [
                       {
-                        "word": "tjeŋ˥.ˈjã˥",
-                        "spelling": "tiéngián",
+                        "word": "tjeŋ˥.ˈjã˥.ə˩",
+                        "spelling": "tiéngiánə̀",
                         "morphs": [
                           {
                             "form": "tjeŋjã",
                             "gloss": "woman"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 35,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "klaː˩.myːn˥.ˈpjyːm˥.ji˩.ŋə˩.ʔa˩",
@@ -42556,16 +43037,21 @@ expression: json
                     "translation": "The chief gave the man a horse.",
                     "words": [
                       {
-                        "word": "klaː˥.ˈtaːj˥",
-                        "spelling": "kláatáai",
+                        "word": "klaː˥.ˈtaː˥.jə˩",
+                        "spelling": "kláatáaiə̀",
                         "morphs": [
                           {
                             "form": "klaːtaːj",
                             "gloss": "chief"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 340,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈʔa˩.kləj˩.ŋə˩.ʔa˩",
@@ -42780,16 +43266,21 @@ expression: json
                     "translation": "The woman washed the dirty cloth.",
                     "words": [
                       {
-                        "word": "tjeŋ˥.ˈjã˥",
-                        "spelling": "tiéngián",
+                        "word": "tjeŋ˥.ˈjã˥.ə˩",
+                        "spelling": "tiéngiánə̀",
                         "morphs": [
                           {
                             "form": "tjeŋjã",
                             "gloss": "woman"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 35,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈse˥.sjyːj˩.ŋə˩.ʔa˩",
@@ -42901,16 +43392,21 @@ expression: json
                     "translation": "The wolf killed the man's sheep.",
                     "words": [
                       {
-                        "word": "ʃin˥.ˈtʲã˥",
-                        "spelling": "xíntyán",
+                        "word": "ʃin˥.ˈtʲã˥.ə˩",
+                        "spelling": "xíntyánə̀",
                         "morphs": [
                           {
                             "form": "ʃintʲã",
                             "gloss": "wolf"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 225,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈpyj˥.ŋə˩.ʔa˩",
@@ -43029,18 +43525,6 @@ expression: json
                     "translation": "My friend slept.",
                     "words": [
                       {
-                        "word": "ˈɲiŋ˩.nẽ˩",
-                        "spelling": "ñìngnèn",
-                        "morphs": [
-                          {
-                            "form": "ɲiŋnẽ",
-                            "gloss": "friend"
-                          }
-                        ],
-                        "lexeme": 575,
-                        "written": ""
-                      },
-                      {
                         "word": "ˈɲɛt˥",
                         "spelling": "ñɛ́t",
                         "morphs": [
@@ -43052,6 +43536,18 @@ expression: json
                         ],
                         "lexeme": 580,
                         "written": ""
+                      },
+                      {
+                        "word": "ˈɲiŋ˩.nẽ˩",
+                        "spelling": "ñìngnèn",
+                        "morphs": [
+                          {
+                            "form": "ɲiŋnẽ",
+                            "gloss": "friend"
+                          }
+                        ],
+                        "lexeme": 575,
+                        "written": ""
                       },
                       {
                         "word": "ˈpej˩.ŋə˩.ʔa˩",
@@ -43091,13 +43587,13 @@ expression: json
                               "children": [
                                 {
                                   "word": {
-                                    "class": "noun",
+                                    "class": "pronoun",
                                     "index": 0
                                   }
                                 },
                                 {
                                   "word": {
-                                    "class": "pronoun",
+                                    "class": "noun",
                                     "index": 1
                                   }
                                 }
@@ -43126,20 +43622,25 @@ expression: json
                     "translation": "The man did not see the snake.",
                     "words": [
                       {
-                        "word": "pi˩.ˈmy˩",
-                        "spelling": "pìmỳ",
+                        "word": "pi˩.ˈmy˩.ə˩",
+                        "spelling": "pìmỳə̀",
                         "morphs": [
                           {
                             "form": "pimy",
                             "gloss": "man"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 36,
-                        "written": ""
+                        "written": ""
                       },
                       {
-                        "word": "jɛ˥.ˈtyːj˥.ŋə˩.ʔa˩",
-                        "spelling": "iɛ́týyingə̀'à",
+                        "word": "jɛ˥.ˈtyːj˥.ŋə˩.a˩",
+                        "spelling": "iɛ́týyingə̀à",
                         "morphs": [
                           {
                             "form": "jɛtyː",
@@ -43255,16 +43756,21 @@ expression: json
                     "translation": "Did the woman cook the fish?",
                     "words": [
                       {
-                        "word": "tjeŋ˥.ˈjã˥",
-                        "spelling": "tiéngián",
+                        "word": "tjeŋ˥.ˈjã˥.ə˩",
+                        "spelling": "tiéngiánə̀",
                         "morphs": [
                           {
                             "form": "tjeŋjã",
                             "gloss": "woman"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 35,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "pe˥.ˈŋõj˩.ŋə˩.ʔa˩",
@@ -43383,16 +43889,21 @@ expression: json
                     "translation": "What did the man build?",
                     "words": [
                       {
-                        "word": "pi˩.ˈmy˩",
-                        "spelling": "pìmỳ",
+                        "word": "pi˩.ˈmy˩.ə˩",
+                        "spelling": "pìmỳə̀",
                         "morphs": [
                           {
                             "form": "pimy",
                             "gloss": "man"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 36,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈpən˩.ji˩.ŋə˩.ʔa˩",
@@ -43479,20 +43990,25 @@ expression: json
                     "translation": "Who ate the bread?",
                     "words": [
                       {
-                        "word": "ˈtiːpʲ˩",
-                        "spelling": "tìipy",
+                        "word": "ˈtiː˩.pʲə˩",
+                        "spelling": "tìipyə̀",
                         "morphs": [
                           {
                             "form": "tiːpʲ",
                             "gloss": "who"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 10,
-                        "written": ""
+                        "written": ""
                       },
                       {
-                        "word": "ˈtoː˩.naːj˥.ŋə˩.a˩",
-                        "spelling": "tòonáaingə̀à",
+                        "word": "ˈtoː˩.naː˥.ji˩.ŋə˩.a˩",
+                        "spelling": "tòonáaiìngə̀à",
                         "morphs": [
                           {
                             "form": "toːnaː",
@@ -43755,16 +44271,21 @@ expression: json
                     "translation": "The sheep that the wolf bit died.",
                     "words": [
                       {
-                        "word": "ʃin˥.ˈtʲã˥",
-                        "spelling": "xíntyán",
+                        "word": "ʃin˥.ˈtʲã˥.ə˩",
+                        "spelling": "xíntyánə̀",
                         "morphs": [
                           {
                             "form": "ʃintʲã",
                             "gloss": "wolf"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 225,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈɲyj˥.ŋə˩.ʔa˩",
@@ -43939,16 +44460,21 @@ expression: json
                     "translation": "The chief said that the enemy slept.",
                     "words": [
                       {
-                        "word": "klaː˥.ˈtaːj˥",
-                        "spelling": "kláatáai",
+                        "word": "klaː˥.ˈtaː˥.jə˩",
+                        "spelling": "kláatáaiə̀",
                         "morphs": [
                           {
                             "form": "klaːtaːj",
                             "gloss": "chief"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 340,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈmun˩.sjə̃j˥.ŋə˩.ʔa˩",
@@ -44532,6 +45058,18 @@ expression: json
                         ],
                         "lexeme": 270,
                         "written": ""
+                      },
+                      {
+                        "word": "sjaɲ˩.lĩ˩",
+                        "spelling": "siàñlìn",
+                        "morphs": [
+                          {
+                            "form": "sjaɲlĩ",
+                            "gloss": "FUT",
+                            "grammatical": true
+                          }
+                        ],
+                        "written": ""
                       }
                     ],
                     "tree": {
@@ -44606,9 +45144,22 @@ expression: json
                                     "label": "verb",
                                     "children": [
                                       {
-                                        "word": {
-                                          "class": "verb",
-                                          "index": 4
+                                        "phrase": {
+                                          "label": "verb_group",
+                                          "children": [
+                                            {
+                                              "word": {
+                                                "class": "verb",
+                                                "index": 4
+                                              }
+                                            },
+                                            {
+                                              "word": {
+                                                "class": "particle",
+                                                "index": 5
+                                              }
+                                            }
+                                          ]
                                         }
                                       }
                                     ]
@@ -44664,8 +45215,8 @@ expression: json
                         "written": ""
                       },
                       {
-                        "word": "nuː˥.ˈɲojl˥",
-                        "spelling": "núuñóil",
+                        "word": "nuː˥.ˈɲoj˥.li˩",
+                        "spelling": "núuñóilì",
                         "morphs": [
                           {
                             "form": "nuːɲo",
@@ -44781,16 +45332,21 @@ expression: json
                     "translation": "The moon had a white dog.",
                     "words": [
                       {
-                        "word": "ˈka˩.sjiː˥.ə̃˩",
-                        "spelling": "kàsiíiə̀n",
+                        "word": "ˈka˩.sjiː˥.ə̃˩.ə˩",
+                        "spelling": "kàsiíiə̀nə̀",
                         "morphs": [
                           {
                             "form": "kasjiːə̃",
                             "gloss": "moon"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 335,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈin˩.ji˩.ŋə˩",
@@ -44897,16 +45453,21 @@ expression: json
                     "translation": "The dog bit the sun's hand.",
                     "words": [
                       {
-                        "word": "ˈpaː˥.ãː˥",
-                        "spelling": "páaáan",
+                        "word": "ˈpaː˥.ãː˥.ə˩",
+                        "spelling": "páaáanə̀",
                         "morphs": [
                           {
                             "form": "paːãː",
                             "gloss": "dog"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 46,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈɲyj˥.ŋə˩.ʔa˩",
@@ -45025,16 +45586,21 @@ expression: json
                     "translation": "The sun held the dog and threw it into the sea.",
                     "words": [
                       {
-                        "word": "nym˥.ˈpi˩",
-                        "spelling": "nýmpì",
+                        "word": "nym˥.ˈpi˩.ə˩",
+                        "spelling": "nýmpìə̀",
                         "morphs": [
                           {
                             "form": "nympi",
                             "gloss": "sun"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 145,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "ˈɲyː˩.tʲãːj˥.ŋə˩.ʔa˩",
@@ -45458,8 +46024,8 @@ expression: json
                     "translation": "She did not see it.",
                     "words": [
                       {
-                        "word": "jɛ˥.ˈtyːj˥.ŋə˩.ʔa˩",
-                        "spelling": "iɛ́týyingə̀'à",
+                        "word": "jɛ˥.ˈtyːj˥.ŋə˩.a˩",
+                        "spelling": "iɛ́týyingə̀à",
                         "morphs": [
                           {
                             "form": "jɛtyː",
@@ -46523,8 +47089,9 @@ expression: json
                     "transliteration": "látiú"
                   },
                   "88": {
-                    "text": "",
-                    "transliteration": "lóongìpy"
+                    "text": "",
+                    "transliteration": "lóongìpyə̀n",
+                    "once": "loːŋipʲə̃"
                   },
                   "89": {
                     "text": "",
@@ -46835,8 +47402,8 @@ expression: json
                     "transliteration": "ngỳ"
                   },
                   "283": {
-                    "text": "",
-                    "transliteration": "nóonúmnèng"
+                    "text": "",
+                    "transliteration": "nóonúmnèngə̀"
                   },
                   "284": {
                     "text": "",
@@ -47000,8 +47567,8 @@ expression: json
                     "transliteration": "sáaó"
                   },
                   "570": {
-                    "text": "",
-                    "transliteration": "tàannýnt"
+                    "text": "",
+                    "transliteration": "tàannýntí"
                   },
                   "571": {
                     "text": "",
@@ -47598,16 +48165,6 @@ expression: json
                       "after": "ˈtjoːj˥"
                     },
                     {
-                      "lexeme": 88,
-                      "before": "ˈlɔː˥.ŋi˩.pʲə̃˩",
-                      "after": "ˈlɔː˥.ŋipʲ˩"
-                    },
-                    {
-                      "lexeme": 283,
-                      "before": "nɔː˥.ˈnom˥.ne˩.ŋə˩",
-                      "after": "nɔː˥.ˈnom˥.neŋ˩"
-                    },
-                    {
                       "lexeme": 306,
                       "before": "ˈŋiː˩.nə˩",
                       "after": "ˈŋiːn˩"
@@ -47666,16 +48223,6 @@ expression: json
                       "lexeme": 268,
                       "before": "ˈsjoː˩.nə̃˩",
                       "after": "ˈsjoːn˩"
-                    },
-                    {
-                      "lexeme": 570,
-                      "before": "ˈtaːn˩.nun˥.ti˥",
-                      "after": "ˈtaːn˩.nunt˥"
-                    },
-                    {
-                      "lexeme": 573,
-                      "before": "ˈpon˩.si˥.pe˥",
-                      "after": "ˈpon˩.sip˥"
                     },
                     {
                       "lexeme": 574,
@@ -47888,8 +48435,8 @@ expression: json
                     },
                     {
                       "lexeme": 88,
-                      "before": "ˈlɔː˥.ŋipʲ˩",
-                      "after": "ˈloː˥.ŋipʲ˩"
+                      "before": "ˈlɔː˥.ŋi˩.pʲə̃˩",
+                      "after": "ˈloː˥.ŋi˩.pʲə̃˩"
                     },
                     {
                       "lexeme": 91,
@@ -47953,8 +48500,8 @@ expression: json
                     },
                     {
                       "lexeme": 283,
-                      "before": "nɔː˥.ˈnom˥.neŋ˩",
-                      "after": "noː˥.ˈnum˥.neŋ˩"
+                      "before": "nɔː˥.ˈnom˥.ne˩.ŋə˩",
+                      "after": "noː˥.ˈnum˥.ne˩.ŋə˩"
                     },
                     {
                       "lexeme": 117,
@@ -48283,8 +48830,8 @@ expression: json
                     },
                     {
                       "lexeme": 570,
-                      "before": "ˈtaːn˩.nunt˥",
-                      "after": "ˈtaːn˩.nynt˥"
+                      "before": "ˈtaːn˩.nun˥.ti˥",
+                      "after": "ˈtaːn˩.nyn˥.ti˥"
                     },
                     {
                       "lexeme": 571,
@@ -48298,8 +48845,8 @@ expression: json
                     },
                     {
                       "lexeme": 573,
-                      "before": "ˈpon˩.sip˥",
-                      "after": "ˈpun˩.sip˥"
+                      "before": "ˈpon˩.si˥.pe˥",
+                      "after": "ˈpun˩.si˥.pe˥"
                     },
                     {
                       "lexeme": 577,
@@ -48417,6 +48964,11 @@ expression: json
                       "lexeme": 273,
                       "before": "ˈnuː˩.li˩.meː˩",
                       "after": "ˈnuːl˩.meː˩"
+                    },
+                    {
+                      "lexeme": 88,
+                      "before": "ˈloː˥.ŋi˩.pʲə̃˩",
+                      "after": "ˈloːŋ˥.pʲə̃˩"
                     },
                     {
                       "lexeme": 348,
@@ -48660,7 +49212,8 @@ expression: json
                   "later": 3,
                   "kind": "bleeds",
                   "lexemes": [
-                    40
+                    40,
+                    571
                   ]
                 },
                 {
@@ -48677,13 +49230,14 @@ expression: json
                   "later": 4,
                   "kind": "feeds",
                   "lexemes": [
-                    40
+                    40,
+                    571
                   ]
                 },
                 {
                   "earlier": 1,
                   "later": 3,
-                  "kind": "bleeds",
+                  "kind": "counterfeeds",
                   "lexemes": [
                     88
                   ]
@@ -48712,9 +49266,9 @@ expression: json
                   "later": 4,
                   "kind": "bleeds",
                   "lexemes": [
+                    88,
                     348,
-                    591,
-                    640
+                    591
                   ]
                 }
               ],
@@ -48745,6 +49299,19 @@ expression: json
                   "backness": 1000,
                   "changed": 21,
                   "of": 21
+                }
+              ],
+              "prosody_changes": [
+                {
+                  "kind": "secondary_stress_shifted",
+                  "from": {
+                    "from": "main",
+                    "spares_final": false
+                  },
+                  "to": {
+                    "from": "start",
+                    "spares_final": true
+                  }
                 }
               ],
               "grammar_changes": [
@@ -48866,16 +49433,19 @@ expression: json
                   "cause": "drift",
                   "event": {
                     "kind": "grammaticalized",
-                    "category": "aspect",
+                    "category": "tense",
                     "host": "verb",
                     "innovations": [
                       {
-                        "gram": "PROG",
+                        "gram": "NFUT"
+                      },
+                      {
+                        "gram": "FUT",
                         "source": {
-                          "lexeme": 123,
-                          "concept": "stand"
+                          "lexeme": 359,
+                          "concept": "want"
                         },
-                        "word": "ty˥.ŋan˥.ˈsiː˩"
+                        "word": "sjaɲ˥.ˈlĩ˥"
                       }
                     ],
                     "placement": "particle_after"
@@ -48886,29 +49456,47 @@ expression: json
                       "grams": [
                         "IND",
                         "3SG",
-                        "PROG"
+                        "IPFV",
+                        "FUT"
                       ],
                       "before": [
-                        "jɛ˥.ˈtyː˥.jiŋ˩"
+                        "jɛ˥.ˈtyː˥.ji˩.ŋə˩"
                       ],
                       "after": [
-                        "jɛ˥.ˈtyːj˥.ŋə",
-                        "ty˥.ŋan˥.siː˩"
+                        "jɛ˥.ˈtyː˥.ji˩.ŋə˩",
+                        "sjaɲ˥.lĩ˥"
                       ]
                     },
                     {
-                      "lexeme": 91,
+                      "lexeme": 99,
                       "grams": [
                         "IND",
-                        "3SG",
-                        "PROG"
+                        "1SG",
+                        "IPFV",
+                        "FUT"
                       ],
                       "before": [
-                        "ˈtoː˩.naː˥.jiŋ˩"
+                        "jɛ˥.ˈtyː˥.ju˩.lə˩"
                       ],
                       "after": [
-                        "ˈtoː˩.naːj˥.ŋə",
-                        "ty˥.ŋan˥.siː˩"
+                        "jɛ˥.ˈtyː˥.ju˩.lə˩",
+                        "sjaɲ˥.lĩ˥"
+                      ]
+                    },
+                    {
+                      "lexeme": 99,
+                      "grams": [
+                        "IND",
+                        "2SG",
+                        "IPFV",
+                        "FUT"
+                      ],
+                      "before": [
+                        "jɛ˥.ˈtyː˥.ja˩.pə˩"
+                      ],
+                      "after": [
+                        "jɛ˥.ˈtyː˥.ja˩.pə˩",
+                        "sjaɲ˥.lĩ˥"
                       ]
                     }
                   ]
@@ -48931,102 +49519,41 @@ expression: json
                   "date_bp": 1500,
                   "cause": "drift",
                   "event": {
-                    "kind": "rival_arose",
-                    "lever": "wh_initial",
-                    "niche": "emphasis",
-                    "share": 20
-                  }
-                },
-                {
-                  "epoch": 3,
-                  "date_bp": 1000,
-                  "cause": "harmony",
-                  "event": {
-                    "kind": "rival_arose",
-                    "lever": "postpositions",
-                    "niche": "new_adposition",
-                    "share": 20
-                  }
-                },
-                {
-                  "epoch": 3,
-                  "date_bp": 1000,
-                  "cause": "drift",
-                  "event": {
-                    "kind": "rival_faded",
-                    "lever": "wh_initial"
-                  }
-                },
-                {
-                  "epoch": 3,
-                  "date_bp": 1000,
-                  "cause": "drift",
-                  "event": {
                     "kind": "relic_lost",
                     "lever": "negation_before_verb",
                     "niche": "prohibition"
                   }
                 },
                 {
-                  "epoch": 4,
-                  "date_bp": 500,
-                  "cause": "analogy",
+                  "epoch": 3,
+                  "date_bp": 1000,
+                  "cause": "drift",
                   "event": {
-                    "kind": "levelled",
-                    "lexeme": 99
-                  },
-                  "examples": [
-                    {
-                      "lexeme": 99,
-                      "grams": [
-                        "IND",
-                        "3SG",
-                        "IPFV"
-                      ],
-                      "before": [
-                        "jɛ˥.ˈdyː˥.jiŋ˩"
-                      ],
-                      "after": [
-                        "jɛ˥.ˈdyːj˥.ŋə"
-                      ]
-                    },
-                    {
-                      "lexeme": 99,
-                      "grams": [
-                        "IND",
-                        "1SG",
-                        "IPFV"
-                      ],
-                      "before": [
-                        "jɛ˥.ˈdyː˥.jul˩"
-                      ],
-                      "after": [
-                        "jɛ˥.ˈdyː˥.jəl"
-                      ]
-                    },
-                    {
-                      "lexeme": 99,
-                      "grams": [
-                        "IND",
-                        "2SG",
-                        "IPFV"
-                      ],
-                      "before": [
-                        "jɛ˥.ˈdyː˥.jap˩"
-                      ],
-                      "after": [
-                        "jɛ˥.ˈdyː˥.jəp"
-                      ]
-                    }
-                  ]
+                    "kind": "rival_arose",
+                    "lever": "adjective_first",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
                 },
                 {
                   "epoch": 4,
                   "date_bp": 500,
                   "cause": "drift",
                   "event": {
-                    "kind": "bound",
-                    "category": "aspect"
+                    "kind": "grammaticalized",
+                    "category": "aspect",
+                    "host": "verb",
+                    "innovations": [
+                      {
+                        "gram": "PROG",
+                        "source": {
+                          "lexeme": 652,
+                          "concept": "lie"
+                        },
+                        "word": "ˈpjuː˩"
+                      }
+                    ],
+                    "placement": "particle_before"
                   },
                   "examples": [
                     {
@@ -49034,14 +49561,15 @@ expression: json
                       "grams": [
                         "IND",
                         "3SG",
-                        "PROG"
+                        "PROG",
+                        "NFUT"
                       ],
                       "before": [
-                        "jɛ˥.ˈdyːj˥.ŋə",
-                        "ty˥.ŋan˥.siː˩"
+                        "jɛ˥.ˈdyːj˥.ŋə˩"
                       ],
                       "after": [
-                        "jɛ˥.ˈdyːj˥.ŋə.dy˥"
+                        "pjuː˩",
+                        "jɛ˥.ˈdyːj˥.ŋə"
                       ]
                     },
                     {
@@ -49049,14 +49577,15 @@ expression: json
                       "grams": [
                         "IND",
                         "3SG",
-                        "PROG"
+                        "PROG",
+                        "NFUT"
                       ],
                       "before": [
-                        "ˈtoː˩.naːj˥.ŋə",
-                        "ty˥.ŋan˥.siː˩"
+                        "ˈtoː˩.naː˥.jiŋ˩"
                       ],
                       "after": [
-                        "ˈtoː˩.naːj˥.ŋə.dy˥"
+                        "pjuː˩",
+                        "ˈtoː˩.naːj˥.ŋə"
                       ]
                     }
                   ]
@@ -49064,21 +49593,31 @@ expression: json
                 {
                   "epoch": 4,
                   "date_bp": 500,
-                  "cause": "harmony",
+                  "cause": "drift",
+                  "event": {
+                    "kind": "relic_lost",
+                    "lever": "adjective_first",
+                    "niche": "emphasis"
+                  }
+                },
+                {
+                  "epoch": 4,
+                  "date_bp": 500,
+                  "cause": "drift",
                   "event": {
                     "kind": "rival_spread",
-                    "lever": "postpositions",
+                    "lever": "adjective_first",
                     "share": 60
                   }
                 },
                 {
                   "epoch": 4,
                   "date_bp": 500,
-                  "cause": "harmony",
+                  "cause": "drift",
                   "event": {
                     "kind": "rival_arose",
-                    "lever": "genitive_first",
-                    "niche": "pronoun_possessor",
+                    "lever": "negation_before_verb",
+                    "niche": "emphasis",
                     "share": 20
                   }
                 }
@@ -50541,7 +51080,7 @@ expression: json
                   }
                 ],
                 "statistics": {
-                  "total": 963,
+                  "total": 974,
                   "phonemes": [
                     {
                       "phoneme": "p",
@@ -50565,7 +51104,7 @@ expression: json
                       "phoneme": "bʲ",
                       "count": 3,
                       "initial": 0,
-                      "last": 2
+                      "last": 1
                     },
                     {
                       "phoneme": "ɸ",
@@ -50577,13 +51116,13 @@ expression: json
                       "phoneme": "m",
                       "count": 50,
                       "initial": 14,
-                      "last": 10
+                      "last": 9
                     },
                     {
                       "phoneme": "θ",
                       "count": 4,
                       "initial": 0,
-                      "last": 4
+                      "last": 2
                     },
                     {
                       "phoneme": "t",
@@ -50601,7 +51140,7 @@ expression: json
                       "phoneme": "d",
                       "count": 11,
                       "initial": 0,
-                      "last": 3
+                      "last": 2
                     },
                     {
                       "phoneme": "dʲ",
@@ -50613,13 +51152,13 @@ expression: json
                       "phoneme": "s",
                       "count": 57,
                       "initial": 38,
-                      "last": 11
+                      "last": 10
                     },
                     {
                       "phoneme": "z",
                       "count": 6,
                       "initial": 1,
-                      "last": 2
+                      "last": 1
                     },
                     {
                       "phoneme": "n",
@@ -50637,13 +51176,13 @@ expression: json
                       "phoneme": "ʃ",
                       "count": 11,
                       "initial": 7,
-                      "last": 2
+                      "last": 1
                     },
                     {
                       "phoneme": "ɲ",
                       "count": 36,
                       "initial": 8,
-                      "last": 13
+                      "last": 12
                     },
                     {
                       "phoneme": "j",
@@ -50661,13 +51200,13 @@ expression: json
                       "phoneme": "ɡ",
                       "count": 7,
                       "initial": 0,
-                      "last": 4
+                      "last": 3
                     },
                     {
                       "phoneme": "ŋ",
                       "count": 54,
                       "initial": 18,
-                      "last": 10
+                      "last": 9
                     },
                     {
                       "phoneme": "w",
@@ -50683,9 +51222,9 @@ expression: json
                     },
                     {
                       "phoneme": "i",
-                      "count": 77,
+                      "count": 78,
                       "initial": 6,
-                      "last": 20
+                      "last": 21
                     },
                     {
                       "phoneme": "y",
@@ -50695,15 +51234,15 @@ expression: json
                     },
                     {
                       "phoneme": "u",
-                      "count": 88,
+                      "count": 89,
                       "initial": 1,
-                      "last": 25
+                      "last": 26
                     },
                     {
                       "phoneme": "e",
-                      "count": 33,
+                      "count": 34,
                       "initial": 4,
-                      "last": 15
+                      "last": 16
                     },
                     {
                       "phoneme": "ø",
@@ -50713,21 +51252,21 @@ expression: json
                     },
                     {
                       "phoneme": "o",
-                      "count": 35,
+                      "count": 37,
                       "initial": 1,
-                      "last": 12
+                      "last": 14
                     },
                     {
                       "phoneme": "ə",
-                      "count": 18,
+                      "count": 22,
                       "initial": 0,
-                      "last": 15
+                      "last": 19
                     },
                     {
                       "phoneme": "ɛ",
-                      "count": 17,
+                      "count": 18,
                       "initial": 0,
-                      "last": 13
+                      "last": 14
                     },
                     {
                       "phoneme": "ɔ",
@@ -50737,9 +51276,9 @@ expression: json
                     },
                     {
                       "phoneme": "a",
-                      "count": 92,
+                      "count": 93,
                       "initial": 5,
-                      "last": 32
+                      "last": 33
                     }
                   ],
                   "pairs": [
@@ -51367,7 +51906,7 @@ expression: json
                       "five"
                     ],
                     "pos": "numeral",
-                    "form": "ˈpo˩.deθ˩",
+                    "form": "ˈpo˩.de˩.θə˩",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -51378,7 +51917,7 @@ expression: json
                       "big"
                     ],
                     "pos": "adjective",
-                    "form": "ˈnø˩.lim˩",
+                    "form": "ˈnø˩.li˩.me˩",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -51532,7 +52071,7 @@ expression: json
                       "husband"
                     ],
                     "pos": "noun",
-                    "form": "ˈjɔ˩.ʔud˩",
+                    "form": "ˈjɔ˩.ʔu˩.do˥",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -51699,7 +52238,7 @@ expression: json
                       "root"
                     ],
                     "pos": "noun",
-                    "form": "ˈɲum˥.kwabʲ˩",
+                    "form": "ˈɲum˥.kwa˩.bʲi˩",
                     "origin": {
                       "kind": "loan",
                       "from": "bb"
@@ -51744,7 +52283,7 @@ expression: json
                       "grass"
                     ],
                     "pos": "noun",
-                    "form": "ˈne˥.kliʃ˥",
+                    "form": "ˈne˥.kli˥.ʃo˩",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -52219,7 +52758,7 @@ expression: json
                       "think"
                     ],
                     "pos": "verb",
-                    "form": "ˈaŋ˩.paz˩",
+                    "form": "ˈaŋ˩.pa˩.zɛ˩",
                     "origin": {
                       "kind": "new_word"
                     }
@@ -52957,7 +53496,7 @@ expression: json
                       "mountain"
                     ],
                     "pos": "noun",
-                    "form": "ˈma˩.miɲ˩",
+                    "form": "ˈma˩.mi˩.ɲu˩",
                     "origin": {
                       "kind": "loan",
                       "from": "bb"
@@ -53179,7 +53718,7 @@ expression: json
                       "sharp"
                     ],
                     "pos": "adjective",
-                    "form": "ˈtu˥.ŋoŋ˩",
+                    "form": "ˈtu˥.ŋo˩.ŋə˩",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -53388,7 +53927,7 @@ expression: json
                       "month"
                     ],
                     "pos": "noun",
-                    "form": "ˈsi˥.klus˩",
+                    "form": "ˈsi˥.klu˩.sə˥",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -53421,7 +53960,7 @@ expression: json
                       "door"
                     ],
                     "pos": "noun",
-                    "form": "ˈnan˩.naɡ˩",
+                    "form": "ˈnan˩.na˩.ɡa˩",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -53443,7 +53982,7 @@ expression: json
                       "friend"
                     ],
                     "pos": "noun",
-                    "form": "ˈwi˩.muθ˩",
+                    "form": "ˈwi˩.mu˩.θə˥",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -53882,7 +54421,7 @@ expression: json
                   "spelling": "ngínt"
                 },
                 "25": {
-                  "spelling": "pòdèth"
+                  "spelling": "pòdèthə̀"
                 },
                 "29": {
                   "spelling": "néiìkwí"
@@ -53909,7 +54448,7 @@ expression: json
                   "spelling": "sàm"
                 },
                 "40": {
-                  "spelling": "iɔ̀'ùd"
+                  "spelling": "iɔ̀'ùdó"
                 },
                 "42": {
                   "spelling": "pyúntúngù"
@@ -54125,7 +54664,7 @@ expression: json
                   "spelling": "líñó"
                 },
                 "189": {
-                  "spelling": "túngòng"
+                  "spelling": "túngòngə̀"
                 },
                 "190": {
                   "spelling": "kúnt"
@@ -54140,13 +54679,13 @@ expression: json
                   "spelling": "klá"
                 },
                 "209": {
-                  "spelling": "síklùs"
+                  "spelling": "síklùsə́"
                 },
                 "212": {
                   "spelling": "tébò"
                 },
                 "213": {
-                  "spelling": "nànnàg"
+                  "spelling": "nànnàgà"
                 },
                 "217": {
                   "spelling": "ngɔ́"
@@ -54203,7 +54742,7 @@ expression: json
                   "spelling": "iùng"
                 },
                 "273": {
-                  "spelling": "nø̀lìm"
+                  "spelling": "nø̀lìmè"
                 },
                 "275": {
                   "spelling": "klúntɛ́"
@@ -54317,7 +54856,7 @@ expression: json
                   "spelling": "sú"
                 },
                 "355": {
-                  "spelling": "wìmùth"
+                  "spelling": "wìmùthə́"
                 },
                 "356": {
                   "spelling": "sɛ̀x"
@@ -54329,13 +54868,13 @@ expression: json
                   "spelling": "píngɔ̀"
                 },
                 "913": {
-                  "spelling": "ñúmkwàby"
+                  "spelling": "ñúmkwàbyì"
                 },
                 "914": {
                   "spelling": "'àklɔ̀"
                 },
                 "915": {
-                  "spelling": "màmìñ"
+                  "spelling": "màmìñù"
                 },
                 "916": {
                   "spelling": "nýñ"
@@ -54392,7 +54931,7 @@ expression: json
                   "spelling": "nə̀wt'ùtkà"
                 },
                 "950": {
-                  "spelling": "néklíx"
+                  "spelling": "néklíxò"
                 },
                 "951": {
                   "spelling": "'èdá"
@@ -54455,7 +54994,7 @@ expression: json
                   "spelling": "ém"
                 },
                 "976": {
-                  "spelling": "àngpàz"
+                  "spelling": "àngpàzɛ̀"
                 },
                 "977": {
                   "spelling": "èwú'"
@@ -54730,7 +55269,7 @@ expression: json
                       "grams": [
                         "ERG"
                       ],
-                      "form": "",
+                      "form": "ə",
                       "placement": "suffix",
                       "rank": 2
                     },
@@ -54887,7 +55426,7 @@ expression: json
                           "ERG"
                         ],
                         "words": [
-                          "ˈpem˥.puɲ˩"
+                          "ˈpem˥.pu˩.ɲə˩"
                         ],
                         "morphemes": [
                           {
@@ -54895,7 +55434,7 @@ expression: json
                             "gloss": "person"
                           },
                           {
-                            "form": "",
+                            "form": "ə",
                             "gloss": "ERG"
                           }
                         ]
@@ -54906,7 +55445,7 @@ expression: json
                           "DAT"
                         ],
                         "words": [
-                          "ˈpem˥.punt˩"
+                          "ˈpem˥.pun˩.tə˩"
                         ],
                         "morphemes": [
                           {
@@ -54967,7 +55506,7 @@ expression: json
                           "DAT"
                         ],
                         "words": [
-                          "ˈpem˥.pu˩.ɲy˩.wid˩"
+                          "ˈpem˥.pu˩.ɲy˩.wi˩.də˩"
                         ],
                         "morphemes": [
                           {
@@ -55121,7 +55660,7 @@ expression: json
                           "IPFV"
                         ],
                         "words": [
-                          "jɛ˥.ˈdy˥.jiŋ˩"
+                          "jɛ˥.ˈdy˥.ji˩.ŋə˩"
                         ],
                         "morphemes": [
                           {
@@ -55145,7 +55684,7 @@ expression: json
                           "IPFV"
                         ],
                         "words": [
-                          "jɛ˥.ˈdu˥.jol˩"
+                          "jɛ˥.ˈdu˥.jo˩.lə˩"
                         ],
                         "morphemes": [
                           {
@@ -55169,7 +55708,7 @@ expression: json
                           "IPFV"
                         ],
                         "words": [
-                          "jɛ˥.ˈdu˥.jab˩"
+                          "jɛ˥.ˈdu˥.ja˩.bə˩"
                         ],
                         "morphemes": [
                           {
@@ -55193,7 +55732,7 @@ expression: json
                           "IPFV"
                         ],
                         "words": [
-                          "jɛ˥.ˈdy˥.jiʔ˩"
+                          "jɛ˥.ˈdy˥.ji˩.ʔə˩"
                         ],
                         "morphemes": [
                           {
@@ -55241,7 +55780,7 @@ expression: json
                           "IPFV"
                         ],
                         "words": [
-                          "jɛ˥.ˈdy˥.jil˩"
+                          "jɛ˥.ˈdy˥.ji˩.lə˩"
                         ],
                         "morphemes": [
                           {
@@ -55265,7 +55804,7 @@ expression: json
                           "IPFV"
                         ],
                         "words": [
-                          "jɛ˥.ˈdy˥.ʃiŋ˩"
+                          "jɛ˥.ˈdy˥.ʃi˩.ŋə˩"
                         ],
                         "morphemes": [
                           {
@@ -55599,12 +56138,17 @@ expression: json
                     "translation": "The wolf ate the sheep.",
                     "words": [
                       {
-                        "word": "ʃin˥.ˈtʲa˥",
-                        "spelling": "xíntyá",
+                        "word": "ʃin˥.ˈtʲə˥",
+                        "spelling": "xíntyə́",
                         "morphs": [
                           {
                             "form": "ʃintʲa",
                             "gloss": "wolf"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 225
@@ -55894,12 +56438,17 @@ expression: json
                     "translation": "The man killed the deer with a spear.",
                     "words": [
                       {
-                        "word": "pi˩.ˈmu˩",
-                        "spelling": "pìmù",
+                        "word": "pi˩.ˈmə˩",
+                        "spelling": "pìmə̀",
                         "morphs": [
                           {
                             "form": "pimu",
                             "gloss": "man"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 36
@@ -56042,12 +56591,17 @@ expression: json
                     "translation": "The father gave the son a bow.",
                     "words": [
                       {
-                        "word": "pʲun˥.tu˥.ˈŋu˩",
-                        "spelling": "pyúntúngù",
+                        "word": "pʲun˥.tu˥.ˈŋə˩",
+                        "spelling": "pyúntúngə̀",
                         "morphs": [
                           {
                             "form": "pʲuntuŋu",
                             "gloss": "father"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 42
@@ -56259,12 +56813,17 @@ expression: json
                     "translation": "The dog ate the rotten meat.",
                     "words": [
                       {
-                        "word": "ˈpaʔ˥",
-                        "spelling": "pá'",
+                        "word": "ˈpa˥.ʔə˩",
+                        "spelling": "pá'ə̀",
                         "morphs": [
                           {
                             "form": "paʔ",
                             "gloss": "dog"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 46
@@ -56376,12 +56935,17 @@ expression: json
                     "translation": "The brother made the good bow.",
                     "words": [
                       {
-                        "word": "sum˥.ˈna˩",
-                        "spelling": "súmnà",
+                        "word": "sum˥.ˈnə˩",
+                        "spelling": "súmnə̀",
                         "morphs": [
                           {
                             "form": "sumna",
                             "gloss": "brother"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 220
@@ -56493,12 +57057,17 @@ expression: json
                     "translation": "The man saw the woman's house.",
                     "words": [
                       {
-                        "word": "pi˩.ˈmu˩",
-                        "spelling": "pìmù",
+                        "word": "pi˩.ˈmə˩",
+                        "spelling": "pìmə̀",
                         "morphs": [
                           {
                             "form": "pimu",
                             "gloss": "man"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 36
@@ -56711,12 +57280,17 @@ expression: json
                     "translation": "The chief did not drink the milk.",
                     "words": [
                       {
-                        "word": "kla˥.ˈdaj˥",
-                        "spelling": "kládái",
+                        "word": "kla˥.ˈda˥.jə˩",
+                        "spelling": "kládáiə̀",
                         "morphs": [
                           {
                             "form": "kladaj",
                             "gloss": "chief"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 340
@@ -56836,12 +57410,17 @@ expression: json
                     "translation": "Did the wolf eat the bird?",
                     "words": [
                       {
-                        "word": "ʃin˥.ˈtʲa˥",
-                        "spelling": "xíntyá",
+                        "word": "ʃin˥.ˈtʲə˥",
+                        "spelling": "xíntyə́",
                         "morphs": [
                           {
                             "form": "ʃintʲa",
                             "gloss": "wolf"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 225
@@ -56971,12 +57550,17 @@ expression: json
                         "lexeme": 11
                       },
                       {
-                        "word": "pi˩.ˈmu˩",
-                        "spelling": "pìmù",
+                        "word": "pi˩.ˈmə˩",
+                        "spelling": "pìmə̀",
                         "morphs": [
                           {
                             "form": "pimu",
                             "gloss": "man"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 36
@@ -57070,12 +57654,17 @@ expression: json
                     "translation": "Who killed the bear?",
                     "words": [
                       {
-                        "word": "ˈtibʲ˩",
-                        "spelling": "tìby",
+                        "word": "ˈti˩.bʲə˩",
+                        "spelling": "tìbyə̀",
                         "morphs": [
                           {
                             "form": "tibʲ",
                             "gloss": "who"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 10
@@ -57338,12 +57927,17 @@ expression: json
                     "translation": "The dog that the child loved came.",
                     "words": [
                       {
-                        "word": "ˈsam˩",
-                        "spelling": "sàm",
+                        "word": "ˈsa˩.mə˩",
+                        "spelling": "sàmə̀",
                         "morphs": [
                           {
                             "form": "sam",
                             "gloss": "child"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 38
@@ -57517,12 +58111,17 @@ expression: json
                     "translation": "The son said that the house burned.",
                     "words": [
                       {
-                        "word": "ˈŋa˩",
-                        "spelling": "ngà",
+                        "word": "ˈŋə˩",
+                        "spelling": "ngə̀",
                         "morphs": [
                           {
                             "form": "ŋa",
                             "gloss": "son"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 342
@@ -58335,12 +58934,17 @@ expression: json
                     "translation": "The moon had a white dog.",
                     "words": [
                       {
-                        "word": "ˈkas˩",
-                        "spelling": "kàs",
+                        "word": "ˈka˩.sə˩",
+                        "spelling": "kàsə̀",
                         "morphs": [
                           {
                             "form": "kas",
                             "gloss": "moon"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 335
@@ -58447,12 +59051,17 @@ expression: json
                     "translation": "The dog bit the sun's hand.",
                     "words": [
                       {
-                        "word": "ˈpaʔ˥",
-                        "spelling": "pá'",
+                        "word": "ˈpa˥.ʔə˩",
+                        "spelling": "pá'ə̀",
                         "morphs": [
                           {
                             "form": "paʔ",
                             "gloss": "dog"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 46
@@ -58571,12 +59180,17 @@ expression: json
                     "translation": "The sun held the dog and threw it into the sea.",
                     "words": [
                       {
-                        "word": "num˥.ˈpi˩",
-                        "spelling": "númpì",
+                        "word": "num˥.ˈpə˩",
+                        "spelling": "númpə̀",
                         "morphs": [
                           {
                             "form": "numpi",
                             "gloss": "sun"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "ERG",
+                            "grammatical": true
                           }
                         ],
                         "lexeme": 145
@@ -60690,16 +61304,6 @@ expression: json
                       "after": "ˈŋint˥"
                     },
                     {
-                      "lexeme": 25,
-                      "before": "ˈpo˩.de˩.θə˩",
-                      "after": "ˈpo˩.deθ˩"
-                    },
-                    {
-                      "lexeme": 273,
-                      "before": "ˈnø˩.li˩.me˩",
-                      "after": "ˈnø˩.lim˩"
-                    },
-                    {
                       "lexeme": 300,
                       "before": "ˈsɛ˩.ɡə˥",
                       "after": "ˈsɛɡ˩"
@@ -60713,11 +61317,6 @@ expression: json
                       "lexeme": 38,
                       "before": "ˈsa˩.mu˩",
                       "after": "ˈsam˩"
-                    },
-                    {
-                      "lexeme": 40,
-                      "before": "ˈjɔ˩.ʔu˩.do˥",
-                      "after": "ˈjɔ˩.ʔud˩"
                     },
                     {
                       "lexeme": 46,
@@ -60875,11 +61474,6 @@ expression: json
                       "after": "ˈnoθ˩"
                     },
                     {
-                      "lexeme": 189,
-                      "before": "ˈto˥.ŋɔ˩.ŋə̃˩",
-                      "after": "ˈto˥.ŋɔŋ˩"
-                    },
-                    {
                       "lexeme": 190,
                       "before": "ˈkun˥.tə̃˥",
                       "after": "ˈkunt˥"
@@ -60895,24 +61489,9 @@ expression: json
                       "after": "ˈlaɲ˩"
                     },
                     {
-                      "lexeme": 209,
-                      "before": "ˈsi˥.klu˩.sə̃˥",
-                      "after": "ˈsi˥.klus˩"
-                    },
-                    {
-                      "lexeme": 213,
-                      "before": "ˈnan˩.na˩.ɡã˩",
-                      "after": "ˈnan˩.naɡ˩"
-                    },
-                    {
                       "lexeme": 340,
                       "before": "kla˥.ˈda˥.jə˩",
                       "after": "kla˥.ˈdaj˥"
-                    },
-                    {
-                      "lexeme": 355,
-                      "before": "ˈwe˩.mu˩.θə˥",
-                      "after": "ˈwe˩.muθ˩"
                     },
                     {
                       "lexeme": 324,
@@ -60933,16 +61512,6 @@ expression: json
                       "lexeme": 238,
                       "before": "ˈni˩.jə˥",
                       "after": "ˈnij˩"
-                    },
-                    {
-                      "lexeme": 913,
-                      "before": "ˈɲum˥.kwa˩.bʲi˩",
-                      "after": "ˈɲum˥.kwabʲ˩"
-                    },
-                    {
-                      "lexeme": 915,
-                      "before": "ˈma˩.mi˩.ɲu˩",
-                      "after": "ˈma˩.miɲ˩"
                     },
                     {
                       "lexeme": 916,
@@ -60970,11 +61539,6 @@ expression: json
                       "after": "ˈnaɡ˩"
                     },
                     {
-                      "lexeme": 950,
-                      "before": "ˈne˥.kli˥.ʃo˩",
-                      "after": "ˈne˥.kliʃ˥"
-                    },
-                    {
                       "lexeme": 956,
                       "before": "ˈta˩.ɲo˩",
                       "after": "ˈtaɲ˩"
@@ -60983,11 +61547,6 @@ expression: json
                       "lexeme": 968,
                       "before": "ˈju˩.θa˩",
                       "after": "ˈjuθ˩"
-                    },
-                    {
-                      "lexeme": 976,
-                      "before": "ˈaŋ˩.pa˩.zɛ˩",
-                      "after": "ˈaŋ˩.paz˩"
                     },
                     {
                       "lexeme": 977,
@@ -61182,6 +61741,11 @@ expression: json
                       "after": "ˈʃi˥"
                     },
                     {
+                      "lexeme": 189,
+                      "before": "ˈto˥.ŋɔ˩.ŋə̃˩",
+                      "after": "ˈto˥.ŋɔ˩.ŋə˩"
+                    },
+                    {
                       "lexeme": 337,
                       "before": "ˈpɛ̃˩",
                       "after": "ˈpɛ˩"
@@ -61192,9 +61756,19 @@ expression: json
                       "after": "ˈkla˥"
                     },
                     {
+                      "lexeme": 209,
+                      "before": "ˈsi˥.klu˩.sə̃˥",
+                      "after": "ˈsi˥.klu˩.sə˥"
+                    },
+                    {
                       "lexeme": 212,
                       "before": "te˥.ˈbõ˩",
                       "after": "te˥.ˈbo˩"
+                    },
+                    {
+                      "lexeme": 213,
+                      "before": "ˈnan˩.na˩.ɡã˩",
+                      "after": "ˈnan˩.na˩.ɡa˩"
                     },
                     {
                       "lexeme": 217,
@@ -61515,13 +62089,13 @@ expression: json
                     },
                     {
                       "lexeme": 189,
-                      "before": "ˈto˥.ŋɔŋ˩",
-                      "after": "ˈtu˥.ŋoŋ˩"
+                      "before": "ˈto˥.ŋɔ˩.ŋə˩",
+                      "after": "ˈtu˥.ŋo˩.ŋə˩"
                     },
                     {
                       "lexeme": 355,
-                      "before": "ˈwe˩.muθ˩",
-                      "after": "ˈwi˩.muθ˩"
+                      "before": "ˈwe˩.mu˩.θə˥",
+                      "after": "ˈwi˩.mu˩.θə˥"
                     },
                     {
                       "lexeme": 323,
@@ -61695,9 +62269,9 @@ expression: json
                   "later": 6,
                   "kind": "feeds",
                   "lexemes": [
-                    25,
                     73,
-                    138
+                    138,
+                    144
                   ]
                 },
                 {
@@ -61715,9 +62289,8 @@ expression: json
                   "later": 6,
                   "kind": "counterbleeds",
                   "lexemes": [
-                    25,
                     352,
-                    355
+                    968
                   ]
                 },
                 {
@@ -61751,8 +62324,8 @@ expression: json
                   "kind": "feeds",
                   "lexemes": [
                     7,
-                    273,
-                    37
+                    37,
+                    38
                   ]
                 },
                 {
@@ -61812,7 +62385,7 @@ expression: json
                   "height": 2,
                   "backness": 0,
                   "changed": 12,
-                  "of": 29
+                  "of": 30
                 },
                 {
                   "law": 9,
@@ -61821,7 +62394,7 @@ expression: json
                   "height": 2,
                   "backness": 1000,
                   "changed": 17,
-                  "of": 36
+                  "of": 37
                 },
                 {
                   "law": 9,
@@ -61843,6 +62416,11 @@ expression: json
                 }
               ],
               "restressed_by": "lexical",
+              "prosody_changes": [
+                {
+                  "kind": "secondary_stress_lost"
+                }
+              ],
               "grammar_changes": [
                 {
                   "epoch": 1,
@@ -102439,7 +103017,7 @@ expression: json
                   "name": "lengthening of stressed vowels in open syllables",
                   "kind": "vowel_change",
                   "rules": [
-                    "[+syllabic +stress -long] > [+long] / _ [-syllabic -long] V"
+                    "[+syllabic +main -long] > [+long] / _ [-syllabic -long] V"
                   ],
                   "epoch": 5,
                   "date_bp": 400,
@@ -108430,7 +109008,7 @@ expression: json
           [
             {
               "segment": "i",
-              "count": 10,
+              "count": 9,
               "examples": [
                 17,
                 24,
@@ -108448,7 +109026,7 @@ expression: json
             },
             {
               "segment": null,
-              "count": 5,
+              "count": 6,
               "examples": [
                 6,
                 51,
@@ -108490,11 +109068,18 @@ expression: json
             },
             {
               "segment": null,
-              "count": 9,
+              "count": 8,
               "examples": [
                 6,
                 9,
                 51
+              ]
+            },
+            {
+              "segment": "ə",
+              "count": 1,
+              "examples": [
+                189
               ]
             }
           ],
@@ -108992,11 +109577,18 @@ expression: json
             },
             {
               "segment": null,
-              "count": 5,
+              "count": 4,
               "examples": [
                 62,
                 156,
                 164
+              ]
+            },
+            {
+              "segment": "ə",
+              "count": 1,
+              "examples": [
+                209
               ]
             }
           ],
@@ -109231,20 +109823,20 @@ expression: json
               ]
             },
             {
-              "segment": null,
+              "segment": "ə̃",
               "count": 3,
               "examples": [
-                32,
-                66,
-                88
+                54,
+                88,
+                95
               ]
             },
             {
-              "segment": "ə̃",
+              "segment": null,
               "count": 2,
               "examples": [
-                54,
-                95
+                32,
+                66
               ]
             },
             {
@@ -109283,17 +109875,18 @@ expression: json
             },
             {
               "segment": null,
-              "count": 4,
+              "count": 3,
               "examples": [
                 23,
-                25,
-                66
+                66,
+                79
               ]
             },
             {
               "segment": "ə",
-              "count": 2,
+              "count": 3,
               "examples": [
+                25,
                 54,
                 95
               ]
@@ -109432,17 +110025,17 @@ expression: json
             },
             {
               "segment": "o",
-              "count": 2,
+              "count": 3,
               "examples": [
                 12,
+                40,
                 171
               ]
             },
             {
               "segment": null,
-              "count": 2,
+              "count": 1,
               "examples": [
-                40,
                 47
               ]
             },
@@ -110125,7 +110718,7 @@ expression: json
           [
             {
               "segment": "a",
-              "count": 12,
+              "count": 13,
               "examples": [
                 17,
                 22,
@@ -110134,7 +110727,7 @@ expression: json
             },
             {
               "segment": null,
-              "count": 5,
+              "count": 4,
               "examples": [
                 46,
                 75,

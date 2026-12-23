@@ -8,7 +8,7 @@ use super::state::{State, derive_stress};
 use super::{
     Affected, Alignments, ChangeKind, Exposure, History, LexicalChange, SoundChange, Split,
     SplitOutcome, Stage, StageUnit, Successor, Trigger, grammatical, interactions, lexical, loans,
-    select, shifts, split,
+    prosodic, select, shifts, split,
 };
 use crate::data::Catalogue;
 use crate::language::Draft;
@@ -16,10 +16,11 @@ use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin};
 use crate::phonology::allophony;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
-use crate::phonology::prosody::Prosody;
+use crate::phonology::prosody::{Prosody, Rhythm};
 use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
+use crate::phonology::word_frame;
 use crate::record::Language;
 use crate::rng::{Seed, Stream};
 
@@ -155,7 +156,7 @@ fn run_laws(
     let d = &cat.sound_changes;
     let t = &d.timing;
     let base = &parent.phonology.phonotactics;
-    let word = base.word_frame();
+    let word = parent.phonology.word_frame();
     let n = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
     for _ in 0..n {
         let phonemes = state.phonemes_in_use(alive);
@@ -201,6 +202,17 @@ fn run_laws(
     }
 }
 
+/// The number of syllables and the stressed one of each word with stress.
+fn stress_places(words: &[Vec<Unit>]) -> Vec<(usize, usize)> {
+    words
+        .iter()
+        .filter_map(|w| {
+            let nuclei = || w.iter().filter(|u| u.seg.is_vowel());
+            Some((nuclei().count(), nuclei().position(|u| u.stressed)?))
+        })
+        .collect()
+}
+
 fn finish_all(units: &[&Vec<Unit>], pt: &Phonotactics, prosody: &Prosody) -> Vec<Word> {
     units
         .iter()
@@ -214,6 +226,7 @@ fn rebuild_phonology(
     parent: &Language,
     state: &State<'_>,
     inventory: &Inventory,
+    secondary: Option<Rhythm>,
 ) -> (Phonotactics, Prosody) {
     let base = &parent.phonology.phonotactics;
     let prefs = &cat.phonology.syllables.epenthetic;
@@ -227,6 +240,7 @@ fn rebuild_phonology(
     let words = finish_all(&units, &open, &parent.phonology.prosody);
     let prosody = Prosody {
         stress: derive_stress(&parent.phonology.prosody, &words),
+        secondary,
         ..parent.phonology.prosody.clone()
     };
     // The phonotactics are exactly what the finished words show.
@@ -432,7 +446,14 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     // are analysed, since stress may be what makes a sound predictable.
     let restressed_by = state.restress();
 
-    let word = parent.phonology.phonotactics.word_frame();
+    let word = parent.phonology.word_frame();
+    let (secondary, rhythm_change) = prosodic::follow_rhythm(
+        &cat.phonology.prosody.rhythm,
+        parent.phonology.prosody.secondary,
+        &stress_places(&state.lexemes),
+        branch.start_bp.saturating_sub(branch.end_bp),
+        &mut stream("phonology/rhythm"),
+    );
     let laws: Vec<&[Rule]> = log.iter().map(|c| c.rules.as_slice()).collect();
     let mut interactions = interactions::find(
         &law_stages,
@@ -458,7 +479,14 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         from_parent: mut allophony,
         from_laws,
         mut inherited,
-    } = phonemicize::settle(&spoken, &mut log, splits, &stages, &mut state, word);
+    } = phonemicize::settle(
+        &spoken,
+        &mut log,
+        splits,
+        &stages,
+        &mut state,
+        (word, word.with_rhythm(secondary)),
+    );
     let all_stages = stages;
     // The vowel shifts are those of the parent's own words.
     let from_parent: Vec<bool> = ids.iter().map(|i| !life.born.contains_key(i)).collect();
@@ -486,7 +514,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             s.note_lost(&inventory, &since(spoken.len() + k));
         }
     }
-    let (phonotactics, prosody) = rebuild_phonology(cat, parent, &state, &inventory);
+    let (phonotactics, prosody) = rebuild_phonology(cat, parent, &state, &inventory, secondary);
 
     let (lexicon, alignments) = inherit(
         cat,
@@ -504,7 +532,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     let surfaced: Vec<Word> = lexicon
         .lexemes
         .iter()
-        .map(|l| allophony::surface(&from_laws, &phonotactics, &l.form))
+        .map(|l| allophony::surface(&from_laws, &phonotactics, &prosody, &l.form))
         .collect();
     allophony.extend(from_laws);
     allophony.extend(phonemicize::unspoken(
@@ -512,7 +540,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         parent,
         &spoken,
         &inventory,
-        &phonotactics,
+        word_frame(&phonotactics, &prosody),
         &surfaced.iter().collect::<Vec<_>>(),
     ));
     let language = Draft {
@@ -534,6 +562,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         vowel_shifts,
         inherited,
         restressed_by,
+        prosody_changes: rhythm_change.into_iter().collect(),
         grammar_changes,
         lexical_changes,
     };

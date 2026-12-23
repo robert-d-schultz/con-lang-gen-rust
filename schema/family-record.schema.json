@@ -1439,6 +1439,13 @@
             "$ref": "#/$defs/LexicalChange"
           }
         },
+        "prosody_changes": {
+          "description": "What happened to the secondary stress over the branch.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProsodyChange"
+          }
+        },
         "restressed_by": {
           "description": "The rule that gave stress back to words whose stressed vowel the laws\nremoved, after the last law; absent when no word needed it.",
           "anyOf": [
@@ -2528,6 +2535,17 @@
       "description": "A language's suprasegmental system.",
       "type": "object",
       "properties": {
+        "secondary": {
+          "description": "Which syllables bear secondary stress, if any do. It follows from the\nmain stress and the length of the word, so phonemic forms leave it\nout and surface forms have it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rhythm"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "stress": {
           "description": "Where stress falls, if the language has stress.",
           "anyOf": [
@@ -2553,6 +2571,61 @@
       "required": [
         "tone_system",
         "tones"
+      ]
+    },
+    "ProsodyChange": {
+      "description": "One change of the prosody.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "secondary_stress_arose"
+            },
+            "rhythm": {
+              "$ref": "#/$defs/Rhythm"
+            }
+          },
+          "required": [
+            "kind",
+            "rhythm"
+          ]
+        },
+        {
+          "description": "Also when too few words are long enough to show it any more.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "secondary_stress_lost"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "It is now counted from elsewhere, or the last syllable began or\nceased to bear it.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/Rhythm"
+            },
+            "kind": {
+              "type": "string",
+              "const": "secondary_stress_shifted"
+            },
+            "to": {
+              "$ref": "#/$defs/Rhythm"
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "to"
+          ]
+        }
       ]
     },
     "Redrawing": {
@@ -2728,6 +2801,43 @@
         "language",
         "kept",
         "of"
+      ]
+    },
+    "Rhythm": {
+      "description": "Secondary stress on every second syllable.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/RhythmOrigin"
+        },
+        "spares_final": {
+          "description": "The last syllable never bears it.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "from",
+        "spares_final"
+      ]
+    },
+    "RhythmOrigin": {
+      "description": "Where the count of alternate syllables begins.",
+      "oneOf": [
+        {
+          "description": "The main stress, both ways.",
+          "type": "string",
+          "const": "main"
+        },
+        {
+          "description": "The first syllable.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "The last syllable, or the last but one where the last never counts.",
+          "type": "string",
+          "const": "end"
+        }
       ]
     },
     "Rival": {
@@ -4074,7 +4184,7 @@
       ]
     },
     "Word": {
-      "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ', each syllable's tone (if any) in Chao tone letters after it.",
+      "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ' and one with secondary stress with 'ˌ', each syllable's tone (if any) in Chao tone letters after it.",
       "type": "string"
     },
     "WordClass": {

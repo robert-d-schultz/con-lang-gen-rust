@@ -29,6 +29,7 @@ mod interactions;
 pub mod lexical;
 pub mod loans;
 mod phonemicize;
+pub mod prosodic;
 mod replay;
 mod shifts;
 pub mod split;
@@ -46,6 +47,7 @@ pub(crate) use grammatical::words_in;
 pub use grammatical::{Cause, FormChange, GrammarChange, GrammarEvent, Innovation, NewParadigm};
 pub use lexical::{LexicalChange, Successor};
 pub use loans::Exposure;
+pub use prosodic::ProsodyChange;
 pub use replay::{Replayed, replay};
 pub use split::{LostSound, SoundPair, Split, SplitOutcome};
 
@@ -147,6 +149,9 @@ pub struct History {
     /// removed, after the last law; absent when no word needed it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub restressed_by: Option<StressRule>,
+    /// What happened to the secondary stress over the branch.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prosody_changes: Vec<ProsodyChange>,
     /// What happened to the grammar, in order. Within an epoch these come
     /// after the sound laws, whose output they act on.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -246,6 +251,7 @@ pub(crate) fn stage_word(units: &[StageUnit], base: &Phonotactics) -> Option<Wor
         .map(|u| Unit {
             seg: u.seg,
             stressed: false,
+            secondary: false,
             tone: u.tone,
             morph: 0,
             origin: None,

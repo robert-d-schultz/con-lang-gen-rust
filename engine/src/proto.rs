@@ -12,6 +12,7 @@ use crate::phonology::inventory::{self, Inventory};
 use crate::phonology::phonotactics::{self, Phonotactics};
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
+use crate::phonology::word_frame;
 use crate::phonology::{allophony, prosody};
 use crate::record::Language;
 use crate::rng::{Seed, Stream};
@@ -76,7 +77,7 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         &inventory,
         &mut stream("phonology/phonotactics"),
     );
-    let prosody = prosody::generate(&cat.phonology, &mut stream("phonology/prosody"));
+    let mut prosody = prosody::generate(&cat.phonology, &mut stream("phonology/prosody"));
     let maker = FormMaker {
         words: &cat.phonology.words,
         frequency: &cat.phonology.segment_frequency,
@@ -107,10 +108,15 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
     let inventory = prune(cat, &inventory, &mut phonotactics, &used);
 
     let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
+    prosody.secondary = prosody::secondary(
+        &cat.phonology,
+        &prosody::stress_places(words.iter().copied()),
+        &mut stream("phonology/rhythm"),
+    );
     let allophony = allophony::generate(
         cat,
         &inventory,
-        &phonotactics,
+        word_frame(&phonotactics, &prosody),
         &words,
         &mut stream("phonology/allophony"),
     );

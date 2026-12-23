@@ -6,7 +6,7 @@ expression: json
   "schema_version": 9,
   "engine_version": "0.1.0",
   "seed": 5,
-  "data_fingerprint": "1e9b38fdca8fd566",
+  "data_fingerprint": "18e08181ed04dd7b",
   "family_name": "Yu",
   "world": {
     "width": 1000,
@@ -18398,7 +18398,11 @@ expression: json
                 "prosody": {
                   "tone_system": "none",
                   "tones": [],
-                  "stress": "lexical"
+                  "stress": "lexical",
+                  "secondary": {
+                    "from": "main",
+                    "spares_final": false
+                  }
                 },
                 "allophony": [
                   {
@@ -21967,7 +21971,8 @@ expression: json
                   "spelling": "rilu"
                 },
                 "294": {
-                  "spelling": "lamirure"
+                  "spelling": "lamirure",
+                  "surface": "ˌla.mi.ˈru.rə"
                 },
                 "295": {
                   "spelling": "phuvex"
@@ -21995,7 +22000,8 @@ expression: json
                   "spelling": "rame"
                 },
                 "311": {
-                  "spelling": "firaplix"
+                  "spelling": "firaplix",
+                  "surface": "ˌfi.rap.ˈlix"
                 },
                 "312": {
                   "spelling": "ŋant"
@@ -22014,16 +22020,19 @@ expression: json
                   "spelling": "phi"
                 },
                 "426": {
-                  "spelling": "phiripeph"
+                  "spelling": "phiripeph",
+                  "surface": "ˈɸi.ri.ˌpəɸ"
                 },
                 "427": {
                   "spelling": "faghe"
                 },
                 "428": {
-                  "spelling": "ʼisviththex"
+                  "spelling": "ʼisviththex",
+                  "surface": "ˈʔis.viθ.ˌθəx"
                 },
                 "429": {
-                  "spelling": "ʼisthivišŋipe"
+                  "spelling": "ʼisthivišŋipe",
+                  "surface": "ˈʔi.sθi.ˌvi.ʃŋi.ˌpə"
                 },
                 "431": {
                   "spelling": "phi"
@@ -22064,13 +22073,15 @@ expression: json
                   "surface": "his.ˈŋa"
                 },
                 "447": {
-                  "spelling": "pusnare"
+                  "spelling": "pusnare",
+                  "surface": "ˈpus.na.ˌrə"
                 },
                 "448": {
                   "spelling": "ku"
                 },
                 "449": {
-                  "spelling": "šaŋxphuzte"
+                  "spelling": "šaŋxphuzte",
+                  "surface": "ˈʃaŋ.xɸuz.ˌtə"
                 },
                 "452": {
                   "spelling": "sxrate"
@@ -22089,19 +22100,22 @@ expression: json
                   "spelling": "thŋuph"
                 },
                 "459": {
-                  "spelling": "timlaxthi"
+                  "spelling": "timlaxthi",
+                  "surface": "ˌti.mlax.ˈθi"
                 },
                 "460": {
                   "spelling": "run"
                 },
                 "461": {
-                  "spelling": "šŋivnaŋzi"
+                  "spelling": "šŋivnaŋzi",
+                  "surface": "ˌʃŋiv.naŋ.ˈt͡si"
                 },
                 "462": {
                   "spelling": "xathsa"
                 },
                 "463": {
-                  "spelling": "zutupu"
+                  "spelling": "zutupu",
+                  "surface": "ˌt͡su.tu.ˈpu"
                 },
                 "464": {
                   "spelling": "thuth"
@@ -22203,7 +22217,8 @@ expression: json
                   "spelling": "lape"
                 },
                 "505": {
-                  "spelling": "ŋamluvu"
+                  "spelling": "ŋamluvu",
+                  "surface": "ˌŋa.mlu.ˈvu"
                 },
                 "506": {
                   "spelling": "xphama"
@@ -22236,7 +22251,8 @@ expression: json
                   "spelling": "šphrunssthu"
                 },
                 "518": {
-                  "spelling": "rinarxe"
+                  "spelling": "rinarxe",
+                  "surface": "ˈri.nar.ˌxə"
                 },
                 "520": {
                   "spelling": "kman"
@@ -22251,7 +22267,8 @@ expression: json
                   "spelling": "mu"
                 },
                 "524": {
-                  "spelling": "nitinxuth"
+                  "spelling": "nitinxuth",
+                  "surface": "ˌni.tin.ˈxuθ"
                 },
                 "525": {
                   "spelling": "ŋibhe"
@@ -22314,7 +22331,8 @@ expression: json
                   "surface": "ˈhir.θə"
                 },
                 "544": {
-                  "spelling": "d'ašxlare"
+                  "spelling": "d'ašxlare",
+                  "surface": "ˈɗa.ʃxla.ˌrə"
                 },
                 "545": {
                   "spelling": "mavtek"
@@ -22329,7 +22347,8 @@ expression: json
                   "spelling": "xakays"
                 },
                 "549": {
-                  "spelling": "thurabhe"
+                  "spelling": "thurabhe",
+                  "surface": "ˈθu.ra.ˌβə"
                 }
               },
               "grammar": {
@@ -30773,6 +30792,15 @@ expression: json
                       "status": "phonemic",
                       "after": 1
                     }
+                  }
+                }
+              ],
+              "prosody_changes": [
+                {
+                  "kind": "secondary_stress_arose",
+                  "rhythm": {
+                    "from": "main",
+                    "spares_final": false
                   }
                 }
               ],
@@ -70802,7 +70830,11 @@ expression: json
                 "prosody": {
                   "tone_system": "none",
                   "tones": [],
-                  "stress": "lexical"
+                  "stress": "lexical",
+                  "secondary": {
+                    "from": "end",
+                    "spares_final": false
+                  }
                 },
                 "allophony": [
                   {
@@ -74529,27 +74561,30 @@ expression: json
                   "spelling": "pipnil"
                 },
                 "758": {
-                  "spelling": "šiklipap"
+                  "spelling": "šiklipap",
+                  "surface": "ˈʃik.li.ˌpap"
                 },
                 "759": {
                   "spelling": "ŋi"
                 },
                 "760": {
                   "spelling": "tinnifra",
-                  "surface": "ˈt͡sin.ni.fra"
+                  "surface": "ˈt͡sin.ni.ˌfra"
                 },
                 "764": {
-                  "spelling": "arsmawil"
+                  "spelling": "arsmawil",
+                  "surface": "ˈar.sma.ˌwil"
                 },
                 "765": {
                   "spelling": "aʼtisnaŋ",
-                  "surface": "aʔ.t͡sis.ˈnaŋ"
+                  "surface": "ˌaʔ.t͡sis.ˈnaŋ"
                 },
                 "766": {
                   "spelling": "iŋil"
                 },
                 "767": {
-                  "spelling": "ŋąrirną"
+                  "spelling": "ŋąrirną",
+                  "surface": "ˌŋã.rir.ˈnã"
                 },
                 "769": {
                   "spelling": "wįth"
@@ -74580,7 +74615,8 @@ expression: json
                   "spelling": "ip"
                 },
                 "782": {
-                  "spelling": "dąthŋitfi"
+                  "spelling": "dąthŋitfi",
+                  "surface": "ˌdã.θŋit.ˈfi"
                 },
                 "783": {
                   "spelling": "ayi"
@@ -74648,7 +74684,8 @@ expression: json
                   "spelling": "šmą"
                 },
                 "806": {
-                  "spelling": "maknįlę̈"
+                  "spelling": "maknįlę̈",
+                  "surface": "ˌma.knĩ.ˈlɘ̃"
                 },
                 "807": {
                   "spelling": "ʼįmf"
@@ -74750,7 +74787,8 @@ expression: json
                   "spelling": "eril"
                 },
                 "844": {
-                  "spelling": "tąnsekan"
+                  "spelling": "tąnsekan",
+                  "surface": "ˌtãn.sə.ˈkan"
                 },
                 "845": {
                   "spelling": "nę̈ŋip"
@@ -81476,6 +81514,15 @@ expression: json
                       "status": "phonemic",
                       "after": 7
                     }
+                  }
+                }
+              ],
+              "prosody_changes": [
+                {
+                  "kind": "secondary_stress_arose",
+                  "rhythm": {
+                    "from": "end",
+                    "spares_final": false
                   }
                 }
               ],

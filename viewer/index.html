@@ -501,6 +501,7 @@ function phonology(L) {
       ["tone system", label(pr.tone_system)],
       ["tones", pr.tones.length ? pr.tones.join(", ") : "none"],
       ["stress", pr.stress ? label(pr.stress) : "none"],
+      ["secondary stress", pr.secondary ? `every second syllable from ${pr.secondary.from === "main" ? "the main stress" : `the ${pr.secondary.from}`}${pr.secondary.spares_final ? ", never the last" : ""}` : "none"],
     ]),
     el("h3", {}, "Allophony"),
     ph.allophony.length
@@ -539,6 +540,12 @@ function parentOf(node) {
   return nodes(record.root).find((n) => (n.children || []).includes(node)) || null;
 }
 
+function prosodyChange({ kind, ...rest }) {
+  const text = (v) => v && typeof v === "object" ? Object.entries(v).map(([k, x]) => `${label(k)} ${label(String(x))}`).join(", ") : String(v);
+  const more = Object.entries(rest).map(([k, v]) => `${label(k)}: ${text(v)}`).join("; ");
+  return label(kind) + (more ? ` (${more})` : "");
+}
+
 function history() {
   const h = current.history;
   if (!h) return el("p", { class: "muted" }, "The proto-language has no recorded history: it is the root of the tree.");
@@ -567,6 +574,10 @@ function history() {
         el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(x.lexeme)}’`))))),
       c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}${(c.split.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}` : "",
     ])),
+    ...((h.prosody_changes || []).length ? [
+      el("h3", {}, "Changes of prosody"),
+      el("ul", {}, h.prosody_changes.map((c) => el("li", {}, prosodyChange(c)))),
+    ] : []),
     el("h3", {}, `Grammatical changes (${(h.grammar_changes || []).length})`),
     (h.grammar_changes || []).length
       ? table(["epoch (BP)", "event", "details", "cause", "examples"], h.grammar_changes.map((c) => {

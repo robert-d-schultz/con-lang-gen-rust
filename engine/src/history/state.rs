@@ -314,7 +314,7 @@ impl<'a> State<'a> {
 
     /// The frame of a whole word.
     pub fn frame(&self) -> Frame<'a> {
-        self.parent.phonotactics.word_frame()
+        self.parent.word_frame()
     }
 
     /// Keeps the lexemes whose flag is set.
@@ -353,9 +353,11 @@ impl<'a> State<'a> {
             let (left, right) = edges_of(e.info.placement);
             // A particle is a word, which no law empties.
             let particle = e.info.placement.is_particle();
+            // An affix alone has no main stress to count from.
             let frame = Frame {
                 left,
                 right,
+                rhythm: None,
                 ..word
             };
             e.units = apply_law(rules, &e.units, frame, particle);

@@ -16,9 +16,11 @@ use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
+use crate::phonology::rule::Frame;
 use crate::phonology::statistics::Statistics;
 use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
+use crate::phonology::word_frame;
 use crate::rng::Seed;
 use crate::sentence::Sentences;
 use crate::world::World;
@@ -39,6 +41,14 @@ pub struct Phonology {
     pub vowel_allophones: Vec<VowelAllophone>,
     /// How often each phoneme occurs, and minimal pairs.
     pub statistics: Statistics,
+}
+
+impl Phonology {
+    /// What a rule needs to know to apply to a whole word of this language.
+    #[must_use]
+    pub fn word_frame(&self) -> Frame<'_> {
+        word_frame(&self.phonotactics, &self.prosody)
+    }
 }
 
 /// Forms of one lexeme that the publisher needs ready-made.

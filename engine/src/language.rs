@@ -13,6 +13,7 @@ use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
+use crate::phonology::word_frame;
 use crate::phonology::{orthography, statistics, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
@@ -75,7 +76,7 @@ impl Draft {
         let vowel_allophones = vowel_space::allophones(
             &cat.phonology.vowel_space,
             &vowel_space,
-            &allophony::vowel_changes(&allophony, &words, &phonotactics),
+            &allophony::vowel_changes(&allophony, &words, word_frame(&phonotactics, &prosody)),
         );
         // One romanization serves the whole family: every language draws its
         // conventions from the proto-language's stream.
@@ -89,7 +90,7 @@ impl Draft {
             .lexemes
             .iter()
             .map(|l| {
-                let surface = allophony::surface(&allophony, &phonotactics, &l.form);
+                let surface = allophony::surface(&allophony, &phonotactics, &prosody, &l.form);
                 let rendering = Rendering {
                     spelling: orthography.spell(&l.form),
                     surface: (surface != l.form).then_some(surface),

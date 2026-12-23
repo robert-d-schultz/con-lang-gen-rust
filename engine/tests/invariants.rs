@@ -307,7 +307,8 @@ fn allophony_gives_back_the_laws_output() {
             }
             for l in &node.language.lexicon.lexemes {
                 if let Some(after) = last.get(&l.id) {
-                    let said = surface(&rules, &phonology.phonotactics, &l.form);
+                    let said =
+                        surface(&rules, &phonology.phonotactics, &phonology.prosody, &l.form);
                     assert_eq!(
                         said.segments(),
                         *after,
@@ -500,6 +501,67 @@ fn etymologies_name_real_words() {
     for (seed, record) in records().iter().enumerate() {
         check(seed, &record.root, &BTreeSet::new());
     }
+}
+
+/// Only surface forms have secondary stress; it is where the language's
+/// rhythm puts it, and enough words have it. The log accounts for every
+/// difference from the parent.
+#[test]
+fn secondary_stress_follows_the_rhythm() {
+    use conlang_engine::history::ProsodyChange as Change;
+    let min = catalogue().phonology.prosody.rhythm.min_words;
+    let (mut with, mut without) = (0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let secondary = lang.phonology.prosody.secondary;
+            let mut shown = 0;
+            for l in &lang.lexicon.lexemes {
+                assert!(l.form.secondary.is_empty(), "seed {seed}: {}", l.form);
+                let surface = &lang.renderings[&l.id.0].surface;
+                let said = surface.as_ref().unwrap_or(&l.form);
+                let due = secondary
+                    .zip(said.stress)
+                    .map(|(r, main)| r.syllables(said.len(), main));
+                assert_eq!(
+                    said.secondary,
+                    due.unwrap_or_default(),
+                    "seed {seed}: {said}"
+                );
+                shown += usize::from(!said.secondary.is_empty());
+            }
+            match secondary {
+                Some(_) => with += 1,
+                None => without += 1,
+            }
+            assert!(
+                secondary.is_none() || shown > 0,
+                "seed {seed} {}: {shown} of {min}",
+                node.id
+            );
+        }
+        for parent in nodes(&record.root) {
+            for child in &parent.children {
+                let mut now = parent.language.phonology.prosody.secondary;
+                let history = child.history.as_ref().expect("history");
+                for c in &history.prosody_changes {
+                    now = match c {
+                        Change::SecondaryStressArose { rhythm } => Some(*rhythm),
+                        Change::SecondaryStressLost => None,
+                        Change::SecondaryStressShifted { from, to } => {
+                            assert_eq!(now, Some(*from));
+                            Some(*to)
+                        }
+                    };
+                }
+                assert_eq!(
+                    now, child.language.phonology.prosody.secondary,
+                    "seed {seed}"
+                );
+            }
+        }
+    }
+    assert!(with > 0 && without > 0);
 }
 
 /// Particles stay unstressed down the tree; every other word of a language

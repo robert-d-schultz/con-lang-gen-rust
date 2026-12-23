@@ -7,8 +7,9 @@
 #   insertion, vowel_change, merger, chain_shift.
 # `requires`: the language must have a phoneme matching each pattern.
 # `forbids`: the language must have no phoneme matching any pattern.
-# A law whose rules mention stress (`±stress`) only applies to languages
-# with stress. A law is only drawn if it changes at least
+# A law whose rules mention stress only applies to languages with stress.
+# `+stress` is any stress and `-stress` none at all; `+main` is main stress
+# only and `-main` secondary stress or none. A law is only drawn if it changes at least
 # `min_affected_words` words, and no law applies twice on one branch.
 # A law never removes the last vowel of a word (a minimal-word constraint).
 # Losses run from left to right, each seeing what the ones before it left;
@@ -348,7 +349,7 @@ example = "Middle English, German"
 [[laws]]
 name = "lengthening of stressed vowels in open syllables"
 kind = "vowel_change"
-rules = ["[+syllabic +stress -long] > [+long] / _ [-syllabic -long] V"]
+rules = ["[+syllabic +main -long] > [+long] / _ [-syllabic -long] V"]
 weight = 4
 example = "Middle English, Italian"
 

@@ -18,3 +18,13 @@ pub use segment::{
     Airstream, Articulator, Backness, Binary, Consonant, Height, Manner, Phonation, Place,
     Secondary, Segment, Sonority, Vowel,
 };
+
+/// The frame in which a rule applies to a whole word of a language with
+/// these syllables and this stress.
+#[must_use]
+pub fn word_frame<'a>(
+    phonotactics: &'a phonotactics::Phonotactics,
+    prosody: &prosody::Prosody,
+) -> rule::Frame<'a> {
+    rule::Frame::word(&phonotactics.onset_clusters).with_rhythm(prosody.secondary)
+}

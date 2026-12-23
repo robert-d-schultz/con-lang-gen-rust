@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::history::{History, Split, SplitOutcome, Successor};
+use conlang_engine::history::{History, ProsodyChange, Split, SplitOutcome, Successor};
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::StressRule;
@@ -13,6 +13,7 @@ use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::grammar_view::{self, GrammarItem};
+use crate::phonology_view::rhythm_text;
 use crate::shared::{affix_form, category_labels, complexity_label, gloss_of};
 use crate::vowel_chart::{self, Panel};
 
@@ -174,6 +175,8 @@ pub struct HistoryView {
     /// The stress patterns before and after, as adjectives ("penultimate").
     pub stress_before: String,
     pub stress_after: String,
+    /// A sentence for each change of the secondary stress.
+    pub prosody_changes: Vec<String>,
     pub complexity_before: String,
     pub complexity_after: String,
     /// The changes of the grammar, in order.
@@ -408,10 +411,25 @@ pub fn build(
         phonemes_gained: in_order(daughter, &|s| !before.contains(s)),
         stress_before: stress_adjective(parent.phonology.prosody.stress).to_owned(),
         stress_after: stress_adjective(daughter.phonology.prosody.stress).to_owned(),
+        prosody_changes: history.prosody_changes.iter().map(prosody_change).collect(),
         complexity_before: complexity_label(parent.phonology.phonotactics.complexity).to_owned(),
         complexity_after: complexity_label(daughter.phonology.phonotactics.complexity).to_owned(),
         grammar: grammar_view::build(record, parent, history),
         affix_changes,
+    }
+}
+
+fn prosody_change(c: &ProsodyChange) -> String {
+    match c {
+        ProsodyChange::SecondaryStressArose { rhythm } => {
+            format!("Secondary stress has arisen, on {}.", rhythm_text(*rhythm))
+        }
+        ProsodyChange::SecondaryStressLost => "Secondary stress is no longer heard.".to_owned(),
+        ProsodyChange::SecondaryStressShifted { from, to } => format!(
+            "Secondary stress has moved: once on {}, it now falls on {}.",
+            rhythm_text(*from),
+            rhythm_text(*to)
+        ),
     }
 }
 
