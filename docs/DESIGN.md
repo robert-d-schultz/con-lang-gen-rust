@@ -365,7 +365,6 @@ Not started. After M3, every daughter has exactly the proto-language's syntax an
 
 Checks: each invariant that holds for the grammar now must hold after every change, and a batch report compares how many categories are lost and renewed per millennium with what is known of real families.
 
-
 ### M1 as built
 
 M0 and M1 are in place. Where the code departs from the plan above, or settles something the plan left open, it is noted here.
