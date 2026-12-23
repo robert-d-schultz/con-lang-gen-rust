@@ -888,10 +888,12 @@ impl Builder<'_> {
                 (None, Some((font, sign))) => (&sign.glyph, font, sign.char, false),
                 (None, None) => continue,
             };
-            let far = old.raster().distance(&s.glyph.raster());
-            if far == 0 {
+            // As in the figure of the steps, any change that shows counts.
+            let (then, now) = (old.raster(), s.glyph.raster());
+            if then == now {
                 continue;
             }
+            let far = then.distance(&now);
             let redrawn = Redrawn {
                 name: s.transliteration.clone(),
                 before: Native {
