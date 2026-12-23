@@ -119,6 +119,22 @@ fn changed_count(rules: &[Rule], lexemes: &[Vec<Unit>], alive: &[bool], word: Fr
         .count()
 }
 
+/// How many laws of the catalogue a language could undergo next, if its
+/// lineage had used none: what the survey reports.
+#[must_use]
+pub fn possible_laws(cat: &Catalogue, language: &Language) -> usize {
+    let state = State::new(language, &[]);
+    let alive = vec![true; state.lexemes.len()];
+    let word = language.phonology.word_frame();
+    candidates(cat, language, &BTreeSet::new(), &state.phonemes())
+        .iter()
+        .filter(|c| {
+            changed_count(&c.rules, &state.lexemes, &alive, word)
+                >= cat.sound_changes.min_affected_words
+        })
+        .count()
+}
+
 /// The laws of a branch as they are drawn.
 struct Laws {
     /// Those already applied on the lineage, by name.

@@ -132,6 +132,63 @@ weight = 2
 requires = ["l"]
 example = "Old French, Brazilian Portuguese"
 
+[[laws]]
+name = "weakening of p to f"
+kind = "lenition"
+rules = ["p > f"]
+weight = 4
+requires = ["p"]
+forbids = ["f"]
+example = "Arabic, Hungarian"
+
+[[laws]]
+name = "weakening of initial f to h"
+kind = "lenition"
+rules = ["f > h / # _ V"]
+weight = 3
+requires = ["f"]
+example = "Old Spanish, Japanese"
+
+[[laws]]
+name = "weakening of x to h"
+kind = "lenition"
+rules = ["x > h"]
+weight = 4
+requires = ["x"]
+example = "Germanic"
+
+[[laws]]
+name = "debuccalization of s between vowels"
+kind = "lenition"
+rules = ["s > h / V _ V"]
+weight = 3
+requires = ["s"]
+example = "Greek"
+
+[[laws]]
+name = "weakening of ɡ to a fricative"
+kind = "lenition"
+rules = ["ɡ > ɣ"]
+weight = 3
+requires = ["ɡ"]
+forbids = ["ɣ"]
+example = "Dutch"
+
+[[laws]]
+name = "weakening of final stops to a glottal stop"
+kind = "lenition"
+rules = ["[-sonorant -continuant -delrel -voice -constricted +consonantal] > ʔ / V _ #"]
+weight = 4
+example = "Burmese, Chinese varieties"
+
+[[laws]]
+name = "rhotacism of l between vowels"
+kind = "lenition"
+rules = ["l > r / V _ V"]
+weight = 3
+requires = ["l"]
+example = "Romanian (Latin gula > gură)"
+
 # ---------------------------------------------------------------- fortition
 
 [[laws]]
@@ -157,6 +214,14 @@ rules = ["j > d͡ʒ / # _"]
 weight = 3
 requires = ["j"]
 example = "Latin > Italian, French"
+
+[[laws]]
+name = "stopping of dental fricatives"
+kind = "fortition"
+rules = ["[place=dental manner=fricative] > [-continuant]"]
+weight = 5
+requires = ["[place=dental manner=fricative]"]
+example = "German, Dutch, Swedish"
 
 # ------------------------------------------------------------ assimilation
 
@@ -200,6 +265,20 @@ rules = ["[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +fron
 weight = 4
 example = "Germanic"
 
+[[laws]]
+name = "voicing of stops after nasals"
+kind = "assimilation"
+rules = ["[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / [+nasal -syllabic] _"]
+weight = 6
+example = "Modern Greek"
+
+[[laws]]
+name = "lowering of high vowels before a low vowel"
+kind = "assimilation"
+rules = ["[+syllabic +high -long] > [lower] / _ C [+syllabic +low]"]
+weight = 4
+example = "Germanic a-umlaut"
+
 # ---------------------------------------------------------- palatalization
 
 [[laws]]
@@ -236,6 +315,34 @@ rules = ["[place=velar manner=stop secondary=labialized] > [secondary=none place
 weight = 3
 requires = ["[place=velar manner=stop secondary=labialized]"]
 example = "Greek, Brittonic Celtic"
+
+[[laws]]
+name = "palatal nasals and laterals from clusters with j"
+kind = "palatalization"
+rules = [
+  "n > ɲ / _ j",
+  "l > ʎ / _ j",
+  "j > Ø / [place=palatal +sonorant +consonantal] _",
+]
+weight = 4
+requires = ["j"]
+example = "Romance (Latin vīnea > Italian vigna)"
+
+[[laws]]
+name = "palatalization of x before front vowels"
+kind = "palatalization"
+rules = ["x > ʃ / _ [+front +syllabic]"]
+weight = 3
+requires = ["x"]
+example = "Slavic"
+
+[[laws]]
+name = "palatalization of initial s before consonants"
+kind = "palatalization"
+rules = ["s > ʃ / # _ C"]
+weight = 2
+requires = ["s"]
+example = "German (Stein, Schnee)"
 
 # ---------------------------------------------------------------- loss
 
@@ -324,6 +431,44 @@ rules = ["V > Ø / _ V"]
 weight = 4
 example = "Greek, Romance"
 
+[[laws]]
+name = "loss of initial j"
+kind = "loss"
+rules = ["j > Ø / # _"]
+weight = 3
+requires = ["j"]
+example = "Old Norse (ár 'year')"
+
+[[laws]]
+name = "loss of w before round vowels"
+kind = "loss"
+rules = ["w > Ø / _ [+syllabic +back +round]"]
+weight = 4
+requires = ["w"]
+example = "Old Norse (orð 'word')"
+
+[[laws]]
+name = "loss of j between vowels"
+kind = "loss"
+rules = ["j > Ø / V _ V"]
+weight = 4
+requires = ["j"]
+example = "Ancient Greek"
+
+[[laws]]
+name = "loss of liquids after initial consonants"
+kind = "loss"
+rules = ["[+sonorant +consonantal -nasal] > Ø / # C _ V"]
+weight = 3
+example = "Pali"
+
+[[laws]]
+name = "loss of final high vowels"
+kind = "loss"
+rules = ["[+syllabic +high -long] > Ø / V C _ #"]
+weight = 5
+example = "Slavic, Old English"
+
 # ---------------------------------------------------------------- insertion
 
 [[laws]]
@@ -333,6 +478,44 @@ rules = ["Ø > i / # _ [+strident +continuant] C"]
 weight = 3
 requires = ["i"]
 example = "Latin schola > Spanish escuela"
+
+[[laws]]
+name = "glides in hiatus"
+kind = "insertion"
+rules = [
+  "Ø > j / [+syllabic +front -low] _ V",
+  "Ø > w / [+syllabic +back +round] _ V",
+]
+weight = 5
+requires = ["j", "w"]
+example = "Dutch, Malay"
+
+[[laws]]
+name = "prothesis before initial r"
+kind = "insertion"
+rules = ["Ø > e / # _ r"]
+weight = 2
+requires = ["e", "r"]
+example = "Armenian, Basque"
+
+[[laws]]
+name = "stops between nasals and liquids"
+kind = "insertion"
+rules = [
+  "Ø > b / m _ [+sonorant +consonantal -nasal]",
+  "Ø > d / n _ r",
+]
+weight = 4
+requires = ["b", "d"]
+example = "French (chambre), English (thimble)"
+
+[[laws]]
+name = "vowels before final sonorants"
+kind = "insertion"
+rules = ["Ø > ə / C _ [+sonorant +consonantal] #"]
+weight = 4
+requires = ["ə"]
+example = "Old English (æcer 'field')"
 
 # ------------------------------------------------------------ vowel changes
 
@@ -367,6 +550,55 @@ kind = "vowel_change"
 rules = ["[+syllabic -high -low -long] > [raise] / _ [+nasal -syllabic]"]
 weight = 3
 example = "Old English, Romanian"
+
+[[laws]]
+name = "lowering of short high vowels"
+kind = "vowel_change"
+rules = ["[+syllabic +high -long -nasal] > [lower]"]
+weight = 4
+requires = ["[+syllabic +high -long]", "[+syllabic +high +long]"]
+example = "Late Latin (pira > Italian pera)"
+
+[[laws]]
+name = "raising of final mid vowels"
+kind = "vowel_change"
+rules = ["[+syllabic height=close_mid -long] > [raise] / _ #"]
+weight = 4
+example = "Sicilian"
+
+[[laws]]
+name = "rounding of long a"
+kind = "vowel_change"
+rules = ["aː > ɔː"]
+weight = 3
+requires = ["aː"]
+example = "Old English to Middle English (stān > stōn)"
+
+[[laws]]
+name = "fronting of long a"
+kind = "vowel_change"
+rules = ["aː > ɛː"]
+weight = 2
+requires = ["aː"]
+forbids = ["ɛː"]
+example = "Attic and Ionic Greek"
+
+[[laws]]
+name = "raising of long mid vowels"
+kind = "vowel_change"
+rules = ["[+syllabic +long height=close_mid] > [raise]"]
+weight = 3
+requires = ["[+syllabic +long height=close_mid]"]
+example = "English Great Vowel Shift, Greek"
+
+[[laws]]
+name = "unrounding of u"
+kind = "vowel_change"
+rules = ["u > ɯ"]
+weight = 3
+requires = ["u"]
+forbids = ["ɯ"]
+example = "Japanese"
 
 # ---------------------------------------------------------------- mergers
 
@@ -442,6 +674,62 @@ weight = 3
 requires = ["[secondary=palatalized]"]
 example = "Ukrainian, Polish dialects"
 
+[[laws]]
+name = "merger of ŋ with n"
+kind = "merger"
+rules = ["ŋ > n"]
+weight = 3
+requires = ["ŋ", "n"]
+example = "Hawaiian (*taŋata > kanaka)"
+
+[[laws]]
+name = "merger of final nasals"
+kind = "merger"
+rules = ["[+nasal -syllabic +labial] > n / V _ #"]
+weight = 4
+requires = ["n"]
+example = "Mandarin, Greek"
+
+[[laws]]
+name = "merger of r with l"
+kind = "merger"
+rules = ["r > l"]
+weight = 3
+requires = ["r", "l"]
+example = "Hawaiian"
+
+[[laws]]
+name = "merger of ʎ with j"
+kind = "merger"
+rules = ["ʎ > j"]
+weight = 4
+requires = ["ʎ"]
+example = "Spanish, French"
+
+[[laws]]
+name = "merger of ə with a full vowel"
+kind = "merger"
+rules = ["ə > o"]
+weight = 3
+requires = ["ə", "o"]
+example = "Proto-Oceanic, from Proto-Malayo-Polynesian"
+
+[[laws]]
+name = "merger of open-mid with close-mid vowels"
+kind = "merger"
+rules = ["[+syllabic height=open_mid] > [height=close_mid]"]
+weight = 3
+requires = ["[+syllabic height=open_mid]", "[+syllabic height=close_mid]"]
+example = "Sardinian"
+
+[[laws]]
+name = "devoicing of sibilants"
+kind = "merger"
+rules = ["[+strident +voice] > [-voice]"]
+weight = 3
+requires = ["[+strident +voice]"]
+example = "Spanish"
+
 # ------------------------------------------------------------ chain shifts
 
 [[laws]]
@@ -471,3 +759,15 @@ weight = 3
 requires = ["[+syllabic height=close_mid +back +round]"]
 forbids = ["[+syllabic +high +front +round]"]
 example = "Ancient Greek, Swedish"
+
+[[laws]]
+name = "ʔ from k and k from t"
+kind = "chain_shift"
+rules = [
+  "k > ʔ",
+  "t > k",
+]
+weight = 4
+requires = ["k", "t"]
+forbids = ["ʔ"]
+example = "Hawaiian (*tapu > kapu, *ika > iʔa)"

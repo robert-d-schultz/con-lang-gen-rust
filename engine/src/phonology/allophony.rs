@@ -365,9 +365,12 @@ mod tests {
         let cat = Catalogue::load_default().expect("data loads");
         let consonants = [
             "p", "b", "t", "d", "k", "ɡ", "kʷ", "q", "ʔ", "s", "z", "ʃ", "x", "ɣ", "ɸ", "β", "h",
-            "t͡s", "tʰ", "bʱ", "tʼ", "ʈ", "tʲ", "tː", "ɲ", "m", "n", "r", "l", "j", "w",
+            "t͡s", "tʰ", "bʱ", "tʼ", "ʈ", "tʲ", "tː", "ɲ", "m", "n", "r", "l", "j", "w", "f", "θ",
+            "ŋ", "ʎ", "ʒ",
         ];
-        let vowels = ["i", "e", "ɛ", "a", "ɔ", "o", "u", "y", "aː", "ã"];
+        let vowels = [
+            "i", "e", "ɛ", "a", "ɔ", "o", "u", "y", "ə", "aː", "eː", "oː", "ã",
+        ];
         // V, CV, VC, VCV, VCCV and VCVCV words, stressed or not.
         let mut words = Vec::new();
         for c in consonants {
@@ -383,6 +386,7 @@ mod tests {
             for d in consonants {
                 words.push(format!("a{c}{d}a"));
                 words.push(format!("{c}{d}a"));
+                words.push(format!("a{c}{d}"));
                 words.push(format!("a{c}t{d}a"));
             }
         }

@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 
+use conlang_engine::history::possible_laws;
 use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::Language;
 use conlang_engine::{Catalogue, Seed, generate};
@@ -12,7 +13,7 @@ use conlang_engine::{Catalogue, Seed, generate};
 /// Parameter, then value, then how many languages have it.
 type Tally = BTreeMap<String, BTreeMap<String, u64>>;
 
-fn measure(l: &Language, tally: &mut Tally) {
+fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
     let mut add =
         |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
     let p = &l.phonology;
@@ -56,6 +57,10 @@ fn measure(l: &Language, tally: &mut Tally) {
     add("mean syllables x10", format!("{mean}"));
     let geminates = p.inventory.consonants.iter().filter(|s| is_geminate(**s));
     add("geminates", format!("{:02}", geminates.count()));
+    add(
+        "possible laws",
+        format!("{:02}", possible_laws(cat, l) / 5 * 5),
+    );
     let pairs = &p.statistics.pairs;
     let exact = pairs.iter().filter(|x| x.exact).count();
     add(
@@ -86,28 +91,71 @@ fn features(l: &Language) -> Vec<&'static str> {
     out
 }
 
+/// What some of the seeds give.
+struct Part {
+    proto: Tally,
+    living: Tally,
+    shown: BTreeMap<&'static str, Vec<u64>>,
+}
+
+fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
+    let (mut proto, mut living) = (Tally::new(), Tally::new());
+    let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
+    for seed in seeds {
+        let r = generate(Seed(seed), cat);
+        for feature in features(&r.root.language) {
+            shown.entry(feature).or_default().push(seed);
+        }
+        measure(cat, &r.root.language, &mut proto);
+        for node in r.root.nodes() {
+            if node.children.is_empty() && node.id != r.root.id {
+                measure(cat, &node.language, &mut living);
+            }
+        }
+    }
+    Part {
+        proto,
+        living,
+        shown,
+    }
+}
+
 fn main() {
     let n: u64 = std::env::args()
         .nth(1)
         .and_then(|s| s.parse().ok())
         .unwrap_or(200);
-    let cat = Catalogue::load_default().expect("data loads");
+    // Another set of catalogues can be given, to compare the two.
+    let cat = match std::env::args().nth(2) {
+        Some(dir) => Catalogue::load(std::path::Path::new(&dir)),
+        None => Catalogue::load_default(),
+    }
+    .expect("data loads");
+    let threads = 2;
+    let parts: Vec<Part> = std::thread::scope(|scope| {
+        let cat = &cat;
+        let run = |t: u64| scope.spawn(move || survey((t..n).step_by(threads), cat));
+        let handles: Vec<_> = (0..threads as u64).map(run).collect();
+        let join = |h: std::thread::ScopedJoinHandle<'_, Part>| h.join().expect("no panic");
+        handles.into_iter().map(join).collect()
+    });
     let (mut proto, mut living) = (Tally::new(), Tally::new());
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
-    for seed in 0..n {
-        let r = generate(Seed(seed), &cat);
-        for feature in features(&r.root.language) {
-            let seeds = shown.entry(feature).or_default();
-            if seeds.len() < SHOWN {
-                seeds.push(seed);
+    for part in parts {
+        for (all, some) in [(&mut proto, part.proto), (&mut living, part.living)] {
+            for (k, m) in some {
+                for (v, c) in m {
+                    *all.entry(k.clone()).or_default().entry(v).or_default() += c;
+                }
             }
         }
-        measure(&r.root.language, &mut proto);
-        for node in r.root.nodes() {
-            if node.children.is_empty() && node.id != r.root.id {
-                measure(&node.language, &mut living);
-            }
+        for (feature, seeds) in part.shown {
+            shown.entry(feature).or_default().extend(seeds);
         }
+    }
+    for seeds in shown.values_mut() {
+        seeds.sort_unstable();
+        seeds.truncate(SHOWN);
     }
     println!("== seeds to look at");
     for (feature, seeds) in &shown {
@@ -120,7 +168,10 @@ fn main() {
             let total: u64 = m.values().sum();
             let parts: Vec<String> = m
                 .iter()
-                .map(|(v, c)| format!("{v}: {}%", c * 100 / total))
+                .map(|(v, c)| {
+                    let share = c * 1000 / total;
+                    format!("{v}: {}.{}%", share / 10, share % 10)
+                })
                 .collect();
             println!("{k:22} {}", parts.join(", "));
         }

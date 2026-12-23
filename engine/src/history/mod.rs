@@ -42,7 +42,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub use catalogue::ChangeKind;
-pub use evolve::{Branch, Evolved, evolve};
+pub use evolve::{Branch, Evolved, evolve, possible_laws};
 use form::{Unit, loose_word};
 pub(crate) use grammatical::words_in;
 pub use grammatical::{Cause, FormChange, GrammarChange, GrammarEvent, Innovation, NewParadigm};
