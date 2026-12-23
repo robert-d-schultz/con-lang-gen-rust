@@ -154,15 +154,8 @@ fn main() -> anyhow::Result<()> {
     let args = parse_args()?;
     let text = std::fs::read_to_string(&args.record)
         .with_context(|| format!("reading {}", args.record.display()))?;
-    let record: FamilyRecord = serde_json::from_str(&text)
-        .with_context(|| format!("parsing {}", args.record.display()))?;
-    if record.schema_version != conlang_engine::RECORD_SCHEMA_VERSION {
-        bail!(
-            "record schema version {} does not match this publisher's {}",
-            record.schema_version,
-            conlang_engine::RECORD_SCHEMA_VERSION
-        );
-    }
+    let record = conlang_publisher::read_record(&text)
+        .with_context(|| format!("reading the record {}", args.record.display()))?;
     let tex = conlang_publisher::pamphlet_tex(&record).context("rendering the templates")?;
     let tex = match &args.polish {
         None => tex,

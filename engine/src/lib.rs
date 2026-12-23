@@ -6,6 +6,7 @@
 
 pub mod analysis;
 pub mod data;
+mod edit;
 pub mod error;
 pub mod generate;
 pub mod grammar;
@@ -23,6 +24,7 @@ pub mod world;
 pub mod writing;
 
 pub use data::Catalogue;
+pub use edit::edit_distance;
 pub use error::EngineError;
 pub use generate::generate;
 pub use record::FamilyRecord;

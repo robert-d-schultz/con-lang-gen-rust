@@ -286,6 +286,36 @@ The program splits into an **engine**, which simulates the family and writes one
 - `docs/`: this document.
 - `golden/`: seeds and expected outputs.
 
+**Modules**
+
+The engine runs top to bottom. Not drawn are `data.rs`, which gathers every module's catalogue into one `Catalogue`, `record.rs`, which gathers their results into one `FamilyRecord`, and `rng.rs`. Modules read the first and fill the second, so both point to and from almost everything; that is the price of one contract, and the only circle meant to be there.
+
+```mermaid
+flowchart TD
+  generate --> tree & world & proto & history & names & sentence & writing & analysis
+  proto --> language & grammar & lexicon & phonology
+  history --> language & grammar & lexicon & phonology
+  language["language<br/>what follows from<br/>sounds, words, grammar"] --> phonology
+  world --> tree
+  sentence --> world & grammar
+  writing --> history & sentence & world
+  grammar --> lexicon --> phonology
+```
+
+`history/mod.rs` has the types of the record. `evolve` makes them, `lexical`, `loans` and `grammatical` draw their parts, `phonemicize` tells phonemes from allophones, `shifts` follows the vowels, and `replay` plays the log back.
+
+In the publisher, `view.rs` puts the whole pamphlet together from one module per part. What several parts need is in `shared.rs`, which uses none of them.
+
+```mermaid
+flowchart TD
+  main --> polish & font & render
+  render --> view
+  view --> language_view & history_view & world_view & comparative & tree_view
+  language_view --> phonology_view & paradigm_view & syntax_view & sentence_view & writing_view & vowel_chart & grammar_view
+  world_view --> history_view --> grammar_view & vowel_chart
+  phonology_view & paradigm_view & writing_view & grammar_view & comparative & font --> shared
+```
+
 **Implementation languages**
 
 - **Engine: Rust.** Algebraic data types and pattern matching suit feature bundles and rewrite rules, and it runs fast enough to simulate many seeds. `serde` handles the record, `rand_chacha` gives seedable random streams that are the same on every platform, and `proptest` and `insta` cover property and snapshot tests.

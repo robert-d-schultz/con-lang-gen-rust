@@ -1,0 +1,385 @@
+//! The view of one language: its sketch, from sounds to lexicon.
+
+use std::collections::BTreeMap;
+
+use conlang_engine::grammar::{Expression, Placement};
+use conlang_engine::lexicon::Origin;
+use conlang_engine::phonology::catalogue::{CodaClass, ToneSystem};
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use conlang_engine::writing::Writing;
+use serde::Serialize;
+
+use crate::grammar_view::{self, VariationView};
+use crate::paradigm_view::{self, ParadigmView};
+use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
+use crate::shared::{
+    Row, Status, Table, affix_form, category_labels, complexity_label, glosses, host_name,
+};
+use crate::vowel_chart::{self, VowelCharts};
+use crate::writing_view::{self, WritingView};
+use crate::{phonology_view, syntax_view};
+
+#[derive(Debug, Serialize)]
+pub struct LexEntry {
+    pub gloss: String,
+    pub spelling: String,
+    /// The word in the language's script.
+    pub native: Option<String>,
+    pub phonemic: String,
+    pub surface: Option<String>,
+    /// The parent language's form of the word, for a daughter.
+    pub etymon: Option<String>,
+    /// The parent's meaning of the word, where it differs.
+    pub etymon_gloss: Option<String>,
+    /// Whether the word entered the language on the branch from its parent.
+    pub new_word: bool,
+    /// The lender's name, if the word was borrowed on that branch.
+    pub borrowed_from: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Field {
+    pub name: String,
+    pub entries: Vec<LexEntry>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct RuleView {
+    pub name: String,
+    pub rule: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Example {
+    pub gloss: String,
+    pub phonemic: String,
+    pub surface: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CategoryView {
+    pub name: String,
+    pub host: String,
+    pub values: Vec<String>,
+    pub expression: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct LanguageView {
+    pub name: String,
+    /// Whether this is the proto-language at the root of the tree.
+    pub root: bool,
+    /// Whether the language is reconstructed (the proto-language or an
+    /// ancestor of a branch), so described in the hedged terms of
+    /// reconstruction.
+    pub reconstructed: bool,
+    /// Whether the language is spoken today, so could be recorded and
+    /// measured.
+    pub recorded: bool,
+    pub consonants: Table,
+    pub vowels: Table,
+    /// The vowel charts: means, regions and allophones.
+    pub vowel_charts: VowelCharts,
+    pub consonant_count: usize,
+    pub vowel_count: usize,
+    pub long_vowels: bool,
+    pub nasal_vowels: Vec<String>,
+    pub template: String,
+    pub complexity: String,
+    pub onset_clusters: Vec<String>,
+    pub codas: Vec<String>,
+    pub coda_class: String,
+    pub hiatus: bool,
+    pub onset_required: bool,
+    pub epenthetic_vowel: String,
+    pub tone: String,
+    pub tones: Vec<String>,
+    pub stress: String,
+    pub allophony: Vec<RuleView>,
+    pub allophony_examples: Vec<Example>,
+    pub morph_type: String,
+    pub suffixing: bool,
+    pub categories: Vec<CategoryView>,
+    pub exponents: Table,
+    pub paradigms: Vec<ParadigmView>,
+    pub syntax: BTreeMap<String, String>,
+    /// Exceptions to the order of words, and settings that compete with it.
+    pub variation: Vec<VariationView>,
+    /// The sets of persons that share an agreement form somewhere in the
+    /// sample paradigms.
+    pub merged_persons: Vec<Vec<String>>,
+    /// Glossed example sentences, by what they illustrate.
+    pub examples: BTreeMap<String, SentenceView>,
+    /// What the examples show of how the language marks things.
+    pub marking: MarkingView,
+    /// A syntax tree, for the few languages of a pamphlet that show one.
+    pub tree: Option<TreeView>,
+    pub writing: Option<WritingView>,
+    /// The node id, if the language is attested in writing, so that its
+    /// words are shown in its script.
+    pub font: Option<String>,
+    pub fields: Vec<Field>,
+    pub lexeme_count: usize,
+    /// How many of its words entered it after its parent.
+    pub new_words: usize,
+    pub colour_stage: String,
+}
+
+/// How many words with allophonic changes the allophony table shows.
+const MAX_ALLOPHONY_EXAMPLES: usize = 8;
+
+/// The node id, if the language is attested in writing. An ancestor may
+/// have been written, but its words are cited as reconstructed.
+pub fn native_font(node: &LanguageNode) -> Option<&str> {
+    let shown = node.language.writing.is_some() && node.children.is_empty();
+    shown.then_some(node.id.as_str())
+}
+
+/// The lexicon by semantic field, in concept-list order, and a few words
+/// that show the allophony.
+fn lexicon(
+    record: &FamilyRecord,
+    lang: &Language,
+    parent: Option<&Language>,
+    written: Option<&Writing>,
+    name_of: &dyn Fn(&str) -> String,
+) -> (Vec<Field>, Vec<Example>) {
+    let mut fields: Vec<Field> = Vec::new();
+    let mut allophony_examples = Vec::new();
+    for l in &lang.lexicon.lexemes {
+        let Some(first) = l.concepts.first().and_then(|c| record.concepts.get(c)) else {
+            continue;
+        };
+        let gloss = glosses(record, &l.concepts);
+        let rendering = lang.renderings.get(&l.id.0);
+        let surface = rendering
+            .and_then(|r| r.surface.as_ref())
+            .map(ToString::to_string);
+        if let Some(s) = &surface
+            && allophony_examples.len() < MAX_ALLOPHONY_EXAMPLES
+        {
+            allophony_examples.push(Example {
+                gloss: gloss.clone(),
+                phonemic: l.form.to_string(),
+                surface: s.clone(),
+            });
+        }
+        let parent_word = parent.and_then(|p| p.lexicon.get(l.id));
+        let entry = LexEntry {
+            native: written
+                .and_then(|w| w.words.get(&l.id.0))
+                .map(|w| w.text.clone()),
+            spelling: rendering.map(|r| r.spelling.clone()).unwrap_or_default(),
+            phonemic: l.form.to_string(),
+            surface,
+            etymon: parent_word.map(|p| p.form.to_string()),
+            etymon_gloss: parent_word
+                .filter(|p| p.concepts != l.concepts)
+                .map(|p| glosses(record, &p.concepts)),
+            new_word: l.origin == Origin::NewWord,
+            borrowed_from: match &l.origin {
+                Origin::Loan { from } => Some(name_of(from)),
+                _ => None,
+            },
+            gloss,
+        };
+        match fields.iter_mut().find(|f| f.name == first.field) {
+            Some(f) => f.entries.push(entry),
+            None => fields.push(Field {
+                name: first.field.clone(),
+                entries: vec![entry],
+            }),
+        }
+    }
+    (fields, allophony_examples)
+}
+
+/// The view of one language; `parent` is `None` for the proto-language.
+pub fn build(
+    record: &FamilyRecord,
+    node: &LanguageNode,
+    parent_node: Option<&LanguageNode>,
+    name_of: &dyn Fn(&str) -> String,
+) -> LanguageView {
+    let lang = &node.language;
+    let parent = parent_node.map(|p| &p.language);
+    let status = Status::of(node);
+    let font = native_font(node);
+    let written = lang.writing.as_ref().filter(|_| font.is_some());
+    let ph = &lang.phonology;
+    let pt = &ph.phonotactics;
+    let morph = &lang.grammar.morphology;
+
+    let vowels: Vec<_> = ph
+        .inventory
+        .vowels
+        .iter()
+        .filter_map(|s| s.vowel())
+        .collect();
+    let nasal_vowels = ph
+        .inventory
+        .vowels
+        .iter()
+        .filter(|s| s.vowel().is_some_and(|v| v.nasal && !v.long))
+        .map(ToString::to_string)
+        .collect();
+
+    let categories = morph
+        .categories
+        .iter()
+        .map(|c| CategoryView {
+            name: c.category.label().to_owned(),
+            host: host_name(c.host).to_owned(),
+            values: c.values.iter().map(|g| g.0.clone()).collect(),
+            expression: match c.expression {
+                Expression::Affix => "affix",
+                Expression::Particle => "particle",
+                Expression::Mixed => "affix, particle",
+            }
+            .to_owned(),
+        })
+        .collect();
+    let exponents = Table {
+        header: vec![
+            "category".into(),
+            "value".into(),
+            "form".into(),
+            "position".into(),
+        ],
+        rows: morph
+            .exponents
+            .iter()
+            .map(|e| Row {
+                label: category_labels(e),
+                cells: vec![
+                    e.gloss(),
+                    affix_form(&e.form),
+                    match e.placement {
+                        Placement::Prefix => "prefix",
+                        Placement::Suffix => "suffix",
+                        Placement::ParticleBefore => "particle before",
+                        Placement::ParticleAfter => "particle after",
+                    }
+                    .to_owned(),
+                ],
+            })
+            .collect(),
+    };
+
+    let (fields, allophony_examples) = lexicon(record, lang, parent, written, name_of);
+
+    LanguageView {
+        name: lang.name.clone(),
+        root: status == Status::Proto,
+        reconstructed: matches!(status, Status::Proto | Status::Ancestor),
+        recorded: status == Status::Living,
+        consonants: phonology_view::consonant_chart(lang),
+        vowels: phonology_view::vowel_chart(lang),
+        vowel_charts: vowel_chart::charts(lang),
+        consonant_count: ph.inventory.consonants.len(),
+        vowel_count: ph.inventory.vowels.len(),
+        long_vowels: vowels.iter().any(|v| v.long),
+        nasal_vowels,
+        template: phonology_view::template(lang),
+        complexity: complexity_label(pt.complexity).to_owned(),
+        onset_clusters: pt
+            .onset_clusters
+            .iter()
+            .map(|c| c.iter().map(ToString::to_string).collect())
+            .collect(),
+        codas: pt
+            .codas
+            .iter()
+            .map(|c| c.iter().map(ToString::to_string).collect())
+            .collect(),
+        coda_class: match pt.coda_class {
+            // The class only says that no narrower one fits.
+            CodaClass::Any => {
+                let closes = |s| pt.codas.iter().any(|c| c.contains(s));
+                if ph.inventory.consonants.iter().all(closes) {
+                    "any"
+                } else {
+                    "some"
+                }
+            }
+            CodaClass::Sonorants => "sonorants",
+            CodaClass::Nasals => "nasals",
+            CodaClass::ObstruentsAndNasals => "obstruents_nasals",
+        }
+        .to_owned(),
+        hiatus: pt.hiatus,
+        onset_required: pt.onset_required,
+        epenthetic_vowel: pt.epenthetic_vowel.to_string(),
+        tone: match ph.prosody.tone_system {
+            ToneSystem::None => "none",
+            ToneSystem::TwoLevel => "two level tones",
+            ToneSystem::ThreeLevel => "three level tones",
+            ToneSystem::Contour => "three level tones and two contour tones",
+        }
+        .to_owned(),
+        tones: ph
+            .prosody
+            .tones
+            .iter()
+            .map(|t| format!("{} {}", t.label(), t.chao()))
+            .collect(),
+        stress: phonology_view::stress_text(ph.prosody.stress),
+        allophony: ph
+            .allophony
+            .iter()
+            .map(|r| RuleView {
+                name: r.name.clone(),
+                rule: r.rule.to_string(),
+            })
+            .collect(),
+        allophony_examples,
+        morph_type: format!("{:?}", morph.kind).to_lowercase(),
+        suffixing: morph.suffixing,
+        categories,
+        exponents,
+        paradigms: lang
+            .grammar
+            .paradigms
+            .iter()
+            .filter_map(|p| paradigm_view::build(record, lang, p))
+            .collect(),
+        syntax: syntax_view::facts(lang),
+        variation: grammar_view::variation(&lang.grammar.syntax),
+        merged_persons: syntax_view::merged_persons(&lang.grammar),
+        examples: sentence_view::examples(lang, font),
+        marking: sentence_view::marking(lang),
+        tree: None,
+        writing: writing_view::build(record, node, parent_node, name_of),
+        font: font.map(str::to_owned),
+        fields,
+        lexeme_count: lang.lexicon.lexemes.len(),
+        new_words: lang
+            .lexicon
+            .lexemes
+            .iter()
+            .filter(|l| matches!(l.origin, Origin::NewWord | Origin::Loan { .. }))
+            .count(),
+        colour_stage: lang.lexicon.colour_stage.clone(),
+    }
+}
+
+/// Gives a few languages a syntax tree: the first whose verb has moved, the
+/// first whose question word has, and, if there is neither, the
+/// proto-language's relative clause. Glossed examples do for the rest.
+pub fn choose_trees(languages: &[&Language], views: &mut [&mut LanguageView]) {
+    for kind in ["verb", "question"] {
+        let mut free = languages.iter().zip(views.iter_mut());
+        let found = free.find_map(|(l, v)| {
+            let tree = sentence_view::tree(l, kind).filter(|_| v.tree.is_none())?;
+            Some((v, tree))
+        });
+        if let Some((view, tree)) = found {
+            view.tree = Some(tree);
+        }
+    }
+    if views.iter().all(|v| v.tree.is_none())
+        && let (Some(l), Some(v)) = (languages.first(), views.first_mut())
+    {
+        v.tree = sentence_view::tree(l, "relative");
+    }
+}

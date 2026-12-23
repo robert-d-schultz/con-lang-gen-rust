@@ -7,7 +7,7 @@ use conlang_engine::lexicon::LexemeId;
 use conlang_engine::record::{FamilyRecord, LanguageNode};
 use serde::Serialize;
 
-use crate::view::{display_name, glosses};
+use crate::shared::{display_name, glosses};
 
 /// A row of a comparative table.
 #[derive(Debug, Serialize)]
@@ -75,34 +75,6 @@ fn width(share: usize, n: usize) -> String {
     format!("0.{each:03}\\linewidth")
 }
 
-/// The attested languages at or below `node`, in tree order.
-fn attested_below<'a>(
-    node: &'a LanguageNode,
-    attested: &[String],
-    out: &mut Vec<&'a LanguageNode>,
-) {
-    if attested.contains(&node.id) {
-        out.push(node);
-    }
-    for c in &node.children {
-        attested_below(c, attested, out);
-    }
-}
-
-fn find<'a>(node: &'a LanguageNode, id: &str) -> Option<&'a LanguageNode> {
-    if node.id == id {
-        return Some(node);
-    }
-    node.children.iter().find_map(|c| find(c, id))
-}
-
-fn walk_ids(node: &LanguageNode, out: &mut Vec<String>) {
-    out.push(node.id.clone());
-    for c in &node.children {
-        walk_ids(c, out);
-    }
-}
-
 /// `n` out of `of` as a rounded percentage.
 fn percent(n: u32, of: u32) -> String {
     if of == 0 {
@@ -139,7 +111,7 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
     let leaves: Vec<&LanguageNode> = a
         .languages
         .iter()
-        .filter_map(|id| find(&record.root, id))
+        .filter_map(|id| record.root.find(id))
         .collect();
     let index = |id: &str| a.languages.iter().position(|x| x == id);
 
@@ -194,15 +166,15 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
     let mut cognates = Vec::new();
     let mut branches: Vec<BranchCognates> = Vec::new();
     for set in &a.cognate_sets {
-        let Some(origin) = find(&record.root, &set.origin) else {
+        let Some(origin) = record.root.find(&set.origin) else {
             continue;
         };
         if origin.history.is_none() {
             cognates.extend(row(set.lexeme, origin, &leaves));
             continue;
         }
-        let mut members = Vec::new();
-        attested_below(origin, &a.languages, &mut members);
+        let mut members = origin.nodes();
+        members.retain(|n| a.languages.contains(&n.id));
         let Some(r) = row(set.lexeme, origin, &members) else {
             continue;
         };
@@ -219,9 +191,8 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
         }
     }
     // Tree order, so the tables follow the chapters.
-    let mut tree_order = Vec::new();
-    walk_ids(&record.root, &mut tree_order);
-    branches.sort_by_key(|b| tree_order.iter().position(|id| *id == b.key));
+    let tree_order = record.root.nodes();
+    branches.sort_by_key(|b| tree_order.iter().position(|n| n.id == b.key));
 
     ComparativeView {
         languages: leaves.iter().map(|l| display_name(l)).collect(),

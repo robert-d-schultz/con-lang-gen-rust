@@ -4,11 +4,13 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::grammar::catalogue::Host;
-use conlang_engine::grammar::{Lever, Niche, Placement, Rival, Syntax};
+use conlang_engine::grammar::{self, Lever, Niche, Placement, Rival, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
+
+use crate::shared::{glosses, host_name};
 
 /// A word that became a marker.
 #[derive(Debug, Serialize)]
@@ -193,12 +195,7 @@ fn examples(
         .iter()
         .map(|e| FormView {
             gloss: word_gloss(record, parent, history, e.lexeme),
-            grams: e
-                .grams
-                .iter()
-                .map(|g| g.0.as_str())
-                .collect::<Vec<_>>()
-                .join("."),
+            grams: grammar::joined(&e.grams),
             before: joined(&e.before),
             after: joined(&e.after),
         })
@@ -212,11 +209,7 @@ fn placement_phrase(p: Placement, host: Host) -> String {
         Placement::ParticleBefore => "a particle before",
         Placement::ParticleAfter => "a particle after",
     };
-    let host = match host {
-        Host::Noun => "noun",
-        Host::Verb => "verb",
-    };
-    format!("{place} the {host}")
+    format!("{place} the {}", host_name(host))
 }
 
 /// A competing setting whose outcome is not known yet.
@@ -421,5 +414,5 @@ fn word_gloss(
             .map(|c| c.concept.clone())
             .collect(),
     };
-    crate::view::glosses(record, &concepts)
+    glosses(record, &concepts)
 }

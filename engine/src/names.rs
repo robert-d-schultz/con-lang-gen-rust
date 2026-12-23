@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 
 use crate::data::Catalogue;
+use crate::edit::edit_distance;
 use crate::record::{Language, LanguageNode};
 use crate::tree::NamingData;
 use crate::world::World;
@@ -16,22 +17,10 @@ fn roman(n: usize) -> String {
         .map_or_else(|| n.to_string(), |s| (*s).to_owned())
 }
 
-/// The Levenshtein distance between two strings, by character, ignoring
-/// case.
-fn edit_distance(a: &str, b: &str) -> usize {
-    let a: Vec<char> = a.chars().flat_map(char::to_lowercase).collect();
-    let b: Vec<char> = b.chars().flat_map(char::to_lowercase).collect();
-    let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, ca) in a.iter().enumerate() {
-        let mut diagonal = row[0];
-        row[0] = i + 1;
-        for (j, cb) in b.iter().enumerate() {
-            let substitute = diagonal + usize::from(ca != cb);
-            diagonal = row[j + 1];
-            row[j + 1] = substitute.min(row[j] + 1).min(row[j + 1] + 1);
-        }
-    }
-    row[b.len()]
+/// How unlike two names are, by letter. Capitals make no difference.
+fn distance(a: &str, b: &str) -> usize {
+    let letters = |s: &str| -> Vec<char> { s.chars().flat_map(char::to_lowercase).collect() };
+    edit_distance(&letters(a), &letters(b))
 }
 
 /// A name in `lang` unlike every name in `taken`: its own word for the first
@@ -47,7 +36,7 @@ fn name_for<'a>(
         .filter_map(|c| lang.lexicon.for_concept(c))
         .map(|l| lang.orthography.spell_name(&l.form))
         .collect();
-    let unlike = |n: &String| taken.iter().all(|t| edit_distance(n, t) >= min_distance);
+    let unlike = |n: &String| taken.iter().all(|t| distance(n, t) >= min_distance);
     if let Some(n) = names.iter().find(|n| unlike(n)) {
         return n.clone();
     }
@@ -117,13 +106,11 @@ pub(crate) fn name_all(cat: &Catalogue, root: &mut LanguageNode, world: &mut Wor
 
 #[cfg(test)]
 mod tests {
-    use super::edit_distance;
+    use super::distance;
 
     #[test]
-    fn edit_distance_counts_insertions_deletions_and_changes() {
-        assert_eq!(edit_distance("kitten", "sitting"), 3);
-        assert_eq!(edit_distance("", "abc"), 3);
-        assert_eq!(edit_distance("Piémp", "piémp"), 0);
-        assert_eq!(edit_distance("Piémpun", "Piémpyn"), 1);
+    fn names_differ_by_letters_but_not_by_capitals() {
+        assert_eq!(distance("Piémp", "piémp"), 0);
+        assert_eq!(distance("Piémpun", "Piémpyn"), 1);
     }
 }

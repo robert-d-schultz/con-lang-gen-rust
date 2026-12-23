@@ -4,6 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use conlang_engine::edit_distance;
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
@@ -13,8 +14,8 @@ use conlang_engine::writing::{
 };
 use serde::Serialize;
 
+use crate::shared::{display_name, glosses};
 use crate::tex;
-use crate::view::{display_name, glosses};
 
 /// Signs in one row of a chart.
 const COLUMNS: usize = 8;
@@ -207,6 +208,15 @@ fn rows(cells: Vec<SignCell>) -> Vec<Vec<SignCell>> {
     out
 }
 
+const fn kind_name(k: ScriptKind) -> &'static str {
+    match k {
+        ScriptKind::Alphabet => "alphabet",
+        ScriptKind::Abjad => "abjad",
+        ScriptKind::Abugida => "abugida",
+        ScriptKind::Syllabary => "syllabary",
+    }
+}
+
 const fn feature_name(f: Feature) -> &'static str {
     match f {
         Feature::Long => "length",
@@ -218,21 +228,6 @@ const fn feature_name(f: Feature) -> &'static str {
         Feature::Palatalized => "palatalization",
         Feature::Tone => "tone",
     }
-}
-
-/// How many insertions, losses and replacements lead from `a` to `b`.
-fn edits(a: &[Segment], b: &[Segment]) -> usize {
-    let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, x) in a.iter().enumerate() {
-        let mut corner = row[0];
-        row[0] = i + 1;
-        for (j, y) in b.iter().enumerate() {
-            let replaced = corner + usize::from(x != y);
-            corner = row[j + 1];
-            row[j + 1] = replaced.min(corner + 1).min(row[j] + 1);
-        }
-    }
-    row[b.len()]
 }
 
 struct Builder<'a> {
@@ -427,7 +422,7 @@ impl Builder<'_> {
             if self.script().word_sign(&l.concepts).is_some() {
                 continue;
             }
-            let far = edits(&once.0, &l.form.segments());
+            let far = edit_distance(&once.0, &l.form.segments());
             found.push((std::cmp::Reverse(far), *id, written, once, l));
         }
         found.sort_by_key(|f| (f.0, f.1));
@@ -587,12 +582,7 @@ pub fn build(
     let is_word = |s: &&Sign| matches!(s.role, Role::Word { .. });
     Some(WritingView {
         key: node.id.clone(),
-        kind: match script.kind {
-            ScriptKind::Alphabet => "alphabet",
-            ScriptKind::Abjad => "abjad",
-            ScriptKind::Abugida => "abugida",
-            ScriptKind::Syllabary => "syllabary",
-        },
+        kind: kind_name(script.kind),
         logograms: script.logograms,
         origin,
         from,
@@ -802,12 +792,7 @@ pub fn scripts(nodes: &[&LanguageNode]) -> ScriptsView {
             .iter()
             .find(|(n, _)| n.id == maker)
             .or(users.first())
-            .map_or("script", |(_, w)| match w.script.kind {
-                ScriptKind::Alphabet => "alphabet",
-                ScriptKind::Abjad => "abjad",
-                ScriptKind::Abugida => "abugida",
-                ScriptKind::Syllabary => "syllabary",
-            });
+            .map_or("script", |(_, w)| kind_name(w.script.kind));
         let users: BTreeMap<_, _> = users.into_iter().map(|u| (u.0.id.as_str(), u)).collect();
         let descent = Descent {
             samples: samples(&users),
@@ -840,21 +825,5 @@ pub fn scripts(nodes: &[&LanguageNode]) -> ScriptsView {
         made,
         families,
         alone,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use conlang_engine::phonology::word::Morph;
-
-    use super::*;
-
-    #[test]
-    fn edits_count_what_changed() {
-        let sounds = |s: &str| s.parse::<Morph>().expect("sounds").0;
-        assert_eq!(edits(&sounds("kata"), &sounds("kata")), 0);
-        assert_eq!(edits(&sounds("kata"), &sounds("kat")), 1);
-        assert_eq!(edits(&sounds("kata"), &sounds("hada")), 2);
-        assert_eq!(edits(&[], &sounds("ta")), 2);
     }
 }

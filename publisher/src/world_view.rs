@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use conlang_engine::record::{FamilyRecord, LanguageNode};
+use conlang_engine::record::FamilyRecord;
 use conlang_engine::world::{
     CELL, Event, Livelihood, Motive, RegionId, Relation, Side, Society, Terrain, World,
 };
@@ -247,13 +247,6 @@ fn region_name(world: &World, id: RegionId) -> (String, String) {
     })
 }
 
-fn find<'a>(node: &'a LanguageNode, id: &str) -> Option<&'a LanguageNode> {
-    if node.id == id {
-        return Some(node);
-    }
-    node.children.iter().find_map(|c| find(c, id))
-}
-
 /// Builds the view. `name_of` gives a language's printed name by node id.
 #[must_use]
 pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldView {
@@ -283,7 +276,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                 name: r.name.clone(),
                 terrain: terrain(r.terrain).to_owned(),
                 languages: here
-                    .filter_map(|p| find(&record.root, &p.language))
+                    .filter_map(|p| record.root.find(&p.language))
                     .filter(|n| n.children.is_empty())
                     .map(|n| (name_of(&n.id), n.date_bp > 0))
                     .collect(),
@@ -340,12 +333,14 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                 relation,
             } => {
                 contacts += 1;
-                let node = find(&record.root, borrower);
+                let node = record.root.find(borrower);
                 let history = node.and_then(|n| n.history.as_ref());
                 let words = history.map_or(0, history_view::loan_count);
                 // The contact followed the split its borrower came from.
                 let from = |p: &&mut Parting| {
-                    find(&record.root, &p.key)
+                    record
+                        .root
+                        .find(&p.key)
                         .is_some_and(|n| n.children.iter().any(|c| c.id == *borrower))
                 };
                 if let Some(p) = partings.iter_mut().find(from) {

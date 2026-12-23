@@ -6,9 +6,14 @@ pub mod comparative;
 pub mod font;
 pub mod grammar_view;
 pub mod history_view;
+pub mod language_view;
+pub mod paradigm_view;
+pub mod phonology_view;
 pub mod polish;
 pub mod render;
 pub mod sentence_view;
+pub mod shared;
+pub mod syntax_view;
 pub mod tex;
 pub mod tree_view;
 pub mod view;
@@ -16,9 +21,42 @@ pub mod vowel_chart;
 pub mod world_view;
 pub mod writing_view;
 
-use conlang_engine::FamilyRecord;
+use anyhow::{Context, bail};
+use conlang_engine::{FamilyRecord, RECORD_SCHEMA_VERSION};
+use serde::Deserialize;
+
+/// Reads a record from its JSON. The version is looked at first: a record of
+/// another version seldom has the shape of this one's.
+pub fn read_record(json: &str) -> anyhow::Result<FamilyRecord> {
+    #[derive(Deserialize)]
+    struct Version {
+        schema_version: u32,
+    }
+    let Version { schema_version } =
+        serde_json::from_str(json).context("this is not a family record")?;
+    if schema_version != RECORD_SCHEMA_VERSION {
+        bail!(
+            "record schema version {schema_version} does not match this publisher's \
+             {RECORD_SCHEMA_VERSION}; generate the record again"
+        );
+    }
+    Ok(serde_json::from_str(json)?)
+}
 
 /// Renders a record's pamphlet as LaTeX source.
 pub fn pamphlet_tex(record: &FamilyRecord) -> Result<String, minijinja::Error> {
     render::pamphlet(&view::build(record))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::read_record;
+
+    #[test]
+    fn a_record_of_another_version_is_named_as_such() {
+        let e = read_record(r#"{"schema_version": 1, "old": true}"#).expect_err("too old");
+        assert!(e.to_string().contains("schema version 1 "), "{e}");
+        let e = read_record("{}").expect_err("no version");
+        assert!(e.to_string().contains("not a family record"), "{e}");
+    }
 }

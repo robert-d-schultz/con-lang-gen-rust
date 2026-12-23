@@ -7,12 +7,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use conlang_engine::history::{History, Split, SplitOutcome, Successor};
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::ConceptId;
-use conlang_engine::phonology::catalogue::{Complexity, StressRule};
+use conlang_engine::phonology::catalogue::StressRule;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::grammar_view::{self, GrammarItem};
+use crate::shared::{affix_form, category_labels, complexity_label, gloss_of};
 use crate::vowel_chart::{self, Panel};
 
 /// How many examples a law shows.
@@ -180,19 +181,6 @@ pub struct HistoryView {
     pub affix_changes: Vec<AffixChange>,
 }
 
-fn gloss_of(record: &FamilyRecord, lang: &Language, id: LexemeId) -> String {
-    lang.lexicon
-        .get(id)
-        .map(|l| {
-            l.concepts
-                .iter()
-                .filter_map(|c| record.concepts.get(c).map(|i| i.gloss.clone()))
-                .collect::<Vec<_>>()
-                .join("; ")
-        })
-        .unwrap_or_default()
-}
-
 /// The stress pattern as an adjective for "stress".
 pub fn stress_adjective(rule: Option<StressRule>) -> &'static str {
     match rule {
@@ -204,15 +192,6 @@ pub fn stress_adjective(rule: Option<StressRule>) -> &'static str {
         Some(StressRule::Antepenultimate) => "antepenultimate",
         Some(StressRule::WeightSensitive) => "weight-sensitive",
         Some(StressRule::Lexical) => "lexical",
-    }
-}
-
-/// The WALS syllable-structure class, as in "moderately complex".
-pub const fn complexity_label(c: Complexity) -> &'static str {
-    match c {
-        Complexity::Simple => "simple",
-        Complexity::Moderate => "moderately complex",
-        Complexity::Complex => "complex",
     }
 }
 
@@ -386,30 +365,11 @@ pub fn build(
             same.map(|b| (a, b))
         })
         .filter(|(a, b)| a.form != b.form)
-        .map(|(a, b)| {
-            let show = |m: &conlang_engine::phonology::word::Morph| {
-                if m.0.is_empty() {
-                    "∅".to_owned()
-                } else {
-                    m.to_string()
-                }
-            };
-            AffixChange {
-                category: a
-                    .categories
-                    .iter()
-                    .map(|c| c.label())
-                    .collect::<Vec<_>>()
-                    .join(" + "),
-                value: a
-                    .grams
-                    .iter()
-                    .map(|g| g.0.as_str())
-                    .collect::<Vec<_>>()
-                    .join("."),
-                before: show(&a.form),
-                after: show(&b.form),
-            }
+        .map(|(a, b)| AffixChange {
+            category: category_labels(a),
+            value: a.gloss(),
+            before: affix_form(&a.form),
+            after: affix_form(&b.form),
         })
         .collect();
 
@@ -453,17 +413,6 @@ pub fn build(
         grammar: grammar_view::build(record, parent, history),
         affix_changes,
     }
-}
-
-/// The parent's form of each lexeme, for the daughter's lexicon.
-#[must_use]
-pub fn etyma(parent: &Language) -> BTreeMap<u32, Word> {
-    parent
-        .lexicon
-        .lexemes
-        .iter()
-        .map(|l| (l.id.0, l.form.clone()))
-        .collect()
 }
 
 fn split_view(s: &Split, history: &History) -> SplitView {

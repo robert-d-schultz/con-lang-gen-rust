@@ -1,0 +1,121 @@
+//! What several views need: tables, and how languages, glosses and affixes
+//! are named in print.
+
+use conlang_engine::grammar::Exponent;
+use conlang_engine::grammar::catalogue::Host;
+use conlang_engine::lexicon::LexemeId;
+use conlang_engine::lexicon::catalogue::ConceptId;
+use conlang_engine::phonology::catalogue::Complexity;
+use conlang_engine::phonology::word::Morph;
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use serde::Serialize;
+
+/// One row of a chart: a label and its cells.
+#[derive(Debug, Serialize)]
+pub struct Row {
+    pub label: String,
+    pub cells: Vec<String>,
+}
+
+/// A table with a header row. Captions are written by the templates.
+#[derive(Debug, Serialize)]
+pub struct Table {
+    pub header: Vec<String>,
+    pub rows: Vec<Row>,
+}
+
+/// What kind of language a node is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Status {
+    Proto,
+    Ancestor,
+    Living,
+    Extinct,
+}
+
+impl Status {
+    #[must_use]
+    pub fn of(node: &LanguageNode) -> Self {
+        if node.history.is_none() {
+            Self::Proto
+        } else if !node.children.is_empty() {
+            Self::Ancestor
+        } else if node.date_bp > 0 {
+            Self::Extinct
+        } else {
+            Self::Living
+        }
+    }
+
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Proto => "proto",
+            Self::Ancestor => "ancestor",
+            Self::Living => "living",
+            Self::Extinct => "extinct",
+        }
+    }
+}
+
+/// A language's name as the pamphlet prints it: an ancestor of a branch,
+/// like the proto-language, is "Proto-" and its own name.
+#[must_use]
+pub fn display_name(node: &LanguageNode) -> String {
+    match Status::of(node) {
+        Status::Proto | Status::Ancestor => format!("Proto-{}", node.language.name),
+        Status::Living | Status::Extinct => node.language.name.clone(),
+    }
+}
+
+/// The glosses of a lexeme's concepts, joined.
+#[must_use]
+pub fn glosses(record: &FamilyRecord, concepts: &[ConceptId]) -> String {
+    concepts
+        .iter()
+        .filter_map(|c| record.concepts.get(c).map(|i| i.gloss.clone()))
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+/// The gloss of a lexeme in a language; empty if it has no such word.
+#[must_use]
+pub fn gloss_of(record: &FamilyRecord, lang: &Language, id: LexemeId) -> String {
+    let lexeme = lang.lexicon.get(id);
+    lexeme.map_or_else(String::new, |l| glosses(record, &l.concepts))
+}
+
+/// An affix's form, or a sign for none.
+#[must_use]
+pub fn affix_form(m: &Morph) -> String {
+    if m.0.is_empty() {
+        "∅".to_owned()
+    } else {
+        m.to_string()
+    }
+}
+
+/// The categories an exponent expresses, as "number + case".
+#[must_use]
+pub fn category_labels(e: &Exponent) -> String {
+    let labels: Vec<&str> = e.categories.iter().map(|c| c.label()).collect();
+    labels.join(" + ")
+}
+
+/// The word class that hosts a marker.
+#[must_use]
+pub const fn host_name(host: Host) -> &'static str {
+    match host {
+        Host::Noun => "noun",
+        Host::Verb => "verb",
+    }
+}
+
+/// The WALS syllable-structure class, as in "moderately complex".
+pub const fn complexity_label(c: Complexity) -> &'static str {
+    match c {
+        Complexity::Simple => "simple",
+        Complexity::Moderate => "moderately complex",
+        Complexity::Complex => "complex",
+    }
+}

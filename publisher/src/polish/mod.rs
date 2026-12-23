@@ -18,8 +18,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, bail};
+use conlang_engine::FamilyRecord;
 use conlang_engine::rng::fnv1a64;
-use conlang_engine::{FamilyRecord, record::LanguageNode};
 use serde::{Deserialize, Serialize};
 
 use config::Config;
@@ -273,12 +273,9 @@ impl<'a> Job<'a> {
 /// The proper names of a record: its family, languages and regions.
 #[must_use]
 pub fn names(record: &FamilyRecord) -> BTreeSet<String> {
-    fn walk(node: &LanguageNode, out: &mut BTreeSet<String>) {
-        out.insert(node.language.name.clone());
-        node.children.iter().for_each(|c| walk(c, out));
-    }
     let mut full = BTreeSet::from([record.family_name.clone()]);
-    walk(&record.root, &mut full);
+    let nodes = record.root.nodes();
+    full.extend(nodes.iter().map(|n| n.language.name.clone()));
     full.extend(record.world.regions.iter().filter_map(|r| r.name.clone()));
     // Prose is read word by word, and so are names of more than one.
     full.iter()

@@ -18,7 +18,6 @@ use std::sync::Arc;
 
 use anyhow::{Context, anyhow};
 use conlang_engine::FamilyRecord;
-use conlang_engine::record::LanguageNode;
 use conlang_engine::writing::hand::LETTER_HEIGHT;
 use conlang_engine::writing::{Glyph, MarkPlace, Script, Sign};
 use fea_rs::compile::{Compilation, Compiler};
@@ -38,7 +37,7 @@ use write_fonts::tables::os2::{Os2, SelectionFlags};
 use write_fonts::tables::post::Post;
 use write_fonts::types::{Fixed, GlyphId, LongDateTime, NameId, Tag};
 
-use crate::view::display_name;
+use crate::shared::display_name;
 use pen::{Contour, Node, Pen};
 
 const UNITS_PER_EM: u16 = 1000;
@@ -501,17 +500,9 @@ pub fn build(script: &Script, language: &str, seed: u64) -> anyhow::Result<(usiz
     Ok((glyphs.len(), font.build()))
 }
 
-fn collect<'a>(node: &'a LanguageNode, out: &mut Vec<&'a LanguageNode>) {
-    out.push(node);
-    for c in &node.children {
-        collect(c, out);
-    }
-}
-
 /// The font of every written language, in tree order.
 pub fn fonts(record: &FamilyRecord) -> anyhow::Result<Vec<FontFile>> {
-    let mut nodes = Vec::new();
-    collect(&record.root, &mut nodes);
+    let nodes = record.root.nodes();
     let written = nodes
         .into_iter()
         .filter_map(|n| Some((n, n.language.writing.as_ref()?)));
