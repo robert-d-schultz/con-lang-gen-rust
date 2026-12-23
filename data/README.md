@@ -16,6 +16,7 @@ no recompiling. Their fingerprint goes into every family record.
 | `writing.toml` | Writing systems: when languages come to be written, kinds of script, hands and their strokes, and how scripts change |
 | `family.toml` | The family tree's shape and dates, and how languages are named |
 | `world.toml` | The map, the peoples and their societies, contact, and which words are borrowed |
+| `scholarship.toml` | The invented author, scholars and works, disputes over subgrouping, and the costs of the reconstruction check |
 | `romanization.toml` | Spelling conventions for romanizations |
 | `basic-english.toml` | The larger concept list from the Haskell `raw/meanings`; not read yet |
 

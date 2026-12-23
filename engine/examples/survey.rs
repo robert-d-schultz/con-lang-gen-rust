@@ -6,6 +6,10 @@ use std::collections::BTreeMap;
 
 use conlang_engine::{Catalogue, Seed, generate};
 
+fn count(n: usize) -> u32 {
+    u32::try_from(n).unwrap_or(u32::MAX)
+}
+
 fn main() {
     let n: u64 = std::env::args()
         .nth(1)
@@ -41,6 +45,24 @@ fn main() {
             * 10
             / l.lexicon.lexemes.len();
         add("mean syllables x10", format!("{mean_syl}"));
+        // The book: its literature, and how far the comparative method gets.
+        let (s, c) = (&r.scholarship, &r.reconstruction);
+        add("works", format!("{:02}", s.works.len() / 3 * 3));
+        add(
+            "laws with finders",
+            format!("{:02}", s.findings.len() / 3 * 3),
+        );
+        add("disputes", format!("{}", s.disputes.len()));
+        for d in &s.disputes {
+            add("laws shared by accident", format!("{}", d.shared.len()));
+        }
+        let percent = |n: u32, of: u32| format!("{:02}", 100 * n / of.max(1) / 10 * 10);
+        add("sounds recovered %", percent(c.right, c.segments));
+        add("words recovered %", percent(c.exact, count(c.words.len())));
+        add(
+            "words reconstructed %",
+            percent(count(c.words.len()), c.proto_words),
+        );
     }
     for (k, m) in tally {
         let total: u64 = m.values().sum();

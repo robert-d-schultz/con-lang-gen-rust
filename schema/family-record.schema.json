@@ -33,6 +33,10 @@
       "description": "The family's name, as in \"the Varn languages\".",
       "type": "string"
     },
+    "reconstruction": {
+      "description": "How much of the proto-language the attested languages alone give back.",
+      "$ref": "#/$defs/Reconstruction"
+    },
     "root": {
       "$ref": "#/$defs/LanguageNode"
     },
@@ -40,6 +44,10 @@
       "type": "integer",
       "format": "uint32",
       "minimum": 0
+    },
+    "scholarship": {
+      "description": "The invented author, literature and disputes of the book, and the\nevidence for the order of the sound laws.",
+      "$ref": "#/$defs/Scholarship"
     },
     "seed": {
       "$ref": "#/$defs/Seed"
@@ -63,6 +71,8 @@
     "root",
     "text_title",
     "analysis",
+    "reconstruction",
+    "scholarship",
     "concepts",
     "abbreviations"
   ],
@@ -689,6 +699,38 @@
         "chain_shift"
       ]
     },
+    "Chronology": {
+      "description": "What shows the order of a branch's sound laws.",
+      "type": "object",
+      "properties": {
+        "arguments": {
+          "description": "The interactions that together show all that can be shown, by place\nin the history's `interactions`. Any other follows from them.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        },
+        "branch": {
+          "type": "string"
+        },
+        "open": {
+          "description": "The laws, counted from 1, that no word shows to have come before the\nnext one.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "branch",
+        "arguments",
+        "open"
+      ]
+    },
     "CodaClass": {
       "description": "Which consonants may close a syllable.",
       "type": "string",
@@ -827,6 +869,47 @@
       "enum": [
         "left_to_right",
         "right_to_left"
+      ]
+    },
+    "Dispute": {
+      "description": "A grouping that was claimed and is wrong.",
+      "type": "object",
+      "properties": {
+        "a": {
+          "description": "The two languages, attested or ancestors, taken for one subgroup.",
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "claim": {
+          "$ref": "#/$defs/WorkId"
+        },
+        "objections": {
+          "description": "At least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Objection"
+          }
+        },
+        "reply": {
+          "$ref": "#/$defs/WorkId"
+        },
+        "shared": {
+          "description": "The laws that made it look so, in the order `a` had them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SharedLaw"
+          }
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "shared",
+        "objections",
+        "claim",
+        "reply"
       ]
     },
     "Division": {
@@ -1017,6 +1100,33 @@
         "labialized",
         "palatalized",
         "tone"
+      ]
+    },
+    "Finding": {
+      "description": "Who first identified a sound law.",
+      "type": "object",
+      "properties": {
+        "eponym": {
+          "description": "The scholar it is named after, if any.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScholarId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "law": {
+          "$ref": "#/$defs/LawRef"
+        },
+        "work": {
+          "$ref": "#/$defs/WorkId"
+        }
+      },
+      "required": [
+        "law",
+        "work"
       ]
     },
     "FormChange": {
@@ -1988,6 +2098,26 @@
         "children"
       ]
     },
+    "LawRef": {
+      "description": "A sound law in the log.",
+      "type": "object",
+      "properties": {
+        "branch": {
+          "description": "The language whose history has it.",
+          "type": "string"
+        },
+        "law": {
+          "description": "Its place among the branch's sound laws, counted from 1.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "branch",
+        "law"
+      ]
+    },
     "LetterValue": {
       "description": "What a letter stands for today, going by the words it is written in.",
       "type": "object",
@@ -2214,6 +2344,14 @@
         "sound"
       ]
     },
+    "Manner": {
+      "description": "How the author writes. It weighs the wording, never the facts.",
+      "type": "string",
+      "enum": [
+        "cautious",
+        "brisk"
+      ]
+    },
     "MarkPlace": {
       "description": "Where a mark sits on its letter.",
       "type": "string",
@@ -2241,6 +2379,42 @@
       "required": [
         "language",
         "path"
+      ]
+    },
+    "Mistake": {
+      "description": "A sound that was reconstructed wrongly.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "proto": {
+          "description": "The proto-language's sound; `None` where it had none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Segment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reconstructed": {
+          "description": "The sound reconstructed; `None` where one was missed.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Segment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "count"
       ]
     },
     "Morph": {
@@ -2458,6 +2632,89 @@
           "description": "Where the subject is that of the clause before.",
           "type": "string",
           "const": "same_subject"
+        }
+      ]
+    },
+    "Objection": {
+      "description": "A fact that tells against a subgroup.",
+      "oneOf": [
+        {
+          "description": "One of the two shares laws with closer relatives, the other\ndescendants of `ancestor`, that the other of the two never had.",
+          "type": "object",
+          "properties": {
+            "ancestor": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "closer_kin"
+            },
+            "language": {
+              "type": "string"
+            },
+            "laws": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LawRef"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "language",
+            "ancestor",
+            "laws"
+          ]
+        },
+        {
+          "description": "Two of the shared laws, by place, came in this order in the first\nbranch and in the opposite one in the second.",
+          "type": "object",
+          "properties": {
+            "first": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "kind": {
+              "type": "string",
+              "const": "opposite_orders"
+            },
+            "second": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "first",
+            "second"
+          ]
+        },
+        {
+          "description": "A shared law, by place, came to the two so many years apart.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "apart_in_time"
+            },
+            "shared": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "years": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "shared",
+            "years"
+          ]
         }
       ]
     },
@@ -2815,6 +3072,153 @@
       "required": [
         "tone_system",
         "tones"
+      ]
+    },
+    "Publication": {
+      "description": "Where a work appeared.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "book"
+            },
+            "place": {
+              "type": "string"
+            },
+            "press": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "place",
+            "press"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "first_page": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "journal": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "article"
+            },
+            "last_page": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "volume": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "journal",
+            "volume",
+            "first_page",
+            "last_page"
+          ]
+        }
+      ]
+    },
+    "ReconstructedWord": {
+      "description": "A word as reconstructed: its sounds only, without stress or tone.",
+      "type": "object",
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/Morph"
+        },
+        "lexeme": {
+          "description": "The word whose descendants it was reconstructed from.",
+          "$ref": "#/$defs/LexemeId"
+        }
+      },
+      "required": [
+        "lexeme",
+        "form"
+      ]
+    },
+    "Reconstruction": {
+      "description": "What came of reconstructing the proto-language.",
+      "type": "object",
+      "properties": {
+        "exact": {
+          "description": "How many of `words` have every sound right.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "mistakes": {
+          "description": "The commonest mistakes first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Mistake"
+          }
+        },
+        "phonemes": {
+          "description": "The phonemes of the proto-language, how many of them occur in the\nreconstructed words, and the sounds reconstructed that it did not have.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phonemes_found": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phonemes_wrong": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "proto_words": {
+          "description": "How many words the proto-language had.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "right": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "segments": {
+          "description": "The sounds of the proto-language in the reconstructed words, and how\nmany of them were recovered.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "words": {
+          "description": "Every word whose descendants are found in two or more of the\nbranches that the proto-language split into.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconstructedWord"
+          }
+        }
+      },
+      "required": [
+        "words",
+        "proto_words",
+        "exact",
+        "segments",
+        "right",
+        "phonemes",
+        "phonemes_found",
+        "phonemes_wrong",
+        "mistakes"
       ]
     },
     "Redrawing": {
@@ -3221,6 +3625,119 @@
       "description": "A rewrite rule in the notation `A > B / X _ Y`; see engine/src/phonology/rule.rs.",
       "type": "string"
     },
+    "Scholar": {
+      "description": "An invented scholar. No two of a family share a surname.",
+      "type": "object",
+      "properties": {
+        "affiliation": {
+          "type": "string"
+        },
+        "given": {
+          "type": "string"
+        },
+        "surname": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "given",
+        "surname",
+        "affiliation"
+      ]
+    },
+    "ScholarId": {
+      "description": "A scholar, by place in [`Scholarship::scholars`].",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "Scholarship": {
+      "description": "The author, the literature and the arguments of the book.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "$ref": "#/$defs/ScholarId"
+        },
+        "chronologies": {
+          "description": "One for each branch, in tree order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Chronology"
+          }
+        },
+        "disputes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Dispute"
+          }
+        },
+        "fieldwork": {
+          "description": "The living language whose speakers the author worked with.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finding"
+          }
+        },
+        "manner": {
+          "$ref": "#/$defs/Manner"
+        },
+        "place": {
+          "type": "string"
+        },
+        "scholars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scholar"
+          }
+        },
+        "thanks": {
+          "description": "Colleagues still at work whom the preface thanks.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScholarId"
+          }
+        },
+        "wear": {
+          "description": "Every change of an affix by a law, by branch and law.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Wear"
+          }
+        },
+        "works": {
+          "description": "In order of date.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Work"
+          }
+        },
+        "year": {
+          "description": "The year of the book, and where its preface was signed.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "author",
+        "manner",
+        "year",
+        "place",
+        "thanks",
+        "scholars",
+        "works",
+        "findings",
+        "disputes",
+        "chronologies",
+        "wear"
+      ]
+    },
     "Script": {
       "description": "A script as one language writes it.",
       "type": "object",
@@ -3566,6 +4083,26 @@
         "of"
       ]
     },
+    "SharedLaw": {
+      "description": "A law that two branches underwent, each by itself.",
+      "type": "object",
+      "properties": {
+        "in_a": {
+          "$ref": "#/$defs/LawRef"
+        },
+        "in_b": {
+          "$ref": "#/$defs/LawRef"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "in_a",
+        "in_b"
+      ]
+    },
     "Side": {
       "description": "A side of the map.",
       "type": "string",
@@ -3889,6 +4426,152 @@
           "description": "Not predictable: marked in each word.",
           "type": "string",
           "const": "lexical"
+        }
+      ]
+    },
+    "Subject": {
+      "description": "What a work is about, which says where it is cited.",
+      "oneOf": [
+        {
+          "description": "The first to say that the languages are related.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "family"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The reconstruction of the proto-language.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "proto"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The words of the family compared.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "vocabulary"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "A description of an attested language, or an edition of its texts.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "language"
+            },
+            "language": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "language"
+          ]
+        },
+        {
+          "description": "The sound laws of the branch that leads to a language.",
+          "type": "object",
+          "properties": {
+            "branch": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "laws"
+            }
+          },
+          "required": [
+            "kind",
+            "branch"
+          ]
+        },
+        {
+          "description": "Words borrowed into a language.",
+          "type": "object",
+          "properties": {
+            "borrower": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "loans"
+            }
+          },
+          "required": [
+            "kind",
+            "borrower"
+          ]
+        },
+        {
+          "description": "The scripts of the family.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "writing"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The claim that two branches are one subgroup, by place in\n[`Scholarship::disputes`].",
+          "type": "object",
+          "properties": {
+            "dispute": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "kind": {
+              "type": "string",
+              "const": "claim"
+            }
+          },
+          "required": [
+            "kind",
+            "dispute"
+          ]
+        },
+        {
+          "description": "The answer to it.",
+          "type": "object",
+          "properties": {
+            "dispute": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "kind": {
+              "type": "string",
+              "const": "reply"
+            }
+          },
+          "required": [
+            "kind",
+            "dispute"
+          ]
         }
       ]
     },
@@ -4409,6 +5092,36 @@
         "of"
       ]
     },
+    "Wear": {
+      "description": "What a sound law did to an affix.",
+      "type": "object",
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/Morph"
+        },
+        "before": {
+          "description": "Its form just before the law and just after.",
+          "$ref": "#/$defs/Morph"
+        },
+        "gloss": {
+          "description": "The affix's values, as in a gloss.",
+          "type": "string"
+        },
+        "law": {
+          "$ref": "#/$defs/LawRef"
+        },
+        "placement": {
+          "$ref": "#/$defs/Placement"
+        }
+      },
+      "required": [
+        "law",
+        "gloss",
+        "placement",
+        "before",
+        "after"
+      ]
+    },
     "Word": {
       "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ', each syllable's tone (if any) in Chao tone letters after it.",
       "type": "string"
@@ -4434,6 +5147,46 @@
           "const": "complementizer"
         }
       ]
+    },
+    "Work": {
+      "description": "An invented work.",
+      "type": "object",
+      "properties": {
+        "authors": {
+          "description": "One or two. No two works have the same authors and year.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScholarId"
+          }
+        },
+        "publication": {
+          "$ref": "#/$defs/Publication"
+        },
+        "subject": {
+          "$ref": "#/$defs/Subject"
+        },
+        "title": {
+          "type": "string"
+        },
+        "year": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "authors",
+        "year",
+        "title",
+        "publication",
+        "subject"
+      ]
+    },
+    "WorkId": {
+      "description": "A work, by place in [`Scholarship::works`].",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
     },
     "World": {
       "description": "The world of a family.",
