@@ -236,6 +236,9 @@ function renderTree() {
 
 // The circular tree: the proto-language at the centre, the present on the
 // outer circle, an arc at each split joining the lines to the daughters.
+// Laid out as in the pamphlet (publisher/src/tree_view.rs): the leaves leave
+// a gap at the bottom for the dates, and an ancestor sits between the leaves
+// of two neighbouring daughters, where no line runs under its name.
 function treeSvg() {
   const NS = "http://www.w3.org/2000/svg";
   const svg = (tag, attrs, ...kids) => {
@@ -248,15 +251,22 @@ function treeSvg() {
   };
   const R = 200, age = Math.max(record.root.date_bp, 1);
   const leaves = nodes(record.root).filter((n) => !(n.children || []).length);
-  const step = 360 / leaves.length;
+  const step = 360 / (leaves.length + 1);
   const place = new Map();
   let next = 0;
   const visit = (n) => {
     const r = R * (age - n.date_bp) / age;
-    if (!(n.children || []).length) { place.set(n, { a: 270 + step / 2 + step * next++, r }); return; }
+    if (!(n.children || []).length) {
+      const a = 270 + step * ++next;
+      place.set(n, { a, r, from: a, to: a });
+      return;
+    }
     n.children.forEach(visit);
-    const first = place.get(n.children[0]).a, last = place.get(n.children[n.children.length - 1]).a;
-    place.set(n, { a: (first + last) / 2, r });
+    const kids = n.children.map((c) => place.get(c)), last = kids[kids.length - 1];
+    const middle = (kids[0].a + last.a) / 2;
+    const gaps = kids.slice(1).map((k, i) => (kids[i].to + k.from) / 2);
+    const a = gaps.reduce((x, y) => Math.abs(y - middle) < Math.abs(x - middle) ? y : x, gaps[0] ?? middle);
+    place.set(n, { a, r, from: kids[0].from, to: last.to });
   };
   visit(record.root);
   // SVG's y axis points down: flip the angle so it runs counterclockwise.
@@ -264,9 +274,11 @@ function treeSvg() {
   const g = svg("svg", { class: "tree", viewBox: `${-R - 120} ${-R - 120} ${2 * R + 240} ${2 * R + 240}` });
   for (let y = 1000; y < age; y += 1000) {
     const r = R * (age - y) / age;
-    g.append(svg("circle", { class: "ring", r }), svg("text", { class: "small", x: 3, y: r - 2 }, `${y} BP`));
+    g.append(svg("circle", { class: "ring", r }));
+    // Nearer the centre it would sit under the proto-language's name.
+    if (r > 30) g.append(svg("text", { class: "small", x: 0, y: r + 3, "text-anchor": "middle", stroke: "var(--bg)", "stroke-width": 4, "paint-order": "stroke" }, `${y} BP`));
   }
-  g.append(svg("circle", { class: "outer", r: R }), svg("text", { class: "small", x: 3, y: R + 12 }, "present"));
+  g.append(svg("circle", { class: "outer", r: R }), svg("text", { class: "small", x: 0, y: R + 14, "text-anchor": "middle" }, "present"));
   for (const n of nodes(record.root)) {
     const p = place.get(n);
     const kids = n.children || [];
@@ -286,7 +298,7 @@ function treeSvg() {
     const [x, y] = xy(p.a, p.r);
     const node = svg("g", { class: "node", onclick: () => select(n) });
     if (s === "proto") {
-      node.append(svg("text", { x: 0, y: 4, "text-anchor": "middle", "font-style": "italic", stroke: "var(--bg)", "stroke-width": 4, "paint-order": "stroke" }, displayName(n)));
+      node.append(svg("text", { x: 0, y: 4, "text-anchor": "middle", "font-style": "italic", stroke: "var(--bg)", "stroke-width": 12, "stroke-linejoin": "round", "paint-order": "stroke" }, displayName(n)));
     } else {
       node.append(svg("circle", { cx: x, cy: y, r: 3, fill: s === "extinct" ? "var(--bg)" : "var(--fg)", stroke: "var(--fg)" }));
       const a = ((p.a % 360) + 360) % 360, left = a > 90 && a < 270;
@@ -294,7 +306,7 @@ function treeSvg() {
       const rot = left ? -(a + 180) : -a;
       node.append(svg("text", {
         x: lx, y: ly + 3.5, "text-anchor": left ? "end" : "start", transform: `rotate(${rot} ${lx} ${ly})`,
-        "font-style": s === "ancestor" ? "italic" : "normal", "font-size": s === "ancestor" ? 9 : 11,
+        "font-style": s === "ancestor" ? "italic" : "normal", style: s === "ancestor" ? "font-size: 9.5px" : "",
         stroke: "var(--bg)", "stroke-width": 3, "paint-order": "stroke",
       }, displayName(n) + (s === "extinct" ? " †" : "")));
     }
@@ -303,8 +315,10 @@ function treeSvg() {
   return g;
 }
 
-// The map: regions with their peoples, borders (dashed where hard to cross)
-// and migrations.
+// The map, laid out as in the pamphlet (publisher/src/world_view.rs): each
+// region is a square of the grid, borders that are hard to cross are thick,
+// and a short arrow crosses each border that a migration did, there and back
+// on opposite sides of the text.
 function mapSvg() {
   const NS = "http://www.w3.org/2000/svg";
   const svg = (tag, attrs, ...kids) => {
@@ -316,30 +330,52 @@ function mapSvg() {
     return e;
   };
   const w = record.world;
-  const at = (i) => [w.regions[i].x, w.height - w.regions[i].y];
-  const g = svg("svg", { viewBox: `-20 -20 ${w.width + 40} ${w.height + 40}`, style: "max-width: 50rem; width: 100%; display: block" },
-    svg("defs", {}, svg("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" },
-      svg("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--accent)" }))),
-    svg("rect", { x: 0, y: 0, width: w.width, height: w.height, fill: "none", stroke: "var(--line)" }));
-  const side = { north: [w.width / 2, 0], south: [w.width / 2, w.height], west: [0, w.height / 2], east: [w.width, w.height / 2] }[w.sea];
-  g.append(svg("text", { x: side[0], y: side[1] + 5, "text-anchor": "middle", "font-size": 18, "font-style": "italic", fill: "var(--muted)", stroke: "var(--bg)", "stroke-width": 8, "paint-order": "stroke" }, "sea"));
-  for (const b of w.borders) {
-    const [[x1, y1], [x2, y2]] = b.between.map(at);
-    g.append(svg("line", { x1, y1, x2, y2, stroke: "var(--line)", "stroke-width": 2, ...(b.hard ? { "stroke-dasharray": "3 6" } : {}) }));
+  // The width of a cell (CELL in engine/src/world/mod.rs) and of the sea.
+  const C = 200, SEA = 50;
+  const cell = (i) => [Math.floor(w.regions[i].x / C), Math.floor(w.regions[i].y / C)];
+  // The top left corner of a cell; rows count from the bottom.
+  const corner = ([col, row]) => [col * C, w.height - (row + 1) * C];
+  const [left, top, right, bottom] = ["west", "north", "east", "south"].map((s) => w.sea === s ? SEA : 0);
+  const g = svg("svg", { viewBox: `${-left - 2} ${-top - 2} ${w.width + left + right + 4} ${w.height + top + bottom + 4}`, style: "max-width: 50rem; width: 100%; display: block" },
+    svg("defs", {},
+      svg("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" },
+        svg("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--accent)" })),
+      svg("pattern", { id: "unknown", width: 9, height: 9, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
+        svg("line", { x1: 0, y1: 0, x2: 0, y2: 9, stroke: "var(--line)", "stroke-width": 2 }))),
+    svg("rect", { x: 0, y: 0, width: w.width, height: w.height, fill: "url(#unknown)" }));
+  const upright = w.sea === "west" || w.sea === "east";
+  const sea = {
+    x: { west: -SEA, east: w.width }[w.sea] ?? 0, y: { north: -SEA, south: w.height }[w.sea] ?? 0,
+    width: upright ? SEA : w.width, height: upright ? w.height : SEA,
+  };
+  const [sx, sy] = [sea.x + sea.width / 2, sea.y + sea.height / 2];
+  g.append(svg("rect", { ...sea, fill: "var(--line)" }),
+    svg("text", { x: sx, y: sy + 6, "text-anchor": "middle", "font-size": 18, "font-style": "italic", fill: "var(--muted)", ...(upright ? { transform: `rotate(-90 ${sx} ${sy})` } : {}) }, "sea"));
+  w.regions.forEach((_, i) => {
+    const [x, y] = corner(cell(i));
+    g.append(svg("rect", { x, y, width: C, height: C, fill: w.peoples[0].home === i ? "var(--hl)" : "var(--bg)", stroke: "var(--line)", "stroke-width": 2 }));
+  });
+  for (const b of w.borders.filter((b) => b.hard)) {
+    const [p, q] = b.between.map((i) => corner(cell(i)));
+    const x = Math.max(p[0], q[0]), y = Math.max(p[1], q[1]);
+    const [x2, y2] = p[1] === q[1] ? [x, y + C] : [x + C, y];
+    g.append(svg("line", { x1: x, y1: y, x2, y2, stroke: "var(--muted)", "stroke-width": 6 }));
   }
+  const hops = new Set();
   for (const e of w.events) {
-    for (const m of e.event.migrations || []) {
-      for (let i = 1; i < m.path.length; i++) {
-        const [x1, y1] = at(m.path[i - 1]), [x2, y2] = at(m.path[i]);
-        const p = (t) => `${x1 + (x2 - x1) * t + (y2 - y1) * 0.12},${y1 + (y2 - y1) * t - (x2 - x1) * 0.12}`;
-        const last = i === m.path.length - 1;
-        g.append(svg("path", { d: `M${p(0.2)} L${p(0.8)}`, fill: "none", stroke: "var(--accent)", "stroke-width": 2, ...(last ? { "marker-end": "url(#arrow)" } : {}) }));
-      }
-    }
+    for (const m of e.event.migrations || []) m.path.slice(1).forEach((to, i) => hops.add(`${m.path[i]} ${to}`));
+  }
+  for (const hop of hops) {
+    const [[x1, y1], [x2, y2]] = hop.split(" ").map((i) => corner(cell(Number(i))).map((v) => v + C / 2));
+    const [dx, dy] = [Math.sign(x2 - x1), Math.sign(y2 - y1)];
+    // Over the middle of the border, moved to the arrow's left.
+    const aside = dx ? 80 : 34, reach = 20;
+    const mx = (x1 + x2) / 2 + dy * aside, my = (y1 + y2) / 2 - dx * aside;
+    g.append(svg("line", { x1: mx - dx * reach, y1: my - dy * reach, x2: mx + dx * reach, y2: my + dy * reach, stroke: "var(--accent)", "stroke-width": 3, "marker-end": "url(#arrow)" }));
   }
   const all = nodes(record.root);
   w.regions.forEach((r, i) => {
-    const [x, y] = at(i);
+    const [x, y] = corner(cell(i)).map((v) => v + C / 2);
     const lines = w.peoples.filter((p) => p.home === i).map((p) => all.find((n) => n.id === p.language))
       .map((n) => ({ text: displayName(n) + (status(n) === "extinct" ? " †" : ""), node: n }));
     if (r.name) lines.push({ text: r.name, italic: true });
@@ -347,7 +383,7 @@ function mapSvg() {
     lines.forEach((l, k) => g.append(svg("text", {
       x, y: y + 5 + 17 * (k - (lines.length - 1) / 2), "text-anchor": "middle", "font-size": 15,
       "font-style": l.italic ? "italic" : "normal", "font-weight": l.node && !(l.node.children || []).length ? "bold" : "normal",
-      fill: l.muted ? "var(--muted)" : "var(--fg)", stroke: "var(--bg)", "stroke-width": 5, "paint-order": "stroke",
+      fill: l.muted ? "var(--muted)" : "var(--fg)",
       ...(l.node ? { style: "cursor: pointer", onclick: () => select(l.node) } : {}),
     }, l.text)));
   });
@@ -365,6 +401,7 @@ function worldPart() {
   return el("div", {},
     el("h3", {}, "World"),
     mapSvg(),
+    el("p", { class: "muted" }, "The homeland is shaded and nothing is known of the hatched land. Thick lines are borders that are hard to cross; arrows show migrations."),
     table(["people", "home", "livelihood", "society"], w.peoples.map((p) => [name(p.language), region(p.home), label(p.livelihood), label(p.society)])),
     el("h3", {}, "Events"),
     table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])));
