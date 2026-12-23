@@ -9,4 +9,6 @@ It shows the family tree and, for each language, its phonology (inventory,
 phonotactics, prosody, allophony), grammar (syntax parameters, categories,
 exponents and every paradigm cell with its morphemes), sentences (glossed,
 with their structure), lexicon (filterable,
-with spellings and phonetic forms), orthography, and the raw record.
+with spellings and phonetic forms), script (signs, historical spellings and
+changes, drawn from the strokes in the record), orthography, and the raw
+record. It has no fonts: native text is drawn as SVG.

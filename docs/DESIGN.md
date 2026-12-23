@@ -45,7 +45,7 @@ The deliverable is a LaTeX monograph of roughly 40–120 pages (more for large f
    1. Cognate sets across the modern languages.
    2. Sound-correspondence tables.
    3. A Swadesh-list comparison.
-   4. One parallel text in every language (set in each language's own chapter: see "M5 as built").
+   4. One parallel text, in the proto-language and every attested one.
 7. **Back matter.** Bibliography, index of forms.
 
 **Artifacts and how they are typeset**
@@ -305,6 +305,8 @@ Three kinds of tests guard the project: golden seeds catch any unintended change
   - Replaying a node's change log from its parent reproduces the node exactly.
   - Every segment in the inventory occurs in some form, and every occurring segment is in the inventory.
   - Applying a sound law is deterministic, and applying it twice changes nothing more unless the law can feed itself.
+  - Every written word uses only its script's signs, signs stay distinct, and replaying a script's log gives its present signs.
+  - Every font holds the signs of the text set in it.
   - The record validates against its JSON Schema.
 - **Linguistic sanity checks.** Run over a batch of seeds and reported, not failed:
   - Inventory sizes compared with typological norms (WALS ranges).
@@ -352,6 +354,45 @@ flowchart LR
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
 
+### M6 as built
+
+Languages now come to be written, and every script has a font.
+
+**Writing runs last.** `engine/src/writing/` simulates it once the family and its sentences exist, on random streams of its own. The sound laws, words and grammar of existing seeds did not move. All branches are run together in order of date, so a script is borrowed as it was at the time.
+
+**Who writes.** Languages come to be written from 3500 BP on. Extinct ones always are, since they are known from their texts, and most living ones are. Ancestors may be: the pamphlet then speaks of a few short inscriptions and goes on citing the language as reconstructed. The proto-language never is. A people invents a script, inherits its parent's, or borrows one from another language of the family.
+
+**Kinds of script** (`data/writing.toml` has the weights, tuned by eye):
+
+- Alphabets, abjads, abugidas and syllabaries, the last with or without signs for whole words. An abjad needs enough consonants and few vowels, a syllabary few enough syllables, and word signs favour isolating languages.
+- Length, nasality, tone and the like are each written by letters of their own, by a mark, by doubling, or not at all.
+- An abjad may become an alphabet when it is borrowed, as the Greeks did with the Phoenician one.
+
+**Glyphs.** A sign is a list of pen strokes on a grid: a frame from the script's hand, with strokes attached. It is stored as an SVG path of centre lines, in whole font units. Word signs of one semantic field share an element. Two signs of a script must differ by a minimum distance on a coarse raster, and this holds after every change.
+
+**Change along a branch.** Signs are redrawn one at a time (a stroke dropped, joined, bent, moved, lengthened or shortened, or the sign turned round), and now and then the whole hand changes: the pen, the slant, corners or curves, a line along the top. A script is fitted to its language when it is borrowed and when spelling is reformed: idle letters go to new sounds, new letters are made from similar ones, and unused ones are dropped. Every change is in the record with its date. A test replays the log and gets the present signs.
+
+**Spelling is historical.** A word is spelled as it was said when the language was first written or its spelling last reformed. Silent letters, homophones spelled apart and letters with several values all follow from the sound laws since. In sentences the stem keeps its dictionary spelling and endings are spelled by sound.
+
+**Fonts** (`publisher/src/font/`):
+
+- One per written language, not per script, since each language draws the signs its own way. The outlines are TrueType (`.ttf`), which is as much OpenType as `.otf` is.
+- The pen is an ellipse swept along the strokes: round, broad and slanted, or a brush. Every stretch and joint is a contour of its own, and the contours overlap. Only arithmetic and square roots are used, and the dates in the file are fixed, so a font is the same to the byte everywhere.
+- Features are written as a feature file and compiled with `fea-rs`: `mark` and `mkmk` place marks, `calt` gives the shapes at the end of a word, and `hist` the shapes signs had when they came into the language.
+- Code points are in the Private Use Area from U+E000, in one block per language's script, and in plane 15 when that is full.
+- `golden/fonts/` snapshots each font's size and hash.
+
+**The pamphlet.** The chapter of a written language ends with its writing system: the kind and origin of the script, charts of its letters, syllables, marks and word signs, its historical spellings, and its changes with signs then and now. Glossed examples of attested languages begin with a line in their script, and their lexicons have a column for it. The appendix draws the descent of each script that has more than one user, with the same five signs in every language.
+
+**The record** is at schema version 7: `Language.writing`, and `written` on the words of sentences. The viewer draws native text from the strokes, without fonts.
+
+**Not yet done:**
+
+- Ligatures, kerning and digraphs. All scripts run from left to right.
+- Scripts from outside the family, which wait for the contact of M7.
+- Abjads are not tied to templatic morphology, which is not generated.
+- A figure of single signs changing step by step. The record has every step, but the pamphlet compares only first and last shapes.
+
 ### M5 as built
 
 After M4 a language had word order, but nothing to say with it. M5 gives every language of the family sentences: up to 22 examples in its syntax section, and a short text.
@@ -370,7 +411,7 @@ After M4 a language had word order, but nothing to say with it. M5 gives every l
 
 **Randomness.** Sentences are composed after the whole family exists, on streams of their own, so no sound, word or change of an existing seed moved.
 
-**The pamphlet.** The syntax section states each fact and follows it with an example, set with `expex`. Trees are set with `forest`: one for the first language whose verb leaves its phrase and one for the first other language whose question word moves, or, if there is neither, one for the proto-language's relative clause. A pamphlet thus has one or two. The parallel text, glossed, closes the chapter of the proto-language and of every attested language, rather than standing in the appendix. Seed 42 grew from 192 pages to about 220.
+**The pamphlet.** The syntax section states each fact and follows it with an example, set with `expex`. Trees are set with `forest`: one for the first language whose verb leaves its phrase and one for the first other language whose question word moves, or, if there is neither, one for the proto-language's relative clause. A pamphlet thus has one or two. The parallel text, glossed, stands in the comparative appendix, told by the proto-language and every attested language in turn. Seed 42 grew from 192 pages to about 220.
 
 **The record** is at schema version 6. Each language holds its `sentences`, with trees and glosses, and a family record is now 2–4 MB. The viewer has a *Sentences* tab that shows them with their structure.
 
@@ -471,7 +512,7 @@ The engine now grows a whole family tree, replaces words as well as sounds, and 
 - **The pamphlet follows the tree.** A new *Introduction* chapter tells the family's history in prose (each split and its date) and shows the family tree as a circle: the proto-language at the centre, time running outwards to the present on the outer circle, dashed rings at each millennium, and each language that split drawn as an arc at its date joining the radial lines to its daughters. Extinct languages end inside the circle at the date of their texts, marked †. The figure is TikZ in integer polar coordinates (tenths of a degree, tenths of a millimetre), so TikZ does the trigonometry and no floating-point result in the publisher depends on the platform. A table lists every language with its status, date and parent. *Historical phonology* has one section per branch, in tree order, and every language below the proto-language gets a chapter, parents before daughters.
 - **Ancestors are proto-languages.** An ancestor of a branch is printed as "Proto-" and its own name, like the root, and is described in the hedged terms of reconstruction. Only living languages get a measured vowel chart and formant table: nobody recorded an extinct language either.
 - **Vocabulary.** Each language's *Origins* section gains a *Vocabulary* subsection: how many words were replaced, by new words or by extension, how many of the parent's words went out of use, how much of the Swadesh list it keeps, and a table of the core-vocabulary replacements with their dates. The lexicon marks new words as *new*, and gives the parent's meaning where a word's meaning has shifted.
-- **Comparative appendix.** The appendix sets the attested languages side by side: a table of shared core vocabulary (percentages between each pair, and each language's retention from the proto-language), the reflexes of every proto-language phoneme in each language (commonest first; rare ones in parentheses), the cognate sets going back to the proto-language, and the words that entered an ancestor of a branch and survive in several of its daughters (the shared innovations that are the evidence for a branch), in one table per branch with columns for that branch's languages only. The reflex table and the proto-language's cognate sets are set in landscape, and a branch's table too when it has more than three languages. In table cells a transcription may break after a syllable boundary, so long forms wrap instead of running into the next column. The parallel text came with M5, in the languages' own chapters.
+- **Comparative appendix.** The appendix sets the attested languages side by side: a table of shared core vocabulary (percentages between each pair, and each language's retention from the proto-language), the reflexes of every proto-language phoneme in each language (commonest first; rare ones in parentheses), the cognate sets going back to the proto-language, and the words that entered an ancestor of a branch and survive in several of its daughters (the shared innovations that are the evidence for a branch), in one table per branch with columns for that branch's languages only. The reflex table and the proto-language's cognate sets are set in landscape, and a branch's table too when it has more than three languages. In table cells a transcription may break after a syllable boundary, so long forms wrap instead of running into the next column. The parallel text came with M5.
 - **Long tables use `longtable`.** tabularray measures every row of a long table several times, and a family pamphlet has hundreds of long tables (the lexicons alone are about 30 per language), which took a build past half an hour. Lexicons, chronologies, derivations and the appendix now use `longtable` with `booktabs` rules; small floating tables stay in tabularray.
 - **Viewer.** A *Family* page draws the same circular tree in SVG, whose languages open their pages, with the comparative tables below it. Each language has a *History* tab with its sound laws (each with every word it changed) and its replaced words. The tree navigation shows each language's date and marks extinct ones.
 

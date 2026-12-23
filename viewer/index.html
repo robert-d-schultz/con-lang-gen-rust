@@ -61,6 +61,9 @@
   svg.tree .node { cursor: pointer; }
   svg.tree .node:hover text { fill: var(--accent); }
   td.num { text-align: right; }
+  svg.native { display: inline-block; overflow: visible; vertical-align: middle; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .signs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 1rem; }
+  .signs > div { border: 1px solid var(--line); background: var(--panel); padding: 0.3rem 0.5rem; text-align: center; min-width: 3.2rem; }
 </style>
 </head>
 <body>
@@ -85,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 6;
+const SUPPORTED_SCHEMA = 7;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -121,6 +124,61 @@ function facts(pairs) {
 function chips(items) {
   return items.length ? el("div", { class: "chips" }, items.map((x) => el("span", {}, x))) : el("span", { class: "muted" }, "none");
 }
+
+// Native text, drawn from the strokes in the record: the paths are in font
+// units, 1000 to the em, with y upwards. The fonts of the pamphlet do the
+// same job with more care for the pen.
+const SVG = "http://www.w3.org/2000/svg";
+function extent(path) {
+  const n = (path.match(/-?\d+/g) || [0, 0]).map(Number);
+  const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+  return { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
+}
+function drawGlyphs(placed, hand, width, size) {
+  const svg = document.createElementNS(SVG, "svg");
+  const [top, bottom] = [1050, -350];
+  svg.setAttribute("class", "native");
+  svg.setAttribute("viewBox", `0 ${-top} ${Math.max(width, 1)} ${top - bottom}`);
+  svg.setAttribute("height", `${size}em`);
+  svg.setAttribute("width", `${size * Math.max(width, 1) / (top - bottom)}em`);
+  for (const { path, x, y } of placed) {
+    const p = document.createElementNS(SVG, "path");
+    // A stroke with nothing after its M is a dot, which needs some length.
+    p.setAttribute("d", path.replace(/M(-?\d+ -?\d+)(?=M|$)/g, "M$1h1"));
+    p.setAttribute("transform", `translate(${x},${-y}) scale(1,-1) skewX(${Math.atan(hand.slant / 1000) * 180 / Math.PI})`);
+    p.setAttribute("stroke-width", hand.thickness);
+    svg.append(p);
+  }
+  return svg;
+}
+function native(text, writing, size = 1.6) {
+  const { signs, hand } = writing.script;
+  const list = [...text].map((c) => signs.find((s) => s.char === c)).filter(Boolean);
+  const last = list.findLastIndex((s) => !s.mark);
+  const placed = [];
+  let x = 0, base = null;
+  list.forEach((s, i) => {
+    if (s.mark && base) {
+      const box = extent(s.glyph), gap = 45 + hand.thickness;
+      const y = s.mark === "above" ? base.top + gap : base.bottom - gap;
+      placed.push({ path: s.glyph, x: base.middle, y });
+      if (s.mark === "above") base.top = y + box.top; else base.bottom = y + box.bottom;
+      return;
+    }
+    const path = i === last && s.final_form ? s.final_form : s.glyph;
+    const box = extent(path), side = 55 + hand.thickness / 2;
+    placed.push({ path, x: x + side - box.left, y: 0 });
+    const width = box.right - box.left + 2 * side;
+    base = { top: box.top, bottom: box.bottom, middle: x + width / 2 };
+    x += width;
+  });
+  if (hand.headline) placed.push({ path: `M0 700L${x} 700`, x: 0, y: 0 });
+  return drawGlyphs(placed, hand, x, size);
+}
+const glyph = (path, hand, size = 2) => {
+  const box = extent(path);
+  return drawGlyphs([{ path, x: 60 - box.left, y: box.bottom < -250 || box.top < 300 ? 300 : 0 }], hand, box.right - box.left + 120, size);
+};
 
 function nodes(node, out = []) {
   out.push(node);
@@ -287,6 +345,7 @@ const TABS = [
   ["grammar", "Grammar"],
   ["sentences", "Sentences"],
   ["lexicon", "Lexicon"],
+  ["script", "Script"],
   ["orthography", "Orthography"],
   ["json", "Record"],
 ];
@@ -303,7 +362,7 @@ function renderLanguage() {
     el("p", { class: "muted" }, `${status(current) === "proto" ? "proto-language" : status(current)}, ${dateText(current)}`),
     el("div", { class: "tabs", role: "tablist" }, TABS.map(([id, name]) =>
       el("button", { role: "tab", "aria-selected": String(tab === id), onclick: () => { tab = id; renderLanguage(); } }, name))));
-  const body = { phonology, history, grammar, sentences, lexicon, orthography, json: rawJson }[tab](L);
+  const body = { phonology, history, grammar, sentences, lexicon, script, orthography, json: rawJson }[tab](L);
   sec.append(body);
 }
 
@@ -472,11 +531,12 @@ function brackets(tree, words) {
   return `t₍${tree.trace.id}₎`;
 }
 
-function sentence(s) {
+function sentence(s, writing) {
   const morphs = (w, f) => w.morphs.flatMap((m, i) => (i ? ["-", f(m)] : [f(m)]));
   return el("div", { class: "sentence" },
     el("div", { class: "muted" }, label(s.id)),
     el("div", { class: "gloss" }, s.words.map((w) => el("span", { title: `/${w.word}/` },
+      writing ? el("span", {}, w.written ? native(w.written, writing) : "\u00a0") : null,
       el("em", {}, w.spelling),
       el("span", {}, morphs(w, (m) => ipa(m.form))),
       el("span", {}, morphs(w, (m) => (m.grammatical ? gram(m.gloss) : m.gloss)))))),
@@ -485,9 +545,10 @@ function sentence(s) {
 }
 
 function sentences(L) {
+  const one = (s) => sentence(s, L.writing);
   return el("div", {},
-    el("h3", {}, "Examples"), L.sentences.examples.map(sentence),
-    el("h3", {}, record.text_title), L.sentences.text.map(sentence));
+    el("h3", {}, "Examples"), L.sentences.examples.map(one),
+    el("h3", {}, record.text_title), L.sentences.text.map(one));
 }
 
 function lexicon(L) {
@@ -507,10 +568,11 @@ function lexicon(L) {
       return [l.form, r.spelling || "", r.surface || "", ...infos.map((i) => i.gloss)].some((s) => s.toLowerCase().includes(q));
     });
     holder.replaceChildren(el("p", { class: "muted" }, `${rows.length} of ${L.lexicon.lexemes.length} lexemes`),
-      table(["gloss", "field", "pos", "spelling", "phonemic", "phonetic", "origin"], rows.map((l) => {
+      table(["gloss", "field", "pos", ...(L.writing ? ["written"] : []), "spelling", "phonemic", "phonetic", "origin"], rows.map((l) => {
         const infos = l.concepts.map((c) => record.concepts[c] || { gloss: c });
         const r = L.renderings[l.id] || {};
         return [infos.map((i) => i.gloss).join("; "), [...new Set(infos.map((i) => i.field))].join(", "), l.pos,
+          ...(L.writing ? [(L.writing.words[l.id] ? native(L.writing.words[l.id].text, L.writing) : "")] : []),
           el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind)];
       })));
   };
@@ -522,6 +584,64 @@ function lexicon(L) {
     el("p", {}, search, " ", field, " ", el("label", {}, swadesh, " Swadesh list only"),
       el("span", { class: "muted" }, ` · colour terms at Berlin–Kay stage ${L.lexicon.colour_stage}`)),
     holder);
+}
+
+function roleText(r) {
+  switch (r.kind) {
+    case "letter": return `/${r.sound}/`;
+    case "syllable": return `/${r.consonant || ""}${r.vowel}/`;
+    case "vowel_mark": return `vowel /${r.vowel}/`;
+    case "mute": return "no vowel";
+    case "feature_mark": return r.feature;
+    case "tone_mark": return `tone ${r.tone}`;
+    case "word": return (record.concepts[r.concept] || { gloss: r.concept }).gloss;
+    default: return label(r.kind);
+  }
+}
+
+function changeText(c) {
+  switch (c.kind) {
+    case "hand": return `the hand: ${label(typeof c.how === "string" ? c.how : c.how.kind)}`;
+    case "redrawn": return `a sign redrawn: ${label(c.how)}`;
+    case "new_letter": return `new letter for /${c.sound}/${c.model ? `, from that of /${c.model}/` : ""}`;
+    case "reassigned": return `the letter of /${c.from}/ given to /${c.to}/`;
+    case "dropped": return `the letter of /${c.sound}/ dropped`;
+    default: return "spelling reformed";
+  }
+}
+
+function script(L) {
+  const w = L.writing;
+  if (!w) return el("p", { class: "muted" }, "This language is not written.");
+  const s = w.script, o = w.origin;
+  const name = (id) => { const n = nodes(record.root).find((x) => x.id === id); return n ? displayName(n) : id; };
+  const made = { invented: `made ${o.date_bp} BP`, inherited: `inherited from ${name(o.from)}`, borrowed: `borrowed from ${name(o.from)}, ${o.date_bp} BP` };
+  const letters = Object.entries(w.spelling.values);
+  const old = L.lexicon.lexemes.filter((l) => w.words[l.id] && w.words[l.id].once);
+  return el("div", {},
+    facts([
+      ["kind", s.logograms ? `${s.kind} with word signs` : s.kind],
+      ["origin", made[o.kind]],
+      ["first made for", name(w.maker)],
+      ["hand", `${label(s.hand.name)}, ${s.hand.nib} nib${s.hand.headline ? ", headline" : ""}`],
+      ["inherent vowel", s.inherent ? ipa(`/${s.inherent}/`) : null],
+      ["conventions", Object.entries(s.conventions).map(([f, c]) => `${f}: ${c}`).join(", ") || "none needed"],
+      ["spelling follows", w.spelling.follows_bp ? `the speech of ${w.spelling.follows_bp} BP` : "present speech"],
+    ]),
+    el("h3", {}, `Signs (${s.signs.length})`),
+    el("div", { class: "signs" }, s.signs.map((x) => el("div", { title: `U+${x.char.codePointAt(0).toString(16).toUpperCase()}` },
+      glyph(x.glyph, s.hand), x.final_form ? glyph(x.final_form, s.hand) : null,
+      el("div", {}, el("em", {}, x.transliteration)), el("div", { class: "muted" }, roleText(x.role))))),
+    el("h3", {}, "What the letters write today"),
+    table(["letter of", "phonemes", "silent"], letters.map(([k, v]) => [ipa(`/${k}/`), ipa(v.sounds.map((x) => `/${x}/`).join(", ")), v.silent ? "often" : ""])),
+    el("h3", {}, `Words spelled as they were once said (${old.length} of ${Object.keys(w.words).length})`),
+    table(["gloss", "written", "transliteration", "then", "now"], old.map((l) => [
+      l.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; "),
+      native(w.words[l.id].text, w), el("em", {}, w.words[l.id].transliteration), ipa(`*${w.words[l.id].once}`), ipa(`/${l.form}/`)])),
+    el("h3", {}, "Changes in the script"),
+    (w.changes || []).length ? table(["date (BP)", "change", "before", "after"], w.changes.map(({ date_bp, change: c }) => [
+      String(date_bp), changeText(c), c.before ? glyph(c.before, s.hand) : "", c.after ? glyph(c.after, s.hand) : ""]))
+      : el("p", { class: "muted" }, "none"));
 }
 
 function orthography(L) {
