@@ -6,7 +6,7 @@ expression: json
   "schema_version": 5,
   "engine_version": "0.1.0",
   "seed": 1000,
-  "data_fingerprint": "516fa5bb6412220d",
+  "data_fingerprint": "bdd825b7e767215b",
   "family_name": "Tiphati",
   "root": {
     "id": "proto",
@@ -7895,7 +7895,11 @@ expression: json
                   "value": false
                 },
                 "verb_fronting": {
-                  "value": false
+                  "value": false,
+                  "rival": {
+                    "niche": "pronoun_object",
+                    "share": 20
+                  }
                 },
                 "subject_final": {
                   "value": false
@@ -7907,7 +7911,10 @@ expression: json
                   "value": false
                 },
                 "genitive_first": {
-                  "value": false
+                  "value": true,
+                  "exceptions": [
+                    "pronoun_possessor"
+                  ]
                 },
                 "adjective_first": {
                   "value": true
@@ -9044,6 +9051,50 @@ expression: json
                 88,
                 248
               ]
+            }
+          ],
+          "grammar_changes": [
+            {
+              "epoch": 1,
+              "date_bp": 3900,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "genitive_first",
+                "niche": "emphasis",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 2,
+              "date_bp": 3400,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "verb_fronting",
+                "niche": "pronoun_object",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 2,
+              "date_bp": 3400,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_spread",
+                "lever": "genitive_first",
+                "share": 60
+              }
+            },
+            {
+              "epoch": 3,
+              "date_bp": 2900,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_won",
+                "lever": "genitive_first",
+                "relic": "pronoun_possessor"
+              }
             }
           ],
           "lexical_changes": [
@@ -13705,10 +13756,16 @@ expression: json
                       "value": false
                     },
                     "genitive_first": {
-                      "value": false
+                      "value": false,
+                      "exceptions": [
+                        "pronoun_possessor"
+                      ]
                     },
                     "adjective_first": {
-                      "value": true
+                      "value": true,
+                      "exceptions": [
+                        "emphasis"
+                      ]
                     },
                     "relative_first": {
                       "value": false
@@ -13717,7 +13774,11 @@ expression: json
                       "value": true
                     },
                     "negation_before_verb": {
-                      "value": true
+                      "value": true,
+                      "rival": {
+                        "niche": "emphasis",
+                        "share": 60
+                      }
                     },
                     "pro_drop": {
                       "value": false
@@ -14787,6 +14848,89 @@ expression: json
                         "after": 4
                       }
                     ]
+                  }
+                }
+              ],
+              "grammar_changes": [
+                {
+                  "epoch": 1,
+                  "date_bp": 2600,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_faded",
+                    "lever": "verb_fronting"
+                  }
+                },
+                {
+                  "epoch": 1,
+                  "date_bp": 2600,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "genitive_first",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 2100,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "genitive_first",
+                    "share": 60
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 2100,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "adjective_first",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 2100,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "negation_before_verb",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 1600,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_won",
+                    "lever": "genitive_first",
+                    "relic": "pronoun_possessor"
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 1600,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_settled",
+                    "lever": "adjective_first"
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 1600,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "negation_before_verb",
+                    "share": 60
                   }
                 }
               ],
@@ -19334,10 +19478,16 @@ expression: json
                           "value": false
                         },
                         "genitive_first": {
-                          "value": false
+                          "value": false,
+                          "exceptions": [
+                            "pronoun_possessor"
+                          ]
                         },
                         "adjective_first": {
-                          "value": true
+                          "value": true,
+                          "exceptions": [
+                            "emphasis"
+                          ]
                         },
                         "relative_first": {
                           "value": false
@@ -19346,7 +19496,7 @@ expression: json
                           "value": true
                         },
                         "negation_before_verb": {
-                          "value": true
+                          "value": false
                         },
                         "pro_drop": {
                           "value": false
@@ -19360,16 +19510,6 @@ expression: json
                       "suffixing": true,
                       "categories": [
                         {
-                          "category": "number",
-                          "host": "noun",
-                          "values": [
-                            "SG",
-                            "PL"
-                          ],
-                          "expression": "affix",
-                          "rank": 1
-                        },
-                        {
                           "category": "definiteness",
                           "host": "noun",
                           "values": [
@@ -19381,28 +19521,6 @@ expression: json
                         }
                       ],
                       "exponents": [
-                        {
-                          "categories": [
-                            "number"
-                          ],
-                          "grams": [
-                            "SG"
-                          ],
-                          "form": "",
-                          "placement": "suffix",
-                          "rank": 1
-                        },
-                        {
-                          "categories": [
-                            "number"
-                          ],
-                          "grams": [
-                            "PL"
-                          ],
-                          "form": "su",
-                          "placement": "suffix",
-                          "rank": 1
-                        },
                         {
                           "categories": [
                             "definiteness"
@@ -19434,7 +19552,6 @@ expression: json
                         "cells": [
                           {
                             "grams": [
-                              "SG",
                               "INDF"
                             ],
                             "words": [
@@ -19449,7 +19566,6 @@ expression: json
                           },
                           {
                             "grams": [
-                              "SG",
                               "DEF"
                             ],
                             "words": [
@@ -19465,48 +19581,6 @@ expression: json
                                 "gloss": "DEF"
                               }
                             ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "INDF"
-                            ],
-                            "words": [
-                              "t͡si.ˈpa.t͡si.su"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "t͡sipat͡si",
-                                "gloss": "person"
-                              },
-                              {
-                                "form": "su",
-                                "gloss": "PL"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "DEF"
-                            ],
-                            "words": [
-                              "t͡si.pa.ˈt͡si.su.a"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "t͡sipat͡si",
-                                "gloss": "person"
-                              },
-                              {
-                                "form": "su",
-                                "gloss": "PL"
-                              },
-                              {
-                                "form": "a",
-                                "gloss": "DEF"
-                              }
-                            ]
                           }
                         ]
                       },
@@ -19516,7 +19590,6 @@ expression: json
                         "cells": [
                           {
                             "grams": [
-                              "SG",
                               "INDF"
                             ],
                             "words": [
@@ -19531,7 +19604,6 @@ expression: json
                           },
                           {
                             "grams": [
-                              "SG",
                               "DEF"
                             ],
                             "words": [
@@ -19541,48 +19613,6 @@ expression: json
                               {
                                 "form": "pu",
                                 "gloss": "water"
-                              },
-                              {
-                                "form": "a",
-                                "gloss": "DEF"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "INDF"
-                            ],
-                            "words": [
-                              "ˈpu.su"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "pu",
-                                "gloss": "water"
-                              },
-                              {
-                                "form": "su",
-                                "gloss": "PL"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "DEF"
-                            ],
-                            "words": [
-                              "ˈpu.su.a"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "pu",
-                                "gloss": "water"
-                              },
-                              {
-                                "form": "su",
-                                "gloss": "PL"
                               },
                               {
                                 "form": "a",
@@ -20357,6 +20387,26 @@ expression: json
                         "outcome": {
                           "status": "allophonic"
                         }
+                      }
+                    }
+                  ],
+                  "grammar_changes": [
+                    {
+                      "epoch": 1,
+                      "date_bp": 1200,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_won",
+                        "lever": "negation_before_verb"
+                      }
+                    },
+                    {
+                      "epoch": 2,
+                      "date_bp": 700,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "category_lost",
+                        "category": "number"
                       }
                     }
                   ],
@@ -24914,7 +24964,10 @@ expression: json
                           "value": false
                         },
                         "genitive_first": {
-                          "value": false
+                          "value": false,
+                          "exceptions": [
+                            "pronoun_possessor"
+                          ]
                         },
                         "adjective_first": {
                           "value": true
@@ -24926,7 +24979,14 @@ expression: json
                           "value": true
                         },
                         "negation_before_verb": {
-                          "value": true
+                          "value": false,
+                          "exceptions": [
+                            "prohibition"
+                          ],
+                          "rival": {
+                            "niche": "emphasis",
+                            "share": 20
+                          }
                         },
                         "pro_drop": {
                           "value": false
@@ -24958,6 +25018,16 @@ expression: json
                           ],
                           "expression": "affix",
                           "rank": 3
+                        },
+                        {
+                          "category": "tense",
+                          "host": "verb",
+                          "values": [
+                            "NFUT",
+                            "FUT"
+                          ],
+                          "expression": "particle",
+                          "rank": 1
                         }
                       ],
                       "exponents": [
@@ -25004,6 +25074,32 @@ expression: json
                           "form": "a",
                           "placement": "suffix",
                           "rank": 3
+                        },
+                        {
+                          "categories": [
+                            "tense"
+                          ],
+                          "grams": [
+                            "NFUT"
+                          ],
+                          "form": "",
+                          "placement": "particle_before",
+                          "rank": 1
+                        },
+                        {
+                          "categories": [
+                            "tense"
+                          ],
+                          "grams": [
+                            "FUT"
+                          ],
+                          "form": "fiʔ",
+                          "placement": "particle_before",
+                          "rank": 1,
+                          "source": {
+                            "lexeme": 234,
+                            "concept": "take"
+                          }
                         }
                       ]
                     },
@@ -25167,6 +25263,84 @@ expression: json
                               {
                                 "form": "a",
                                 "gloss": "DEF"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "lexeme": 98,
+                        "host": "verb",
+                        "cells": [
+                          {
+                            "grams": [
+                              "NFUT"
+                            ],
+                            "words": [
+                              "kuβ.ˈsjik.ʃat͡ʃ"
+                            ],
+                            "morphemes": [
+                              {
+                                "form": "kuβsjikʃat͡ʃ",
+                                "gloss": "see"
+                              }
+                            ]
+                          },
+                          {
+                            "grams": [
+                              "FUT"
+                            ],
+                            "words": [
+                              "fiʔ",
+                              "kuβ.ˈsjik.ʃat͡ʃ"
+                            ],
+                            "morphemes": [
+                              {
+                                "form": "kuβsjikʃat͡ʃ",
+                                "gloss": "see"
+                              },
+                              {
+                                "form": "fiʔ",
+                                "gloss": "FUT"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "lexeme": 90,
+                        "host": "verb",
+                        "cells": [
+                          {
+                            "grams": [
+                              "NFUT"
+                            ],
+                            "words": [
+                              "ˈtaʃ"
+                            ],
+                            "morphemes": [
+                              {
+                                "form": "taʃ",
+                                "gloss": "eat"
+                              }
+                            ]
+                          },
+                          {
+                            "grams": [
+                              "FUT"
+                            ],
+                            "words": [
+                              "fiʔ",
+                              "ˈtaʃ"
+                            ],
+                            "morphemes": [
+                              {
+                                "form": "taʃ",
+                                "gloss": "eat"
+                              },
+                              {
+                                "form": "fiʔ",
+                                "gloss": "FUT"
                               }
                             ]
                           }
@@ -25916,6 +26090,73 @@ expression: json
                           "status": "phonemic",
                           "after": 1
                         }
+                      }
+                    }
+                  ],
+                  "grammar_changes": [
+                    {
+                      "epoch": 1,
+                      "date_bp": 1200,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "grammaticalized",
+                        "category": "tense",
+                        "host": "verb",
+                        "innovations": [
+                          {
+                            "gram": "NFUT"
+                          },
+                          {
+                            "gram": "FUT",
+                            "source": {
+                              "lexeme": 234,
+                              "concept": "take"
+                            },
+                            "word": "ˈfiʔ"
+                          }
+                        ],
+                        "placement": "particle_before",
+                        "paradigms": [
+                          {
+                            "lexeme": 98,
+                            "gloss": "see"
+                          },
+                          {
+                            "lexeme": 90,
+                            "gloss": "eat"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "epoch": 1,
+                      "date_bp": 1200,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "relic_lost",
+                        "lever": "adjective_first",
+                        "niche": "emphasis"
+                      }
+                    },
+                    {
+                      "epoch": 1,
+                      "date_bp": 1200,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_won",
+                        "lever": "negation_before_verb",
+                        "relic": "prohibition"
+                      }
+                    },
+                    {
+                      "epoch": 2,
+                      "date_bp": 700,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_arose",
+                        "lever": "negation_before_verb",
+                        "niche": "emphasis",
+                        "share": 20
                       }
                     }
                   ],
@@ -30384,13 +30625,16 @@ expression: json
               },
               "grammar": {
                 "syntax": {
-                  "order": "svo",
+                  "order": "vso",
                   "levers": {
                     "verb_final": {
                       "value": false
                     },
                     "verb_fronting": {
-                      "value": false
+                      "value": true,
+                      "exceptions": [
+                        "subordinate"
+                      ]
                     },
                     "subject_final": {
                       "value": false
@@ -30402,10 +30646,16 @@ expression: json
                       "value": false
                     },
                     "genitive_first": {
-                      "value": false
+                      "value": true,
+                      "exceptions": [
+                        "pronoun_possessor"
+                      ]
                     },
                     "adjective_first": {
-                      "value": true
+                      "value": true,
+                      "exceptions": [
+                        "emphasis"
+                      ]
                     },
                     "relative_first": {
                       "value": false
@@ -30414,7 +30664,11 @@ expression: json
                       "value": true
                     },
                     "negation_before_verb": {
-                      "value": true
+                      "value": true,
+                      "rival": {
+                        "niche": "emphasis",
+                        "share": 20
+                      }
                     },
                     "pro_drop": {
                       "value": false
@@ -30428,16 +30682,6 @@ expression: json
                   "suffixing": true,
                   "categories": [
                     {
-                      "category": "number",
-                      "host": "noun",
-                      "values": [
-                        "SG",
-                        "PL"
-                      ],
-                      "expression": "affix",
-                      "rank": 1
-                    },
-                    {
                       "category": "definiteness",
                       "host": "noun",
                       "values": [
@@ -30449,28 +30693,6 @@ expression: json
                     }
                   ],
                   "exponents": [
-                    {
-                      "categories": [
-                        "number"
-                      ],
-                      "grams": [
-                        "SG"
-                      ],
-                      "form": "",
-                      "placement": "suffix",
-                      "rank": 1
-                    },
-                    {
-                      "categories": [
-                        "number"
-                      ],
-                      "grams": [
-                        "PL"
-                      ],
-                      "form": "z",
-                      "placement": "suffix",
-                      "rank": 1
-                    },
                     {
                       "categories": [
                         "definiteness"
@@ -30502,7 +30724,6 @@ expression: json
                     "cells": [
                       {
                         "grams": [
-                          "SG",
                           "INDF"
                         ],
                         "words": [
@@ -30517,7 +30738,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "SG",
                           "DEF"
                         ],
                         "words": [
@@ -30533,48 +30753,6 @@ expression: json
                             "gloss": "DEF"
                           }
                         ]
-                      },
-                      {
-                        "grams": [
-                          "PL",
-                          "INDF"
-                        ],
-                        "words": [
-                          "t͡si.ˈpaː.t͡siz"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "t͡sipaːt͡si",
-                            "gloss": "person"
-                          },
-                          {
-                            "form": "z",
-                            "gloss": "PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "PL",
-                          "DEF"
-                        ],
-                        "words": [
-                          "t͡si.pa.ˈt͡siːz"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "t͡sipat͡siː",
-                            "gloss": "person"
-                          },
-                          {
-                            "form": "z",
-                            "gloss": "PL"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "DEF"
-                          }
-                        ]
                       }
                     ]
                   },
@@ -30584,7 +30762,6 @@ expression: json
                     "cells": [
                       {
                         "grams": [
-                          "SG",
                           "INDF"
                         ],
                         "words": [
@@ -30599,7 +30776,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "SG",
                           "DEF"
                         ],
                         "words": [
@@ -30612,48 +30788,6 @@ expression: json
                           },
                           {
                             "form": "a",
-                            "gloss": "DEF"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "PL",
-                          "INDF"
-                        ],
-                        "words": [
-                          "ˈpuːz"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "puː",
-                            "gloss": "water"
-                          },
-                          {
-                            "form": "z",
-                            "gloss": "PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "PL",
-                          "DEF"
-                        ],
-                        "words": [
-                          "ˈpuːz"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "puː",
-                            "gloss": "water"
-                          },
-                          {
-                            "form": "z",
-                            "gloss": "PL"
-                          },
-                          {
-                            "form": "",
                             "gloss": "DEF"
                           }
                         ]
@@ -31832,6 +31966,92 @@ expression: json
                 }
               ],
               "restressed_by": "lexical",
+              "grammar_changes": [
+                {
+                  "epoch": 1,
+                  "date_bp": 2600,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "verb_fronting",
+                    "share": 60
+                  }
+                },
+                {
+                  "epoch": 1,
+                  "date_bp": 2600,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "genitive_first",
+                    "niche": "pronoun_possessor",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 2100,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "category_lost",
+                    "category": "number"
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 2100,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_won",
+                    "lever": "verb_fronting",
+                    "relic": "subordinate",
+                    "orders": [
+                      "svo",
+                      "vso"
+                    ]
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 2100,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_faded",
+                    "lever": "genitive_first"
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 2100,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "adjective_first",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 1600,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_settled",
+                    "lever": "adjective_first"
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 1600,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "negation_before_verb",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
+                }
+              ],
               "lexical_changes": [
                 {
                   "concept": "many",
@@ -36421,13 +36641,16 @@ expression: json
                   },
                   "grammar": {
                     "syntax": {
-                      "order": "svo",
+                      "order": "vso",
                       "levers": {
                         "verb_final": {
                           "value": false
                         },
                         "verb_fronting": {
-                          "value": false
+                          "value": true,
+                          "exceptions": [
+                            "subordinate"
+                          ]
                         },
                         "subject_final": {
                           "value": false
@@ -36439,19 +36662,33 @@ expression: json
                           "value": false
                         },
                         "genitive_first": {
-                          "value": false
+                          "value": true,
+                          "exceptions": [
+                            "pronoun_possessor"
+                          ],
+                          "rival": {
+                            "niche": "emphasis",
+                            "share": 60
+                          }
                         },
                         "adjective_first": {
-                          "value": true
+                          "value": true,
+                          "exceptions": [
+                            "emphasis"
+                          ]
                         },
                         "relative_first": {
                           "value": false
                         },
                         "wh_initial": {
-                          "value": true
+                          "value": true,
+                          "rival": {
+                            "niche": "emphasis",
+                            "share": 60
+                          }
                         },
                         "negation_before_verb": {
-                          "value": true
+                          "value": false
                         },
                         "pro_drop": {
                           "value": false
@@ -36465,16 +36702,6 @@ expression: json
                       "suffixing": true,
                       "categories": [
                         {
-                          "category": "number",
-                          "host": "noun",
-                          "values": [
-                            "SG",
-                            "PL"
-                          ],
-                          "expression": "affix",
-                          "rank": 1
-                        },
-                        {
                           "category": "definiteness",
                           "host": "noun",
                           "values": [
@@ -36486,28 +36713,6 @@ expression: json
                         }
                       ],
                       "exponents": [
-                        {
-                          "categories": [
-                            "number"
-                          ],
-                          "grams": [
-                            "SG"
-                          ],
-                          "form": "",
-                          "placement": "suffix",
-                          "rank": 1
-                        },
-                        {
-                          "categories": [
-                            "number"
-                          ],
-                          "grams": [
-                            "PL"
-                          ],
-                          "form": "z",
-                          "placement": "suffix",
-                          "rank": 1
-                        },
                         {
                           "categories": [
                             "definiteness"
@@ -36539,7 +36744,6 @@ expression: json
                         "cells": [
                           {
                             "grams": [
-                              "SG",
                               "INDF"
                             ],
                             "words": [
@@ -36554,7 +36758,6 @@ expression: json
                           },
                           {
                             "grams": [
-                              "SG",
                               "DEF"
                             ],
                             "words": [
@@ -36562,53 +36765,11 @@ expression: json
                             ],
                             "morphemes": [
                               {
-                                "form": "t͡siːpa",
+                                "form": "t͡sipaː",
                                 "gloss": "person"
                               },
                               {
-                                "form": "t͡siːpa",
-                                "gloss": "DEF"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "INDF"
-                            ],
-                            "words": [
-                              "t͡si.ˈpaː.t͡siz"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "t͡sipaːt͡si",
-                                "gloss": "person"
-                              },
-                              {
-                                "form": "z",
-                                "gloss": "PL"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "DEF"
-                            ],
-                            "words": [
-                              "t͡si.pa.ˈt͡siːz"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "t͡siːpa",
-                                "gloss": "person"
-                              },
-                              {
-                                "form": "z",
-                                "gloss": "PL"
-                              },
-                              {
-                                "form": "t͡siːpa",
+                                "form": "",
                                 "gloss": "DEF"
                               }
                             ]
@@ -36621,7 +36782,6 @@ expression: json
                         "cells": [
                           {
                             "grams": [
-                              "SG",
                               "INDF"
                             ],
                             "words": [
@@ -36636,7 +36796,6 @@ expression: json
                           },
                           {
                             "grams": [
-                              "SG",
                               "DEF"
                             ],
                             "words": [
@@ -36644,53 +36803,11 @@ expression: json
                             ],
                             "morphemes": [
                               {
-                                "form": "pu",
+                                "form": "p",
                                 "gloss": "water"
                               },
                               {
-                                "form": "pu",
-                                "gloss": "DEF"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "INDF"
-                            ],
-                            "words": [
-                              "ˈpuːz"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "puː",
-                                "gloss": "water"
-                              },
-                              {
-                                "form": "z",
-                                "gloss": "PL"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "DEF"
-                            ],
-                            "words": [
-                              "ˈpuːz"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "pu",
-                                "gloss": "water"
-                              },
-                              {
-                                "form": "z",
-                                "gloss": "PL"
-                              },
-                              {
-                                "form": "pu",
+                                "form": "a",
                                 "gloss": "DEF"
                               }
                             ]
@@ -37302,6 +37419,69 @@ expression: json
                         "outcome": {
                           "status": "allophonic"
                         }
+                      }
+                    }
+                  ],
+                  "grammar_changes": [
+                    {
+                      "epoch": 1,
+                      "date_bp": 1200,
+                      "cause": "harmony",
+                      "event": {
+                        "kind": "rival_arose",
+                        "lever": "genitive_first",
+                        "niche": "emphasis",
+                        "share": 20
+                      }
+                    },
+                    {
+                      "epoch": 1,
+                      "date_bp": 1200,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_arose",
+                        "lever": "wh_initial",
+                        "niche": "emphasis",
+                        "share": 20
+                      }
+                    },
+                    {
+                      "epoch": 1,
+                      "date_bp": 1200,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_spread",
+                        "lever": "negation_before_verb",
+                        "share": 60
+                      }
+                    },
+                    {
+                      "epoch": 2,
+                      "date_bp": 700,
+                      "cause": "harmony",
+                      "event": {
+                        "kind": "rival_spread",
+                        "lever": "genitive_first",
+                        "share": 60
+                      }
+                    },
+                    {
+                      "epoch": 2,
+                      "date_bp": 700,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_spread",
+                        "lever": "wh_initial",
+                        "share": 60
+                      }
+                    },
+                    {
+                      "epoch": 2,
+                      "date_bp": 700,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_won",
+                        "lever": "negation_before_verb"
                       }
                     }
                   ],
@@ -41693,13 +41873,16 @@ expression: json
                   },
                   "grammar": {
                     "syntax": {
-                      "order": "svo",
+                      "order": "vso",
                       "levers": {
                         "verb_final": {
                           "value": false
                         },
                         "verb_fronting": {
-                          "value": false
+                          "value": true,
+                          "exceptions": [
+                            "subordinate"
+                          ]
                         },
                         "subject_final": {
                           "value": false
@@ -41711,10 +41894,20 @@ expression: json
                           "value": false
                         },
                         "genitive_first": {
-                          "value": false
+                          "value": true,
+                          "exceptions": [
+                            "pronoun_possessor"
+                          ],
+                          "rival": {
+                            "niche": "pronoun_possessor",
+                            "share": 20
+                          }
                         },
                         "adjective_first": {
-                          "value": true
+                          "value": true,
+                          "exceptions": [
+                            "emphasis"
+                          ]
                         },
                         "relative_first": {
                           "value": false
@@ -41723,7 +41916,11 @@ expression: json
                           "value": true
                         },
                         "negation_before_verb": {
-                          "value": true
+                          "value": true,
+                          "rival": {
+                            "niche": "emphasis",
+                            "share": 20
+                          }
                         },
                         "pro_drop": {
                           "value": false
@@ -41737,16 +41934,6 @@ expression: json
                       "suffixing": true,
                       "categories": [
                         {
-                          "category": "number",
-                          "host": "noun",
-                          "values": [
-                            "SG",
-                            "PL"
-                          ],
-                          "expression": "affix",
-                          "rank": 1
-                        },
-                        {
                           "category": "definiteness",
                           "host": "noun",
                           "values": [
@@ -41758,28 +41945,6 @@ expression: json
                         }
                       ],
                       "exponents": [
-                        {
-                          "categories": [
-                            "number"
-                          ],
-                          "grams": [
-                            "SG"
-                          ],
-                          "form": "",
-                          "placement": "suffix",
-                          "rank": 1
-                        },
-                        {
-                          "categories": [
-                            "number"
-                          ],
-                          "grams": [
-                            "PL"
-                          ],
-                          "form": "z",
-                          "placement": "suffix",
-                          "rank": 1
-                        },
                         {
                           "categories": [
                             "definiteness"
@@ -41811,7 +41976,6 @@ expression: json
                         "cells": [
                           {
                             "grams": [
-                              "SG",
                               "INDF"
                             ],
                             "words": [
@@ -41826,7 +41990,6 @@ expression: json
                           },
                           {
                             "grams": [
-                              "SG",
                               "DEF"
                             ],
                             "words": [
@@ -41834,53 +41997,11 @@ expression: json
                             ],
                             "morphemes": [
                               {
-                                "form": "t͡siːɸat͡s",
+                                "form": "t͡siɸaːt͡s",
                                 "gloss": "person"
                               },
                               {
-                                "form": "t͡siːɸat͡s",
-                                "gloss": "DEF"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "INDF"
-                            ],
-                            "words": [
-                              "t͡si.ˈɸaː.t͡siz"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "t͡siɸaːt͡si",
-                                "gloss": "person"
-                              },
-                              {
-                                "form": "z",
-                                "gloss": "PL"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "DEF"
-                            ],
-                            "words": [
-                              "t͡si.ɸa.ˈt͡siːz"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "t͡siːɸat͡s",
-                                "gloss": "person"
-                              },
-                              {
-                                "form": "z",
-                                "gloss": "PL"
-                              },
-                              {
-                                "form": "t͡siːɸat͡s",
+                                "form": "",
                                 "gloss": "DEF"
                               }
                             ]
@@ -41893,7 +42014,6 @@ expression: json
                         "cells": [
                           {
                             "grams": [
-                              "SG",
                               "INDF"
                             ],
                             "words": [
@@ -41908,7 +42028,6 @@ expression: json
                           },
                           {
                             "grams": [
-                              "SG",
                               "DEF"
                             ],
                             "words": [
@@ -41916,53 +42035,11 @@ expression: json
                             ],
                             "morphemes": [
                               {
-                                "form": "ɸu",
+                                "form": "ɸ",
                                 "gloss": "water"
                               },
                               {
-                                "form": "ɸu",
-                                "gloss": "DEF"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "INDF"
-                            ],
-                            "words": [
-                              "ˈɸuːz"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "ɸuː",
-                                "gloss": "water"
-                              },
-                              {
-                                "form": "z",
-                                "gloss": "PL"
-                              }
-                            ]
-                          },
-                          {
-                            "grams": [
-                              "PL",
-                              "DEF"
-                            ],
-                            "words": [
-                              "ˈɸuːz"
-                            ],
-                            "morphemes": [
-                              {
-                                "form": "ɸu",
-                                "gloss": "water"
-                              },
-                              {
-                                "form": "z",
-                                "gloss": "PL"
-                              },
-                              {
-                                "form": "ɸu",
+                                "form": "a",
                                 "gloss": "DEF"
                               }
                             ]
@@ -42974,6 +43051,39 @@ expression: json
                       }
                     }
                   ],
+                  "grammar_changes": [
+                    {
+                      "epoch": 1,
+                      "date_bp": 1200,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_faded",
+                        "lever": "negation_before_verb"
+                      }
+                    },
+                    {
+                      "epoch": 2,
+                      "date_bp": 700,
+                      "cause": "harmony",
+                      "event": {
+                        "kind": "rival_arose",
+                        "lever": "genitive_first",
+                        "niche": "pronoun_possessor",
+                        "share": 20
+                      }
+                    },
+                    {
+                      "epoch": 2,
+                      "date_bp": 700,
+                      "cause": "drift",
+                      "event": {
+                        "kind": "rival_arose",
+                        "lever": "negation_before_verb",
+                        "niche": "emphasis",
+                        "share": 20
+                      }
+                    }
+                  ],
                   "lexical_changes": [
                     {
                       "concept": "here",
@@ -43903,6 +44013,10 @@ expression: json
                 ],
                 [
                   "t"
+                ],
+                [
+                  "t",
+                  "s"
                 ],
                 [
                   "d"
@@ -47522,10 +47636,17 @@ expression: json
                   "value": false
                 },
                 "genitive_first": {
-                  "value": false
+                  "value": true,
+                  "rival": {
+                    "niche": "pronoun_possessor",
+                    "share": 60
+                  }
                 },
                 "adjective_first": {
-                  "value": true
+                  "value": false,
+                  "exceptions": [
+                    "common_adjective"
+                  ]
                 },
                 "relative_first": {
                   "value": false
@@ -47558,14 +47679,24 @@ expression: json
                   "rank": 1
                 },
                 {
-                  "category": "definiteness",
-                  "host": "noun",
+                  "category": "tense",
+                  "host": "verb",
                   "values": [
-                    "INDF",
-                    "DEF"
+                    "NFUT",
+                    "FUT"
                   ],
-                  "expression": "affix",
-                  "rank": 3
+                  "expression": "particle",
+                  "rank": 1
+                },
+                {
+                  "category": "evidentiality",
+                  "host": "verb",
+                  "values": [
+                    "DIR",
+                    "REP"
+                  ],
+                  "expression": "particle",
+                  "rank": 2
                 }
               ],
               "exponents": [
@@ -47593,25 +47724,55 @@ expression: json
                 },
                 {
                   "categories": [
-                    "definiteness"
+                    "tense"
                   ],
                   "grams": [
-                    "INDF"
+                    "NFUT"
                   ],
                   "form": "",
-                  "placement": "suffix",
-                  "rank": 3
+                  "placement": "particle_before",
+                  "rank": 1
                 },
                 {
                   "categories": [
-                    "definiteness"
+                    "tense"
                   ],
                   "grams": [
-                    "DEF"
+                    "FUT"
+                  ],
+                  "form": "ɲaɸ",
+                  "placement": "particle_before",
+                  "rank": 1,
+                  "source": {
+                    "lexeme": 753,
+                    "concept": "take"
+                  }
+                },
+                {
+                  "categories": [
+                    "evidentiality"
+                  ],
+                  "grams": [
+                    "DIR"
                   ],
                   "form": "",
-                  "placement": "suffix",
-                  "rank": 3
+                  "placement": "particle_before",
+                  "rank": 2
+                },
+                {
+                  "categories": [
+                    "evidentiality"
+                  ],
+                  "grams": [
+                    "REP"
+                  ],
+                  "form": "ɲeβaksə",
+                  "placement": "particle_before",
+                  "rank": 2,
+                  "source": {
+                    "lexeme": 137,
+                    "concept": "say"
+                  }
                 }
               ]
             },
@@ -47622,8 +47783,7 @@ expression: json
                 "cells": [
                   {
                     "grams": [
-                      "SG",
-                      "INDF"
+                      "SG"
                     ],
                     "words": [
                       "ˈti.bət"
@@ -47637,62 +47797,19 @@ expression: json
                   },
                   {
                     "grams": [
-                      "SG",
-                      "DEF"
+                      "PL"
                     ],
                     "words": [
-                      "ti.ˈba.ðə"
+                      "ˈti.bəts"
                     ],
                     "morphemes": [
                       {
-                        "form": "tibaðə",
-                        "gloss": "person"
-                      },
-                      {
-                        "form": "",
-                        "gloss": "DEF"
-                      }
-                    ]
-                  },
-                  {
-                    "grams": [
-                      "PL",
-                      "INDF"
-                    ],
-                    "words": [
-                      "ti.ˈba.ðəs"
-                    ],
-                    "morphemes": [
-                      {
-                        "form": "tibaðə",
+                        "form": "tibət",
                         "gloss": "person"
                       },
                       {
                         "form": "s",
                         "gloss": "PL"
-                      }
-                    ]
-                  },
-                  {
-                    "grams": [
-                      "PL",
-                      "DEF"
-                    ],
-                    "words": [
-                      "ti.ba.ˈði.zə"
-                    ],
-                    "morphemes": [
-                      {
-                        "form": "tibaði",
-                        "gloss": "person"
-                      },
-                      {
-                        "form": "zə",
-                        "gloss": "PL"
-                      },
-                      {
-                        "form": "",
-                        "gloss": "DEF"
                       }
                     ]
                   }
@@ -47704,8 +47821,7 @@ expression: json
                 "cells": [
                   {
                     "grams": [
-                      "SG",
-                      "INDF"
+                      "SG"
                     ],
                     "words": [
                       "ˈpy"
@@ -47719,27 +47835,7 @@ expression: json
                   },
                   {
                     "grams": [
-                      "SG",
-                      "DEF"
-                    ],
-                    "words": [
-                      "ˈpy"
-                    ],
-                    "morphemes": [
-                      {
-                        "form": "py",
-                        "gloss": "water"
-                      },
-                      {
-                        "form": "",
-                        "gloss": "DEF"
-                      }
-                    ]
-                  },
-                  {
-                    "grams": [
-                      "PL",
-                      "INDF"
+                      "PL"
                     ],
                     "words": [
                       "ˈpys"
@@ -47754,27 +47850,126 @@ expression: json
                         "gloss": "PL"
                       }
                     ]
-                  },
+                  }
+                ]
+              },
+              {
+                "lexeme": 98,
+                "host": "verb",
+                "cells": [
                   {
                     "grams": [
-                      "PL",
-                      "DEF"
+                      "NFUT",
+                      "DIR"
                     ],
                     "words": [
-                      "ˈpy.zə"
+                      "kyɸ.ˈsjik.ʃət͡ʃ"
                     ],
                     "morphemes": [
                       {
-                        "form": "py",
-                        "gloss": "water"
+                        "form": "kyɸsjikʃət͡ʃ",
+                        "gloss": "see"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "DIR"
+                    ],
+                    "words": [
+                      "ɲaɸ",
+                      "kyɸ.ˈsjik.ʃət͡ʃ"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "kyɸsjikʃət͡ʃ",
+                        "gloss": "see"
                       },
                       {
-                        "form": "zə",
-                        "gloss": "PL"
+                        "form": "ɲaɸ",
+                        "gloss": "FUT"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "NFUT",
+                      "REP"
+                    ],
+                    "words": [
+                      "ɲe.βak.sə",
+                      "kyɸ.ˈsjik.ʃət͡ʃ"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "kyɸsjikʃət͡ʃ",
+                        "gloss": "see"
                       },
                       {
-                        "form": "",
-                        "gloss": "DEF"
+                        "form": "ɲeβaksə",
+                        "gloss": "REP"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "lexeme": 786,
+                "host": "verb",
+                "cells": [
+                  {
+                    "grams": [
+                      "NFUT",
+                      "DIR"
+                    ],
+                    "words": [
+                      "ˈɲĩ"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɲĩ",
+                        "gloss": "eat"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "FUT",
+                      "DIR"
+                    ],
+                    "words": [
+                      "ɲaɸ",
+                      "ˈɲĩ"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɲĩ",
+                        "gloss": "eat"
+                      },
+                      {
+                        "form": "ɲaɸ",
+                        "gloss": "FUT"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "NFUT",
+                      "REP"
+                    ],
+                    "words": [
+                      "ɲe.βak.sə",
+                      "ˈɲĩ"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ɲĩ",
+                        "gloss": "eat"
+                      },
+                      {
+                        "form": "ɲeβaksə",
+                        "gloss": "REP"
                       }
                     ]
                   }
@@ -51028,6 +51223,210 @@ expression: json
               "backness": 0,
               "changed": 1,
               "of": 27
+            }
+          ],
+          "grammar_changes": [
+            {
+              "epoch": 2,
+              "date_bp": 3400,
+              "cause": "drift",
+              "event": {
+                "kind": "category_lost",
+                "category": "definiteness"
+              }
+            },
+            {
+              "epoch": 4,
+              "date_bp": 2400,
+              "cause": "analogy",
+              "event": {
+                "kind": "levelled",
+                "lexeme": 37
+              },
+              "examples": [
+                {
+                  "lexeme": 37,
+                  "grams": [
+                    "PL"
+                  ],
+                  "before": [
+                    "ti.ˈpa.ðəs"
+                  ],
+                  "after": [
+                    "ˈti.pəts"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 4,
+              "date_bp": 2400,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "genitive_first",
+                "niche": "emphasis",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 4,
+              "date_bp": 2400,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "adjective_first",
+                "niche": "emphasis",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 5,
+              "date_bp": 1900,
+              "cause": "drift",
+              "event": {
+                "kind": "grammaticalized",
+                "category": "tense",
+                "host": "verb",
+                "innovations": [
+                  {
+                    "gram": "NFUT"
+                  },
+                  {
+                    "gram": "FUT",
+                    "source": {
+                      "lexeme": 753,
+                      "concept": "take"
+                    },
+                    "word": "ˈɲaɸ"
+                  }
+                ],
+                "placement": "particle_before",
+                "paradigms": [
+                  {
+                    "lexeme": 98,
+                    "gloss": "see"
+                  },
+                  {
+                    "lexeme": 786,
+                    "gloss": "eat"
+                  }
+                ]
+              }
+            },
+            {
+              "epoch": 5,
+              "date_bp": 1900,
+              "cause": "drift",
+              "event": {
+                "kind": "grammaticalized",
+                "category": "evidentiality",
+                "host": "verb",
+                "innovations": [
+                  {
+                    "gram": "DIR"
+                  },
+                  {
+                    "gram": "REP",
+                    "source": {
+                      "lexeme": 137,
+                      "concept": "say"
+                    },
+                    "word": "ɲe.ˈβak.sə"
+                  }
+                ],
+                "placement": "particle_before"
+              },
+              "examples": [
+                {
+                  "lexeme": 98,
+                  "grams": [
+                    "NFUT",
+                    "REP"
+                  ],
+                  "before": [
+                    "kuβ.ˈsjik.ʃət͡ʃ"
+                  ],
+                  "after": [
+                    "ɲe.βak.sə",
+                    "kuβ.ˈsjik.ʃət͡ʃ"
+                  ]
+                },
+                {
+                  "lexeme": 786,
+                  "grams": [
+                    "NFUT",
+                    "REP"
+                  ],
+                  "before": [
+                    "ˈɲĩ"
+                  ],
+                  "after": [
+                    "ɲe.βak.sə",
+                    "ˈɲĩ"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 5,
+              "date_bp": 1900,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_spread",
+                "lever": "genitive_first",
+                "share": 60
+              }
+            },
+            {
+              "epoch": 5,
+              "date_bp": 1900,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_spread",
+                "lever": "adjective_first",
+                "share": 60
+              }
+            },
+            {
+              "epoch": 6,
+              "date_bp": 1400,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_won",
+                "lever": "genitive_first"
+              }
+            },
+            {
+              "epoch": 6,
+              "date_bp": 1400,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_won",
+                "lever": "adjective_first",
+                "relic": "common_adjective"
+              }
+            },
+            {
+              "epoch": 7,
+              "date_bp": 900,
+              "cause": "harmony",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "genitive_first",
+                "niche": "pronoun_possessor",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 8,
+              "date_bp": 400,
+              "cause": "harmony",
+              "event": {
+                "kind": "rival_spread",
+                "lever": "genitive_first",
+                "share": 60
+              }
             }
           ],
           "lexical_changes": [
@@ -59881,8 +60280,12 @@ expression: json
   },
   "abbreviations": {
     "DEF": "definite",
+    "DIR": "direct evidential",
+    "FUT": "future",
     "INDF": "indefinite",
+    "NFUT": "non-future",
     "PL": "plural",
+    "REP": "reportative",
     "SG": "singular"
   }
 }

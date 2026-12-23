@@ -22,6 +22,7 @@ const TEMPLATES: &[(&str, &str)] = &[
     ("macros.tex", include_str!("../templates/macros.tex")),
     ("language.tex", include_str!("../templates/language.tex")),
     ("history.tex", include_str!("../templates/history.tex")),
+    ("grammar.tex", include_str!("../templates/grammar.tex")),
     (
         "comparative.tex",
         include_str!("../templates/comparative.tex"),
@@ -94,6 +95,7 @@ pub fn environment(seed: Seed) -> Result<Environment<'static>, Error> {
     env.set_formatter(formatter);
     env.add_filter("tex", |s: String| Value::from_safe_string(tex::escape(&s)));
     env.add_filter("words", number_words);
+    env.add_filter("upfirst", upfirst);
     env.add_filter("syllables", |s: String| {
         Value::from_safe_string(syllable_breaks(&tex::escape(&s)))
     });
@@ -113,6 +115,16 @@ pub fn environment(seed: Seed) -> Result<Environment<'static>, Error> {
         env.add_template(name, source)?;
     }
     Ok(env)
+}
+
+/// Capitalizes the first letter only, unlike `capitalize`, which would make
+/// "SVO order" "Svo order".
+fn upfirst(s: String) -> String {
+    let mut chars = s.chars();
+    chars
+        .next()
+        .map(|c| c.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
 }
 
 /// Renders the pamphlet's LaTeX source.

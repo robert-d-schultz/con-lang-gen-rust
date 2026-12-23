@@ -1,0 +1,248 @@
+# Grammatical change on a branch: how fast the grammar shifts, and where new
+# grammatical forms come from (DESIGN.md "M4 as built"). Every `per_millennium`
+# figure is a chance within a thousand years, scaled to each epoch's length.
+# The rates are tuned for plausible families over 3,000 to 4,500 years; they
+# are not measurements. Check them with
+#   cargo run --release -p conlang-engine --example grammar_report
+
+# ----------------------------------------------------------- rival settings
+
+[drift]
+# The chance that a rival setting of a lever arises, before it is multiplied
+# by the share of the world's languages that have the setting it would bring
+# (data/grammar.toml). A setting at odds with the order of verb and object
+# thus attracts rivals, and a harmonic one seldom does.
+rival_per_millennium = 0.35
+# How much faster (percent of that rate) a lever at odds with the order of
+# verb and object attracts a rival, and how much more slowly the order itself
+# does: adpositions and genitives follow the verb phrase within a few
+# centuries, so that few languages are caught in between.
+harmony_percent = 500
+clause_percent = 75
+# What a rival does in an epoch: gain ground, fade away, or settle as a
+# permanent exception in the niche it arose in. Only a rival with less than
+# half of use can fade or settle.
+advance = 6
+fade = 2
+settle = 1
+# A rival's share of use, in percent, as it gains ground: the steps of an
+# S-curve (Kroch 1989). After the last step it wins.
+shares = [20, 60]
+# The chance that the old setting survives in a conservative niche when a
+# rival wins, and that such an exception is lost again.
+relic = 0.35
+relic_lost_per_millennium = 0.3
+# How much likelier the shift from SOV to SVO is once case no longer tells
+# subject from object (percent of the plain rate).
+case_loss_percent = 250
+
+# Where each lever's rivals arise, and where its old setting may survive.
+[[drift.niches]]
+levers = ["verb_final", "verb_fronting", "subject_final", "object_fronting"]
+arises = ["topic", "question", "pronoun_object"]
+survives = ["subordinate", "pronoun_object"]
+
+[[drift.niches]]
+levers = ["postpositions"]
+arises = ["new_adposition"]
+survives = ["old_adposition"]
+
+[[drift.niches]]
+levers = ["genitive_first"]
+arises = ["pronoun_possessor", "emphasis"]
+survives = ["pronoun_possessor"]
+
+[[drift.niches]]
+levers = ["adjective_first"]
+arises = ["emphasis"]
+survives = ["common_adjective"]
+
+[[drift.niches]]
+levers = ["relative_first"]
+arises = ["long_modifier"]
+survives = []
+
+[[drift.niches]]
+levers = ["wh_initial"]
+arises = ["emphasis"]
+survives = ["subordinate"]
+
+[[drift.niches]]
+levers = ["negation_before_verb"]
+arises = ["emphasis"]
+survives = ["prohibition"]
+
+[[drift.niches]]
+levers = ["question_particle_final"]
+arises = ["emphasis"]
+survives = []
+
+[[drift.niches]]
+levers = ["pro_drop"]
+arises = ["same_subject"]
+survives = ["subordinate"]
+
+# ------------------------------------------------------- erosion and disuse
+
+[erosion]
+# The chance that a branch responds to two values that have come to sound
+# the same throughout the paradigms, and how: by renewing one of them from a
+# word of its own, or by letting them merge.
+respond_per_millennium = 0.9
+renew = 2
+merge = 3
+
+# Marked values that fall out of use even while they still have forms: the
+# dual gives way to the plural, the optative to the subjunctive.
+[[disuse]]
+gram = "DU"
+per_millennium = 0.2
+[[disuse]]
+gram = "TRI"
+per_millennium = 0.4
+[[disuse]]
+gram = "PAUC"
+per_millennium = 0.25
+[[disuse]]
+gram = "REM"
+per_millennium = 0.2
+[[disuse]]
+gram = "OPT"
+per_millennium = 0.2
+[[disuse]]
+gram = "HAB"
+per_millennium = 0.15
+[[disuse]]
+gram = "PROG"
+per_millennium = 0.15
+[[disuse]]
+gram = "INFR"
+per_millennium = 0.15
+
+[levelling]
+# The chance that an irregular paradigm is remade by analogy, by the
+# frequency class of the word (1 most frequent): frequent words keep their
+# irregularities longest (Bybee 1985).
+per_millennium = [0.1, 0.2, 0.35, 0.5, 0.6]
+
+# -------------------------------------------------------- grammaticalization
+
+[grammaticalization]
+# The chance that a category a language lacks arises, before it is
+# multiplied by the category's share in data/grammar.toml.
+new_category_per_millennium = 0.15
+# The chance that a category falls out of use, before it is multiplied by
+# the share of languages without it. With the rate above, gain and loss
+# balance at the frequencies of data/grammar.toml.
+lost_category_per_millennium = 0.15
+# The chance that a category it has gains one more value.
+new_value_per_millennium = 0.08
+# The chance that a particle becomes an affix, in a language with affixes
+# and in one without.
+bind_per_millennium = 0.4
+bind_isolating_per_millennium = 0.08
+# The chance that a language asking by intonation alone gets a question
+# particle, and the words it may come from.
+question_particle_per_millennium = 0.15
+question_sources = ["what", "if"]
+
+# Attested clines from words to grammatical values (Heine & Kuteva 2002,
+# World Lexicon of Grammaticalization). A word first becomes a particle;
+# with `affix`, it joins its host at once, as pronouns and negators tend to
+# through a clitic stage too short to show here. A value may be listed with
+# several words, each its own cline.
+[[clines]]
+category = "tense"
+gram = "FUT"
+sources = ["go", "come", "want", "take"]
+weight = 6
+[[clines]]
+category = "aspect"
+gram = "PFV"
+sources = ["throw", "give", "take"]
+weight = 3
+[[clines]]
+category = "aspect"
+gram = "HAB"
+sources = ["live", "sit", "know"]
+weight = 2
+[[clines]]
+category = "aspect"
+gram = "PROG"
+sources = ["sit", "stand", "lie", "live"]
+weight = 3
+[[clines]]
+category = "mood"
+gram = "OPT"
+sources = ["want"]
+weight = 2
+[[clines]]
+category = "evidentiality"
+gram = "REP"
+sources = ["say"]
+weight = 2
+[[clines]]
+category = "definiteness"
+gram = "DEF"
+sources = ["that", "this"]
+weight = 4
+[[clines]]
+category = "number"
+gram = "PL"
+sources = ["all", "many", "they"]
+weight = 4
+[[clines]]
+category = "number"
+gram = "DU"
+sources = ["two"]
+weight = 1
+[[clines]]
+category = "case"
+gram = "ACC"
+sources = ["take"]
+weight = 2
+[[clines]]
+category = "case"
+gram = "DAT"
+sources = ["give"]
+weight = 2
+[[clines]]
+category = "case"
+gram = "LOC"
+sources = ["in", "at", "belly"]
+weight = 3
+[[clines]]
+category = "case"
+gram = "ALL"
+sources = ["go"]
+weight = 1
+[[clines]]
+category = "case"
+gram = "INS"
+sources = ["with", "take", "hand"]
+weight = 2
+[[clines]]
+category = "case"
+gram = "COM"
+sources = ["with", "friend"]
+weight = 2
+[[clines]]
+category = "negation"
+gram = "NEG"
+sources = ["not"]
+weight = 3
+affix = true
+
+# Agreement comes from the subject pronouns, all at once. The third person
+# singular stays unmarked, as it most often is.
+[agreement]
+unmarked = "3SG"
+pronouns = [
+    { gram = "1SG", source = "i" },
+    { gram = "2SG", source = "you_sg" },
+    { gram = "1PL", source = "we" },
+    { gram = "1PL.INCL", source = "we_incl" },
+    { gram = "1PL.EXCL", source = "we" },
+    { gram = "2PL", source = "you_pl" },
+    { gram = "3PL", source = "they" },
+]

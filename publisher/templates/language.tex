@@ -227,6 +227,16 @@ The basic order of the clause is ((( s.order ))).
 In a basic transitive clause the constituents appear in the order ((( s.order ))).
 ((* endif *))
 ((( lname ))) has ((( s.adpositions ))); a genitive comes ((( s.genitive ))) the noun it modifies, an adjective ((( s.adjective ))) it, and a relative clause ((( s.relative ))) it.
+((* for x in l.variation *))
+((* set v = "are" if x.plural else "is" *))
+((* if x.kind == "exception" *))
+((( x.setting|upfirst ))) ((( v ))), however, the rule ((( x.niche ))).
+((* elif x.kind == "majority" *))
+((( x.setting|upfirst ))) ((( v ))) also in use, and by now commoner than the older pattern.
+((* else *))
+((( x.setting|upfirst ))) ((( v ))) also found, chiefly ((( x.niche ))).
+((* endif *))
+((* endfor *))
 ((* if s.alignment == "ergative" *))
 Alignment is ergative: the single argument of an intransitive verb takes the same case, the absolutive, as the object of a transitive one.
 ((* if s.agreement is defined *))
@@ -235,7 +245,7 @@ The verb, however, agrees with its subject in both kinds of clause.
 ((* elif s.alignment == "accusative" *))
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 ((* elif s.alignment == "by_agreement" *))
-Nouns do not inflect for case, but the verb agrees with its subject in intransitive and transitive clauses alike, so alignment is accusative.
+((* if s.common_case is defined *))Case does not tell the subject from the object((* else *))Nouns do not inflect for case((* endif *)), but the verb agrees with its subject in intransitive and transitive clauses alike, so alignment is accusative.
 ((* else *))
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 ((* endif *))

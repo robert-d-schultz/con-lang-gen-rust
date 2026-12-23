@@ -71,6 +71,15 @@ pub struct Concept {
 }
 
 impl Concept {
+    /// The first word of the gloss, as Leipzig glosses use one word.
+    #[must_use]
+    pub fn short_gloss(&self) -> &str {
+        self.gloss
+            .split([',', ' ', '('])
+            .next()
+            .unwrap_or(&self.gloss)
+    }
+
     /// The English gloss, in a family that does or does not tell an
     /// inclusive from an exclusive 'we'.
     #[must_use]

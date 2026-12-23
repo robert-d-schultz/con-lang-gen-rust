@@ -234,6 +234,36 @@
         "rank"
       ]
     },
+    "Cause": {
+      "description": "Why it happened, as far as the grammar shows.",
+      "oneOf": [
+        {
+          "description": "No cause but the language's own drift.",
+          "type": "string",
+          "const": "drift"
+        },
+        {
+          "description": "The new setting suits the order of verb and object better.",
+          "type": "string",
+          "const": "harmony"
+        },
+        {
+          "description": "Case no longer told subject from object.",
+          "type": "string",
+          "const": "case_loss"
+        },
+        {
+          "description": "Sound change had made the forms alike.",
+          "type": "string",
+          "const": "erosion"
+        },
+        {
+          "description": "The regular forms of other words were the model.",
+          "type": "string",
+          "const": "analogy"
+        }
+      ]
+    },
     "Cell": {
       "description": "One cell of a paradigm.",
       "type": "object",
@@ -419,6 +449,17 @@
           "format": "uint8",
           "maximum": 255,
           "minimum": 0
+        },
+        "source": {
+          "description": "Its etymology, where it was made from a word within the family's\nhistory.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -441,7 +482,46 @@
           "description": "Free particles next to the host.",
           "type": "string",
           "const": "particle"
+        },
+        {
+          "description": "Some values by affixes and others by particles.",
+          "type": "string",
+          "const": "mixed"
         }
+      ]
+    },
+    "FormChange": {
+      "description": "An inflected form before and after an event.",
+      "type": "object",
+      "properties": {
+        "after": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Word"
+          }
+        },
+        "before": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Word"
+          }
+        },
+        "grams": {
+          "description": "The values of the form after the event.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Gram"
+          }
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        }
+      },
+      "required": [
+        "lexeme",
+        "grams",
+        "before",
+        "after"
       ]
     },
     "Gram": {
@@ -471,6 +551,340 @@
         "paradigms"
       ]
     },
+    "GrammarChange": {
+      "description": "One grammatical event as it happened on a branch.",
+      "type": "object",
+      "properties": {
+        "cause": {
+          "$ref": "#/$defs/Cause"
+        },
+        "date_bp": {
+          "description": "The start of that epoch, in years before the present.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "epoch": {
+          "description": "The epoch it belongs to, counted from 1. Within an epoch, the\ngrammar changes after the sounds have.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "event": {
+          "$ref": "#/$defs/GrammarEvent"
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormChange"
+          }
+        }
+      },
+      "required": [
+        "epoch",
+        "date_bp",
+        "cause",
+        "event"
+      ]
+    },
+    "GrammarEvent": {
+      "description": "What happened to the grammar.",
+      "oneOf": [
+        {
+          "description": "A setting opposite to a lever's own arose in a niche.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rival_arose"
+            },
+            "lever": {
+              "$ref": "#/$defs/Lever"
+            },
+            "niche": {
+              "$ref": "#/$defs/Niche"
+            },
+            "share": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "lever",
+            "niche",
+            "share"
+          ]
+        },
+        {
+          "description": "The rival gained ground.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rival_spread"
+            },
+            "lever": {
+              "$ref": "#/$defs/Lever"
+            },
+            "share": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "lever",
+            "share"
+          ]
+        },
+        {
+          "description": "The rival went out of use.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rival_faded"
+            },
+            "lever": {
+              "$ref": "#/$defs/Lever"
+            }
+          },
+          "required": [
+            "kind",
+            "lever"
+          ]
+        },
+        {
+          "description": "The rival became the rule in its niche, and only there.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rival_settled"
+            },
+            "lever": {
+              "$ref": "#/$defs/Lever"
+            }
+          },
+          "required": [
+            "kind",
+            "lever"
+          ]
+        },
+        {
+          "description": "The rival replaced the lever's setting.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rival_won"
+            },
+            "lever": {
+              "$ref": "#/$defs/Lever"
+            },
+            "orders": {
+              "description": "The basic order before and after, for a lever of the clause.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/BasicOrder"
+                },
+                {
+                  "$ref": "#/$defs/BasicOrder"
+                }
+              ]
+            },
+            "relic": {
+              "description": "Where the old setting survives.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Niche"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "lever"
+          ]
+        },
+        {
+          "description": "An exception gave way to the lever's main setting.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "relic_lost"
+            },
+            "lever": {
+              "$ref": "#/$defs/Lever"
+            },
+            "niche": {
+              "$ref": "#/$defs/Niche"
+            }
+          },
+          "required": [
+            "kind",
+            "lever",
+            "niche"
+          ]
+        },
+        {
+          "description": "Two values of a category became one.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/Category"
+            },
+            "into": {
+              "description": "The name of the merged value: usually `kept`.",
+              "$ref": "#/$defs/Gram"
+            },
+            "kept": {
+              "$ref": "#/$defs/Gram"
+            },
+            "kind": {
+              "type": "string",
+              "const": "values_merged"
+            },
+            "lost": {
+              "$ref": "#/$defs/Gram"
+            }
+          },
+          "required": [
+            "kind",
+            "category",
+            "kept",
+            "lost",
+            "into"
+          ]
+        },
+        {
+          "description": "A category lost its last contrast.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/Category"
+            },
+            "kind": {
+              "type": "string",
+              "const": "category_lost"
+            }
+          },
+          "required": [
+            "kind",
+            "category"
+          ]
+        },
+        {
+          "description": "Words became markers of a category's values: a new category, a new\nvalue of an old one, or a new marker for a value whose own had worn\naway.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/Category"
+            },
+            "host": {
+              "$ref": "#/$defs/Host"
+            },
+            "innovations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Innovation"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "grammaticalized"
+            },
+            "paradigms": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/NewParadigm"
+              }
+            },
+            "placement": {
+              "$ref": "#/$defs/Placement"
+            }
+          },
+          "required": [
+            "kind",
+            "category",
+            "host",
+            "innovations",
+            "placement"
+          ]
+        },
+        {
+          "description": "A category's particles became affixes.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/Category"
+            },
+            "kind": {
+              "type": "string",
+              "const": "bound"
+            }
+          },
+          "required": [
+            "kind",
+            "category"
+          ]
+        },
+        {
+          "description": "An irregular paradigm was remade from its citation form and the\nusual affixes.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "levelled"
+            },
+            "lexeme": {
+              "$ref": "#/$defs/LexemeId"
+            }
+          },
+          "required": [
+            "kind",
+            "lexeme"
+          ]
+        },
+        {
+          "description": "A word became the particle of polar questions.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "question_particle"
+            },
+            "last": {
+              "description": "Whether it ends the clause.",
+              "type": "boolean"
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "last"
+          ]
+        }
+      ]
+    },
     "History": {
       "description": "Everything that happened on the edge from a parent to this language.",
       "type": "object",
@@ -485,6 +899,13 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0
+        },
+        "grammar_changes": {
+          "description": "What happened to the grammar, in order. Within an epoch these come\nafter the sound laws, whose output they act on.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GrammarChange"
+          }
         },
         "inherited": {
           "description": "The parent's allophonic rules whose sounds the branch began with,\nin the parent's order, and what became of those sounds.",
@@ -574,6 +995,40 @@
         "name",
         "rule",
         "split"
+      ]
+    },
+    "Innovation": {
+      "description": "A new exponent of a value.",
+      "type": "object",
+      "properties": {
+        "gram": {
+          "$ref": "#/$defs/Gram"
+        },
+        "source": {
+          "description": "The word it comes from; `None` for a value left unmarked.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "word": {
+          "description": "The word's form at the time.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Word"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "gram"
       ]
     },
     "Interaction": {
@@ -739,6 +1194,60 @@
         "date_bp",
         "language",
         "children"
+      ]
+    },
+    "Lever": {
+      "description": "A two-way choice in how structure is spelled out.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "genitive_first",
+            "adjective_first",
+            "relative_first",
+            "negation_before_verb"
+          ]
+        },
+        {
+          "description": "The verb follows its object within the verb phrase.",
+          "type": "string",
+          "const": "verb_final"
+        },
+        {
+          "description": "The verb moves to the front of the clause.",
+          "type": "string",
+          "const": "verb_fronting"
+        },
+        {
+          "description": "The subject follows the verb phrase.",
+          "type": "string",
+          "const": "subject_final"
+        },
+        {
+          "description": "The object moves to the front of the clause.",
+          "type": "string",
+          "const": "object_fronting"
+        },
+        {
+          "description": "The adposition follows its noun phrase.",
+          "type": "string",
+          "const": "postpositions"
+        },
+        {
+          "description": "Content-question words move to the front of the clause.",
+          "type": "string",
+          "const": "wh_initial"
+        },
+        {
+          "description": "The question particle ends the clause; only where there is one.",
+          "type": "string",
+          "const": "question_particle_final"
+        },
+        {
+          "description": "Subject pronouns may be left out.",
+          "type": "string",
+          "const": "pro_drop"
+        }
       ]
     },
     "Lexeme": {
@@ -917,6 +1426,22 @@
         "suffixing",
         "categories",
         "exponents"
+      ]
+    },
+    "NewParadigm": {
+      "description": "A sample paradigm that starts on the branch, for a word class that did\nnot inflect before.",
+      "type": "object",
+      "properties": {
+        "gloss": {
+          "type": "string"
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        }
+      },
+      "required": [
+        "lexeme",
+        "gloss"
       ]
     },
     "Niche": {
@@ -1509,6 +2034,23 @@
       "required": [
         "from",
         "to"
+      ]
+    },
+    "Source": {
+      "description": "The word an exponent was made from.",
+      "type": "object",
+      "properties": {
+        "concept": {
+          "description": "The meaning it was taken in.",
+          "$ref": "#/$defs/ConceptId"
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        }
+      },
+      "required": [
+        "lexeme",
+        "concept"
       ]
     },
     "Split": {

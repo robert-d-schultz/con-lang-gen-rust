@@ -9,7 +9,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::lexicon::Lexicon;
-use crate::lexicon::catalogue::PartOfSpeech;
+use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::forms::{AffixShape, FormMaker};
 use crate::lexicon::{Lexeme, LexemeId};
 use crate::phonology::catalogue::pick;
@@ -18,7 +18,7 @@ use crate::rng::{Probability, Stream};
 use catalogue::{
     Alignment, BasicOrder, Category, Gram, GrammarData, Host, MorphType, PolarQuestion,
 };
-pub use syntax::{Lever, Niche, Rival, Setting, Syntax};
+pub use syntax::{Lever, Niche, Rival, Role, Setting, Syntax};
 
 /// How a category is expressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -28,6 +28,8 @@ pub enum Expression {
     Affix,
     /// Free particles next to the host.
     Particle,
+    /// Some values by affixes and others by particles.
+    Mixed,
 }
 
 /// A category a language has, with its values.
@@ -52,6 +54,22 @@ pub enum Placement {
     ParticleAfter,
 }
 
+impl Placement {
+    /// Whether the exponent is a word of its own.
+    #[must_use]
+    pub const fn is_particle(self) -> bool {
+        matches!(self, Self::ParticleBefore | Self::ParticleAfter)
+    }
+}
+
+/// The word an exponent was made from.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Source {
+    pub lexeme: LexemeId,
+    /// The meaning it was taken in.
+    pub concept: ConceptId,
+}
+
 /// One exponent: the form expressing a combination of values.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Exponent {
@@ -64,6 +82,10 @@ pub struct Exponent {
     pub placement: Placement,
     /// Order outwards from the stem.
     pub rank: u8,
+    /// Its etymology, where it was made from a word within the family's
+    /// history.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
 }
 
 /// The morphology of a language.
@@ -287,7 +309,7 @@ fn exponents(
                 continue;
             }
             let (shapes, placement) = match sys.expression {
-                Expression::Affix => (&d.affix_shapes, affix_placement),
+                Expression::Affix | Expression::Mixed => (&d.affix_shapes, affix_placement),
                 Expression::Particle => (&d.particle_shapes, particle_placement),
             };
             for (i, value) in sys.values.iter().enumerate() {
@@ -303,6 +325,7 @@ fn exponents(
                     form,
                     placement,
                     rank: sys.rank,
+                    source: None,
                 });
             }
         }
@@ -321,6 +344,7 @@ fn exponents(
                     form,
                     placement: affix_placement,
                     rank: fused.iter().map(|c| c.rank).max().unwrap_or(0),
+                    source: None,
                 });
             }
         }
@@ -370,6 +394,7 @@ fn mark_questions(
                         Placement::Prefix
                     },
                     rank,
+                    source: None,
                 });
             }
             morph.categories.push(CategorySystem {
@@ -482,22 +507,22 @@ impl Grammar {
     }
 }
 
-/// The lexemes shown as sample paradigms: the first available of a few
-/// frequent concepts for each word class.
+/// The concepts whose words are shown as sample paradigms, by preference:
+/// for each word class, the first two of these frequent concepts that a
+/// language has separate words for.
+pub const PARADIGM_CONCEPTS: [(Host, [&str; 4]); 2] = [
+    (Host::Noun, ["person", "water", "eye", "dog"]),
+    (Host::Verb, ["see", "eat", "give", "come"]),
+];
+
+/// The lexemes shown as sample paradigms.
 fn paradigm_lexemes(lexicon: &Lexicon) -> Vec<(&Lexeme, Host)> {
     let mut out = Vec::new();
-    for (host, pos, preferred) in [
-        (
-            Host::Noun,
-            PartOfSpeech::Noun,
-            ["person", "water", "eye", "dog"],
-        ),
-        (
-            Host::Verb,
-            PartOfSpeech::Verb,
-            ["see", "eat", "give", "come"],
-        ),
-    ] {
+    for (host, preferred) in PARADIGM_CONCEPTS {
+        let pos = match host {
+            Host::Noun => PartOfSpeech::Noun,
+            Host::Verb => PartOfSpeech::Verb,
+        };
         let mut picked = 0;
         for concept in preferred {
             if picked == 2 {
@@ -535,7 +560,7 @@ impl Morphology {
 
     /// The exponents realizing `grams` (one value per category of the
     /// host), inner first.
-    pub(crate) fn exponents_for(&self, host: Host, grams: &[(Category, Gram)]) -> Vec<&Exponent> {
+    fn exponents_for(&self, host: Host, grams: &[(Category, Gram)]) -> Vec<&Exponent> {
         let cats: BTreeSet<Category> = self
             .host_categories(host)
             .iter()
@@ -664,7 +689,7 @@ impl Morphology {
     /// Every cell to show for a host: the full product of noun categories;
     /// for verbs, agreement crossed with tense, plus each other value in the
     /// third person singular.
-    fn cell_specs(&self, host: Host) -> Vec<Vec<(Category, Gram)>> {
+    pub(crate) fn cell_specs(&self, host: Host) -> Vec<Vec<(Category, Gram)>> {
         let systems = self.host_categories(host);
         let defaults: Vec<(Category, Gram)> = systems
             .iter()

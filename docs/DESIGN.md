@@ -148,7 +148,7 @@ The proto-language is generated once, layer by layer, and each layer is constrai
 
 **Syntax**
 
-- A set of levers over a small phrase-structure core (see "M4 plan") covers basic word order, head direction per phrase type, alignment (accusative, ergative, split), pro-drop, adjective and genitive order, relative-clause strategy, question formation, and the position of negation.
+- A set of levers over a small phrase-structure core (see "M4 as built") covers basic word order, head direction per phrase type, alignment (accusative, ergative, split), pro-drop, adjective and genitive order, relative-clause strategy, question formation, and the position of negation.
 - Example sentences are built from semantic templates (agent, action, patient, plus modifiers) through a phrase-structure generator. The output is a tree, a surface string, an interlinear gloss and an English translation, all from the same structure.
 - Complex sentences (relative clauses, embedded clauses, questions, coordination) are templates too, so the pamphlet can show the interesting syntax deliberately rather than by chance.
 
@@ -350,33 +350,41 @@ flowchart LR
   M7 --> M8["M8 LLM polish<br/>optional prose pass,<br/>fact checks, cache"]
 ```
 
-M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: until then sound change wears endings down and nothing in the grammar answers. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
+M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
 
-### M4 plan
+### M4 as built
 
-After M3, every daughter has exactly the proto-language's syntax and categories, however much its endings have eroded: over 100 families, about a third of the modern noun paradigms have cells that have fallen together. M4 gives the grammar a history of its own.
+After M3, every daughter had exactly the proto-language's syntax and categories, however much its endings had eroded. M4 gives the grammar a history of its own.
 
-**The mechanism.** Syntax is a small generative core: a clause is a phrase-structure tree, and a handful of two-way *levers* decide how the tree is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) yield the six basic orders, so SOV or VSO is derived, never stored. The others order adpositions, genitives, adjectives, relative clauses, question words, negation and question particles, and allow subject pronouns to be dropped. This is deliberately less than the Minimalist Program, whose feature checking no reader would see. The trees are the engine's own representation; the pamphlet rarely prints one (see "The pamphlet").
+**The mechanism.** Syntax is a small generative core (`engine/src/grammar/syntax.rs`): a clause is a phrase-structure tree, and a handful of two-way *levers* decide how the tree is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) yield the six basic orders, so SOV or VSO is derived. The record carries the derived order too, for readers that have no engine, and it is kept in step with the levers. The other levers order adpositions, genitives, adjectives, relative clauses, question words, negation and question particles, and allow subject pronouns to be dropped. This is deliberately less than the Minimalist Program, whose feature checking no reader would see. The trees are the engine's own representation; the pamphlet rarely prints one (see "The pamphlet"). Only the plain transitive clause has a tree so far: M5 adds the rest.
 
 **How a lever shifts** (after Kroch's competing grammars):
 
 - A lever has a setting, and may have *niches* where it is set the other way: subordinate clauses, questions, pronoun objects, topics.
 - A *rival* setting arises in one niche. Epoch by epoch it spreads along an S-curve, fades, or settles as a permanent exception in its niche. When it wins, the old setting may survive as a relic in a conservative niche, and relics are lost in time.
 - A rival still competing when a language splits is inherited by every daughter, and each settles it in its own way.
-- A rival arises at a rate proportional to how common the target setting is among the world's languages, given the order of verb and object (`data/grammar.toml`). A disharmonic lever is therefore under pressure, and drift by itself keeps to the typological frequencies. Loss of case adds pressure from SOV towards SVO.
+- A rival arises at a rate proportional to how common the target setting is among the world's languages, given the order of verb and object (`data/grammar.toml`), so drift by itself keeps to the typological frequencies. A lever at odds with that order attracts rivals several times faster, and the order itself shifts more slowly. Loss of core case adds pressure from SOV towards SVO.
+- Only one lever of the clause has a rival at a time, and only shifts that lead straight to another basic order are open.
 
-**How forms change.** These events run in the epochs, after the sound laws of each, and act on the forms as they are then:
+**How forms change.** Grammatical events run in the epochs, after the sound laws of each, and act on the forms as they are then (`engine/src/history/grammatical.rs` draws them, `state.rs` applies them):
 
-- **Erosion calls for a response.** When two values of a category have the same form throughout the paradigms, a branch may renew one from a word of its own, merge the two, or wait. A category left with one value is lost.
-- **Grammaticalization.** New values and categories come from the language's own words along attested clines (`data/grammar_change.toml`). A word becomes a particle, and later an affix. The exponent keeps the word as its etymology.
-- **Levelling.** A paradigm that sound change made irregular is remade from its citation form and the usual shape of each affix, rare words sooner than frequent ones.
-- Alignment, expression and morphological type follow from what is left.
+- **Erosion calls for a response.** When two values of a category have the same form throughout the paradigms, a branch may renew one from a word of its own, merge the two, or wait. Nominative and accusative (or absolutive and ergative) merge into a *common case*. A category left with one value is lost. Persons are only lost all together, since agreement often has syncretisms.
+- **Disuse.** Marked values such as the dual, and whole categories, also fall out of use while they still have forms. Categories arise and are lost at rates that balance at their typological frequencies.
+- **Grammaticalization.** New values and categories come from the language's own words along attested clines (`data/grammar_change.toml`). A word becomes a particle, and later an affix worn down to a syllable. Pronouns become agreement, and the negator a negative affix, at once. The exponent keeps the word as its etymology. A category that shares its exponents with another gains no values.
+- **Levelling.** A paradigm that sound change made irregular is remade from its citation form and the usual shape of each affix, rare words sooner than frequent ones. An alternation that is still predictable is allophony, not irregularity: a remade form is given the allophones its sounds have in their new surroundings.
+- Alignment, expression, morphological type and the side of negation follow from what is left.
 
-**The log.** Every event is recorded in the branch's `history` with its epoch and date and everything that was drawn, and the engine changes the grammar only by applying such events. Replaying laws and events from the parent reproduces the daughter's grammar, forms included.
+**The log.** Every event is recorded in the branch's `history` (`grammar_changes`) with its epoch, date, cause and everything that was drawn, and the engine changes the grammar only by applying such events. Replaying laws and events from the parent reproduces the daughter's grammar, forms included; this is tested over 300 seeds.
 
-**The pamphlet** gives each branch's grammatical changes in its *Origins* section.
+**The pamphlet** gives each branch's grammatical changes in its *Origins* section, with the steps of a word-order change told as one, and the syntax section mentions exceptions and competing settings.
 
-Checks: each invariant that holds for the grammar now must hold after every change, and a batch report counts how many categories are lost and gained and how many levers shift per millennium.
+**Rates.** They are tuned, not measured. `cargo run --release -p conlang-engine --example grammar_report` counts events per millennium and compares proto-languages with their living descendants.
+
+**Not yet done:**
+
+- Adpositions and word order do not visibly take over from a lost case. The case is lost, and the pull on SOV is all that follows.
+- An affix wears down only by sound law and by the reduction when it is bound.
+- Sample paradigms cover two nouns and two verbs, all frequent words, so rare words' faster levelling hardly shows.
 
 ### M1 as built
 

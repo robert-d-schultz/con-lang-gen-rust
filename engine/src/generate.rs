@@ -85,17 +85,7 @@ fn gloss(cat: &Catalogue, lexeme: &Lexeme) -> String {
         .concepts
         .first()
         .and_then(|c| cat.lexicon.concept(c))
-        .map_or_else(
-            || "?".to_owned(),
-            |c| {
-                // The first word of the gloss, as Leipzig glosses use one word.
-                c.gloss
-                    .split([',', ' ', '('])
-                    .next()
-                    .unwrap_or(&c.gloss)
-                    .to_owned()
-            },
-        )
+        .map_or_else(|| "?".to_owned(), |c| c.short_gloss().to_owned())
 }
 
 /// Generates the proto-language.
@@ -355,7 +345,13 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         .collect();
 
     let mut used_grams: BTreeSet<String> = BTreeSet::new();
-    for c in &proto.grammar.morphology.categories {
+    let mut systems = Vec::new();
+    let mut stack = vec![&root];
+    while let Some(node) = stack.pop() {
+        systems.extend(&node.language.grammar.morphology.categories);
+        stack.extend(node.children.iter());
+    }
+    for c in systems {
         for g in &c.values {
             used_grams.extend(g.0.split('.').map(str::to_owned));
             // Person-number values like 1SG gloss as 1 + SG.

@@ -16,6 +16,21 @@ fn seeds() -> Vec<u64> {
         .collect()
 }
 
+/// Makes something of each seed, on a thread each: there are only ten.
+fn for_seeds<T: Send>(make: impl Fn(u64) -> T + Sync) -> Vec<(u64, T)> {
+    std::thread::scope(|scope| {
+        let make = &make;
+        let handles: Vec<_> = seeds()
+            .into_iter()
+            .map(|seed| (seed, scope.spawn(move || make(seed))))
+            .collect();
+        handles
+            .into_iter()
+            .map(|(seed, h)| (seed, h.join().expect("generation does not panic")))
+            .collect()
+    })
+}
+
 #[test]
 fn golden_records() {
     let cat = Catalogue::load_default().expect("data loads");
@@ -24,8 +39,8 @@ fn golden_records() {
     settings.set_prepend_module_to_snapshot(false);
     // Check every seed before failing, so a review sees all changes at once.
     let mut changed = Vec::new();
-    for seed in seeds() {
-        let json = generate(Seed(seed), &cat).to_json().expect("serializes");
+    let records = for_seeds(|seed| generate(Seed(seed), &cat).to_json().expect("serializes"));
+    for (seed, json) in records {
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             settings.bind(|| insta::assert_snapshot!(format!("seed-{seed}"), json));
         }));

@@ -1,4 +1,4 @@
-//! Syntax: a small generative core (DESIGN.md "M4 plan"). A clause is a
+//! Syntax: a small generative core (DESIGN.md "M4 as built"). A clause is a
 //! phrase-structure tree, and a few two-way levers decide how it is spelled
 //! out. The basic order is read off the tree, never stored.
 
@@ -39,6 +39,21 @@ pub enum Lever {
 }
 
 impl Lever {
+    pub const ALL: [Self; 12] = [
+        Self::VerbFinal,
+        Self::VerbFronting,
+        Self::SubjectFinal,
+        Self::ObjectFronting,
+        Self::Postpositions,
+        Self::GenitiveFirst,
+        Self::AdjectiveFirst,
+        Self::RelativeFirst,
+        Self::WhInitial,
+        Self::NegationBeforeVerb,
+        Self::QuestionParticleFinal,
+        Self::ProDrop,
+    ];
+
     /// The levers that decide the order of subject, object and verb.
     pub const CLAUSE: [Self; 4] = [
         Self::VerbFinal,
@@ -249,12 +264,6 @@ impl Syntax {
     /// Sets a lever everywhere, dropping its exceptions and any rival.
     pub fn set(&mut self, lever: Lever, value: bool) {
         self.levers.insert(lever, value.into());
-        self.order = order_of(&self.clause());
-    }
-
-    /// Takes a lever out of the grammar, with what it ordered.
-    pub fn unset(&mut self, lever: Lever) {
-        self.levers.remove(&lever);
         self.order = order_of(&self.clause());
     }
 

@@ -145,7 +145,7 @@ The sound systems of the ((( v.family ))) languages are the outcome of the regul
 ((* else *))
 ((( d.name ))) is a living language, descended from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* endif *))
-Its sounds are the outcome of the ((( h.laws|length|words ))) sound laws described in Section~\ref{sec:((( d.key )))-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms((* if voc.changes *)), and part of its vocabulary has been replaced((* endif *)).
+Its sounds are the outcome of the ((( h.laws|length|words ))) sound laws described in Section~\ref{sec:((( d.key )))-history}. ((* if h.grammar *))Its grammar has changed too, as Section~\ref{sec:((( d.key )))-grammar} tells((* else *))Its grammar is inherited unchanged in structure, though sound change has reshaped its forms((* endif *))((* if voc.changes *)), and part of its vocabulary has been replaced((* endif *)).
 ((* set lost = "phoneme" if h.phonemes_lost|length == 1 else "phonemes" *))
 ((* if h.phonemes_lost and h.phonemes_gained *))
 In the process the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
@@ -175,6 +175,7 @@ category & value & ((( d.parent ))) & ((( d.name ))) \\
 \end{table}
 ((* endif *))
 
+((* include "grammar.tex" *))
 \subsection{Vocabulary}\label{sec:((( d.key )))-vocabulary}
 ((* if voc.changes *))
 ((* if variant(d.key ~ "/vocab", 2) == 0 *))

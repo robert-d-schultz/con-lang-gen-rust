@@ -12,6 +12,7 @@ use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
+use crate::grammar_view::{self, GrammarItem};
 use crate::vowel_chart::{self, VowelCharts};
 
 /// How many examples a law shows.
@@ -155,6 +156,8 @@ pub struct HistoryView {
     pub stress_after: String,
     pub complexity_before: String,
     pub complexity_after: String,
+    /// The changes of the grammar, in order.
+    pub grammar: Vec<GrammarItem>,
     pub affix_changes: Vec<AffixChange>,
 }
 
@@ -354,7 +357,15 @@ pub fn build(
         .morphology
         .exponents
         .iter()
-        .zip(&daughter.grammar.morphology.exponents)
+        // The same marker in the daughter, if it is still in use as it was.
+        .filter_map(|a| {
+            let mut now = daughter.grammar.morphology.exponents.iter();
+            let same = now.find(|b| {
+                (&a.categories, &a.grams, a.placement, &a.source)
+                    == (&b.categories, &b.grams, b.placement, &b.source)
+            });
+            same.map(|b| (a, b))
+        })
         .filter(|(a, b)| a.form != b.form)
         .map(|(a, b)| {
             let show = |m: &conlang_engine::phonology::word::Morph| {
@@ -425,6 +436,7 @@ pub fn build(
         stress_after: stress_adjective(daughter.phonology.prosody.stress).to_owned(),
         complexity_before: complexity_label(parent.phonology.phonotactics.complexity).to_owned(),
         complexity_after: complexity_label(daughter.phonology.phonotactics.complexity).to_owned(),
+        grammar: grammar_view::build(record, parent, history),
         affix_changes,
     }
 }

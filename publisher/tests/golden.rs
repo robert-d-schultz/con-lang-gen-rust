@@ -26,6 +26,21 @@ fn record(seed: u64, cat: &Catalogue) -> FamilyRecord {
     serde_json::from_str(&json).expect("the record parses")
 }
 
+/// Makes something of each seed, on a thread each: there are only ten.
+fn for_seeds<T: Send>(make: impl Fn(u64) -> T + Sync) -> Vec<(u64, T)> {
+    std::thread::scope(|scope| {
+        let make = &make;
+        let handles: Vec<_> = seeds()
+            .into_iter()
+            .map(|seed| (seed, scope.spawn(move || make(seed))))
+            .collect();
+        handles
+            .into_iter()
+            .map(|(seed, h)| (seed, h.join().expect("generation does not panic")))
+            .collect()
+    })
+}
+
 #[test]
 fn golden_pamphlets() {
     let cat = Catalogue::load_default().expect("data loads");
@@ -33,8 +48,9 @@ fn golden_pamphlets() {
     settings.set_snapshot_path("../../golden/tex");
     settings.set_prepend_module_to_snapshot(false);
     let mut changed = Vec::new();
-    for seed in seeds() {
-        let tex = conlang_publisher::pamphlet_tex(&record(seed, &cat)).expect("renders");
+    let pamphlets =
+        for_seeds(|seed| conlang_publisher::pamphlet_tex(&record(seed, &cat)).expect("renders"));
+    for (seed, tex) in pamphlets {
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             settings.bind(|| insta::assert_snapshot!(format!("seed-{seed}"), tex));
         }));

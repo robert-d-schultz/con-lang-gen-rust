@@ -19,9 +19,11 @@
 
 pub mod catalogue;
 pub mod form;
+pub mod grammatical;
 mod interactions;
 pub mod lexical;
 pub mod split;
+mod state;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -29,25 +31,24 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub use catalogue::ChangeKind;
-use form::{
-    NO_MORPH, Unit, apply_law, finish, loose_word, restress, segments, units_of, units_of_segments,
-};
+use form::{Unit, apply_law, finish, loose_word};
+pub use grammatical::{Cause, FormChange, GrammarChange, GrammarEvent, Innovation, NewParadigm};
 pub use lexical::{LexicalChange, Successor};
 pub use split::{LostSound, SoundPair, Split, SplitOutcome};
+use state::{State, derive_stress};
 
 use crate::data::Catalogue;
-use crate::grammar::catalogue::Host;
-use crate::grammar::{Cell, Grammar, Morpheme, Paradigm, Placement};
+use crate::grammar::Grammar;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin};
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::rule::{Edge, Frame, Rule};
+use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::segment::{Segment, Vowel};
 use crate::phonology::vowel_space::quality;
-use crate::phonology::word::{Morph, Word};
+use crate::phonology::word::Word;
 use crate::phonology::{orthography, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
@@ -143,6 +144,10 @@ pub struct History {
     /// removed, after the last law; absent when no word needed it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub restressed_by: Option<StressRule>,
+    /// What happened to the grammar, in order. Within an epoch these come
+    /// after the sound laws, whose output they act on.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub grammar_changes: Vec<GrammarChange>,
     /// Concepts whose word was replaced, in the order it happened.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lexical_changes: Vec<LexicalChange>,
@@ -193,255 +198,6 @@ struct Candidate {
     weight: u32,
 }
 
-/// One paradigm cell, traced through the history.
-struct CellTrace {
-    /// The cell's words: particles before, the inflected word, particles
-    /// after. Each unit's morph is the index of its morpheme in the cell's
-    /// morpheme list, when the parent's form could be segmented.
-    words: Vec<Vec<Unit>>,
-    /// Whether each word bears stress in the parent; particles do not.
-    stressed: Vec<bool>,
-    /// The exponent each of the parent cell's morphemes realizes, `None`
-    /// for the stem.
-    exponents: Vec<Option<usize>>,
-    /// Whether the inflected word was segmented into its morphemes. It is
-    /// not when the parent's form had to be repaired.
-    traced: bool,
-}
-
-/// The forms of a language as the laws run.
-struct State {
-    lexemes: Vec<Vec<Unit>>,
-    cells: Vec<Vec<CellTrace>>,
-    /// Each exponent on its own, with an open edge on its stem side.
-    exponents: Vec<(Vec<Unit>, (Edge, Edge))>,
-    /// The question particle, if there is one.
-    question: Option<Vec<Unit>>,
-}
-
-impl State {
-    /// Applies a law to every form; `word` is the frame of a whole word.
-    fn apply(&mut self, rules: &[Rule], word: Frame<'_>) {
-        for l in &mut self.lexemes {
-            *l = apply_law(rules, l, word, true);
-        }
-        for cell in self.cells.iter_mut().flatten() {
-            for w in &mut cell.words {
-                *w = apply_law(rules, w, word, true);
-            }
-        }
-        if let Some(q) = &mut self.question {
-            *q = apply_law(rules, q, word, true);
-        }
-        for (e, (left, right)) in &mut self.exponents {
-            let frame = Frame {
-                left: *left,
-                right: *right,
-                ..word
-            };
-            *e = apply_law(rules, e, frame, false);
-        }
-    }
-
-    /// Maps new sounds back to their sources in every form.
-    fn restore(&mut self, back: &BTreeMap<Segment, Segment>) {
-        for l in &mut self.lexemes {
-            *l = split::restore(l, back);
-        }
-        for cell in self.cells.iter_mut().flatten() {
-            for w in &mut cell.words {
-                *w = split::restore(w, back);
-            }
-        }
-        for (e, _) in &mut self.exponents {
-            *e = split::restore(e, back);
-        }
-        if let Some(q) = &mut self.question {
-            *q = split::restore(q, back);
-        }
-    }
-
-    /// Gives stress back to the words that lost their stressed vowel, by the
-    /// stress rule that the other words show. Returns the rule if any word
-    /// needed it.
-    fn restress(&mut self, parent: &Phonology) -> Option<StressRule> {
-        let base = &parent.phonotactics;
-        let words: Vec<Word> = all_word_units(self)
-            .iter()
-            .filter_map(|u| loose_word(u, base))
-            .collect();
-        let rule = derive_stress(&parent.prosody, &words)?;
-        let mut any = false;
-        let mut fix = |units: &mut Vec<Unit>| {
-            let next = restress(units, rule, (&parent.prosody, base));
-            any |= next != *units;
-            *units = next;
-        };
-        self.lexemes.iter_mut().for_each(&mut fix);
-        for cell in self.cells.iter_mut().flatten() {
-            for (w, _) in cell
-                .words
-                .iter_mut()
-                .zip(&cell.stressed)
-                .filter(|(_, s)| **s)
-            {
-                fix(w);
-            }
-        }
-        any.then_some(rule)
-    }
-
-    /// The segments that occur in words: the current phonemes.
-    fn phonemes(&self) -> BTreeSet<Segment> {
-        self.phonemes_in_use(&vec![true; self.lexemes.len()])
-    }
-
-    /// The segments that occur in the lexemes in use, the paradigms and the
-    /// question particle.
-    fn phonemes_in_use(&self, alive: &[bool]) -> BTreeSet<Segment> {
-        self.lexemes
-            .iter()
-            .zip(alive)
-            .filter(|(_, a)| **a)
-            .flat_map(|(l, _)| l)
-            .chain(
-                self.cells
-                    .iter()
-                    .flatten()
-                    .flat_map(|c| c.words.iter().flatten()),
-            )
-            .chain(self.question.iter().flatten())
-            .map(|u| u.seg)
-            .collect()
-    }
-}
-
-fn edges_of(placement: Placement) -> (Edge, Edge) {
-    match placement {
-        Placement::Prefix => (Edge::Word, Edge::Open),
-        Placement::Suffix => (Edge::Open, Edge::Word),
-        Placement::ParticleBefore | Placement::ParticleAfter => (Edge::Word, Edge::Word),
-    }
-}
-
-/// Segments a parent cell into morphemes, as `Morphology::inflect` built
-/// it: prefixes (outermost first), stem, suffixes in the inflected word,
-/// then the particles before and after it as words of their own.
-fn trace_cell(grammar: &Grammar, host: Host, cell: &Cell) -> CellTrace {
-    let morph = &grammar.morphology;
-    let pairs: Vec<_> = morph
-        .host_categories(host)
-        .iter()
-        .map(|c| c.category)
-        .zip(cell.grams.iter().cloned())
-        .collect();
-    let found = morph.exponents_for(host, &pairs);
-    let index =
-        |e: &crate::grammar::Exponent| morph.exponents.iter().position(|x| std::ptr::eq(x, e));
-    let placed = |p: Placement| -> Vec<Option<usize>> {
-        found
-            .iter()
-            .filter(|e| e.placement == p && !e.form.0.is_empty())
-            .map(|e| index(e))
-            .collect()
-    };
-    let mut prefixes = placed(Placement::Prefix);
-    prefixes.reverse();
-    let suffixes = placed(Placement::Suffix);
-    let mut before = placed(Placement::ParticleBefore);
-    before.reverse();
-    let after = placed(Placement::ParticleAfter);
-
-    let in_word = prefixes.len() + 1 + suffixes.len();
-    let mut exponents: Vec<Option<usize>> = prefixes;
-    exponents.push(None);
-    exponents.extend(suffixes);
-    exponents.extend(before.iter().copied());
-    exponents.extend(after.iter().copied());
-    let main = before.len();
-
-    let shaped = cell.words.len() == before.len() + 1 + after.len()
-        && cell.morphemes.len() == exponents.len();
-    let concat: Vec<Segment> = cell
-        .morphemes
-        .iter()
-        .take(in_word)
-        .flat_map(|m| m.form.0.iter().copied())
-        .collect();
-    let traced = shaped && cell.words.get(main).is_some_and(|w| w.segments() == concat);
-
-    let words = cell
-        .words
-        .iter()
-        .enumerate()
-        .map(|(j, w)| {
-            if !shaped {
-                return units_of(w, NO_MORPH);
-            }
-            if j != main {
-                // A particle: its morpheme follows the inflected word's.
-                let k = in_word + if j < main { j } else { j - 1 };
-                return units_of(w, u16::try_from(k).unwrap_or(NO_MORPH));
-            }
-            let mut units = units_of(w, NO_MORPH);
-            if traced {
-                let mut pos = 0;
-                for (k, m) in cell.morphemes.iter().take(in_word).enumerate() {
-                    for u in units.iter_mut().skip(pos).take(m.form.0.len()) {
-                        u.morph = u16::try_from(k).unwrap_or(NO_MORPH);
-                    }
-                    pos += m.form.0.len();
-                }
-            }
-            units
-        })
-        .collect();
-    CellTrace {
-        words,
-        stressed: cell.words.iter().map(|w| w.stress.is_some()).collect(),
-        exponents,
-        traced,
-    }
-}
-
-fn initial_state(parent: &Language) -> State {
-    let grammar = &parent.grammar;
-    State {
-        lexemes: parent
-            .lexicon
-            .lexemes
-            .iter()
-            .map(|l| units_of(&l.form, NO_MORPH))
-            .collect(),
-        cells: grammar
-            .paradigms
-            .iter()
-            .map(|p| {
-                p.cells
-                    .iter()
-                    .map(|c| trace_cell(grammar, p.host, c))
-                    .collect()
-            })
-            .collect(),
-        exponents: grammar
-            .morphology
-            .exponents
-            .iter()
-            .map(|e| {
-                (
-                    units_of_segments(&e.form.0, NO_MORPH),
-                    edges_of(e.placement),
-                )
-            })
-            .collect(),
-        question: grammar
-            .syntax
-            .question_particle
-            .as_ref()
-            .map(|w| units_of(w, NO_MORPH)),
-    }
-}
-
 /// The laws available now: catalogue laws not yet used that the language
 /// is eligible for.
 fn candidates(
@@ -472,75 +228,73 @@ fn changed_count(rules: &[Rule], lexemes: &[Vec<Unit>], alive: &[bool], word: Fr
         .count()
 }
 
-/// Draws and applies the laws of a branch. `ids` names the lexemes of the
-/// state, and `life` says when each was in use: a law is drawn, and its
-/// effects logged, by the words in use in its epoch. Returns the log and
-/// the stages of the lexicon: before the first law, then after each.
+/// The laws of a branch as they are drawn.
+struct Laws {
+    /// Those already applied on the lineage, by name.
+    used: BTreeSet<String>,
+    log: Vec<SoundChange>,
+    /// The lexicon before the first law, then after each.
+    stages: Vec<Vec<Vec<Unit>>>,
+}
+
+/// Draws and applies the laws of one epoch. `alive` says which lexemes of
+/// the state are in use in it: a law is drawn, and its effects logged, by
+/// those.
 fn run_laws(
     cat: &Catalogue,
     parent: &Language,
-    state: &mut State,
+    state: &mut State<'_>,
     rng: &mut Stream,
-    branch: &Branch<'_>,
-    ids: &[LexemeId],
-    life: &lexical::Outcome,
-) -> (Vec<SoundChange>, Vec<Vec<Vec<Unit>>>) {
+    (epoch, date_bp, alive): (u32, u32, &[bool]),
+    laws: &mut Laws,
+) {
     let d = &cat.sound_changes;
     let t = &d.timing;
     let base = &parent.phonology.phonotactics;
     let word = base.word_frame();
-    let epochs = branch.epochs(t.epoch_years);
-    let mut used = branch.used.clone();
-    let mut log = Vec::new();
-    let mut stages = vec![state.lexemes.clone()];
-    for epoch in 1..=epochs {
-        let date_bp = branch.epoch_start(epoch, t.epoch_years);
-        let alive: Vec<bool> = ids.iter().map(|id| life.alive(*id, epoch)).collect();
-        let n = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
-        for _ in 0..n {
-            let phonemes = state.phonemes_in_use(&alive);
-            let pool: Vec<Candidate> = candidates(cat, parent, &used, &phonemes)
-                .into_iter()
-                .filter(|c| {
-                    changed_count(&c.rules, &state.lexemes, &alive, word) >= d.min_affected_words
+    let n = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
+    for _ in 0..n {
+        let phonemes = state.phonemes_in_use(alive);
+        let pool: Vec<Candidate> = candidates(cat, parent, &laws.used, &phonemes)
+            .into_iter()
+            .filter(|c| {
+                changed_count(&c.rules, &state.lexemes, alive, word) >= d.min_affected_words
+            })
+            .collect();
+        let Some(law) = rng.choose_weighted(&pool, |c| c.weight) else {
+            break;
+        };
+        let before = state.lexemes.clone();
+        state.apply(&law.rules);
+        let affected = before
+            .iter()
+            .zip(&state.lexemes)
+            .zip(&state.ids)
+            .zip(alive)
+            .filter(|(_, alive)| **alive)
+            .map(|(pair, _)| pair)
+            .filter(|((b, a), _)| b != a)
+            .filter_map(|((b, a), id)| {
+                Some(Affected {
+                    lexeme: *id,
+                    before: loose_word(b, base)?,
+                    after: loose_word(a, base)?,
                 })
-                .collect();
-            let Some(law) = rng.choose_weighted(&pool, |c| c.weight) else {
-                break;
-            };
-            let before = state.lexemes.clone();
-            state.apply(&law.rules, word);
-            let affected = before
-                .iter()
-                .zip(&state.lexemes)
-                .zip(ids)
-                .zip(&alive)
-                .filter(|(_, alive)| **alive)
-                .map(|(pair, _)| pair)
-                .filter(|((b, a), _)| b != a)
-                .filter_map(|((b, a), id)| {
-                    Some(Affected {
-                        lexeme: *id,
-                        before: loose_word(b, base)?,
-                        after: loose_word(a, base)?,
-                    })
-                })
-                .collect();
-            used.insert(law.name.clone());
-            log.push(SoundChange {
-                name: law.name.clone(),
-                kind: law.kind,
-                rules: law.rules.clone(),
-                epoch,
-                date_bp,
-                trigger: Trigger::Internal,
-                affected,
-                split: None,
-            });
-            stages.push(state.lexemes.clone());
-        }
+            })
+            .collect();
+        laws.used.insert(law.name.clone());
+        laws.log.push(SoundChange {
+            name: law.name.clone(),
+            kind: law.kind,
+            rules: law.rules.clone(),
+            epoch,
+            date_bp,
+            trigger: Trigger::Internal,
+            affected,
+            split: None,
+        });
+        laws.stages.push(state.lexemes.clone());
     }
-    (log, stages)
 }
 
 /// Every change of vowel quality a law made in the lexicon, keyed by (law
@@ -584,93 +338,6 @@ fn vowel_changes(stages: &[Vec<Vec<Unit>>]) -> BTreeMap<(usize, Vowel, Vowel), (
         .collect()
 }
 
-/// The stress rule that predicts where stress falls in every word that
-/// kept its stress: the parent's if it still fits, else the first that
-/// does, else lexical stress. A language without stress stays without.
-fn derive_stress(parent: &Prosody, words: &[Word]) -> Option<StressRule> {
-    let parent_rule = parent.stress?;
-    let stressed: Vec<&Word> = words.iter().filter(|w| w.stress.is_some()).collect();
-    let fits = |rule: StressRule| {
-        let p = Prosody {
-            stress: Some(rule),
-            ..parent.clone()
-        };
-        stressed
-            .iter()
-            .all(|w| p.stress_position(w, None) == w.stress)
-    };
-    [
-        parent_rule,
-        StressRule::Initial,
-        StressRule::Penultimate,
-        StressRule::Final,
-        StressRule::Antepenultimate,
-        StressRule::Second,
-        StressRule::WeightSensitive,
-    ]
-    .into_iter()
-    .filter(|r| *r != StressRule::Lexical)
-    .find(|r| fits(*r))
-    .or(Some(StressRule::Lexical))
-}
-
-/// The affixes' new forms: each one's most frequent realization in the
-/// paradigms (ties go to the first seen), or, for an affix no paradigm
-/// shows, its own evolution with the stem side left open.
-fn exponent_forms(parent: &Grammar, state: &State) -> Vec<Morph> {
-    let mut seen: BTreeMap<usize, Vec<(Morph, usize)>> = BTreeMap::new();
-    for cell in state.cells.iter().flatten().filter(|c| c.traced) {
-        for (k, e) in cell.exponents.iter().enumerate() {
-            let Some(e) = *e else { continue };
-            let affix = matches!(
-                parent.morphology.exponents.get(e).map(|x| x.placement),
-                Some(Placement::Prefix | Placement::Suffix)
-            );
-            if !affix {
-                continue;
-            }
-            let m = Morph(
-                cell.words
-                    .iter()
-                    .flatten()
-                    .filter(|u| usize::from(u.morph) == k)
-                    .map(|u| u.seg)
-                    .collect(),
-            );
-            let tally = seen.entry(e).or_default();
-            match tally.iter_mut().find(|(x, _)| *x == m) {
-                Some((_, n)) => *n += 1,
-                None => tally.push((m, 1)),
-            }
-        }
-    }
-    state
-        .exponents
-        .iter()
-        .enumerate()
-        .map(|(i, (units, _))| {
-            let best = seen.get(&i).and_then(|t| {
-                t.iter()
-                    .enumerate()
-                    .max_by_key(|(order, (_, n))| (*n, std::cmp::Reverse(*order)))
-                    .map(|(_, (m, _))| m.clone())
-            });
-            best.unwrap_or_else(|| Morph(segments(units)))
-        })
-        .collect()
-}
-
-/// The words of every form that counts for phonotactics: the lexicon, the
-/// paradigm cells and the question particle.
-fn all_word_units(state: &State) -> Vec<&Vec<Unit>> {
-    state
-        .lexemes
-        .iter()
-        .chain(state.cells.iter().flatten().flat_map(|c| c.words.iter()))
-        .chain(&state.question)
-        .collect()
-}
-
 fn finish_all(units: &[&Vec<Unit>], pt: &Phonotactics, prosody: &Prosody) -> Vec<Word> {
     units
         .iter()
@@ -682,12 +349,12 @@ fn finish_all(units: &[&Vec<Unit>], pt: &Phonotactics, prosody: &Prosody) -> Vec
 fn rebuild_phonology(
     cat: &Catalogue,
     parent: &Language,
-    state: &State,
+    state: &State<'_>,
     inventory: &Inventory,
 ) -> (Phonotactics, Prosody) {
     let base = &parent.phonology.phonotactics;
     let prefs = &cat.phonology.syllables.epenthetic;
-    let units = all_word_units(state);
+    let units = state.words();
     let loose: Vec<Word> = units.iter().filter_map(|u| loose_word(u, base)).collect();
     // First pass: syllabify by the clusters that occur, allowing anything
     // the forms show.
@@ -739,74 +406,6 @@ fn inherited_allophony(
                 >= cat.allophony.min_affected_words
         })
         .cloned()
-        .collect()
-}
-
-/// The daughter's paradigms: the parent's cells as their words evolved,
-/// segmented into morphemes where the parent's form could be.
-fn daughter_paradigms(
-    parent: &Grammar,
-    state: &State,
-    exponent_forms: &[Morph],
-    stems: &BTreeMap<LexemeId, Vec<Segment>>,
-    pt: &Phonotactics,
-    prosody: &Prosody,
-) -> Vec<Paradigm> {
-    parent
-        .paradigms
-        .iter()
-        .zip(&state.cells)
-        .map(|(p, traces)| Paradigm {
-            lexeme: p.lexeme,
-            host: p.host,
-            cells: p
-                .cells
-                .iter()
-                .zip(traces)
-                .map(|(cell, trace)| {
-                    let words = trace
-                        .words
-                        .iter()
-                        .filter_map(|u| finish(u, pt, prosody))
-                        .collect();
-                    let morphemes = cell
-                        .morphemes
-                        .iter()
-                        .enumerate()
-                        .map(|(k, m)| {
-                            let realized: Vec<Segment> = trace
-                                .words
-                                .iter()
-                                .flatten()
-                                .filter(|u| usize::from(u.morph) == k)
-                                .map(|u| u.seg)
-                                .collect();
-                            // Particles are traced even where the inflected
-                            // word could not be segmented.
-                            let form = if trace.traced || !realized.is_empty() {
-                                Morph(realized)
-                            } else {
-                                match trace.exponents.get(k).copied().flatten() {
-                                    Some(e) => exponent_forms.get(e).cloned().unwrap_or_default(),
-                                    None => {
-                                        Morph(stems.get(&p.lexeme).cloned().unwrap_or_default())
-                                    }
-                                }
-                            };
-                            Morpheme {
-                                form,
-                                gloss: m.gloss.clone(),
-                            }
-                        })
-                        .collect();
-                    Cell {
-                        grams: cell.grams.clone(),
-                        words,
-                        morphemes,
-                    }
-                })
-                .collect(),
-        })
         .collect()
 }
 
@@ -893,31 +492,62 @@ pub fn evolve(
     };
     let lexical_changes = lexical::draw(seed, cat, parent, &span);
     let life = lexical::outcome(&parent.lexicon, &lexical_changes);
-    let mut state = initial_state(parent);
-    let mut ids: Vec<LexemeId> = parent.lexicon.lexemes.iter().map(|l| l.id).collect();
-    for c in &lexical_changes {
-        if let Successor::NewWord { source } = &c.successor {
-            state.lexemes.push(units_of(source, NO_MORPH));
-            ids.push(c.new);
-        }
-    }
+    let mut state = State::new(parent, &lexical_changes);
 
     // Sound change acts on how words are said: the branch begins with the
     // parent's allophones in its forms.
     let survivors: BTreeSet<LexemeId> = life.survivors().collect();
-    let keep: Vec<bool> = ids.iter().map(|i| survivors.contains(i)).collect();
+    let keep: Vec<bool> = state.ids.iter().map(|i| survivors.contains(i)).collect();
     let (spoken, stages) = speak(parent, &mut state, &keep);
-    let (mut log, law_stages) = run_laws(cat, parent, &mut state, &mut rng, branch, &ids, &life);
+    let mut grammar_rng = stream("grammar/change");
+    let mut grammar_changes = Vec::new();
+    let mut laws = Laws {
+        used: branch.used.clone(),
+        log: Vec::new(),
+        stages: vec![state.lexemes.clone()],
+    };
+    for epoch in 1..=branch.epochs(t.epoch_years) {
+        let date_bp = branch.epoch_start(epoch, t.epoch_years);
+        let alive: Vec<bool> = state.ids.iter().map(|i| life.alive(*i, epoch)).collect();
+        run_laws(
+            cat,
+            parent,
+            &mut state,
+            &mut rng,
+            (epoch, date_bp, &alive),
+            &mut laws,
+        );
+        let now = grammatical::Moment {
+            epoch,
+            date_bp,
+            years: branch.epoch_length(epoch, t.epoch_years),
+            words: grammatical::words_in(&parent.lexicon, &lexical_changes, epoch),
+            survivors: &survivors,
+        };
+        grammatical::run_epoch(
+            cat,
+            &now,
+            &mut state,
+            &mut grammar_rng,
+            &mut grammar_changes,
+        );
+    }
+
+    let Laws {
+        mut log,
+        stages: law_stages,
+        ..
+    } = laws;
 
     // From here on only the words that survive count: the forms the
     // daughter's phonology is analysed from.
-    state.lexemes = select(&state.lexemes, &keep);
+    state.keep(&keep);
     let mut stages: Vec<Vec<Vec<Unit>>> = stages.iter().map(|s| select(s, &keep)).collect();
     let law_stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &keep)).collect();
-    let ids = select(&ids, &keep);
+    let ids = state.ids.clone();
     // A word that lost its stressed vowel is stressed anew before its sounds
     // are analysed, since stress may be what makes a sound predictable.
-    let restressed_by = state.restress(&parent.phonology);
+    let restressed_by = state.restress();
 
     let word = parent.phonology.phonotactics.word_frame();
     let laws: Vec<&[Rule]> = log.iter().map(|c| c.rules.as_slice()).collect();
@@ -949,13 +579,14 @@ pub fn evolve(
     let stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &from_parent)).collect();
 
     // The daughter's forms and phonemes.
-    let exponent_forms = exponent_forms(&parent.grammar, &state);
-    let inventory = Inventory::from_segments(
-        state
-            .phonemes()
-            .into_iter()
-            .chain(exponent_forms.iter().flat_map(|m| m.0.iter().copied())),
-    );
+    let affixes: Vec<Segment> = state
+        .exponents
+        .iter()
+        .zip(state.usual_forms())
+        .filter(|(e, _)| e.live)
+        .flat_map(|(_, form)| form::segments(&form))
+        .collect();
+    let inventory = Inventory::from_segments(state.phonemes().into_iter().chain(affixes));
     // Change `k` (the parent's rules, then the laws) led to stage `k + 1`.
     let since = |k: usize| -> Vec<(Option<usize>, &Vec<Vec<Unit>>)> {
         let law = |s: usize| s.checked_sub(spoken.len()).filter(|&n| n > 0);
@@ -1009,32 +640,7 @@ pub fn evolve(
         lexemes,
         colour_stage: parent.lexicon.colour_stage.clone(),
     };
-    let stems: BTreeMap<LexemeId, Vec<Segment>> = lexicon
-        .lexemes
-        .iter()
-        .map(|l| (l.id, l.form.segments()))
-        .collect();
-    let mut morphology = parent.grammar.morphology.clone();
-    for (e, form) in morphology.exponents.iter_mut().zip(&exponent_forms) {
-        e.form = form.clone();
-    }
-    let mut syntax = parent.grammar.syntax.clone();
-    syntax.question_particle = state
-        .question
-        .as_ref()
-        .and_then(|q| finish(q, &phonotactics, &prosody));
-    let grammar = Grammar {
-        syntax,
-        paradigms: daughter_paradigms(
-            &parent.grammar,
-            &state,
-            &exponent_forms,
-            &stems,
-            &phonotactics,
-            &prosody,
-        ),
-        morphology,
-    };
+    let grammar = state.grammar(&phonotactics, &prosody);
 
     let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
     // The parent's allophony acts on the forms the laws left, which the
@@ -1140,6 +746,7 @@ pub fn evolve(
         vowel_shifts,
         inherited,
         restressed_by,
+        grammar_changes,
         lexical_changes,
     };
     (language, history, alignments)
@@ -1155,7 +762,7 @@ pub fn evolve(
 /// then after each.
 fn speak(
     parent: &Language,
-    state: &mut State,
+    state: &mut State<'_>,
     keep: &[bool],
 ) -> (Vec<AllophonicRule>, Vec<Vec<Vec<Unit>>>) {
     let word = parent.phonology.phonotactics.word_frame();
@@ -1174,7 +781,7 @@ fn speak(
             split::predictable(rules, &back, &after.iter().collect::<Vec<_>>(), word)
         });
         if keeps {
-            state.apply(rules, word);
+            state.apply(rules);
             spoken.push(r.clone());
             stages.push(state.lexemes.clone());
         }
@@ -1194,7 +801,7 @@ fn phonemicize(
     log: &mut [SoundChange],
     splits: Vec<Option<Split>>,
     stages: &[Vec<Vec<Unit>>],
-    state: &mut State,
+    state: &mut State<'_>,
     word: Frame<'_>,
 ) -> (
     Vec<AllophonicRule>,
@@ -1215,7 +822,7 @@ fn phonemicize(
         let s = s.map(|mut s| {
             if s.outcome == SplitOutcome::Allophonic {
                 let back = s.restore_map();
-                let words = all_word_units(state);
+                let words = state.words();
                 if split::predictable(&rules_of(k, log), &back, &words, word) {
                     // Only the new sounds still said are allophones now.
                     s.sounds
@@ -1305,57 +912,66 @@ impl History {
     }
 }
 
-/// Replays a branch on the parent's lexicon: its lexical changes, then its
-/// laws on every word, inherited or new, stressing anew the words that lost
-/// their stress, finishing the forms with the daughter's phonotactics and prosody and mapping the new sounds that are
-/// allophones back to their sources. For a daughter made by [`evolve`],
-/// this gives exactly its lexicon's ids and forms, in order.
+/// What a replay gives: the lexicon's ids and forms, in order, and the
+/// grammar.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Replayed {
+    pub lexemes: Vec<(LexemeId, Option<Word>)>,
+    pub grammar: Grammar,
+}
+
+/// Replays a branch on the parent: its lexical changes, then epoch by epoch
+/// its laws and grammatical changes on every form, stressing anew the words
+/// that lost their stress, mapping the new sounds that are allophones back
+/// to their sources, and finishing the forms with the daughter's
+/// phonotactics and prosody. For a daughter made by [`evolve`], this gives
+/// exactly its lexicon and grammar.
 #[must_use]
 pub fn replay(
     parent: &Language,
     history: &History,
     phonotactics: &Phonotactics,
     prosody: &Prosody,
-) -> Vec<(LexemeId, Option<Word>)> {
+) -> Replayed {
     let life = lexical::outcome(&parent.lexicon, &history.lexical_changes);
-    let mut sources: BTreeMap<LexemeId, &Word> = parent
-        .lexicon
-        .lexemes
-        .iter()
-        .map(|l| (l.id, &l.form))
-        .collect();
-    for c in &history.lexical_changes {
-        if let Successor::NewWord { source } = &c.successor {
-            sources.insert(c.new, source);
+    let mut state = State::new(parent, &history.lexical_changes);
+    for i in &history.inherited {
+        state.apply(std::slice::from_ref(&i.rule));
+    }
+    let laws = history.sound_changes.iter().map(|c| c.epoch);
+    let events = history.grammar_changes.iter().map(|c| c.epoch);
+    for epoch in 1..=laws.chain(events).max().unwrap_or(0) {
+        for c in history.sound_changes.iter().filter(|c| c.epoch == epoch) {
+            state.apply(&c.rules);
+        }
+        for c in history.grammar_changes.iter().filter(|c| c.epoch == epoch) {
+            state.enact(&c.event);
         }
     }
-    life.survivors()
-        .map(|id| {
-            let Some(form) = sources.get(&id) else {
-                return (id, None);
-            };
-            let word = parent.phonology.phonotactics.word_frame();
-            let mut units = units_of(form, NO_MORPH);
-            for i in &history.inherited {
-                units = apply_law(std::slice::from_ref(&i.rule), &units, word, true);
-            }
-            for change in &history.sound_changes {
-                units = apply_law(&change.rules, &units, word, true);
-            }
-            if let Some(rule) = history.restressed_by {
-                let p = &parent.phonology;
-                units = restress(&units, rule, (&p.prosody, &p.phonotactics));
-            }
-            for back in history.restore_maps() {
-                units = split::restore(&units, &back);
-            }
-            (id, finish(&units, phonotactics, prosody))
-        })
-        .collect()
+    let survivors: BTreeSet<LexemeId> = life.survivors().collect();
+    let keep: Vec<bool> = state.ids.iter().map(|i| survivors.contains(i)).collect();
+    state.keep(&keep);
+    if let Some(rule) = history.restressed_by {
+        state.restress_by(rule);
+    }
+    for back in history.restore_maps() {
+        state.restore(&back);
+    }
+    Replayed {
+        lexemes: life
+            .survivors()
+            .map(|id| {
+                let units = state.lexeme(id);
+                (id, units.and_then(|u| finish(u, phonotactics, prosody)))
+            })
+            .collect(),
+        grammar: state.grammar(phonotactics, prosody),
+    }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::form::units_of_segments;
     use super::*;
     use crate::phonology::ipa::parse_segments;
     use crate::phonology::rule::WORD_EDGES;

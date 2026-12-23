@@ -1,0 +1,45 @@
+((= The grammatical history of one branch, within its Origins section.
+   Expects `d` (a node view) and `h` (its history view). Forms are those of
+   the time, so they are starred. =))
+((* macro item(c, pname) *))
+((* set v = "were" if c.plural else "was" *))
+((* if c.kind == "won" *))
+((( c.new|upfirst ))) replaced ((( c.old )))((* if c.cause == "harmony" *)), in keeping with the order of verb and object((* elif c.cause == "case_loss" *)), now that case no longer told subject from object((* endif *)).((* if c.niche *)) The change began ((( c.niche ))).((* else *)) The two were already in competition in ((( pname ))).((* endif *))((* if c.relic *)) The old pattern survives ((( c.relic ))).((* endif *))
+((* elif c.kind == "settled" *))
+((( c.new|upfirst ))) became the rule ((( c.niche ))), and elsewhere ((( c.old ))) stayed.
+((* elif c.kind == "faded" *))
+((( c.new|upfirst ))), which had begun to compete with ((( c.old ))) in ((( pname ))), went out of use again.
+((* elif c.kind == "competing" *))
+((( c.new|upfirst ))) ((* if c.niche *))arose ((( c.niche ))) and came to compete with((* else *))gained ground on((* endif *)) ((( c.old ))), ((* if c.majority *))and by the end of the period ((( v ))) the commoner choice((* else *))though still in a minority of uses((* endif *)).
+((* elif c.kind == "relic_lost" *))
+The exceptional pattern ((( c.niche ))) gave way to the general one, ((( c.new ))).
+((* elif c.kind == "merged" *))
+((* if c.cause == "erosion" *))Sound change had made the ((( c.category ))) values \gl{((( c.grams[0] )))} and \gl{((( c.grams[1] )))} alike, and they merged into one, ((* if c.into *))labelled \gl{((( c.into )))}((* else *))which keeps the label \gl{((( c.grams[0] )))}((* endif *)).((* else *))In ((( c.category ))), the value \gl{((( c.grams[1] )))} fell out of use, and \gl{((( c.grams[0] )))} took over its functions.((* endif *))
+((* elif c.kind == "lost" *))
+The category of ((( c.category ))) ((* if c.cause == "erosion" *))was lost after sound change had made all its forms alike((* else *))fell out of use, and its markers with it((* endif *)).
+((* elif c.kind == "grammaticalized" *))
+((* if c.new_category *))A new category, ((( c.category ))), arose((* elif c.cause == "erosion" *))The ((( c.category ))) value ((* for m in c.markers *))\gl{((( m.gram )))}((* endfor *)), which sound change had made like another, got a new marker((* else *))The category of ((( c.category ))) gained a value, ((* for m in c.markers *))\gl{((( m.gram )))}((* endfor *))((* endif *)): ((* for m in c.markers *))the word for `((( m.gloss )))', \rec{\ipa{((( m.form )))}}, became the marker of \gl{((( m.gram )))}((* if loop.revindex > 1 *)); ((* endif *))((* endfor *)), ((* if c.markers|length > 1 *))each ((* endif *))((( c.placement ))).
+((* elif c.kind == "bound" *))
+The particles of ((( c.category ))) became affixes.
+((* elif c.kind == "levelled" *))
+The irregular forms of `((( c.gloss )))' were remade by analogy with the regular pattern.
+((* elif c.kind == "question" *))
+The word for `((( c.gloss )))' became a particle marking polar questions, at the ((( c.placement ))) of the clause.
+((* endif *))
+((* if c.examples *))
+Compare ((* for e in c.examples *))((* if c.kind != "levelled" *))`((( e.gloss )))' ((* endif *))\gl{((( e.grams )))} \rec{\ipa{((( e.before )))}}, later \rec{\ipa{((( e.after )))}}((* if not loop.last *)); ((* endif *))((* endfor *)).
+((* endif *))
+((* endmacro *))
+((* if h.grammar *))
+\subsection{Grammar}\label{sec:((( d.key )))-grammar}
+((* if variant(d.key ~ "/grammar-intro", 2) == 0 *))
+The grammar of ((( d.parent ))) did not come down to ((( d.name ))) unchanged. The changes were these, with their approximate dates BP:
+((* else *))
+Between ((( d.parent ))) and ((( d.name ))) the grammar changed as follows (dates are approximate, in years BP):
+((* endif *))
+\begin{itemize}
+((* for c in h.grammar *))
+\item[] \textit{((( c.dates ))).} ((( item(c, d.parent) )))
+((* endfor *))
+\end{itemize}
+((* endif *))

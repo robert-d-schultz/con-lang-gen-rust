@@ -66,13 +66,18 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \gl{ACC} & accusative \\
 \gl{DAT} & dative \\
 \gl{DECL} & declarative \\
+\gl{DU} & dual \\
 \gl{FUT} & future \\
 \gl{GEN} & genitive \\
+\gl{IND} & indicative \\
+\gl{INS} & instrumental \\
 \gl{IPFV} & imperfective \\
 \gl{LOC} & locative \\
 \gl{NOM} & nominative \\
+\gl{OPT} & optative \\
 \gl{PFV} & perfective \\
 \gl{PL} & plural \\
+\gl{PROG} & progressive \\
 \gl{PRS} & present \\
 \gl{PST} & past \\
 \gl{Q} & interrogative \\
@@ -1514,7 +1519,7 @@ Table~\ref{tab:c-deriv} follows some of the words that changed most through ever
 \chapter{Proto-Hlomlu}\label{ch:a}
 \section{Origins}\label{sec:a-origins}
 Proto-Hlomlu, spoken about 1800 BP, is the common ancestor of Čǖnem and Syǖnim. It descends from Proto-Kunim (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the eleven sound laws described in Section~\ref{sec:a-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the eleven sound laws described in Section~\ref{sec:a-history}. Its grammar has changed too, as Section~\ref{sec:a-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phoneme \ipa{/w/} of Proto-Kunim and gained \ipa{/v/} and \ipa{/ʃ/}.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:a-affixes} shows.
 
@@ -1522,13 +1527,26 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:a-aff
 \centering\small
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Kunim & Proto-Hlomlu \\
-aspect & \gl{PFV} & \ipa{wos} & \ipa{vos} \\
 subject agreement & \gl{1SG} & \ipa{t} & \ipa{∅} \\
 subject agreement & \gl{3PL} & \ipa{it} & \ipa{i} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Proto-Hlomlu}\label{tab:a-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:a-grammar}
+The grammar of Proto-Kunim did not come down to Proto-Hlomlu unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{3100–2600.} The category of aspect fell out of use, and its markers with it.
+
+\item[] \textit{3100–2100.} Relative clauses before the noun became the rule with long relative clauses, and elsewhere relative clauses after the noun stayed.
+
+\item[] \textit{3600–2100.} Negation after the verb replaced negation before the verb. The change began under emphasis. The old pattern survives in prohibitions.
+\item[] \textit{2100–1800.} The irregular forms of `eat' were remade by analogy with the regular pattern.
+Compare \gl{FUT.3SG.DECL} \rec{\ipa{i.ˈsma.i}}, later \rec{\ipa{i.ˈsma.ip}}; \gl{FUT.1SG.DECL} \rec{\ipa{i.ˈsma.it.ti}}, later \rec{\ipa{i.ˈsma.ip}}.
+
+\item[] \textit{2100–1800.} SVO order arose in questions and came to compete with SOV order, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:a-vocabulary}
 In the 1800 years since Proto-Kunim, 89 of its concepts came to be expressed by other words:
 85 times by a new word of unknown origin, and 4 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -1722,7 +1740,6 @@ The grammatical categories are listed in Table~\ref{tab:a-cats}, and their expon
 category & host & values & expression \\
 number & noun & \gl{SG}, \gl{PL} & affix \\
 case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
-aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 polar question & verb & \gl{DECL}, \gl{Q} & affix \\
@@ -1749,8 +1766,6 @@ case & \gl{ACC} & \ipa{xi} & suffix \\
 case & \gl{GEN} & \ipa{xuj} & suffix \\
 case & \gl{DAT} & \ipa{r} & suffix \\
 case & \gl{LOC} & \ipa{l} & suffix \\
-aspect & \gl{IPFV} & \ipa{∅} & suffix \\
-aspect & \gl{PFV} & \ipa{vos} & suffix \\
 tense & \gl{PRS} & \ipa{∅} & suffix \\
 tense & \gl{PST} & \ipa{o} & suffix \\
 tense & \gl{FUT} & \ipa{ip} & suffix \\
@@ -1810,37 +1825,40 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈpa.i} & \ipa{ˈpa.o.i} & \ipa{ˈpa.i.pi} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:a-par-3-1}
+\caption{The verb `see', \gl{DECL}}\label{tab:a-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpa.a} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.vos} `see.\gl{PFV.PRS.3SG.DECL}'.
+Other forms of `see': \ipa{ˈpa.a} `see.\gl{PRS.3SG.Q}'.
 
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
  & \gl{PRS} & \gl{PST} & \gl{FUT} \\
-\gl{3SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.o} & \ipa{i.ˈsma.i} \\
-\gl{1SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.o} & \ipa{i.ˈsma.it.ti} \\
+\gl{3SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.o} & \ipa{i.ˈsma.ip} \\
+\gl{1SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.o} & \ipa{i.ˈsma.ip} \\
 \gl{2SG} & \ipa{i.ˈsma.i} & \ipa{i.ˈsma.o.i} & \ipa{i.ˈsma.i.pi} \\
 \gl{1PL} & \ipa{i.ˈsma.us} & \ipa{i.ˈsma.o.us} & \ipa{i.ˈsma.i.pus} \\
 \gl{2PL} & \ipa{i.ˈsma.an} & \ipa{i.ˈsma.o.an} & \ipa{i.ˈsma.i.pan} \\
 \gl{3PL} & \ipa{i.ˈsma.i} & \ipa{i.ˈsma.o.i} & \ipa{i.ˈsma.i.pi} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:a-par-4-1}
+\caption{The verb `eat', \gl{DECL}}\label{tab:a-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{i.ˈsma.a} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.vos} `eat.\gl{PFV.PRS.3SG.DECL}'.
+Other forms of `eat': \ipa{i.ˈsma.a} `eat.\gl{PRS.3SG.Q}'.
 
 \section{Syntax}\label{sec:a-syntax}
 The basic order of the clause is SOV.
 Proto-Hlomlu has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+SVO order is also found, chiefly in questions.
+Relative clauses before the noun are, however, the rule with long relative clauses.
+Negation before the verb is, however, the rule in prohibitions.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
 in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
 Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
-The negator, \ipa{/ˈpi.vu/}, stands before the verb.
+The negator, \ipa{/ˈpi.vu/}, stands after the verb.
 
 \section{Lexicon}\label{sec:a-lexicon}
 The core vocabulary of Proto-Hlomlu, 250 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
@@ -2470,7 +2488,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Čǖnem}\label{ch:aa}
 \section{Origins}\label{sec:aa-origins}
 Čǖnem is a living language, descended from Proto-Hlomlu (Chapter~\ref{ch:a}).
-Its sounds are the outcome of the eight sound laws described in Section~\ref{sec:aa-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the eight sound laws described in Section~\ref{sec:aa-history}. Its grammar has changed too, as Section~\ref{sec:aa-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phoneme \ipa{/h/} of Proto-Hlomlu and gained \ipa{/b/}, \ipa{/f/}, \ipa{/d/}, \ipa{/t͡s/}, \ipa{/z/}, \ipa{/t͡ʃ/}, \ipa{/ʒ/}, \ipa{/ɡ/}, \ipa{/ɣ/}, \ipa{/iː/}, \ipa{/y/}, \ipa{/yː/}, \ipa{/uː/}, \ipa{/ø/}, \ipa{/øː/}, \ipa{/oː/}, \ipa{/ə/} and \ipa{/aː/}.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:aa-affixes} shows.
 
@@ -2478,9 +2496,9 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:aa-af
 \centering\small
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Hlomlu & Čǖnem \\
+number & \gl{SG} & \ipa{al} & \ipa{əl} \\
 case & \gl{ACC} & \ipa{xi} & \ipa{x} \\
 case & \gl{GEN} & \ipa{xuj} & \ipa{xəj} \\
-aspect & \gl{PFV} & \ipa{vos} & \ipa{vəs} \\
 tense & \gl{FUT} & \ipa{ip} & \ipa{əb} \\
 subject agreement & \gl{2SG} & \ipa{i} & \ipa{ə} \\
 subject agreement & \gl{1PL} & \ipa{us} & \ipa{əs} \\
@@ -2491,6 +2509,22 @@ polar question & \gl{Q} & \ipa{a} & \ipa{ə} \\
 \caption{Inflectional affixes changed by sound law in Čǖnem}\label{tab:aa-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:aa-grammar}
+The grammar of Proto-Hlomlu did not come down to Čǖnem unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{1800–1300.} The exceptional pattern with long relative clauses gave way to the general one, relative clauses after the noun.
+
+\item[] \textit{1800–800.} SVO order replaced SOV order. The two were already in competition in Proto-Hlomlu.
+\item[] \textit{800–300.} The category of case gained a value, \gl{INS}: the word for `hand', \rec{\ipa{ˈtun.sla}}, became the marker of \gl{INS}, a particle after the noun.
+Compare `person' \gl{SG.INS} \rec{\ipa{ˈkun.mal}}, later \rec{\ipa{ˈt͡ʃyː.ni.mal tun.sla}}; `person' \gl{PL.INS} \rec{\ipa{ˈkun.mu}}, later \rec{\ipa{ˈt͡ʃyː.ni.mut tun.sla}}; `water' \gl{SG.INS} \rec{\ipa{sa.ˈbi.al}}, later \rec{\ipa{sa.ˈbi.al tun.sla}}.
+
+\item[] \textit{300–0.} The particles of case became affixes.
+Compare `person' \gl{SG.INS} \rec{\ipa{ˈt͡ʃyː.ni.məl tun.slə}}, later \rec{\ipa{ˈt͡ʃyː.ni.məl.tu}}; `person' \gl{PL.INS} \rec{\ipa{ˈt͡ʃyː.ni.mət tun.slə}}, later \rec{\ipa{ˈt͡ʃyː.ni.mət.tu}}; `water' \gl{SG.INS} \rec{\ipa{sa.ˈbi.əl tun.slə}}, later \rec{\ipa{sa.ˈbi.əl.tu}}.
+
+\item[] \textit{1300–0.} Genitives after the noun replaced genitives before the noun, in keeping with the order of verb and object. The change began under emphasis.
+\item[] \textit{1300–0.} Prepositions arose among adpositions newly made from nouns and verbs and came to compete with postpositions, and by the end of the period were the commoner choice.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:aa-vocabulary}
 Between Proto-Hlomlu and Čǖnem, the word for a concept was replaced 74 times:
 69 times by a new word of unknown origin, and 5 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -2692,8 +2726,7 @@ The grammatical categories are listed in Table~\ref{tab:aa-cats}, and their expo
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
 number & noun & \gl{SG}, \gl{PL} & affix \\
-case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
-aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
+case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC}, \gl{INS} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 polar question & verb & \gl{DECL}, \gl{Q} & affix \\
@@ -2713,15 +2746,13 @@ polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \endhead
 \bottomrule
 \endlastfoot
-number & \gl{SG} & \ipa{al} & suffix \\
+number & \gl{SG} & \ipa{əl} & suffix \\
 number & \gl{PL} & \ipa{ut} & suffix \\
 case & \gl{NOM} & \ipa{∅} & suffix \\
 case & \gl{ACC} & \ipa{x} & suffix \\
 case & \gl{GEN} & \ipa{xəj} & suffix \\
 case & \gl{DAT} & \ipa{r} & suffix \\
 case & \gl{LOC} & \ipa{l} & suffix \\
-aspect & \gl{IPFV} & \ipa{∅} & suffix \\
-aspect & \gl{PFV} & \ipa{vəs} & suffix \\
 tense & \gl{PRS} & \ipa{∅} & suffix \\
 tense & \gl{PST} & \ipa{o} & suffix \\
 tense & \gl{FUT} & \ipa{əb} & suffix \\
@@ -2733,6 +2764,7 @@ subject agreement & \gl{2PL} & \ipa{ən} & suffix \\
 subject agreement & \gl{3PL} & \ipa{ə} & suffix \\
 polar question & \gl{DECL} & \ipa{∅} & suffix \\
 polar question & \gl{Q} & \ipa{ə} & suffix \\
+case & \gl{INS} & \ipa{tu} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -2748,6 +2780,7 @@ Sample paradigms follow, in phonemic transcription.
 \gl{GEN} & \ipa{ˈkun.mal.xəj} & \ipa{ˈkun.mut.xəj} \\
 \gl{DAT} & \ipa{ˈkun.mal.rə} & \ipa{ˈkun.mu.trə} \\
 \gl{LOC} & \ipa{ˈkun.mal.lə} & \ipa{ˈkun.mut.lə} \\
+\gl{INS} & \ipa{ˈt͡ʃyː.ni.məl.tu} & \ipa{ˈt͡ʃyː.ni.mət.tu} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person'}\label{tab:aa-par-1-1}
@@ -2763,6 +2796,7 @@ Sample paradigms follow, in phonemic transcription.
 \gl{GEN} & \ipa{sa.ˈbi.al.xəj} & \ipa{sa.ˈbi.ut.xəj} \\
 \gl{DAT} & \ipa{sa.ˈbi.al.rə} & \ipa{sa.ˈbi.u.trə} \\
 \gl{LOC} & \ipa{sa.ˈbi.al.lə} & \ipa{sa.ˈbi.ut.lə} \\
+\gl{INS} & \ipa{sa.ˈbi.əl.tu} & \ipa{sa.ˈbi.ət.tu} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water'}\label{tab:aa-par-2-1}
@@ -2781,37 +2815,39 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{ˈpa.ə} & \ipa{ˈpa.o.ə} & \ipa{ˈpa.əb} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:aa-par-3-1}
+\caption{The verb `see', \gl{DECL}}\label{tab:aa-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpa.ə} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpaː.vəs} `see.\gl{PFV.PRS.3SG.DECL}'.
+Other forms of `see': \ipa{ˈpa.ə} `see.\gl{PRS.3SG.Q}'.
 
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
  & \gl{PRS} & \gl{PST} & \gl{FUT} \\
-\gl{3SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.ə} \\
-\gl{1SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.it.t͡sə} \\
+\gl{3SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.əp} \\
+\gl{1SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.əp} \\
 \gl{2SG} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.o.ə} & \ipa{i.ˈsma.əb} \\
 \gl{1PL} & \ipa{i.ˈsma.əs} & \ipa{i.ˈsma.o.əs} & \ipa{i.ˈsma.i.bəs} \\
 \gl{2PL} & \ipa{i.ˈsma.ən} & \ipa{i.ˈsma.o.ən} & \ipa{i.ˈsma.i.bən} \\
 \gl{3PL} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.o.ə} & \ipa{i.ˈsma.əb} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:aa-par-4-1}
+\caption{The verb `eat', \gl{DECL}}\label{tab:aa-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{i.ˈsma.ə} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsmaː.vəs} `eat.\gl{PFV.PRS.3SG.DECL}'.
+Other forms of `eat': \ipa{i.ˈsma.ə} `eat.\gl{PRS.3SG.Q}'.
 
 \section{Syntax}\label{sec:aa-syntax}
-In a basic transitive clause the constituents appear in the order SOV.
-Čǖnem has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+In a basic transitive clause the constituents appear in the order SVO.
+Čǖnem has postpositions; a genitive comes after the noun it modifies, an adjective after it, and a relative clause after it.
+Prepositions are also in use, and by now commoner than the older pattern.
+Negation before the verb is, however, the rule in prohibitions.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
 in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
 Polar questions are marked by a suffix on the verb, \ipa{/-ə/}, and content-question words stand in situ.
-The negator, \ipa{/ˈpiːv/}, stands before the verb.
+The negator, \ipa{/ˈpiːv/}, stands after the verb.
 
 \section{Lexicon}\label{sec:aa-lexicon}
 The core vocabulary of Čǖnem, 246 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or marked \emph{new} if it entered the language after Proto-Hlomlu. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
@@ -3437,7 +3473,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Syǖnim}\label{ch:ab}
 \section{Origins}\label{sec:ab-origins}
 Syǖnim is a living language, descended from Proto-Hlomlu (Chapter~\ref{ch:a}).
-Its sounds are the outcome of the six sound laws described in Section~\ref{sec:ab-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the six sound laws described in Section~\ref{sec:ab-history}. Its grammar has changed too, as Section~\ref{sec:ab-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language kept every phoneme of Proto-Hlomlu and gained \ipa{/ʒ/}, \ipa{/iː/}, \ipa{/y/}, \ipa{/yː/}, \ipa{/uː/}, \ipa{/ø/}, \ipa{/øː/}, \ipa{/oː/} and \ipa{/aː/}.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:ab-affixes} shows.
 
@@ -3446,11 +3482,33 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:ab-af
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Hlomlu & Syǖnim \\
 case & \gl{ACC} & \ipa{xi} & \ipa{x} \\
-tense & \gl{PST} & \ipa{o} & \ipa{∅} \\
+tense & \gl{FUT} & \ipa{ip} & \ipa{i} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Syǖnim}\label{tab:ab-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:ab-grammar}
+The grammar of Proto-Hlomlu did not come down to Syǖnim unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{1300–800.} A new category, mood, arose: the word for `want', \rec{\ipa{ˈtiː.kur}}, became the marker of \gl{OPT}, a particle after the verb.
+Compare `see' \gl{PRS.3SG.DECL.OPT} \rec{\ipa{ˈpa}}, later \rec{\ipa{ˈpa tiː.kur}}; `eat' \gl{PRS.3SG.DECL.OPT} \rec{\ipa{i.ˈsma}}, later \rec{\ipa{i.ˈsma tiː.kur}}.
+
+\item[] \textit{1800–800.} SVO order replaced SOV order. The two were already in competition in Proto-Hlomlu.
+\item[] \textit{800–300.} The category of subject agreement fell out of use, and its markers with it.
+
+\item[] \textit{1300–300.} Clause-initial question words became the rule under emphasis, and elsewhere question words in situ stayed.
+
+\item[] \textit{800–300.} The exceptional pattern in prohibitions gave way to the general one, negation after the verb.
+
+\item[] \textit{800–0.} Prepositions arose among adpositions newly made from nouns and verbs and came to compete with postpositions, and by the end of the period were the commoner choice.
+
+\item[] \textit{800–0.} Genitives after the noun arose with pronoun possessors and came to compete with genitives before the noun, and by the end of the period were the commoner choice.
+
+\item[] \textit{300–0.} Negation before the verb arose under emphasis and came to compete with negation after the verb, though still in a minority of uses.
+
+\item[] \textit{300–0.} Expressed subject pronouns arose where the subject is that of the preceding clause and came to compete with omitted subject pronouns, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:ab-vocabulary}
 Between Proto-Hlomlu and Syǖnim, the word for a concept was replaced 81 times:
 79 times by a new word of unknown origin, and 2 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -3648,10 +3706,9 @@ The grammatical categories are listed in Table~\ref{tab:ab-cats}, and their expo
 category & host & values & expression \\
 number & noun & \gl{SG}, \gl{PL} & affix \\
 case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
-aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
-subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 polar question & verb & \gl{DECL}, \gl{Q} & affix \\
+mood & verb & \gl{IND}, \gl{OPT} & particle \\
 \end{tblr}
 \caption{Grammatical categories of Syǖnim}\label{tab:ab-cats}
 \end{table}
@@ -3675,19 +3732,13 @@ case & \gl{ACC} & \ipa{x} & suffix \\
 case & \gl{GEN} & \ipa{xuj} & suffix \\
 case & \gl{DAT} & \ipa{r} & suffix \\
 case & \gl{LOC} & \ipa{l} & suffix \\
-aspect & \gl{IPFV} & \ipa{∅} & suffix \\
-aspect & \gl{PFV} & \ipa{vos} & suffix \\
 tense & \gl{PRS} & \ipa{∅} & suffix \\
-tense & \gl{PST} & \ipa{∅} & suffix \\
-tense & \gl{FUT} & \ipa{ip} & suffix \\
-subject agreement & \gl{3SG} & \ipa{∅} & suffix \\
-subject agreement & \gl{1SG} & \ipa{∅} & suffix \\
-subject agreement & \gl{2SG} & \ipa{i} & suffix \\
-subject agreement & \gl{1PL} & \ipa{us} & suffix \\
-subject agreement & \gl{2PL} & \ipa{an} & suffix \\
-subject agreement & \gl{3PL} & \ipa{i} & suffix \\
+tense & \gl{PST} & \ipa{o} & suffix \\
+tense & \gl{FUT} & \ipa{i} & suffix \\
 polar question & \gl{DECL} & \ipa{∅} & suffix \\
 polar question & \gl{Q} & \ipa{a} & suffix \\
+mood & \gl{IND} & \ipa{∅} & particle after \\
+mood & \gl{OPT} & \ipa{tiːkur} & particle after \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -3726,47 +3777,46 @@ Sample paradigms follow, in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{PRS} & \gl{PST} & \gl{FUT} \\
-\gl{3SG} & \ipa{ˈpa} & \ipa{ˈpo} & \ipa{ˈpi} \\
-\gl{1SG} & \ipa{ˈpa} & \ipa{ˈpo} & \ipa{ˈpit.ti} \\
-\gl{2SG} & \ipa{ˈpi} & \ipa{ˈpi} & \ipa{ˈpip} \\
-\gl{1PL} & \ipa{ˈpus} & \ipa{ˈpus} & \ipa{ˈpi.pus} \\
-\gl{2PL} & \ipa{ˈpan} & \ipa{ˈpan} & \ipa{ˈpi.pan} \\
-\gl{3PL} & \ipa{ˈpi} & \ipa{ˈpi} & \ipa{ˈpip} \\
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{DECL} & \gl{Q} \\
+\gl{PRS} & \ipa{ˈpa} & \ipa{ˈpa} \\
+\gl{PST} & \ipa{ˈpo} & \ipa{} \\
+\gl{FUT} & \ipa{ˈpi} & \ipa{} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:ab-par-3-1}
+\caption{The verb `see', \gl{IND}}\label{tab:ab-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpa} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpaː.vos} `see.\gl{PFV.PRS.3SG.DECL}'.
+Other forms of `see': \ipa{ˈpa tiː.kur} `see.\gl{PRS.DECL.OPT}'.
 
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{PRS} & \gl{PST} & \gl{FUT} \\
-\gl{3SG} & \ipa{i.ˈsma} & \ipa{ˈi.smo} & \ipa{ˈi.smi} \\
-\gl{1SG} & \ipa{i.ˈsma} & \ipa{ˈi.smo} & \ipa{ˈi.smit.ti} \\
-\gl{2SG} & \ipa{ˈi.smi} & \ipa{ˈi.smi} & \ipa{ˈi.smip} \\
-\gl{1PL} & \ipa{ˈi.smus} & \ipa{ˈi.smus} & \ipa{ˈi.smi.pus} \\
-\gl{2PL} & \ipa{ˈi.sman} & \ipa{ˈi.sman} & \ipa{ˈi.smi.pan} \\
-\gl{3PL} & \ipa{ˈi.smi} & \ipa{ˈi.smi} & \ipa{ˈi.smip} \\
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{DECL} & \gl{Q} \\
+\gl{PRS} & \ipa{i.ˈsma} & \ipa{ˈi.sma} \\
+\gl{PST} & \ipa{ˈi.smo} & \ipa{} \\
+\gl{FUT} & \ipa{ˈi.smip} & \ipa{} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:ab-par-4-1}
+\caption{The verb `eat', \gl{IND}}\label{tab:ab-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈi.sma} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsmaː.vos} `eat.\gl{PFV.PRS.3SG.DECL}'.
+Other forms of `eat': \ipa{i.ˈsma tiː.kur} `eat.\gl{PRS.DECL.OPT}'.
 
 \section{Syntax}\label{sec:ab-syntax}
-The basic order of the clause is SOV.
+The basic order of the clause is SVO.
 Syǖnim has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+Prepositions are also in use, and by now commoner than the older pattern.
+Genitives after the noun are also in use, and by now commoner than the older pattern.
+Relative clauses before the noun are, however, the rule with long relative clauses.
+Clause-initial question words are, however, the rule under emphasis.
+Negation before the verb is also found, chiefly under emphasis.
+Expressed subject pronouns are also found, chiefly where the subject is that of the preceding clause.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
-Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
-in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
+Pronominal subjects are usually omitted where the context makes them clear.
 Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
-The negator, \ipa{/ˈpiːv/}, stands before the verb.
+The negator, \ipa{/ˈpiːv/}, stands after the verb.
 
 \section{Lexicon}\label{sec:ab-lexicon}
 The core vocabulary of Syǖnim, 249 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or marked \emph{new} if it entered the language after Proto-Hlomlu. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
@@ -4395,7 +4445,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Su}\label{ch:b}
 \section{Origins}\label{sec:b-origins}
 Su is a living language, descended from Proto-Kunim (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the thirteen sound laws described in Section~\ref{sec:b-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the thirteen sound laws described in Section~\ref{sec:b-history}. Its grammar has changed too, as Section~\ref{sec:b-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phoneme \ipa{/h/} of Proto-Kunim and gained \ipa{/b/}, \ipa{/d/}, \ipa{/ʃ/}, \ipa{/ɡ/}, \ipa{/ŋ/} and \ipa{/ə/}.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:b-affixes} shows.
 
@@ -4416,6 +4466,23 @@ polar question & \gl{Q} & \ipa{a} & \ipa{ə} \\
 \caption{Inflectional affixes changed by sound law in Su}\label{tab:b-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:b-grammar}
+The grammar of Proto-Kunim did not come down to Su unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{3600–3100.} The category of number gained a value, \gl{DU}: the word for `two', \rec{\ipa{ˈpsi}}, became the marker of \gl{DU}, a particle after the noun.
+Compare `person' \gl{DU.NOM} \rec{\ipa{ˈku.ni.mal}}, later \rec{\ipa{ˈku.nim psi}}; `person' \gl{DU.ACC} \rec{\ipa{ˈku.ni.mal.xi}}, later \rec{\ipa{ˈku.nim.xi psi}}; `person' \gl{DU.GEN} \rec{\ipa{ˈku.ni.mal.xuj}}, later \rec{\ipa{ˈku.nim.xuj psi}}.
+
+\item[] \textit{2600–2100.} In number, the value \gl{DU} fell out of use, and \gl{SG} took over its functions.
+\item[] \textit{1100–600.} The irregular forms of `eat' were remade by analogy with the regular pattern.
+Compare \gl{IPFV.FUT.3SG.DECL} \rec{\ipa{i.ˈsma.ip}}, later \rec{\ipa{i.ˈsma.ib}}; \gl{IPFV.FUT.1SG.DECL} \rec{\ipa{i.ˈsma.ip.ti}}, later \rec{\ipa{i.ˈsma.ibt}}.
+
+\item[] \textit{1100–600.} A new category, negation, arose: the word for `not', \rec{\ipa{ˈpi.wu}}, became the marker of \gl{NEG}, a prefix on the verb.
+Compare `see' \gl{IPFV.PRS.3SG.DECL.NEG} \rec{\ipa{ˈpa}}, later \rec{\ipa{pi.ˈpa}}; `eat' \gl{IPFV.PRS.3SG.DECL.NEG} \rec{\ipa{i.ˈsma}}, later \rec{\ipa{pi.i.ˈsma}}.
+
+\item[] \textit{600–100.} The category of negation fell out of use, and its markers with it.
+
+\item[] \textit{1600–100.} Relative clauses before the noun replaced relative clauses after the noun. The change began with long relative clauses.
+\end{itemize}
 \subsection{Vocabulary}\label{sec:b-vocabulary}
 Between Proto-Kunim and Su, the word for a concept was replaced 190 times:
 182 times by a new word of unknown origin, and 8 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -4640,7 +4707,7 @@ gloss & phonemic & phonetic \\
 The maximal syllable is \ipa{(C)(C)V(C)(C)}, which makes Su's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{ps}, \ipa{pʃ}, \ipa{pj}, \ipa{px}, \ipa{mr}, \ipa{mj}, \ipa{tr}, \ipa{tj}, \ipa{sm}, \ipa{sl}, \ipa{sj}, \ipa{sw}, \ipa{nr}, \ipa{nw}, \ipa{rw}, \ipa{lj}, \ipa{lw}, \ipa{km}, \ipa{ks}, \ipa{kr}, \ipa{kw}, \ipa{xr}, \ipa{xl}, \ipa{xw}.
-The permitted codas are \ipa{p}, \ipa{b}, \ipa{m}, \ipa{t}, \ipa{d}, \ipa{s}, \ipa{n}, \ipa{r}, \ipa{rk}, \ipa{rx}, \ipa{l}, \ipa{lx}, \ipa{j}, \ipa{k}, \ipa{x}, \ipa{ŋ}, \ipa{ŋx}, \ipa{w}.
+The permitted codas are \ipa{p}, \ipa{b}, \ipa{bt}, \ipa{m}, \ipa{t}, \ipa{d}, \ipa{s}, \ipa{n}, \ipa{r}, \ipa{rk}, \ipa{rx}, \ipa{l}, \ipa{lx}, \ipa{j}, \ipa{k}, \ipa{x}, \ipa{ŋ}, \ipa{ŋx}, \ipa{w}.
 Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} breaks it up.
 
 \section{Morphology}\label{sec:b-morphology}
@@ -4752,8 +4819,8 @@ Other forms of `see': \ipa{ˈpa.ə} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.wəs} `
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
  & \gl{PRS} & \gl{PST} & \gl{FUT} \\
-\gl{3SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.əp} \\
-\gl{1SG} & \ipa{i.ˈsmat} & \ipa{i.ˈsma.ət} & \ipa{i.ˈsma.ip.tə} \\
+\gl{3SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.əb} \\
+\gl{1SG} & \ipa{i.ˈsmat} & \ipa{i.ˈsma.ət} & \ipa{i.ˈsma.ibt} \\
 \gl{2SG} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.o.ə} & \ipa{i.ˈsma.i.bə} \\
 \gl{1PL} & \ipa{i.ˈsma.əs} & \ipa{i.ˈsma.o.əs} & \ipa{i.ˈsma.i.bəs} \\
 \gl{2PL} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.o.ə} & \ipa{i.ˈsma.i.bə} \\
@@ -4767,7 +4834,7 @@ Other forms of `eat': \ipa{i.ˈsma.ə} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.w
 
 \section{Syntax}\label{sec:b-syntax}
 The basic order of the clause is SOV.
-Su has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+Su has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause before it.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
 in the sample paradigms \gl{2SG} and \gl{2PL} share a form in places.
@@ -5398,8 +5465,8 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Süpi}\label{ch:c}
 \section{Origins}\label{sec:c-origins}
 Süpi is a living language, descended from Proto-Kunim (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the seventeen sound laws described in Section~\ref{sec:c-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
-In the process the language lost the phonemes \ipa{/h/} and \ipa{/u/} of Proto-Kunim and gained \ipa{/t͡ʃ/}, \ipa{/ʃ/}, \ipa{/ŋ/}, \ipa{/ɰ/} and \ipa{/y/}.
+Its sounds are the outcome of the seventeen sound laws described in Section~\ref{sec:c-history}. Its grammar has changed too, as Section~\ref{sec:c-grammar} tells, and part of its vocabulary has been replaced.
+In the process the language lost the phonemes \ipa{/h/} and \ipa{/u/} of Proto-Kunim and gained \ipa{/t͡ʃ/}, \ipa{/ʃ/}, \ipa{/ɣ/}, \ipa{/ŋ/}, \ipa{/ɰ/} and \ipa{/y/}.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:c-affixes} shows.
 
 \begin{table}[htbp]
@@ -5416,6 +5483,31 @@ subject agreement & \gl{3PL} & \ipa{it} & \ipa{i} \\
 \caption{Inflectional affixes changed by sound law in Süpi}\label{tab:c-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:c-grammar}
+Between Proto-Kunim and Süpi the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{3600–3100.} The irregular forms of `see' were remade by analogy with the regular pattern.
+Compare \gl{IPFV.FUT.1SG.DECL} \rec{\ipa{ˈpa.ip.ti}}, later \rec{\ipa{ˈpa.ipt}}.
+
+\item[] \textit{3600–3100.} The irregular forms of `eat' were remade by analogy with the regular pattern.
+Compare \gl{IPFV.FUT.1SG.DECL} \rec{\ipa{i.ˈsma.ip.ti}}, later \rec{\ipa{i.ˈsma.ipt}}.
+
+\item[] \textit{3100–2600.} The irregular forms of `water' were remade by analogy with the regular pattern.
+Compare \gl{SG.DAT} \rec{\ipa{sa.ˈpi.al.ri}}, later \rec{\ipa{sa.ˈpi.alr}}; \gl{SG.LOC} \rec{\ipa{sa.ˈpi.al.li}}, later \rec{\ipa{sa.ˈpi.all}}; \gl{PL.DAT} \rec{\ipa{sa.ˈpi.u.tri}}, later \rec{\ipa{sa.ˈpi.utr}}.
+
+\item[] \textit{2600–1100.} Negation after the verb replaced negation before the verb. The change began under emphasis.
+\item[] \textit{600–100.} The category of aspect gained a value, \gl{PROG}: the word for `lie (down)', \rec{\ipa{ˈtyː.jo.da.za}}, became the marker of \gl{PROG}, a particle after the verb.
+Compare `see' \gl{PROG.PRS.3SG.DECL} \rec{\ipa{ˈpa}}, later \rec{\ipa{ˈpa ty.jo.da.za}}; `eat' \gl{PROG.PRS.3SG.DECL} \rec{\ipa{i.ˈsma}}, later \rec{\ipa{i.ˈsma ty.jo.da.za}}.
+
+\item[] \textit{100–0.} The irregular forms of `see' were remade by analogy with the regular pattern.
+Compare \gl{IPFV.PRS.2SG.DECL} \rec{\ipa{pi}}, later \rec{\ipa{ˈpa.i}}; \gl{IPFV.PRS.1PL.DECL} \rec{\ipa{pys}}, later \rec{\ipa{ˈpa.ys}}; \gl{IPFV.PRS.2PL.DECL} \rec{\ipa{pan}}, later \rec{\ipa{ˈpa.an}}.
+
+\item[] \textit{100–0.} The category of number gained a value, \gl{DU}: the word for `two', \rec{\ipa{ˈpʃi}}, became the marker of \gl{DU}, a particle after the noun.
+Compare `person' \gl{DU.NOM} \rec{\ipa{ˈky.ni.mal}}, later \rec{\ipa{ˈky.nim pʃi}}; `person' \gl{DU.ACC} \rec{\ipa{ˈky.ni.mal.xi}}, later \rec{\ipa{ˈky.nim.xi pʃi}}; `person' \gl{DU.GEN} \rec{\ipa{ˈky.ni.mal.xyj}}, later \rec{\ipa{ˈky.nim.xyj pʃi}}.
+
+\item[] \textit{600–0.} Negation before the verb arose under emphasis and came to compete with negation after the verb, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:c-vocabulary}
 In the 3600 years since Proto-Kunim, 179 of its concepts came to be expressed by other words:
 171 times by a new word of unknown origin, and 8 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -5530,7 +5622,7 @@ Of the 207 concepts of the core vocabulary (the Swadesh list), Süpi still expre
 
 \section{Phonology}\label{sec:c-phonology}
 
-The phoneme inventory of Süpi comprises 15 consonants and four vowels (Tables~\ref{tab:c-cons} and~\ref{tab:c-vow}).
+The phoneme inventory of Süpi comprises 16 consonants and four vowels (Tables~\ref{tab:c-cons} and~\ref{tab:c-vow}).
 
 \begin{table}[htbp]
 \centering\small
@@ -5539,7 +5631,7 @@ The phoneme inventory of Süpi comprises 15 consonants and four vowels (Tables~\
  & bilabial & alveolar & postalveolar & palatal & velar & labial-velar \\
 \textit{stop} & \ipa{p} & \ipa{t} & \ipa{} & \ipa{} & \ipa{k} & \ipa{} \\
 \textit{affricate} & \ipa{} & \ipa{} & \ipa{t͡ʃ} & \ipa{} & \ipa{} & \ipa{} \\
-\textit{fricative} & \ipa{} & \ipa{s} & \ipa{ʃ} & \ipa{} & \ipa{x} & \ipa{} \\
+\textit{fricative} & \ipa{} & \ipa{s} & \ipa{ʃ} & \ipa{} & \ipa{x ɣ} & \ipa{} \\
 \textit{nasal} & \ipa{m} & \ipa{n} & \ipa{} & \ipa{} & \ipa{ŋ} & \ipa{} \\
 \textit{trill} & \ipa{} & \ipa{r} & \ipa{} & \ipa{} & \ipa{} & \ipa{} \\
 \textit{approximant} & \ipa{} & \ipa{} & \ipa{} & \ipa{j} & \ipa{ɰ} & \ipa{w} \\
@@ -5628,8 +5720,7 @@ gloss & phonemic & phonetic \\
 Syllables have the shape \ipa{(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{ps}, \ipa{pʃ}, \ipa{pj}, \ipa{px}, \ipa{mr}, \ipa{mj}, \ipa{tr}, \ipa{tj}, \ipa{sm}, \ipa{sl}, \ipa{sj}, \ipa{nr}, \ipa{rw}, \ipa{lj}, \ipa{lw}, \ipa{km}, \ipa{ks}, \ipa{kr}, \ipa{kw}, \ipa{xr}, \ipa{xl}, \ipa{xw}.
-The permitted codas are \ipa{p}, \ipa{m}, \ipa{t}, \ipa{s}, \ipa{n}, \ipa{r}, \ipa{rk}, \ipa{rx}, \ipa{l}, \ipa{lx}, \ipa{j}, \ipa{k}, \ipa{x}, \ipa{ŋ}, \ipa{ŋx}, \ipa{w}.
-Vowels do not stand in hiatus; where two would meet, the first is elided.
+The permitted codas are \ipa{p}, \ipa{pt}, \ipa{m}, \ipa{mr}, \ipa{ml}, \ipa{t}, \ipa{tr}, \ipa{tl}, \ipa{s}, \ipa{n}, \ipa{r}, \ipa{rk}, \ipa{rx}, \ipa{l}, \ipa{lr}, \ipa{ll}, \ipa{lx}, \ipa{j}, \ipa{k}, \ipa{x}, \ipa{ŋ}, \ipa{ŋx}, \ipa{w}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
 \section{Morphology}\label{sec:c-morphology}
@@ -5641,9 +5732,9 @@ The grammatical categories are listed in Table~\ref{tab:c-cats}, and their expon
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-number & noun & \gl{SG}, \gl{PL} & affix \\
+number & noun & \gl{SG}, \gl{PL}, \gl{DU} & affix, particle \\
 case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
-aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
+aspect & verb & \gl{IPFV}, \gl{PFV}, \gl{PROG} & affix, particle \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 polar question & verb & \gl{DECL}, \gl{Q} & affix \\
@@ -5683,6 +5774,8 @@ subject agreement & \gl{2PL} & \ipa{an} & suffix \\
 subject agreement & \gl{3PL} & \ipa{i} & suffix \\
 polar question & \gl{DECL} & \ipa{∅} & suffix \\
 polar question & \gl{Q} & \ipa{a} & suffix \\
+aspect & \gl{PROG} & \ipa{tyjotara} & particle after \\
+number & \gl{DU} & \ipa{pʃi} & particle after \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -5691,13 +5784,13 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{SG} & \gl{PL} \\
-\gl{NOM} & \ipa{ˈky.ni.mal} & \ipa{ˈky.ni.my} \\
-\gl{ACC} & \ipa{ˈky.ni.mal.xi} & \ipa{ˈky.ni.myt.xi} \\
-\gl{GEN} & \ipa{ˈky.ni.mal.xyj} & \ipa{ˈky.ni.myt.xyj} \\
-\gl{DAT} & \ipa{ˈky.ni.mal.ri} & \ipa{ˈky.ni.my.tri} \\
-\gl{LOC} & \ipa{ˈky.ni.mal.li} & \ipa{ˈky.ni.myt.li} \\
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{SG} & \gl{PL} & \gl{DU} \\
+\gl{NOM} & \ipa{ˈky.ni.mal} & \ipa{ˈky.ni.my} & \ipa{ˈky.nim pʃi} \\
+\gl{ACC} & \ipa{ˈky.ni.mal.xi} & \ipa{ˈky.ni.myt.xi} & \ipa{ˈky.nim.xi pʃi} \\
+\gl{GEN} & \ipa{ˈky.ni.mal.xyj} & \ipa{ˈky.ni.myt.xyj} & \ipa{ˈky.nim.xyj pʃi} \\
+\gl{DAT} & \ipa{ˈky.ni.mal.ri} & \ipa{ˈky.ni.my.tri} & \ipa{ˈky.nimr pʃi} \\
+\gl{LOC} & \ipa{ˈky.ni.mal.li} & \ipa{ˈky.ni.myt.li} & \ipa{ˈky.niml pʃi} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person'}\label{tab:c-par-1-1}
@@ -5706,13 +5799,13 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{SG} & \gl{PL} \\
-\gl{NOM} & \ipa{ˈsa.pal} & \ipa{ˈsa.py} \\
-\gl{ACC} & \ipa{ˈsa.pal.xi} & \ipa{ˈsa.pyt.xi} \\
-\gl{GEN} & \ipa{ˈsa.pal.xyj} & \ipa{ˈsa.pyt.xyj} \\
-\gl{DAT} & \ipa{ˈsa.pal.ri} & \ipa{ˈsa.py.tri} \\
-\gl{LOC} & \ipa{ˈsa.pal.li} & \ipa{ˈsa.pyt.li} \\
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{SG} & \gl{PL} & \gl{DU} \\
+\gl{NOM} & \ipa{ˈsa.pal} & \ipa{ˈsa.py} & \ipa{sa.ˈpi pʃi} \\
+\gl{ACC} & \ipa{ˈsa.pal.xi} & \ipa{ˈsa.pyt.xi} & \ipa{sa.ˈpi.ɣi pʃi} \\
+\gl{GEN} & \ipa{ˈsa.pal.xyj} & \ipa{ˈsa.pyt.xyj} & \ipa{sa.ˈpi.ɣyj pʃi} \\
+\gl{DAT} & \ipa{ˈsa.palr} & \ipa{ˈsa.pytr} & \ipa{sa.ˈpir pʃi} \\
+\gl{LOC} & \ipa{ˈsa.pall} & \ipa{ˈsa.pytl} & \ipa{sa.ˈpil pʃi} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water'}\label{tab:c-par-2-1}
@@ -5722,46 +5815,111 @@ The following tables give sample paradigms in phonemic transcription.
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{PRS} & \gl{PST} & \gl{FUT} \\
-\gl{3SG} & \ipa{ˈpa} & \ipa{ˈpo} & \ipa{ˈpi} \\
-\gl{1SG} & \ipa{ˈpa} & \ipa{ˈpo} & \ipa{ˈpip.ti} \\
-\gl{2SG} & \ipa{ˈpi} & \ipa{ˈpi} & \ipa{ˈpi.pi} \\
-\gl{1PL} & \ipa{ˈpys} & \ipa{ˈpys} & \ipa{ˈpi.pys} \\
-\gl{2PL} & \ipa{ˈpan} & \ipa{ˈpan} & \ipa{ˈpi.pan} \\
-\gl{3PL} & \ipa{ˈpi} & \ipa{ˈpi} & \ipa{ˈpi.pi} \\
+ & \gl{IPFV} & \gl{PFV} & \gl{PROG} \\
+\gl{3SG} & \ipa{ˈpa} & \ipa{ˈpa.wos} & \ipa{ˈpa ty.jo.ta.ra} \\
+\gl{1SG} & \ipa{ˈpa} & \ipa{} & \ipa{} \\
+\gl{2SG} & \ipa{ˈpa.i} & \ipa{} & \ipa{} \\
+\gl{1PL} & \ipa{ˈpa.ys} & \ipa{} & \ipa{} \\
+\gl{2PL} & \ipa{ˈpa.an} & \ipa{} & \ipa{} \\
+\gl{3PL} & \ipa{ˈpa.i} & \ipa{} & \ipa{} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:c-par-3-1}
+\caption{The verb `see', \gl{PRS}, \gl{DECL}}\label{tab:c-par-3-1}
 \end{table}
-
-Other forms of `see': \ipa{ˈpa} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.wos} `see.\gl{PFV.PRS.3SG.DECL}'.
 
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{PRS} & \gl{PST} & \gl{FUT} \\
-\gl{3SG} & \ipa{i.ˈsma} & \ipa{ˈi.smo} & \ipa{ˈi.smi} \\
-\gl{1SG} & \ipa{i.ˈsma} & \ipa{ˈi.smo} & \ipa{ˈi.smip.ti} \\
-\gl{2SG} & \ipa{ˈi.smi} & \ipa{ˈi.smi} & \ipa{ˈi.smi.pi} \\
-\gl{1PL} & \ipa{ˈi.smys} & \ipa{ˈi.smys} & \ipa{ˈi.smi.pys} \\
-\gl{2PL} & \ipa{ˈi.sman} & \ipa{ˈi.sman} & \ipa{ˈi.smi.pan} \\
-\gl{3PL} & \ipa{ˈi.smi} & \ipa{ˈi.smi} & \ipa{ˈi.smi.pi} \\
+ & \gl{IPFV} & \gl{PFV} & \gl{PROG} \\
+\gl{3SG} & \ipa{ˈpa} & \ipa{} & \ipa{} \\
+\gl{1SG} & \ipa{ˈpa} & \ipa{} & \ipa{} \\
+\gl{2SG} & \ipa{ˈpa.i} & \ipa{} & \ipa{} \\
+\gl{1PL} & \ipa{ˈpa.ys} & \ipa{} & \ipa{} \\
+\gl{2PL} & \ipa{ˈpa.an} & \ipa{} & \ipa{} \\
+\gl{3PL} & \ipa{ˈpa.i} & \ipa{} & \ipa{} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:c-par-4-1}
+\caption{The verb `see', \gl{PST}, \gl{DECL}}\label{tab:c-par-3-2}
 \end{table}
 
-Other forms of `eat': \ipa{ˈi.sma} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.wos} `eat.\gl{PFV.PRS.3SG.DECL}'.
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{IPFV} & \gl{PFV} & \gl{PROG} \\
+\gl{3SG} & \ipa{ˈpa.ip} & \ipa{} & \ipa{} \\
+\gl{1SG} & \ipa{ˈpa.ip} & \ipa{} & \ipa{} \\
+\gl{2SG} & \ipa{ˈpa.i.pi} & \ipa{} & \ipa{} \\
+\gl{1PL} & \ipa{ˈpa.i.pys} & \ipa{} & \ipa{} \\
+\gl{2PL} & \ipa{ˈpa.i.pan} & \ipa{} & \ipa{} \\
+\gl{3PL} & \ipa{ˈpa.i.pi} & \ipa{} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `see', \gl{FUT}, \gl{DECL}}\label{tab:c-par-3-3}
+\end{table}
+
+Other forms of `see': \ipa{ˈpa.a} `see.\gl{IPFV.PRS.3SG.Q}'.
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{IPFV} & \gl{PFV} & \gl{PROG} \\
+\gl{3SG} & \ipa{i.ˈsma} & \ipa{i.ˈsma.wos} & \ipa{i.ˈsma ty.jo.ta.ra} \\
+\gl{1SG} & \ipa{i.ˈsma} & \ipa{} & \ipa{} \\
+\gl{2SG} & \ipa{ˈi.smi} & \ipa{} & \ipa{} \\
+\gl{1PL} & \ipa{ˈi.smys} & \ipa{} & \ipa{} \\
+\gl{2PL} & \ipa{ˈi.sman} & \ipa{} & \ipa{} \\
+\gl{3PL} & \ipa{ˈi.smi} & \ipa{} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `eat', \gl{PRS}, \gl{DECL}}\label{tab:c-par-4-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{IPFV} & \gl{PFV} & \gl{PROG} \\
+\gl{3SG} & \ipa{ˈi.smo} & \ipa{} & \ipa{} \\
+\gl{1SG} & \ipa{ˈi.smo} & \ipa{} & \ipa{} \\
+\gl{2SG} & \ipa{ˈi.smi} & \ipa{} & \ipa{} \\
+\gl{1PL} & \ipa{ˈi.smys} & \ipa{} & \ipa{} \\
+\gl{2PL} & \ipa{ˈi.sman} & \ipa{} & \ipa{} \\
+\gl{3PL} & \ipa{ˈi.smi} & \ipa{} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `eat', \gl{PST}, \gl{DECL}}\label{tab:c-par-4-2}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{IPFV} & \gl{PFV} & \gl{PROG} \\
+\gl{3SG} & \ipa{ˈi.smi} & \ipa{} & \ipa{} \\
+\gl{1SG} & \ipa{ˈi.smipt} & \ipa{} & \ipa{} \\
+\gl{2SG} & \ipa{ˈi.smi.pi} & \ipa{} & \ipa{} \\
+\gl{1PL} & \ipa{ˈi.smi.pys} & \ipa{} & \ipa{} \\
+\gl{2PL} & \ipa{ˈi.smi.pan} & \ipa{} & \ipa{} \\
+\gl{3PL} & \ipa{ˈi.smi.pi} & \ipa{} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `eat', \gl{FUT}, \gl{DECL}}\label{tab:c-par-4-3}
+\end{table}
+
+Other forms of `eat': \ipa{ˈi.sma} `eat.\gl{IPFV.PRS.3SG.Q}'.
 
 \section{Syntax}\label{sec:c-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
 Süpi has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+Negation before the verb is also found, chiefly under emphasis.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
 in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
 Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
-The negator, \ipa{/ˈpi.wy/}, stands before the verb.
+The negator, \ipa{/ˈpi.wy/}, stands after the verb.
 
 \section{Lexicon}\label{sec:c-lexicon}
 The core vocabulary of Süpi, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
@@ -6685,6 +6843,6 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{516fa5bb6412220d}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{bdd825b7e767215b}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}

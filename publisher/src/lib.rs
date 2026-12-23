@@ -3,6 +3,7 @@
 //! `docs/DESIGN.md`, "Publisher".
 
 pub mod comparative;
+pub mod grammar_view;
 pub mod history_view;
 pub mod render;
 pub mod tex;

@@ -6,7 +6,7 @@ expression: json
   "schema_version": 5,
   "engine_version": "0.1.0",
   "seed": 8,
-  "data_fingerprint": "516fa5bb6412220d",
+  "data_fingerprint": "bdd825b7e767215b",
   "family_name": "Kunim",
   "root": {
     "id": "proto",
@@ -9372,7 +9372,11 @@ expression: json
               "order": "sov",
               "levers": {
                 "verb_final": {
-                  "value": true
+                  "value": true,
+                  "rival": {
+                    "niche": "question",
+                    "share": 20
+                  }
                 },
                 "verb_fronting": {
                   "value": false
@@ -9393,13 +9397,19 @@ expression: json
                   "value": false
                 },
                 "relative_first": {
-                  "value": false
+                  "value": false,
+                  "exceptions": [
+                    "long_modifier"
+                  ]
                 },
                 "wh_initial": {
                   "value": false
                 },
                 "negation_before_verb": {
-                  "value": true
+                  "value": false,
+                  "exceptions": [
+                    "prohibition"
+                  ]
                 },
                 "pro_drop": {
                   "value": true
@@ -9434,16 +9444,6 @@ expression: json
                   ],
                   "expression": "affix",
                   "rank": 2
-                },
-                {
-                  "category": "aspect",
-                  "host": "verb",
-                  "values": [
-                    "IPFV",
-                    "PFV"
-                  ],
-                  "expression": "affix",
-                  "rank": 1
                 },
                 {
                   "category": "tense",
@@ -9558,28 +9558,6 @@ expression: json
                   "form": "l",
                   "placement": "suffix",
                   "rank": 2
-                },
-                {
-                  "categories": [
-                    "aspect"
-                  ],
-                  "grams": [
-                    "IPFV"
-                  ],
-                  "form": "",
-                  "placement": "suffix",
-                  "rank": 1
-                },
-                {
-                  "categories": [
-                    "aspect"
-                  ],
-                  "grams": [
-                    "PFV"
-                  ],
-                  "form": "vos",
-                  "placement": "suffix",
-                  "rank": 1
                 },
                 {
                   "categories": [
@@ -10167,7 +10145,6 @@ expression: json
                 "cells": [
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "3SG",
                       "DECL"
@@ -10184,7 +10161,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "1SG",
                       "DECL"
@@ -10205,7 +10181,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "2SG",
                       "DECL"
@@ -10226,7 +10201,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "1PL",
                       "DECL"
@@ -10247,7 +10221,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "2PL",
                       "DECL"
@@ -10268,7 +10241,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "3PL",
                       "DECL"
@@ -10289,7 +10261,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "3SG",
                       "DECL"
@@ -10310,7 +10281,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "1SG",
                       "DECL"
@@ -10335,7 +10305,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "2SG",
                       "DECL"
@@ -10360,7 +10329,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "1PL",
                       "DECL"
@@ -10385,7 +10353,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "2PL",
                       "DECL"
@@ -10410,7 +10377,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "3PL",
                       "DECL"
@@ -10435,7 +10401,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "3SG",
                       "DECL"
@@ -10456,7 +10421,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "1SG",
                       "DECL"
@@ -10481,7 +10445,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "2SG",
                       "DECL"
@@ -10506,7 +10469,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "1PL",
                       "DECL"
@@ -10531,7 +10493,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "2PL",
                       "DECL"
@@ -10556,7 +10517,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "3PL",
                       "DECL"
@@ -10581,28 +10541,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "PFV",
-                      "PRS",
-                      "3SG",
-                      "DECL"
-                    ],
-                    "words": [
-                      "ˈpa.vos"
-                    ],
-                    "morphemes": [
-                      {
-                        "form": "pa",
-                        "gloss": "see"
-                      },
-                      {
-                        "form": "vos",
-                        "gloss": "PFV"
-                      }
-                    ]
-                  },
-                  {
-                    "grams": [
-                      "IPFV",
                       "PRS",
                       "3SG",
                       "Q"
@@ -10629,7 +10567,6 @@ expression: json
                 "cells": [
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "3SG",
                       "DECL"
@@ -10646,7 +10583,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "1SG",
                       "DECL"
@@ -10667,7 +10603,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "2SG",
                       "DECL"
@@ -10688,7 +10623,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "1PL",
                       "DECL"
@@ -10709,7 +10643,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "2PL",
                       "DECL"
@@ -10730,7 +10663,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PRS",
                       "3PL",
                       "DECL"
@@ -10751,7 +10683,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "3SG",
                       "DECL"
@@ -10772,7 +10703,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "1SG",
                       "DECL"
@@ -10797,7 +10727,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "2SG",
                       "DECL"
@@ -10822,7 +10751,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "1PL",
                       "DECL"
@@ -10847,7 +10775,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "2PL",
                       "DECL"
@@ -10872,7 +10799,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "PST",
                       "3PL",
                       "DECL"
@@ -10897,13 +10823,12 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "3SG",
                       "DECL"
                     ],
                     "words": [
-                      "i.ˈsma.i"
+                      "i.ˈsma.ip"
                     ],
                     "morphemes": [
                       {
@@ -10911,20 +10836,19 @@ expression: json
                         "gloss": "eat"
                       },
                       {
-                        "form": "i",
+                        "form": "ip",
                         "gloss": "FUT"
                       }
                     ]
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "1SG",
                       "DECL"
                     ],
                     "words": [
-                      "i.ˈsma.it.ti"
+                      "i.ˈsma.ip"
                     ],
                     "morphemes": [
                       {
@@ -10943,7 +10867,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "2SG",
                       "DECL"
@@ -10968,7 +10891,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "1PL",
                       "DECL"
@@ -10993,7 +10915,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "2PL",
                       "DECL"
@@ -11018,7 +10939,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "IPFV",
                       "FUT",
                       "3PL",
                       "DECL"
@@ -11043,28 +10963,6 @@ expression: json
                   },
                   {
                     "grams": [
-                      "PFV",
-                      "PRS",
-                      "3SG",
-                      "DECL"
-                    ],
-                    "words": [
-                      "i.ˈsma.vos"
-                    ],
-                    "morphemes": [
-                      {
-                        "form": "isma",
-                        "gloss": "eat"
-                      },
-                      {
-                        "form": "vos",
-                        "gloss": "PFV"
-                      }
-                    ]
-                  },
-                  {
-                    "grams": [
-                      "IPFV",
                       "PRS",
                       "3SG",
                       "Q"
@@ -12312,6 +12210,118 @@ expression: json
               "backness": 0,
               "changed": 4,
               "of": 55
+            }
+          ],
+          "grammar_changes": [
+            {
+              "epoch": 1,
+              "date_bp": 3600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "negation_before_verb",
+                "niche": "emphasis",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 2,
+              "date_bp": 3100,
+              "cause": "drift",
+              "event": {
+                "kind": "category_lost",
+                "category": "aspect"
+              }
+            },
+            {
+              "epoch": 2,
+              "date_bp": 3100,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "relative_first",
+                "niche": "long_modifier",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 2,
+              "date_bp": 3100,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_spread",
+                "lever": "negation_before_verb",
+                "share": 60
+              }
+            },
+            {
+              "epoch": 3,
+              "date_bp": 2600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_settled",
+                "lever": "relative_first"
+              }
+            },
+            {
+              "epoch": 3,
+              "date_bp": 2600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_won",
+                "lever": "negation_before_verb",
+                "relic": "prohibition"
+              }
+            },
+            {
+              "epoch": 4,
+              "date_bp": 2100,
+              "cause": "analogy",
+              "event": {
+                "kind": "levelled",
+                "lexeme": 91
+              },
+              "examples": [
+                {
+                  "lexeme": 91,
+                  "grams": [
+                    "FUT",
+                    "3SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "i.ˈsma.i"
+                  ],
+                  "after": [
+                    "i.ˈsma.ip"
+                  ]
+                },
+                {
+                  "lexeme": 91,
+                  "grams": [
+                    "FUT",
+                    "1SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "i.ˈsma.it.ti"
+                  ],
+                  "after": [
+                    "i.ˈsma.ip"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 4,
+              "date_bp": 2100,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "verb_final",
+                "niche": "question",
+                "share": 20
+              }
             }
           ],
           "lexical_changes": [
@@ -17137,10 +17147,10 @@ expression: json
               },
               "grammar": {
                 "syntax": {
-                  "order": "sov",
+                  "order": "svo",
                   "levers": {
                     "verb_final": {
-                      "value": true
+                      "value": false
                     },
                     "verb_fronting": {
                       "value": false
@@ -17152,10 +17162,14 @@ expression: json
                       "value": false
                     },
                     "postpositions": {
-                      "value": true
+                      "value": true,
+                      "rival": {
+                        "niche": "new_adposition",
+                        "share": 60
+                      }
                     },
                     "genitive_first": {
-                      "value": true
+                      "value": false
                     },
                     "adjective_first": {
                       "value": false
@@ -17167,7 +17181,10 @@ expression: json
                       "value": false
                     },
                     "negation_before_verb": {
-                      "value": true
+                      "value": false,
+                      "exceptions": [
+                        "prohibition"
+                      ]
                     },
                     "pro_drop": {
                       "value": true
@@ -17198,20 +17215,11 @@ expression: json
                         "ACC",
                         "GEN",
                         "DAT",
-                        "LOC"
+                        "LOC",
+                        "INS"
                       ],
                       "expression": "affix",
                       "rank": 2
-                    },
-                    {
-                      "category": "aspect",
-                      "host": "verb",
-                      "values": [
-                        "IPFV",
-                        "PFV"
-                      ],
-                      "expression": "affix",
-                      "rank": 1
                     },
                     {
                       "category": "tense",
@@ -17257,7 +17265,7 @@ expression: json
                       "grams": [
                         "SG"
                       ],
-                      "form": "al",
+                      "form": "əl",
                       "placement": "suffix",
                       "rank": 1
                     },
@@ -17326,28 +17334,6 @@ expression: json
                       "form": "l",
                       "placement": "suffix",
                       "rank": 2
-                    },
-                    {
-                      "categories": [
-                        "aspect"
-                      ],
-                      "grams": [
-                        "IPFV"
-                      ],
-                      "form": "",
-                      "placement": "suffix",
-                      "rank": 1
-                    },
-                    {
-                      "categories": [
-                        "aspect"
-                      ],
-                      "grams": [
-                        "PFV"
-                      ],
-                      "form": "vəs",
-                      "placement": "suffix",
-                      "rank": 1
                     },
                     {
                       "categories": [
@@ -17469,6 +17455,21 @@ expression: json
                       "form": "ə",
                       "placement": "suffix",
                       "rank": 6
+                    },
+                    {
+                      "categories": [
+                        "case"
+                      ],
+                      "grams": [
+                        "INS"
+                      ],
+                      "form": "tu",
+                      "placement": "suffix",
+                      "rank": 4,
+                      "source": {
+                        "lexeme": 81,
+                        "concept": "hand"
+                      }
                     }
                   ]
                 },
@@ -17556,7 +17557,7 @@ expression: json
                             "gloss": "person"
                           },
                           {
-                            "form": "al",
+                            "form": "əl",
                             "gloss": "SG"
                           },
                           {
@@ -17579,12 +17580,35 @@ expression: json
                             "gloss": "person"
                           },
                           {
-                            "form": "al",
+                            "form": "əl",
                             "gloss": "SG"
                           },
                           {
                             "form": "l",
                             "gloss": "LOC"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "SG",
+                          "INS"
+                        ],
+                        "words": [
+                          "ˈt͡ʃyː.ni.məl.tu"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "t͡ʃyːnim",
+                            "gloss": "person"
+                          },
+                          {
+                            "form": "əl",
+                            "gloss": "SG"
+                          },
+                          {
+                            "form": "tu",
+                            "gloss": "INS"
                           }
                         ]
                       },
@@ -17698,6 +17722,29 @@ expression: json
                             "gloss": "LOC"
                           }
                         ]
+                      },
+                      {
+                        "grams": [
+                          "PL",
+                          "INS"
+                        ],
+                        "words": [
+                          "ˈt͡ʃyː.ni.mət.tu"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "t͡ʃyːnim",
+                            "gloss": "person"
+                          },
+                          {
+                            "form": "ət",
+                            "gloss": "PL"
+                          },
+                          {
+                            "form": "tu",
+                            "gloss": "INS"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -17784,7 +17831,7 @@ expression: json
                             "gloss": "water"
                           },
                           {
-                            "form": "al",
+                            "form": "əl",
                             "gloss": "SG"
                           },
                           {
@@ -17807,12 +17854,35 @@ expression: json
                             "gloss": "water"
                           },
                           {
-                            "form": "al",
+                            "form": "əl",
                             "gloss": "SG"
                           },
                           {
                             "form": "l",
                             "gloss": "LOC"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "SG",
+                          "INS"
+                        ],
+                        "words": [
+                          "sa.ˈbi.əl.tu"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "sabi",
+                            "gloss": "water"
+                          },
+                          {
+                            "form": "əl",
+                            "gloss": "SG"
+                          },
+                          {
+                            "form": "tu",
+                            "gloss": "INS"
                           }
                         ]
                       },
@@ -17926,6 +17996,29 @@ expression: json
                             "gloss": "LOC"
                           }
                         ]
+                      },
+                      {
+                        "grams": [
+                          "PL",
+                          "INS"
+                        ],
+                        "words": [
+                          "sa.ˈbi.ət.tu"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "sabi",
+                            "gloss": "water"
+                          },
+                          {
+                            "form": "ət",
+                            "gloss": "PL"
+                          },
+                          {
+                            "form": "tu",
+                            "gloss": "INS"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -17935,7 +18028,6 @@ expression: json
                     "cells": [
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "3SG",
                           "DECL"
@@ -17952,7 +18044,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "1SG",
                           "DECL"
@@ -17966,14 +18057,13 @@ expression: json
                             "gloss": "see"
                           },
                           {
-                            "form": "pa",
+                            "form": "",
                             "gloss": "1SG"
                           }
                         ]
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "2SG",
                           "DECL"
@@ -17994,7 +18084,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "1PL",
                           "DECL"
@@ -18015,7 +18104,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "2PL",
                           "DECL"
@@ -18036,7 +18124,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "3PL",
                           "DECL"
@@ -18057,7 +18144,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "3SG",
                           "DECL"
@@ -18078,7 +18164,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "1SG",
                           "DECL"
@@ -18092,18 +18177,17 @@ expression: json
                             "gloss": "see"
                           },
                           {
-                            "form": "o",
+                            "form": "ə",
                             "gloss": "PST"
                           },
                           {
-                            "form": "pa",
+                            "form": "",
                             "gloss": "1SG"
                           }
                         ]
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "2SG",
                           "DECL"
@@ -18128,7 +18212,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "1PL",
                           "DECL"
@@ -18153,7 +18236,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "2PL",
                           "DECL"
@@ -18178,7 +18260,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "3PL",
                           "DECL"
@@ -18203,7 +18284,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "3SG",
                           "DECL"
@@ -18224,7 +18304,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "1SG",
                           "DECL"
@@ -18242,14 +18321,13 @@ expression: json
                             "gloss": "FUT"
                           },
                           {
-                            "form": "pa",
+                            "form": "",
                             "gloss": "1SG"
                           }
                         ]
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "2SG",
                           "DECL"
@@ -18274,7 +18352,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "1PL",
                           "DECL"
@@ -18299,7 +18376,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "2PL",
                           "DECL"
@@ -18324,7 +18400,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "3PL",
                           "DECL"
@@ -18349,28 +18424,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "PFV",
-                          "PRS",
-                          "3SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpaː.vəs"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "paː",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "vəs",
-                            "gloss": "PFV"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
                           "PRS",
                           "3SG",
                           "Q"
@@ -18397,7 +18450,6 @@ expression: json
                     "cells": [
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "3SG",
                           "DECL"
@@ -18414,7 +18466,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "1SG",
                           "DECL"
@@ -18428,14 +18479,13 @@ expression: json
                             "gloss": "eat"
                           },
                           {
-                            "form": "isma",
+                            "form": "",
                             "gloss": "1SG"
                           }
                         ]
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "2SG",
                           "DECL"
@@ -18456,7 +18506,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "1PL",
                           "DECL"
@@ -18477,7 +18526,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "2PL",
                           "DECL"
@@ -18498,7 +18546,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
                           "3PL",
                           "DECL"
@@ -18519,7 +18566,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "3SG",
                           "DECL"
@@ -18540,7 +18586,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "1SG",
                           "DECL"
@@ -18554,18 +18599,17 @@ expression: json
                             "gloss": "eat"
                           },
                           {
-                            "form": "o",
+                            "form": "ə",
                             "gloss": "PST"
                           },
                           {
-                            "form": "isma",
+                            "form": "",
                             "gloss": "1SG"
                           }
                         ]
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "2SG",
                           "DECL"
@@ -18590,7 +18634,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "1PL",
                           "DECL"
@@ -18615,7 +18658,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "2PL",
                           "DECL"
@@ -18640,7 +18682,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "PST",
                           "3PL",
                           "DECL"
@@ -18665,13 +18706,12 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "3SG",
                           "DECL"
                         ],
                         "words": [
-                          "i.ˈsma.ə"
+                          "i.ˈsma.əp"
                         ],
                         "morphemes": [
                           {
@@ -18679,20 +18719,19 @@ expression: json
                             "gloss": "eat"
                           },
                           {
-                            "form": "ə",
+                            "form": "əp",
                             "gloss": "FUT"
                           }
                         ]
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "1SG",
                           "DECL"
                         ],
                         "words": [
-                          "i.ˈsma.it.t͡sə"
+                          "i.ˈsma.əp"
                         ],
                         "morphemes": [
                           {
@@ -18700,18 +18739,17 @@ expression: json
                             "gloss": "eat"
                           },
                           {
-                            "form": "əb",
+                            "form": "əp",
                             "gloss": "FUT"
                           },
                           {
-                            "form": "isma",
+                            "form": "",
                             "gloss": "1SG"
                           }
                         ]
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "2SG",
                           "DECL"
@@ -18736,7 +18774,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "1PL",
                           "DECL"
@@ -18761,7 +18798,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "2PL",
                           "DECL"
@@ -18786,7 +18822,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
                           "FUT",
                           "3PL",
                           "DECL"
@@ -18811,28 +18846,6 @@ expression: json
                       },
                       {
                         "grams": [
-                          "PFV",
-                          "PRS",
-                          "3SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "i.ˈsmaː.vəs"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ismaː",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "vəs",
-                            "gloss": "PFV"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
                           "PRS",
                           "3SG",
                           "Q"
@@ -20210,6 +20223,210 @@ expression: json
                       "status": "phonemic",
                       "after": 6
                     }
+                  }
+                }
+              ],
+              "grammar_changes": [
+                {
+                  "epoch": 1,
+                  "date_bp": 1800,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "verb_final",
+                    "share": 60
+                  }
+                },
+                {
+                  "epoch": 1,
+                  "date_bp": 1800,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "relic_lost",
+                    "lever": "relative_first",
+                    "niche": "long_modifier"
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 1300,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_won",
+                    "lever": "verb_final",
+                    "orders": [
+                      "sov",
+                      "svo"
+                    ]
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 1300,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "postpositions",
+                    "niche": "new_adposition",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 1300,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "genitive_first",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "grammaticalized",
+                    "category": "case",
+                    "host": "noun",
+                    "innovations": [
+                      {
+                        "gram": "INS",
+                        "source": {
+                          "lexeme": 81,
+                          "concept": "hand"
+                        },
+                        "word": "ˈtun.sla"
+                      }
+                    ],
+                    "placement": "particle_after"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 37,
+                      "grams": [
+                        "SG",
+                        "INS"
+                      ],
+                      "before": [
+                        "ˈkun.mal"
+                      ],
+                      "after": [
+                        "ˈt͡ʃyː.ni.mal",
+                        "tun.sla"
+                      ]
+                    },
+                    {
+                      "lexeme": 37,
+                      "grams": [
+                        "PL",
+                        "INS"
+                      ],
+                      "before": [
+                        "ˈkun.mu"
+                      ],
+                      "after": [
+                        "ˈt͡ʃyː.ni.mut",
+                        "tun.sla"
+                      ]
+                    },
+                    {
+                      "lexeme": 148,
+                      "grams": [
+                        "SG",
+                        "INS"
+                      ],
+                      "before": [
+                        "sa.ˈbi.al"
+                      ],
+                      "after": [
+                        "sa.ˈbi.al",
+                        "tun.sla"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "postpositions",
+                    "share": 60
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "genitive_first",
+                    "share": 60
+                  }
+                },
+                {
+                  "epoch": 4,
+                  "date_bp": 300,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "bound",
+                    "category": "case"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 37,
+                      "grams": [
+                        "SG",
+                        "INS"
+                      ],
+                      "before": [
+                        "ˈt͡ʃyː.ni.məl",
+                        "tun.slə"
+                      ],
+                      "after": [
+                        "ˈt͡ʃyː.ni.məl.tu"
+                      ]
+                    },
+                    {
+                      "lexeme": 37,
+                      "grams": [
+                        "PL",
+                        "INS"
+                      ],
+                      "before": [
+                        "ˈt͡ʃyː.ni.mət",
+                        "tun.slə"
+                      ],
+                      "after": [
+                        "ˈt͡ʃyː.ni.mət.tu"
+                      ]
+                    },
+                    {
+                      "lexeme": 148,
+                      "grams": [
+                        "SG",
+                        "INS"
+                      ],
+                      "before": [
+                        "sa.ˈbi.əl",
+                        "tun.slə"
+                      ],
+                      "after": [
+                        "sa.ˈbi.əl.tu"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "epoch": 4,
+                  "date_bp": 300,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_won",
+                    "lever": "genitive_first"
                   }
                 }
               ],
@@ -24851,10 +25068,10 @@ expression: json
               },
               "grammar": {
                 "syntax": {
-                  "order": "sov",
+                  "order": "svo",
                   "levers": {
                     "verb_final": {
-                      "value": true
+                      "value": false
                     },
                     "verb_fronting": {
                       "value": false
@@ -24866,25 +25083,47 @@ expression: json
                       "value": false
                     },
                     "postpositions": {
-                      "value": true
+                      "value": true,
+                      "rival": {
+                        "niche": "new_adposition",
+                        "share": 60
+                      }
                     },
                     "genitive_first": {
-                      "value": true
+                      "value": true,
+                      "rival": {
+                        "niche": "pronoun_possessor",
+                        "share": 60
+                      }
                     },
                     "adjective_first": {
                       "value": false
                     },
                     "relative_first": {
-                      "value": false
+                      "value": false,
+                      "exceptions": [
+                        "long_modifier"
+                      ]
                     },
                     "wh_initial": {
-                      "value": false
+                      "value": false,
+                      "exceptions": [
+                        "emphasis"
+                      ]
                     },
                     "negation_before_verb": {
-                      "value": true
+                      "value": false,
+                      "rival": {
+                        "niche": "emphasis",
+                        "share": 20
+                      }
                     },
                     "pro_drop": {
-                      "value": true
+                      "value": true,
+                      "rival": {
+                        "niche": "same_subject",
+                        "share": 20
+                      }
                     }
                   },
                   "alignment": "accusative",
@@ -24918,16 +25157,6 @@ expression: json
                       "rank": 2
                     },
                     {
-                      "category": "aspect",
-                      "host": "verb",
-                      "values": [
-                        "IPFV",
-                        "PFV"
-                      ],
-                      "expression": "affix",
-                      "rank": 1
-                    },
-                    {
                       "category": "tense",
                       "host": "verb",
                       "values": [
@@ -24939,20 +25168,6 @@ expression: json
                       "rank": 2
                     },
                     {
-                      "category": "agreement",
-                      "host": "verb",
-                      "values": [
-                        "3SG",
-                        "1SG",
-                        "2SG",
-                        "1PL",
-                        "2PL",
-                        "3PL"
-                      ],
-                      "expression": "affix",
-                      "rank": 5
-                    },
-                    {
                       "category": "interrogative",
                       "host": "verb",
                       "values": [
@@ -24961,6 +25176,16 @@ expression: json
                       ],
                       "expression": "affix",
                       "rank": 6
+                    },
+                    {
+                      "category": "mood",
+                      "host": "verb",
+                      "values": [
+                        "IND",
+                        "OPT"
+                      ],
+                      "expression": "particle",
+                      "rank": 7
                     }
                   ],
                   "exponents": [
@@ -25043,28 +25268,6 @@ expression: json
                     },
                     {
                       "categories": [
-                        "aspect"
-                      ],
-                      "grams": [
-                        "IPFV"
-                      ],
-                      "form": "",
-                      "placement": "suffix",
-                      "rank": 1
-                    },
-                    {
-                      "categories": [
-                        "aspect"
-                      ],
-                      "grams": [
-                        "PFV"
-                      ],
-                      "form": "vos",
-                      "placement": "suffix",
-                      "rank": 1
-                    },
-                    {
-                      "categories": [
                         "tense"
                       ],
                       "grams": [
@@ -25081,7 +25284,7 @@ expression: json
                       "grams": [
                         "PST"
                       ],
-                      "form": "",
+                      "form": "o",
                       "placement": "suffix",
                       "rank": 2
                     },
@@ -25092,75 +25295,9 @@ expression: json
                       "grams": [
                         "FUT"
                       ],
-                      "form": "ip",
+                      "form": "i",
                       "placement": "suffix",
                       "rank": 2
-                    },
-                    {
-                      "categories": [
-                        "agreement"
-                      ],
-                      "grams": [
-                        "3SG"
-                      ],
-                      "form": "",
-                      "placement": "suffix",
-                      "rank": 5
-                    },
-                    {
-                      "categories": [
-                        "agreement"
-                      ],
-                      "grams": [
-                        "1SG"
-                      ],
-                      "form": "",
-                      "placement": "suffix",
-                      "rank": 5
-                    },
-                    {
-                      "categories": [
-                        "agreement"
-                      ],
-                      "grams": [
-                        "2SG"
-                      ],
-                      "form": "i",
-                      "placement": "suffix",
-                      "rank": 5
-                    },
-                    {
-                      "categories": [
-                        "agreement"
-                      ],
-                      "grams": [
-                        "1PL"
-                      ],
-                      "form": "us",
-                      "placement": "suffix",
-                      "rank": 5
-                    },
-                    {
-                      "categories": [
-                        "agreement"
-                      ],
-                      "grams": [
-                        "2PL"
-                      ],
-                      "form": "an",
-                      "placement": "suffix",
-                      "rank": 5
-                    },
-                    {
-                      "categories": [
-                        "agreement"
-                      ],
-                      "grams": [
-                        "3PL"
-                      ],
-                      "form": "i",
-                      "placement": "suffix",
-                      "rank": 5
                     },
                     {
                       "categories": [
@@ -25183,6 +25320,32 @@ expression: json
                       "form": "a",
                       "placement": "suffix",
                       "rank": 6
+                    },
+                    {
+                      "categories": [
+                        "mood"
+                      ],
+                      "grams": [
+                        "IND"
+                      ],
+                      "form": "",
+                      "placement": "particle_after",
+                      "rank": 7
+                    },
+                    {
+                      "categories": [
+                        "mood"
+                      ],
+                      "grams": [
+                        "OPT"
+                      ],
+                      "form": "tiːkur",
+                      "placement": "particle_after",
+                      "rank": 7,
+                      "source": {
+                        "lexeme": 450,
+                        "concept": "want"
+                      }
                     }
                   ]
                 },
@@ -25649,10 +25812,9 @@ expression: json
                     "cells": [
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
-                          "3SG",
-                          "DECL"
+                          "DECL",
+                          "IND"
                         ],
                         "words": [
                           "ˈpa"
@@ -25666,115 +25828,9 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
-                          "PRS",
-                          "1SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpa"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "pa",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "pa",
-                            "gloss": "1SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "2SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "2SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "1PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpus"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "us",
-                            "gloss": "1PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "2PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpan"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "an",
-                            "gloss": "2PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "3PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "3PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
                           "PST",
-                          "3SG",
-                          "DECL"
+                          "DECL",
+                          "IND"
                         ],
                         "words": [
                           "ˈpo"
@@ -25792,135 +25848,9 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
-                          "PST",
-                          "1SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpo"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "pa",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "pa",
-                            "gloss": "1SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PST",
-                          "2SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "2SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PST",
-                          "1PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpus"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "us",
-                            "gloss": "1PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PST",
-                          "2PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpan"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "an",
-                            "gloss": "2PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PST",
-                          "3PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "3PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
                           "FUT",
-                          "3SG",
-                          "DECL"
+                          "DECL",
+                          "IND"
                         ],
                         "words": [
                           "ˈpi"
@@ -25938,156 +25868,9 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
-                          "FUT",
-                          "1SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpit.ti"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "pa",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "pa",
-                            "gloss": "1SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "FUT",
-                          "2SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpip"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "2SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "FUT",
-                          "1PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpi.pus"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "us",
-                            "gloss": "1PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "FUT",
-                          "2PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpi.pan"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "an",
-                            "gloss": "2PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "FUT",
-                          "3PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpip"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "p",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "3PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "PFV",
                           "PRS",
-                          "3SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈpaː.vos"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "paː",
-                            "gloss": "see"
-                          },
-                          {
-                            "form": "vos",
-                            "gloss": "PFV"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "3SG",
-                          "Q"
+                          "Q",
+                          "IND"
                         ],
                         "words": [
                           "ˈpa"
@@ -26102,6 +25885,27 @@ expression: json
                             "gloss": "Q"
                           }
                         ]
+                      },
+                      {
+                        "grams": [
+                          "PRS",
+                          "DECL",
+                          "OPT"
+                        ],
+                        "words": [
+                          "ˈpa",
+                          "tiː.kur"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "pa",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "tiːkur",
+                            "gloss": "OPT"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -26111,10 +25915,9 @@ expression: json
                     "cells": [
                       {
                         "grams": [
-                          "IPFV",
                           "PRS",
-                          "3SG",
-                          "DECL"
+                          "DECL",
+                          "IND"
                         ],
                         "words": [
                           "i.ˈsma"
@@ -26128,115 +25931,9 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
-                          "PRS",
-                          "1SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "i.ˈsma"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "isma",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "isma",
-                            "gloss": "1SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "2SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "2SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "1PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smus"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "us",
-                            "gloss": "1PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "2PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.sman"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "an",
-                            "gloss": "2PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "3PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "3PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
                           "PST",
-                          "3SG",
-                          "DECL"
+                          "DECL",
+                          "IND"
                         ],
                         "words": [
                           "ˈi.smo"
@@ -26254,181 +25951,9 @@ expression: json
                       },
                       {
                         "grams": [
-                          "IPFV",
-                          "PST",
-                          "1SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smo"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "isma",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "isma",
-                            "gloss": "1SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PST",
-                          "2SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "2SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PST",
-                          "1PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smus"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "us",
-                            "gloss": "1PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PST",
-                          "2PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.sman"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "an",
-                            "gloss": "2PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PST",
-                          "3PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "PST"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "3PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
                           "FUT",
-                          "3SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smi"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "i",
-                            "gloss": "FUT"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "FUT",
-                          "1SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smit.ti"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "isma",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "isma",
-                            "gloss": "1SG"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "FUT",
-                          "2SG",
-                          "DECL"
+                          "DECL",
+                          "IND"
                         ],
                         "words": [
                           "ˈi.smip"
@@ -26441,115 +25966,14 @@ expression: json
                           {
                             "form": "ip",
                             "gloss": "FUT"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "2SG"
                           }
                         ]
                       },
                       {
                         "grams": [
-                          "IPFV",
-                          "FUT",
-                          "1PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smi.pus"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "us",
-                            "gloss": "1PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "FUT",
-                          "2PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smi.pan"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "an",
-                            "gloss": "2PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "FUT",
-                          "3PL",
-                          "DECL"
-                        ],
-                        "words": [
-                          "ˈi.smip"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ism",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "ip",
-                            "gloss": "FUT"
-                          },
-                          {
-                            "form": "",
-                            "gloss": "3PL"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "PFV",
                           "PRS",
-                          "3SG",
-                          "DECL"
-                        ],
-                        "words": [
-                          "i.ˈsmaː.vos"
-                        ],
-                        "morphemes": [
-                          {
-                            "form": "ismaː",
-                            "gloss": "eat"
-                          },
-                          {
-                            "form": "vos",
-                            "gloss": "PFV"
-                          }
-                        ]
-                      },
-                      {
-                        "grams": [
-                          "IPFV",
-                          "PRS",
-                          "3SG",
-                          "Q"
+                          "Q",
+                          "IND"
                         ],
                         "words": [
                           "ˈi.sma"
@@ -26562,6 +25986,27 @@ expression: json
                           {
                             "form": "a",
                             "gloss": "Q"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "PRS",
+                          "DECL",
+                          "OPT"
+                        ],
+                        "words": [
+                          "i.ˈsma",
+                          "tiː.kur"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "isma",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "tiːkur",
+                            "gloss": "OPT"
                           }
                         ]
                       }
@@ -27301,6 +26746,192 @@ expression: json
                 }
               ],
               "restressed_by": "lexical",
+              "grammar_changes": [
+                {
+                  "epoch": 1,
+                  "date_bp": 1800,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "verb_final",
+                    "share": 60
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 1300,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "grammaticalized",
+                    "category": "mood",
+                    "host": "verb",
+                    "innovations": [
+                      {
+                        "gram": "IND"
+                      },
+                      {
+                        "gram": "OPT",
+                        "source": {
+                          "lexeme": 450,
+                          "concept": "want"
+                        },
+                        "word": "ˈtiː.kur"
+                      }
+                    ],
+                    "placement": "particle_after"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 99,
+                      "grams": [
+                        "PRS",
+                        "3SG",
+                        "DECL",
+                        "OPT"
+                      ],
+                      "before": [
+                        "ˈpa"
+                      ],
+                      "after": [
+                        "ˈpa",
+                        "tiː.kur"
+                      ]
+                    },
+                    {
+                      "lexeme": 91,
+                      "grams": [
+                        "PRS",
+                        "3SG",
+                        "DECL",
+                        "OPT"
+                      ],
+                      "before": [
+                        "i.ˈsma"
+                      ],
+                      "after": [
+                        "i.ˈsma",
+                        "tiː.kur"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 1300,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_won",
+                    "lever": "verb_final",
+                    "orders": [
+                      "sov",
+                      "svo"
+                    ]
+                  }
+                },
+                {
+                  "epoch": 2,
+                  "date_bp": 1300,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "wh_initial",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "category_lost",
+                    "category": "agreement"
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "postpositions",
+                    "niche": "new_adposition",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "genitive_first",
+                    "niche": "pronoun_possessor",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_settled",
+                    "lever": "wh_initial"
+                  }
+                },
+                {
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "relic_lost",
+                    "lever": "negation_before_verb",
+                    "niche": "prohibition"
+                  }
+                },
+                {
+                  "epoch": 4,
+                  "date_bp": 300,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "postpositions",
+                    "share": 60
+                  }
+                },
+                {
+                  "epoch": 4,
+                  "date_bp": 300,
+                  "cause": "harmony",
+                  "event": {
+                    "kind": "rival_spread",
+                    "lever": "genitive_first",
+                    "share": 60
+                  }
+                },
+                {
+                  "epoch": 4,
+                  "date_bp": 300,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "negation_before_verb",
+                    "niche": "emphasis",
+                    "share": 20
+                  }
+                },
+                {
+                  "epoch": 4,
+                  "date_bp": 300,
+                  "cause": "drift",
+                  "event": {
+                    "kind": "rival_arose",
+                    "lever": "pro_drop",
+                    "niche": "same_subject",
+                    "share": 20
+                  }
+                }
+              ],
               "lexical_changes": [
                 {
                   "concept": "wide",
@@ -28345,6 +27976,10 @@ expression: json
                 ],
                 [
                   "b"
+                ],
+                [
+                  "b",
+                  "t"
                 ],
                 [
                   "m"
@@ -32066,7 +31701,7 @@ expression: json
                   "value": false
                 },
                 "relative_first": {
-                  "value": false
+                  "value": true
                 },
                 "wh_initial": {
                   "value": false
@@ -33576,7 +33211,7 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "i.ˈsma.əp"
+                      "i.ˈsma.əb"
                     ],
                     "morphemes": [
                       {
@@ -33584,7 +33219,7 @@ expression: json
                         "gloss": "eat"
                       },
                       {
-                        "form": "əp",
+                        "form": "əb",
                         "gloss": "FUT"
                       }
                     ]
@@ -33597,7 +33232,7 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "i.ˈsma.ip.tə"
+                      "i.ˈsma.ibt"
                     ],
                     "morphemes": [
                       {
@@ -35901,6 +35536,243 @@ expression: json
               "of": 76
             }
           ],
+          "grammar_changes": [
+            {
+              "epoch": 1,
+              "date_bp": 3600,
+              "cause": "drift",
+              "event": {
+                "kind": "grammaticalized",
+                "category": "number",
+                "host": "noun",
+                "innovations": [
+                  {
+                    "gram": "DU",
+                    "source": {
+                      "lexeme": 22,
+                      "concept": "two"
+                    },
+                    "word": "ˈpsi"
+                  }
+                ],
+                "placement": "particle_after"
+              },
+              "examples": [
+                {
+                  "lexeme": 37,
+                  "grams": [
+                    "DU",
+                    "NOM"
+                  ],
+                  "before": [
+                    "ˈku.ni.mal"
+                  ],
+                  "after": [
+                    "ˈku.nim",
+                    "psi"
+                  ]
+                },
+                {
+                  "lexeme": 37,
+                  "grams": [
+                    "DU",
+                    "ACC"
+                  ],
+                  "before": [
+                    "ˈku.ni.mal.xi"
+                  ],
+                  "after": [
+                    "ˈku.nim.xi",
+                    "psi"
+                  ]
+                },
+                {
+                  "lexeme": 37,
+                  "grams": [
+                    "DU",
+                    "GEN"
+                  ],
+                  "before": [
+                    "ˈku.ni.mal.xuj"
+                  ],
+                  "after": [
+                    "ˈku.nim.xuj",
+                    "psi"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 3,
+              "date_bp": 2600,
+              "cause": "drift",
+              "event": {
+                "kind": "values_merged",
+                "category": "number",
+                "kept": "SG",
+                "lost": "DU",
+                "into": "SG"
+              }
+            },
+            {
+              "epoch": 5,
+              "date_bp": 1600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "relative_first",
+                "niche": "long_modifier",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 6,
+              "date_bp": 1100,
+              "cause": "analogy",
+              "event": {
+                "kind": "levelled",
+                "lexeme": 91
+              },
+              "examples": [
+                {
+                  "lexeme": 91,
+                  "grams": [
+                    "IPFV",
+                    "FUT",
+                    "3SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "i.ˈsma.ip"
+                  ],
+                  "after": [
+                    "i.ˈsma.ib"
+                  ]
+                },
+                {
+                  "lexeme": 91,
+                  "grams": [
+                    "IPFV",
+                    "FUT",
+                    "1SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "i.ˈsma.ip.ti"
+                  ],
+                  "after": [
+                    "i.ˈsma.ibt"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 6,
+              "date_bp": 1100,
+              "cause": "drift",
+              "event": {
+                "kind": "grammaticalized",
+                "category": "negation",
+                "host": "verb",
+                "innovations": [
+                  {
+                    "gram": "AFF"
+                  },
+                  {
+                    "gram": "NEG",
+                    "source": {
+                      "lexeme": 15,
+                      "concept": "not"
+                    },
+                    "word": "ˈpi.wu"
+                  }
+                ],
+                "placement": "prefix"
+              },
+              "examples": [
+                {
+                  "lexeme": 99,
+                  "grams": [
+                    "IPFV",
+                    "PRS",
+                    "3SG",
+                    "DECL",
+                    "NEG"
+                  ],
+                  "before": [
+                    "ˈpa"
+                  ],
+                  "after": [
+                    "pi.ˈpa"
+                  ]
+                },
+                {
+                  "lexeme": 91,
+                  "grams": [
+                    "IPFV",
+                    "PRS",
+                    "3SG",
+                    "DECL",
+                    "NEG"
+                  ],
+                  "before": [
+                    "i.ˈsma"
+                  ],
+                  "after": [
+                    "pi.i.ˈsma"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 6,
+              "date_bp": 1100,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "verb_final",
+                "niche": "question",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 6,
+              "date_bp": 1100,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_spread",
+                "lever": "relative_first",
+                "share": 60
+              }
+            },
+            {
+              "epoch": 7,
+              "date_bp": 600,
+              "cause": "drift",
+              "event": {
+                "kind": "category_lost",
+                "category": "negation"
+              }
+            },
+            {
+              "epoch": 7,
+              "date_bp": 600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_faded",
+                "lever": "verb_final"
+              }
+            },
+            {
+              "epoch": 7,
+              "date_bp": 600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_won",
+                "lever": "relative_first"
+              }
+            }
+          ],
           "lexical_changes": [
             {
               "concept": "they",
@@ -38016,6 +37888,7 @@ expression: json
                 "j",
                 "k",
                 "x",
+                "ɣ",
                 "ŋ",
                 "ɰ",
                 "w"
@@ -38035,7 +37908,7 @@ expression: json
               "coda_class": "any",
               "min_onset_rise": 1,
               "s_clusters": false,
-              "hiatus": false,
+              "hiatus": true,
               "onset_clusters": [
                 [
                   "p",
@@ -38131,10 +38004,30 @@ expression: json
                   "p"
                 ],
                 [
+                  "p",
+                  "t"
+                ],
+                [
                   "m"
                 ],
                 [
+                  "m",
+                  "r"
+                ],
+                [
+                  "m",
+                  "l"
+                ],
+                [
                   "t"
+                ],
+                [
+                  "t",
+                  "r"
+                ],
+                [
+                  "t",
+                  "l"
                 ],
                 [
                   "s"
@@ -38154,6 +38047,14 @@ expression: json
                   "x"
                 ],
                 [
+                  "l"
+                ],
+                [
+                  "l",
+                  "r"
+                ],
+                [
+                  "l",
                   "l"
                 ],
                 [
@@ -38251,6 +38152,7 @@ expression: json
               "j": "j",
               "k": "k",
               "x": "h",
+              "ɣ": "gh",
               "ŋ": "nh",
               "ɰ": "w",
               "w": "w",
@@ -41792,7 +41694,11 @@ expression: json
                   "value": false
                 },
                 "negation_before_verb": {
-                  "value": true
+                  "value": false,
+                  "rival": {
+                    "niche": "emphasis",
+                    "share": 20
+                  }
                 },
                 "pro_drop": {
                   "value": true
@@ -41810,9 +41716,10 @@ expression: json
                   "host": "noun",
                   "values": [
                     "SG",
-                    "PL"
+                    "PL",
+                    "DU"
                   ],
-                  "expression": "affix",
+                  "expression": "mixed",
                   "rank": 1
                 },
                 {
@@ -41833,9 +41740,10 @@ expression: json
                   "host": "verb",
                   "values": [
                     "IPFV",
-                    "PFV"
+                    "PFV",
+                    "PROG"
                   ],
-                  "expression": "affix",
+                  "expression": "mixed",
                   "rank": 1
                 },
                 {
@@ -42094,6 +42002,36 @@ expression: json
                   "form": "a",
                   "placement": "suffix",
                   "rank": 6
+                },
+                {
+                  "categories": [
+                    "aspect"
+                  ],
+                  "grams": [
+                    "PROG"
+                  ],
+                  "form": "tyjotara",
+                  "placement": "particle_after",
+                  "rank": 7,
+                  "source": {
+                    "lexeme": 121,
+                    "concept": "lie"
+                  }
+                },
+                {
+                  "categories": [
+                    "number"
+                  ],
+                  "grams": [
+                    "DU"
+                  ],
+                  "form": "pʃi",
+                  "placement": "particle_after",
+                  "rank": 3,
+                  "source": {
+                    "lexeme": 22,
+                    "concept": "two"
+                  }
                 }
               ]
             },
@@ -42323,6 +42261,122 @@ expression: json
                         "gloss": "LOC"
                       }
                     ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "NOM"
+                    ],
+                    "words": [
+                      "ˈky.nim",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "kynim",
+                        "gloss": "person"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "ACC"
+                    ],
+                    "words": [
+                      "ˈky.nim.xi",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "kynim",
+                        "gloss": "person"
+                      },
+                      {
+                        "form": "xi",
+                        "gloss": "ACC"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "GEN"
+                    ],
+                    "words": [
+                      "ˈky.nim.xyj",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "kynim",
+                        "gloss": "person"
+                      },
+                      {
+                        "form": "xyj",
+                        "gloss": "GEN"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "DAT"
+                    ],
+                    "words": [
+                      "ˈky.nimr",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "kynim",
+                        "gloss": "person"
+                      },
+                      {
+                        "form": "r",
+                        "gloss": "DAT"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "LOC"
+                    ],
+                    "words": [
+                      "ˈky.niml",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "kynim",
+                        "gloss": "person"
+                      },
+                      {
+                        "form": "l",
+                        "gloss": "LOC"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
                   }
                 ]
               },
@@ -42401,11 +42455,11 @@ expression: json
                       "DAT"
                     ],
                     "words": [
-                      "ˈsa.pal.ri"
+                      "ˈsa.palr"
                     ],
                     "morphemes": [
                       {
-                        "form": "sapi",
+                        "form": "sap",
                         "gloss": "water"
                       },
                       {
@@ -42424,11 +42478,11 @@ expression: json
                       "LOC"
                     ],
                     "words": [
-                      "ˈsa.pal.li"
+                      "ˈsa.pall"
                     ],
                     "morphemes": [
                       {
-                        "form": "sapi",
+                        "form": "sap",
                         "gloss": "water"
                       },
                       {
@@ -42512,11 +42566,11 @@ expression: json
                       "DAT"
                     ],
                     "words": [
-                      "ˈsa.py.tri"
+                      "ˈsa.pytr"
                     ],
                     "morphemes": [
                       {
-                        "form": "sapi",
+                        "form": "sap",
                         "gloss": "water"
                       },
                       {
@@ -42535,11 +42589,11 @@ expression: json
                       "LOC"
                     ],
                     "words": [
-                      "ˈsa.pyt.li"
+                      "ˈsa.pytl"
                     ],
                     "morphemes": [
                       {
-                        "form": "sapi",
+                        "form": "sap",
                         "gloss": "water"
                       },
                       {
@@ -42549,6 +42603,122 @@ expression: json
                       {
                         "form": "l",
                         "gloss": "LOC"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "NOM"
+                    ],
+                    "words": [
+                      "sa.ˈpi",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "sapi",
+                        "gloss": "water"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "ACC"
+                    ],
+                    "words": [
+                      "sa.ˈpi.ɣi",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "sapi",
+                        "gloss": "water"
+                      },
+                      {
+                        "form": "ɣi",
+                        "gloss": "ACC"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "GEN"
+                    ],
+                    "words": [
+                      "sa.ˈpi.ɣyj",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "sapi",
+                        "gloss": "water"
+                      },
+                      {
+                        "form": "ɣyj",
+                        "gloss": "GEN"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "DAT"
+                    ],
+                    "words": [
+                      "sa.ˈpir",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "sapi",
+                        "gloss": "water"
+                      },
+                      {
+                        "form": "r",
+                        "gloss": "DAT"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "DU",
+                      "LOC"
+                    ],
+                    "words": [
+                      "sa.ˈpil",
+                      "pʃi"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "sapi",
+                        "gloss": "water"
+                      },
+                      {
+                        "form": "l",
+                        "gloss": "LOC"
+                      },
+                      {
+                        "form": "pʃi",
+                        "gloss": "DU"
                       }
                     ]
                   }
@@ -42604,11 +42774,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi"
+                      "ˈpa.i"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42625,11 +42795,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpys"
+                      "ˈpa.ys"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42646,11 +42816,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpan"
+                      "ˈpa.an"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42667,11 +42837,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi"
+                      "ˈpa.i"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42688,15 +42858,15 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpo"
+                      "ˈpa"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
-                        "form": "o",
+                        "form": "",
                         "gloss": "PST"
                       }
                     ]
@@ -42709,15 +42879,15 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpo"
+                      "ˈpa"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
-                        "form": "o",
+                        "form": "",
                         "gloss": "PST"
                       },
                       {
@@ -42734,11 +42904,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi"
+                      "ˈpa.i"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42759,11 +42929,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpys"
+                      "ˈpa.ys"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42784,11 +42954,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpan"
+                      "ˈpa.an"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42809,11 +42979,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi"
+                      "ˈpa.i"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42834,15 +43004,15 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi"
+                      "ˈpa.ip"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
-                        "form": "i",
+                        "form": "ip",
                         "gloss": "FUT"
                       }
                     ]
@@ -42855,7 +43025,7 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpip.ti"
+                      "ˈpa.ip"
                     ],
                     "morphemes": [
                       {
@@ -42880,11 +43050,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi.pi"
+                      "ˈpa.i.pi"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42905,11 +43075,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi.pys"
+                      "ˈpa.i.pys"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42930,11 +43100,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi.pan"
+                      "ˈpa.i.pan"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42955,11 +43125,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈpi.pi"
+                      "ˈpa.i.pi"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -42995,17 +43165,39 @@ expression: json
                   },
                   {
                     "grams": [
+                      "PROG",
+                      "PRS",
+                      "3SG",
+                      "DECL"
+                    ],
+                    "words": [
+                      "ˈpa",
+                      "ty.jo.ta.ra"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "pa",
+                        "gloss": "see"
+                      },
+                      {
+                        "form": "tyjotara",
+                        "gloss": "PROG"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
                       "IPFV",
                       "PRS",
                       "3SG",
                       "Q"
                     ],
                     "words": [
-                      "ˈpa"
+                      "ˈpa.a"
                     ],
                     "morphemes": [
                       {
-                        "form": "p",
+                        "form": "pa",
                         "gloss": "see"
                       },
                       {
@@ -43317,11 +43509,11 @@ expression: json
                       "DECL"
                     ],
                     "words": [
-                      "ˈi.smip.ti"
+                      "ˈi.smipt"
                     ],
                     "morphemes": [
                       {
-                        "form": "isma",
+                        "form": "ism",
                         "gloss": "eat"
                       },
                       {
@@ -43329,7 +43521,7 @@ expression: json
                         "gloss": "FUT"
                       },
                       {
-                        "form": "",
+                        "form": "t",
                         "gloss": "1SG"
                       }
                     ]
@@ -43452,6 +43644,28 @@ expression: json
                       {
                         "form": "wos",
                         "gloss": "PFV"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "PROG",
+                      "PRS",
+                      "3SG",
+                      "DECL"
+                    ],
+                    "words": [
+                      "i.ˈsma",
+                      "ty.jo.ta.ra"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "isma",
+                        "gloss": "eat"
+                      },
+                      {
+                        "form": "tyjotara",
+                        "gloss": "PROG"
                       }
                     ]
                   },
@@ -45926,6 +46140,347 @@ expression: json
             }
           ],
           "restressed_by": "lexical",
+          "grammar_changes": [
+            {
+              "epoch": 1,
+              "date_bp": 3600,
+              "cause": "analogy",
+              "event": {
+                "kind": "levelled",
+                "lexeme": 99
+              },
+              "examples": [
+                {
+                  "lexeme": 99,
+                  "grams": [
+                    "IPFV",
+                    "FUT",
+                    "1SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "ˈpa.ip.ti"
+                  ],
+                  "after": [
+                    "ˈpa.ipt"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 1,
+              "date_bp": 3600,
+              "cause": "analogy",
+              "event": {
+                "kind": "levelled",
+                "lexeme": 91
+              },
+              "examples": [
+                {
+                  "lexeme": 91,
+                  "grams": [
+                    "IPFV",
+                    "FUT",
+                    "1SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "i.ˈsma.ip.ti"
+                  ],
+                  "after": [
+                    "i.ˈsma.ipt"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 2,
+              "date_bp": 3100,
+              "cause": "analogy",
+              "event": {
+                "kind": "levelled",
+                "lexeme": 148
+              },
+              "examples": [
+                {
+                  "lexeme": 148,
+                  "grams": [
+                    "SG",
+                    "DAT"
+                  ],
+                  "before": [
+                    "sa.ˈpi.al.ri"
+                  ],
+                  "after": [
+                    "sa.ˈpi.alr"
+                  ]
+                },
+                {
+                  "lexeme": 148,
+                  "grams": [
+                    "SG",
+                    "LOC"
+                  ],
+                  "before": [
+                    "sa.ˈpi.al.li"
+                  ],
+                  "after": [
+                    "sa.ˈpi.all"
+                  ]
+                },
+                {
+                  "lexeme": 148,
+                  "grams": [
+                    "PL",
+                    "DAT"
+                  ],
+                  "before": [
+                    "sa.ˈpi.u.tri"
+                  ],
+                  "after": [
+                    "sa.ˈpi.utr"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 3,
+              "date_bp": 2600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "negation_before_verb",
+                "niche": "emphasis",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 3,
+              "date_bp": 2600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "pro_drop",
+                "niche": "same_subject",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 4,
+              "date_bp": 2100,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_spread",
+                "lever": "negation_before_verb",
+                "share": 60
+              }
+            },
+            {
+              "epoch": 4,
+              "date_bp": 2100,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_faded",
+                "lever": "pro_drop"
+              }
+            },
+            {
+              "epoch": 5,
+              "date_bp": 1600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_won",
+                "lever": "negation_before_verb"
+              }
+            },
+            {
+              "epoch": 7,
+              "date_bp": 600,
+              "cause": "drift",
+              "event": {
+                "kind": "grammaticalized",
+                "category": "aspect",
+                "host": "verb",
+                "innovations": [
+                  {
+                    "gram": "PROG",
+                    "source": {
+                      "lexeme": 121,
+                      "concept": "lie"
+                    },
+                    "word": "ˈtyː.jo.da.za"
+                  }
+                ],
+                "placement": "particle_after"
+              },
+              "examples": [
+                {
+                  "lexeme": 99,
+                  "grams": [
+                    "PROG",
+                    "PRS",
+                    "3SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "ˈpa"
+                  ],
+                  "after": [
+                    "ˈpa",
+                    "ty.jo.da.za"
+                  ]
+                },
+                {
+                  "lexeme": 91,
+                  "grams": [
+                    "PROG",
+                    "PRS",
+                    "3SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "i.ˈsma"
+                  ],
+                  "after": [
+                    "i.ˈsma",
+                    "ty.jo.da.za"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 7,
+              "date_bp": 600,
+              "cause": "drift",
+              "event": {
+                "kind": "rival_arose",
+                "lever": "negation_before_verb",
+                "niche": "emphasis",
+                "share": 20
+              }
+            },
+            {
+              "epoch": 8,
+              "date_bp": 100,
+              "cause": "analogy",
+              "event": {
+                "kind": "levelled",
+                "lexeme": 99
+              },
+              "examples": [
+                {
+                  "lexeme": 99,
+                  "grams": [
+                    "IPFV",
+                    "PRS",
+                    "2SG",
+                    "DECL"
+                  ],
+                  "before": [
+                    "pi"
+                  ],
+                  "after": [
+                    "ˈpa.i"
+                  ]
+                },
+                {
+                  "lexeme": 99,
+                  "grams": [
+                    "IPFV",
+                    "PRS",
+                    "1PL",
+                    "DECL"
+                  ],
+                  "before": [
+                    "pys"
+                  ],
+                  "after": [
+                    "ˈpa.ys"
+                  ]
+                },
+                {
+                  "lexeme": 99,
+                  "grams": [
+                    "IPFV",
+                    "PRS",
+                    "2PL",
+                    "DECL"
+                  ],
+                  "before": [
+                    "pan"
+                  ],
+                  "after": [
+                    "ˈpa.an"
+                  ]
+                }
+              ]
+            },
+            {
+              "epoch": 8,
+              "date_bp": 100,
+              "cause": "drift",
+              "event": {
+                "kind": "grammaticalized",
+                "category": "number",
+                "host": "noun",
+                "innovations": [
+                  {
+                    "gram": "DU",
+                    "source": {
+                      "lexeme": 22,
+                      "concept": "two"
+                    },
+                    "word": "ˈpʃi"
+                  }
+                ],
+                "placement": "particle_after"
+              },
+              "examples": [
+                {
+                  "lexeme": 37,
+                  "grams": [
+                    "DU",
+                    "NOM"
+                  ],
+                  "before": [
+                    "ˈky.ni.mal"
+                  ],
+                  "after": [
+                    "ˈky.nim",
+                    "pʃi"
+                  ]
+                },
+                {
+                  "lexeme": 37,
+                  "grams": [
+                    "DU",
+                    "ACC"
+                  ],
+                  "before": [
+                    "ˈky.ni.mal.xi"
+                  ],
+                  "after": [
+                    "ˈky.nim.xi",
+                    "pʃi"
+                  ]
+                },
+                {
+                  "lexeme": 37,
+                  "grams": [
+                    "DU",
+                    "GEN"
+                  ],
+                  "before": [
+                    "ˈky.ni.mal.xyj"
+                  ],
+                  "after": [
+                    "ˈky.nim.xyj",
+                    "pʃi"
+                  ]
+                }
+              ]
+            }
+          ],
           "lexical_changes": [
             {
               "concept": "long",
@@ -52745,13 +53300,18 @@ expression: json
     "ACC": "accusative",
     "DAT": "dative",
     "DECL": "declarative",
+    "DU": "dual",
     "FUT": "future",
     "GEN": "genitive",
+    "IND": "indicative",
+    "INS": "instrumental",
     "IPFV": "imperfective",
     "LOC": "locative",
     "NOM": "nominative",
+    "OPT": "optative",
     "PFV": "perfective",
     "PL": "plural",
+    "PROG": "progressive",
     "PRS": "present",
     "PST": "past",
     "Q": "interrogative",

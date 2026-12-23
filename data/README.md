@@ -11,6 +11,7 @@ no recompiling. Their fingerprint goes into every family record.
 | `grammar.toml` | Morphological types, grammatical categories and their value systems, syntax parameters, gloss abbreviations |
 | `sound_changes.toml` | Catalogue of sound laws, with conditions and weights, and the timing of epochs |
 | `lexical_change.toml` | Rates of lexical replacement by concept stability, and where new words come from |
+| `grammar_change.toml` | Rates of grammatical change, where rival word orders arise, and the clines from words to grammatical markers |
 | `family.toml` | The family tree's shape and dates, and how languages are named |
 | `romanization.toml` | Spelling conventions for romanizations |
 | `basic-english.toml` | The larger concept list from the Haskell `raw/meanings`; not read yet |

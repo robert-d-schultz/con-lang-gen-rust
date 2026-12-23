@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::catalogue::{Alignment, Category, Host, PolarQuestion};
+use conlang_engine::grammar::catalogue::{Alignment, Category, Gram, Host, PolarQuestion};
 use conlang_engine::grammar::{Cell, Exponent, Expression, Grammar, Lever, Paradigm, Placement};
 use conlang_engine::lexicon::Origin;
 use conlang_engine::phonology::catalogue::{CodaClass, Complexity, StressRule, ToneSystem};
@@ -14,6 +14,7 @@ use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use serde::Serialize;
 
 use crate::comparative::{self, ComparativeView};
+use crate::grammar_view::{self, VariationView};
 use crate::history_view::{self, HistoryView, VocabularyView};
 use crate::tree_view::{self, TreeFigure};
 use crate::vowel_chart::VowelCharts;
@@ -135,6 +136,8 @@ pub struct LanguageView {
     pub exponents: Table,
     pub paradigms: Vec<ParadigmView>,
     pub syntax: BTreeMap<String, String>,
+    /// Exceptions to the order of words, and settings that compete with it.
+    pub variation: Vec<VariationView>,
     /// The sets of persons that share an agreement form somewhere in the
     /// sample paradigms.
     pub merged_persons: Vec<Vec<String>>,
@@ -533,9 +536,17 @@ fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
     let mut put = |key: &str, value: &str| syntax.insert(key.to_owned(), value.to_owned());
     let agreement = system(Category::Agreement);
     let case = system(Category::Case);
+    // The first two cases, where they are those of the core arguments.
+    let core = case.and_then(|c| c.values.get(..2)).filter(|c| {
+        let object_or_agent = |g: &Gram| ["ACC", "ERG"].contains(&g.0.as_str());
+        c.iter().any(object_or_agent)
+    });
+    if case.is_some() && core.is_none() {
+        put("common_case", "yes");
+    }
     put(
         "alignment",
-        match (syn.alignment, case.is_some()) {
+        match (syn.alignment, core.is_some()) {
             (Alignment::Ergative, _) => "ergative",
             (Alignment::Accusative, true) => "accusative",
             (Alignment::Accusative, false) => "by_agreement",
@@ -545,8 +556,7 @@ fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
     if agreement.is_some() {
         put("agreement", "yes");
     }
-    // The first two cases are those of the core arguments.
-    if let Some(core) = case.and_then(|c| c.values.get(..2))
+    if let Some(core) = core
         && grammar.always_alike(Category::Case, core)
     {
         put("core_cases_alike", "yes");
@@ -719,6 +729,7 @@ fn language_view(
             expression: match c.expression {
                 Expression::Affix => "affix",
                 Expression::Particle => "particle",
+                Expression::Mixed => "affix, particle",
             }
             .to_owned(),
         })
@@ -891,6 +902,7 @@ fn language_view(
             .filter_map(|p| paradigm_view(record, lang, p))
             .collect(),
         syntax,
+        variation: grammar_view::variation(&lang.grammar.syntax),
         merged_persons: merged_persons(&lang.grammar),
         fields,
         lexeme_count: lang.lexicon.lexemes.len(),

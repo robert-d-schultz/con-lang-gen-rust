@@ -156,6 +156,8 @@ fn replaying_the_log_reproduces_the_daughter() {
                     &lang.phonology.phonotactics,
                     &lang.phonology.prosody,
                 );
+                assert_eq!(replayed.grammar, lang.grammar, "seed {seed} {id}");
+                let replayed = replayed.lexemes;
                 assert_eq!(replayed.len(), lang.lexicon.lexemes.len());
                 for ((rid, form), l) in replayed.iter().zip(&lang.lexicon.lexemes) {
                     assert_eq!(*rid, l.id, "seed {seed} {id}");
@@ -281,12 +283,19 @@ fn grammatical_statements_have_forms() {
                 Alignment::Neutral => assert!(!case && !agreement, "{at}"),
             }
             let inclusive = node.language.lexicon.for_concept("we_incl");
-            assert_eq!(inclusive.is_some(), g.has_clusivity(), "{at}");
+            // The pronouns outlive the verb's agreement.
+            assert!(inclusive.is_some() || !g.has_clusivity(), "{at}");
             if g.negates_by_particle() {
                 assert_eq!(not(node), not(&record.root), "{at}");
             }
         }
         let proto = &record.root.language;
+        let inclusive = proto.lexicon.for_concept("we_incl");
+        assert_eq!(
+            inclusive.is_some(),
+            proto.grammar.has_clusivity(),
+            "seed {seed}"
+        );
         if proto.grammar.negates_by_particle() {
             let word = proto.lexicon.for_concept("not").expect("a core concept");
             let exponents = &proto.grammar.morphology.exponents;
@@ -294,6 +303,114 @@ fn grammatical_statements_have_forms() {
             let negative = negative.expect("a negative particle");
             assert_eq!(negative.form.0, word.form.segments(), "seed {seed}");
         }
+    }
+}
+
+/// However the grammar changes, its parts agree: every category has a
+/// contrast, a place for each value in the paradigms and an exponent for
+/// each marked one; every exponent belongs to values the language has; and
+/// the type and expression are what the exponents show.
+#[test]
+fn a_changed_grammar_is_still_whole() {
+    use conlang_engine::grammar::catalogue::MorphType;
+    use conlang_engine::grammar::{Expression, Role};
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let at = format!("seed {seed} {}", node.id);
+            let g = &node.language.grammar;
+            let m = &g.morphology;
+            let mut names = BTreeSet::new();
+            for s in &m.categories {
+                let c = s.category;
+                assert!(names.insert(c), "{at}: two systems of {c:?}");
+                assert!(s.values.len() > 1, "{at}: {c:?} has no contrast");
+                let values: BTreeSet<_> = s.values.iter().collect();
+                assert_eq!(values.len(), s.values.len(), "{at}: {c:?} repeats a value");
+                let own = m.exponents.iter().filter(|e| e.categories.contains(&c));
+                let marked: BTreeSet<_> = own
+                    .clone()
+                    .flat_map(|e| e.categories.iter().zip(&e.grams))
+                    .filter(|(x, _)| **x == c)
+                    .map(|(_, v)| v)
+                    .collect();
+                assert!(marked.is_subset(&values), "{at}: {c:?} {marked:?}");
+                assert!(
+                    s.values[1..].iter().all(|v| marked.contains(v)),
+                    "{at}: {c:?} {values:?} but {marked:?}"
+                );
+                let overt: BTreeSet<bool> = own
+                    .filter(|e| !e.form.0.is_empty())
+                    .map(|e| e.placement.is_particle())
+                    .collect();
+                match s.expression {
+                    Expression::Affix => assert!(!overt.contains(&true), "{at}: {c:?}"),
+                    Expression::Particle => assert!(!overt.contains(&false), "{at}: {c:?}"),
+                    Expression::Mixed => assert!(!overt.is_empty(), "{at}: {c:?}"),
+                }
+                let i = m.host_categories(s.host);
+                let i = i.iter().position(|x| x.category == c).expect("listed");
+                let shown = g.paradigms.iter().filter(|p| p.host == s.host);
+                assert!(shown.clone().count() > 0, "{at}: no paradigm of {c:?}");
+                for p in shown {
+                    let cells: BTreeSet<_> = p.cells.iter().map(|c| &c.grams[i]).collect();
+                    assert_eq!(cells, values, "{at}: {c:?} of {:?}", p.lexeme);
+                }
+            }
+            for e in &m.exponents {
+                assert!(
+                    e.categories.iter().all(|c| names.contains(c)),
+                    "{at}: {e:?}"
+                );
+                assert_eq!(e.categories.len(), e.grams.len(), "{at}");
+            }
+            let affixal = m
+                .categories
+                .iter()
+                .any(|s| s.expression != Expression::Particle);
+            assert_eq!(m.kind == MorphType::Isolating, !affixal, "{at}");
+            for p in &g.paradigms {
+                assert!(node.language.lexicon.get(p.lexeme).is_some(), "{at}");
+                let cells: BTreeSet<_> = p.cells.iter().map(|c| &c.grams).collect();
+                assert_eq!(cells.len(), p.cells.len(), "{at}: a cell twice");
+                let width = m.host_categories(p.host).len();
+                assert!(p.cells.iter().all(|c| c.grams.len() == width), "{at}");
+            }
+            let words = g.syntax.clause().words();
+            let object = words.iter().position(|r| *r == Role::Object);
+            let verb = words.iter().position(|r| *r == Role::Verb);
+            assert_eq!(g.syntax.order().is_ov(), object < verb, "{at}");
+            for (lever, s) in g.syntax.levers() {
+                let niches: BTreeSet<_> = s.exceptions.iter().collect();
+                assert_eq!(niches.len(), s.exceptions.len(), "{at}: {lever:?}");
+                assert!(s.rival.as_ref().is_none_or(|r| r.share < 100), "{at}");
+            }
+        }
+    }
+}
+
+/// Every marker made from a word has that word's etymon somewhere above:
+/// the word was in use when the marker arose.
+#[test]
+fn etymologies_name_real_words() {
+    fn check(seed: usize, node: &LanguageNode, known: &BTreeSet<u32>) {
+        let mut known = known.clone();
+        known.extend(node.language.lexicon.lexemes.iter().map(|l| l.id.0));
+        if let Some(h) = &node.history {
+            known.extend(h.lexical_changes.iter().map(|c| c.new.0));
+        }
+        for e in &node.language.grammar.morphology.exponents {
+            let known = e
+                .source
+                .as_ref()
+                .is_none_or(|s| known.contains(&s.lexeme.0));
+            assert!(known, "seed {seed} {}: {:?}", node.id, e.source);
+        }
+        for c in &node.children {
+            check(seed, c, &known);
+        }
+    }
+    for (seed, record) in records().iter().enumerate() {
+        check(seed, &record.root, &BTreeSet::new());
     }
 }
 

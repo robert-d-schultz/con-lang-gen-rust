@@ -1688,7 +1688,7 @@ Table~\ref{tab:bcb-deriv} follows some of the words that changed most through ev
 \chapter{Shidhno}\label{ch:a}
 \section{Origins}\label{sec:a-origins}
 Shidhno is a living language, descended from Proto-Kidanobi (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the nineteen sound laws described in Section~\ref{sec:a-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the nineteen sound laws described in Section~\ref{sec:a-history}. Its grammar has changed too, as Section~\ref{sec:a-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/t͡ʃ/}, \ipa{/t͡ʃʼ/}, \ipa{/d͡ʒ/} and \ipa{/u/} of Proto-Kidanobi and gained \ipa{/β/}, \ipa{/ð/}, \ipa{/s/}, \ipa{/z/}, \ipa{/ʃʼ/} and \ipa{/y/}.
 The penultimate stress of Proto-Kidanobi has become final stress.
 Syllable structure, simple in Proto-Kidanobi, is now moderately complex.
@@ -1713,20 +1713,31 @@ case + definiteness & \gl{ABL.DEF} & \ipa{ɡu} & \ipa{∅} \\
 case + definiteness & \gl{INS.INDF} & \ipa{ɣ} & \ipa{x} \\
 case + definiteness & \gl{INS.DEF} & \ipa{ʃu} & \ipa{ʃ} \\
 tense & \gl{PRS} & \ipa{aɲ} & \ipa{a} \\
-tense & \gl{FUT} & \ipa{ʒu} & \ipa{ʒy} \\
-tense & \gl{REM} & \ipa{ŋu} & \ipa{ŋy} \\
-subject agreement + negation & \gl{3SG.NEG} & \ipa{ʒ} & \ipa{ʃ} \\
-subject agreement + negation & \gl{1SG.AFF} & \ipa{tiw} & \ipa{siw} \\
-subject agreement + negation & \gl{2SG.AFF} & \ipa{ke} & \ipa{ʃ} \\
-subject agreement + negation & \gl{1PL.INCL.NEG} & \ipa{ɡ} & \ipa{k} \\
-subject agreement + negation & \gl{1PL.EXCL.AFF} & \ipa{pʼi} & \ipa{∅} \\
-subject agreement + negation & \gl{2PL.AFF} & \ipa{at} & \ipa{a} \\
-subject agreement + negation & \gl{2PL.NEG} & \ipa{mu} & \ipa{my} \\
-subject agreement + negation & \gl{3PL.AFF} & \ipa{na} & \ipa{∅} \\
+tense & \gl{PST} & \ipa{pʼe} & \ipa{∅} \\
+tense & \gl{FUT} & \ipa{ʒu} & \ipa{ʃ} \\
+tense & \gl{REM} & \ipa{ŋu} & \ipa{∅} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Shidhno}\label{tab:a-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:a-grammar}
+Between Proto-Kidanobi and Shidhno the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{3100–2600.} The irregular forms of `eat' were remade by analogy with the regular pattern.
+Compare \gl{PRS.3SG.AFF} \rec{\ipa{ˈpaɲ}}, later \rec{\ipa{pu.ˈaɲ}}; \gl{PRS.1SG.AFF} \rec{\ipa{pa.ɲi.ˈtiw}}, later \rec{\ipa{pu.aɲ.ˈtiw}}; \gl{PRS.2SG.AFF} \rec{\ipa{pa.ˈɲit͡ʃ}}, later \rec{\ipa{pu.ˈaɲt͡ʃ}}.
+
+\item[] \textit{1600–1100.} The category of subject agreement fell out of use, and its markers with it.
+
+\item[] \textit{1100–600.} The irregular forms of `eat' were remade by analogy with the regular pattern.
+Compare \gl{PST.AFF} \rec{\ipa{py.ˈpʼe}}, later \rec{\ipa{ˈpypʼ}}; \gl{FUT.AFF} \rec{\ipa{py.ˈʒy}}, later \rec{\ipa{ˈpyʃ}}; \gl{REM.AFF} \rec{\ipa{py.ˈŋy}}, later \rec{\ipa{ˈpy}}.
+
+\item[] \textit{2100–600.} Expressed subject pronouns replaced omitted subject pronouns. The change began where the subject is that of the preceding clause.
+\item[] \textit{600–100.} The irregular forms of `person' were remade by analogy with the regular pattern.
+Compare \gl{SG.NOM.DEF} \rec{\ipa{ʃið.no.ˈi}}, later \rec{\ipa{ʃið.ˈno}}; \gl{SG.ACC.INDF} \rec{\ipa{ʃið.no.ˈĩ}}, later \rec{\ipa{ʃið.ˈno}}; \gl{SG.ACC.DEF} \rec{\ipa{ʃið.noβ.ˈkyʃ}}, later \rec{\ipa{ʃið.no.ˈky}}.
+
+\item[] \textit{100–0.} Adjectives after the noun arose under emphasis and came to compete with adjectives before the noun, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:a-vocabulary}
 Between Proto-Kidanobi and Shidhno, the word for a concept was replaced 164 times:
 154 times by a new word of unknown origin, and 10 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -1933,7 +1944,7 @@ gloss & phonemic & phonetic \\
 \section{Phonotactics}\label{sec:a-phonotactics}
 Syllables have the shape \ipa{(C)V(C)}; in WALS terms the syllable structure is moderately complex.
 A syllable may begin with a vowel.
-The permitted codas are \ipa{pʼ}, \ipa{β}, \ipa{m}, \ipa{ð}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{ʃ}, \ipa{ʃʼ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{x}, \ipa{ŋ}, \ipa{w}.
+The permitted codas are \ipa{β}, \ipa{m}, \ipa{ð}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{ʃ}, \ipa{ʃʼ}, \ipa{ʒ}, \ipa{j}, \ipa{k}, \ipa{x}, \ipa{ŋ}, \ipa{w}.
 Vowels do not stand in hiatus; where two would meet, the first is elided.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
@@ -1950,7 +1961,6 @@ number & noun & \gl{SG}, \gl{DU}, \gl{PL} & affix \\
 case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC}, \gl{ABL}, \gl{INS} & affix \\
 definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT}, \gl{REM} & affix \\
-subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL.INCL}, \gl{1PL.EXCL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Shidhno}\label{tab:a-cats}
@@ -1986,23 +1996,11 @@ case + definiteness & \gl{ABL.DEF} & \ipa{∅} & suffix \\
 case + definiteness & \gl{INS.INDF} & \ipa{x} & suffix \\
 case + definiteness & \gl{INS.DEF} & \ipa{ʃ} & suffix \\
 tense & \gl{PRS} & \ipa{a} & suffix \\
-tense & \gl{PST} & \ipa{pʼe} & suffix \\
-tense & \gl{FUT} & \ipa{ʒy} & suffix \\
-tense & \gl{REM} & \ipa{ŋy} & suffix \\
-subject agreement + negation & \gl{3SG.AFF} & \ipa{∅} & suffix \\
-subject agreement + negation & \gl{3SG.NEG} & \ipa{ʃ} & suffix \\
-subject agreement + negation & \gl{1SG.AFF} & \ipa{siw} & suffix \\
-subject agreement + negation & \gl{1SG.NEG} & \ipa{ʔ} & suffix \\
-subject agreement + negation & \gl{2SG.AFF} & \ipa{ʃ} & suffix \\
-subject agreement + negation & \gl{2SG.NEG} & \ipa{w} & suffix \\
-subject agreement + negation & \gl{1PL.INCL.AFF} & \ipa{t} & suffix \\
-subject agreement + negation & \gl{1PL.INCL.NEG} & \ipa{k} & suffix \\
-subject agreement + negation & \gl{1PL.EXCL.AFF} & \ipa{∅} & suffix \\
-subject agreement + negation & \gl{1PL.EXCL.NEG} & \ipa{ta} & suffix \\
-subject agreement + negation & \gl{2PL.AFF} & \ipa{a} & suffix \\
-subject agreement + negation & \gl{2PL.NEG} & \ipa{my} & suffix \\
-subject agreement + negation & \gl{3PL.AFF} & \ipa{∅} & suffix \\
-subject agreement + negation & \gl{3PL.NEG} & \ipa{k} & suffix \\
+tense & \gl{PST} & \ipa{∅} & suffix \\
+tense & \gl{FUT} & \ipa{ʃ} & suffix \\
+tense & \gl{REM} & \ipa{∅} & suffix \\
+negation & \gl{AFF} & \ipa{∅} & suffix \\
+negation & \gl{NEG} & \ipa{ʃ} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -2013,13 +2011,13 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
  & \gl{SG} & \gl{DU} & \gl{PL} \\
-\gl{NOM} & \ipa{ʃið.ˈno} & \ipa{ʃið.ˈni} & \ipa{ʃið.ˈni} \\
-\gl{ACC} & \ipa{ʃið.ˈni} & \ipa{ʃið.noβ.ˈtʼa} & \ipa{ʃið.noβ.ˈβi} \\
-\gl{GEN} & \ipa{ʃið.ˈno} & \ipa{ʃið.ˈni} & \ipa{ʃið.ˈni} \\
-\gl{DAT} & \ipa{ʃið.ˈnil} & \ipa{ʃið.noβ.ˈtʼal} & \ipa{ʃið.noβ.ˈβil} \\
-\gl{LOC} & \ipa{ʃið.ˈnil} & \ipa{ʃið.noβ.ˈtʼal} & \ipa{ʃið.noβ.ˈβil} \\
-\gl{ABL} & \ipa{ʃið.ˈniʃ} & \ipa{ʃið.noβ.ˈtʼaʃ} & \ipa{ʃið.noβ.ˈβiʃ} \\
-\gl{INS} & \ipa{ʃið.ˈnix} & \ipa{ʃið.noβ.ˈtʼax} & \ipa{ʃið.noβ.ˈβix} \\
+\gl{NOM} & \ipa{ʃið.ˈno} & \ipa{ʃið.no.ˈtʼa} & \ipa{ʃið.ˈno} \\
+\gl{ACC} & \ipa{ʃið.ˈno} & \ipa{ʃið.no.ˈtʼa} & \ipa{ʃið.ˈno} \\
+\gl{GEN} & \ipa{ʃið.ˈno} & \ipa{ʃið.no.ˈtʼa} & \ipa{ʃið.ˈno} \\
+\gl{DAT} & \ipa{ʃið.ˈnol} & \ipa{ʃið.no.ˈtʼal} & \ipa{ʃið.ˈnol} \\
+\gl{LOC} & \ipa{ʃið.ˈnol} & \ipa{ʃið.no.ˈtʼal} & \ipa{ʃið.ˈnol} \\
+\gl{ABL} & \ipa{ʃið.ˈnoʃ} & \ipa{ʃið.no.ˈtʼaʃ} & \ipa{ʃið.ˈnoʃ} \\
+\gl{INS} & \ipa{ʃið.ˈnox} & \ipa{ʃið.no.ˈtʼax} & \ipa{ʃið.ˈnox} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person', \gl{INDF}}\label{tab:a-par-1-1}
@@ -2030,13 +2028,13 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
  & \gl{SG} & \gl{DU} & \gl{PL} \\
-\gl{NOM} & \ipa{ʃið.ˈni} & \ipa{ʃið.noβ.ˈtʼa} & \ipa{ʃið.noβ.ˈβi} \\
-\gl{ACC} & \ipa{ʃið.noβ.ˈkyʃ} & \ipa{ʃið.noβ.tʼa.ˈɡyʃ} & \ipa{ʃið.noβ.βi.ˈɡyʃ} \\
-\gl{GEN} & \ipa{ʃið.ˈnij} & \ipa{ʃið.noβ.ˈtʼaj} & \ipa{ʃið.noβ.ˈβij} \\
-\gl{DAT} & \ipa{ʃið.ˈno} & \ipa{ʃið.ˈni} & \ipa{ʃið.ˈni} \\
-\gl{LOC} & \ipa{ʃið.ˈni} & \ipa{ʃið.noβ.ˈtʼa} & \ipa{ʃið.noβ.ˈβi} \\
-\gl{ABL} & \ipa{ʃið.ˈni} & \ipa{ʃið.noβ.ˈtʼa} & \ipa{ʃið.noβ.ˈβi} \\
-\gl{INS} & \ipa{ʃið.ˈniʃ} & \ipa{ʃið.noβ.ˈtʼaʃ} & \ipa{ʃið.noβ.ˈβiʃ} \\
+\gl{NOM} & \ipa{ʃið.ˈno} & \ipa{ʃið.no.ˈtʼa} & \ipa{ʃið.ˈno} \\
+\gl{ACC} & \ipa{ʃið.no.ˈky} & \ipa{ʃið.no.tʼa.ˈky} & \ipa{ʃið.no.ˈky} \\
+\gl{GEN} & \ipa{ʃið.ˈnoj} & \ipa{ʃið.no.ˈtʼaj} & \ipa{ʃið.ˈnoj} \\
+\gl{DAT} & \ipa{ʃið.ˈno} & \ipa{ʃið.no.ˈtʼa} & \ipa{ʃið.ˈno} \\
+\gl{LOC} & \ipa{ʃið.ˈno} & \ipa{ʃið.no.ˈtʼa} & \ipa{ʃið.ˈno} \\
+\gl{ABL} & \ipa{ʃið.ˈno} & \ipa{ʃið.no.ˈtʼa} & \ipa{ʃið.ˈno} \\
+\gl{INS} & \ipa{ʃið.ˈnoʃ} & \ipa{ʃið.no.ˈtʼaʃ} & \ipa{ʃið.ˈnoʃ} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person', \gl{DEF}}\label{tab:a-par-1-2}
@@ -2079,47 +2077,37 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{4}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{PRS} & \gl{PST} & \gl{FUT} & \gl{REM} \\
-\gl{3SG} & \ipa{ˈna} & \ipa{ˈno} & \ipa{ˈnoʃ} & \ipa{ˈny} \\
-\gl{1SG} & \ipa{naɲ.ˈsiw} & \ipa{nopʼ.ˈsiw} & \ipa{noʒ.ˈsiw} & \ipa{nyŋ.ˈsiw} \\
-\gl{2SG} & \ipa{na.ˈɲiʃ} & \ipa{no.ˈpʼeʃ} & \ipa{no.ˈʒyʃ} & \ipa{ny.ˈŋyʃ} \\
-\gl{1PL.INCL} & \ipa{na.ˈɲi} & \ipa{no.ˈpʼe} & \ipa{no.ˈʒy} & \ipa{ny.ˈŋy} \\
-\gl{1PL.EXCL} & \ipa{na.ˈɲi} & \ipa{no.ˈpʼe} & \ipa{no.ˈʒy} & \ipa{ny.ˈŋy} \\
-\gl{2PL} & \ipa{na.ˈɲa} & \ipa{no.ˈpʼa} & \ipa{no.ˈʒa} & \ipa{ny.ˈŋa} \\
-\gl{3PL} & \ipa{na.ˈɲi} & \ipa{no.ˈpʼi} & \ipa{no.ˈʒy} & \ipa{ny.ˈŋy} \\
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{AFF} & \gl{NEG} \\
+\gl{PRS} & \ipa{ˈna} & \ipa{na.ˈɲiʃ} \\
+\gl{PST} & \ipa{ˈno} & \ipa{} \\
+\gl{FUT} & \ipa{ˈnoʃ} & \ipa{} \\
+\gl{REM} & \ipa{ˈny} & \ipa{} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:a-par-3-1}
+\caption{The verb `see'}\label{tab:a-par-3-1}
 \end{table}
-
-Other forms of `see': \ipa{na.ˈɲiʃ} `see.\gl{PRS.3SG.NEG}'.
 
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{4}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{PRS} & \gl{PST} & \gl{FUT} & \gl{REM} \\
-\gl{3SG} & \ipa{ˈpa} & \ipa{ˈpy} & \ipa{ˈpyʃ} & \ipa{ˈpy} \\
-\gl{1SG} & \ipa{paɲ.ˈsiw} & \ipa{pypʼ.ˈsiw} & \ipa{pyʒ.ˈsiw} & \ipa{pyŋ.ˈsiw} \\
-\gl{2SG} & \ipa{pa.ˈɲiʃ} & \ipa{py.ˈpʼeʃ} & \ipa{py.ˈʒyʃ} & \ipa{py.ˈŋyʃ} \\
-\gl{1PL.INCL} & \ipa{pa.ˈɲi} & \ipa{py.ˈpʼe} & \ipa{py.ˈʒy} & \ipa{py.ˈŋy} \\
-\gl{1PL.EXCL} & \ipa{pa.ˈɲi} & \ipa{py.ˈpʼe} & \ipa{py.ˈʒy} & \ipa{py.ˈŋy} \\
-\gl{2PL} & \ipa{pa.ˈɲa} & \ipa{py.ˈpʼa} & \ipa{py.ˈʒa} & \ipa{py.ˈŋa} \\
-\gl{3PL} & \ipa{pa.ˈɲi} & \ipa{py.ˈpʼi} & \ipa{py.ˈʒy} & \ipa{py.ˈŋy} \\
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{AFF} & \gl{NEG} \\
+\gl{PRS} & \ipa{ˈpa} & \ipa{ˈpaʃ} \\
+\gl{PST} & \ipa{ˈpy} & \ipa{} \\
+\gl{FUT} & \ipa{ˈpyʃ} & \ipa{} \\
+\gl{REM} & \ipa{ˈpy} & \ipa{} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:a-par-4-1}
+\caption{The verb `eat'}\label{tab:a-par-4-1}
 \end{table}
-
-Other forms of `eat': \ipa{pa.ˈɲiʃ} `eat.\gl{PRS.3SG.NEG}'.
 
 \section{Syntax}\label{sec:a-syntax}
 The basic order of the clause is SOV.
 Shidhno has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause before it.
+Adjectives after the noun are also found, chiefly under emphasis.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
-Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
-in the sample paradigms \gl{1PL.EXCL}, \gl{1PL.INCL} and \gl{3PL} share a form in places.
+Pronominal subjects are normally expressed.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
 Negation is marked on the verb by a suffix.
 
@@ -2747,7 +2735,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Proto-Go}\label{ch:b}
 \section{Origins}\label{sec:b-origins}
 Proto-Go, spoken about 2000 BP, is the common ancestor of Shitnop, Cidhnubhə and Proto-Cirhano. It descends from Proto-Kidanobi (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the five sound laws described in Section~\ref{sec:b-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the five sound laws described in Section~\ref{sec:b-history}. Its grammar has changed too, as Section~\ref{sec:b-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phoneme \ipa{/w/} of Proto-Kidanobi and gained \ipa{/ɸ/}, \ipa{/v/}, \ipa{/θ/} and \ipa{/ə/}.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:b-affixes} shows.
 
@@ -2780,6 +2768,12 @@ subject agreement + negation & \gl{3PL.AFF} & \ipa{na} & \ipa{nə} \\
 \caption{Inflectional affixes changed by sound law in Proto-Go}\label{tab:b-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:b-grammar}
+The grammar of Proto-Kidanobi did not come down to Proto-Go unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{3100–2000.} Clause-initial question words arose under emphasis and came to compete with question words in situ, and by the end of the period were the commoner choice.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:b-vocabulary}
 In the 1100 years since Proto-Kidanobi, 43 of its concepts came to be expressed by other words:
 40 times by a new word of unknown origin, and 3 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -3108,6 +3102,7 @@ Other forms of `eat': \ipa{pa.ˈɲi.ʒə} `eat.\gl{PRS.3SG.NEG}'.
 \section{Syntax}\label{sec:b-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
 Proto-Go has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause before it.
+Clause-initial question words are also in use, and by now commoner than the older pattern.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
@@ -3738,7 +3733,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Shitnop}\label{ch:ba}
 \section{Origins}\label{sec:ba-origins}
 Shitnop is a living language, descended from Proto-Go (Chapter~\ref{ch:b}).
-Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:ba-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:ba-history}. Its grammar has changed too, as Section~\ref{sec:ba-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/b/}, \ipa{/d/}, \ipa{/t͡ʃ/}, \ipa{/t͡ʃʼ/}, \ipa{/d͡ʒ/}, \ipa{/ɡ/} and \ipa{/u/} of Proto-Go and gained \ipa{/ʃʼ/}, \ipa{/ĩ/}, \ipa{/y/}, \ipa{/ỹ/}, \ipa{/ẽ/}, \ipa{/õ/}, \ipa{/ə̃/} and \ipa{/ã/}.
 The penultimate stress of Proto-Go has become lexical stress.
 Syllable structure, simple in Proto-Go, is now moderately complex.
@@ -3763,7 +3758,6 @@ case + definiteness & \gl{ABL.DEF} & \ipa{ɡə} & \ipa{k} \\
 case + definiteness & \gl{INS.DEF} & \ipa{ʃə} & \ipa{ʃ} \\
 tense & \gl{PRS} & \ipa{əɲ} & \ipa{ə̃} \\
 tense & \gl{FUT} & \ipa{ʒu} & \ipa{ʒy} \\
-tense & \gl{REM} & \ipa{ŋu} & \ipa{ŋy} \\
 subject agreement + negation & \gl{1SG.AFF} & \ipa{təv} & \ipa{θəv} \\
 subject agreement + negation & \gl{2SG.AFF} & \ipa{xə} & \ipa{x} \\
 subject agreement + negation & \gl{1PL.INCL.AFF} & \ipa{t} & \ipa{θ} \\
@@ -3777,6 +3771,18 @@ subject agreement + negation & \gl{3PL.NEG} & \ipa{k} & \ipa{x} \\
 \caption{Inflectional affixes changed by sound law in Shitnop}\label{tab:ba-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:ba-grammar}
+The grammar of Proto-Go did not come down to Shitnop unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{2000–1500.} Clause-initial question words replaced question words in situ. The two were already in competition in Proto-Go. The old pattern survives in subordinate clauses.
+\item[] \textit{2000–500.} Relative clauses after the noun replaced relative clauses before the noun. The change began with long relative clauses.
+\item[] \textit{1000–500.} The exceptional pattern in subordinate clauses gave way to the general one, clause-initial question words.
+
+\item[] \textit{500–0.} In tense, the value \gl{REM} fell out of use, and \gl{PRS} took over its functions.
+\item[] \textit{1500–0.} Question words in situ replaced clause-initial question words. The change began under emphasis.
+\item[] \textit{1000–0.} SVO order arose in questions and came to compete with SOV order, and by the end of the period was the commoner choice.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:ba-vocabulary}
 In the 2000 years since Proto-Go, 103 of its concepts came to be expressed by other words:
 100 times by a new word of unknown origin, and 3 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -3993,7 +3999,7 @@ category & host & values & expression \\
 number & noun & \gl{SG}, \gl{DU}, \gl{PL} & affix \\
 case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC}, \gl{ABL}, \gl{INS} & affix \\
 definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
-tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT}, \gl{REM} & affix \\
+tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL.INCL}, \gl{1PL.EXCL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
 \end{tblr}
@@ -4032,7 +4038,6 @@ case + definiteness & \gl{INS.DEF} & \ipa{ʃ} & suffix \\
 tense & \gl{PRS} & \ipa{ə̃} & suffix \\
 tense & \gl{PST} & \ipa{pʼe} & suffix \\
 tense & \gl{FUT} & \ipa{ʒy} & suffix \\
-tense & \gl{REM} & \ipa{ŋy} & suffix \\
 subject agreement + negation & \gl{3SG.AFF} & \ipa{∅} & suffix \\
 subject agreement + negation & \gl{3SG.NEG} & \ipa{ʒ} & suffix \\
 subject agreement + negation & \gl{1SG.AFF} & \ipa{θəv} & suffix \\
@@ -4123,15 +4128,15 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{4}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{PRS} & \gl{PST} & \gl{FUT} & \gl{REM} \\
-\gl{3SG} & \ipa{ˈnã} & \ipa{ˈnopʼ} & \ipa{ˈnoʒ} & \ipa{ˈnõ} \\
-\gl{1SG} & \ipa{naɲ.ˈθiv} & \ipa{nopʼ.ˈθiv} & \ipa{noʒ.ˈθiv} & \ipa{noŋ.ˈθiv} \\
-\gl{2SG} & \ipa{na.ˈɲix} & \ipa{no.ˈpʼex} & \ipa{no.ˈʒyx} & \ipa{no.ˈŋyx} \\
-\gl{1PL.INCL} & \ipa{na.ˈɲiθ} & \ipa{no.ˈpʼeθ} & \ipa{no.ˈʒyθ} & \ipa{no.ˈŋyθ} \\
-\gl{1PL.EXCL} & \ipa{na.ˈɲipʼ} & \ipa{no.ˈpʼepʼ} & \ipa{no.ˈʒypʼ} & \ipa{no.ˈŋypʼ} \\
-\gl{2PL} & \ipa{na.ˈɲaθ} & \ipa{no.ˈpʼaθ} & \ipa{no.ˈʒaθ} & \ipa{no.ˈŋaθ} \\
-\gl{3PL} & \ipa{na.ˈɲĩ} & \ipa{no.ˈpʼẽ} & \ipa{no.ˈʒỹ} & \ipa{no.ˈŋỹ} \\
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{PRS} & \gl{PST} & \gl{FUT} \\
+\gl{3SG} & \ipa{ˈnã} & \ipa{ˈnopʼ} & \ipa{ˈnoʒ} \\
+\gl{1SG} & \ipa{naɲ.ˈθiv} & \ipa{nopʼ.ˈθiv} & \ipa{noʒ.ˈθiv} \\
+\gl{2SG} & \ipa{na.ˈɲix} & \ipa{no.ˈpʼex} & \ipa{no.ˈʒyx} \\
+\gl{1PL.INCL} & \ipa{na.ˈɲiθ} & \ipa{no.ˈpʼeθ} & \ipa{no.ˈʒyθ} \\
+\gl{1PL.EXCL} & \ipa{na.ˈɲipʼ} & \ipa{no.ˈpʼepʼ} & \ipa{no.ˈʒypʼ} \\
+\gl{2PL} & \ipa{na.ˈɲaθ} & \ipa{no.ˈpʼaθ} & \ipa{no.ˈʒaθ} \\
+\gl{3PL} & \ipa{na.ˈɲĩ} & \ipa{no.ˈpʼẽ} & \ipa{no.ˈʒỹ} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The verb `see', \gl{AFF}}\label{tab:ba-par-3-1}
@@ -4142,15 +4147,15 @@ Other forms of `see': \ipa{na.ˈɲiʒ} `see.\gl{PRS.3SG.NEG}'.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{4}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{PRS} & \gl{PST} & \gl{FUT} & \gl{REM} \\
-\gl{3SG} & \ipa{ˈɸã} & \ipa{ˈɸypʼ} & \ipa{ˈɸyʒ} & \ipa{ˈɸỹ} \\
-\gl{1SG} & \ipa{ɸaɲ.ˈθiv} & \ipa{ɸypʼ.ˈθiv} & \ipa{ɸyʒ.ˈθiv} & \ipa{ɸyŋ.ˈθiv} \\
-\gl{2SG} & \ipa{ɸa.ˈɲix} & \ipa{ɸy.ˈpʼex} & \ipa{ɸy.ˈʒyx} & \ipa{ɸy.ˈŋyx} \\
-\gl{1PL.INCL} & \ipa{ɸa.ˈɲiθ} & \ipa{ɸy.ˈpʼeθ} & \ipa{ɸy.ˈʒyθ} & \ipa{ɸy.ˈŋyθ} \\
-\gl{1PL.EXCL} & \ipa{ɸa.ˈɲipʼ} & \ipa{ɸy.ˈpʼepʼ} & \ipa{ɸy.ˈʒypʼ} & \ipa{ɸy.ˈŋypʼ} \\
-\gl{2PL} & \ipa{ɸa.ˈɲaθ} & \ipa{ɸy.ˈpʼaθ} & \ipa{ɸy.ˈʒaθ} & \ipa{ɸy.ˈŋaθ} \\
-\gl{3PL} & \ipa{ɸa.ˈɲĩ} & \ipa{ɸy.ˈpʼẽ} & \ipa{ɸy.ˈʒỹ} & \ipa{ɸy.ˈŋỹ} \\
+\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{PRS} & \gl{PST} & \gl{FUT} \\
+\gl{3SG} & \ipa{ˈɸã} & \ipa{ˈɸypʼ} & \ipa{ˈɸyʒ} \\
+\gl{1SG} & \ipa{ɸaɲ.ˈθiv} & \ipa{ɸypʼ.ˈθiv} & \ipa{ɸyʒ.ˈθiv} \\
+\gl{2SG} & \ipa{ɸa.ˈɲix} & \ipa{ɸy.ˈpʼex} & \ipa{ɸy.ˈʒyx} \\
+\gl{1PL.INCL} & \ipa{ɸa.ˈɲiθ} & \ipa{ɸy.ˈpʼeθ} & \ipa{ɸy.ˈʒyθ} \\
+\gl{1PL.EXCL} & \ipa{ɸa.ˈɲipʼ} & \ipa{ɸy.ˈpʼepʼ} & \ipa{ɸy.ˈʒypʼ} \\
+\gl{2PL} & \ipa{ɸa.ˈɲaθ} & \ipa{ɸy.ˈpʼaθ} & \ipa{ɸy.ˈʒaθ} \\
+\gl{3PL} & \ipa{ɸa.ˈɲĩ} & \ipa{ɸy.ˈpʼẽ} & \ipa{ɸy.ˈʒỹ} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The verb `eat', \gl{AFF}}\label{tab:ba-par-4-1}
@@ -4160,7 +4165,8 @@ Other forms of `eat': \ipa{ɸa.ˈɲiʒ} `eat.\gl{PRS.3SG.NEG}'.
 
 \section{Syntax}\label{sec:ba-syntax}
 The basic order of the clause is SOV.
-Shitnop has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause before it.
+Shitnop has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+SVO order is also in use, and by now commoner than the older pattern.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
 Polar questions are marked by intonation alone, and content-question words stand in situ.
@@ -4791,7 +4797,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Cidhnubhə}\label{ch:bb}
 \section{Origins}\label{sec:bb-origins}
 Cidhnubhə is extinct. It is known from texts of about 900 BP and left no descendants. It descends from Proto-Go (Chapter~\ref{ch:b}).
-Its sounds are the outcome of the four sound laws described in Section~\ref{sec:bb-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the four sound laws described in Section~\ref{sec:bb-history}. Its grammar has changed too, as Section~\ref{sec:bb-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phoneme \ipa{/o/} of Proto-Go and gained \ipa{/β/}, \ipa{/ð/} and \ipa{/y/}.
 Syllable structure, simple in Proto-Go, is now moderately complex.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:bb-affixes} shows.
@@ -4801,15 +4807,25 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:bb-af
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Go & Cidhnubhə \\
 number & \gl{PL} & \ipa{b} & \ipa{β} \\
-case + definiteness & \gl{NOM.DEF} & \ipa{ɡə} & \ipa{ɣə} \\
-case + definiteness & \gl{LOC.DEF} & \ipa{də} & \ipa{ðə} \\
-case + definiteness & \gl{ABL.DEF} & \ipa{ɡə} & \ipa{ɣə} \\
 tense & \gl{FUT} & \ipa{ʒu} & \ipa{ʒy} \\
 tense & \gl{REM} & \ipa{ŋu} & \ipa{ŋy} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Cidhnubhə}\label{tab:bb-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:bb-grammar}
+Between Proto-Go and Cidhnubhə the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{2000–1500.} Clause-initial question words replaced question words in situ. The two were already in competition in Proto-Go.
+\item[] \textit{1500–1000.} The category of definiteness fell out of use, and its markers with it.
+
+\item[] \textit{1000–900.} The category of negation fell out of use, and its markers with it.
+
+\item[] \textit{1500–900.} Question words in situ arose under emphasis and came to compete with clause-initial question words, though still in a minority of uses.
+
+\item[] \textit{1500–900.} Expressed subject pronouns arose where the subject is that of the preceding clause and came to compete with omitted subject pronouns, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:bb-vocabulary}
 In the 1100 years since Proto-Go, 52 of its concepts came to be expressed by other words:
 51 times by a new word of unknown origin, and 1 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -4962,7 +4978,7 @@ The permitted codas are \ipa{p}, \ipa{pʼ}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{v}
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
 \section{Morphology}\label{sec:bb-morphology}
-Cidhnubhə is fusional: a single affix often expresses several categories at once.
+Cidhnubhə is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly suffixing.
 The grammatical categories are listed in Table~\ref{tab:bb-cats}, and their exponents in Table~\ref{tab:bb-exps}.
 
@@ -4972,10 +4988,8 @@ The grammatical categories are listed in Table~\ref{tab:bb-cats}, and their expo
 category & host & values & expression \\
 number & noun & \gl{SG}, \gl{DU}, \gl{PL} & affix \\
 case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC}, \gl{ABL}, \gl{INS} & affix \\
-definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT}, \gl{REM} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL.INCL}, \gl{1PL.EXCL}, \gl{2PL}, \gl{3PL} & affix \\
-negation & verb & \gl{AFF}, \gl{NEG} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Cidhnubhə}\label{tab:bb-cats}
 \end{table}
@@ -4995,38 +5009,24 @@ negation & verb & \gl{AFF}, \gl{NEG} & affix \\
 number & \gl{SG} & \ipa{∅} & suffix \\
 number & \gl{DU} & \ipa{tʼa} & suffix \\
 number & \gl{PL} & \ipa{β} & suffix \\
-case + definiteness & \gl{NOM.INDF} & \ipa{∅} & suffix \\
-case + definiteness & \gl{NOM.DEF} & \ipa{ɣə} & suffix \\
-case + definiteness & \gl{ACC.INDF} & \ipa{nə} & suffix \\
-case + definiteness & \gl{ACC.DEF} & \ipa{kəɡ} & suffix \\
-case + definiteness & \gl{GEN.INDF} & \ipa{ə} & suffix \\
-case + definiteness & \gl{GEN.DEF} & \ipa{jə} & suffix \\
-case + definiteness & \gl{DAT.INDF} & \ipa{lə} & suffix \\
-case + definiteness & \gl{DAT.DEF} & \ipa{ə} & suffix \\
-case + definiteness & \gl{LOC.INDF} & \ipa{lə} & suffix \\
-case + definiteness & \gl{LOC.DEF} & \ipa{ðə} & suffix \\
-case + definiteness & \gl{ABL.INDF} & \ipa{d͡ʒə} & suffix \\
-case + definiteness & \gl{ABL.DEF} & \ipa{ɣə} & suffix \\
-case + definiteness & \gl{INS.INDF} & \ipa{ɣ} & suffix \\
-case + definiteness & \gl{INS.DEF} & \ipa{ʃə} & suffix \\
+case & \gl{NOM} & \ipa{∅} & suffix \\
+case & \gl{ACC} & \ipa{nə} & suffix \\
+case & \gl{GEN} & \ipa{ə} & suffix \\
+case & \gl{DAT} & \ipa{lə} & suffix \\
+case & \gl{LOC} & \ipa{lə} & suffix \\
+case & \gl{ABL} & \ipa{d͡ʒə} & suffix \\
+case & \gl{INS} & \ipa{ɣ} & suffix \\
 tense & \gl{PRS} & \ipa{əɲ} & suffix \\
 tense & \gl{PST} & \ipa{pʼe} & suffix \\
 tense & \gl{FUT} & \ipa{ʒy} & suffix \\
 tense & \gl{REM} & \ipa{ŋy} & suffix \\
-subject agreement + negation & \gl{3SG.AFF} & \ipa{∅} & suffix \\
-subject agreement + negation & \gl{3SG.NEG} & \ipa{ʒ} & suffix \\
-subject agreement + negation & \gl{1SG.AFF} & \ipa{təv} & suffix \\
-subject agreement + negation & \gl{1SG.NEG} & \ipa{ʔ} & suffix \\
-subject agreement + negation & \gl{2SG.AFF} & \ipa{xə} & suffix \\
-subject agreement + negation & \gl{2SG.NEG} & \ipa{v} & suffix \\
-subject agreement + negation & \gl{1PL.INCL.AFF} & \ipa{t} & suffix \\
-subject agreement + negation & \gl{1PL.INCL.NEG} & \ipa{ɡ} & suffix \\
-subject agreement + negation & \gl{1PL.EXCL.AFF} & \ipa{pʼə} & suffix \\
-subject agreement + negation & \gl{1PL.EXCL.NEG} & \ipa{tə} & suffix \\
-subject agreement + negation & \gl{2PL.AFF} & \ipa{ət} & suffix \\
-subject agreement + negation & \gl{2PL.NEG} & \ipa{mə} & suffix \\
-subject agreement + negation & \gl{3PL.AFF} & \ipa{nə} & suffix \\
-subject agreement + negation & \gl{3PL.NEG} & \ipa{k} & suffix \\
+subject agreement & \gl{3SG} & \ipa{∅} & suffix \\
+subject agreement & \gl{1SG} & \ipa{təv} & suffix \\
+subject agreement & \gl{2SG} & \ipa{xə} & suffix \\
+subject agreement & \gl{1PL.INCL} & \ipa{t} & suffix \\
+subject agreement & \gl{1PL.EXCL} & \ipa{pʼə} & suffix \\
+subject agreement & \gl{2PL} & \ipa{ət} & suffix \\
+subject agreement & \gl{3PL} & \ipa{nə} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -5046,24 +5046,7 @@ Sample paradigms follow, in phonemic transcription.
 \gl{INS} & \ipa{t͡ʃið.nu.ˈβi.ə} & \ipa{t͡ʃið.nuβ.ˈtʼa.ə} & \ipa{t͡ʃið.nuβ.ˈβi.ə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The noun `person', \gl{INDF}}\label{tab:bb-par-1-1}
-\end{table}
-
-\begin{table}[H]
-\centering\small
-\begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{SG} & \gl{DU} & \gl{PL} \\
-\gl{NOM} & \ipa{t͡ʃið.nu.ˈβi.ɣə} & \ipa{t͡ʃið.nuβ.ˈtʼa.ɣə} & \ipa{t͡ʃið.nuβ.ˈβi.ɣə} \\
-\gl{ACC} & \ipa{t͡ʃið.nuβ.ˈxy.ɣə} & \ipa{t͡ʃið.nuβ.tʼa.ˈxy.ɣə} & \ipa{t͡ʃið.nuβ.βi.ˈxy.ɣə} \\
-\gl{GEN} & \ipa{t͡ʃið.nu.ˈβi.jə} & \ipa{t͡ʃið.nuβ.ˈtʼa.jə} & \ipa{t͡ʃið.nuβ.ˈβi.jə} \\
-\gl{DAT} & \ipa{t͡ʃið.ˈnu.βə} & \ipa{t͡ʃið.nu.ˈβi.tʼə} & \ipa{t͡ʃið.nu.ˈβi.βə} \\
-\gl{LOC} & \ipa{t͡ʃið.nu.ˈβi.ðə} & \ipa{t͡ʃið.nuβ.ˈtʼa.ðə} & \ipa{t͡ʃið.nuβ.ˈβi.ðə} \\
-\gl{ABL} & \ipa{t͡ʃið.nu.ˈβi.ɣə} & \ipa{t͡ʃið.nuβ.ˈtʼa.ɣə} & \ipa{t͡ʃið.nuβ.ˈβi.ɣə} \\
-\gl{INS} & \ipa{t͡ʃið.nu.ˈβi.ʃə} & \ipa{t͡ʃið.nuβ.ˈtʼa.ʃə} & \ipa{t͡ʃið.nuβ.ˈβi.ʃə} \\
-\end{tblr}
-\end{adjustbox}
-\caption{The noun `person', \gl{DEF}}\label{tab:bb-par-1-2}
+\caption{The noun `person'}\label{tab:bb-par-1-1}
 \end{table}
 
 \begin{table}[H]
@@ -5080,24 +5063,7 @@ Sample paradigms follow, in phonemic transcription.
 \gl{INS} & \ipa{ŋi.ˈxu.ə} & \ipa{ŋix.ˈtʼa.ə} & \ipa{ŋix.ˈβi.ə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The noun `water', \gl{INDF}}\label{tab:bb-par-2-1}
-\end{table}
-
-\begin{table}[H]
-\centering\small
-\begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{SG} & \gl{DU} & \gl{PL} \\
-\gl{NOM} & \ipa{ŋi.ˈxu.ɣə} & \ipa{ŋix.ˈtʼa.ɣə} & \ipa{ŋix.ˈβi.ɣə} \\
-\gl{ACC} & \ipa{ŋix.ˈxy.ɣə} & \ipa{ŋix.tʼa.ˈxy.ɣə} & \ipa{ŋix.βi.ˈxy.ɣə} \\
-\gl{GEN} & \ipa{ŋi.ˈxu.jə} & \ipa{ŋix.ˈtʼa.jə} & \ipa{ŋix.ˈβi.jə} \\
-\gl{DAT} & \ipa{ˈŋi.xə} & \ipa{ŋi.ˈxu.tʼə} & \ipa{ŋi.ˈxu.βə} \\
-\gl{LOC} & \ipa{ŋi.ˈxu.ðə} & \ipa{ŋix.ˈtʼa.ðə} & \ipa{ŋix.ˈβi.ðə} \\
-\gl{ABL} & \ipa{ŋi.ˈxu.ɣə} & \ipa{ŋix.ˈtʼa.ɣə} & \ipa{ŋix.ˈβi.ɣə} \\
-\gl{INS} & \ipa{ŋi.ˈxu.ʃə} & \ipa{ŋix.ˈtʼa.ʃə} & \ipa{ŋix.ˈβi.ʃə} \\
-\end{tblr}
-\end{adjustbox}
-\caption{The noun `water', \gl{DEF}}\label{tab:bb-par-2-2}
+\caption{The noun `water'}\label{tab:bb-par-2-1}
 \end{table}
 
 \begin{table}[H]
@@ -5114,10 +5080,8 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{na.ˈɲi.nə} & \ipa{nu.ˈpʼe.nə} & \ipa{nu.ˈʒy.nə} & \ipa{nu.ˈŋy.nə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:bb-par-3-1}
+\caption{The verb `see'}\label{tab:bb-par-3-1}
 \end{table}
-
-Other forms of `see': \ipa{na.ˈɲi.ʒə} `see.\gl{PRS.3SG.NEG}'.
 
 \begin{table}[H]
 \centering\small
@@ -5133,18 +5097,18 @@ Other forms of `see': \ipa{na.ˈɲi.ʒə} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{pa.ˈɲi.nə} & \ipa{py.ˈpʼe.nə} & \ipa{py.ˈʒy.nə} & \ipa{py.ˈŋy.nə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:bb-par-4-1}
+\caption{The verb `eat'}\label{tab:bb-par-4-1}
 \end{table}
-
-Other forms of `eat': \ipa{pa.ˈɲi.ʒə} `eat.\gl{PRS.3SG.NEG}'.
 
 \section{Syntax}\label{sec:bb-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
 Cidhnubhə has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause before it.
+Question words in situ are also found, chiefly under emphasis.
+Expressed subject pronouns are also found, chiefly where the subject is that of the preceding clause.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by intonation alone, and content-question words stand in situ.
-Negation is marked on the verb by a suffix.
+Polar questions are marked by intonation alone, and content-question words stand clause-initially.
+The negator, \ipa{/ty.ˈxa.ɣə/}, stands after the verb.
 
 \section{Lexicon}\label{sec:bb-lexicon}
 The core vocabulary of Cidhnubhə, 248 words, is listed below by semantic field, each with the Proto-Go form it continues, or marked \emph{new} if it entered the language after Proto-Go. Where the Proto-Go word meant something else, its meaning there is given too.
@@ -5772,7 +5736,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Proto-Cirhano}\label{ch:bc}
 \section{Origins}\label{sec:bc-origins}
 Proto-Cirhano, spoken about 1100 BP, is the common ancestor of Tuth and Cam. It descends from Proto-Go (Chapter~\ref{ch:b}).
-Its sounds are the outcome of the four sound laws described in Section~\ref{sec:bc-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the four sound laws described in Section~\ref{sec:bc-history}. Its grammar has changed too, as Section~\ref{sec:bc-grammar} tells, and part of its vocabulary has been replaced.
 The penultimate stress of Proto-Go has become final stress.
 Syllable structure, simple in Proto-Go, is now moderately complex.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:bc-affixes} shows.
@@ -5802,6 +5766,13 @@ subject agreement + negation & \gl{3PL.AFF} & \ipa{nə} & \ipa{n} \\
 \caption{Inflectional affixes changed by sound law in Proto-Cirhano}\label{tab:bc-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:bc-grammar}
+Between Proto-Go and Proto-Cirhano the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{2000–1500.} Clause-initial question words replaced question words in situ. The two were already in competition in Proto-Go.
+\item[] \textit{2000–1100.} Relative clauses after the noun arose with long relative clauses and came to compete with relative clauses before the noun, and by the end of the period were the commoner choice.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:bc-vocabulary}
 In the 900 years since Proto-Go, 45 of its concepts came to be expressed by other words:
 43 times by a new word of unknown origin, and 2 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -6114,9 +6085,10 @@ Other forms of `eat': \ipa{pa.ˈɲiʒ} `eat.\gl{PRS.3SG.NEG}'.
 \section{Syntax}\label{sec:bc-syntax}
 The basic order of the clause is SOV.
 Proto-Cirhano has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause before it.
+Relative clauses after the noun are also in use, and by now commoner than the older pattern.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by intonation alone, and content-question words stand in situ.
+Polar questions are marked by intonation alone, and content-question words stand clause-initially.
 Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:bc-lexicon}
@@ -6747,8 +6719,9 @@ Where one root covers several concepts, all are given. The colour vocabulary is 
 \chapter{Tuth}\label{ch:bca}
 \section{Origins}\label{sec:bca-origins}
 Tuth is a living language, descended from Proto-Cirhano (Chapter~\ref{ch:bc}).
-Its sounds are the outcome of the six sound laws described in Section~\ref{sec:bca-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the six sound laws described in Section~\ref{sec:bca-history}. Its grammar has changed too, as Section~\ref{sec:bca-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/t͡ʃ/}, \ipa{/t͡ʃʼ/} and \ipa{/d͡ʒ/} of Proto-Cirhano and gained \ipa{/ʃʼ/}, \ipa{/ĩ/}, \ipa{/y/}, \ipa{/ũ/}, \ipa{/ẽ/}, \ipa{/ø/}, \ipa{/õ/}, \ipa{/ə̃/} and \ipa{/ã/}.
+Syllable structure, moderately complex in Proto-Cirhano, is now complex.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:bca-affixes} shows.
 
 \begin{table}[htbp]
@@ -6757,14 +6730,21 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:bca-a
 category & value & Proto-Cirhano & Tuth \\
 case + definiteness & \gl{ACC.INDF} & \ipa{n} & \ipa{∅} \\
 tense & \gl{PRS} & \ipa{əɲ} & \ipa{ə̃} \\
-tense & \gl{PST} & \ipa{pʼe} & \ipa{∅} \\
-tense & \gl{FUT} & \ipa{ʒu} & \ipa{ʒ} \\
-tense & \gl{REM} & \ipa{ŋu} & \ipa{∅} \\
 subject agreement + negation & \gl{3PL.AFF} & \ipa{n} & \ipa{∅} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Tuth}\label{tab:bca-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:bca-grammar}
+Between Proto-Cirhano and Tuth the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{1100–600.} The irregular forms of `water' were remade by analogy with the regular pattern.
+Compare \gl{SG.NOM.DEF} \rec{\ipa{ŋi.ˈxo}}, later \rec{\ipa{ˈŋix}}; \gl{SG.ACC.INDF} \rec{\ipa{ŋi.ˈxon}}, later \rec{\ipa{ˈŋixn}}; \gl{SG.ACC.DEF} \rec{\ipa{ŋix.ˈxu}}, later \rec{\ipa{ŋix.ˈkə}}.
+
+\item[] \textit{1100–600.} Relative clauses after the noun replaced relative clauses before the noun. The two were already in competition in Proto-Cirhano.
+\item[] \textit{100–0.} SVO order arose in questions and came to compete with SOV order, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:bca-vocabulary}
 In the 1100 years since Proto-Cirhano, 56 of its concepts came to be expressed by other words:
 52 times by a new word of unknown origin, and 4 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -6915,9 +6895,9 @@ Stress falls on the final syllable.
 No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
 
 \section{Phonotactics}\label{sec:bca-phonotactics}
-Syllables have the shape \ipa{(C)V(C)}; in WALS terms the syllable structure is moderately complex.
+Syllables have the shape \ipa{(C)V(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
-The permitted codas are \ipa{pʼ}, \ipa{b}, \ipa{ɸ}, \ipa{m}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{d}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{x}, \ipa{ɣ}, \ipa{ŋ}.
+The permitted codas are \ipa{pʼ}, \ipa{b}, \ipa{ɸ}, \ipa{m}, \ipa{v}, \ipa{θ}, \ipa{t}, \ipa{d}, \ipa{n}, \ipa{ɾ}, \ipa{l}, \ipa{ʃ}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{x}, \ipa{xn}, \ipa{xl}, \ipa{xʃ}, \ipa{xj}, \ipa{xɣ}, \ipa{ɣ}, \ipa{ŋ}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
 \section{Morphology}\label{sec:bca-morphology}
@@ -6969,9 +6949,9 @@ case + definiteness & \gl{ABL.DEF} & \ipa{∅} & suffix \\
 case + definiteness & \gl{INS.INDF} & \ipa{ɣ} & suffix \\
 case + definiteness & \gl{INS.DEF} & \ipa{ʃ} & suffix \\
 tense & \gl{PRS} & \ipa{ə̃} & suffix \\
-tense & \gl{PST} & \ipa{∅} & suffix \\
-tense & \gl{FUT} & \ipa{ʒ} & suffix \\
-tense & \gl{REM} & \ipa{∅} & suffix \\
+tense & \gl{PST} & \ipa{pʼe} & suffix \\
+tense & \gl{FUT} & \ipa{ʒu} & suffix \\
+tense & \gl{REM} & \ipa{ŋu} & suffix \\
 subject agreement + negation & \gl{3SG.AFF} & \ipa{∅} & suffix \\
 subject agreement + negation & \gl{3SG.NEG} & \ipa{ʒ} & suffix \\
 subject agreement + negation & \gl{1SG.AFF} & \ipa{təv} & suffix \\
@@ -7030,13 +7010,13 @@ Sample paradigms follow, in phonemic transcription.
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
  & \gl{SG} & \gl{DU} & \gl{PL} \\
-\gl{NOM} & \ipa{ˈŋix} & \ipa{ŋi.ˈxo} & \ipa{ŋi.ˈxo} \\
-\gl{ACC} & \ipa{ŋi.ˈxõ} & \ipa{ŋix.ˈtʼã} & \ipa{ŋix.ˈbĩ} \\
-\gl{GEN} & \ipa{ˈŋix} & \ipa{ŋi.ˈxo} & \ipa{ŋi.ˈxo} \\
-\gl{DAT} & \ipa{ŋi.ˈxol} & \ipa{ŋix.ˈtʼal} & \ipa{ŋix.ˈbil} \\
-\gl{LOC} & \ipa{ŋi.ˈxol} & \ipa{ŋix.ˈtʼal} & \ipa{ŋix.ˈbil} \\
-\gl{ABL} & \ipa{ŋi.ˈxo} & \ipa{ŋix.ˈtʼa} & \ipa{ŋix.ˈbi} \\
-\gl{INS} & \ipa{ŋi.ˈxoɣ} & \ipa{ŋix.ˈtʼaɣ} & \ipa{ŋix.ˈbiɣ} \\
+\gl{NOM} & \ipa{ˈŋix} & \ipa{ŋix.ˈtʼa} & \ipa{ˈŋix} \\
+\gl{ACC} & \ipa{ˈŋixn} & \ipa{ŋix.ˈtʼã} & \ipa{ˈŋixn} \\
+\gl{GEN} & \ipa{ˈŋix} & \ipa{ŋix.ˈtʼa} & \ipa{ˈŋix} \\
+\gl{DAT} & \ipa{ˈŋixl} & \ipa{ŋix.ˈtʼal} & \ipa{ˈŋixl} \\
+\gl{LOC} & \ipa{ˈŋixl} & \ipa{ŋix.ˈtʼal} & \ipa{ˈŋixl} \\
+\gl{ABL} & \ipa{ˈŋix} & \ipa{ŋix.ˈtʼa} & \ipa{ˈŋix} \\
+\gl{INS} & \ipa{ˈŋixɣ} & \ipa{ŋix.ˈtʼaɣ} & \ipa{ˈŋixɣ} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water', \gl{INDF}}\label{tab:bca-par-2-1}
@@ -7047,13 +7027,13 @@ Sample paradigms follow, in phonemic transcription.
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{3}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
  & \gl{SG} & \gl{DU} & \gl{PL} \\
-\gl{NOM} & \ipa{ŋi.ˈxo} & \ipa{ŋix.ˈtʼa} & \ipa{ŋix.ˈbi} \\
-\gl{ACC} & \ipa{ŋix.ˈxu} & \ipa{ŋix.tʼa.ˈxu} & \ipa{ŋix.bi.ˈxu} \\
-\gl{GEN} & \ipa{ŋi.ˈxoj} & \ipa{ŋix.ˈtʼaj} & \ipa{ŋix.ˈbij} \\
-\gl{DAT} & \ipa{ˈŋix} & \ipa{ŋi.ˈxo} & \ipa{ŋi.ˈxo} \\
-\gl{LOC} & \ipa{ŋi.ˈxo} & \ipa{ŋix.ˈtʼa} & \ipa{ŋix.ˈbi} \\
-\gl{ABL} & \ipa{ŋi.ˈxo} & \ipa{ŋix.ˈtʼa} & \ipa{ŋix.ˈbi} \\
-\gl{INS} & \ipa{ŋi.ˈxoʃ} & \ipa{ŋix.ˈtʼaʃ} & \ipa{ŋix.ˈbiʃ} \\
+\gl{NOM} & \ipa{ˈŋix} & \ipa{ŋix.ˈtʼa} & \ipa{ˈŋix} \\
+\gl{ACC} & \ipa{ŋix.ˈkə} & \ipa{ŋix.tʼa.ˈkə} & \ipa{ŋix.ˈkə} \\
+\gl{GEN} & \ipa{ˈŋixj} & \ipa{ŋix.ˈtʼaj} & \ipa{ˈŋixj} \\
+\gl{DAT} & \ipa{ˈŋix} & \ipa{ŋix.ˈtʼa} & \ipa{ˈŋix} \\
+\gl{LOC} & \ipa{ˈŋix} & \ipa{ŋix.ˈtʼa} & \ipa{ˈŋix} \\
+\gl{ABL} & \ipa{ˈŋix} & \ipa{ŋix.ˈtʼa} & \ipa{ˈŋix} \\
+\gl{INS} & \ipa{ˈŋixʃ} & \ipa{ŋix.ˈtʼaʃ} & \ipa{ˈŋixʃ} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water', \gl{DEF}}\label{tab:bca-par-2-2}
@@ -7099,10 +7079,11 @@ Other forms of `eat': \ipa{pa.ˈɲiʒ} `eat.\gl{PRS.3SG.NEG}'.
 
 \section{Syntax}\label{sec:bca-syntax}
 The basic order of the clause is SOV.
-Tuth has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause before it.
+Tuth has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+SVO order is also found, chiefly in questions.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by intonation alone, and content-question words stand in situ.
+Polar questions are marked by intonation alone, and content-question words stand clause-initially.
 Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:bca-lexicon}
@@ -7729,7 +7710,7 @@ Where one root covers several concepts, all are given. The colour vocabulary is 
 \chapter{Cam}\label{ch:bcb}
 \section{Origins}\label{sec:bcb-origins}
 Cam is a living language, descended from Proto-Cirhano (Chapter~\ref{ch:bc}).
-Its sounds are the outcome of the three sound laws described in Section~\ref{sec:bcb-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the three sound laws described in Section~\ref{sec:bcb-history}. Its grammar has changed too, as Section~\ref{sec:bcb-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/b/}, \ipa{/d/} and \ipa{/ɡ/} of Proto-Cirhano, and gained none.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:bcb-affixes} shows.
 
@@ -7747,6 +7728,13 @@ subject agreement + negation & \gl{3PL.NEG} & \ipa{k} & \ipa{x} \\
 \caption{Inflectional affixes changed by sound law in Cam}\label{tab:bcb-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:bcb-grammar}
+The grammar of Proto-Cirhano did not come down to Cam unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{1100–600.} Relative clauses after the noun replaced relative clauses before the noun. The two were already in competition in Proto-Cirhano.
+\item[] \textit{1100–100.} Question words in situ became the rule under emphasis, and elsewhere clause-initial question words stayed.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:bcb-vocabulary}
 In the 1100 years since Proto-Cirhano, 43 of its concepts came to be expressed by other words:
 40 times by a new word of unknown origin, and 3 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -8108,10 +8096,11 @@ Other forms of `eat': \ipa{ɸa.ˈɲiʒ} `eat.\gl{PRS.3SG.NEG}'.
 
 \section{Syntax}\label{sec:bcb-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
-Cam has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause before it.
+Cam has postpositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+Question words in situ are, however, the rule under emphasis.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by intonation alone, and content-question words stand in situ.
+Polar questions are marked by intonation alone, and content-question words stand clause-initially.
 Negation is marked on the verb by a suffix.
 
 \section{Lexicon}\label{sec:bcb-lexicon}
@@ -9116,6 +9105,6 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 1, with data files of fingerprint \texttt{516fa5bb6412220d}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 1, with data files of fingerprint \texttt{bdd825b7e767215b}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}

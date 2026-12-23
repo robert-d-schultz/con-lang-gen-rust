@@ -11,6 +11,7 @@ use serde::de::DeserializeOwned;
 use crate::error::EngineError;
 use crate::grammar::catalogue::GrammarData;
 use crate::history::catalogue::SoundChangeData;
+use crate::history::grammatical::GrammarChangeData;
 use crate::history::lexical::LexicalChangeData;
 use crate::lexicon::catalogue::LexiconData;
 use crate::phonology::allophony::AllophonyData;
@@ -20,7 +21,7 @@ use crate::rng::fnv1a64;
 use crate::tree::FamilyData;
 
 /// The data files, in fingerprint order.
-pub const FILES: [&str; 9] = [
+pub const FILES: [&str; 10] = [
     "phonology.toml",
     "allophony.toml",
     "concepts.toml",
@@ -30,6 +31,7 @@ pub const FILES: [&str; 9] = [
     "sound_changes.toml",
     "family.toml",
     "lexical_change.toml",
+    "grammar_change.toml",
 ];
 
 /// Every catalogue the engine reads.
@@ -43,6 +45,7 @@ pub struct Catalogue {
     pub sound_changes: SoundChangeData,
     pub family: FamilyData,
     pub lexical_change: LexicalChangeData,
+    pub grammar_change: GrammarChangeData,
     /// FNV-1a over the files' contents (line endings normalized), as hex.
     pub fingerprint: String,
 }
@@ -91,6 +94,7 @@ impl Catalogue {
             sound_changes,
             family,
             lexical_change,
+            grammar_change,
         ] = FILES;
         let phonology = read_one(phonology)?;
         let allophony = read_one(allophony)?;
@@ -101,6 +105,7 @@ impl Catalogue {
         let sound_changes = read_one(sound_changes)?;
         let family = read_one(family)?;
         let lexical_change = read_one(lexical_change)?;
+        let grammar_change = read_one(grammar_change)?;
 
         let lexicon = LexiconData::from_parts(
             parse(dir, FILES[2], &concepts)?,
@@ -122,6 +127,13 @@ impl Catalogue {
             path: dir.join(FILES[7]),
             message,
         })?;
+        let grammar_change: GrammarChangeData = parse(dir, FILES[9], &grammar_change)?;
+        grammar_change
+            .validate()
+            .map_err(|message| EngineError::Data {
+                path: dir.join(FILES[9]),
+                message,
+            })?;
         Ok(Self {
             phonology: parse(dir, FILES[0], &phonology)?,
             allophony: parse(dir, FILES[1], &allophony)?,
@@ -131,6 +143,7 @@ impl Catalogue {
             sound_changes,
             family,
             lexical_change: parse(dir, FILES[8], &lexical_change)?,
+            grammar_change,
             fingerprint: format!("{:016x}", fnv1a64(&all)),
         })
     }

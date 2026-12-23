@@ -61,8 +61,12 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 
 \begin{longtable}{@{}ll@{}}
 \gl{DEF} & definite \\
+\gl{DIR} & direct evidential \\
+\gl{FUT} & future \\
 \gl{INDF} & indefinite \\
+\gl{NFUT} & non-future \\
 \gl{PL} & plural \\
+\gl{REP} & reportative \\
 \gl{SG} & singular \\
 \end{longtable}
 
@@ -1600,7 +1604,7 @@ Table~\ref{tab:b-deriv} follows some of the words that changed most through ever
 \chapter{Proto-Tassi}\label{ch:a}
 \section{Origins}\label{sec:a-origins}
 Proto-Tassi, spoken about 2600 BP, is the common ancestor of Proto-It and Proto-Tẽ. It descends from Proto-Tiphati (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the six sound laws described in Section~\ref{sec:a-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the six sound laws described in Section~\ref{sec:a-history}. Its grammar has changed too, as Section~\ref{sec:a-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phoneme \ipa{/h/} of Proto-Tiphati, and gained none.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:a-affixes} shows.
 
@@ -1613,6 +1617,13 @@ definiteness & \gl{DEF} & \ipa{ha} & \ipa{a} \\
 \caption{Inflectional affixes changed by sound law in Proto-Tassi}\label{tab:a-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:a-grammar}
+Between Proto-Tiphati and Proto-Tassi the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{3900–2600.} Genitives before the noun replaced genitives after the noun. The change began under emphasis. The old pattern survives with pronoun possessors.
+\item[] \textit{3400–2600.} VSO order arose with pronoun objects and came to compete with SVO order, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:a-vocabulary}
 Between Proto-Tiphati and Proto-Tassi, the word for a concept was replaced 76 times:
 74 times by a new word of unknown origin, and 2 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -1841,7 +1852,9 @@ The following tables give sample paradigms in phonemic transcription.
 
 \section{Syntax}\label{sec:a-syntax}
 The basic order of the clause is SVO.
-Proto-Tassi has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+Proto-Tassi has prepositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+VSO order is also found, chiefly with pronoun objects.
+Genitives after the noun are, however, the rule with pronoun possessors.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 Pronominal subjects are normally expressed.
 Polar questions are marked by a change of word order, and content-question words stand clause-initially.
@@ -2470,9 +2483,20 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Proto-It}\label{ch:aa}
 \section{Origins}\label{sec:aa-origins}
 Proto-It, spoken about 1200 BP, is the common ancestor of Tsipatsi and Čutuaa. It descends from Proto-Tassi (Chapter~\ref{ch:a}).
-Its sounds are the outcome of the five sound laws described in Section~\ref{sec:aa-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the five sound laws described in Section~\ref{sec:aa-history}. Its grammar has changed too, as Section~\ref{sec:aa-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language kept every phoneme of Proto-Tassi and gained \ipa{/t͡s/}, \ipa{/ɾ/} and \ipa{/ɣ/}.
 
+\subsection{Grammar}\label{sec:aa-grammar}
+The grammar of Proto-Tassi did not come down to Proto-It unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{2600–2100.} VSO order, which had begun to compete with SVO order in Proto-Tassi, went out of use again.
+
+\item[] \textit{2600–1200.} Genitives after the noun replaced genitives before the noun, in keeping with the order of verb and object. The change began under emphasis. The old pattern survives with pronoun possessors.
+\item[] \textit{2100–1200.} Adjectives after the noun became the rule under emphasis, and elsewhere adjectives before the noun stayed.
+
+\item[] \textit{2100–1200.} Negation after the verb arose under emphasis and came to compete with negation before the verb, and by the end of the period was the commoner choice.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:aa-vocabulary}
 In the 1400 years since Proto-Tassi, 67 of its concepts came to be expressed by other words:
 66 times by a new word of unknown origin, and 1 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -2714,6 +2738,9 @@ The following tables give sample paradigms in phonemic transcription.
 \section{Syntax}\label{sec:aa-syntax}
 In a basic transitive clause the constituents appear in the order SVO.
 Proto-It has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+Genitives before the noun are, however, the rule with pronoun possessors.
+Adjectives after the noun are, however, the rule under emphasis.
+Negation after the verb is also in use, and by now commoner than the older pattern.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 Pronominal subjects are normally expressed.
 Polar questions are marked by a change of word order, and content-question words stand clause-initially.
@@ -3345,9 +3372,16 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Tsipatsi}\label{ch:aaa}
 \section{Origins}\label{sec:aaa-origins}
 Tsipatsi is a living language, descended from Proto-It (Chapter~\ref{ch:aa}).
-Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:aaa-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:aaa-history}. Its grammar has changed too, as Section~\ref{sec:aaa-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/pʰ/}, \ipa{/tʰ/}, \ipa{/t͡ʃʰ/} and \ipa{/w/} of Proto-It and gained \ipa{/b/}, \ipa{/ɱ/}, \ipa{/d/}, \ipa{/ɡ/}, \ipa{/ŋ/}, \ipa{/ĩ/}, \ipa{/ũ/}, \ipa{/ẽ/}, \ipa{/õ/} and \ipa{/ã/}.
 
+\subsection{Grammar}\label{sec:aaa-grammar}
+Between Proto-It and Tsipatsi the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{1200–700.} Negation after the verb replaced negation before the verb. The two were already in competition in Proto-It.
+\item[] \textit{700–200.} The category of number fell out of use, and its markers with it.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:aaa-vocabulary}
 Between Proto-It and Tsipatsi, the word for a concept was replaced 67 times:
 62 times by a new word of unknown origin, and 5 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -3551,7 +3585,6 @@ The grammatical categories are listed in Table~\ref{tab:aaa-cats}, and their exp
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-number & noun & \gl{SG}, \gl{PL} & affix \\
 definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Tsipatsi}\label{tab:aaa-cats}
@@ -3569,8 +3602,6 @@ definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \endhead
 \bottomrule
 \endlastfoot
-number & \gl{SG} & \ipa{∅} & suffix \\
-number & \gl{PL} & \ipa{su} & suffix \\
 definiteness & \gl{INDF} & \ipa{∅} & suffix \\
 definiteness & \gl{DEF} & \ipa{a} & suffix \\
 \end{longtable}
@@ -3581,10 +3612,9 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈt͡si.pa.t͡si} & \ipa{t͡si.ˈpa.t͡si.a} \\
-\gl{PL} & \ipa{t͡si.ˈpa.t͡si.su} & \ipa{t͡si.pa.ˈt͡si.su.a} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{INDF} & \ipa{ˈt͡si.pa.t͡si} \\
+\gl{DEF} & \ipa{t͡si.ˈpa.t͡si.a} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person; man (adult male)'}\label{tab:aaa-par-1-1}
@@ -3593,10 +3623,9 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈpu} & \ipa{ˈpu.a} \\
-\gl{PL} & \ipa{ˈpu.su} & \ipa{ˈpu.su.a} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{INDF} & \ipa{ˈpu} \\
+\gl{DEF} & \ipa{ˈpu.a} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water'}\label{tab:aaa-par-2-1}
@@ -3605,10 +3634,12 @@ The following tables give sample paradigms in phonemic transcription.
 \section{Syntax}\label{sec:aaa-syntax}
 The basic order of the clause is SVO.
 Tsipatsi has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+Genitives before the noun are, however, the rule with pronoun possessors.
+Adjectives after the noun are, however, the rule under emphasis.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 Pronominal subjects are normally expressed.
 Polar questions are marked by a change of word order, and content-question words stand clause-initially.
-The negator, \ipa{/ˈpu.ɾuŋk/}, stands before the verb.
+The negator, \ipa{/ˈpu.ɾuŋk/}, stands after the verb.
 
 \section{Lexicon}\label{sec:aaa-lexicon}
 The core vocabulary of Tsipatsi, 246 words, is listed below by semantic field, each with the Proto-It form it continues, or marked \emph{new} if it entered the language after Proto-It. Where the Proto-It word meant something else, its meaning there is given too.
@@ -4234,7 +4265,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Čutuaa}\label{ch:aab}
 \section{Origins}\label{sec:aab-origins}
 Čutuaa is a living language, descended from Proto-It (Chapter~\ref{ch:aa}).
-Its sounds are the outcome of the four sound laws described in Section~\ref{sec:aab-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the four sound laws described in Section~\ref{sec:aab-history}. Its grammar has changed too, as Section~\ref{sec:aab-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/ɓ/}, \ipa{/pʰ/}, \ipa{/ɗ/}, \ipa{/tʰ/} and \ipa{/t͡ʃʰ/} of Proto-It and gained \ipa{/b/}, \ipa{/d/}, \ipa{/y/} and \ipa{/ø/}.
 The weight-sensitive stress of Proto-It has become lexical stress.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:aab-affixes} shows.
@@ -4248,6 +4279,17 @@ number & \gl{PL} & \ipa{su} & \ipa{s} \\
 \caption{Inflectional affixes changed by sound law in Čutuaa}\label{tab:aab-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:aab-grammar}
+Between Proto-It and Čutuaa the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{1200–700.} A new category, tense, arose: the word for `take', \rec{\ipa{ˈfiʔ}}, became the marker of \gl{FUT}, a particle before the verb.
+
+\item[] \textit{1200–700.} The exceptional pattern under emphasis gave way to the general one, adjectives before the noun.
+
+\item[] \textit{1200–700.} Negation after the verb replaced negation before the verb. The two were already in competition in Proto-It. The old pattern survives in prohibitions.
+\item[] \textit{700–0.} Negation before the verb arose under emphasis and came to compete with negation after the verb, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:aab-vocabulary}
 In the 1200 years since Proto-It, 60 of its concepts came to be expressed by other words:
 57 times by a new word of unknown origin, and 3 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -4409,6 +4451,7 @@ The grammatical categories are listed in Table~\ref{tab:aab-cats}, and their exp
 category & host & values & expression \\
 number & noun & \gl{SG}, \gl{PL} & affix \\
 definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
+tense & verb & \gl{NFUT}, \gl{FUT} & particle \\
 \end{tblr}
 \caption{Grammatical categories of Čutuaa}\label{tab:aab-cats}
 \end{table}
@@ -4429,6 +4472,8 @@ number & \gl{SG} & \ipa{∅} & suffix \\
 number & \gl{PL} & \ipa{s} & suffix \\
 definiteness & \gl{INDF} & \ipa{∅} & suffix \\
 definiteness & \gl{DEF} & \ipa{a} & suffix \\
+tense & \gl{NFUT} & \ipa{∅} & particle before \\
+tense & \gl{FUT} & \ipa{fiʔ} & particle before \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -4458,13 +4503,38 @@ The following tables give sample paradigms in phonemic transcription.
 \caption{The noun `water'}\label{tab:aab-par-2-1}
 \end{table}
 
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{NFUT} & \ipa{kuβ.ˈsjik.ʃat͡ʃ} \\
+\gl{FUT} & \ipa{fiʔ kuβ.ˈsjik.ʃat͡ʃ} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `see'}\label{tab:aab-par-3-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{NFUT} & \ipa{ˈtaʃ} \\
+\gl{FUT} & \ipa{fiʔ ˈtaʃ} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `eat'}\label{tab:aab-par-4-1}
+\end{table}
+
 \section{Syntax}\label{sec:aab-syntax}
 In a basic transitive clause the constituents appear in the order SVO.
 Čutuaa has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+Genitives before the noun are, however, the rule with pronoun possessors.
+Negation before the verb is, however, the rule in prohibitions.
+Negation before the verb is also found, chiefly under emphasis.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 Pronominal subjects are normally expressed.
 Polar questions are marked by a change of word order, and content-question words stand clause-initially.
-The negator, \ipa{/ˈpu.ɾuɲk/}, stands before the verb.
+The negator, \ipa{/ˈpu.ɾuɲk/}, stands after the verb.
 
 \section{Lexicon}\label{sec:aab-lexicon}
 The core vocabulary of Čutuaa, 246 words, is listed below by semantic field, each with the Proto-It form it continues, or marked \emph{new} if it entered the language after Proto-It. Where the Proto-It word meant something else, its meaning there is given too.
@@ -5090,7 +5160,7 @@ Where one root covers several concepts, all are given. The colour vocabulary is 
 \chapter{Proto-Tẽ}\label{ch:ab}
 \section{Origins}\label{sec:ab-origins}
 Proto-Tẽ, spoken about 1200 BP, is the common ancestor of Tsīpa and Tsīphats. It descends from Proto-Tassi (Chapter~\ref{ch:a}).
-Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:ab-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:ab-history}. Its grammar has changed too, as Section~\ref{sec:ab-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/pʰ/}, \ipa{/tʰ/}, \ipa{/t͡ʃʰ/} and \ipa{/w/} of Proto-Tassi and gained \ipa{/b/}, \ipa{/d/}, \ipa{/t͡s/}, \ipa{/ɡ/}, \ipa{/iː/}, \ipa{/uː/}, \ipa{/ũ/}, \ipa{/eː/}, \ipa{/ẽ/}, \ipa{/oː/}, \ipa{/õ/}, \ipa{/aː/} and \ipa{/ã/}.
 The weight-sensitive stress of Proto-Tassi has become lexical stress.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:ab-affixes} shows.
@@ -5099,12 +5169,22 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:ab-af
 \centering\small
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Tassi & Proto-Tẽ \\
-number & \gl{PL} & \ipa{su} & \ipa{z} \\
 definiteness & \gl{DEF} & \ipa{a} & \ipa{∅} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Proto-Tẽ}\label{tab:ab-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:ab-grammar}
+The grammar of Proto-Tassi did not come down to Proto-Tẽ unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{2100–1600.} The category of number fell out of use, and its markers with it.
+
+\item[] \textit{2600–1600.} VSO order replaced SVO order. The two were already in competition in Proto-Tassi. The old pattern survives in subordinate clauses.
+\item[] \textit{2100–1200.} Adjectives after the noun became the rule under emphasis, and elsewhere adjectives before the noun stayed.
+
+\item[] \textit{1600–1200.} Negation after the verb arose under emphasis and came to compete with negation before the verb, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:ab-vocabulary}
 Between Proto-Tassi and Proto-Tẽ, the word for a concept was replaced 78 times:
 76 times by a new word of unknown origin, and 2 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -5280,7 +5360,6 @@ The grammatical categories are listed in Table~\ref{tab:ab-cats}, and their expo
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-number & noun & \gl{SG}, \gl{PL} & affix \\
 definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Proto-Tẽ}\label{tab:ab-cats}
@@ -5298,8 +5377,6 @@ definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \endhead
 \bottomrule
 \endlastfoot
-number & \gl{SG} & \ipa{∅} & suffix \\
-number & \gl{PL} & \ipa{z} & suffix \\
 definiteness & \gl{INDF} & \ipa{∅} & suffix \\
 definiteness & \gl{DEF} & \ipa{∅} & suffix \\
 \end{longtable}
@@ -5310,10 +5387,9 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈt͡siː.pat͡s} & \ipa{t͡si.ˈpaːt͡s} \\
-\gl{PL} & \ipa{t͡si.ˈpaː.t͡siz} & \ipa{t͡si.pa.ˈt͡siːz} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{INDF} & \ipa{ˈt͡siː.pat͡s} \\
+\gl{DEF} & \ipa{t͡si.ˈpaːt͡s} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person'}\label{tab:ab-par-1-1}
@@ -5322,18 +5398,21 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈpu} & \ipa{ˈpa} \\
-\gl{PL} & \ipa{ˈpuːz} & \ipa{ˈpuːz} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{INDF} & \ipa{ˈpu} \\
+\gl{DEF} & \ipa{ˈpa} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water'}\label{tab:ab-par-2-1}
 \end{table}
 
 \section{Syntax}\label{sec:ab-syntax}
-In a basic transitive clause the constituents appear in the order SVO.
-Proto-Tẽ has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+In a basic transitive clause the constituents appear in the order VSO.
+Proto-Tẽ has prepositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+SVO order is, however, the rule in subordinate clauses.
+Genitives after the noun are, however, the rule with pronoun possessors.
+Adjectives after the noun are, however, the rule under emphasis.
+Negation after the verb is also found, chiefly under emphasis.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 Pronominal subjects are normally expressed.
 Polar questions are marked by a change of word order, and content-question words stand clause-initially.
@@ -5963,9 +6042,18 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Tsīpa}\label{ch:aba}
 \section{Origins}\label{sec:aba-origins}
 Tsīpa is a living language, descended from Proto-Tẽ (Chapter~\ref{ch:ab}).
-Its sounds are the outcome of the five sound laws described in Section~\ref{sec:aba-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the five sound laws described in Section~\ref{sec:aba-history}. Its grammar has changed too, as Section~\ref{sec:aba-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/ũ/}, \ipa{/ẽ/}, \ipa{/õ/} and \ipa{/ã/} of Proto-Tẽ and gained \ipa{/ɱ/}, \ipa{/d͡ʒ/} and \ipa{/ŋ/}.
 
+\subsection{Grammar}\label{sec:aba-grammar}
+The grammar of Proto-Tẽ did not come down to Tsīpa unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{1200–200.} Negation after the verb replaced negation before the verb. The two were already in competition in Proto-Tẽ.
+\item[] \textit{1200–0.} Genitives after the noun arose under emphasis and came to compete with genitives before the noun, and by the end of the period were the commoner choice.
+
+\item[] \textit{1200–0.} Question words in situ arose under emphasis and came to compete with clause-initial question words, and by the end of the period were the commoner choice.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:aba-vocabulary}
 Between Proto-Tẽ and Tsīpa, the word for a concept was replaced 56 times:
 50 times by a new word of unknown origin, and 6 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -6139,7 +6227,6 @@ The grammatical categories are listed in Table~\ref{tab:aba-cats}, and their exp
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-number & noun & \gl{SG}, \gl{PL} & affix \\
 definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Tsīpa}\label{tab:aba-cats}
@@ -6157,8 +6244,6 @@ definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \endhead
 \bottomrule
 \endlastfoot
-number & \gl{SG} & \ipa{∅} & suffix \\
-number & \gl{PL} & \ipa{z} & suffix \\
 definiteness & \gl{INDF} & \ipa{∅} & suffix \\
 definiteness & \gl{DEF} & \ipa{∅} & suffix \\
 \end{longtable}
@@ -6169,10 +6254,9 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈt͡siː.pa} & \ipa{t͡si.ˈpaː} \\
-\gl{PL} & \ipa{t͡si.ˈpaː.t͡siz} & \ipa{t͡si.pa.ˈt͡siːz} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{INDF} & \ipa{ˈt͡siː.pa} \\
+\gl{DEF} & \ipa{t͡si.ˈpaː} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person'}\label{tab:aba-par-1-1}
@@ -6181,22 +6265,26 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈpu} & \ipa{ˈpa} \\
-\gl{PL} & \ipa{ˈpuːz} & \ipa{ˈpuːz} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{INDF} & \ipa{ˈpu} \\
+\gl{DEF} & \ipa{ˈpa} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water'}\label{tab:aba-par-2-1}
 \end{table}
 
 \section{Syntax}\label{sec:aba-syntax}
-In a basic transitive clause the constituents appear in the order SVO.
-Tsīpa has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+In a basic transitive clause the constituents appear in the order VSO.
+Tsīpa has prepositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+SVO order is, however, the rule in subordinate clauses.
+Genitives after the noun are, however, the rule with pronoun possessors.
+Genitives after the noun are also in use, and by now commoner than the older pattern.
+Adjectives after the noun are, however, the rule under emphasis.
+Question words in situ are also in use, and by now commoner than the older pattern.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 Pronominal subjects are normally expressed.
 Polar questions are marked by a change of word order, and content-question words stand clause-initially.
-The negator, \ipa{/ˈiː.t͡su/}, stands before the verb.
+The negator, \ipa{/ˈiː.t͡su/}, stands after the verb.
 
 \section{Lexicon}\label{sec:aba-lexicon}
 The core vocabulary of Tsīpa, 243 words, is listed below by semantic field, each with the Proto-Tẽ form it continues, or marked \emph{new} if it entered the language after Proto-Tẽ. Where the Proto-Tẽ word meant something else, its meaning there is given too.
@@ -6819,9 +6907,19 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Tsīphats}\label{ch:abb}
 \section{Origins}\label{sec:abb-origins}
 Tsīphats is a living language, descended from Proto-Tẽ (Chapter~\ref{ch:ab}).
-Its sounds are the outcome of the five sound laws described in Section~\ref{sec:abb-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the five sound laws described in Section~\ref{sec:abb-history}. Its grammar has changed too, as Section~\ref{sec:abb-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/b/}, \ipa{/d/} and \ipa{/ɡ/} of Proto-Tẽ and gained \ipa{/ɱ/}, \ipa{/θ/}, \ipa{/x/} and \ipa{/ŋ/}.
 
+\subsection{Grammar}\label{sec:abb-grammar}
+The grammar of Proto-Tẽ did not come down to Tsīphats unchanged. The changes were these, with their approximate dates BP:
+\begin{itemize}
+\item[] \textit{1200–700.} Negation after the verb, which had begun to compete with negation before the verb in Proto-Tẽ, went out of use again.
+
+\item[] \textit{700–0.} Genitives after the noun arose with pronoun possessors and came to compete with genitives before the noun, though still in a minority of uses.
+
+\item[] \textit{700–0.} Negation after the verb arose under emphasis and came to compete with negation before the verb, though still in a minority of uses.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:abb-vocabulary}
 Between Proto-Tẽ and Tsīphats, the word for a concept was replaced 70 times:
 67 times by a new word of unknown origin, and 3 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -7014,7 +7112,6 @@ The grammatical categories are listed in Table~\ref{tab:abb-cats}, and their exp
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-number & noun & \gl{SG}, \gl{PL} & affix \\
 definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Tsīphats}\label{tab:abb-cats}
@@ -7032,8 +7129,6 @@ definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \endhead
 \bottomrule
 \endlastfoot
-number & \gl{SG} & \ipa{∅} & suffix \\
-number & \gl{PL} & \ipa{z} & suffix \\
 definiteness & \gl{INDF} & \ipa{∅} & suffix \\
 definiteness & \gl{DEF} & \ipa{∅} & suffix \\
 \end{longtable}
@@ -7044,10 +7139,9 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈt͡siː.ɸat͡s} & \ipa{t͡si.ˈɸaːt͡s} \\
-\gl{PL} & \ipa{t͡si.ˈɸaː.t͡siz} & \ipa{t͡si.ɸa.ˈt͡siːz} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{INDF} & \ipa{ˈt͡siː.ɸat͡s} \\
+\gl{DEF} & \ipa{t͡si.ˈɸaːt͡s} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person'}\label{tab:abb-par-1-1}
@@ -7056,18 +7150,22 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈɸu} & \ipa{ˈɸa} \\
-\gl{PL} & \ipa{ˈɸuːz} & \ipa{ˈɸuːz} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{INDF} & \ipa{ˈɸu} \\
+\gl{DEF} & \ipa{ˈɸa} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water'}\label{tab:abb-par-2-1}
 \end{table}
 
 \section{Syntax}\label{sec:abb-syntax}
-In a basic transitive clause the constituents appear in the order SVO.
-Tsīphats has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+In a basic transitive clause the constituents appear in the order VSO.
+Tsīphats has prepositions; a genitive comes before the noun it modifies, an adjective before it, and a relative clause after it.
+SVO order is, however, the rule in subordinate clauses.
+Genitives after the noun are, however, the rule with pronoun possessors.
+Genitives after the noun are also found, chiefly with pronoun possessors.
+Adjectives after the noun are, however, the rule under emphasis.
+Negation after the verb is also found, chiefly under emphasis.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 Pronominal subjects are normally expressed.
 Polar questions are marked by a change of word order, and content-question words stand clause-initially.
@@ -7696,7 +7794,7 @@ Where one root covers several concepts, all are given. Phonetic forms are given,
 \chapter{Tibet}\label{ch:b}
 \section{Origins}\label{sec:b-origins}
 Tibet is a living language, descended from Proto-Tiphati (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the nineteen sound laws described in Section~\ref{sec:b-history}. Its grammar is inherited unchanged in structure, though sound change has reshaped its forms, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the nineteen sound laws described in Section~\ref{sec:b-history}. Its grammar has changed too, as Section~\ref{sec:b-grammar} tells, and part of its vocabulary has been replaced.
 In the process the language lost the phonemes \ipa{/ɓ/}, \ipa{/pʰ/}, \ipa{/ɗ/}, \ipa{/tʰ/}, \ipa{/t͡ʃʰ/}, \ipa{/w/}, \ipa{/h/} and \ipa{/u/} of Proto-Tiphati and gained \ipa{/b/}, \ipa{/ɱ/}, \ipa{/ð/}, \ipa{/d/}, \ipa{/d͡ʒ/}, \ipa{/ɣ/}, \ipa{/ŋ/}, \ipa{/ĩ/}, \ipa{/y/}, \ipa{/ỹ/}, \ipa{/ẽ/}, \ipa{/ɘ/}, \ipa{/ə/} and \ipa{/ã/}.
 The weight-sensitive stress of Proto-Tiphati has become lexical stress.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:b-affixes} shows.
@@ -7706,11 +7804,28 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:b-aff
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Tiphati & Tibet \\
 number & \gl{PL} & \ipa{su} & \ipa{s} \\
-definiteness & \gl{DEF} & \ipa{ha} & \ipa{∅} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Tibet}\label{tab:b-affixes}
 \end{table}
 
+\subsection{Grammar}\label{sec:b-grammar}
+Between Proto-Tiphati and Tibet the grammar changed as follows (dates are approximate, in years BP):
+\begin{itemize}
+\item[] \textit{3400–2900.} The category of definiteness fell out of use, and its markers with it.
+
+\item[] \textit{2400–1900.} The irregular forms of `person' were remade by analogy with the regular pattern.
+Compare \gl{PL} \rec{\ipa{ti.ˈpa.ðəs}}, later \rec{\ipa{ˈti.pəts}}.
+
+\item[] \textit{1900–1400.} A new category, tense, arose: the word for `take', \rec{\ipa{ˈɲaɸ}}, became the marker of \gl{FUT}, a particle before the verb.
+
+\item[] \textit{1900–1400.} A new category, evidentiality, arose: the word for `say', \rec{\ipa{ɲe.ˈβak.sə}}, became the marker of \gl{REP}, a particle before the verb.
+Compare `see' \gl{NFUT.REP} \rec{\ipa{kuβ.ˈsjik.ʃət͡ʃ}}, later \rec{\ipa{ɲe.βak.sə kuβ.ˈsjik.ʃət͡ʃ}}; `eat' \gl{NFUT.REP} \rec{\ipa{ˈɲĩ}}, later \rec{\ipa{ɲe.βak.sə ˈɲĩ}}.
+
+\item[] \textit{2400–900.} Genitives before the noun replaced genitives after the noun. The change began under emphasis.
+\item[] \textit{2400–900.} Adjectives after the noun replaced adjectives before the noun. The change began under emphasis. The old pattern survives with a few common adjectives.
+\item[] \textit{900–0.} Genitives after the noun arose with pronoun possessors and came to compete with genitives before the noun, and by the end of the period were the commoner choice.
+
+\end{itemize}
 \subsection{Vocabulary}\label{sec:b-vocabulary}
 In the 3900 years since Proto-Tiphati, 176 of its concepts came to be expressed by other words:
 168 times by a new word of unknown origin, and 8 times by extending the word for a related concept, as a word for `tree' comes to mean `wood' as well.
@@ -7935,7 +8050,7 @@ gloss & phonemic & phonetic \\
 Syllables have the shape \ipa{(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pɲ}, \ipa{pj}, \ipa{ɸj}, \ipa{vj}, \ipa{tm}, \ipa{tɲ}, \ipa{sj}, \ipa{d͡ʒv}, \ipa{ʒv}, \ipa{ʒj}, \ipa{kn}.
-The permitted codas are \ipa{p}, \ipa{b}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mp}, \ipa{mɸ}, \ipa{mt͡ʃ}, \ipa{mʃ}, \ipa{f}, \ipa{ft}, \ipa{v}, \ipa{ɱf}, \ipa{t}, \ipa{d}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{ns}, \ipa{nʃ}, \ipa{t͡ʃ}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʃk}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{ŋ}, \ipa{ŋk}, \ipa{ʔ}.
+The permitted codas are \ipa{p}, \ipa{b}, \ipa{ɸ}, \ipa{β}, \ipa{m}, \ipa{mp}, \ipa{mɸ}, \ipa{mt͡ʃ}, \ipa{mʃ}, \ipa{f}, \ipa{ft}, \ipa{v}, \ipa{ɱf}, \ipa{t}, \ipa{ts}, \ipa{d}, \ipa{s}, \ipa{z}, \ipa{n}, \ipa{ns}, \ipa{nʃ}, \ipa{t͡ʃ}, \ipa{d͡ʒ}, \ipa{ʃ}, \ipa{ʃk}, \ipa{ʒ}, \ipa{ɲ}, \ipa{j}, \ipa{k}, \ipa{ŋ}, \ipa{ŋk}, \ipa{ʔ}.
 Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} breaks it up.
 
 \section{Morphology}\label{sec:b-morphology}
@@ -7948,7 +8063,8 @@ The grammatical categories are listed in Table~\ref{tab:b-cats}, and their expon
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
 number & noun & \gl{SG}, \gl{PL} & affix \\
-definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
+tense & verb & \gl{NFUT}, \gl{FUT} & particle \\
+evidentiality & verb & \gl{DIR}, \gl{REP} & particle \\
 \end{tblr}
 \caption{Grammatical categories of Tibet}\label{tab:b-cats}
 \end{table}
@@ -7967,8 +8083,10 @@ definiteness & noun & \gl{INDF}, \gl{DEF} & affix \\
 \endlastfoot
 number & \gl{SG} & \ipa{∅} & suffix \\
 number & \gl{PL} & \ipa{s} & suffix \\
-definiteness & \gl{INDF} & \ipa{∅} & suffix \\
-definiteness & \gl{DEF} & \ipa{∅} & suffix \\
+tense & \gl{NFUT} & \ipa{∅} & particle before \\
+tense & \gl{FUT} & \ipa{ɲaɸ} & particle before \\
+evidentiality & \gl{DIR} & \ipa{∅} & particle before \\
+evidentiality & \gl{REP} & \ipa{ɲeβaksə} & particle before \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -7977,10 +8095,9 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈti.bət} & \ipa{ti.ˈba.ðə} \\
-\gl{PL} & \ipa{ti.ˈba.ðəs} & \ipa{ti.ba.ˈði.zə} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{SG} & \ipa{ˈti.bət} \\
+\gl{PL} & \ipa{ˈti.bəts} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `person'}\label{tab:b-par-1-1}
@@ -7989,18 +8106,43 @@ The following tables give sample paradigms in phonemic transcription.
 \begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
- & \gl{INDF} & \gl{DEF} \\
-\gl{SG} & \ipa{ˈpy} & \ipa{ˈpy} \\
-\gl{PL} & \ipa{ˈpys} & \ipa{ˈpy.zə} \\
+\begin{tblr}{colspec={l*{1}{c}}, colsep=4pt, hline{1,Z}={0.08em}}
+\gl{SG} & \ipa{ˈpy} \\
+\gl{PL} & \ipa{ˈpys} \\
 \end{tblr}
 \end{adjustbox}
 \caption{The noun `water'}\label{tab:b-par-2-1}
 \end{table}
 
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{DIR} & \gl{REP} \\
+\gl{NFUT} & \ipa{kyɸ.ˈsjik.ʃət͡ʃ} & \ipa{ɲe.βak.sə kyɸ.ˈsjik.ʃət͡ʃ} \\
+\gl{FUT} & \ipa{ɲaɸ kyɸ.ˈsjik.ʃət͡ʃ} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `see'}\label{tab:b-par-3-1}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{2}{c}}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+ & \gl{DIR} & \gl{REP} \\
+\gl{NFUT} & \ipa{ˈɲĩ} & \ipa{ɲe.βak.sə ˈɲĩ} \\
+\gl{FUT} & \ipa{ɲaɸ ˈɲĩ} & \ipa{} \\
+\end{tblr}
+\end{adjustbox}
+\caption{The verb `eat'}\label{tab:b-par-4-1}
+\end{table}
+
 \section{Syntax}\label{sec:b-syntax}
 The basic order of the clause is SVO.
-Tibet has prepositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
+Tibet has prepositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
+Genitives after the noun are also in use, and by now commoner than the older pattern.
+Adjectives before the noun are, however, the rule with a few common adjectives.
 Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
 Pronominal subjects are normally expressed.
 Polar questions are marked by a change of word order, and content-question words stand clause-initially.
@@ -9025,6 +9167,6 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 1000, with data files of fingerprint \texttt{516fa5bb6412220d}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 1000, with data files of fingerprint \texttt{bdd825b7e767215b}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}
