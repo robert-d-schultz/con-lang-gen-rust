@@ -621,7 +621,7 @@ impl Morphology {
 
     /// The exponents realizing `grams` (one value per category of the
     /// host), inner first.
-    fn exponents_for(&self, host: Host, grams: &[(Category, Gram)]) -> Vec<&Exponent> {
+    pub(crate) fn exponents_for(&self, host: Host, grams: &[(Category, Gram)]) -> Vec<&Exponent> {
         let cats: BTreeSet<Category> = self
             .host_categories(host)
             .iter()

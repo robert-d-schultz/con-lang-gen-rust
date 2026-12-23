@@ -122,6 +122,151 @@
         "rule"
       ]
     },
+    "Alternation": {
+      "description": "One kind of alternation, with words that show it.",
+      "type": "object",
+      "properties": {
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AlternationExample"
+          }
+        },
+        "kind": {
+          "$ref": "#/$defs/AlternationKind"
+        }
+      },
+      "required": [
+        "kind",
+        "examples"
+      ]
+    },
+    "AlternationExample": {
+      "description": "A word that shows an alternation.",
+      "type": "object",
+      "properties": {
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        },
+        "morphemes": {
+          "description": "Its parts, before they change one another.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Morpheme"
+          }
+        },
+        "surfaces": {
+          "description": "For an allophonic rule: how the word alone is pronounced, and how\nwith its affixes.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "word": {
+          "description": "The word they make.",
+          "$ref": "#/$defs/Word"
+        }
+      },
+      "required": [
+        "lexeme",
+        "morphemes",
+        "word"
+      ]
+    },
+    "AlternationKind": {
+      "description": "What makes a morpheme change its shape.",
+      "oneOf": [
+        {
+          "description": "Where two vowels meet, one is dropped.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "elision"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "A vowel breaks up consonants that cannot stand together.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "epenthesis"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "An allophonic rule (counted from 1) applies to a stem with an affix\nand not without, or the other way round.",
+          "type": "object",
+          "properties": {
+            "rule": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "allophonic"
+            }
+          },
+          "required": [
+            "type",
+            "rule"
+          ]
+        },
+        {
+          "description": "An affix has a shape for each set of vowels.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "harmony"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "An affix still has two shapes, though nothing in the stem says which.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "frozen_harmony"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The stem of an irregular paradigm is not the word's citation form.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "stem_change"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
     "Analysis": {
       "description": "The comparison of the attested languages.",
       "type": "object",
@@ -1760,6 +1905,13 @@
       "description": "One language.",
       "type": "object",
       "properties": {
+        "alternations": {
+          "description": "How morphemes change where they meet, with words that show it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Alternation"
+          }
+        },
         "grammar": {
           "$ref": "#/$defs/Grammar"
         },
@@ -1809,6 +1961,7 @@
         "lexicon",
         "renderings",
         "grammar",
+        "alternations",
         "sentences"
       ]
     },

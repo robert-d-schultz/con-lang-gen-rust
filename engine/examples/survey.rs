@@ -19,6 +19,8 @@ fn measure(l: &Language, tally: &mut Tally) {
     add("stress", format!("{:?}", p.prosody.stress));
     let rhythm = p.prosody.secondary.map(|r| r.from);
     add("secondary stress", format!("{rhythm:?}"));
+    let kinds = l.alternations.len();
+    add("alternations", format!("{kinds:02}"));
     let alternates = l
         .grammar
         .morphology

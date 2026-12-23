@@ -86,6 +86,63 @@ fn different_seeds_give_different_records() {
     assert_ne!(a, b);
 }
 
+/// Every alternation is shown by words that have it: their parts, joined,
+/// differ from the word as the kind says, or their two pronunciations do.
+#[test]
+fn alternations_are_shown_by_their_examples() {
+    use conlang_engine::alternation::AlternationKind as Kind;
+    let mut seen = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            for a in &lang.alternations {
+                let at = format!("seed {seed} {} {:?}", node.id, a.kind);
+                assert!(!a.examples.is_empty(), "{at}");
+                for e in &a.examples {
+                    let stem = lang.lexicon.get(e.lexeme).expect("a known word");
+                    let own = e.morphemes.iter().find(|m| m.gloss.is_empty());
+                    let own = &own.expect("a stem").form.0;
+                    let parts: usize = e.morphemes.iter().map(|m| m.form.0.len()).sum();
+                    let whole = e.word.segments().len();
+                    match a.kind {
+                        Kind::Elision => assert_eq!(whole + 1, parts, "{at}"),
+                        Kind::Epenthesis => assert_eq!(whole, parts + 1, "{at}"),
+                        Kind::Allophonic { rule } => {
+                            assert!(rule <= lang.phonology.allophony.len(), "{at}");
+                            let [alone, affixed] = e.surfaces.as_ref().expect("surfaces");
+                            let (alone, affixed) = (alone.segments(), affixed.segments());
+                            let parts = e.morphemes.iter().take_while(|m| !m.gloss.is_empty());
+                            let before: usize = parts.map(|m| m.form.0.len()).sum();
+                            let kept = affixed[before..].starts_with(&alone);
+                            assert!(!kept, "{at}: {alone:?} in {affixed:?}");
+                        }
+                        Kind::Harmony | Kind::FrozenHarmony => {
+                            assert_eq!(a.examples.len(), 2, "{at}");
+                            let affixes = |i: usize| -> Vec<_> {
+                                let all = a.examples[i].morphemes.iter();
+                                all.filter(|m| !m.gloss.is_empty()).collect()
+                            };
+                            assert_ne!(affixes(0), affixes(1), "{at}");
+                        }
+                        Kind::StemChange => assert_ne!(*own, stem.form.segments(), "{at}"),
+                    }
+                }
+                let kind = match a.kind {
+                    Kind::Allophonic { .. } => "allophonic",
+                    Kind::Elision => "elision",
+                    Kind::Epenthesis => "epenthesis",
+                    Kind::Harmony | Kind::FrozenHarmony => "two shapes",
+                    Kind::StemChange => "stem change",
+                };
+                seen.insert(kind);
+            }
+        }
+    }
+    for kind in ["allophonic", "elision", "epenthesis", "stem change"] {
+        assert!(seen.contains(kind), "no {kind} in any family");
+    }
+}
+
 /// Every node of the tree, parent before children.
 fn nodes(node: &LanguageNode) -> Vec<&LanguageNode> {
     let mut out = vec![node];

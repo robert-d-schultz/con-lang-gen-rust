@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use conlang_engine::alternation::{Alternation, AlternationExample, AlternationKind};
 use conlang_engine::grammar::{Expression, Placement};
 use conlang_engine::lexicon::Origin;
 use conlang_engine::phonology::catalogue::{CodaClass, ToneSystem};
@@ -14,7 +15,8 @@ use crate::paradigm_view::{self, ParadigmView};
 use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
-    Row, Status, Table, category_labels, complexity_label, exponent_form, glosses, host_name,
+    Row, Status, Table, category_labels, complexity_label, exponent_form, gloss_of, glosses,
+    host_name,
 };
 use crate::vowel_chart::{self, VowelCharts};
 use crate::writing_view::{self, WritingView};
@@ -109,6 +111,7 @@ pub struct LanguageView {
     pub suffixing: bool,
     pub categories: Vec<CategoryView>,
     pub exponents: Table,
+    pub alternations: Vec<AlternationView>,
     pub paradigms: Vec<ParadigmView>,
     pub syntax: BTreeMap<String, String>,
     /// Exceptions to the order of words, and settings that compete with it.
@@ -202,6 +205,74 @@ fn lexicon(
         }
     }
     (fields, allophony_examples)
+}
+
+/// One word that shows an alternation.
+#[derive(Debug, Serialize)]
+pub struct AlternationWord {
+    pub gloss: String,
+    /// Its glossed parts, as "kata + -n".
+    pub parts: String,
+    pub grams: String,
+    pub word: String,
+    /// The word alone, or its two pronunciations where those are what differ.
+    pub citation: String,
+    pub surfaces: Vec<String>,
+}
+
+/// A kind of alternation, with the words that show it.
+#[derive(Debug, Serialize)]
+pub struct AlternationView {
+    pub kind: &'static str,
+    /// The allophonic rule's name and its number.
+    pub rule: Option<(String, usize)>,
+    pub words: Vec<AlternationWord>,
+}
+
+fn alternations(record: &FamilyRecord, lang: &Language) -> Vec<AlternationView> {
+    let word = |e: &AlternationExample| {
+        let forms = e.morphemes.iter().map(|m| m.form.to_string());
+        let affixes = e.morphemes.iter().filter(|m| !m.gloss.is_empty());
+        AlternationWord {
+            gloss: gloss_of(record, lang, e.lexeme),
+            parts: forms.collect::<Vec<_>>().join(" + "),
+            grams: affixes
+                .map(|m| m.gloss.clone())
+                .collect::<Vec<_>>()
+                .join("-"),
+            word: e.word.to_string(),
+            citation: lang
+                .lexicon
+                .get(e.lexeme)
+                .map(|l| l.form.to_string())
+                .unwrap_or_default(),
+            surfaces: e
+                .surfaces
+                .iter()
+                .flatten()
+                .map(ToString::to_string)
+                .collect(),
+        }
+    };
+    let view = |a: &Alternation| AlternationView {
+        kind: match a.kind {
+            AlternationKind::Elision => "elision",
+            AlternationKind::Epenthesis => "epenthesis",
+            AlternationKind::Allophonic { .. } => "allophonic",
+            AlternationKind::Harmony => "harmony",
+            AlternationKind::FrozenHarmony => "frozen_harmony",
+            AlternationKind::StemChange => "stem_change",
+        },
+        rule: match a.kind {
+            AlternationKind::Allophonic { rule } => {
+                let named = lang.phonology.allophony.get(rule.saturating_sub(1));
+                named.map(|r| (r.name.clone(), rule))
+            }
+            _ => None,
+        },
+        words: a.examples.iter().map(word).collect(),
+    };
+    lang.alternations.iter().map(view).collect()
 }
 
 /// The view of one language; `parent` is `None` for the proto-language.
@@ -352,6 +423,7 @@ pub fn build(
         suffixing: morph.suffixing,
         categories,
         exponents,
+        alternations: alternations(record, lang),
         paradigms: lang
             .grammar
             .paradigms

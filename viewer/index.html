@@ -657,6 +657,14 @@ function grammar(L) {
       table(["categories", "values", "form", "placement", "rank"], m.exponents.map((e) =>
         [e.categories.map(label).join(" + "), grams(e.grams), ipa([e.form, e.alternant].filter((x) => x !== undefined).map((x) => x || "∅").join(" / ")), label(e.placement), String(e.rank)]))) : null);
   if ((m.second_shape || []).length) out.append(el("p", {}, `Words that take the second shape of affixes with two (${m.second_shape.length}): ${m.second_shape.map(gloss).join(", ")}.`));
+  if ((L.alternations || []).length) {
+    out.append(el("h3", {}, "Alternations"),
+      table(["kind", "word", "parts", "together"], L.alternations.flatMap((a) => a.examples.map((e) => [
+        label(a.kind.type) + (a.kind.rule ? ` (${L.phonology.allophony[a.kind.rule - 1].name})` : ""),
+        `‘${gloss(e.lexeme)}’`,
+        ipa(e.morphemes.map((x) => x.form).join(" + ")),
+        ipa(e.surfaces ? `${e.surfaces[0]} ~ ${e.surfaces[1]}` : e.word)]))));
+  }
   if (g.paradigms.length) out.append(el("h3", {}, "Paradigms"));
   for (const p of g.paradigms) {
     out.append(el("details", {}, el("summary", {}, `${p.host} ‘${gloss(p.lexeme)}’ (${p.cells.length} forms)`),

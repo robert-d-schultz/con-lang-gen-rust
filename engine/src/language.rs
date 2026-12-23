@@ -4,6 +4,7 @@
 
 use std::collections::BTreeSet;
 
+use crate::alternation;
 use crate::data::Catalogue;
 use crate::grammar::Grammar;
 use crate::lexicon::Lexicon;
@@ -102,7 +103,7 @@ impl Draft {
             })
             .collect();
         let statistics = statistics::count(&inventory, &prosody.tones, &lexicon);
-        Language {
+        let mut language = Language {
             name: String::new(),
             phonology: Phonology {
                 inventory,
@@ -118,8 +119,11 @@ impl Draft {
             lexicon,
             renderings,
             grammar,
+            alternations: Vec::new(),
             sentences: Sentences::default(),
             writing: None,
-        }
+        };
+        language.alternations = alternation::find(&language, cat);
+        language
     }
 }

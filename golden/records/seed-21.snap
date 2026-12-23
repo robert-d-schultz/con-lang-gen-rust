@@ -6,7 +6,7 @@ expression: json
   "schema_version": 9,
   "engine_version": "0.1.0",
   "seed": 21,
-  "data_fingerprint": "ebc409a09d617a6d",
+  "data_fingerprint": "72df1548efd59af6",
   "family_name": "Lyamə",
   "world": {
     "width": 1000,
@@ -5096,6 +5096,7 @@ expression: json
           }
         ]
       },
+      "alternations": [],
       "sentences": {
         "examples": [
           {
@@ -12992,6 +12993,7 @@ expression: json
               }
             ]
           },
+          "alternations": [],
           "sentences": {
             "examples": [
               {
@@ -24058,6 +24060,43 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "stem_change"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 98,
+                      "morphemes": [
+                        {
+                          "form": "d͡ʒam",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "pliː",
+                          "gloss": "OPT"
+                        }
+                      ],
+                      "word": "ˈd͡ʒam.pliː"
+                    },
+                    {
+                      "lexeme": 90,
+                      "morphemes": [
+                        {
+                          "form": "qaɸli",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "pliː",
+                          "gloss": "OPT"
+                        }
+                      ],
+                      "word": "ˈqaɸ.li.pliː"
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -36633,6 +36672,7 @@ expression: json
                   }
                 ]
               },
+              "alternations": [],
               "sentences": {
                 "examples": [
                   {
@@ -49053,6 +49093,7 @@ expression: json
                   }
                 ]
               },
+              "alternations": [],
               "sentences": {
                 "examples": [
                   {
@@ -61475,6 +61516,7 @@ expression: json
               }
             ]
           },
+          "alternations": [],
           "sentences": {
             "examples": [
               {
@@ -72199,6 +72241,52 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "allophonic",
+                    "rule": 1
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 92,
+                      "morphemes": [
+                        {
+                          "form": "luxlu",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "mi",
+                          "gloss": "FUT"
+                        }
+                      ],
+                      "word": "ˈlux.lu.mi",
+                      "surfaces": [
+                        "ˈlux.lu",
+                        "ˈlux.ly.mi"
+                      ]
+                    },
+                    {
+                      "lexeme": 646,
+                      "morphemes": [
+                        {
+                          "form": "aːxu",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "mi",
+                          "gloss": "FUT"
+                        }
+                      ],
+                      "word": "ˈaː.xu.mi",
+                      "surfaces": [
+                        "ˈaː.xu",
+                        "ˈaː.xy.mi"
+                      ]
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -85266,6 +85354,7 @@ expression: json
                   }
                 ]
               },
+              "alternations": [],
               "sentences": {
                 "examples": [
                   {
@@ -100060,6 +100149,29 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "stem_change"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 90,
+                      "morphemes": [
+                        {
+                          "form": "qʰapli",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "PFV"
+                        }
+                      ],
+                      "word": "ˈqʰa.pli.ə"
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {

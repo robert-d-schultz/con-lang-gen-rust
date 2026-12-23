@@ -4,6 +4,7 @@
 //! and writes everything it decides into one JSON family record.
 //! See `docs/DESIGN.md`.
 
+pub mod alternation;
 pub mod analysis;
 pub mod data;
 mod edit;

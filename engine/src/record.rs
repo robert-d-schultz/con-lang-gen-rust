@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::alternation::Alternation;
 use crate::analysis::Analysis;
 use crate::grammar::Grammar;
 use crate::history::History;
@@ -76,6 +77,8 @@ pub struct Language {
     /// Spelling and surface form per lexeme, keyed by lexeme id.
     pub renderings: BTreeMap<u32, Rendering>,
     pub grammar: Grammar,
+    /// How morphemes change where they meet, with words that show it.
+    pub alternations: Vec<Alternation>,
     /// Example sentences, and the family's parallel text, in the language.
     pub sentences: Sentences,
     /// Its writing; `None` for a language that is not written.

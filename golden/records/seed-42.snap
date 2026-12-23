@@ -6,7 +6,7 @@ expression: json
   "schema_version": 9,
   "engine_version": "0.1.0",
   "seed": 42,
-  "data_fingerprint": "ebc409a09d617a6d",
+  "data_fingerprint": "72df1548efd59af6",
   "family_name": "Piɛ́npùuñ",
   "world": {
     "width": 1000,
@@ -5620,6 +5620,78 @@ expression: json
           }
         ]
       },
+      "alternations": [
+        {
+          "kind": {
+            "type": "elision"
+          },
+          "examples": [
+            {
+              "lexeme": 36,
+              "morphemes": [
+                {
+                  "form": "pimu",
+                  "gloss": ""
+                },
+                {
+                  "form": "e",
+                  "gloss": "ERG"
+                }
+              ],
+              "word": "pi˩.ˈme˩"
+            },
+            {
+              "lexeme": 38,
+              "morphemes": [
+                {
+                  "form": "samuː",
+                  "gloss": ""
+                },
+                {
+                  "form": "e",
+                  "gloss": "ERG"
+                }
+              ],
+              "word": "ˈsa˩.me˩"
+            }
+          ]
+        },
+        {
+          "kind": {
+            "type": "epenthesis"
+          },
+          "examples": [
+            {
+              "lexeme": 35,
+              "morphemes": [
+                {
+                  "form": "tjeŋjaŋ",
+                  "gloss": ""
+                },
+                {
+                  "form": "t",
+                  "gloss": "DAT"
+                }
+              ],
+              "word": "tjeŋ˥.ˈjaŋ˥.ti˩"
+            },
+            {
+              "lexeme": 36,
+              "morphemes": [
+                {
+                  "form": "pimu",
+                  "gloss": ""
+                },
+                {
+                  "form": "t",
+                  "gloss": "DAT"
+                }
+              ],
+              "word": "pi˩.ˈmu˩.ti˩"
+            }
+          ]
+        }
+      ],
       "sentences": {
         "examples": [
           {
@@ -14996,6 +15068,72 @@ expression: json
               }
             ]
           },
+          "alternations": [
+            {
+              "kind": {
+                "type": "epenthesis"
+              },
+              "examples": [
+                {
+                  "lexeme": 90,
+                  "morphemes": [
+                    {
+                      "form": "lɛ",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "j",
+                      "gloss": "IND"
+                    },
+                    {
+                      "form": "ŋə",
+                      "gloss": "3SG"
+                    }
+                  ],
+                  "word": "ˈlɛ˥.ji˩.ŋə˩"
+                },
+                {
+                  "lexeme": 91,
+                  "morphemes": [
+                    {
+                      "form": "tɔːnaː",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "j",
+                      "gloss": "IND"
+                    },
+                    {
+                      "form": "ŋə",
+                      "gloss": "3SG"
+                    }
+                  ],
+                  "word": "ˈtɔː˩.naː˥.ji˩.ŋə˩"
+                }
+              ]
+            },
+            {
+              "kind": {
+                "type": "stem_change"
+              },
+              "examples": [
+                {
+                  "lexeme": 37,
+                  "morphemes": [
+                    {
+                      "form": "pjɛmpuːɲ",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "ə",
+                      "gloss": "ERG"
+                    }
+                  ],
+                  "word": "ˈpjɛm˥.puː˩.ɲə˩"
+                }
+              ]
+            }
+          ],
           "sentences": {
             "examples": [
               {
@@ -27805,6 +27943,95 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "epenthesis"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 844,
+                      "morphemes": [
+                        {
+                          "form": "siːɲ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "t",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈsiːɲ˥.ti˩"
+                    },
+                    {
+                      "lexeme": 870,
+                      "morphemes": [
+                        {
+                          "form": "taɲ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "t",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈtaɲ˥.ti˩"
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "allophonic",
+                    "rule": 1
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 849,
+                      "morphemes": [
+                        {
+                          "form": "zoːtjɛt",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "ˈzoː˥.tjɛ˥.tə˩",
+                      "surfaces": [
+                        "ˈzoː˥.tjɛt˩",
+                        "ˈzoː˥.tjɛ˩.də˩"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "allophonic",
+                    "rule": 4
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 849,
+                      "morphemes": [
+                        {
+                          "form": "zoːtjɛt",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "yw",
+                          "gloss": "PL"
+                        }
+                      ],
+                      "word": "ˈzoː˥.tjɛ˥.tyw˩",
+                      "surfaces": [
+                        "ˈzoː˥.tjɛt˩",
+                        "ˈzoː˥.tjɛ˩.d͡zyw˩"
+                      ]
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -42815,6 +43042,108 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "epenthesis"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 621,
+                      "morphemes": [
+                        {
+                          "form": "zeklewt",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "t",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ze˩.ˈklewt˩.ti˩"
+                    },
+                    {
+                      "lexeme": 623,
+                      "morphemes": [
+                        {
+                          "form": "zaːwt",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "t",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈzaːwt˩.ti˩"
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "allophonic",
+                    "rule": 1
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 624,
+                      "morphemes": [
+                        {
+                          "form": "sonnyt",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "son˥.ˈny˩.tə˩",
+                      "surfaces": [
+                        "son˥.ˈnyt˥˩",
+                        "son˥.ˈny˥˩.də˩"
+                      ]
+                    },
+                    {
+                      "lexeme": 63,
+                      "morphemes": [
+                        {
+                          "form": "sɛntaːp",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "sɛn˩.ˈtaː˩.pə˩",
+                      "surfaces": [
+                        "sɛn˩.ˈtaːp˩",
+                        "sɛn˩.ˈtaː˩.bə˩"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "stem_change"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 37,
+                      "morphemes": [
+                        {
+                          "form": "pjɛmpyːɲ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "ˈpjɛm˥.pyː˩.ɲə˩"
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -56439,6 +56768,113 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "elision"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 35,
+                      "morphemes": [
+                        {
+                          "form": "tiŋa",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "ti˥.ˈŋə˥"
+                    },
+                    {
+                      "lexeme": 948,
+                      "morphemes": [
+                        {
+                          "form": "a",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "ˈə˩"
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "epenthesis"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 38,
+                      "morphemes": [
+                        {
+                          "form": "sam",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "t",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈsam˩.ti˩"
+                    },
+                    {
+                      "lexeme": 46,
+                      "morphemes": [
+                        {
+                          "form": "paʔ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "t",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈpaʔ˥.ti˩"
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "stem_change"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 37,
+                      "morphemes": [
+                        {
+                          "form": "pempuɲ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "ˈpem˥.pu˩.ɲə˩"
+                    },
+                    {
+                      "lexeme": 148,
+                      "morphemes": [
+                        {
+                          "form": "pʲ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "uw",
+                          "gloss": "PL"
+                        }
+                      ],
+                      "word": "ˈpʲuw˩"
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -70434,6 +70870,72 @@ expression: json
               }
             ]
           },
+          "alternations": [
+            {
+              "kind": {
+                "type": "epenthesis"
+              },
+              "examples": [
+                {
+                  "lexeme": 364,
+                  "morphemes": [
+                    {
+                      "form": "t͡sĩ",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "j",
+                      "gloss": "IND"
+                    },
+                    {
+                      "form": "ŋa",
+                      "gloss": "3SG"
+                    }
+                  ],
+                  "word": "ˈt͡sĩ˥.ji˩.ŋa˩"
+                },
+                {
+                  "lexeme": 91,
+                  "morphemes": [
+                    {
+                      "form": "tɔnaː",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "j",
+                      "gloss": "IND"
+                    },
+                    {
+                      "form": "ŋa",
+                      "gloss": "3SG"
+                    }
+                  ],
+                  "word": "ˈtɔ˩.naː˥.ji˩.ŋa˩"
+                }
+              ]
+            },
+            {
+              "kind": {
+                "type": "stem_change"
+              },
+              "examples": [
+                {
+                  "lexeme": 37,
+                  "morphemes": [
+                    {
+                      "form": "pjɛnpuːɲ",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "e",
+                      "gloss": "ERG"
+                    }
+                  ],
+                  "word": "ˈpjɛn˥.puː˩.ɲe˩"
+                }
+              ]
+            }
+          ],
           "sentences": {
             "examples": [
               {
@@ -81790,6 +82292,87 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "epenthesis"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 446,
+                      "morphemes": [
+                        {
+                          "form": "ʔantʲ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "t",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈʔantʲ˩.ti˩"
+                    },
+                    {
+                      "lexeme": 447,
+                      "morphemes": [
+                        {
+                          "form": "klunt",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "t",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈklunt˥.ti˩"
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "allophonic",
+                    "rule": 1
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 448,
+                      "morphemes": [
+                        {
+                          "form": "sɛntaːp",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "e",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "ˈsɛn˩.taː˩.pe˩",
+                      "surfaces": [
+                        "ˈsɛn˩.taːp˩",
+                        "ˈsɛn˩.taː˩.be˩"
+                      ]
+                    },
+                    {
+                      "lexeme": 362,
+                      "morphemes": [
+                        {
+                          "form": "vɛtoːp",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "e",
+                          "gloss": "ERG"
+                        }
+                      ],
+                      "word": "ˈvɛ˩.toː˥.pe˩",
+                      "surfaces": [
+                        "ˈvɛ˩.doːp˥",
+                        "ˈvɛ˩.doː˥.be˥˩"
+                      ]
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -96424,6 +97007,51 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "epenthesis"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 759,
+                      "morphemes": [
+                        {
+                          "form": "taŋ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "j",
+                          "gloss": "IND"
+                        },
+                        {
+                          "form": "ŋa",
+                          "gloss": "3SG"
+                        }
+                      ],
+                      "word": "ˈtaŋ˥.ji˩.ŋa˩"
+                    },
+                    {
+                      "lexeme": 740,
+                      "morphemes": [
+                        {
+                          "form": "tjãːt͡ʃiɲ",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "j",
+                          "gloss": "IND"
+                        },
+                        {
+                          "form": "ŋa",
+                          "gloss": "3SG"
+                        }
+                      ],
+                      "word": "tjãː˥.ˈt͡ʃiɲ˩.ji˩.ŋa˩"
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {

@@ -6,7 +6,7 @@ expression: json
   "schema_version": 9,
   "engine_version": "0.1.0",
   "seed": 8,
-  "data_fingerprint": "ebc409a09d617a6d",
+  "data_fingerprint": "72df1548efd59af6",
   "family_name": "Kunim",
   "world": {
     "width": 1000,
@@ -5977,6 +5977,51 @@ expression: json
           }
         ]
       },
+      "alternations": [
+        {
+          "kind": {
+            "type": "epenthesis"
+          },
+          "examples": [
+            {
+              "lexeme": 35,
+              "morphemes": [
+                {
+                  "form": "hunxu",
+                  "gloss": ""
+                },
+                {
+                  "form": "al",
+                  "gloss": "SG"
+                },
+                {
+                  "form": "r",
+                  "gloss": "DAT"
+                }
+              ],
+              "word": "ˈhun.xu.al.ri"
+            },
+            {
+              "lexeme": 36,
+              "morphemes": [
+                {
+                  "form": "xlomlu",
+                  "gloss": ""
+                },
+                {
+                  "form": "al",
+                  "gloss": "SG"
+                },
+                {
+                  "form": "r",
+                  "gloss": "DAT"
+                }
+              ],
+              "word": "xlom.ˈlu.al.ri"
+            }
+          ]
+        }
+      ],
       "sentences": {
         "examples": [
           {
@@ -15505,6 +15550,116 @@ expression: json
               }
             ]
           },
+          "alternations": [
+            {
+              "kind": {
+                "type": "epenthesis"
+              },
+              "examples": [
+                {
+                  "lexeme": 35,
+                  "morphemes": [
+                    {
+                      "form": "huŋx",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    },
+                    {
+                      "form": "r",
+                      "gloss": "DAT"
+                    }
+                  ],
+                  "word": "ˈhuŋ.xal.ri"
+                },
+                {
+                  "lexeme": 296,
+                  "morphemes": [
+                    {
+                      "form": "lantal",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    },
+                    {
+                      "form": "r",
+                      "gloss": "DAT"
+                    }
+                  ],
+                  "word": "lan.ˈta.lal.ri"
+                }
+              ]
+            },
+            {
+              "kind": {
+                "type": "allophonic",
+                "rule": 2
+              },
+              "examples": [
+                {
+                  "lexeme": 296,
+                  "morphemes": [
+                    {
+                      "form": "lantal",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    }
+                  ],
+                  "word": "lan.ˈta.lal",
+                  "surfaces": [
+                    "lan.ˈtal",
+                    "lan.ˈtaː.lal"
+                  ]
+                },
+                {
+                  "lexeme": 42,
+                  "morphemes": [
+                    {
+                      "form": "kut",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    }
+                  ],
+                  "word": "ˈku.tal",
+                  "surfaces": [
+                    "ˈkut",
+                    "ˈkuː.tal"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": {
+                "type": "stem_change"
+              },
+              "examples": [
+                {
+                  "lexeme": 37,
+                  "morphemes": [
+                    {
+                      "form": "kunm",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    }
+                  ],
+                  "word": "ˈkun.mal"
+                }
+              ]
+            }
+          ],
           "sentences": {
             "examples": [
               {
@@ -27412,6 +27567,116 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "epenthesis"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 35,
+                      "morphemes": [
+                        {
+                          "form": "uŋx",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "əl",
+                          "gloss": "SG"
+                        },
+                        {
+                          "form": "r",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈuŋ.xəl.ri"
+                    },
+                    {
+                      "lexeme": 296,
+                      "morphemes": [
+                        {
+                          "form": "lantal",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "əl",
+                          "gloss": "SG"
+                        },
+                        {
+                          "form": "r",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "lan.ˈta.ləl.ri"
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "allophonic",
+                    "rule": 3
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 71,
+                      "morphemes": [
+                        {
+                          "form": "pusəx",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "əl",
+                          "gloss": "SG"
+                        }
+                      ],
+                      "word": "ˈpu.sə.xəl",
+                      "surfaces": [
+                        "ˈpu.zəx",
+                        "ˈpu.zə.ɣəl"
+                      ]
+                    },
+                    {
+                      "lexeme": 96,
+                      "morphemes": [
+                        {
+                          "form": "nakrəx",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "ə",
+                          "gloss": "2SG"
+                        }
+                      ],
+                      "word": "ˈna.krə.xə",
+                      "surfaces": [
+                        "ˈna.krəx",
+                        "ˈna.krə.ɣə"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "stem_change"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 37,
+                      "morphemes": [
+                        {
+                          "form": "kunm",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "əl",
+                          "gloss": "SG"
+                        }
+                      ],
+                      "word": "ˈkun.məl"
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -40876,6 +41141,86 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "epenthesis"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 35,
+                      "morphemes": [
+                        {
+                          "form": "uŋx",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "al",
+                          "gloss": "SG"
+                        },
+                        {
+                          "form": "r",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "ˈuŋ.xal.ri"
+                    },
+                    {
+                      "lexeme": 296,
+                      "morphemes": [
+                        {
+                          "form": "lantal",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "al",
+                          "gloss": "SG"
+                        },
+                        {
+                          "form": "r",
+                          "gloss": "DAT"
+                        }
+                      ],
+                      "word": "lan.ˈta.lal.ri"
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "stem_change"
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 37,
+                      "morphemes": [
+                        {
+                          "form": "kunm",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "əl",
+                          "gloss": "SG"
+                        }
+                      ],
+                      "word": "ˈkun.məl"
+                    },
+                    {
+                      "lexeme": 148,
+                      "morphemes": [
+                        {
+                          "form": "sap",
+                          "gloss": ""
+                        },
+                        {
+                          "form": "əl",
+                          "gloss": "SG"
+                        }
+                      ],
+                      "word": "ˈsa.pəl"
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -57676,6 +58021,72 @@ expression: json
               }
             ]
           },
+          "alternations": [
+            {
+              "kind": {
+                "type": "epenthesis"
+              },
+              "examples": [
+                {
+                  "lexeme": 35,
+                  "morphemes": [
+                    {
+                      "form": "unxə",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    },
+                    {
+                      "form": "r",
+                      "gloss": "DAT"
+                    }
+                  ],
+                  "word": "ˈun.xə.al.ri"
+                },
+                {
+                  "lexeme": 36,
+                  "morphemes": [
+                    {
+                      "form": "xlumlu",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    },
+                    {
+                      "form": "r",
+                      "gloss": "DAT"
+                    }
+                  ],
+                  "word": "xlum.ˈlu.al.ri"
+                }
+              ]
+            },
+            {
+              "kind": {
+                "type": "stem_change"
+              },
+              "examples": [
+                {
+                  "lexeme": 37,
+                  "morphemes": [
+                    {
+                      "form": "ʃynim",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "əl",
+                      "gloss": "SG"
+                    }
+                  ],
+                  "word": "ˈʃy.ni.məl"
+                }
+              ]
+            }
+          ],
           "sentences": {
             "examples": [
               {
@@ -73569,6 +73980,87 @@ expression: json
               }
             ]
           },
+          "alternations": [
+            {
+              "kind": {
+                "type": "allophonic",
+                "rule": 3
+              },
+              "examples": [
+                {
+                  "lexeme": 673,
+                  "morphemes": [
+                    {
+                      "form": "ys",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    }
+                  ],
+                  "word": "ˈy.sal",
+                  "surfaces": [
+                    "ˈyh",
+                    "ˈy.sal"
+                  ]
+                },
+                {
+                  "lexeme": 87,
+                  "morphemes": [
+                    {
+                      "form": "kmytləs",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "al",
+                      "gloss": "SG"
+                    }
+                  ],
+                  "word": "ˈkmyt.lə.sal",
+                  "surfaces": [
+                    "ˈkmyt.ləh",
+                    "ˈkmyt.lə.sal"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": {
+                "type": "stem_change"
+              },
+              "examples": [
+                {
+                  "lexeme": 37,
+                  "morphemes": [
+                    {
+                      "form": "kyːnim",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "əl",
+                      "gloss": "SG"
+                    }
+                  ],
+                  "word": "ˈkyː.ni.məl"
+                },
+                {
+                  "lexeme": 148,
+                  "morphemes": [
+                    {
+                      "form": "sap",
+                      "gloss": ""
+                    },
+                    {
+                      "form": "əl",
+                      "gloss": "SG"
+                    }
+                  ],
+                  "word": "ˈsa.pəl"
+                }
+              ]
+            }
+          ],
           "sentences": {
             "examples": [
               {

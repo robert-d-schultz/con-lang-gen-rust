@@ -280,6 +280,24 @@ category & host & values & expression \\
 Some affixes have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ipa{((( a[1] )))} or \ipa{((( a[2] )))}((* if not loop.last *)), ((* endif *))((* endfor *)). They are what is left of a vowel harmony. Not every stem shows by its sound any more which one it takes, so the choice has to be learnt with the word: ((( v.second_words ))) of the ((( v.words ))) words of the lexicon take the second shape, and are marked \textsuperscript{2} there.
 
 ((* endif *))
+((* if l.alternations *))
+\subsection{Alternations}\label{sec:((( key )))-alternations}
+Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.
+\begin{itemize}
+((* for a in l.alternations *))
+\item ((* if a.kind == "elision" *))
+Where two vowels meet, one is dropped:((* elif a.kind == "epenthesis" *))
+Where consonants cannot stand together, a vowel is added:((* elif a.kind == "allophonic" *))
+Allophonic rule ((( a.rule[1] ))), ((( a.rule[0] ))), applies differently to a stem alone and with an affix:((* elif a.kind == "harmony" *))
+Affixes agree with the vowels of the stem (Section~\ref{sec:((( key )))-harmony}):((* elif a.kind == "frozen_harmony" *))
+An affix has two shapes, which each word selects for itself:((* else *))
+Some words have a stem in their paradigm that is not their citation form, and that no living rule predicts:((* endif *))
+
+((* for w in a.words *))`((( w.gloss )))'((* if a.kind == "allophonic" *)) \ipa{[((( w.surfaces[0] )))]}, \gl{((( w.grams )))} \ipa{[((( w.surfaces[1] )))]}((* elif a.kind == "stem_change" *)) \ipa{/((( w.citation )))/}, \gl{((( w.grams )))} \ipa{/((( w.word )))/} (\ipa{((( w.parts )))})((* else *)), \gl{((( w.grams )))}: \ipa{((( w.parts )))} → \ipa{/((( w.word )))/}((* endif *))((* if not loop.last *)); ((* endif *))((* endfor *)).
+((* endfor *))
+\end{itemize}
+
+((* endif *))
 ((* if l.paradigms *))
 \subsection{Paradigms}
 ((* if variant(key ~ "/paradigms", 2) == 0 *))

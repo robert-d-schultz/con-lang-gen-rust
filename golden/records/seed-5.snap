@@ -6,7 +6,7 @@ expression: json
   "schema_version": 9,
   "engine_version": "0.1.0",
   "seed": 5,
-  "data_fingerprint": "ebc409a09d617a6d",
+  "data_fingerprint": "72df1548efd59af6",
   "family_name": "Yu",
   "world": {
     "width": 1000,
@@ -4928,6 +4928,7 @@ expression: json
         },
         "paradigms": []
       },
+      "alternations": [],
       "sentences": {
         "examples": [
           {
@@ -12694,6 +12695,7 @@ expression: json
               }
             ]
           },
+          "alternations": [],
           "sentences": {
             "examples": [
               {
@@ -23052,6 +23054,96 @@ expression: json
                   }
                 ]
               },
+              "alternations": [
+                {
+                  "kind": {
+                    "type": "allophonic",
+                    "rule": 1
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 99,
+                      "morphemes": [
+                        {
+                          "form": "la",
+                          "gloss": "1SG"
+                        },
+                        {
+                          "form": "ji",
+                          "gloss": ""
+                        }
+                      ],
+                      "word": "la.ˈji",
+                      "surfaces": [
+                        "ˈʝi",
+                        "la.ˈji"
+                      ]
+                    },
+                    {
+                      "lexeme": 317,
+                      "morphemes": [
+                        {
+                          "form": "la",
+                          "gloss": "1SG"
+                        },
+                        {
+                          "form": "juzd͡zix",
+                          "gloss": ""
+                        }
+                      ],
+                      "word": "la.juz.ˈd͡zix",
+                      "surfaces": [
+                        "ʝuz.ˈd͡zix",
+                        "ˌla.juz.ˈd͡zix"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": {
+                    "type": "allophonic",
+                    "rule": 2
+                  },
+                  "examples": [
+                    {
+                      "lexeme": 541,
+                      "morphemes": [
+                        {
+                          "form": "la",
+                          "gloss": "1SG"
+                        },
+                        {
+                          "form": "siɗ",
+                          "gloss": ""
+                        }
+                      ],
+                      "word": "la.ˈsiɗ",
+                      "surfaces": [
+                        "ˈhiɗ",
+                        "la.ˈsiɗ"
+                      ]
+                    },
+                    {
+                      "lexeme": 543,
+                      "morphemes": [
+                        {
+                          "form": "la",
+                          "gloss": "1SG"
+                        },
+                        {
+                          "form": "sirθə",
+                          "gloss": ""
+                        }
+                      ],
+                      "word": "la.ˈsir.θə",
+                      "surfaces": [
+                        "ˈhir.θə",
+                        "la.ˈsir.θə"
+                      ]
+                    }
+                  ]
+                }
+              ],
               "sentences": {
                 "examples": [
                   {
@@ -37175,6 +37267,7 @@ expression: json
                   }
                 ]
               },
+              "alternations": [],
               "sentences": {
                 "examples": [
                   {
@@ -49592,6 +49685,7 @@ expression: json
             },
             "paradigms": []
           },
+          "alternations": [],
           "sentences": {
             "examples": [
               {
@@ -62858,6 +62952,7 @@ expression: json
                 },
                 "paradigms": []
               },
+              "alternations": [],
               "sentences": {
                 "examples": [
                   {
@@ -74891,6 +74986,7 @@ expression: json
                 },
                 "paradigms": []
               },
+              "alternations": [],
               "sentences": {
                 "examples": [
                   {
@@ -87147,6 +87243,7 @@ expression: json
                 },
                 "paradigms": []
               },
+              "alternations": [],
               "sentences": {
                 "examples": [
                   {

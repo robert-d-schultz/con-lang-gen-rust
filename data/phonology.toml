@@ -160,8 +160,8 @@ nasal_gap_mid = 0.5
 # Vowel harmony: the vowels of a word all belong to one of two sets, or to
 # neither. WALS has no chapter on it and no count was at hand, so `p`, the
 # chance that a language whose vowels allow a system has it, is a guess, and
-# so are the weights. Together with the vowel systems above it gives harmony
-# to about one language in eight.
+# so are the weights. Together with the vowel systems above it gave harmony
+# to about one proto-language in six (25 of the first 150 seeds).
 p = 0.5
 # Each system pairs vowels that differ in one feature. The inventory must have
 # them all, and none that is in `forbids`: that vowel would have to take part
