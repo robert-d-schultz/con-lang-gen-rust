@@ -14,7 +14,7 @@ use serde::Serialize;
 
 use crate::grammar_view::{self, GrammarItem};
 use crate::phonology_view::rhythm_text;
-use crate::shared::{affix_form, category_labels, complexity_label, gloss_of};
+use crate::shared::{category_labels, complexity_label, exponent_form, gloss_of};
 use crate::vowel_chart::{self, Panel};
 
 /// How many examples a law shows.
@@ -367,12 +367,12 @@ pub fn build(
             });
             same.map(|b| (a, b))
         })
-        .filter(|(a, b)| a.form != b.form)
+        .filter(|(a, b)| a.form != b.form || a.alternant != b.alternant)
         .map(|(a, b)| AffixChange {
             category: category_labels(a),
             value: a.gloss(),
-            before: affix_form(&a.form),
-            after: affix_form(&b.form),
+            before: exponent_form(a),
+            after: exponent_form(b),
         })
         .collect();
 

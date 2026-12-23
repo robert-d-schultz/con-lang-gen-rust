@@ -14,7 +14,7 @@ use crate::paradigm_view::{self, ParadigmView};
 use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
-    Row, Status, Table, affix_form, category_labels, complexity_label, glosses, host_name,
+    Row, Status, Table, category_labels, complexity_label, exponent_form, glosses, host_name,
 };
 use crate::vowel_chart::{self, VowelCharts};
 use crate::writing_view::{self, WritingView};
@@ -33,6 +33,8 @@ pub struct LexEntry {
     /// The parent's meaning of the word, where it differs.
     pub etymon_gloss: Option<String>,
     /// Whether the word entered the language on the branch from its parent.
+    /// Whether it must be learnt that it takes the second shapes of affixes.
+    pub second_shape: bool,
     pub new_word: bool,
     /// The lender's name, if the word was borrowed on that branch.
     pub borrowed_from: Option<String>,
@@ -85,6 +87,7 @@ pub struct LanguageView {
     pub vowel_count: usize,
     pub long_vowels: bool,
     pub geminates: phonology_view::GeminatesView,
+    pub harmony: Option<phonology_view::HarmonyView>,
     pub nasal_vowels: Vec<String>,
     pub template: String,
     pub complexity: String,
@@ -182,6 +185,7 @@ fn lexicon(
             etymon_gloss: parent_word
                 .filter(|p| p.concepts != l.concepts)
                 .map(|p| glosses(record, &p.concepts)),
+            second_shape: lang.grammar.morphology.second_shape.contains(&l.id),
             new_word: l.origin == Origin::NewWord,
             borrowed_from: match &l.origin {
                 Origin::Loan { from } => Some(name_of(from)),
@@ -259,7 +263,7 @@ pub fn build(
                 label: category_labels(e),
                 cells: vec![
                     e.gloss(),
-                    affix_form(&e.form),
+                    exponent_form(e),
                     match e.placement {
                         Placement::Prefix => "prefix",
                         Placement::Suffix => "suffix",
@@ -286,6 +290,7 @@ pub fn build(
         vowel_count: ph.inventory.vowels.len(),
         long_vowels: vowels.iter().any(|v| v.long),
         geminates: phonology_view::geminates(lang),
+        harmony: phonology_view::harmony(record, lang),
         nasal_vowels,
         template: phonology_view::template(lang),
         complexity: complexity_label(pt.complexity).to_owned(),

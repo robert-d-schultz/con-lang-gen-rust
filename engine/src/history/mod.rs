@@ -25,6 +25,7 @@ pub mod catalogue;
 mod evolve;
 pub mod form;
 pub mod grammatical;
+mod harmonic;
 mod interactions;
 pub mod lexical;
 pub mod loans;

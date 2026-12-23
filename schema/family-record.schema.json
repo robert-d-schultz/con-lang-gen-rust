@@ -757,6 +757,17 @@
       "description": "One exponent: the form expressing a combination of values.",
       "type": "object",
       "properties": {
+        "alternant": {
+          "description": "Its other shape, taken by the stems of the second set.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Morph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "categories": {
           "description": "The categories it expresses (two or more for a portmanteau).",
           "type": "array",
@@ -765,7 +776,7 @@
           }
         },
         "form": {
-          "description": "Its form; empty for a zero exponent.",
+          "description": "Its form; empty for a zero exponent. Where harmony gives an affix two\nshapes, or once did, this is the one with vowels of the first set.",
           "$ref": "#/$defs/Morph"
         },
         "grams": {
@@ -1235,6 +1246,45 @@
           ]
         },
         {
+          "description": "The two sets of vowels could no longer be told apart in every word, so\nharmony stopped being a rule. Affixes in two shapes keep them, and\neach word the one it had.",
+          "type": "object",
+          "properties": {
+            "after": {
+              "description": "The law (counted from 1) after which stems no longer showed their\nset, where the words alone tell.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0
+            },
+            "kind": {
+              "type": "string",
+              "const": "harmony_lost"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Affixes in two shapes, left by a harmony that had gone, kept only one.",
+          "type": "object",
+          "properties": {
+            "kept": {
+              "$ref": "#/$defs/Side2"
+            },
+            "kind": {
+              "type": "string",
+              "const": "affixes_levelled"
+            }
+          },
+          "required": [
+            "kind",
+            "kept"
+          ]
+        },
+        {
           "description": "A word became the particle of polar questions.",
           "type": "object",
           "properties": {
@@ -1394,6 +1444,79 @@
             "kind",
             "on"
           ]
+        }
+      ]
+    },
+    "Harmony": {
+      "description": "A language's vowel harmony.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "The set whose affixes a stem of neutral vowels takes.",
+          "$ref": "#/$defs/Side2"
+        },
+        "feature": {
+          "description": "The feature it began with. Sound change may since have moved the\nvowels.",
+          "$ref": "#/$defs/HarmonyFeature"
+        },
+        "first": {
+          "description": "The vowels of the two sets, and those that go with either.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "neutral": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "pairs": {
+          "description": "Which vowel of the second set answers to which of the first.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Segment"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "second": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        }
+      },
+      "required": [
+        "feature",
+        "first",
+        "second",
+        "neutral",
+        "pairs",
+        "default"
+      ]
+    },
+    "HarmonyFeature": {
+      "description": "What the two vowels of a pair differ in.",
+      "oneOf": [
+        {
+          "description": "Front against back.",
+          "type": "string",
+          "const": "backness"
+        },
+        {
+          "description": "Unrounded against rounded.",
+          "type": "string",
+          "const": "rounding"
+        },
+        {
+          "description": "Advanced against retracted tongue root.",
+          "type": "string",
+          "const": "tongue_root"
         }
       ]
     },
@@ -2061,6 +2184,13 @@
         "kind": {
           "$ref": "#/$defs/MorphType"
         },
+        "second_shape": {
+          "description": "Where affixes still have the two shapes of a harmony that has gone,\nthe words that take the second, in lexicon order: nothing in their\nsound says so any more.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LexemeId"
+          }
+        },
         "suffixing": {
           "type": "boolean"
         }
@@ -2382,6 +2512,17 @@
           "items": {
             "$ref": "#/$defs/AllophonicRule"
           }
+        },
+        "harmony": {
+          "description": "Vowel harmony, if every word shows it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Harmony"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "inventory": {
           "$ref": "#/$defs/Inventory"
@@ -3390,6 +3531,14 @@
         "east",
         "south",
         "west"
+      ]
+    },
+    "Side2": {
+      "description": "One of the two sets of vowels.",
+      "type": "string",
+      "enum": [
+        "first",
+        "second"
       ]
     },
     "Sign": {

@@ -125,6 +125,12 @@ per_millennium = 0.15
 # irregularities longest (Bybee 1985).
 per_millennium = [0.1, 0.2, 0.35, 0.5, 0.6]
 
+[harmony]
+# Once sound change has hidden which set of vowels a stem belongs to, its
+# affixes have two shapes for no reason one can hear. The chance that they are
+# then levelled to one, as in the Uzbek of the cities. A guess.
+level_per_millennium = 0.4
+
 # -------------------------------------------------------- grammaticalization
 
 [grammaticalization]

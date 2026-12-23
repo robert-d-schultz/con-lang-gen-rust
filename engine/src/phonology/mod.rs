@@ -3,6 +3,7 @@
 
 pub mod allophony;
 pub mod catalogue;
+pub mod harmony;
 pub mod inventory;
 pub mod ipa;
 pub mod orthography;

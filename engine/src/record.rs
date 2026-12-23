@@ -12,6 +12,7 @@ use crate::history::History;
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::phonology::allophony::AllophonicRule;
+use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::phonotactics::Phonotactics;
@@ -32,6 +33,9 @@ pub struct Phonology {
     pub inventory: Inventory,
     pub phonotactics: Phonotactics,
     pub prosody: Prosody,
+    /// Vowel harmony, if every word shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub harmony: Option<Harmony>,
     /// Ordered rules from phonemic to surface forms.
     pub allophony: Vec<AllophonicRule>,
     /// Mean place and spread of each oral vowel quality, as if measured.

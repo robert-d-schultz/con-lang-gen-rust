@@ -156,6 +156,32 @@ nasal = 0.2
 nasal_gap = 0.15
 nasal_gap_mid = 0.5
 
+[harmony]
+# Vowel harmony: the vowels of a word all belong to one of two sets, or to
+# neither. WALS has no chapter on it and no count was at hand, so `p`, the
+# chance that a language whose vowels allow a system has it, is a guess, and
+# so are the weights. Together with the vowel systems above it gives harmony
+# to about one language in eight.
+p = 0.5
+# Each system pairs vowels that differ in one feature. The inventory must have
+# them all, and none that is in `forbids`: that vowel would have to take part
+# as well. Vowels in no pair are neutral. A stem of neutral vowels only takes
+# affixes of the `default` set. Sources: van der Hulst & van de Weijer 1995,
+# "Vowel harmony"; Rose & Walker 2011, "Harmony systems".
+systems = [
+    # Turkish-type: all vowels take part.
+    { feature = "backness", pairs = [["i", "ɯ"], ["y", "u"], ["e", "a"], ["ø", "o"]], default = "first", weight = 5 },
+    # Finnish-type: /i e/ are neutral.
+    { feature = "backness", pairs = [["y", "u"], ["ø", "o"]], forbids = ["œ", "ɯ"], default = "first", weight = 4 },
+    { feature = "backness", pairs = [["y", "u"], ["ø", "o"], ["œ", "ɔ"]], default = "first", weight = 4 },
+    # Yoruba-type: only the mid vowels take part.
+    { feature = "tongue_root", pairs = [["e", "ɛ"], ["o", "ɔ"]], forbids = ["ɪ", "ʊ"], default = "second", weight = 4 },
+    # Akan-type: the high vowels too.
+    { feature = "tongue_root", pairs = [["i", "ɪ"], ["e", "ɛ"], ["o", "ɔ"], ["u", "ʊ"]], default = "second", weight = 5 },
+    # Rounding alone is rare; it mostly comes with backness, as in Turkic.
+    { feature = "rounding", pairs = [["i", "y"], ["ɯ", "u"], ["e", "ø"], ["a", "o"]], default = "first", weight = 1 },
+]
+
 [vowel_space]
 # Where each vowel quality is "measured" to sit. Positions are worked out on
 # the IPA vowel trapezoid, in chart units: the top (close) edge is

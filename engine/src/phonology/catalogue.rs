@@ -5,6 +5,7 @@ use serde::Deserialize;
 
 use std::collections::BTreeMap;
 
+use super::harmony::HarmonyData;
 use super::segment::{Articulator, Height, Manner, Place, Segment};
 use crate::rng::Probability;
 
@@ -20,6 +21,7 @@ pub struct PhonologyData {
     pub glides: GlideData,
     pub geminates: GeminateData,
     pub vowels: VowelData,
+    pub harmony: HarmonyData,
     pub vowel_space: VowelSpaceData,
     pub syllables: SyllableData,
     pub prosody: ProsodyData,

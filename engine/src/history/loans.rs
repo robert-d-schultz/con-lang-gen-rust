@@ -81,7 +81,7 @@ pub fn adapt(maker: &FormMaker<'_>, units: &[StageUnit]) -> Word {
         .filter(|u| u.seg.is_vowel())
         .map(|u| u.tone.filter(|t| maker.prosody.tones.contains(t)))
         .collect();
-    maker.finish(&segs, &tones, None)
+    maker.finish(&maker.harmonized(segs), &tones, None)
 }
 
 /// Draws the words borrowed at the start of a branch, in concept-list order.

@@ -504,6 +504,17 @@ function phonology(L) {
       ["tone rules", (pr.tone_rules || []).map((r) => `${r.name}: ${r.rule}`).join("; ") || "none"],
       ["secondary stress", pr.secondary ? `every second syllable from ${pr.secondary.from === "main" ? "the main stress" : `the ${pr.secondary.from}`}${pr.secondary.spares_final ? ", never the last" : ""}` : "none"],
     ]),
+    ...(ph.harmony ? [
+      el("h3", {}, "Vowel harmony"),
+      facts([
+        ["feature", label(ph.harmony.feature)],
+        ["first set", ph.harmony.first.join(" ")],
+        ["second set", ph.harmony.second.join(" ")],
+        ["neutral", ph.harmony.neutral.join(" ") || "none"],
+        ["pairs", ph.harmony.pairs.map((p) => p.join(" : ")).join(", ")],
+        ["words of neutral vowels", `${label(ph.harmony.default)} set`],
+      ]),
+    ] : []),
     el("h3", {}, "Allophony"),
     ph.allophony.length
       ? el("div", {},
@@ -644,7 +655,8 @@ function grammar(L) {
       : el("p", { class: "muted" }, "No grammatical categories are expressed."),
     m.exponents.length ? el("details", {}, el("summary", {}, `Exponents (${m.exponents.length})`),
       table(["categories", "values", "form", "placement", "rank"], m.exponents.map((e) =>
-        [e.categories.map(label).join(" + "), grams(e.grams), ipa(e.form || "∅"), label(e.placement), String(e.rank)]))) : null);
+        [e.categories.map(label).join(" + "), grams(e.grams), ipa([e.form, e.alternant].filter((x) => x !== undefined).map((x) => x || "∅").join(" / ")), label(e.placement), String(e.rank)]))) : null);
+  if ((m.second_shape || []).length) out.append(el("p", {}, `Words that take the second shape of affixes with two (${m.second_shape.length}): ${m.second_shape.map(gloss).join(", ")}.`));
   if (g.paradigms.length) out.append(el("h3", {}, "Paradigms"));
   for (const p of g.paradigms) {
     out.append(el("details", {}, el("summary", {}, `${p.host} ‘${gloss(p.lexeme)}’ (${p.cells.length} forms)`),

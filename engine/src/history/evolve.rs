@@ -6,9 +6,9 @@ use super::form::{self, Unit, apply_law, finish, loose_word};
 use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
 use super::{
-    Affected, Alignments, ChangeKind, Exposure, History, LexicalChange, ProsodyChange, SoundChange,
-    Split, SplitOutcome, Stage, StageUnit, Successor, Trigger, grammatical, interactions, lexical,
-    loans, prosodic, select, shifts, split,
+    Affected, Alignments, Cause, ChangeKind, Exposure, GrammarChange, GrammarEvent, History,
+    LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome, Stage, StageUnit, Successor,
+    Trigger, grammatical, harmonic, interactions, lexical, loans, prosodic, select, shifts, split,
 };
 use crate::data::Catalogue;
 use crate::language::Draft;
@@ -523,7 +523,10 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         .iter()
         .zip(state.usual_forms())
         .filter(|(e, _)| e.live)
-        .flat_map(|(_, form)| form::segments(&form))
+        .flat_map(|(_, usual)| {
+            let shapes = std::iter::once(usual.first).chain(usual.second);
+            shapes.flat_map(|u| form::segments(&u)).collect::<Vec<_>>()
+        })
         .collect();
     let inventory = Inventory::from_segments(state.phonemes().into_iter().chain(affixes));
     // Change `k` (the parent's rules, then the laws) led to stage `k + 1`.
@@ -551,6 +554,24 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &phonotactics,
         &prosody,
     );
+    let harmony = state.lasting_harmony();
+    if let Some(was) = parent.phonology.harmony.as_ref()
+        && state.is_harmonic()
+        && harmony.is_none()
+    {
+        let epoch = branch.epochs(t.epoch_years);
+        let event = GrammarEvent::HarmonyLost {
+            after: harmonic::hidden_after(was, &law_stages, &state.classes()),
+        };
+        state.enact(&event);
+        grammar_changes.push(GrammarChange {
+            epoch,
+            date_bp: branch.epoch_start(epoch, t.epoch_years),
+            cause: Cause::Erosion,
+            event,
+            examples: Vec::new(),
+        });
+    }
     let grammar = state.grammar(&phonotactics, &prosody);
 
     // The parent's allophony acts on the forms the laws left, which the
@@ -573,6 +594,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         inventory,
         phonotactics,
         prosody,
+        harmony,
         allophony,
         lexicon,
         grammar,

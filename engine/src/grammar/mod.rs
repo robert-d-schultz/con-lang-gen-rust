@@ -13,6 +13,7 @@ use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::forms::{AffixShape, FormMaker};
 use crate::lexicon::{Lexeme, LexemeId};
 use crate::phonology::catalogue::{Weighted, pick};
+use crate::phonology::harmony::{Harmony, Side};
 use crate::phonology::word::{Morph, Word};
 use crate::rng::{Probability, Stream};
 use catalogue::{
@@ -77,8 +78,12 @@ pub struct Exponent {
     pub categories: Vec<Category>,
     /// The values, one per category.
     pub grams: Vec<Gram>,
-    /// Its form; empty for a zero exponent.
+    /// Its form; empty for a zero exponent. Where harmony gives an affix two
+    /// shapes, or once did, this is the one with vowels of the first set.
     pub form: Morph,
+    /// Its other shape, taken by the stems of the second set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alternant: Option<Morph>,
     pub placement: Placement,
     /// Order outwards from the stem.
     pub rank: u8,
@@ -93,6 +98,18 @@ impl Exponent {
     #[must_use]
     pub fn gloss(&self) -> String {
         joined(&self.grams)
+    }
+
+    /// The shape taken by a stem, which may be one that takes second shapes.
+    #[must_use]
+    pub fn shape(&self, second: bool) -> &Morph {
+        let other = self.alternant.as_ref().filter(|_| second);
+        other.unwrap_or(&self.form)
+    }
+
+    /// Its form, and its other shape if it has one.
+    pub fn shapes(&self) -> impl Iterator<Item = &Morph> {
+        std::iter::once(&self.form).chain(&self.alternant)
     }
 }
 
@@ -110,6 +127,11 @@ pub struct Morphology {
     pub suffixing: bool,
     pub categories: Vec<CategorySystem>,
     pub exponents: Vec<Exponent>,
+    /// Where affixes still have the two shapes of a harmony that has gone,
+    /// the words that take the second, in lexicon order: nothing in their
+    /// sound says so any more.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub second_shape: Vec<LexemeId>,
 }
 
 /// One morph in an inflected form, with its gloss.
@@ -338,6 +360,7 @@ fn exponents(
                     categories: vec![sys.category],
                     grams: vec![value.clone()],
                     form,
+                    alternant: None,
                     placement,
                     rank: sys.rank,
                     source: None,
@@ -357,6 +380,7 @@ fn exponents(
                     categories: fused.iter().map(|c| c.category).collect(),
                     grams,
                     form,
+                    alternant: None,
                     placement: affix_placement,
                     rank: fused.iter().map(|c| c.rank).max().unwrap_or(0),
                     source: None,
@@ -403,6 +427,7 @@ fn mark_questions(
                     categories: vec![Category::Interrogative],
                     grams: vec![gram.clone()],
                     form,
+                    alternant: None,
                     placement: if morph.suffixing {
                         Placement::Suffix
                     } else {
@@ -617,6 +642,16 @@ impl Morphology {
         found
     }
 
+    /// Whether a stem takes the second shapes of affixes that have two: by
+    /// its vowels where the language has harmony, else as it must be learnt.
+    #[must_use]
+    pub fn takes_second(&self, harmony: Option<&Harmony>, stem: &Lexeme) -> bool {
+        harmony.map_or_else(
+            || self.second_shape.contains(&stem.id),
+            |h| h.class(&stem.form.segments()) == Side::Second,
+        )
+    }
+
     /// Inflects a stem for the given values.
     pub fn inflect(
         &self,
@@ -627,6 +662,7 @@ impl Morphology {
         grams: &[(Category, Gram)],
     ) -> Cell {
         let exps = self.exponents_for(host, grams);
+        let second = self.takes_second(maker.harmony, stem);
         let mut prefixes: Vec<&Exponent> = exps
             .iter()
             .copied()
@@ -655,11 +691,12 @@ impl Morphology {
         let mut segs = Vec::new();
         let mut prefix_vowels = 0;
         for e in &prefixes {
-            if !e.form.0.is_empty() {
-                prefix_vowels += e.form.0.iter().filter(|s| s.is_vowel()).count();
-                segs.extend(e.form.0.iter().copied());
+            let form = e.shape(second);
+            if !form.0.is_empty() {
+                prefix_vowels += form.0.iter().filter(|s| s.is_vowel()).count();
+                segs.extend(form.0.iter().copied());
                 morphemes.push(Morpheme {
-                    form: e.form.clone(),
+                    form: form.clone(),
                     gloss: e.gloss(),
                 });
             }
@@ -671,10 +708,11 @@ impl Morphology {
             gloss: gloss.to_owned(),
         });
         for e in &suffixes {
-            if !e.form.0.is_empty() {
-                segs.extend(e.form.0.iter().copied());
+            let form = e.shape(second);
+            if !form.0.is_empty() {
+                segs.extend(form.0.iter().copied());
                 morphemes.push(Morpheme {
-                    form: e.form.clone(),
+                    form: form.clone(),
                     gloss: e.gloss(),
                 });
             }
@@ -792,6 +830,7 @@ pub fn generate(
         suffixing,
         categories,
         exponents: Vec::new(),
+        second_shape: Vec::new(),
     };
     morphology.exponents = exponents(data, &morphology, &syntax, maker, rng);
     // A negative particle is the word for 'not', not a word of its own.
@@ -807,6 +846,14 @@ pub fn generate(
         }
     }
     mark_questions(data, &mut syntax, &mut morphology, maker, questions);
+    if let Some(h) = maker.harmony {
+        for e in &mut morphology.exponents {
+            let other = Morph(h.shifted(&e.form.0, Side::Second));
+            if !e.placement.is_particle() && other != e.form {
+                e.alternant = Some(other);
+            }
+        }
+    }
     if let Some(before) = morphology.negates_before() {
         syntax.set(Lever::NegationBeforeVerb, before);
     }
@@ -894,6 +941,7 @@ mod tests {
                 suffixing: true,
                 categories: vec![tense.clone(), person.clone()],
                 exponents: Vec::new(),
+                second_shape: Vec::new(),
             },
             paradigms: vec![Paradigm {
                 lexeme: LexemeId(0),

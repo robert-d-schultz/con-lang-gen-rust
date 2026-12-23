@@ -347,6 +347,7 @@ fn syntax_and_morphology_agree_on_negation() {
 /// and both pronouns where verbs tell two kinds of 'we' apart.
 #[test]
 fn grammatical_statements_have_forms() {
+    use conlang_engine::grammar::CategorySystem;
     use conlang_engine::grammar::catalogue::{Alignment, Category, PolarQuestion};
     for (seed, record) in records().iter().enumerate() {
         let not = |n: &LanguageNode| n.language.lexicon.for_concept("not").map(|l| l.id);
@@ -369,7 +370,15 @@ fn grammatical_statements_have_forms() {
             match g.syntax.alignment {
                 Alignment::Ergative => assert!(case, "{at}"),
                 Alignment::Accusative => assert!(case || agreement, "{at}"),
-                Alignment::Neutral => assert!(!case && !agreement, "{at}"),
+                // Case may be left for other roles, if subject and object
+                // have come to share theirs.
+                Alignment::Neutral => {
+                    let systems = &g.morphology.categories;
+                    let case = systems.iter().find(|s| s.category == Category::Case);
+                    let tells =
+                        |s: &CategorySystem| s.values.iter().any(|v| v.0 == "ERG" || v.0 == "ACC");
+                    assert!(!case.is_some_and(tells) && !agreement, "{at}");
+                }
             }
             let inclusive = node.language.lexicon.for_concept("we_incl");
             // The pronouns outlive the verb's agreement.
@@ -620,6 +629,87 @@ fn tone_rules_act_and_are_logged() {
         }
     }
     assert_eq!(fates.len(), 3, "{fates:?}");
+}
+
+/// Where a language has vowel harmony, every root and every inflected word
+/// has vowels of one set, and an affix the shape for its stem's. A language
+/// that lost it says so in its log, and lists the words that still take
+/// second shapes.
+#[test]
+fn harmony_holds_or_is_logged_as_lost() {
+    use conlang_engine::history::GrammarEvent as Event;
+    use conlang_engine::phonology::harmony::Side;
+    let mut seen = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let morphology = &lang.grammar.morphology;
+            let at = format!("seed {seed} {}", node.id);
+            let alternates = morphology.exponents.iter().any(|e| e.alternant.is_some());
+            for e in &morphology.exponents {
+                assert_ne!(Some(&e.form), e.alternant.as_ref(), "{at}: {}", e.gloss());
+                assert!(e.alternant.is_none() || !e.placement.is_particle(), "{at}");
+            }
+            if let Some(h) = &lang.phonology.harmony {
+                assert!(morphology.second_shape.is_empty(), "{at}");
+                assert!(!h.first.is_empty() && !h.second.is_empty(), "{at}");
+                let sets = h.first.iter().chain(&h.second).chain(&h.neutral);
+                let sets: Vec<_> = sets.copied().collect();
+                assert_eq!(sets.len(), lang.phonology.inventory.vowels.len(), "{at}");
+                for l in &lang.lexicon.lexemes {
+                    assert!(h.obeys(&l.form.segments()), "{at}: {}", l.form);
+                }
+                for p in &lang.grammar.paradigms {
+                    let stem = lang.lexicon.get(p.lexeme).expect("known");
+                    let side = h.class(&stem.form.segments());
+                    for c in &p.cells {
+                        // Particles are words of their own.
+                        let inflected = c.words.iter().max_by_key(|w| w.len());
+                        if c.words.len() == 1 {
+                            let segs = inflected.expect("a word").segments();
+                            assert!(h.fits(&segs, side), "{at}: {:?}", c.words);
+                        }
+                    }
+                }
+                for e in &morphology.exponents {
+                    if !e.placement.is_particle() {
+                        assert!(h.fits(&e.shape(false).0, Side::First), "{at}: {}", e.form);
+                        assert!(h.fits(&e.shape(true).0, Side::Second), "{at}: {}", e.form);
+                    }
+                }
+            } else if !alternates {
+                assert!(morphology.second_shape.is_empty(), "{at}");
+            }
+            for child in &node.children {
+                let changes = &child.history.as_ref().expect("history").grammar_changes;
+                let lost = changes.iter().any(|c| {
+                    matches!(
+                        c.event,
+                        Event::HarmonyLost { .. } | Event::AffixesLevelled { .. }
+                    )
+                });
+                match (&lang.phonology.harmony, &child.language.phonology.harmony) {
+                    (Some(_), None) => assert!(lost, "{at}: not logged"),
+                    (Some(_), Some(_)) => {
+                        assert!(!lost, "{at}: logged");
+                        seen.insert("kept");
+                    }
+                    (None, later) => assert!(later.is_none(), "{at}: from nowhere"),
+                }
+                for c in changes {
+                    match c.event {
+                        Event::HarmonyLost { .. } => seen.insert("lost"),
+                        Event::AffixesLevelled { .. } => seen.insert("levelled"),
+                        _ => false,
+                    };
+                }
+                if !child.language.grammar.morphology.second_shape.is_empty() {
+                    seen.insert("frozen");
+                }
+            }
+        }
+    }
+    assert_eq!(seen.len(), 4, "{seen:?}");
 }
 
 /// Particles stay unstressed down the tree; every other word of a language

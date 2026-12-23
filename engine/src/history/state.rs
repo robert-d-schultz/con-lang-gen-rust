@@ -13,7 +13,7 @@ use super::form::{
 };
 use super::grammatical::{GrammarEvent, Innovation};
 use super::lexical::LexicalChange;
-use super::split;
+use super::{harmonic, split};
 use crate::grammar::catalogue::{Alignment, Category, Gram, Host, MorphType, PolarQuestion};
 use crate::grammar::{
     CategorySystem, Cell, Exponent, Expression, Grammar, Lever, Morpheme, Morphology, Paradigm,
@@ -21,6 +21,7 @@ use crate::grammar::{
 };
 use crate::lexicon::LexemeId;
 use crate::phonology::catalogue::StressRule;
+use crate::phonology::harmony::{Harmony, Side};
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::{Edge, Frame, Rule};
@@ -65,6 +66,8 @@ pub(super) struct ExponentTrace {
     /// Its place in the grammar. The form is out of date: `units` has it.
     pub info: Exponent,
     pub units: Vec<Unit>,
+    /// Its other shape, for the words that take second shapes.
+    pub second: Option<Vec<Unit>>,
     /// Whether it is still in use. Exponents keep their index for good.
     pub live: bool,
 }
@@ -79,7 +82,33 @@ struct Ground {
     living: Vec<Allophones>,
     stress: Option<StressRule>,
     /// Each exponent's usual form.
-    usual: Vec<Vec<Unit>>,
+    usual: Vec<Shapes>,
+}
+
+/// Forms and how often each occurs, in the order they were met.
+type Tally = Vec<(Vec<Unit>, usize)>;
+
+/// An exponent's usual form, in each of its shapes.
+#[derive(Clone)]
+pub(super) struct Shapes {
+    pub first: Vec<Unit>,
+    /// Only if it is another than the first.
+    pub second: Option<Vec<Unit>>,
+}
+
+impl Shapes {
+    /// The shape for a word, which may be one that takes second shapes.
+    fn of(&self, second: bool) -> &Vec<Unit> {
+        let other = self.second.as_ref().filter(|_| second);
+        other.unwrap_or(&self.first)
+    }
+
+    const fn only(first: Vec<Unit>) -> Self {
+        Self {
+            first,
+            second: None,
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -99,6 +128,10 @@ pub(super) struct State<'a> {
     pub morphology: Morphology,
     /// Every change so far that made allophones, in order.
     allophony: Vec<Allophones>,
+    /// Whether the parent's vowel harmony is still a rule.
+    harmonic: bool,
+    /// The words that take the second shapes of affixes that have two.
+    second: BTreeSet<LexemeId>,
 }
 
 const fn edges_of(placement: Placement) -> (Edge, Edge) {
@@ -289,6 +322,10 @@ impl<'a> State<'a> {
                 .map(|e| ExponentTrace {
                     info: e.clone(),
                     units: units_of_segments(&e.form.0, NO_MORPH),
+                    second: e
+                        .alternant
+                        .as_ref()
+                        .map(|m| units_of_segments(&m.0, NO_MORPH)),
                     live: true,
                 })
                 .collect(),
@@ -300,15 +337,23 @@ impl<'a> State<'a> {
             syntax: grammar.syntax.clone(),
             morphology: Morphology {
                 exponents: Vec::new(),
+                second_shape: Vec::new(),
                 ..grammar.morphology.clone()
             },
             allophony: Vec::new(),
+            harmonic: parent.phonology.harmony.is_some(),
+            second: grammar.morphology.second_shape.iter().copied().collect(),
         };
         for c in changes {
             if let Some(source) = c.successor.source() {
                 state.lexemes.push(units_of(source, NO_MORPH));
                 state.ids.push(c.new);
             }
+        }
+        if let Some(h) = &parent.phonology.harmony {
+            let second = |l: &Vec<Unit>| h.class(&segments(l)) == Side::Second;
+            let words = state.ids.iter().zip(&state.lexemes);
+            state.second = words.filter(|(_, l)| second(l)).map(|(i, _)| *i).collect();
         }
         state
     }
@@ -379,6 +424,9 @@ impl<'a> State<'a> {
                 ..word
             };
             e.units = apply_law(rules, &e.units, frame, particle);
+            if let Some(second) = &mut e.second {
+                *second = apply_law(rules, second, frame, particle);
+            }
         }
     }
 
@@ -394,9 +442,88 @@ impl<'a> State<'a> {
         }
         for e in &mut self.exponents {
             e.units = split::restore(&e.units, back);
+            if let Some(second) = &mut e.second {
+                *second = split::restore(second, back);
+            }
         }
         if let Some(q) = &mut self.question {
             *q = split::restore(q, back);
+        }
+    }
+
+    /// Whether a word takes second shapes.
+    fn is_second(&self, id: LexemeId) -> bool {
+        self.second.contains(&id)
+    }
+
+    /// Whether any affix in use has two shapes.
+    pub fn alternates(&self) -> bool {
+        self.exponents.iter().any(|e| e.live && e.second.is_some())
+    }
+
+    /// How many words take first shapes, and how many second.
+    pub fn class_sizes(&self) -> [u32; 2] {
+        let second = self.ids.iter().filter(|i| self.is_second(**i)).count();
+        [self.ids.len() - second, second].map(|n| u32::try_from(n).unwrap_or(u32::MAX))
+    }
+
+    /// Which words of the lexicon take second shapes.
+    pub fn classes(&self) -> Vec<bool> {
+        self.ids.iter().map(|i| self.is_second(*i)).collect()
+    }
+
+    /// The vowel harmony as the words show it now, if they do.
+    pub fn harmony(&self) -> Option<Harmony> {
+        let parent = self.parent.harmony.as_ref().filter(|_| self.harmonic)?;
+        let words = self.lexemes.iter().zip(self.classes());
+        harmonic::follow(parent, self.words()).filter(|h| harmonic::shows(h, words))
+    }
+
+    /// The daughter's vowel harmony: that of its words, if its inflected
+    /// words and its affixes obey it too.
+    pub fn lasting_harmony(&self) -> Option<Harmony> {
+        let h = self.harmony()?;
+        let mut paradigms = self.paradigms.iter();
+        let words = paradigms.all(|p| {
+            let second = self.is_second(p.lexeme);
+            let side = if second { Side::Second } else { Side::First };
+            let mut cells = p.cells.iter();
+            cells.all(|c| h.fits(&segments(&c.words[c.main]), side))
+        });
+        let mut affixes = self.exponents.iter().zip(self.usual_forms());
+        let affixes = affixes.all(|(e, usual)| {
+            let shapes = [(Side::First, false), (Side::Second, true)];
+            !e.live
+                || e.info.placement.is_particle()
+                || shapes
+                    .iter()
+                    .all(|(side, second)| h.fits(&segments(usual.of(*second)), *side))
+        });
+        (words && affixes).then_some(h)
+    }
+
+    /// Whether the parent's harmony has not been said to be gone.
+    pub const fn is_harmonic(&self) -> bool {
+        self.harmonic
+    }
+
+    /// Gives a new affix a shape for each set of vowels, while there is
+    /// harmony.
+    fn alternating(&self, units: &[Unit]) -> Shapes {
+        let Some(h) = self.harmony() else {
+            return Shapes::only(units.to_vec());
+        };
+        let of = |side: Side| -> Vec<Unit> {
+            let shifted = |u: &Unit| Unit {
+                seg: h.to_side(u.seg, side),
+                ..*u
+            };
+            units.iter().map(shifted).collect()
+        };
+        let (first, second) = (of(Side::First), of(Side::Second));
+        Shapes {
+            second: (segments(&first) != segments(&second)).then_some(second),
+            first,
         }
     }
 
@@ -472,17 +599,23 @@ impl<'a> State<'a> {
     /// Each exponent's usual form: for an affix, its most frequent
     /// realization in the paradigms (ties go to the first seen), with the
     /// tones it was first seen with, or, for one no paradigm shows, its own
-    /// evolution with the stem side left open.
-    pub fn usual_forms(&self) -> Vec<Vec<Unit>> {
-        let mut seen: BTreeMap<usize, Vec<(Vec<Unit>, usize)>> = BTreeMap::new();
-        for cell in self.paradigms.iter().flat_map(|p| &p.cells) {
+    /// evolution with the stem side left open. The two shapes of an affix are
+    /// counted each among the words that take it.
+    pub fn usual_forms(&self) -> Vec<Shapes> {
+        let mut seen: BTreeMap<(usize, bool), Tally> = BTreeMap::new();
+        let cells = self
+            .paradigms
+            .iter()
+            .flat_map(|p| p.cells.iter().map(|c| (self.is_second(p.lexeme), c)));
+        for (second, cell) in cells {
             for (k, e) in cell.exponents.iter().enumerate() {
                 let Some(e) = *e else { continue };
                 if !cell.traced || self.exponents[e].info.placement.is_particle() {
                     continue;
                 }
                 let m = unstressed(&cell.morpheme(k));
-                let tally = seen.entry(e).or_default();
+                let second = second && self.exponents[e].second.is_some();
+                let tally = seen.entry((e, second)).or_default();
                 match tally.iter_mut().find(|(x, _)| segments(x) == segments(&m)) {
                     Some((_, n)) => *n += 1,
                     None => tally.push((m, 1)),
@@ -493,12 +626,20 @@ impl<'a> State<'a> {
             .iter()
             .enumerate()
             .map(|(i, e)| {
-                let best = seen.get(&i).and_then(|t| {
-                    t.iter()
-                        .enumerate()
-                        .max_by_key(|(order, (_, n))| (*n, Reverse(*order)))
-                });
-                best.map_or_else(|| e.units.clone(), |(_, (m, _))| m.clone())
+                let usual = |second: bool, own: &Vec<Unit>| {
+                    let best = seen.get(&(i, second)).and_then(|t| {
+                        t.iter()
+                            .enumerate()
+                            .max_by_key(|(order, (_, n))| (*n, Reverse(*order)))
+                    });
+                    best.map_or_else(|| own.clone(), |(_, (m, _))| m.clone())
+                };
+                let first = usual(false, &e.units);
+                let second = e.second.as_ref().map(|s| usual(true, s));
+                Shapes {
+                    second: second.filter(|s| segments(s) != segments(&first)),
+                    first,
+                }
             })
             .collect()
     }
@@ -549,14 +690,20 @@ impl<'a> State<'a> {
         self.said(g, &stressed)
     }
 
-    /// Builds a cell from the citation form and the usual exponents.
-    fn realize(&self, g: &Ground, stem: &[Unit], grams: &[(Category, Gram)]) -> CellTrace {
+    /// Builds a cell from the citation form and the usual exponents, in their
+    /// second shapes if the word takes those.
+    fn realize(
+        &self,
+        g: &Ground,
+        (stem, second): (&[Unit], bool),
+        grams: &[(Category, Gram)],
+    ) -> CellTrace {
         let mut found: Vec<usize> = (0..self.exponents.len())
             .filter(|&i| {
                 let e = &self.exponents[i];
                 let mut values = e.info.categories.iter().zip(&e.info.grams);
                 e.live
-                    && !(g.usual[i].is_empty() && e.info.form.0.is_empty())
+                    && !(g.usual[i].first.is_empty() && e.info.form.0.is_empty())
                     && values.all(|(c, v)| grams.iter().any(|(gc, gv)| gc == c && gv == v))
             })
             .collect();
@@ -579,14 +726,15 @@ impl<'a> State<'a> {
         let word: Vec<Unit> = exponents
             .iter()
             .enumerate()
-            .flat_map(|(k, e)| in_morph(e.map_or(stem, |e| &g.usual[e]), k))
+            .flat_map(|(k, e)| in_morph(e.map_or(stem, |e| g.usual[e].of(second)), k))
             .collect();
         let mut particles = |list: Vec<usize>| -> Vec<Vec<Unit>> {
             list.into_iter()
                 .map(|e| {
                     let k = exponents.len();
                     exponents.push(Some(e));
-                    let units: Vec<Unit> = in_morph(&unstressed(&g.usual[e]), k).collect();
+                    let units: Vec<Unit> =
+                        in_morph(&unstressed(g.usual[e].of(second)), k).collect();
                     self.said(g, &units)
                 })
                 .collect()
@@ -690,9 +838,10 @@ impl<'a> State<'a> {
             .iter()
             .map(|p| {
                 self.lexeme(p.lexeme).is_some_and(|stem| {
-                    p.cells
-                        .iter()
-                        .any(|c| sounds(c) != sounds(&self.realize(&g, stem, &c.grams)))
+                    p.cells.iter().any(|c| {
+                        sounds(c)
+                            != sounds(&self.realize(&g, (stem, self.is_second(p.lexeme)), &c.grams))
+                    })
                 })
             })
             .collect()
@@ -831,12 +980,17 @@ impl<'a> State<'a> {
                     match stem {
                         Some(stem) => cells
                             .into_iter()
-                            .map(|c| state.realize(&g, stem, &c.grams))
+                            .map(|c| {
+                                let second = state.is_second(p.lexeme);
+                                state.realize(&g, (stem, second), &c.grams)
+                            })
                             .collect(),
                         None => cells,
                     }
                 });
             }
+            GrammarEvent::HarmonyLost { .. } => self.harmonic = false,
+            GrammarEvent::AffixesLevelled { kept } => self.level_affixes(*kept),
             GrammarEvent::QuestionParticle { source, last } => {
                 let g = self.ground();
                 self.question = self
@@ -858,6 +1012,32 @@ impl<'a> State<'a> {
             let cells = make(self, &self.paradigms[i], cells);
             self.paradigms[i].cells = cells;
         }
+    }
+
+    /// Leaves each affix that has two shapes only one, and remakes the
+    /// paradigms of the words that took the other.
+    fn level_affixes(&mut self, kept: Side) {
+        let mut g = self.ground();
+        for (e, usual) in self.exponents.iter_mut().zip(&mut g.usual) {
+            let shape = usual.of(kept == Side::Second).clone();
+            if e.second.take().is_some() {
+                e.units.clone_from(&shape);
+            }
+            *usual = Shapes::only(shape);
+        }
+        self.harmonic = false;
+        self.rebuild(|state, p, cells| {
+            let changes = state.is_second(p.lexeme) != (kept == Side::Second);
+            match state.lexeme(p.lexeme).filter(|_| changes) {
+                Some(stem) => cells
+                    .into_iter()
+                    .map(|c| state.realize(&g, (stem, false), &c.grams))
+                    .collect(),
+                None => cells,
+            }
+        });
+        self.second.clear();
+        self.refresh();
     }
 
     fn merge_values(&mut self, category: Category, kept: &Gram, lost: &Gram, into: &Gram) {
@@ -933,7 +1113,13 @@ impl<'a> State<'a> {
                     for &e in own.iter().filter(|e| c.exponents.contains(&Some(**e))) {
                         bare = bare.and_then(|b| state.strip(&g, &b, e));
                     }
-                    bare.or_else(|| Some(state.realize(&g, state.lexeme(p.lexeme)?, &c.grams)))
+                    bare.or_else(|| {
+                        Some(state.realize(
+                            &g,
+                            (state.lexeme(p.lexeme)?, state.is_second(p.lexeme)),
+                            &c.grams,
+                        ))
+                    })
                 })
                 .collect()
         });
@@ -990,17 +1176,25 @@ impl<'a> State<'a> {
             if !units.is_empty() {
                 added.push((i.gram.clone(), self.exponents.len()));
             }
-            g.usual.push(units.clone());
+            let shapes = if placement.is_particle() {
+                Shapes::only(units)
+            } else {
+                self.alternating(&units)
+            };
+            let units = shapes.first.clone();
+            g.usual.push(shapes.clone());
             self.exponents.push(ExponentTrace {
                 info: Exponent {
                     categories: vec![category],
                     grams: vec![i.gram.clone()],
                     form: Morph(segments(&units)),
+                    alternant: None,
                     placement,
                     rank,
                     source: i.source.clone(),
                 },
                 units,
+                second: shapes.second,
                 live: true,
             });
             for s in &mut self.morphology.categories {
@@ -1017,6 +1211,7 @@ impl<'a> State<'a> {
             let Some(stem) = state.lexeme(p.lexeme).filter(|_| p.host == host) else {
                 return cells;
             };
+            let second = state.is_second(p.lexeme);
             specs
                 .iter()
                 .map(|spec| {
@@ -1039,11 +1234,11 @@ impl<'a> State<'a> {
                         }
                         c.grams.clone_from(spec);
                         if let Some((_, e)) = new {
-                            state.attach(&g, &mut c, *e, &g.usual[*e]);
+                            state.attach(&g, &mut c, *e, g.usual[*e].of(second));
                         }
                         Some(c)
                     })
-                    .unwrap_or_else(|| state.realize(&g, stem, spec))
+                    .unwrap_or_else(|| state.realize(&g, (stem, second), spec))
                 })
                 .collect()
         });
@@ -1053,7 +1248,7 @@ impl<'a> State<'a> {
     /// Joins a category's particles to their hosts as affixes, worn down to
     /// a syllable.
     fn bind(&mut self, category: Category) {
-        let g = self.ground();
+        let mut g = self.ground();
         let Some(host) = self.system(category).map(|s| s.host) else {
             return;
         };
@@ -1064,6 +1259,11 @@ impl<'a> State<'a> {
             .collect();
         let old = self.clone();
         for &e in &particles {
+            let worn = reduced(
+                &unstressed(&self.exponents[e].units),
+                &self.parent.phonotactics,
+            );
+            let shapes = self.alternating(&worn);
             let x = &mut self.exponents[e];
             x.info.placement = if x.info.placement == Placement::ParticleBefore {
                 Placement::Prefix
@@ -1071,7 +1271,9 @@ impl<'a> State<'a> {
                 Placement::Suffix
             };
             x.info.rank = rank;
-            x.units = reduced(&unstressed(&x.units), &self.parent.phonotactics);
+            x.units.clone_from(&shapes.first);
+            x.second.clone_from(&shapes.second);
+            g.usual[e] = shapes;
         }
         self.rebuild(|state, p, cells| {
             cells
@@ -1081,13 +1283,14 @@ impl<'a> State<'a> {
                     else {
                         return c;
                     };
+                    let second = state.is_second(p.lexeme);
                     match old.strip(&g, &c, e) {
                         Some(mut bare) => {
-                            state.attach(&g, &mut bare, e, &state.exponents[e].units);
+                            state.attach(&g, &mut bare, e, g.usual[e].of(second));
                             bare
                         }
                         None => match state.lexeme(p.lexeme) {
-                            Some(stem) => state.realize(&g, stem, &c.grams),
+                            Some(stem) => state.realize(&g, (stem, second), &c.grams),
                             None => c,
                         },
                     }
@@ -1171,11 +1374,7 @@ impl<'a> State<'a> {
 
     /// The finished grammar, in the daughter's phonology.
     pub fn grammar(&self, pt: &Phonotactics, prosody: &Prosody) -> Grammar {
-        let usual: Vec<Morph> = self
-            .usual_forms()
-            .iter()
-            .map(|u| Morph(segments(u)))
-            .collect();
+        let usual = self.usual_forms();
         let mut syntax = self.syntax.clone();
         syntax.question_particle = self.question.as_ref().and_then(|q| finish(q, pt, prosody));
         let mut morphology = self.morphology.clone();
@@ -1184,11 +1383,18 @@ impl<'a> State<'a> {
             .iter()
             .zip(&usual)
             .filter(|(e, _)| e.live)
-            .map(|(e, form)| Exponent {
-                form: form.clone(),
+            .map(|(e, usual)| Exponent {
+                form: Morph(segments(&usual.first)),
+                alternant: usual.second.as_ref().map(|s| Morph(segments(s))),
                 ..e.info.clone()
             })
             .collect();
+        // While there is harmony, a word's vowels say which shapes it takes.
+        let alternating = morphology.exponents.iter().any(|e| e.alternant.is_some());
+        if alternating && !self.harmonic {
+            let ids = self.ids.iter().copied();
+            morphology.second_shape = ids.filter(|i| self.is_second(*i)).collect();
+        }
         let paradigms = self
             .paradigms
             .iter()
@@ -1217,7 +1423,10 @@ impl<'a> State<'a> {
                                 Morph(realized)
                             } else {
                                 match e {
-                                    Some(e) => usual[*e].clone(),
+                                    Some(e) => {
+                                        let second = self.is_second(p.lexeme);
+                                        Morph(segments(usual[*e].of(second)))
+                                    }
                                     None => Morph(
                                         self.lexeme(p.lexeme)
                                             .map(|u| segments(u))

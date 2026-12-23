@@ -95,6 +95,12 @@ pub fn affix_form(m: &Morph) -> String {
     }
 }
 
+/// An exponent's form, or both of its shapes, as "le / la".
+#[must_use]
+pub fn exponent_form(e: &Exponent) -> String {
+    e.shapes().map(affix_form).collect::<Vec<_>>().join(" / ")
+}
+
 /// The categories an exponent expresses, as "number + case".
 #[must_use]
 pub fn category_labels(e: &Exponent) -> String {

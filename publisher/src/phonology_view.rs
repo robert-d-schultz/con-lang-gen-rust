@@ -1,15 +1,18 @@
 //! The charts of a language's sounds, its syllable template and its stress.
 
+use conlang_engine::grammar::{Exponent, Placement};
+use conlang_engine::lexicon::Lexeme;
 use conlang_engine::phonology::catalogue::{RhythmOrigin, StressRule};
+use conlang_engine::phonology::harmony::{Harmony, HarmonyFeature, Side};
 use conlang_engine::phonology::prosody::Rhythm;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment, is_geminate};
 use conlang_engine::phonology::statistics::{Contrast, PhonemeCount};
 use conlang_engine::phonology::tone::{NamedToneRule, ToneRule, tones_of};
-use conlang_engine::phonology::word::Word;
+use conlang_engine::phonology::word::{Morph, Word};
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
-use crate::shared::{Row, Table, gloss_of};
+use crate::shared::{Row, Table, affix_form, gloss_of, glosses};
 
 /// How many minimal pairs are shown for one kind of contrast.
 const PAIRS_PER_CONTRAST: usize = 2;
@@ -156,6 +159,97 @@ pub fn geminates(lang: &Language) -> GeminatesView {
             .iter()
             .all(|l| between(&l.form.segments())),
     }
+}
+
+/// A language's vowel harmony, or what a lost one left in its affixes.
+#[derive(Debug, Serialize)]
+pub struct HarmonyView {
+    /// Whether it is still a rule.
+    pub alive: bool,
+    pub feature: &'static str,
+    pub first: Vec<String>,
+    pub second: Vec<String>,
+    pub neutral: Vec<String>,
+    /// The set whose affixes stems of neutral vowels take, if any stem has
+    /// only those.
+    pub default: Option<&'static str>,
+    /// Some roots of each set, with their glosses.
+    pub examples: [Vec<[String; 2]>; 2],
+    /// Affixes with two shapes: gloss, and the form for each set.
+    pub affixes: Vec<[String; 3]>,
+    /// How many words take the second shapes, of how many.
+    pub second_words: usize,
+    pub words: usize,
+}
+
+/// How many roots of each set, and how many affixes, are shown.
+const HARMONY_EXAMPLES: usize = 3;
+
+pub fn harmony(record: &FamilyRecord, lang: &Language) -> Option<HarmonyView> {
+    let harmony = lang.phonology.harmony.as_ref();
+    let morphology = &lang.grammar.morphology;
+    let edge = |e: &Exponent, m: &Morph| match e.placement {
+        Placement::Prefix => format!("{}-", affix_form(m)),
+        _ => format!("-{}", affix_form(m)),
+    };
+    let affixes: Vec<[String; 3]> = morphology
+        .exponents
+        .iter()
+        .filter_map(|e| {
+            let other = e.alternant.as_ref()?;
+            Some([e.gloss(), edge(e, &e.form), edge(e, other)])
+        })
+        .take(HARMONY_EXAMPLES)
+        .collect();
+    if harmony.is_none() && affixes.is_empty() {
+        return None;
+    }
+    let words = &lang.lexicon.lexemes;
+    let second = |l: &&Lexeme| morphology.takes_second(harmony, l);
+    // The words with the most vowels show it best.
+    let examples = |want: bool| {
+        let telling = |l: &&Lexeme| {
+            harmony.is_none_or(|h| {
+                let segs = l.form.segments();
+                segs.iter().filter(|s| h.side(**s).is_some()).count() > 1
+            })
+        };
+        let of_side = words.iter().filter(|l| second(l) == want);
+        of_side
+            .filter(telling)
+            .take(HARMONY_EXAMPLES)
+            .map(|l| [l.form.to_string(), glosses(record, &l.concepts)])
+            .collect()
+    };
+    let names = |set: fn(&Harmony) -> &Vec<Segment>| -> Vec<String> {
+        let vowels = harmony.map(|h| set(h).iter().map(ToString::to_string).collect());
+        vowels.unwrap_or_default()
+    };
+    let neutral_word = |h: &&Harmony| {
+        words
+            .iter()
+            .any(|l| l.form.segments().iter().all(|s| h.side(*s).is_none()))
+    };
+    Some(HarmonyView {
+        alive: harmony.is_some(),
+        feature: match harmony.map(|h| h.feature) {
+            Some(HarmonyFeature::Backness) => "backness",
+            Some(HarmonyFeature::Rounding) => "rounding",
+            Some(HarmonyFeature::TongueRoot) => "tongue_root",
+            None => "",
+        },
+        first: names(|h| &h.first),
+        second: names(|h| &h.second),
+        neutral: names(|h| &h.neutral),
+        default: harmony.filter(neutral_word).map(|h| match h.default {
+            Side::First => "first",
+            Side::Second => "second",
+        }),
+        examples: [examples(false), examples(true)],
+        affixes,
+        second_words: words.iter().filter(|l| second(l)).count(),
+        words: words.len(),
+    })
 }
 
 fn place_order(p: Place) -> usize {

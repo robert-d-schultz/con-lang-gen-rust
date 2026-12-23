@@ -8,6 +8,7 @@ use crate::data::Catalogue;
 use crate::grammar::Grammar;
 use crate::lexicon::Lexicon;
 use crate::phonology::allophony::{self, AllophonicRule};
+use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
@@ -29,7 +30,7 @@ pub fn occurring_segments(lexicon: &Lexicon, grammar: &Grammar) -> BTreeSet<Segm
         .flat_map(|l| l.form.segments())
         .collect();
     for e in &grammar.morphology.exponents {
-        set.extend(e.form.0.iter().copied());
+        set.extend(e.shapes().flat_map(|m| m.0.iter().copied()));
     }
     for p in &grammar.paradigms {
         for c in &p.cells {
@@ -49,6 +50,7 @@ pub(crate) struct Draft {
     pub inventory: Inventory,
     pub phonotactics: Phonotactics,
     pub prosody: Prosody,
+    pub harmony: Option<Harmony>,
     pub allophony: Vec<AllophonicRule>,
     pub lexicon: Lexicon,
     pub grammar: Grammar,
@@ -63,6 +65,7 @@ impl Draft {
             inventory,
             phonotactics,
             prosody,
+            harmony,
             allophony,
             lexicon,
             grammar,
@@ -105,6 +108,7 @@ impl Draft {
                 inventory,
                 phonotactics,
                 prosody,
+                harmony,
                 allophony,
                 vowel_space,
                 vowel_allophones,

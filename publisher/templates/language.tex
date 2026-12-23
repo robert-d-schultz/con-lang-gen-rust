@@ -76,6 +76,21 @@ Beside the oral vowels there is a set of phonemic nasal vowels, ((( ipalist(l.na
 ((* endif *))
 ((* endif *))
 
+((* if l.harmony and l.harmony.alive *))
+((* set v = l.harmony *))
+\subsection{Vowel harmony}\label{sec:((( key )))-harmony}
+The vowels of a word all belong to one of two sets, ((* if v.feature == "backness" *))in origin front and back((* elif v.feature == "rounding" *))in origin unrounded and rounded((* else *))in origin with the tongue root advanced and retracted((* endif *)): ((( phonemes(v.first) ))) in the first, and ((( phonemes(v.second) ))) in the second.
+((* if v.neutral *))
+The vowel((( "s" if v.neutral|length > 1 ))) ((( phonemes(v.neutral) ))) ((( "are" if v.neutral|length > 1 else "is" ))) neutral, and go((( "" if v.neutral|length > 1 else "es" ))) with either.((* if v.default *)) Words with no other vowels count as of the ((( v.default ))) set.((* endif *))
+((* endif *))
+((* for words in v.examples *))((* if words *))
+ Words of the ((( "first" if loop.first else "second" ))) set are ((* for w in words *))\ipa{/((( w[0] )))/} `((( w[1] )))'((* if not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))((* endfor *))
+((* if v.affixes *))
+Affixes agree with the stem and so have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ipa{((( a[1] )))} or \ipa{((( a[2] )))}((* if not loop.last *)), ((* endif *))((* endfor *)); tables give the shape for the first set before that for the second.
+((* endif *))
+
+((* endif *))
 \subsection{Prosody}
 ((* if l.tones *))
 ((( lname ))) is a tone language with ((( l.tone ))). Each syllable carries one tone, marked in transcriptions with Chao tone letters after the syllable:
@@ -260,6 +275,11 @@ category & host & values & expression \\
 ((* endfor *))
 \end{longtable}
 
+((* if l.harmony and not l.harmony.alive *))
+((* set v = l.harmony *))
+Some affixes have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ipa{((( a[1] )))} or \ipa{((( a[2] )))}((* if not loop.last *)), ((* endif *))((* endfor *)). They are what is left of a vowel harmony. Not every stem shows by its sound any more which one it takes, so the choice has to be learnt with the word: ((( v.second_words ))) of the ((( v.words ))) words of the lexicon take the second shape, and are marked \textsuperscript{2} there.
+
+((* endif *))
 ((* if l.paradigms *))
 \subsection{Paradigms}
 ((* if variant(key ~ "/paradigms", 2) == 0 *))
@@ -318,7 +338,7 @@ Where one root covers several concepts, all are given.((* if l.allophony *)) Pho
 \bottomrule
 \endlastfoot
 ((* for e in f.entries *))
-`((( e.gloss )))' & ((* if l.font *))((* if e.native *))\adjustbox{max width=\linewidth}{((( native(l.font, e.native) )))}((* endif *)) & ((* endif *))\textit{((( e.spelling )))} & \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *))\newline\ipa{[((( e.surface|syllables )))]}((* endif *)) & ((* if e.new_word *))\emph{new}((* elif e.borrowed_from *))from ((( e.borrowed_from )))((* else *))\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *)) \\
+`((( e.gloss )))'((* if e.second_shape *))\textsuperscript{2}((* endif *)) & ((* if l.font *))((* if e.native *))\adjustbox{max width=\linewidth}{((( native(l.font, e.native) )))}((* endif *)) & ((* endif *))\textit{((( e.spelling )))} & \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *))\newline\ipa{[((( e.surface|syllables )))]}((* endif *)) & ((* if e.new_word *))\emph{new}((* elif e.borrowed_from *))from ((( e.borrowed_from )))((* else *))\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *)) \\
 ((* endfor *))
 \end{longtable}
 \par}

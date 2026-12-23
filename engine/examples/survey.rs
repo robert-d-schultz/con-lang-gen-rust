@@ -19,6 +19,18 @@ fn measure(l: &Language, tally: &mut Tally) {
     add("stress", format!("{:?}", p.prosody.stress));
     let rhythm = p.prosody.secondary.map(|r| r.from);
     add("secondary stress", format!("{rhythm:?}"));
+    let alternates = l
+        .grammar
+        .morphology
+        .exponents
+        .iter()
+        .any(|e| e.alternant.is_some());
+    let harmony = match (&p.harmony, alternates) {
+        (Some(h), _) => format!("{:?}", h.feature),
+        (None, true) => "frozen".to_owned(),
+        (None, false) => "none".to_owned(),
+    };
+    add("harmony", harmony);
     add("tone", format!("{:?}", p.prosody.tone_system));
     if !p.prosody.tones.is_empty() {
         add("tone rules", format!("{}", p.prosody.tone_rules.len()));
@@ -59,6 +71,15 @@ fn features(l: &Language) -> Vec<&'static str> {
     let mut out = Vec::new();
     if p.inventory.consonants.iter().any(|s| is_geminate(*s)) {
         out.push("geminates");
+    }
+    if p.harmony.is_some() {
+        out.push("harmony");
+    }
+    if p.prosody.secondary.is_some() {
+        out.push("secondary stress");
+    }
+    if !p.prosody.tone_rules.is_empty() {
+        out.push("tone rules");
     }
     out
 }

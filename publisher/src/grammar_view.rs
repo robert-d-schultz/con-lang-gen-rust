@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use conlang_engine::grammar::catalogue::Host;
 use conlang_engine::grammar::{self, Lever, Niche, Placement, Rival, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
+use conlang_engine::phonology::harmony::Side;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
@@ -48,6 +49,10 @@ pub struct GrammarItem {
     pub relic: Option<&'static str>,
     /// Whether a setting still competing is the commoner one.
     pub majority: bool,
+    /// The sound law after which harmony no longer showed, if one did it.
+    pub law: Option<usize>,
+    /// Which shape levelled affixes kept.
+    pub kept: &'static str,
     pub category: String,
     pub grams: Vec<String>,
     /// The name of a merged value, where it is a new one.
@@ -367,6 +372,17 @@ pub fn build(record: &FamilyRecord, parent: &Language, history: &History) -> Vec
             GrammarEvent::Levelled { lexeme } => out.push(GrammarItem {
                 gloss: word_gloss(record, parent, history, *lexeme),
                 ..plain("levelled")
+            }),
+            GrammarEvent::HarmonyLost { after } => out.push(GrammarItem {
+                law: *after,
+                ..plain("harmony_lost")
+            }),
+            GrammarEvent::AffixesLevelled { kept } => out.push(GrammarItem {
+                kept: match kept {
+                    Side::First => "first",
+                    Side::Second => "second",
+                },
+                ..plain("affixes_levelled")
             }),
             GrammarEvent::QuestionParticle { source, last } => {
                 syntax.set(Lever::QuestionParticleFinal, *last);
