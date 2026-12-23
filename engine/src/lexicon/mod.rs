@@ -112,7 +112,8 @@ fn concept_groups(data: &LexiconData, rng: &mut Stream) -> (Vec<Vec<ConceptId>>,
     }
 
     let mut groups: BTreeMap<usize, Vec<ConceptId>> = BTreeMap::new();
-    for (i, c) in data.concepts.iter().enumerate() {
+    let everywhere = |(_, c): &(usize, &catalogue::Concept)| !c.only_with_clusivity;
+    for (i, c) in data.concepts.iter().enumerate().filter(everywhere) {
         let r = root(&mut parent, i);
         groups.entry(r).or_default().push(c.id.clone());
     }
@@ -157,5 +158,48 @@ pub fn generate(
     Lexicon {
         lexemes,
         colour_stage,
+    }
+}
+
+/// Adds the words that only a language with an inclusive and an exclusive
+/// 'we' has, each after the word of the concept before it in the list. To
+/// be called when the grammar turns out to make the distinction.
+pub fn add_clusivity(
+    data: &LexiconData,
+    maker: &FormMaker<'_>,
+    seed: crate::rng::Seed,
+    stream: &str,
+    lexicon: &mut Lexicon,
+) {
+    let mut used: BTreeSet<String> = lexicon.lexemes.iter().map(|l| l.form.phonemes()).collect();
+    let mut next = lexicon.lexemes.iter().map(|l| l.id.0 + 1).max();
+    for (i, c) in data.concepts.iter().enumerate() {
+        if !c.only_with_clusivity || lexicon.for_concept(&c.id.0).is_some() {
+            continue;
+        }
+        let mut rng = Stream::derive(seed, stream, &format!("root/{}", c.id));
+        let form = maker.root(c.frequency, &mut rng, &used);
+        used.insert(form.phonemes());
+        let before = i.checked_sub(1).and_then(|j| data.concepts.get(j));
+        let at = before
+            .and_then(|b| {
+                lexicon
+                    .lexemes
+                    .iter()
+                    .position(|l| l.concepts.contains(&b.id))
+            })
+            .map_or(lexicon.lexemes.len(), |p| p + 1);
+        let id = next.unwrap_or(0);
+        next = Some(id + 1);
+        lexicon.lexemes.insert(
+            at,
+            Lexeme {
+                id: LexemeId(id),
+                concepts: vec![c.id.clone()],
+                pos: c.pos,
+                form,
+                origin: Origin::ProtoRoot,
+            },
+        );
     }
 }

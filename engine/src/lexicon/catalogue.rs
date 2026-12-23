@@ -61,6 +61,25 @@ pub struct Concept {
     pub frequency: u8,
     #[serde(default)]
     pub swadesh: bool,
+    /// Only languages that tell an inclusive from an exclusive 'we' have a
+    /// word for it.
+    #[serde(default)]
+    pub only_with_clusivity: bool,
+    /// Its gloss in such a language, where that differs.
+    #[serde(default)]
+    pub clusivity_gloss: Option<String>,
+}
+
+impl Concept {
+    /// The English gloss, in a family that does or does not tell an
+    /// inclusive from an exclusive 'we'.
+    #[must_use]
+    pub fn gloss_in(&self, clusivity: bool) -> &str {
+        match &self.clusivity_gloss {
+            Some(g) if clusivity => g,
+            _ => &self.gloss,
+        }
+    }
 }
 
 /// `data/concepts.toml`.

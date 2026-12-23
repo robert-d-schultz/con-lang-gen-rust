@@ -228,19 +228,40 @@ In a basic transitive clause the constituents appear in the order ((( s.order ))
 ((* endif *))
 ((( lname ))) has ((( s.adpositions ))); a genitive comes ((( s.genitive ))) the noun it modifies, an adjective ((( s.adjective ))) it, and a relative clause ((( s.relative ))) it.
 ((* if s.alignment == "ergative" *))
-Alignment is ergative: the single argument of an intransitive verb is treated like the object of a transitive one.
+Alignment is ergative: the single argument of an intransitive verb takes the same case, the absolutive, as the object of a transitive one.
+((* if s.agreement is defined *))
+The verb, however, agrees with its subject in both kinds of clause.
+((* endif *))
+((* elif s.alignment == "accusative" *))
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+((* elif s.alignment == "by_agreement" *))
+Nouns do not inflect for case, but the verb agrees with its subject in intransitive and transitive clauses alike, so alignment is accusative.
 ((* else *))
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
+Neither case nor agreement marks grammatical relations, so alignment is neutral: only word order and context tell subject from object.
+((* endif *))
+((* if s.core_cases_alike is defined *))
+In the sample paradigms, though, the two cases have the same form throughout.
 ((* endif *))
 ((* if s.pro_drop == "by_agreement" *))
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
+((* elif s.pro_drop == "by_worn_agreement" *))
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+((* if l.merged_persons|length > 3 *))
+many of the persons share a form somewhere in the sample paradigms.
+((* else *))
+in the sample paradigms ((* for set in l.merged_persons *))((* for g in set *))\gl{((( g )))}((* if loop.revindex > 2 *)), ((* elif not loop.last *)) and ((* endif *))((* endfor *))((* if loop.revindex > 2 *)), ((* elif not loop.last *)), and ((* endif *))((* endfor *)) share a form in places.
+((* endif *))
 ((* elif s.pro_drop == "by_context" *))
 Pronominal subjects are usually omitted where the context makes them clear.
 ((* else *))
 Pronominal subjects are normally expressed.
 ((* endif *))
-Polar questions are marked by ((( s.polar ))), and content-question words stand ((( s.wh ))).
-((( s.negation )))
+Polar questions are marked by ((( s.polar )))((* if s.polar_form is defined *)), \ipa{/((( s.polar_form )))/}((* endif *)), and content-question words stand ((( s.wh ))).
+((* if s.negation == "prefix" or s.negation == "suffix" *))
+Negation is marked on the verb by a ((( s.negation ))).
+((* else *))
+The negator((* if s.negator is defined *)), \ipa{/((( s.negator )))/},((* endif *)) stands ((( s.negation ))) the verb.
+((* endif *))
 
 \section{Lexicon}\label{sec:((( key )))-lexicon}
 ((* if not l.root *))

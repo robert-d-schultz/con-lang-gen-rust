@@ -4,8 +4,8 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::catalogue::{Category, Host};
-use conlang_engine::grammar::{Cell, Expression, Paradigm, Placement};
+use conlang_engine::grammar::catalogue::{Alignment, Category, Host, PolarQuestion};
+use conlang_engine::grammar::{Cell, Exponent, Expression, Grammar, Paradigm, Placement};
 use conlang_engine::lexicon::Origin;
 use conlang_engine::phonology::catalogue::{CodaClass, Complexity, StressRule, ToneSystem};
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
@@ -135,6 +135,9 @@ pub struct LanguageView {
     pub exponents: Table,
     pub paradigms: Vec<ParadigmView>,
     pub syntax: BTreeMap<String, String>,
+    /// The sets of persons that share an agreement form somewhere in the
+    /// sample paradigms.
+    pub merged_persons: Vec<Vec<String>>,
     pub fields: Vec<Field>,
     pub lexeme_count: usize,
     /// How many of its words entered it after its parent.
@@ -511,6 +514,123 @@ pub fn glosses(
         .join("; ")
 }
 
+/// The overt exponent of `gram` in a category expressed on its own.
+fn exponent<'a>(grammar: &'a Grammar, category: Category, gram: &str) -> Option<&'a Exponent> {
+    grammar
+        .morphology
+        .exponents
+        .iter()
+        .find(|e| e.categories == [category] && e.grams.iter().any(|g| g.0 == gram))
+        .filter(|e| !e.form.0.is_empty())
+}
+
+/// The syntax section's facts on how grammatical relations and polar
+/// questions are marked, with what the sample paradigms show of them.
+fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
+    let syn = &grammar.syntax;
+    let categories = &grammar.morphology.categories;
+    let system = |c: Category| categories.iter().find(|s| s.category == c);
+    let mut put = |key: &str, value: &str| syntax.insert(key.to_owned(), value.to_owned());
+    let agreement = system(Category::Agreement);
+    let case = system(Category::Case);
+    put(
+        "alignment",
+        match (syn.alignment, case.is_some()) {
+            (Alignment::Ergative, _) => "ergative",
+            (Alignment::Accusative, true) => "accusative",
+            (Alignment::Accusative, false) => "by_agreement",
+            (Alignment::Neutral, _) => "neutral",
+        },
+    );
+    if agreement.is_some() {
+        put("agreement", "yes");
+    }
+    // The first two cases are those of the core arguments.
+    if let Some(core) = case.and_then(|c| c.values.get(..2))
+        && grammar.always_alike(Category::Case, core)
+    {
+        put("core_cases_alike", "yes");
+    }
+
+    let merged = grammar.syncretisms(Category::Agreement);
+    let all_alike = agreement.is_some_and(|a| grammar.always_alike(Category::Agreement, &a.values));
+    put(
+        "pro_drop",
+        match (syn.pro_drop, agreement.is_some() && !all_alike) {
+            (true, true) if merged.is_empty() => "by_agreement",
+            (true, true) => "by_worn_agreement",
+            (true, false) => "by_context",
+            (false, _) => "no",
+        },
+    );
+
+    let asking = exponent(grammar, Category::Interrogative, "Q");
+    let (polar, form) = match syn.polar_question {
+        PolarQuestion::Particle => (
+            if syn.question_particle_final == Some(true) {
+                "a clause-final particle"
+            } else {
+                "a clause-initial particle"
+            },
+            syn.question_particle.as_ref().map(ToString::to_string),
+        ),
+        PolarQuestion::VerbMorphology => match asking {
+            Some(e) if e.placement == Placement::Prefix => {
+                ("a prefix on the verb", Some(format!("{}-", e.form)))
+            }
+            Some(e) => ("a suffix on the verb", Some(format!("-{}", e.form))),
+            // Sound change wore the affix away.
+            None => ("intonation alone", None),
+        },
+        PolarQuestion::Intonation => ("intonation alone", None),
+        PolarQuestion::WordOrder => ("a change of word order", None),
+    };
+    put("polar", polar);
+    if let Some(form) = form {
+        put("polar_form", &form);
+    }
+}
+
+/// The sets of persons that share an agreement form, singulars first.
+fn merged_persons(grammar: &Grammar) -> Vec<Vec<String>> {
+    let order = |g: &String| (!g.contains("SG"), g.clone());
+    let mut sets: Vec<Vec<String>> = grammar
+        .syncretisms(Category::Agreement)
+        .into_iter()
+        .map(|set| {
+            let mut persons: Vec<String> = set.into_iter().map(|g| g.0).collect();
+            persons.sort_by_key(order);
+            persons
+        })
+        .collect();
+    sets.sort_by_key(|set| set.iter().map(order).collect::<Vec<_>>());
+    sets
+}
+
+/// The syntax section's facts on negation: an affix, or a negator, which is
+/// the grammar's particle or else the word for 'not'.
+fn negation_view(lang: &Language, syntax: &mut BTreeMap<String, String>) {
+    let grammar = &lang.grammar;
+    let affixal = grammar
+        .morphology
+        .categories
+        .iter()
+        .any(|c| c.category == Category::Negation && c.expression == Expression::Affix);
+    let before = grammar.syntax.negation_before_verb;
+    let place = match (affixal, before) {
+        (true, true) => "prefix",
+        (true, false) => "suffix",
+        (false, true) => "before",
+        (false, false) => "after",
+    };
+    syntax.insert("negation".to_owned(), place.to_owned());
+    let word = lang.lexicon.for_concept("not").map(|l| l.form.to_string());
+    let particle = exponent(grammar, Category::Negation, "NEG").map(|e| e.form.to_string());
+    if !affixal && let Some(form) = particle.or(word) {
+        syntax.insert("negator".to_owned(), form);
+    }
+}
+
 /// The view of one language; `parent` is `None` for the proto-language.
 fn language_view(
     record: &FamilyRecord,
@@ -577,44 +697,7 @@ fn language_view(
         }
         .to_owned(),
     );
-    syntax.insert(
-        "alignment".to_owned(),
-        format!("{:?}", syn.alignment).to_lowercase(),
-    );
-    let agreement = morph
-        .categories
-        .iter()
-        .any(|c| c.category == Category::Agreement);
-    syntax.insert(
-        "pro_drop".to_owned(),
-        match (syn.pro_drop, agreement) {
-            (true, true) => "by_agreement",
-            (true, false) => "by_context",
-            (false, _) => "no",
-        }
-        .to_owned(),
-    );
-    syntax.insert(
-        "polar".to_owned(),
-        match (syn.polar_question, syn.question_particle_final) {
-            (conlang_engine::grammar::catalogue::PolarQuestion::Particle, Some(true)) => {
-                "a clause-final question particle"
-            }
-            (conlang_engine::grammar::catalogue::PolarQuestion::Particle, _) => {
-                "a clause-initial question particle"
-            }
-            (conlang_engine::grammar::catalogue::PolarQuestion::VerbMorphology, _) => {
-                "interrogative verb morphology"
-            }
-            (conlang_engine::grammar::catalogue::PolarQuestion::Intonation, _) => {
-                "intonation alone"
-            }
-            (conlang_engine::grammar::catalogue::PolarQuestion::WordOrder, _) => {
-                "a change of word order"
-            }
-        }
-        .to_owned(),
-    );
+    marking_view(&lang.grammar, &mut syntax);
     syntax.insert(
         "wh".to_owned(),
         if syn.wh_initial {
@@ -624,20 +707,7 @@ fn language_view(
         }
         .to_owned(),
     );
-    let affixal_negation = morph
-        .categories
-        .iter()
-        .any(|c| c.category == Category::Negation && c.expression == Expression::Affix);
-    syntax.insert(
-        "negation".to_owned(),
-        match (affixal_negation, syn.negation_before_verb) {
-            (true, true) => "Negation is marked on the verb by a prefix.",
-            (true, false) => "Negation is marked on the verb by a suffix.",
-            (false, true) => "The negator stands before the verb.",
-            (false, false) => "The negator stands after the verb.",
-        }
-        .to_owned(),
-    );
+    negation_view(lang, &mut syntax);
 
     let categories = morph
         .categories
@@ -821,6 +891,7 @@ fn language_view(
             .filter_map(|p| paradigm_view(record, lang, p))
             .collect(),
         syntax,
+        merged_persons: merged_persons(&lang.grammar),
         fields,
         lexeme_count: lang.lexicon.lexemes.len(),
         new_words: lang

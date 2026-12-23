@@ -1,6 +1,6 @@
 //! The shape and dates of the family tree, `data/family.toml`.
 //!
-//! Until the world seed (M6) motivates splits, the tree is drawn directly:
+//! Until the world seed motivates splits, the tree is drawn directly:
 //! the proto-language splits, and living languages keep splitting until the
 //! family has the number of living languages drawn for it, no deeper than
 //! the depth drawn for it (when every leaf is that deep, a split widens by

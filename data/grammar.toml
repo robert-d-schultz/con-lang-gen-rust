@@ -164,13 +164,16 @@ adjective_first_given_vo = 0.25
 # WALS 90A, 96A: RelN is common only in OV languages, and rare even there.
 relative_first_given_ov = 0.35
 relative_first_given_vo = 0.01
-# WALS 98A: ergative case marking is far more common in OV languages.
+# WALS 98A: ergative case marking is far more common in OV languages. This
+# decides which case systems a language can have; one with neither case nor
+# agreement is recorded as neutral.
 ergative_given_ov = 0.3
 ergative_given_vo = 0.1
 # WALS 101A: languages with subject agreement mostly drop pronouns.
 pro_drop_given_agreement = 0.85
 pro_drop_otherwise = 0.25
-# WALS 116A: polar questions.
+# WALS 116A: polar questions. A language without affixes that draws
+# verb_morphology gets a particle instead.
 polar_questions = [
     { value = "particle", weight = 585 },
     { value = "verb_morphology", weight = 164 },
@@ -231,4 +234,5 @@ VIS = "visual evidential"
 NVIS = "non-visual evidential"
 AFF = "affirmative"
 NEG = "negation, negative"
-Q = "question particle"
+DECL = "declarative"
+Q = "interrogative"

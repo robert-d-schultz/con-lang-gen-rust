@@ -108,6 +108,9 @@ fn every_form_satisfies_phonotactics() {
                     l.concepts
                 );
             }
+            if let Some(w) = &lang.grammar.syntax.question_particle {
+                assert!(pt.word_ok(w), "seed {seed} {id}: question particle /{w}/");
+            }
             for p in &lang.grammar.paradigms {
                 for c in &p.cells {
                     for w in &c.words {
@@ -239,6 +242,52 @@ fn syntax_and_morphology_agree_on_negation() {
                 let id = &node.id;
                 assert_eq!(g.syntax.negation_before_verb, before, "seed {seed} {id}");
             }
+        }
+    }
+}
+
+/// What the grammar says it marks, it has forms for: question particles
+/// and affixes, alignment, a negative particle that is the word for 'not',
+/// and both pronouns where verbs tell two kinds of 'we' apart.
+#[test]
+fn grammatical_statements_have_forms() {
+    use conlang_engine::grammar::catalogue::{Alignment, Category, PolarQuestion};
+    for (seed, record) in records().iter().enumerate() {
+        let not = |n: &LanguageNode| n.language.lexicon.for_concept("not").map(|l| l.id);
+        for node in nodes(&record.root) {
+            let at = format!("seed {seed} {}", node.id);
+            let g = &node.language.grammar;
+            let has = |c: Category| g.morphology.categories.iter().any(|s| s.category == c);
+            let question = g.syntax.polar_question;
+            assert_eq!(
+                g.syntax.question_particle.is_some(),
+                question == PolarQuestion::Particle,
+                "{at}"
+            );
+            assert_eq!(
+                has(Category::Interrogative),
+                question == PolarQuestion::VerbMorphology,
+                "{at}"
+            );
+            let (case, agreement) = (has(Category::Case), has(Category::Agreement));
+            match g.syntax.alignment {
+                Alignment::Ergative => assert!(case, "{at}"),
+                Alignment::Accusative => assert!(case || agreement, "{at}"),
+                Alignment::Neutral => assert!(!case && !agreement, "{at}"),
+            }
+            let inclusive = node.language.lexicon.for_concept("we_incl");
+            assert_eq!(inclusive.is_some(), g.has_clusivity(), "{at}");
+            if g.negates_by_particle() {
+                assert_eq!(not(node), not(&record.root), "{at}");
+            }
+        }
+        let proto = &record.root.language;
+        if proto.grammar.negates_by_particle() {
+            let word = proto.lexicon.for_concept("not").expect("a core concept");
+            let exponents = &proto.grammar.morphology.exponents;
+            let negative = exponents.iter().find(|e| e.grams[0].0 == "NEG");
+            let negative = negative.expect("a negative particle");
+            assert_eq!(negative.form.0, word.form.segments(), "seed {seed}");
         }
     }
 }

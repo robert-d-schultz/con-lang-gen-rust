@@ -12,6 +12,9 @@
 #   frequency  1 (most frequent in discourse) to 5 (least); frequent words
 #              tend to be short (Zipf's law of abbreviation)
 #   swadesh    true for the 207 core items
+#   only_with_clusivity  true for a word only languages with an inclusive
+#              and an exclusive 'we' have
+#   clusivity_gloss      the gloss in such a language, where it differs
 #
 # The Haskell program's larger meaning list (Ogden's Basic English) is in
 # basic-english.toml, kept for the extended lexicon (not yet used).
@@ -20,7 +23,8 @@ concepts = [
     { id = "i", gloss = "I", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, swadesh = true },
     { id = "you_sg", gloss = "you (sg.)", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, swadesh = true },
     { id = "he", gloss = "he, she, it", pos = "pronoun", field = "pronouns", stability = 2, frequency = 1, swadesh = true },
-    { id = "we", gloss = "we", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, swadesh = true },
+    { id = "we", gloss = "we", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, swadesh = true, clusivity_gloss = "we (exclusive)" },
+    { id = "we_incl", gloss = "we (inclusive)", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, only_with_clusivity = true },
     { id = "you_pl", gloss = "you (pl.)", pos = "pronoun", field = "pronouns", stability = 2, frequency = 1, swadesh = true },
     { id = "they", gloss = "they", pos = "pronoun", field = "pronouns", stability = 2, frequency = 1, swadesh = true },
     { id = "this", gloss = "this", pos = "determiner", field = "deixis", stability = 1, frequency = 1, swadesh = true },

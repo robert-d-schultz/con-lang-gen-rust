@@ -66,6 +66,7 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \gl{ACC} & accusative \\
 \gl{AFF} & affirmative \\
 \gl{DAT} & dative \\
+\gl{DECL} & declarative \\
 \gl{FUT} & future \\
 \gl{GEN} & genitive \\
 \gl{LOC} & locative \\
@@ -74,6 +75,7 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \gl{PL} & plural \\
 \gl{PRS} & present \\
 \gl{PST} & past \\
+\gl{Q} & interrogative \\
 \gl{SG} & singular \\
 \end{longtable}
 
@@ -274,6 +276,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Proto-Cepñwi}\label{tab:proto-cats}
 \end{table}
@@ -308,6 +311,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{mu} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{t} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -356,10 +361,10 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{ˈmu.ɔɲ.su.ɸaː} & \ipa{ˈmu.t͡sɛt.su.ɸaː} & \ipa{ˈmu.la.su.ɸaː} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:proto-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:proto-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈtɔɲ.su.ɸaː} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛ.rɔɲ.su.ɸaː} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtɔɲ.su.ɸaː} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -374,17 +379,17 @@ Other forms of `see': \ipa{ˈtɔɲ.su.ɸaː} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmu.ɔɲ.bu.ni.bru} & \ipa{ˈmu.t͡sɛt.bu.ni.bru} & \ipa{ˈmu.la.bu.ni.bru} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:proto-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:proto-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈtɔɲ.bu.ni.bru} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛ.rɔɲ.bu.ni.bru} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtɔɲ.bu.ni.bru} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:proto-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
 Proto-Cepñwi has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:proto-lexicon}
@@ -2254,6 +2259,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Proto-U}\label{tab:a-cats}
 \end{table}
@@ -2288,6 +2294,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{mu} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{t} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -2336,10 +2344,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈmɔɲ.su.βaː} & \ipa{ˈmu.t͡sɛt.su.βaː} & \ipa{ˈmu.la.zu.βaː} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:a-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:a-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈtɔɲ.su.βaː} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛ.rɔɲ.su.βaː} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtɔɲ.su.βaː} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -2354,17 +2362,18 @@ Other forms of `see': \ipa{ˈtɔɲ.su.βaː} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmɔɲ.by.ni.brə} & \ipa{ˈmu.t͡sɛd.by.ni.brə} & \ipa{ˈmu.la.βy.ni.brə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:a-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:a-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈtɔɲ.by.ni.brə} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛ.rɔɲ.by.ni.brə} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtɔɲ.by.ni.brə} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:a-syntax}
 The basic order of the clause is SOV.
 Proto-U has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{3SG} and \gl{1PL} share a form in places.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:a-lexicon}
@@ -3221,6 +3230,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Vores}\label{tab:aa-cats}
 \end{table}
@@ -3255,6 +3265,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{mu} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{t} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -3303,10 +3315,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈmɔn.su.βa} & \ipa{ˈmu.t͡sɛt.su.βa} & \ipa{ˈmul.ru.βa} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:aa-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:aa-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈtɔn.su.βa} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛ.rɔn.su.βa} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtɔn.su.βa} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -3321,17 +3333,18 @@ Other forms of `see': \ipa{ˈtɔn.su.βa} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmɔm.by.ni.brə} & \ipa{ˈmu.t͡sɛb.by.ni.brə} & \ipa{ˈmul.βy.ni.brə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:aa-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:aa-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈtɔm.by.ni.brə} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛ.rɔm.by.ni.brə} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtɔm.by.ni.brə} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:aa-syntax}
 The basic order of the clause is SOV.
 Vores has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{3SG} and \gl{1PL} share a form in places.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:aa-lexicon}
@@ -4181,6 +4194,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Voi}\label{tab:ab-cats}
 \end{table}
@@ -4215,6 +4229,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{mu} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{t} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -4263,10 +4279,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈmon.suβ} & \ipa{ˈmu.t͡sɛt.suβ} & \ipa{ˈmu.la.ruβ} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:ab-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:ab-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈton.suβ} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛ.ron.suβ} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈton.suβ} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -4281,17 +4297,18 @@ Other forms of `see': \ipa{ˈton.suβ} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmom.by.ni.brə} & \ipa{ˈmu.t͡sɛd.by.ni.brə} & \ipa{ˈmu.la.βy.ni.brə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:ab-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:ab-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈtom.by.ni.brə} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛ.rom.by.ni.brə} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtom.by.ni.brə} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:ab-syntax}
 The basic order of the clause is SOV.
 Voi has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{3SG} and \gl{1PL} share a form in places.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:ab-lexicon}
@@ -5126,6 +5143,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Khjeremmòsy}\label{tab:b-cats}
 \end{table}
@@ -5160,6 +5178,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{my} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{t} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -5208,10 +5228,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈmy.ɔn.sy.βaː} & \ipa{ˈmy.rɛt.sy.βaː} & \ipa{ˈmy.la.ry.βaː} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:b-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:b-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈtɔn.sy.βaː} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛ.rɔn.sy.βaː} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtɔn.sy.βaː} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -5226,17 +5246,17 @@ Other forms of `see': \ipa{ˈtɔn.sy.βaː} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmy.ɔm.by.ni.bry} & \ipa{ˈmy.rɛd.by.ni.bry} & \ipa{ˈmy.la.by.ni.bry} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:b-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:b-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈtɔm.by.ni.bry} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛ.rɔm.by.ni.bry} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈtɔm.by.ni.bry} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:b-syntax}
 The basic order of the clause is SOV.
 Khjeremmòsy has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:b-lexicon}
@@ -6089,6 +6109,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Proto-Khasyphi}\label{tab:c-cats}
 \end{table}
@@ -6123,6 +6144,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{my} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{θ} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -6171,10 +6194,10 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{ˈmy.uɲ.sy.βaː} & \ipa{ˈmy.zɛθ.sy.βaː} & \ipa{ˈmy.la.zy.βaː} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:c-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:c-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈθuɲ.sy.βaː} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛ.ruɲ.sy.βaː} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθuɲ.sy.βaː} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -6189,17 +6212,17 @@ Other forms of `see': \ipa{ˈθuɲ.sy.βaː} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmy.uɲ.py.nip.ry} & \ipa{ˈmy.zɛθ.py.nip.ry} & \ipa{ˈmy.la.βy.nip.ry} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:c-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:c-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈθuɲ.py.nip.ry} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛ.ruɲ.py.nip.ry} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθuɲ.py.nip.ry} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:c-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
 Proto-Khasyphi has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:c-lexicon}
@@ -6843,6 +6866,7 @@ subject agreement & \gl{1SG} & \ipa{xʲe} & \ipa{xʲ} \\
 subject agreement & \gl{2SG} & \ipa{ym} & \ipa{iːm} \\
 subject agreement & \gl{1PL} & \ipa{u} & \ipa{∅} \\
 subject agreement & \gl{3PL} & \ipa{my} & \ipa{m} \\
+polar question & \gl{Q} & \ipa{ɛr} & \ipa{ɛːr} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Sephñwi II}\label{tab:ca-affixes}
 \end{table}
@@ -7078,6 +7102,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Sephñwi II}\label{tab:ca-cats}
 \end{table}
@@ -7112,6 +7137,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{m} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{θ} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛːr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -7160,10 +7187,10 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{ˈmuɲ.ʃi.βaː} & \ipa{ˈmiː.zɛθ.ʃi.βaː} & \ipa{ˈmil.zi.βaː} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:ca-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:ca-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈθuɲ.ʃi.βaː} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛː.ruɲ.ʃi.βaː} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθuɲ.ʃi.βaː} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -7178,17 +7205,18 @@ Other forms of `see': \ipa{ˈθuɲ.ʃi.βaː} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmum.pi.nip.rə} & \ipa{ˈmiː.zɛθ.pi.nip.rə} & \ipa{ˈmil.βi.nip.rə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:ca-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:ca-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈθum.pi.nip.rə} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛː.rum.pi.nip.rə} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθum.pi.nip.rə} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:ca-syntax}
 The basic order of the clause is SOV.
 Sephñwi II has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{3SG} and \gl{1PL} share a form in places.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛːr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:ca-lexicon}
@@ -8054,6 +8082,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Sephñwe}\label{tab:cb-cats}
 \end{table}
@@ -8088,6 +8117,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{my} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{θ} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -8136,10 +8167,10 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{ˈmy.uɲ.ʃy.βə} & \ipa{ˈmy.zɛθ.ʃy.βə} & \ipa{ˈmyl.zy.βə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:cb-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:cb-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈθuɲ.ʃy.βə} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛ.ruɲ.ʃy.βə} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθuɲ.ʃy.βə} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -8154,17 +8185,17 @@ Other forms of `see': \ipa{ˈθuɲ.ʃy.βə} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmy.um.py.nip.rə} & \ipa{ˈmy.zɛθ.py.nip.rə} & \ipa{ˈmyl.βy.nip.rə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:cb-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:cb-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈθum.py.nip.rə} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛ.rum.py.nip.rə} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθum.py.nip.rə} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:cb-syntax}
 The basic order of the clause is SOV.
 Sephñwe has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:cb-lexicon}
@@ -8806,6 +8837,7 @@ tense & \gl{PST} & \ipa{zɛθ} & \ipa{rɛθ} \\
 subject agreement & \gl{1SG} & \ipa{xʲe} & \ipa{xeː} \\
 subject agreement & \gl{1PL} & \ipa{u} & \ipa{uː} \\
 subject agreement & \gl{3PL} & \ipa{my} & \ipa{myː} \\
+polar question & \gl{Q} & \ipa{ɛr} & \ipa{ɛːr} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Kherimmosy}\label{tab:cc-affixes}
 \end{table}
@@ -9035,6 +9067,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Kherimmosy}\label{tab:cc-cats}
 \end{table}
@@ -9069,6 +9102,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{myː} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{θ} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛːr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -9117,10 +9152,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈmuɲ.sy.βaː} & \ipa{ˈmyː.rɛθ.sy.βaː} & \ipa{ˈmyː.la.ry.βaː} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:cc-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:cc-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈθuɲ.sy.βaː} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛː.ruɲ.sy.βaː} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθuɲ.sy.βaː} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -9135,17 +9170,18 @@ Other forms of `see': \ipa{ˈθuɲ.sy.βaː} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmuɲ.py.nip.rə} & \ipa{ˈmyː.rɛθ.py.nip.rə} & \ipa{ˈmyː.la.βy.nip.rə} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:cc-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:cc-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈθuɲ.py.nip.rə} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛː.ruɲ.py.nip.rə} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθuɲ.py.nip.rə} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:cc-syntax}
 The basic order of the clause is SOV.
 Kherimmosy has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{3SG} and \gl{1PL} share a form in places.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛːr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:cc-lexicon}
@@ -9956,6 +9992,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
 negation & verb & \gl{AFF}, \gl{NEG} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Sephñwi III}\label{tab:cd-cats}
 \end{table}
@@ -9990,6 +10027,8 @@ subject agreement & \gl{2PL} & \ipa{n} & prefix \\
 subject agreement & \gl{3PL} & \ipa{mi} & prefix \\
 negation & \gl{AFF} & \ipa{∅} & prefix \\
 negation & \gl{NEG} & \ipa{θ} & prefix \\
+polar question & \gl{DECL} & \ipa{∅} & prefix \\
+polar question & \gl{Q} & \ipa{ɛr} & prefix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -10038,10 +10077,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈmi.uɲ.si.βaː} & \ipa{ˈmi.zɛθ.si.βaː} & \ipa{ˈmil.zi.βaː} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{AFF}}\label{tab:cd-par-3-1}
+\caption{The verb `see', \gl{AFF}, \gl{DECL}}\label{tab:cd-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈθuɲ.si.βaː} `see.\gl{PRS.3SG.NEG}'.
+Other forms of `see': \ipa{ˈɛ.ruɲ.si.βaː} `see.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθuɲ.si.βaː} `see.\gl{PRS.3SG.NEG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -10056,17 +10095,17 @@ Other forms of `see': \ipa{ˈθuɲ.si.βaː} `see.\gl{PRS.3SG.NEG}'.
 \gl{3PL} & \ipa{ˈmi.uɲ.pi.nip.ri} & \ipa{ˈmi.zɛθ.pi.nip.ri} & \ipa{ˈmil.βi.nip.ri} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{AFF}}\label{tab:cd-par-4-1}
+\caption{The verb `eat', \gl{AFF}, \gl{DECL}}\label{tab:cd-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{ˈθuɲ.pi.nip.ri} `eat.\gl{PRS.3SG.NEG}'.
+Other forms of `eat': \ipa{ˈɛ.ruɲ.pi.nip.ri} `eat.\gl{PRS.3SG.AFF.Q}', \ipa{ˈθuɲ.pi.nip.ri} `eat.\gl{PRS.3SG.NEG.DECL}'.
 
 \section{Syntax}\label{sec:cd-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
 Sephñwi III has postpositions; a genitive comes after the noun it modifies, an adjective before it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
+Polar questions are marked by a prefix on the verb, \ipa{/ɛr-/}, and content-question words stand in situ.
 Negation is marked on the verb by a prefix.
 
 \section{Lexicon}\label{sec:cd-lexicon}
@@ -11124,6 +11163,6 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \end{landscape}
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 2, with data files of fingerprint \texttt{c8f2711799d658f4}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 2, with data files of fingerprint \texttt{516fa5bb6412220d}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}

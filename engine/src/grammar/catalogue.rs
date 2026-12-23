@@ -25,6 +25,9 @@ pub enum Category {
     /// Subject person-number agreement on the verb.
     Agreement,
     Negation,
+    /// Declarative or interrogative, where polar questions are marked on
+    /// the verb.
+    Interrogative,
 }
 
 impl Category {
@@ -41,6 +44,7 @@ impl Category {
             Self::Evidentiality => "evidentiality",
             Self::Agreement => "subject agreement",
             Self::Negation => "negation",
+            Self::Interrogative => "polar question",
         }
     }
 }
@@ -79,7 +83,8 @@ pub enum MorphType {
     Fusional,
 }
 
-/// Morphosyntactic alignment of core arguments.
+/// Morphosyntactic alignment of core arguments, as case or agreement shows
+/// it.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
 )]
@@ -87,6 +92,8 @@ pub enum MorphType {
 pub enum Alignment {
     Accusative,
     Ergative,
+    /// Neither case nor agreement tells the core arguments apart.
+    Neutral,
 }
 
 /// Basic order of subject, object and verb.

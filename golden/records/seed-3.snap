@@ -3,10 +3,10 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "engine_version": "0.1.0",
   "seed": 3,
-  "data_fingerprint": "c8f2711799d658f4",
+  "data_fingerprint": "516fa5bb6412220d",
   "family_name": "Tatï",
   "root": {
     "id": "proto",
@@ -3667,6 +3667,7 @@ expression: json
           "pro_drop": true,
           "polar_question": "particle",
           "question_particle_final": false,
+          "question_particle": "u.kɨ",
           "wh_initial": false,
           "negation_before_verb": false
         },
@@ -8600,6 +8601,7 @@ expression: json
               "pro_drop": true,
               "polar_question": "particle",
               "question_particle_final": false,
+              "question_particle": "y.kɨ",
               "wh_initial": false,
               "negation_before_verb": false
             },
@@ -16778,6 +16780,7 @@ expression: json
                   "pro_drop": true,
                   "polar_question": "particle",
                   "question_particle_final": false,
+                  "question_particle": "i.ɡɨ",
                   "wh_initial": false,
                   "negation_before_verb": false
                 },
@@ -23937,6 +23940,7 @@ expression: json
                   "pro_drop": true,
                   "polar_question": "particle",
                   "question_particle_final": false,
+                  "question_particle": "y.kɨ",
                   "wh_initial": false,
                   "negation_before_verb": false
                 },
@@ -30295,6 +30299,7 @@ expression: json
               "pro_drop": true,
               "polar_question": "particle",
               "question_particle_final": false,
+              "question_particle": "əx",
               "wh_initial": false,
               "negation_before_verb": false
             },
@@ -40776,6 +40781,7 @@ expression: json
               "pro_drop": true,
               "polar_question": "particle",
               "question_particle_final": false,
+              "question_particle": "u.ɣɨ",
               "wh_initial": false,
               "negation_before_verb": false
             },
@@ -49513,6 +49519,7 @@ expression: json
                   "pro_drop": true,
                   "polar_question": "particle",
                   "question_particle_final": false,
+                  "question_particle": "uɣ",
                   "wh_initial": false,
                   "negation_before_verb": false
                 },
@@ -56394,6 +56401,7 @@ expression: json
                   "pro_drop": true,
                   "polar_question": "particle",
                   "question_particle_final": false,
+                  "question_particle": "yx",
                   "wh_initial": false,
                   "negation_before_verb": false
                 },
@@ -64788,6 +64796,7 @@ expression: json
                   "pro_drop": true,
                   "polar_question": "particle",
                   "question_particle_final": false,
+                  "question_particle": "u.ə",
                   "wh_initial": false,
                   "negation_before_verb": false
                 },

@@ -3,10 +3,10 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "engine_version": "0.1.0",
   "seed": 8,
-  "data_fingerprint": "c8f2711799d658f4",
+  "data_fingerprint": "516fa5bb6412220d",
   "family_name": "Kunim",
   "root": {
     "id": "proto",
@@ -3837,6 +3837,16 @@ expression: json
               ],
               "expression": "affix",
               "rank": 5
+            },
+            {
+              "category": "interrogative",
+              "host": "verb",
+              "values": [
+                "DECL",
+                "Q"
+              ],
+              "expression": "affix",
+              "rank": 6
             }
           ],
           "exponents": [
@@ -4037,6 +4047,28 @@ expression: json
               "form": "it",
               "placement": "suffix",
               "rank": 5
+            },
+            {
+              "categories": [
+                "interrogative"
+              ],
+              "grams": [
+                "DECL"
+              ],
+              "form": "",
+              "placement": "suffix",
+              "rank": 6
+            },
+            {
+              "categories": [
+                "interrogative"
+              ],
+              "grams": [
+                "Q"
+              ],
+              "form": "a",
+              "placement": "suffix",
+              "rank": 6
             }
           ]
         },
@@ -4505,7 +4537,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "3SG"
+                  "3SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa"
@@ -4521,7 +4554,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "1SG"
+                  "1SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpat"
@@ -4541,7 +4575,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "2SG"
+                  "2SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.i"
@@ -4561,7 +4596,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "1PL"
+                  "1PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.us"
@@ -4581,7 +4617,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "2PL"
+                  "2PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.an"
@@ -4601,7 +4638,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "3PL"
+                  "3PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.it"
@@ -4621,7 +4659,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "3SG"
+                  "3SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.o"
@@ -4641,7 +4680,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "1SG"
+                  "1SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.ot"
@@ -4665,7 +4705,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "2SG"
+                  "2SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.o.i"
@@ -4689,7 +4730,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "1PL"
+                  "1PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.o.us"
@@ -4713,7 +4755,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "2PL"
+                  "2PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.o.an"
@@ -4737,7 +4780,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "3PL"
+                  "3PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.o.it"
@@ -4761,7 +4805,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "3SG"
+                  "3SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.ip"
@@ -4781,7 +4826,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "1SG"
+                  "1SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.ip.ti"
@@ -4805,7 +4851,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "2SG"
+                  "2SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.i.pi"
@@ -4829,7 +4876,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "1PL"
+                  "1PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.i.pus"
@@ -4853,7 +4901,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "2PL"
+                  "2PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.i.pan"
@@ -4877,7 +4926,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "3PL"
+                  "3PL",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.i.pit"
@@ -4901,7 +4951,8 @@ expression: json
                 "grams": [
                   "PFV",
                   "PRS",
-                  "3SG"
+                  "3SG",
+                  "DECL"
                 ],
                 "words": [
                   "ˈpa.wos"
@@ -4916,6 +4967,27 @@ expression: json
                     "gloss": "PFV"
                   }
                 ]
+              },
+              {
+                "grams": [
+                  "IPFV",
+                  "PRS",
+                  "3SG",
+                  "Q"
+                ],
+                "words": [
+                  "ˈpa.a"
+                ],
+                "morphemes": [
+                  {
+                    "form": "pa",
+                    "gloss": "see"
+                  },
+                  {
+                    "form": "a",
+                    "gloss": "Q"
+                  }
+                ]
               }
             ]
           },
@@ -4927,7 +4999,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "3SG"
+                  "3SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma"
@@ -4943,7 +5016,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "1SG"
+                  "1SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsmat"
@@ -4963,7 +5037,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "2SG"
+                  "2SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.i"
@@ -4983,7 +5058,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "1PL"
+                  "1PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.us"
@@ -5003,7 +5079,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "2PL"
+                  "2PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.an"
@@ -5023,7 +5100,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PRS",
-                  "3PL"
+                  "3PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.it"
@@ -5043,7 +5121,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "3SG"
+                  "3SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.o"
@@ -5063,7 +5142,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "1SG"
+                  "1SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.ot"
@@ -5087,7 +5167,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "2SG"
+                  "2SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.o.i"
@@ -5111,7 +5192,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "1PL"
+                  "1PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.o.us"
@@ -5135,7 +5217,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "2PL"
+                  "2PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.o.an"
@@ -5159,7 +5242,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "PST",
-                  "3PL"
+                  "3PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.o.it"
@@ -5183,7 +5267,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "3SG"
+                  "3SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.ip"
@@ -5203,7 +5288,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "1SG"
+                  "1SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.ip.ti"
@@ -5227,7 +5313,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "2SG"
+                  "2SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.i.pi"
@@ -5251,7 +5338,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "1PL"
+                  "1PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.i.pus"
@@ -5275,7 +5363,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "2PL"
+                  "2PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.i.pan"
@@ -5299,7 +5388,8 @@ expression: json
                 "grams": [
                   "IPFV",
                   "FUT",
-                  "3PL"
+                  "3PL",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.i.pit"
@@ -5323,7 +5413,8 @@ expression: json
                 "grams": [
                   "PFV",
                   "PRS",
-                  "3SG"
+                  "3SG",
+                  "DECL"
                 ],
                 "words": [
                   "i.ˈsma.wos"
@@ -5336,6 +5427,27 @@ expression: json
                   {
                     "form": "wos",
                     "gloss": "PFV"
+                  }
+                ]
+              },
+              {
+                "grams": [
+                  "IPFV",
+                  "PRS",
+                  "3SG",
+                  "Q"
+                ],
+                "words": [
+                  "i.ˈsma.a"
+                ],
+                "morphemes": [
+                  {
+                    "form": "isma",
+                    "gloss": "eat"
+                  },
+                  {
+                    "form": "a",
+                    "gloss": "Q"
                   }
                 ]
               }
@@ -9303,6 +9415,16 @@ expression: json
                   ],
                   "expression": "affix",
                   "rank": 5
+                },
+                {
+                  "category": "interrogative",
+                  "host": "verb",
+                  "values": [
+                    "DECL",
+                    "Q"
+                  ],
+                  "expression": "affix",
+                  "rank": 6
                 }
               ],
               "exponents": [
@@ -9503,6 +9625,28 @@ expression: json
                   "form": "i",
                   "placement": "suffix",
                   "rank": 5
+                },
+                {
+                  "categories": [
+                    "interrogative"
+                  ],
+                  "grams": [
+                    "DECL"
+                  ],
+                  "form": "",
+                  "placement": "suffix",
+                  "rank": 6
+                },
+                {
+                  "categories": [
+                    "interrogative"
+                  ],
+                  "grams": [
+                    "Q"
+                  ],
+                  "form": "a",
+                  "placement": "suffix",
+                  "rank": 6
                 }
               ]
             },
@@ -9971,7 +10115,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa"
@@ -9987,7 +10132,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa"
@@ -10007,7 +10153,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i"
@@ -10027,7 +10174,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.us"
@@ -10047,7 +10195,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.an"
@@ -10067,7 +10216,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i"
@@ -10087,7 +10237,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o"
@@ -10107,7 +10258,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o"
@@ -10131,7 +10283,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o.i"
@@ -10155,7 +10308,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o.us"
@@ -10179,7 +10333,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o.an"
@@ -10203,7 +10358,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o.i"
@@ -10227,7 +10383,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i"
@@ -10247,7 +10404,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.it.ti"
@@ -10271,7 +10429,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i.pi"
@@ -10295,7 +10454,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i.pus"
@@ -10319,7 +10479,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i.pan"
@@ -10343,7 +10504,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i.pi"
@@ -10367,7 +10529,8 @@ expression: json
                     "grams": [
                       "PFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.vos"
@@ -10382,6 +10545,27 @@ expression: json
                         "gloss": "PFV"
                       }
                     ]
+                  },
+                  {
+                    "grams": [
+                      "IPFV",
+                      "PRS",
+                      "3SG",
+                      "Q"
+                    ],
+                    "words": [
+                      "ˈpa.a"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "pa",
+                        "gloss": "see"
+                      },
+                      {
+                        "form": "a",
+                        "gloss": "Q"
+                      }
+                    ]
                   }
                 ]
               },
@@ -10393,7 +10577,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma"
@@ -10409,7 +10594,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma"
@@ -10429,7 +10615,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i"
@@ -10449,7 +10636,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.us"
@@ -10469,7 +10657,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.an"
@@ -10489,7 +10678,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i"
@@ -10509,7 +10699,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o"
@@ -10529,7 +10720,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o"
@@ -10553,7 +10745,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o.i"
@@ -10577,7 +10770,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o.us"
@@ -10601,7 +10795,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o.an"
@@ -10625,7 +10820,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o.i"
@@ -10649,7 +10845,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i"
@@ -10669,7 +10866,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.it.ti"
@@ -10693,7 +10891,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i.pi"
@@ -10717,7 +10916,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i.pus"
@@ -10741,7 +10941,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i.pan"
@@ -10765,7 +10966,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i.pi"
@@ -10789,7 +10991,8 @@ expression: json
                     "grams": [
                       "PFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.vos"
@@ -10802,6 +11005,27 @@ expression: json
                       {
                         "form": "vos",
                         "gloss": "PFV"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "IPFV",
+                      "PRS",
+                      "3SG",
+                      "Q"
+                    ],
+                    "words": [
+                      "i.ˈsma.a"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "isma",
+                        "gloss": "eat"
+                      },
+                      {
+                        "form": "a",
+                        "gloss": "Q"
                       }
                     ]
                   }
@@ -16932,6 +17156,16 @@ expression: json
                       ],
                       "expression": "affix",
                       "rank": 5
+                    },
+                    {
+                      "category": "interrogative",
+                      "host": "verb",
+                      "values": [
+                        "DECL",
+                        "Q"
+                      ],
+                      "expression": "affix",
+                      "rank": 6
                     }
                   ],
                   "exponents": [
@@ -17132,6 +17366,28 @@ expression: json
                       "form": "ə",
                       "placement": "suffix",
                       "rank": 5
+                    },
+                    {
+                      "categories": [
+                        "interrogative"
+                      ],
+                      "grams": [
+                        "DECL"
+                      ],
+                      "form": "",
+                      "placement": "suffix",
+                      "rank": 6
+                    },
+                    {
+                      "categories": [
+                        "interrogative"
+                      ],
+                      "grams": [
+                        "Q"
+                      ],
+                      "form": "ə",
+                      "placement": "suffix",
+                      "rank": 6
                     }
                   ]
                 },
@@ -17600,7 +17856,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa"
@@ -17616,7 +17873,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa"
@@ -17636,7 +17894,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.ə"
@@ -17656,7 +17915,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.əs"
@@ -17676,7 +17936,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.ən"
@@ -17696,7 +17957,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.ə"
@@ -17716,7 +17978,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.ə"
@@ -17736,7 +17999,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.ə"
@@ -17760,7 +18024,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.o.ə"
@@ -17784,7 +18049,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.o.əs"
@@ -17808,7 +18074,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.o.ən"
@@ -17832,7 +18099,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.o.ə"
@@ -17856,7 +18124,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.ə"
@@ -17876,7 +18145,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.it.t͡sə"
@@ -17900,7 +18170,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.əb"
@@ -17924,7 +18195,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.i.bəs"
@@ -17948,7 +18220,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.i.bən"
@@ -17972,7 +18245,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa.əb"
@@ -17996,7 +18270,8 @@ expression: json
                         "grams": [
                           "PFV",
                           "PRS",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpaː.vəs"
@@ -18011,6 +18286,27 @@ expression: json
                             "gloss": "PFV"
                           }
                         ]
+                      },
+                      {
+                        "grams": [
+                          "IPFV",
+                          "PRS",
+                          "3SG",
+                          "Q"
+                        ],
+                        "words": [
+                          "ˈpa.ə"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "pa",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "Q"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -18022,7 +18318,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma"
@@ -18038,7 +18335,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma"
@@ -18058,7 +18356,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.ə"
@@ -18078,7 +18377,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.əs"
@@ -18098,7 +18398,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.ən"
@@ -18118,7 +18419,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.ə"
@@ -18138,7 +18440,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.ə"
@@ -18158,7 +18461,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.ə"
@@ -18182,7 +18486,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.o.ə"
@@ -18206,7 +18511,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.o.əs"
@@ -18230,7 +18536,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.o.ən"
@@ -18254,7 +18561,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.o.ə"
@@ -18278,7 +18586,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.ə"
@@ -18298,7 +18607,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.it.t͡sə"
@@ -18322,7 +18632,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.əb"
@@ -18346,7 +18657,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.i.bəs"
@@ -18370,7 +18682,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.i.bən"
@@ -18394,7 +18707,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma.əb"
@@ -18418,7 +18732,8 @@ expression: json
                         "grams": [
                           "PFV",
                           "PRS",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsmaː.vəs"
@@ -18431,6 +18746,27 @@ expression: json
                           {
                             "form": "vəs",
                             "gloss": "PFV"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IPFV",
+                          "PRS",
+                          "3SG",
+                          "Q"
+                        ],
+                        "words": [
+                          "i.ˈsma.ə"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "isma",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "ə",
+                            "gloss": "Q"
                           }
                         ]
                       }
@@ -24507,6 +24843,16 @@ expression: json
                       ],
                       "expression": "affix",
                       "rank": 5
+                    },
+                    {
+                      "category": "interrogative",
+                      "host": "verb",
+                      "values": [
+                        "DECL",
+                        "Q"
+                      ],
+                      "expression": "affix",
+                      "rank": 6
                     }
                   ],
                   "exponents": [
@@ -24707,6 +25053,28 @@ expression: json
                       "form": "i",
                       "placement": "suffix",
                       "rank": 5
+                    },
+                    {
+                      "categories": [
+                        "interrogative"
+                      ],
+                      "grams": [
+                        "DECL"
+                      ],
+                      "form": "",
+                      "placement": "suffix",
+                      "rank": 6
+                    },
+                    {
+                      "categories": [
+                        "interrogative"
+                      ],
+                      "grams": [
+                        "Q"
+                      ],
+                      "form": "a",
+                      "placement": "suffix",
+                      "rank": 6
                     }
                   ]
                 },
@@ -25175,7 +25543,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa"
@@ -25191,7 +25560,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpa"
@@ -25211,7 +25581,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpi"
@@ -25231,7 +25602,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpus"
@@ -25251,7 +25623,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpan"
@@ -25271,7 +25644,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpi"
@@ -25291,7 +25665,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpo"
@@ -25311,7 +25686,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpo"
@@ -25335,7 +25711,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpi"
@@ -25359,7 +25736,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpus"
@@ -25383,7 +25761,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpan"
@@ -25407,7 +25786,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpi"
@@ -25431,7 +25811,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpi"
@@ -25451,7 +25832,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpit.ti"
@@ -25475,7 +25857,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpip"
@@ -25499,7 +25882,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpi.pus"
@@ -25523,7 +25907,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpi.pan"
@@ -25547,7 +25932,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpip"
@@ -25571,7 +25957,8 @@ expression: json
                         "grams": [
                           "PFV",
                           "PRS",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈpaː.vos"
@@ -25586,6 +25973,27 @@ expression: json
                             "gloss": "PFV"
                           }
                         ]
+                      },
+                      {
+                        "grams": [
+                          "IPFV",
+                          "PRS",
+                          "3SG",
+                          "Q"
+                        ],
+                        "words": [
+                          "ˈpa"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "p",
+                            "gloss": "see"
+                          },
+                          {
+                            "form": "a",
+                            "gloss": "Q"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -25597,7 +26005,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma"
@@ -25613,7 +26022,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsma"
@@ -25633,7 +26043,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smi"
@@ -25653,7 +26064,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smus"
@@ -25673,7 +26085,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.sman"
@@ -25693,7 +26106,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PRS",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smi"
@@ -25713,7 +26127,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smo"
@@ -25733,7 +26148,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smo"
@@ -25757,7 +26173,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smi"
@@ -25781,7 +26198,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smus"
@@ -25805,7 +26223,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.sman"
@@ -25829,7 +26248,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "PST",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smi"
@@ -25853,7 +26273,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smi"
@@ -25873,7 +26294,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "1SG"
+                          "1SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smit.ti"
@@ -25897,7 +26319,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "2SG"
+                          "2SG",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smip"
@@ -25921,7 +26344,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "1PL"
+                          "1PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smi.pus"
@@ -25945,7 +26369,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "2PL"
+                          "2PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smi.pan"
@@ -25969,7 +26394,8 @@ expression: json
                         "grams": [
                           "IPFV",
                           "FUT",
-                          "3PL"
+                          "3PL",
+                          "DECL"
                         ],
                         "words": [
                           "ˈi.smip"
@@ -25993,7 +26419,8 @@ expression: json
                         "grams": [
                           "PFV",
                           "PRS",
-                          "3SG"
+                          "3SG",
+                          "DECL"
                         ],
                         "words": [
                           "i.ˈsmaː.vos"
@@ -26006,6 +26433,27 @@ expression: json
                           {
                             "form": "vos",
                             "gloss": "PFV"
+                          }
+                        ]
+                      },
+                      {
+                        "grams": [
+                          "IPFV",
+                          "PRS",
+                          "3SG",
+                          "Q"
+                        ],
+                        "words": [
+                          "ˈi.sma"
+                        ],
+                        "morphemes": [
+                          {
+                            "form": "ism",
+                            "gloss": "eat"
+                          },
+                          {
+                            "form": "a",
+                            "gloss": "Q"
                           }
                         ]
                       }
@@ -31559,6 +32007,16 @@ expression: json
                   ],
                   "expression": "affix",
                   "rank": 5
+                },
+                {
+                  "category": "interrogative",
+                  "host": "verb",
+                  "values": [
+                    "DECL",
+                    "Q"
+                  ],
+                  "expression": "affix",
+                  "rank": 6
                 }
               ],
               "exponents": [
@@ -31759,6 +32217,28 @@ expression: json
                   "form": "ət",
                   "placement": "suffix",
                   "rank": 5
+                },
+                {
+                  "categories": [
+                    "interrogative"
+                  ],
+                  "grams": [
+                    "DECL"
+                  ],
+                  "form": "",
+                  "placement": "suffix",
+                  "rank": 6
+                },
+                {
+                  "categories": [
+                    "interrogative"
+                  ],
+                  "grams": [
+                    "Q"
+                  ],
+                  "form": "ə",
+                  "placement": "suffix",
+                  "rank": 6
                 }
               ]
             },
@@ -32227,7 +32707,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa"
@@ -32243,7 +32724,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpat"
@@ -32263,7 +32745,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.ə"
@@ -32283,7 +32766,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.əs"
@@ -32303,7 +32787,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.ə"
@@ -32323,7 +32808,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.ət"
@@ -32343,7 +32829,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.ə"
@@ -32363,7 +32850,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.ət"
@@ -32387,7 +32875,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o.ə"
@@ -32411,7 +32900,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o.əs"
@@ -32435,7 +32925,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o.ə"
@@ -32459,7 +32950,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.o.ət"
@@ -32483,7 +32975,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.əp"
@@ -32503,7 +32996,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.ip.tə"
@@ -32527,7 +33021,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i.bə"
@@ -32551,7 +33046,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i.bəs"
@@ -32575,7 +33071,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i.bə"
@@ -32599,7 +33096,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.i.bət"
@@ -32623,7 +33121,8 @@ expression: json
                     "grams": [
                       "PFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.wəs"
@@ -32638,6 +33137,27 @@ expression: json
                         "gloss": "PFV"
                       }
                     ]
+                  },
+                  {
+                    "grams": [
+                      "IPFV",
+                      "PRS",
+                      "3SG",
+                      "Q"
+                    ],
+                    "words": [
+                      "ˈpa.ə"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "pa",
+                        "gloss": "see"
+                      },
+                      {
+                        "form": "ə",
+                        "gloss": "Q"
+                      }
+                    ]
                   }
                 ]
               },
@@ -32649,7 +33169,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma"
@@ -32665,7 +33186,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsmat"
@@ -32685,7 +33207,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.ə"
@@ -32705,7 +33228,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.əs"
@@ -32725,7 +33249,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.ə"
@@ -32745,7 +33270,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.ət"
@@ -32765,7 +33291,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.ə"
@@ -32785,7 +33312,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.ət"
@@ -32809,7 +33337,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o.ə"
@@ -32833,7 +33362,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o.əs"
@@ -32857,7 +33387,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o.ə"
@@ -32881,7 +33412,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.o.ət"
@@ -32905,7 +33437,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.əp"
@@ -32925,7 +33458,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.ip.tə"
@@ -32949,7 +33483,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i.bə"
@@ -32973,7 +33508,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i.bəs"
@@ -32997,7 +33533,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i.bə"
@@ -33021,7 +33558,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.i.bət"
@@ -33045,7 +33583,8 @@ expression: json
                     "grams": [
                       "PFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.wəs"
@@ -33058,6 +33597,27 @@ expression: json
                       {
                         "form": "wəs",
                         "gloss": "PFV"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "IPFV",
+                      "PRS",
+                      "3SG",
+                      "Q"
+                    ],
+                    "words": [
+                      "i.ˈsma.ə"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "isma",
+                        "gloss": "eat"
+                      },
+                      {
+                        "form": "ə",
+                        "gloss": "Q"
                       }
                     ]
                   }
@@ -41140,6 +41700,16 @@ expression: json
                   ],
                   "expression": "affix",
                   "rank": 5
+                },
+                {
+                  "category": "interrogative",
+                  "host": "verb",
+                  "values": [
+                    "DECL",
+                    "Q"
+                  ],
+                  "expression": "affix",
+                  "rank": 6
                 }
               ],
               "exponents": [
@@ -41340,6 +41910,28 @@ expression: json
                   "form": "i",
                   "placement": "suffix",
                   "rank": 5
+                },
+                {
+                  "categories": [
+                    "interrogative"
+                  ],
+                  "grams": [
+                    "DECL"
+                  ],
+                  "form": "",
+                  "placement": "suffix",
+                  "rank": 6
+                },
+                {
+                  "categories": [
+                    "interrogative"
+                  ],
+                  "grams": [
+                    "Q"
+                  ],
+                  "form": "a",
+                  "placement": "suffix",
+                  "rank": 6
                 }
               ]
             },
@@ -41808,7 +42400,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa"
@@ -41824,7 +42417,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa"
@@ -41844,7 +42438,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi"
@@ -41864,7 +42459,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpys"
@@ -41884,7 +42480,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpan"
@@ -41904,7 +42501,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi"
@@ -41924,7 +42522,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpo"
@@ -41944,7 +42543,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpo"
@@ -41968,7 +42568,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi"
@@ -41992,7 +42593,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpys"
@@ -42016,7 +42618,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpan"
@@ -42040,7 +42643,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi"
@@ -42064,7 +42668,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi"
@@ -42084,7 +42689,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpip.ti"
@@ -42108,7 +42714,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi.pi"
@@ -42132,7 +42739,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi.pys"
@@ -42156,7 +42764,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi.pan"
@@ -42180,7 +42789,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpi.pi"
@@ -42204,7 +42814,8 @@ expression: json
                     "grams": [
                       "PFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈpa.wos"
@@ -42219,6 +42830,27 @@ expression: json
                         "gloss": "PFV"
                       }
                     ]
+                  },
+                  {
+                    "grams": [
+                      "IPFV",
+                      "PRS",
+                      "3SG",
+                      "Q"
+                    ],
+                    "words": [
+                      "ˈpa"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "p",
+                        "gloss": "see"
+                      },
+                      {
+                        "form": "a",
+                        "gloss": "Q"
+                      }
+                    ]
                   }
                 ]
               },
@@ -42230,7 +42862,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma"
@@ -42246,7 +42879,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma"
@@ -42266,7 +42900,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi"
@@ -42286,7 +42921,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smys"
@@ -42306,7 +42942,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.sman"
@@ -42326,7 +42963,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PRS",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi"
@@ -42346,7 +42984,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smo"
@@ -42366,7 +43005,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smo"
@@ -42390,7 +43030,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi"
@@ -42414,7 +43055,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smys"
@@ -42438,7 +43080,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.sman"
@@ -42462,7 +43105,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "PST",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi"
@@ -42486,7 +43130,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi"
@@ -42506,7 +43151,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1SG"
+                      "1SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smip.ti"
@@ -42530,7 +43176,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2SG"
+                      "2SG",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi.pi"
@@ -42554,7 +43201,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "1PL"
+                      "1PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi.pys"
@@ -42578,7 +43226,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "2PL"
+                      "2PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi.pan"
@@ -42602,7 +43251,8 @@ expression: json
                     "grams": [
                       "IPFV",
                       "FUT",
-                      "3PL"
+                      "3PL",
+                      "DECL"
                     ],
                     "words": [
                       "ˈi.smi.pi"
@@ -42626,7 +43276,8 @@ expression: json
                     "grams": [
                       "PFV",
                       "PRS",
-                      "3SG"
+                      "3SG",
+                      "DECL"
                     ],
                     "words": [
                       "i.ˈsma.wos"
@@ -42639,6 +43290,27 @@ expression: json
                       {
                         "form": "wos",
                         "gloss": "PFV"
+                      }
+                    ]
+                  },
+                  {
+                    "grams": [
+                      "IPFV",
+                      "PRS",
+                      "3SG",
+                      "Q"
+                    ],
+                    "words": [
+                      "ˈi.sma"
+                    ],
+                    "morphemes": [
+                      {
+                        "form": "ism",
+                        "gloss": "eat"
+                      },
+                      {
+                        "form": "a",
+                        "gloss": "Q"
                       }
                     ]
                   }
@@ -51910,6 +52582,7 @@ expression: json
     "3": "third person",
     "ACC": "accusative",
     "DAT": "dative",
+    "DECL": "declarative",
     "FUT": "future",
     "GEN": "genitive",
     "IPFV": "imperfective",
@@ -51919,6 +52592,7 @@ expression: json
     "PL": "plural",
     "PRS": "present",
     "PST": "past",
+    "Q": "interrogative",
     "SG": "singular"
   }
 }

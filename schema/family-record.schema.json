@@ -80,11 +80,20 @@
       ]
     },
     "Alignment": {
-      "description": "Morphosyntactic alignment of core arguments.",
-      "type": "string",
-      "enum": [
-        "accusative",
-        "ergative"
+      "description": "Morphosyntactic alignment of core arguments, as case or agreement shows\nit.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "accusative",
+            "ergative"
+          ]
+        },
+        {
+          "description": "Neither case nor agreement tells the core arguments apart.",
+          "type": "string",
+          "const": "neutral"
+        }
       ]
     },
     "AllophonicRule": {
@@ -181,6 +190,11 @@
           "description": "Subject person-number agreement on the verb.",
           "type": "string",
           "const": "agreement"
+        },
+        {
+          "description": "Declarative or interrogative, where polar questions are marked on\nthe verb.",
+          "type": "string",
+          "const": "interrogative"
         }
       ]
     },
@@ -1568,6 +1582,17 @@
         },
         "pro_drop": {
           "type": "boolean"
+        },
+        "question_particle": {
+          "description": "The question particle, if questions use one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Word"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "question_particle_final": {
           "description": "Where a question particle goes, if questions use one.",

@@ -82,7 +82,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 3;
+const SUPPORTED_SCHEMA = 4;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -407,7 +407,7 @@ function grammar(L) {
       ["relative clause", s.relative_first ? "before noun" : "after noun"],
       ["alignment", s.alignment],
       ["pro-drop", s.pro_drop ? "yes" : "no"],
-      ["polar questions", label(s.polar_question) + (s.question_particle_final === null || s.question_particle_final === undefined ? "" : s.question_particle_final ? " (final)" : " (initial)")],
+      ["polar questions", label(s.polar_question) + (s.question_particle_final === null || s.question_particle_final === undefined ? "" : (s.question_particle ? ` /${s.question_particle}/` : "") + (s.question_particle_final ? " (final)" : " (initial)"))],
       ["content questions", s.wh_initial ? "wh-word initial" : "in situ"],
       ["negator", s.negation_before_verb ? "before verb" : "after verb"],
     ]),

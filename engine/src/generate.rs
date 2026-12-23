@@ -18,7 +18,7 @@ use crate::rng::{Seed, Stream};
 use crate::tree::{self, NamingData, Shape};
 
 /// Every segment that occurs in the language's phonemic forms: lexemes,
-/// affixes and paradigm cells.
+/// affixes, paradigm cells and the question particle.
 #[must_use]
 pub fn occurring_segments(lexicon: &Lexicon, grammar: &Grammar) -> BTreeSet<Segment> {
     let mut set: BTreeSet<Segment> = lexicon
@@ -35,6 +35,9 @@ pub fn occurring_segments(lexicon: &Lexicon, grammar: &Grammar) -> BTreeSet<Segm
                 set.extend(w.segments());
             }
         }
+    }
+    if let Some(w) = &grammar.syntax.question_particle {
+        set.extend(w.segments());
     }
     set
 }
@@ -112,7 +115,7 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
         phonotactics: &phonotactics,
         prosody: &prosody,
     };
-    let lexicon = lexicon::generate(&cat.lexicon, &maker, seed, "proto/lexicon");
+    let mut lexicon = lexicon::generate(&cat.lexicon, &maker, seed, "proto/lexicon");
     let gloss_of = |l: &Lexeme| gloss(cat, l);
     let grammar = grammar::generate(
         &cat.grammar,
@@ -120,7 +123,11 @@ fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
         &gloss_of,
         &maker,
         &mut stream("grammar"),
+        &mut stream("grammar/questions"),
     );
+    if grammar.has_clusivity() {
+        lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
+    }
 
     let used = occurring_segments(&lexicon, &grammar);
     let inventory = prune(cat, &inventory, &mut phonotactics, &used);
@@ -329,6 +336,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         );
         stack.extend(node.children.iter());
     }
+    let clusivity = proto.grammar.has_clusivity();
     let concepts: BTreeMap<_, _> = concept_ids
         .into_iter()
         .filter_map(|id| {
@@ -336,7 +344,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
                 (
                     id.clone(),
                     ConceptInfo {
-                        gloss: c.gloss.clone(),
+                        gloss: c.gloss_in(clusivity).to_owned(),
                         pos: c.pos,
                         field: c.field.clone(),
                         swadesh: c.swadesh,

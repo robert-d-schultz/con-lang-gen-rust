@@ -2,7 +2,7 @@
 
 pub mod catalogue;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -31,6 +31,9 @@ pub struct Syntax {
     pub polar_question: PolarQuestion,
     /// Where a question particle goes, if questions use one.
     pub question_particle_final: Option<bool>,
+    /// The question particle, if questions use one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question_particle: Option<Word>,
     pub wh_initial: bool,
     pub negation_before_verb: bool,
 }
@@ -173,6 +176,8 @@ fn syntax(data: &GrammarData, rng: &mut Stream) -> Syntax {
         pro_drop: false,
         polar_question,
         question_particle_final,
+        // Made once the affixes and particles exist.
+        question_particle: None,
         wh_initial: given(rng, ov, d.wh_initial_given_ov, d.wh_initial_given_vo),
         negation_before_verb: rng.chance(d.negation_before_verb),
     }
@@ -361,6 +366,162 @@ fn exponents(
         }
     }
     out
+}
+
+/// Gives polar questions the form they are said to have: a particle, or an
+/// interrogative affix on the verb. A language that otherwise has no
+/// affixes uses a particle in place of the affix.
+fn mark_questions(
+    data: &GrammarData,
+    syntax: &mut Syntax,
+    morph: &mut Morphology,
+    maker: &FormMaker<'_>,
+    rng: &mut Stream,
+) {
+    let mut taken: BTreeSet<Morph> = morph.exponents.iter().map(|e| e.form.clone()).collect();
+    if syntax.polar_question == PolarQuestion::VerbMorphology && morph.kind == MorphType::Isolating
+    {
+        syntax.polar_question = PolarQuestion::Particle;
+        syntax.question_particle_final = Some(given(
+            rng,
+            syntax.order.is_ov(),
+            data.syntax.question_particle_final_given_ov,
+            data.syntax.question_particle_final_given_vo,
+        ));
+    }
+    match syntax.polar_question {
+        PolarQuestion::Particle => {
+            let form = fresh_morph(maker, &data.morphology.particle_shapes, &mut taken, rng);
+            let mut word = maker.finish(&form.0, &[], None);
+            word.stress = None;
+            syntax.question_particle = Some(word);
+        }
+        PolarQuestion::VerbMorphology => {
+            let rank = 1 + morph.categories.iter().map(|c| c.rank).max().unwrap_or(0);
+            let values = vec![Gram("DECL".to_owned()), Gram("Q".to_owned())];
+            let asking = fresh_morph(maker, &data.morphology.affix_shapes, &mut taken, rng);
+            // Declaratives are the unmarked kind of clause.
+            for (gram, form) in values.iter().zip([Morph(Vec::new()), asking]) {
+                morph.exponents.push(Exponent {
+                    categories: vec![Category::Interrogative],
+                    grams: vec![gram.clone()],
+                    form,
+                    placement: if morph.suffixing {
+                        Placement::Suffix
+                    } else {
+                        Placement::Prefix
+                    },
+                    rank,
+                });
+            }
+            morph.categories.push(CategorySystem {
+                category: Category::Interrogative,
+                host: Host::Verb,
+                values,
+                expression: Expression::Affix,
+                rank,
+            });
+        }
+        PolarQuestion::Intonation | PolarQuestion::WordOrder => {}
+    }
+}
+
+/// The alignment that case and agreement show. Case follows the alignment
+/// it was drawn for; agreement alone is with the subject, transitive or
+/// not, which is accusative; with neither, nothing shows it.
+fn shown_alignment(drawn: Alignment, categories: &[CategorySystem]) -> Alignment {
+    let has = |c: Category| categories.iter().any(|s| s.category == c);
+    if has(Category::Case) {
+        drawn
+    } else if has(Category::Agreement) {
+        Alignment::Accusative
+    } else {
+        Alignment::Neutral
+    }
+}
+
+impl Grammar {
+    /// Whether verbs tell an inclusive from an exclusive 'we'.
+    #[must_use]
+    pub fn has_clusivity(&self) -> bool {
+        self.morphology
+            .categories
+            .iter()
+            .filter(|c| c.category == Category::Agreement)
+            .flat_map(|c| &c.values)
+            .any(|g| g.0.split('.').any(|part| part == "INCL"))
+    }
+
+    /// Whether negation is a particle, which is the word for 'not'.
+    #[must_use]
+    pub fn negates_by_particle(&self) -> bool {
+        self.morphology
+            .categories
+            .iter()
+            .any(|c| c.category == Category::Negation && c.expression == Expression::Particle)
+    }
+
+    /// The forms of a category's values in the sample paradigms, one map
+    /// for each setting of the other categories.
+    fn contrasts(&self, category: Category) -> Vec<BTreeMap<&Gram, &[Word]>> {
+        let mut out = Vec::new();
+        for p in &self.paradigms {
+            let systems = self.morphology.host_categories(p.host);
+            let Some(at) = systems.iter().position(|s| s.category == category) else {
+                continue;
+            };
+            let mut slots: BTreeMap<Vec<&Gram>, BTreeMap<&Gram, &[Word]>> = BTreeMap::new();
+            for cell in &p.cells {
+                let Some(value) = cell.grams.get(at) else {
+                    continue;
+                };
+                let mut rest: Vec<&Gram> = cell.grams.iter().collect();
+                rest.remove(at);
+                slots.entry(rest).or_default().insert(value, &cell.words);
+            }
+            out.extend(slots.into_values());
+        }
+        out
+    }
+
+    /// The sets of a category's values that share a form somewhere in the
+    /// sample paradigms, all else being equal. A set within a larger one is
+    /// left out.
+    #[must_use]
+    pub fn syncretisms(&self, category: Category) -> Vec<BTreeSet<Gram>> {
+        let mut sets: BTreeSet<BTreeSet<Gram>> = BTreeSet::new();
+        for slot in self.contrasts(category) {
+            let mut by_form: Vec<(&[Word], BTreeSet<Gram>)> = Vec::new();
+            for (gram, words) in slot {
+                match by_form.iter_mut().find(|(w, _)| *w == words) {
+                    Some((_, set)) => {
+                        set.insert(gram.clone());
+                    }
+                    None => by_form.push((words, BTreeSet::from([gram.clone()]))),
+                }
+            }
+            sets.extend(by_form.into_iter().map(|(_, s)| s).filter(|s| s.len() > 1));
+        }
+        sets.iter()
+            .filter(|s| !sets.iter().any(|t| t != *s && s.is_subset(t)))
+            .cloned()
+            .collect()
+    }
+
+    /// Whether these values of a category have the same form wherever the
+    /// sample paradigms show them, all else being equal.
+    #[must_use]
+    pub fn always_alike(&self, category: Category, values: &[Gram]) -> bool {
+        let contrasts = self.contrasts(category);
+        let mut shown = contrasts
+            .iter()
+            .map(|slot| -> Vec<&[Word]> {
+                values.iter().filter_map(|g| slot.get(g).copied()).collect()
+            })
+            .filter(|forms| forms.len() > 1)
+            .peekable();
+        shown.peek().is_some() && shown.all(|forms| forms.windows(2).all(|w| w[0] == w[1]))
+    }
 }
 
 /// The lexemes shown as sample paradigms: the first available of a few
@@ -589,12 +750,14 @@ impl Morphology {
 }
 
 /// Generates a grammar for a language whose lexicon and phonology exist.
+/// `questions` is the stream for the marking of polar questions.
 pub fn generate(
     data: &GrammarData,
     lexicon: &Lexicon,
     concept_gloss: &dyn Fn(&Lexeme) -> String,
     maker: &FormMaker<'_>,
     rng: &mut Stream,
+    questions: &mut Stream,
 ) -> Grammar {
     let mut syntax = syntax(data, rng);
     let kind = pick(rng, &data.morphology.types).unwrap_or(MorphType::Agglutinating);
@@ -606,6 +769,7 @@ pub fn generate(
     );
     let categories = categories(data, kind, &syntax, rng);
     let kind = effective_kind(kind, &categories);
+    syntax.alignment = shown_alignment(syntax.alignment, &categories);
     let agreement = categories.iter().any(|c| c.category == Category::Agreement);
     syntax.pro_drop = rng.chance(if agreement {
         data.syntax.pro_drop_given_agreement
@@ -619,6 +783,19 @@ pub fn generate(
         exponents: Vec::new(),
     };
     morphology.exponents = exponents(data, &morphology, &syntax, maker, rng);
+    // A negative particle is the word for 'not', not a word of its own.
+    if let Some(not) = lexicon.for_concept("not") {
+        for e in &mut morphology.exponents {
+            let particle = matches!(
+                e.placement,
+                Placement::ParticleBefore | Placement::ParticleAfter
+            );
+            if particle && e.categories == [Category::Negation] && e.grams == [Gram("NEG".into())] {
+                e.form = Morph(not.form.segments());
+            }
+        }
+    }
+    mark_questions(data, &mut syntax, &mut morphology, maker, questions);
     if let Some(before) = morphology.negates_before() {
         syntax.negation_before_verb = before;
     }
@@ -659,6 +836,88 @@ mod tests {
             expression,
             rank: 1,
         }
+    }
+
+    #[test]
+    fn alignment_is_what_the_marking_shows() {
+        use Alignment::{Accusative, Ergative, Neutral};
+        let case = system(Category::Case, Expression::Affix);
+        let agreement = system(Category::Agreement, Expression::Affix);
+        let number = system(Category::Number, Expression::Affix);
+        assert_eq!(
+            shown_alignment(Ergative, std::slice::from_ref(&case)),
+            Ergative
+        );
+        assert_eq!(
+            shown_alignment(Ergative, &[case, agreement.clone()]),
+            Ergative
+        );
+        assert_eq!(shown_alignment(Ergative, &[agreement]), Accusative);
+        assert_eq!(shown_alignment(Accusative, &[number]), Neutral);
+        assert_eq!(shown_alignment(Ergative, &[]), Neutral);
+    }
+
+    #[test]
+    fn syncretisms_compare_forms_with_all_else_equal() {
+        let gram = |s: &str| Gram(s.to_owned());
+        let mut person = system(Category::Agreement, Expression::Affix);
+        person.host = Host::Verb;
+        person.values = ["3SG", "1SG", "2SG"].map(gram).to_vec();
+        let mut tense = system(Category::Tense, Expression::Affix);
+        tense.host = Host::Verb;
+        tense.values = ["PRS", "PST"].map(gram).to_vec();
+        tense.rank = 0;
+        let cell = |t: &str, p: &str, form: &str| Cell {
+            grams: vec![gram(t), gram(p)],
+            words: vec![form.parse().expect("word parses")],
+            morphemes: Vec::new(),
+        };
+        let grammar = |cells: Vec<Cell>| Grammar {
+            syntax: Syntax {
+                order: BasicOrder::Sov,
+                postpositions: true,
+                genitive_first: true,
+                adjective_first: true,
+                relative_first: true,
+                alignment: Alignment::Accusative,
+                pro_drop: true,
+                polar_question: PolarQuestion::Intonation,
+                question_particle_final: None,
+                question_particle: None,
+                wh_initial: false,
+                negation_before_verb: true,
+            },
+            morphology: Morphology {
+                kind: MorphType::Agglutinating,
+                suffixing: true,
+                categories: vec![tense.clone(), person.clone()],
+                exponents: Vec::new(),
+            },
+            paradigms: vec![Paradigm {
+                lexeme: LexemeId(0),
+                host: Host::Verb,
+                cells,
+            }],
+        };
+        let g = grammar(vec![
+            cell("PRS", "3SG", "ta"),
+            cell("PRS", "1SG", "tan"),
+            cell("PRS", "2SG", "ta"),
+            cell("PST", "3SG", "tu"),
+            // The same as a present form, which is no syncretism of person.
+            cell("PST", "1SG", "ta"),
+            cell("PST", "2SG", "tus"),
+        ]);
+        let both = [gram("2SG"), gram("3SG")];
+        assert_eq!(
+            g.syncretisms(Category::Agreement),
+            vec![BTreeSet::from(both.clone())]
+        );
+        assert!(!g.always_alike(Category::Agreement, &both));
+        assert!(g.syncretisms(Category::Case).is_empty());
+        assert!(!g.always_alike(Category::Case, &both));
+        let worn = grammar(vec![cell("PRS", "3SG", "ta"), cell("PRS", "2SG", "ta")]);
+        assert!(worn.always_alike(Category::Agreement, &both));
     }
 
     #[test]

@@ -157,12 +157,19 @@ pub struct Span {
 }
 
 /// Draws the replacements of a branch, epoch by epoch, in concept-list
-/// order, each with the chance its length gives. The words of sample paradigms and of protected fields are kept.
+/// order, each with the chance its length gives. The words of sample
+/// paradigms and of protected fields are kept, and so is the word for 'not'
+/// where it is a particle of the grammar.
 #[must_use]
 pub fn draw(seed: Seed, cat: &Catalogue, parent: &Language, span: &Span) -> Vec<LexicalChange> {
     let data = &cat.lexical_change;
     let mut rng = Stream::new(seed, &format!("{}/lexicon/change", span.id));
-    let protected: BTreeSet<LexemeId> = parent.grammar.paradigms.iter().map(|p| p.lexeme).collect();
+    let mut protected: BTreeSet<LexemeId> =
+        parent.grammar.paradigms.iter().map(|p| p.lexeme).collect();
+    // The grammar's negative particle is the word for 'not', and stays.
+    if parent.grammar.negates_by_particle() {
+        protected.extend(parent.lexicon.for_concept("not").map(|l| l.id));
+    }
     let maker = FormMaker {
         words: &cat.phonology.words,
         frequency: &cat.phonology.segment_frequency,

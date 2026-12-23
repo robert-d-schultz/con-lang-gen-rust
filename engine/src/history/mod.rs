@@ -37,7 +37,7 @@ pub use split::{LostSound, SoundPair, Split, SplitOutcome};
 
 use crate::data::Catalogue;
 use crate::grammar::catalogue::Host;
-use crate::grammar::{Cell, Grammar, Morpheme, Paradigm, Placement};
+use crate::grammar::{Cell, Grammar, Morpheme, Paradigm, Placement, Syntax};
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin};
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
@@ -215,6 +215,8 @@ struct State {
     cells: Vec<Vec<CellTrace>>,
     /// Each exponent on its own, with an open edge on its stem side.
     exponents: Vec<(Vec<Unit>, (Edge, Edge))>,
+    /// The question particle, if there is one.
+    question: Option<Vec<Unit>>,
 }
 
 impl State {
@@ -227,6 +229,9 @@ impl State {
             for w in &mut cell.words {
                 *w = apply_law(rules, w, word, true);
             }
+        }
+        if let Some(q) = &mut self.question {
+            *q = apply_law(rules, q, word, true);
         }
         for (e, (left, right)) in &mut self.exponents {
             let frame = Frame {
@@ -250,6 +255,9 @@ impl State {
         }
         for (e, _) in &mut self.exponents {
             *e = split::restore(e, back);
+        }
+        if let Some(q) = &mut self.question {
+            *q = split::restore(q, back);
         }
     }
 
@@ -288,7 +296,8 @@ impl State {
         self.phonemes_in_use(&vec![true; self.lexemes.len()])
     }
 
-    /// The segments that occur in the lexemes in use and the paradigms.
+    /// The segments that occur in the lexemes in use, the paradigms and the
+    /// question particle.
     fn phonemes_in_use(&self, alive: &[bool]) -> BTreeSet<Segment> {
         self.lexemes
             .iter()
@@ -301,6 +310,7 @@ impl State {
                     .flatten()
                     .flat_map(|c| c.words.iter().flatten()),
             )
+            .chain(self.question.iter().flatten())
             .map(|u| u.seg)
             .collect()
     }
@@ -424,6 +434,11 @@ fn initial_state(parent: &Language) -> State {
                 )
             })
             .collect(),
+        question: grammar
+            .syntax
+            .question_particle
+            .as_ref()
+            .map(|w| units_of(w, NO_MORPH)),
     }
 }
 
@@ -645,13 +660,14 @@ fn exponent_forms(parent: &Grammar, state: &State) -> Vec<Morph> {
         .collect()
 }
 
-/// The words of every form that counts for phonotactics: the lexicon and
-/// the paradigm cells.
+/// The words of every form that counts for phonotactics: the lexicon, the
+/// paradigm cells and the question particle.
 fn all_word_units(state: &State) -> Vec<&Vec<Unit>> {
     state
         .lexemes
         .iter()
         .chain(state.cells.iter().flatten().flat_map(|c| c.words.iter()))
+        .chain(&state.question)
         .collect()
 }
 
@@ -1003,7 +1019,13 @@ pub fn evolve(
         e.form = form.clone();
     }
     let grammar = Grammar {
-        syntax: parent.grammar.syntax.clone(),
+        syntax: Syntax {
+            question_particle: state
+                .question
+                .as_ref()
+                .and_then(|q| finish(q, &phonotactics, &prosody)),
+            ..parent.grammar.syntax.clone()
+        },
         paradigms: daughter_paradigms(
             &parent.grammar,
             &state,

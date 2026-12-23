@@ -65,6 +65,7 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \gl{3} & third person \\
 \gl{ACC} & accusative \\
 \gl{DAT} & dative \\
+\gl{DECL} & declarative \\
 \gl{FUT} & future \\
 \gl{GEN} & genitive \\
 \gl{IPFV} & imperfective \\
@@ -74,6 +75,7 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \gl{PL} & plural \\
 \gl{PRS} & present \\
 \gl{PST} & past \\
+\gl{Q} & interrogative \\
 \gl{SG} & singular \\
 \end{longtable}
 
@@ -220,6 +222,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Proto-Kunim}\label{tab:proto-cats}
 \end{table}
@@ -254,6 +257,8 @@ subject agreement & \gl{2SG} & \ipa{i} & suffix \\
 subject agreement & \gl{1PL} & \ipa{us} & suffix \\
 subject agreement & \gl{2PL} & \ipa{an} & suffix \\
 subject agreement & \gl{3PL} & \ipa{it} & suffix \\
+polar question & \gl{DECL} & \ipa{∅} & suffix \\
+polar question & \gl{Q} & \ipa{a} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -302,10 +307,10 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{ˈpa.it} & \ipa{ˈpa.o.it} & \ipa{ˈpa.i.pit} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}}\label{tab:proto-par-3-1}
+\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:proto-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpa.wos} `see.\gl{PFV.PRS.3SG}'.
+Other forms of `see': \ipa{ˈpa.a} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.wos} `see.\gl{PFV.PRS.3SG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -320,18 +325,18 @@ Other forms of `see': \ipa{ˈpa.wos} `see.\gl{PFV.PRS.3SG}'.
 \gl{3PL} & \ipa{i.ˈsma.it} & \ipa{i.ˈsma.o.it} & \ipa{i.ˈsma.i.pit} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}}\label{tab:proto-par-4-1}
+\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:proto-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{i.ˈsma.wos} `eat.\gl{PFV.PRS.3SG}'.
+Other forms of `eat': \ipa{i.ˈsma.a} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.wos} `eat.\gl{PFV.PRS.3SG.DECL}'.
 
 \section{Syntax}\label{sec:proto-syntax}
 The basic order of the clause is SOV.
 Proto-Kunim has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
-The negator stands before the verb.
+Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+The negator, \ipa{/ˈpi.wu/}, stands before the verb.
 
 \section{Lexicon}\label{sec:proto-lexicon}
 The 249 roots below, grouped by semantic field, make up the core vocabulary of Proto-Kunim.
@@ -1720,6 +1725,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Proto-Hlomlu}\label{tab:a-cats}
 \end{table}
@@ -1754,6 +1760,8 @@ subject agreement & \gl{2SG} & \ipa{i} & suffix \\
 subject agreement & \gl{1PL} & \ipa{us} & suffix \\
 subject agreement & \gl{2PL} & \ipa{an} & suffix \\
 subject agreement & \gl{3PL} & \ipa{i} & suffix \\
+polar question & \gl{DECL} & \ipa{∅} & suffix \\
+polar question & \gl{Q} & \ipa{a} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -1802,10 +1810,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈpa.i} & \ipa{ˈpa.o.i} & \ipa{ˈpa.i.pi} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}}\label{tab:a-par-3-1}
+\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:a-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpa.vos} `see.\gl{PFV.PRS.3SG}'.
+Other forms of `see': \ipa{ˈpa.a} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.vos} `see.\gl{PFV.PRS.3SG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -1820,18 +1828,19 @@ Other forms of `see': \ipa{ˈpa.vos} `see.\gl{PFV.PRS.3SG}'.
 \gl{3PL} & \ipa{i.ˈsma.i} & \ipa{i.ˈsma.o.i} & \ipa{i.ˈsma.i.pi} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}}\label{tab:a-par-4-1}
+\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:a-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{i.ˈsma.vos} `eat.\gl{PFV.PRS.3SG}'.
+Other forms of `eat': \ipa{i.ˈsma.a} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.vos} `eat.\gl{PFV.PRS.3SG.DECL}'.
 
 \section{Syntax}\label{sec:a-syntax}
 The basic order of the clause is SOV.
 Proto-Hlomlu has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
-The negator stands before the verb.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
+Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+The negator, \ipa{/ˈpi.vu/}, stands before the verb.
 
 \section{Lexicon}\label{sec:a-lexicon}
 The core vocabulary of Proto-Hlomlu, 250 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
@@ -2477,6 +2486,7 @@ subject agreement & \gl{2SG} & \ipa{i} & \ipa{ə} \\
 subject agreement & \gl{1PL} & \ipa{us} & \ipa{əs} \\
 subject agreement & \gl{2PL} & \ipa{an} & \ipa{ən} \\
 subject agreement & \gl{3PL} & \ipa{i} & \ipa{ə} \\
+polar question & \gl{Q} & \ipa{a} & \ipa{ə} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Čǖnem}\label{tab:aa-affixes}
 \end{table}
@@ -2686,6 +2696,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Čǖnem}\label{tab:aa-cats}
 \end{table}
@@ -2720,6 +2731,8 @@ subject agreement & \gl{2SG} & \ipa{ə} & suffix \\
 subject agreement & \gl{1PL} & \ipa{əs} & suffix \\
 subject agreement & \gl{2PL} & \ipa{ən} & suffix \\
 subject agreement & \gl{3PL} & \ipa{ə} & suffix \\
+polar question & \gl{DECL} & \ipa{∅} & suffix \\
+polar question & \gl{Q} & \ipa{ə} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -2768,10 +2781,10 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{ˈpa.ə} & \ipa{ˈpa.o.ə} & \ipa{ˈpa.əb} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}}\label{tab:aa-par-3-1}
+\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:aa-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpaː.vəs} `see.\gl{PFV.PRS.3SG}'.
+Other forms of `see': \ipa{ˈpa.ə} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpaː.vəs} `see.\gl{PFV.PRS.3SG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -2786,18 +2799,19 @@ Other forms of `see': \ipa{ˈpaː.vəs} `see.\gl{PFV.PRS.3SG}'.
 \gl{3PL} & \ipa{i.ˈsma.ə} & \ipa{i.ˈsma.o.ə} & \ipa{i.ˈsma.əb} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}}\label{tab:aa-par-4-1}
+\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:aa-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{i.ˈsmaː.vəs} `eat.\gl{PFV.PRS.3SG}'.
+Other forms of `eat': \ipa{i.ˈsma.ə} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsmaː.vəs} `eat.\gl{PFV.PRS.3SG.DECL}'.
 
 \section{Syntax}\label{sec:aa-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
 Čǖnem has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
-The negator stands before the verb.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
+Polar questions are marked by a suffix on the verb, \ipa{/-ə/}, and content-question words stand in situ.
+The negator, \ipa{/ˈpiːv/}, stands before the verb.
 
 \section{Lexicon}\label{sec:aa-lexicon}
 The core vocabulary of Čǖnem, 246 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or marked \emph{new} if it entered the language after Proto-Hlomlu. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
@@ -3637,6 +3651,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Syǖnim}\label{tab:ab-cats}
 \end{table}
@@ -3671,6 +3686,8 @@ subject agreement & \gl{2SG} & \ipa{i} & suffix \\
 subject agreement & \gl{1PL} & \ipa{us} & suffix \\
 subject agreement & \gl{2PL} & \ipa{an} & suffix \\
 subject agreement & \gl{3PL} & \ipa{i} & suffix \\
+polar question & \gl{DECL} & \ipa{∅} & suffix \\
+polar question & \gl{Q} & \ipa{a} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -3719,10 +3736,10 @@ Sample paradigms follow, in phonemic transcription.
 \gl{3PL} & \ipa{ˈpi} & \ipa{ˈpi} & \ipa{ˈpip} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}}\label{tab:ab-par-3-1}
+\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:ab-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpaː.vos} `see.\gl{PFV.PRS.3SG}'.
+Other forms of `see': \ipa{ˈpa} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpaː.vos} `see.\gl{PFV.PRS.3SG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -3737,18 +3754,19 @@ Other forms of `see': \ipa{ˈpaː.vos} `see.\gl{PFV.PRS.3SG}'.
 \gl{3PL} & \ipa{ˈi.smi} & \ipa{ˈi.smi} & \ipa{ˈi.smip} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}}\label{tab:ab-par-4-1}
+\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:ab-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{i.ˈsmaː.vos} `eat.\gl{PFV.PRS.3SG}'.
+Other forms of `eat': \ipa{ˈi.sma} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsmaː.vos} `eat.\gl{PFV.PRS.3SG.DECL}'.
 
 \section{Syntax}\label{sec:ab-syntax}
 The basic order of the clause is SOV.
 Syǖnim has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
-The negator stands before the verb.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
+Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+The negator, \ipa{/ˈpiːv/}, stands before the verb.
 
 \section{Lexicon}\label{sec:ab-lexicon}
 The core vocabulary of Syǖnim, 249 words, is listed below by semantic field, each with the Proto-Hlomlu form it continues, or marked \emph{new} if it entered the language after Proto-Hlomlu. Where the Proto-Hlomlu word meant something else, its meaning there is given too.
@@ -4393,6 +4411,7 @@ subject agreement & \gl{2SG} & \ipa{i} & \ipa{ə} \\
 subject agreement & \gl{1PL} & \ipa{us} & \ipa{əs} \\
 subject agreement & \gl{2PL} & \ipa{an} & \ipa{ə} \\
 subject agreement & \gl{3PL} & \ipa{it} & \ipa{ət} \\
+polar question & \gl{Q} & \ipa{a} & \ipa{ə} \\
 \end{tblr}
 \caption{Inflectional affixes changed by sound law in Su}\label{tab:b-affixes}
 \end{table}
@@ -4638,6 +4657,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Su}\label{tab:b-cats}
 \end{table}
@@ -4672,6 +4692,8 @@ subject agreement & \gl{2SG} & \ipa{ə} & suffix \\
 subject agreement & \gl{1PL} & \ipa{əs} & suffix \\
 subject agreement & \gl{2PL} & \ipa{ə} & suffix \\
 subject agreement & \gl{3PL} & \ipa{ət} & suffix \\
+polar question & \gl{DECL} & \ipa{∅} & suffix \\
+polar question & \gl{Q} & \ipa{ə} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -4720,10 +4742,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈpa.ət} & \ipa{ˈpa.o.ət} & \ipa{ˈpa.i.bət} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}}\label{tab:b-par-3-1}
+\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:b-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpa.wəs} `see.\gl{PFV.PRS.3SG}'.
+Other forms of `see': \ipa{ˈpa.ə} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.wəs} `see.\gl{PFV.PRS.3SG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -4738,18 +4760,19 @@ Other forms of `see': \ipa{ˈpa.wəs} `see.\gl{PFV.PRS.3SG}'.
 \gl{3PL} & \ipa{i.ˈsma.ət} & \ipa{i.ˈsma.o.ət} & \ipa{i.ˈsma.i.bət} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}}\label{tab:b-par-4-1}
+\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:b-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{i.ˈsma.wəs} `eat.\gl{PFV.PRS.3SG}'.
+Other forms of `eat': \ipa{i.ˈsma.ə} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.wəs} `eat.\gl{PFV.PRS.3SG.DECL}'.
 
 \section{Syntax}\label{sec:b-syntax}
 The basic order of the clause is SOV.
 Su has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
-The negator stands before the verb.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{2SG} and \gl{2PL} share a form in places.
+Polar questions are marked by a suffix on the verb, \ipa{/-ə/}, and content-question words stand in situ.
+The negator, \ipa{/ˈpi.wə/}, stands before the verb.
 
 \section{Lexicon}\label{sec:b-lexicon}
 The core vocabulary of Su, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
@@ -5623,6 +5646,7 @@ case & noun & \gl{NOM}, \gl{ACC}, \gl{GEN}, \gl{DAT}, \gl{LOC} & affix \\
 aspect & verb & \gl{IPFV}, \gl{PFV} & affix \\
 tense & verb & \gl{PRS}, \gl{PST}, \gl{FUT} & affix \\
 subject agreement & verb & \gl{3SG}, \gl{1SG}, \gl{2SG}, \gl{1PL}, \gl{2PL}, \gl{3PL} & affix \\
+polar question & verb & \gl{DECL}, \gl{Q} & affix \\
 \end{tblr}
 \caption{Grammatical categories of Süpi}\label{tab:c-cats}
 \end{table}
@@ -5657,6 +5681,8 @@ subject agreement & \gl{2SG} & \ipa{i} & suffix \\
 subject agreement & \gl{1PL} & \ipa{ys} & suffix \\
 subject agreement & \gl{2PL} & \ipa{an} & suffix \\
 subject agreement & \gl{3PL} & \ipa{i} & suffix \\
+polar question & \gl{DECL} & \ipa{∅} & suffix \\
+polar question & \gl{Q} & \ipa{a} & suffix \\
 \end{longtable}
 
 \subsection{Paradigms}
@@ -5705,10 +5731,10 @@ The following tables give sample paradigms in phonemic transcription.
 \gl{3PL} & \ipa{ˈpi} & \ipa{ˈpi} & \ipa{ˈpi.pi} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `see', \gl{IPFV}}\label{tab:c-par-3-1}
+\caption{The verb `see', \gl{IPFV}, \gl{DECL}}\label{tab:c-par-3-1}
 \end{table}
 
-Other forms of `see': \ipa{ˈpa.wos} `see.\gl{PFV.PRS.3SG}'.
+Other forms of `see': \ipa{ˈpa} `see.\gl{IPFV.PRS.3SG.Q}', \ipa{ˈpa.wos} `see.\gl{PFV.PRS.3SG.DECL}'.
 
 \begin{table}[H]
 \centering\small
@@ -5723,18 +5749,19 @@ Other forms of `see': \ipa{ˈpa.wos} `see.\gl{PFV.PRS.3SG}'.
 \gl{3PL} & \ipa{ˈi.smi} & \ipa{ˈi.smi} & \ipa{ˈi.smi.pi} \\
 \end{tblr}
 \end{adjustbox}
-\caption{The verb `eat', \gl{IPFV}}\label{tab:c-par-4-1}
+\caption{The verb `eat', \gl{IPFV}, \gl{DECL}}\label{tab:c-par-4-1}
 \end{table}
 
-Other forms of `eat': \ipa{i.ˈsma.wos} `eat.\gl{PFV.PRS.3SG}'.
+Other forms of `eat': \ipa{ˈi.sma} `eat.\gl{IPFV.PRS.3SG.Q}', \ipa{i.ˈsma.wos} `eat.\gl{PFV.PRS.3SG.DECL}'.
 
 \section{Syntax}\label{sec:c-syntax}
 In a basic transitive clause the constituents appear in the order SOV.
 Süpi has postpositions; a genitive comes before the noun it modifies, an adjective after it, and a relative clause after it.
-Alignment is accusative: the single argument of an intransitive verb is treated like the subject of a transitive one.
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
-Polar questions are marked by interrogative verb morphology, and content-question words stand in situ.
-The negator stands before the verb.
+Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
+Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
+in the sample paradigms \gl{1SG} and \gl{3SG}, and \gl{2SG} and \gl{3PL} share a form in places.
+Polar questions are marked by a suffix on the verb, \ipa{/-a/}, and content-question words stand in situ.
+The negator, \ipa{/ˈpi.wy/}, stands before the verb.
 
 \section{Lexicon}\label{sec:c-lexicon}
 The core vocabulary of Süpi, 246 words, is listed below by semantic field, each with the Proto-Kunim form it continues, or marked \emph{new} if it entered the language after Proto-Kunim. Where the Proto-Kunim word meant something else, its meaning there is given too.
@@ -6658,6 +6685,6 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{c8f2711799d658f4}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{516fa5bb6412220d}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing.
 
 \end{document}
