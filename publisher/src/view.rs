@@ -19,6 +19,7 @@ use crate::history_view::{self, HistoryView, VocabularyView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::tree_view::{self, TreeFigure};
 use crate::vowel_chart::VowelCharts;
+use crate::writing_view::{self, ScriptsView, WritingView};
 
 /// One row of a chart: a label and its cells.
 #[derive(Debug, Serialize)]
@@ -61,6 +62,8 @@ pub struct ParadigmView {
 pub struct LexEntry {
     pub gloss: String,
     pub spelling: String,
+    /// The word in the language's script.
+    pub native: Option<String>,
     pub phonemic: String,
     pub surface: Option<String>,
     /// The parent language's form of the word, for a daughter.
@@ -148,6 +151,10 @@ pub struct LanguageView {
     pub marking: MarkingView,
     /// A syntax tree, for the few languages of a pamphlet that show one.
     pub tree: Option<TreeView>,
+    pub writing: Option<WritingView>,
+    /// The node id, if the language is attested in writing, so that its
+    /// words are shown in its script.
+    pub font: Option<String>,
     pub fields: Vec<Field>,
     pub lexeme_count: usize,
     /// How many of its words entered it after its parent.
@@ -221,6 +228,7 @@ pub struct View {
     pub nodes: Vec<NodeView>,
     pub comparative: ComparativeView,
     pub text: TextView,
+    pub scripts: ScriptsView,
 }
 
 /// The parallel text as one language tells it.
@@ -665,13 +673,25 @@ fn negation_view(lang: &Language, syntax: &mut BTreeMap<String, String>) {
     }
 }
 
+/// The node id, if the language is attested in writing. An ancestor may
+/// have been written, but its words are cited as reconstructed.
+fn native_font(node: &LanguageNode) -> Option<&str> {
+    let shown = node.language.writing.is_some() && node.children.is_empty();
+    shown.then_some(node.id.as_str())
+}
+
 /// The view of one language; `parent` is `None` for the proto-language.
 fn language_view(
     record: &FamilyRecord,
-    lang: &Language,
-    parent: Option<&Language>,
-    status: Status,
+    node: &LanguageNode,
+    parent_node: Option<&LanguageNode>,
+    name_of: &dyn Fn(&str) -> String,
 ) -> LanguageView {
+    let lang = &node.language;
+    let parent = parent_node.map(|p| &p.language);
+    let status = Status::of(node);
+    let font = native_font(node);
+    let written = lang.writing.as_ref().filter(|_| font.is_some());
     let etyma: Option<BTreeMap<u32, Word>> = parent.map(history_view::etyma);
     let etyma = etyma.as_ref();
     let ph = &lang.phonology;
@@ -826,6 +846,9 @@ fn language_view(
         }
         let parent_word = parent.and_then(|p| p.lexicon.get(l.id));
         let entry = LexEntry {
+            native: written
+                .and_then(|w| w.words.get(&l.id.0))
+                .map(|w| w.text.clone()),
             spelling: rendering.map(|r| r.spelling.clone()).unwrap_or_default(),
             phonemic: l.form.to_string(),
             surface,
@@ -928,9 +951,11 @@ fn language_view(
         syntax,
         variation: grammar_view::variation(&lang.grammar.syntax),
         merged_persons: merged_persons(&lang.grammar),
-        examples: sentence_view::examples(lang),
+        examples: sentence_view::examples(lang, font),
         marking: sentence_view::marking(lang),
         tree: None,
+        writing: writing_view::build(record, node, parent_node, name_of),
+        font: font.map(str::to_owned),
         fields,
         lexeme_count: lang.lexicon.lexemes.len(),
         new_words: lang
@@ -972,7 +997,7 @@ fn text_view(record: &FamilyRecord, all: &[&LanguageNode]) -> TextView {
                     .sentences
                     .text
                     .iter()
-                    .map(sentence_view::sentence)
+                    .map(|s| sentence_view::sentence(s, native_font(n)))
                     .collect(),
             })
             .collect(),
@@ -1006,6 +1031,10 @@ pub fn build(record: &FamilyRecord) -> View {
     let mut all = Vec::new();
     walk(&record.root, None, 0, &mut all);
     let names = |n: &[LanguageNode]| n.iter().map(display_name).collect::<Vec<_>>();
+    let name_of = |id: &str| {
+        let node = all.iter().find(|(n, _, _)| n.id == id);
+        node.map(|(n, _, _)| display_name(n)).unwrap_or_default()
+    };
 
     let mut nodes: Vec<NodeView> = all
         .iter()
@@ -1021,7 +1050,7 @@ pub fn build(record: &FamilyRecord) -> View {
                 parent: display_name(parent),
                 parent_key: parent.id.clone(),
                 daughters: names(&node.children),
-                language: language_view(record, &node.language, Some(&parent.language), status),
+                language: language_view(record, node, Some(parent), &name_of),
                 history: history_view::build(record, &parent.language, &node.language, history),
                 vocabulary: history_view::vocabulary(
                     record,
@@ -1068,7 +1097,7 @@ pub fn build(record: &FamilyRecord) -> View {
         figure: tree_view::figure(&record.root, &display_name),
     };
 
-    let mut proto = language_view(record, &record.root.language, None, Status::Proto);
+    let mut proto = language_view(record, &record.root, None, &name_of);
     let languages: Vec<&Language> = all.iter().map(|(n, _, _)| &n.language).collect();
     let mut views = vec![&mut proto];
     views.extend(nodes.iter_mut().map(|n| &mut n.language));
@@ -1090,5 +1119,6 @@ pub fn build(record: &FamilyRecord) -> View {
         nodes,
         comparative: comparative::build(record),
         text: text_view(record, &every),
+        scripts: writing_view::scripts(&every),
     }
 }

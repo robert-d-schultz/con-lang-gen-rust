@@ -1,7 +1,7 @@
 ((= A synchronic sketch of one language. Expects `l` (a language view), `lname`
    (its name as printed) and `key` (a prefix for variant() keys and labels);
    below the root (`l.root` false) also `pname`, its parent's name. =))
-((* from "macros.tex" import chart, grams, ipalist, vowelspace, allophonechart *))
+((* from "macros.tex" import chart, grams, ipalist, vowelspace, allophonechart, native *))
 \section{Phonology}\label{sec:((( key )))-phonology}
 
 ((* if l.reconstructed *))
@@ -246,9 +246,9 @@ Where one root covers several concepts, all are given.((* if l.allophony *)) Pho
 ((* endfor *))
 \end{longtable}
 ((* else *))
-{\small\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{gloss} & \textit{form} & \textit{pronunciation} & \textit{from} \\((* endset *))
-\begin{longtable}{@{}L{0.16\linewidth}L{0.23\linewidth}L{0.25\linewidth}L{0.26\linewidth}@{}}
+{\small\setlength{\tabcolsep}{((* if l.font *))3pt((* else *))4pt((* endif *))}
+((* set head *))\textit{gloss} & ((* if l.font *))\textit{written} & ((* endif *))\textit{form} & \textit{pronunciation} & \textit{from} \\((* endset *))
+\begin{longtable}{((* if l.font *))@{}L{0.16\linewidth}L{0.175\linewidth}L{0.195\linewidth}L{0.2\linewidth}L{0.2\linewidth}@{}((* else *))@{}L{0.16\linewidth}L{0.23\linewidth}L{0.25\linewidth}L{0.26\linewidth}@{}((* endif *))}
 \toprule
 ((( head|safe )))
 \midrule
@@ -256,7 +256,7 @@ Where one root covers several concepts, all are given.((* if l.allophony *)) Pho
 \bottomrule
 \endlastfoot
 ((* for e in f.entries *))
-`((( e.gloss )))' & \textit{((( e.spelling )))} & \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *))\newline\ipa{[((( e.surface|syllables )))]}((* endif *)) & ((* if e.new_word *))\emph{new}((* else *))\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *)) \\
+`((( e.gloss )))' & ((* if l.font *))((* if e.native *))\adjustbox{max width=\linewidth}{((( native(l.font, e.native) )))}((* endif *)) & ((* endif *))\textit{((( e.spelling )))} & \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *))\newline\ipa{[((( e.surface|syllables )))]}((* endif *)) & ((* if e.new_word *))\emph{new}((* else *))\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *)) \\
 ((* endfor *))
 \end{longtable}
 \par}

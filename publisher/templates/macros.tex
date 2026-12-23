@@ -132,14 +132,24 @@
 \end{figure}
 ((* endmacro *))
 
-((= A glossed sentence: its spelling, its morphemes, their glosses, and a
-   translation. Each word is braced, so that expex aligns it as one. =))
+((= Text in a script of the family, in the font of the language `key`. =))
+((* macro native(key, text) *)){\native((( key ))) ((( text )))}((* endmacro *))
+
+((= A glossed sentence: its native text if the language is attested in
+   writing, its spelling, its morphemes, their glosses, and a translation.
+   Each word is braced, so that expex aligns it as one. =))
 ((* macro glossed(x) *))
+((* set lines = ["b", "c", "d"] if x.font else ["a", "b", "c"] *))
 \ex
+((* if x.font *))
+\begingl[everygla=, everyglb=\itshape]
+\gla ((* for w in x.words *)){((* if w.native *))((( native(x.font, w.native) )))((* endif *))} ((* endfor *))//
+((* else *))
 \begingl
-\gla ((* for w in x.words *)){((( w.spelling )))} ((* endfor *))//
-\glb ((* for w in x.words *)){((* for g in w.morphs *))\ipa{((( g.form )))}((* if not loop.last *))-((* endif *))((* endfor *))} ((* endfor *))//
-\glc ((* for w in x.words *)){((* for g in w.morphs *))((* if g.grammatical *))\gl{((( g.gloss )))}((* else *))((( g.gloss )))((* endif *))((* if not loop.last *))-((* endif *))((* endfor *))} ((* endfor *))//
+((* endif *))
+\gl((( lines[0] ))) ((* for w in x.words *)){((( w.spelling )))} ((* endfor *))//
+\gl((( lines[1] ))) ((* for w in x.words *)){((* for g in w.morphs *))\ipa{((( g.form )))}((* if not loop.last *))-((* endif *))((* endfor *))} ((* endfor *))//
+\gl((( lines[2] ))) ((* for w in x.words *)){((* for g in w.morphs *))((* if g.grammatical *))\gl{((( g.gloss )))}((* else *))((( g.gloss )))((* endif *))((* if not loop.last *))-((* endif *))((* endfor *))} ((* endfor *))//
 \glft `((( x.translation )))'//
 \endgl
 \xe

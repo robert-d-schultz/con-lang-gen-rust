@@ -4,7 +4,8 @@
 //! conlang-publisher --record family.json [--out build] [--pdf]
 //! ```
 //!
-//! Writes `pamphlet.tex` and a copy of the record into the output folder.
+//! Writes `pamphlet.tex`, a copy of the record and, under `fonts/`, a font
+//! for each written language into the output folder.
 //! With `--pdf` it also builds the PDF there, with Tectonic or LuaLaTeX.
 
 use std::path::{Path, PathBuf};
@@ -107,7 +108,14 @@ fn main() -> anyhow::Result<()> {
     let tex_path = args.out.join("pamphlet.tex");
     std::fs::write(&tex_path, tex).with_context(|| format!("writing {}", tex_path.display()))?;
     std::fs::write(args.out.join("family.json"), &text).context("copying the record")?;
-    eprintln!("wrote {}", tex_path.display());
+    let fonts = conlang_publisher::font::fonts(&record)?;
+    let folder = args.out.join("fonts");
+    std::fs::create_dir_all(&folder).with_context(|| format!("creating {}", folder.display()))?;
+    for f in &fonts {
+        let path = folder.join(format!("{}.ttf", f.key));
+        std::fs::write(&path, &f.bytes).with_context(|| format!("writing {}", path.display()))?;
+    }
+    eprintln!("wrote {} and {} fonts", tex_path.display(), fonts.len());
     if args.pdf {
         build_pdf(&args.out)?;
         eprintln!("wrote {}", args.out.join("pamphlet.pdf").display());

@@ -20,11 +20,16 @@ pub struct MorphView {
 #[derive(Debug, Serialize)]
 pub struct WordView {
     pub spelling: String,
+    /// The word in the language's script.
+    pub native: Option<String>,
     pub morphs: Vec<MorphView>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct SentenceView {
+    /// The language whose font has the native words, by node id. `None` if
+    /// they are not to be shown.
+    pub font: Option<String>,
     pub words: Vec<WordView>,
     pub translation: String,
 }
@@ -58,10 +63,13 @@ pub struct MarkingView {
     pub conjunction_last: bool,
 }
 
+/// The view of a sentence. `font` is the node id of a language whose native
+/// text is shown.
 #[must_use]
-pub fn sentence(s: &Sentence) -> SentenceView {
+pub fn sentence(s: &Sentence, font: Option<&str>) -> SentenceView {
     let words = s.words.iter().map(|w| WordView {
         spelling: w.spelling.clone(),
+        native: w.written.clone().filter(|_| font.is_some()),
         morphs: w
             .morphs
             .iter()
@@ -73,6 +81,7 @@ pub fn sentence(s: &Sentence) -> SentenceView {
             .collect(),
     });
     SentenceView {
+        font: font.map(str::to_owned),
         words: words.collect(),
         translation: s.translation.clone(),
     }
@@ -80,9 +89,9 @@ pub fn sentence(s: &Sentence) -> SentenceView {
 
 /// The examples by id.
 #[must_use]
-pub fn examples(lang: &Language) -> BTreeMap<String, SentenceView> {
+pub fn examples(lang: &Language, font: Option<&str>) -> BTreeMap<String, SentenceView> {
     let all = lang.sentences.examples.iter();
-    all.map(|s| (s.id.clone(), sentence(s))).collect()
+    all.map(|s| (s.id.clone(), sentence(s, font))).collect()
 }
 
 fn find<'a>(lang: &'a Language, id: &str) -> Option<&'a Sentence> {

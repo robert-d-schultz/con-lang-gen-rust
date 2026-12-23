@@ -3,6 +3,7 @@
 //! `docs/DESIGN.md`, "Publisher".
 
 pub mod comparative;
+pub mod font;
 pub mod grammar_view;
 pub mod history_view;
 pub mod render;
@@ -11,6 +12,7 @@ pub mod tex;
 pub mod tree_view;
 pub mod view;
 pub mod vowel_chart;
+pub mod writing_view;
 
 use conlang_engine::FamilyRecord;
 

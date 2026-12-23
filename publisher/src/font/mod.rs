@@ -1,0 +1,529 @@
+//! Fonts for the scripts of a record, one for each written language
+//! (DESIGN.md "Fonts").
+//!
+//! The signs are at the private-use code points the record gives them, so
+//! the record's native text can be set as it stands. OpenType features do
+//! the rest: `mark` and `mkmk` put marks on letters and on each other, and
+//! `calt` chooses the shapes letters have at the end of a word. `hist` gives
+//! the shapes signs had when they came into the language.
+//!
+//! The same record always gives the same bytes: the dates in a font are
+//! fixed, and its outlines do not depend on the platform.
+
+mod pen;
+
+use std::fmt::Write as _;
+use std::path::Path;
+use std::sync::Arc;
+
+use anyhow::{Context, anyhow};
+use conlang_engine::FamilyRecord;
+use conlang_engine::record::LanguageNode;
+use conlang_engine::writing::hand::LETTER_HEIGHT;
+use conlang_engine::writing::{Glyph, MarkPlace, Script, Sign};
+use fea_rs::compile::{Compilation, Compiler};
+use fea_rs::parse::SourceLoadError;
+use fea_rs::{GlyphIdent, GlyphMap};
+use write_fonts::OffsetMarker;
+use write_fonts::read::tables::glyf::CurvePoint;
+use write_fonts::tables::cmap::Cmap;
+use write_fonts::tables::glyf::{Bbox, GlyfLocaBuilder, Glyph as Outline, SimpleGlyph};
+use write_fonts::tables::head::{Flags, Head, MacStyle};
+use write_fonts::tables::hhea::Hhea;
+use write_fonts::tables::hmtx::{Hmtx, LongMetric};
+use write_fonts::tables::loca::LocaFormat;
+use write_fonts::tables::maxp::Maxp;
+use write_fonts::tables::name::{Name, NameRecord};
+use write_fonts::tables::os2::{Os2, SelectionFlags};
+use write_fonts::tables::post::Post;
+use write_fonts::types::{Fixed, GlyphId, LongDateTime, NameId, Tag};
+
+use crate::view::display_name;
+use pen::{Contour, Node, Pen};
+
+const UNITS_PER_EM: u16 = 1000;
+/// The room beside a letter's ink.
+const BEARING: i32 = 55;
+/// The room between a letter and its mark, or two marks.
+const MARK_GAP: i32 = 45;
+const SPACE: u16 = 280;
+/// The date in every font, in seconds since 1904: the start of 2000. The
+/// real date would make each build different.
+const DATE: i64 = 3_029_529_600;
+
+const LICENCE: &str = "This font is dedicated to the public domain under CC0 1.0 Universal.";
+const LICENCE_URL: &str = "https://creativecommons.org/publicdomain/zero/1.0/";
+
+/// A finished font.
+pub struct FontFile {
+    /// The file name without its extension: the id of the language's node.
+    pub key: String,
+    pub glyphs: usize,
+    pub bytes: Vec<u8>,
+}
+
+/// The extent of some ink.
+#[derive(Clone, Copy)]
+struct Box2 {
+    left: i32,
+    right: i32,
+    bottom: i32,
+    top: i32,
+}
+
+impl Box2 {
+    fn of(contours: &[Contour]) -> Option<Self> {
+        let mut nodes = contours.iter().flatten();
+        let at = |n: &Node| {
+            let (x, y) = (i32::from(n.x), i32::from(n.y));
+            Self {
+                left: x,
+                right: x,
+                bottom: y,
+                top: y,
+            }
+        };
+        let first = at(nodes.next()?);
+        Some(nodes.map(at).fold(first, |a, b| Self {
+            left: a.left.min(b.left),
+            right: a.right.max(b.right),
+            bottom: a.bottom.min(b.bottom),
+            top: a.top.max(b.top),
+        }))
+    }
+}
+
+/// Where marks go on a glyph.
+#[derive(Clone, Copy)]
+struct Anchors {
+    top: (i32, i32),
+    bottom: (i32, i32),
+}
+
+/// What a glyph is to the features.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Class {
+    Letter,
+    Mark(MarkPlace),
+    /// A letter's shape at the end of a word.
+    Final,
+    /// A sign's shape when it was made or borrowed.
+    Historical,
+}
+
+struct Drawn {
+    name: String,
+    char: Option<char>,
+    class: Option<Class>,
+    contours: Vec<Contour>,
+    advance: u16,
+    anchors: Option<Anchors>,
+}
+
+fn narrow(x: i32) -> i16 {
+    x.clamp(i32::from(i16::MIN), i32::from(i16::MAX)) as i16
+}
+
+fn moved(contours: Vec<Contour>, by: i32) -> Vec<Contour> {
+    let shift = |n: Node| Node {
+        x: narrow(i32::from(n.x) + by),
+        ..n
+    };
+    let contours = contours.into_iter();
+    contours
+        .map(|c| c.into_iter().map(shift).collect())
+        .collect()
+}
+
+/// A filled rectangle, clockwise.
+fn slab(left: i32, right: i32, bottom: i32, top: i32) -> Contour {
+    [(left, bottom), (left, top), (right, top), (right, bottom)]
+        .map(|(x, y)| Node {
+            x: narrow(x),
+            y: narrow(y),
+            on: true,
+        })
+        .to_vec()
+}
+
+/// A letter with room on both sides, and the headline if there is one.
+fn letter(name: String, char: Option<char>, class: Class, glyph: &Glyph, s: &Script) -> Drawn {
+    let pen = Pen::new(&s.hand);
+    let ink = pen.draw(glyph);
+    let b = Box2::of(&ink).unwrap_or(Box2 {
+        left: 0,
+        right: 0,
+        bottom: 0,
+        top: LETTER_HEIGHT,
+    });
+    let by = BEARING - b.left;
+    let mut contours = moved(ink, by);
+    let advance = b.right - b.left + 2 * BEARING;
+    let mut top = b.top;
+    if s.hand.headline {
+        // It runs a little past the letter, to meet that of the next.
+        let half = pen.rise();
+        contours.push(slab(
+            -3,
+            advance + 3,
+            LETTER_HEIGHT - half,
+            LETTER_HEIGHT + half,
+        ));
+        top = top.max(LETTER_HEIGHT + half);
+    }
+    // The middle of the letter as drawn, at each height.
+    let upright = glyph.bounds().map_or(0, |g| (g.left + g.right) / 2) + by;
+    let gap = MARK_GAP + pen.rise();
+    let at = |y: i32| (upright + pen.shift(y), y);
+    Drawn {
+        name,
+        char,
+        class: Some(class),
+        contours,
+        advance: u16::try_from(advance).unwrap_or(0),
+        anchors: Some(Anchors {
+            top: at(top + gap),
+            bottom: at(b.bottom - gap),
+        }),
+    }
+}
+
+/// A mark, drawn around the point where it is attached.
+fn mark(name: String, sign: &Sign, place: MarkPlace, s: &Script) -> Drawn {
+    let pen = Pen::new(&s.hand);
+    let contours = pen.draw(&sign.glyph);
+    let b = Box2::of(&contours);
+    let gap = MARK_GAP + pen.rise();
+    let at = |y: i32| (pen.shift(y), y);
+    Drawn {
+        name,
+        char: Some(sign.char),
+        class: Some(Class::Mark(place)),
+        contours,
+        advance: 0,
+        anchors: Some(Anchors {
+            top: at(b.map_or(0, |b| b.top) + gap),
+            bottom: at(b.map_or(0, |b| b.bottom) - gap),
+        }),
+    }
+}
+
+fn glyphs(script: &Script) -> Vec<Drawn> {
+    let blank = |name: &str, char, contours, advance| Drawn {
+        name: name.to_owned(),
+        char,
+        class: None,
+        contours,
+        advance,
+        anchors: None,
+    };
+    // The missing glyph is an empty box, whose inside runs the other way.
+    let mut inside = slab(110, 440, 50, 650);
+    inside.reverse();
+    let missing = vec![slab(60, 490, 0, 700), inside];
+    let mut out = vec![
+        blank(".notdef", None, missing, 550),
+        blank("space", Some(' '), Vec::new(), SPACE),
+    ];
+    for sign in &script.signs {
+        let name = format!("u{:04X}", u32::from(sign.char));
+        if let Some(place) = sign.mark {
+            out.push(mark(name, sign, place, script));
+            continue;
+        }
+        if let Some(glyph) = &sign.final_form {
+            let name = format!("{name}.fina");
+            out.push(letter(name, None, Class::Final, glyph, script));
+        }
+        if let Some(glyph) = &sign.first {
+            let name = format!("{name}.hist");
+            out.push(letter(name, None, Class::Historical, glyph, script));
+        }
+        let char = Some(sign.char);
+        out.push(letter(name, char, Class::Letter, &sign.glyph, script));
+    }
+    out
+}
+
+/// The features, in Adobe's feature-file language.
+fn features(glyphs: &[Drawn]) -> Result<String, std::fmt::Error> {
+    let names = |class: Class| -> Vec<&str> {
+        let some = glyphs.iter().filter(|g| g.class == Some(class));
+        some.map(|g| g.name.as_str()).collect()
+    };
+    let finals = names(Class::Final);
+    let mut letters = names(Class::Letter);
+    letters.extend(&finals);
+    let first = names(Class::Historical);
+    letters.extend(&first);
+    let above = names(Class::Mark(MarkPlace::Above));
+    let below = names(Class::Mark(MarkPlace::Below));
+    let mut f = "languagesystem DFLT dflt;\n".to_owned();
+    writeln!(f, "@LETTER = [{}];", letters.join(" "))?;
+    for (names, class) in [(&above, "TOP"), (&below, "BOTTOM")] {
+        for n in names {
+            writeln!(f, "markClass {n} <anchor 0 0> @{class};")?;
+        }
+    }
+    if !finals.is_empty() {
+        let plain: Vec<&str> = finals.iter().map(|n| n.trim_end_matches(".fina")).collect();
+        writeln!(f, "@PLAIN = [{}];", plain.join(" "))?;
+        writeln!(f, "@FINAL = [{}];", finals.join(" "))?;
+        f.push_str("lookup ENDING { sub @PLAIN by @FINAL; } ENDING;\n");
+        f.push_str("feature calt {\n  lookupflag IgnoreMarks;\n");
+        f.push_str("  ignore sub @PLAIN' @LETTER;\n  sub @PLAIN' lookup ENDING;\n} calt;\n");
+    }
+    if !first.is_empty() {
+        f.push_str("feature hist {\n");
+        for n in &first {
+            writeln!(f, "  sub {} by {n};", n.trim_end_matches(".hist"))?;
+        }
+        f.push_str("} hist;\n");
+    }
+    // The points where marks attach to a glyph, for the marks there are.
+    let points = |a: Anchors, only: Option<MarkPlace>| {
+        let place = |marks: &[&str], place, (x, y): (i32, i32), class| {
+            if marks.is_empty() || only.is_some_and(|o| o != place) {
+                String::new()
+            } else {
+                format!(" <anchor {x} {y}> mark @{class}")
+            }
+        };
+        place(&above, MarkPlace::Above, a.top, "TOP")
+            + &place(&below, MarkPlace::Below, a.bottom, "BOTTOM")
+    };
+    if !(above.is_empty() && below.is_empty()) {
+        f.push_str("feature mark {\n");
+        for g in glyphs {
+            if let (Some(Class::Letter | Class::Final | Class::Historical), Some(a)) =
+                (g.class, g.anchors)
+            {
+                writeln!(f, "  pos base {}{};", g.name, points(a, None))?;
+            }
+        }
+        f.push_str("} mark;\nfeature mkmk {\n");
+        for g in glyphs {
+            if let (Some(Class::Mark(place)), Some(a)) = (g.class, g.anchors) {
+                writeln!(f, "  pos mark {}{};", g.name, points(a, Some(place)))?;
+            }
+        }
+        f.push_str("} mkmk;\n");
+    }
+    let marks = [above, below].concat();
+    let marks = if marks.is_empty() {
+        String::new()
+    } else {
+        format!("[{}]", marks.join(" "))
+    };
+    writeln!(
+        f,
+        "table GDEF {{ GlyphClassDef @LETTER, , {marks}, ; }} GDEF;"
+    )?;
+    Ok(f)
+}
+
+fn compile(source: String, order: &[Drawn]) -> anyhow::Result<Compilation> {
+    let names = order.iter().map(|g| GlyphIdent::from(g.name.as_str()));
+    let map = GlyphMap::new(names)?;
+    let source: Arc<str> = source.into();
+    let resolver = move |_: &Path| -> Result<Arc<str>, SourceLoadError> { Ok(source.clone()) };
+    Compiler::<fea_rs::compile::NopFeatureProvider, fea_rs::compile::NopVariationInfo>::new(
+        "features.fea",
+        &map,
+    )
+    .with_resolver(resolver)
+    .print_warnings(false)
+    .compile()
+    .map_err(|e| anyhow!("compiling the font's features: {}", e.display_verbose()))
+}
+
+fn outline(contours: &[Contour]) -> Outline {
+    let Some(b) = Box2::of(contours) else {
+        return Outline::Empty;
+    };
+    let point = |n: &Node| CurvePoint::new(n.x, n.y, n.on);
+    let contour = |c: &Contour| c.iter().map(point).collect::<Vec<_>>().into();
+    Outline::Simple(SimpleGlyph {
+        bbox: Bbox {
+            x_min: narrow(b.left),
+            y_min: narrow(b.bottom),
+            x_max: narrow(b.right),
+            y_max: narrow(b.top),
+        },
+        contours: contours.iter().map(contour).collect(),
+        instructions: Vec::new(),
+        overlaps: true,
+    })
+}
+
+fn names(language: &str, seed: u64) -> Name {
+    let family = format!("{language} Script");
+    let postscript: String = family.chars().filter(char::is_ascii_alphanumeric).collect();
+    let version = "Version 1.000".to_owned();
+    // In the order of their numbers, as the table wants them.
+    let strings = [
+        (NameId::COPYRIGHT_NOTICE, LICENCE.to_owned()),
+        (NameId::FAMILY_NAME, family.clone()),
+        (NameId::SUBFAMILY_NAME, "Regular".to_owned()),
+        (
+            NameId::UNIQUE_ID,
+            format!("con-lang-gen:{seed}:{postscript}"),
+        ),
+        (NameId::FULL_NAME, family),
+        (NameId::VERSION_STRING, version),
+        (NameId::POSTSCRIPT_NAME, postscript),
+        (NameId::LICENSE_DESCRIPTION, LICENCE.to_owned()),
+        (NameId::LICENSE_URL, LICENCE_URL.to_owned()),
+    ];
+    let record = |(id, s): (NameId, String)| NameRecord::new(3, 1, 0x409, id, OffsetMarker::new(s));
+    Name::new(strings.into_iter().map(record).collect())
+}
+
+/// Builds the font of a script. `language` names it.
+pub fn build(script: &Script, language: &str, seed: u64) -> anyhow::Result<(usize, Vec<u8>)> {
+    let glyphs = glyphs(script);
+    let count = u16::try_from(glyphs.len()).context("too many glyphs for a font")?;
+    let layout = compile(features(&glyphs)?, &glyphs)?;
+    let mut font = layout.to_font_builder()?;
+
+    let mut outlines = GlyfLocaBuilder::new();
+    let (mut max_points, mut max_contours) = (0, 0);
+    for g in &glyphs {
+        outlines.add_glyph(&outline(&g.contours))?;
+        max_points = max_points.max(g.contours.iter().map(Vec::len).sum());
+        max_contours = max_contours.max(g.contours.len());
+    }
+    let (glyf, loca, format) = outlines.build();
+
+    let boxes: Vec<Option<Box2>> = glyphs.iter().map(|g| Box2::of(&g.contours)).collect();
+    let least = |f: fn(&Box2) -> i32| boxes.iter().flatten().map(f).min().unwrap_or(0);
+    let most = |f: fn(&Box2) -> i32| boxes.iter().flatten().map(f).max().unwrap_or(0);
+    let (left, right) = (least(|b| b.left), most(|b| b.right));
+    let (bottom, top) = (least(|b| b.bottom), most(|b| b.top));
+    let ascender = narrow(top.max(800));
+    let descender = narrow(bottom.min(-200));
+    let widest = glyphs.iter().map(|g| g.advance).max().unwrap_or(0);
+    let right_bearings = glyphs.iter().zip(&boxes);
+    let right_bearing = right_bearings
+        .filter_map(|(g, b)| b.map(|b| i32::from(g.advance) - b.right))
+        .min();
+
+    let chars = || glyphs.iter().filter_map(|g| g.char.map(u32::from));
+    // Code points past the first plane do not fit these fields.
+    let index = |c: Option<u32>| u16::try_from(c.unwrap_or(0)).unwrap_or(u16::MAX);
+
+    font.add_table(&Head {
+        font_revision: Fixed::from_f64(1.0),
+        flags: Flags::from_bits_truncate(0b11),
+        units_per_em: UNITS_PER_EM,
+        created: LongDateTime::new(DATE),
+        modified: LongDateTime::new(DATE),
+        x_min: narrow(left),
+        y_min: narrow(bottom),
+        x_max: narrow(right),
+        y_max: narrow(top),
+        mac_style: MacStyle::empty(),
+        lowest_rec_ppem: 8,
+        index_to_loc_format: i16::from(format == LocaFormat::Long),
+        ..Head::default()
+    })?
+    .add_table(&Hhea::new(
+        ascender.into(),
+        descender.into(),
+        0.into(),
+        widest.into(),
+        narrow(left).into(),
+        narrow(right_bearing.unwrap_or(0)).into(),
+        narrow(right).into(),
+        1,
+        0,
+        0,
+        count,
+    ))?
+    .add_table(&Maxp {
+        num_glyphs: count,
+        max_points: Some(u16::try_from(max_points).context("a glyph has too many points")?),
+        max_contours: Some(u16::try_from(max_contours).context("a glyph has too many contours")?),
+        max_composite_points: Some(0),
+        max_composite_contours: Some(0),
+        max_zones: Some(1),
+        max_twilight_points: Some(0),
+        max_storage: Some(0),
+        max_function_defs: Some(0),
+        max_instruction_defs: Some(0),
+        max_stack_elements: Some(0),
+        max_size_of_instructions: Some(0),
+        max_component_elements: Some(0),
+        max_component_depth: Some(0),
+    })?
+    .add_table(&Os2 {
+        x_avg_char_width: narrow(
+            glyphs.iter().map(|g| i32::from(g.advance)).sum::<i32>() / i32::from(count).max(1),
+        ),
+        // Any use, embedding included.
+        fs_type: 0,
+        ach_vend_id: Tag::new(b"NONE"),
+        fs_selection: SelectionFlags::REGULAR | SelectionFlags::USE_TYPO_METRICS,
+        us_first_char_index: index(chars().min()),
+        us_last_char_index: index(chars().max()),
+        s_typo_ascender: ascender,
+        s_typo_descender: descender,
+        s_typo_line_gap: 0,
+        us_win_ascent: ascender.unsigned_abs(),
+        us_win_descent: descender.unsigned_abs(),
+        sx_height: Some(narrow(LETTER_HEIGHT)),
+        s_cap_height: Some(narrow(LETTER_HEIGHT)),
+        us_default_char: Some(0),
+        us_break_char: Some(32),
+        us_max_context: Some(2),
+        ul_code_page_range_1: Some(1),
+        ul_code_page_range_2: Some(0),
+        ..Os2::default()
+    })?
+    .add_table(&Hmtx::new(
+        glyphs
+            .iter()
+            .zip(&boxes)
+            .map(|(g, b)| LongMetric {
+                advance: g.advance,
+                side_bearing: narrow(b.map_or(0, |b| b.left)),
+            })
+            .collect(),
+        Vec::new(),
+    ))?
+    .add_table(&Cmap::from_mappings(glyphs.iter().enumerate().filter_map(
+        |(k, g)| Some((g.char?, GlyphId::new(u32::try_from(k).ok()?))),
+    ))?)?
+    .add_table(&names(language, seed))?
+    .add_table(&Post::new_v2(glyphs.iter().map(|g| g.name.as_str())))?
+    .add_table(&glyf)?
+    .add_table(&loca)?;
+    Ok((glyphs.len(), font.build()))
+}
+
+fn collect<'a>(node: &'a LanguageNode, out: &mut Vec<&'a LanguageNode>) {
+    out.push(node);
+    for c in &node.children {
+        collect(c, out);
+    }
+}
+
+/// The font of every written language, in tree order.
+pub fn fonts(record: &FamilyRecord) -> anyhow::Result<Vec<FontFile>> {
+    let mut nodes = Vec::new();
+    collect(&record.root, &mut nodes);
+    let written = nodes
+        .into_iter()
+        .filter_map(|n| Some((n, n.language.writing.as_ref()?)));
+    written
+        .map(|(n, w)| {
+            let (glyphs, bytes) = build(&w.script, &display_name(n), record.seed.0)
+                .with_context(|| format!("building the font of {}", n.id))?;
+            Ok(FontFile {
+                key: n.id.clone(),
+                glyphs,
+                bytes,
+            })
+        })
+        .collect()
+}

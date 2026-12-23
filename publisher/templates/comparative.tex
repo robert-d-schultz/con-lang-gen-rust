@@ -140,4 +140,30 @@ In translation it runs:
 ((( glossed(y) )))
 ((* endfor *))
 ((* endfor *))
+((* set w = v.scripts *))
+((* if w.families *))
+
+\section{Scripts}\label{sec:comp-scripts}
+((* for f in w.families *))
+((* if loop.first *))
+Scripts have spread within the family by inheritance and by borrowing. ((* endif *))((( f.users|words|capitalize ))) languages use the ((( f.kind ))) first made for ((( f.maker ))), or scripts descended from it (Figure~\ref{fig:scripts-((( f.maker_key )))}).
+((* endfor *))
+((* if w.alone *))
+((* from "macros.tex" import names *))
+The script((* if w.alone|length > 1 *))s((* endif *)) of ((( names(w.alone) ))) ((* if w.alone|length > 1 *))have((* else *))has((* endif *)) no relatives.
+((* endif *))
+((* for f in w.families *))
+
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\linewidth, max totalheight=0.85\textheight}
+\begin{forest}
+for tree={align=left, font=\small, grow'=east, parent anchor=east, child anchor=west, anchor=west, l sep=9mm, s sep=2mm}
+((( f.forest|safe )))
+\end{forest}
+\end{adjustbox}
+\caption{The descent of the ((( f.kind ))) of ((( f.maker ))): the same signs in each language that uses it. Solid lines join a language to the parent it inherited the script from. Dashed lines mark borrowing, at the date beside the borrower's name.}\label{fig:scripts-((( f.maker_key )))}
+\end{figure}
+((* endfor *))
+((* endif *))
 ((* endif *))
