@@ -27,7 +27,7 @@ fn main() {
             format!("{:02}", p.inventory.consonants.len() / 3 * 3),
         );
         add("vowels", format!("{:02}", p.inventory.vowels.len()));
-        add("order", format!("{:?}", l.grammar.syntax.order));
+        add("order", format!("{:?}", l.grammar.syntax.order()));
         add("morph type", format!("{:?}", l.grammar.morphology.kind));
         add("allophony rules", format!("{}", p.allophony.len()));
         add("colour stage", l.lexicon.colour_stage.clone());

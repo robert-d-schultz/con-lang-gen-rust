@@ -3,7 +3,7 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "engine_version": "0.1.0",
   "seed": 42,
   "data_fingerprint": "516fa5bb6412220d",
@@ -3724,17 +3724,47 @@ expression: json
       "grammar": {
         "syntax": {
           "order": "sov",
-          "postpositions": true,
-          "genitive_first": true,
-          "adjective_first": true,
-          "relative_first": true,
+          "levers": {
+            "verb_final": {
+              "value": true
+            },
+            "verb_fronting": {
+              "value": false
+            },
+            "subject_final": {
+              "value": false
+            },
+            "object_fronting": {
+              "value": false
+            },
+            "postpositions": {
+              "value": true
+            },
+            "genitive_first": {
+              "value": true
+            },
+            "adjective_first": {
+              "value": true
+            },
+            "relative_first": {
+              "value": true
+            },
+            "wh_initial": {
+              "value": false
+            },
+            "negation_before_verb": {
+              "value": true
+            },
+            "question_particle_final": {
+              "value": true
+            },
+            "pro_drop": {
+              "value": true
+            }
+          },
           "alignment": "ergative",
-          "pro_drop": true,
           "polar_question": "particle",
-          "question_particle_final": true,
-          "question_particle": "nuɲ˩",
-          "wh_initial": false,
-          "negation_before_verb": true
+          "question_particle": "nuɲ˩"
         },
         "morphology": {
           "kind": "agglutinating",
@@ -8353,17 +8383,47 @@ expression: json
           "grammar": {
             "syntax": {
               "order": "sov",
-              "postpositions": true,
-              "genitive_first": true,
-              "adjective_first": true,
-              "relative_first": true,
+              "levers": {
+                "verb_final": {
+                  "value": true
+                },
+                "verb_fronting": {
+                  "value": false
+                },
+                "subject_final": {
+                  "value": false
+                },
+                "object_fronting": {
+                  "value": false
+                },
+                "postpositions": {
+                  "value": true
+                },
+                "genitive_first": {
+                  "value": true
+                },
+                "adjective_first": {
+                  "value": true
+                },
+                "relative_first": {
+                  "value": true
+                },
+                "wh_initial": {
+                  "value": false
+                },
+                "negation_before_verb": {
+                  "value": true
+                },
+                "question_particle_final": {
+                  "value": true
+                },
+                "pro_drop": {
+                  "value": true
+                }
+              },
               "alignment": "ergative",
-              "pro_drop": true,
               "polar_question": "particle",
-              "question_particle_final": true,
-              "question_particle": "nũ˩",
-              "wh_initial": false,
-              "negation_before_verb": true
+              "question_particle": "nũ˩"
             },
             "morphology": {
               "kind": "agglutinating",
@@ -15884,17 +15944,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": true,
-                  "adjective_first": true,
-                  "relative_first": true,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": true
+                    },
+                    "adjective_first": {
+                      "value": true
+                    },
+                    "relative_first": {
+                      "value": true
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "question_particle_final": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": true
+                    }
+                  },
                   "alignment": "ergative",
-                  "pro_drop": true,
                   "polar_question": "particle",
-                  "question_particle_final": true,
-                  "question_particle": "ny˩",
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "question_particle": "ny˩"
                 },
                 "morphology": {
                   "kind": "agglutinating",
@@ -23955,17 +24045,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": true,
-                  "adjective_first": true,
-                  "relative_first": true,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": true
+                    },
+                    "adjective_first": {
+                      "value": true
+                    },
+                    "relative_first": {
+                      "value": true
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "question_particle_final": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": true
+                    }
+                  },
                   "alignment": "ergative",
-                  "pro_drop": true,
                   "polar_question": "particle",
-                  "question_particle_final": true,
-                  "question_particle": "nỹ˩",
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "question_particle": "nỹ˩"
                 },
                 "morphology": {
                   "kind": "agglutinating",
@@ -30962,17 +31082,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": true,
-                  "adjective_first": true,
-                  "relative_first": true,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": true
+                    },
+                    "adjective_first": {
+                      "value": true
+                    },
+                    "relative_first": {
+                      "value": true
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "question_particle_final": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": true
+                    }
+                  },
                   "alignment": "ergative",
-                  "pro_drop": true,
                   "polar_question": "particle",
-                  "question_particle_final": true,
-                  "question_particle": "nũ˩",
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "question_particle": "nũ˩"
                 },
                 "morphology": {
                   "kind": "agglutinating",
@@ -38598,17 +38748,47 @@ expression: json
           "grammar": {
             "syntax": {
               "order": "sov",
-              "postpositions": true,
-              "genitive_first": true,
-              "adjective_first": true,
-              "relative_first": true,
+              "levers": {
+                "verb_final": {
+                  "value": true
+                },
+                "verb_fronting": {
+                  "value": false
+                },
+                "subject_final": {
+                  "value": false
+                },
+                "object_fronting": {
+                  "value": false
+                },
+                "postpositions": {
+                  "value": true
+                },
+                "genitive_first": {
+                  "value": true
+                },
+                "adjective_first": {
+                  "value": true
+                },
+                "relative_first": {
+                  "value": true
+                },
+                "wh_initial": {
+                  "value": false
+                },
+                "negation_before_verb": {
+                  "value": true
+                },
+                "question_particle_final": {
+                  "value": true
+                },
+                "pro_drop": {
+                  "value": true
+                }
+              },
               "alignment": "ergative",
-              "pro_drop": true,
               "polar_question": "particle",
-              "question_particle_final": true,
-              "question_particle": "nũ˩",
-              "wh_initial": false,
-              "negation_before_verb": true
+              "question_particle": "nũ˩"
             },
             "morphology": {
               "kind": "agglutinating",
@@ -44952,17 +45132,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": true,
-                  "adjective_first": true,
-                  "relative_first": true,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": true
+                    },
+                    "adjective_first": {
+                      "value": true
+                    },
+                    "relative_first": {
+                      "value": true
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "question_particle_final": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": true
+                    }
+                  },
                   "alignment": "ergative",
-                  "pro_drop": true,
                   "polar_question": "particle",
-                  "question_particle_final": true,
-                  "question_particle": "nũ˩",
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "question_particle": "nũ˩"
                 },
                 "morphology": {
                   "kind": "agglutinating",
@@ -52119,17 +52329,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": true,
-                  "adjective_first": true,
-                  "relative_first": true,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": true
+                    },
+                    "adjective_first": {
+                      "value": true
+                    },
+                    "relative_first": {
+                      "value": true
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "question_particle_final": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": true
+                    }
+                  },
                   "alignment": "ergative",
-                  "pro_drop": true,
                   "polar_question": "particle",
-                  "question_particle_final": true,
-                  "question_particle": "nỹ˩",
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "question_particle": "nỹ˩"
                 },
                 "morphology": {
                   "kind": "agglutinating",

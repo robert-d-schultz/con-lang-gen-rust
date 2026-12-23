@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::syntax::Lever;
 use crate::lexicon::forms::AffixShape;
 use crate::phonology::catalogue::Weighted;
 use crate::rng::Probability;
@@ -197,6 +198,51 @@ pub struct SyntaxData {
     pub wh_initial_given_ov: Probability,
     pub wh_initial_given_vo: Probability,
     pub negation_before_verb: Probability,
+}
+
+impl SyntaxData {
+    /// The share of languages with a lever on, among those whose object
+    /// precedes the verb (`ov`) or not, and whose verbs agree or not. The
+    /// levers of the clause have no such share: their order does.
+    #[must_use]
+    pub fn share_on(&self, lever: Lever, ov: bool, agreement: bool) -> Probability {
+        let (if_ov, if_vo) = match lever {
+            Lever::Postpositions => (self.postpositions_given_ov, self.postpositions_given_vo),
+            Lever::GenitiveFirst => (self.genitive_first_given_ov, self.genitive_first_given_vo),
+            Lever::AdjectiveFirst => (self.adjective_first_given_ov, self.adjective_first_given_vo),
+            Lever::RelativeFirst => (self.relative_first_given_ov, self.relative_first_given_vo),
+            Lever::WhInitial => (self.wh_initial_given_ov, self.wh_initial_given_vo),
+            Lever::QuestionParticleFinal => (
+                self.question_particle_final_given_ov,
+                self.question_particle_final_given_vo,
+            ),
+            Lever::NegationBeforeVerb => (self.negation_before_verb, self.negation_before_verb),
+            Lever::ProDrop if agreement => {
+                (self.pro_drop_given_agreement, self.pro_drop_given_agreement)
+            }
+            Lever::ProDrop => (self.pro_drop_otherwise, self.pro_drop_otherwise),
+            Lever::VerbFinal
+            | Lever::VerbFronting
+            | Lever::SubjectFinal
+            | Lever::ObjectFronting => return Probability::from_ppm(0),
+        };
+        if ov { if_ov } else { if_vo }
+    }
+
+    /// The share of languages with the basic order `to`, among those with
+    /// `to` or `from`.
+    #[must_use]
+    pub fn order_share(&self, from: BasicOrder, to: BasicOrder) -> Probability {
+        let weight = |o| {
+            self.order
+                .iter()
+                .find(|w| w.value == o)
+                .map_or(0, |w| u64::from(w.weight))
+        };
+        let (a, b) = (weight(from), weight(to));
+        let ppm = u64::from(Probability::SCALE) * b / (a + b).max(1);
+        Probability::from_ppm(u32::try_from(ppm).unwrap_or(Probability::SCALE))
+    }
 }
 
 /// `data/grammar.toml`.

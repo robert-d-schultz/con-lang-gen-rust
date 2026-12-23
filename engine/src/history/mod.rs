@@ -37,7 +37,7 @@ pub use split::{LostSound, SoundPair, Split, SplitOutcome};
 
 use crate::data::Catalogue;
 use crate::grammar::catalogue::Host;
-use crate::grammar::{Cell, Grammar, Morpheme, Paradigm, Placement, Syntax};
+use crate::grammar::{Cell, Grammar, Morpheme, Paradigm, Placement};
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin};
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
@@ -1018,14 +1018,13 @@ pub fn evolve(
     for (e, form) in morphology.exponents.iter_mut().zip(&exponent_forms) {
         e.form = form.clone();
     }
+    let mut syntax = parent.grammar.syntax.clone();
+    syntax.question_particle = state
+        .question
+        .as_ref()
+        .and_then(|q| finish(q, &phonotactics, &prosody));
     let grammar = Grammar {
-        syntax: Syntax {
-            question_particle: state
-                .question
-                .as_ref()
-                .and_then(|q| finish(q, &phonotactics, &prosody)),
-            ..parent.grammar.syntax.clone()
-        },
+        syntax,
         paradigms: daughter_paradigms(
             &parent.grammar,
             &state,

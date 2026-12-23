@@ -919,6 +919,64 @@
         "exponents"
       ]
     },
+    "Niche": {
+      "description": "A corner of the grammar where a lever can be set apart from the rest.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "subordinate",
+            "question",
+            "prohibition"
+          ]
+        },
+        {
+          "description": "With a pronoun as object.",
+          "type": "string",
+          "const": "pronoun_object"
+        },
+        {
+          "description": "With a topical object.",
+          "type": "string",
+          "const": "topic"
+        },
+        {
+          "description": "Under emphasis.",
+          "type": "string",
+          "const": "emphasis"
+        },
+        {
+          "description": "With a pronoun as possessor.",
+          "type": "string",
+          "const": "pronoun_possessor"
+        },
+        {
+          "description": "A few common adjectives.",
+          "type": "string",
+          "const": "common_adjective"
+        },
+        {
+          "description": "Adpositions recently made from nouns and verbs.",
+          "type": "string",
+          "const": "new_adposition"
+        },
+        {
+          "description": "A few old adpositions.",
+          "type": "string",
+          "const": "old_adposition"
+        },
+        {
+          "description": "Long relative clauses.",
+          "type": "string",
+          "const": "long_modifier"
+        },
+        {
+          "description": "Where the subject is that of the clause before.",
+          "type": "string",
+          "const": "same_subject"
+        }
+      ]
+    },
     "Origin": {
       "description": "Where a lexeme comes from.",
       "oneOf": [
@@ -1283,6 +1341,27 @@
         "of"
       ]
     },
+    "Rival": {
+      "description": "A competing setting of a lever, the opposite of its main one.",
+      "type": "object",
+      "properties": {
+        "niche": {
+          "description": "Where it arose.",
+          "$ref": "#/$defs/Niche"
+        },
+        "share": {
+          "description": "Its share of use, in percent.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "niche",
+        "share"
+      ]
+    },
     "Rule": {
       "description": "A rewrite rule in the notation `A > B / X _ Y`; see engine/src/phonology/rule.rs.",
       "type": "string"
@@ -1296,6 +1375,35 @@
     "Segment": {
       "description": "One segment in IPA: base letter(s), then one of ʼ ʰ ʱ, then ʷ or ʲ, then ː (consonants); base, then a combining tilde, then ː (vowels).",
       "type": "string"
+    },
+    "Setting": {
+      "description": "How a lever is set.",
+      "type": "object",
+      "properties": {
+        "exceptions": {
+          "description": "The niches set the other way.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Niche"
+          }
+        },
+        "rival": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rival"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value"
+      ]
     },
     "SharedCognates": {
       "description": "The cognates two attested languages share in their core vocabulary.",
@@ -1559,29 +1667,21 @@
       "description": "Word-order and clause-structure parameters.",
       "type": "object",
       "properties": {
-        "adjective_first": {
-          "type": "boolean"
-        },
         "alignment": {
           "$ref": "#/$defs/Alignment"
         },
-        "genitive_first": {
-          "type": "boolean"
-        },
-        "negation_before_verb": {
-          "type": "boolean"
+        "levers": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Setting"
+          }
         },
         "order": {
+          "description": "The basic order, read off the clause that the levers give: here for\nreaders of the record, and kept in step by every change of a lever.",
           "$ref": "#/$defs/BasicOrder"
         },
         "polar_question": {
           "$ref": "#/$defs/PolarQuestion"
-        },
-        "postpositions": {
-          "type": "boolean"
-        },
-        "pro_drop": {
-          "type": "boolean"
         },
         "question_particle": {
           "description": "The question particle, if questions use one.",
@@ -1593,32 +1693,13 @@
               "type": "null"
             }
           ]
-        },
-        "question_particle_final": {
-          "description": "Where a question particle goes, if questions use one.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "relative_first": {
-          "type": "boolean"
-        },
-        "wh_initial": {
-          "type": "boolean"
         }
       },
       "required": [
         "order",
-        "postpositions",
-        "genitive_first",
-        "adjective_first",
-        "relative_first",
+        "levers",
         "alignment",
-        "pro_drop",
-        "polar_question",
-        "wh_initial",
-        "negation_before_verb"
+        "polar_question"
       ]
     },
     "Tone": {

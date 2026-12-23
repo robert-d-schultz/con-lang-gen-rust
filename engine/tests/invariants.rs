@@ -235,12 +235,17 @@ fn allophony_gives_back_the_laws_output() {
 /// marks it.
 #[test]
 fn syntax_and_morphology_agree_on_negation() {
+    use conlang_engine::grammar::Lever;
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
             let g = &node.language.grammar;
             if let Some(before) = g.morphology.negates_before() {
                 let id = &node.id;
-                assert_eq!(g.syntax.negation_before_verb, before, "seed {seed} {id}");
+                assert_eq!(
+                    g.syntax.is(Lever::NegationBeforeVerb),
+                    before,
+                    "seed {seed} {id}"
+                );
             }
         }
     }

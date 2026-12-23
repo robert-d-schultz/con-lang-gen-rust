@@ -1,6 +1,7 @@
 //! Grammar: syntax parameters, morphology and paradigms.
 
 pub mod catalogue;
+pub mod syntax;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -17,26 +18,7 @@ use crate::rng::{Probability, Stream};
 use catalogue::{
     Alignment, BasicOrder, Category, Gram, GrammarData, Host, MorphType, PolarQuestion,
 };
-
-/// Word-order and clause-structure parameters.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct Syntax {
-    pub order: BasicOrder,
-    pub postpositions: bool,
-    pub genitive_first: bool,
-    pub adjective_first: bool,
-    pub relative_first: bool,
-    pub alignment: Alignment,
-    pub pro_drop: bool,
-    pub polar_question: PolarQuestion,
-    /// Where a question particle goes, if questions use one.
-    pub question_particle_final: Option<bool>,
-    /// The question particle, if questions use one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub question_particle: Option<Word>,
-    pub wh_initial: bool,
-    pub negation_before_verb: bool,
-}
+pub use syntax::{Lever, Niche, Rival, Setting, Syntax};
 
 /// How a category is expressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -131,56 +113,34 @@ fn given(rng: &mut Stream, ov: bool, if_ov: Probability, if_vo: Probability) -> 
     rng.chance(if ov { if_ov } else { if_vo })
 }
 
-/// Generates syntax parameters. `agreement` says whether verbs agree with
-/// their subject (for pro-drop), so it is drawn first by the caller.
+/// Generates syntax parameters, all but whether pronouns drop, which waits
+/// for the verb's agreement to be known.
 fn syntax(data: &GrammarData, rng: &mut Stream) -> Syntax {
     let d = &data.syntax;
     let order = pick(rng, &d.order).unwrap_or(BasicOrder::Sov);
     let ov = order.is_ov();
     let polar_question = pick(rng, &d.polar_questions).unwrap_or(PolarQuestion::Intonation);
-    let question_particle_final = (polar_question == PolarQuestion::Particle).then(|| {
-        given(
-            rng,
-            ov,
-            d.question_particle_final_given_ov,
-            d.question_particle_final_given_vo,
-        )
-    });
-    Syntax {
-        order,
-        postpositions: given(rng, ov, d.postpositions_given_ov, d.postpositions_given_vo),
-        genitive_first: given(
-            rng,
-            ov,
-            d.genitive_first_given_ov,
-            d.genitive_first_given_vo,
-        ),
-        adjective_first: given(
-            rng,
-            ov,
-            d.adjective_first_given_ov,
-            d.adjective_first_given_vo,
-        ),
-        relative_first: given(
-            rng,
-            ov,
-            d.relative_first_given_ov,
-            d.relative_first_given_vo,
-        ),
-        alignment: if given(rng, ov, d.ergative_given_ov, d.ergative_given_vo) {
-            Alignment::Ergative
-        } else {
-            Alignment::Accusative
-        },
-        // Fixed below, once agreement is known.
-        pro_drop: false,
-        polar_question,
-        question_particle_final,
-        // Made once the affixes and particles exist.
-        question_particle: None,
-        wh_initial: given(rng, ov, d.wh_initial_given_ov, d.wh_initial_given_vo),
-        negation_before_verb: rng.chance(d.negation_before_verb),
+    // The alignment is drawn after the noun phrase's levers.
+    let mut syntax = Syntax::new(order, Alignment::Accusative, polar_question);
+    let mut draw = |syntax: &mut Syntax, lever: Lever| {
+        let value = rng.chance(d.share_on(lever, ov, false));
+        syntax.set(lever, value);
+    };
+    if polar_question == PolarQuestion::Particle {
+        draw(&mut syntax, Lever::QuestionParticleFinal);
     }
+    draw(&mut syntax, Lever::Postpositions);
+    draw(&mut syntax, Lever::GenitiveFirst);
+    draw(&mut syntax, Lever::AdjectiveFirst);
+    draw(&mut syntax, Lever::RelativeFirst);
+    if given(rng, ov, d.ergative_given_ov, d.ergative_given_vo) {
+        syntax.alignment = Alignment::Ergative;
+    }
+    for lever in [Lever::WhInitial, Lever::NegationBeforeVerb] {
+        let value = rng.chance(d.share_on(lever, ov, false));
+        syntax.set(lever, value);
+    }
+    syntax
 }
 
 /// Categories that an isolating language expresses with particles; the
@@ -299,7 +259,7 @@ fn exponents(
         Placement::Prefix
     };
     // Head-initial (VO) languages put particles before the head.
-    let particle_placement = if syntax.order.is_ov() {
+    let particle_placement = if syntax.order().is_ov() {
         Placement::ParticleAfter
     } else {
         Placement::ParticleBefore
@@ -382,12 +342,10 @@ fn mark_questions(
     if syntax.polar_question == PolarQuestion::VerbMorphology && morph.kind == MorphType::Isolating
     {
         syntax.polar_question = PolarQuestion::Particle;
-        syntax.question_particle_final = Some(given(
-            rng,
-            syntax.order.is_ov(),
-            data.syntax.question_particle_final_given_ov,
-            data.syntax.question_particle_final_given_vo,
-        ));
+        let share =
+            data.syntax
+                .share_on(Lever::QuestionParticleFinal, syntax.order().is_ov(), false);
+        syntax.set(Lever::QuestionParticleFinal, rng.chance(share));
     }
     match syntax.polar_question {
         PolarQuestion::Particle => {
@@ -763,7 +721,7 @@ pub fn generate(
     let kind = pick(rng, &data.morphology.types).unwrap_or(MorphType::Agglutinating);
     let suffixing = given(
         rng,
-        syntax.order.is_ov(),
+        syntax.order().is_ov(),
         data.morphology.suffixing_given_ov,
         data.morphology.suffixing_given_vo,
     );
@@ -771,11 +729,10 @@ pub fn generate(
     let kind = effective_kind(kind, &categories);
     syntax.alignment = shown_alignment(syntax.alignment, &categories);
     let agreement = categories.iter().any(|c| c.category == Category::Agreement);
-    syntax.pro_drop = rng.chance(if agreement {
-        data.syntax.pro_drop_given_agreement
-    } else {
-        data.syntax.pro_drop_otherwise
-    });
+    let share = data
+        .syntax
+        .share_on(Lever::ProDrop, syntax.order().is_ov(), agreement);
+    syntax.set(Lever::ProDrop, rng.chance(share));
     let mut morphology = Morphology {
         kind,
         suffixing,
@@ -797,7 +754,7 @@ pub fn generate(
     }
     mark_questions(data, &mut syntax, &mut morphology, maker, questions);
     if let Some(before) = morphology.negates_before() {
-        syntax.negation_before_verb = before;
+        syntax.set(Lever::NegationBeforeVerb, before);
     }
 
     let paradigms = paradigm_lexemes(lexicon)
@@ -873,20 +830,11 @@ mod tests {
             morphemes: Vec::new(),
         };
         let grammar = |cells: Vec<Cell>| Grammar {
-            syntax: Syntax {
-                order: BasicOrder::Sov,
-                postpositions: true,
-                genitive_first: true,
-                adjective_first: true,
-                relative_first: true,
-                alignment: Alignment::Accusative,
-                pro_drop: true,
-                polar_question: PolarQuestion::Intonation,
-                question_particle_final: None,
-                question_particle: None,
-                wh_initial: false,
-                negation_before_verb: true,
-            },
+            syntax: Syntax::new(
+                BasicOrder::Sov,
+                Alignment::Accusative,
+                PolarQuestion::Intonation,
+            ),
             morphology: Morphology {
                 kind: MorphType::Agglutinating,
                 suffixing: true,

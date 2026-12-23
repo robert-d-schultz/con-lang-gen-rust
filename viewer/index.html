@@ -82,7 +82,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 4;
+const SUPPORTED_SCHEMA = 5;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -397,19 +397,29 @@ function grammar(L) {
     const lx = L.lexicon.lexemes.find((l) => l.id === id);
     return lx ? lx.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ") : `#${id}`;
   };
+  const on = (lever) => s.levers[lever]?.value;
+  // Niches set the other way, and a rival setting still competing.
+  const where = (lever, text) => {
+    const v = s.levers[lever];
+    if (!v) return text;
+    const notes = [];
+    if (v.exceptions?.length) notes.push(`otherwise in: ${v.exceptions.map(label).join(", ")}`);
+    if (v.rival) notes.push(`rival setting at ${v.rival.share}%, from: ${label(v.rival.niche)}`);
+    return notes.length ? `${text} (${notes.join("; ")})` : text;
+  };
   const out = el("div", {},
     el("h3", {}, "Syntax"),
     facts([
-      ["basic order", s.order.toUpperCase()],
-      ["adpositions", s.postpositions ? "postpositions" : "prepositions"],
-      ["genitive", s.genitive_first ? "before noun" : "after noun"],
-      ["adjective", s.adjective_first ? "before noun" : "after noun"],
-      ["relative clause", s.relative_first ? "before noun" : "after noun"],
+      ["basic order", ["verb_final", "verb_fronting", "subject_final", "object_fronting"].reduce((t, l) => where(l, t), s.order.toUpperCase())],
+      ["adpositions", where("postpositions", on("postpositions") ? "postpositions" : "prepositions")],
+      ["genitive", where("genitive_first", on("genitive_first") ? "before noun" : "after noun")],
+      ["adjective", where("adjective_first", on("adjective_first") ? "before noun" : "after noun")],
+      ["relative clause", where("relative_first", on("relative_first") ? "before noun" : "after noun")],
       ["alignment", s.alignment],
-      ["pro-drop", s.pro_drop ? "yes" : "no"],
-      ["polar questions", label(s.polar_question) + (s.question_particle_final === null || s.question_particle_final === undefined ? "" : (s.question_particle ? ` /${s.question_particle}/` : "") + (s.question_particle_final ? " (final)" : " (initial)"))],
-      ["content questions", s.wh_initial ? "wh-word initial" : "in situ"],
-      ["negator", s.negation_before_verb ? "before verb" : "after verb"],
+      ["pro-drop", where("pro_drop", on("pro_drop") ? "yes" : "no")],
+      ["polar questions", label(s.polar_question) + (s.question_particle ? where("question_particle_final", ` /${s.question_particle}/ ${on("question_particle_final") ? "final" : "initial"}`) : "")],
+      ["content questions", where("wh_initial", on("wh_initial") ? "wh-word initial" : "in situ")],
+      ["negator", where("negation_before_verb", on("negation_before_verb") ? "before verb" : "after verb")],
     ]),
     el("h3", {}, "Morphology"),
     facts([["type", m.kind], ["affix position", m.suffixing ? "suffixing" : "prefixing"]]),

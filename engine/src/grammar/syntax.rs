@@ -1,0 +1,383 @@
+//! Syntax: a small generative core (DESIGN.md "M4 plan"). A clause is a
+//! phrase-structure tree, and a few two-way levers decide how it is spelled
+//! out. The basic order is read off the tree, never stored.
+
+use std::collections::BTreeMap;
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use super::catalogue::{Alignment, BasicOrder, PolarQuestion};
+use crate::phonology::word::Word;
+
+/// A two-way choice in how structure is spelled out.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum Lever {
+    /// The verb follows its object within the verb phrase.
+    VerbFinal,
+    /// The verb moves to the front of the clause.
+    VerbFronting,
+    /// The subject follows the verb phrase.
+    SubjectFinal,
+    /// The object moves to the front of the clause.
+    ObjectFronting,
+    /// The adposition follows its noun phrase.
+    Postpositions,
+    GenitiveFirst,
+    AdjectiveFirst,
+    RelativeFirst,
+    /// Content-question words move to the front of the clause.
+    WhInitial,
+    NegationBeforeVerb,
+    /// The question particle ends the clause; only where there is one.
+    QuestionParticleFinal,
+    /// Subject pronouns may be left out.
+    ProDrop,
+}
+
+impl Lever {
+    /// The levers that decide the order of subject, object and verb.
+    pub const CLAUSE: [Self; 4] = [
+        Self::VerbFinal,
+        Self::VerbFronting,
+        Self::SubjectFinal,
+        Self::ObjectFronting,
+    ];
+
+    /// Whether the lever decides the order of subject, object and verb.
+    #[must_use]
+    pub fn is_clausal(self) -> bool {
+        Self::CLAUSE.contains(&self)
+    }
+}
+
+/// A corner of the grammar where a lever can be set apart from the rest.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum Niche {
+    Subordinate,
+    Question,
+    /// With a pronoun as object.
+    PronounObject,
+    /// With a topical object.
+    Topic,
+    /// Under emphasis.
+    Emphasis,
+    /// With a pronoun as possessor.
+    PronounPossessor,
+    /// A few common adjectives.
+    CommonAdjective,
+    /// Adpositions recently made from nouns and verbs.
+    NewAdposition,
+    /// A few old adpositions.
+    OldAdposition,
+    /// Long relative clauses.
+    LongModifier,
+    Prohibition,
+    /// Where the subject is that of the clause before.
+    SameSubject,
+}
+
+/// A competing setting of a lever, the opposite of its main one.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Rival {
+    /// Where it arose.
+    pub niche: Niche,
+    /// Its share of use, in percent.
+    pub share: u8,
+}
+
+/// How a lever is set.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Setting {
+    pub value: bool,
+    /// The niches set the other way.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exceptions: Vec<Niche>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rival: Option<Rival>,
+}
+
+impl From<bool> for Setting {
+    fn from(value: bool) -> Self {
+        Self {
+            value,
+            exceptions: Vec::new(),
+            rival: None,
+        }
+    }
+}
+
+/// Word-order and clause-structure parameters.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Syntax {
+    /// The basic order, read off the clause that the levers give: here for
+    /// readers of the record, and kept in step by every change of a lever.
+    order: BasicOrder,
+    levers: BTreeMap<Lever, Setting>,
+    pub alignment: Alignment,
+    pub polar_question: PolarQuestion,
+    /// The question particle, if questions use one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question_particle: Option<Word>,
+}
+
+/// What a word does in a clause.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Role {
+    Subject,
+    Object,
+    Verb,
+}
+
+/// A node of a clause's phrase-structure tree.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Node {
+    Phrase(Phrase, Vec<Node>),
+    Word(Role),
+    /// The place a fronted constituent moved from, which is silent.
+    Trace(Role),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Phrase {
+    Clause,
+    VerbPhrase,
+}
+
+impl Node {
+    /// The words in the order they are said.
+    #[must_use]
+    pub fn words(&self) -> Vec<Role> {
+        match self {
+            Self::Phrase(_, children) => children.iter().flat_map(Self::words).collect(),
+            Self::Word(r) => vec![*r],
+            Self::Trace(_) => Vec::new(),
+        }
+    }
+
+    /// Moves the word with `role` to the front of a clause of its own.
+    fn front(self, role: Role) -> Self {
+        fn leave_trace(node: Node, role: Role) -> Node {
+            match node {
+                Node::Word(r) if r == role => Node::Trace(r),
+                Node::Phrase(p, children) => Node::Phrase(
+                    p,
+                    children.into_iter().map(|c| leave_trace(c, role)).collect(),
+                ),
+                other => other,
+            }
+        }
+        Self::Phrase(
+            Phrase::Clause,
+            vec![Self::Word(role), leave_trace(self, role)],
+        )
+    }
+}
+
+/// The clausal levers behind an order: verb-final, verb fronting, final
+/// subject, object fronting. No order needs more than one of the last three.
+const fn clause_levers(order: BasicOrder) -> [bool; 4] {
+    match order {
+        BasicOrder::Sov => [true, false, false, false],
+        BasicOrder::Svo => [false, false, false, false],
+        BasicOrder::Vso => [false, true, false, false],
+        BasicOrder::Vos => [false, false, true, false],
+        BasicOrder::Ovs => [true, false, true, false],
+        BasicOrder::Osv => [true, false, false, true],
+    }
+}
+
+/// The tree of a transitive clause under the given clausal levers.
+fn clause([verb_final, verb_fronting, subject_final, object_fronting]: [bool; 4]) -> Node {
+    let word = Node::Word;
+    let vp = if verb_final {
+        vec![word(Role::Object), word(Role::Verb)]
+    } else {
+        vec![word(Role::Verb), word(Role::Object)]
+    };
+    let vp = Node::Phrase(Phrase::VerbPhrase, vp);
+    let mut tree = Node::Phrase(
+        Phrase::Clause,
+        if subject_final {
+            vec![vp, word(Role::Subject)]
+        } else {
+            vec![word(Role::Subject), vp]
+        },
+    );
+    if object_fronting {
+        tree = tree.front(Role::Object);
+    }
+    if verb_fronting {
+        tree = tree.front(Role::Verb);
+    }
+    tree
+}
+
+fn order_of(tree: &Node) -> BasicOrder {
+    match tree.words().as_slice() {
+        [Role::Subject, Role::Verb, _] => BasicOrder::Svo,
+        [Role::Verb, Role::Subject, _] => BasicOrder::Vso,
+        [Role::Verb, Role::Object, _] => BasicOrder::Vos,
+        [Role::Object, Role::Verb, _] => BasicOrder::Ovs,
+        [Role::Object, Role::Subject, _] => BasicOrder::Osv,
+        _ => BasicOrder::Sov,
+    }
+}
+
+impl Syntax {
+    /// A syntax with the levers of a basic order and no others.
+    #[must_use]
+    pub fn new(order: BasicOrder, alignment: Alignment, polar_question: PolarQuestion) -> Self {
+        Self {
+            order,
+            levers: Lever::CLAUSE
+                .into_iter()
+                .zip(clause_levers(order).map(Setting::from))
+                .collect(),
+            alignment,
+            polar_question,
+            question_particle: None,
+        }
+    }
+
+    /// Sets a lever everywhere, dropping its exceptions and any rival.
+    pub fn set(&mut self, lever: Lever, value: bool) {
+        self.levers.insert(lever, value.into());
+        self.order = order_of(&self.clause());
+    }
+
+    /// Takes a lever out of the grammar, with what it ordered.
+    pub fn unset(&mut self, lever: Lever) {
+        self.levers.remove(&lever);
+        self.order = order_of(&self.clause());
+    }
+
+    /// The levers the language has, with their settings.
+    #[must_use]
+    pub fn levers(&self) -> &BTreeMap<Lever, Setting> {
+        &self.levers
+    }
+
+    /// Changes a lever's setting, if the language has the lever.
+    pub fn adjust(&mut self, lever: Lever, change: impl FnOnce(&mut Setting)) {
+        if let Some(s) = self.levers.get_mut(&lever) {
+            change(s);
+        }
+        self.order = order_of(&self.clause());
+    }
+
+    /// A lever's main setting; one the language lacks counts as off.
+    #[must_use]
+    pub fn is(&self, lever: Lever) -> bool {
+        self.levers.get(&lever).is_some_and(|s| s.value)
+    }
+
+    /// A lever's setting in a niche.
+    #[must_use]
+    pub fn is_in(&self, lever: Lever, niche: Niche) -> bool {
+        self.levers
+            .get(&lever)
+            .is_some_and(|s| s.value != s.exceptions.contains(&niche))
+    }
+
+    /// The tree of a plain transitive clause.
+    #[must_use]
+    pub fn clause(&self) -> Node {
+        clause(Lever::CLAUSE.map(|l| self.is(l)))
+    }
+
+    /// The basic order of subject, object and verb.
+    #[must_use]
+    pub fn order(&self) -> BasicOrder {
+        self.order
+    }
+
+    /// The order in a niche.
+    #[must_use]
+    pub fn order_in(&self, niche: Niche) -> BasicOrder {
+        order_of(&clause(Lever::CLAUSE.map(|l| self.is_in(l, niche))))
+    }
+
+    /// The basic order with one lever set the other way, if the language
+    /// could shift to it: `None` for a lever that decides no order, or a
+    /// combination of movements that would only restate another order.
+    #[must_use]
+    pub fn order_with(&self, lever: Lever) -> Option<BasicOrder> {
+        if !lever.is_clausal() {
+            return None;
+        }
+        let set = Lever::CLAUSE.map(|l| self.is(l) != (l == lever));
+        let order = order_of(&clause(set));
+        (clause_levers(order) == set).then_some(order)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ORDERS: [BasicOrder; 6] = [
+        BasicOrder::Sov,
+        BasicOrder::Svo,
+        BasicOrder::Vso,
+        BasicOrder::Vos,
+        BasicOrder::Ovs,
+        BasicOrder::Osv,
+    ];
+
+    fn syntax(order: BasicOrder) -> Syntax {
+        Syntax::new(order, Alignment::Neutral, PolarQuestion::Intonation)
+    }
+
+    #[test]
+    fn every_order_follows_from_its_levers() {
+        for order in ORDERS {
+            assert_eq!(syntax(order).order(), order);
+        }
+    }
+
+    #[test]
+    fn every_order_can_be_reached_by_single_shifts() {
+        let mut seen = vec![BasicOrder::Sov];
+        let mut at = 0;
+        while let Some(&order) = seen.get(at) {
+            for l in Lever::CLAUSE {
+                if let Some(next) = syntax(order).order_with(l) {
+                    // A shift can be undone by the same lever.
+                    assert_eq!(syntax(next).order_with(l), Some(order));
+                    if !seen.contains(&next) {
+                        seen.push(next);
+                    }
+                }
+            }
+            at += 1;
+        }
+        assert_eq!(seen.len(), ORDERS.len());
+    }
+
+    #[test]
+    fn a_fronted_verb_leaves_a_trace() {
+        let tree = syntax(BasicOrder::Vso).clause();
+        let Node::Phrase(Phrase::Clause, children) = &tree else {
+            panic!("a clause");
+        };
+        assert_eq!(children[0], Node::Word(Role::Verb));
+        assert_eq!(tree.words(), [Role::Verb, Role::Subject, Role::Object]);
+        assert!(format!("{tree:?}").contains("Trace(Verb)"));
+    }
+
+    #[test]
+    fn a_niche_can_keep_another_order() {
+        let mut s = syntax(BasicOrder::Svo);
+        s.adjust(Lever::VerbFinal, |l| l.exceptions.push(Niche::Subordinate));
+        assert_eq!(s.order(), BasicOrder::Svo);
+        assert_eq!(s.order_in(Niche::Subordinate), BasicOrder::Sov);
+        assert_eq!(s.order_in(Niche::Question), BasicOrder::Svo);
+    }
+}

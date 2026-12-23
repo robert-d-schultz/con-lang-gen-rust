@@ -3,7 +3,7 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "engine_version": "0.1.0",
   "seed": 31337,
   "data_fingerprint": "516fa5bb6412220d",
@@ -3832,16 +3832,43 @@ expression: json
       "grammar": {
         "syntax": {
           "order": "svo",
-          "postpositions": false,
-          "genitive_first": false,
-          "adjective_first": false,
-          "relative_first": false,
+          "levers": {
+            "verb_final": {
+              "value": false
+            },
+            "verb_fronting": {
+              "value": false
+            },
+            "subject_final": {
+              "value": false
+            },
+            "object_fronting": {
+              "value": false
+            },
+            "postpositions": {
+              "value": false
+            },
+            "genitive_first": {
+              "value": false
+            },
+            "adjective_first": {
+              "value": false
+            },
+            "relative_first": {
+              "value": false
+            },
+            "wh_initial": {
+              "value": false
+            },
+            "negation_before_verb": {
+              "value": true
+            },
+            "pro_drop": {
+              "value": false
+            }
+          },
           "alignment": "accusative",
-          "pro_drop": false,
-          "polar_question": "intonation",
-          "question_particle_final": null,
-          "wh_initial": false,
-          "negation_before_verb": true
+          "polar_question": "intonation"
         },
         "morphology": {
           "kind": "fusional",
@@ -9258,16 +9285,43 @@ expression: json
           "grammar": {
             "syntax": {
               "order": "svo",
-              "postpositions": false,
-              "genitive_first": false,
-              "adjective_first": false,
-              "relative_first": false,
+              "levers": {
+                "verb_final": {
+                  "value": false
+                },
+                "verb_fronting": {
+                  "value": false
+                },
+                "subject_final": {
+                  "value": false
+                },
+                "object_fronting": {
+                  "value": false
+                },
+                "postpositions": {
+                  "value": false
+                },
+                "genitive_first": {
+                  "value": false
+                },
+                "adjective_first": {
+                  "value": false
+                },
+                "relative_first": {
+                  "value": false
+                },
+                "wh_initial": {
+                  "value": false
+                },
+                "negation_before_verb": {
+                  "value": true
+                },
+                "pro_drop": {
+                  "value": false
+                }
+              },
               "alignment": "accusative",
-              "pro_drop": false,
-              "polar_question": "intonation",
-              "question_particle_final": null,
-              "wh_initial": false,
-              "negation_before_verb": true
+              "polar_question": "intonation"
             },
             "morphology": {
               "kind": "fusional",
@@ -17246,16 +17300,43 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "svo",
-                  "postpositions": false,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": false
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": false
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "accusative",
-                  "pro_drop": false,
-                  "polar_question": "intonation",
-                  "question_particle_final": null,
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "polar_question": "intonation"
                 },
                 "morphology": {
                   "kind": "fusional",
@@ -23391,16 +23472,43 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "svo",
-                  "postpositions": false,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": false
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": false
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "accusative",
-                  "pro_drop": false,
-                  "polar_question": "intonation",
-                  "question_particle_final": null,
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "polar_question": "intonation"
                 },
                 "morphology": {
                   "kind": "fusional",
@@ -31214,16 +31322,43 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "svo",
-                  "postpositions": false,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": false
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": false
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "accusative",
-                  "pro_drop": false,
-                  "polar_question": "intonation",
-                  "question_particle_final": null,
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "polar_question": "intonation"
                 },
                 "morphology": {
                   "kind": "fusional",
@@ -38473,16 +38608,43 @@ expression: json
           "grammar": {
             "syntax": {
               "order": "svo",
-              "postpositions": false,
-              "genitive_first": false,
-              "adjective_first": false,
-              "relative_first": false,
+              "levers": {
+                "verb_final": {
+                  "value": false
+                },
+                "verb_fronting": {
+                  "value": false
+                },
+                "subject_final": {
+                  "value": false
+                },
+                "object_fronting": {
+                  "value": false
+                },
+                "postpositions": {
+                  "value": false
+                },
+                "genitive_first": {
+                  "value": false
+                },
+                "adjective_first": {
+                  "value": false
+                },
+                "relative_first": {
+                  "value": false
+                },
+                "wh_initial": {
+                  "value": false
+                },
+                "negation_before_verb": {
+                  "value": true
+                },
+                "pro_drop": {
+                  "value": false
+                }
+              },
               "alignment": "accusative",
-              "pro_drop": false,
-              "polar_question": "intonation",
-              "question_particle_final": null,
-              "wh_initial": false,
-              "negation_before_verb": true
+              "polar_question": "intonation"
             },
             "morphology": {
               "kind": "fusional",
@@ -46500,16 +46662,43 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "svo",
-                  "postpositions": false,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": false
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": false
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "accusative",
-                  "pro_drop": false,
-                  "polar_question": "intonation",
-                  "question_particle_final": null,
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "polar_question": "intonation"
                 },
                 "morphology": {
                   "kind": "fusional",
@@ -54074,16 +54263,43 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "svo",
-                  "postpositions": false,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": false
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": false
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "accusative",
-                  "pro_drop": false,
-                  "polar_question": "intonation",
-                  "question_particle_final": null,
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "polar_question": "intonation"
                 },
                 "morphology": {
                   "kind": "fusional",
@@ -61083,16 +61299,43 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "svo",
-                  "postpositions": false,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": false
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": false
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": true
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "accusative",
-                  "pro_drop": false,
-                  "polar_question": "intonation",
-                  "question_particle_final": null,
-                  "wh_initial": false,
-                  "negation_before_verb": true
+                  "polar_question": "intonation"
                 },
                 "morphology": {
                   "kind": "fusional",
@@ -69688,16 +69931,43 @@ expression: json
           "grammar": {
             "syntax": {
               "order": "svo",
-              "postpositions": false,
-              "genitive_first": false,
-              "adjective_first": false,
-              "relative_first": false,
+              "levers": {
+                "verb_final": {
+                  "value": false
+                },
+                "verb_fronting": {
+                  "value": false
+                },
+                "subject_final": {
+                  "value": false
+                },
+                "object_fronting": {
+                  "value": false
+                },
+                "postpositions": {
+                  "value": false
+                },
+                "genitive_first": {
+                  "value": false
+                },
+                "adjective_first": {
+                  "value": false
+                },
+                "relative_first": {
+                  "value": false
+                },
+                "wh_initial": {
+                  "value": false
+                },
+                "negation_before_verb": {
+                  "value": true
+                },
+                "pro_drop": {
+                  "value": false
+                }
+              },
               "alignment": "accusative",
-              "pro_drop": false,
-              "polar_question": "intonation",
-              "question_particle_final": null,
-              "wh_initial": false,
-              "negation_before_verb": true
+              "polar_question": "intonation"
             },
             "morphology": {
               "kind": "fusional",

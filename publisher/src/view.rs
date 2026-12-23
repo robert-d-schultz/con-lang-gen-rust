@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::grammar::catalogue::{Alignment, Category, Host, PolarQuestion};
-use conlang_engine::grammar::{Cell, Exponent, Expression, Grammar, Paradigm, Placement};
+use conlang_engine::grammar::{Cell, Exponent, Expression, Grammar, Lever, Paradigm, Placement};
 use conlang_engine::lexicon::Origin;
 use conlang_engine::phonology::catalogue::{CodaClass, Complexity, StressRule, ToneSystem};
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
@@ -556,7 +556,7 @@ fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
     let all_alike = agreement.is_some_and(|a| grammar.always_alike(Category::Agreement, &a.values));
     put(
         "pro_drop",
-        match (syn.pro_drop, agreement.is_some() && !all_alike) {
+        match (syn.is(Lever::ProDrop), agreement.is_some() && !all_alike) {
             (true, true) if merged.is_empty() => "by_agreement",
             (true, true) => "by_worn_agreement",
             (true, false) => "by_context",
@@ -567,7 +567,7 @@ fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
     let asking = exponent(grammar, Category::Interrogative, "Q");
     let (polar, form) = match syn.polar_question {
         PolarQuestion::Particle => (
-            if syn.question_particle_final == Some(true) {
+            if syn.is(Lever::QuestionParticleFinal) {
                 "a clause-final particle"
             } else {
                 "a clause-initial particle"
@@ -616,7 +616,7 @@ fn negation_view(lang: &Language, syntax: &mut BTreeMap<String, String>) {
         .categories
         .iter()
         .any(|c| c.category == Category::Negation && c.expression == Expression::Affix);
-    let before = grammar.syntax.negation_before_verb;
+    let before = grammar.syntax.is(Lever::NegationBeforeVerb);
     let place = match (affixal, before) {
         (true, true) => "prefix",
         (true, false) => "suffix",
@@ -660,10 +660,10 @@ fn language_view(
         .collect();
 
     let mut syntax = BTreeMap::new();
-    syntax.insert("order".to_owned(), syn.order.label().to_owned());
+    syntax.insert("order".to_owned(), syn.order().label().to_owned());
     syntax.insert(
         "adpositions".to_owned(),
-        if syn.postpositions {
+        if syn.is(Lever::Postpositions) {
             "postpositions"
         } else {
             "prepositions"
@@ -672,7 +672,7 @@ fn language_view(
     );
     syntax.insert(
         "genitive".to_owned(),
-        if syn.genitive_first {
+        if syn.is(Lever::GenitiveFirst) {
             "before"
         } else {
             "after"
@@ -681,7 +681,7 @@ fn language_view(
     );
     syntax.insert(
         "adjective".to_owned(),
-        if syn.adjective_first {
+        if syn.is(Lever::AdjectiveFirst) {
             "before"
         } else {
             "after"
@@ -690,7 +690,7 @@ fn language_view(
     );
     syntax.insert(
         "relative".to_owned(),
-        if syn.relative_first {
+        if syn.is(Lever::RelativeFirst) {
             "before"
         } else {
             "after"
@@ -700,7 +700,7 @@ fn language_view(
     marking_view(&lang.grammar, &mut syntax);
     syntax.insert(
         "wh".to_owned(),
-        if syn.wh_initial {
+        if syn.is(Lever::WhInitial) {
             "clause-initially"
         } else {
             "in situ"

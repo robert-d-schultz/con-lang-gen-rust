@@ -3,7 +3,7 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "engine_version": "0.1.0",
   "seed": 21,
   "data_fingerprint": "516fa5bb6412220d",
@@ -3799,17 +3799,47 @@ expression: json
       "grammar": {
         "syntax": {
           "order": "sov",
-          "postpositions": true,
-          "genitive_first": false,
-          "adjective_first": false,
-          "relative_first": false,
+          "levers": {
+            "verb_final": {
+              "value": true
+            },
+            "verb_fronting": {
+              "value": false
+            },
+            "subject_final": {
+              "value": false
+            },
+            "object_fronting": {
+              "value": false
+            },
+            "postpositions": {
+              "value": true
+            },
+            "genitive_first": {
+              "value": false
+            },
+            "adjective_first": {
+              "value": false
+            },
+            "relative_first": {
+              "value": false
+            },
+            "wh_initial": {
+              "value": false
+            },
+            "negation_before_verb": {
+              "value": false
+            },
+            "question_particle_final": {
+              "value": false
+            },
+            "pro_drop": {
+              "value": false
+            }
+          },
           "alignment": "neutral",
-          "pro_drop": false,
           "polar_question": "particle",
-          "question_particle_final": false,
-          "question_particle": "sa",
-          "wh_initial": false,
-          "negation_before_verb": false
+          "question_particle": "sa"
         },
         "morphology": {
           "kind": "isolating",
@@ -7796,17 +7826,47 @@ expression: json
           "grammar": {
             "syntax": {
               "order": "sov",
-              "postpositions": true,
-              "genitive_first": false,
-              "adjective_first": false,
-              "relative_first": false,
+              "levers": {
+                "verb_final": {
+                  "value": true
+                },
+                "verb_fronting": {
+                  "value": false
+                },
+                "subject_final": {
+                  "value": false
+                },
+                "object_fronting": {
+                  "value": false
+                },
+                "postpositions": {
+                  "value": true
+                },
+                "genitive_first": {
+                  "value": false
+                },
+                "adjective_first": {
+                  "value": false
+                },
+                "relative_first": {
+                  "value": false
+                },
+                "wh_initial": {
+                  "value": false
+                },
+                "negation_before_verb": {
+                  "value": false
+                },
+                "question_particle_final": {
+                  "value": false
+                },
+                "pro_drop": {
+                  "value": false
+                }
+              },
               "alignment": "neutral",
-              "pro_drop": false,
               "polar_question": "particle",
-              "question_particle_final": false,
-              "question_particle": "sa",
-              "wh_initial": false,
-              "negation_before_verb": false
+              "question_particle": "sa"
             },
             "morphology": {
               "kind": "isolating",
@@ -14694,17 +14754,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": false
+                    },
+                    "question_particle_final": {
+                      "value": false
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "neutral",
-                  "pro_drop": false,
                   "polar_question": "particle",
-                  "question_particle_final": false,
-                  "question_particle": "sa",
-                  "wh_initial": false,
-                  "negation_before_verb": false
+                  "question_particle": "sa"
                 },
                 "morphology": {
                   "kind": "isolating",
@@ -21542,17 +21632,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": false
+                    },
+                    "question_particle_final": {
+                      "value": false
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "neutral",
-                  "pro_drop": false,
                   "polar_question": "particle",
-                  "question_particle_final": false,
-                  "question_particle": "sa",
-                  "wh_initial": false,
-                  "negation_before_verb": false
+                  "question_particle": "sa"
                 },
                 "morphology": {
                   "kind": "isolating",
@@ -28423,17 +28543,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": false
+                    },
+                    "question_particle_final": {
+                      "value": false
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "neutral",
-                  "pro_drop": false,
                   "polar_question": "particle",
-                  "question_particle_final": false,
-                  "question_particle": "ha",
-                  "wh_initial": false,
-                  "negation_before_verb": false
+                  "question_particle": "ha"
                 },
                 "morphology": {
                   "kind": "isolating",
@@ -35948,17 +36098,47 @@ expression: json
           "grammar": {
             "syntax": {
               "order": "sov",
-              "postpositions": true,
-              "genitive_first": false,
-              "adjective_first": false,
-              "relative_first": false,
+              "levers": {
+                "verb_final": {
+                  "value": true
+                },
+                "verb_fronting": {
+                  "value": false
+                },
+                "subject_final": {
+                  "value": false
+                },
+                "object_fronting": {
+                  "value": false
+                },
+                "postpositions": {
+                  "value": true
+                },
+                "genitive_first": {
+                  "value": false
+                },
+                "adjective_first": {
+                  "value": false
+                },
+                "relative_first": {
+                  "value": false
+                },
+                "wh_initial": {
+                  "value": false
+                },
+                "negation_before_verb": {
+                  "value": false
+                },
+                "question_particle_final": {
+                  "value": false
+                },
+                "pro_drop": {
+                  "value": false
+                }
+              },
               "alignment": "neutral",
-              "pro_drop": false,
               "polar_question": "particle",
-              "question_particle_final": false,
-              "question_particle": "sa",
-              "wh_initial": false,
-              "negation_before_verb": false
+              "question_particle": "sa"
             },
             "morphology": {
               "kind": "isolating",
@@ -42279,17 +42459,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": false
+                    },
+                    "question_particle_final": {
+                      "value": false
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "neutral",
-                  "pro_drop": false,
                   "polar_question": "particle",
-                  "question_particle_final": false,
-                  "question_particle": "sa",
-                  "wh_initial": false,
-                  "negation_before_verb": false
+                  "question_particle": "sa"
                 },
                 "morphology": {
                   "kind": "isolating",
@@ -49185,17 +49395,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": false
+                    },
+                    "question_particle_final": {
+                      "value": false
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "neutral",
-                  "pro_drop": false,
                   "polar_question": "particle",
-                  "question_particle_final": false,
-                  "question_particle": "sa",
-                  "wh_initial": false,
-                  "negation_before_verb": false
+                  "question_particle": "sa"
                 },
                 "morphology": {
                   "kind": "isolating",
@@ -55429,17 +55669,47 @@ expression: json
               "grammar": {
                 "syntax": {
                   "order": "sov",
-                  "postpositions": true,
-                  "genitive_first": false,
-                  "adjective_first": false,
-                  "relative_first": false,
+                  "levers": {
+                    "verb_final": {
+                      "value": true
+                    },
+                    "verb_fronting": {
+                      "value": false
+                    },
+                    "subject_final": {
+                      "value": false
+                    },
+                    "object_fronting": {
+                      "value": false
+                    },
+                    "postpositions": {
+                      "value": true
+                    },
+                    "genitive_first": {
+                      "value": false
+                    },
+                    "adjective_first": {
+                      "value": false
+                    },
+                    "relative_first": {
+                      "value": false
+                    },
+                    "wh_initial": {
+                      "value": false
+                    },
+                    "negation_before_verb": {
+                      "value": false
+                    },
+                    "question_particle_final": {
+                      "value": false
+                    },
+                    "pro_drop": {
+                      "value": false
+                    }
+                  },
                   "alignment": "neutral",
-                  "pro_drop": false,
                   "polar_question": "particle",
-                  "question_particle_final": false,
-                  "question_particle": "sə",
-                  "wh_initial": false,
-                  "negation_before_verb": false
+                  "question_particle": "sə"
                 },
                 "morphology": {
                   "kind": "isolating",
