@@ -1,6 +1,6 @@
 ((= The writing system of one language. Expects `l`, `lname`, `key` and
    `pname`, as language.tex does, with `l.writing` there. =))
-((* from "macros.tex" import native, names, phonemes *))
+((* from "macros.tex" import glossed, native, names, phonemes *))
 ((* set w = l.writing *))
 ((= A chart of signs in rows: each sign over its name and its sounds. =))
 ((* macro signs(rows, sounds=true) *))
@@ -201,7 +201,7 @@ gloss & written & transliteration & ((* if w.follows_bp *))((( w.follows_bp ))) 
 \caption{Historical spellings in ((( lname ))): the sounds each word was spelled by, and those it has}\label{tab:((( key )))-spellings}
 \end{table}
 ((* endif *))
-((* if w.adaptations or w.hand_changes or w.usage_changes or w.redrawn *))
+((* if w.adaptations or w.changes or w.redrawn *))
 
 \subsection{Changes in the script}
 ((* for a in w.adaptations *))
@@ -225,28 +225,16 @@ New letters were made for ((* for n in a.new *))\ipa{/((( n.sound )))/}((* if n.
 The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropped) ))) went out of use.
 ((* endif *))
 ((* endfor *))
-((* for h in w.hand_changes *))
-((* if h.how == "rounded" *))
-((( about(h.date_bp)|upfirst ))), corners were rounded off into curves.
-((* elif h.how == "straightened" *))
-((( about(h.date_bp)|upfirst ))), curves gave way to straight strokes and corners.
-((* elif h.how == "slanted" *))
-((( about(h.date_bp)|upfirst ))), the hand came to lean to the right.
-((* elif h.how == "upright" *))
-((( about(h.date_bp)|upfirst ))), the hand became upright.
-((* elif h.how == "round_pen" *))
-((( about(h.date_bp)|upfirst ))), a pen with a round point came into use, which gives even strokes.
-((* elif h.how == "broad_pen" *))
-((( about(h.date_bp)|upfirst ))), a broad pen came into use.
-((* elif h.how == "brush" *))
-((( about(h.date_bp)|upfirst ))), the brush came into use.
-((* elif h.how == "headline" *))
-((( about(h.date_bp)|upfirst ))), the signs of a word came to be joined by a line along the top.
-((* else *))
-((( about(h.date_bp)|upfirst ))), the line along the top of words was given up.
-((* endif *))
-((* endfor *))
-((* set used = {
+((* set told = {
+  "rounded": "corners were rounded off into curves",
+  "straightened": "curves gave way to straight strokes and corners",
+  "slanted": "the hand came to lean to the right",
+  "upright": "the hand became upright",
+  "round_pen": "a pen with a round point came into use, which gives even strokes",
+  "broad_pen": "a broad pen came into use",
+  "brush": "the brush came into use",
+  "headline": "the signs of a word came to be joined by a line along the top",
+  "no_headline": "the line along the top of words was given up",
   "turned_left": "the lines came to run from right to left, and the signs were turned round with them",
   "turned_right": "the lines came to run from left to right, and the signs were turned round with them",
   "no_division": "words came to be written with nothing between them",
@@ -262,8 +250,8 @@ The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropp
   "determinatives": "silent signs for the kind of a word's meaning came into use",
   "no_determinatives": "the silent signs for the kind of a word's meaning were given up",
 } *))
-((* for u in w.usage_changes *))
-((( about(u.date_bp)|upfirst ))), ((( used[u.how] ))).
+((* for u in w.changes *))
+((( about(u.date_bp)|upfirst ))), ((( told[u.how] ))).
 ((* endfor *))
 ((* if w.redrawn *))
 ((( w.redrawn_count|words|capitalize ))) ((* if w.redrawn_count == 1 *))sign has((* else *))signs have((* endif *)) come to look different since the script was ((* if w.origin == "inherited" *))that of ((( w.from )))((* else *))((( w.origin )))((* endif *)); Table~\ref{tab:((( key )))-redrawn} compares ((* if w.redrawn_count > w.redrawn|length *))some of them((* elif w.redrawn_count == 1 *))its shapes((* else *))their shapes((* endif *)).
@@ -278,5 +266,48 @@ The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropp
 \caption{Signs of ((( lname ))) redrawn since the script was ((* if w.origin == "inherited" *))that of ((( w.from )))((* else *))((( w.origin )))((* endif *))}\label{tab:((( key )))-redrawn}
 \end{table}
 ((* endif *))
-((* endif *))
+((* if w.evolution *))
+((* set ev = w.evolution *))
+((* set done = {
+  "first": "first", "rounded": "rounded", "straightened": "squared", "turned": "turned round",
+  "dropped": "stroke lost", "joined": "strokes joined", "bent": "bent", "moved": "end moved",
+  "lengthened": "drawn out", "shortened": "cut short",
+} *))
 
+Figure~\ref{fig:((( key )))-steps} follows ((* if ev.signs|length == 1 *))the sign that has changed most often((* else *))some of the signs that have changed most often((* endif *)), step by step((* if ev.since *)), from ((( ev.since ))) on((* endif *)).
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{((( ev.longest )))}{c}}, colsep=5pt, rowsep=4pt}
+((* for s in ev.signs *))
+\textit{((( s.name )))} ((* for x in s.shapes *))& {{\LARGE\native((( w.key ))) ((( x.text )))}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize ((( done[x.how] )))}\\{\scriptsize ((( x.date_bp )))}} ((* endfor *))\\
+((* endfor *))
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of ((( lname ))) step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:((( key )))-steps}
+\end{figure}
+((* endif *))
+((* endif *))
+((* if w.inscription *))
+((* set i = w.inscription *))
+
+\subsection{An inscription}\label{sec:((( key )))-inscription}
+Figure~\ref{fig:((( key )))-inscription} shows ((( i.support ))) of about ((( i.date_bp ))) BP with part of the text \emph{((( i.title )))}. Shaded patches mark signs that can no longer be read. In the transliteration below, which gives the text sign by sign, square brackets enclose them. They are restored from the versions of the text in the related languages (Section~\ref{sec:comp-text}), and the translation is that of the restored text.
+
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\setlength{\fboxsep}{10pt}\fbox{\Large\renewcommand{\arraystretch}{1.5}\begin{tabular}{@{}((* if w.right_to_left *))r((* else *))l((* endif *))@{}}
+((* for line in i.lines *))
+((* for s in line *))((* if s.text == " " *))\ ((* else *))((* if s.lost *))\gap((* endif *)){\native((( w.key )))((* if s.cut and w.finals *))\addfontfeatures{RawFeature=-calt}((* endif *)) ((( s.text )))}\kern0pt((* endif *))((* endfor *))\\
+((* endfor *))
+\end{tabular}}
+\end{adjustbox}
+\caption{An inscription in ((( lname ))), on ((( i.support )))((* if w.right_to_left *)). Its lines are read from the right((* endif *))}\label{fig:((( key )))-inscription}
+\end{figure}
+
+((* for s in i.sentences *))
+((( glossed(s) )))
+((* endfor *))
+((* endif *))

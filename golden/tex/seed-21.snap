@@ -46,6 +46,9 @@ expression: tex
 \newcommand{\ipa}[1]{#1}
 \newcommand{\gl}[1]{\textsc{\MakeLowercase{#1}}}
 \newcommand{\rec}[1]{*#1}
+% Signs lost from an inscription: a shaded patch as wide as they were.
+\newsavebox{\gapbox}
+\newcommand{\gap}[1]{\sbox{\gapbox}{#1}\textcolor{black!18}{\rule[-0.25em]{\wd\gapbox}{1.15em}}}
 % The script of each written language, in the font generated for it. The
 % `old' commands show signs in their first shapes.
 \newfontfamily\nativeaa{aa}[Path=fonts/, Extension=.ttf, Scale=1.0]
@@ -4474,7 +4477,6 @@ Five signs have come to look different since the script was invented; Table~\ref
 \end{tblr}
 \caption{Signs of Ku redrawn since the script was invented}\label{tab:aa-redrawn}
 \end{table}
-
 \chapter{Lye}\label{ch:ab}
 \excnt=1
 \section{Origins}\label{sec:ab-origins}
@@ -5625,10 +5627,10 @@ The letters are called by their sounds. Table~\ref{tab:ab-names} gives them in t
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
-{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{k'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{kha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{gha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}}\\
-{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{k'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{nya}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ia}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{lya}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sh'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{zha}}\\
-{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{za}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{bha}}\\
-{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{p'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sh'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{zha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{gha}}\\
+{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{qa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{q'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{wa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{kha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{gha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}}\\
+{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{k'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{kha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{nya}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ia}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{lya}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{tha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{dha}}\\
+{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{za}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}}\\
+{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{p'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{bha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sh'a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{zha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{gha}}\\
 {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{nha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{Na}}\\
 \end{tblr}
 \end{adjustbox}
@@ -5684,7 +5686,6 @@ One sign has come to look different since the script was borrowed; Table~\ref{ta
 \end{tblr}
 \caption{Signs of Lye redrawn since the script was borrowed}\label{tab:ab-redrawn}
 \end{table}
-
 \chapter{Tiiphkhə}\label{ch:ac}
 \excnt=1
 \section{Origins}\label{sec:ac-origins}
@@ -9263,7 +9264,6 @@ Four signs have come to look different since the script was invented; Table~\ref
 \end{tblr}
 \caption{Signs of Kləghaphril redrawn since the script was invented}\label{tab:ba-redrawn}
 \end{table}
-
 \chapter{Muni}\label{ch:bb}
 \excnt=1
 \section{Origins}\label{sec:bb-origins}
@@ -10563,9 +10563,9 @@ gloss & written & transliteration & 2000 BP & now \\
 \end{table}
 
 \subsection{Changes in the script}
+About 1500 BP, a mark for the end of a sentence came into use.
 About 1000 BP, the hand became upright.
 About 500 BP, a pen with a round point came into use, which gives even strokes.
-About 1500 BP, a mark for the end of a sentence came into use.
 About 500 BP, a mark for the end of a text came into use.
 Six signs have come to look different since the script was invented; Table~\ref{tab:bb-redrawn} compares their shapes.
 
@@ -10579,6 +10579,17 @@ Six signs have come to look different since the script was invented; Table~\ref{
 \caption{Signs of Muni redrawn since the script was invented}\label{tab:bb-redrawn}
 \end{table}
 
+Figure~\ref{fig:bb-steps} follows the sign that has changed most often, step by step.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=5pt, rowsep=4pt}
+\textit{gh} & {{\LARGE\nativebb 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2000}} & {{\LARGE\nativebb 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 2000}} & {{\LARGE\nativebb 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize stroke lost}\\{\scriptsize 1000}} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of Muni step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:bb-steps}
+\end{figure}
 \chapter{Mad}\label{ch:bc}
 \excnt=1
 \section{Origins}\label{sec:bc-origins}
@@ -11807,9 +11818,9 @@ The letters are called by their sounds. Table~\ref{tab:bc-names} gives them in t
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
-{{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{'a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{kha}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{gha}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{nya}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ia}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{lya}}\\
+{{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{'a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{k'a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ga}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{nya}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ia}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{lya}}\\
 {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sha}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{zha}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{za}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}}\\
-{{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{qa}}\\
+{{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sh'a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{da}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{p'a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ba}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{qa}}\\
 {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{q'a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{Ga}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{kha}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{gha}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ha}}\\
 \end{tblr}
 \end{adjustbox}
@@ -11865,7 +11876,6 @@ One sign has come to look different since the script was borrowed; Table~\ref{ta
 \end{tblr}
 \caption{Signs of Mad redrawn since the script was borrowed}\label{tab:bc-redrawn}
 \end{table}
-
 
 \appendix
 \chapter{Comparative tables}\label{ch:comparative}
@@ -12806,7 +12816,7 @@ for tree={align=left, font=\small, grow'=east, parent anchor=east, child anchor=
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 21, with data files of fingerprint \texttt{568c7bb4d1349a07}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 21, with data files of fingerprint \texttt{14ff651bdbb14ca0}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

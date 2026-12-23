@@ -441,6 +441,36 @@ lost = 0.08
 fields = ["body", "animals", "plants", "earth and water", "sky and weather", "people", "kinship", "artefacts", "society", "motion", "actions"]
 count = [4, 8]
 
+# An inscription in each extinct language: a few sentences of its text, with
+# gaps. The numbers are chosen to look right on the page.
+[inscriptions]
+sentences = [2, 3]
+signs_per_line = [14, 22]
+gaps = [2, 4]
+gap_signs = [1, 4]
+corner = 0.5
+corner_signs = [3, 7]
+most_lost_percent = 35
+
+[[inscriptions.support]]
+name = "a stone slab"
+weight = 30
+[[inscriptions.support]]
+name = "a clay tablet"
+weight = 25
+[[inscriptions.support]]
+name = "a rock face"
+weight = 15
+[[inscriptions.support]]
+name = "a bronze plate"
+weight = 10
+[[inscriptions.support]]
+name = "a wooden board"
+weight = 10
+[[inscriptions.support]]
+name = "a large potsherd"
+weight = 10
+
 [shapes]
 # The least unlikeness of two signs, in cells of a coarse raster (50 units
 # to a side) that the other sign has nothing near.

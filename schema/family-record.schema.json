@@ -1723,6 +1723,90 @@
         "gram"
       ]
     },
+    "InscribedSign": {
+      "description": "A sign with its marks, as it stands in an inscription.",
+      "type": "object",
+      "properties": {
+        "lost": {
+          "description": "Whether it can no longer be read.",
+          "type": "boolean"
+        },
+        "reading": {
+          "description": "What it shows, romanized.",
+          "type": "string"
+        },
+        "text": {
+          "description": "In the script's own characters.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "reading"
+      ]
+    },
+    "InscribedWord": {
+      "description": "A word of an inscription.",
+      "type": "object",
+      "properties": {
+        "line": {
+          "description": "The line it stands in, counted from 0.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "sentence": {
+          "description": "Its sentence in the language's text, and its place there, both\ncounted from 0.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "signs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InscribedSign"
+          }
+        },
+        "word": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "sentence",
+        "word",
+        "line",
+        "signs"
+      ]
+    },
+    "Inscription": {
+      "description": "A text on some object, with gaps.",
+      "type": "object",
+      "properties": {
+        "date_bp": {
+          "description": "The date of the language it is in.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "support": {
+          "description": "What it is written on, as named in the data.",
+          "type": "string"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InscribedWord"
+          }
+        }
+      },
+      "required": [
+        "support",
+        "date_bp",
+        "words"
+      ]
+    },
     "Interaction": {
       "description": "Evidence for the relative order of two laws.",
       "type": "object",
@@ -4442,6 +4526,17 @@
           "items": {
             "$ref": "#/$defs/ScriptChange"
           }
+        },
+        "inscription": {
+          "description": "A damaged inscription in an extinct language.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Inscription"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "maker": {
           "description": "The language whose speakers first made the script, by node id.",

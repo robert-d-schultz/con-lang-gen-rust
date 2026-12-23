@@ -192,6 +192,34 @@ pub struct Names {
     pub abugida_in_order: Probability,
 }
 
+/// An object that bears an inscription.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Support {
+    /// As it stands in a sentence: "a stone slab".
+    pub name: String,
+    pub weight: u32,
+}
+
+/// `[inscriptions]`: what is left of the texts of extinct languages.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Inscriptions {
+    pub sentences: [u32; 2],
+    pub signs_per_line: [u32; 2],
+    /// How many gaps there are, and how many signs each takes.
+    pub gaps: [u32; 2],
+    pub gap_signs: [u32; 2],
+    /// The chance that a corner is broken off, and how many signs that takes
+    /// of its outermost line.
+    pub corner: Probability,
+    pub corner_signs: [u32; 2],
+    /// The most that may be lost, in percent of the signs.
+    pub most_lost_percent: usize,
+    #[serde(rename = "support")]
+    pub supports: Vec<Support>,
+}
+
 /// `[direction]`: which way lines run.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -290,6 +318,7 @@ pub struct WritingData {
     pub digraphs: Digraphs,
     pub ligatures: Ligatures,
     pub names: Names,
+    pub inscriptions: Inscriptions,
     pub direction: Directions,
     pub punctuation: Punctuation,
     pub determinatives: Determinatives,
@@ -331,6 +360,10 @@ impl WritingData {
         // A divider and two stops, all different.
         if self.points.len() < 3 {
             return Err("at least 3 [[point]] shapes are needed".to_owned());
+        }
+        let i = &self.inscriptions;
+        if i.supports.iter().all(|s| s.weight == 0) || i.gaps[0] == 0 || i.gap_signs[0] == 0 {
+            return Err("[inscriptions] needs a support, and gaps".to_owned());
         }
         let p = &self.punctuation;
         for d in [p.division, p.new_division] {

@@ -46,6 +46,9 @@ expression: tex
 \newcommand{\ipa}[1]{#1}
 \newcommand{\gl}[1]{\textsc{\MakeLowercase{#1}}}
 \newcommand{\rec}[1]{*#1}
+% Signs lost from an inscription: a shaded patch as wide as they were.
+\newsavebox{\gapbox}
+\newcommand{\gap}[1]{\sbox{\gapbox}{#1}\textcolor{black!18}{\rule[-0.25em]{\wd\gapbox}{1.15em}}}
 % The script of each written language, in the font generated for it. The
 % `old' commands show signs in their first shapes.
 \newfontfamily\nativeaa{aa}[Path=fonts/, Extension=.ttf, Scale=1.0]
@@ -4322,7 +4325,6 @@ Three signs have come to look different since the script was invented; Table~\re
 \end{tblr}
 \caption{Signs of Čǖnem redrawn since the script was invented}\label{tab:aa-redrawn}
 \end{table}
-
 \chapter{Syǖnim}\label{ch:ab}
 \excnt=1
 \section{Origins}\label{sec:ab-origins}
@@ -5605,6 +5607,20 @@ Sixteen signs have come to look different since the script was invented; Table~\
 \caption{Signs of Syǖnim redrawn since the script was invented}\label{tab:ab-redrawn}
 \end{table}
 
+Figure~\ref{fig:ab-steps} follows some of the signs that have changed most often, step by step.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=5pt, rowsep=4pt}
+\textit{pa} & {{\LARGE\nativeab 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 300}} & {{\LARGE\nativeab 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 300}} & {{\LARGE\nativeab 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 300}} \\
+\textit{vi} & {{\LARGE\nativeab 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 300}} & {{\LARGE\nativeab 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 300}} & {{\LARGE\nativeab 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 300}} \\
+\textit{vö} & {{\LARGE\nativeab 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 300}} & {{\LARGE\nativeab 􀀇}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 300}} & {{\LARGE\nativeab 􀀈}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 300}} \\
+\textit{ti} & {{\LARGE\nativeab 􀀉}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 300}} & {{\LARGE\nativeab 􀀊}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 300}} & {{\LARGE\nativeab 􀀋}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 300}} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of Syǖnim step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:ab-steps}
+\end{figure}
 \chapter{Su}\label{ch:b}
 \excnt=1
 \section{Origins}\label{sec:b-origins}
@@ -6913,9 +6929,9 @@ gloss & written & transliteration & 2100 BP & now \\
 
 \subsection{Changes in the script}
 About 2100 BP, a pen with a round point came into use, which gives even strokes.
-About 600 BP, the hand came to lean to the right.
 About 1100 BP, spaces came to be left between words.
 About 1100 BP, a mark for the end of a sentence came into use.
+About 600 BP, the hand came to lean to the right.
 Eight signs have come to look different since the script was invented; Table~\ref{tab:b-redrawn} compares their shapes.
 
 \begin{table}[htbp]
@@ -6928,6 +6944,17 @@ Eight signs have come to look different since the script was invented; Table~\re
 \caption{Signs of Su redrawn since the script was invented}\label{tab:b-redrawn}
 \end{table}
 
+Figure~\ref{fig:b-steps} follows the sign that has changed most often, step by step.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{3}{c}}, colsep=5pt, rowsep=4pt}
+\textit{t} & {{\LARGE\nativeb 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2100}} & {{\LARGE\nativeb 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 1600}} & {{\LARGE\nativeb 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1100}} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of Su step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:b-steps}
+\end{figure}
 \chapter{Süpi}\label{ch:c}
 \excnt=1
 \section{Origins}\label{sec:c-origins}
@@ -8315,6 +8342,20 @@ Ten signs have come to look different since the script was invented; Table~\ref{
 \caption{Signs of Süpi redrawn since the script was invented}\label{tab:c-redrawn}
 \end{table}
 
+Figure~\ref{fig:c-steps} follows some of the signs that have changed most often, step by step.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{4}{c}}, colsep=5pt, rowsep=4pt}
+\textit{m} & {{\LARGE\nativec 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 3100}} & {{\LARGE\nativec 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 3100}} & {{\LARGE\nativec 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1600}} & {{\LARGE\nativec 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 1100}} \\
+\textit{s} & {{\LARGE\nativec 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 3100}} & {{\LARGE\nativec 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 2100}} & {{\LARGE\nativec 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1600}} & {{\LARGE\nativec 􀀇}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 1100}} \\
+\textit{l} & {{\LARGE\nativec 􀀈}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 3100}} & {{\LARGE\nativec 􀀉}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 2600}} & {{\LARGE\nativec 􀀊}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1600}} & {{\LARGE\nativec 􀀋}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize drawn out}\\{\scriptsize 1100}} \\
+\textit{ʾ} & {{\LARGE\nativec 􀀌}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 3100}} & {{\LARGE\nativec 􀀍}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1600}} & {{\LARGE\nativec 􀀎}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1600}} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of Süpi step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:c-steps}
+\end{figure}
 
 \appendix
 \chapter{Comparative tables}\label{ch:comparative}
@@ -8976,7 +9017,7 @@ The sun and the moon were sisters. The moon had a white dog. The dog bit the sun
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{568c7bb4d1349a07}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 8, with data files of fingerprint \texttt{14ff651bdbb14ca0}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

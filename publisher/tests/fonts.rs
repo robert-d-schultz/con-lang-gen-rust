@@ -8,6 +8,7 @@ use std::fmt::Write as _;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 use conlang_publisher::font::{FontFile, fonts};
+use conlang_publisher::writing_view::evolution;
 use write_fonts::read::types::{GlyphId, Tag};
 use write_fonts::read::{FontRef, TableProvider};
 
@@ -46,7 +47,7 @@ fn hash(bytes: &[u8]) -> u64 {
     })
 }
 
-fn check(node: &LanguageNode, file: &FontFile) {
+fn check(record: &FamilyRecord, node: &LanguageNode, file: &FontFile) {
     let id = &node.id;
     let font = FontRef::new(&file.bytes).expect("the font parses");
     let count = font.maxp().expect("maxp").num_glyphs();
@@ -74,6 +75,10 @@ fn check(node: &LanguageNode, file: &FontFile) {
             sign.mark.is_some(),
             "{id}: {c:?} is {advance} wide"
         );
+    }
+    for (c, _) in evolution(record, node).iter().flat_map(|e| &e.shapes) {
+        let glyph = cmap.map_codepoint(*c).unwrap_or(GlyphId::NOTDEF);
+        assert_ne!(glyph, GlyphId::NOTDEF, "{id}: no {c:?}");
     }
     // Each thing a script needs of the renderer has its feature.
     let tags = |list: Vec<Tag>| list.iter().map(ToString::to_string).collect::<Vec<_>>();
@@ -134,7 +139,7 @@ fn fonts_hold_the_text_and_are_deterministic() {
         let again = fonts(r).expect("the fonts build");
         for (file, again) in files.iter().zip(&again) {
             assert!(file.bytes == again.bytes, "{} differs", file.key);
-            check(all[file.key.as_str()], file);
+            check(r, all[file.key.as_str()], file);
         }
         files.len()
     });

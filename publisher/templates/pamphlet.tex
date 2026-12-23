@@ -45,6 +45,9 @@
 \newcommand{\gl}[1]{\textsc{\MakeLowercase{#1}}}
 \newcommand{\rec}[1]{*#1}
 ((* if v.scripts.fonts *))
+% Signs lost from an inscription: a shaded patch as wide as they were.
+\newsavebox{\gapbox}
+\newcommand{\gap}[1]{\sbox{\gapbox}{#1}\textcolor{black!18}{\rule[-0.25em]{\wd\gapbox}{1.15em}}}
 % The script of each written language, in the font generated for it. The
 % `old' commands show signs in their first shapes.
 ((* for f in v.scripts.fonts *))

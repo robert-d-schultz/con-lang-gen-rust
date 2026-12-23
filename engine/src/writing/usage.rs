@@ -279,3 +279,30 @@ fn turned(script: &mut Script) -> Change {
         spared: turn_round(&mut script.signs),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rng::Seed;
+
+    #[test]
+    fn divisions_are_drawn_by_weight() {
+        let weights = Divisions {
+            none: 5,
+            sign: 3,
+            space: 2,
+        };
+        let mut rng = Stream::new(Seed(1), "test/division");
+        let mut counts = [0u32; 3];
+        for _ in 0..10_000 {
+            counts[match draw_division(weights, &mut rng) {
+                Division::None => 0,
+                Division::Sign => 1,
+                Division::Space => 2,
+            }] += 1;
+        }
+        for (n, expected) in counts.into_iter().zip([5000u32, 3000, 2000]) {
+            assert!(n.abs_diff(expected) < 200, "{counts:?}");
+        }
+    }
+}

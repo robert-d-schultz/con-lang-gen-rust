@@ -262,23 +262,27 @@ impl Scribe<'_> {
     }
 
     /// Brings the names up to date at the end of a branch. One whose word
-    /// has died out lives on, fitted to the sounds of the language.
+    /// has died out lives on, fitted to the sounds of the language. Letters
+    /// called by their sounds are called by those they were last given.
     pub(super) fn settle_names(&self, p: &mut Practice, k: usize) {
-        let there: BTreeSet<SignId> = p.script.signs.iter().map(|s| s.id).collect();
-        let Some(order) = &mut p.script.abecedary else {
+        let there: BTreeMap<SignId, Option<Segment>> = letters(&p.script).into_iter().collect();
+        let Some(mut order) = p.script.abecedary.take() else {
             return;
         };
-        order.letters.retain(|l| there.contains(&l.sign));
+        order.letters.retain(|l| there.contains_key(&l.sign));
         for l in &mut order.letters {
             let word = l
                 .lexeme
                 .and_then(|id| self.branches[k].language.lexicon.get(id));
-            if let Some(word) = word {
+            if order.naming == Naming::Sounds {
+                *l = self.named_by_sound(p, k, l.sign, there[&l.sign]);
+            } else if let Some(word) = word {
                 l.name = word.form.clone();
             } else {
                 l.lexeme = None;
                 l.name = self.fitted(k, &units(&l.name));
             }
         }
+        p.script.abecedary = Some(order);
     }
 }

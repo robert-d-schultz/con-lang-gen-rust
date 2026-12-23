@@ -8,12 +8,15 @@ use conlang_engine::edit_distance;
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use conlang_engine::sentence::Sentence;
+use conlang_engine::writing::steps::{self, Step, StepKind};
 use conlang_engine::writing::{
-    Change, Convention, Direction, Division, Feature, Glyph, HandChange, Naming, Nib, Placement,
-    Role, Script, ScriptKind, ScriptOrigin, Sign, SignId, Writing,
+    Change, Convention, Direction, Division, Feature, Glyph, HandChange, InscribedWord, Naming,
+    Nib, Placement, Redrawing, Role, Script, ScriptKind, ScriptOrigin, Sign, SignId, Writing,
 };
 use serde::Serialize;
 
+use crate::sentence_view::{self, SentenceView};
 use crate::shared::{display_name, glosses};
 use crate::tex;
 
@@ -23,6 +26,10 @@ const COLUMNS: usize = 8;
 const OLD_SPELLINGS: usize = 8;
 /// How many signs are shown as they were and as they are.
 const REDRAWN: usize = 8;
+/// How many signs are shown step by step, and how many shapes each has.
+const EVOLVED: usize = 4;
+const LEAST_STEPS: usize = 3;
+const MOST_STEPS: usize = 8;
 /// How many shared elements of word signs are shown, and words with each.
 const ELEMENTS: usize = 5;
 const WORDS_PER_ELEMENT: usize = 5;
@@ -134,14 +141,6 @@ pub struct Adaptation {
     pub dropped: Vec<String>,
 }
 
-/// A change of the hand: `rounded`, `straightened`, `slanted`, `upright`,
-/// `round_pen`, `broad_pen`, `brush`, `headline` or `no_headline`.
-#[derive(Debug, Serialize)]
-pub struct HandView {
-    pub date_bp: u32,
-    pub how: &'static str,
-}
-
 /// Two letters joined, beside the two apart.
 #[derive(Debug, Serialize)]
 pub struct Joined {
@@ -180,6 +179,59 @@ pub struct OutOfStep {
     pub sounds: Vec<String>,
 }
 
+/// One shape of a sign. `how` is a key for the template.
+#[derive(Debug, Serialize)]
+pub struct ShapeView {
+    pub text: String,
+    pub how: &'static str,
+    pub date_bp: u32,
+}
+
+/// A sign, step by step from its first shape known.
+#[derive(Debug, Serialize)]
+pub struct EvolvedView {
+    pub name: String,
+    pub shapes: Vec<ShapeView>,
+}
+
+/// The signs shown step by step.
+#[derive(Debug, Serialize)]
+pub struct Evolution {
+    pub signs: Vec<EvolvedView>,
+    /// The most shapes one of them has.
+    pub longest: usize,
+    /// The language the first shapes are of, if not this one.
+    pub since: Option<String>,
+}
+
+/// A sign's shapes with the code points they have in the language's font.
+pub struct Evolved {
+    name: String,
+    steps: Vec<Step>,
+    pub shapes: Vec<(char, Glyph)>,
+}
+
+/// A stretch of a line of an inscription, all of it lost or none.
+#[derive(Debug, Serialize)]
+pub struct Stretch {
+    pub text: String,
+    pub lost: bool,
+    /// Whether it breaks off inside a word, so that its last letter is not
+    /// one that ends a word.
+    pub cut: bool,
+}
+
+/// An inscription as it stands, and its sentences with what is lost in
+/// brackets.
+#[derive(Debug, Serialize)]
+pub struct InscriptionView {
+    pub support: String,
+    pub date_bp: u32,
+    pub title: String,
+    pub lines: Vec<Vec<Stretch>>,
+    pub sentences: Vec<SentenceView>,
+}
+
 /// The silent signs for the kind of a word's meaning.
 #[derive(Debug, Serialize)]
 pub struct Determinatives {
@@ -188,9 +240,10 @@ pub struct Determinatives {
     pub signs: Vec<WordSign>,
 }
 
-/// A change in how the script is used. `how` is a key for the template.
+/// A change of the hand or in how the script is used. `how` is a key for the
+/// template.
 #[derive(Debug, Serialize)]
-pub struct UsageChange {
+pub struct ChangeView {
     pub date_bp: u32,
     pub how: &'static str,
 }
@@ -230,7 +283,6 @@ pub struct WritingView {
     pub sentence_end: Option<String>,
     pub text_end: Option<String>,
     pub determinatives: Option<Determinatives>,
-    pub usage_changes: Vec<UsageChange>,
     pub inherent: Option<String>,
     /// Whether vowels that begin a word are written on a carrier.
     pub carrier: bool,
@@ -254,9 +306,12 @@ pub struct WritingView {
     pub old_spellings: Vec<OldSpelling>,
     pub homophones: Option<Homophones>,
     pub adaptations: Vec<Adaptation>,
-    pub hand_changes: Vec<HandView>,
+    pub changes: Vec<ChangeView>,
     pub redrawn_count: usize,
     pub redrawn: Vec<Redrawn>,
+    /// A few signs step by step, for an attested language.
+    pub evolution: Option<Evolution>,
+    pub inscription: Option<InscriptionView>,
 }
 
 /// The order of the letters in a chart: by place in the mouth, then by
@@ -281,6 +336,14 @@ fn rows<T>(cells: Vec<T>) -> Vec<Vec<T>> {
         }
     }
     out
+}
+
+/// Whether a sign writes sounds by itself.
+const fn is_letter(role: &Role) -> bool {
+    matches!(
+        role,
+        Role::Letter { .. } | Role::Syllable { .. } | Role::Carrier
+    )
 }
 
 const fn kind_name(k: ScriptKind) -> &'static str {
@@ -648,14 +711,12 @@ impl Builder<'_> {
         out
     }
 
-    fn hand_changes(&self) -> Vec<HandView> {
+    /// The changes of the hand and of the use of the script, the oldest
+    /// first.
+    fn changes(&self) -> Vec<ChangeView> {
         let changes = self.w.changes.iter().filter_map(|c| {
-            let Change::Hand { how, .. } = &c.change else {
-                return None;
-            };
-            Some(HandView {
-                date_bp: c.date_bp,
-                how: match how {
+            let how = match &c.change {
+                Change::Hand { how, .. } => match how {
                     HandChange::Rounded => "rounded",
                     HandChange::Straightened => "straightened",
                     HandChange::Slant { to: 0 } => "upright",
@@ -668,14 +729,6 @@ impl Builder<'_> {
                     HandChange::Headline { on: true } => "headline",
                     HandChange::Headline { on: false } => "no_headline",
                 },
-            })
-        });
-        changes.collect()
-    }
-
-    fn usage_changes(&self) -> Vec<UsageChange> {
-        let changes = self.w.changes.iter().filter_map(|c| {
-            let how = match &c.change {
                 Change::Turned { to, .. } => match to {
                     Direction::LeftToRight => "turned_right",
                     Direction::RightToLeft => "turned_left",
@@ -706,9 +759,99 @@ impl Builder<'_> {
                 _ => return None,
             };
             let date_bp = c.date_bp;
-            Some(UsageChange { date_bp, how })
+            Some(ChangeView { date_bp, how })
         });
-        changes.collect()
+        let mut changes: Vec<ChangeView> = changes.collect();
+        changes.sort_by_key(|c| std::cmp::Reverse(c.date_bp));
+        changes
+    }
+
+    /// The inscription in lines, in the order in which their signs are set.
+    fn inscription(&self) -> Option<InscriptionView> {
+        let i = self.w.inscription.as_ref()?;
+        let script = self.script();
+        let text = &self.lang.sentences.text;
+        let mut lines: Vec<Vec<Stretch>> = Vec::new();
+        let mut sentences = Vec::new();
+        for of_sentence in i.words.chunk_by(|a, b| a.sentence == b.sentence) {
+            let at = of_sentence[0].sentence;
+            let plain: Vec<String> = of_sentence
+                .iter()
+                .map(|w| w.signs.iter().map(|s| s.text.as_str()).collect())
+                .collect();
+            let whole = script.punctuate(&plain, true, at + 1 == text.len());
+            for ((w, plain), whole) in of_sentence.iter().zip(&plain).zip(&whole) {
+                if lines.len() <= w.line {
+                    lines.resize_with(w.line + 1, Vec::new);
+                }
+                let line = &mut lines[w.line];
+                let runs: Vec<_> = w.signs.chunk_by(|a, b| a.lost == b.lost).collect();
+                for (k, run) in runs.iter().enumerate() {
+                    let text: String = run.iter().map(|s| s.text.as_str()).collect();
+                    line.push(Stretch {
+                        text: script.as_set(&text),
+                        lost: run[0].lost,
+                        cut: k + 1 < runs.len(),
+                    });
+                }
+                let after = &whole[plain.len()..];
+                if !after.is_empty() {
+                    line.push(Stretch {
+                        text: after.to_owned(),
+                        lost: after != " " && w.signs.last().is_some_and(|s| s.lost),
+                        cut: false,
+                    });
+                }
+            }
+            sentences.push(self.edited(text.get(at)?, of_sentence));
+        }
+        for line in &mut lines {
+            // The space at the end of a line is not seen.
+            line.pop_if(|s| s.text == " ");
+            if script.direction == Direction::RightToLeft {
+                line.reverse();
+            }
+        }
+        Some(InscriptionView {
+            support: i.support.clone(),
+            date_bp: i.date_bp,
+            title: self.record.text_title.clone(),
+            lines,
+            sentences,
+        })
+    }
+
+    /// A sentence transliterated sign by sign, with brackets around what is
+    /// lost.
+    fn edited(&self, s: &Sentence, inscribed: &[InscribedWord]) -> SentenceView {
+        let syllabic = self.script().kind == ScriptKind::Syllabary;
+        let mut view = sentence_view::sentence(s, None, false);
+        for (k, word) in view.words.iter_mut().enumerate() {
+            let Some(w) = inscribed.iter().find(|w| w.word == k) else {
+                "–".clone_into(&mut word.spelling);
+                continue;
+            };
+            let mut out = String::new();
+            let mut lost = false;
+            for (j, sign) in w.signs.iter().enumerate() {
+                if lost && !sign.lost {
+                    out.push(']');
+                }
+                if j > 0 && syllabic {
+                    out.push('-');
+                }
+                if sign.lost && !lost {
+                    out.push('[');
+                }
+                lost = sign.lost;
+                out.push_str(&sign.reading);
+            }
+            if lost {
+                out.push(']');
+            }
+            word.spelling = out;
+        }
+        view
     }
 
     fn determinatives(&self) -> Option<Determinatives> {
@@ -733,11 +876,7 @@ impl Builder<'_> {
         for s in &self.script().signs {
             // Marks are too small to compare by eye, and the signs for words
             // too many.
-            let is_letter = matches!(
-                s.role,
-                Role::Letter { .. } | Role::Syllable { .. } | Role::Carrier
-            );
-            if !is_letter {
+            if !is_letter(&s.role) {
                 continue;
             }
             let theirs = inherited.and_then(|(font, w)| {
@@ -822,7 +961,6 @@ pub fn build(
         sentence_end: char_of(Role::SentenceEnd),
         text_end: char_of(Role::TextEnd),
         determinatives: b.determinatives(),
-        usage_changes: b.usage_changes(),
         inherent: script.inherent.map(|v| v.to_string()),
         carrier: script.sign(&Role::Carrier).is_some(),
         consonants: b.letters(false),
@@ -859,9 +997,82 @@ pub fn build(
         old_spellings: b.old_spellings(),
         homophones: b.homophones(),
         adaptations: b.adaptations(),
-        hand_changes: b.hand_changes(),
+        changes: b.changes(),
         redrawn_count,
         redrawn,
+        evolution: evolution_view(record, node, name_of),
+        inscription: b.inscription(),
+    })
+}
+
+/// A few signs of an attested language that have gone through the most
+/// shapes, back to where the script was made or borrowed.
+#[must_use]
+pub fn evolution(record: &FamilyRecord, node: &LanguageNode) -> Vec<Evolved> {
+    let (Some(w), true) = (&node.language.writing, node.children.is_empty()) else {
+        return Vec::new();
+    };
+    let line: Vec<&Writing> = steps::line(&record.root, &node.id)
+        .into_iter()
+        .filter_map(|n| n.language.writing.as_ref())
+        .collect();
+    let letters = w.script.signs.iter().filter(|s| is_letter(&s.role));
+    let mut signs: Vec<(&Sign, Vec<Step>)> = letters
+        .map(|s| (s, steps::steps(&line, s.id)))
+        .filter(|(_, steps)| (LEAST_STEPS..=MOST_STEPS).contains(&steps.len()))
+        .collect();
+    signs.sort_by_key(|(s, steps)| (std::cmp::Reverse(steps.len()), s.id));
+    signs.truncate(EVOLVED);
+    // The last private-use plane is not used by the record.
+    let mut chars = '\u{100000}'..='\u{10FFFD}';
+    signs
+        .into_iter()
+        .map(|(s, steps)| Evolved {
+            name: s.transliteration.clone(),
+            shapes: chars
+                .by_ref()
+                .zip(steps.iter().map(|x| x.glyph.clone()))
+                .take(steps.len())
+                .collect(),
+            steps,
+        })
+        .collect()
+}
+
+fn evolution_view(
+    record: &FamilyRecord,
+    node: &LanguageNode,
+    name_of: &dyn Fn(&str) -> String,
+) -> Option<Evolution> {
+    let signs = evolution(record, node);
+    let longest = signs.iter().map(|e| e.steps.len()).max()?;
+    let first = steps::line(&record.root, &node.id).first()?.id.clone();
+    let shape = |(step, (char, _)): (&Step, &(char, Glyph))| ShapeView {
+        text: char.to_string(),
+        date_bp: step.date_bp,
+        how: match step.how {
+            StepKind::First => "first",
+            StepKind::Rounded => "rounded",
+            StepKind::Straightened => "straightened",
+            StepKind::Turned | StepKind::Redrawn(Redrawing::Mirror) => "turned",
+            StepKind::Redrawn(Redrawing::DropStroke) => "dropped",
+            StepKind::Redrawn(Redrawing::JoinStrokes) => "joined",
+            StepKind::Redrawn(Redrawing::Bend) => "bent",
+            StepKind::Redrawn(Redrawing::MoveEnd) => "moved",
+            StepKind::Redrawn(Redrawing::Lengthen) => "lengthened",
+            StepKind::Redrawn(Redrawing::Shorten) => "shortened",
+        },
+    };
+    Some(Evolution {
+        longest,
+        since: (first != node.id).then(|| name_of(&first)),
+        signs: signs
+            .iter()
+            .map(|e| EvolvedView {
+                name: e.name.clone(),
+                shapes: e.steps.iter().zip(&e.shapes).map(shape).collect(),
+            })
+            .collect(),
     })
 }
 

@@ -8,9 +8,10 @@ use conlang_engine::phonology::Segment;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::writing::change::{joined, mirrored, restyled};
 use conlang_engine::writing::script::Letter;
+use conlang_engine::writing::steps;
 use conlang_engine::writing::{
-    Abecedary, Change, Direction, Division, Glyph, Placement, Role, ScriptKind, ScriptOrigin, Sign,
-    SignId, Writing,
+    Abecedary, Change, Direction, Division, Glyph, Naming, Placement, Role, ScriptKind,
+    ScriptOrigin, Sign, SignId, Writing,
 };
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
@@ -577,10 +578,12 @@ fn ligatures_follow_their_letters() {
 }
 
 /// Every letter has its place and its name. Inherited ones keep their order,
-/// and new ones follow. A word that names a letter began with its sound.
+/// and new ones follow. A word that names a letter began with its sound, and a
+/// letter called by its sound is called by its own.
 #[test]
 fn letters_have_names_and_an_order() {
     let (mut words, mut out_of_step, mut foreign) = (0, 0, 0);
+    let (mut own, mut other) = (0, 0);
     each(|at, node, parent| {
         let l = &node.language;
         let Some(w) = &l.writing else {
@@ -612,6 +615,15 @@ fn letters_have_names_and_an_order() {
                 "{at}: {}",
                 n.name
             );
+            let sign = s.signs.iter().find(|s| s.id == n.sign).expect("a sign");
+            // One that no word may begin with is replaced by the likest.
+            if order.naming == Naming::Sounds
+                && let Role::Letter { sound } = sign.role
+                && l.phonology.inventory.contains(sound)
+            {
+                let is_own = n.name.segments()[0] == sound;
+                *(if is_own { &mut own } else { &mut other }) += 1;
+            }
             let Some(id) = n.lexeme else {
                 foreign += usize::from(n.meaning.is_some());
                 continue;
@@ -622,7 +634,6 @@ fn letters_have_names_and_an_order() {
                 continue;
             }
             words += 1;
-            let sign = s.signs.iter().find(|s| s.id == n.sign).expect("a sign");
             let first = |m: &[Segment]| s.key(m[0]);
             let now = n.name.segments();
             let once = w.words[&id.0].once.as_ref().map_or(&now, |m| &m.0);
@@ -639,4 +650,90 @@ fn letters_have_names_and_an_order() {
         words > 200 && out_of_step > 5 && foreign > 50,
         "{words} {out_of_step} {foreign}"
     );
+    assert!(own > 20 * other, "{own} {other}");
+}
+
+/// The steps of a sign lead from its first shape to the present one, and no
+/// two neighbours are the same.
+#[test]
+fn steps_lead_to_the_present() {
+    let mut longest = 0;
+    for r in records() {
+        for node in r.root.nodes() {
+            let Some(w) = &node.language.writing else {
+                continue;
+            };
+            let line = steps::line(&r.root, &node.id);
+            assert_eq!(line.last().map(|n| &n.id), Some(&node.id));
+            let line: Vec<&Writing> = line
+                .iter()
+                .filter_map(|n| n.language.writing.as_ref())
+                .collect();
+            for s in &w.script.signs {
+                let steps = steps::steps(&line, s.id);
+                assert_eq!(
+                    steps.last().map(|x| &x.glyph),
+                    Some(&s.glyph),
+                    "seed {} {}: {:?}",
+                    r.seed.0,
+                    node.id,
+                    s.role
+                );
+                assert!(steps.windows(2).all(|p| p[0].glyph != p[1].glyph));
+                assert!(steps.is_sorted_by(|a, b| a.date_bp >= b.date_bp));
+                longest = longest.max(steps.len());
+            }
+        }
+    }
+    assert!(longest >= 6, "{longest}");
+}
+
+/// Every extinct language has an inscription, and no other. It holds whole
+/// sentences of the language's text as they are written, and some of its
+/// signs are lost, but never most.
+#[test]
+fn inscriptions_are_the_text_with_gaps() {
+    let (mut found, mut broken) = (0, 0);
+    each(|at, node, _| {
+        let l = &node.language;
+        let Some(w) = &l.writing else {
+            return;
+        };
+        let extinct = node.children.is_empty() && node.date_bp > 0;
+        assert_eq!(w.inscription.is_some(), extinct, "{at}");
+        let Some(i) = &w.inscription else {
+            return;
+        };
+        found += 1;
+        let mut left = i.words.iter();
+        let first = i.words[0].sentence;
+        let last = i.words[i.words.len() - 1].sentence;
+        for (k, s) in l.sentences.text.iter().enumerate() {
+            if !(first..=last).contains(&k) {
+                continue;
+            }
+            for (j, t) in s.words.iter().enumerate() {
+                let Some(written) = &t.written else {
+                    continue;
+                };
+                let word = left.next().expect("a word");
+                assert_eq!((word.sentence, word.word), (k, j), "{at}");
+                let text: String = word.signs.iter().map(|s| s.text.as_str()).collect();
+                assert_eq!(text, *written, "{at}");
+                assert!(word.signs.iter().all(|s| !s.reading.is_empty()), "{at}");
+            }
+        }
+        assert!(left.next().is_none(), "{at}");
+        assert!(i.words.is_sorted_by(|a, b| a.line <= b.line), "{at}");
+        let signs = || i.words.iter().flat_map(|w| &w.signs);
+        let lost = signs().filter(|s| s.lost).count();
+        assert!(lost > 0 && lost * 2 < signs().count(), "{at}: {lost}");
+        // Some words are lost in part.
+        broken += i
+            .words
+            .iter()
+            .filter(|w| w.signs.iter().any(|s| s.lost) && w.signs.iter().any(|s| !s.lost))
+            .count();
+    });
+    assert!(found > 30 && broken > found, "{found} {broken}");
 }

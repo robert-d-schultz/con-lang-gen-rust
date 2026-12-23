@@ -14,9 +14,11 @@
 pub mod catalogue;
 pub mod change;
 pub mod hand;
+pub mod inscription;
 mod making;
 pub mod names;
 pub mod script;
+pub mod steps;
 pub mod stroke;
 mod usage;
 
@@ -26,6 +28,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub use change::{Change, HandChange, Redrawing, ScriptChange};
+pub use inscription::{InscribedSign, InscribedWord, Inscription};
 pub use names::{Abecedary, NamedLetter, Naming};
 pub use script::{
     Convention, Direction, Division, Feature, Hand, Ligature, MarkPlace, Nib, Placement, Role,
@@ -46,7 +49,7 @@ use crate::rng::{Probability, Seed, Stream};
 use crate::sentence::{GlossedMorph, Token};
 use crate::world::World;
 use making::{Maker, Speech};
-use script::Letter;
+use script::{Cluster, Letter};
 
 /// The first code point of the first script: the start of the private-use
 /// area.
@@ -117,6 +120,9 @@ pub struct Writing {
     /// What happened to the script on this branch, in order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub changes: Vec<ScriptChange>,
+    /// A damaged inscription in an extinct language.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inscription: Option<Inscription>,
 }
 
 /// A word's spelling, and which of its letters each segment of the present
@@ -830,10 +836,15 @@ impl Scribe<'_> {
             let tokens = tokens
                 .flat_map(|s| &s.words)
                 .map(|t| {
-                    let text = self.write_token(t, b.language, &p, &spelling);
+                    let clusters = self.write_token(t, b.language, &p, &spelling);
+                    let text = p.script.text(&clusters);
                     (!text.is_empty()).then_some(text)
                 })
                 .collect();
+            let extinct = b.leaf && b.end_bp > 0;
+            let inscription = extinct
+                .then(|| self.inscription(b, &p, &spelling, &romanization))
+                .flatten();
             let writing = Writing {
                 origin: p.origin,
                 maker: self.branches[p.maker].id.clone(),
@@ -841,10 +852,39 @@ impl Scribe<'_> {
                 spelling,
                 words,
                 changes: p.changes,
+                inscription,
             };
             out.insert(b.id.clone(), (writing, tokens));
         }
         out
+    }
+
+    /// A few sentences of a language's text on a damaged object.
+    fn inscription(
+        &self,
+        b: &Branch<'_>,
+        p: &Practice,
+        spelling: &Spelling,
+        romanization: &Orthography,
+    ) -> Option<Inscription> {
+        let sign = |c: &Cluster| InscribedSign {
+            text: p.script.text(std::slice::from_ref(c)),
+            reading: p.script.reading(c, romanization),
+            lost: false,
+        };
+        let text = b.language.sentences.text.iter().map(|s| {
+            let words = s.words.iter().enumerate();
+            words
+                .map(|(k, t)| {
+                    let clusters = self.write_token(t, b.language, p, spelling);
+                    (k, clusters.iter().map(sign).collect::<Vec<_>>())
+                })
+                .filter(|(_, signs)| !signs.is_empty())
+                .collect()
+        });
+        let mut rng = Stream::new(self.seed, &format!("{}/writing/inscription", b.id));
+        let d = &self.cat.writing.inscriptions;
+        inscription::draw(d, &text.collect(), b.end_bp, &mut rng)
     }
 
     /// Gives the signs their code points and names.
@@ -900,7 +940,7 @@ impl Scribe<'_> {
         Some(&concept.field)
     }
 
-    /// A word of a sentence as text in the script: its stem as the dictionary
+    /// The signs of a word of a sentence: its stem as the dictionary
     /// form is spelled, whatever sandhi did to it, and its endings by the sounds
     /// they have.
     fn write_token(
@@ -909,7 +949,7 @@ impl Scribe<'_> {
         language: &Language,
         p: &Practice,
         spelling: &Spelling,
-    ) -> String {
+    ) -> Vec<Cluster> {
         let plain = |seg: Segment| {
             let known = spelling.phonemes.get(&seg).copied();
             known.unwrap_or_else(|| nearest(&p.script, seg))
@@ -930,7 +970,7 @@ impl Scribe<'_> {
                 seg: plain(l.seg),
                 ..l
             });
-            return p.script.spell(&letters.collect::<Vec<_>>());
+            return p.script.clusters(&letters.collect::<Vec<_>>());
         };
         let field = self.field(&lexeme.concepts);
         let sounds = |morphs: &[GlossedMorph]| -> Vec<Letter> {
@@ -944,15 +984,24 @@ impl Scribe<'_> {
         };
         let (before, after) = (sounds(&t.morphs[..at]), sounds(&t.morphs[at + 1..]));
         let sign = p.script.word_sign(&lexeme.concepts);
-        let text = if let Some(sign) = sign {
-            let (before, after) = (p.script.spell(&before), p.script.spell(&after));
-            format!("{before}{}{after}", sign.char)
+        let mut out = if let Some(sign) = sign {
+            let mut out = p.script.clusters(&before);
+            out.push(Cluster::silent(sign.role.clone()));
+            out.extend(p.script.clusters(&after));
+            out
         } else {
             p.script
-                .spell(&[before, word.letters.clone(), after].concat())
+                .clusters(&[before, word.letters.clone(), after].concat())
         };
-        let kind = field.and_then(|f| p.script.determinative(f, sign));
-        beside(&p.script, kind.map(|s| s.char.into()), text)
+        if let Some(kind) = field.and_then(|f| p.script.determinative(f, sign)) {
+            let kind = Cluster::silent(kind.role.clone());
+            if p.script.determinatives == Some(Placement::Before) {
+                out.insert(0, kind);
+            } else {
+                out.push(kind);
+            }
+        }
+        out
     }
 }
 

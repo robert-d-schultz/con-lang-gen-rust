@@ -735,6 +735,23 @@ function changeText(c) {
   }
 }
 
+// The lines of an inscription; lost signs are shaded.
+function inscription(L) {
+  const w = L.writing, i = w.inscription, lines = [];
+  const reading = (word) => word.signs.map((s) => (s.lost ? `[${s.reading}]` : s.reading)).join(w.script.kind === "syllabary" ? "-" : "").replace(/\](-?)\[/g, "$1");
+  for (const word of i.words) (lines[word.line] = lines[word.line] || []).push(word);
+  const signs = (word) => {
+    const parts = word.signs.map((s) => el("span", { style: s.lost ? "opacity:0.25;background:var(--muted)" : "" }, native(s.text, w)));
+    return el("span", { style: "margin:0 0.3em" }, w.script.direction === "right_to_left" ? parts.reverse() : parts);
+  };
+  return el("div", {},
+    el("h3", {}, `An inscription on ${i.support}, ${i.date_bp} BP`),
+    el("p", { class: "muted" }, "Shaded signs, in brackets in the transliteration, are lost."),
+    lines.map((words) => el("div", { style: `display:flex;justify-content:flex-start;flex-direction:${w.script.direction === "right_to_left" ? "row-reverse" : "row"}` }, words.map(signs))),
+    [...new Set(i.words.map((x) => x.sentence))].map((k) => el("p", {},
+      el("em", {}, i.words.filter((x) => x.sentence === k).map(reading).join(" ")), el("br", {}), `‘${L.sentences.text[k].translation}’`)));
+}
+
 function script(L) {
   const w = L.writing;
   if (!w) return el("p", { class: "muted" }, "This language is not written.");
@@ -776,6 +793,7 @@ function script(L) {
     table(["gloss", "written", "transliteration", "then", "now"], old.map((l) => [
       l.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; "),
       native(w.words[l.id].text, w), el("em", {}, w.words[l.id].transliteration), ipa(`*${w.words[l.id].once}`), ipa(`/${l.form}/`)])),
+    w.inscription ? inscription(L) : null,
     el("h3", {}, "Changes in the script"),
     (w.changes || []).length ? table(["date (BP)", "change", "before", "after"], w.changes.map(({ date_bp, change: c }) => [
       String(date_bp), changeText(c), c.before ? glyph(c.before, s.hand) : "", c.after ? glyph(c.after, s.hand) : ""]))

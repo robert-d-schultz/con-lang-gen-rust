@@ -39,6 +39,7 @@ use write_fonts::tables::post::Post;
 use write_fonts::types::{Fixed, GlyphId, LongDateTime, NameId, Tag};
 
 use crate::shared::display_name;
+use crate::writing_view;
 use pen::{Contour, Node, Pen};
 
 const UNITS_PER_EM: u16 = 1000;
@@ -109,7 +110,7 @@ enum Class {
     Final,
     /// A sign's shape when it was made or borrowed.
     Historical,
-    /// A sign between words, which is no part of them.
+    /// A sign between words, which is no part of them, or one shown alone.
     Point,
 }
 
@@ -240,7 +241,9 @@ fn glyph_name(char: char) -> String {
     format!("u{:04X}", u32::from(char))
 }
 
-fn glyphs(script: &Script) -> Vec<Drawn> {
+/// `older` are shapes shown beside the present ones, at code points of the
+/// publisher's own.
+fn glyphs(script: &Script, older: &[(char, Glyph)]) -> Vec<Drawn> {
     let blank = |name: &str, char, contours, advance| Drawn {
         name: name.to_owned(),
         char,
@@ -281,6 +284,11 @@ fn glyphs(script: &Script) -> Vec<Drawn> {
     }
     let ligatures = script.ligatures.iter();
     out.extend(ligatures.filter_map(|l| ligature(l, script)));
+    out.extend(
+        older.iter().map(|(char, glyph)| {
+            letter(glyph_name(*char), Some(*char), Class::Point, glyph, script)
+        }),
+    );
     out
 }
 
@@ -436,9 +444,15 @@ fn names(language: &str, seed: u64) -> Name {
     Name::new(strings.into_iter().map(record).collect())
 }
 
-/// Builds the font of a script. `language` names it.
-pub fn build(script: &Script, language: &str, seed: u64) -> anyhow::Result<(usize, Vec<u8>)> {
-    let glyphs = glyphs(script);
+/// Builds the font of a script. `language` names it, and `older` are shapes
+/// to add at code points of their own.
+pub fn build(
+    script: &Script,
+    older: &[(char, Glyph)],
+    language: &str,
+    seed: u64,
+) -> anyhow::Result<(usize, Vec<u8>)> {
+    let glyphs = glyphs(script, older);
     let count = u16::try_from(glyphs.len()).context("too many glyphs for a font")?;
     let layout = compile(features(&glyphs, script.direction)?, &glyphs)?;
     let mut font = layout.to_font_builder()?;
@@ -566,7 +580,9 @@ pub fn fonts(record: &FamilyRecord) -> anyhow::Result<Vec<FontFile>> {
         .filter_map(|n| Some((n, n.language.writing.as_ref()?)));
     written
         .map(|(n, w)| {
-            let (glyphs, bytes) = build(&w.script, &display_name(n), record.seed.0)
+            let evolved = writing_view::evolution(record, n);
+            let older: Vec<(char, Glyph)> = evolved.into_iter().flat_map(|e| e.shapes).collect();
+            let (glyphs, bytes) = build(&w.script, &older, &display_name(n), record.seed.0)
                 .with_context(|| format!("building the font of {}", n.id))?;
             Ok(FontFile {
                 key: n.id.clone(),

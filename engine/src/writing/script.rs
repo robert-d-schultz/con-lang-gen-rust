@@ -393,6 +393,28 @@ struct Item {
     /// The sound its letter stands for.
     key: Segment,
     marks: Vec<Role>,
+    /// What the letter and its marks show.
+    shown: Letter,
+}
+
+/// A sign with its marks.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Cluster {
+    /// The sign and then its marks, by what they stand for.
+    pub roles: Vec<Role>,
+    /// The sounds it shows.
+    pub shown: Vec<Letter>,
+}
+
+impl Cluster {
+    /// A sign by itself that shows no sound.
+    #[must_use]
+    pub fn silent(role: Role) -> Self {
+        Self {
+            roles: vec![role],
+            shown: Vec::new(),
+        }
+    }
 }
 
 impl Script {
@@ -474,14 +496,27 @@ impl Script {
             let twice = Feature::Long.of(l.seg)
                 && self.convention(Feature::Long) == Convention::Doubled
                 && !(self.kind == ScriptKind::Abjad && l.seg.is_vowel());
-            if let Some(&[a, b]) = self.digraphs.get(&key) {
-                let part = |seg, marks| Item {
+            let shown = self.shown(l);
+            let bare = |seg| Letter { seg, tone: None };
+            // A letter written twice shows a short sound each time.
+            let short = |x: Letter| Letter {
+                seg: if twice {
+                    Feature::Long.removed(x.seg)
+                } else {
+                    x.seg
+                },
+                ..x
+            };
+            if let (Some(&[a, b]), [x, y]) = (self.digraphs.get(&key), shown.as_slice()) {
+                let (x, y) = (*x, *y);
+                let part = |seg, marks, shown| Item {
                     seg,
                     key: seg,
                     marks,
+                    shown,
                 };
                 if twice {
-                    out.push(part(a, Vec::new()));
+                    out.push(part(a, Vec::new(), bare(a)));
                 }
                 // The marks go where they would on a sound written twice.
                 let (on_a, on_b) = if l.seg.is_vowel() {
@@ -489,7 +524,7 @@ impl Script {
                 } else {
                     (Vec::new(), marks)
                 };
-                out.extend([part(a, on_a), part(b, on_b)]);
+                out.extend([part(a, on_a, short(x)), part(b, on_b, y)]);
                 continue;
             }
             let seg = l.seg;
@@ -497,8 +532,15 @@ impl Script {
                 seg,
                 key,
                 marks: Vec::new(),
+                shown: bare(key),
             };
-            let full = Item { seg, key, marks };
+            let shown = short(shown.first().copied().unwrap_or(bare(key)));
+            let full = Item {
+                seg,
+                key,
+                marks,
+                shown,
+            };
             // The marks go on the first vowel, or the last consonant.
             if twice && l.seg.is_vowel() {
                 out.extend([full, plain]);
@@ -514,12 +556,19 @@ impl Script {
     /// The signs that spell some sounds, by what they stand for.
     #[must_use]
     pub fn roles(&self, letters: &[Letter]) -> Vec<Role> {
+        let clusters = self.clusters(letters).into_iter();
+        clusters.flat_map(|c| c.roles).collect()
+    }
+
+    /// The signs that spell some sounds, each with its marks and what it
+    /// shows.
+    #[must_use]
+    pub fn clusters(&self, letters: &[Letter]) -> Vec<Cluster> {
         let items = self.items(letters);
         let mut out = Vec::new();
         // Signs without a place on the page are left out: the tones that go
         // unmarked.
-        let put = |out: &mut Vec<Role>, base: Role, marks: Vec<Role>| {
-            out.push(base);
+        let put = |out: &mut Vec<Cluster>, base: Role, marks: Vec<Role>, shown: Vec<Letter>| {
             let mut marks: Vec<(bool, Role)> = marks
                 .into_iter()
                 .filter_map(|m| {
@@ -529,20 +578,36 @@ impl Script {
                 .collect();
             // Those below come first, so that each pile of marks is whole.
             marks.sort_by_key(|m| m.0);
-            out.extend(marks.into_iter().map(|m| m.1));
+            let marks = marks.into_iter().map(|m| m.1);
+            out.push(Cluster {
+                roles: std::iter::once(base).chain(marks).collect(),
+                shown,
+            });
         };
         let mut rest = items.into_iter().peekable();
         let mut first = true;
         while let Some(item) = rest.next() {
             let vowel_next =
                 rest.next_if(|i| !item.key.is_vowel() && self.joins() && i.key.is_vowel());
+            let with_vowel = vowel_next.as_ref().map(|v| v.shown);
+            let shown: Vec<Letter> = std::iter::once(item.shown).chain(with_vowel).collect();
             match self.kind {
-                ScriptKind::Alphabet => put(&mut out, Role::Letter { sound: item.key }, item.marks),
+                ScriptKind::Alphabet => put(
+                    &mut out,
+                    Role::Letter { sound: item.key },
+                    item.marks,
+                    vec![item.shown],
+                ),
                 ScriptKind::Abjad => {
                     if self.needs_letter(item.seg) {
-                        put(&mut out, Role::Letter { sound: item.key }, item.marks);
+                        put(
+                            &mut out,
+                            Role::Letter { sound: item.key },
+                            item.marks,
+                            vec![item.shown],
+                        );
                     } else if first {
-                        put(&mut out, Role::Carrier, Vec::new());
+                        put(&mut out, Role::Carrier, Vec::new(), Vec::new());
                     }
                 }
                 ScriptKind::Abugida => {
@@ -566,7 +631,7 @@ impl Script {
                     } else {
                         Role::Letter { sound: item.key }
                     };
-                    put(&mut out, base, marks);
+                    put(&mut out, base, marks, shown);
                 }
                 ScriptKind::Syllabary => {
                     let mut marks = item.marks;
@@ -580,7 +645,7 @@ impl Script {
                         (Some(item.key), self.inherent)
                     };
                     if let Some(vowel) = vowel {
-                        put(&mut out, Role::Syllable { consonant, vowel }, marks);
+                        put(&mut out, Role::Syllable { consonant, vowel }, marks, shown);
                     }
                 }
             }
@@ -594,14 +659,30 @@ impl Script {
         matches!(self.kind, ScriptKind::Abugida | ScriptKind::Syllabary)
     }
 
+    /// What a sign with its marks shows, romanized.
+    #[must_use]
+    pub fn reading(&self, cluster: &Cluster, romanization: &Orthography) -> String {
+        if cluster.shown.is_empty() {
+            let sign = cluster.roles.first().and_then(|r| self.sign(r));
+            return sign.map_or_else(String::new, |s| s.transliteration.clone());
+        }
+        let shown = cluster.shown.iter();
+        shown
+            .map(|l| romanization.spell_with_tone(l.seg, l.tone))
+            .collect()
+    }
+
     /// Spells some sounds, as text in the script.
     #[must_use]
     pub fn spell(&self, letters: &[Letter]) -> String {
-        self.roles(letters)
-            .iter()
-            .filter_map(|r| self.sign(r))
-            .map(|s| s.char)
-            .collect()
+        self.text(&self.clusters(letters))
+    }
+
+    /// Some signs as text in the script.
+    #[must_use]
+    pub fn text(&self, clusters: &[Cluster]) -> String {
+        let roles = clusters.iter().flat_map(|c| &c.roles);
+        roles.filter_map(|r| self.sign(r)).map(|s| s.char).collect()
     }
 
     /// The sign for a word that expresses `concepts`, if it has one.

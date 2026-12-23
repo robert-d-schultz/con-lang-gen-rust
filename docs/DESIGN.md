@@ -560,6 +560,40 @@ flowchart LR
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
 
+### M15 as built, first part
+
+Everything in M15 that needs nothing from later milestones. **Still to come:** signs for numbers (they wait for M11), scripts from outside the family, and loans that keep the lender's spelling (both wait for M14).
+
+All of it lives in `engine/src/writing/`, on random streams of its own (`<language>/writing/<epoch>/<what>`), so the letters of existing seeds kept their shapes, but for scripts that now turn round. It is drawn when a script is made, since the proto-language has no writing, and is inherited, borrowed and changed from there. Every change is in the script's log. No survey counts these things, so all the rates in `data/writing.toml` are guesses informed by the history of real scripts, and are marked so.
+
+**Use of a script** (`usage.rs`):
+
+- *Direction.* A quarter of new scripts run from right to left, and four in five new abjads. Borrowers may turn a script round, and so, rarely, may its users. The signs are then mirrored, as the Greek ones were, but for marks and for signs that would become like another.
+- *Punctuation.* Words are divided by a sign, a space or nothing; spaces win out in time. The ends of sentences and of texts may each have a mark. Punctuation is redrawn only when the whole hand changes.
+- *Determinatives.* A script with word signs may have silent signs for four to eight semantic fields, before or after the word. A word gets one unless its own sign has the shared element of its field, which says the same. They are transliterated in braces.
+- *Ligatures.* In alphabets and abjads, the pairs of letters that meet in the most words may be joined. The shape follows from the two letters, so it changes with them. A letter with a final form is never the second of a pair.
+
+**Digraphs** (`making.rs`). When a script is fitted to a language, by borrowing or reform, a sound that no idle letter can serve may be written with two letters instead of a new one: that of the likest sound, and *h*, *y* or *w* if there is one, or else the next likest. Pairs that already meet in the words are avoided. A later reform may replace a pair by a letter. Only alphabets and abjads have them, and an abjad only for consonants.
+
+**Names and order** (`names.rs`). The letters of an alphabet or abjad are mostly named by words that begin with their sounds, preferably nouns. Such a name is the word itself, so it goes through the sound laws and may cease to begin with the letter's sound. Borrowers fit the names to their own sounds, where they mean nothing, or call the letters by their sounds. Names of the second kind always follow the sounds the letters were last given. An abugida's letters are always named by sound, and are usually recited in an order by place in the mouth; other orders are arbitrary. New letters come last. A syllabary has neither names nor an order.
+
+**Steps** (`steps.rs`) reads the shapes a sign went through out of the logs, back to where the script was made or borrowed. It adds nothing to the record.
+
+**Inscriptions** (`inscription.rs`). Each extinct language that is written has one: two or three sentences of its own telling of the parallel text, set in lines on some object, with gaps and sometimes a broken corner. The record keeps each sign with its reading and whether it is lost, at most 35 percent of them.
+
+**Right to left in print.** Private-use characters have no direction, so the publisher sets the signs of a word in reverse, each followed by its marks. `mark` and `mkmk` then work as they do from left to right, and the font has its `liga` and `calt` rules written for the reversed order. In glossed examples the words follow the order of the transcription, and each is read from its right end; whole lines run to the left only in inscriptions.
+
+**The pamphlet** tells in each writing section how lines run and what divides them, and has a table of the letters in order with their names, a figure of up to four signs step by step, and for an extinct language a drawing of its inscription with an edition of it. The shapes of the figure are in the font at code points of the publisher's own, from U+100000.
+
+**The record** is at schema version 9: `direction`, `division`, `determinatives`, `digraphs`, `ligatures` and `abecedary` on the script, `inscription` on the writing, and new roles and changes. The viewer shows all of it but the steps, which it has as a table of changes.
+
+**Not done, or done simply:**
+
+- A letter name whose word has died out is only fitted to the sounds of the language, and does not go through its laws.
+- The gaps of an inscription can always be restored, since the text is known from the related languages. A gap that leaves the meaning in doubt would need sentences that no one else tells.
+- Texts carved in alternate directions, columns, and quotation marks and the like.
+- Only leaves of the tree have letter names, steps and inscriptions in print; the names of an ancestor's letters are in the record.
+
 ### M8 as built
 
 The polish pass is on when the publisher is given `--polish polish.toml`; `polish.example.toml` explains the settings. Without it nothing has changed: the golden pamphlets are the same to the byte. The code is in `publisher/src/polish/`.
@@ -645,10 +679,9 @@ Languages now come to be written, and every script has a font.
 
 **Not yet done:**
 
-- Ligatures, kerning and digraphs. All scripts run from left to right.
+- Kerning. (Ligatures, digraphs and writing from right to left came with M15.)
 - Scripts from outside the family.
 - Abjads are not tied to templatic morphology, which is not generated.
-- A figure of single signs changing step by step. The record has every step, but the pamphlet compares only first and last shapes.
 
 ### M5 as built
 

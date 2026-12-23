@@ -46,6 +46,9 @@ expression: tex
 \newcommand{\ipa}[1]{#1}
 \newcommand{\gl}[1]{\textsc{\MakeLowercase{#1}}}
 \newcommand{\rec}[1]{*#1}
+% Signs lost from an inscription: a shaded patch as wide as they were.
+\newsavebox{\gapbox}
+\newcommand{\gap}[1]{\sbox{\gapbox}{#1}\textcolor{black!18}{\rule[-0.25em]{\wd\gapbox}{1.15em}}}
 % The script of each written language, in the font generated for it. The
 % `old' commands show signs in their first shapes.
 \newfontfamily\nativeaa{aa}[Path=fonts/, Extension=.ttf, Scale=1.0]
@@ -4222,8 +4225,8 @@ The letters are called by their sounds. Table~\ref{tab:aa-names} gives them in t
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
 {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ʼa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{wa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{xa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ŋa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ya}}\\
-{{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ša}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}}\\
-{{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{fa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{dha}}\\
+{{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ša}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{za}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}}\\
+{{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{fa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{dha}}\\
 {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ja}} & {{\Large{\nativeaa }}\rule[-1.3ex]{0pt}{4ex}\\\textit{gha}}\\
 \end{tblr}
 \end{adjustbox}
@@ -4270,9 +4273,9 @@ Letters with no sound left to write were given to sounds that had none: that of 
 New letters were made for \ipa{/v/} (from that of \ipa{/β/}), \ipa{/ð/} (from that of \ipa{/v/}), \ipa{/ʒ/} (from that of \ipa{/z/}) and \ipa{/ɣ/} (from that of \ipa{/x/}).
 The letter for \ipa{/h/} went out of use.
 About 1300 BP, the signs of a word came to be joined by a line along the top.
+About 1300 BP, a mark for the end of a sentence came into use.
 About 800 BP, the hand came to lean to the right.
 About 300 BP, corners were rounded off into curves.
-About 1300 BP, a mark for the end of a sentence came into use.
 Nine signs have come to look different since the script was borrowed; Table~\ref{tab:aa-redrawn} compares some of them.
 
 \begin{table}[htbp]
@@ -4285,6 +4288,18 @@ Nine signs have come to look different since the script was borrowed; Table~\ref
 \caption{Signs of Miŋʼa redrawn since the script was borrowed}\label{tab:aa-redrawn}
 \end{table}
 
+Figure~\ref{fig:aa-steps} follows some of the signs that have changed most often, step by step.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{4}{c}}, colsep=5pt, rowsep=4pt}
+\textit{n} & {{\LARGE\nativeaa 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 1300}} & {{\LARGE\nativeaa 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 1300}} & {{\LARGE\nativeaa 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 800}} & {{\LARGE\nativeaa 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 300}} \\
+\textit{ŋ} & {{\LARGE\nativeaa 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 1300}} & {{\LARGE\nativeaa 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 1300}} & {{\LARGE\nativeaa 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 800}} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of Miŋʼa step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:aa-steps}
+\end{figure}
 \chapter{Nąl}\label{ch:ab}
 \excnt=1
 \section{Origins}\label{sec:ab-origins}
@@ -5468,9 +5483,9 @@ The letters are called by their sounds. Table~\ref{tab:ab-names} gives them in t
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
-{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ʼa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ya}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{xa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ŋa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ya}}\\
-{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ša}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{da}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}}\\
-{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{fa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ba}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{dha}}\\
+{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ʼa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{gha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ga}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{xa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ŋa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ya}}\\
+{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ša}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{da}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{za}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}}\\
+{{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{fa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ba}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{bha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{va}} & {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{dha}}\\
 {{\Large{\nativeab }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ja}}\\
 \end{tblr}
 \end{adjustbox}
@@ -5529,7 +5544,6 @@ One sign has come to look different since the script was borrowed; Table~\ref{ta
 \end{tblr}
 \caption{Signs of Nąl redrawn since the script was borrowed}\label{tab:ab-redrawn}
 \end{table}
-
 \chapter{Proto-Xjiriyiŋ}\label{ch:b}
 \excnt=1
 \section{Origins}\label{sec:b-origins}
@@ -6641,7 +6655,6 @@ Nine signs have come to look different since the script was invented; Table~\ref
 \end{tblr}
 \caption{Signs of Proto-Xjiriyiŋ redrawn since the script was invented}\label{tab:b-redrawn}
 \end{table}
-
 \chapter{Ameph}\label{ch:ba}
 \excnt=1
 \section{Origins}\label{sec:ba-origins}
@@ -7796,6 +7809,20 @@ Thirteen signs have come to look different since the script was that of Proto-Xj
 \caption{Signs of Ameph redrawn since the script was that of Proto-Xjiriyiŋ}\label{tab:ba-redrawn}
 \end{table}
 
+Figure~\ref{fig:ba-steps} follows some of the signs that have changed most often, step by step, from Proto-Xjiriyiŋ on.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{5}{c}}, colsep=5pt, rowsep=4pt}
+\textit{d'} & {{\LARGE\nativeba 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativeba 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativeba 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize drawn out}\\{\scriptsize 1800}} & {{\LARGE\nativeba 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 800}} & {{\LARGE\nativeba 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 800}} \\
+\textit{g} & {{\LARGE\nativeba 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativeba 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativeba 􀀇}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 800}} & {{\LARGE\nativeba 􀀈}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 800}} & {{\LARGE\nativeba 􀀉}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize strokes joined}\\{\scriptsize 300}} \\
+\textit{p} & {{\LARGE\nativeba 􀀊}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativeba 􀀋}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativeba 􀀌}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 800}} & {{\LARGE\nativeba 􀀍}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize cut short}\\{\scriptsize 300}} \\
+\textit{b} & {{\LARGE\nativeba 􀀎}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativeba 􀀏}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativeba 􀀐}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 800}} & {{\LARGE\nativeba 􀀑}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize strokes joined}\\{\scriptsize 800}} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of Ameph step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:ba-steps}
+\end{figure}
 \chapter{Tiʼri}\label{ch:bb}
 \excnt=1
 \section{Origins}\label{sec:bb-origins}
@@ -8929,7 +8956,7 @@ The letters are called by their sounds. Table~\ref{tab:bb-names} gives them in t
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
-{{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ʼa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ʼa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{wa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{xa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ŋa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ya}}\\
+{{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ʼa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{tha}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{wa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{xa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ŋa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ya}}\\
 {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ša}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{d'a}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{fa}}\\
 {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{b'a}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}} & {{\Large{\nativebb }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}}\\
 \end{tblr}
@@ -8991,6 +9018,20 @@ Sixteen signs have come to look different since the script was that of Proto-Xji
 \caption{Signs of Tiʼri redrawn since the script was that of Proto-Xjiriyiŋ}\label{tab:bb-redrawn}
 \end{table}
 
+Figure~\ref{fig:bb-steps} follows some of the signs that have changed most often, step by step, from Proto-Xjiriyiŋ on.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{5}{c}}, colsep=5pt, rowsep=4pt}
+\textit{p} & {{\LARGE\nativebb 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 800}} & {{\LARGE\nativebb 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 800}} & {{\LARGE\nativebb 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 300}} \\
+\textit{ʼ} & {{\LARGE\nativebb 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀇}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀈}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1300}} & {{\LARGE\nativebb 􀀉}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 800}} \\
+\textit{th} & {{\LARGE\nativebb 􀀊}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀋}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀌}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1800}} & {{\LARGE\nativebb 􀀍}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 800}} & {{\LARGE\nativebb 􀀎}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 800}} \\
+\textit{ph} & {{\LARGE\nativebb 􀀏}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀐}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativebb 􀀑}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 1800}} & {{\LARGE\nativebb 􀀒}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 800}} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of Tiʼri step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:bb-steps}
+\end{figure}
 \chapter{Kfanil}\label{ch:bc}
 \excnt=1
 \section{Origins}\label{sec:bc-origins}
@@ -10133,8 +10174,8 @@ The letters are called by their sounds. Table~\ref{tab:bc-names} gives them in t
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
 {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{a}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ʼa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ʼa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{wa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ka}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{xa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ŋa}}\\
-{{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ya}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ša}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{da}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}}\\
-{{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{fa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ba}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}}\\
+{{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ya}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ša}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ta}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{da}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{da}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{sa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{na}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ra}}\\
+{{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{la}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{fa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pa}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ba}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ba}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{pha}} & {{\Large{\nativebc }}\rule[-1.3ex]{0pt}{4ex}\\\textit{ma}}\\
 \end{tblr}
 \end{adjustbox}
 \caption{The letters of Kfanil in order, with their names}\label{tab:bc-names}
@@ -10176,10 +10217,10 @@ gloss & written & transliteration & 2600 BP & now \\
 
 \subsection{Changes in the script}
 About 1300 BP, corners were rounded off into curves.
-About 800 BP, a pen with a round point came into use, which gives even strokes.
-About 300 BP, the signs of a word came to be joined by a line along the top.
 About 1300 BP, a sign came to be set between words.
+About 800 BP, a pen with a round point came into use, which gives even strokes.
 About 800 BP, a mark for the end of a sentence came into use.
+About 300 BP, the signs of a word came to be joined by a line along the top.
 Ten signs have come to look different since the script was that of Proto-Xjiriyiŋ; Table~\ref{tab:bc-redrawn} compares some of them.
 
 \begin{table}[htbp]
@@ -10192,6 +10233,20 @@ Ten signs have come to look different since the script was that of Proto-Xjiriyi
 \caption{Signs of Kfanil redrawn since the script was that of Proto-Xjiriyiŋ}\label{tab:bc-redrawn}
 \end{table}
 
+Figure~\ref{fig:bc-steps} follows some of the signs that have changed most often, step by step, from Proto-Xjiriyiŋ on.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={l*{4}{c}}, colsep=5pt, rowsep=4pt}
+\textit{ʾ} & {{\LARGE\nativebc 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativebc 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativebc 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 1300}} & {{\LARGE\nativebc 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize stroke lost}\\{\scriptsize 800}} \\
+\textit{p} & {{\LARGE\nativebc 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativebc 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativebc 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize drawn out}\\{\scriptsize 1800}} & {{\LARGE\nativebc 􀀇}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 1300}} \\
+\textit{ph} & {{\LARGE\nativebc 􀀈}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativebc 􀀉}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativebc 􀀊}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 1300}} & {{\LARGE\nativebc 􀀋}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1300}} \\
+\textit{m} & {{\LARGE\nativebc 􀀌}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2600}} & {{\LARGE\nativebc 􀀍}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 2600}} & {{\LARGE\nativebc 􀀎}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize rounded}\\{\scriptsize 1300}} & {{\LARGE\nativebc 􀀏}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1300}} \\
+\end{tblr}
+\end{adjustbox}
+\caption{Signs of Kfanil step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:bc-steps}
+\end{figure}
 
 \appendix
 \chapter{Comparative tables}\label{ch:comparative}
@@ -11018,7 +11073,7 @@ for tree={align=left, font=\small, grow'=east, parent anchor=east, child anchor=
 
 \backmatter
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 5, with data files of fingerprint \texttt{568c7bb4d1349a07}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 5, with data files of fingerprint \texttt{14ff651bdbb14ca0}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}
