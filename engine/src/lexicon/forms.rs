@@ -280,6 +280,7 @@ mod tests {
             tones: vec![Tone::High, Tone::Low],
             stress: Some(StressRule::Lexical),
             secondary: None,
+            tone_rules: Vec::new(),
         };
         let maker = FormMaker {
             words: &cat.phonology.words,

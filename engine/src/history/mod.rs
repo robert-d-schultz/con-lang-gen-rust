@@ -149,7 +149,8 @@ pub struct History {
     /// removed, after the last law; absent when no word needed it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub restressed_by: Option<StressRule>,
-    /// What happened to the secondary stress over the branch.
+    /// What happened over the branch to the secondary stress and the tone
+    /// rules.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prosody_changes: Vec<ProsodyChange>,
     /// What happened to the grammar, in order. Within an epoch these come

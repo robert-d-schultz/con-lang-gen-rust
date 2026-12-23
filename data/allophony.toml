@@ -290,3 +290,70 @@ name = "glide after a high back vowel in hiatus"
 rule = "Ø > w / [+syllabic +high +back +round] _ V"
 weight = 5
 example = "Dutch, Malay"
+
+# -------------------------------------------------------------- tone rules
+
+# What tones do to each other within a word. A rule turns one tone into
+# another beside a tone or at the edge of the word (`#`); all its changes
+# are made at once, so a tone spreads by one syllable. Tone rules act on the
+# surface form after the rules above. Sources: Hyman & Schuh 1974,
+# "Universals of tone rules"; Yip 2002, Tone.
+[tone]
+# A tonal language has one rule, or two with this probability (a guess), of
+# those its tones allow and that change enough words.
+second = 0.35
+min_affected_words = 5
+# What may happen to a rule on a branch, as chances per thousand years: it is
+# dropped, or its output becomes the word's own tone, or (while the language
+# has fewer than two) a new one arises. Guesses.
+lost = 0.12
+frozen = 0.1
+arises = 0.2
+
+[[tone_rules]]
+name = "spreading of a high tone"
+rule = "low > high / high _"
+weight = 6
+example = "Shona and many other Bantu languages"
+
+[[tone_rules]]
+name = "partial spreading of a high tone"
+rule = "low > falling / high _"
+weight = 5
+example = "Yoruba"
+
+[[tone_rules]]
+name = "partial spreading of a low tone"
+rule = "high > rising / low _"
+weight = 5
+example = "Yoruba"
+
+[[tone_rules]]
+name = "lowering of a high tone after another"
+rule = "high > low / high _"
+weight = 5
+example = "Meeussen's rule in many Bantu languages"
+
+[[tone_rules]]
+name = "rising of a low tone before another"
+rule = "low > rising / _ low"
+weight = 4
+example = "Mandarin, whose third tone is low before other tones"
+
+[[tone_rules]]
+name = "falling of a final high tone"
+rule = "high > falling / _ #"
+weight = 3
+example = "a lowering before a pause, common in African languages"
+
+[[tone_rules]]
+name = "levelling of a falling tone before a low one"
+rule = "falling > high / _ low"
+weight = 4
+example = "contour absorption (Hyman & Schuh 1974)"
+
+[[tone_rules]]
+name = "levelling of a rising tone before a high one"
+rule = "rising > low / _ high"
+weight = 4
+example = "contour absorption (Hyman & Schuh 1974)"

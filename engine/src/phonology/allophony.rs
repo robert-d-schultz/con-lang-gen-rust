@@ -9,6 +9,7 @@ use super::prosody::Prosody;
 use super::rule::{Carrier, Frame, Pattern, Rule, StressDegree};
 use super::segment::Segment;
 use super::segment::Vowel;
+use super::tone::{CatalogueToneRule, ToneRuleData, tones_of};
 use super::vowel_space::quality;
 use super::word::Word;
 use crate::phonology::word_frame;
@@ -21,6 +22,8 @@ pub struct AllophonyData {
     pub max_rules: usize,
     pub min_affected_words: usize,
     pub rules: Vec<CatalogueRule>,
+    pub tone: ToneRuleData,
+    pub tone_rules: Vec<CatalogueToneRule>,
 }
 
 /// One candidate allophonic rule.
@@ -141,8 +144,8 @@ pub fn words_changed(rule: &Rule, words: &[&Word], frame: Frame<'_>) -> usize {
         .count()
 }
 
-/// The surface (phonetic) form of a phonemic word, with its secondary
-/// stress.
+/// The surface (phonetic) form of a phonemic word, after its tone rules and
+/// with its secondary stress.
 #[must_use]
 pub fn surface(
     rules: &[AllophonicRule],
@@ -157,6 +160,12 @@ pub fn surface(
     }
     let segs: Vec<Segment> = ps.iter().map(|p| p.seg).collect();
     let mut out = reshape(word, &segs, phonotactics);
+    for r in &prosody.tone_rules {
+        let tones = r.rule.apply(&tones_of(&out));
+        for (syl, tone) in out.syllables.iter_mut().zip(tones) {
+            syl.tone = tone;
+        }
+    }
     if let (Some(rhythm), Some(main)) = (prosody.secondary, out.stress) {
         out.secondary = rhythm.syllables(out.len(), main);
     }

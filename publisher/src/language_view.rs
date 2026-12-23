@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::grammar_view::{self, VariationView};
 use crate::paradigm_view::{self, ParadigmView};
-use crate::phonology_view::{RhythmView, StatisticsView};
+use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
     Row, Status, Table, affix_form, category_labels, complexity_label, glosses, host_name,
@@ -96,6 +96,7 @@ pub struct LanguageView {
     pub epenthetic_vowel: String,
     pub tone: String,
     pub tones: Vec<String>,
+    pub tone_rules: Vec<ToneRuleView>,
     pub stress: String,
     pub rhythm: Option<RhythmView>,
     pub allophony: Vec<RuleView>,
@@ -329,6 +330,7 @@ pub fn build(
             .iter()
             .map(|t| format!("{} {}", t.label(), t.chao()))
             .collect(),
+        tone_rules: phonology_view::tone_rules(record, lang),
         stress: phonology_view::stress_text(ph.prosody.stress),
         rhythm: phonology_view::rhythm(record, lang),
         allophony: ph

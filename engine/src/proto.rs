@@ -11,6 +11,7 @@ use crate::lexicon::{self, Lexeme};
 use crate::phonology::inventory::{self, Inventory};
 use crate::phonology::phonotactics::{self, Phonotactics};
 use crate::phonology::segment::Segment;
+use crate::phonology::tone::{self, tones_of};
 use crate::phonology::word::Word;
 use crate::phonology::word_frame;
 use crate::phonology::{allophony, prosody};
@@ -112,6 +113,13 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         &cat.phonology,
         &prosody::stress_places(words.iter().copied()),
         &mut stream("phonology/rhythm"),
+    );
+    prosody.tone_rules = tone::generate(
+        &cat.allophony.tone,
+        &cat.allophony.tone_rules,
+        &prosody.tones,
+        &words.iter().map(|w| tones_of(w)).collect::<Vec<_>>(),
+        &mut stream("phonology/tone-rules"),
     );
     let allophony = allophony::generate(
         cat,

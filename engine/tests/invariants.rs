@@ -552,6 +552,7 @@ fn secondary_stress_follows_the_rhythm() {
                             assert_eq!(now, Some(*from));
                             Some(*to)
                         }
+                        _ => now,
                     };
                 }
                 assert_eq!(
@@ -562,6 +563,63 @@ fn secondary_stress_follows_the_rhythm() {
         }
     }
     assert!(with > 0 && without > 0);
+}
+
+/// A tonal language has at most two tone rules, each of which changes some
+/// words; a language without tone has none. The log accounts for every
+/// difference from the parent.
+#[test]
+fn tone_rules_act_and_are_logged() {
+    use conlang_engine::history::ProsodyChange as Change;
+    use conlang_engine::phonology::tone::{MAX_RULES, tones_of};
+    let mut fates = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let p = &lang.phonology.prosody;
+            assert!(p.tone_rules.len() <= MAX_RULES);
+            assert!(!p.tones.is_empty() || p.tone_rules.is_empty());
+            let words: Vec<_> = lang
+                .lexicon
+                .lexemes
+                .iter()
+                .map(|l| tones_of(&l.form))
+                .collect();
+            for r in &p.tone_rules {
+                assert!(
+                    r.rule.words_changed(&words) > 0,
+                    "seed {seed} {}: {}",
+                    node.id,
+                    r.name
+                );
+            }
+            for child in &node.children {
+                let mut now = p.tone_rules.clone();
+                for c in &child.history.as_ref().expect("history").prosody_changes {
+                    match c {
+                        Change::ToneRuleArose { rule } => {
+                            fates.insert("arose");
+                            now.push(rule.clone());
+                        }
+                        Change::ToneRuleLost { rule } => {
+                            fates.insert("lost");
+                            now.retain(|r| r != rule);
+                        }
+                        Change::ToneRuleFrozen { rule } => {
+                            fates.insert("frozen");
+                            now.retain(|r| r != rule);
+                        }
+                        _ => {}
+                    }
+                }
+                assert_eq!(
+                    now, child.language.phonology.prosody.tone_rules,
+                    "seed {seed}"
+                );
+            }
+        }
+    }
+    assert_eq!(fates.len(), 3, "{fates:?}");
 }
 
 /// Particles stay unstressed down the tree; every other word of a language

@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
 use super::form::{
-    NO_MORPH, Unit, apply_law, finish, loose_syllabify, loose_word, restress, segments, units_of,
-    units_of_segments,
+    NO_MORPH, Unit, apply_law, finish, loose_syllabify, loose_word, restress, segments, tones,
+    units_of, units_of_segments,
 };
 use super::grammatical::{GrammarEvent, Innovation};
 use super::lexical::LexicalChange;
@@ -25,6 +25,7 @@ use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::{Edge, Frame, Rule};
 use crate::phonology::segment::Segment;
+use crate::phonology::tone::ToneRule;
 use crate::phonology::word::{Morph, Word};
 use crate::record::{Language, Phonology};
 
@@ -310,6 +311,23 @@ impl<'a> State<'a> {
             }
         }
         state
+    }
+
+    /// Makes the tones that a rule gives every word's own.
+    pub fn freeze_tones(&mut self, rule: ToneRule) {
+        let cells = self.paradigms.iter_mut().flat_map(|p| &mut p.cells);
+        let words = cells.flat_map(|c| &mut c.words);
+        for w in self
+            .lexemes
+            .iter_mut()
+            .chain(words)
+            .chain(&mut self.question)
+        {
+            let after = rule.apply(&tones(w));
+            for (u, t) in w.iter_mut().filter(|u| u.seg.is_vowel()).zip(after) {
+                u.tone = t;
+            }
+        }
     }
 
     /// The frame of a whole word.

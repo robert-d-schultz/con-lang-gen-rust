@@ -4,6 +4,8 @@ use conlang_engine::phonology::catalogue::{RhythmOrigin, StressRule};
 use conlang_engine::phonology::prosody::Rhythm;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment, is_geminate};
 use conlang_engine::phonology::statistics::{Contrast, PhonemeCount};
+use conlang_engine::phonology::tone::{NamedToneRule, ToneRule, tones_of};
+use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
@@ -279,6 +281,40 @@ pub struct RhythmView {
     pub text: String,
     pub example: String,
     pub gloss: String,
+}
+
+/// A tone rule, with a word that shows it.
+#[derive(Debug, Serialize)]
+pub struct ToneRuleView {
+    pub name: String,
+    pub rule: String,
+    /// A word that this rule changes and no other does, if there is one: its
+    /// gloss, and its phonemic and phonetic form.
+    pub example: Option<[String; 3]>,
+}
+
+pub fn tone_rules(record: &FamilyRecord, lang: &Language) -> Vec<ToneRuleView> {
+    let rules = &lang.phonology.prosody.tone_rules;
+    let example = |rule: &ToneRule| {
+        let shows = |form: &Word| {
+            let tones = tones_of(form);
+            let said = rules.iter().fold(tones.clone(), |t, r| r.rule.apply(&t));
+            said != tones && said == rule.apply(&tones)
+        };
+        let l = lang.lexicon.lexemes.iter().find(|l| shows(&l.form))?;
+        let said = lang.renderings.get(&l.id.0)?.surface.as_ref()?;
+        Some([
+            gloss_of(record, lang, l.id),
+            l.form.to_string(),
+            said.to_string(),
+        ])
+    };
+    let view = |r: &NamedToneRule| ToneRuleView {
+        name: r.name.clone(),
+        rule: r.rule.to_string(),
+        example: example(&r.rule),
+    };
+    rules.iter().map(view).collect()
 }
 
 /// Where a rhythm puts secondary stress, as the end of a sentence.

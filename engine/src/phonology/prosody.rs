@@ -4,6 +4,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::{PhonologyData, RhythmData, RhythmOrigin, StressRule, ToneSystem, pick};
+use super::tone::NamedToneRule;
 use super::word::{Tone, Word};
 use crate::rng::Stream;
 
@@ -20,6 +21,10 @@ pub struct Prosody {
     /// out and surface forms have it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub secondary: Option<Rhythm>,
+    /// What the tones of a word do to each other, in the order the rules
+    /// apply. Phonemic forms have the tones as they are before them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tone_rules: Vec<NamedToneRule>,
 }
 
 /// Secondary stress on every second syllable.
@@ -106,6 +111,7 @@ pub fn generate(data: &PhonologyData, rng: &mut Stream) -> Prosody {
         tones,
         stress,
         secondary: None,
+        tone_rules: Vec::new(),
     }
 }
 
@@ -170,6 +176,7 @@ mod tests {
             tones: vec![],
             stress: Some(rule),
             secondary: None,
+            tone_rules: Vec::new(),
         }
     }
 

@@ -80,6 +80,8 @@ Beside the oral vowels there is a set of phonemic nasal vowels, ((( ipalist(l.na
 ((* if l.tones *))
 ((( lname ))) is a tone language with ((( l.tone ))). Each syllable carries one tone, marked in transcriptions with Chao tone letters after the syllable:
 ((* for t in l.tones *))((( t )))((* if not loop.last *)), ((* endif *))((* endfor *)).
+((* for r in l.tone_rules *))
+((* if loop.first *))((* if l.tone_rules|length == 1 *))One rule changes tones((* else *))Two rules change tones, in this order,((* endif *)) in phonetic forms: ((* endif *))((( r.name ))) (\textit{((( r.rule )))})((* if r.example *)), as in \ipa{/((( r.example[1] )))/}, said \ipa{[((( r.example[2] )))]}, `((( r.example[0] )))'((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))
 ((* else *))
 ((* if variant(key ~ "/notone", 2) == 0 *))
 There is no evidence of lexical tone.
@@ -87,7 +89,7 @@ There is no evidence of lexical tone.
 Pitch is not contrastive on the word level.
 ((* endif *))
 ((* endif *))
-((( l.stress )))
+ ((( l.stress )))
 ((* if l.rhythm *))
 Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on ((( l.rhythm.text ))), as in \ipa{[((( l.rhythm.example )))]} `((( l.rhythm.gloss )))'. Being predictable, it is left out of phonemic ones.
 ((* endif *))

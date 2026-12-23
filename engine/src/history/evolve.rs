@@ -6,9 +6,9 @@ use super::form::{self, Unit, apply_law, finish, loose_word};
 use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
 use super::{
-    Affected, Alignments, ChangeKind, Exposure, History, LexicalChange, SoundChange, Split,
-    SplitOutcome, Stage, StageUnit, Successor, Trigger, grammatical, interactions, lexical, loans,
-    prosodic, select, shifts, split,
+    Affected, Alignments, ChangeKind, Exposure, History, LexicalChange, ProsodyChange, SoundChange,
+    Split, SplitOutcome, Stage, StageUnit, Successor, Trigger, grammatical, interactions, lexical,
+    loans, prosodic, select, shifts, split,
 };
 use crate::data::Catalogue;
 use crate::language::Draft;
@@ -19,6 +19,7 @@ use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::{Prosody, Rhythm};
 use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::segment::Segment;
+use crate::phonology::tone::NamedToneRule;
 use crate::phonology::word::Word;
 use crate::phonology::word_frame;
 use crate::record::Language;
@@ -226,7 +227,7 @@ fn rebuild_phonology(
     parent: &Language,
     state: &State<'_>,
     inventory: &Inventory,
-    secondary: Option<Rhythm>,
+    (secondary, tone_rules): (Option<Rhythm>, Vec<NamedToneRule>),
 ) -> (Phonotactics, Prosody) {
     let base = &parent.phonology.phonotactics;
     let prefs = &cat.phonology.syllables.epenthetic;
@@ -241,6 +242,7 @@ fn rebuild_phonology(
     let prosody = Prosody {
         stress: derive_stress(&parent.phonology.prosody, &words),
         secondary,
+        tone_rules,
         ..parent.phonology.prosody.clone()
     };
     // The phonotactics are exactly what the finished words show.
@@ -386,6 +388,16 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     let lexical_changes = lexical::draw(seed, cat, parent, &span, loans.unwrap_or_default());
     let life = lexical::outcome(&parent.lexicon, &lexical_changes);
     let mut state = State::new(parent, &lexical_changes);
+    let years = branch.start_bp.saturating_sub(branch.end_bp);
+    let mut tone_rng = stream("phonology/tone-rules");
+    let was = &parent.phonology.prosody;
+    let mut prosody_changes =
+        prosodic::leave_tone_rules(&cat.allophony.tone, was, years, &mut tone_rng);
+    for c in &prosody_changes {
+        if let ProsodyChange::ToneRuleFrozen { rule } = c {
+            state.freeze_tones(rule.rule);
+        }
+    }
 
     // Sound change acts on how words are said: the branch begins with the
     // parent's allophones in its forms.
@@ -451,8 +463,21 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &cat.phonology.prosody.rhythm,
         parent.phonology.prosody.secondary,
         &stress_places(&state.lexemes),
-        branch.start_bp.saturating_sub(branch.end_bp),
+        years,
         &mut stream("phonology/rhythm"),
+    );
+    prosody_changes.extend(rhythm_change);
+    let tone_rules = prosodic::follow_tone_rules(
+        &cat.allophony,
+        was,
+        &state
+            .lexemes
+            .iter()
+            .map(|l| form::tones(l))
+            .collect::<Vec<_>>(),
+        years,
+        &mut prosody_changes,
+        &mut tone_rng,
     );
     let laws: Vec<&[Rule]> = log.iter().map(|c| c.rules.as_slice()).collect();
     let mut interactions = interactions::find(
@@ -514,7 +539,8 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             s.note_lost(&inventory, &since(spoken.len() + k));
         }
     }
-    let (phonotactics, prosody) = rebuild_phonology(cat, parent, &state, &inventory, secondary);
+    let (phonotactics, prosody) =
+        rebuild_phonology(cat, parent, &state, &inventory, (secondary, tone_rules));
 
     let (lexicon, alignments) = inherit(
         cat,
@@ -562,7 +588,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         vowel_shifts,
         inherited,
         restressed_by,
-        prosody_changes: rhythm_change.into_iter().collect(),
+        prosody_changes,
         grammar_changes,
         lexical_changes,
     };

@@ -20,6 +20,12 @@ fn measure(l: &Language, tally: &mut Tally) {
     let rhythm = p.prosody.secondary.map(|r| r.from);
     add("secondary stress", format!("{rhythm:?}"));
     add("tone", format!("{:?}", p.prosody.tone_system));
+    if !p.prosody.tones.is_empty() {
+        add("tone rules", format!("{}", p.prosody.tone_rules.len()));
+        for r in &p.prosody.tone_rules {
+            add("tone rule", r.rule.to_string());
+        }
+    }
     add("syllables", format!("{:?}", p.phonotactics.complexity));
     add(
         "consonants",

@@ -123,6 +123,13 @@ pub fn segments(units: &[Unit]) -> Vec<Segment> {
     units.iter().map(|u| u.seg).collect()
 }
 
+/// The tones of a unit string's syllables.
+#[must_use]
+pub fn tones(units: &[Unit]) -> Vec<Option<Tone>> {
+    let nuclei = units.iter().filter(|u| u.seg.is_vowel());
+    nuclei.map(|u| u.tone).collect()
+}
+
 fn has_vowel(units: &[Unit]) -> bool {
     units.iter().any(|u| u.seg.is_vowel())
 }
@@ -307,6 +314,7 @@ mod tests {
             tones: vec![],
             stress: Some(StressRule::Initial),
             secondary: None,
+            tone_rules: vec![],
         };
         let b = base();
         let show = |s: &str| {

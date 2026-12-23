@@ -5,8 +5,11 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::phonology::allophony::AllophonyData;
 use crate::phonology::catalogue::RhythmData;
-use crate::phonology::prosody::Rhythm;
+use crate::phonology::prosody::{Prosody, Rhythm};
+use crate::phonology::tone::{self, NamedToneRule, ToneRuleData};
+use crate::phonology::word::Tone;
 use crate::rng::{Probability, Stream};
 
 /// One change of the prosody.
@@ -24,6 +27,82 @@ pub enum ProsodyChange {
         from: Rhythm,
         to: Rhythm,
     },
+    ToneRuleArose {
+        rule: NamedToneRule,
+    },
+    /// Its tones are said as the words have them again, or too few words
+    /// show it any more.
+    ToneRuleLost {
+        rule: NamedToneRule,
+    },
+    /// The tones it gave became the words' own as the branch began, so that
+    /// it is no longer a rule.
+    ToneRuleFrozen {
+        rule: NamedToneRule,
+    },
+}
+
+/// What becomes of the parent's tone rules as the branch begins: those that
+/// go, in either way, over `years`.
+pub(super) fn leave_tone_rules(
+    data: &ToneRuleData,
+    parent: &Prosody,
+    years: u32,
+    rng: &mut Stream,
+) -> Vec<ProsodyChange> {
+    let over = |p: Probability| p.scaled(u64::from(years), 1000);
+    let mut changes = Vec::new();
+    for rule in &parent.tone_rules {
+        let (lost, frozen) = (rng.chance(over(data.lost)), rng.chance(over(data.frozen)));
+        // Freezing would give the language a tone it does not have.
+        let may_freeze = parent.tones.contains(&rule.rule.to);
+        let rule = rule.clone();
+        if frozen && may_freeze {
+            changes.push(ProsodyChange::ToneRuleFrozen { rule });
+        } else if lost {
+            changes.push(ProsodyChange::ToneRuleLost { rule });
+        }
+    }
+    changes
+}
+
+/// The daughter's tone rules: the parent's that have not gone and still
+/// change enough of its `words`, and perhaps a new one. Logs what happens.
+pub(super) fn follow_tone_rules(
+    data: &AllophonyData,
+    parent: &Prosody,
+    words: &[Vec<Option<Tone>>],
+    years: u32,
+    changes: &mut Vec<ProsodyChange>,
+    rng: &mut Stream,
+) -> Vec<NamedToneRule> {
+    let gone: Vec<NamedToneRule> = changes
+        .iter()
+        .filter_map(|c| match c {
+            ProsodyChange::ToneRuleLost { rule } | ProsodyChange::ToneRuleFrozen { rule } => {
+                Some(rule.clone())
+            }
+            _ => None,
+        })
+        .collect();
+    let mut rules = Vec::new();
+    for r in parent.tone_rules.iter().filter(|r| !gone.contains(r)) {
+        if r.rule.words_changed(words) >= data.tone.min_affected_words {
+            rules.push(r.clone());
+        } else {
+            changes.push(ProsodyChange::ToneRuleLost { rule: r.clone() });
+        }
+    }
+    let arises = rng.chance(data.tone.arises.scaled(u64::from(years), 1000));
+    if arises && rules.len() < tone::MAX_RULES {
+        let not = [rules.clone(), parent.tone_rules.clone()].concat();
+        let tones = &parent.tones;
+        if let Some(rule) = tone::draw(&data.tone, &data.tone_rules, tones, words, &not, rng) {
+            rules.push(rule.clone());
+            changes.push(ProsodyChange::ToneRuleArose { rule });
+        }
+    }
+    rules
 }
 
 /// What becomes of a parent's secondary stress over `years`. `words` are the

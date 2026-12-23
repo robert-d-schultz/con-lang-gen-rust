@@ -175,7 +175,7 @@ pub struct HistoryView {
     /// The stress patterns before and after, as adjectives ("penultimate").
     pub stress_before: String,
     pub stress_after: String,
-    /// A sentence for each change of the secondary stress.
+    /// A sentence for each change of the secondary stress or the tone rules.
     pub prosody_changes: Vec<String>,
     pub complexity_before: String,
     pub complexity_after: String,
@@ -429,6 +429,16 @@ fn prosody_change(c: &ProsodyChange) -> String {
             "Secondary stress has moved: once on {}, it now falls on {}.",
             rhythm_text(*from),
             rhythm_text(*to)
+        ),
+        ProsodyChange::ToneRuleArose { rule } => {
+            format!("A tone rule has arisen, the {}.", rule.name)
+        }
+        ProsodyChange::ToneRuleLost { rule } => {
+            format!("A tone rule of the parent, the {}, has gone.", rule.name)
+        }
+        ProsodyChange::ToneRuleFrozen { rule } => format!(
+            "A tone rule of the parent, the {}, has ceased to be one: the tones it gave are now the words' own.",
+            rule.name
         ),
     }
 }

@@ -1440,7 +1440,7 @@
           }
         },
         "prosody_changes": {
-          "description": "What happened to the secondary stress over the branch.",
+          "description": "What happened over the branch to the secondary stress and the tone\nrules.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/ProsodyChange"
@@ -2083,6 +2083,22 @@
         "trade"
       ]
     },
+    "NamedToneRule": {
+      "description": "A language's tone rule.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "rule": {
+          "$ref": "#/$defs/ToneRule"
+        }
+      },
+      "required": [
+        "name",
+        "rule"
+      ]
+    },
     "NewParadigm": {
       "description": "A sample paradigm that starts on the branch, for a word class that did\nnot inflect before.",
       "type": "object",
@@ -2557,6 +2573,13 @@
             }
           ]
         },
+        "tone_rules": {
+          "description": "What the tones of a word do to each other, in the order the rules\napply. Phonemic forms have the tones as they are before them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NamedToneRule"
+          }
+        },
         "tone_system": {
           "$ref": "#/$defs/ToneSystem"
         },
@@ -2624,6 +2647,56 @@
             "kind",
             "from",
             "to"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tone_rule_arose"
+            },
+            "rule": {
+              "$ref": "#/$defs/NamedToneRule"
+            }
+          },
+          "required": [
+            "kind",
+            "rule"
+          ]
+        },
+        {
+          "description": "Its tones are said as the words have them again, or too few words\nshow it any more.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tone_rule_lost"
+            },
+            "rule": {
+              "$ref": "#/$defs/NamedToneRule"
+            }
+          },
+          "required": [
+            "kind",
+            "rule"
+          ]
+        },
+        {
+          "description": "The tones it gave became the words' own as the branch began, so that\nit is no longer a rule.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tone_rule_frozen"
+            },
+            "rule": {
+              "$ref": "#/$defs/NamedToneRule"
+            }
+          },
+          "required": [
+            "kind",
+            "rule"
           ]
         }
       ]
@@ -3872,6 +3945,10 @@
         "accents",
         "none"
       ]
+    },
+    "ToneRule": {
+      "description": "A tone rule, `low > high / high _`: tones by name, `#` for the edge of the word.",
+      "type": "string"
     },
     "ToneSystem": {
       "description": "A tone system type.",

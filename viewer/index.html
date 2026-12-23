@@ -501,6 +501,7 @@ function phonology(L) {
       ["tone system", label(pr.tone_system)],
       ["tones", pr.tones.length ? pr.tones.join(", ") : "none"],
       ["stress", pr.stress ? label(pr.stress) : "none"],
+      ["tone rules", (pr.tone_rules || []).map((r) => `${r.name}: ${r.rule}`).join("; ") || "none"],
       ["secondary stress", pr.secondary ? `every second syllable from ${pr.secondary.from === "main" ? "the main stress" : `the ${pr.secondary.from}`}${pr.secondary.spares_final ? ", never the last" : ""}` : "none"],
     ]),
     el("h3", {}, "Allophony"),
