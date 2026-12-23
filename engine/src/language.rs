@@ -4,16 +4,19 @@
 
 use std::collections::BTreeSet;
 
+use crate::alternation;
 use crate::data::Catalogue;
 use crate::grammar::Grammar;
 use crate::lexicon::Lexicon;
 use crate::phonology::allophony::{self, AllophonicRule};
+use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
-use crate::phonology::{orthography, vowel_space};
+use crate::phonology::word_frame;
+use crate::phonology::{orthography, statistics, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
 use crate::sentence::Sentences;
@@ -28,7 +31,7 @@ pub fn occurring_segments(lexicon: &Lexicon, grammar: &Grammar) -> BTreeSet<Segm
         .flat_map(|l| l.form.segments())
         .collect();
     for e in &grammar.morphology.exponents {
-        set.extend(e.form.0.iter().copied());
+        set.extend(e.shapes().flat_map(|m| m.0.iter().copied()));
     }
     for p in &grammar.paradigms {
         for c in &p.cells {
@@ -48,6 +51,7 @@ pub(crate) struct Draft {
     pub inventory: Inventory,
     pub phonotactics: Phonotactics,
     pub prosody: Prosody,
+    pub harmony: Option<Harmony>,
     pub allophony: Vec<AllophonicRule>,
     pub lexicon: Lexicon,
     pub grammar: Grammar,
@@ -62,6 +66,7 @@ impl Draft {
             inventory,
             phonotactics,
             prosody,
+            harmony,
             allophony,
             lexicon,
             grammar,
@@ -75,7 +80,7 @@ impl Draft {
         let vowel_allophones = vowel_space::allophones(
             &cat.phonology.vowel_space,
             &vowel_space,
-            &allophony::vowel_changes(&allophony, &words, &phonotactics),
+            &allophony::vowel_changes(&allophony, &words, word_frame(&phonotactics, &prosody)),
         );
         // One romanization serves the whole family: every language draws its
         // conventions from the proto-language's stream.
@@ -89,7 +94,7 @@ impl Draft {
             .lexemes
             .iter()
             .map(|l| {
-                let surface = allophony::surface(&allophony, &phonotactics, &l.form);
+                let surface = allophony::surface(&allophony, &phonotactics, &prosody, &l.form);
                 let rendering = Rendering {
                     spelling: orthography.spell(&l.form),
                     surface: (surface != l.form).then_some(surface),
@@ -97,22 +102,28 @@ impl Draft {
                 (l.id.0, rendering)
             })
             .collect();
-        Language {
+        let statistics = statistics::count(&inventory, &prosody.tones, &lexicon);
+        let mut language = Language {
             name: String::new(),
             phonology: Phonology {
                 inventory,
                 phonotactics,
                 prosody,
+                harmony,
                 allophony,
                 vowel_space,
                 vowel_allophones,
+                statistics,
             },
             orthography,
             lexicon,
             renderings,
             grammar,
+            alternations: Vec::new(),
             sentences: Sentences::default(),
             writing: None,
-        }
+        };
+        language.alternations = alternation::find(&language, cat);
+        language
     }
 }

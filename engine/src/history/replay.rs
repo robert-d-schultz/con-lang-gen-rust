@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use super::form::finish;
 use super::state::State;
-use super::{History, lexical};
+use super::{History, ProsodyChange, lexical};
 use crate::grammar::Grammar;
 use crate::lexicon::LexemeId;
 use crate::phonology::phonotactics::Phonotactics;
@@ -35,6 +35,11 @@ pub fn replay(
 ) -> Replayed {
     let life = lexical::outcome(&parent.lexicon, &history.lexical_changes);
     let mut state = State::new(parent, &history.lexical_changes);
+    for c in &history.prosody_changes {
+        if let ProsodyChange::ToneRuleFrozen { rule } = c {
+            state.freeze_tones(rule.rule);
+        }
+    }
     for i in &history.inherited {
         state.apply(std::slice::from_ref(&i.rule));
     }

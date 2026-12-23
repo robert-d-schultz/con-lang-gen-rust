@@ -11,8 +11,10 @@ use crate::lexicon::{self, Lexeme};
 use crate::phonology::inventory::{self, Inventory};
 use crate::phonology::phonotactics::{self, Phonotactics};
 use crate::phonology::segment::Segment;
+use crate::phonology::tone::{self, tones_of};
 use crate::phonology::word::Word;
-use crate::phonology::{allophony, prosody};
+use crate::phonology::word_frame;
+use crate::phonology::{allophony, harmony, prosody};
 use crate::record::Language;
 use crate::rng::{Seed, Stream};
 
@@ -66,18 +68,29 @@ fn gloss(cat: &Catalogue, lexeme: &Lexeme) -> String {
 pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
     let stream = |name: &str| Stream::new(seed, &format!("proto/{name}"));
     let inventory = inventory::generate(&cat.phonology, &mut stream("phonology/inventory"));
+    let inventory = inventory::geminates(
+        &cat.phonology,
+        &inventory,
+        &mut stream("phonology/geminates"),
+    );
     let mut phonotactics = phonotactics::generate(
         &cat.phonology,
         &inventory,
         &mut stream("phonology/phonotactics"),
     );
-    let prosody = prosody::generate(&cat.phonology, &mut stream("phonology/prosody"));
+    let mut prosody = prosody::generate(&cat.phonology, &mut stream("phonology/prosody"));
+    let harmony = harmony::generate(
+        &cat.phonology.harmony,
+        &inventory,
+        &mut stream("phonology/harmony"),
+    );
     let maker = FormMaker {
         words: &cat.phonology.words,
         frequency: &cat.phonology.segment_frequency,
         inventory: &inventory,
         phonotactics: &phonotactics,
         prosody: &prosody,
+        harmony: harmony.as_ref(),
     };
     let mut lexicon = lexicon::generate(&cat.lexicon, &maker, seed, "proto/lexicon");
     let gloss_of = |l: &Lexeme| gloss(cat, l);
@@ -101,11 +114,25 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
     let used = occurring_segments(&lexicon, &grammar);
     let inventory = prune(cat, &inventory, &mut phonotactics, &used);
 
+    let harmony = harmony.and_then(|h| h.among(&inventory));
+
     let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
+    prosody.secondary = prosody::secondary(
+        &cat.phonology,
+        &prosody::stress_places(words.iter().copied()),
+        &mut stream("phonology/rhythm"),
+    );
+    prosody.tone_rules = tone::generate(
+        &cat.allophony.tone,
+        &cat.allophony.tone_rules,
+        &prosody.tones,
+        &words.iter().map(|w| tones_of(w)).collect::<Vec<_>>(),
+        &mut stream("phonology/tone-rules"),
+    );
     let allophony = allophony::generate(
         cat,
         &inventory,
-        &phonotactics,
+        word_frame(&phonotactics, &prosody),
         &words,
         &mut stream("phonology/allophony"),
     );
@@ -113,6 +140,7 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         inventory,
         phonotactics,
         prosody,
+        harmony,
         allophony,
         lexicon,
         grammar,

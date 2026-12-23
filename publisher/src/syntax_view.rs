@@ -7,6 +7,8 @@ use conlang_engine::grammar::catalogue::{Alignment, Category, Gram, PolarQuestio
 use conlang_engine::grammar::{Exponent, Expression, Grammar, Lever, Placement};
 use conlang_engine::record::Language;
 
+use crate::shared::exponent_form;
+
 /// The facts, by name.
 #[must_use]
 pub fn facts(lang: &Language) -> BTreeMap<String, String> {
@@ -101,10 +103,14 @@ fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
             syn.question_particle.as_ref().map(ToString::to_string),
         ),
         PolarQuestion::VerbMorphology => match asking {
-            Some(e) if e.placement == Placement::Prefix => {
-                ("a prefix on the verb", Some(format!("{}-", e.form)))
-            }
-            Some(e) => ("a suffix on the verb", Some(format!("-{}", e.form))),
+            Some(e) if e.placement == Placement::Prefix => (
+                "a prefix on the verb",
+                Some(format!("{}-", exponent_form(e))),
+            ),
+            Some(e) => (
+                "a suffix on the verb",
+                Some(format!("-{}", exponent_form(e))),
+            ),
             // Sound change wore the affix away.
             None => ("intonation alone", None),
         },

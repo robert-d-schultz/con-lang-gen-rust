@@ -6,10 +6,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
 use crate::phonology::catalogue::{SegmentFrequency, WordData};
+use crate::phonology::harmony::{Harmony, Side};
 use crate::phonology::inventory::{Inventory, frequency_weight};
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::segment::Segment;
+use crate::phonology::segment::{Segment, is_geminate};
 use crate::phonology::word::{Tone, Word};
 use crate::record::Language;
 use crate::rng::Stream;
@@ -44,6 +45,7 @@ pub struct FormMaker<'a> {
     pub inventory: &'a Inventory,
     pub phonotactics: &'a Phonotactics,
     pub prosody: &'a Prosody,
+    pub harmony: Option<&'a Harmony>,
 }
 
 impl<'a> FormMaker<'a> {
@@ -56,6 +58,7 @@ impl<'a> FormMaker<'a> {
             inventory: &language.phonology.inventory,
             phonotactics: &language.phonology.phonotactics,
             prosody: &language.phonology.prosody,
+            harmony: language.phonology.harmony.as_ref(),
         }
     }
 }
@@ -66,8 +69,12 @@ impl FormMaker<'_> {
             .copied()
     }
 
+    /// A consonant for anywhere in a word but between vowels, the only place
+    /// where a new form has a geminate.
     fn consonant(&self, rng: &mut Stream) -> Option<Segment> {
-        self.weighted(rng, &self.inventory.consonants)
+        let all = &self.inventory.consonants;
+        let short: Vec<Segment> = all.iter().copied().filter(|s| !is_geminate(*s)).collect();
+        self.weighted(rng, if short.is_empty() { all } else { &short })
     }
 
     fn vowel(&self, rng: &mut Stream) -> Option<Segment> {
@@ -86,7 +93,8 @@ impl FormMaker<'_> {
         .map(|c| (*c).clone())
     }
 
-    fn onset(&self, rng: &mut Stream, initial: bool) -> Vec<Segment> {
+    /// An onset, which may be a geminate if it stands `after_vowel`.
+    fn onset(&self, rng: &mut Stream, initial: bool, after_vowel: bool) -> Vec<Segment> {
         let pt = self.phonotactics;
         let w = self.words;
         if !pt.onset_required {
@@ -104,6 +112,10 @@ impl FormMaker<'_> {
             if let Some(c) = self.cluster(rng, &all) {
                 return c;
             }
+        }
+        if after_vowel {
+            let any = self.weighted(rng, &self.inventory.consonants);
+            return any.into_iter().collect();
         }
         self.consonant(rng).into_iter().collect()
     }
@@ -135,7 +147,8 @@ impl FormMaker<'_> {
     /// needed, then gives syllables their tones and assigns stress. `tones`
     /// and `lexical_stress` go by the vowels of `segs`, and stay with those
     /// vowels when the repair inserts others; an elided vowel's pass to the
-    /// vowel it gave way to, unless that has its own.
+    /// vowel it gave way to, unless that has its own. Inserted vowels agree
+    /// with the others where the language has harmony.
     #[must_use]
     pub fn finish(
         &self,
@@ -143,7 +156,15 @@ impl FormMaker<'_> {
         tones: &[Option<Tone>],
         lexical_stress: Option<usize>,
     ) -> Word {
-        let (mut word, places, _) = self.phonotactics.repair_traced(segs);
+        let (mut word, places, repaired) = self.phonotactics.repair_traced(segs);
+        if let Some(h) = self.harmony.filter(|_| repaired) {
+            let class = h.class(segs);
+            for (i, syl) in word.syllables.iter_mut().enumerate() {
+                if !places.contains(&i) {
+                    syl.nucleus = h.to_side(syl.nucleus, class);
+                }
+            }
+        }
         for (&place, tone) in places.iter().zip(tones) {
             if let Some(syl) = word.syllables.get_mut(place).filter(|_| tone.is_some()) {
                 syl.tone = *tone;
@@ -154,12 +175,22 @@ impl FormMaker<'_> {
         word
     }
 
+    /// Segments with the vowels of one set, where the language has harmony.
+    #[must_use]
+    pub fn harmonized(&self, segs: Vec<Segment>) -> Vec<Segment> {
+        match self.harmony {
+            Some(h) => h.harmonized(&segs),
+            None => segs,
+        }
+    }
+
     /// One attempt at a root of `n` syllables.
     fn attempt(&self, n: usize, rng: &mut Stream) -> Word {
         let mut segs = Vec::new();
         let mut tones = Vec::with_capacity(n);
         for i in 0..n {
-            let onset = self.onset(rng, i == 0);
+            let after_vowel = segs.last().is_some_and(|s: &Segment| s.is_vowel());
+            let onset = self.onset(rng, i == 0, after_vowel);
             // Avoid an onsetless syllable right after a vowel when hiatus is
             // not allowed.
             let onset = if onset.is_empty() && i > 0 && !self.phonotactics.hiatus {
@@ -174,6 +205,7 @@ impl FormMaker<'_> {
             segs.extend(self.coda(rng));
             tones.push(self.tone(rng));
         }
+        let segs = self.harmonized(segs);
         let lexical = self.prosody.stress.map(|_| rng.index(n));
         self.finish(&segs, &tones, lexical)
     }
@@ -203,7 +235,8 @@ impl FormMaker<'_> {
     }
 
     /// The segments of an affix of the given shape, using single consonants
-    /// and short vowels.
+    /// and short vowels: where the language has harmony, those of the first
+    /// set.
     pub fn affix(&self, shape: AffixShape, rng: &mut Stream) -> Vec<Segment> {
         let short: Vec<Segment> = self
             .inventory
@@ -231,7 +264,10 @@ impl FormMaker<'_> {
                 out.extend(self.consonant(rng));
             }
         }
-        out
+        match self.harmony {
+            Some(h) => h.shifted(&out, Side::First),
+            None => out,
+        }
     }
 }
 
@@ -269,6 +305,8 @@ mod tests {
             tone_system: ToneSystem::TwoLevel,
             tones: vec![Tone::High, Tone::Low],
             stress: Some(StressRule::Lexical),
+            secondary: None,
+            tone_rules: Vec::new(),
         };
         let maker = FormMaker {
             words: &cat.phonology.words,
@@ -276,6 +314,7 @@ mod tests {
             inventory: &inventory,
             phonotactics: &phonotactics,
             prosody: &prosody,
+            harmony: None,
         };
         maker
             .finish(&parse_segments(segs).expect("parses"), tones, Some(stress))

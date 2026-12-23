@@ -6,6 +6,7 @@ use std::sync::OnceLock;
 
 use conlang_engine::history::replay;
 use conlang_engine::language::occurring_segments;
+use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::{Language, LanguageNode};
 use conlang_engine::sentence::{Sentence, Token, Tree};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
@@ -85,6 +86,63 @@ fn different_seeds_give_different_records() {
     assert_ne!(a, b);
 }
 
+/// Every alternation is shown by words that have it: their parts, joined,
+/// differ from the word as the kind says, or their two pronunciations do.
+#[test]
+fn alternations_are_shown_by_their_examples() {
+    use conlang_engine::alternation::AlternationKind as Kind;
+    let mut seen = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            for a in &lang.alternations {
+                let at = format!("seed {seed} {} {:?}", node.id, a.kind);
+                assert!(!a.examples.is_empty(), "{at}");
+                for e in &a.examples {
+                    let stem = lang.lexicon.get(e.lexeme).expect("a known word");
+                    let own = e.morphemes.iter().find(|m| m.gloss.is_empty());
+                    let own = &own.expect("a stem").form.0;
+                    let parts: usize = e.morphemes.iter().map(|m| m.form.0.len()).sum();
+                    let whole = e.word.segments().len();
+                    match a.kind {
+                        Kind::Elision => assert_eq!(whole + 1, parts, "{at}"),
+                        Kind::Epenthesis => assert_eq!(whole, parts + 1, "{at}"),
+                        Kind::Allophonic { rule } => {
+                            assert!(rule <= lang.phonology.allophony.len(), "{at}");
+                            let [alone, affixed] = e.surfaces.as_ref().expect("surfaces");
+                            let (alone, affixed) = (alone.segments(), affixed.segments());
+                            let parts = e.morphemes.iter().take_while(|m| !m.gloss.is_empty());
+                            let before: usize = parts.map(|m| m.form.0.len()).sum();
+                            let kept = affixed[before..].starts_with(&alone);
+                            assert!(!kept, "{at}: {alone:?} in {affixed:?}");
+                        }
+                        Kind::Harmony | Kind::FrozenHarmony => {
+                            assert_eq!(a.examples.len(), 2, "{at}");
+                            let affixes = |i: usize| -> Vec<_> {
+                                let all = a.examples[i].morphemes.iter();
+                                all.filter(|m| !m.gloss.is_empty()).collect()
+                            };
+                            assert_ne!(affixes(0), affixes(1), "{at}");
+                        }
+                        Kind::StemChange => assert_ne!(*own, stem.form.segments(), "{at}"),
+                    }
+                }
+                let kind = match a.kind {
+                    Kind::Allophonic { .. } => "allophonic",
+                    Kind::Elision => "elision",
+                    Kind::Epenthesis => "epenthesis",
+                    Kind::Harmony | Kind::FrozenHarmony => "two shapes",
+                    Kind::StemChange => "stem change",
+                };
+                seen.insert(kind);
+            }
+        }
+    }
+    for kind in ["allophonic", "elision", "epenthesis", "stem change"] {
+        assert!(seen.contains(kind), "no {kind} in any family");
+    }
+}
+
 /// Every node of the tree, parent before children.
 fn nodes(node: &LanguageNode) -> Vec<&LanguageNode> {
     let mut out = vec![node];
@@ -149,6 +207,81 @@ fn inventory_is_exactly_the_occurring_segments() {
                 "seed {seed} {id}: epenthetic vowel"
             );
         }
+    }
+}
+
+/// A geminate of the proto-language stands between vowels, and no affix has
+/// one.
+#[test]
+fn geminates_stand_between_vowels() {
+    let mut seen = 0;
+    for (seed, r) in records().iter().enumerate() {
+        let lang = &r.root.language;
+        for l in &lang.lexicon.lexemes {
+            let segs = l.form.segments();
+            for (i, _) in segs.iter().enumerate().filter(|(_, s)| is_geminate(**s)) {
+                seen += 1;
+                let vowel = |j: usize| segs.get(j).is_some_and(|s| s.is_vowel());
+                assert!(
+                    i > 0 && vowel(i - 1) && vowel(i + 1),
+                    "seed {seed}: {}",
+                    l.form
+                );
+            }
+        }
+        for e in &lang.grammar.morphology.exponents {
+            assert!(!e.form.0.iter().any(|s| is_geminate(*s)), "seed {seed}");
+        }
+    }
+    assert!(seen > 0, "some seed has geminates");
+}
+
+/// The phoneme counts add up, and the two words of each minimal pair differ
+/// in exactly the one segment, tone or place of stress it is given for.
+#[test]
+fn minimal_pairs_differ_in_one_thing() {
+    use conlang_engine::phonology::statistics::Contrast;
+    let mut seen = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let s = &lang.phonology.statistics;
+            let lengths = lang.lexicon.lexemes.iter().map(|l| l.form.segments().len());
+            assert_eq!(s.total as usize, lengths.sum::<usize>(), "seed {seed}");
+            for p in &s.pairs {
+                let at = format!("seed {seed} {}: {p:?}", node.id);
+                let [a, b] = p
+                    .words
+                    .map(|id| &lang.lexicon.get(id).expect("a word").form);
+                let (x, y) = (a.segments(), b.segments());
+                let tones = |w: &conlang_engine::phonology::word::Word| {
+                    w.syllables.iter().map(|s| s.tone).collect::<Vec<_>>()
+                };
+                let (s, t) = (tones(a), tones(b));
+                if let Some([one, other]) = p.sounds {
+                    assert!(x.contains(&one) && y.contains(&other), "{at}");
+                }
+                if !p.exact {
+                    continue;
+                }
+                seen.insert(p.contrast);
+                assert_eq!((x.len(), s.len()), (y.len(), t.len()), "{at}");
+                let sounds: Vec<_> = x.iter().zip(&y).filter(|(a, b)| a != b).collect();
+                let tones: Vec<_> = s.iter().zip(&t).filter(|(a, b)| a != b).collect();
+                let stress = usize::from(a.stress != b.stress);
+                assert_eq!(sounds.len() + tones.len() + stress, 1, "{at}");
+                match (p.sounds, p.tones) {
+                    (Some([one, other]), _) => assert_eq!(sounds, [(&one, &other)], "{at}"),
+                    (_, Some([one, other])) => {
+                        assert_eq!(tones, [(&Some(one), &Some(other))], "{at}");
+                    }
+                    _ => assert_eq!((p.contrast, stress), (Contrast::Stress, 1), "{at}"),
+                }
+            }
+        }
+    }
+    for c in [Contrast::Voicing, Contrast::Tone, Contrast::VowelHeight] {
+        assert!(seen.contains(&c), "no minimal pair for {c:?}");
     }
 }
 
@@ -231,7 +364,8 @@ fn allophony_gives_back_the_laws_output() {
             }
             for l in &node.language.lexicon.lexemes {
                 if let Some(after) = last.get(&l.id) {
-                    let said = surface(&rules, &phonology.phonotactics, &l.form);
+                    let said =
+                        surface(&rules, &phonology.phonotactics, &phonology.prosody, &l.form);
                     assert_eq!(
                         said.segments(),
                         *after,
@@ -270,6 +404,7 @@ fn syntax_and_morphology_agree_on_negation() {
 /// and both pronouns where verbs tell two kinds of 'we' apart.
 #[test]
 fn grammatical_statements_have_forms() {
+    use conlang_engine::grammar::CategorySystem;
     use conlang_engine::grammar::catalogue::{Alignment, Category, PolarQuestion};
     for (seed, record) in records().iter().enumerate() {
         let not = |n: &LanguageNode| n.language.lexicon.for_concept("not").map(|l| l.id);
@@ -292,7 +427,15 @@ fn grammatical_statements_have_forms() {
             match g.syntax.alignment {
                 Alignment::Ergative => assert!(case, "{at}"),
                 Alignment::Accusative => assert!(case || agreement, "{at}"),
-                Alignment::Neutral => assert!(!case && !agreement, "{at}"),
+                // Case may be left for other roles, if subject and object
+                // have come to share theirs.
+                Alignment::Neutral => {
+                    let systems = &g.morphology.categories;
+                    let case = systems.iter().find(|s| s.category == Category::Case);
+                    let tells =
+                        |s: &CategorySystem| s.values.iter().any(|v| v.0 == "ERG" || v.0 == "ACC");
+                    assert!(!case.is_some_and(tells) && !agreement, "{at}");
+                }
             }
             let inclusive = node.language.lexicon.for_concept("we_incl");
             // The pronouns outlive the verb's agreement.
@@ -424,6 +567,206 @@ fn etymologies_name_real_words() {
     for (seed, record) in records().iter().enumerate() {
         check(seed, &record.root, &BTreeSet::new());
     }
+}
+
+/// Only surface forms have secondary stress; it is where the language's
+/// rhythm puts it, and enough words have it. The log accounts for every
+/// difference from the parent.
+#[test]
+fn secondary_stress_follows_the_rhythm() {
+    use conlang_engine::history::ProsodyChange as Change;
+    let min = catalogue().phonology.prosody.rhythm.min_words;
+    let (mut with, mut without) = (0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let secondary = lang.phonology.prosody.secondary;
+            let mut shown = 0;
+            for l in &lang.lexicon.lexemes {
+                assert!(l.form.secondary.is_empty(), "seed {seed}: {}", l.form);
+                let surface = &lang.renderings[&l.id.0].surface;
+                let said = surface.as_ref().unwrap_or(&l.form);
+                let due = secondary
+                    .zip(said.stress)
+                    .map(|(r, main)| r.syllables(said.len(), main));
+                assert_eq!(
+                    said.secondary,
+                    due.unwrap_or_default(),
+                    "seed {seed}: {said}"
+                );
+                shown += usize::from(!said.secondary.is_empty());
+            }
+            match secondary {
+                Some(_) => with += 1,
+                None => without += 1,
+            }
+            assert!(
+                secondary.is_none() || shown > 0,
+                "seed {seed} {}: {shown} of {min}",
+                node.id
+            );
+        }
+        for parent in nodes(&record.root) {
+            for child in &parent.children {
+                let mut now = parent.language.phonology.prosody.secondary;
+                let history = child.history.as_ref().expect("history");
+                for c in &history.prosody_changes {
+                    now = match c {
+                        Change::SecondaryStressArose { rhythm } => Some(*rhythm),
+                        Change::SecondaryStressLost => None,
+                        Change::SecondaryStressShifted { from, to } => {
+                            assert_eq!(now, Some(*from));
+                            Some(*to)
+                        }
+                        _ => now,
+                    };
+                }
+                assert_eq!(
+                    now, child.language.phonology.prosody.secondary,
+                    "seed {seed}"
+                );
+            }
+        }
+    }
+    assert!(with > 0 && without > 0);
+}
+
+/// A tonal language has at most two tone rules, each of which changes some
+/// words; a language without tone has none. The log accounts for every
+/// difference from the parent.
+#[test]
+fn tone_rules_act_and_are_logged() {
+    use conlang_engine::history::ProsodyChange as Change;
+    use conlang_engine::phonology::tone::{MAX_RULES, tones_of};
+    let mut fates = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let p = &lang.phonology.prosody;
+            assert!(p.tone_rules.len() <= MAX_RULES);
+            assert!(!p.tones.is_empty() || p.tone_rules.is_empty());
+            let words: Vec<_> = lang
+                .lexicon
+                .lexemes
+                .iter()
+                .map(|l| tones_of(&l.form))
+                .collect();
+            for r in &p.tone_rules {
+                assert!(
+                    r.rule.words_changed(&words) > 0,
+                    "seed {seed} {}: {}",
+                    node.id,
+                    r.name
+                );
+            }
+            for child in &node.children {
+                let mut now = p.tone_rules.clone();
+                for c in &child.history.as_ref().expect("history").prosody_changes {
+                    match c {
+                        Change::ToneRuleArose { rule } => {
+                            fates.insert("arose");
+                            now.push(rule.clone());
+                        }
+                        Change::ToneRuleLost { rule } => {
+                            fates.insert("lost");
+                            now.retain(|r| r != rule);
+                        }
+                        Change::ToneRuleFrozen { rule } => {
+                            fates.insert("frozen");
+                            now.retain(|r| r != rule);
+                        }
+                        _ => {}
+                    }
+                }
+                assert_eq!(
+                    now, child.language.phonology.prosody.tone_rules,
+                    "seed {seed}"
+                );
+            }
+        }
+    }
+    assert_eq!(fates.len(), 3, "{fates:?}");
+}
+
+/// Where a language has vowel harmony, every root and every inflected word
+/// has vowels of one set, and an affix the shape for its stem's. A language
+/// that lost it says so in its log, and lists the words that still take
+/// second shapes.
+#[test]
+fn harmony_holds_or_is_logged_as_lost() {
+    use conlang_engine::history::GrammarEvent as Event;
+    use conlang_engine::phonology::harmony::Side;
+    let mut seen = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let morphology = &lang.grammar.morphology;
+            let at = format!("seed {seed} {}", node.id);
+            let alternates = morphology.exponents.iter().any(|e| e.alternant.is_some());
+            for e in &morphology.exponents {
+                assert_ne!(Some(&e.form), e.alternant.as_ref(), "{at}: {}", e.gloss());
+                assert!(e.alternant.is_none() || !e.placement.is_particle(), "{at}");
+            }
+            if let Some(h) = &lang.phonology.harmony {
+                assert!(morphology.second_shape.is_empty(), "{at}");
+                assert!(!h.first.is_empty() && !h.second.is_empty(), "{at}");
+                let sets = h.first.iter().chain(&h.second).chain(&h.neutral);
+                let sets: Vec<_> = sets.copied().collect();
+                assert_eq!(sets.len(), lang.phonology.inventory.vowels.len(), "{at}");
+                for l in &lang.lexicon.lexemes {
+                    assert!(h.obeys(&l.form.segments()), "{at}: {}", l.form);
+                }
+                for p in &lang.grammar.paradigms {
+                    let stem = lang.lexicon.get(p.lexeme).expect("known");
+                    let side = h.class(&stem.form.segments());
+                    for c in &p.cells {
+                        // Particles are words of their own.
+                        let inflected = c.words.iter().max_by_key(|w| w.len());
+                        if c.words.len() == 1 {
+                            let segs = inflected.expect("a word").segments();
+                            assert!(h.fits(&segs, side), "{at}: {:?}", c.words);
+                        }
+                    }
+                }
+                for e in &morphology.exponents {
+                    if !e.placement.is_particle() {
+                        assert!(h.fits(&e.shape(false).0, Side::First), "{at}: {}", e.form);
+                        assert!(h.fits(&e.shape(true).0, Side::Second), "{at}: {}", e.form);
+                    }
+                }
+            } else if !alternates {
+                assert!(morphology.second_shape.is_empty(), "{at}");
+            }
+            for child in &node.children {
+                let changes = &child.history.as_ref().expect("history").grammar_changes;
+                let lost = changes.iter().any(|c| {
+                    matches!(
+                        c.event,
+                        Event::HarmonyLost { .. } | Event::AffixesLevelled { .. }
+                    )
+                });
+                match (&lang.phonology.harmony, &child.language.phonology.harmony) {
+                    (Some(_), None) => assert!(lost, "{at}: not logged"),
+                    (Some(_), Some(_)) => {
+                        assert!(!lost, "{at}: logged");
+                        seen.insert("kept");
+                    }
+                    (None, later) => assert!(later.is_none(), "{at}: from nowhere"),
+                }
+                for c in changes {
+                    match c.event {
+                        Event::HarmonyLost { .. } => seen.insert("lost"),
+                        Event::AffixesLevelled { .. } => seen.insert("levelled"),
+                        _ => false,
+                    };
+                }
+                if !child.language.grammar.morphology.second_shape.is_empty() {
+                    seen.insert("frozen");
+                }
+            }
+        }
+    }
+    assert_eq!(seen.len(), 4, "{seen:?}");
 }
 
 /// Particles stay unstressed down the tree; every other word of a language
@@ -760,7 +1103,16 @@ fn sentences_follow_the_grammar() {
                     .filter(|m| m.grammatical)
                     .any(|m| m.gloss.split('.').any(|g| g == gloss))
             };
-            assert!(glossed(example("negation"), "NEG"), "{at}");
+            // Where sound change has worn the negative affix away but not the
+            // affirmative one, a verb is negative for want of the latter.
+            let mut exponents = lang.grammar.morphology.exponents.iter();
+            let worn = exponents.any(|e| e.gloss() == "NEG" && e.form.0.is_empty());
+            if worn && !glossed(example("negation"), "NEG") {
+                assert!(glossed(example("transitive"), "AFF"), "{at}");
+                assert!(!glossed(example("negation"), "AFF"), "{at}");
+            } else {
+                assert!(glossed(example("negation"), "NEG"), "{at}");
+            }
             assert!(!glossed(example("transitive"), "NEG"), "{at}");
             let s = example("polar_question");
             match syntax.polar_question {

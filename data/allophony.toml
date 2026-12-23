@@ -6,13 +6,16 @@
 # `forbids`: the inventory must have no phoneme matching any pattern (so
 # that, for example, allophonic aspiration is not added to a language that
 # already contrasts aspirated stops).
+# Geminates resist lenition, so the lenition rules leave out long consonants.
 # Rules are applied in the order listed here. A rule is only adopted if it
-# changes at least a few words of the lexicon.
+# changes at least a few words of the lexicon, and one that mentions stress
+# only by a language with stress.
 #
 # Sources: Hayes 2009 (Introductory Phonology); Kümmel 2007 and Bybee 2015
 # on common lenition and assimilation patterns.
 
-max_rules = 3
+# How many rules a language has is drawn evenly from 0 to `max_rules`.
+max_rules = 5
 min_affected_words = 3
 
 [[rules]]
@@ -23,14 +26,14 @@ example = "Spanish, Japanese, Latin in-/im-"
 
 [[rules]]
 name = "intervocalic voicing of stops"
-rule = "[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V _ V"
+rule = "[-sonorant -continuant -delrel -voice -spread -constricted -long] > [+voice] / V _ V"
 weight = 14
 forbids = ["[-sonorant -continuant +voice -constricted]"]
 example = "Tamil, Korean lenis stops"
 
 [[rules]]
 name = "spirantization of voiced stops"
-rule = "[-sonorant -continuant -delrel +voice -constricted -spread] > [+continuant] / V _ V"
+rule = "[-sonorant -continuant -delrel +voice -constricted -spread -long] > [+continuant] / V _ V"
 weight = 12
 requires = ["[-sonorant -continuant +voice -constricted]"]
 forbids = ["[-sonorant +continuant +voice -strident]"]
@@ -66,7 +69,7 @@ example = "Turkish, many Slavic dialects"
 
 [[rules]]
 name = "tapping of intervocalic alveolar stops"
-rule = "[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V"
+rule = "[place=alveolar manner=stop -spread -constricted -long] > [manner=tap] / V _ V"
 weight = 5
 example = "American English 'water'"
 
@@ -79,7 +82,7 @@ example = "German, Indonesian"
 
 [[rules]]
 name = "lenition of intervocalic voiced velar fricatives"
-rule = "[place=velar manner=fricative +voice] > [+sonorant] / V _ V"
+rule = "[place=velar manner=fricative +voice -long] > [+sonorant] / V _ V"
 weight = 4
 requires = ["ɣ"]
 example = "Spanish, Greek"
@@ -120,3 +123,237 @@ weight = 6
 requires = ["[place=uvular]"]
 forbids = ["[+syllabic height=close_mid]"]
 example = "Quechua, Greenlandic"
+
+# --------------------------------------------------- more consonant rules
+
+[[rules]]
+name = "voicing of stops after nasals"
+rule = "[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / [+nasal -syllabic] _"
+weight = 8
+forbids = ["[-sonorant -continuant +voice -constricted]"]
+example = "Modern Greek, Ecuadorian Quechua"
+
+[[rules]]
+name = "aspiration of voiceless stops before stressed vowels"
+rule = "[-sonorant -continuant -delrel -voice -spread -constricted] > [+spread] / _ [+syllabic +stress]"
+weight = 8
+forbids = ["[+spread -sonorant -continuant]"]
+example = "English"
+
+[[rules]]
+name = "affrication of alveolar stops before high front vowels"
+rule = "[place=alveolar manner=stop -spread -constricted -long secondary=none] > [+delrel] / _ [+syllabic +high +front]"
+weight = 7
+forbids = ["[place=alveolar manner=affricate -lateral]"]
+example = "Japanese, Quebec French"
+
+[[rules]]
+name = "palatalization of s before high front vowels"
+rule = "s > ʃ / _ [+syllabic +high +front]"
+weight = 8
+requires = ["s"]
+forbids = ["ʃ"]
+example = "Japanese, Korean"
+
+[[rules]]
+name = "spirantization of voiceless stops between vowels"
+rule = "[-sonorant -continuant -delrel -voice -spread -constricted -long] > [+continuant] / V _ V"
+weight = 4
+forbids = ["[-sonorant +continuant -voice -strident +consonantal]"]
+example = "Tuscan Italian"
+
+[[rules]]
+name = "voicing of fricatives between vowels"
+rule = "[-sonorant +continuant +consonantal -voice -spread -long] > [+voice] / V _ V"
+weight = 7
+forbids = ["[-sonorant +continuant +consonantal +voice]"]
+example = "Old English"
+
+[[rules]]
+name = "voicing of h between vowels"
+rule = "h > ɦ / V _ V"
+weight = 7
+requires = ["h"]
+forbids = ["ɦ"]
+example = "English, Finnish"
+
+[[rules]]
+name = "weakening of final s to h"
+rule = "s > h / V _ #"
+weight = 4
+requires = ["s"]
+forbids = ["h"]
+example = "Andalusian and Caribbean Spanish"
+
+[[rules]]
+name = "glottalling of final t"
+rule = "t > ʔ / V _ #"
+weight = 4
+requires = ["t"]
+forbids = ["ʔ"]
+example = "many English dialects"
+
+[[rules]]
+name = "velarization of final n"
+rule = "n > ŋ / V _ #"
+weight = 5
+requires = ["n"]
+forbids = ["ŋ"]
+example = "Andalusian, Galician and Caribbean Spanish"
+
+[[rules]]
+name = "vocalization of final l"
+rule = "l > w / V _ #"
+weight = 3
+requires = ["l"]
+forbids = ["w"]
+example = "Brazilian Portuguese"
+
+[[rules]]
+name = "tapping of l between vowels"
+rule = "l > ɾ / V _ V"
+weight = 3
+requires = ["l"]
+forbids = ["r", "ɾ"]
+example = "Korean, whose /l/ is a tap there"
+
+[[rules]]
+name = "friction of initial j"
+rule = "j > ʝ / # _"
+weight = 3
+requires = ["j"]
+forbids = ["ʝ"]
+example = "many varieties of Spanish"
+
+[[rules]]
+name = "rounding of velars before rounded vowels"
+rule = "[place=velar -sonorant secondary=none -long] > [secondary=labialized] / _ [+round +syllabic]"
+weight = 5
+forbids = ["[secondary=labialized]"]
+example = "a common coarticulation"
+
+[[rules]]
+name = "lengthening of consonants after stressed short vowels"
+rule = "[+consonantal -syllabic -long secondary=none] > [+long] / [+syllabic +main -long] _ V"
+weight = 3
+forbids = ["[-syllabic +long]"]
+example = "Swedish and Norwegian"
+
+# ------------------------------------------------------- more vowel rules
+
+[[rules]]
+name = "nasalization of vowels after nasals"
+rule = "V > [+nasal] / [+nasal -syllabic] _"
+weight = 5
+forbids = ["[+syllabic +nasal]"]
+example = "Sundanese, Malay"
+
+[[rules]]
+name = "lengthening of stressed vowels in open syllables"
+rule = "[+syllabic +main -long] > [+long] / _ [-syllabic -long] V"
+weight = 9
+forbids = ["[+syllabic +long]"]
+example = "Italian"
+
+[[rules]]
+name = "lengthening of vowels before voiced obstruents"
+rule = "[+syllabic -long] > [+long] / _ [-sonorant +voice]"
+weight = 4
+requires = ["[-sonorant +voice]"]
+forbids = ["[+syllabic +long]"]
+example = "English"
+
+[[rules]]
+name = "reduction of unstressed a"
+rule = "[+syllabic +low -stress -long -nasal] > ə"
+weight = 7
+requires = ["a"]
+forbids = ["ə"]
+example = "Catalan, English"
+
+[[rules]]
+name = "backing of a before uvulars"
+rule = "a > ɑ / _ [place=uvular]"
+weight = 5
+requires = ["a", "[place=uvular]"]
+forbids = ["ɑ"]
+example = "Quechua, Greenlandic"
+
+[[rules]]
+name = "glide after a high front vowel in hiatus"
+rule = "Ø > j / [+syllabic +high +front] _ V"
+weight = 5
+example = "Dutch, Malay"
+
+[[rules]]
+name = "glide after a high back vowel in hiatus"
+rule = "Ø > w / [+syllabic +high +back +round] _ V"
+weight = 5
+example = "Dutch, Malay"
+
+# -------------------------------------------------------------- tone rules
+
+# What tones do to each other within a word. A rule turns one tone into
+# another beside a tone or at the edge of the word (`#`); all its changes
+# are made at once, so a tone spreads by one syllable. Tone rules act on the
+# surface form after the rules above. Sources: Hyman & Schuh 1974,
+# "Universals of tone rules"; Yip 2002, Tone.
+[tone]
+# A tonal language has one rule, or two with this probability (a guess), of
+# those its tones allow and that change enough words.
+second = 0.35
+min_affected_words = 5
+# What may happen to a rule on a branch, as chances per thousand years: it is
+# dropped, or its output becomes the word's own tone, or (while the language
+# has fewer than two) a new one arises. Guesses.
+lost = 0.12
+frozen = 0.1
+arises = 0.2
+
+[[tone_rules]]
+name = "spreading of a high tone"
+rule = "low > high / high _"
+weight = 6
+example = "Shona and many other Bantu languages"
+
+[[tone_rules]]
+name = "partial spreading of a high tone"
+rule = "low > falling / high _"
+weight = 5
+example = "Yoruba"
+
+[[tone_rules]]
+name = "partial spreading of a low tone"
+rule = "high > rising / low _"
+weight = 5
+example = "Yoruba"
+
+[[tone_rules]]
+name = "lowering of a high tone after another"
+rule = "high > low / high _"
+weight = 5
+example = "Meeussen's rule in many Bantu languages"
+
+[[tone_rules]]
+name = "rising of a low tone before another"
+rule = "low > rising / _ low"
+weight = 4
+example = "Mandarin, whose third tone is low before other tones"
+
+[[tone_rules]]
+name = "falling of a final high tone"
+rule = "high > falling / _ #"
+weight = 3
+example = "a lowering before a pause, common in African languages"
+
+[[tone_rules]]
+name = "levelling of a falling tone before a low one"
+rule = "falling > high / _ low"
+weight = 4
+example = "contour absorption (Hyman & Schuh 1974)"
+
+[[tone_rules]]
+name = "levelling of a rising tone before a high one"
+rule = "rising > low / _ high"
+weight = 4
+example = "contour absorption (Hyman & Schuh 1974)"

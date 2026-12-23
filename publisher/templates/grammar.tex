@@ -23,6 +23,10 @@ The category of ((( c.category ))) ((* if c.cause == "erosion" *))was lost after
 The particles of ((( c.category ))) became affixes.
 ((* elif c.kind == "levelled" *))
 The irregular forms of `((( c.gloss )))' were remade by analogy with the regular pattern.
+((* elif c.kind == "harmony_lost" *))
+Vowel harmony ceased to be a rule: ((* if c.law *))after law ((( c.law ))) the vowels of a word no longer showed which set it belonged to((* else *))words and affixes no longer kept to one set of vowels((* endif *)). An affix that still had two shapes kept them, and each word the one it was used to.
+((* elif c.kind == "affixes_levelled" *))
+The vowels of a stem no longer always showed which shape of an affix it took, and affixes kept only the shape that had belonged to stems of the ((( c.kept ))) set.
 ((* elif c.kind == "question" *))
 The word for `((( c.gloss )))' became a particle marking polar questions, at the ((( c.placement ))) of the clause.
 ((* endif *))

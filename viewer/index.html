@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 9;
+const SUPPORTED_SCHEMA = 10;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -509,7 +509,20 @@ function phonology(L) {
       ["tone system", label(pr.tone_system)],
       ["tones", pr.tones.length ? pr.tones.join(", ") : "none"],
       ["stress", pr.stress ? label(pr.stress) : "none"],
+      ["tone rules", (pr.tone_rules || []).map((r) => `${r.name}: ${r.rule}`).join("; ") || "none"],
+      ["secondary stress", pr.secondary ? `every second syllable from ${pr.secondary.from === "main" ? "the main stress" : `the ${pr.secondary.from}`}${pr.secondary.spares_final ? ", never the last" : ""}` : "none"],
     ]),
+    ...(ph.harmony ? [
+      el("h3", {}, "Vowel harmony"),
+      facts([
+        ["feature", label(ph.harmony.feature)],
+        ["first set", ph.harmony.first.join(" ")],
+        ["second set", ph.harmony.second.join(" ")],
+        ["neutral", ph.harmony.neutral.join(" ") || "none"],
+        ["pairs", ph.harmony.pairs.map((p) => p.join(" : ")).join(", ")],
+        ["words of neutral vowels", `${label(ph.harmony.default)} set`],
+      ]),
+    ] : []),
     el("h3", {}, "Allophony"),
     ph.allophony.length
       ? el("div", {},
@@ -520,11 +533,37 @@ function phonology(L) {
                   [String(a.rule), `/${a.phoneme}/`, `[${a.allophone}]`])))
             : "",
           el("p", { class: "muted" }, `${lexemes.filter((l) => (L.renderings[l.id] || {}).surface).length} of ${lexemes.length} citation forms differ phonetically from their phonemic form.`))
-      : el("p", { class: "muted" }, "No allophonic rules."));
+      : el("p", { class: "muted" }, "No allophonic rules."),
+    ...statistics(L));
+}
+
+function statistics(L) {
+  const s = L.phonology.statistics;
+  if (!s) return [];
+  const word = (id) => {
+    const l = L.lexicon.lexemes.find((x) => x.id === id);
+    const c = l.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ");
+    return el("span", {}, `/${l.form}/ `, el("em", {}, c));
+  };
+  const counts = s.phonemes.slice().sort((a, b) => b.count - a.count);
+  return [
+    el("h3", {}, "Frequency"),
+    table(["phoneme", "count", "share", "word-initial", "word-final"], counts.map((c) =>
+      [ipa(c.phoneme), String(c.count), `${(100 * c.count / Math.max(1, s.total)).toFixed(1)} %`, String(c.initial), String(c.last)])),
+    el("h3", {}, "Minimal pairs"),
+    table(["contrast", "sounds", "", "", ""], s.pairs.map((p) =>
+      [label(p.contrast), (p.sounds || p.tones || []).join(" : "), word(p.words[0]), p.exact ? "" : "≈", word(p.words[1])])),
+  ];
 }
 
 function parentOf(node) {
   return nodes(record.root).find((n) => (n.children || []).includes(node)) || null;
+}
+
+function prosodyChange({ kind, ...rest }) {
+  const text = (v) => v && typeof v === "object" ? Object.entries(v).map(([k, x]) => `${label(k)} ${label(String(x))}`).join(", ") : String(v);
+  const more = Object.entries(rest).map(([k, v]) => `${label(k)}: ${text(v)}`).join("; ");
+  return label(kind) + (more ? ` (${more})` : "");
 }
 
 function history() {
@@ -555,6 +594,10 @@ function history() {
         el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(x.lexeme)}’`))))),
       c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}${(c.split.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}` : "",
     ])),
+    ...((h.prosody_changes || []).length ? [
+      el("h3", {}, "Changes of prosody"),
+      el("ul", {}, h.prosody_changes.map((c) => el("li", {}, prosodyChange(c)))),
+    ] : []),
     el("h3", {}, `Grammatical changes (${(h.grammar_changes || []).length})`),
     (h.grammar_changes || []).length
       ? table(["epoch (BP)", "event", "details", "cause", "examples"], h.grammar_changes.map((c) => {
@@ -620,7 +663,16 @@ function grammar(L) {
       : el("p", { class: "muted" }, "No grammatical categories are expressed."),
     m.exponents.length ? el("details", {}, el("summary", {}, `Exponents (${m.exponents.length})`),
       table(["categories", "values", "form", "placement", "rank"], m.exponents.map((e) =>
-        [e.categories.map(label).join(" + "), grams(e.grams), ipa(e.form || "∅"), label(e.placement), String(e.rank)]))) : null);
+        [e.categories.map(label).join(" + "), grams(e.grams), ipa([e.form, e.alternant].filter((x) => x !== undefined).map((x) => x || "∅").join(" / ")), label(e.placement), String(e.rank)]))) : null);
+  if ((m.second_shape || []).length) out.append(el("p", {}, `Words that take the second shape of affixes with two (${m.second_shape.length}): ${m.second_shape.map(gloss).join(", ")}.`));
+  if ((L.alternations || []).length) {
+    out.append(el("h3", {}, "Alternations"),
+      table(["kind", "word", "parts", "together"], L.alternations.flatMap((a) => a.examples.map((e) => [
+        label(a.kind.type) + (a.kind.rule ? ` (${L.phonology.allophony[a.kind.rule - 1].name})` : ""),
+        `‘${gloss(e.lexeme)}’`,
+        ipa(e.morphemes.map((x) => x.form).join(" + ")),
+        ipa(e.surfaces ? `${e.surfaces[0]} ~ ${e.surfaces[1]}` : e.word)]))));
+  }
   if (g.paradigms.length) out.append(el("h3", {}, "Paradigms"));
   for (const p of g.paradigms) {
     out.append(el("details", {}, el("summary", {}, `${p.host} ‘${gloss(p.lexeme)}’ (${p.cells.length} forms)`),

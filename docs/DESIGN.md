@@ -372,7 +372,7 @@ Phase one (M0–M8, below) built every part of the program once, most of them in
 
 | | Milestone | Today | After |
 | --- | --- | --- | --- |
-| M9 | Phonology | An inventory, syllable shapes, up to 3 allophonic rules | Harmony, geminates, secondary stress, alternations, phoneme statistics |
+| M9 | Phonology (done) | An inventory, syllable shapes, up to 3 allophonic rules | Harmony, geminates, secondary stress, alternations, phoneme statistics |
 | M10 | Sound change | 48 laws; no metathesis, tonogenesis or compensatory lengthening | About 80 laws, those three included, and sporadic changes |
 | M11 | Words | 253 concepts, every word a bare root | About 600 concepts, derivation, compounds, numerals, directed shifts of meaning |
 | M12 | Inflection | One regular pattern per category, affixes and particles only | Gender, inflection classes, irregular words, stem change, voice, inflected pronouns |
@@ -593,6 +593,39 @@ All of it lives in `engine/src/writing/`, on random streams of its own (`<langua
 - The gaps of an inscription can always be restored, since the text is known from the related languages. A gap that leaves the meaning in doubt would need sentences that no one else tells.
 - Texts carved in alternate directions, columns, and quotation marks and the like.
 - Only leaves of the tree have letter names, steps and inscriptions in print; the names of an ancestor's letters are in the record.
+
+### M9 as built
+
+A language's sounds now act on one another, and what they do can change. The record is at schema version 10.
+
+**Phoneme statistics** (`phonology/statistics.rs`) are counted from the lexicon when a language is complete, so nothing is drawn. The engine looks for a minimal pair for each kind of contrast, and takes a near-minimal one, marked ≈, only where there is no exact one.
+
+**Geminates.** A tenth of proto-languages have long partners for some consonants, only between vowels. They close the syllable before them for stress, and resist lenition. New laws make them (stop clusters assimilate, consonants lengthen before *j*).
+
+**More allophony.** 37 rules in the catalogue, up to 5 in a proto-language.
+
+**Secondary stress** is a rhythm: every second syllable from the main stress or a word edge, never next to the main stress, and sometimes sparing the last syllable. It is predictable, so only phonetic forms mark it. A rule can tell the degrees apart: `+stress` is any stress, `+main` the main one.
+
+**Tone rules** (`phonology/tone.rs`) are written like `low > high / high _`, and all syllables change at once.
+
+**Rhythm and tone rules change without an epoch.** Such a change is drawn once for a branch and logged in `History.prosody_changes`: a rule is lost, moves or, if the daughter's words can show it, arises. A tone rule can also freeze: the tones it gave become the words' own. Replay applies that where the branch begins.
+
+**Vowel harmony** (`phonology/harmony.rs`) is not a rewrite rule, though the plan asked for one. It says which words there can be as much as how affixes change, and its two sets must be known to tell whether a branch still has it. It is two sets of vowels, a list of pairs and a default, by which roots are made and affixes given two shapes. Loans and inserted vowels are fitted to it.
+
+- **Each vowel knows which vowel of the parent it comes from,** and so its set (`history/harmonic.rs`). A daughter's vowel belongs to a set if every instance goes back to that set, and is neutral if it goes back to both.
+- **Harmony lives on only if it is exact:** every root, sample paradigm and affix has to show it. Otherwise it is logged as lost, with the law that hid it where one can be named.
+- **Lost harmony leaves its affixes behind.** Each word keeps the shape it took (`Morphology.second_shape`), until analogy levels the affixes to one shape.
+- No branch gains harmony, so it can only be inherited.
+
+**Alternations** (`alternation.rs`) are found, not drawn: regular inflected words are compared with their parts, and the sample paradigms with the regular pattern. An example is therefore always a word the language has or would form.
+
+**Repairs changed.** The repair of consonant clusters could give a whole cluster before a vowel to the coda, a form the phonotactics forbid. It now leaves one consonant for the next syllable.
+
+**Guesses.** No source was at hand for how common geminates, tone rules or harmony are, nor for the rates of change of rhythm, tone rules and frozen harmony. `data/` marks each. The share of languages with rhythmic stress is from WALS 17A.
+
+**Not yet done:** harmony does not arise on a branch, or spread from a suffix to a root; consonants neither block it nor take part; there is no harmony by height. Tone rules work within a word only.
+
+**Length.** Seed 42 went from 244 pages to 267.
 
 ### M8 as built
 

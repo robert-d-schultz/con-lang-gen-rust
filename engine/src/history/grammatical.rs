@@ -18,6 +18,7 @@ use crate::grammar::catalogue::{BasicOrder, Category, Gram, Host, PolarQuestion}
 use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, Source};
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::{LexemeId, Lexicon};
+use crate::phonology::harmony::Side;
 use crate::phonology::word::Word;
 use crate::rng::{Probability, Stream};
 
@@ -98,6 +99,17 @@ pub enum GrammarEvent {
     /// An irregular paradigm was remade from its citation form and the
     /// usual affixes.
     Levelled { lexeme: LexemeId },
+    /// The two sets of vowels could no longer be told apart in every word, so
+    /// harmony stopped being a rule. Affixes in two shapes keep them, and
+    /// each word the one it had.
+    HarmonyLost {
+        /// The law (counted from 1) after which stems no longer showed their
+        /// set, where the words alone tell.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        after: Option<usize>,
+    },
+    /// Affixes in two shapes, left by a harmony that had gone, kept only one.
+    AffixesLevelled { kept: Side },
     /// A word became the particle of polar questions.
     QuestionParticle {
         source: Source,
@@ -204,6 +216,7 @@ pub(super) fn run_epoch(
     d.disuse();
     d.abandonment();
     d.levelling();
+    d.harmony();
     d.binding();
     d.new_values();
     d.question_particle();
@@ -222,6 +235,7 @@ impl<'a> Draw<'a, '_, '_> {
         let before = match event {
             GrammarEvent::Grammaticalized { .. }
             | GrammarEvent::Bound { .. }
+            | GrammarEvent::AffixesLevelled { .. }
             | GrammarEvent::Levelled { .. } => Some(self.state.clone()),
             _ => None,
         };
@@ -397,6 +411,23 @@ impl<'a> Draw<'a, '_, '_> {
             if self.happens(self.data.levelling.per_millennium[class]) {
                 self.enact(Cause::Analogy, GrammarEvent::Levelled { lexeme });
             }
+        }
+    }
+
+    /// Affixes in two shapes are levelled to one, once the stems do not show
+    /// which to use. The shape of the larger class of words is the likelier
+    /// to win.
+    fn harmony(&mut self) {
+        if !self.state.alternates() || self.state.harmony().is_some() {
+            return;
+        }
+        if self.happens(self.data.harmony.level_per_millennium) {
+            let weights = self.state.class_sizes();
+            let kept = match self.rng.weighted_index(&weights) {
+                Some(1) => Side::Second,
+                _ => Side::First,
+            };
+            self.enact(Cause::Analogy, GrammarEvent::AffixesLevelled { kept });
         }
     }
 

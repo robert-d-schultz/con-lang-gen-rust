@@ -14,7 +14,6 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::{CodaClass, Complexity, PhonologyData, pick};
 use super::inventory::Inventory;
-use super::rule::Frame;
 use super::segment::{Articulator, Manner, Phonation, Place, Segment, Sonority};
 use super::word::{Syllable, Word};
 use crate::rng::Stream;
@@ -156,13 +155,15 @@ pub fn generate(data: &PhonologyData, inventory: &Inventory, rng: &mut Stream) -
         .consonants
         .iter()
         .copied()
-        // Clusters are built from the plain consonants; ejectives, aspirates
-        // and secondary articulations stand alone, as is typical.
+        // Clusters and codas are built from the plain consonants; ejectives,
+        // aspirates, geminates and secondary articulations stand alone, as is
+        // typical.
         .filter(|s| {
             s.consonant().is_some_and(|c| {
                 c.airstream == super::segment::Airstream::Pulmonic
                     && matches!(c.phonation, Phonation::Voiceless | Phonation::Voiced)
                     && c.secondary == super::segment::Secondary::None
+                    && !c.long
             })
         })
         .collect();
@@ -271,32 +272,6 @@ pub fn generate(data: &PhonologyData, inventory: &Inventory, rng: &mut Stream) -
 }
 
 impl Phonotactics {
-    /// The phonotactics of a language with only CV and V syllables.
-    #[cfg(test)]
-    pub(crate) fn open_syllables() -> Self {
-        let seg = |s: &str| super::ipa::parse_segment(s).expect("parses");
-        Self {
-            complexity: Complexity::Simple,
-            onset_required: false,
-            max_onset: 1,
-            max_coda: 0,
-            coda_class: CodaClass::Any,
-            min_onset_rise: 2,
-            s_clusters: false,
-            hiatus: true,
-            onset_clusters: vec![],
-            codas: vec![],
-            epenthetic_vowel: seg("ə"),
-            onset_filler: seg("ʔ"),
-        }
-    }
-
-    /// What a rule needs to know to apply to a whole word of this language.
-    #[must_use]
-    pub fn word_frame(&self) -> Frame<'_> {
-        Frame::word(&self.onset_clusters)
-    }
-
     /// Whether `cluster` may begin a syllable. The empty onset is legal
     /// unless onsets are required.
     #[must_use]
@@ -366,6 +341,7 @@ impl Phonotactics {
         Some(Word {
             syllables,
             stress: None,
+            secondary: Vec::new(),
         })
     }
 
@@ -483,8 +459,10 @@ impl Phonotactics {
                 out.extend_from_slice(&marked[start..i]);
                 continue;
             }
+            // Before a vowel, one consonant is left to begin its syllable.
+            let longest = cluster.len() - usize::from(has_right);
             let coda_len = if seen_vowel {
-                (0..=cluster.len().min(self.max_coda))
+                (0..=longest.min(self.max_coda))
                     .rev()
                     .find(|&k| self.coda_ok(&cluster[..k]))
                     .unwrap_or(0)
@@ -635,6 +613,7 @@ impl Phonotactics {
         Word {
             syllables,
             stress: None,
+            secondary: Vec::new(),
         }
     }
 }
@@ -698,6 +677,19 @@ mod tests {
         // Hiatus is resolved by eliding the first vowel.
         assert_eq!(fix("tai"), "ti");
         assert_eq!(fix("k"), "kə");
+    }
+
+    #[test]
+    fn a_repaired_cluster_leaves_a_consonant_for_the_next_syllable() {
+        // /mp/ may end a syllable and /m/ alone may not.
+        let pt = Phonotactics {
+            max_coda: 2,
+            codas: vec![parse_segments("mp").unwrap()],
+            ..moderate()
+        };
+        let (word, repaired) = pt.repair(&parse_segments("tampa").unwrap());
+        assert!(repaired && pt.word_ok(&word));
+        assert_eq!(word.to_string(), "ta.mə.pa");
     }
 
     #[test]

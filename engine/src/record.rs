@@ -6,18 +6,23 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::alternation::Alternation;
 use crate::analysis::Analysis;
 use crate::grammar::Grammar;
 use crate::history::History;
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::phonology::allophony::AllophonicRule;
+use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
+use crate::phonology::rule::Frame;
+use crate::phonology::statistics::Statistics;
 use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
+use crate::phonology::word_frame;
 use crate::rng::Seed;
 use crate::sentence::Sentences;
 use crate::world::World;
@@ -29,6 +34,9 @@ pub struct Phonology {
     pub inventory: Inventory,
     pub phonotactics: Phonotactics,
     pub prosody: Prosody,
+    /// Vowel harmony, if every word shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub harmony: Option<Harmony>,
     /// Ordered rules from phonemic to surface forms.
     pub allophony: Vec<AllophonicRule>,
     /// Mean place and spread of each oral vowel quality, as if measured.
@@ -36,6 +44,16 @@ pub struct Phonology {
     /// Allophones that move a vowel on the chart, by rule.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vowel_allophones: Vec<VowelAllophone>,
+    /// How often each phoneme occurs, and minimal pairs.
+    pub statistics: Statistics,
+}
+
+impl Phonology {
+    /// What a rule needs to know to apply to a whole word of this language.
+    #[must_use]
+    pub fn word_frame(&self) -> Frame<'_> {
+        word_frame(&self.phonotactics, &self.prosody)
+    }
 }
 
 /// Forms of one lexeme that the publisher needs ready-made.
@@ -59,6 +77,8 @@ pub struct Language {
     /// Spelling and surface form per lexeme, keyed by lexeme id.
     pub renderings: BTreeMap<u32, Rendering>,
     pub grammar: Grammar,
+    /// How morphemes change where they meet, with words that show it.
+    pub alternations: Vec<Alternation>,
     /// Example sentences, and the family's parallel text, in the language.
     pub sentences: Sentences,
     /// Its writing; `None` for a language that is not written.

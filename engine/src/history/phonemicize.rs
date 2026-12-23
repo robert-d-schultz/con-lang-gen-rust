@@ -9,9 +9,8 @@ use super::split::{self, Split, SplitOutcome};
 use super::state::State;
 use super::{InheritedAllophony, SoundChange, select};
 use crate::data::Catalogue;
-use crate::phonology::allophony::AllophonicRule;
+use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::inventory::Inventory;
-use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::word::Word;
 use crate::record::Language;
@@ -29,7 +28,7 @@ pub(super) fn speak(
     state: &mut State<'_>,
     keep: &[bool],
 ) -> (Vec<AllophonicRule>, Vec<Vec<Vec<Unit>>>) {
-    let word = parent.phonology.phonotactics.word_frame();
+    let word = parent.phonology.word_frame();
     let mut spoken = Vec::new();
     let mut stages = vec![state.lexemes.clone()];
     for r in &parent.phonology.allophony {
@@ -67,14 +66,16 @@ pub(super) struct Settled {
 /// change: the parent's rules in `spoken`, then the laws in `log`. Each
 /// split still allophonic in the lexemes is checked against every word,
 /// latest change first; if it holds, its new sounds are mapped back to
-/// their sources everywhere. The laws' splits go into the log.
+/// their sources everywhere. The laws' splits go into the log. The words
+/// stood in the frame `then` while the laws ran, and stand in the frame
+/// `now` in the daughter, whose secondary stress may be another.
 pub(super) fn settle(
     spoken: &[AllophonicRule],
     log: &mut [SoundChange],
     splits: Vec<Option<Split>>,
     stages: &[Vec<Vec<Unit>>],
     state: &mut State<'_>,
-    word: Frame<'_>,
+    (then, now): (Frame<'_>, Frame<'_>),
 ) -> Settled {
     let n = spoken.len();
     let rules_of = |k: usize, log: &[SoundChange]| -> Vec<Rule> {
@@ -91,7 +92,7 @@ pub(super) fn settle(
             if s.outcome == SplitOutcome::Allophonic {
                 let back = s.restore_map();
                 let words = state.words();
-                if split::predictable(&rules_of(k, log), &back, &words, word) {
+                if split::predictable(&rules_of(k, log), &back, &words, now) {
                     // Only the new sounds still said are allophones now.
                     s.sounds
                         .retain(|p| words.iter().copied().flatten().any(|u| u.seg == p.to));
@@ -138,7 +139,7 @@ pub(super) fn settle(
                 .filter(move |r| {
                     stages[k]
                         .iter()
-                        .any(|w| apply_law(std::slice::from_ref(*r), w, word, true) != *w)
+                        .any(|w| apply_law(std::slice::from_ref(*r), w, then, true) != *w)
                 })
                 .map(|r| AllophonicRule {
                     name: change.name.clone(),
@@ -162,9 +163,10 @@ pub(super) fn unspoken(
     parent: &Language,
     spoken: &[AllophonicRule],
     inventory: &Inventory,
-    phonotactics: &Phonotactics,
+    frame: Frame<'_>,
     words: &[&Word],
 ) -> Vec<AllophonicRule> {
+    let has_stress = parent.phonology.prosody.stress.is_some();
     parent
         .phonology
         .allophony
@@ -175,17 +177,10 @@ pub(super) fn unspoken(
                 .rules
                 .iter()
                 .find(|c| c.name == r.name)
-                .is_none_or(|c| c.eligible(inventory))
+                .is_none_or(|c| c.eligible(inventory, has_stress))
         })
         .filter(|r| {
-            words
-                .iter()
-                .filter(|w| {
-                    let segs = w.segments();
-                    r.rule.apply_in(&segs, phonotactics.word_frame()) != segs
-                })
-                .count()
-                >= cat.allophony.min_affected_words
+            allophony::words_changed(&r.rule, words, frame) >= cat.allophony.min_affected_words
         })
         .cloned()
         .collect()

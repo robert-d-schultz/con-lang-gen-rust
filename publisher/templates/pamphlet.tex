@@ -190,6 +190,9 @@ In the process the language kept every phoneme of ((( d.parent ))) and gained ((
 ((* if h.stress_before != h.stress_after *))
 The ((( h.stress_before ))) stress of ((( d.parent ))) has become ((( h.stress_after ))) stress.
 ((* endif *))
+((* for s in h.prosody_changes *))
+((( s )))
+((* endfor *))
 ((* if h.complexity_before != h.complexity_after *))
 Syllable structure, ((( h.complexity_before ))) in ((( d.parent ))), is now ((( h.complexity_after ))).
 ((* endif *))

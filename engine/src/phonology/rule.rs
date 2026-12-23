@@ -20,7 +20,8 @@
 //! Inside brackets: `±feature` for the binary features in [`Binary`],
 //! `place=…`, `manner=…`, `phonation=…`, `airstream=…`, `secondary=…`,
 //! `height=…`, `backness=…`; in a class also `±stress`, which a vowel matches
-//! when its syllable is (or is not) stressed; in an edit also `raise`,
+//! when its syllable has any stress (or none), and `±main`, which it matches
+//! when it has (or has not) the main stress; in an edit also `raise`,
 //! `lower`, `advance`, `retract`, and `attribute=@next` / `attribute=@prev`
 //! to copy a feature from a neighbour (assimilation). `C` and `V` abbreviate
 //! `[-syllabic]` and `[+syllabic]`.
@@ -45,6 +46,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::ipa;
+use super::prosody::Rhythm;
 use super::segment::{
     Airstream, Backness, Binary, Consonant, Height, Manner, Phonation, Place, Secondary, Segment,
     Vowel,
@@ -54,9 +56,12 @@ use super::segment::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum FeatureSpec {
     Binary(Binary, bool),
-    /// `±stress`: whether the segment's syllable is stressed. Only a class
-    /// can mention it; it is a property of the word, not of the segment.
+    /// `±stress`: whether the segment's syllable has main or secondary
+    /// stress. Only a class can mention it; it is a property of the word,
+    /// not of the segment.
     Stress(bool),
+    /// `±main`: whether the segment's syllable has the main stress.
+    MainStress(bool),
     Place(Place),
     Manner(Manner),
     Phonation(Phonation),
@@ -64,6 +69,14 @@ pub enum FeatureSpec {
     Secondary(Secondary),
     Height(Height),
     Backness(Backness),
+}
+
+/// How strongly a syllable is stressed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum StressDegree {
+    Unstressed,
+    Secondary,
+    Main,
 }
 
 /// A natural class: the segments matching every spec. Empty matches all.
@@ -195,13 +208,14 @@ impl FeatureSpec {
         self.matches_in(seg, None)
     }
 
-    /// Whether `seg` has this feature value, where `stressed` says whether
-    /// its syllable is stressed (`None`: unknown, so a stress condition
+    /// Whether `seg` has this feature value, where `stress` says how its
+    /// syllable is stressed (`None`: unknown, so a stress condition
     /// matches).
     #[must_use]
-    pub fn matches_in(self, seg: Segment, stressed: Option<bool>) -> bool {
+    pub fn matches_in(self, seg: Segment, stress: Option<StressDegree>) -> bool {
         match (self, seg) {
-            (Self::Stress(v), _) => stressed.is_none_or(|s| s == v),
+            (Self::Stress(v), _) => stress.is_none_or(|s| (s != StressDegree::Unstressed) == v),
+            (Self::MainStress(v), _) => stress.is_none_or(|s| (s == StressDegree::Main) == v),
             (Self::Binary(f, v), s) => s.binary(f) == v,
             (Self::Place(p), Segment::Consonant(c)) => c.place == p,
             (Self::Manner(m), Segment::Consonant(c)) => c.manner == m,
@@ -236,14 +250,16 @@ impl NaturalClass {
 
     /// Whether a segment with this stress matches every spec.
     #[must_use]
-    pub fn matches_in(&self, seg: Segment, stressed: Option<bool>) -> bool {
-        self.0.iter().all(|s| s.matches_in(seg, stressed))
+    pub fn matches_in(&self, seg: Segment, stress: Option<StressDegree>) -> bool {
+        self.0.iter().all(|s| s.matches_in(seg, stress))
     }
 
     /// Whether any spec is a stress condition.
     #[must_use]
     pub fn mentions_stress(&self) -> bool {
-        self.0.iter().any(|s| matches!(s, FeatureSpec::Stress(_)))
+        self.0
+            .iter()
+            .any(|s| matches!(s, FeatureSpec::Stress(_) | FeatureSpec::MainStress(_)))
     }
 }
 
@@ -256,15 +272,15 @@ impl Pattern {
 
     /// Whether a segment with this stress matches.
     #[must_use]
-    pub fn matches_in(&self, seg: Segment, stressed: Option<bool>) -> bool {
+    pub fn matches_in(&self, seg: Segment, stress: Option<StressDegree>) -> bool {
         match self {
-            Self::Class(c) => c.matches_in(seg, stressed),
+            Self::Class(c) => c.matches_in(seg, stress),
             Self::Segment(s) => *s == seg,
         }
     }
 
     fn matches_unit<T: Carrier>(&self, unit: &T) -> bool {
-        self.matches_in(unit.segment(), unit.stressed())
+        self.matches_in(unit.segment(), unit.stress())
     }
 
     /// Whether this is a class with a stress condition.
@@ -285,8 +301,8 @@ pub enum Edge {
 }
 
 /// What a rule needs to know about the string it applies to, besides the
-/// segments: what lies beyond each end, and how the language divides
-/// consonant clusters between syllables.
+/// segments: what lies beyond each end, how the language divides consonant
+/// clusters between syllables, and which syllables have secondary stress.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Frame<'a> {
     pub left: Edge,
@@ -294,6 +310,8 @@ pub struct Frame<'a> {
     /// The onsets of two or more consonants the language allows, sorted. A
     /// single consonant is always an onset.
     pub onsets: &'a [Vec<Segment>],
+    /// The secondary stress of a language that has it.
+    pub rhythm: Option<Rhythm>,
 }
 
 impl<'a> Frame<'a> {
@@ -304,7 +322,14 @@ impl<'a> Frame<'a> {
             left: Edge::Word,
             right: Edge::Word,
             onsets,
+            rhythm: None,
         }
+    }
+
+    /// The same frame in a language with this secondary stress.
+    #[must_use]
+    pub const fn with_rhythm(self, rhythm: Option<Rhythm>) -> Self {
+        Self { rhythm, ..self }
     }
 }
 
@@ -354,8 +379,12 @@ fn syllable_edges<T: Carrier>(units: &[T], frame: Frame<'_>) -> Vec<bool> {
 pub trait Carrier: Copy {
     /// The segment itself.
     fn segment(&self) -> Segment;
-    /// Whether its syllable is stressed, if known.
-    fn stressed(&self) -> Option<bool>;
+    /// How its syllable is stressed, if known.
+    fn stress(&self) -> Option<StressDegree>;
+    /// The same carrier with or without secondary stress, which is worked
+    /// out anew for each rule and never kept.
+    #[must_use]
+    fn with_secondary(self, secondary: bool) -> Self;
     /// The same carrier with its segment replaced, keeping its marks.
     #[must_use]
     fn replaced(&self, seg: Segment) -> Self;
@@ -367,8 +396,11 @@ impl Carrier for Segment {
     fn segment(&self) -> Segment {
         *self
     }
-    fn stressed(&self) -> Option<bool> {
+    fn stress(&self) -> Option<StressDegree> {
         None
+    }
+    fn with_secondary(self, _: bool) -> Self {
+        self
     }
     fn replaced(&self, seg: Segment) -> Self {
         seg
@@ -376,6 +408,22 @@ impl Carrier for Segment {
     fn inserted(seg: Segment, _: Option<&Self>, _: Option<&Self>) -> Self {
         seg
     }
+}
+
+/// Marks the vowels with secondary stress, if any has the main stress.
+fn mark_secondary<T: Carrier>(units: &[T], rhythm: Rhythm) -> Vec<T> {
+    let vowels: Vec<usize> = (0..units.len())
+        .filter(|&i| units[i].segment().is_vowel())
+        .collect();
+    let mut out = units.to_vec();
+    let main = |&i: &usize| units[i].stress() == Some(StressDegree::Main);
+    if let Some(main) = vowels.iter().position(main) {
+        for s in rhythm.syllables(vowels.len(), main) {
+            let i = vowels[s];
+            out[i] = out[i].with_secondary(true);
+        }
+    }
+    out
 }
 
 /// Matches `items` leftwards, ending just before index `end` (exclusive).
@@ -482,7 +530,7 @@ fn assign_vowel(mut v: Vowel, spec: FeatureSpec) -> Option<Vowel> {
                 v.height = Height::OpenMid;
             }
         }
-        F::Stress(_) => return None,
+        F::Stress(_) | F::MainStress(_) => return None,
         F::Binary(Binary::Front, true) => v.backness = Backness::Front,
         F::Binary(Binary::Front, false) => {
             if v.backness == Backness::Front {
@@ -520,7 +568,7 @@ fn assign_consonant(mut c: Consonant, spec: FeatureSpec) -> Option<Consonant> {
         F::Airstream(a) => c.airstream = a,
         F::Secondary(s) => c.secondary = s,
         F::Binary(f, value) => assign_consonant_binary(&mut c, f, value)?,
-        F::Height(_) | F::Backness(_) | F::Stress(_) => return None,
+        F::Height(_) | F::Backness(_) | F::Stress(_) | F::MainStress(_) => return None,
     }
     Some(c)
 }
@@ -811,9 +859,21 @@ impl Rule {
     }
 
     /// Applies the rule to a string of carriers in `frame`: a deletion from
-    /// left to right, anything else simultaneously.
+    /// left to right, anything else simultaneously. Secondary stress is that
+    /// of the string as it was before the rule.
     #[must_use]
     pub fn apply_in<T: Carrier>(&self, units: &[T], frame: Frame<'_>) -> Vec<T> {
+        match frame.rhythm.filter(|_| self.mentions_stress()) {
+            None => self.rewrite(units, frame),
+            Some(rhythm) => self
+                .rewrite(&mark_secondary(units, rhythm), frame)
+                .into_iter()
+                .map(|u| u.with_secondary(false))
+                .collect(),
+        }
+    }
+
+    fn rewrite<T: Carrier>(&self, units: &[T], frame: Frame<'_>) -> Vec<T> {
         let syllables = self.syllables(units, frame);
         let fits = |start: usize, end: usize| self.fits(units, (start, end), frame, &syllables);
         match &self.target {
@@ -928,6 +988,7 @@ impl std::fmt::Display for FeatureSpec {
         match *self {
             Self::Binary(b, v) => write!(f, "{}{}", if v { '+' } else { '-' }, b.name()),
             Self::Stress(v) => write!(f, "{}stress", if v { '+' } else { '-' }),
+            Self::MainStress(v) => write!(f, "{}main", if v { '+' } else { '-' }),
             Self::Place(x) => write!(f, "place={}", enum_name(x)),
             Self::Manner(x) => write!(f, "manner={}", enum_name(x)),
             Self::Phonation(x) => write!(f, "phonation={}", enum_name(x)),
@@ -944,6 +1005,9 @@ fn parse_spec(token: &str) -> Result<FeatureSpec, RuleError> {
         let value = token.starts_with('+');
         if name == "stress" {
             return Ok(FeatureSpec::Stress(value));
+        }
+        if name == "main" {
+            return Ok(FeatureSpec::MainStress(value));
         }
         let feature =
             Binary::from_name(name).ok_or_else(|| RuleError::Feature(token.to_owned()))?;
@@ -1146,7 +1210,9 @@ fn parse_edit(token: &str) -> Result<Edit, RuleError> {
         FeatureSpec::Binary(b @ (Binary::Syllabic | Binary::Consonantal | Binary::Strident), _) => {
             Err(RuleError::NotAssignable(b.name().to_owned()))
         }
-        FeatureSpec::Stress(_) => Err(RuleError::NotAssignable("stress".to_owned())),
+        FeatureSpec::Stress(_) | FeatureSpec::MainStress(_) => {
+            Err(RuleError::NotAssignable("stress".to_owned()))
+        }
         _ => Ok(Edit::Set(spec)),
     }
 }
@@ -1384,6 +1450,7 @@ mod tests {
                 left,
                 right,
                 onsets: &[],
+                rhythm: None,
             };
             render_segments(&rule.apply_in(&parse_segments(s).unwrap(), frame))
         };
@@ -1475,5 +1542,28 @@ mod tests {
             // And it takes all it can: nothing is left for a second pass.
             prop_assert_eq!(rule.apply_in(&out, WORD_EDGES), out);
         }
+    }
+
+    #[test]
+    fn rules_tell_three_degrees_of_stress_apart() {
+        use crate::history::form::{Unit, segments, units_of};
+        use crate::phonology::catalogue::RhythmOrigin;
+        let word = "ˈka.ta.pa.ta".parse().expect("word parses");
+        let units: Vec<Unit> = units_of(&word, 0);
+        let rhythm = Rhythm {
+            from: RhythmOrigin::Main,
+            spares_final: false,
+        };
+        let apply = |rule: &str, rhythm| {
+            let rule: Rule = rule.parse().expect("rule parses");
+            assert_eq!(rule.to_string().parse::<Rule>().expect("round trip"), rule);
+            let out = rule.apply_in(&units, WORD_EDGES.with_rhythm(rhythm));
+            assert!(out.iter().all(|u| !u.secondary));
+            ipa::render_segments(&segments(&out))
+        };
+        assert_eq!(apply("[+syllabic -stress] > ə", Some(rhythm)), "katəpatə");
+        assert_eq!(apply("[+syllabic -main] > ə", Some(rhythm)), "katəpətə");
+        assert_eq!(apply("[+syllabic +stress] > ə", Some(rhythm)), "kətapəta");
+        assert_eq!(apply("[+syllabic -stress] > ə", None), "katəpətə");
     }
 }

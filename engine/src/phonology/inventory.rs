@@ -330,6 +330,33 @@ fn vowels(data: &PhonologyData, rng: &mut Stream, out: &mut BTreeSet<Segment>) {
     }
 }
 
+/// Gives a language long partners for some of its consonants, if it is one
+/// that has geminates.
+#[must_use]
+pub fn geminates(data: &PhonologyData, inventory: &Inventory, rng: &mut Stream) -> Inventory {
+    let d = &data.geminates;
+    let mut segs: Vec<Segment> = inventory.all().collect();
+    if rng.chance(d.p) {
+        for c in inventory.consonants.iter().filter_map(|s| s.consonant()) {
+            let plain = c.airstream == Airstream::Pulmonic
+                && c.secondary == Secondary::None
+                && matches!(c.phonation, Phonation::Voiceless | Phonation::Voiced)
+                && c.place.articulator() != Articulator::Guttural
+                && !c.is_glide();
+            let p = d.manner.get(&c.manner).copied();
+            let long = plain
+                && p.is_some_and(|p| rng.chance(p))
+                && (!(c.manner.is_obstruent() && c.phonation == Phonation::Voiced)
+                    || rng.chance(d.voiced_obstruent));
+            let long_one = Segment::Consonant(Consonant { long: true, ..c });
+            if long && long_one.is_valid() {
+                segs.push(long_one);
+            }
+        }
+    }
+    Inventory::from_segments(segs)
+}
+
 /// How often a phoneme is used in building words: the product of its
 /// feature factors from `data/phonology.toml` `[segment_frequency]`.
 #[must_use]
@@ -372,6 +399,9 @@ pub fn frequency_weight(f: &SegmentFrequency, seg: Segment) -> u32 {
             }
             if c.secondary != Secondary::None {
                 w = pct(w, f.secondary);
+            }
+            if c.long {
+                w = pct(w, f.geminate);
             }
             w
         }

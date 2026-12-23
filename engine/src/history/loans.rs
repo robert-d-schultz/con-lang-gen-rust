@@ -15,7 +15,7 @@ use crate::data::Catalogue;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
-use crate::phonology::segment::{Segment, distance};
+use crate::phonology::segment::{Segment, distance, is_geminate};
 use crate::phonology::word::{Tone, Word};
 use crate::record::Language;
 use crate::rng::{Probability, Seed, Stream};
@@ -60,12 +60,19 @@ fn chance(cat: &Catalogue, field: &str, concept: &ConceptId, exposure: &Exposure
 #[must_use]
 pub fn adapt(maker: &FormMaker<'_>, units: &[StageUnit]) -> Word {
     let own: Vec<Segment> = maker.inventory.all().collect();
+    let vowel = |i: Option<usize>| {
+        i.and_then(|i| units.get(i))
+            .is_some_and(|u| u.seg.is_vowel())
+    };
     let segs: Vec<Segment> = units
         .iter()
-        .map(|u| {
+        .enumerate()
+        .map(|(i, u)| {
+            // A geminate is only taken for one, and only between vowels.
+            let long = is_geminate(u.seg) && vowel(i.checked_sub(1)) && vowel(Some(i + 1));
             own.iter()
                 .copied()
-                .min_by_key(|&s| (distance(u.seg, s), s))
+                .min_by_key(|&s| (is_geminate(s) && !long, distance(u.seg, s), s))
                 .unwrap_or(u.seg)
         })
         .collect();
@@ -74,7 +81,7 @@ pub fn adapt(maker: &FormMaker<'_>, units: &[StageUnit]) -> Word {
         .filter(|u| u.seg.is_vowel())
         .map(|u| u.tone.filter(|t| maker.prosody.tones.contains(t)))
         .collect();
-    maker.finish(&segs, &tones, None)
+    maker.finish(&maker.harmonized(segs), &tones, None)
 }
 
 /// Draws the words borrowed at the start of a branch, in concept-list order.

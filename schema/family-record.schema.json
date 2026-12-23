@@ -141,6 +141,151 @@
         "rule"
       ]
     },
+    "Alternation": {
+      "description": "One kind of alternation, with words that show it.",
+      "type": "object",
+      "properties": {
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AlternationExample"
+          }
+        },
+        "kind": {
+          "$ref": "#/$defs/AlternationKind"
+        }
+      },
+      "required": [
+        "kind",
+        "examples"
+      ]
+    },
+    "AlternationExample": {
+      "description": "A word that shows an alternation.",
+      "type": "object",
+      "properties": {
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        },
+        "morphemes": {
+          "description": "Its parts, before they change one another.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Morpheme"
+          }
+        },
+        "surfaces": {
+          "description": "For an allophonic rule: how the word alone is pronounced, and how\nwith its affixes.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "word": {
+          "description": "The word they make.",
+          "$ref": "#/$defs/Word"
+        }
+      },
+      "required": [
+        "lexeme",
+        "morphemes",
+        "word"
+      ]
+    },
+    "AlternationKind": {
+      "description": "What makes a morpheme change its shape.",
+      "oneOf": [
+        {
+          "description": "Where two vowels meet, one is dropped.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "elision"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "A vowel breaks up consonants that cannot stand together.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "epenthesis"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "An allophonic rule (counted from 1) applies to a stem with an affix\nand not without, or the other way round.",
+          "type": "object",
+          "properties": {
+            "rule": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "allophonic"
+            }
+          },
+          "required": [
+            "type",
+            "rule"
+          ]
+        },
+        {
+          "description": "An affix has a shape for each set of vowels.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "harmony"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "An affix still has two shapes, though nothing in the stem says which.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "frozen_harmony"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The stem of an irregular paradigm is not the word's citation form.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "stem_change"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
     "Analysis": {
       "description": "The comparison of the attested languages.",
       "type": "object",
@@ -773,6 +918,53 @@
         "swadesh"
       ]
     },
+    "Contrast": {
+      "description": "The kind of difference that a pair of sounds shows.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "voicing",
+            "aspiration",
+            "consonant_length",
+            "vowel_length",
+            "nasality",
+            "tone",
+            "stress"
+          ]
+        },
+        {
+          "description": "Ejective or implosive against plain.",
+          "type": "string",
+          "const": "glottalization"
+        },
+        {
+          "description": "Labialized or palatalized against plain.",
+          "type": "string",
+          "const": "secondary_articulation"
+        },
+        {
+          "description": "Neighbouring places of articulation, all else being equal.",
+          "type": "string",
+          "const": "place"
+        },
+        {
+          "description": "Two liquids, such as /l/ and /r/.",
+          "type": "string",
+          "const": "liquids"
+        },
+        {
+          "description": "Neighbouring heights, all else being equal.",
+          "type": "string",
+          "const": "vowel_height"
+        },
+        {
+          "description": "Front against back, rounded against unrounded, at one height.",
+          "type": "string",
+          "const": "vowel_backness"
+        }
+      ]
+    },
     "Convention": {
       "description": "How a feature is written.",
       "oneOf": [
@@ -937,6 +1129,17 @@
       "description": "One exponent: the form expressing a combination of values.",
       "type": "object",
       "properties": {
+        "alternant": {
+          "description": "Its other shape, taken by the stems of the second set.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Morph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "categories": {
           "description": "The categories it expresses (two or more for a portmanteau).",
           "type": "array",
@@ -945,7 +1148,7 @@
           }
         },
         "form": {
-          "description": "Its form; empty for a zero exponent.",
+          "description": "Its form; empty for a zero exponent. Where harmony gives an affix two\nshapes, or once did, this is the one with vowels of the first set.",
           "$ref": "#/$defs/Morph"
         },
         "grams": {
@@ -1415,6 +1618,45 @@
           ]
         },
         {
+          "description": "The two sets of vowels could no longer be told apart in every word, so\nharmony stopped being a rule. Affixes in two shapes keep them, and\neach word the one it had.",
+          "type": "object",
+          "properties": {
+            "after": {
+              "description": "The law (counted from 1) after which stems no longer showed their\nset, where the words alone tell.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0
+            },
+            "kind": {
+              "type": "string",
+              "const": "harmony_lost"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Affixes in two shapes, left by a harmony that had gone, kept only one.",
+          "type": "object",
+          "properties": {
+            "kept": {
+              "$ref": "#/$defs/Side2"
+            },
+            "kind": {
+              "type": "string",
+              "const": "affixes_levelled"
+            }
+          },
+          "required": [
+            "kind",
+            "kept"
+          ]
+        },
+        {
           "description": "A word became the particle of polar questions.",
           "type": "object",
           "properties": {
@@ -1577,6 +1819,79 @@
         }
       ]
     },
+    "Harmony": {
+      "description": "A language's vowel harmony.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "The set whose affixes a stem of neutral vowels takes.",
+          "$ref": "#/$defs/Side2"
+        },
+        "feature": {
+          "description": "The feature it began with. Sound change may since have moved the\nvowels.",
+          "$ref": "#/$defs/HarmonyFeature"
+        },
+        "first": {
+          "description": "The vowels of the two sets, and those that go with either.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "neutral": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "pairs": {
+          "description": "Which vowel of the second set answers to which of the first.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Segment"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "second": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        }
+      },
+      "required": [
+        "feature",
+        "first",
+        "second",
+        "neutral",
+        "pairs",
+        "default"
+      ]
+    },
+    "HarmonyFeature": {
+      "description": "What the two vowels of a pair differ in.",
+      "oneOf": [
+        {
+          "description": "Front against back.",
+          "type": "string",
+          "const": "backness"
+        },
+        {
+          "description": "Unrounded against rounded.",
+          "type": "string",
+          "const": "rounding"
+        },
+        {
+          "description": "Advanced against retracted tongue root.",
+          "type": "string",
+          "const": "tongue_root"
+        }
+      ]
+    },
     "History": {
       "description": "Everything that happened on the edge from a parent to this language.",
       "type": "object",
@@ -1617,6 +1932,13 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/LexicalChange"
+          }
+        },
+        "prosody_changes": {
+          "description": "What happened over the branch to the secondary stress and the tone\nrules.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProsodyChange"
           }
         },
         "restressed_by": {
@@ -1894,6 +2216,13 @@
       "description": "One language.",
       "type": "object",
       "properties": {
+        "alternations": {
+          "description": "How morphemes change where they meet, with words that show it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Alternation"
+          }
+        },
         "grammar": {
           "$ref": "#/$defs/Grammar"
         },
@@ -1943,6 +2272,7 @@
         "lexicon",
         "renderings",
         "grammar",
+        "alternations",
         "sentences"
       ]
     },
@@ -2243,6 +2573,56 @@
         "path"
       ]
     },
+    "MinimalPair": {
+      "description": "Two words that show a contrast.",
+      "type": "object",
+      "properties": {
+        "contrast": {
+          "$ref": "#/$defs/Contrast"
+        },
+        "exact": {
+          "description": "Whether the words differ in nothing else. In a near-minimal pair the\ntwo sounds have the same neighbours, and the two tones are on the\nsame syllable, but the words differ elsewhere too.",
+          "type": "boolean"
+        },
+        "sounds": {
+          "description": "The two sounds, unless the contrast is of tone or stress.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Segment"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "tones": {
+          "description": "The two tones, for a contrast of tone.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Tone"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LexemeId"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "required": [
+        "contrast",
+        "words",
+        "exact"
+      ]
+    },
     "Morph": {
       "description": "A string of segments in IPA with no syllable marks; empty for a zero morph.",
       "type": "string"
@@ -2290,6 +2670,13 @@
         },
         "kind": {
           "$ref": "#/$defs/MorphType"
+        },
+        "second_shape": {
+          "description": "Where affixes still have the two shapes of a harmony that has gone,\nthe words that take the second, in lexicon order: nothing in their\nsound says so any more.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LexemeId"
+          }
         },
         "suffixing": {
           "type": "boolean"
@@ -2350,6 +2737,22 @@
       "required": [
         "sign",
         "name"
+      ]
+    },
+    "NamedToneRule": {
+      "description": "A language's tone rule.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "rule": {
+          "$ref": "#/$defs/ToneRule"
+        }
+      },
+      "required": [
+        "name",
+        "rule"
       ]
     },
     "Naming": {
@@ -2608,6 +3011,38 @@
         "society"
       ]
     },
+    "PhonemeCount": {
+      "description": "How often a phoneme occurs in the citation forms of the lexicon.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "initial": {
+          "description": "How many words begin with it.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "last": {
+          "description": "How many words end in it.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phoneme": {
+          "$ref": "#/$defs/Segment"
+        }
+      },
+      "required": [
+        "phoneme",
+        "count",
+        "initial",
+        "last"
+      ]
+    },
     "Phonology": {
       "description": "A language's sound system.",
       "type": "object",
@@ -2619,6 +3054,17 @@
             "$ref": "#/$defs/AllophonicRule"
           }
         },
+        "harmony": {
+          "description": "Vowel harmony, if every word shows it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Harmony"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "inventory": {
           "$ref": "#/$defs/Inventory"
         },
@@ -2627,6 +3073,10 @@
         },
         "prosody": {
           "$ref": "#/$defs/Prosody"
+        },
+        "statistics": {
+          "description": "How often each phoneme occurs, and minimal pairs.",
+          "$ref": "#/$defs/Statistics"
         },
         "vowel_allophones": {
           "description": "Allophones that move a vowel on the chart, by rule.",
@@ -2648,7 +3098,8 @@
         "phonotactics",
         "prosody",
         "allophony",
-        "vowel_space"
+        "vowel_space",
+        "statistics"
       ]
     },
     "Phonotactics": {
@@ -2790,6 +3241,17 @@
       "description": "A language's suprasegmental system.",
       "type": "object",
       "properties": {
+        "secondary": {
+          "description": "Which syllables bear secondary stress, if any do. It follows from the\nmain stress and the length of the word, so phonemic forms leave it\nout and surface forms have it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rhythm"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "stress": {
           "description": "Where stress falls, if the language has stress.",
           "anyOf": [
@@ -2800,6 +3262,13 @@
               "type": "null"
             }
           ]
+        },
+        "tone_rules": {
+          "description": "What the tones of a word do to each other, in the order the rules\napply. Phonemic forms have the tones as they are before them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NamedToneRule"
+          }
         },
         "tone_system": {
           "$ref": "#/$defs/ToneSystem"
@@ -2815,6 +3284,111 @@
       "required": [
         "tone_system",
         "tones"
+      ]
+    },
+    "ProsodyChange": {
+      "description": "One change of the prosody.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "secondary_stress_arose"
+            },
+            "rhythm": {
+              "$ref": "#/$defs/Rhythm"
+            }
+          },
+          "required": [
+            "kind",
+            "rhythm"
+          ]
+        },
+        {
+          "description": "Also when too few words are long enough to show it any more.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "secondary_stress_lost"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "It is now counted from elsewhere, or the last syllable began or\nceased to bear it.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/Rhythm"
+            },
+            "kind": {
+              "type": "string",
+              "const": "secondary_stress_shifted"
+            },
+            "to": {
+              "$ref": "#/$defs/Rhythm"
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "to"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tone_rule_arose"
+            },
+            "rule": {
+              "$ref": "#/$defs/NamedToneRule"
+            }
+          },
+          "required": [
+            "kind",
+            "rule"
+          ]
+        },
+        {
+          "description": "Its tones are said as the words have them again, or too few words\nshow it any more.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tone_rule_lost"
+            },
+            "rule": {
+              "$ref": "#/$defs/NamedToneRule"
+            }
+          },
+          "required": [
+            "kind",
+            "rule"
+          ]
+        },
+        {
+          "description": "The tones it gave became the words' own as the branch began, so that\nit is no longer a rule.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tone_rule_frozen"
+            },
+            "rule": {
+              "$ref": "#/$defs/NamedToneRule"
+            }
+          },
+          "required": [
+            "kind",
+            "rule"
+          ]
+        }
       ]
     },
     "Redrawing": {
@@ -2990,6 +3564,43 @@
         "language",
         "kept",
         "of"
+      ]
+    },
+    "Rhythm": {
+      "description": "Secondary stress on every second syllable.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/RhythmOrigin"
+        },
+        "spares_final": {
+          "description": "The last syllable never bears it.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "from",
+        "spares_final"
+      ]
+    },
+    "RhythmOrigin": {
+      "description": "Where the count of alternate syllables begins.",
+      "oneOf": [
+        {
+          "description": "The main stress, both ways.",
+          "type": "string",
+          "const": "main"
+        },
+        {
+          "description": "The first syllable.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "The last syllable, or the last but one where the last never counts.",
+          "type": "string",
+          "const": "end"
+        }
       ]
     },
     "Rival": {
@@ -3576,6 +4187,14 @@
         "west"
       ]
     },
+    "Side2": {
+      "description": "One of the two sets of vowels.",
+      "type": "string",
+      "enum": [
+        "first",
+        "second"
+      ]
+    },
     "Sign": {
       "description": "One sign of a script.",
       "type": "object",
@@ -3867,6 +4486,37 @@
         }
       ]
     },
+    "Statistics": {
+      "description": "What the lexicon shows of the phonemes.",
+      "type": "object",
+      "properties": {
+        "pairs": {
+          "description": "For each two neighbouring phonemes or tones, and for stress where it\nis not predictable, the pair of words that shows the contrast best,\nif any does.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MinimalPair"
+          }
+        },
+        "phonemes": {
+          "description": "Every phoneme of the inventory, in its order. One that occurs only in\naffixes counts 0.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PhonemeCount"
+          }
+        },
+        "total": {
+          "description": "How many phonemes the citation forms hold in all.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "total",
+        "phonemes",
+        "pairs"
+      ]
+    },
     "StressRule": {
       "description": "Where stress falls.",
       "oneOf": [
@@ -4098,6 +4748,10 @@
         "accents",
         "none"
       ]
+    },
+    "ToneRule": {
+      "description": "A tone rule, `low > high / high _`: tones by name, `#` for the edge of the word.",
+      "type": "string"
     },
     "ToneSystem": {
       "description": "A tone system type.",
@@ -4410,7 +5064,7 @@
       ]
     },
     "Word": {
-      "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ', each syllable's tone (if any) in Chao tone letters after it.",
+      "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ' and one with secondary stress with 'ˌ', each syllable's tone (if any) in Chao tone letters after it.",
       "type": "string"
     },
     "WordClass": {

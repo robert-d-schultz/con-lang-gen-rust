@@ -149,9 +149,17 @@ pub struct GrammarChangeData {
     pub erosion: Erosion,
     pub disuse: Vec<Disuse>,
     pub levelling: Levelling,
+    pub harmony: HarmonyChange,
     pub grammaticalization: Grammaticalization,
     pub clines: Vec<Cline>,
     pub agreement: AgreementSource,
+}
+
+/// What becomes of affixes in two shapes when harmony has gone.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HarmonyChange {
+    pub level_per_millennium: Probability,
 }
 
 /// How levers shift.

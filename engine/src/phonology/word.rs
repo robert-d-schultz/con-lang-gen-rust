@@ -1,14 +1,15 @@
 //! Syllables and phonological words.
 //!
 //! A word is serialized as one IPA string: syllables separated by `.`, the
-//! stressed syllable preceded by `ˈ`, and a syllable's tone written after it
+//! stressed syllable preceded by `ˈ` (one with secondary stress, in a surface
+//! form, by `ˌ`), and a syllable's tone written after it
 //! in Chao tone letters, as in `ˈka˥.tu˩`.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::ipa::{self, IpaError};
-use super::segment::Segment;
+use super::segment::{Segment, is_geminate};
 
 /// A syllable tone. Level tones and the two simple contours cover most
 /// tonal systems at the level of detail a grammar sketch needs.
@@ -67,6 +68,7 @@ impl Tone {
 
 const TONE_LETTERS: [char; 5] = ['˥', '˦', '˧', '˨', '˩'];
 const STRESS: char = 'ˈ';
+const SECONDARY: char = 'ˌ';
 
 /// One syllable: an optional onset, one vowel as nucleus, an optional coda.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -101,6 +103,9 @@ pub struct Word {
     pub syllables: Vec<Syllable>,
     /// Index of the stressed syllable, if the language has stress.
     pub stress: Option<usize>,
+    /// The syllables with secondary stress, in order. It is predictable, so
+    /// only surface forms have it.
+    pub secondary: Vec<usize>,
 }
 
 impl Word {
@@ -113,6 +118,15 @@ impl Word {
     #[must_use]
     pub fn len(&self) -> usize {
         self.syllables.len()
+    }
+
+    /// Whether a syllable counts as heavy: it does by its own shape, or
+    /// because a geminate begins the next one, whose first half closes it.
+    #[must_use]
+    pub fn is_heavy(&self, syllable: usize) -> bool {
+        let next = self.syllables.get(syllable + 1);
+        self.syllables.get(syllable).is_some_and(Syllable::is_heavy)
+            || next.is_some_and(|s| s.onset.first().is_some_and(|c| is_geminate(*c)))
     }
 
     /// Whether the word has no syllables (never true of a well-formed word).
@@ -136,6 +150,8 @@ impl std::fmt::Display for Word {
             }
             if self.stress == Some(i) {
                 write!(f, "{STRESS}")?;
+            } else if self.secondary.contains(&i) {
+                write!(f, "{SECONDARY}")?;
             }
             for seg in syl.segments() {
                 write!(f, "{seg}")?;
@@ -172,6 +188,7 @@ impl std::str::FromStr for Word {
         }
         let mut syllables = Vec::new();
         let mut stress = None;
+        let mut secondary = Vec::new();
         for (i, part) in s.split('.').enumerate() {
             let part = match part.strip_prefix(STRESS) {
                 Some(rest) => {
@@ -180,7 +197,13 @@ impl std::str::FromStr for Word {
                     }
                     rest
                 }
-                None => part,
+                None => match part.strip_prefix(SECONDARY) {
+                    Some(rest) => {
+                        secondary.push(i);
+                        rest
+                    }
+                    None => part,
+                },
             };
             let body = part.trim_end_matches(TONE_LETTERS);
             let tone_str = &part[body.len()..];
@@ -210,7 +233,11 @@ impl std::str::FromStr for Word {
                 tone,
             });
         }
-        Ok(Self { syllables, stress })
+        Ok(Self {
+            syllables,
+            stress,
+            secondary,
+        })
     }
 }
 
@@ -234,7 +261,7 @@ impl JsonSchema for Word {
     fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
         schemars::json_schema!({
             "type": "string",
-            "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ', each syllable's tone (if any) in Chao tone letters after it."
+            "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ' and one with secondary stress with 'ˌ', each syllable's tone (if any) in Chao tone letters after it."
         })
     }
 }

@@ -115,6 +115,20 @@ systems = [
 palatal = 0.88
 labial_velar = 0.8
 
+[geminates]
+# Long consonants that contrast with short ones between vowels, the place
+# where nearly every language with geminates has them (Dmitrieva 2012). They
+# are built on the plain short consonants. No WALS or UPSID count was at
+# hand, so every number here is a guess; the order of the manners and the
+# rarity of voiced obstruents, whose voicing is hard to keep up through a
+# long closure, follow Ohala 1983 and Hayes & Steriade 2004.
+p = 0.1
+# The share of each manner's consonants that have a long partner. Manners not
+# listed have none.
+manner = { stop = 0.95, nasal = 0.85, fricative = 0.6, affricate = 0.5, trill = 0.5, approximant = 0.6 }
+# A voiced obstruent keeps its partner with this probability.
+voiced_obstruent = 0.4
+
 [vowels]
 # Vowel quality systems after Crothers (1978) and UPSID frequencies.
 # WALS 2A: 2-4 qualities ~18%, 5-6 ~51%, 7 or more ~30%.
@@ -141,6 +155,32 @@ long = 0.25
 nasal = 0.2
 nasal_gap = 0.15
 nasal_gap_mid = 0.5
+
+[harmony]
+# Vowel harmony: the vowels of a word all belong to one of two sets, or to
+# neither. WALS has no chapter on it and no count was at hand, so `p`, the
+# chance that a language whose vowels allow a system has it, is a guess, and
+# so are the weights. Together with the vowel systems above it gave harmony
+# to about one proto-language in six (25 of the first 150 seeds).
+p = 0.5
+# Each system pairs vowels that differ in one feature. The inventory must have
+# them all, and none that is in `forbids`: that vowel would have to take part
+# as well. Vowels in no pair are neutral. A stem of neutral vowels only takes
+# affixes of the `default` set. Sources: van der Hulst & van de Weijer 1995,
+# "Vowel harmony"; Rose & Walker 2011, "Harmony systems".
+systems = [
+    # Turkish-type: all vowels take part.
+    { feature = "backness", pairs = [["i", "ɯ"], ["y", "u"], ["e", "a"], ["ø", "o"]], default = "first", weight = 5 },
+    # Finnish-type: /i e/ are neutral.
+    { feature = "backness", pairs = [["y", "u"], ["ø", "o"]], forbids = ["œ", "ɯ"], default = "first", weight = 4 },
+    { feature = "backness", pairs = [["y", "u"], ["ø", "o"], ["œ", "ɔ"]], default = "first", weight = 4 },
+    # Yoruba-type: only the mid vowels take part.
+    { feature = "tongue_root", pairs = [["e", "ɛ"], ["o", "ɔ"]], forbids = ["ɪ", "ʊ"], default = "second", weight = 4 },
+    # Akan-type: the high vowels too.
+    { feature = "tongue_root", pairs = [["i", "ɪ"], ["e", "ɛ"], ["o", "ɔ"], ["u", "ʊ"]], default = "second", weight = 5 },
+    # Rounding alone is rare; it mostly comes with backness, as in Turkic.
+    { feature = "rounding", pairs = [["i", "y"], ["ɯ", "u"], ["e", "ø"], ["a", "o"]], default = "first", weight = 1 },
+]
 
 [vowel_space]
 # Where each vowel quality is "measured" to sit. Positions are worked out on
@@ -236,6 +276,27 @@ stress = [
 ]
 stressless_if_tonal = 0.8
 
+[prosody.rhythm]
+# Secondary stress on alternate syllables. WALS 17A (Goedemans & van der
+# Hulst): of 323 languages, 98 have no rhythmic stress.
+p = 0.7
+# Where the count begins, and the chance that the last syllable never bears
+# it (extrametricality; Hayes 1995). The shares are guesses: 17A sorts by
+# foot type and not by direction.
+from = [
+    { from = "main", weight = 3 },
+    { from = "start", weight = 1 },
+    { from = "end", weight = 1 },
+]
+spares_final = 0.35
+# A language has secondary stress only if this many of its words are long
+# enough to show it.
+min_words = 4
+# What may happen to it on a branch, as chances per thousand years. Guesses.
+arises = 0.1
+lost = 0.1
+shifts = 0.07
+
 [words]
 # Weights for roots of 1, 2, 3 and 4 syllables, by syllable complexity:
 # languages with simple syllables have longer words (Fenk-Oczlon and Fenk
@@ -281,4 +342,5 @@ secondary = 33
 height = { close = 22, near_close = 12, close_mid = 16, mid = 10, open_mid = 12, near_open = 12, open = 30 }
 front_rounded = 50
 long_vowel = 33
+geminate = 40            # a guess
 nasal_vowel = 33

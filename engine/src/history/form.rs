@@ -5,7 +5,7 @@
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::rule::{Carrier, Frame, Rule, coda_share};
+use crate::phonology::rule::{Carrier, Frame, Rule, StressDegree, coda_share};
 use crate::phonology::segment::Segment;
 use crate::phonology::word::{Syllable, Tone, Word};
 
@@ -19,6 +19,8 @@ pub struct Unit {
     /// The nucleus of a stressed syllable. Stress stays on its vowel through
     /// every change; it never moves by sound change alone.
     pub stressed: bool,
+    /// Secondary stress, set only while a rule that asks for it applies.
+    pub secondary: bool,
     /// The tone of the syllable this vowel is the nucleus of.
     pub tone: Option<Tone>,
     /// Which morpheme of the word the segment belongs to.
@@ -36,8 +38,18 @@ impl Carrier for Unit {
         self.seg
     }
 
-    fn stressed(&self) -> Option<bool> {
-        Some(self.stressed)
+    fn stress(&self) -> Option<StressDegree> {
+        Some(if self.stressed {
+            StressDegree::Main
+        } else if self.secondary {
+            StressDegree::Secondary
+        } else {
+            StressDegree::Unstressed
+        })
+    }
+
+    fn with_secondary(self, secondary: bool) -> Self {
+        Self { secondary, ..self }
     }
 
     fn replaced(&self, seg: Segment) -> Self {
@@ -45,6 +57,7 @@ impl Carrier for Unit {
         Self {
             seg,
             stressed: self.stressed && vowel,
+            secondary: self.secondary && vowel,
             tone: self.tone.filter(|_| vowel),
             morph: self.morph,
             origin: self.origin,
@@ -56,6 +69,7 @@ impl Carrier for Unit {
         Self {
             seg,
             stressed: false,
+            secondary: false,
             tone: None,
             morph: right.or(left).map_or(NO_MORPH, |u| u.morph),
             origin: None,
@@ -75,6 +89,7 @@ pub fn units_of(word: &Word, morph: u16) -> Vec<Unit> {
             out.push(Unit {
                 seg,
                 stressed: nucleus && word.stress == Some(i),
+                secondary: false,
                 tone: if nucleus { syl.tone } else { None },
                 morph,
                 origin: Some(seg),
@@ -93,6 +108,7 @@ pub fn units_of_segments(segs: &[Segment], morph: u16) -> Vec<Unit> {
         .map(|(i, &seg)| Unit {
             seg,
             stressed: false,
+            secondary: false,
             tone: None,
             morph,
             origin: Some(seg),
@@ -105,6 +121,13 @@ pub fn units_of_segments(segs: &[Segment], morph: u16) -> Vec<Unit> {
 #[must_use]
 pub fn segments(units: &[Unit]) -> Vec<Segment> {
     units.iter().map(|u| u.seg).collect()
+}
+
+/// The tones of a unit string's syllables.
+#[must_use]
+pub fn tones(units: &[Unit]) -> Vec<Option<Tone>> {
+    let nuclei = units.iter().filter(|u| u.seg.is_vowel());
+    nuclei.map(|u| u.tone).collect()
 }
 
 fn has_vowel(units: &[Unit]) -> bool {
@@ -162,6 +185,7 @@ pub fn loose_syllabify(segs: &[Segment], base: &Phonotactics) -> Option<Word> {
     Some(Word {
         syllables,
         stress: None,
+        secondary: Vec::new(),
     })
 }
 
@@ -289,6 +313,8 @@ mod tests {
             tone_system: crate::phonology::catalogue::ToneSystem::None,
             tones: vec![],
             stress: Some(StressRule::Initial),
+            secondary: None,
+            tone_rules: vec![],
         };
         let b = base();
         let show = |s: &str| {

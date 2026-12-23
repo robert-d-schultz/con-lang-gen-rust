@@ -4,6 +4,7 @@
 //! and writes everything it decides into one JSON family record.
 //! See `docs/DESIGN.md`.
 
+pub mod alternation;
 pub mod analysis;
 pub mod data;
 mod edit;
@@ -31,4 +32,4 @@ pub use record::FamilyRecord;
 pub use rng::Seed;
 
 /// Version of the family-record schema this engine writes.
-pub const RECORD_SCHEMA_VERSION: u32 = 9;
+pub const RECORD_SCHEMA_VERSION: u32 = 10;
