@@ -6,7 +6,8 @@ use super::catalogue::WritingData;
 use super::change::{Change, final_form};
 use super::hand::{Addition, Artist};
 use super::script::{
-    Convention, Feature, Hand, Letter, MarkPlace, Role, Script, ScriptKind, Sign, SignId,
+    Convention, Direction, Division, Feature, Hand, Letter, MarkPlace, Role, Script, ScriptKind,
+    Sign, SignId,
 };
 use super::stroke::{Glyph, Raster};
 use crate::grammar::catalogue::MorphType;
@@ -14,7 +15,7 @@ use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::phonology::catalogue::Complexity;
 use crate::phonology::orthography::base;
-use crate::phonology::segment::{Segment, distance};
+use crate::phonology::segment::{Manner, Place, Segment, distance};
 use crate::phonology::word::Tone;
 use crate::record::Language;
 use crate::rng::Stream;
@@ -61,6 +62,7 @@ pub fn drop_unused(script: &mut Script, used: &BTreeSet<Segment>) -> Vec<Change>
     script
         .signs
         .retain(|s| !unused.iter().any(|&u| writes(&s.role, u)));
+    script.digraphs.retain(|s, _| used.contains(s));
     let dropped = unused.into_iter();
     dropped.map(|sound| Change::Dropped { sound }).collect()
 }
@@ -74,7 +76,7 @@ pub struct Maker<'a> {
 }
 
 impl Maker<'_> {
-    fn sign(&mut self, role: Role, mark: Option<MarkPlace>, glyph: Glyph) -> Sign {
+    pub fn sign(&mut self, role: Role, mark: Option<MarkPlace>, glyph: Glyph) -> Sign {
         let id = SignId(self.next_id);
         self.next_id += 1;
         Sign {
@@ -302,6 +304,12 @@ impl Maker<'_> {
             hand,
             conventions: BTreeMap::new(),
             inherent: None,
+            direction: Direction::LeftToRight,
+            division: Division::None,
+            determinatives: None,
+            digraphs: BTreeMap::new(),
+            ligatures: Vec::new(),
+            abecedary: None,
             signs: Vec::new(),
         };
         self.draw_conventions(&mut script, speech, rng);
@@ -421,17 +429,19 @@ impl Maker<'_> {
         let n = usize::try_from(rng.range_inclusive(lo, hi)).unwrap_or(0);
         for k in rng.sample_indices(ending.len(), n) {
             let sign = &mut script.signs[ending[k]];
-            sign.final_form = Some(final_form(&sign.glyph, script.hand.round));
+            sign.final_form = Some(final_form(&sign.glyph, script.hand.round, script.direction));
         }
     }
 
     /// A lender's script fitted to another language. `None` if it would not
-    /// do: a syllabary with too many syllables to add.
+    /// do: a syllabary with too many syllables to add. The pairs of letters
+    /// are drawn from a stream of their own, `pairs`.
     pub fn borrow(
         &mut self,
         from: &Script,
         speech: &Speech,
         rng: &mut Stream,
+        pairs: &mut Stream,
     ) -> Option<(Script, Vec<Change>)> {
         let mut script = from.clone();
         if script.kind == ScriptKind::Abjad && rng.chance(self.data.kinds.abjad_to_alphabet) {
@@ -453,17 +463,19 @@ impl Maker<'_> {
                 }
             }
         }
-        self.refit(&script, speech, rng)
+        self.refit(&script, speech, rng, pairs)
     }
 
     /// Fits a script to how a language sounds: sounds without a letter get
     /// one that is not needed, or a new one made from the likest there is,
-    /// and letters still not needed are left out.
+    /// and letters still not needed are left out. Instead of a new letter,
+    /// two old ones may do.
     pub fn refit(
         &mut self,
         from: &Script,
         speech: &Speech,
         rng: &mut Stream,
+        pairs: &mut Stream,
     ) -> Option<(Script, Vec<Change>)> {
         if from.kind == ScriptKind::Syllabary
             && Self::syllables(&speech.phonemes) > self.data.kinds.max_syllabary
@@ -473,7 +485,18 @@ impl Maker<'_> {
         let mut script = from.clone();
         let mut changes = Vec::new();
         self.draw_conventions(&mut script, speech, rng);
-        let needed = Self::needed(&script, speech);
+        let mut needed = Self::needed(&script, speech);
+        let idle: Vec<Segment> = script.digraphs.keys().copied().collect();
+        for sound in idle.into_iter().filter(|s| !needed.contains(s)) {
+            script.digraphs.remove(&sound);
+            changes.push(Change::Dropped { sound });
+        }
+        // Some pairs give way to a letter.
+        let replaced = self.data.digraphs.replaced;
+        let old: BTreeSet<Segment> = script.digraphs.keys().copied().collect();
+        let old: BTreeSet<Segment> = old.into_iter().filter(|_| pairs.chance(replaced)).collect();
+        script.digraphs.retain(|s, _| !old.contains(s));
+        needed.extend(script.digraphs.values().flatten());
         if let Some(v) = script.inherent
             && !needed.contains(&v)
         {
@@ -507,8 +530,13 @@ impl Maker<'_> {
                     to: sound,
                     signs,
                 });
+            } else if !old.contains(&sound)
+                && let Some(letters) = self.digraph(&script, sound, &needed, speech, pairs)
+            {
+                script.digraphs.insert(sound, letters);
+                changes.push(Change::Digraph { sound, letters });
             } else {
-                let model = likest(&script.letters());
+                let model = likest(&script.own_letters());
                 let signs = self.add_letter(&mut script, sound, model, rng);
                 changes.push(Change::NewLetter {
                     sound,
@@ -521,6 +549,52 @@ impl Maker<'_> {
         changes.extend(drop_unused(&mut script, &needed));
         self.add_marks(&mut script, speech, rng);
         Some((script, changes))
+    }
+
+    /// Two letters to write a sound with, if people come to do so: that of
+    /// the likest sound, and one for what it lacks, such as *h* or *y* after
+    /// a consonant. Letters that already meet in many words will not do.
+    fn digraph(
+        &self,
+        script: &Script,
+        sound: Segment,
+        needed: &BTreeSet<Segment>,
+        speech: &Speech,
+        rng: &mut Stream,
+    ) -> Option<[Segment; 2]> {
+        let fits = match script.kind {
+            ScriptKind::Alphabet => true,
+            ScriptKind::Abjad => !sound.is_vowel(),
+            ScriptKind::Abugida | ScriptKind::Syllabary => false,
+        };
+        if !fits || !rng.chance(self.data.digraphs.chance) {
+            return None;
+        }
+        // Only letters that stay.
+        let own = script.own_letters();
+        let own = own.intersection(needed).copied();
+        let own: Vec<Segment> = own.filter(|s| s.is_vowel() == sound.is_vowel()).collect();
+        let first = own.iter().copied().min_by_key(|&s| (distance(sound, s), s));
+        let first = first.filter(|&s| distance(sound, s) <= NEAR)?;
+        let meets = |second: Segment| {
+            let words = speech.words.values();
+            words
+                .flat_map(|w| w.windows(2))
+                .filter(|w| script.key(w[0].seg) == first && script.key(w[1].seg) == second)
+                .count()
+        };
+        let weak = |s: Segment| {
+            s.consonant().is_some_and(|c| match c.manner {
+                Manner::Fricative => c.place == Place::Glottal,
+                Manner::Approximant => matches!(c.place, Place::Palatal | Place::LabialVelar),
+                _ => false,
+            })
+        };
+        let seconds = own.iter().copied().filter(|&s| s != first);
+        let second = seconds
+            .filter(|&s| meets(s) <= self.data.digraphs.most_meetings)
+            .min_by_key(|&s| (!weak(s) && !s.is_vowel(), distance(sound, s), s))?;
+        Some([first, second])
     }
 
     /// Gives an inherent vowel that the language lacks to the likest one it

@@ -9,8 +9,8 @@ use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use conlang_engine::writing::{
-    Change, Convention, Feature, Glyph, HandChange, Nib, Role, Script, ScriptKind, ScriptOrigin,
-    Sign, SignId, Writing,
+    Change, Convention, Direction, Division, Feature, Glyph, HandChange, Naming, Nib, Placement,
+    Role, Script, ScriptKind, ScriptOrigin, Sign, SignId, Writing,
 };
 use serde::Serialize;
 
@@ -110,6 +110,12 @@ pub struct Given {
 }
 
 #[derive(Debug, Serialize)]
+pub struct Pair {
+    pub sound: String,
+    pub letters: [String; 2],
+}
+
+#[derive(Debug, Serialize)]
 pub struct NewLetter {
     pub sound: String,
     pub model: Option<String>,
@@ -123,6 +129,8 @@ pub struct Adaptation {
     pub reform: bool,
     pub given: Vec<Given>,
     pub new: Vec<NewLetter>,
+    /// Sounds that came to be written with the letters of two others.
+    pub pairs: Vec<Pair>,
     pub dropped: Vec<String>,
 }
 
@@ -130,6 +138,59 @@ pub struct Adaptation {
 /// `round_pen`, `broad_pen`, `brush`, `headline` or `no_headline`.
 #[derive(Debug, Serialize)]
 pub struct HandView {
+    pub date_bp: u32,
+    pub how: &'static str,
+}
+
+/// Two letters joined, beside the two apart.
+#[derive(Debug, Serialize)]
+pub struct Joined {
+    pub text: String,
+    pub parts: [String; 2],
+}
+
+/// A letter with its name.
+#[derive(Debug, Serialize)]
+pub struct NameCell {
+    pub text: String,
+    pub name: String,
+    /// What the name means, if it is still a word.
+    pub gloss: Option<String>,
+}
+
+/// The letters in the order of recital.
+#[derive(Debug, Serialize)]
+pub struct Names {
+    /// Whether they were named by words, and not by their sounds.
+    pub words: bool,
+    pub rows: Vec<Vec<NameCell>>,
+    /// How many of the names are words of the language.
+    pub alive: usize,
+    pub count: usize,
+    /// A name that is a word and no longer begins with a sound of its
+    /// letter.
+    pub out_of_step: Option<OutOfStep>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct OutOfStep {
+    pub letter: NameCell,
+    pub name: String,
+    /// The phonemes the letter writes today.
+    pub sounds: Vec<String>,
+}
+
+/// The silent signs for the kind of a word's meaning.
+#[derive(Debug, Serialize)]
+pub struct Determinatives {
+    /// Whether they stand before their word.
+    pub before: bool,
+    pub signs: Vec<WordSign>,
+}
+
+/// A change in how the script is used. `how` is a key for the template.
+#[derive(Debug, Serialize)]
+pub struct UsageChange {
     pub date_bp: u32,
     pub how: &'static str,
 }
@@ -161,12 +222,26 @@ pub struct WritingView {
     pub sign_count: usize,
     pub nib: &'static str,
     pub headline: bool,
+    pub right_to_left: bool,
+    /// What stands between words: `none`, `sign` or `space`.
+    pub division: &'static str,
+    /// The divider, and the marks for the end of a sentence and of a text.
+    pub divider: Option<String>,
+    pub sentence_end: Option<String>,
+    pub text_end: Option<String>,
+    pub determinatives: Option<Determinatives>,
+    pub usage_changes: Vec<UsageChange>,
     pub inherent: Option<String>,
     /// Whether vowels that begin a word are written on a carrier.
     pub carrier: bool,
     pub consonants: Vec<Vec<SignCell>>,
     pub vowels: Vec<Vec<SignCell>>,
     pub syllables: Option<SyllableTable>,
+    /// Sounds written with two letters; `name` transliterates the pair.
+    pub digraphs: Vec<SignCell>,
+    pub ligatures: Vec<Joined>,
+    /// The names of the letters, for an attested language.
+    pub names: Option<Names>,
     pub marks: Vec<Vec<SignCell>>,
     pub finals: Vec<FinalForm>,
     pub word_signs: usize,
@@ -197,8 +272,8 @@ fn order(seg: Segment) -> (usize, usize, Segment) {
     }
 }
 
-fn rows(cells: Vec<SignCell>) -> Vec<Vec<SignCell>> {
-    let mut out: Vec<Vec<SignCell>> = Vec::new();
+fn rows<T>(cells: Vec<T>) -> Vec<Vec<T>> {
+    let mut out: Vec<Vec<T>> = Vec::new();
     for cell in cells {
         match out.last_mut() {
             Some(row) if row.len() < COLUMNS => row.push(cell),
@@ -285,6 +360,76 @@ impl Builder<'_> {
             });
         }
         rows(cells)
+    }
+
+    fn digraphs(&self) -> Vec<SignCell> {
+        let script = self.script();
+        let pairs = script.digraphs.iter().filter_map(|(&sound, parts)| {
+            let [a, b] = parts.map(|sound| script.sign(&Role::Letter { sound }));
+            let (a, b) = (a?, b?);
+            let text: String = [a.char, b.char].iter().collect();
+            let name = format!("{}{}", a.transliteration, b.transliteration);
+            let cell = self.cell(a, sound, script.as_set(&text));
+            Some(SignCell { name, ..cell })
+        });
+        pairs.collect()
+    }
+
+    fn names(&self) -> Option<Names> {
+        let order = self.script().abecedary.as_ref()?;
+        let mut out_of_step = None;
+        let mut alive = 0;
+        let cells: Vec<NameCell> = order
+            .letters
+            .iter()
+            .filter_map(|l| {
+                let sign = self.script().signs.iter().find(|s| s.id == l.sign)?;
+                let word = l.lexeme.and_then(|id| self.lang.lexicon.get(id));
+                alive += usize::from(word.is_some());
+                let cell = || NameCell {
+                    text: sign.char.to_string(),
+                    name: self.lang.orthography.spell(&l.name),
+                    gloss: word.map(|w| glosses(self.record, &w.concepts)),
+                };
+                let value = match sign.role {
+                    Role::Letter { sound } => self.w.spelling.values.get(&sound),
+                    _ => None,
+                };
+                if let (Some(v), Some(first)) = (value, l.name.segments().first())
+                    && word.is_some()
+                    && out_of_step.is_none()
+                    && !v.sounds.is_empty()
+                    && !v.sounds.contains(first)
+                {
+                    out_of_step = Some(OutOfStep {
+                        letter: cell(),
+                        name: l.name.to_string(),
+                        sounds: v.sounds.iter().map(ToString::to_string).collect(),
+                    });
+                }
+                Some(cell())
+            })
+            .collect();
+        Some(Names {
+            words: order.naming == Naming::Words,
+            alive,
+            count: cells.len(),
+            rows: rows(cells),
+            out_of_step,
+        })
+    }
+
+    fn ligatures(&self) -> Vec<Joined> {
+        let script = self.script();
+        let char_of = |id| script.signs.iter().find(|s| s.id == id).map(|s| s.char);
+        let joined = script.ligatures.iter().filter_map(|l| {
+            let (a, b) = (char_of(l.signs[0])?, char_of(l.signs[1])?);
+            Some(Joined {
+                text: script.as_set(&String::from_iter([a, b])),
+                parts: [a.to_string(), b.to_string()],
+            })
+        });
+        joined.collect()
     }
 
     /// The marks, each on a letter that shows it.
@@ -430,7 +575,7 @@ impl Builder<'_> {
         found
             .map(|(_, _, written, once, l)| OldSpelling {
                 gloss: glosses(self.record, &l.concepts),
-                text: written.text.clone(),
+                text: self.script().as_set(&written.text),
                 transliteration: written.transliteration.clone(),
                 then: once.to_string(),
                 now: l.form.to_string(),
@@ -443,9 +588,12 @@ impl Builder<'_> {
         for l in &self.lang.lexicon.lexemes {
             let written = self.w.words.get(&l.id.0)?;
             let same = by_form.entry(l.form.to_string()).or_default();
-            if same.iter().all(|w| w.text != written.text) {
+            if same
+                .iter()
+                .all(|w| w.text != self.script().as_set(&written.text))
+            {
                 same.push(WordSign {
-                    text: written.text.clone(),
+                    text: self.script().as_set(&written.text),
                     gloss: glosses(self.record, &l.concepts),
                 });
             }
@@ -460,7 +608,14 @@ impl Builder<'_> {
     fn adaptations(&self) -> Vec<Adaptation> {
         let mut out: Vec<Adaptation> = Vec::new();
         for c in &self.w.changes {
-            if matches!(c.change, Change::Hand { .. } | Change::Redrawn { .. }) {
+            if !matches!(
+                c.change,
+                Change::Reform
+                    | Change::Reassigned { .. }
+                    | Change::NewLetter { .. }
+                    | Change::Digraph { .. }
+                    | Change::Dropped { .. }
+            ) {
                 continue;
             }
             if out.last().is_none_or(|a| a.date_bp != c.date_bp) {
@@ -482,8 +637,12 @@ impl Builder<'_> {
                     sound: sound.to_string(),
                     model: model.map(|m| m.to_string()),
                 }),
+                Change::Digraph { sound, letters } => a.pairs.push(Pair {
+                    sound: sound.to_string(),
+                    letters: letters.map(|l| l.to_string()),
+                }),
                 Change::Dropped { sound } => a.dropped.push(sound.to_string()),
-                Change::Hand { .. } | Change::Redrawn { .. } => {}
+                _ => {}
             }
         }
         out
@@ -514,14 +673,71 @@ impl Builder<'_> {
         changes.collect()
     }
 
+    fn usage_changes(&self) -> Vec<UsageChange> {
+        let changes = self.w.changes.iter().filter_map(|c| {
+            let how = match &c.change {
+                Change::Turned { to, .. } => match to {
+                    Direction::LeftToRight => "turned_right",
+                    Direction::RightToLeft => "turned_left",
+                },
+                Change::Division { to, .. } => match to {
+                    Division::None => "no_division",
+                    Division::Sign => "divider",
+                    Division::Space => "space",
+                },
+                Change::Stop { role, used, .. } => match (role, used) {
+                    (Role::TextEnd, true) => "text_end",
+                    (Role::TextEnd, false) => "no_text_end",
+                    (_, true) => "sentence_end",
+                    (_, false) => "no_sentence_end",
+                },
+                Change::Named { .. } => "named",
+                Change::Ligature { used, .. } => {
+                    if *used {
+                        "ligature"
+                    } else {
+                        "no_ligature"
+                    }
+                }
+                Change::Determinatives { placement, .. } => match placement {
+                    Some(_) => "determinatives",
+                    None => "no_determinatives",
+                },
+                _ => return None,
+            };
+            let date_bp = c.date_bp;
+            Some(UsageChange { date_bp, how })
+        });
+        changes.collect()
+    }
+
+    fn determinatives(&self) -> Option<Determinatives> {
+        let signs = self.script().signs.iter().filter_map(|s| match &s.role {
+            Role::Determinative { field } => Some(WordSign {
+                text: s.char.to_string(),
+                gloss: field.clone(),
+            }),
+            _ => None,
+        });
+        Some(Determinatives {
+            before: self.script().determinatives? == Placement::Before,
+            signs: signs.collect(),
+        })
+    }
+
     /// The letters that look different from how the branch received or made
     /// them: how many, and those that changed the most.
     fn redrawn(&self, id: &str, parent: Option<(&str, &Writing)>) -> (usize, Vec<Redrawn>) {
         let inherited = parent.filter(|_| matches!(self.w.origin, ScriptOrigin::Inherited { .. }));
         let mut out = Vec::new();
         for s in &self.script().signs {
-            // Marks are too small to compare by eye.
-            if s.mark.is_some() || matches!(s.role, Role::Word { .. }) {
+            // Marks are too small to compare by eye, and the signs for words
+            // too many.
+            let is_letter = matches!(
+                s.role,
+                Role::Letter { .. } | Role::Syllable { .. } | Role::Carrier
+            );
+            if !is_letter {
                 continue;
             }
             let theirs = inherited.and_then(|(font, w)| {
@@ -579,6 +795,7 @@ pub fn build(
     let finals = script.signs.iter().filter(|s| s.final_form.is_some());
     let theirs = parent.and_then(|p| Some((p.id.as_str(), p.language.writing.as_ref()?)));
     let (redrawn_count, redrawn) = b.redrawn(&node.id, theirs);
+    let char_of = |role: Role| script.sign(&role).map(|s| s.char.to_string());
     let is_word = |s: &&Sign| matches!(s.role, Role::Word { .. });
     Some(WritingView {
         key: node.id.clone(),
@@ -595,11 +812,25 @@ pub fn build(
             Nib::Brush => "brush",
         },
         headline: script.hand.headline,
+        right_to_left: script.direction == Direction::RightToLeft,
+        division: match script.division {
+            Division::None => "none",
+            Division::Sign => "sign",
+            Division::Space => "space",
+        },
+        divider: char_of(Role::Divider),
+        sentence_end: char_of(Role::SentenceEnd),
+        text_end: char_of(Role::TextEnd),
+        determinatives: b.determinatives(),
+        usage_changes: b.usage_changes(),
         inherent: script.inherent.map(|v| v.to_string()),
         carrier: script.sign(&Role::Carrier).is_some(),
         consonants: b.letters(false),
         vowels: b.letters(true),
         syllables: b.syllables(),
+        digraphs: b.digraphs(),
+        ligatures: b.ligatures(),
+        names: b.names().filter(|_| node.children.is_empty()),
         marks: b.marks(),
         finals: finals
             .map(|s| FinalForm {

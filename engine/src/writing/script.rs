@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::names::Abecedary;
 use super::stroke::{Glyph, Raster};
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::orthography::Orthography;
@@ -39,6 +40,43 @@ pub struct Hand {
     pub round: bool,
     /// Whether a line along the top joins the letters of a word.
     pub headline: bool,
+}
+
+/// Which way a line of text runs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Direction {
+    LeftToRight,
+    RightToLeft,
+}
+
+impl Direction {
+    #[must_use]
+    pub const fn reversed(self) -> Self {
+        match self {
+            Self::LeftToRight => Self::RightToLeft,
+            Self::RightToLeft => Self::LeftToRight,
+        }
+    }
+}
+
+/// What stands between two words of a line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Division {
+    /// Nothing: the words run together.
+    None,
+    /// A sign, whose role is [`Role::Divider`].
+    Sign,
+    Space,
+}
+
+/// Where the silent sign for the kind of a word's meaning stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Placement {
+    Before,
+    After,
 }
 
 /// What the phonetic signs of a script stand for.
@@ -136,6 +174,35 @@ impl Feature {
     }
 }
 
+impl Feature {
+    /// A sound with the feature, where that makes a sound of its sort.
+    fn added(self, seg: Segment) -> Segment {
+        match seg {
+            Segment::Vowel(mut v) => {
+                match self {
+                    Self::Long => v.long = true,
+                    Self::Nasal => v.nasal = true,
+                    _ => {}
+                }
+                Segment::Vowel(v)
+            }
+            Segment::Consonant(mut c) => {
+                match self {
+                    Self::Long => c.long = true,
+                    Self::Aspirated => c.phonation = Phonation::Aspirated,
+                    Self::Breathy => c.phonation = Phonation::Breathy,
+                    Self::Ejective => c.airstream = Airstream::Ejective,
+                    Self::Labialized => c.secondary = Secondary::Labialized,
+                    Self::Palatalized => c.secondary = Secondary::Palatalized,
+                    Self::Nasal | Self::Tone => {}
+                }
+                let new = Segment::Consonant(c);
+                if new.is_valid() { new } else { seg }
+            }
+        }
+    }
+}
+
 /// How a feature is written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -193,6 +260,25 @@ pub enum Role {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         element: Option<String>,
     },
+    /// A silent sign that tells the kind of a word's meaning, by its
+    /// semantic field.
+    Determinative {
+        field: String,
+    },
+    /// The sign between two words.
+    Divider,
+    /// The sign at the end of a sentence.
+    SentenceEnd,
+    /// The sign at the end of a whole text.
+    TextEnd,
+}
+
+impl Role {
+    /// Whether it divides text, and is no part of a word.
+    #[must_use]
+    pub const fn is_punctuation(&self) -> bool {
+        matches!(self, Self::Divider | Self::SentenceEnd | Self::TextEnd)
+    }
 }
 
 /// Where a mark sits on its letter.
@@ -237,6 +323,15 @@ impl Sign {
     }
 }
 
+/// Two letters drawn as one where they stand together.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Ligature {
+    /// In the order they are read.
+    pub signs: [SignId; 2],
+    /// Follows from the shapes of the two.
+    pub glyph: Glyph,
+}
+
 /// A script as one language writes it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Script {
@@ -250,6 +345,21 @@ pub struct Script {
     /// syllabary uses to write a consonant alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inherent: Option<Segment>,
+    pub direction: Direction,
+    /// What stands between words. The marks for the end of a sentence and of
+    /// a text are in use if there are signs for them.
+    pub division: Division,
+    /// Where signs for the kind of meaning go, if the script has them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub determinatives: Option<Placement>,
+    /// Sounds written with the letters of two others.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub digraphs: BTreeMap<Segment, [Segment; 2]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ligatures: Vec<Ligature>,
+    /// The names and the order of the letters. A syllabary has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abecedary: Option<Abecedary>,
     pub signs: Vec<Sign>,
 }
 
@@ -308,9 +418,18 @@ impl Script {
         self.signs.iter().find(|s| s.role == *role)
     }
 
-    /// The sounds that have letters, or rows and columns of syllables.
+    /// The sounds the script can write: those with letters, and those
+    /// written with two.
     #[must_use]
     pub fn letters(&self) -> BTreeSet<Segment> {
+        let mut out = self.own_letters();
+        out.extend(self.digraphs.keys());
+        out
+    }
+
+    /// The sounds that have letters, or rows and columns of syllables.
+    #[must_use]
+    pub fn own_letters(&self) -> BTreeSet<Segment> {
         let mut out: BTreeSet<Segment> = self.inherent.into_iter().collect();
         for s in &self.signs {
             match s.role {
@@ -355,6 +474,24 @@ impl Script {
             let twice = Feature::Long.of(l.seg)
                 && self.convention(Feature::Long) == Convention::Doubled
                 && !(self.kind == ScriptKind::Abjad && l.seg.is_vowel());
+            if let Some(&[a, b]) = self.digraphs.get(&key) {
+                let part = |seg, marks| Item {
+                    seg,
+                    key: seg,
+                    marks,
+                };
+                if twice {
+                    out.push(part(a, Vec::new()));
+                }
+                // The marks go where they would on a sound written twice.
+                let (on_a, on_b) = if l.seg.is_vowel() {
+                    (marks, Vec::new())
+                } else {
+                    (Vec::new(), marks)
+                };
+                out.extend([part(a, on_a), part(b, on_b)]);
+                continue;
+            }
             let seg = l.seg;
             let plain = Item {
                 seg,
@@ -478,24 +615,109 @@ impl Script {
             .find(|s| matches!(&s.role, Role::Word { concept, .. } if concepts.contains(concept)))
     }
 
+    /// The silent sign for the kind of a word: the determinative of its
+    /// field, unless the word is written with a sign (`own`) that shows its
+    /// field already.
+    #[must_use]
+    pub fn determinative(&self, field: &str, own: Option<&Sign>) -> Option<&Sign> {
+        self.determinatives?;
+        let shown = own
+            .is_some_and(|s| matches!(&s.role, Role::Word { element: Some(e), .. } if e == field));
+        let of_field =
+            |s: &&Sign| matches!(&s.role, Role::Determinative { field: f } if f == field);
+        self.signs.iter().find(of_field).filter(|_| !shown)
+    }
+
+    /// Some words of one sentence as a line of text, each with what stands
+    /// after it. `ends` says whether the last word ends its sentence, and
+    /// `closes` whether that sentence ends its text.
+    #[must_use]
+    pub fn punctuate(&self, words: &[String], ends: bool, closes: bool) -> Vec<String> {
+        let char_of = |role: &Role| self.sign(role).map(|s| s.char);
+        let between = match self.division {
+            Division::None => None,
+            Division::Sign => char_of(&Role::Divider),
+            Division::Space => Some(' '),
+        };
+        let stop = char_of(&Role::TextEnd)
+            .filter(|_| closes)
+            .or_else(|| char_of(&Role::SentenceEnd));
+        let last = words.len().saturating_sub(1);
+        words
+            .iter()
+            .enumerate()
+            .map(|(k, w)| {
+                let after = if k < last || !ends {
+                    between
+                } else {
+                    // A sentence without a mark ends as a word does.
+                    stop.or(between)
+                };
+                w.chars().chain(after).collect()
+            })
+            .collect()
+    }
+
+    /// Text in the order its signs stand on the page from left to right,
+    /// each with its marks.
+    #[must_use]
+    pub fn as_set(&self, text: &str) -> String {
+        if self.direction == Direction::LeftToRight {
+            return text.to_owned();
+        }
+        let is_mark = |c: char| self.signs.iter().any(|s| s.char == c && s.mark.is_some());
+        let mut piles: Vec<String> = Vec::new();
+        for c in text.chars() {
+            match piles.last_mut() {
+                Some(pile) if is_mark(c) => pile.push(c),
+                _ => piles.push(c.to_string()),
+            }
+        }
+        piles.reverse();
+        piles.concat()
+    }
+
+    /// What the script shows of a sound: without what goes unwritten, and as
+    /// two sounds where two letters write it.
+    #[must_use]
+    pub fn shown(&self, l: &Letter) -> Vec<Letter> {
+        let tone = l
+            .tone
+            .filter(|_| self.convention(Feature::Tone) == Convention::Mark);
+        let written = |f: &Feature| self.convention(*f) != Convention::Unwritten;
+        let Some(&[mut a, mut b]) = self.digraphs.get(&self.key(l.seg)) else {
+            let unwritten = Feature::ALL.into_iter().filter(|f| !written(f));
+            let seg = unwritten.fold(l.seg, |s, f| f.removed(s));
+            return vec![Letter { seg, tone }];
+        };
+        for f in Feature::ALL {
+            let how = self.convention(f);
+            if !f.of(l.seg) || !matches!(how, Convention::Mark | Convention::Doubled) {
+                continue;
+            }
+            if l.seg.is_vowel() || how == Convention::Doubled {
+                a = f.added(a);
+            } else {
+                b = f.added(b);
+            }
+        }
+        vec![Letter { seg: a, tone }, Letter { seg: b, tone: None }]
+    }
+
     /// What the script shows of some sounds, in the family's romanization.
     #[must_use]
     pub fn transliterate(&self, letters: &[Letter], romanization: &Orthography) -> String {
         let mut out = String::new();
         for (k, l) in letters.iter().enumerate() {
-            let unwritten = |f: &Feature| self.convention(*f) == Convention::Unwritten;
             if !self.needs_letter(l.seg) {
                 if k == 0 {
                     out.push('ʾ');
                 }
                 continue;
             }
-            let unwritten = Feature::ALL.into_iter().filter(unwritten);
-            let seg = unwritten.fold(l.seg, |s, f| f.removed(s));
-            let tone = l
-                .tone
-                .filter(|_| self.convention(Feature::Tone) == Convention::Mark);
-            out.push_str(&romanization.spell_with_tone(seg, tone));
+            for x in self.shown(l) {
+                out.push_str(&romanization.spell_with_tone(x.seg, x.tone));
+            }
         }
         out
     }

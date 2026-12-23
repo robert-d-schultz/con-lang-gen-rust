@@ -382,6 +382,22 @@ impl<'a> Artist<'a> {
         Glyph(strokes)
     }
 
+    /// A sign that divides text, such as a dot or a bar. These are the same
+    /// in every hand but for their corners.
+    #[must_use]
+    pub fn point(&self, taken: &[Raster], rng: &mut Stream) -> Glyph {
+        let least = self.data.shapes.min_mark_distance;
+        Self::unlike(taken, least, Glyph::raster, |_| {
+            let shape = rng.choose(&self.data.points)?;
+            let strokes = shape.path.0.iter().map(|(places, closed)| {
+                let at = |&(c, r): &(u8, u8)| Point::new(i32::from(c) * 90, i32::from(r) * ROW);
+                let points: Vec<Point> = places.iter().map(at).collect();
+                self.stroke(&points, *closed)
+            });
+            Some(Glyph(strokes.collect()))
+        })
+    }
+
     /// A mark to set above or below letters, unlike those in `taken`.
     #[must_use]
     pub fn mark(&self, above: bool, taken: &[Raster], rng: &mut Stream) -> Glyph {

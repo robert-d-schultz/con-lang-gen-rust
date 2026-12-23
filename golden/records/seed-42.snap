@@ -3,10 +3,10 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 8,
+  "schema_version": 9,
   "engine_version": "0.1.0",
   "seed": 42,
-  "data_fingerprint": "d96adfc97f5cfd44",
+  "data_fingerprint": "568c7bb4d1349a07",
   "family_name": "Piɛ́npùuñ",
   "world": {
     "width": 1000,
@@ -29444,9 +29444,146 @@ expression: json
                     "palatalized": "unwritten",
                     "tone": "mark"
                   },
+                  "direction": "right_to_left",
+                  "division": "sign",
+                  "ligatures": [
+                    {
+                      "signs": [
+                        31,
+                        36
+                      ],
+                      "glyph": "M437 700L437 350L437 0Q219 350 218 350Q0 700 0 350L0 110M437 350L218 350Q0 350 0 525Q0 700 218 700L437 700M497 0L497 263Q497 525 715 525L716 525Q934 525 934 263L934 0M934 0L715 350M437 0L497 0"
+                    },
+                    {
+                      "signs": [
+                        36,
+                        48
+                      ],
+                      "glyph": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L328 350M934 700L934 350L934 0Q716 350 715 350Q497 700 497 350L497 110M934 350L715 350Q497 350 497 525Q497 700 715 700L934 700M437 350L497 350"
+                    },
+                    {
+                      "signs": [
+                        40,
+                        48
+                      ],
+                      "glyph": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L328 350M934 0L715 0L497 0Q715 350 716 350Q934 700 716 700L497 810M934 0L989 0Q1043 0 1043 58L1043 116M715 350L825 350Q934 350 934 525L934 700M437 0L497 0"
+                    }
+                  ],
+                  "abecedary": {
+                    "naming": "words",
+                    "letters": [
+                      {
+                        "sign": 48,
+                        "name": "ˈa˩.so˩",
+                        "meaning": "brother"
+                      },
+                      {
+                        "sign": 46,
+                        "name": "ˈɛ˩.am˥",
+                        "meaning": "heart"
+                      },
+                      {
+                        "sign": 47,
+                        "name": "ˈɔ˩"
+                      },
+                      {
+                        "sign": 44,
+                        "name": "ˈe˩"
+                      },
+                      {
+                        "sign": 45,
+                        "name": "ˈo˩"
+                      },
+                      {
+                        "sign": 42,
+                        "name": "ˈit˥.tʲi˥",
+                        "meaning": "breast"
+                      },
+                      {
+                        "sign": 43,
+                        "name": "ˈom˩",
+                        "meaning": "neck"
+                      },
+                      {
+                        "sign": 40,
+                        "name": "ˈʔi˩.to˩",
+                        "meaning": "louse"
+                      },
+                      {
+                        "sign": 41,
+                        "name": "ˈʔa˩.lo˩",
+                        "meaning": "leg"
+                      },
+                      {
+                        "sign": 39,
+                        "name": "ˈwɛ˩.tjo˥.pi˥",
+                        "meaning": "tail"
+                      },
+                      {
+                        "sign": 37,
+                        "name": "ˈka˥.je˥",
+                        "meaning": "liver"
+                      },
+                      {
+                        "sign": 38,
+                        "name": "ˈŋo˥.tʲe˩",
+                        "meaning": "hair"
+                      },
+                      {
+                        "sign": 35,
+                        "name": "ˈɲim˥.tjo˥",
+                        "meaning": "house"
+                      },
+                      {
+                        "sign": 36,
+                        "name": "ˈja˩.ni˥",
+                        "meaning": "sky"
+                      },
+                      {
+                        "sign": 29,
+                        "name": "ˈtoŋ˥.ɲe˥",
+                        "meaning": "ear"
+                      },
+                      {
+                        "sign": 30,
+                        "name": "ˈtji˥",
+                        "meaning": "star"
+                      },
+                      {
+                        "sign": 31,
+                        "name": "ˈsjo˩.pʲi˥",
+                        "meaning": "animal"
+                      },
+                      {
+                        "sign": 32,
+                        "name": "ˈno˥.piŋ˩.ʔa˥",
+                        "meaning": "sheep"
+                      },
+                      {
+                        "sign": 33,
+                        "name": "ˈze˥.tʲiw˩",
+                        "meaning": "push"
+                      },
+                      {
+                        "sign": 34,
+                        "name": "ˈlo˩",
+                        "meaning": "pot"
+                      },
+                      {
+                        "sign": 27,
+                        "name": "ˈpam˩",
+                        "meaning": "dog"
+                      },
+                      {
+                        "sign": 28,
+                        "name": "ˈmi˩.ŋa˩",
+                        "meaning": "wind"
+                      }
+                    ]
+                  },
                   "signs": [
                     {
-                      "id": 26,
+                      "id": 27,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29457,7 +29594,7 @@ expression: json
                       "first": "M0 0L0 350L0 700L218 700L219 700L437 700L437 350L437 0"
                     },
                     {
-                      "id": 27,
+                      "id": 28,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29467,7 +29604,7 @@ expression: json
                       "glyph": "M437 700L218 700Q0 700 0 350Q0 0 218 0L437 0"
                     },
                     {
-                      "id": 28,
+                      "id": 29,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29477,7 +29614,7 @@ expression: json
                       "glyph": "M0 700Q219 524 437 350Q219 176 0 0"
                     },
                     {
-                      "id": 29,
+                      "id": 30,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29487,7 +29624,7 @@ expression: json
                       "glyph": "M437 700L218 700Q0 700 0 525Q0 350 218 350L219 350Q437 350 437 175Q437 0 219 0L0 0M0 525L109 525Q218 525 218 263L218 262Q218 0 109 0L0 0"
                     },
                     {
-                      "id": 30,
+                      "id": 31,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29497,7 +29634,7 @@ expression: json
                       "glyph": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M437 0L218 350"
                     },
                     {
-                      "id": 31,
+                      "id": 32,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29507,7 +29644,7 @@ expression: json
                       "glyph": "M0 700L219 700Q437 700 437 350Q437 0 219 0L0 0"
                     },
                     {
-                      "id": 32,
+                      "id": 33,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29517,7 +29654,7 @@ expression: json
                       "glyph": "M0 0L0 350Q0 700 218 350Q219 350 437 0L437 350L437 700M-75 -75Q0 -75 0 0Q0 75 -75 75Q-150 75 -150 0Q-150 -75 -75 -75"
                     },
                     {
-                      "id": 33,
+                      "id": 34,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29527,7 +29664,7 @@ expression: json
                       "glyph": "M0 700L0 0"
                     },
                     {
-                      "id": 34,
+                      "id": 35,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29538,7 +29675,7 @@ expression: json
                       "first": "M0 350L0 175Q0 0 218 0L219 0Q437 0 437 175L437 350"
                     },
                     {
-                      "id": 35,
+                      "id": 36,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29548,7 +29685,7 @@ expression: json
                       "glyph": "M437 700L437 350L437 0Q219 350 218 350Q0 700 0 350L0 110M437 350L218 350Q0 350 0 525Q0 700 218 700L437 700"
                     },
                     {
-                      "id": 36,
+                      "id": 37,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29558,7 +29695,7 @@ expression: json
                       "glyph": "M0 700L0 350Q0 0 218 0L219 0Q437 0 437 350L437 525"
                     },
                     {
-                      "id": 37,
+                      "id": 38,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29568,7 +29705,7 @@ expression: json
                       "glyph": "M218 0L109 0Q0 0 0 175Q0 350 109 350L218 350"
                     },
                     {
-                      "id": 38,
+                      "id": 39,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29578,7 +29715,7 @@ expression: json
                       "glyph": "M0 700L0 525Q0 350 218 350L437 350M437 700L437 0M328 0L546 0"
                     },
                     {
-                      "id": 39,
+                      "id": 40,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29589,7 +29726,7 @@ expression: json
                       "first": "M0 700L219 700Q437 700 219 350Q218 350 0 0L218 0L437 0M437 0L492 0Q546 0 546 58L546 116M218 350L328 350Q437 350 437 525L437 700"
                     },
                     {
-                      "id": 40,
+                      "id": 41,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29599,7 +29736,7 @@ expression: json
                       "glyph": "M437 700L437 0M328 175L546 175"
                     },
                     {
-                      "id": 41,
+                      "id": 42,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29609,7 +29746,7 @@ expression: json
                       "glyph": "M0 0L0 350Q0 700 218 350Q219 350 437 0L437 350L437 810"
                     },
                     {
-                      "id": 42,
+                      "id": 43,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29620,7 +29757,7 @@ expression: json
                       "first": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M0 0L-55 0L-109 0L-109 58L-109 116"
                     },
                     {
-                      "id": 43,
+                      "id": 44,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29630,7 +29767,7 @@ expression: json
                       "glyph": "M218 700L218 0M218 700L437 350M437 350L492 350Q546 350 546 292L546 234"
                     },
                     {
-                      "id": 44,
+                      "id": 45,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29641,7 +29778,7 @@ expression: json
                       "first": "M437 700L437 0M437 525L218 525Q0 525 0 350L0 175"
                     },
                     {
-                      "id": 45,
+                      "id": 46,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29651,7 +29788,7 @@ expression: json
                       "glyph": "M0 175L437 175M0 525L437 525"
                     },
                     {
-                      "id": 46,
+                      "id": 47,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29661,7 +29798,7 @@ expression: json
                       "glyph": "M437 700L218 700Q0 700 0 525Q0 350 218 350L219 350Q437 350 437 175Q437 0 219 0L0 0L219 0Q437 0 437 262L437 263Q437 525 219 525L0 525M218 0L0 175"
                     },
                     {
-                      "id": 47,
+                      "id": 48,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -29672,7 +29809,7 @@ expression: json
                       "first": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L328 350M437 0L0 350"
                     },
                     {
-                      "id": 48,
+                      "id": 49,
                       "char": "",
                       "role": {
                         "kind": "feature_mark",
@@ -29683,7 +29820,7 @@ expression: json
                       "glyph": "M-75 0L75 120"
                     },
                     {
-                      "id": 49,
+                      "id": 50,
                       "char": "",
                       "role": {
                         "kind": "feature_mark",
@@ -29694,7 +29831,7 @@ expression: json
                       "glyph": "M-75 -60Q-75 0 0 0Q75 0 75 -60Q75 -120 0 -120Q-75 -120 -75 -60"
                     },
                     {
-                      "id": 50,
+                      "id": 51,
                       "char": "",
                       "role": {
                         "kind": "tone_mark",
@@ -29703,6 +29840,33 @@ expression: json
                       "mark": "above",
                       "transliteration": "",
                       "glyph": "M-75 120L-75 60Q-75 0 0 0Q75 0 75 60L75 120"
+                    },
+                    {
+                      "id": 52,
+                      "char": "",
+                      "role": {
+                        "kind": "divider"
+                      },
+                      "transliteration": "",
+                      "glyph": "M0 175M0 525M180 175M180 525M90 350"
+                    },
+                    {
+                      "id": 53,
+                      "char": "",
+                      "role": {
+                        "kind": "text_end"
+                      },
+                      "transliteration": "",
+                      "glyph": "M0 350L180 350"
+                    },
+                    {
+                      "id": 54,
+                      "char": "",
+                      "role": {
+                        "kind": "sentence_end"
+                      },
+                      "transliteration": "",
+                      "glyph": "M0 175L180 525"
                     }
                   ]
                 },
@@ -31039,7 +31203,7 @@ expression: json
                       "from": "r",
                       "to": "z",
                       "signs": [
-                        32
+                        33
                       ]
                     }
                   },
@@ -31050,7 +31214,7 @@ expression: json
                       "from": "t͡s",
                       "to": "ʃ",
                       "signs": [
-                        29
+                        30
                       ]
                     }
                   },
@@ -31061,7 +31225,7 @@ expression: json
                       "from": "u",
                       "to": "y",
                       "signs": [
-                        42
+                        43
                       ]
                     }
                   },
@@ -31072,7 +31236,7 @@ expression: json
                       "from": "h",
                       "to": "ə",
                       "signs": [
-                        40
+                        41
                       ]
                     }
                   },
@@ -31080,7 +31244,7 @@ expression: json
                     "date_bp": 1500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 42,
+                      "sign": 43,
                       "how": "bend",
                       "before": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M0 0L-55 0L-109 0L-109 58L-109 116",
                       "after": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M0 0L-55 0Q-109 0 -109 58L-109 116"
@@ -31090,7 +31254,7 @@ expression: json
                     "date_bp": 1500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 44,
+                      "sign": 45,
                       "how": "move_end",
                       "before": "M437 700L437 0M437 525L218 525Q0 525 0 350L0 175",
                       "after": "M437 0L327 700M437 525L218 525Q0 525 0 350L0 175"
@@ -31100,17 +31264,28 @@ expression: json
                     "date_bp": 1500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 47,
+                      "sign": 48,
                       "how": "drop_stroke",
                       "before": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L328 350M437 0L0 350",
                       "after": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L328 350"
                     }
                   },
                   {
+                    "date_bp": 1000,
+                    "change": {
+                      "kind": "stop",
+                      "role": {
+                        "kind": "sentence_end"
+                      },
+                      "sign": 54,
+                      "used": true
+                    }
+                  },
+                  {
                     "date_bp": 500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 26,
+                      "sign": 27,
                       "how": "move_end",
                       "before": "M0 0L0 350L0 700L218 700L219 700L437 700L437 350L437 0",
                       "after": "M0 0L0 350L0 700L218 700L219 700L437 700L437 350L327 0"
@@ -31120,7 +31295,7 @@ expression: json
                     "date_bp": 500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 34,
+                      "sign": 35,
                       "how": "bend",
                       "before": "M0 350L0 175Q0 0 218 0L219 0Q437 0 437 175L437 350",
                       "after": "M0 350L0 175L0 0L218 0L219 0L437 0L437 175L437 350"
@@ -31130,7 +31305,7 @@ expression: json
                     "date_bp": 500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 39,
+                      "sign": 40,
                       "how": "move_end",
                       "before": "M0 700L219 700Q437 700 219 350Q218 350 0 0L218 0L437 0M437 0L492 0Q546 0 546 58L546 116M218 350L328 350Q437 350 437 525L437 700",
                       "after": "M437 0L218 0L0 0Q218 350 219 350Q437 700 219 700L0 810M437 0L492 0Q546 0 546 58L546 116M218 350L328 350Q437 350 437 525L437 700"
@@ -43632,9 +43807,76 @@ expression: json
                     "tone": "mark"
                   },
                   "inherent": "a",
+                  "direction": "left_to_right",
+                  "division": "space",
+                  "abecedary": {
+                    "naming": "sounds",
+                    "letters": [
+                      {
+                        "sign": 64,
+                        "name": "ˈɲa˩"
+                      },
+                      {
+                        "sign": 60,
+                        "name": "ˈza˩"
+                      },
+                      {
+                        "sign": 57,
+                        "name": "ˈma˩"
+                      },
+                      {
+                        "sign": 65,
+                        "name": "ˈja˩"
+                      },
+                      {
+                        "sign": 58,
+                        "name": "ˈta˩"
+                      },
+                      {
+                        "sign": 69,
+                        "name": "ˈʔa˩"
+                      },
+                      {
+                        "sign": 66,
+                        "name": "ˈka˩"
+                      },
+                      {
+                        "sign": 55,
+                        "name": "ˈa˩"
+                      },
+                      {
+                        "sign": 56,
+                        "name": "ˈpa˩"
+                      },
+                      {
+                        "sign": 61,
+                        "name": "ˈna˩"
+                      },
+                      {
+                        "sign": 68,
+                        "name": "ˈwa˩"
+                      },
+                      {
+                        "sign": 59,
+                        "name": "ˈsa˩"
+                      },
+                      {
+                        "sign": 62,
+                        "name": "ˈla˩"
+                      },
+                      {
+                        "sign": 67,
+                        "name": "ˈŋa˩"
+                      },
+                      {
+                        "sign": 63,
+                        "name": "ˈʃa˩"
+                      }
+                    ]
+                  },
                   "signs": [
                     {
-                      "id": 51,
+                      "id": 55,
                       "char": "",
                       "role": {
                         "kind": "carrier"
@@ -43644,7 +43886,7 @@ expression: json
                       "first": "M0 700L176 700L351 700L351 350L351 0L176 0L0 0M0 700L44 700L87 700L87 642L87 584"
                     },
                     {
-                      "id": 52,
+                      "id": 56,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43655,7 +43897,7 @@ expression: json
                       "first": "M351 700L175 700L0 700L0 350L0 0M175 700L263 700L351 700L351 613L351 525"
                     },
                     {
-                      "id": 53,
+                      "id": 57,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43666,7 +43908,7 @@ expression: json
                       "first": "M175 700L175 0M100 625L175 625L175 700L175 775L100 775L25 775L25 700L25 625L100 625M175 0L87 0L0 0L0 175L0 350L87 350L175 350"
                     },
                     {
-                      "id": 54,
+                      "id": 58,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43677,7 +43919,7 @@ expression: json
                       "first": "M0 0L88 350L175 700L263 350L351 0M351 0L175 175"
                     },
                     {
-                      "id": 55,
+                      "id": 59,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43688,7 +43930,7 @@ expression: json
                       "first": "M0 700L176 700L351 700L351 525L351 350L176 350L175 350L0 350L0 175L0 0L175 0L351 0"
                     },
                     {
-                      "id": 56,
+                      "id": 60,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43699,7 +43941,7 @@ expression: json
                       "first": "M0 350L0 700L175 700L176 700L351 700L351 350L351 0L176 0L175 0L0 0L0 350"
                     },
                     {
-                      "id": 57,
+                      "id": 61,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43709,7 +43951,7 @@ expression: json
                       "glyph": "M175 700L175 0M175 0L351 350"
                     },
                     {
-                      "id": 58,
+                      "id": 62,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43720,7 +43962,7 @@ expression: json
                       "first": "M0 700L176 700L351 700L176 350L175 350L0 0L175 0L351 0"
                     },
                     {
-                      "id": 59,
+                      "id": 63,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43731,7 +43973,7 @@ expression: json
                       "first": "M0 700L0 0M0 525L175 700"
                     },
                     {
-                      "id": 60,
+                      "id": 64,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43742,7 +43984,7 @@ expression: json
                       "first": "M351 700L175 524L0 350L175 176L351 0M0 350L0 0"
                     },
                     {
-                      "id": 61,
+                      "id": 65,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43753,7 +43995,7 @@ expression: json
                       "first": "M0 700L0 0M0 175L0 350L0 525L175 525L351 525"
                     },
                     {
-                      "id": 62,
+                      "id": 66,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43764,7 +44006,7 @@ expression: json
                       "first": "M0 0L0 350L0 700L175 350L176 350L351 0L351 350L351 700M351 525L263 525L175 525L175 350L175 175L263 175L351 175M351 700L175 700"
                     },
                     {
-                      "id": 63,
+                      "id": 67,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43775,7 +44017,7 @@ expression: json
                       "first": "M0 700L176 700L351 700L351 350L351 0M351 350L175 350L0 350L0 525L0 700L175 700L351 700"
                     },
                     {
-                      "id": 64,
+                      "id": 68,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43786,7 +44028,7 @@ expression: json
                       "first": "M87 525L88 525L175 700L263 525L351 350L263 175L175 0L88 175L87 175L0 350L87 525"
                     },
                     {
-                      "id": 65,
+                      "id": 69,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -43797,7 +44039,7 @@ expression: json
                       "first": "M351 700L351 0M351 525L263 525L175 525L175 438L175 350"
                     },
                     {
-                      "id": 66,
+                      "id": 70,
                       "char": "",
                       "role": {
                         "kind": "mute"
@@ -43808,7 +44050,7 @@ expression: json
                       "first": "M-75 -120L-75 -60L-75 0L-38 -29L-37 -31L0 -60L37 -31L38 -29L75 0L75 -60L75 -120"
                     },
                     {
-                      "id": 67,
+                      "id": 71,
                       "char": "",
                       "role": {
                         "kind": "vowel_mark",
@@ -43820,7 +44062,7 @@ expression: json
                       "first": "M-75 120L-37 60L0 0L37 60L75 120"
                     },
                     {
-                      "id": 68,
+                      "id": 72,
                       "char": "",
                       "role": {
                         "kind": "vowel_mark",
@@ -43832,7 +44074,7 @@ expression: json
                       "first": "M75 0L0 0L-75 0L-75 -60L-75 -120L0 -120L75 -120"
                     },
                     {
-                      "id": 69,
+                      "id": 73,
                       "char": "",
                       "role": {
                         "kind": "vowel_mark",
@@ -43843,7 +44085,7 @@ expression: json
                       "glyph": "M0 0L0 -120"
                     },
                     {
-                      "id": 70,
+                      "id": 74,
                       "char": "",
                       "role": {
                         "kind": "vowel_mark",
@@ -43854,7 +44096,7 @@ expression: json
                       "glyph": "M-75 60L75 60"
                     },
                     {
-                      "id": 71,
+                      "id": 75,
                       "char": "",
                       "role": {
                         "kind": "vowel_mark",
@@ -43866,7 +44108,7 @@ expression: json
                       "first": "M-75 120L0 120L75 120L75 60L75 0L0 0L-75 0"
                     },
                     {
-                      "id": 72,
+                      "id": 76,
                       "char": "",
                       "role": {
                         "kind": "vowel_mark",
@@ -43878,7 +44120,7 @@ expression: json
                       "first": "M75 120L0 120L-75 120L-75 60L-75 0L0 0L75 0"
                     },
                     {
-                      "id": 73,
+                      "id": 77,
                       "char": "",
                       "role": {
                         "kind": "vowel_mark",
@@ -43890,7 +44132,7 @@ expression: json
                       "first": "M-75 60L-75 120L0 120L75 120L75 60L75 0L0 0L-75 0L-75 60"
                     },
                     {
-                      "id": 74,
+                      "id": 78,
                       "char": "",
                       "role": {
                         "kind": "feature_mark",
@@ -43902,7 +44144,7 @@ expression: json
                       "first": "M-75 0L-75 60L-75 120L-38 91L-37 89L0 60L37 89L38 91L75 120L75 60L75 0"
                     },
                     {
-                      "id": 75,
+                      "id": 79,
                       "char": "",
                       "role": {
                         "kind": "feature_mark",
@@ -43913,7 +44155,7 @@ expression: json
                       "glyph": "M-75 120L75 0"
                     },
                     {
-                      "id": 76,
+                      "id": 80,
                       "char": "",
                       "role": {
                         "kind": "feature_mark",
@@ -43925,7 +44167,7 @@ expression: json
                       "first": "M-75 0L-75 -60L-75 -120L0 -120L75 -120L75 -60L75 0"
                     },
                     {
-                      "id": 77,
+                      "id": 81,
                       "char": "",
                       "role": {
                         "kind": "tone_mark",
@@ -43935,6 +44177,15 @@ expression: json
                       "transliteration": "",
                       "glyph": "M-75 120L0 120Q75 120 75 60L75 0",
                       "first": "M-75 120L0 120L75 120L75 60L75 0"
+                    },
+                    {
+                      "id": 82,
+                      "char": "",
+                      "role": {
+                        "kind": "text_end"
+                      },
+                      "transliteration": "",
+                      "glyph": "M0 350"
                     }
                   ]
                 },
@@ -45108,7 +45359,7 @@ expression: json
                     "date_bp": 1000,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 52,
+                      "sign": 56,
                       "how": "shorten",
                       "before": "M351 700L175 700Q0 700 0 350L0 0M175 700L263 700Q351 700 351 613L351 525",
                       "after": "M351 700L175 700Q0 700 0 350L0 0M175 700L263 700Q351 700 351 613L351 569"
@@ -45118,7 +45369,7 @@ expression: json
                     "date_bp": 1000,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 54,
+                      "sign": 58,
                       "how": "drop_stroke",
                       "before": "M0 0Q88 350 175 700L263 350L351 0M351 0L175 175",
                       "after": "M0 0Q88 350 175 700L263 350L351 0"
@@ -45128,7 +45379,7 @@ expression: json
                     "date_bp": 1000,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 59,
+                      "sign": 63,
                       "how": "shorten",
                       "before": "M0 700L0 0M0 525L175 700",
                       "after": "M0 700L0 0M175 700L87 612"
@@ -45138,7 +45389,7 @@ expression: json
                     "date_bp": 1000,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 64,
+                      "sign": 68,
                       "how": "mirror",
                       "before": "M87 525Q88 525 175 700L263 525Q351 350 263 175Q175 0 88 175Q87 175 0 350L87 525",
                       "after": "M264 525Q263 525 176 700L88 525Q0 350 88 175Q176 0 263 175Q264 175 351 350L264 525"
@@ -45158,7 +45409,7 @@ expression: json
                     "date_bp": 500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 58,
+                      "sign": 62,
                       "how": "move_end",
                       "before": "M0 700L176 700Q351 700 176 350Q175 350 0 0L175 0L351 0",
                       "after": "M0 700L176 700Q351 700 176 350Q175 350 0 0L175 0L351 110"
@@ -45168,7 +45419,7 @@ expression: json
                     "date_bp": 500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 59,
+                      "sign": 63,
                       "how": "move_end",
                       "before": "M0 700L0 0M175 700L87 612",
                       "after": "M0 700L0 0M87 612L175 810"
@@ -45178,7 +45429,7 @@ expression: json
                     "date_bp": 500,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 65,
+                      "sign": 69,
                       "how": "drop_stroke",
                       "before": "M351 700L351 0M351 525L263 525Q175 525 175 438L175 350",
                       "after": "M351 700L351 0"
@@ -79221,6 +79472,180 @@ expression: json
                     "palatalized": "letter",
                     "tone": "mark"
                   },
+                  "direction": "left_to_right",
+                  "division": "sign",
+                  "ligatures": [
+                    {
+                      "signs": [
+                        13,
+                        10
+                      ],
+                      "glyph": "M504 700L252 700L0 700L0 350L0 0L252 0L504 0M504 175L252 175L0 175L0 262L0 306M690 525L816 700L942 525L1068 350L942 175L816 0L690 175L564 350L690 525M504 175L564 350"
+                    },
+                    {
+                      "signs": [
+                        24,
+                        24
+                      ],
+                      "glyph": "M0 175L0 350L252 350L504 350L504 175L504 0L252 0L0 0L0 175M252 350L252 438L252 525L378 525L504 525M378 175L630 175M690 175L690 350L942 350L1194 350L1194 175L1194 0L942 0L690 0L690 175M942 350L942 438L942 525L1068 525L1194 525M1068 175L1320 175M630 175L690 175"
+                    },
+                    {
+                      "signs": [
+                        7,
+                        12
+                      ],
+                      "glyph": "M252 700L252 0M252 525L0 350M312 175L816 175M312 525L816 525M252 525L312 525"
+                    }
+                  ],
+                  "abecedary": {
+                    "naming": "words",
+                    "letters": [
+                      {
+                        "sign": 19,
+                        "name": "ˈusʲ˩",
+                        "lexeme": 503,
+                        "meaning": "one"
+                      },
+                      {
+                        "sign": 2,
+                        "name": "meː˩.ˈsa˩",
+                        "lexeme": 484,
+                        "meaning": "worm"
+                      },
+                      {
+                        "sign": 12,
+                        "name": "ʒun˥.ˈhɛ̃k˩",
+                        "lexeme": 487,
+                        "meaning": "liver"
+                      },
+                      {
+                        "sign": 5,
+                        "name": "sa˩.ˈtu˥",
+                        "lexeme": 532,
+                        "meaning": "forest"
+                      },
+                      {
+                        "sign": 13,
+                        "name": "ˈklunt˥",
+                        "lexeme": 447,
+                        "meaning": "bird"
+                      },
+                      {
+                        "sign": 16,
+                        "name": "ʔo˩.ˈrũ˥",
+                        "lexeme": 41,
+                        "meaning": "mother"
+                      },
+                      {
+                        "sign": 8,
+                        "name": "ˈnẽː˩",
+                        "lexeme": 166,
+                        "meaning": "ash"
+                      },
+                      {
+                        "sign": 10,
+                        "name": "ˈlẽː˥",
+                        "lexeme": 165,
+                        "meaning": "fire"
+                      },
+                      {
+                        "sign": 14,
+                        "name": "ˈŋɛ̃˩.pjɔ˩",
+                        "lexeme": 498,
+                        "meaning": "cattle"
+                      },
+                      {
+                        "sign": 4,
+                        "name": "tʲoː˥.ˈtun˥.mɔː˩",
+                        "lexeme": 12,
+                        "meaning": "where"
+                      },
+                      {
+                        "sign": 20,
+                        "name": "ˈe˩"
+                      },
+                      {
+                        "sign": 23,
+                        "name": "ɔ˥.ˈhũ˥",
+                        "lexeme": 509,
+                        "meaning": "neck"
+                      },
+                      {
+                        "sign": 17,
+                        "name": "hɛs˩.ˈtɔ˥",
+                        "lexeme": 554,
+                        "meaning": "husband"
+                      },
+                      {
+                        "sign": 0,
+                        "name": "pi˩.ˈmu˩",
+                        "lexeme": 36,
+                        "meaning": "man"
+                      },
+                      {
+                        "sign": 15,
+                        "name": "ˈvɛ˩.tjoːp˥",
+                        "lexeme": 362,
+                        "meaning": "tail"
+                      },
+                      {
+                        "sign": 11,
+                        "name": "ɲin˥.ˈsjũː˥",
+                        "lexeme": 397,
+                        "meaning": "house"
+                      },
+                      {
+                        "sign": 9,
+                        "name": "ˈre˥.ɲɛ̃t˥",
+                        "lexeme": 524,
+                        "meaning": "sheep"
+                      },
+                      {
+                        "sign": 22,
+                        "name": "ˈɛ˩"
+                      },
+                      {
+                        "sign": 6,
+                        "name": "sʲa˩.ˈpaː˥",
+                        "lexeme": 540,
+                        "meaning": "sea"
+                      },
+                      {
+                        "sign": 21,
+                        "name": "oːnt˥.ˈtin˩",
+                        "lexeme": 525,
+                        "meaning": "cloth"
+                      },
+                      {
+                        "sign": 18,
+                        "name": "ˈi˩"
+                      },
+                      {
+                        "sign": 24,
+                        "name": "ˈa˥.kvũː˥",
+                        "lexeme": 563,
+                        "meaning": "with"
+                      },
+                      {
+                        "sign": 3,
+                        "name": "tuːŋ˥.ˈɲe˥",
+                        "lexeme": 71,
+                        "meaning": "ear"
+                      },
+                      {
+                        "sign": 7,
+                        "name": "sjɔː˥.ˈrĩ˩",
+                        "lexeme": 417,
+                        "meaning": "village"
+                      },
+                      {
+                        "sign": 1,
+                        "name": "pʲop˥.ˈpɛ̃˥",
+                        "lexeme": 534,
+                        "meaning": "fruit"
+                      }
+                    ]
+                  },
                   "signs": [
                     {
                       "id": 0,
@@ -79504,6 +79929,24 @@ expression: json
                       "transliteration": "",
                       "glyph": "M75 0L0 0L-75 0L-75 -60L-75 -120L0 -120L75 -120",
                       "first": "M75 0L0 0Q-75 0 -75 -60Q-75 -120 0 -120L75 -120"
+                    },
+                    {
+                      "id": 26,
+                      "char": "",
+                      "role": {
+                        "kind": "divider"
+                      },
+                      "transliteration": "",
+                      "glyph": "M0 175M0 525M90 350"
+                    },
+                    {
+                      "id": 83,
+                      "char": "",
+                      "role": {
+                        "kind": "text_end"
+                      },
+                      "transliteration": "",
+                      "glyph": "M0 175L180 525"
                     }
                   ]
                 },
@@ -80910,6 +81353,17 @@ expression: json
                       "how": "bend",
                       "before": "M630 700L630 350L630 0L378 0L126 0L126 350L126 810M126 700L63 700L0 700L0 642L0 584",
                       "after": "M630 700L630 350Q630 0 378 0Q126 0 126 350L126 810M126 700L63 700L0 700L0 642L0 584"
+                    }
+                  },
+                  {
+                    "date_bp": 900,
+                    "change": {
+                      "kind": "stop",
+                      "role": {
+                        "kind": "text_end"
+                      },
+                      "sign": 83,
+                      "used": true
                     }
                   },
                   {
@@ -92768,9 +93222,165 @@ expression: json
                     "palatalized": "unwritten",
                     "tone": "mark"
                   },
+                  "direction": "right_to_left",
+                  "division": "sign",
+                  "ligatures": [
+                    {
+                      "signs": [
+                        31,
+                        36
+                      ],
+                      "glyph": "M437 700L437 350L437 0L219 350L218 350L0 700L0 350L0 110M437 350L218 350Q0 350 0 525Q0 700 218 700L437 700M497 0L497 263Q497 525 715 525L716 525Q934 525 934 263L934 0M715 350L825 65M437 0L497 0"
+                    },
+                    {
+                      "signs": [
+                        36,
+                        48
+                      ],
+                      "glyph": "M0 700L219 700L437 700L437 350L437 0L218 0L0 0L0 175L0 350L218 350L328 350M437 0L0 350M934 700L934 350L934 0L716 350L715 350L497 700L497 350L497 110M934 350L715 350Q497 350 497 525Q497 700 715 700L934 700M437 350L497 350"
+                    },
+                    {
+                      "signs": [
+                        40,
+                        48
+                      ],
+                      "glyph": "M0 700L219 700L437 700L437 350L437 0L218 0L0 0L0 175L0 350L218 350L328 350M437 0L0 350M497 700L716 700Q934 700 716 350Q715 350 497 0L715 0L934 0M934 0L989 0Q1043 0 1043 58L1043 116M715 350L825 350Q934 350 934 525L934 700M437 0L497 0"
+                    }
+                  ],
+                  "abecedary": {
+                    "naming": "words",
+                    "letters": [
+                      {
+                        "sign": 48,
+                        "name": "ˈaː˩.sy˩",
+                        "lexeme": 794,
+                        "meaning": "brother"
+                      },
+                      {
+                        "sign": 46,
+                        "name": "ˈam˥",
+                        "lexeme": 705,
+                        "meaning": "heart"
+                      },
+                      {
+                        "sign": 47,
+                        "name": "ˈɔ˩"
+                      },
+                      {
+                        "sign": 44,
+                        "name": "ˈe˩"
+                      },
+                      {
+                        "sign": 45,
+                        "name": "ˈo˩"
+                      },
+                      {
+                        "sign": 42,
+                        "name": "ˈiːt˥.tʲiː˥",
+                        "lexeme": 778,
+                        "meaning": "breast"
+                      },
+                      {
+                        "sign": 43,
+                        "name": "ˈym˩",
+                        "lexeme": 777,
+                        "meaning": "neck"
+                      },
+                      {
+                        "sign": 40,
+                        "name": "ˈʔiː˩.toː˩",
+                        "lexeme": 47,
+                        "meaning": "louse"
+                      },
+                      {
+                        "sign": 41,
+                        "name": "ˈaː˩.lo˩",
+                        "lexeme": 79,
+                        "meaning": "leg"
+                      },
+                      {
+                        "sign": 39,
+                        "name": "ˈvɛ˩.tjoː˥.pĩ˥",
+                        "lexeme": 362,
+                        "meaning": "tail"
+                      },
+                      {
+                        "sign": 37,
+                        "name": "kaː˥.ˈje˥",
+                        "lexeme": 89,
+                        "meaning": "liver"
+                      },
+                      {
+                        "sign": 38,
+                        "name": "ŋoː˥.ˈtʲẽ˩",
+                        "lexeme": 363,
+                        "meaning": "hair"
+                      },
+                      {
+                        "sign": 35,
+                        "name": "ɲin˥.ˈt͡sjỹː˥",
+                        "lexeme": 397,
+                        "meaning": "house"
+                      },
+                      {
+                        "sign": 36,
+                        "name": "ja˩.ˈniː˥",
+                        "lexeme": 433,
+                        "meaning": "sky"
+                      },
+                      {
+                        "sign": 29,
+                        "name": "tyːŋ˥.ˈɲe˥",
+                        "lexeme": 71,
+                        "meaning": "ear"
+                      },
+                      {
+                        "sign": 30,
+                        "name": "ˈt͡sjĩ˥",
+                        "lexeme": 147,
+                        "meaning": "star"
+                      },
+                      {
+                        "sign": 31,
+                        "name": "ˈsjyː˩.pʲi˥",
+                        "lexeme": 698,
+                        "meaning": "animal"
+                      },
+                      {
+                        "sign": 32,
+                        "name": "nyː˥.ˈpiŋ˩.ʔa˥",
+                        "lexeme": 223,
+                        "meaning": "sheep"
+                      },
+                      {
+                        "sign": 33,
+                        "name": "re˥.ˈt͡sʲiv˩",
+                        "lexeme": 782,
+                        "meaning": "push"
+                      },
+                      {
+                        "sign": 34,
+                        "name": "ˈlo˩",
+                        "lexeme": 236,
+                        "meaning": "pot"
+                      },
+                      {
+                        "sign": 27,
+                        "name": "ˈpam˩",
+                        "lexeme": 730,
+                        "meaning": "dog"
+                      },
+                      {
+                        "sign": 28,
+                        "name": "ˈmiː˩.ŋaː˩",
+                        "lexeme": 434,
+                        "meaning": "wind"
+                      }
+                    ]
+                  },
                   "signs": [
                     {
-                      "id": 26,
+                      "id": 27,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92781,7 +93391,7 @@ expression: json
                       "first": "M0 0L0 350Q0 700 218 700L219 700Q437 700 437 350L437 0"
                     },
                     {
-                      "id": 27,
+                      "id": 28,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92791,7 +93401,7 @@ expression: json
                       "glyph": "M437 700L218 700Q0 700 0 350Q0 0 218 0L437 0"
                     },
                     {
-                      "id": 28,
+                      "id": 29,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92801,7 +93411,7 @@ expression: json
                       "glyph": "M0 700Q219 524 437 350Q219 176 0 0"
                     },
                     {
-                      "id": 29,
+                      "id": 30,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92811,7 +93421,7 @@ expression: json
                       "glyph": "M437 700L218 700Q0 700 0 525Q0 350 218 350L219 350Q437 350 437 175Q437 0 219 0L0 0M0 525L109 525Q218 525 218 263L218 262Q218 0 109 0L0 0"
                     },
                     {
-                      "id": 30,
+                      "id": 31,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92822,7 +93432,7 @@ expression: json
                       "first": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M437 0L218 350"
                     },
                     {
-                      "id": 31,
+                      "id": 32,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92833,7 +93443,7 @@ expression: json
                       "first": "M0 700L219 700Q437 700 437 350Q437 0 219 0L0 0M437 350L0 350"
                     },
                     {
-                      "id": 32,
+                      "id": 33,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92843,7 +93453,7 @@ expression: json
                       "glyph": "M0 0L0 350Q0 700 218 350Q219 350 437 0L437 350L437 700M-75 -75Q0 -75 0 0Q0 75 -75 75Q-150 75 -150 0Q-150 -75 -75 -75"
                     },
                     {
-                      "id": 33,
+                      "id": 34,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92853,7 +93463,7 @@ expression: json
                       "glyph": "M0 700L0 0"
                     },
                     {
-                      "id": 34,
+                      "id": 35,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92864,7 +93474,7 @@ expression: json
                       "first": "M0 350L0 175Q0 0 218 0L219 0Q437 0 437 175L437 350"
                     },
                     {
-                      "id": 35,
+                      "id": 36,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92875,7 +93485,7 @@ expression: json
                       "first": "M0 0L0 350Q0 700 218 350Q219 350 437 0L437 350L437 700M437 350L218 350Q0 350 0 525Q0 700 218 700L437 700"
                     },
                     {
-                      "id": 36,
+                      "id": 37,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92886,7 +93496,7 @@ expression: json
                       "first": "M0 700L0 350Q0 0 218 0L219 0Q437 0 437 350L437 700"
                     },
                     {
-                      "id": 37,
+                      "id": 38,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92897,7 +93507,7 @@ expression: json
                       "first": "M218 700L218 0M218 0L109 0Q0 0 0 175Q0 350 109 350L218 350"
                     },
                     {
-                      "id": 38,
+                      "id": 39,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92907,7 +93517,7 @@ expression: json
                       "glyph": "M0 700L0 525Q0 350 218 350L437 350M437 700L437 0M328 0L546 0"
                     },
                     {
-                      "id": 39,
+                      "id": 40,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92917,7 +93527,7 @@ expression: json
                       "glyph": "M0 700L219 700Q437 700 219 350Q218 350 0 0L218 0L437 0M437 0L492 0Q546 0 546 58L546 116M218 350L328 350Q437 350 437 525L437 700"
                     },
                     {
-                      "id": 40,
+                      "id": 41,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92927,7 +93537,7 @@ expression: json
                       "glyph": "M437 700L437 0M328 175L546 175"
                     },
                     {
-                      "id": 41,
+                      "id": 42,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92938,7 +93548,7 @@ expression: json
                       "first": "M0 0L0 350Q0 700 218 350Q219 350 437 0L437 350L437 700"
                     },
                     {
-                      "id": 42,
+                      "id": 43,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92949,7 +93559,7 @@ expression: json
                       "first": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M0 0L-55 0Q-109 0 -109 58L-109 116"
                     },
                     {
-                      "id": 43,
+                      "id": 44,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92960,7 +93570,7 @@ expression: json
                       "first": "M218 700L218 0M218 700L437 350M437 350L492 350Q546 350 546 292L546 234"
                     },
                     {
-                      "id": 44,
+                      "id": 45,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92971,7 +93581,7 @@ expression: json
                       "first": "M437 700L437 0M437 525L218 525Q0 525 0 350L0 175"
                     },
                     {
-                      "id": 45,
+                      "id": 46,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92982,7 +93592,7 @@ expression: json
                       "first": "M0 175L437 175M0 525L437 525"
                     },
                     {
-                      "id": 46,
+                      "id": 47,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -92993,7 +93603,7 @@ expression: json
                       "first": "M437 700L218 700Q0 700 0 525Q0 350 218 350L219 350Q437 350 437 175Q437 0 219 0L0 0M218 0L0 175M0 0L219 0Q437 0 437 262L437 263Q437 525 219 525L0 525"
                     },
                     {
-                      "id": 47,
+                      "id": 48,
                       "char": "",
                       "role": {
                         "kind": "letter",
@@ -93004,7 +93614,7 @@ expression: json
                       "first": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L437 350M437 0L0 350"
                     },
                     {
-                      "id": 48,
+                      "id": 49,
                       "char": "",
                       "role": {
                         "kind": "feature_mark",
@@ -93015,7 +93625,7 @@ expression: json
                       "glyph": "M-75 0L75 120"
                     },
                     {
-                      "id": 49,
+                      "id": 50,
                       "char": "",
                       "role": {
                         "kind": "feature_mark",
@@ -93026,7 +93636,7 @@ expression: json
                       "glyph": "M-75 -60Q-75 0 0 0Q75 0 75 -60Q75 -120 0 -120Q-75 -120 -75 -60"
                     },
                     {
-                      "id": 50,
+                      "id": 51,
                       "char": "",
                       "role": {
                         "kind": "tone_mark",
@@ -93035,6 +93645,24 @@ expression: json
                       "mark": "above",
                       "transliteration": "",
                       "glyph": "M-75 120L-75 60Q-75 0 0 0Q75 0 75 60L75 120"
+                    },
+                    {
+                      "id": 52,
+                      "char": "",
+                      "role": {
+                        "kind": "divider"
+                      },
+                      "transliteration": "",
+                      "glyph": "M0 175M0 525M180 175M180 525M90 350"
+                    },
+                    {
+                      "id": 53,
+                      "char": "",
+                      "role": {
+                        "kind": "text_end"
+                      },
+                      "transliteration": "",
+                      "glyph": "M0 350L180 350"
                     }
                   ]
                 },
@@ -94368,7 +94996,7 @@ expression: json
                     "date_bp": 2400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 35,
+                      "sign": 36,
                       "how": "move_end",
                       "before": "M0 0L0 350Q0 700 218 350Q219 350 437 0L437 350L437 700M437 350L218 350Q0 350 0 525Q0 700 218 700L437 700",
                       "after": "M437 700L437 350L437 0Q219 350 218 350Q0 700 0 350L0 110M437 350L218 350Q0 350 0 525Q0 700 218 700L437 700"
@@ -94378,7 +95006,7 @@ expression: json
                     "date_bp": 2400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 37,
+                      "sign": 38,
                       "how": "drop_stroke",
                       "before": "M218 700L218 0M218 0L109 0Q0 0 0 175Q0 350 109 350L218 350",
                       "after": "M218 0L109 0Q0 0 0 175Q0 350 109 350L218 350"
@@ -94388,7 +95016,7 @@ expression: json
                     "date_bp": 2400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 42,
+                      "sign": 43,
                       "how": "bend",
                       "before": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M0 0L-55 0Q-109 0 -109 58L-109 116",
                       "after": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M0 0L-55 0L-109 0L-109 58L-109 116"
@@ -94398,7 +95026,7 @@ expression: json
                     "date_bp": 2400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 46,
+                      "sign": 47,
                       "how": "join_strokes",
                       "before": "M437 700L218 700Q0 700 0 525Q0 350 218 350L219 350Q437 350 437 175Q437 0 219 0L0 0M218 0L0 175M0 0L219 0Q437 0 437 262L437 263Q437 525 219 525L0 525",
                       "after": "M437 700L218 700Q0 700 0 525Q0 350 218 350L219 350Q437 350 437 175Q437 0 219 0L0 0L219 0Q437 0 437 262L437 263Q437 525 219 525L0 525M218 0L0 175"
@@ -94408,7 +95036,7 @@ expression: json
                     "date_bp": 2400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 47,
+                      "sign": 48,
                       "how": "shorten",
                       "before": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L437 350M437 0L0 350",
                       "after": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L328 350M437 0L0 350"
@@ -94429,7 +95057,7 @@ expression: json
                     "date_bp": 1900,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 26,
+                      "sign": 27,
                       "how": "bend",
                       "before": "M0 0L0 350Q0 700 218 700L219 700Q437 700 437 350L437 0",
                       "after": "M0 0L0 350L0 700L218 700L219 700L437 700L437 350L437 0"
@@ -94439,7 +95067,7 @@ expression: json
                     "date_bp": 1900,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 31,
+                      "sign": 32,
                       "how": "drop_stroke",
                       "before": "M0 700L219 700Q437 700 437 350Q437 0 219 0L0 0M437 350L0 350",
                       "after": "M0 700L219 700Q437 700 437 350Q437 0 219 0L0 0"
@@ -94449,7 +95077,7 @@ expression: json
                     "date_bp": 1900,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 36,
+                      "sign": 37,
                       "how": "shorten",
                       "before": "M0 700L0 350Q0 0 218 0L219 0Q437 0 437 350L437 700",
                       "after": "M0 700L0 350Q0 0 218 0L219 0Q437 0 437 350L437 525"
@@ -94459,10 +95087,21 @@ expression: json
                     "date_bp": 1900,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 41,
+                      "sign": 42,
                       "how": "lengthen",
                       "before": "M0 0L0 350Q0 700 218 350Q219 350 437 0L437 350L437 700",
                       "after": "M0 0L0 350Q0 700 218 350Q219 350 437 0L437 350L437 810"
+                    }
+                  },
+                  {
+                    "date_bp": 1900,
+                    "change": {
+                      "kind": "stop",
+                      "role": {
+                        "kind": "text_end"
+                      },
+                      "sign": 53,
+                      "used": true
                     }
                   },
                   {
@@ -94479,7 +95118,7 @@ expression: json
                     "date_bp": 1400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 30,
+                      "sign": 31,
                       "how": "lengthen",
                       "before": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M437 0L218 350",
                       "after": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M218 350L437 -220"
@@ -94489,7 +95128,7 @@ expression: json
                     "date_bp": 1400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 35,
+                      "sign": 36,
                       "how": "bend",
                       "before": "M437 700L437 350L437 0Q219 350 218 350Q0 700 0 350L0 110M437 350L218 350Q0 350 0 525Q0 700 218 700L437 700",
                       "after": "M437 700L437 350L437 0L219 350L218 350L0 700L0 350L0 110M437 350L218 350Q0 350 0 525Q0 700 218 700L437 700"
@@ -94499,7 +95138,7 @@ expression: json
                     "date_bp": 1400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 42,
+                      "sign": 43,
                       "how": "join_strokes",
                       "before": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M0 0L-55 0L-109 0L-109 58L-109 116",
                       "after": "M437 0L437 263Q437 525 219 525L218 525Q0 525 0 263Q0 0 -55 0Q-109 0 -109 58L-109 116"
@@ -94509,7 +95148,7 @@ expression: json
                     "date_bp": 1400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 47,
+                      "sign": 48,
                       "how": "join_strokes",
                       "before": "M0 700L219 700Q437 700 437 350L437 0M437 0L218 0Q0 0 0 175Q0 350 218 350L328 350M437 0L0 350",
                       "after": "M0 700L219 700Q437 700 437 350Q437 0 218 0Q0 0 0 175Q0 350 218 350L328 350M437 0L0 350"
@@ -94519,7 +95158,7 @@ expression: json
                     "date_bp": 900,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 34,
+                      "sign": 35,
                       "how": "move_end",
                       "before": "M0 350L0 175Q0 0 218 0L219 0Q437 0 437 175L437 350",
                       "after": "M0 350L0 175Q0 0 218 0L219 0Q437 0 437 175L437 240"
@@ -94529,7 +95168,7 @@ expression: json
                     "date_bp": 900,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 44,
+                      "sign": 45,
                       "how": "bend",
                       "before": "M437 700L437 0M437 525L218 525Q0 525 0 350L0 175",
                       "after": "M437 700L437 0M437 525L218 525L0 525L0 350L0 175"
@@ -94550,7 +95189,7 @@ expression: json
                     "date_bp": 400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 30,
+                      "sign": 31,
                       "how": "shorten",
                       "before": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M218 350L437 -220",
                       "after": "M0 0L0 263Q0 525 218 525L219 525Q437 525 437 263L437 0M218 350L328 65"
@@ -94560,7 +95199,7 @@ expression: json
                     "date_bp": 400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 43,
+                      "sign": 44,
                       "how": "bend",
                       "before": "M218 700L218 0M218 700L437 350M437 350L492 350Q546 350 546 292L546 234",
                       "after": "M218 700L218 0M218 700L437 350M437 350L492 350L546 350L546 292L546 234"
@@ -94570,7 +95209,7 @@ expression: json
                     "date_bp": 400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 45,
+                      "sign": 46,
                       "how": "move_end",
                       "before": "M0 175L437 175M0 525L437 525",
                       "after": "M0 175L327 175M0 525L437 525"
@@ -94580,7 +95219,7 @@ expression: json
                     "date_bp": 400,
                     "change": {
                       "kind": "redrawn",
-                      "sign": 47,
+                      "sign": 48,
                       "how": "bend",
                       "before": "M0 700L219 700Q437 700 437 350Q437 0 218 0Q0 0 0 175Q0 350 218 350L328 350M437 0L0 350",
                       "after": "M0 700L219 700L437 700L437 350L437 0L218 0L0 0L0 175L0 350L218 350L328 350M437 0L0 350"

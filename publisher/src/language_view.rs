@@ -6,7 +6,7 @@ use conlang_engine::grammar::{Expression, Placement};
 use conlang_engine::lexicon::Origin;
 use conlang_engine::phonology::catalogue::{CodaClass, ToneSystem};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
-use conlang_engine::writing::Writing;
+use conlang_engine::writing::{Script, Writing};
 use serde::Serialize;
 
 use crate::grammar_view::{self, VariationView};
@@ -135,6 +135,11 @@ pub fn native_font(node: &LanguageNode) -> Option<&str> {
     shown.then_some(node.id.as_str())
 }
 
+/// The same with the script itself.
+pub fn native_script(node: &LanguageNode) -> Option<(&str, &Script)> {
+    Some((native_font(node)?, &node.language.writing.as_ref()?.script))
+}
+
 /// The lexicon by semantic field, in concept-list order, and a few words
 /// that show the allophony.
 fn lexicon(
@@ -166,9 +171,7 @@ fn lexicon(
         }
         let parent_word = parent.and_then(|p| p.lexicon.get(l.id));
         let entry = LexEntry {
-            native: written
-                .and_then(|w| w.words.get(&l.id.0))
-                .map(|w| w.text.clone()),
+            native: written.and_then(|w| Some(w.script.as_set(&w.words.get(&l.id.0)?.text))),
             spelling: rendering.map(|r| r.spelling.clone()).unwrap_or_default(),
             phonemic: l.form.to_string(),
             surface,
@@ -346,7 +349,7 @@ pub fn build(
         syntax: syntax_view::facts(lang),
         variation: grammar_view::variation(&lang.grammar.syntax),
         merged_persons: syntax_view::merged_persons(&lang.grammar),
-        examples: sentence_view::examples(lang, font),
+        examples: sentence_view::examples(lang, native_script(node)),
         marking: sentence_view::marking(lang),
         tree: None,
         writing: writing_view::build(record, node, parent_node, name_of),

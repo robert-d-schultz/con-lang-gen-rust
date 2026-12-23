@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::record::LanguageNode;
-use conlang_engine::writing::ScriptOrigin;
+use conlang_engine::writing::{Change, Role, ScriptChange, ScriptOrigin, Writing};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 fn nodes<'a>(n: &'a LanguageNode, out: &mut Vec<&'a LanguageNode>) {
@@ -65,6 +65,27 @@ fn sheet(root: &LanguageNode) {
     );
 }
 
+/// The kind of a script and how it is used.
+fn usage(w: &Writing) -> Vec<String> {
+    let s = &w.script;
+    let mut out = vec![format!("{:?}", s.kind), format!("{:?}", s.direction)];
+    out.push(format!("divided by {:?}", s.division));
+    let mut note = |yes: bool, what: &str| out.extend(yes.then(|| what.to_owned()));
+    note(s.sign(&Role::SentenceEnd).is_some(), "sentence end");
+    note(s.sign(&Role::TextEnd).is_some(), "text end");
+    note(s.determinatives.is_some(), "determinatives");
+    note(
+        s.signs.iter().any(|x| x.final_form.is_some()),
+        "final forms",
+    );
+    note(s.signs.iter().any(|x| x.mark.is_some()), "marks");
+    note(!s.digraphs.is_empty(), "digraphs");
+    note(!s.ligatures.is_empty(), "ligatures");
+    let turned = |c: &ScriptChange| matches!(c.change, Change::Turned { .. });
+    note(w.changes.iter().any(turned), "turned round");
+    out
+}
+
 /// The families of seeds `0..n`, generated on every core.
 fn records(n: u64, cat: &Catalogue) -> Vec<FamilyRecord> {
     let threads = std::thread::available_parallelism().map_or(4, |t| t.get());
@@ -85,6 +106,17 @@ fn main() {
     let number = |k: usize| args.get(k).and_then(|s| s.parse::<u64>().ok());
     if args.first().is_some_and(|a| a == "--sheet") {
         sheet(&generate(Seed(number(1).unwrap_or(42)), &cat).root);
+        return;
+    }
+    if args.first().is_some_and(|a| a == "--list") {
+        for r in records(number(1).unwrap_or(20), &cat) {
+            for n in r.root.nodes() {
+                if let Some(w) = &n.language.writing {
+                    let leaf = if n.children.is_empty() { "leaf" } else { "" };
+                    println!("{} {} {leaf} {}", r.seed.0, n.id, usage(w).join(", "));
+                }
+            }
+        }
         return;
     }
     let mut tally: BTreeMap<&str, BTreeMap<String, u32>> = BTreeMap::new();
@@ -109,6 +141,9 @@ fn main() {
             add("origin", origin.to_owned());
             let kind = format!("{:?}, word signs {}", w.script.kind, w.script.logograms);
             add("kind", kind);
+            for u in usage(w).split_off(1) {
+                add("usage", u);
+            }
             let old = w.words.values().filter(|x| x.once.is_some()).count();
             let share = old * 10 / w.words.len().max(1) * 10;
             add("words spelled by an older form, %", format!("{share:02}"));

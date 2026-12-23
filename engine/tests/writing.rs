@@ -4,10 +4,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
+use conlang_engine::phonology::Segment;
 use conlang_engine::record::LanguageNode;
-use conlang_engine::writing::change::restyled;
+use conlang_engine::writing::change::{joined, mirrored, restyled};
 use conlang_engine::writing::script::Letter;
-use conlang_engine::writing::{Change, Glyph, Role, ScriptOrigin, SignId, Writing};
+use conlang_engine::writing::{
+    Abecedary, Change, Direction, Division, Glyph, Placement, Role, ScriptKind, ScriptOrigin, Sign,
+    SignId, Writing,
+};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 const SEEDS: u64 = 80;
@@ -187,7 +191,9 @@ fn replay(w: &Writing, parent: Option<&LanguageNode>) -> BTreeMap<SignId, Glyph>
         .changes
         .iter()
         .flat_map(|c| match &c.change {
-            Change::NewLetter { signs, .. } => signs.clone(),
+            Change::NewLetter { signs, .. } | Change::Determinatives { signs, .. } => signs.clone(),
+            Change::Division { sign, .. } => sign.iter().copied().collect(),
+            Change::Stop { sign, .. } => vec![*sign],
             _ => Vec::new(),
         })
         .collect();
@@ -209,8 +215,20 @@ fn replay(w: &Writing, parent: Option<&LanguageNode>) -> BTreeMap<SignId, Glyph>
     }
     for c in &w.changes {
         match &c.change {
-            Change::NewLetter { signs: new, .. } => {
+            Change::NewLetter { signs: new, .. } | Change::Determinatives { signs: new, .. } => {
                 signs.extend(new.iter().filter_map(|id| Some((*id, first(id)?))));
+            }
+            Change::Division { sign: new, .. } => {
+                signs.extend(new.iter().filter_map(|id| Some((*id, first(id)?))));
+            }
+            Change::Stop { sign, .. } => signs.extend(first(sign).map(|g| (*sign, g))),
+            Change::Turned { spared, .. } => {
+                for (id, g) in &mut signs {
+                    let is_mark = |s: &Sign| s.id == *id && s.mark.is_some();
+                    if !spared.contains(id) && !w.script.signs.iter().any(is_mark) {
+                        *g = mirrored(g);
+                    }
+                }
             }
             Change::Hand { how, spared } => {
                 for (id, g) in &mut signs {
@@ -328,4 +346,297 @@ fn word_signs_share_an_element_by_field() {
         }
     });
     assert!(found, "no seed has word signs");
+}
+
+/// How a script is used: its direction, what divides its text, and whether
+/// it has determinatives.
+fn usage(w: &Writing) -> (Direction, Division, bool, bool, bool) {
+    let has = |r: &Role| w.script.sign(r).is_some();
+    (
+        w.script.direction,
+        w.script.division,
+        has(&Role::SentenceEnd),
+        has(&Role::TextEnd),
+        w.script.determinatives.is_some(),
+    )
+}
+
+/// The parent's usage and the log give the daughter's. Each way of using a
+/// script occurs, and each changes somewhere.
+#[test]
+fn the_log_gives_the_usage() {
+    let mut changed = BTreeMap::new();
+    let mut seen: BTreeSet<String> = BTreeSet::new();
+    each(|at, node, parent| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let now = usage(w);
+        seen.insert(format!("{:?}", now.0));
+        seen.insert(format!("{:?}", now.1));
+        assert_eq!(
+            now.1 == Division::Sign,
+            w.script.sign(&Role::Divider).is_some(),
+            "{at}"
+        );
+        let old = parent.and_then(|p| p.language.writing.as_ref());
+        let mut then = old
+            .filter(|_| matches!(w.origin, ScriptOrigin::Inherited { .. }))
+            .map(usage);
+        for c in &w.changes {
+            let mut then = then.as_mut();
+            let what = match &c.change {
+                Change::Turned { to, .. } => {
+                    if let Some(u) = &mut then {
+                        assert_ne!(u.0, *to, "{at}");
+                        u.0 = *to;
+                    }
+                    "turned"
+                }
+                Change::Division { from, to, sign } => {
+                    assert_eq!(sign.is_some(), *to == Division::Sign, "{at}");
+                    if let Some(u) = &mut then {
+                        assert_eq!(u.1, *from, "{at}");
+                        u.1 = *to;
+                    }
+                    "division"
+                }
+                Change::Stop { role, used, .. } => {
+                    if let Some(u) = &mut then {
+                        let slot = if *role == Role::SentenceEnd {
+                            &mut u.2
+                        } else {
+                            &mut u.3
+                        };
+                        assert_ne!(*slot, *used, "{at}");
+                        *slot = *used;
+                    }
+                    if *used { "stop gained" } else { "stop lost" }
+                }
+                Change::Determinatives { placement, .. } => {
+                    if let Some(u) = &mut then {
+                        u.4 = placement.is_some();
+                    }
+                    "determinatives"
+                }
+                _ => continue,
+            };
+            *changed.entry(what).or_insert(0) += 1;
+        }
+        if let Some(then) = then {
+            assert_eq!(then, now, "{at}");
+        }
+    });
+    assert_eq!(seen.len(), 5, "{seen:?}");
+    assert_eq!(changed.len(), 5, "{changed:?}");
+}
+
+/// Setting a line in reverse keeps every mark behind its letter, and doing
+/// it twice gives the line again.
+#[test]
+fn text_set_in_reverse_keeps_its_marks() {
+    let mut reversed = 0;
+    each(|at, node, _| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let is_mark = |c: char| {
+            let sign = w.script.signs.iter().find(|s| s.char == c);
+            sign.is_some_and(|s| s.mark.is_some())
+        };
+        for x in w.words.values() {
+            let set = w.script.as_set(&x.text);
+            assert_eq!(w.script.as_set(&set), x.text, "{at}");
+            assert!(!set.starts_with(is_mark), "{at}: a mark without a letter");
+            reversed += usize::from(set != x.text);
+        }
+    });
+    assert!(reversed > 100);
+}
+
+/// Determinatives stand with words of their field, on their side, and only
+/// where the word's own sign does not show the field.
+#[test]
+fn determinatives_tell_the_field() {
+    let mut found = 0;
+    for r in records() {
+        for node in r.root.nodes() {
+            let l = &node.language;
+            let Some(w) = &l.writing else {
+                continue;
+            };
+            for x in &l.lexicon.lexemes {
+                let text = &w.words[&x.id.0].text;
+                let silent: Vec<(usize, &str)> = text
+                    .chars()
+                    .enumerate()
+                    .filter_map(|(k, c)| {
+                        let sign = w.script.signs.iter().find(|s| s.char == c)?;
+                        match &sign.role {
+                            Role::Determinative { field } => Some((k, field.as_str())),
+                            _ => None,
+                        }
+                    })
+                    .collect();
+                assert!(silent.len() <= 1);
+                let Some(&(at, field)) = silent.first() else {
+                    continue;
+                };
+                found += 1;
+                assert_eq!(r.concepts[&x.concepts[0]].field, field);
+                let before = w.script.determinatives == Some(Placement::Before);
+                let edge = if before { 0 } else { text.chars().count() - 1 };
+                assert_eq!(at, edge);
+            }
+        }
+    }
+    assert!(found > 50, "{found}");
+}
+
+/// A sound written with two letters has none of its own, and both letters
+/// are the script's. The log tells which pairs there are.
+#[test]
+fn digraphs_are_made_of_the_scripts_letters() {
+    let mut found = 0;
+    each(|at, node, parent| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let s = &w.script;
+        for (&sound, parts) in &s.digraphs {
+            found += 1;
+            assert!(s.sign(&Role::Letter { sound }).is_none(), "{at}: {sound}");
+            assert_ne!(parts[0], parts[1], "{at}");
+            for &sound in parts {
+                assert!(s.sign(&Role::Letter { sound }).is_some(), "{at}: {sound}");
+            }
+            let word = [Letter {
+                seg: sound,
+                tone: None,
+            }];
+            assert_eq!(s.spell(&word).chars().count(), 2, "{at}: {sound}");
+        }
+        let old = parent.and_then(|p| p.language.writing.as_ref());
+        let Some(old) = old.filter(|_| matches!(w.origin, ScriptOrigin::Inherited { .. })) else {
+            return;
+        };
+        let mut pairs = old.script.digraphs.clone();
+        for c in &w.changes {
+            match &c.change {
+                Change::Digraph { sound, letters } => {
+                    pairs.insert(*sound, *letters);
+                }
+                Change::NewLetter { sound, .. }
+                | Change::Reassigned { to: sound, .. }
+                | Change::Dropped { sound } => {
+                    pairs.remove(sound);
+                }
+                _ => {}
+            }
+        }
+        assert_eq!(pairs, s.digraphs, "{at}");
+    });
+    assert!(found > 10, "{found}");
+}
+
+/// Joined letters are drawn from the two as they are now, and the log tells
+/// which are joined.
+#[test]
+fn ligatures_follow_their_letters() {
+    let mut found = 0;
+    each(|at, node, parent| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let glyph = |id: SignId| w.script.signs.iter().find(|s| s.id == id).map(|s| &s.glyph);
+        for l in &w.script.ligatures {
+            found += 1;
+            let [a, b] = l.signs.map(|id| glyph(id).expect("a sign of the script"));
+            assert_eq!(l.glyph, joined(a, b, w.script.direction), "{at}");
+        }
+        let old = parent.and_then(|p| p.language.writing.as_ref());
+        let Some(old) = old.filter(|_| matches!(w.origin, ScriptOrigin::Inherited { .. })) else {
+            return;
+        };
+        let mut pairs: Vec<[SignId; 2]> = old.script.ligatures.iter().map(|l| l.signs).collect();
+        for c in &w.changes {
+            if let Change::Ligature { signs, used } = &c.change {
+                if *used {
+                    pairs.push(*signs);
+                } else {
+                    pairs.retain(|p| p != signs);
+                }
+            }
+        }
+        // One goes with a letter that is dropped.
+        pairs.retain(|p| p.iter().all(|&id| glyph(id).is_some()));
+        let now: Vec<[SignId; 2]> = w.script.ligatures.iter().map(|l| l.signs).collect();
+        assert_eq!(pairs, now, "{at}");
+    });
+    assert!(found > 20, "{found}");
+}
+
+/// Every letter has its place and its name. Inherited ones keep their order,
+/// and new ones follow. A word that names a letter began with its sound.
+#[test]
+fn letters_have_names_and_an_order() {
+    let (mut words, mut out_of_step, mut foreign) = (0, 0, 0);
+    each(|at, node, parent| {
+        let l = &node.language;
+        let Some(w) = &l.writing else {
+            return;
+        };
+        let s = &w.script;
+        let Some(order) = &s.abecedary else {
+            assert_eq!(s.kind, ScriptKind::Syllabary, "{at}");
+            return;
+        };
+        let ids = |a: &Abecedary| a.letters.iter().map(|l| l.sign).collect::<Vec<_>>();
+        let here = ids(order);
+        let is_letter = |s: &&Sign| matches!(s.role, Role::Letter { .. } | Role::Carrier);
+        let letters = s.signs.iter().filter(is_letter).map(|s| s.id);
+        let set: BTreeSet<SignId> = here.iter().copied().collect();
+        assert_eq!(set, letters.collect(), "{at}");
+        assert_eq!(set.len(), here.len(), "{at}");
+        if let Some(old) = parent.and_then(|p| p.language.writing.as_ref())
+            && matches!(w.origin, ScriptOrigin::Inherited { .. })
+            && let Some(old) = &old.script.abecedary
+        {
+            let mut kept = ids(old);
+            kept.retain(|id| set.contains(id));
+            assert_eq!(here[..kept.len()], kept, "{at}");
+        }
+        for n in &order.letters {
+            assert!(
+                l.phonology.phonotactics.word_ok(&n.name),
+                "{at}: {}",
+                n.name
+            );
+            let Some(id) = n.lexeme else {
+                foreign += usize::from(n.meaning.is_some());
+                continue;
+            };
+            assert_eq!(n.name, l.lexicon.get(id).expect("a word").form, "{at}");
+            let refitted = w.changes.iter().any(|c| c.change == Change::Reform);
+            if refitted || !matches!(w.origin, ScriptOrigin::Invented { .. }) {
+                continue;
+            }
+            words += 1;
+            let sign = s.signs.iter().find(|s| s.id == n.sign).expect("a sign");
+            let first = |m: &[Segment]| s.key(m[0]);
+            let now = n.name.segments();
+            let once = w.words[&id.0].once.as_ref().map_or(&now, |m| &m.0);
+            match sign.role {
+                Role::Letter { sound } => {
+                    assert_eq!(first(once), sound, "{at}: {}", n.name);
+                    out_of_step += usize::from(first(&now) != sound);
+                }
+                _ => assert!(once[0].is_vowel(), "{at}: {}", n.name),
+            }
+        }
+    });
+    assert!(
+        words > 200 && out_of_step > 5 && foreign > 50,
+        "{words} {out_of_step} {foreign}"
+    );
 }

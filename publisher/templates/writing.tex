@@ -50,6 +50,18 @@ It is written with a broad pen held at a slant, so that strokes rising to the ri
 It is written with a brush, with heavy downstrokes and light strokes across((* else *))
 Its strokes are of even thickness((* endif *))((* if w.headline *)), and a line along the top joins the signs of a word((* endif *)).
 
+((* if w.right_to_left *))
+Its lines run from right to left.
+((* endif *))
+((* if w.division == "sign" *))
+Words are kept apart by a sign, {\large((( native(w.key, w.divider) )))}((* elif w.division == "space" *))
+Words are set apart by spaces((* else *))
+Words are written one after another with nothing between them((* endif *))((* if w.sentence_end and w.text_end *)); {\large((( native(w.key, w.sentence_end) )))} marks the end of a sentence, and {\large((( native(w.key, w.text_end) )))} that of a text((* elif w.sentence_end *)); {\large((( native(w.key, w.sentence_end) )))} marks the end of a sentence((* elif w.text_end *)); {\large((( native(w.key, w.text_end) )))} marks the end of a text((* endif *)).
+((* if w.determinatives *))
+((* set d = w.determinatives *))
+A silent sign ((* if d.before *))before((* else *))after((* endif *)) a word tells what kind of thing it means, unless the sign for the word shows that already; it is transliterated in braces. These determinatives are ((* for s in d.signs *)){\large((( native(w.key, s.text) )))} \textit{\{((( s.gloss )))\}}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))
+
 ((* set main = "letters" if (w.consonants or w.vowels) else "syllables" *))
 Table~\ref{tab:((( key )))-((( main )))} shows the ((( "letters" if main == "letters" else "syllabic signs" )))((* if w.marks *)), and Table~\ref{tab:((( key )))-marks} the marks((* endif *)).
 ((* for how in ["mark", "doubled", "unwritten"] *))
@@ -71,6 +83,39 @@ Table~\ref{tab:((( key )))-((( main )))} shows the ((( "letters" if main == "let
 ((( signs(w.vowels) )))
 ((* endif *))
 \caption{The letters of ((( lname ))). Below each sign are its transliteration and the phonemes it writes today, the commonest first. A dash marks letters that are often silent.}\label{tab:((( key )))-letters}
+\end{table}
+((* endif *))
+((* if w.digraphs *))
+
+Two letters together write ((* if w.digraphs|length == 1 *))one sound((* else *))some sounds((* endif *)): ((* for d in w.digraphs *)){\large((( native(w.key, d.text) )))} (\textit{((( d.name )))})((* if d.sounds *)) for \ipa{/((( d.sounds|join("/, /") )))/}((* else *)), now silent((* endif *))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))
+((* if w.ligatures *))
+
+((* if w.ligatures|length == 1 *))Two letters that often stand together are joined((* else *))Some letters that often stand together are joined((* endif *)): ((* for j in w.ligatures *)){\large((( native(w.key, j.parts[0]) )))} and {\large((( native(w.key, j.parts[1]) )))} as {\large((( native(w.key, j.text) )))}((* if not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))
+((* if w.names *))
+((* set n = w.names *))
+
+((* if n.words *))
+((* if n.alive == n.count *))Every letter is named by a word of the language((* elif n.alive *))The letters have names, ((* if n.alive == 1 *))one of which is still a word((* else *))((( n.alive ))) of which are still words((* endif *)) of the language((* elif w.origin == "borrowed" *))The letters have names, which came with them and mean nothing in ((( lname )))((* else *))The letters have names, none of which is a word of ((( lname ))) any more((* endif *)). ((* else *))The letters are called by their sounds. ((* endif *))Table~\ref{tab:((( key )))-names} gives them in the order in which they are recited.
+((* if n.out_of_step *))
+((* set o = n.out_of_step *))
+Names begin with the sounds that the letters once had: that of {\large((( native(w.key, o.letter.text) )))} is now \ipa{/((( o.name )))/}, but the letter writes \ipa{/((( o.sounds|join("/, /") )))/}.
+((* endif *))
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={*{((( n.rows[0]|length )))}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+((* for row in n.rows *))
+((* for c in row *))
+{{\Large((( native(w.key, c.text) )))}\rule[-1.3ex]{0pt}{4ex}\\\textit{((( c.name )))}((* if n.alive *))\\((* if c.gloss *))`((( c.gloss )))'((* else *))\strut((* endif *))((* endif *))}((* if not loop.last *)) & ((* endif *))
+((* endfor *))
+\\
+((* endfor *))
+\end{tblr}
+\end{adjustbox}
+\caption{The letters of ((( lname ))) in order, with their names((* if n.alive and n.alive < n.count *)) and the meanings of those that are words((* endif *))}\label{tab:((( key )))-names}
 \end{table}
 ((* endif *))
 ((* if w.syllables *))
@@ -156,12 +201,12 @@ gloss & written & transliteration & ((* if w.follows_bp *))((( w.follows_bp ))) 
 \caption{Historical spellings in ((( lname ))): the sounds each word was spelled by, and those it has}\label{tab:((( key )))-spellings}
 \end{table}
 ((* endif *))
-((* if w.adaptations or w.hand_changes or w.redrawn *))
+((* if w.adaptations or w.hand_changes or w.usage_changes or w.redrawn *))
 
 \subsection{Changes in the script}
 ((* for a in w.adaptations *))
 ((* if a.reform *))
-The spelling was reformed ((( about(a.date_bp) ))) to follow the speech of the time((* if a.given or a.new or a.dropped *)), and the letters were fitted to it((* endif *)).
+The spelling was reformed ((( about(a.date_bp) ))) to follow the speech of the time((* if a.given or a.new or a.pairs or a.dropped *)), and the letters were fitted to it((* endif *)).
 ((* elif w.origin == "borrowed" and a.date_bp == w.since_bp *))
 The script had to be fitted to its new language when it was borrowed.
 ((* else *))
@@ -172,6 +217,9 @@ Letters with no sound left to write were given to sounds that had none: ((* for 
 ((* endif *))
 ((* if a.new *))
 New letters were made for ((* for n in a.new *))\ipa{/((( n.sound )))/}((* if n.model *)) (from that of \ipa{/((( n.model )))/})((* endif *))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))
+((* if a.pairs *))
+((* for p in a.pairs *))\ipa{/((( p.sound )))/}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)) came to be written with two letters: ((* for p in a.pairs *))those for \ipa{/((( p.letters[0] )))/} and \ipa{/((( p.letters[1] )))/}((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* endif *))
 ((* if a.dropped *))
 The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropped) ))) went out of use.
@@ -197,6 +245,25 @@ The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropp
 ((* else *))
 ((( about(h.date_bp)|upfirst ))), the line along the top of words was given up.
 ((* endif *))
+((* endfor *))
+((* set used = {
+  "turned_left": "the lines came to run from right to left, and the signs were turned round with them",
+  "turned_right": "the lines came to run from left to right, and the signs were turned round with them",
+  "no_division": "words came to be written with nothing between them",
+  "divider": "a sign came to be set between words",
+  "space": "spaces came to be left between words",
+  "sentence_end": "a mark for the end of a sentence came into use",
+  "no_sentence_end": "the mark for the end of a sentence was given up",
+  "text_end": "a mark for the end of a text came into use",
+  "no_text_end": "the mark for the end of a text was given up",
+  "named": "the letters lost their old names and came to be called by their sounds",
+  "ligature": "two letters that often stand together came to be joined",
+  "no_ligature": "a pair of joined letters was given up",
+  "determinatives": "silent signs for the kind of a word's meaning came into use",
+  "no_determinatives": "the silent signs for the kind of a word's meaning were given up",
+} *))
+((* for u in w.usage_changes *))
+((( about(u.date_bp)|upfirst ))), ((( used[u.how] ))).
 ((* endfor *))
 ((* if w.redrawn *))
 ((( w.redrawn_count|words|capitalize ))) ((* if w.redrawn_count == 1 *))sign has((* else *))signs have((* endif *)) come to look different since the script was ((* if w.origin == "inherited" *))that of ((( w.from )))((* else *))((( w.origin )))((* endif *)); Table~\ref{tab:((( key )))-redrawn} compares ((* if w.redrawn_count > w.redrawn|length *))some of them((* elif w.redrawn_count == 1 *))its shapes((* else *))their shapes((* endif *)).

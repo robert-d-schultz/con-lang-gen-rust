@@ -67,6 +67,25 @@
     "abbreviations"
   ],
   "$defs": {
+    "Abecedary": {
+      "description": "The letters in the order they are learned and recited in.",
+      "type": "object",
+      "properties": {
+        "letters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NamedLetter"
+          }
+        },
+        "naming": {
+          "$ref": "#/$defs/Naming"
+        }
+      },
+      "required": [
+        "naming",
+        "letters"
+      ]
+    },
     "Affected": {
       "description": "A lexeme a law changed.",
       "type": "object",
@@ -417,6 +436,58 @@
           ]
         },
         {
+          "description": "A sound that had no letter came to be written with those of two\nothers.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "digraph"
+            },
+            "letters": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Segment"
+              },
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "sound": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "sound",
+            "letters"
+          ]
+        },
+        {
+          "description": "Two letters came to be drawn as one where they stand together, or\nceased to be.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ligature"
+            },
+            "signs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SignId"
+              },
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "used": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "signs",
+            "used"
+          ]
+        },
+        {
           "description": "The signs of a sound the language lacked were given to another.",
           "type": "object",
           "properties": {
@@ -472,6 +543,133 @@
           },
           "required": [
             "kind"
+          ]
+        },
+        {
+          "description": "The lines came to run the other way, and the signs were turned round\nwith them.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "turned"
+            },
+            "spared": {
+              "description": "Signs left as they were, since they would have become like\nanother.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SignId"
+              }
+            },
+            "to": {
+              "$ref": "#/$defs/Direction"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ]
+        },
+        {
+          "description": "Words came to be divided in another way. `sign` is the divider, if\none was made.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/Division"
+            },
+            "kind": {
+              "type": "string",
+              "const": "division"
+            },
+            "sign": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SignId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "to": {
+              "$ref": "#/$defs/Division"
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "to"
+          ]
+        },
+        {
+          "description": "A mark for the end of a sentence or a text came into use, or went out\nof it.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "stop"
+            },
+            "role": {
+              "$ref": "#/$defs/Role"
+            },
+            "sign": {
+              "$ref": "#/$defs/SignId"
+            },
+            "used": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "role",
+            "sign",
+            "used"
+          ]
+        },
+        {
+          "description": "The letters came to be called by other names.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "named"
+            },
+            "to": {
+              "$ref": "#/$defs/Naming"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ]
+        },
+        {
+          "description": "Signs for the kind of meaning came into use, or, without a place for\nthem, went out of it.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "determinatives"
+            },
+            "placement": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Placement2"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "signs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SignId"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "signs"
           ]
         }
       ]
@@ -621,6 +819,35 @@
       "required": [
         "proto",
         "reflexes"
+      ]
+    },
+    "Direction": {
+      "description": "Which way a line of text runs.",
+      "type": "string",
+      "enum": [
+        "left_to_right",
+        "right_to_left"
+      ]
+    },
+    "Division": {
+      "description": "What stands between two words of a line.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "space"
+          ]
+        },
+        {
+          "description": "Nothing: the words run together.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "A sign, whose role is [`Role::Divider`].",
+          "type": "string",
+          "const": "sign"
+        }
       ]
     },
     "Era": {
@@ -1849,6 +2076,29 @@
         "colour_stage"
       ]
     },
+    "Ligature": {
+      "description": "Two letters drawn as one where they stand together.",
+      "type": "object",
+      "properties": {
+        "glyph": {
+          "description": "Follows from the shapes of the two.",
+          "$ref": "#/$defs/Glyph"
+        },
+        "signs": {
+          "description": "In the order they are read.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SignId"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "required": [
+        "signs",
+        "glyph"
+      ]
+    },
     "Livelihood": {
       "description": "How a people lives.",
       "type": "string",
@@ -1977,6 +2227,60 @@
         "war",
         "pasture",
         "trade"
+      ]
+    },
+    "NamedLetter": {
+      "description": "A letter in the order of recital.",
+      "type": "object",
+      "properties": {
+        "lexeme": {
+          "description": "The word of the lexicon that the name is, if it still is one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LexemeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "meaning": {
+          "description": "What the word meant to those who first used it as a name.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "Its name as it is said in the language.",
+          "$ref": "#/$defs/Word"
+        },
+        "sign": {
+          "$ref": "#/$defs/SignId"
+        }
+      },
+      "required": [
+        "sign",
+        "name"
+      ]
+    },
+    "Naming": {
+      "description": "What the letters are called by.",
+      "oneOf": [
+        {
+          "description": "Words that began with their sounds when they were named.",
+          "type": "string",
+          "const": "words"
+        },
+        {
+          "description": "The sounds themselves, with a vowel after a consonant.",
+          "type": "string",
+          "const": "sounds"
+        }
       ]
     },
     "NewParadigm": {
@@ -2380,6 +2684,14 @@
         "particle_after"
       ]
     },
+    "Placement2": {
+      "description": "Where the silent sign for the kind of a word's meaning stands.",
+      "type": "string",
+      "enum": [
+        "before",
+        "after"
+      ]
+    },
     "PolarQuestion": {
       "description": "How polar (yes/no) questions are formed.",
       "type": "string",
@@ -2762,6 +3074,62 @@
             "kind",
             "concept"
           ]
+        },
+        {
+          "description": "A silent sign that tells the kind of a word's meaning, by its\nsemantic field.",
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "determinative"
+            }
+          },
+          "required": [
+            "kind",
+            "field"
+          ]
+        },
+        {
+          "description": "The sign between two words.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "divider"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The sign at the end of a sentence.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sentence_end"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The sign at the end of a whole text.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "text_end"
+            }
+          },
+          "required": [
+            "kind"
+          ]
         }
       ]
     },
@@ -2773,6 +3141,17 @@
       "description": "A script as one language writes it.",
       "type": "object",
       "properties": {
+        "abecedary": {
+          "description": "The names and the order of the letters. A syllabary has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Abecedary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "conventions": {
           "description": "How each feature is written that the script has had to deal with.",
           "type": "object",
@@ -2804,6 +3183,36 @@
           },
           "additionalProperties": false
         },
+        "determinatives": {
+          "description": "Where signs for the kind of meaning go, if the script has them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Placement2"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digraphs": {
+          "description": "Sounds written with the letters of two others.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Segment"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "division": {
+          "description": "What stands between words. The marks for the end of a sentence and of\na text are in use if there are signs for them.",
+          "$ref": "#/$defs/Division"
+        },
         "hand": {
           "$ref": "#/$defs/Hand"
         },
@@ -2821,6 +3230,12 @@
         "kind": {
           "$ref": "#/$defs/ScriptKind"
         },
+        "ligatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ligature"
+          }
+        },
         "logograms": {
           "description": "Whether words that have a sign of their own are written with it.",
           "type": "boolean"
@@ -2837,6 +3252,8 @@
         "logograms",
         "hand",
         "conventions",
+        "direction",
+        "division",
         "signs"
       ]
     },

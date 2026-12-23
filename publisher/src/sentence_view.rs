@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 
 use conlang_engine::record::Language;
 use conlang_engine::sentence::{PhraseLabel, Sentence, Token, Tree, WordClass};
+use conlang_engine::writing::Script;
 use serde::Serialize;
 
 use crate::tex;
@@ -63,13 +64,32 @@ pub struct MarkingView {
     pub conjunction_last: bool,
 }
 
-/// The view of a sentence. `font` is the node id of a language whose native
-/// text is shown.
+/// The words of a sentence in the script, each with what stands after it, in
+/// the order in which its signs are set. `closes` says whether the sentence
+/// ends a text.
+fn native_words(s: &Sentence, script: &Script, closes: bool) -> Vec<Option<String>> {
+    let written: Vec<String> = s.words.iter().filter_map(|w| w.written.clone()).collect();
+    let mut set = script.punctuate(&written, true, closes).into_iter();
+    s.words
+        .iter()
+        .map(|w| {
+            w.written.as_ref()?;
+            Some(script.as_set(set.next()?.trim_end()))
+        })
+        .collect()
+}
+
+/// The view of a sentence. `native` is the script of a language whose native
+/// text is shown, with its node id.
 #[must_use]
-pub fn sentence(s: &Sentence, font: Option<&str>) -> SentenceView {
-    let words = s.words.iter().map(|w| WordView {
+pub fn sentence(s: &Sentence, native: Option<(&str, &Script)>, closes: bool) -> SentenceView {
+    let written = match native {
+        Some((_, script)) => native_words(s, script, closes),
+        None => vec![None; s.words.len()],
+    };
+    let words = s.words.iter().zip(written).map(|(w, native)| WordView {
         spelling: w.spelling.clone(),
-        native: w.written.clone().filter(|_| font.is_some()),
+        native,
         morphs: w
             .morphs
             .iter()
@@ -81,7 +101,7 @@ pub fn sentence(s: &Sentence, font: Option<&str>) -> SentenceView {
             .collect(),
     });
     SentenceView {
-        font: font.map(str::to_owned),
+        font: native.map(|(font, _)| font.to_owned()),
         words: words.collect(),
         translation: s.translation.clone(),
     }
@@ -89,9 +109,13 @@ pub fn sentence(s: &Sentence, font: Option<&str>) -> SentenceView {
 
 /// The examples by id.
 #[must_use]
-pub fn examples(lang: &Language, font: Option<&str>) -> BTreeMap<String, SentenceView> {
+pub fn examples(
+    lang: &Language,
+    native: Option<(&str, &Script)>,
+) -> BTreeMap<String, SentenceView> {
     let all = lang.sentences.examples.iter();
-    all.map(|s| (s.id.clone(), sentence(s, font))).collect()
+    all.map(|s| (s.id.clone(), sentence(s, native, false)))
+        .collect()
 }
 
 fn find<'a>(lang: &'a Language, id: &str) -> Option<&'a Sentence> {

@@ -7,7 +7,7 @@ use serde::Serialize;
 
 use crate::comparative::{self, ComparativeView};
 use crate::history_view::{self, HistoryView, VocabularyView};
-use crate::language_view::{self, LanguageView, native_font};
+use crate::language_view::{self, LanguageView, native_script};
 use crate::sentence_view::{self, SentenceView};
 use crate::shared::{Status, display_name};
 use crate::tree_view::{self, TreeFigure};
@@ -124,13 +124,13 @@ fn text_view(record: &FamilyRecord, all: &[&LanguageNode]) -> TextView {
             .map(|n| Telling {
                 name: display_name(n),
                 key: n.id.clone(),
-                sentences: n
-                    .language
-                    .sentences
-                    .text
-                    .iter()
-                    .map(|s| sentence_view::sentence(s, native_font(n)))
-                    .collect(),
+                sentences: {
+                    let text = &n.language.sentences.text;
+                    let last = text.len().saturating_sub(1);
+                    let text = text.iter().enumerate();
+                    text.map(|(k, s)| sentence_view::sentence(s, native_script(n), k == last))
+                        .collect()
+                },
             })
             .collect(),
     }

@@ -15,8 +15,10 @@ pub mod catalogue;
 pub mod change;
 pub mod hand;
 mod making;
+pub mod names;
 pub mod script;
 pub mod stroke;
+mod usage;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -24,14 +26,17 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub use change::{Change, HandChange, Redrawing, ScriptChange};
+pub use names::{Abecedary, NamedLetter, Naming};
 pub use script::{
-    Convention, Feature, Hand, MarkPlace, Nib, Role, Script, ScriptKind, Sign, SignId,
+    Convention, Direction, Division, Feature, Hand, Ligature, MarkPlace, Nib, Placement, Role,
+    Script, ScriptKind, Sign, SignId,
 };
 pub use stroke::Glyph;
 
 use crate::data::Catalogue;
 use crate::history::Stage;
 use crate::lexicon::LexemeId;
+use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::{self, Orthography};
 use crate::phonology::segment::{Segment, distance};
@@ -299,8 +304,8 @@ impl Scribe<'_> {
     }
 
     /// Gives a language a script: a lender's, fitted to its sounds, or, if
-    /// `may_invent`, one of its own.
-    fn adopt(&mut self, k: usize, e: usize, may_invent: bool, rng: &mut Stream) {
+    /// `may_invent`, one of its own. Says whether it did.
+    fn adopt(&mut self, k: usize, e: usize, may_invent: bool, rng: &mut Stream) -> bool {
         let date_bp = self.branches[k].dates[e];
         let speech = self.speech(k, e);
         let current = self.practices[k].as_ref().map(|p| p.maker);
@@ -312,6 +317,7 @@ impl Scribe<'_> {
             next_id: self.next_id,
         };
         let mut taken = None;
+        let mut pairs = self.stream(k, e, "digraphs");
         let near = |&j: &usize| {
             let (a, b) = (&self.branches[k].id, &self.branches[j].id);
             if self.world.in_reach(&self.cat.world, a, b) {
@@ -323,7 +329,7 @@ impl Scribe<'_> {
         if borrows && let Some(&j) = rng.choose_weighted(&lenders, near) {
             let lender = self.practices[j].as_ref();
             taken = lender.and_then(|p| {
-                let (script, changes) = maker.borrow(&p.script, &speech, rng)?;
+                let (script, changes) = maker.borrow(&p.script, &speech, rng, &mut pairs)?;
                 let origin = ScriptOrigin::Borrowed {
                     from: self.branches[j].id.clone(),
                     date_bp,
@@ -337,7 +343,7 @@ impl Scribe<'_> {
         }
         self.next_id = maker.next_id;
         let Some((mut script, changes, origin, maker)) = taken else {
-            return;
+            return false;
         };
         for s in &mut script.signs {
             s.first = Some(s.glyph.clone());
@@ -352,6 +358,7 @@ impl Scribe<'_> {
             spelling: None,
             changes: dated(date_bp, changes),
         });
+        true
     }
 
     /// Hands a parent's writing down to a daughter. New words of the branch
@@ -392,6 +399,7 @@ impl Scribe<'_> {
     fn reform(&mut self, k: usize, e: usize, rng: &mut Stream) {
         let date_bp = self.branches[k].dates[e];
         let speech = self.speech(k, e);
+        let mut pairs = self.stream(k, e, "digraphs");
         let Some(p) = &mut self.practices[k] else {
             return;
         };
@@ -402,9 +410,11 @@ impl Scribe<'_> {
         };
         let known: BTreeSet<SignId> = p.script.signs.iter().map(|s| s.id).collect();
         // A syllabary may be too small for how the language sounds now.
-        let Some((mut script, mut changes)) = maker.refit(&p.script, &speech, rng) else {
+        let Some((mut script, mut changes)) = maker.refit(&p.script, &speech, rng, &mut pairs)
+        else {
             return;
         };
+        refresh(&mut script);
         self.next_id = maker.next_id;
         for s in &mut script.signs {
             if !known.contains(&s.id) {
@@ -443,7 +453,8 @@ impl Scribe<'_> {
             // words, each of them rarer.
             let rate = match sign.role {
                 Role::Word { .. } => over(d.change.sign, years / 2),
-                _ if sign.mark.is_some() => continue,
+                _ if sign.mark.is_some() || sign.role.is_punctuation() => continue,
+                Role::Determinative { .. } => continue,
                 _ => over(d.change.sign, years),
             };
             if !rng.chance(rate) {
@@ -468,11 +479,7 @@ impl Scribe<'_> {
                 });
             }
         }
-        for s in &mut script.signs {
-            if s.final_form.is_some() {
-                s.final_form = Some(change::final_form(&s.glyph, script.hand.round));
-            }
-        }
+        refresh(script);
         p.changes.extend(dated(date_bp, changes));
     }
 
@@ -524,7 +531,7 @@ impl Scribe<'_> {
         // Letters no word needs any more are forgotten. A syllabary is
         // learned as a whole.
         if p.script.kind != ScriptKind::Syllabary {
-            let used: BTreeSet<Segment> = p
+            let mut used: BTreeSet<Segment> = p
                 .words
                 .values()
                 .flat_map(|w| &w.letters)
@@ -533,14 +540,21 @@ impl Scribe<'_> {
                 .filter(|&s| p.script.needs_letter(s))
                 .map(|s| p.script.key(s))
                 .collect();
+            let pairs = p.script.digraphs.iter();
+            let parts: Vec<Segment> = pairs
+                .filter(|(s, _)| used.contains(s))
+                .flat_map(|(_, parts)| *parts)
+                .collect();
+            used.extend(parts);
             let dropped = making::drop_unused(&mut p.script, &used);
             let date_bp = b.end_bp;
             p.changes.extend(dated(date_bp, dropped));
         }
+        refresh(&mut p.script);
         // What was done to signs since lost is of no more interest.
         let kept: BTreeSet<SignId> = p.script.signs.iter().map(|s| s.id).collect();
         for c in &mut p.changes {
-            if let Change::Hand { spared, .. } = &mut c.change {
+            if let Change::Hand { spared, .. } | Change::Turned { spared, .. } = &mut c.change {
                 spared.retain(|s| kept.contains(s));
             }
         }
@@ -554,6 +568,7 @@ impl Scribe<'_> {
             }
         }
         p.spelling = Some(spelling);
+        self.settle_names(&mut p, k);
         self.practices[k] = Some(p);
     }
 
@@ -629,6 +644,29 @@ impl Scribe<'_> {
             follows_bp: p.follows_bp,
             values,
             phonemes,
+        }
+    }
+}
+
+/// Draws anew the shapes that follow from those of other signs. Ligatures of
+/// signs that are gone go too.
+fn refresh(script: &mut Script) {
+    let (round, direction) = (script.hand.round, script.direction);
+    let shapes: BTreeMap<SignId, Glyph> = script
+        .signs
+        .iter()
+        .map(|s| (s.id, s.glyph.clone()))
+        .collect();
+    script.ligatures.retain_mut(|l| {
+        let [Some(a), Some(b)] = l.signs.map(|id| shapes.get(&id)) else {
+            return false;
+        };
+        l.glyph = change::joined(a, b, direction);
+        true
+    });
+    for s in &mut script.signs {
+        if s.final_form.is_some() {
+            s.final_form = Some(change::final_form(&s.glyph, round, direction));
         }
     }
 }
@@ -710,13 +748,21 @@ impl Scribe<'_> {
         }
         if plan.adopts == Some(e) {
             self.adopt(k, e, true, &mut rng);
+            self.begin_usage(k, e);
         } else if plan.replaces == Some(e) {
-            self.adopt(k, e, false, &mut rng);
+            if self.adopt(k, e, false, &mut rng) {
+                self.begin_usage(k, e);
+            }
         } else if plan.reforms == Some(e) {
             self.reform(k, e, &mut rng);
+            if let Some(mut p) = self.practices[k].take() {
+                self.name_letters(&mut p, k, &mut self.stream(k, e, "names"));
+                self.practices[k] = Some(p);
+            }
         }
         if e + 1 < self.branches[k].dates.len() {
             self.drift(k, e, &mut rng);
+            self.change_usage(k, e);
         } else {
             self.settle(k);
         }
@@ -735,7 +781,11 @@ impl Scribe<'_> {
                 continue;
             };
             // The older sounds need spellings too, by the same conventions.
-            let letters = p.words.values().flat_map(|w| &w.letters).map(|l| l.seg);
+            let letters = p.words.values().flat_map(|w| &w.letters);
+            let letters = letters.flat_map(|l| {
+                let shown = p.script.shown(l).into_iter().map(|x| x.seg);
+                shown.chain([l.seg])
+            });
             let sounds = letters
                 .chain(p.script.letters())
                 .chain(b.language.phonology.inventory.all());
@@ -754,13 +804,21 @@ impl Scribe<'_> {
                 .filter_map(|l| {
                     let w = p.words.get(&l.id)?;
                     let sign = p.script.word_sign(&l.concepts);
+                    let kind = self
+                        .field(&l.concepts)
+                        .and_then(|f| p.script.determinative(f, sign));
                     let then: Vec<Segment> = w.letters.iter().map(|x| x.seg).collect();
+                    let text = sign.map_or_else(|| p.script.spell(&w.letters), |s| s.char.into());
+                    let shown = sign.map_or_else(
+                        || p.script.transliterate(&w.letters, &romanization),
+                        |s| s.transliteration.clone(),
+                    );
                     let written = Written {
-                        text: sign
-                            .map_or_else(|| p.script.spell(&w.letters), |s| s.char.to_string()),
-                        transliteration: sign.map_or_else(
-                            || p.script.transliterate(&w.letters, &romanization),
-                            |s| s.transliteration.clone(),
+                        text: beside(&p.script, kind.map(|s| s.char.into()), text),
+                        transliteration: beside(
+                            &p.script,
+                            kind.map(|s| s.transliteration.clone()),
+                            shown,
                         ),
                         once: (then != l.form.segments()).then_some(Morph(then)),
                     };
@@ -772,7 +830,7 @@ impl Scribe<'_> {
             let tokens = tokens
                 .flat_map(|s| &s.words)
                 .map(|t| {
-                    let text = write_token(t, b.language, &p, &spelling);
+                    let text = self.write_token(t, b.language, &p, &spelling);
                     (!text.is_empty()).then_some(text)
                 })
                 .collect();
@@ -806,7 +864,14 @@ impl Scribe<'_> {
                 }
                 Role::VowelMark { vowel } => named(*vowel),
                 Role::Carrier => "ʾ".to_owned(),
-                Role::Mute | Role::FeatureMark { .. } | Role::ToneMark { .. } => String::new(),
+                Role::Mute
+                | Role::FeatureMark { .. }
+                | Role::ToneMark { .. }
+                | Role::Divider
+                | Role::SentenceEnd
+                | Role::TextEnd => String::new(),
+                // Braces show that it is silent.
+                Role::Determinative { field } => format!("{{{field}}}"),
                 Role::Word { concept, .. } => {
                     let concept = self.cat.lexicon.concept(concept);
                     concept.map_or_else(String::new, |c| c.short_gloss().to_uppercase())
@@ -818,48 +883,77 @@ impl Scribe<'_> {
     }
 }
 
-/// A word of a sentence as text in the script: its stem as the dictionary
-/// form is spelled, whatever sandhi did to it, and its endings by the sounds
-/// they have.
-fn write_token(t: &Token, language: &Language, p: &Practice, spelling: &Spelling) -> String {
-    let plain = |seg: Segment| {
-        let known = spelling.phonemes.get(&seg).copied();
-        known.unwrap_or_else(|| nearest(&p.script, seg))
-    };
-    let stem = t
-        .lexeme
-        .and_then(|id| language.lexicon.get(id))
-        .and_then(|l| {
-            let form = l.form.segments();
-            let own = t.morphs.iter().position(|m| !m.grammatical);
-            // A word with a grammatical gloss may be a bare lexeme too, such
-            // as the negator.
-            let at = own.or_else(|| t.morphs.iter().position(|m| m.form.0 == form))?;
-            Some((l, at, p.words.get(&l.id)?))
-        });
-    let Some((lexeme, at, word)) = stem else {
-        let letters = Letter::of_word(&t.word).into_iter().map(|l| Letter {
-            seg: plain(l.seg),
-            ..l
-        });
-        return p.script.spell(&letters.collect::<Vec<_>>());
-    };
-    let sounds = |morphs: &[GlossedMorph]| -> Vec<Letter> {
-        let sounds = morphs.iter().flat_map(|m| m.form.0.iter());
-        sounds
-            .map(|&s| Letter {
-                seg: plain(s),
-                tone: None,
-            })
-            .collect()
-    };
-    let (before, after) = (sounds(&t.morphs[..at]), sounds(&t.morphs[at + 1..]));
-    if let Some(sign) = p.script.word_sign(&lexeme.concepts) {
-        let (before, after) = (p.script.spell(&before), p.script.spell(&after));
-        return format!("{before}{}{after}", sign.char);
+/// A word with its determinative, if any, on the side where the script has
+/// them.
+fn beside(script: &Script, determinative: Option<String>, word: String) -> String {
+    match (determinative, script.determinatives) {
+        (Some(d), Some(Placement::Before)) => d + &word,
+        (Some(d), _) => word + &d,
+        (None, _) => word,
     }
-    p.script
-        .spell(&[before, word.letters.clone(), after].concat())
+}
+
+impl Scribe<'_> {
+    /// The semantic field of a word that expresses `concepts`.
+    fn field(&self, concepts: &[ConceptId]) -> Option<&str> {
+        let concept = self.cat.lexicon.concept(concepts.first()?)?;
+        Some(&concept.field)
+    }
+
+    /// A word of a sentence as text in the script: its stem as the dictionary
+    /// form is spelled, whatever sandhi did to it, and its endings by the sounds
+    /// they have.
+    fn write_token(
+        &self,
+        t: &Token,
+        language: &Language,
+        p: &Practice,
+        spelling: &Spelling,
+    ) -> String {
+        let plain = |seg: Segment| {
+            let known = spelling.phonemes.get(&seg).copied();
+            known.unwrap_or_else(|| nearest(&p.script, seg))
+        };
+        let stem = t
+            .lexeme
+            .and_then(|id| language.lexicon.get(id))
+            .and_then(|l| {
+                let form = l.form.segments();
+                let own = t.morphs.iter().position(|m| !m.grammatical);
+                // A word with a grammatical gloss may be a bare lexeme too, such
+                // as the negator.
+                let at = own.or_else(|| t.morphs.iter().position(|m| m.form.0 == form))?;
+                Some((l, at, p.words.get(&l.id)?))
+            });
+        let Some((lexeme, at, word)) = stem else {
+            let letters = Letter::of_word(&t.word).into_iter().map(|l| Letter {
+                seg: plain(l.seg),
+                ..l
+            });
+            return p.script.spell(&letters.collect::<Vec<_>>());
+        };
+        let field = self.field(&lexeme.concepts);
+        let sounds = |morphs: &[GlossedMorph]| -> Vec<Letter> {
+            let sounds = morphs.iter().flat_map(|m| m.form.0.iter());
+            sounds
+                .map(|&s| Letter {
+                    seg: plain(s),
+                    tone: None,
+                })
+                .collect()
+        };
+        let (before, after) = (sounds(&t.morphs[..at]), sounds(&t.morphs[at + 1..]));
+        let sign = p.script.word_sign(&lexeme.concepts);
+        let text = if let Some(sign) = sign {
+            let (before, after) = (p.script.spell(&before), p.script.spell(&after));
+            format!("{before}{}{after}", sign.char)
+        } else {
+            p.script
+                .spell(&[before, word.letters.clone(), after].concat())
+        };
+        let kind = field.and_then(|f| p.script.determinative(f, sign));
+        beside(&p.script, kind.map(|s| s.char.into()), text)
+    }
 }
 
 fn apply(node: &mut LanguageNode, mut written: BTreeMap<String, (Writing, Vec<Option<String>>)>) {

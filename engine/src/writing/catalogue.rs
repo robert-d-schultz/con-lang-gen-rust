@@ -150,6 +150,106 @@ pub struct Shapes {
     pub simple_logograms: Probability,
 }
 
+/// `[digraphs]`: writing a new sound with two letters.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Digraphs {
+    /// The chance that a sound that needs a new letter gets a pair instead.
+    pub chance: Probability,
+    /// The chance that a pair gives way to a letter when the script is
+    /// fitted anew.
+    pub replaced: Probability,
+    /// In how many words the two may meet with their own values.
+    pub most_meetings: usize,
+}
+
+/// `[ligatures]`: letters drawn as one.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ligatures {
+    /// The chance that a new alphabet or abjad has some, and how many.
+    pub chance: Probability,
+    pub count: [u32; 2],
+    /// In how many words of the lexicon the two must meet.
+    pub least_meetings: u32,
+    /// The chances, per 500 years, that one more comes into use, and that
+    /// one is given up.
+    pub gained: Probability,
+    pub lost: Probability,
+}
+
+/// `[names]`: what the letters are called, and their order.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Names {
+    /// The chance that the letters of a new alphabet or abjad are called by
+    /// their sounds; those of an abugida always are.
+    pub by_sound: Probability,
+    /// The chance that borrowers give up names that are words.
+    pub dropped_by_borrowers: Probability,
+    /// The chance that a new script is recited in an order by sounds.
+    pub in_order: Probability,
+    pub abugida_in_order: Probability,
+}
+
+/// `[direction]`: which way lines run.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Directions {
+    /// The chance that a new script runs from right to left, and that a new
+    /// abjad does.
+    pub right_to_left: Probability,
+    pub abjad_right_to_left: Probability,
+    /// The chance that borrowers turn a script round.
+    pub turned_when_borrowed: Probability,
+    /// The same, per 500 years.
+    pub turned: Probability,
+}
+
+/// Weights of the ways to divide words.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Divisions {
+    pub none: u32,
+    pub sign: u32,
+    pub space: u32,
+}
+
+/// `[punctuation]`: what divides a text.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Punctuation {
+    /// In a new script, and when an older way is given up.
+    pub division: Divisions,
+    pub new_division: Divisions,
+    /// The chance, per 500 years, that it is.
+    pub division_changes: Probability,
+    /// The chances that a new script has a mark for the end of a sentence,
+    /// and of a text.
+    pub sentence: Probability,
+    pub text: Probability,
+    /// The chances, per 500 years, that either comes into use or is lost.
+    pub stop_gained: Probability,
+    pub stop_lost: Probability,
+}
+
+/// `[determinatives]`: silent signs for the kind of meaning, in scripts with
+/// signs for words.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Determinatives {
+    /// The chance that a new script has them, and that they stand before
+    /// their word.
+    pub chance: Probability,
+    pub before: Probability,
+    /// The chances, per 500 years, that they come into use or are given up.
+    pub gained: Probability,
+    pub lost: Probability,
+    /// The semantic fields that may have one, and how many do.
+    pub fields: Vec<String>,
+    pub count: [u32; 2],
+}
+
 /// `[change]`: how scripts change.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -185,6 +285,14 @@ pub struct WritingData {
     pub attachments: Attachments,
     #[serde(rename = "mark")]
     pub marks: Vec<MarkShape>,
+    #[serde(rename = "point")]
+    pub points: Vec<MarkShape>,
+    pub digraphs: Digraphs,
+    pub ligatures: Ligatures,
+    pub names: Names,
+    pub direction: Directions,
+    pub punctuation: Punctuation,
+    pub determinatives: Determinatives,
     pub shapes: Shapes,
     pub change: Change,
 }
@@ -219,6 +327,16 @@ impl WritingData {
             .find(|m| m.path.0.iter().flat_map(|s| &s.0).any(|p| p.1 > 2))
         {
             return Err(format!("mark {:?} leaves its grid", m.path));
+        }
+        // A divider and two stops, all different.
+        if self.points.len() < 3 {
+            return Err("at least 3 [[point]] shapes are needed".to_owned());
+        }
+        let p = &self.punctuation;
+        for d in [p.division, p.new_division] {
+            if d.none + d.sign + d.space == 0 {
+                return Err("[punctuation] a division has no weight".to_owned());
+            }
         }
         let mut seen = BTreeMap::new();
         for c in &self.conventions {

@@ -329,6 +329,118 @@ path = "02 22 20"
 [[mark]]
 path = "00 02 11 22 20"
 
+# Signs that divide text, on the grid of the letters but with its columns
+# closer together.
+[[point]]
+path = "02"
+[[point]]
+path = "00"
+[[point]]
+path = "01; 03"
+[[point]]
+path = "00; 02; 04"
+[[point]]
+path = "03 01"
+[[point]]
+path = "04 00; 14 10"
+[[point]]
+path = "01; 03; 12"
+[[point]]
+path = "02 22"
+[[point]]
+path = "02; 12; 22"
+[[point]]
+path = "01 23"
+[[point]]
+path = "01 03 23 21z"
+[[point]]
+path = "02 22; 11 13"
+[[point]]
+path = "01; 03; 21; 23; 12"
+[[point]]
+path = "04 00; 14 10; 24 20"
+
+# What follows, down to [shapes], is guesswork informed by the history of
+# real scripts, not measured: no survey counts these things.
+
+# Instead of a new letter, two old ones for one sound, such as "th".
+[digraphs]
+chance = 0.45
+# The chance that a pair gives way to a letter of its own when the script is
+# fitted anew.
+replaced = 0.2
+# Two letters that meet in more words than this with their own values will
+# not do.
+most_meetings = 2
+
+# Two letters drawn as one where they often stand together.
+[ligatures]
+chance = 0.4
+count = [1, 4]
+# In how many words of the lexicon the two must meet.
+least_meetings = 5
+# Per 500 years, that one more comes into use, and that one is given up.
+gained = 0.12
+lost = 0.05
+
+# The Semitic letters had words for names (house, camel, door). The Greeks
+# kept them without their meanings, and the Romans gave them up for sounds.
+[names]
+by_sound = 0.25
+dropped_by_borrowers = 0.25
+# The chance that the letters of a new script are recited in an order by
+# their sounds, as in India, and not in one with no reason to it.
+in_order = 0.1
+abugida_in_order = 0.8
+
+# Early alphabets of the Aegean ran either way; most Semitic scripts, abjads,
+# have run from right to left throughout. Greek turned its letters round when
+# its lines came to run to the right.
+[direction]
+# The chance that a new script runs from right to left, and that an abjad
+# does.
+right_to_left = 0.25
+abjad_right_to_left = 0.8
+# The chance that borrowers turn a script round, and that its users do, per
+# 500 years.
+turned_when_borrowed = 0.15
+turned = 0.015
+
+[punctuation]
+# The chances that a new script has a mark for the end of a sentence, and for
+# the end of a text.
+sentence = 0.25
+text = 0.3
+# Per 500 years, that either comes into use, or is lost.
+stop_gained = 0.15
+stop_lost = 0.04
+# Per 500 years, that the way of dividing words changes.
+division_changes = 0.15
+# Weights of the ways to divide words in a new script. Many early scripts ran
+# their words together or set a dot or a bar between them.
+[punctuation.division]
+none = 45
+sign = 40
+space = 15
+# And when an older way is given up: spaces won out in most.
+[punctuation.new_division]
+none = 12
+sign = 18
+space = 70
+
+# Silent signs for the kind of a word's meaning, as in Egyptian and
+# cuneiform. Only scripts with signs for words have them.
+[determinatives]
+chance = 0.6
+# Before their word, as mostly in cuneiform, or after it, as in Egyptian.
+before = 0.5
+# Per 500 years, that they come into use or are given up.
+gained = 0.05
+lost = 0.08
+# The semantic fields (concepts.toml) that may have one, and how many do.
+fields = ["body", "animals", "plants", "earth and water", "sky and weather", "people", "kinship", "artefacts", "society", "motion", "actions"]
+count = [4, 8]
+
 [shapes]
 # The least unlikeness of two signs, in cells of a coarse raster (50 units
 # to a side) that the other sign has nothing near.

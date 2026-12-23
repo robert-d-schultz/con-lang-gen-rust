@@ -109,6 +109,7 @@ fn check(node: &LanguageNode, file: &FontFile) {
         letters().any(|s| s.final_form.is_some()),
         "{id}"
     );
+    assert_eq!(has(&gsub, "liga"), !w.script.ligatures.is_empty(), "{id}");
     assert_eq!(
         has(&gsub, "hist"),
         letters().any(|s| s.first.is_some()),

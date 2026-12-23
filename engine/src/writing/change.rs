@@ -8,7 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::Change as Rates;
 use super::hand::LETTER_HEIGHT;
-use super::script::{Hand, Nib, Sign, SignId};
+use super::names::Naming;
+use super::script::{Direction, Division, Hand, Nib, Placement, Role, Sign, SignId};
 use super::stroke::{Glyph, Piece, Point, Raster, Stroke};
 use crate::phonology::segment::Segment;
 use crate::rng::Stream;
@@ -81,6 +82,15 @@ pub enum Change {
         model: Option<Segment>,
         signs: Vec<SignId>,
     },
+    /// A sound that had no letter came to be written with those of two
+    /// others.
+    Digraph {
+        sound: Segment,
+        letters: [Segment; 2],
+    },
+    /// Two letters came to be drawn as one where they stand together, or
+    /// ceased to be.
+    Ligature { signs: [SignId; 2], used: bool },
     /// The signs of a sound the language lacked were given to another.
     Reassigned {
         from: Segment,
@@ -91,6 +101,39 @@ pub enum Change {
     Dropped { sound: Segment },
     /// Words came to be spelled as they were then said.
     Reform,
+    /// The lines came to run the other way, and the signs were turned round
+    /// with them.
+    Turned {
+        to: Direction,
+        /// Signs left as they were, since they would have become like
+        /// another.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        spared: Vec<SignId>,
+    },
+    /// Words came to be divided in another way. `sign` is the divider, if
+    /// one was made.
+    Division {
+        from: Division,
+        to: Division,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sign: Option<SignId>,
+    },
+    /// A mark for the end of a sentence or a text came into use, or went out
+    /// of it.
+    Stop {
+        role: Role,
+        sign: SignId,
+        used: bool,
+    },
+    /// The letters came to be called by other names.
+    Named { to: Naming },
+    /// Signs for the kind of meaning came into use, or, without a place for
+    /// them, went out of it.
+    Determinatives {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        placement: Option<Placement>,
+        signs: Vec<SignId>,
+    },
 }
 
 /// A change of a script, with its date.
@@ -173,7 +216,7 @@ fn redraw(how: Redrawing, g: &Glyph, round: bool, rng: &mut Stream) -> Option<Gl
     match how {
         Redrawing::DropStroke => return drop_stroke(g),
         Redrawing::JoinStrokes => return join_strokes(g, round),
-        Redrawing::Mirror => return Some(settled(g.map(|p| Point::new(-p.x, p.y)))),
+        Redrawing::Mirror => return Some(mirrored(g)),
         _ => {}
     }
     let k = rng.index(g.0.len());
@@ -308,14 +351,13 @@ pub fn restyled(how: HandChange, g: &Glyph) -> Glyph {
     }
 }
 
-/// Changes the hand and every sign it draws, sparing those that would
-/// become too like another. Returns the spared ones.
-pub fn change_hand(hand: &mut Hand, signs: &mut [Sign], how: HandChange) -> Vec<SignId> {
-    turn(hand, how);
+/// Changes every sign by `redraw`, sparing those that would become too like
+/// another. Returns the spared ones.
+fn change_all(signs: &mut [Sign], redraw: impl Fn(&Sign) -> Glyph) -> Vec<SignId> {
     let mut rasters: Vec<Raster> = signs.iter().map(Sign::raster).collect();
     let mut spared = Vec::new();
     for k in 0..signs.len() {
-        let after = restyled(how, &signs[k].glyph);
+        let after = redraw(&signs[k]);
         if after == signs[k].glyph {
             continue;
         }
@@ -338,10 +380,69 @@ pub fn change_hand(hand: &mut Hand, signs: &mut [Sign], how: HandChange) -> Vec<
     spared
 }
 
-/// The form of a letter at the end of a word: its last downstroke swept
-/// below the line.
+/// Changes the hand and every sign it draws, sparing those that would
+/// become too like another. Returns the spared ones.
+pub fn change_hand(hand: &mut Hand, signs: &mut [Sign], how: HandChange) -> Vec<SignId> {
+    turn(hand, how);
+    change_all(signs, |s| restyled(how, &s.glyph))
+}
+
+/// A sign's shape turned round.
 #[must_use]
-pub fn final_form(g: &Glyph, round: bool) -> Glyph {
+pub fn mirrored(g: &Glyph) -> Glyph {
+    settled(g.map(|p| Point::new(-p.x, p.y)))
+}
+
+/// Turns every sign round but the marks, as when lines come to run the
+/// other way. Returns those spared.
+pub fn turn_round(signs: &mut [Sign]) -> Vec<SignId> {
+    change_all(signs, |s| {
+        if s.mark.is_some() {
+            s.glyph.clone()
+        } else {
+            mirrored(&s.glyph)
+        }
+    })
+}
+
+/// Two letters drawn as one, the first before the second in the direction of
+/// the line: close together, and joined where they come nearest.
+#[must_use]
+pub fn joined(first: &Glyph, second: &Glyph, direction: Direction) -> Glyph {
+    /// The room between the two, and how far from its edge a letter may be
+    /// joined.
+    const GAP: i32 = 60;
+    let (left, right) = match direction {
+        Direction::LeftToRight => (first, second),
+        Direction::RightToLeft => (second, first),
+    };
+    let left = settled(left.clone());
+    let edge = left.bounds().map_or(0, |b| b.right);
+    let right = settled(right.clone()).map(|p| Point::new(p.x + edge + GAP, p.y));
+    // The places the strokes pass through, not the corners of their curves.
+    let places = |g: &Glyph| -> Vec<Point> {
+        let of = |s: &Stroke| -> Vec<Point> {
+            let ends = s.pieces.iter().map(|p| p.end());
+            std::iter::once(s.start).chain(ends).collect()
+        };
+        g.0.iter().flat_map(of).collect()
+    };
+    let (from, to) = (places(&left), places(&right));
+    let pairs = from
+        .iter()
+        .flat_map(|p| to.iter().map(move |q| (*p, *q)))
+        .min_by_key(|(p, q)| (3 * (q.x - p.x) + (q.y - p.y).abs(), *p, *q));
+    let bar = pairs.map(|(p, q)| Stroke::through(&[p, q], false, 0));
+    Glyph(left.0.into_iter().chain(right.0).chain(bar).collect())
+}
+
+/// The form of a letter at the end of a word: its last downstroke swept
+/// below the line, back under the word.
+#[must_use]
+pub fn final_form(g: &Glyph, round: bool, direction: Direction) -> Glyph {
+    if direction == Direction::RightToLeft {
+        return mirrored(&final_form(&mirrored(g), round, Direction::LeftToRight));
+    }
     let from =
         g.0.iter()
             .flat_map(Stroke::points)

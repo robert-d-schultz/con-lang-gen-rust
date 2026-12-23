@@ -3,8 +3,9 @@
 //!
 //! The signs are at the private-use code points the record gives them, so
 //! the record's native text can be set as it stands. OpenType features do
-//! the rest: `mark` and `mkmk` put marks on letters and on each other, and
-//! `calt` chooses the shapes letters have at the end of a word. `hist` gives
+//! the rest. A script that runs from right to left is set in reverse, since
+//! private-use characters have no direction of their own. `mark` and `mkmk` put marks on letters and on each other, and
+//! `liga` joins letters, and `calt` chooses the shapes letters have at the end of a word. `hist` gives
 //! the shapes signs had when they came into the language.
 //!
 //! The same record always gives the same bytes: the dates in a font are
@@ -19,7 +20,7 @@ use std::sync::Arc;
 use anyhow::{Context, anyhow};
 use conlang_engine::FamilyRecord;
 use conlang_engine::writing::hand::LETTER_HEIGHT;
-use conlang_engine::writing::{Glyph, MarkPlace, Script, Sign};
+use conlang_engine::writing::{Direction, Glyph, Ligature, MarkPlace, Script, Sign, SignId};
 use fea_rs::compile::{Compilation, Compiler};
 use fea_rs::parse::SourceLoadError;
 use fea_rs::{GlyphIdent, GlyphMap};
@@ -108,6 +109,8 @@ enum Class {
     Final,
     /// A sign's shape when it was made or borrowed.
     Historical,
+    /// A sign between words, which is no part of them.
+    Point,
 }
 
 struct Drawn {
@@ -117,6 +120,8 @@ struct Drawn {
     contours: Vec<Contour>,
     advance: u16,
     anchors: Option<Anchors>,
+    /// The glyphs a ligature takes the place of, in the order they are set.
+    parts: Option<[String; 2]>,
 }
 
 fn narrow(x: i32) -> i16 {
@@ -159,7 +164,7 @@ fn letter(name: String, char: Option<char>, class: Class, glyph: &Glyph, s: &Scr
     let mut contours = moved(ink, by);
     let advance = b.right - b.left + 2 * BEARING;
     let mut top = b.top;
-    if s.hand.headline {
+    if s.hand.headline && class != Class::Point {
         // It runs a little past the letter, to meet that of the next.
         let half = pen.rise();
         contours.push(slab(
@@ -184,6 +189,7 @@ fn letter(name: String, char: Option<char>, class: Class, glyph: &Glyph, s: &Scr
             top: at(top + gap),
             bottom: at(b.bottom - gap),
         }),
+        parts: None,
     }
 }
 
@@ -204,7 +210,34 @@ fn mark(name: String, sign: &Sign, place: MarkPlace, s: &Script) -> Drawn {
             top: at(b.map_or(0, |b| b.top) + gap),
             bottom: at(b.map_or(0, |b| b.bottom) - gap),
         }),
+        parts: None,
     }
+}
+
+/// Two letters joined. A mark between them keeps them apart, so any mark it
+/// bears belongs to the one on the right, which is set last.
+fn ligature(l: &Ligature, script: &Script) -> Option<Drawn> {
+    let sign = |id: SignId| script.signs.iter().find(|s| s.id == id);
+    let mut set = [sign(l.signs[0])?, sign(l.signs[1])?];
+    if script.direction == Direction::RightToLeft {
+        set.reverse();
+    }
+    let parts = set.map(|s| glyph_name(s.char));
+    let name = parts.join("_");
+    let mut drawn = letter(name, None, Class::Letter, &l.glyph, script);
+    // From the middle of the whole to that of the letter on the right.
+    let width = |g: &Glyph| g.bounds().map_or(0, |b| b.right - b.left);
+    let by = (width(&l.glyph) - width(&set[1].glyph)) / 2;
+    if let Some(a) = &mut drawn.anchors {
+        a.top.0 += by;
+        a.bottom.0 += by;
+    }
+    drawn.parts = Some(parts);
+    Some(drawn)
+}
+
+fn glyph_name(char: char) -> String {
+    format!("u{:04X}", u32::from(char))
 }
 
 fn glyphs(script: &Script) -> Vec<Drawn> {
@@ -215,6 +248,7 @@ fn glyphs(script: &Script) -> Vec<Drawn> {
         contours,
         advance,
         anchors: None,
+        parts: None,
     };
     // The missing glyph is an empty box, whose inside runs the other way.
     let mut inside = slab(110, 440, 50, 650);
@@ -225,7 +259,7 @@ fn glyphs(script: &Script) -> Vec<Drawn> {
         blank("space", Some(' '), Vec::new(), SPACE),
     ];
     for sign in &script.signs {
-        let name = format!("u{:04X}", u32::from(sign.char));
+        let name = glyph_name(sign.char);
         if let Some(place) = sign.mark {
             out.push(mark(name, sign, place, script));
             continue;
@@ -238,14 +272,20 @@ fn glyphs(script: &Script) -> Vec<Drawn> {
             let name = format!("{name}.hist");
             out.push(letter(name, None, Class::Historical, glyph, script));
         }
-        let char = Some(sign.char);
-        out.push(letter(name, char, Class::Letter, &sign.glyph, script));
+        let class = if sign.role.is_punctuation() {
+            Class::Point
+        } else {
+            Class::Letter
+        };
+        out.push(letter(name, Some(sign.char), class, &sign.glyph, script));
     }
+    let ligatures = script.ligatures.iter();
+    out.extend(ligatures.filter_map(|l| ligature(l, script)));
     out
 }
 
 /// The features, in Adobe's feature-file language.
-fn features(glyphs: &[Drawn]) -> Result<String, std::fmt::Error> {
+fn features(glyphs: &[Drawn], direction: Direction) -> Result<String, std::fmt::Error> {
     let names = |class: Class| -> Vec<&str> {
         let some = glyphs.iter().filter(|g| g.class == Some(class));
         some.map(|g| g.name.as_str()).collect()
@@ -264,13 +304,31 @@ fn features(glyphs: &[Drawn]) -> Result<String, std::fmt::Error> {
             writeln!(f, "markClass {n} <anchor 0 0> @{class};")?;
         }
     }
+    let ligatures = || {
+        glyphs
+            .iter()
+            .filter_map(|g| Some((&g.name, g.parts.as_ref()?)))
+    };
+    if ligatures().next().is_some() {
+        f.push_str("feature liga {\n");
+        for (name, [a, b]) in ligatures() {
+            writeln!(f, "  sub {a} {b} by {name};")?;
+        }
+        f.push_str("} liga;\n");
+    }
     if !finals.is_empty() {
         let plain: Vec<&str> = finals.iter().map(|n| n.trim_end_matches(".fina")).collect();
         writeln!(f, "@PLAIN = [{}];", plain.join(" "))?;
         writeln!(f, "@FINAL = [{}];", finals.join(" "))?;
         f.push_str("lookup ENDING { sub @PLAIN by @FINAL; } ENDING;\n");
         f.push_str("feature calt {\n  lookupflag IgnoreMarks;\n");
-        f.push_str("  ignore sub @PLAIN' @LETTER;\n  sub @PLAIN' lookup ENDING;\n} calt;\n");
+        // Text that runs to the left is set in reverse, so that the end of a
+        // word comes first.
+        f.push_str(match direction {
+            Direction::LeftToRight => "  ignore sub @PLAIN' @LETTER;\n",
+            Direction::RightToLeft => "  ignore sub @LETTER @PLAIN';\n",
+        });
+        f.push_str("  sub @PLAIN' lookup ENDING;\n} calt;\n");
     }
     if !first.is_empty() {
         f.push_str("feature hist {\n");
@@ -382,7 +440,7 @@ fn names(language: &str, seed: u64) -> Name {
 pub fn build(script: &Script, language: &str, seed: u64) -> anyhow::Result<(usize, Vec<u8>)> {
     let glyphs = glyphs(script);
     let count = u16::try_from(glyphs.len()).context("too many glyphs for a font")?;
-    let layout = compile(features(&glyphs)?, &glyphs)?;
+    let layout = compile(features(&glyphs, script.direction)?, &glyphs)?;
     let mut font = layout.to_font_builder()?;
 
     let mut outlines = GlyfLocaBuilder::new();

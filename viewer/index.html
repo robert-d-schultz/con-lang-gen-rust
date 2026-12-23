@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 8;
+const SUPPORTED_SCHEMA = 9;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -152,26 +152,34 @@ function drawGlyphs(placed, hand, width, size) {
   return svg;
 }
 function native(text, writing, size = 1.6) {
-  const { signs, hand } = writing.script;
+  const { signs, hand, ligatures = [] } = writing.script;
+  const punctuation = ["divider", "sentence_end", "text_end"];
   const list = [...text].map((c) => signs.find((s) => s.char === c)).filter(Boolean);
-  const last = list.findLastIndex((s) => !s.mark);
+  for (let i = 0; i + 1 < list.length; i++) {
+    const joined = ligatures.find((l) => l.signs[0] === list[i].id && l.signs[1] === list[i + 1].id);
+    if (joined) list.splice(i, 2, { glyph: joined.glyph, role: { kind: "ligature" } });
+  }
+  const last = list.findLastIndex((s) => !s.mark && !punctuation.includes(s.role.kind));
   const placed = [];
   let x = 0, base = null;
   list.forEach((s, i) => {
     if (s.mark && base) {
       const box = extent(s.glyph), gap = 45 + hand.thickness;
       const y = s.mark === "above" ? base.top + gap : base.bottom - gap;
-      placed.push({ path: s.glyph, x: base.middle, y });
+      placed.push({ path: s.glyph, x: base.middle, y, base });
       if (s.mark === "above") base.top = y + box.top; else base.bottom = y + box.bottom;
       return;
     }
     const path = i === last && s.final_form ? s.final_form : s.glyph;
     const box = extent(path), side = 55 + hand.thickness / 2;
-    placed.push({ path, x: x + side - box.left, y: 0 });
     const width = box.right - box.left + 2 * side;
-    base = { top: box.top, bottom: box.bottom, middle: x + width / 2 };
+    base = { top: box.top, bottom: box.bottom, middle: x + width / 2, left: x, width };
+    placed.push({ path, x: x + side - box.left, y: 0, base });
     x += width;
   });
+  // Lines that run to the left begin at the other end.
+  if (writing.script.direction === "right_to_left")
+    for (const p of placed) p.x += x - 2 * p.base.left - p.base.width;
   if (hand.headline) placed.push({ path: `M0 700L${x} 700`, x: 0, y: 0 });
   return drawGlyphs(placed, hand, x, size);
 }
@@ -700,6 +708,10 @@ function roleText(r) {
     case "mute": return "no vowel";
     case "feature_mark": return r.feature;
     case "tone_mark": return `tone ${r.tone}`;
+    case "determinative": return `silent: ${r.field}`;
+    case "divider": return "between words";
+    case "sentence_end": return "end of a sentence";
+    case "text_end": return "end of a text";
     case "word": return (record.concepts[r.concept] || { gloss: r.concept }).gloss;
     default: return label(r.kind);
   }
@@ -710,8 +722,15 @@ function changeText(c) {
     case "hand": return `the hand: ${label(typeof c.how === "string" ? c.how : c.how.kind)}`;
     case "redrawn": return `a sign redrawn: ${label(c.how)}`;
     case "new_letter": return `new letter for /${c.sound}/${c.model ? `, from that of /${c.model}/` : ""}`;
+    case "digraph": return `/${c.sound}/ written with the letters of ${c.letters.map((l) => `/${l}/`).join(" and ")}`;
+    case "ligature": return c.used ? "two letters joined" : "two joined letters parted";
+    case "named": return `the letters named by ${c.to}`;
     case "reassigned": return `the letter of /${c.from}/ given to /${c.to}/`;
     case "dropped": return `the letter of /${c.sound}/ dropped`;
+    case "turned": return `lines now run ${label(c.to)}`;
+    case "division": return `between words: ${label(c.to)}, formerly ${label(c.from)}`;
+    case "stop": return `${roleText(c.role)}: a mark ${c.used ? "taken up" : "given up"}`;
+    case "determinatives": return c.placement ? `determinatives taken up, ${c.placement} the word` : "determinatives given up";
     default: return "spelling reformed";
   }
 }
@@ -730,6 +749,10 @@ function script(L) {
       ["origin", made[o.kind]],
       ["first made for", name(w.maker)],
       ["hand", `${label(s.hand.name)}, ${s.hand.nib} nib${s.hand.headline ? ", headline" : ""}`],
+      ["direction", label(s.direction)],
+      ["between words", s.division === "none" ? "nothing" : `a ${s.division}`],
+      ["digraphs", s.digraphs ? Object.entries(s.digraphs).map(([k, v]) => `/${k}/: ${v.map((x) => `/${x}/`).join(" + ")}`).join(", ") : null],
+      ["determinatives", s.determinatives ? `${s.determinatives} the word` : null],
       ["inherent vowel", s.inherent ? ipa(`/${s.inherent}/`) : null],
       ["conventions", Object.entries(s.conventions).map(([f, c]) => `${f}: ${c}`).join(", ") || "none needed"],
       ["spelling follows", w.spelling.follows_bp ? `the speech of ${w.spelling.follows_bp} BP` : "present speech"],
@@ -738,6 +761,15 @@ function script(L) {
     el("div", { class: "signs" }, s.signs.map((x) => el("div", { title: `U+${x.char.codePointAt(0).toString(16).toUpperCase()}` },
       glyph(x.glyph, s.hand), x.final_form ? glyph(x.final_form, s.hand) : null,
       el("div", {}, el("em", {}, x.transliteration)), el("div", { class: "muted" }, roleText(x.role))))),
+    ...((s.ligatures || []).length ? [el("h3", {}, "Joined letters"), el("div", { class: "signs" }, s.ligatures.map((l) => {
+      const parts = l.signs.map((id) => s.signs.find((x) => x.id === id));
+      return el("div", {}, glyph(l.glyph, s.hand), el("div", {}, el("em", {}, parts.map((x) => x.transliteration).join(" + "))));
+    }))] : []),
+    ...(s.abecedary ? [el("h3", {}, "The letters in order, with their names"), el("div", { class: "signs" }, s.abecedary.letters.map((l) => {
+      const sign = s.signs.find((x) => x.id === l.sign), gloss = (record.concepts[l.meaning] || {}).gloss;
+      return el("div", {}, glyph(sign.glyph, s.hand), el("div", {}, ipa(`/${l.name}/`)),
+        el("div", { class: "muted" }, l.lexeme !== undefined ? `‘${gloss}’` : gloss ? `once ‘${gloss}’` : ""));
+    }))] : []),
     el("h3", {}, "What the letters write today"),
     table(["letter of", "phonemes", "silent"], letters.map(([k, v]) => [ipa(`/${k}/`), ipa(v.sounds.map((x) => `/${x}/`).join(", ")), v.silent ? "often" : ""])),
     el("h3", {}, `Words spelled as they were once said (${old.length} of ${Object.keys(w.words).length})`),
