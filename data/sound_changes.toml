@@ -37,24 +37,27 @@ laws_per_epoch_max = 3
 
 # ---------------------------------------------------------------- lenition
 
+# Geminates resist lenition (Hayes 1986, "Inalterability in CV phonology";
+# Kirchner 1998), so the intervocalic laws leave out long consonants.
+
 [[laws]]
 name = "intervocalic voicing of stops"
 kind = "lenition"
-rules = ["[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / V _ V"]
+rules = ["[-sonorant -continuant -delrel -voice -spread -constricted -long] > [+voice] / V _ V"]
 weight = 12
 example = "Western Romance (Latin lupa > Spanish loba)"
 
 [[laws]]
 name = "intervocalic voicing of fricatives"
 kind = "lenition"
-rules = ["[-sonorant +continuant +consonantal -voice -spread] > [+voice] / V _ V"]
+rules = ["[-sonorant +continuant +consonantal -voice -spread -long] > [+voice] / V _ V"]
 weight = 6
 example = "Old English, Western Romance"
 
 [[laws]]
 name = "spirantization of intervocalic voiced stops"
 kind = "lenition"
-rules = ["[-sonorant -continuant -delrel +voice -constricted -spread] > [+continuant] / V _ V"]
+rules = ["[-sonorant -continuant -delrel +voice -constricted -spread -long] > [+continuant] / V _ V"]
 weight = 10
 requires = ["[-sonorant -continuant +voice -constricted]"]
 example = "Spanish, Greek"
@@ -62,21 +65,21 @@ example = "Spanish, Greek"
 [[laws]]
 name = "spirantization of intervocalic voiceless stops"
 kind = "lenition"
-rules = ["[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant] / V _ V"]
+rules = ["[-sonorant -continuant -delrel -voice -spread -constricted -long] > [+continuant] / V _ V"]
 weight = 4
 example = "Tuscan gorgia, Hebrew begadkefat"
 
 [[laws]]
 name = "tapping of intervocalic alveolar stops"
 kind = "lenition"
-rules = ["[place=alveolar manner=stop -spread -constricted] > [manner=tap] / V _ V"]
+rules = ["[place=alveolar manner=stop -spread -constricted -long] > [manner=tap] / V _ V"]
 weight = 3
 example = "North American English"
 
 [[laws]]
 name = "lenition of intervocalic voiced fricatives to approximants"
 kind = "lenition"
-rules = ["[-sonorant +continuant +consonantal +voice -strident] > [+sonorant] / V _ V"]
+rules = ["[-sonorant +continuant +consonantal +voice -strident -long] > [+sonorant] / V _ V"]
 weight = 3
 example = "Spanish, Danish"
 
@@ -170,12 +173,24 @@ rules = ["[-sonorant] > [voice=@next] / _ [-sonorant]"]
 weight = 6
 example = "Russian, Latin"
 
+# The second stop takes over the first's time: ct > tː.
 [[laws]]
 name = "assimilation of stop clusters"
 kind = "assimilation"
-rules = ["[-sonorant -continuant -delrel] > [place=@next] / V _ [-sonorant -continuant -delrel +consonantal]"]
-weight = 4
+rules = [
+  "[-sonorant -continuant -delrel +consonantal -long] > [+long] / V [-sonorant -continuant -delrel -long] _ V",
+  "[-sonorant -continuant -delrel -long] > Ø / V _ [-sonorant -continuant -delrel +consonantal +long]",
+]
+weight = 5
 example = "Latin octo > Italian otto"
+
+[[laws]]
+name = "gemination before j"
+kind = "assimilation"
+rules = ["[+consonantal -syllabic -long secondary=none] > [+long] / V _ j"]
+weight = 3
+requires = ["j"]
+example = "West Germanic, *satjan > Old English settan"
 
 [[laws]]
 name = "i-umlaut"
@@ -282,9 +297,17 @@ example = "Polynesian"
 [[laws]]
 name = "loss of intervocalic voiced fricatives"
 kind = "loss"
-rules = ["[-sonorant +continuant +consonantal +voice -strident] > Ø / V _ V"]
+rules = ["[-sonorant +continuant +consonantal +voice -strident -long] > Ø / V _ V"]
 weight = 4
 example = "Spanish, Portuguese"
+
+[[laws]]
+name = "loss of j after consonants"
+kind = "loss"
+rules = ["j > Ø / C _ V"]
+weight = 3
+requires = ["j"]
+example = "Old English settan < *sattjan"
 
 [[laws]]
 name = "simplification of three-consonant clusters"
@@ -325,7 +348,7 @@ example = "Middle English, German"
 [[laws]]
 name = "lengthening of stressed vowels in open syllables"
 kind = "vowel_change"
-rules = ["[+syllabic +stress -long] > [+long] / _ C V"]
+rules = ["[+syllabic +stress -long] > [+long] / _ [-syllabic -long] V"]
 weight = 4
 example = "Middle English, Italian"
 

@@ -115,6 +115,20 @@ systems = [
 palatal = 0.88
 labial_velar = 0.8
 
+[geminates]
+# Long consonants that contrast with short ones between vowels, the place
+# where nearly every language with geminates has them (Dmitrieva 2012). They
+# are built on the plain short consonants. No WALS or UPSID count was at
+# hand, so every number here is a guess; the order of the manners and the
+# rarity of voiced obstruents, whose voicing is hard to keep up through a
+# long closure, follow Ohala 1983 and Hayes & Steriade 2004.
+p = 0.1
+# The share of each manner's consonants that have a long partner. Manners not
+# listed have none.
+manner = { stop = 0.95, nasal = 0.85, fricative = 0.6, affricate = 0.5, trill = 0.5, approximant = 0.6 }
+# A voiced obstruent keeps its partner with this probability.
+voiced_obstruent = 0.4
+
 [vowels]
 # Vowel quality systems after Crothers (1978) and UPSID frequencies.
 # WALS 2A: 2-4 qualities ~18%, 5-6 ~51%, 7 or more ~30%.
@@ -281,4 +295,5 @@ secondary = 33
 height = { close = 22, near_close = 12, close_mid = 16, mid = 10, open_mid = 12, near_open = 12, open = 30 }
 front_rounded = 50
 long_vowel = 33
+geminate = 40            # a guess
 nasal_vowel = 33

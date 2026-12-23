@@ -9,7 +9,7 @@ use crate::phonology::catalogue::{SegmentFrequency, WordData};
 use crate::phonology::inventory::{Inventory, frequency_weight};
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::segment::Segment;
+use crate::phonology::segment::{Segment, is_geminate};
 use crate::phonology::word::{Tone, Word};
 use crate::record::Language;
 use crate::rng::Stream;
@@ -66,8 +66,12 @@ impl FormMaker<'_> {
             .copied()
     }
 
+    /// A consonant for anywhere in a word but between vowels, the only place
+    /// where a new form has a geminate.
     fn consonant(&self, rng: &mut Stream) -> Option<Segment> {
-        self.weighted(rng, &self.inventory.consonants)
+        let all = &self.inventory.consonants;
+        let short: Vec<Segment> = all.iter().copied().filter(|s| !is_geminate(*s)).collect();
+        self.weighted(rng, if short.is_empty() { all } else { &short })
     }
 
     fn vowel(&self, rng: &mut Stream) -> Option<Segment> {
@@ -86,7 +90,8 @@ impl FormMaker<'_> {
         .map(|c| (*c).clone())
     }
 
-    fn onset(&self, rng: &mut Stream, initial: bool) -> Vec<Segment> {
+    /// An onset, which may be a geminate if it stands `after_vowel`.
+    fn onset(&self, rng: &mut Stream, initial: bool, after_vowel: bool) -> Vec<Segment> {
         let pt = self.phonotactics;
         let w = self.words;
         if !pt.onset_required {
@@ -104,6 +109,10 @@ impl FormMaker<'_> {
             if let Some(c) = self.cluster(rng, &all) {
                 return c;
             }
+        }
+        if after_vowel {
+            let any = self.weighted(rng, &self.inventory.consonants);
+            return any.into_iter().collect();
         }
         self.consonant(rng).into_iter().collect()
     }
@@ -159,7 +168,8 @@ impl FormMaker<'_> {
         let mut segs = Vec::new();
         let mut tones = Vec::with_capacity(n);
         for i in 0..n {
-            let onset = self.onset(rng, i == 0);
+            let after_vowel = segs.last().is_some_and(|s: &Segment| s.is_vowel());
+            let onset = self.onset(rng, i == 0, after_vowel);
             // Avoid an onsetless syllable right after a vowel when hiatus is
             // not allowed.
             let onset = if onset.is_empty() && i > 0 && !self.phonotactics.hiatus {

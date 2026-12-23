@@ -737,6 +737,12 @@ fn consonant_is_valid(c: Consonant) -> bool {
     crate::phonology::ipa::render(Segment::Consonant(c)).is_some()
 }
 
+/// Whether a segment is a long consonant.
+#[must_use]
+pub fn is_geminate(seg: Segment) -> bool {
+    seg.consonant().is_some_and(|c| c.long)
+}
+
 /// How unlike two sounds are, for giving one the other's letter or putting
 /// it in the other's place in a loanword. Vowels and consonants are further apart than any two of either.
 #[must_use]

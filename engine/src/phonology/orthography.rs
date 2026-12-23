@@ -166,7 +166,9 @@ pub fn generate(
             }
             Segment::Consonant(c) => {
                 let mut s = if c.long && long_consonant == LongMark::Double {
-                    format!("{letter}{letter}")
+                    // One letter is doubled, as in Italian cch, Hungarian ssz.
+                    let first: String = letter.chars().take(1).collect();
+                    format!("{first}{letter}")
                 } else {
                     letter
                 };

@@ -289,6 +289,26 @@ mod tests {
         assert_eq!(catalogue_rule(name, "kuti"), "kuti");
     }
 
+    fn law(name: &str, word: &str) -> String {
+        let cat = Catalogue::load_default().expect("data loads");
+        let laws = &cat.sound_changes.laws;
+        let law = laws.iter().find(|l| l.name == name);
+        let units = units_of_segments(&parse_segments(word).expect("parses"), 0);
+        let rules = &law.expect("the law exists").rules;
+        let out = crate::history::form::apply_law(rules, &units, WORD_EDGES, true);
+        render_segments(&crate::history::form::segments(&out))
+    }
+
+    #[test]
+    fn geminates_arise_resist_and_shorten() {
+        assert_eq!(law("assimilation of stop clusters", "okto"), "otːo");
+        assert_eq!(law("assimilation of stop clusters", "asta"), "asta");
+        assert_eq!(law("gemination before j", "satja"), "satːja");
+        assert_eq!(law("loss of j after consonants", "satːja"), "satːa");
+        assert_eq!(law("intervocalic voicing of stops", "atatːa"), "adatːa");
+        assert_eq!(law("degemination", "atatːa"), "atata");
+    }
+
     /// No rule of the catalogues is idle by construction, as one that sets
     /// a feature its targets already have would be.
     #[test]

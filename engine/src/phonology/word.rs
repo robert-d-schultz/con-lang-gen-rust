@@ -8,7 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::ipa::{self, IpaError};
-use super::segment::Segment;
+use super::segment::{Segment, is_geminate};
 
 /// A syllable tone. Level tones and the two simple contours cover most
 /// tonal systems at the level of detail a grammar sketch needs.
@@ -113,6 +113,15 @@ impl Word {
     #[must_use]
     pub fn len(&self) -> usize {
         self.syllables.len()
+    }
+
+    /// Whether a syllable counts as heavy: it does by its own shape, or
+    /// because a geminate begins the next one, whose first half closes it.
+    #[must_use]
+    pub fn is_heavy(&self, syllable: usize) -> bool {
+        let next = self.syllables.get(syllable + 1);
+        self.syllables.get(syllable).is_some_and(Syllable::is_heavy)
+            || next.is_some_and(|s| s.onset.first().is_some_and(|c| is_geminate(*c)))
     }
 
     /// Whether the word has no syllables (never true of a well-formed word).

@@ -6,6 +6,7 @@ use std::sync::OnceLock;
 
 use conlang_engine::history::replay;
 use conlang_engine::language::occurring_segments;
+use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::{Language, LanguageNode};
 use conlang_engine::sentence::{Sentence, Token, Tree};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
@@ -150,6 +151,32 @@ fn inventory_is_exactly_the_occurring_segments() {
             );
         }
     }
+}
+
+/// A geminate of the proto-language stands between vowels, and no affix has
+/// one.
+#[test]
+fn geminates_stand_between_vowels() {
+    let mut seen = 0;
+    for (seed, r) in records().iter().enumerate() {
+        let lang = &r.root.language;
+        for l in &lang.lexicon.lexemes {
+            let segs = l.form.segments();
+            for (i, _) in segs.iter().enumerate().filter(|(_, s)| is_geminate(**s)) {
+                seen += 1;
+                let vowel = |j: usize| segs.get(j).is_some_and(|s| s.is_vowel());
+                assert!(
+                    i > 0 && vowel(i - 1) && vowel(i + 1),
+                    "seed {seed}: {}",
+                    l.form
+                );
+            }
+        }
+        for e in &lang.grammar.morphology.exponents {
+            assert!(!e.form.0.iter().any(|s| is_geminate(*s)), "seed {seed}");
+        }
+    }
+    assert!(seen > 0, "some seed has geminates");
 }
 
 /// The phoneme counts add up, and the two words of each minimal pair differ

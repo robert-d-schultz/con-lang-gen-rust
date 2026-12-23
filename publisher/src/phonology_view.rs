@@ -1,7 +1,7 @@
 //! The charts of a language's sounds, its syllable template and its stress.
 
 use conlang_engine::phonology::catalogue::StressRule;
-use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
+use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment, is_geminate};
 use conlang_engine::phonology::statistics::{Contrast, PhonemeCount};
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
@@ -124,6 +124,34 @@ pub fn statistics(record: &FamilyRecord, lang: &Language) -> StatisticsView {
         only_final: if few { last } else { Vec::new() },
         near_pairs: pairs.iter().any(|p| !p.exact),
         pairs,
+    }
+}
+
+/// The long consonants, and whether each stands between vowels in every
+/// word of the lexicon.
+#[derive(Debug, Serialize)]
+pub struct GeminatesView {
+    pub sounds: Vec<String>,
+    pub between_vowels: bool,
+}
+
+pub fn geminates(lang: &Language) -> GeminatesView {
+    let long = lang.phonology.inventory.consonants.iter();
+    let between = |segs: &[Segment]| {
+        let vowel = |i: Option<usize>| i.and_then(|i| segs.get(i)).is_some_and(|s| s.is_vowel());
+        let mut places = segs.iter().enumerate().filter(|(_, s)| is_geminate(**s));
+        places.all(|(i, _)| vowel(i.checked_sub(1)) && vowel(Some(i + 1)))
+    };
+    GeminatesView {
+        sounds: long
+            .filter(|s| is_geminate(**s))
+            .map(ToString::to_string)
+            .collect(),
+        between_vowels: lang
+            .lexicon
+            .lexemes
+            .iter()
+            .all(|l| between(&l.form.segments())),
     }
 }
 

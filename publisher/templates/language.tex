@@ -20,8 +20,13 @@ Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} give the consona
 The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
 ((* endif *))
 ((* endif *))
-((* if l.long_vowels or l.nasal_vowels *))
+((* set long_nasal = l.long_vowels or l.nasal_vowels *))
+((* if long_nasal and l.geminates.sounds *))
+These counts treat long consonants and long and nasal vowels as separate phonemes.
+((* elif long_nasal *))
 These counts treat long and nasal vowels as separate phonemes.
+((* elif l.geminates.sounds *))
+These counts treat long consonants as separate phonemes.
 ((* endif *))
 
 ((* call chart(l.consonants, "tab:" ~ key ~ "-cons") *))Consonant phonemes of ((( lname )))((* endcall *))
@@ -51,6 +56,17 @@ vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
 
 ((* if l.long_vowels *))
 Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
+((* endif *))
+((* if l.geminates.sounds *))
+((* set g = l.geminates *))
+((* if g.sounds|length == 1 *))
+One consonant can be long, or geminate: ((( phonemes(g.sounds) ))).
+((* else *))
+Long consonants, or geminates, contrast with short ones: ((( phonemes(g.sounds) ))).
+((* endif *))
+((* if g.between_vowels *))
+In the words recorded here ((* if g.sounds|length == 1 *))it stands((* else *))they stand((* endif *)) only between vowels.
+((* endif *))
 ((* endif *))
 ((* if l.nasal_vowels *))
 ((* if variant(key ~ "/nasal", 2) == 0 *))

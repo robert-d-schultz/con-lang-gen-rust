@@ -156,13 +156,15 @@ pub fn generate(data: &PhonologyData, inventory: &Inventory, rng: &mut Stream) -
         .consonants
         .iter()
         .copied()
-        // Clusters are built from the plain consonants; ejectives, aspirates
-        // and secondary articulations stand alone, as is typical.
+        // Clusters and codas are built from the plain consonants; ejectives,
+        // aspirates, geminates and secondary articulations stand alone, as is
+        // typical.
         .filter(|s| {
             s.consonant().is_some_and(|c| {
                 c.airstream == super::segment::Airstream::Pulmonic
                     && matches!(c.phonation, Phonation::Voiceless | Phonation::Voiced)
                     && c.secondary == super::segment::Secondary::None
+                    && !c.long
             })
         })
         .collect();
@@ -483,8 +485,10 @@ impl Phonotactics {
                 out.extend_from_slice(&marked[start..i]);
                 continue;
             }
+            // Before a vowel, one consonant is left to begin its syllable.
+            let longest = cluster.len() - usize::from(has_right);
             let coda_len = if seen_vowel {
-                (0..=cluster.len().min(self.max_coda))
+                (0..=longest.min(self.max_coda))
                     .rev()
                     .find(|&k| self.coda_ok(&cluster[..k]))
                     .unwrap_or(0)
@@ -698,6 +702,19 @@ mod tests {
         // Hiatus is resolved by eliding the first vowel.
         assert_eq!(fix("tai"), "ti");
         assert_eq!(fix("k"), "kə");
+    }
+
+    #[test]
+    fn a_repaired_cluster_leaves_a_consonant_for_the_next_syllable() {
+        // /mp/ may end a syllable and /m/ alone may not.
+        let pt = Phonotactics {
+            max_coda: 2,
+            codas: vec![parse_segments("mp").unwrap()],
+            ..moderate()
+        };
+        let (word, repaired) = pt.repair(&parse_segments("tampa").unwrap());
+        assert!(repaired && pt.word_ok(&word));
+        assert_eq!(word.to_string(), "ta.mə.pa");
     }
 
     #[test]

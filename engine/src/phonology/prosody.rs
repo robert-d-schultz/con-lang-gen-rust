@@ -69,7 +69,7 @@ impl Prosody {
             StressRule::Final => last,
             StressRule::Antepenultimate => last.saturating_sub(2),
             StressRule::WeightSensitive => {
-                if n >= 3 && !word.syllables[n - 2].is_heavy() {
+                if n >= 3 && !word.is_heavy(n - 2) {
                     n - 3
                 } else {
                     last.saturating_sub(1)
@@ -115,6 +115,8 @@ mod tests {
         assert_eq!(l.stress_position(&w("a.min.ta"), None), Some(1));
         assert_eq!(l.stress_position(&w("a.mi.ka"), None), Some(0));
         assert_eq!(l.stress_position(&w("a.miː.ka"), None), Some(1));
+        // The first half of a geminate closes the syllable before it.
+        assert_eq!(l.stress_position(&w("a.mi.kːa"), None), Some(1));
         let x = prosody(StressRule::Lexical);
         assert_eq!(x.stress_position(&w("a.mi.ka"), Some(2)), Some(2));
         assert_eq!(x.stress_position(&w("a.mi"), Some(5)), Some(1));

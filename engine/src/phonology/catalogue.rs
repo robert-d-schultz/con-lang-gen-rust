@@ -18,6 +18,7 @@ pub struct PhonologyData {
     pub nasals: NasalData,
     pub liquids: LiquidData,
     pub glides: GlideData,
+    pub geminates: GeminateData,
     pub vowels: VowelData,
     pub vowel_space: VowelSpaceData,
     pub syllables: SyllableData,
@@ -55,6 +56,7 @@ pub struct SegmentFrequency {
     pub height: BTreeMap<Height, u32>,
     pub front_rounded: u32,
     pub long_vowel: u32,
+    pub geminate: u32,
     pub nasal_vowel: u32,
 }
 
@@ -153,6 +155,14 @@ pub struct LiquidData {
 pub struct GlideData {
     pub palatal: Probability,
     pub labial_velar: Probability,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GeminateData {
+    pub p: Probability,
+    pub manner: BTreeMap<Manner, Probability>,
+    pub voiced_obstruent: Probability,
 }
 
 #[derive(Clone, Debug, Deserialize)]

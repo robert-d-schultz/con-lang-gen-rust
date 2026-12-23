@@ -66,6 +66,11 @@ fn gloss(cat: &Catalogue, lexeme: &Lexeme) -> String {
 pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
     let stream = |name: &str| Stream::new(seed, &format!("proto/{name}"));
     let inventory = inventory::generate(&cat.phonology, &mut stream("phonology/inventory"));
+    let inventory = inventory::geminates(
+        &cat.phonology,
+        &inventory,
+        &mut stream("phonology/geminates"),
+    );
     let mut phonotactics = phonotactics::generate(
         &cat.phonology,
         &inventory,

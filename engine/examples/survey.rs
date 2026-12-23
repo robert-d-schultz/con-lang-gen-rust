@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 
+use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::Language;
 use conlang_engine::{Catalogue, Seed, generate};
 
@@ -31,12 +32,27 @@ fn measure(l: &Language, tally: &mut Tally) {
     let syllables: usize = l.lexicon.lexemes.iter().map(|x| x.form.len()).sum();
     let mean = syllables * 10 / l.lexicon.lexemes.len().max(1);
     add("mean syllables x10", format!("{mean}"));
+    let geminates = p.inventory.consonants.iter().filter(|s| is_geminate(**s));
+    add("geminates", format!("{:02}", geminates.count()));
     let pairs = &p.statistics.pairs;
     let exact = pairs.iter().filter(|x| x.exact).count();
     add(
         "exact minimal pairs %",
         format!("{:03}", exact * 100 / pairs.len().max(1) / 10 * 10),
     );
+}
+
+/// How many seeds are listed for a feature.
+const SHOWN: usize = 12;
+
+/// The rarer features a proto-language has.
+fn features(l: &Language) -> Vec<&'static str> {
+    let p = &l.phonology;
+    let mut out = Vec::new();
+    if p.inventory.consonants.iter().any(|s| is_geminate(*s)) {
+        out.push("geminates");
+    }
+    out
 }
 
 fn main() {
@@ -46,14 +62,26 @@ fn main() {
         .unwrap_or(200);
     let cat = Catalogue::load_default().expect("data loads");
     let (mut proto, mut living) = (Tally::new(), Tally::new());
+    let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
     for seed in 0..n {
         let r = generate(Seed(seed), &cat);
+        for feature in features(&r.root.language) {
+            let seeds = shown.entry(feature).or_default();
+            if seeds.len() < SHOWN {
+                seeds.push(seed);
+            }
+        }
         measure(&r.root.language, &mut proto);
         for node in r.root.nodes() {
             if node.children.is_empty() && node.id != r.root.id {
                 measure(&node.language, &mut living);
             }
         }
+    }
+    println!("== seeds to look at");
+    for (feature, seeds) in &shown {
+        let seeds: Vec<String> = seeds.iter().map(ToString::to_string).collect();
+        println!("{feature:22} {}", seeds.join(" "));
     }
     for (title, tally) in [("proto-languages", proto), ("leaf languages", living)] {
         println!("== {title}");
