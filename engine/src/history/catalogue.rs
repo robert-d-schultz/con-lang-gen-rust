@@ -1,12 +1,18 @@
-//! The sound-law catalogue, `data/sound_changes.toml`.
+//! The catalogues of change: sound laws (`data/sound_changes.toml`), the
+//! replacement of words (`data/lexical_change.toml`) and grammatical change
+//! (`data/grammar_change.toml`).
 
 use std::collections::BTreeSet;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::grammar::catalogue::{Category, Gram};
+use crate::grammar::{Lever, Niche};
+use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::rule::{Output, Pattern, Rule};
 use crate::phonology::segment::Segment;
+use crate::rng::Probability;
 
 /// What sort of change a law is, for the history chapter's prose.
 #[derive(
@@ -116,6 +122,143 @@ impl SoundChangeData {
             if !names.insert(law.name.as_str()) {
                 return Err(format!("law {:?} is listed twice", law.name));
             }
+        }
+        Ok(())
+    }
+}
+
+/// `data/lexical_change.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LexicalChangeData {
+    /// The chance of replacement within a thousand years, by stability
+    /// class 1 to 5.
+    pub replacement_per_millennium: [Probability; 5],
+    /// Weights of the two kinds of successor.
+    pub new_word: u32,
+    pub extension: u32,
+    /// Semantic fields whose words are never replaced.
+    pub protected_fields: Vec<String>,
+}
+
+/// `data/grammar_change.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GrammarChangeData {
+    pub drift: Drift,
+    pub erosion: Erosion,
+    pub disuse: Vec<Disuse>,
+    pub levelling: Levelling,
+    pub grammaticalization: Grammaticalization,
+    pub clines: Vec<Cline>,
+    pub agreement: AgreementSource,
+}
+
+/// How levers shift.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Drift {
+    pub rival_per_millennium: Probability,
+    pub harmony_percent: u32,
+    pub clause_percent: u32,
+    /// Weights of what a rival does in an epoch.
+    pub advance: u32,
+    pub fade: u32,
+    pub settle: u32,
+    /// The steps of a rival's share, in percent.
+    pub shares: Vec<u8>,
+    pub relic: Probability,
+    pub relic_lost_per_millennium: Probability,
+    pub case_loss_percent: u32,
+    pub niches: Vec<LeverNiches>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LeverNiches {
+    pub levers: Vec<Lever>,
+    pub arises: Vec<Niche>,
+    pub survives: Vec<Niche>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Erosion {
+    pub respond_per_millennium: Probability,
+    /// Weights of the two responses.
+    pub renew: u32,
+    pub merge: u32,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Disuse {
+    pub gram: Gram,
+    pub per_millennium: Probability,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Levelling {
+    /// By frequency class, 1 to 5.
+    pub per_millennium: [Probability; 5],
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Grammaticalization {
+    pub new_category_per_millennium: Probability,
+    pub lost_category_per_millennium: Probability,
+    pub new_value_per_millennium: Probability,
+    pub bind_per_millennium: Probability,
+    pub bind_isolating_per_millennium: Probability,
+    pub question_particle_per_millennium: Probability,
+    pub question_sources: Vec<ConceptId>,
+}
+
+/// A path from words to a grammatical value.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cline {
+    pub category: Category,
+    pub gram: Gram,
+    pub sources: Vec<ConceptId>,
+    pub weight: u32,
+    /// Whether the word becomes an affix at once.
+    #[serde(default)]
+    pub affix: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AgreementSource {
+    pub unmarked: Gram,
+    pub pronouns: Vec<Pronoun>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pronoun {
+    pub gram: Gram,
+    pub source: ConceptId,
+}
+
+impl GrammarChangeData {
+    /// Checks what the types cannot: that every lever has niches to arise
+    /// in, and that shares grow and stay below the whole.
+    pub fn validate(&self) -> Result<(), String> {
+        for lever in Lever::ALL {
+            let n = self.drift.niches.iter().find(|n| n.levers.contains(&lever));
+            if n.is_none_or(|n| n.arises.is_empty()) {
+                return Err(format!("drift.niches: nowhere for {lever:?} to arise"));
+            }
+        }
+        let s = &self.drift.shares;
+        if s.is_empty() || s.windows(2).any(|w| w[0] >= w[1]) || s.iter().any(|&x| x >= 100) {
+            return Err("drift.shares must grow and stay below 100".to_owned());
+        }
+        if let Some(c) = self.clines.iter().find(|c| c.sources.is_empty()) {
+            return Err(format!("the cline to {} has no sources", c.gram));
         }
         Ok(())
     }

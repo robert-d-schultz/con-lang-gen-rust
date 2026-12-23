@@ -84,6 +84,21 @@ impl Probability {
         self.0
     }
 
+    /// This chance times `by / out_of`, rounded down and at most certain: a
+    /// chance per thousand years over some other span, or a percentage of
+    /// one.
+    #[must_use]
+    pub fn scaled(self, by: u64, out_of: u64) -> Self {
+        let ppm = u64::from(self.0).saturating_mul(by) / out_of.max(1);
+        Self::from_ppm(u32::try_from(ppm).unwrap_or(Self::SCALE))
+    }
+
+    /// The chance of this and another, independent of it.
+    #[must_use]
+    pub fn and(self, other: Self) -> Self {
+        self.scaled(u64::from(other.0), u64::from(Self::SCALE))
+    }
+
     /// Converts a decimal fraction. Returns `None` outside `[0, 1]` or for NaN.
     #[must_use]
     pub fn from_fraction(p: f64) -> Option<Self> {
@@ -435,6 +450,19 @@ mod tests {
         assert_fits(&[hits, DRAWS as u64 - hits], &[300_000, 700_000]);
         assert!(!(0..1000).any(|_| s.chance(Probability::NEVER)));
         assert!((0..1000).all(|_| s.chance(Probability::ALWAYS)));
+    }
+
+    #[test]
+    fn scaling_a_probability_rounds_down_and_stops_at_certainty() {
+        let p = Probability::from_ppm(300_001);
+        assert_eq!(p.scaled(500, 1000).ppm(), 150_000);
+        assert_eq!(p.scaled(1000, 1000), p);
+        assert_eq!(p.scaled(4, 1), Probability::ALWAYS);
+        assert_eq!(p.scaled(u64::MAX, 1), Probability::ALWAYS);
+        assert_eq!(p.scaled(0, 1000), Probability::NEVER);
+        assert_eq!(p.scaled(1, 0), p, "no division by zero");
+        assert_eq!(p.and(Probability::percent(50)).ppm(), 150_000);
+        assert_eq!(p.and(Probability::ALWAYS), p);
     }
 
     #[test]

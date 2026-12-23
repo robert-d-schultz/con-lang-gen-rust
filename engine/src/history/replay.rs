@@ -1,0 +1,70 @@
+//! Replaying a branch from its log, to check that the log tells all.
+
+use std::collections::BTreeSet;
+
+use super::form::finish;
+use super::state::State;
+use super::{History, lexical};
+use crate::grammar::Grammar;
+use crate::lexicon::LexemeId;
+use crate::phonology::phonotactics::Phonotactics;
+use crate::phonology::prosody::Prosody;
+use crate::phonology::word::Word;
+use crate::record::Language;
+
+/// What a replay gives: the lexicon's ids and forms, in order, and the
+/// grammar.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Replayed {
+    pub lexemes: Vec<(LexemeId, Option<Word>)>,
+    pub grammar: Grammar,
+}
+
+/// Replays a branch on the parent: its lexical changes, then epoch by epoch
+/// its laws and grammatical changes on every form, stressing anew the words
+/// that lost their stress, mapping the new sounds that are allophones back
+/// to their sources, and finishing the forms with the daughter's
+/// phonotactics and prosody. For a daughter made by [`evolve`](super::evolve), this gives
+/// exactly its lexicon and grammar.
+#[must_use]
+pub fn replay(
+    parent: &Language,
+    history: &History,
+    phonotactics: &Phonotactics,
+    prosody: &Prosody,
+) -> Replayed {
+    let life = lexical::outcome(&parent.lexicon, &history.lexical_changes);
+    let mut state = State::new(parent, &history.lexical_changes);
+    for i in &history.inherited {
+        state.apply(std::slice::from_ref(&i.rule));
+    }
+    let laws = history.sound_changes.iter().map(|c| c.epoch);
+    let events = history.grammar_changes.iter().map(|c| c.epoch);
+    for epoch in 1..=laws.chain(events).max().unwrap_or(0) {
+        for c in history.sound_changes.iter().filter(|c| c.epoch == epoch) {
+            state.apply(&c.rules);
+        }
+        for c in history.grammar_changes.iter().filter(|c| c.epoch == epoch) {
+            state.enact(&c.event);
+        }
+    }
+    let survivors: BTreeSet<LexemeId> = life.survivors().collect();
+    let keep: Vec<bool> = state.ids.iter().map(|i| survivors.contains(i)).collect();
+    state.keep(&keep);
+    if let Some(rule) = history.restressed_by {
+        state.restress_by(rule);
+    }
+    for back in history.restore_maps() {
+        state.restore(&back);
+    }
+    Replayed {
+        lexemes: life
+            .survivors()
+            .map(|id| {
+                let units = state.lexeme(id);
+                (id, units.and_then(|u| finish(u, phonotactics, prosody)))
+            })
+            .collect(),
+        grammar: state.grammar(phonotactics, prosody),
+    }
+}

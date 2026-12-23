@@ -84,6 +84,28 @@ pub struct LanguageNode {
     pub children: Vec<LanguageNode>,
 }
 
+impl LanguageNode {
+    /// This node and all below it, in tree order: a parent comes right
+    /// before its first child, and each child before the next one's branch.
+    #[must_use]
+    pub fn nodes(&self) -> Vec<&Self> {
+        let mut out = vec![self];
+        for c in &self.children {
+            out.extend(c.nodes());
+        }
+        out
+    }
+
+    /// The node with this id, at or below this one.
+    #[must_use]
+    pub fn find(&self, id: &str) -> Option<&Self> {
+        if self.id == id {
+            return Some(self);
+        }
+        self.children.iter().find_map(|c| c.find(id))
+    }
+}
+
 /// What a concept id means, for the publisher and viewer.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ConceptInfo {

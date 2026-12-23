@@ -88,6 +88,21 @@ pub struct Exponent {
     pub source: Option<Source>,
 }
 
+impl Exponent {
+    /// Its gloss: its values, joined as in "PST.3SG".
+    #[must_use]
+    pub fn gloss(&self) -> String {
+        joined(&self.grams)
+    }
+}
+
+/// Values joined by full stops, as one morpheme's are in a gloss.
+#[must_use]
+pub fn joined(grams: &[Gram]) -> String {
+    let grams: Vec<&str> = grams.iter().map(|g| g.0.as_str()).collect();
+    grams.join(".")
+}
+
 /// The morphology of a language.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Morphology {
@@ -636,13 +651,6 @@ impl Morphology {
             .filter(|e| e.placement == Placement::ParticleAfter)
             .collect();
 
-        let gloss_of = |e: &Exponent| {
-            e.grams
-                .iter()
-                .map(|g| g.0.as_str())
-                .collect::<Vec<_>>()
-                .join(".")
-        };
         let mut morphemes = Vec::new();
         let mut segs = Vec::new();
         let mut prefix_vowels = 0;
@@ -652,7 +660,7 @@ impl Morphology {
                 segs.extend(e.form.0.iter().copied());
                 morphemes.push(Morpheme {
                     form: e.form.clone(),
-                    gloss: gloss_of(e),
+                    gloss: e.gloss(),
                 });
             }
         }
@@ -667,7 +675,7 @@ impl Morphology {
                 segs.extend(e.form.0.iter().copied());
                 morphemes.push(Morpheme {
                     form: e.form.clone(),
-                    gloss: gloss_of(e),
+                    gloss: e.gloss(),
                 });
             }
         }
@@ -697,7 +705,7 @@ impl Morphology {
         for e in before.iter().chain(&after).filter(|e| !e.form.0.is_empty()) {
             morphemes.push(Morpheme {
                 form: e.form.clone(),
-                gloss: gloss_of(e),
+                gloss: e.gloss(),
             });
         }
         Cell {

@@ -1,0 +1,118 @@
+//! Completing a language: what follows from its sounds, words and grammar,
+//! however it came by them. The proto-language and every daughter end here,
+//! so that they are described alike.
+
+use std::collections::BTreeSet;
+
+use crate::data::Catalogue;
+use crate::grammar::Grammar;
+use crate::lexicon::Lexicon;
+use crate::phonology::allophony::{self, AllophonicRule};
+use crate::phonology::inventory::Inventory;
+use crate::phonology::phonotactics::Phonotactics;
+use crate::phonology::prosody::Prosody;
+use crate::phonology::segment::Segment;
+use crate::phonology::word::Word;
+use crate::phonology::{orthography, vowel_space};
+use crate::record::{Language, Phonology, Rendering};
+use crate::rng::{Seed, Stream};
+use crate::sentence::Sentences;
+
+/// Every segment that occurs in the language's phonemic forms: lexemes,
+/// affixes, paradigm cells and the question particle.
+#[must_use]
+pub fn occurring_segments(lexicon: &Lexicon, grammar: &Grammar) -> BTreeSet<Segment> {
+    let mut set: BTreeSet<Segment> = lexicon
+        .lexemes
+        .iter()
+        .flat_map(|l| l.form.segments())
+        .collect();
+    for e in &grammar.morphology.exponents {
+        set.extend(e.form.0.iter().copied());
+    }
+    for p in &grammar.paradigms {
+        for c in &p.cells {
+            for w in &c.words {
+                set.extend(w.segments());
+            }
+        }
+    }
+    if let Some(w) = &grammar.syntax.question_particle {
+        set.extend(w.segments());
+    }
+    set
+}
+
+/// A language's sounds, words and grammar, from which the rest follows.
+pub(crate) struct Draft {
+    pub inventory: Inventory,
+    pub phonotactics: Phonotactics,
+    pub prosody: Prosody,
+    pub allophony: Vec<AllophonicRule>,
+    pub lexicon: Lexicon,
+    pub grammar: Grammar,
+}
+
+impl Draft {
+    /// Measures the vowels, and spells and pronounces every word. `id` is
+    /// the language's node id, which names its random streams. The name,
+    /// the sentences and the writing wait until the whole family exists.
+    pub(crate) fn finish(self, seed: Seed, cat: &Catalogue, id: &str) -> Language {
+        let Self {
+            inventory,
+            phonotactics,
+            prosody,
+            allophony,
+            lexicon,
+            grammar,
+        } = self;
+        let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
+        let vowel_space = vowel_space::generate(
+            &cat.phonology.vowel_space,
+            &inventory,
+            &mut Stream::new(seed, &format!("{id}/phonology/vowel-space")),
+        );
+        let vowel_allophones = vowel_space::allophones(
+            &cat.phonology.vowel_space,
+            &vowel_space,
+            &allophony::vowel_changes(&allophony, &words, &phonotactics),
+        );
+        // One romanization serves the whole family: every language draws its
+        // conventions from the proto-language's stream.
+        let orthography = orthography::generate(
+            &cat.romanization,
+            &inventory,
+            !prosody.tones.is_empty(),
+            &mut Stream::new(seed, "proto/orthography"),
+        );
+        let renderings = lexicon
+            .lexemes
+            .iter()
+            .map(|l| {
+                let surface = allophony::surface(&allophony, &phonotactics, &l.form);
+                let rendering = Rendering {
+                    spelling: orthography.spell(&l.form),
+                    surface: (surface != l.form).then_some(surface),
+                };
+                (l.id.0, rendering)
+            })
+            .collect();
+        Language {
+            name: String::new(),
+            phonology: Phonology {
+                inventory,
+                phonotactics,
+                prosody,
+                allophony,
+                vowel_space,
+                vowel_allophones,
+            },
+            orthography,
+            lexicon,
+            renderings,
+            grammar,
+            sentences: Sentences::default(),
+            writing: None,
+        }
+    }
+}

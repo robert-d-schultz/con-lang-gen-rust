@@ -220,14 +220,7 @@ impl<'a> Speaker<'a> {
         morphology: &Morphology,
         spec: &[(Category, Gram)],
     ) -> Vec<Draft> {
-        let phonology = &self.lang.phonology;
-        let maker = FormMaker {
-            words: &self.cat.phonology.words,
-            frequency: &self.cat.phonology.segment_frequency,
-            inventory: &phonology.inventory,
-            phonotactics: &phonology.phonotactics,
-            prosody: &phonology.prosody,
-        };
+        let maker = FormMaker::of(self.cat, self.lang);
         let shown = self
             .lang
             .grammar
@@ -254,12 +247,7 @@ impl<'a> Speaker<'a> {
         class: WordClass,
         morphology: &Morphology,
     ) -> Vec<Draft> {
-        let exponent = |gloss: &str| {
-            morphology.exponents.iter().find(|e| {
-                let grams: Vec<&str> = e.grams.iter().map(|g| g.0.as_str()).collect();
-                grams.join(".") == gloss
-            })
-        };
+        let exponent = |gloss: &str| morphology.exponents.iter().find(|e| e.gloss() == gloss);
         let particles = cell.words.len().saturating_sub(1);
         let inside = cell.morphemes.len().saturating_sub(particles);
         let before = cell.morphemes[inside..]

@@ -165,8 +165,7 @@ struct Plan {
 
 /// A chance per 500 years, over `years`.
 fn over(p: Probability, years: u32) -> Probability {
-    let ppm = u64::from(p.ppm()) * u64::from(years) / 500;
-    Probability::from_ppm(u32::try_from(ppm).unwrap_or(Probability::SCALE))
+    p.scaled(u64::from(years), 500)
 }
 
 fn flatten<'a>(

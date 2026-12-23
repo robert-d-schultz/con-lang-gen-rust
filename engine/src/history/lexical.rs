@@ -20,21 +20,7 @@ use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::word::Word;
 use crate::record::Language;
-use crate::rng::{Probability, Seed, Stream};
-
-/// `data/lexical_change.toml`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct LexicalChangeData {
-    /// The chance of replacement within a thousand years, by stability
-    /// class 1 to 5.
-    pub replacement_per_millennium: [Probability; 5],
-    /// Weights of the two kinds of successor.
-    pub new_word: u32,
-    pub extension: u32,
-    /// Semantic fields whose words are never replaced.
-    pub protected_fields: Vec<String>,
-}
+use crate::rng::{Seed, Stream};
 
 /// Where a concept's new word came from.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -238,10 +224,7 @@ pub fn draw(
             }
             let rate =
                 data.replacement_per_millennium[usize::from(concept.stability.clamp(1, 5) - 1)];
-            let ppm = u64::from(rate.ppm()) * u64::from(years) / 1000;
-            let p = Probability::from_ppm(
-                u32::try_from(ppm.min(u64::from(Probability::SCALE))).unwrap_or(Probability::SCALE),
-            );
+            let p = rate.scaled(u64::from(years), 1000);
             if !rng.chance(p) || (epoch == 1 && borrowed.contains(&concept.id)) {
                 continue;
             }

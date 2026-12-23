@@ -1,0 +1,121 @@
+//! The proto-language: drawn from the catalogues, where every other
+//! language is grown from its parent (see [`crate::history`]).
+
+use std::collections::BTreeSet;
+
+use crate::data::Catalogue;
+use crate::grammar;
+use crate::language::{Draft, occurring_segments};
+use crate::lexicon::forms::FormMaker;
+use crate::lexicon::{self, Lexeme};
+use crate::phonology::inventory::{self, Inventory};
+use crate::phonology::phonotactics::{self, Phonotactics};
+use crate::phonology::segment::Segment;
+use crate::phonology::word::Word;
+use crate::phonology::{allophony, prosody};
+use crate::record::Language;
+use crate::rng::{Seed, Stream};
+
+/// Restricts the inventory and phonotactics to the segments in use, so the
+/// inventory is exactly the set of occurring segments (DESIGN.md
+/// invariant).
+fn prune(
+    cat: &Catalogue,
+    inventory: &Inventory,
+    phonotactics: &mut Phonotactics,
+    used: &BTreeSet<Segment>,
+) -> Inventory {
+    let pruned = Inventory::from_segments(inventory.all().filter(|s| used.contains(s)));
+    phonotactics
+        .onset_clusters
+        .retain(|c| c.iter().all(|s| used.contains(s)));
+    phonotactics
+        .codas
+        .retain(|c| c.iter().all(|s| used.contains(s)));
+    // The repair segments must be phonemes too; if one never occurred, take
+    // the next preference that did.
+    if !pruned.contains(phonotactics.epenthetic_vowel)
+        && let Some(v) = cat
+            .phonology
+            .syllables
+            .epenthetic
+            .iter()
+            .copied()
+            .chain(pruned.vowels.iter().copied())
+            .find(|v| pruned.contains(*v))
+    {
+        phonotactics.epenthetic_vowel = v;
+    }
+    if !pruned.contains(phonotactics.onset_filler)
+        && let Some(c) = pruned.consonants.first()
+    {
+        phonotactics.onset_filler = *c;
+    }
+    pruned
+}
+
+fn gloss(cat: &Catalogue, lexeme: &Lexeme) -> String {
+    lexeme
+        .concepts
+        .first()
+        .and_then(|c| cat.lexicon.concept(c))
+        .map_or_else(|| "?".to_owned(), |c| c.short_gloss().to_owned())
+}
+
+/// Generates the proto-language.
+pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
+    let stream = |name: &str| Stream::new(seed, &format!("proto/{name}"));
+    let inventory = inventory::generate(&cat.phonology, &mut stream("phonology/inventory"));
+    let mut phonotactics = phonotactics::generate(
+        &cat.phonology,
+        &inventory,
+        &mut stream("phonology/phonotactics"),
+    );
+    let prosody = prosody::generate(&cat.phonology, &mut stream("phonology/prosody"));
+    let maker = FormMaker {
+        words: &cat.phonology.words,
+        frequency: &cat.phonology.segment_frequency,
+        inventory: &inventory,
+        phonotactics: &phonotactics,
+        prosody: &prosody,
+    };
+    let mut lexicon = lexicon::generate(&cat.lexicon, &maker, seed, "proto/lexicon");
+    let gloss_of = |l: &Lexeme| gloss(cat, l);
+    let mut grammar = grammar::generate(
+        &cat.grammar,
+        &lexicon,
+        &gloss_of,
+        &maker,
+        &mut stream("grammar"),
+        &mut stream("grammar/questions"),
+    );
+    grammar::draw_linkers(
+        &cat.grammar,
+        &mut grammar.syntax,
+        &mut stream("grammar/linkers"),
+    );
+    if grammar.has_clusivity() {
+        lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
+    }
+
+    let used = occurring_segments(&lexicon, &grammar);
+    let inventory = prune(cat, &inventory, &mut phonotactics, &used);
+
+    let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
+    let allophony = allophony::generate(
+        cat,
+        &inventory,
+        &phonotactics,
+        &words,
+        &mut stream("phonology/allophony"),
+    );
+    Draft {
+        inventory,
+        phonotactics,
+        prosody,
+        allophony,
+        lexicon,
+        grammar,
+    }
+    .finish(seed, cat, "proto")
+}

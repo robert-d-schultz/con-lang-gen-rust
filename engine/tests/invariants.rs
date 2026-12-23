@@ -4,8 +4,8 @@
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
-use conlang_engine::generate::occurring_segments;
 use conlang_engine::history::replay;
+use conlang_engine::language::occurring_segments;
 use conlang_engine::record::{Language, LanguageNode};
 use conlang_engine::sentence::{Sentence, Token, Tree};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};

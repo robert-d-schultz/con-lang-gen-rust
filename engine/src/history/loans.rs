@@ -44,14 +44,14 @@ pub struct Exposure {
 
 /// The chance that a concept's word is borrowed.
 fn chance(cat: &Catalogue, field: &str, concept: &ConceptId, exposure: &Exposure) -> Probability {
-    let base = cat.world.loans.get(field).map_or(0, |p| p.ppm());
+    let base = cat.world.loans.get(field).copied();
     let factor = if exposure.specialties.contains(concept) {
         cat.world.specialties.factor
     } else {
         1
     };
-    let ppm = u64::from(base) * u64::from(factor) * u64::from(exposure.percent) / 100;
-    Probability::from_ppm(u32::try_from(ppm).unwrap_or(Probability::SCALE))
+    base.unwrap_or(Probability::NEVER)
+        .scaled(u64::from(factor) * u64::from(exposure.percent), 100)
 }
 
 /// A foreign word as a language says it: each sound is replaced by the

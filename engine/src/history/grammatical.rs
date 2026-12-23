@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::catalogue::{Cline, GrammarChangeData};
 use super::lexical::LexicalChange;
 use super::state::State;
 use crate::data::Catalogue;
@@ -22,129 +23,6 @@ use crate::rng::{Probability, Stream};
 
 /// How many example forms an event keeps.
 const EXAMPLES: usize = 3;
-
-/// `data/grammar_change.toml`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct GrammarChangeData {
-    pub drift: Drift,
-    pub erosion: Erosion,
-    pub disuse: Vec<Disuse>,
-    pub levelling: Levelling,
-    pub grammaticalization: Grammaticalization,
-    pub clines: Vec<Cline>,
-    pub agreement: AgreementSource,
-}
-
-/// How levers shift.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Drift {
-    pub rival_per_millennium: Probability,
-    pub harmony_percent: u32,
-    pub clause_percent: u32,
-    /// Weights of what a rival does in an epoch.
-    pub advance: u32,
-    pub fade: u32,
-    pub settle: u32,
-    /// The steps of a rival's share, in percent.
-    pub shares: Vec<u8>,
-    pub relic: Probability,
-    pub relic_lost_per_millennium: Probability,
-    pub case_loss_percent: u32,
-    pub niches: Vec<LeverNiches>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct LeverNiches {
-    pub levers: Vec<Lever>,
-    pub arises: Vec<Niche>,
-    pub survives: Vec<Niche>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Erosion {
-    pub respond_per_millennium: Probability,
-    /// Weights of the two responses.
-    pub renew: u32,
-    pub merge: u32,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Disuse {
-    pub gram: Gram,
-    pub per_millennium: Probability,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Levelling {
-    /// By frequency class, 1 to 5.
-    pub per_millennium: [Probability; 5],
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Grammaticalization {
-    pub new_category_per_millennium: Probability,
-    pub lost_category_per_millennium: Probability,
-    pub new_value_per_millennium: Probability,
-    pub bind_per_millennium: Probability,
-    pub bind_isolating_per_millennium: Probability,
-    pub question_particle_per_millennium: Probability,
-    pub question_sources: Vec<ConceptId>,
-}
-
-/// A path from words to a grammatical value.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Cline {
-    pub category: Category,
-    pub gram: Gram,
-    pub sources: Vec<ConceptId>,
-    pub weight: u32,
-    /// Whether the word becomes an affix at once.
-    #[serde(default)]
-    pub affix: bool,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct AgreementSource {
-    pub unmarked: Gram,
-    pub pronouns: Vec<Pronoun>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Pronoun {
-    pub gram: Gram,
-    pub source: ConceptId,
-}
-
-impl GrammarChangeData {
-    /// Checks what the types cannot: that every lever has niches to arise
-    /// in, and that shares grow and stay below the whole.
-    pub fn validate(&self) -> Result<(), String> {
-        for lever in Lever::ALL {
-            let n = self.drift.niches.iter().find(|n| n.levers.contains(&lever));
-            if n.is_none_or(|n| n.arises.is_empty()) {
-                return Err(format!("drift.niches: nowhere for {lever:?} to arise"));
-            }
-        }
-        let s = &self.drift.shares;
-        if s.is_empty() || s.windows(2).any(|w| w[0] >= w[1]) || s.iter().any(|&x| x >= 100) {
-            return Err("drift.shares must grow and stay below 100".to_owned());
-        }
-        if let Some(c) = self.clines.iter().find(|c| c.sources.is_empty()) {
-            return Err(format!("the cline to {} has no sources", c.gram));
-        }
-        Ok(())
-    }
-}
 
 /// A new exponent of a value.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -297,12 +175,6 @@ pub(crate) fn words_in(
     out
 }
 
-/// A chance scaled by another, or by a count out of a hundred.
-fn scaled(p: Probability, by: u64, out_of: u64) -> Probability {
-    let ppm = u64::from(p.ppm()) * by / out_of.max(1);
-    Probability::from_ppm(u32::try_from(ppm).unwrap_or(Probability::SCALE))
-}
-
 struct Draw<'a, 'b, 'c> {
     cat: &'a Catalogue,
     data: &'a GrammarChangeData,
@@ -343,7 +215,7 @@ impl<'a> Draw<'a, '_, '_> {
     /// epoch.
     fn happens(&mut self, per_millennium: Probability) -> bool {
         self.rng
-            .chance(scaled(per_millennium, u64::from(self.now.years), 1000))
+            .chance(per_millennium.scaled(u64::from(self.now.years), 1000))
     }
 
     fn enact(&mut self, cause: Cause, event: GrammarEvent) {
@@ -492,8 +364,8 @@ impl<'a> Draw<'a, '_, '_> {
     fn abandonment(&mut self) {
         let rate = self.data.grammaticalization.lost_category_per_millennium;
         for c in &self.cat.grammar.categories {
-            let without = Probability::SCALE - c.p.ppm();
-            let rate = scaled(rate, u64::from(without), u64::from(Probability::SCALE));
+            let without = Probability::from_ppm(Probability::SCALE - c.p.ppm());
+            let rate = rate.and(without);
             if self.state.system(c.name).is_some() && self.happens(rate) {
                 let category = c.name;
                 self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
@@ -612,11 +484,7 @@ impl<'a> Draw<'a, '_, '_> {
         for c in &self.cat.grammar.categories {
             let is_new = self.state.system(c.name).is_none();
             let rate = if is_new {
-                scaled(
-                    g.new_category_per_millennium,
-                    u64::from(c.p.ppm()),
-                    u64::from(Probability::SCALE),
-                )
+                g.new_category_per_millennium.and(c.p)
             } else {
                 g.new_value_per_millennium
             };
@@ -819,7 +687,7 @@ impl<'a> Draw<'a, '_, '_> {
                 .is_some_and(|s| s.values.iter().any(|v| core.contains(v)));
             if (from, to) == (BasicOrder::Sov, BasicOrder::Svo) && !marked {
                 let more = u64::from(self.data.drift.case_loss_percent);
-                return Some((scaled(share, more, 100), Cause::CaseLoss));
+                return Some((share.scaled(more, 100), Cause::CaseLoss));
             }
             return Some((share, Cause::Drift));
         }
@@ -886,11 +754,8 @@ impl<'a> Draw<'a, '_, '_> {
             } else {
                 100
             };
-            let rate = scaled(
-                scaled(d.rival_per_millennium, u64::from(pace), 100),
-                u64::from(share.ppm()),
-                u64::from(Probability::SCALE),
-            );
+            let rate = d.rival_per_millennium.scaled(u64::from(pace), 100);
+            let rate = rate.and(share);
             if !busy
                 && self.happens(rate)
                 && let Some(&niche) = self.rng.choose(&places.arises)
@@ -914,7 +779,7 @@ impl<'a> Draw<'a, '_, '_> {
         let d = &self.data.drift;
         let full = u64::from(self.cat.sound_changes.timing.epoch_years);
         let years = u64::from(self.now.years);
-        if !self.rng.chance(scaled(Probability::ALWAYS, years, full)) {
+        if !self.rng.chance(Probability::ALWAYS.scaled(years, full)) {
             return;
         }
         let early = u32::from(share < 50);

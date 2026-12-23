@@ -108,12 +108,6 @@ const fn edges_of(placement: Placement) -> (Edge, Edge) {
     }
 }
 
-/// An exponent's gloss: its values, joined.
-fn gloss_of(e: &Exponent) -> String {
-    let grams: Vec<&str> = e.grams.iter().map(|g| g.0.as_str()).collect();
-    grams.join(".")
-}
-
 fn same_grams(a: &[(Category, Gram)], b: &[(Category, Gram)]) -> bool {
     a.len() == b.len() && a.iter().all(|x| b.contains(x))
 }
@@ -176,7 +170,7 @@ fn trace_cell(grammar: &Grammar, host: Host, cell: &Cell) -> CellTrace {
         .iter()
         .map(|m| {
             let mut same = found.iter().copied();
-            same.find(|&i| gloss_of(&morph.exponents[i]) == m.gloss)
+            same.find(|&i| morph.exponents[i].gloss() == m.gloss)
         })
         .collect();
     let placement = |k: usize| exponents[k].map(|e| morph.exponents[e].placement);
@@ -1215,7 +1209,7 @@ impl<'a> State<'a> {
                                 form,
                                 gloss: e.map_or_else(
                                     || p.gloss.clone(),
-                                    |e| gloss_of(&self.exponents[e].info),
+                                    |e| self.exponents[e].info.gloss(),
                                 ),
                             }
                         })
@@ -1274,7 +1268,12 @@ impl CellTrace {
 
 /// The gloss of a paradigm's stem: the one no exponent has.
 fn stem_gloss(grammar: &Grammar, p: &Paradigm) -> String {
-    let glosses: BTreeSet<String> = grammar.morphology.exponents.iter().map(gloss_of).collect();
+    let glosses: BTreeSet<String> = grammar
+        .morphology
+        .exponents
+        .iter()
+        .map(Exponent::gloss)
+        .collect();
     p.cells
         .iter()
         .flat_map(|c| &c.morphemes)
