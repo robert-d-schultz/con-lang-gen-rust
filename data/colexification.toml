@@ -29,6 +29,22 @@ pairs = [
     { concepts = ["hear", "smell"], p = 0.05 },
     { concepts = ["know", "think"], p = 0.08 },
     { concepts = ["earth", "dust"], p = 0.1 },
+    # The shares of those below are guesses.
+    { concepts = ["skin", "leather"], p = 0.3 },
+    { concepts = ["stream", "river"], p = 0.3 },
+    { concepts = ["mountain", "hill"], p = 0.2 },
+    { concepts = ["cattle", "cow"], p = 0.3 },
+    { concepts = ["chief", "king"], p = 0.3 },
+    { concepts = ["chief", "lord"], p = 0.2 },
+    { concepts = ["village", "town"], p = 0.15 },
+    { concepts = ["fire", "hearth"], p = 0.1 },
+    { concepts = ["grain", "barley"], p = 0.15 },
+    { concepts = ["earth", "field"], p = 0.08 },
+    { concepts = ["breath", "soul"], p = 0.12 },
+    { concepts = ["shadow", "soul"], p = 0.08 },
+    { concepts = ["word", "language"], p = 0.12 },
+    { concepts = ["spirit", "ghost"], p = 0.15 },
+    { concepts = ["cloth", "clothes"], p = 0.15 },
 ]
 
 colour_stages = [

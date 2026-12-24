@@ -62,6 +62,12 @@
     \fi}%
   \endgroup}
 \makeatother
+% The lexicons: a heading for each semantic field, and an entry with the
+% word it comes from after \from.
+\newcommand{\lexfield}[1]{\par\vspace{0.8ex}\noindent\textbf{#1}\par\nopagebreak}
+\newcommand{\lexentry}[1]{\par\noindent\hangindent=1em\hangafter=1 #1\par}
+\newcommand{\from}{{\textless}\,}
+\newcommand{\into}{{\textgreater}\,}
 \newcommand{\indexline}[2]{\par\noindent\hangindent=1em\hangafter=1 #1\enspace\pages{#2}}
 ((* if v.scripts.fonts *))
 % Signs lost from an inscription: a shaded patch as wide as they were.
@@ -299,28 +305,14 @@ Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), (
 ((* endif *))
 ((* if voc.loans *))
 
-Table~\ref{tab:((( d.key )))-loans} lists the words taken from ((( voc.lender[0] ))) about ((( h.start_bp ))) BP, when the two peoples came to be neighbours (Section~\ref{sec:world}). Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *))
+\phantomsection\label{tab:((( d.key )))-loans}%
+The words below were taken from ((( voc.lender[0] ))) about ((( h.start_bp ))) BP, when the two peoples came to be neighbours (Section~\ref{sec:world}). Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) Each entry gives the word in ((( voc.lender[0] ))) then, as it was borrowed, and as it is now, with the word it replaced in parentheses.
 
-
-{\small\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{gloss} & \textit{in ((( voc.lender[0] ))) then} & \textit{as borrowed} & \textit{((( d.name )))} & \textit{replaced} \\((* endset *))
-\begin{longtable}{@{}L{0.17\linewidth}L{0.19\linewidth}L{0.19\linewidth}L{0.19\linewidth}L{0.17\linewidth}@{}}
-\caption{Words borrowed from ((( voc.lender[0] ))) into ((( d.name )))}\label{tab:((( d.key )))-loans}\\
-\toprule
-((( head|safe )))
-\midrule
-\endfirsthead
-\toprule
-((( head|safe )))
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
+\begin{multicols}{2}\footnotesize\raggedright
 ((* for r in voc.loans *))
-`((( r.gloss )))' & \rec{\ipa{((( r.model|syllables )))}} & \rec{\ipa{((( r.adapted|syllables )))}} & ((* if r.now *))((* if d.status == "ancestor" *))\rec{\ipa{((( r.now|syllables )))}}((* else *))\ipa{((( r.now|syllables )))}((* endif *))((* else *))lost((* endif *)) & \rec{\ipa{((( r.replaced|syllables )))}} \\
+\lexentry{`((( r.gloss )))' \rec{\ipa{((( r.model|syllables )))}} → \rec{\ipa{((( r.adapted|syllables )))}} \into ((* if r.now *))((* if d.status == "ancestor" *))\rec{\ipa{((( r.now|syllables )))}}((* else *))\ipa{((( r.now|syllables )))}((* endif *))((* else *))lost((* endif *))((* if r.replaced *)) (\rec{\ipa{((( r.replaced|syllables )))}})((* endif *))}
 ((* endfor *))
-\end{longtable}
-\par}
+\end{multicols}
 ((* endif *))
 ((* else *))
 The vocabulary of ((( d.parent ))) survives in ((( d.name ))) without replacement.

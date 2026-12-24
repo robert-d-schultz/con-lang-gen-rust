@@ -1,10 +1,10 @@
 //! The view of one language: its sketch, from sounds to lexicon.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::alternation::{Alternation, AlternationExample, AlternationKind};
 use conlang_engine::grammar::{Expression, Placement};
-use conlang_engine::lexicon::Origin;
+use conlang_engine::lexicon::{LexemeId, Origin};
 use conlang_engine::phonology::catalogue::CodaClass;
 use conlang_engine::phonology::word::Tone;
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
@@ -35,9 +35,9 @@ pub struct LexEntry {
     pub etymon: Option<String>,
     /// The parent's meaning of the word, where it differs.
     pub etymon_gloss: Option<String>,
-    /// Whether the word entered the language on the branch from its parent.
     /// Whether it must be learnt that it takes the second shapes of affixes.
     pub second_shape: bool,
+    /// Whether the word entered the language on the branch from its parent.
     pub new_word: bool,
     /// The lender's name, if the word was borrowed on that branch.
     pub borrowed_from: Option<String>,
@@ -131,6 +131,11 @@ pub struct LanguageView {
     /// words are shown in its script.
     pub font: Option<String>,
     pub fields: Vec<Field>,
+    /// Which words `fields` holds: `full` for all of them, `texts` for those
+    /// that are new, changed in meaning or found in the texts, and `changed`
+    /// for the first two only.
+    pub listing: &'static str,
+    pub listed: usize,
     pub lexeme_count: usize,
     /// How many of its words entered it after its parent.
     pub new_words: usize,
@@ -152,15 +157,32 @@ pub fn native_script(node: &LanguageNode) -> Option<(&str, &Script)> {
     Some((native_font(node)?, &node.language.writing.as_ref()?.script))
 }
 
-/// The lexicon by semantic field, in concept-list order, and a few words
-/// that show the allophony.
+/// Which words a language's lexicon lists. The proto-language's and the
+/// living languages' are complete; an extinct language adds to the new and
+/// changed words those of its texts, and an ancestor has only the former.
+const fn listing(status: Status) -> &'static str {
+    match status {
+        Status::Proto | Status::Living => "full",
+        Status::Extinct => "texts",
+        Status::Ancestor => "changed",
+    }
+}
+
+/// The lexicon by semantic field, in concept-list order, with the words that
+/// `listing` asks for, and a few words that show the allophony.
 fn lexicon(
     record: &FamilyRecord,
     lang: &Language,
     parent: Option<&Language>,
-    written: Option<&Writing>,
+    (written, listing): (Option<&Writing>, &str),
     name_of: &dyn Fn(&str) -> String,
 ) -> (Vec<Field>, Vec<Example>) {
+    let in_texts: BTreeSet<LexemeId> = lang
+        .sentences
+        .text
+        .iter()
+        .flat_map(|s| s.words.iter().filter_map(|w| w.lexeme))
+        .collect();
     let mut fields: Vec<Field> = Vec::new();
     let mut allophony_examples = Vec::new();
     for l in &lang.lexicon.lexemes {
@@ -183,6 +205,10 @@ fn lexicon(
         }
         let surface = surface.map(ToString::to_string);
         let parent_word = parent.and_then(|p| p.lexicon.get(l.id));
+        let same = parent_word.is_some_and(|p| p.concepts == l.concepts);
+        if same && listing != "full" && !(listing == "texts" && in_texts.contains(&l.id)) {
+            continue;
+        }
         let entry = LexEntry {
             native: written.and_then(|w| Some(w.script.as_set(&w.words.get(&l.id.0)?.text))),
             spelling: rendering.map(|r| r.spelling.clone()).unwrap_or_default(),
@@ -373,7 +399,8 @@ pub fn build(
             .collect(),
     };
 
-    let (fields, allophony_examples) = lexicon(record, lang, parent, written, name_of);
+    let (fields, allophony_examples) =
+        lexicon(record, lang, parent, (written, listing(status)), name_of);
 
     LanguageView {
         name: lang.name.clone(),
@@ -458,6 +485,8 @@ pub fn build(
         tree: None,
         writing: writing_view::build(record, node, parent_node, name_of),
         font: font.map(str::to_owned),
+        listing: listing(status),
+        listed: fields.iter().map(|f| f.entries.len()).sum(),
         fields,
         lexeme_count: lang.lexicon.lexemes.len(),
         new_words: lang
