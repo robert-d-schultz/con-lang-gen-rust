@@ -126,7 +126,11 @@ fn side(items: &[&EnvItem], (edge, beside): (&str, &str)) -> Option<String> {
         [Syllable] => format!("{edge} in a syllable"),
         [Is(p)] => format!("{beside} {}", name(p)?),
         [Is(p), Boundary] => {
-            let place = if edge == "finally" { "final" } else { "initial" };
+            let place = if edge == "finally" {
+                "final"
+            } else {
+                "initial"
+            };
             format!("{beside} {place} {}", name(p)?)
         }
         // Vowel harmony at a distance: umlaut.
@@ -160,7 +164,9 @@ pub fn phrase(rule: &Rule) -> Option<String> {
     let before = side(&left, ("initially", "after"))?;
     let after = side(&right, ("finally", "before"))?;
     // The same on both sides.
-    let same = before.strip_prefix("after ").filter(|x| after.strip_prefix("before ") == Some(x));
+    let same = before
+        .strip_prefix("after ")
+        .filter(|x| after.strip_prefix("before ") == Some(x));
     let between = same.map(|x| format!("between {x}"));
     // A vowel on one side goes without saying beside anything but the start
     // of the word.
@@ -205,7 +211,10 @@ mod tests {
             ("h > Ø / V _ #", "finally"),
             ("k > t͡ʃ / _ [+front +syllabic]", "before front vowels"),
             ("p > f / # _ V", "initially before vowels"),
-            ("V > [+nasal] / _ [+nasal -syllabic] #", "before final nasals"),
+            (
+                "V > [+nasal] / _ [+nasal -syllabic] #",
+                "before final nasals",
+            ),
             ("[+syllabic -stress] > ə / _ #", "unstressed finally"),
             ("t > tʲ / _ j", "before \\ipa{j}"),
             (

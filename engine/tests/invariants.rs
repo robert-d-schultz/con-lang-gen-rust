@@ -350,6 +350,7 @@ fn replaying_the_log_reproduces_the_daughter() {
                     &lang.phonology.prosody,
                 );
                 assert_eq!(replayed.grammar, lang.grammar, "seed {seed} {id}");
+                check_tones(seed, child);
                 let replayed = replayed.lexemes;
                 assert_eq!(replayed.len(), lang.lexicon.lexemes.len());
                 for ((rid, form), l) in replayed.iter().zip(&lang.lexicon.lexemes) {
@@ -746,40 +747,40 @@ fn tone_rules_act_and_are_logged() {
 }
 
 /// A tonal language has a tone on every syllable, and exactly the tones its
-/// words have; another has none. The log accounts for every difference from
-/// the parent, and tones are born and lost over the seeds.
+/// words have; another has none.
+fn check_tones(seed: u64, node: &LanguageNode) {
+    let lang = &node.language;
+    let tones = &lang.phonology.prosody.tones;
+    let at = format!("seed {seed} {}", node.id);
+    assert_ne!(tones.len(), 1, "{at}: one tone is none");
+    let cells = lang.grammar.paradigms.iter().flat_map(|p| &p.cells);
+    let words = lang.lexicon.lexemes.iter().map(|l| &l.form);
+    let mut met = BTreeSet::new();
+    for w in words.chain(cells.flat_map(|c| &c.words)) {
+        for s in &w.syllables {
+            assert_eq!(s.tone.is_some(), !tones.is_empty(), "{at}: {w}");
+            met.extend(s.tone);
+        }
+    }
+    met.extend(
+        lang.grammar
+            .syntax
+            .question_particle
+            .iter()
+            .flat_map(|w| w.syllables.iter().filter_map(|s| s.tone)),
+    );
+    assert_eq!(met.into_iter().collect::<Vec<_>>(), *tones, "{at}");
+    for e in &lang.grammar.morphology.exponents {
+        assert!(e.tones.iter().all(|t| tones.contains(t)), "{at}");
+    }
+}
+
+/// The log accounts for every difference of the tones from the parent's, and
+/// tones are born over the seeds.
 #[test]
 fn tones_come_and_go_with_the_laws() {
     use conlang_engine::history::ProsodyChange as Change;
     let mut fates = BTreeSet::new();
-    for_each_record(0..REPLAY_SEEDS, |seed, record| {
-        for node in nodes(&record.root).into_iter().skip(1) {
-            let lang = &node.language;
-            let tones = &lang.phonology.prosody.tones;
-            let at = format!("seed {seed} {}", node.id);
-            assert_ne!(tones.len(), 1, "{at}: one tone is none");
-            let cells = lang.grammar.paradigms.iter().flat_map(|p| &p.cells);
-            let words = lang.lexicon.lexemes.iter().map(|l| &l.form);
-            let mut met = BTreeSet::new();
-            for w in words.chain(cells.flat_map(|c| &c.words)) {
-                for s in &w.syllables {
-                    assert_eq!(s.tone.is_some(), !tones.is_empty(), "{at}: {w}");
-                    met.extend(s.tone);
-                }
-            }
-            met.extend(
-                lang.grammar
-                    .syntax
-                    .question_particle
-                    .iter()
-                    .flat_map(|w| w.syllables.iter().filter_map(|s| s.tone)),
-            );
-            assert_eq!(met.into_iter().collect::<Vec<_>>(), *tones, "{at}");
-            for e in &lang.grammar.morphology.exponents {
-                assert!(e.tones.iter().all(|t| tones.contains(t)), "{at}");
-            }
-        }
-    });
     for record in records() {
         for parent in nodes(&record.root) {
             for child in &parent.children {
