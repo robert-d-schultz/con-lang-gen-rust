@@ -119,12 +119,20 @@ fn candidates(
         .collect()
 }
 
-fn changed_count(rules: &[Rule], lexemes: &[Vec<Unit>], alive: &[bool], word: Frame<'_>) -> usize {
-    lexemes
+/// Whether the rules change at least `enough` of the lexemes in use. It stops
+/// looking when they have, since every law is tried many times over.
+fn changes_enough(
+    rules: &[Rule],
+    lexemes: &[Vec<Unit>],
+    alive: &[bool],
+    word: Frame<'_>,
+    enough: usize,
+) -> bool {
+    let changed = lexemes
         .iter()
         .zip(alive)
-        .filter(|(l, a)| **a && apply_law(rules, l, word, true) != **l)
-        .count()
+        .filter(|(l, a)| **a && apply_law(rules, l, word, true) != **l);
+    changed.take(enough).count() >= enough
 }
 
 /// Whether a law leaves the tones a system: any it brings in is in enough of
@@ -175,8 +183,13 @@ pub fn possible_laws(cat: &Catalogue, language: &Language) -> usize {
     )
     .iter()
     .filter(|c| {
-        changed_count(&c.rules, &state.lexemes, &alive, word)
-            >= cat.sound_changes.min_affected_words
+        changes_enough(
+            &c.rules,
+            &state.lexemes,
+            &alive,
+            word,
+            cat.sound_changes.min_affected_words,
+        )
     })
     .count()
 }
@@ -227,7 +240,8 @@ fn run_laws(
         let pool: Vec<Candidate> = candidates(cat, parent, &laws.used, &phonemes, tonal)
             .into_iter()
             .filter(|c| {
-                changed_count(&c.rules, &state.lexemes, alive, word) >= d.min_affected_words
+                let enough = d.min_affected_words;
+                changes_enough(&c.rules, &state.lexemes, alive, word, enough)
             })
             .filter(|c| {
                 let least = d.min_affected_words;

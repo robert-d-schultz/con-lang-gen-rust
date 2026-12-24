@@ -1168,16 +1168,18 @@ fn lexical_change_keeps_every_concept_expressed() {
 }
 
 /// A built word of the proto-language is what its parts give, and its parts
-/// are roots. A daughter keeps the making of every word it inherits, and how
+/// are roots. A word made on a branch is what its parts gave in the parent. A
+/// daughter keeps the making of every word it inherits, and how
 /// it makes words follows from its parent and the log of its branch.
 #[test]
 fn built_words_are_made_of_their_parts() {
-    use conlang_engine::history::{FormationChange, derivational};
+    use conlang_engine::history::{FormationChange, Successor, derivational};
+    use conlang_engine::lexicon::catalogue::PartOfSpeech;
     use conlang_engine::lexicon::formation::{Parts, compose};
     use conlang_engine::lexicon::forms::FormMaker;
     let cat = catalogue();
     let (mut derived, mut compounds) = (0, 0);
-    let (mut lost, mut arisen) = (0, 0);
+    let (mut lost, mut arisen, mut coined) = (0, 0, 0);
     for (seed, record) in records().iter().enumerate() {
         let proto = &record.root.language;
         let maker = FormMaker::of(&cat, proto);
@@ -1193,7 +1195,9 @@ fn built_words_are_made_of_their_parts() {
             compounds += usize::from(parts.len() == 2);
             for part in parts {
                 let part = proto.lexicon.get(part).expect("the part exists");
-                assert!(part.built.is_none(), "seed {seed} {built}");
+                // Only numbers that grew together may have built parts.
+                let root = part.built.is_none() || l.pos == PartOfSpeech::Numeral;
+                assert!(root, "seed {seed} {built}");
             }
         }
         for node in nodes(&record.root) {
@@ -1208,6 +1212,15 @@ fn built_words_are_made_of_their_parts() {
                     }
                 }
                 let history = child.history.as_ref().expect("history");
+                let maker = FormMaker::of(&cat, lang);
+                for c in &history.lexical_changes {
+                    if let Successor::Coined { source, built } = &c.successor {
+                        let form = compose(&maker, &lang.formation, &lang.lexicon, built.parts);
+                        assert_eq!(form.as_ref(), Some(source), "seed {seed} {}", child.id);
+                        assert_eq!(built.with, node.id);
+                        coined += 1;
+                    }
+                }
                 for c in &history.formation_changes {
                     lost += usize::from(matches!(c, FormationChange::AffixLost { .. }));
                     arisen += usize::from(matches!(c, FormationChange::AffixArose { .. }));
@@ -1221,7 +1234,10 @@ fn built_words_are_made_of_their_parts() {
             }
         }
     }
-    assert!(lost > 0 && arisen > 0, "{lost} lost, {arisen} arisen");
+    assert!(
+        lost > 0 && arisen > 0 && coined > 0,
+        "{lost} lost, {arisen} arisen, {coined} coined"
+    );
     let enough = |n: usize| n > 20 * records().len();
     assert!(
         enough(derived) && enough(compounds),
