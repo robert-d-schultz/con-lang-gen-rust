@@ -21,6 +21,8 @@ use serde::{Deserialize, Serialize};
 use crate::data::Catalogue;
 use crate::grammar::Placement;
 use crate::history::{History, Successor};
+use crate::lexicon::LexemeId;
+use crate::phonology::orthography::Romanization;
 use crate::phonology::word::Morph;
 use crate::record::{LanguageNode, OutsideLanguage};
 use crate::rng::{Seed, Stream};
@@ -75,6 +77,11 @@ pub enum Subject {
     Loans { borrower: String },
     /// The scripts of the family.
     Writing,
+    /// A way to write the languages in Latin letters, from before they were
+    /// known to be related.
+    EarlierRomanization,
+    /// The romanization that the book uses.
+    Romanization,
     /// The claim that two branches are one subgroup, by place in
     /// [`Scholarship::disputes`].
     Claim { dispute: usize },
@@ -195,6 +202,58 @@ pub struct Wear {
     pub after: Morph,
 }
 
+/// Two words that a romanization writes alike, though they differ.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Confusion {
+    pub language: String,
+    pub words: [LexemeId; 2],
+    pub spelling: String,
+}
+
+/// A romanization that was found wanting.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct EarlierRomanization {
+    pub work: WorkId,
+    pub scheme: Romanization,
+    /// Words that show its faults: at least one pair.
+    pub confusions: Vec<Confusion>,
+}
+
+/// How the romanization of the book came to be.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum RomanizationHistory {
+    /// There has only been the one.
+    Standard { work: WorkId },
+    /// It took the place of an earlier one.
+    Revised {
+        earlier: EarlierRomanization,
+        work: WorkId,
+    },
+    /// The author proposes it in place of an earlier one.
+    Proposed { earlier: EarlierRomanization },
+}
+
+impl RomanizationHistory {
+    #[must_use]
+    pub const fn earlier(&self) -> Option<&EarlierRomanization> {
+        match self {
+            Self::Standard { .. } => None,
+            Self::Revised { earlier, .. } | Self::Proposed { earlier } => Some(earlier),
+        }
+    }
+
+    /// The work that set out the romanization of the book, unless that is the
+    /// book itself.
+    #[must_use]
+    pub const fn work(&self) -> Option<WorkId> {
+        match self {
+            Self::Standard { work } | Self::Revised { work, .. } => Some(*work),
+            Self::Proposed { .. } => None,
+        }
+    }
+}
+
 /// The author, the literature and the arguments of the book.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Scholarship {
@@ -211,6 +270,7 @@ pub struct Scholarship {
     pub scholars: Vec<Scholar>,
     /// In order of date.
     pub works: Vec<Work>,
+    pub romanization: RomanizationHistory,
     pub findings: Vec<Finding>,
     pub disputes: Vec<Dispute>,
     /// One for each branch, in tree order.
@@ -368,6 +428,8 @@ impl Family<'_> {
             Subject::Proto => &titles.proto,
             Subject::Vocabulary => &titles.vocabulary,
             Subject::Writing => &titles.writing,
+            Subject::Romanization => &titles.romanization,
+            Subject::EarlierRomanization => &titles.earlier_romanization,
             Subject::Language { language } => {
                 values.push(("language", self.print(language)));
                 if self.node(language).is_some_and(|n| n.date_bp > 0) {
@@ -478,6 +540,7 @@ fn plan(
     data: &ScholarshipData,
     family: &Family<'_>,
     disputes: usize,
+    romanizations: Vec<Plan>,
     (founded, year): (u32, u32),
     rng: &mut Stream,
 ) -> Vec<Plan> {
@@ -504,7 +567,7 @@ fn plan(
             }),
     );
     // The founding work and two for each dispute are still to come.
-    let others = subjects.len() + 1 + 2 * disputes;
+    let others = subjects.len() + 1 + 2 * disputes + romanizations.len();
     let branches: Vec<(&str, u32)> = family
         .nodes
         .iter()
@@ -527,6 +590,7 @@ fn plan(
         subject: Subject::Family,
         year: founded,
     }];
+    out.extend(romanizations);
     out.extend(subjects.into_iter().map(|subject| Plan {
         subject,
         year: rng.range_inclusive(founded + 2, year - 1),
@@ -545,6 +609,38 @@ fn plan(
     }
     out.sort_by_key(|p| p.year);
     out
+}
+
+/// What lies behind the romanization of the book: the works on it, still
+/// without authors, and the earlier scheme with words that show its faults.
+fn romanizations(
+    cat: &Catalogue,
+    nodes: &[&LanguageNode],
+    year: u32,
+    rng: &mut Stream,
+) -> (Vec<Plan>, Option<(Romanization, Vec<Confusion>)>) {
+    let d = &cat.scholarship.romanization;
+    let kind = rng.weighted_index(&[d.standard, d.revised, d.proposed]);
+    let scheme = Romanization::draw_earlier(&cat.romanization.earlier, rng);
+    let earlier_year = year - rng.range_inclusive(d.earlier_min, d.earlier_max);
+    let modern_year = year - rng.range_inclusive(d.modern_min, d.modern_max);
+    let confusions = evidence::confusions(&scheme, nodes);
+    // Nobody would replace a scheme that does its work.
+    let earlier = kind != Some(0) && !confusions.is_empty();
+    let mut works = Vec::new();
+    if earlier {
+        works.push(Plan {
+            subject: Subject::EarlierRomanization,
+            year: earlier_year,
+        });
+    }
+    if !earlier || kind == Some(1) {
+        works.push(Plan {
+            subject: Subject::Romanization,
+            year: modern_year,
+        });
+    }
+    (works, earlier.then_some((scheme, confusions)))
 }
 
 /// Composes the scholarship of a finished family.
@@ -590,10 +686,13 @@ pub fn compose(
     let author = people.join(year - book.range_inclusive(8, data.people.career_years.max(8)));
 
     let accidents = evidence::accidents(&data.disputes, root);
+    let (on_romanization, earlier) =
+        romanizations(cat, &family.nodes, year, &mut stream("romanization"));
     let plans = plan(
         data,
         &family,
         accidents.len(),
+        on_romanization,
         (founded, year),
         &mut stream("works"),
     );
@@ -617,9 +716,10 @@ pub fn compose(
     let mut works: Vec<Work> = Vec::new();
     let mut claimed_by: BTreeMap<usize, Vec<ScholarId>> = BTreeMap::new();
     for p in &plans {
-        // Nobody answers their own claim, and the author made none of them.
+        // Nobody answers their own claim, and the author made none of them, nor
+        // the romanization, which the book speaks of as another's.
         let mut not = match &p.subject {
-            Subject::Claim { .. } => BTreeSet::from([author]),
+            Subject::Claim { .. } | Subject::Romanization => BTreeSet::from([author]),
             Subject::Reply { dispute } => {
                 let claimed = claimed_by.get(dispute).into_iter().flatten();
                 claimed.copied().collect()
@@ -687,6 +787,22 @@ pub fn compose(
     findings.sort_by(|a, b| a.law.cmp(&b.law));
 
     let work_on = |subject: &Subject| works.iter().position(|w| w.subject == *subject).map(WorkId);
+    let modern = work_on(&Subject::Romanization);
+    let earlier = earlier.and_then(|(scheme, confusions)| {
+        let work = work_on(&Subject::EarlierRomanization)?;
+        Some(EarlierRomanization {
+            work,
+            scheme,
+            confusions,
+        })
+    });
+    let romanization = match (earlier, modern) {
+        (Some(earlier), Some(work)) => RomanizationHistory::Revised { earlier, work },
+        (Some(earlier), None) => RomanizationHistory::Proposed { earlier },
+        (None, work) => RomanizationHistory::Standard {
+            work: work.expect("without an earlier scheme there is a work on this one"),
+        },
+    };
     let disputes = accidents
         .into_iter()
         .enumerate()
@@ -740,6 +856,7 @@ pub fn compose(
         thanks,
         scholars: people.scholars,
         works,
+        romanization,
         findings,
         disputes,
         chronologies,

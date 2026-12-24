@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 18,
+  "schema_version": 19,
   "engine_version": "0.1.0",
   "seed": 8,
-  "data_fingerprint": "75be163bbd5a26f0",
+  "data_fingerprint": "0b92db2bbb0f1bfa",
   "family_name": "Kunim",
   "romanization": {
     "letters": {
@@ -195310,7 +195310,7 @@ expression: json
     "author": 0,
     "manner": "cautious",
     "year": 2023,
-    "place": "Corvenburg",
+    "place": "Saltreve",
     "fieldwork": "b",
     "thanks": [
       12,
@@ -195578,12 +195578,27 @@ expression: json
         "authors": [
           11
         ],
-        "year": 2006,
-        "title": "The scripts of the Kunim languages",
+        "year": 2005,
+        "title": "A romanization of the Kunim languages",
         "publication": {
           "kind": "book",
           "place": "Saltreve",
           "press": "Harbour House"
+        },
+        "subject": {
+          "kind": "romanization"
+        }
+      },
+      {
+        "authors": [
+          12
+        ],
+        "year": 2006,
+        "title": "Writing among the Kunim peoples",
+        "publication": {
+          "kind": "book",
+          "place": "Vellmouth",
+          "press": "Vellmouth Academy"
         },
         "subject": {
           "kind": "writing"
@@ -195591,14 +195606,15 @@ expression: json
       },
       {
         "authors": [
-          12
+          13,
+          6
         ],
         "year": 2011,
         "title": "An etymological index to the Kunim languages",
         "publication": {
           "kind": "book",
-          "place": "Vellmouth",
-          "press": "Vellmouth Academy"
+          "place": "Norrinhaven",
+          "press": "Norrinhaven University Press"
         },
         "subject": {
           "kind": "vocabulary"
@@ -195606,17 +195622,16 @@ expression: json
       },
       {
         "authors": [
-          13,
-          6
+          13
         ],
         "year": 2018,
         "title": "Vocalization of l before consonants and the history of Ćinëm",
         "publication": {
           "kind": "article",
-          "journal": "Norrinhaven Papers in Language Descent",
-          "volume": 95,
-          "first_page": 8,
-          "last_page": 28
+          "journal": "Transactions of the Vellmouth Philological Club",
+          "volume": 97,
+          "first_page": 69,
+          "last_page": 92
         },
         "subject": {
           "kind": "laws",
@@ -195628,13 +195643,13 @@ expression: json
           13
         ],
         "year": 2022,
-        "title": "The Kośirk loans in Su",
+        "title": "Kośirk words in Su",
         "publication": {
           "kind": "article",
-          "journal": "Transactions of the Tarrowgate Philological Club",
-          "volume": 81,
-          "first_page": 216,
-          "last_page": 252
+          "journal": "Kunim Studies",
+          "volume": 72,
+          "first_page": 134,
+          "last_page": 162
         },
         "subject": {
           "kind": "loans",
@@ -195642,6 +195657,10 @@ expression: json
         }
       }
     ],
+    "romanization": {
+      "kind": "standard",
+      "work": 11
+    },
     "findings": [
       {
         "law": {
@@ -195699,14 +195718,14 @@ expression: json
           "branch": "c",
           "law": 7
         },
-        "work": 13
+        "work": 14
       },
       {
         "law": {
           "branch": "c",
           "law": 10
         },
-        "work": 13
+        "work": 14
       }
     ],
     "disputes": [

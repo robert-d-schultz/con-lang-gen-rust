@@ -52,6 +52,34 @@ pub struct MarkOptions {
     pub palatalized: Vec<String>,
 }
 
+impl MarkOptions {
+    fn draw(&self, tones: bool, rng: &mut Stream) -> Marks {
+        let mut pick = |options: &[String]| rng.choose(options).cloned().unwrap_or_default();
+        let mut marks = Marks {
+            long_vowel: pick(&self.long_vowel),
+            nasal_vowel: pick(&self.nasal_vowel),
+            aspirated: pick(&self.aspirated),
+            breathy: pick(&self.breathy),
+            ejective: pick(&self.ejective),
+            labialized: pick(&self.labialized),
+            palatalized: pick(&self.palatalized),
+        };
+        if tones {
+            marks.nasal_vowel.clone_from(&self.nasal_with_tone);
+        }
+        marks
+    }
+}
+
+/// What an old and faulty romanization is made from.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EarlierData {
+    pub styles: Vec<BTreeMap<Segment, String>>,
+    pub marks: MarkOptions,
+    pub letters: BTreeMap<Segment, String>,
+}
+
 /// `data/romanization.toml`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -63,6 +91,7 @@ pub struct RomanizationData {
     pub plain: BTreeMap<Segment, String>,
     /// The letters every other sound can have, best first.
     pub letters: BTreeMap<Segment, Vec<String>>,
+    pub earlier: EarlierData,
 }
 
 /// What is added to a letter for each feature it does not show itself.
@@ -77,8 +106,8 @@ pub struct Marks {
     pub palatalized: String,
 }
 
-/// A family's romanization. It can write every sound there is, each in a way
-/// of its own.
+/// A romanization. That of a family can write every sound there is, each in
+/// a way of its own; an earlier one writes many alike.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Romanization {
     /// The letter of each sound without length, nasality, aspiration, or
@@ -142,19 +171,7 @@ impl Romanization {
                 first.insert(v.ipa, o.clone());
             }
         }
-        let mut pick = |options: &[String]| rng.choose(options).cloned().unwrap_or_default();
-        let mut marks = Marks {
-            long_vowel: pick(&data.marks.long_vowel),
-            nasal_vowel: pick(&data.marks.nasal_vowel),
-            aspirated: pick(&data.marks.aspirated),
-            breathy: pick(&data.marks.breathy),
-            ejective: pick(&data.marks.ejective),
-            labialized: pick(&data.marks.labialized),
-            palatalized: pick(&data.marks.palatalized),
-        };
-        if tones {
-            marks.nasal_vowel.clone_from(&data.marks.nasal_with_tone);
-        }
+        let marks = data.marks.draw(tones, rng);
 
         let used = |languages: &[Inventory]| -> Vec<BTreeSet<Segment>> {
             let of = |i: &Inventory| i.all().map(base).collect();
@@ -188,6 +205,14 @@ impl Romanization {
             taken.insert(letter.clone());
             letters.insert(s, letter);
         }
+        Self { letters, marks }
+    }
+
+    /// Draws an old romanization, with the faults of its kind.
+    pub fn draw_earlier(data: &EarlierData, rng: &mut Stream) -> Self {
+        let mut letters = data.letters.clone();
+        letters.extend(rng.choose(&data.styles).cloned().unwrap_or_default());
+        let marks = data.marks.draw(false, rng);
         Self { letters, marks }
     }
 
@@ -343,6 +368,7 @@ mod tests {
         for s in bases() {
             let (plain, other) = (d.plain.contains_key(&s), d.letters.contains_key(&s));
             assert!(plain != other, "{s}");
+            assert!(d.earlier.letters.contains_key(&s), "{s}");
         }
         let written = d.letters.values().flatten().chain(d.plain.values());
         assert!(written.into_iter().all(|l| !l.contains(LAST_RESORT)));

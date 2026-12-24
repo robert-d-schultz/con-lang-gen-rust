@@ -124,15 +124,15 @@ expression: tex
 \markboth{PREFACE}{PREFACE}
 This book is an attempt to describe the five known Jū languages, and the changes that seem to have led to them from Proto-Jū. It goes from the better known to the less: from the languages spoken now, back to one that nobody ever wrote down. It can be no more than a sketch. Where the evidence allows of more than one answer I have tried to say so, and the reader should not take a form with an asterisk for a form that anyone has heard.
 
-It rests on the labour of others: on \citework{w1}{Harrowanto and Wexovar ({}1914)}, without whom there would be no family to speak of, and on \citework{w13}{Harrowesk ({}1979)}, whose reconstruction I have followed further than I had expected to. What may be new is that the order of the sound laws is argued, branch by branch, from the words themselves, and that the places where no argument can be found are marked.
+It rests on the labour of others: on \citework{w2}{Fennaby ({}1914)}, without whom there would be no family to speak of, and on \citework{w14}{Sorruist ({}1979)}, whose reconstruction I have followed further than I had expected to. What may be new is that the order of the sound laws is argued, branch by branch, from the words themselves, and that the places where no argument can be found are marked.
 
-On the subgrouping I have come, with some hesitation, to side against \citework{w4}{Pelluist ({}1919)}. My reasons are given in Section~\ref{sec:dispute-1}, and others may weigh them differently.
+On the subgrouping I have come, with some hesitation, to side against \citework{w5}{Pelluist ({}1919)}. My reasons are given in Section~\ref{sec:dispute-1}, and others may weigh them differently.
 
 My greatest debt is to the speakers of X́ǖ̌ in ʼĀ́tö̀kȫ̀sā̀, who taught me their language and were patient with my questions about the others.
-Selma Jorraby ({}University of Thornquay) and Tobias Marrowolt ({}Corvenburg Institute for the History of Languages) read the chapters in draft and kept me from many errors. Those that are left are mine.
+Selma Jorraby ({}University of Thornquay) and Hugo Fennesk ({}Tarrowgate Academy of Letters) read the chapters in draft and kept me from many errors. Those that are left are mine.
 
 \bigskip
-\noindent Hesperholm, 2018\hfill Bruno Harrowolt
+\noindent Tarrowgate, 2018\hfill Bruno Harrowolt
 
 \chapter*{Abbreviations}
 \addcontentsline{toc}{chapter}{Abbreviations}
@@ -177,45 +177,59 @@ Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa
 \chapter*{Romanization}\label{ch:romanization}
 \addcontentsline{toc}{chapter}{Romanization}
 \markboth{ROMANIZATION}{ROMANIZATION}
-One romanization serves every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written. The transliterations of the native scripts use the same letters.
+Two systems for writing the Jū languages in Latin letters are met with in the literature. The older is that of \citework{w1}{Harrowanto and Wexovar ({}1819)}, made some 200 years ago, before anyone knew that the languages were related.
+It has been much used, and its faults are well known.
+It uses one spelling for several sounds: \textit{e} for \ipa{/e/}, \ipa{/ə/} and \ipa{/ɛ/}; \textit{b} for \ipa{/b/} and \ipa{/ɓ/}; \textit{ch} for \ipa{/ç/} and \ipa{/x/}; \textit{d} for \ipa{/d/} and \ipa{/ɗ/}. It does not write the length of vowels or tone. Words that differ are therefore written alike:
+\begin{itemize}
+\item Śílcìs \textit{chaf} is both \ipa{/xaf˥/} `deer', here \textit{xáf}, and \ipa{/çaɸ˩/} `same', here \textit{x́àp̄}.
+\item Śílcìs \textit{fi} is both \ipa{/ɸiː˥/} `begin', here \textit{p̄ī́}, and \ipa{/ɸi˥/} `today', here \textit{p̄í}.
+\item Śílcìs \textit{ke} is both \ipa{/kɛː˥/} `lung', here \textit{kẹ̄́}, and \ipa{/kɛː˩/} `roof', here \textit{kẹ̄̀}.
+\end{itemize}
+The newer system, that of \citework{w17}{Braskanto ({}1989)}, corrects these faults, and it is the one used in this book. Readers who come from the older literature will find the earlier spellings beside the new ones below.
+Names of languages in the titles of older works have been respelled in the system used here.
+
+The same letters serve every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written. The transliterations of the native scripts use the same letters.
 
 
-These letters have the values they have in the International Phonetic Alphabet: \textit{a}, \textit{b}, \textit{d}, \textit{e}, \textit{f}, \textit{g}, \textit{h}, \textit{i}, \textit{j}, \textit{k}, \textit{l}, \textit{m}, \textit{n}, \textit{o}, \textit{p}, \textit{r}, \textit{s}, \textit{t}, \textit{u}, \textit{v}, \textit{w}, \textit{x}, \textit{z}. The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
+These letters are as they were, and have the values they have in the International Phonetic Alphabet: \textit{a}, \textit{b}, \textit{d}, \textit{e}, \textit{f}, \textit{g}, \textit{h}, \textit{i}, \textit{j}, \textit{k}, \textit{l}, \textit{m}, \textit{n}, \textit{o}, \textit{p}, \textit{r}, \textit{s}, \textit{t}, \textit{u}, \textit{w}. The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
 
 {\small
-\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\begin{longtable}{@{}llll>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
 \caption{The letters of the romanization}\label{tab:romanization}\\
 \toprule
-\textit{letter} & \textit{IPA} & \textit{sound} & \textit{only in} \\
+\textit{letter} & \textit{earlier} & \textit{IPA} & \textit{sound} & \textit{only in} \\
 \midrule
 \endfirsthead
 \toprule
-\textit{letter} & \textit{IPA} & \textit{sound} & \textit{only in} \\
+\textit{letter} & \textit{earlier} & \textit{IPA} & \textit{sound} & \textit{only in} \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-\textit{ḃ} & \ipa{ɓ} & bilabial implosive &  \\
-\textit{p̄} & \ipa{ɸ} & voiceless bilabial fricative &  \\
-\textit{ḇ} & \ipa{β} & voiced bilabial fricative &  \\
-\textit{ṯ} & \ipa{θ} & voiceless dental fricative & Śílcìs, Śéldë́sí \\
-\textit{ḏ} & \ipa{ð} & voiced dental fricative & Śéldë́sí \\
-\textit{ḋ} & \ipa{ɗ} & alveolar implosive &  \\
-\textit{c} & \ipa{t͡s} & voiceless alveolar affricate & Śílcìs \\
-\textit{ṙ} & \ipa{ɾ} & alveolar tap & Rùsé \\
-\textit{ć} & \ipa{t͡ʃ} & voiceless postalveolar affricate & Śílcìs, Ćètí \\
-\textit{ś} & \ipa{ʃ} & voiceless postalveolar fricative &  \\
-\textit{ź} & \ipa{ʒ} & voiced postalveolar fricative &  \\
-\textit{x́} & \ipa{ç} & voiceless palatal fricative & Śílcìs, X́ǖ̌ \\
-\textit{ḡ} & \ipa{ɣ} & voiced velar fricative &  \\
-\textit{ṅ} & \ipa{ŋ} & velar nasal &  \\
-\textit{ʼ} & \ipa{ʔ} & voiceless glottal stop &  \\
+\textit{ḃ} & \textit{b} & \ipa{ɓ} & bilabial implosive &  \\
+\textit{p̄} & \textit{f} & \ipa{ɸ} & voiceless bilabial fricative &  \\
+\textit{ḇ} & \textit{v} & \ipa{β} & voiced bilabial fricative &  \\
+\textit{v} & \textit{w} & \ipa{v} & voiced labiodental fricative &  \\
+\textit{ṯ} & \textit{th} & \ipa{θ} & voiceless dental fricative & Śílcìs, Śéldë́sí \\
+\textit{ḏ} & \textit{th} & \ipa{ð} & voiced dental fricative & Śéldë́sí \\
+\textit{ḋ} & \textit{d} & \ipa{ɗ} & alveolar implosive &  \\
+\textit{c} & \textit{z} & \ipa{t͡s} & voiceless alveolar affricate & Śílcìs \\
+\textit{z} & \textit{s} & \ipa{z} & voiced alveolar fricative &  \\
+\textit{ṙ} & \textit{r} & \ipa{ɾ} & alveolar tap & Rùsé \\
+\textit{ć} & \textit{tsch} & \ipa{t͡ʃ} & voiceless postalveolar affricate & Śílcìs, Ćètí \\
+\textit{ś} & \textit{sch} & \ipa{ʃ} & voiceless postalveolar fricative &  \\
+\textit{ź} & \textit{sch} & \ipa{ʒ} & voiced postalveolar fricative &  \\
+\textit{x́} & \textit{ch} & \ipa{ç} & voiceless palatal fricative & Śílcìs, X́ǖ̌ \\
+\textit{x} & \textit{ch} & \ipa{x} & voiceless velar fricative &  \\
+\textit{ḡ} & \textit{gh} & \ipa{ɣ} & voiced velar fricative &  \\
+\textit{ṅ} & \textit{ng} & \ipa{ŋ} & velar nasal &  \\
+\textit{ʼ} & \textit{'} & \ipa{ʔ} & voiceless glottal stop &  \\
 
 \midrule
-\textit{ü} & \ipa{y} & close front rounded vowel &  \\
-\textit{ö} & \ipa{ø} & close-mid front rounded vowel &  \\
-\textit{ë} & \ipa{ə} & mid central unrounded vowel & Śmel, Śéldë́sí \\
-\textit{ẹ} & \ipa{ɛ} & open-mid front unrounded vowel & Śílcìs \\
+\textit{ü} & \textit{ü} & \ipa{y} & close front rounded vowel &  \\
+\textit{ö} & \textit{ö} & \ipa{ø} & close-mid front rounded vowel &  \\
+\textit{ë} & \textit{e} & \ipa{ə} & mid central unrounded vowel & Śmel, Śéldë́sí \\
+\textit{ẹ} & \textit{e} & \ipa{ɛ} & open-mid front unrounded vowel & Śílcìs \\
 
 \end{longtable}
 }
@@ -224,14 +238,14 @@ What is added to a letter means the same on every letter:
 
 \begin{center}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-\textit{written} & \textit{IPA} & \textit{meaning} \\
+\textit{written} & \textit{earlier} & \textit{IPA} & \textit{meaning} \\
 \midrule
-\textit{ī} & \ipa{iː} & long vowel \\
-\textit{į} & \ipa{ĩ} & nasal vowel \\
-\textit{pp} & \ipa{pː} & long consonant \\
-\textit{pʰ} & \ipa{pʰ} & aspirated \\
+\textit{ī} & \textit{i} & \ipa{iː} & long vowel \\
+\textit{į} & \textit{in} & \ipa{ĩ} & nasal vowel \\
+\textit{pp} & \textit{pp} & \ipa{pː} & long consonant \\
+\textit{pʰ} & \textit{p‘} & \ipa{pʰ} & aspirated \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -405,18 +419,18 @@ Rùsé & \textit{Nìjá} & `river' & river valley & farmers & chiefdoms \\
 \end{table}
 
 \section{Writing}\label{sec:writing}
-All of the known languages are written, in one script or its descendants. Section~\ref{sec:comp-scripts} sets the related ones side by side. Proto-Jū itself was never written, and everything said of it in this book is reconstruction. The signs of the family are treated together by \citework{w12}{Gaumanto ({}1959)}.
+All of the known languages are written, in one script or its descendants. Section~\ref{sec:comp-scripts} sets the related ones side by side. Proto-Jū itself was never written, and everything said of it in this book is reconstruction. The signs of the family are treated together by \citework{w13}{Ulverimer ({}1959)}.
 \section{Earlier work}\label{sec:earlier}
-That the Jū languages are related seems to have been noticed first by \citework{w1}{Harrowanto and Wexovar ({}1914)}.
-The sounds of Proto-Jū were reconstructed by \citework{w13}{Harrowesk ({}1979)}, and \citework{w3}{Vorresk ({}1918)} set the vocabularies side by side.
+That the Jū languages are related seems to have been noticed first by \citework{w2}{Fennaby ({}1914)}.
+The sounds of Proto-Jū were reconstructed by \citework{w14}{Sorruist ({}1979)}, and \citework{w4}{Pelluist ({}1918)} set the vocabularies side by side.
 Each of the known languages has a description of its own:
-Śílcìs is described by \citework{w16}{Jorraby ({}1998)}, Śmel by \citework{w9}{Wexovar ({}1932)}, Śéldë́sí by \citework{w6}{Pelluist ({}1927)}, Sī́l by \citework{w5}{Pelluist ({}1922)}, X́ǖ̌ by \citework{w7}{Harrowanto and Ulverimer ({}1928)}.
+Śílcìs is described by \citework{w18}{Marrowolt ({}1998)}, Śmel by \citework{w10}{Gaumanto ({}1932)}, Śéldë́sí by \citework{w7}{Fennaby and Ulverimer ({}1927)}, Sī́l by \citework{w6}{Pelluist ({}1922)}, X́ǖ̌ by \citework{w8}{Vorresk and Fennerby ({}1928)}.
 Those who first identified a sound law are named with it where the history of each language is told.
 
 \subsection{Śmel and Proto-Sǖ́lö́}\label{sec:dispute-1}
-\citework{w4}{Pelluist ({}1919)} joined Śmel and Proto-Sǖ́lö́ in one subgroup, on the strength of three sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:ab-history} and~\ref{sec:b-history}):
+\citework{w5}{Pelluist ({}1919)} joined Śmel and Proto-Sǖ́lö́ in one subgroup, on the strength of three sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:ab-history} and~\ref{sec:b-history}):
 \textit{loss of h and ʔ after vowels, with lengthening} (\ref{law:ab-1} and~\ref{law:b-11}), \textit{intervocalic voicing of fricatives} (\ref{law:ab-6} and~\ref{law:b-1}) and \textit{lowering of short high vowels} (\ref{law:ab-7} and~\ref{law:b-9}).
-\citework{w11}{Fennaby ({}1938)} answered that the laws came to each of the two independently.
+\citework{w12}{Fennerby ({}1938)} answered that the laws came to each of the two independently.
 The answer is right, and the grouping has to be given up.
 Śmel shares with the other descendants of Proto-Śildis eight laws that Proto-Sǖ́lö́ never had: \textit{loss of intervocalic glottal stop} (law~\ref{law:a-1}), \textit{loss of nasals before voiceless fricatives, with lengthening} (law~\ref{law:a-2}), \textit{loss of final i, with fronting} (law~\ref{law:a-3}), \textit{palatalization of s before i} (law~\ref{law:a-5}), \textit{glides in hiatus} (law~\ref{law:a-6}), \textit{loss of glottalization} (law~\ref{law:a-7}), \textit{assimilation of stop clusters} (law~\ref{law:a-8}) and \textit{degemination} (law~\ref{law:a-9}).
 The laws they share did not come in one order: in Śmel, \textit{loss of h and ʔ after vowels, with lengthening} came before \textit{intervocalic voicing of fricatives}, and in Proto-Sǖ́lö́ after it.
@@ -433,7 +447,7 @@ The chapter on a language first describes it as it is or was. A section on its h
 \excnt=1
 Śílcìs is a living language, descended from Proto-Śildis (Chapter~\ref{ch:a}).
 Its sounds are the outcome of the eleven sound laws described in Section~\ref{sec:aa-history}. Its grammar has changed too, as Section~\ref{sec:aa-grammar} tells, and part of its vocabulary has been replaced.
-For a fuller account see \citework{w16}{Jorraby ({}1998)}.
+For a fuller account see \citework{w18}{Marrowolt ({}1998)}.
 
 \section{Phonology}\label{sec:aa-phonology}
 
@@ -1417,7 +1431,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 \ipa{[place=alveolar manner=stop -spread -constricted] > [+delrel] / \_ [+syllabic +high +front]}\\*
 62 words, for example \rec{\ipa{ˈdi.\allowbreak{}nuː}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈd͡zi.\allowbreak{}nuː}} `who'; \rec{\ipa{ˈʃil.\allowbreak{}dis}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃil.\allowbreak{}d͡zis}} `person'; \rec{\ipa{di.\allowbreak{}pi.\allowbreak{}ˈʃaː.\allowbreak{}ʃtaj}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{d͡zi.\allowbreak{}pi.\allowbreak{}ˈʃaː.\allowbreak{}ʃtaj}} `forest'.
 \ipa{[t͡s]} and \ipa{[d͡z]} were at first allophones of \ipa{/t/} and \ipa{/d/}; law 5 ({}i-umlaut) made them unpredictable, and \ipa{/t͡s/} is a phoneme of Śílcìs, but law 7 ({}tones from lost voicing) removed \ipa{[d͡z]}.
-The first to see it was \citework{w14}{Harrowesk ({}1987)}.
+The first to see it was \citework{w15}{Istovar ({}1987)}.
 \item\label{law:aa-2} \textit{Spirantization of intervocalic voiced stops} ({}lenition, 2300–1800 BP).\\*
 \ipa{[-sonorant -continuant -delrel +voice -constricted -spread -long] > [+continuant] / V \_ V}\\*
 50 words, for example \rec{\ipa{wa.\allowbreak{}ˈdu.\allowbreak{}biːŋ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{wa.\allowbreak{}ˈðu.\allowbreak{}βiːŋ}} `big'; \rec{\ipa{ɡa.\allowbreak{}ˈdu.\allowbreak{}tɸa}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ɡa.\allowbreak{}ˈðu.\allowbreak{}tɸa}} `snake'; \rec{\ipa{lap.\allowbreak{}ˈju.\allowbreak{}bat}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{lap.\allowbreak{}ˈju.\allowbreak{}βat}} `stick'.
@@ -1425,7 +1439,7 @@ The first to see it was \citework{w14}{Harrowesk ({}1987)}.
 \item\label{law:aa-3} \textit{Unrounding of front rounded vowels} ({}merger, 2300–1800 BP).\\*
 \ipa{[+syllabic +front +round] > [-round]}\\*
 25 words, for example \rec{\ipa{niɡ.\allowbreak{}ˈryɸ}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{niɡ.\allowbreak{}ˈriɸ}} `eight'; \rec{\ipa{ˈʃmyn}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃmin}} `nine'; \rec{\ipa{ˈʃyːn}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃiːn}} `face'.
-We owe the law to \citework{w16}{Jorraby ({}1998)}.
+We owe the law to \citework{w18}{Marrowolt ({}1998)}.
 \item\label{law:aa-4} \textit{Palatalization of velars before front vowels} ({}palatalization, 1800–1300 BP).\\*
 \ipa{k > t͡ʃ / \_ [+front +syllabic]}\\*
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
@@ -1444,7 +1458,7 @@ We owe the law to \citework{w16}{Jorraby ({}1998)}.
 \ipa{[+syllabic tone=none] > [tone=high]}\\*
 \ipa{[-sonorant +voice -constricted] > [-voice]}\\*
 574 words, for example \rec{\ipa{ˈlaː}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlaː˥}} `I'; \rec{\ipa{xri.\allowbreak{}ˈmul.\allowbreak{}t͡ʃi}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{xri˥.\allowbreak{}mul˥.\allowbreak{}t͡ʃi˥} `you (sg.)'; \rec{\ipa{ˈʃu}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ʃu˥} `he, she, it'.
-First identified by \citework{w14}{Harrowesk ({}1987)}.
+First identified by \citework{w15}{Istovar ({}1987)}.
 \item\label{law:aa-8} \textit{Fronting of long a} ({}vowel change, 800–300 BP).\\*
 \ipa{aː > ɛː}\\*
 111 words, for example \rec{\ipa{ˈlaː˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{lɛː˥} `I'; \rec{\ipa{ta˩.\allowbreak{}ˈŋaː˥.\allowbreak{}ra˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ta˩.\allowbreak{}ŋɛː˥.\allowbreak{}ra˥} `there'; \rec{\ipa{ˈʃaː˥.\allowbreak{}ʃtaj˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃɛː˥.\allowbreak{}ʃtaj˥}} `many'.
@@ -1467,7 +1481,7 @@ First identified by \citework{w14}{Harrowesk ({}1987)}.
 \ipa{w > Ø / [+syllabic +back +round +long height=close\_mid] \_ C}\\*
 \ipa{w > Ø / [+syllabic +back +round +long height=close\_mid] \_ \#}\\*
 Eleven words, for example \rec{\ipa{ˈʃɛː˥.\allowbreak{}ʃtaj˥}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{ʃɛː˥.\allowbreak{}ʃteː˥} `many'; \rec{\ipa{tuː˥.\allowbreak{}xaj˥.\allowbreak{}ˈta˥.\allowbreak{}ra˥}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{tuː˥.\allowbreak{}xeː˥.\allowbreak{}ta˥.\allowbreak{}ra˥} `sixty'; \rec{\ipa{t͡si˩.\allowbreak{}pi˥.\allowbreak{}ˈʃɛː˥.\allowbreak{}ʃtaj˥}}\,>\textsubscript{11}\hspace{0.2em plus 0.1em}\ipa{t͡si˩.\allowbreak{}pi˥.\allowbreak{}ʃɛː˥.\allowbreak{}ʃteː˥} `forest'.
-We owe the law to \citework{w14}{Harrowesk ({}1987)}.
+We owe the law to \citework{w15}{Istovar ({}1987)}.
 \end{enumerate}
 \par}
 
@@ -1706,7 +1720,7 @@ The core vocabulary (the Swadesh list) is steadier: 134 of its 205 concepts have
 
 \phantomsection\label{tab:aa-loans}%
 
-The words below were taken from Ćètí, a language of another family, about 2300 BP, when the two peoples came to be neighbours (Table~\ref{tab:contacts}). Each was fitted to the sounds of Proto-Śildis, and has gone through the sound laws of Śílcìs since, but not through those that Proto-Śildis had already undergone. The loans were studied by \citework{w18}{Marrowolt ({}2012)}. Each entry gives the word in Ćètí then, as it was borrowed, and as it is now, with the word of Proto-Śildis it replaced in parentheses. 
+The words below were taken from Ćètí, a language of another family, about 2300 BP, when the two peoples came to be neighbours (Table~\ref{tab:contacts}). Each was fitted to the sounds of Proto-Śildis, and has gone through the sound laws of Śílcìs since, but not through those that Proto-Śildis had already undergone. The loans were studied by \citework{w20}{Thellolt ({}2012)}. Each entry gives the word in Ćètí then, as it was borrowed, and as it is now, with the word of Proto-Śildis it replaced in parentheses. 
 Their age shows in `tree', \rec{\ipa{ˈru.\allowbreak{}li}}, which law~\ref{law:a-3} ({}loss of final i, with fronting) would have changed if it had been there in time.
 
 \begin{multicols}{2}\footnotesize\raggedright
@@ -2940,7 +2954,7 @@ Words with several meanings have them all, and derived words are set in under th
 \excnt=1
 Śmel is a living language, descended from Proto-Śildis (Chapter~\ref{ch:a}).
 What sets it apart from Proto-Śildis is first of all its sounds, the work of ten sound laws (Section~\ref{sec:ab-history}). Section~\ref{sec:ab-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-The standard description is that of \citework{w9}{Wexovar ({}1932)}.
+The standard description is that of \citework{w10}{Gaumanto ({}1932)}.
 
 \section{Phonology}\label{sec:ab-phonology}
 
@@ -3962,7 +3976,7 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \ipa{[+consonantal -syllabic -long secondary=none] > [+long] / V \_ j}\\*
 Ten words, for example \rec{\ipa{lap.\allowbreak{}ˈju.\allowbreak{}bat}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{lapː.\allowbreak{}ˈju.\allowbreak{}bat}} `stick'; \rec{\ipa{ˈbiː.\allowbreak{}tja}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈbiːtː.\allowbreak{}ja}} `bite'; \rec{\ipa{ˈduːd.\allowbreak{}ju}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈduːdː.\allowbreak{}ju}} `door'.
 In Śmel, \ipa{[pː]}, \ipa{[tː]}, \ipa{[rː]} and \ipa{[ʃː]} are still allophones of \ipa{/p/}, \ipa{/t/}, \ipa{/r/} and \ipa{/ʃ/}: they are predictable from their surroundings.
-The first to see it was \citework{w9}{Wexovar ({}1932)}.
+The first to see it was \citework{w10}{Gaumanto ({}1932)}.
 \item\label{law:ab-4} \textit{Regressive voicing assimilation} ({}assimilation, 1800–1300 BP).\\*
 \ipa{[-sonorant] > [voice=@next] / \_ [-sonorant]}\\*
 23 words, for example \rec{\ipa{tuː.\allowbreak{}ˈxru.\allowbreak{}ɡɸar}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{tuː.\allowbreak{}ˈxruk.\allowbreak{}ɸar}} `that'; \rec{\ipa{nad.\allowbreak{}ˈsa.\allowbreak{}ʃi}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{nat.\allowbreak{}ˈsa.\allowbreak{}ʃi}} `heavy'; \rec{\ipa{xlu.\allowbreak{}ˈdxu.\allowbreak{}mar}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{xlu.\allowbreak{}ˈtxu.\allowbreak{}mar}} `fruit'.
@@ -3977,7 +3991,7 @@ The first to see it was \citework{w9}{Wexovar ({}1932)}.
 \ipa{[+syllabic +high -long -nasal] > [lower]}\\*
 303 words, for example \rec{\ipa{xri.\allowbreak{}ˈmul.\allowbreak{}kə}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{xre.\allowbreak{}ˈmol.\allowbreak{}kə} `you (sg.)'; \rec{\ipa{ˈʃu}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈʃo} `he, she, it'; \rec{\ipa{ˈsmil}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈsmel}} `we'.
 Proto-Sǖ́lö́, spoken next door, had made the same change a little earlier, and that is hardly an accident.
-It is known as Braskanto's law, after \citework{w17}{Braskanto ({}1999)}.
+It is known as Fennesk's law, after \citework{w19}{Fennesk ({}1999)}.
 \item\label{law:ab-8} \textit{Palatalization of velars before front vowels} ({}palatalization, 800–300 BP).\\*
 \ipa{k > t͡ʃ / \_ [+front +syllabic]}\\*
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
@@ -3987,7 +4001,7 @@ In Śmel, \ipa{[t͡ʃ]} and \ipa{[d͡ʒ]} are still allophones of \ipa{/k/} and 
 \ipa{[+syllabic -long] > [+long] / \_ C ə \#}\\*
 \ipa{ə > Ø / [+syllabic +long] C \_ \#}\\*
 96 words, for example \rec{\ipa{da.\allowbreak{}ˈŋaː.\allowbreak{}rə}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈda.\allowbreak{}ŋaːr} `there'; \rec{\ipa{ˈta.\allowbreak{}rə}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈtaːr} `ten'; \rec{\ipa{ɡa.\allowbreak{}nex.\allowbreak{}ˈta.\allowbreak{}rə}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ɡa.\allowbreak{}ˈnex.\allowbreak{}taːr} `twenty'.
-First identified by \citework{w17}{Braskanto ({}1999)}.
+First identified by \citework{w19}{Fennesk ({}1999)}.
 \item\label{law:ab-10} \textit{Palatalization of initial s before consonants} ({}palatalization, 300–0 BP).\\*
 \ipa{s > ʃ / \# \_ C}\\*
 24 words, for example \rec{\ipa{ˈsmel}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈʃmel} `we'; \rec{\ipa{ˈstjaɸ}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈʃtjaɸ} `one'; \rec{\ipa{ˈswo.\allowbreak{}tək}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈʃwo.\allowbreak{}tək} `grass'.
@@ -5532,7 +5546,7 @@ An entry has every meaning of its word, with the words derived from it below. Wh
 \excnt=1
 Śéldë́sí is a living language, descended from Proto-Sǖ́lö́ (Chapter~\ref{ch:b}).
 Section~\ref{sec:ba-history} derives its sounds from those of Proto-Sǖ́lö́ by nine sound laws. The grammar did not stay as it was either (Section~\ref{sec:ba-grammar}), and part of its vocabulary has been replaced.
-We rely throughout on the description by \citework{w6}{Pelluist ({}1927)}.
+We rely throughout on the description by \citework{w7}{Fennaby and Ulverimer ({}1927)}.
 
 \section{Phonology}\label{sec:ba-phonology}
 
@@ -6481,7 +6495,7 @@ Below, each law has its rule and some words that show it. An asterisk stands bef
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ \#}\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ C \#}\\*
 357 words, for example \rec{\ipa{hre˥.\allowbreak{}ˈmør˥.\allowbreak{}ke˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{hre˥.\allowbreak{}ˈmør˥.\allowbreak{}kə˥}} `you (sg.)'; \rec{\ipa{ˈnaj˥.\allowbreak{}ja˥˩}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{ˈnaj˥.\allowbreak{}jə˥˩} `he, she, it'; \rec{\ipa{ˈryːŋ˥.\allowbreak{}flaj˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈryːŋ˥.\allowbreak{}fləj˥}} `you (pl.)'.
-It is known as Istovar's law, after \citework{w15}{Istovar ({}1988)}.
+It is known as Jorraby's law, after \citework{w16}{Jorraby ({}1988)}.
 \item\label{law:ba-3} \textit{Spirantization of intervocalic voiceless stops} ({}lenition, 1300–800 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted -long] > [+continuant] / V \_ V}\\*
 62 words, for example \rec{\ipa{ta˥.\allowbreak{}ra˥.\allowbreak{}ˈtaː˥.\allowbreak{}rə˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ta˥.\allowbreak{}ra˥.\allowbreak{}ˈθaː˥.\allowbreak{}rə˥}} `hundred'; \rec{\ipa{ɡa˥.\allowbreak{}neː˥.\allowbreak{}ˈtaː˥.\allowbreak{}rə˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ɡa˥.\allowbreak{}neː˥.\allowbreak{}ˈθaː˥.\allowbreak{}rə˥} `twenty'; \rec{\ipa{krø˥.\allowbreak{}ˈtaː˥.\allowbreak{}rə˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{krø˥.\allowbreak{}ˈθaː˥.\allowbreak{}rə˥} `forty'.
@@ -8034,7 +8048,7 @@ Words with several meanings have them all, and derived words are set in under th
 \excnt=1
 Sī́l is a living language, descended from Proto-Sǖ́lö́ (Chapter~\ref{ch:b}).
 Its sounds are the outcome of the seven sound laws described in Section~\ref{sec:bb-history}. Section~\ref{sec:bb-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-For a fuller account see \citework{w5}{Pelluist ({}1922)}.
+For a fuller account see \citework{w6}{Pelluist ({}1922)}.
 
 \section{Phonology}\label{sec:bb-phonology}
 
@@ -8982,11 +8996,11 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 \ipa{[+syllabic +front +round] > [-round]}\\*
 259 words, for example \rec{\ipa{ˈfø˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{fe˥} `I'; \rec{\ipa{hre˥.\allowbreak{}ˈmør˥.\allowbreak{}ke˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{hre˥.\allowbreak{}ˈmer˥.\allowbreak{}ke˥}} `you (sg.)'; \rec{\ipa{ˈryːŋ˥.\allowbreak{}flaj˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\ipa{riːŋ˥.\allowbreak{}flaj˥} `you (pl.)'.
 It seems to have come from Śílcìs, whose speakers were neighbours and had it first.
-The law was first recognized by \citework{w5}{Pelluist ({}1922)}.
+The law was first recognized by \citework{w6}{Pelluist ({}1922)}.
 \item\label{law:bb-3} \textit{Palatalization of initial s before consonants} ({}palatalization, 1300–800 BP).\\*
 \ipa{s > ʃ / \# \_ C}\\*
 Sixteen words, for example \rec{\ipa{ˈsmel˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ʃmel˥} `we'; \rec{\ipa{spe˥.\allowbreak{}ˈŋːe˥.\allowbreak{}rːa˥˩}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ʃpe˥.\allowbreak{}ˈŋːe˥.\allowbreak{}rːa˥˩}} `other'; \rec{\ipa{ˈstja˥˩}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ʃtja˥˩} `one'.
-It is known as Gaumanto's law, after \citework{w10}{Gaumanto ({}1936)}.
+It is known as Pelluist's law, after \citework{w11}{Pelluist ({}1936)}.
 \item\label{law:bb-4} \textit{Merger of final nasals} ({}merger, 1300–800 BP).\\*
 \ipa{[+nasal -syllabic +labial] > n / V \_ \#}\\*
 Nine words, for example \rec{\ipa{ˈɓam˥}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ɓan˥} `three'; \rec{\ipa{ˈpnem˥}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{pnen˥} `four'; \rec{\ipa{ˈram˥}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈran˥}} `push'.
@@ -10466,7 +10480,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \excnt=1
 X́ǖ̌ is a living language, descended from Proto-Sǖ́lö́ (Chapter~\ref{ch:b}).
 Section~\ref{sec:bc-history} derives its sounds from those of Proto-Sǖ́lö́ by seven sound laws. The grammar did not stay as it was either (Section~\ref{sec:bc-grammar}), and part of its vocabulary has been replaced.
-We rely throughout on the description by \citework{w7}{Harrowanto and Ulverimer ({}1928)}.
+We rely throughout on the description by \citework{w8}{Vorresk and Fennerby ({}1928)}.
 
 \section{Phonology}\label{sec:bc-phonology}
 
@@ -11406,7 +11420,7 @@ Ten words, for example \rec{\ipa{ˈlyː˥.\allowbreak{}jyː˥˩}}\,>\textsubscri
 \ipa{[+syllabic tone=rising] > [tone=high]}\\*
 \ipa{[+syllabic tone=falling] > [tone=low]}\\*
 188 words, for example \rec{\ipa{ˈnaj˥.\allowbreak{}ja˥˩}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈnaj˥.\allowbreak{}ja˩}} `he, she, it'; \rec{\ipa{ˈfaŋ˥.\allowbreak{}ʔe˥˩}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈfaŋ˥.\allowbreak{}ʔe˩} `they'; \rec{\ipa{ˈbaŋt˥.\allowbreak{}ʔyː˥˩}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈbaŋt˥.\allowbreak{}ʔyː˩}} `where'.
-It is known as Fennaby's law, after \citework{w8}{Fennaby and Fennerby ({}1929)}.
+It is known as Vorresk's law, after \citework{w9}{Vorresk ({}1929)}.
 \item\label{law:bc-5} \textit{Loss of j after consonants} ({}loss, 300–0 BP).\\*
 \ipa{j > Ø / C \_ V}\\*
 28 words, for example \rec{\ipa{ˈnaj˥.\allowbreak{}ja˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈna˥.\allowbreak{}ja˩} `he, she, it'; \rec{\ipa{ˈstja˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈsta˩} `one'; \rec{\ipa{lap˥.\allowbreak{}ˈjyː˥.\allowbreak{}ɓa˩}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{la˥.\allowbreak{}ˈpyː˥.\allowbreak{}ɓa˩} `stick'.
@@ -15423,7 +15437,7 @@ Of the 205 concepts of the core vocabulary (the Swadesh list), Proto-Śildis sti
 
 \phantomsection\label{tab:a-loans}%
 
-The words below were taken from Ćètí, a language of another family, about 4100 BP, when the two peoples came to be neighbours (Table~\ref{tab:contacts}). Each was fitted to the sounds of Proto-Jū, and has gone through the sound laws of Proto-Śildis since, but not through those that Proto-Jū had already undergone. The loans were studied by \citework{w2}{Fennaby ({}1916)}. Each entry gives the word in Ćètí then, as it was borrowed, and as it is now, with the word of Proto-Jū it replaced in parentheses. 
+The words below were taken from Ćètí, a language of another family, about 4100 BP, when the two peoples came to be neighbours (Table~\ref{tab:contacts}). Each was fitted to the sounds of Proto-Jū, and has gone through the sound laws of Proto-Śildis since, but not through those that Proto-Jū had already undergone. The loans were studied by \citework{w3}{Vorresk ({}1916)}. Each entry gives the word in Ćètí then, as it was borrowed, and as it is now, with the word of Proto-Jū it replaced in parentheses. 
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexentry{`tree' \rec{\ipa{ro˩.\allowbreak{}li˩}} → \rec{\ipa{ˈru.\allowbreak{}li}} \into \rec{\ipa{ˈryl}} (\rec{\ipa{ˈɗi.\allowbreak{}pi}})}
@@ -18587,24 +18601,26 @@ All the works listed here are invented, like the languages they are about.
 
 \medskip
 {\footnotesize\raggedright
-\bibentry{w17}{Braskanto, Conrad. 1999. Lowering of short high vowels and the history of Śmel. \emph{Quarterly of Language Descent} 114: 186–213.}
-\bibentry{w2}{Fennaby, Adela. 1916. The Ćètí loans in Proto-Śildis. \emph{Quarterly of Language Descent} 31: 286–326.}
-\bibentry{w11}{Fennaby, Adela. 1938. Śmel and Proto-Sǖ́lö́ once more. \emph{Jū Studies} 21: 183–198.}
-\bibentry{w8}{Fennaby, Adela and Kaspar Fennerby. 1929. Levelling of contour tones and the history of X́ǖ̌. \emph{Jū Studies} 12: 156–172.}
-\bibentry{w10}{Gaumanto, Dora. 1936. Palatalization of initial s before consonants in Sī́l: the evidence. \emph{Quarterly of Language Descent} 51: 112–129.}
-\bibentry{w12}{Gaumanto, Dora. 1959. \emph{The scripts of the Jū languages}. Hesperholm: Lantern Press.}
-\bibentry{w1}{Harrowanto, Felix and Ida Wexovar. 1914. \emph{The Jū languages: an outline of their relationship}. Ostrabridge: Ostrabridge University Press.}
-\bibentry{w7}{Harrowanto, Felix and Kaspar Ulverimer. 1928. \emph{A grammar of X́ǖ̌}. Quillmarch: Quillmarch Academy.}
-\bibentry{w13}{Harrowesk, Selma. 1979. \emph{A phonology of Proto-Jū}. Vellmouth: Vellmouth Academy.}
-\bibentry{w14}{Harrowesk, Selma. 1987. Levelling of aj and aw to long vowels in Śílcìs: the evidence. \emph{Transactions of the Corvenburg Philological Club} 75: 231–247.}
-\bibentry{w15}{Istovar, Wanda. 1988. Reduction of unstressed final vowels in Śéldë́sí. \emph{Quarterly of Language Descent} 103: 66–96.}
-\bibentry{w16}{Jorraby, Selma. 1998. \emph{A grammar of Śílcìs}. Saltreve: Saltreve University Press.}
-\bibentry{w18}{Marrowolt, Tobias. 2012. The Ćètí loans in Śílcìs. \emph{Jū Studies} 95: 268–283.}
-\bibentry{w4}{Pelluist, Nora. 1919. The place of Śmel and Proto-Sǖ́lö́ in the Jū family. \emph{Transactions of the Merrowford Philological Club} 8: 127–152.}
-\bibentry{w5}{Pelluist, Nora. 1922. \emph{Sī́l: structure and use}. Merrowford: Lantern Press.}
-\bibentry{w6}{Pelluist, Nora. 1927. \emph{A handbook of Śéldë́sí}. Aldervane: Aldervane University Press.}
-\bibentry{w3}{Vorresk, Petra. 1918. \emph{An etymological index to the Jū languages}. Aldervane: Aldervane Academy.}
-\bibentry{w9}{Wexovar, Ida. 1932. \emph{A handbook of Śmel}. Tarrowgate: Tarrowgate Academy.}
+\bibentry{w17}{Braskanto, Conrad. 1989. \emph{A romanization of the Jū languages}. Hesperholm: Harbour House.}
+\bibentry{w2}{Fennaby, Adela. 1914. \emph{On the common origin of the Jū languages}. Quillmarch: Harbour House.}
+\bibentry{w7}{Fennaby, Adela and Kaspar Ulverimer. 1927. \emph{A grammar of Śéldë́sí}. Quillmarch: Quillmarch Academy.}
+\bibentry{w12}{Fennerby, Kaspar. 1938. Against a Śmel--Proto-Sǖ́lö́ subgroup. \emph{Tarrowgate Papers in Language Descent} 45: 179–204.}
+\bibentry{w19}{Fennesk, Hugo. 1999. Lowering of short high vowels in Śmel. \emph{Jū Studies} 82: 59–84.}
+\bibentry{w10}{Gaumanto, Dora. 1932. \emph{Śmel: structure and use}. Eldenmoor: Lantern Press.}
+\bibentry{w1}{Harrowanto, Felix and Ida Wexovar. 1819. \emph{An essay on the spelling of foreign tongues in Roman letters}. Ostrabridge: Ostrabridge University Press.}
+\bibentry{w15}{Istovar, Wanda. 1987. Levelling of aj and aw to long vowels and the history of Śílcìs. \emph{Tarrowgate Papers in Language Descent} 94: 218–232.}
+\bibentry{w16}{Jorraby, Selma. 1988. Reduction of unstressed final vowels in Śéldë́sí. \emph{Transactions of the Hesperholm Philological Club} 86: 9–45.}
+\bibentry{w18}{Marrowolt, Tobias. 1998. \emph{Śílcìs: structure and use}. Eldenmoor: Harbour House.}
+\bibentry{w4}{Pelluist, Nora. 1918. \emph{An etymological index to the Jū languages}. Merrowford: Merrowford Academy.}
+\bibentry{w5}{Pelluist, Nora. 1919. Śmel and Proto-Sǖ́lö́: a neglected subgroup. \emph{Transactions of the Merrowford Philological Club} 24: 140–167.}
+\bibentry{w6}{Pelluist, Nora. 1922. \emph{A handbook of Sī́l}. Aldervane: Aldervane University Press.}
+\bibentry{w11}{Pelluist, Nora. 1936. Palatalization of initial s before consonants and the history of Sī́l. \emph{Saltreve Papers in Language Descent} 31: 238–277.}
+\bibentry{w14}{Sorruist, Oscar. 1979. \emph{A phonology of Proto-Jū}. Corvenburg: Corvenburg University Press.}
+\bibentry{w20}{Thellolt, Wanda. 2012. The Ćètí loans in Śílcìs. \emph{Corvenburg Papers in Language Descent} 116: 186–195.}
+\bibentry{w13}{Ulverimer, Kaspar. 1959. \emph{The scripts of the Jū languages}. Saltreve: Lantern Press.}
+\bibentry{w3}{Vorresk, Petra. 1916. The Ćètí loans in Proto-Śildis. \emph{Quarterly of Language Descent} 33: 236–254.}
+\bibentry{w9}{Vorresk, Petra. 1929. Levelling of contour tones in X́ǖ̌: the evidence. \emph{Jū Studies} 12: 66–88.}
+\bibentry{w8}{Vorresk, Petra and Kaspar Fennerby. 1928. \emph{A handbook of X́ǖ̌}. Norrinhaven: Harbour House.}
 \par}
 
 \chapter*{Indexes}\label{ch:indexes}
@@ -18858,7 +18874,6 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{aspect}{tab:aa-cats,tab:ab-cats,tab:a-cats}
 \indexline{assibilation of alveolar stops before i}{law:aa-1,law:ba-9}
 \indexline{assimilation of stop clusters}{law:a-8}
-\indexline{Braskanto's law}{law:ab-7}; see \emph{lowering of short high vowels}
 \indexline{breaking of long high vowels}{law:b-8}
 \indexline{case}{tab:aa-cats,tab:ab-cats,tab:a-cats}
 \indexline{case of pronouns}{tab:aa-cats,tab:ab-cats,tab:a-cats}
@@ -18870,17 +18885,16 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{degemination}{law:ba-1,law:a-9}
 \indexline{derivation and compounds}{sec:aa-formation,sec:ab-formation,sec:ba-formation,sec:bb-formation,sec:bc-formation,sec:b-formation,sec:a-formation,sec:proto-formation}
 \indexline{elision of vowels in hiatus}{law:bc-7}
-\indexline{Fennaby's law}{law:bc-4}; see \emph{levelling of contour tones}
+\indexline{Fennesk's law}{law:ab-7}; see \emph{lowering of short high vowels}
 \indexline{final devoicing}{law:aa-6}
 \indexline{fronting of long a}{law:aa-8}
 \indexline{fronting of u}{law:b-4}
-\indexline{Gaumanto's law}{law:bb-3}; see \emph{palatalization of initial s before consonants}
 \indexline{gemination before j}{law:ab-3}
 \indexline{glides in hiatus}{law:a-6}
 \indexline{grammaticalization}{sec:ab-grammar,sec:ba-grammar,sec:bc-grammar,sec:b-grammar,sec:a-grammar}
 \indexline{intervocalic voicing of fricatives}{law:ab-6,law:b-1}
-\indexline{Istovar's law}{law:ba-2}; see \emph{reduction of unstressed final vowels}
 \indexline{i-umlaut}{law:aa-5}
+\indexline{Jorraby's law}{law:ba-2}; see \emph{reduction of unstressed final vowels}
 \indexline{lengthening of stressed vowels in open syllables}{law:b-2}
 \indexline{levelling of aj and aw to long vowels}{law:aa-11,law:b-7}
 \indexline{levelling of contour tones}{law:bc-4}
@@ -18910,6 +18924,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{palatalization of s before i}{law:a-5}
 \indexline{palatalization of velars before front vowels}{law:aa-4,law:ab-8}
 \indexline{parallel text}{ch:text}
+\indexline{Pelluist's law}{law:bb-3}; see \emph{palatalization of initial s before consonants}
 \indexline{prothesis before s-clusters}{law:aa-9}
 \indexline{Proto-Jū}{ch:proto}
 \indexline{Proto-Sǖ́lö́}{sec:dispute-1,ch:b,sec:b-history}
@@ -18933,6 +18948,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{unrounding of front rounded vowels}{law:aa-3,law:bb-2}
 \indexline{verb form}{tab:ab-cats,tab:ba-cats,tab:bb-cats,tab:bc-cats,tab:b-cats}
 \indexline{voice}{tab:bc-cats}
+\indexline{Vorresk's law}{law:bc-4}; see \emph{levelling of contour tones}
 \indexline{vowel length}{sec:aa-phonology,sec:ab-phonology,sec:ba-phonology,sec:bb-phonology,sec:bc-phonology,sec:b-phonology,sec:a-phonology,sec:proto-phonology}
 \indexline{weakening of final stops to a glottal stop}{law:b-6}
 \indexline{weakening of x to h}{law:b-3}
@@ -18943,7 +18959,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{Śmel}{sec:dispute-1,ch:ab,sec:ab-history}
 \end{multicols}
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 5, with data files of fingerprint \texttt{75be163bbd5a26f0}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 5, with data files of fingerprint \texttt{0b92db2bbb0f1bfa}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

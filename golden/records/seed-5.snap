@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 18,
+  "schema_version": 19,
   "engine_version": "0.1.0",
   "seed": 5,
-  "data_fingerprint": "75be163bbd5a26f0",
+  "data_fingerprint": "0b92db2bbb0f1bfa",
   "family_name": "Jū",
   "romanization": {
     "letters": {
@@ -244285,11 +244285,11 @@ expression: json
     "author": 0,
     "manner": "cautious",
     "year": 2018,
-    "place": "Hesperholm",
+    "place": "Tarrowgate",
     "fieldwork": "bc",
     "thanks": [
       11,
-      13
+      14
     ],
     "scholars": [
       {
@@ -244338,9 +244338,9 @@ expression: json
         "affiliation": "Corvenburg Academy of Letters"
       },
       {
-        "given": "Selma",
-        "surname": "Harrowesk",
-        "affiliation": "Norrinhaven Academy of Letters"
+        "given": "Oscar",
+        "surname": "Sorruist",
+        "affiliation": "University of Ostrabridge"
       },
       {
         "given": "Wanda",
@@ -244361,6 +244361,16 @@ expression: json
         "given": "Tobias",
         "surname": "Marrowolt",
         "affiliation": "Corvenburg Institute for the History of Languages"
+      },
+      {
+        "given": "Hugo",
+        "surname": "Fennesk",
+        "affiliation": "Tarrowgate Academy of Letters"
+      },
+      {
+        "given": "Wanda",
+        "surname": "Thellolt",
+        "affiliation": "University of Eldenmoor"
       }
     ],
     "works": [
@@ -244369,12 +244379,27 @@ expression: json
           1,
           2
         ],
-        "year": 1914,
-        "title": "The Jū languages: an outline of their relationship",
+        "year": 1819,
+        "title": "An essay on the spelling of foreign tongues in Roman letters",
         "publication": {
           "kind": "book",
           "place": "Ostrabridge",
           "press": "Ostrabridge University Press"
+        },
+        "subject": {
+          "kind": "earlier_romanization"
+        }
+      },
+      {
+        "authors": [
+          3
+        ],
+        "year": 1914,
+        "title": "On the common origin of the Jū languages",
+        "publication": {
+          "kind": "book",
+          "place": "Quillmarch",
+          "press": "Harbour House"
         },
         "subject": {
           "kind": "family"
@@ -244382,16 +244407,16 @@ expression: json
       },
       {
         "authors": [
-          3
+          4
         ],
         "year": 1916,
         "title": "The Ćètí loans in Proto-Śildis",
         "publication": {
           "kind": "article",
           "journal": "Quarterly of Language Descent",
-          "volume": 31,
-          "first_page": 286,
-          "last_page": 326
+          "volume": 33,
+          "first_page": 236,
+          "last_page": 254
         },
         "subject": {
           "kind": "loans",
@@ -244400,14 +244425,14 @@ expression: json
       },
       {
         "authors": [
-          4
+          5
         ],
         "year": 1918,
         "title": "An etymological index to the Jū languages",
         "publication": {
           "kind": "book",
-          "place": "Aldervane",
-          "press": "Aldervane Academy"
+          "place": "Merrowford",
+          "press": "Merrowford Academy"
         },
         "subject": {
           "kind": "vocabulary"
@@ -244418,13 +244443,13 @@ expression: json
           5
         ],
         "year": 1919,
-        "title": "The place of Śmel and Proto-Sǖ́lö́ in the Jū family",
+        "title": "Śmel and Proto-Sǖ́lö́: a neglected subgroup",
         "publication": {
           "kind": "article",
           "journal": "Transactions of the Merrowford Philological Club",
-          "volume": 8,
-          "first_page": 127,
-          "last_page": 152
+          "volume": 24,
+          "first_page": 140,
+          "last_page": 167
         },
         "subject": {
           "kind": "claim",
@@ -244436,11 +244461,11 @@ expression: json
           5
         ],
         "year": 1922,
-        "title": "Sī́l: structure and use",
+        "title": "A handbook of Sī́l",
         "publication": {
           "kind": "book",
-          "place": "Merrowford",
-          "press": "Lantern Press"
+          "place": "Aldervane",
+          "press": "Aldervane University Press"
         },
         "subject": {
           "kind": "language",
@@ -244449,14 +244474,15 @@ expression: json
       },
       {
         "authors": [
-          5
+          3,
+          6
         ],
         "year": 1927,
-        "title": "A handbook of Śéldë́sí",
+        "title": "A grammar of Śéldë́sí",
         "publication": {
           "kind": "book",
-          "place": "Aldervane",
-          "press": "Aldervane University Press"
+          "place": "Quillmarch",
+          "press": "Quillmarch Academy"
         },
         "subject": {
           "kind": "language",
@@ -244465,15 +244491,15 @@ expression: json
       },
       {
         "authors": [
-          1,
-          6
+          4,
+          7
         ],
         "year": 1928,
-        "title": "A grammar of X́ǖ̌",
+        "title": "A handbook of X́ǖ̌",
         "publication": {
           "kind": "book",
-          "place": "Quillmarch",
-          "press": "Quillmarch Academy"
+          "place": "Norrinhaven",
+          "press": "Harbour House"
         },
         "subject": {
           "kind": "language",
@@ -244482,17 +244508,16 @@ expression: json
       },
       {
         "authors": [
-          3,
-          7
+          4
         ],
         "year": 1929,
-        "title": "Levelling of contour tones and the history of X́ǖ̌",
+        "title": "Levelling of contour tones in X́ǖ̌: the evidence",
         "publication": {
           "kind": "article",
           "journal": "Jū Studies",
           "volume": 12,
-          "first_page": 156,
-          "last_page": 172
+          "first_page": 66,
+          "last_page": 88
         },
         "subject": {
           "kind": "laws",
@@ -244501,14 +244526,14 @@ expression: json
       },
       {
         "authors": [
-          2
+          8
         ],
         "year": 1932,
-        "title": "A handbook of Śmel",
+        "title": "Śmel: structure and use",
         "publication": {
           "kind": "book",
-          "place": "Tarrowgate",
-          "press": "Tarrowgate Academy"
+          "place": "Eldenmoor",
+          "press": "Lantern Press"
         },
         "subject": {
           "kind": "language",
@@ -244517,16 +244542,16 @@ expression: json
       },
       {
         "authors": [
-          8
+          5
         ],
         "year": 1936,
-        "title": "Palatalization of initial s before consonants in Sī́l: the evidence",
+        "title": "Palatalization of initial s before consonants and the history of Sī́l",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 51,
-          "first_page": 112,
-          "last_page": 129
+          "journal": "Saltreve Papers in Language Descent",
+          "volume": 31,
+          "first_page": 238,
+          "last_page": 277
         },
         "subject": {
           "kind": "laws",
@@ -244535,16 +244560,16 @@ expression: json
       },
       {
         "authors": [
-          3
+          7
         ],
         "year": 1938,
-        "title": "Śmel and Proto-Sǖ́lö́ once more",
+        "title": "Against a Śmel--Proto-Sǖ́lö́ subgroup",
         "publication": {
           "kind": "article",
-          "journal": "Jū Studies",
-          "volume": 21,
-          "first_page": 183,
-          "last_page": 198
+          "journal": "Tarrowgate Papers in Language Descent",
+          "volume": 45,
+          "first_page": 179,
+          "last_page": 204
         },
         "subject": {
           "kind": "reply",
@@ -244553,13 +244578,13 @@ expression: json
       },
       {
         "authors": [
-          8
+          6
         ],
         "year": 1959,
         "title": "The scripts of the Jū languages",
         "publication": {
           "kind": "book",
-          "place": "Hesperholm",
+          "place": "Saltreve",
           "press": "Lantern Press"
         },
         "subject": {
@@ -244574,8 +244599,8 @@ expression: json
         "title": "A phonology of Proto-Jū",
         "publication": {
           "kind": "book",
-          "place": "Vellmouth",
-          "press": "Vellmouth Academy"
+          "place": "Corvenburg",
+          "press": "Corvenburg University Press"
         },
         "subject": {
           "kind": "proto"
@@ -244583,16 +244608,16 @@ expression: json
       },
       {
         "authors": [
-          9
+          10
         ],
         "year": 1987,
-        "title": "Levelling of aj and aw to long vowels in Śílcìs: the evidence",
+        "title": "Levelling of aj and aw to long vowels and the history of Śílcìs",
         "publication": {
           "kind": "article",
-          "journal": "Transactions of the Corvenburg Philological Club",
-          "volume": 75,
-          "first_page": 231,
-          "last_page": 247
+          "journal": "Tarrowgate Papers in Language Descent",
+          "volume": 94,
+          "first_page": 218,
+          "last_page": 232
         },
         "subject": {
           "kind": "laws",
@@ -244601,16 +244626,16 @@ expression: json
       },
       {
         "authors": [
-          10
+          11
         ],
         "year": 1988,
         "title": "Reduction of unstressed final vowels in Śéldë́sí",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 103,
-          "first_page": 66,
-          "last_page": 96
+          "journal": "Transactions of the Hesperholm Philological Club",
+          "volume": 86,
+          "first_page": 9,
+          "last_page": 45
         },
         "subject": {
           "kind": "laws",
@@ -244619,14 +244644,29 @@ expression: json
       },
       {
         "authors": [
-          11
+          12
         ],
-        "year": 1998,
-        "title": "A grammar of Śílcìs",
+        "year": 1989,
+        "title": "A romanization of the Jū languages",
         "publication": {
           "kind": "book",
-          "place": "Saltreve",
-          "press": "Saltreve University Press"
+          "place": "Hesperholm",
+          "press": "Harbour House"
+        },
+        "subject": {
+          "kind": "romanization"
+        }
+      },
+      {
+        "authors": [
+          13
+        ],
+        "year": 1998,
+        "title": "Śílcìs: structure and use",
+        "publication": {
+          "kind": "book",
+          "place": "Eldenmoor",
+          "press": "Harbour House"
         },
         "subject": {
           "kind": "language",
@@ -244635,16 +244675,16 @@ expression: json
       },
       {
         "authors": [
-          12
+          14
         ],
         "year": 1999,
-        "title": "Lowering of short high vowels and the history of Śmel",
+        "title": "Lowering of short high vowels in Śmel",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 114,
-          "first_page": 186,
-          "last_page": 213
+          "journal": "Jū Studies",
+          "volume": 82,
+          "first_page": 59,
+          "last_page": 84
         },
         "subject": {
           "kind": "laws",
@@ -244653,16 +244693,16 @@ expression: json
       },
       {
         "authors": [
-          13
+          15
         ],
         "year": 2012,
         "title": "The Ćètí loans in Śílcìs",
         "publication": {
           "kind": "article",
-          "journal": "Jū Studies",
-          "volume": 95,
-          "first_page": 268,
-          "last_page": 283
+          "journal": "Corvenburg Papers in Language Descent",
+          "volume": 116,
+          "first_page": 186,
+          "last_page": 195
         },
         "subject": {
           "kind": "loans",
@@ -244670,87 +244710,251 @@ expression: json
         }
       }
     ],
+    "romanization": {
+      "kind": "revised",
+      "earlier": {
+        "work": 0,
+        "scheme": {
+          "letters": {
+            "p": "p",
+            "b": "b",
+            "ɓ": "b",
+            "ɸ": "f",
+            "β": "v",
+            "m": "m",
+            "ʙ": "br",
+            "p͡f": "pf",
+            "b͡v": "bv",
+            "f": "f",
+            "v": "w",
+            "ɱ": "m",
+            "ʋ": "v",
+            "t̪": "t",
+            "d̪": "d",
+            "t̪͡θ": "tth",
+            "d̪͡ð": "ddh",
+            "θ": "th",
+            "ð": "th",
+            "n̪": "n",
+            "t": "t",
+            "d": "d",
+            "ɗ": "d",
+            "t͡s": "z",
+            "d͡z": "dz",
+            "t͡ɬ": "tl",
+            "d͡ɮ": "dl",
+            "s": "s",
+            "z": "s",
+            "ɬ": "l",
+            "ɮ": "l",
+            "n": "n",
+            "r": "r",
+            "ɾ": "r",
+            "ɺ": "l",
+            "ɹ": "r",
+            "l": "l",
+            "t͡ʃ": "tsch",
+            "d͡ʒ": "dsch",
+            "ʃ": "sch",
+            "ʒ": "sch",
+            "ʈ": "t",
+            "ɖ": "d",
+            "ʈ͡ʂ": "ch",
+            "ɖ͡ʐ": "j",
+            "ʂ": "sh",
+            "ʐ": "zh",
+            "ɳ": "n",
+            "ɽ": "r",
+            "ɻ": "r",
+            "ɭ": "l",
+            "c": "ky",
+            "ɟ": "gy",
+            "ʄ": "j",
+            "c͡ç": "ch",
+            "ɟ͡ʝ": "j",
+            "ç": "ch",
+            "ʝ": "y",
+            "ɲ": "ny",
+            "j": "j",
+            "ʎ": "ly",
+            "k": "k",
+            "ɡ": "g",
+            "ɠ": "g",
+            "k͡x": "kh",
+            "ɡ͡ɣ": "gh",
+            "x": "ch",
+            "ɣ": "gh",
+            "ŋ": "ng",
+            "ɰ": "w",
+            "ʟ": "l",
+            "k͡p": "kp",
+            "ɡ͡b": "gb",
+            "ʍ": "wh",
+            "ŋ͡m": "ngm",
+            "w": "w",
+            "q": "k",
+            "ɢ": "g",
+            "ʛ": "g",
+            "q͡χ": "kh",
+            "ɢ͡ʁ": "gh",
+            "χ": "ch",
+            "ʁ": "gh",
+            "ɴ": "ng",
+            "ʀ": "r",
+            "ħ": "h",
+            "ʕ": "'",
+            "ʔ": "'",
+            "h": "h",
+            "ɦ": "h",
+            "i": "i",
+            "y": "ü",
+            "ɨ": "i",
+            "ʉ": "ü",
+            "ɯ": "u",
+            "u": "u",
+            "ɪ": "i",
+            "ʏ": "ü",
+            "ʊ": "u",
+            "e": "e",
+            "ø": "ö",
+            "ɘ": "e",
+            "ɵ": "ö",
+            "ɤ": "o",
+            "o": "o",
+            "ə": "e",
+            "ɛ": "e",
+            "œ": "ö",
+            "ɜ": "e",
+            "ɞ": "ö",
+            "ʌ": "u",
+            "ɔ": "o",
+            "æ": "a",
+            "ɐ": "a",
+            "ɶ": "ö",
+            "a": "a",
+            "ɑ": "a",
+            "ɒ": "o"
+          },
+          "marks": {
+            "long_vowel": "",
+            "nasal_vowel": "n",
+            "aspirated": "‘",
+            "breathy": "h",
+            "ejective": "’",
+            "labialized": "w",
+            "palatalized": "i"
+          }
+        },
+        "confusions": [
+          {
+            "language": "aa",
+            "words": [
+              625,
+              515
+            ],
+            "spelling": "chaf"
+          },
+          {
+            "language": "aa",
+            "words": [
+              1051,
+              482
+            ],
+            "spelling": "fi"
+          },
+          {
+            "language": "aa",
+            "words": [
+              265,
+              995
+            ],
+            "spelling": "ke"
+          }
+        ]
+      },
+      "work": 16
+    },
     "findings": [
       {
         "law": {
           "branch": "aa",
           "law": 1
         },
-        "work": 13
+        "work": 14
       },
       {
         "law": {
           "branch": "aa",
           "law": 3
         },
-        "work": 15
+        "work": 17
       },
       {
         "law": {
           "branch": "aa",
           "law": 7
         },
-        "work": 13
+        "work": 14
       },
       {
         "law": {
           "branch": "aa",
           "law": 11
         },
-        "work": 13
+        "work": 14
       },
       {
         "law": {
           "branch": "ab",
           "law": 3
         },
-        "work": 8
+        "work": 9
       },
       {
         "law": {
           "branch": "ab",
           "law": 7
         },
-        "work": 16,
-        "eponym": 12
+        "work": 18,
+        "eponym": 14
       },
       {
         "law": {
           "branch": "ab",
           "law": 9
         },
-        "work": 16
+        "work": 18
       },
       {
         "law": {
           "branch": "ba",
           "law": 2
         },
-        "work": 14,
-        "eponym": 10
+        "work": 15,
+        "eponym": 11
       },
       {
         "law": {
           "branch": "bb",
           "law": 2
         },
-        "work": 4
+        "work": 5
       },
       {
         "law": {
           "branch": "bb",
           "law": 3
         },
-        "work": 9,
-        "eponym": 8
+        "work": 10,
+        "eponym": 5
       },
       {
         "law": {
           "branch": "bc",
           "law": 4
         },
-        "work": 7,
-        "eponym": 3
+        "work": 8,
+        "eponym": 4
       }
     ],
     "disputes": [
@@ -244843,8 +245047,8 @@ expression: json
             "years": 2800
           }
         ],
-        "claim": 3,
-        "reply": 10
+        "claim": 4,
+        "reply": 11
       }
     ],
     "chronologies": [

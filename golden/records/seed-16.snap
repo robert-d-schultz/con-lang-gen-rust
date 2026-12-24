@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 18,
+  "schema_version": 19,
   "engine_version": "0.1.0",
   "seed": 16,
-  "data_fingerprint": "75be163bbd5a26f0",
+  "data_fingerprint": "0b92db2bbb0f1bfa",
   "family_name": "C̣o",
   "romanization": {
     "letters": {
@@ -359160,11 +359160,11 @@ expression: json
     "author": 0,
     "manner": "cautious",
     "year": 2018,
-    "place": "Ostrabridge",
+    "place": "Merrowford",
     "fieldwork": "cb",
     "thanks": [
-      13,
-      15
+      11,
+      13
     ],
     "scholars": [
       {
@@ -359183,69 +359183,59 @@ expression: json
         "affiliation": "Hesperholm Academy of Letters"
       },
       {
-        "given": "Clara",
-        "surname": "Sorringham",
-        "affiliation": "University of Aldervane"
-      },
-      {
-        "given": "Wanda",
-        "surname": "Braskanto",
-        "affiliation": "Quillmarch Institute for the History of Languages"
-      },
-      {
         "given": "Petra",
-        "surname": "Yarraby",
-        "affiliation": "Saltreve Academy of Letters"
+        "surname": "Marrowerby",
+        "affiliation": "University of Saltreve"
       },
       {
-        "given": "Kaspar",
-        "surname": "Zellard",
-        "affiliation": "Norrinhaven Institute for the History of Languages"
-      },
-      {
-        "given": "Bruno",
-        "surname": "Ulverovar",
-        "affiliation": "University of Corvenburg"
-      },
-      {
-        "given": "Rufus",
-        "surname": "Gaumingham",
-        "affiliation": "Eldenmoor Academy of Letters"
-      },
-      {
-        "given": "Hugo",
-        "surname": "Vorrimer",
-        "affiliation": "Aldervane Academy of Letters"
+        "given": "Selma",
+        "surname": "Abreningham",
+        "affiliation": "Vellmouth Academy of Letters"
       },
       {
         "given": "Conrad",
-        "surname": "Nethelick",
-        "affiliation": "University of Hesperholm"
+        "surname": "Istingham",
+        "affiliation": "University of Merrowford"
       },
       {
-        "given": "Adela",
-        "surname": "Quennuist",
-        "affiliation": "Eldenmoor Academy of Letters"
+        "given": "Hugo",
+        "surname": "Braskolt",
+        "affiliation": "University of Quillmarch"
       },
       {
-        "given": "Marta",
-        "surname": "Ostravingham",
-        "affiliation": "Ostrabridge Academy of Letters"
+        "given": "Nora",
+        "surname": "Wexander",
+        "affiliation": "Quillmarch Institute for the History of Languages"
       },
       {
-        "given": "Marta",
-        "surname": "Sorruist",
-        "affiliation": "Corvenburg Institute for the History of Languages"
+        "given": "Ursula",
+        "surname": "Ulveresk",
+        "affiliation": "Eldenmoor Institute for the History of Languages"
+      },
+      {
+        "given": "Kaspar",
+        "surname": "Istolt",
+        "affiliation": "University of Merrowford"
+      },
+      {
+        "given": "Leonie",
+        "surname": "Vorraby",
+        "affiliation": "University of Quillmarch"
+      },
+      {
+        "given": "Clara",
+        "surname": "Istesk",
+        "affiliation": "Thornquay Institute for the History of Languages"
+      },
+      {
+        "given": "Petra",
+        "surname": "Jorresk",
+        "affiliation": "Thornquay Institute for the History of Languages"
       },
       {
         "given": "Bruno",
         "surname": "Yarrerby",
         "affiliation": "Eldenmoor Institute for the History of Languages"
-      },
-      {
-        "given": "Hugo",
-        "surname": "Vorruist",
-        "affiliation": "University of Tarrowgate"
       }
     ],
     "works": [
@@ -359253,12 +359243,27 @@ expression: json
         "authors": [
           1
         ],
-        "year": 1944,
-        "title": "The C̣o languages: an outline of their relationship",
+        "year": 1843,
+        "title": "A uniform alphabet for the writing of foreign tongues",
         "publication": {
           "kind": "book",
           "place": "Hesperholm",
           "press": "Hesperholm University Press"
+        },
+        "subject": {
+          "kind": "earlier_romanization"
+        }
+      },
+      {
+        "authors": [
+          2
+        ],
+        "year": 1944,
+        "title": "On the common origin of the C̣o languages",
+        "publication": {
+          "kind": "book",
+          "place": "Tarrowgate",
+          "press": "Tarrowgate Academy"
         },
         "subject": {
           "kind": "family"
@@ -359266,16 +359271,17 @@ expression: json
       },
       {
         "authors": [
-          2
+          2,
+          3
         ],
         "year": 1951,
-        "title": "The Lumpp̄ut loans in Pā́",
+        "title": "Lumpp̄ut words in Pā́",
         "publication": {
           "kind": "article",
-          "journal": "Transactions of the Tarrowgate Philological Club",
-          "volume": 17,
-          "first_page": 53,
-          "last_page": 94
+          "journal": "C̣o Studies",
+          "volume": 4,
+          "first_page": 9,
+          "last_page": 38
         },
         "subject": {
           "kind": "loans",
@@ -359284,15 +359290,14 @@ expression: json
       },
       {
         "authors": [
-          2,
-          1
+          4
         ],
         "year": 1953,
-        "title": "A phonology of Proto-C̣o",
+        "title": "Proto-C̣o sounds and forms",
         "publication": {
           "kind": "book",
-          "place": "Hesperholm",
-          "press": "Lantern Press"
+          "place": "Norrinhaven",
+          "press": "Harbour House"
         },
         "subject": {
           "kind": "proto"
@@ -359300,14 +359305,14 @@ expression: json
       },
       {
         "authors": [
-          3
+          5
         ],
         "year": 1956,
-        "title": "An etymological index to the C̣o languages",
+        "title": "A comparative word list of the C̣o languages",
         "publication": {
           "kind": "book",
-          "place": "Thornquay",
-          "press": "Thornquay University Press"
+          "place": "Vellmouth",
+          "press": "Vellmouth University Press"
         },
         "subject": {
           "kind": "vocabulary"
@@ -359315,16 +359320,16 @@ expression: json
       },
       {
         "authors": [
-          4
+          6
         ],
         "year": 1957,
         "title": "Loss of tone in Kṇe",
         "publication": {
           "kind": "article",
-          "journal": "Transactions of the Tarrowgate Philological Club",
-          "volume": 23,
-          "first_page": 171,
-          "last_page": 187
+          "journal": "Quarterly of Language Descent",
+          "volume": 21,
+          "first_page": 15,
+          "last_page": 28
         },
         "subject": {
           "kind": "laws",
@@ -359333,14 +359338,14 @@ expression: json
       },
       {
         "authors": [
-          2
+          4
         ],
         "year": 1958,
-        "title": "A grammar of Lumpp̄ut",
+        "title": "Lumpp̄ut: structure and use",
         "publication": {
           "kind": "book",
-          "place": "Ostrabridge",
-          "press": "Ostrabridge Academy"
+          "place": "Eldenmoor",
+          "press": "Eldenmoor Academy"
         },
         "subject": {
           "kind": "language",
@@ -359349,17 +359354,16 @@ expression: json
       },
       {
         "authors": [
-          5,
-          1
+          4
         ],
         "year": 1966,
         "title": "The place of Lúnpp̄ǘṙé and C̣o II in the C̣o family",
         "publication": {
           "kind": "article",
-          "journal": "C̣o Studies",
-          "volume": 19,
-          "first_page": 174,
-          "last_page": 189
+          "journal": "Eldenmoor Papers in Language Descent",
+          "volume": 35,
+          "first_page": 163,
+          "last_page": 204
         },
         "subject": {
           "kind": "claim",
@@ -359368,16 +359372,16 @@ expression: json
       },
       {
         "authors": [
-          6
+          7
         ],
         "year": 1969,
         "title": "Merger of ŋ with n in Lúnpp̄ǘṙé: the evidence",
         "publication": {
           "kind": "article",
-          "journal": "C̣o Studies",
-          "volume": 22,
-          "first_page": 106,
-          "last_page": 141
+          "journal": "Aldervane Papers in Language Descent",
+          "volume": 46,
+          "first_page": 59,
+          "last_page": 83
         },
         "subject": {
           "kind": "laws",
@@ -359386,14 +359390,14 @@ expression: json
       },
       {
         "authors": [
-          5
+          2
         ],
         "year": 1971,
         "title": "The scripts of the C̣o languages",
         "publication": {
           "kind": "book",
-          "place": "Hesperholm",
-          "press": "Hesperholm University Press"
+          "place": "Merrowford",
+          "press": "Harbour House"
         },
         "subject": {
           "kind": "writing"
@@ -359401,15 +359405,14 @@ expression: json
       },
       {
         "authors": [
-          7,
-          8
+          2
         ],
         "year": 1974,
-        "title": "C̣o II: structure and use",
+        "title": "A handbook of C̣o II",
         "publication": {
           "kind": "book",
-          "place": "Saltreve",
-          "press": "Saltreve Academy"
+          "place": "Aldervane",
+          "press": "Aldervane University Press"
         },
         "subject": {
           "kind": "language",
@@ -359418,16 +359421,16 @@ expression: json
       },
       {
         "authors": [
-          9
+          4
         ],
         "year": 1975,
-        "title": "Apocope and the history of Proto-Ṅas",
+        "title": "Apocope in Proto-Ṅas: the evidence",
         "publication": {
           "kind": "article",
           "journal": "C̣o Studies",
           "volume": 28,
-          "first_page": 11,
-          "last_page": 41
+          "first_page": 258,
+          "last_page": 295
         },
         "subject": {
           "kind": "laws",
@@ -359436,14 +359439,14 @@ expression: json
       },
       {
         "authors": [
-          10
+          8
         ],
         "year": 1978,
         "title": "Lünpp̄ine: structure and use",
         "publication": {
           "kind": "book",
-          "place": "Quillmarch",
-          "press": "Harbour House"
+          "place": "Ostrabridge",
+          "press": "Ostrabridge Academy"
         },
         "subject": {
           "kind": "language",
@@ -359452,14 +359455,14 @@ expression: json
       },
       {
         "authors": [
-          11
+          9
         ],
         "year": 1979,
         "title": "A handbook of Kṇe",
         "publication": {
           "kind": "book",
-          "place": "Merrowford",
-          "press": "Merrowford University Press"
+          "place": "Quillmarch",
+          "press": "Quillmarch University Press"
         },
         "subject": {
           "kind": "language",
@@ -359468,16 +359471,16 @@ expression: json
       },
       {
         "authors": [
-          12
+          7
         ],
         "year": 1980,
         "title": "Reduction of unstressed final vowels in Lumpp̄ut: the evidence",
         "publication": {
           "kind": "article",
-          "journal": "C̣o Studies",
-          "volume": 33,
-          "first_page": 43,
-          "last_page": 67
+          "journal": "Quarterly of Language Descent",
+          "volume": 44,
+          "first_page": 209,
+          "last_page": 247
         },
         "subject": {
           "kind": "laws",
@@ -359486,28 +359489,10 @@ expression: json
       },
       {
         "authors": [
-          9
+          10
         ],
         "year": 1990,
         "title": "Lúnpp̄ǘṙé and C̣o II once more",
-        "publication": {
-          "kind": "article",
-          "journal": "C̣o Studies",
-          "volume": 43,
-          "first_page": 209,
-          "last_page": 247
-        },
-        "subject": {
-          "kind": "reply",
-          "dispute": 0
-        }
-      },
-      {
-        "authors": [
-          13
-        ],
-        "year": 1990,
-        "title": "Kṇe and Lünpp̄ine: a neglected subgroup",
         "publication": {
           "kind": "article",
           "journal": "Tarrowgate Papers in Language Descent",
@@ -359516,22 +359501,41 @@ expression: json
           "last_page": 255
         },
         "subject": {
+          "kind": "reply",
+          "dispute": 0
+        }
+      },
+      {
+        "authors": [
+          11,
+          12
+        ],
+        "year": 1990,
+        "title": "The place of Kṇe and Lünpp̄ine in the C̣o family",
+        "publication": {
+          "kind": "article",
+          "journal": "C̣o Studies",
+          "volume": 43,
+          "first_page": 89,
+          "last_page": 127
+        },
+        "subject": {
           "kind": "claim",
           "dispute": 1
         }
       },
       {
         "authors": [
-          11
+          9
         ],
         "year": 1998,
         "title": "Fronting of u and the history of Lünpp̄ine",
         "publication": {
           "kind": "article",
-          "journal": "C̣o Studies",
-          "volume": 51,
-          "first_page": 89,
-          "last_page": 127
+          "journal": "Quarterly of Language Descent",
+          "volume": 62,
+          "first_page": 88,
+          "last_page": 105
         },
         "subject": {
           "kind": "laws",
@@ -359540,13 +359544,13 @@ expression: json
       },
       {
         "authors": [
-          14
+          11
         ],
         "year": 1999,
         "title": "A handbook of Lúnpp̄ǘṙé",
         "publication": {
           "kind": "book",
-          "place": "Quillmarch",
+          "place": "Eldenmoor",
           "press": "Lantern Press"
         },
         "subject": {
@@ -359556,14 +359560,14 @@ expression: json
       },
       {
         "authors": [
-          12
+          13
         ],
         "year": 1999,
-        "title": "A handbook of Yuṅ",
+        "title": "A grammar of Yuṅ",
         "publication": {
           "kind": "book",
-          "place": "Corvenburg",
-          "press": "Corvenburg University Press"
+          "place": "Saltreve",
+          "press": "Lantern Press"
         },
         "subject": {
           "kind": "language",
@@ -359572,14 +359576,14 @@ expression: json
       },
       {
         "authors": [
-          13
+          12
         ],
         "year": 2004,
-        "title": "Pā́: texts and commentary",
+        "title": "The Pā́ texts, edited with a grammar",
         "publication": {
           "kind": "book",
-          "place": "Eldenmoor",
-          "press": "Lantern Press"
+          "place": "Ostrabridge",
+          "press": "Ostrabridge University Press"
         },
         "subject": {
           "kind": "language",
@@ -359588,17 +359592,16 @@ expression: json
       },
       {
         "authors": [
-          11,
-          8
+          13
         ],
         "year": 2005,
         "title": "Kṇe and Lünpp̄ine once more",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 71,
-          "first_page": 28,
-          "last_page": 39
+          "journal": "Transactions of the Saltreve Philological Club",
+          "volume": 92,
+          "first_page": 92,
+          "last_page": 102
         },
         "subject": {
           "kind": "reply",
@@ -359607,17 +359610,17 @@ expression: json
       },
       {
         "authors": [
-          7,
+          11,
           9
         ],
         "year": 2012,
-        "title": "Etmí words in Proto-Síř",
+        "title": "The Etmí loans in Proto-Síř",
         "publication": {
           "kind": "article",
-          "journal": "Transactions of the Saltreve Philological Club",
-          "volume": 99,
-          "first_page": 92,
-          "last_page": 102
+          "journal": "C̣o Studies",
+          "volume": 65,
+          "first_page": 227,
+          "last_page": 262
         },
         "subject": {
           "kind": "loans",
@@ -359626,16 +359629,17 @@ expression: json
       },
       {
         "authors": [
-          15
+          0,
+          10
         ],
         "year": 2016,
-        "title": "Loss of vowel length in Yuṅ: the evidence",
+        "title": "Loss of vowel length and the history of Yuṅ",
         "publication": {
           "kind": "article",
-          "journal": "C̣o Studies",
-          "volume": 69,
-          "first_page": 227,
-          "last_page": 262
+          "journal": "Quarterly of Language Descent",
+          "volume": 80,
+          "first_page": 5,
+          "last_page": 19
         },
         "subject": {
           "kind": "laws",
@@ -359643,17 +359647,171 @@ expression: json
         }
       }
     ],
+    "romanization": {
+      "kind": "proposed",
+      "earlier": {
+        "work": 0,
+        "scheme": {
+          "letters": {
+            "p": "p",
+            "b": "b",
+            "ɓ": "b",
+            "ɸ": "f",
+            "β": "v",
+            "m": "m",
+            "ʙ": "br",
+            "p͡f": "pf",
+            "b͡v": "bv",
+            "f": "f",
+            "v": "v",
+            "ɱ": "m",
+            "ʋ": "v",
+            "t̪": "t",
+            "d̪": "d",
+            "t̪͡θ": "tth",
+            "d̪͡ð": "ddh",
+            "θ": "th",
+            "ð": "th",
+            "n̪": "n",
+            "t": "t",
+            "d": "d",
+            "ɗ": "d",
+            "t͡s": "ts",
+            "d͡z": "dz",
+            "t͡ɬ": "tl",
+            "d͡ɮ": "dl",
+            "s": "s",
+            "z": "z",
+            "ɬ": "l",
+            "ɮ": "l",
+            "n": "n",
+            "r": "r",
+            "ɾ": "r",
+            "ɺ": "l",
+            "ɹ": "r",
+            "l": "l",
+            "t͡ʃ": "tch",
+            "d͡ʒ": "dj",
+            "ʃ": "ch",
+            "ʒ": "j",
+            "ʈ": "t",
+            "ɖ": "d",
+            "ʈ͡ʂ": "ch",
+            "ɖ͡ʐ": "j",
+            "ʂ": "sh",
+            "ʐ": "zh",
+            "ɳ": "n",
+            "ɽ": "r",
+            "ɻ": "r",
+            "ɭ": "l",
+            "c": "ky",
+            "ɟ": "gy",
+            "ʄ": "j",
+            "c͡ç": "ch",
+            "ɟ͡ʝ": "j",
+            "ç": "hy",
+            "ʝ": "y",
+            "ɲ": "gn",
+            "j": "y",
+            "ʎ": "ly",
+            "k": "k",
+            "ɡ": "g",
+            "ɠ": "g",
+            "k͡x": "kh",
+            "ɡ͡ɣ": "gh",
+            "x": "kh",
+            "ɣ": "gh",
+            "ŋ": "ng",
+            "ɰ": "w",
+            "ʟ": "l",
+            "k͡p": "kp",
+            "ɡ͡b": "gb",
+            "ʍ": "wh",
+            "ŋ͡m": "ngm",
+            "w": "ou",
+            "q": "k",
+            "ɢ": "g",
+            "ʛ": "g",
+            "q͡χ": "kh",
+            "ɢ͡ʁ": "gh",
+            "χ": "kh",
+            "ʁ": "gh",
+            "ɴ": "ng",
+            "ʀ": "r",
+            "ħ": "h",
+            "ʕ": "'",
+            "ʔ": "'",
+            "h": "h",
+            "ɦ": "h",
+            "i": "i",
+            "y": "u",
+            "ɨ": "i",
+            "ʉ": "u",
+            "ɯ": "u",
+            "u": "ou",
+            "ɪ": "i",
+            "ʏ": "ü",
+            "ʊ": "ou",
+            "e": "e",
+            "ø": "ö",
+            "ɘ": "e",
+            "ɵ": "ö",
+            "ɤ": "o",
+            "o": "o",
+            "ə": "e",
+            "ɛ": "e",
+            "œ": "ö",
+            "ɜ": "e",
+            "ɞ": "ö",
+            "ʌ": "u",
+            "ɔ": "o",
+            "æ": "a",
+            "ɐ": "a",
+            "ɶ": "ö",
+            "a": "a",
+            "ɑ": "a",
+            "ɒ": "o"
+          },
+          "marks": {
+            "long_vowel": "h",
+            "nasal_vowel": "n",
+            "aspirated": "h",
+            "breathy": "h",
+            "ejective": "",
+            "labialized": "w",
+            "palatalized": "y"
+          }
+        },
+        "confusions": [
+          {
+            "language": "ab",
+            "words": [
+              2707,
+              24
+            ],
+            "spelling": "chtyah"
+          }
+        ]
+      }
+    },
     "findings": [
       {
         "law": {
           "branch": "ab",
           "law": 3
         },
-        "work": 4
+        "work": 5
       },
       {
         "law": {
           "branch": "ab",
+          "law": 5
+        },
+        "work": 13
+      },
+      {
+        "law": {
+          "branch": "ac",
           "law": 5
         },
         "work": 12
@@ -359661,53 +359819,46 @@ expression: json
       {
         "law": {
           "branch": "ac",
-          "law": 5
-        },
-        "work": 11
-      },
-      {
-        "law": {
-          "branch": "ac",
           "law": 8
         },
-        "work": 16
+        "work": 17
       },
       {
         "law": {
           "branch": "b",
           "law": 9
         },
-        "work": 7,
-        "eponym": 6
+        "work": 8,
+        "eponym": 7
       },
       {
         "law": {
           "branch": "c",
           "law": 7
         },
-        "work": 10
+        "work": 11
       },
       {
         "law": {
           "branch": "ca",
           "law": 8
         },
-        "work": 22,
-        "eponym": 15
+        "work": 23,
+        "eponym": 0
       },
       {
         "law": {
           "branch": "cb",
           "law": 6
         },
-        "work": 13
+        "work": 14
       },
       {
         "law": {
           "branch": "cb",
           "law": 10
         },
-        "work": 13
+        "work": 14
       }
     ],
     "disputes": [
@@ -359807,8 +359958,8 @@ expression: json
             "years": 3700
           }
         ],
-        "claim": 6,
-        "reply": 14
+        "claim": 7,
+        "reply": 15
       },
       {
         "a": "ab",
@@ -359860,8 +360011,8 @@ expression: json
             "years": 1500
           }
         ],
-        "claim": 15,
-        "reply": 20
+        "claim": 16,
+        "reply": 21
       }
     ],
     "chronologies": [

@@ -12,6 +12,7 @@ pub struct ScholarshipData {
     pub people: PeopleData,
     pub book: BookData,
     pub places: PlaceData,
+    pub romanization: RomanizationWeights,
     pub works: WorkData,
     pub titles: Titles,
     pub disputes: DisputeData,
@@ -40,6 +41,18 @@ pub struct BookData {
     pub reply_within: u32,
     pub cautious: u32,
     pub brisk: u32,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RomanizationWeights {
+    pub standard: u32,
+    pub revised: u32,
+    pub proposed: u32,
+    pub earlier_min: u32,
+    pub earlier_max: u32,
+    pub modern_min: u32,
+    pub modern_max: u32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -74,6 +87,8 @@ pub struct Titles {
     pub law: Vec<String>,
     pub loans: Vec<String>,
     pub writing: Vec<String>,
+    pub romanization: Vec<String>,
+    pub earlier_romanization: Vec<String>,
     pub claim: Vec<String>,
     pub reply: Vec<String>,
 }
@@ -106,6 +121,8 @@ impl ScholarshipData {
             ("[titles] law", &t.law),
             ("[titles] loans", &t.loans),
             ("[titles] writing", &t.writing),
+            ("[titles] romanization", &t.romanization),
+            ("[titles] earlier_romanization", &t.earlier_romanization),
             ("[titles] claim", &t.claim),
             ("[titles] reply", &t.reply),
         ];
@@ -128,6 +145,17 @@ impl ScholarshipData {
             || b.cautious + b.brisk == 0
         {
             return Err("bad [book] numbers".to_owned());
+        }
+        let r = &self.romanization;
+        if r.standard + r.revised + r.proposed == 0
+            || r.earlier_min > r.earlier_max
+            || r.earlier_min <= b.study_max
+            || b.year_min <= r.earlier_max
+            || r.modern_min == 0
+            || r.modern_min > r.modern_max
+            || r.modern_max + 2 > b.study_min
+        {
+            return Err("bad [romanization] numbers".to_owned());
         }
         if self.works.min > self.works.max || self.works.laws_per_article_max == 0 {
             return Err("bad [works] numbers".to_owned());

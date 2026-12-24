@@ -3,14 +3,15 @@
 //! affix down. Nothing here is random. It is all read out of the family.
 
 use std::cmp::Reverse;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::DisputeData;
-use super::{Chronology, LawRef, Objection, SharedLaw, Wear};
+use super::{Chronology, Confusion, LawRef, Objection, SharedLaw, Wear};
 use crate::grammar::Placement;
 use crate::history::form::{NO_MORPH, apply_law, segments, units_of_segments};
 use crate::history::{History, Interaction, InteractionKind};
-use crate::lexicon::LexemeId;
+use crate::lexicon::{Lexeme, LexemeId};
+use crate::phonology::orthography::{Romanization, base};
 use crate::phonology::rule::{Edge, Frame};
 use crate::phonology::word::Morph;
 use crate::record::{Language, LanguageNode};
@@ -36,6 +37,49 @@ pub fn shows(history: &History, x: &Interaction, word: LexemeId) -> bool {
         InteractionKind::Counterfeeds => !earlier && later && !between(),
         InteractionKind::Counterbleeds => earlier && later && !between(),
     }
+}
+
+/// Pairs of words that an old romanization writes alike though they differ:
+/// one in a letter, one in what a mark would show, and one in tone, as far as
+/// the attested languages have such words. Living languages come first.
+pub(super) fn confusions(scheme: &Romanization, nodes: &[&LanguageNode]) -> Vec<Confusion> {
+    let mut leaves: Vec<&&LanguageNode> = nodes.iter().filter(|n| n.children.is_empty()).collect();
+    leaves.sort_by_key(|n| n.date_bp);
+    let mut found: BTreeMap<u8, Confusion> = BTreeMap::new();
+    for n in leaves {
+        let l = &n.language;
+        let old = scheme.orthography(l.phonology.inventory.all(), false);
+        let mut written: BTreeMap<String, Vec<&Lexeme>> = BTreeMap::new();
+        for x in &l.lexicon.lexemes {
+            written.entry(old.spell(&x.form)).or_default().push(x);
+        }
+        for (spelling, words) in &written {
+            for (i, a) in words.iter().enumerate() {
+                for b in &words[i + 1..] {
+                    let (x, y) = (a.form.segments(), b.form.segments());
+                    // Words of other lengths differ in more than one way.
+                    if x.len() != y.len()
+                        || l.orthography.spell(&a.form) == l.orthography.spell(&b.form)
+                    {
+                        continue;
+                    }
+                    let kind = if x == y {
+                        2
+                    } else if x.iter().zip(&y).all(|(s, t)| base(*s) == base(*t)) {
+                        1
+                    } else {
+                        0
+                    };
+                    found.entry(kind).or_insert_with(|| Confusion {
+                        language: n.id.clone(),
+                        words: [a.id, b.id],
+                        spelling: spelling.clone(),
+                    });
+                }
+            }
+        }
+    }
+    found.into_values().collect()
 }
 
 /// The arguments for the order of a branch's laws.

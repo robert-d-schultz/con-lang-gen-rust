@@ -6,7 +6,9 @@ use std::collections::BTreeSet;
 use conlang_engine::history::SoundChange;
 use conlang_engine::reconstruction;
 use conlang_engine::record::LanguageNode;
-use conlang_engine::scholarship::{LawRef, Objection, ScholarId, Subject, Work, shows};
+use conlang_engine::scholarship::{
+    LawRef, Objection, RomanizationHistory, ScholarId, Subject, Work, shows,
+};
 use conlang_engine::{Catalogue, FamilyRecord};
 
 use crate::{catalogue, for_each_record, records};
@@ -34,7 +36,10 @@ fn literature(seed: u64, cat: &Catalogue, r: &FamilyRecord) {
     let limits = &cat.scholarship.works;
     let n = s.works.len();
     assert!((limits.min..=limits.max).contains(&n), "seed {seed}: {n}");
-    assert_eq!(s.works[0].subject, Subject::Family, "seed {seed}");
+    // Only the earlier romanization is older than the study of the family.
+    let mut on_family = s.works.iter().map(|w| &w.subject);
+    let first = on_family.find(|x| **x != Subject::EarlierRomanization);
+    assert_eq!(first, Some(&Subject::Family), "seed {seed}");
     assert!(s.works.is_sorted_by_key(|w| w.year), "seed {seed}");
     let mut citations: BTreeSet<(&[ScholarId], u32)> = BTreeSet::new();
     for w in &s.works {
@@ -245,8 +250,43 @@ fn what_scholars_say_is_so() {
         disputes(seed, r);
         chronologies(seed, r);
         worn_affixes(seed, r);
+        romanization(seed, r);
         reconstructed(seed, cat, r);
     });
+}
+
+/// The works on the romanization are what its history says, and the words
+/// held against the earlier one are different words that it writes alike.
+fn romanization(seed: u64, r: &FamilyRecord) {
+    let s = &r.scholarship;
+    let history = &s.romanization;
+    let on = |subject| s.works.iter().filter(|w| w.subject == subject).count();
+    let earlier = usize::from(history.earlier().is_some());
+    assert_eq!(on(Subject::EarlierRomanization), earlier, "seed {seed}");
+    let modern = usize::from(history.work().is_some());
+    assert_eq!(on(Subject::Romanization), modern, "seed {seed}");
+    if let Some(w) = history.work() {
+        assert_eq!(s.works[w.0].subject, Subject::Romanization, "seed {seed}");
+        assert!(!s.works[w.0].authors.contains(&s.author), "seed {seed}");
+    }
+    let Some(e) = history.earlier() else { return };
+    assert_eq!(s.works[e.work.0].subject, Subject::EarlierRomanization);
+    assert!(!e.confusions.is_empty(), "seed {seed}");
+    for c in &e.confusions {
+        let nodes = r.root.nodes();
+        let l = &nodes
+            .iter()
+            .find(|n| n.id == c.language)
+            .expect("a known language")
+            .language;
+        let old = e.scheme.orthography(l.phonology.inventory.all(), false);
+        let [a, b] = c
+            .words
+            .map(|w| &l.lexicon.get(w).expect("a known word").form);
+        assert_eq!(old.spell(a), c.spelling, "seed {seed}");
+        assert_eq!(old.spell(b), c.spelling, "seed {seed}");
+        assert_ne!(l.orthography.spell(a), l.orthography.spell(b));
+    }
 }
 
 /// Every kind of claim occurs somewhere, so that the checks above check it.
@@ -265,9 +305,14 @@ fn every_kind_of_claim_occurs() {
         if s.findings.iter().any(|f| f.eponym.is_some()) {
             seen.insert("eponym");
         }
+        seen.insert(match s.romanization {
+            RomanizationHistory::Standard { .. } => "standard",
+            RomanizationHistory::Revised { .. } => "revised",
+            RomanizationHistory::Proposed { .. } => "proposed",
+        });
         if !s.wear.is_empty() {
             seen.insert("wear");
         }
     }
-    assert_eq!(seen.len(), 5, "{seen:?}");
+    assert_eq!(seen.len(), 8, "{seen:?}");
 }

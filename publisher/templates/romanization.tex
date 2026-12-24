@@ -1,19 +1,50 @@
 ((= The guide to the romanization, in the front matter. `r` is its view. =))
-((* macro letters(rows, kind) *))
+((* from "macros.tex" import citet, phonemes *))
+((* macro letters(rows) *))
 ((* for x in rows *))
-\textit{((( x.letter )))} & \ipa{((( x.ipa )))} & ((( x.sound ))) & ((* if x.only *))((* if x.old *))old spellings of ((* endif *))((( x.only|join(", ") )))((* elif x.old *))old spellings((* endif *)) \\
+\textit{((( x.letter )))}((* if r.earlier *)) & \textit{((( x.earlier )))}((* endif *)) & \ipa{((( x.ipa )))} & ((( x.sound ))) & ((* if x.only *))((* if x.old *))old spellings of ((* endif *))((( x.only|join(", ") )))((* elif x.old *))old spellings((* endif *)) \\
 ((* endfor *))
 ((* endmacro *))
-((* macro heads() *))\textit{letter} & \textit{IPA} & \textit{sound} & \textit{only in} \\((* endmacro *))
+((* macro heads() *))\textit{letter}((* if r.earlier *)) & \textit{earlier}((* endif *)) & \textit{IPA} & \textit{sound} & \textit{only in} \\((* endmacro *))
 \chapter*{Romanization}\label{ch:romanization}
 \addcontentsline{toc}{chapter}{Romanization}
 \markboth{ROMANIZATION}{ROMANIZATION}
-One romanization serves every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written.((* if v.scripts.written *)) The transliterations of the native scripts use the same letters.((* endif *))((( "\n\n" )))
+((* set e = r.earlier *))
+((* if not e *))
+The ((( v.family ))) languages are written in Latin letters by the system of ((( citet(r.cite) ))), which has had no rival, and this book follows it.
+((* else *))
+((* if r.history == "revised" *))
+Two systems for writing the ((( v.family ))) languages in Latin letters are met with in the literature. The older is that of ((( citet(e.cite) ))), made some ((( e.age ))) years ago, before anyone knew that the languages were related.
+((* else *))
+The ((( v.family ))) languages have until now been written in Latin letters by the system of ((( citet(e.cite) ))), made some ((( e.age ))) years ago, before anyone knew that they were related.
+((* endif *))
+((* if variant("romanization/verdict", 2) == 0 *))
+It was a fair beginning, but it does not serve the languages well.
+((* else *))
+It has been much used, and its faults are well known.
+((* endif *))
+((* for m in e.mergers *))((* if loop.first *))It uses one spelling for several sounds: ((* endif *))\textit{((( m.letter )))} for ((( phonemes(m.sounds) )))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))
+((* for u in e.unwritten *))((* if loop.first *)) It does not write ((* endif *))((( u )))((* if loop.last *)).((* elif loop.revindex == 2 *)) or ((* else *)), ((* endif *))((* endfor *))
+ Words that differ are therefore written alike:
+\begin{itemize}
+((* for c in e.confusions *))
+\item ((( c.language ))) \textit{((( c.spelling )))} is both ((* for w in c.words *))\ipa{/((( w.ipa )))/} `((( w.gloss )))', here \textit{((( w.letters )))}((* if not loop.last *)), and ((* endif *))((* endfor *)).
+((* endfor *))
+\end{itemize}
+((* if r.history == "revised" *))
+The newer system, that of ((( citet(r.cite) ))), corrects these faults, and it is the one used in this book. Readers who come from the older literature will find the earlier spellings beside the new ones below.
+((* else *))
+I therefore propose a new system, which corrects these faults, and use it throughout this book. The spellings it replaces are given beside the new ones below.
+((* endif *))
+((* endif *))
+Names of languages in the titles of older works have been respelled in the system used here.
+
+The same letters serve every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written.((* if v.scripts.written *)) The transliterations of the native scripts use the same letters.((* endif *))((( "\n\n" )))
 ((* if r.same *))
-These letters have the values they have in the International Phonetic Alphabet: ((* for l in r.same *))\textit{((( l )))}((* if not loop.last *)), ((* endif *))((* endfor *)). ((* endif *))The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
+These letters ((* if e *))are as they were, and ((* endif *))have the values they have in the International Phonetic Alphabet: ((* for l in r.same *))\textit{((( l )))}((* if not loop.last *)), ((* endif *))((* endfor *)). ((* endif *))The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
 
 {\small
-\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\begin{longtable}{@{}((* if e *))l((* endif *))lll>{\raggedright\arraybackslash}p{((( "0.28" if e else "0.34" )))\linewidth}@{}}
 \caption{The letters of the romanization}\label{tab:romanization}\\
 \toprule
 ((( heads() )))
@@ -37,12 +68,12 @@ What is added to a letter means the same on every letter:
 
 \begin{center}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}((* if e *))l((* endif *))lll@{}}
 \toprule
-\textit{written} & \textit{IPA} & \textit{meaning} \\
+\textit{written}((* if e *)) & \textit{earlier}((* endif *)) & \textit{IPA} & \textit{meaning} \\
 \midrule
 ((* for m in r.marks *))
-\textit{((( m.letter )))} & \ipa{((( m.ipa )))} & ((( m.meaning ))) \\
+\textit{((( m.letter )))}((* if e *)) & \textit{((( m.earlier )))}((* endif *)) & \ipa{((( m.ipa )))} & ((( m.meaning ))) \\
 ((* endfor *))
 \bottomrule
 \end{tabular}

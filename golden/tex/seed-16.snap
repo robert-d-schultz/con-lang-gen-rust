@@ -130,15 +130,16 @@ expression: tex
 \markboth{PREFACE}{PREFACE}
 This book is an attempt to describe the seven known C̣o languages, and the changes that seem to have led to them from Proto-C̣o. It goes from the better known to the less: from the languages spoken now, back to one that nobody ever wrote down. It can be no more than a sketch. Where the evidence allows of more than one answer I have tried to say so, and the reader should not take a form with an asterisk for a form that anyone has heard.
 
-It rests on the labour of others: on \citework{w1}{Ostravovar ({}1944)}, without whom there would be no family to speak of, and on \citework{w3}{Ulverard and Ostravovar ({}1953)}, whose reconstruction I have followed further than I had expected to. What may be new is that the order of the sound laws is argued, branch by branch, from the words themselves, and that the places where no argument can be found are marked.
+It rests on the labour of others: on \citework{w2}{Ulverard ({}1944)}, without whom there would be no family to speak of, and on \citework{w4}{Abreningham ({}1953)}, whose reconstruction I have followed further than I had expected to. What may be new is that the order of the sound laws is argued, branch by branch, from the words themselves, and that the places where no argument can be found are marked.
+I also venture to put forward a new romanization, for the reasons given on page~\pageref{ch:romanization}.
 
-On the subgrouping I have come, with some hesitation, to side against \citework{w7}{Yarraby and Ostravovar ({}1966)}. My reasons are given in Section~\ref{sec:dispute-1}, and others may weigh them differently.
+On the subgrouping I have come, with some hesitation, to side against \citework{w8}{Abreningham ({}1966)}. My reasons are given in Section~\ref{sec:dispute-1}, and others may weigh them differently.
 
 My greatest debt is to the speakers of Lumpp̄ut in Ośtřë, who taught me their language and were patient with my questions about the others.
-Marta Sorruist ({}Corvenburg Institute for the History of Languages) and Hugo Vorruist ({}University of Tarrowgate) read the chapters in draft and kept me from many errors. Those that are left are mine.
+Clara Istesk ({}Thornquay Institute for the History of Languages) and Bruno Yarrerby ({}Eldenmoor Institute for the History of Languages) read the chapters in draft and kept me from many errors. Those that are left are mine.
 
 \bigskip
-\noindent Ostrabridge, 2018\hfill Felix Quennander
+\noindent Merrowford, 2018\hfill Felix Quennander
 
 \chapter*{Abbreviations}
 \addcontentsline{toc}{chapter}{Abbreviations}
@@ -203,57 +204,68 @@ Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa
 \chapter*{Romanization}\label{ch:romanization}
 \addcontentsline{toc}{chapter}{Romanization}
 \markboth{ROMANIZATION}{ROMANIZATION}
-One romanization serves every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written. The transliterations of the native scripts use the same letters.
+The C̣o languages have until now been written in Latin letters by the system of \citework{w1}{Ostravovar ({}1843)}, made some 180 years ago, before anyone knew that they were related.
+It was a fair beginning, but it does not serve the languages well.
+It uses one spelling for several sounds: \textit{e} for \ipa{/e/}, \ipa{/ə/} and \ipa{/ɛ/}; \textit{r} for \ipa{/r/}, \ipa{/ɾ/} and \ipa{/ɹ/}; \textit{t} for \ipa{/t̪/}, \ipa{/t/} and \ipa{/ʈ/}; \textit{ch} for \ipa{/ʃ/} and \ipa{/ʈ͡ʂ/}. It does not write tone. Words that differ are therefore written alike:
+\begin{itemize}
+\item Kṇe \textit{chtyah} is both \ipa{/ˈʃʈjaː/} `other', here \textit{śṭyā}, and \ipa{/ˈʃtjaː/} `three', here \textit{śtyā}.
+\end{itemize}
+I therefore propose a new system, which corrects these faults, and use it throughout this book. The spellings it replaces are given beside the new ones below.
+Names of languages in the titles of older works have been respelled in the system used here.
+
+The same letters serve every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written. The transliterations of the native scripts use the same letters.
 
 
-These letters have the values they have in the International Phonetic Alphabet: \textit{a}, \textit{e}, \textit{f}, \textit{h}, \textit{i}, \textit{k}, \textit{l}, \textit{m}, \textit{n}, \textit{o}, \textit{p}, \textit{r}, \textit{s}, \textit{t}, \textit{u}, \textit{w}. The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
+These letters are as they were, and have the values they have in the International Phonetic Alphabet: \textit{a}, \textit{e}, \textit{f}, \textit{h}, \textit{i}, \textit{k}, \textit{l}, \textit{m}, \textit{n}, \textit{o}, \textit{p}, \textit{r}, \textit{s}, \textit{t}. The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
 
 {\small
-\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\begin{longtable}{@{}llll>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
 \caption{The letters of the romanization}\label{tab:romanization}\\
 \toprule
-\textit{letter} & \textit{IPA} & \textit{sound} & \textit{only in} \\
+\textit{letter} & \textit{earlier} & \textit{IPA} & \textit{sound} & \textit{only in} \\
 \midrule
 \endfirsthead
 \toprule
-\textit{letter} & \textit{IPA} & \textit{sound} & \textit{only in} \\
+\textit{letter} & \textit{earlier} & \textit{IPA} & \textit{sound} & \textit{only in} \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-\textit{b} & \ipa{b} & voiced bilabial stop & Lumpp̄ut, C̣o II \\
-\textit{p̄} & \ipa{ɸ} & voiceless bilabial fricative &  \\
-\textit{ṃ} & \ipa{ɱ} & labiodental nasal & Lumpp̄ut \\
-\textit{t̪} & \ipa{t̪} & voiceless dental stop & Etmí \\
-\textit{ṯ} & \ipa{θ} & voiceless dental fricative & Kṇe, Lünpp̄ine \\
-\textit{d} & \ipa{d} & voiced alveolar stop & Lumpp̄ut, C̣o II \\
-\textit{c} & \ipa{t͡s} & voiceless alveolar affricate & Lúnpp̄ǘṙé, Lumpp̄ut \\
-\textit{ṙ} & \ipa{ɾ} & alveolar tap &  \\
-\textit{ř} & \ipa{ɹ} & alveolar approximant &  \\
-\textit{ć} & \ipa{t͡ʃ} & voiceless postalveolar affricate &  \\
-\textit{ś} & \ipa{ʃ} & voiceless postalveolar fricative &  \\
-\textit{ṭ} & \ipa{ʈ} & voiceless retroflex stop &  \\
-\textit{ḍ} & \ipa{ɖ} & voiced retroflex stop & Lumpp̄ut, C̣o II \\
-\textit{c̣} & \ipa{ʈ͡ʂ} & voiceless retroflex affricate &  \\
-\textit{ṣ} & \ipa{ʂ} & voiceless retroflex fricative & Kṇe, Lünpp̄ine \\
-\textit{ṇ} & \ipa{ɳ} & retroflex nasal &  \\
-\textit{x́} & \ipa{ç} & voiceless palatal fricative & Ṙićpa \\
-\textit{ń} & \ipa{ɲ} & palatal nasal &  \\
-\textit{y} & \ipa{j} & palatal approximant &  \\
-\textit{g} & \ipa{ɡ} & voiced velar stop & Lumpp̄ut, C̣o II \\
-\textit{x} & \ipa{x} & voiceless velar fricative & Kṇe, Lünpp̄ine \\
-\textit{ḡ} & \ipa{ɣ} & voiced velar fricative & Lünpp̄ine, Yuṅ \\
-\textit{ṅ} & \ipa{ŋ} & velar nasal &  \\
-\textit{x̣} & \ipa{χ} & voiceless uvular fricative & Ṙićpa \\
-\textit{ʼ} & \ipa{ʔ} & voiceless glottal stop &  \\
+\textit{b} & \textit{b} & \ipa{b} & voiced bilabial stop & Lumpp̄ut, C̣o II \\
+\textit{p̄} & \textit{f} & \ipa{ɸ} & voiceless bilabial fricative &  \\
+\textit{ṃ} & \textit{m} & \ipa{ɱ} & labiodental nasal & Lumpp̄ut \\
+\textit{t̪} & \textit{t} & \ipa{t̪} & voiceless dental stop & Etmí \\
+\textit{ṯ} & \textit{th} & \ipa{θ} & voiceless dental fricative & Kṇe, Lünpp̄ine \\
+\textit{d} & \textit{d} & \ipa{d} & voiced alveolar stop & Lumpp̄ut, C̣o II \\
+\textit{c} & \textit{ts} & \ipa{t͡s} & voiceless alveolar affricate & Lúnpp̄ǘṙé, Lumpp̄ut \\
+\textit{ṙ} & \textit{r} & \ipa{ɾ} & alveolar tap &  \\
+\textit{ř} & \textit{r} & \ipa{ɹ} & alveolar approximant &  \\
+\textit{ć} & \textit{tch} & \ipa{t͡ʃ} & voiceless postalveolar affricate &  \\
+\textit{ś} & \textit{ch} & \ipa{ʃ} & voiceless postalveolar fricative &  \\
+\textit{ṭ} & \textit{t} & \ipa{ʈ} & voiceless retroflex stop &  \\
+\textit{ḍ} & \textit{d} & \ipa{ɖ} & voiced retroflex stop & Lumpp̄ut, C̣o II \\
+\textit{c̣} & \textit{ch} & \ipa{ʈ͡ʂ} & voiceless retroflex affricate &  \\
+\textit{ṣ} & \textit{sh} & \ipa{ʂ} & voiceless retroflex fricative & Kṇe, Lünpp̄ine \\
+\textit{ṇ} & \textit{n} & \ipa{ɳ} & retroflex nasal &  \\
+\textit{x́} & \textit{hy} & \ipa{ç} & voiceless palatal fricative & Ṙićpa \\
+\textit{ń} & \textit{gn} & \ipa{ɲ} & palatal nasal &  \\
+\textit{y} & \textit{y} & \ipa{j} & palatal approximant &  \\
+\textit{g} & \textit{g} & \ipa{ɡ} & voiced velar stop & Lumpp̄ut, C̣o II \\
+\textit{x} & \textit{kh} & \ipa{x} & voiceless velar fricative & Kṇe, Lünpp̄ine \\
+\textit{ḡ} & \textit{gh} & \ipa{ɣ} & voiced velar fricative & Lünpp̄ine, Yuṅ \\
+\textit{ṅ} & \textit{ng} & \ipa{ŋ} & velar nasal &  \\
+\textit{w} & \textit{ou} & \ipa{w} & labial-velar approximant &  \\
+\textit{x̣} & \textit{kh} & \ipa{χ} & voiceless uvular fricative & Ṙićpa \\
+\textit{ʼ} & \textit{'} & \ipa{ʔ} & voiceless glottal stop &  \\
 
 \midrule
-\textit{ü} & \ipa{y} & close front rounded vowel &  \\
-\textit{ö} & \ipa{ø} & close-mid front rounded vowel &  \\
-\textit{ë} & \ipa{ə} & mid central unrounded vowel &  \\
-\textit{ẹ} & \ipa{ɛ} & open-mid front unrounded vowel &  \\
-\textit{ọ̈} & \ipa{œ} & open-mid front rounded vowel & C̣o II \\
-\textit{ọ} & \ipa{ɔ} & open-mid back rounded vowel & C̣o II \\
+\textit{ü} & \textit{u} & \ipa{y} & close front rounded vowel &  \\
+\textit{u} & \textit{ou} & \ipa{u} & close back rounded vowel &  \\
+\textit{ö} & \textit{ö} & \ipa{ø} & close-mid front rounded vowel &  \\
+\textit{ë} & \textit{e} & \ipa{ə} & mid central unrounded vowel &  \\
+\textit{ẹ} & \textit{e} & \ipa{ɛ} & open-mid front unrounded vowel &  \\
+\textit{ọ̈} & \textit{ö} & \ipa{œ} & open-mid front rounded vowel & C̣o II \\
+\textit{ọ} & \textit{o} & \ipa{ɔ} & open-mid back rounded vowel & C̣o II \\
 
 \end{longtable}
 }
@@ -262,15 +274,15 @@ What is added to a letter means the same on every letter:
 
 \begin{center}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-\textit{written} & \textit{IPA} & \textit{meaning} \\
+\textit{written} & \textit{earlier} & \textit{IPA} & \textit{meaning} \\
 \midrule
-\textit{ī} & \ipa{iː} & long vowel \\
-\textit{į} & \ipa{ĩ} & nasal vowel \\
-\textit{pp} & \ipa{pː} & long consonant \\
-\textit{pʰ} & \ipa{pʰ} & aspirated \\
-\textit{pʲ} & \ipa{pʲ} & palatalized \\
+\textit{ī} & \textit{ih} & \ipa{iː} & long vowel \\
+\textit{į} & \textit{in} & \ipa{ĩ} & nasal vowel \\
+\textit{pp} & \textit{pp} & \ipa{pː} & long consonant \\
+\textit{pʰ} & \textit{ph} & \ipa{pʰ} & aspirated \\
+\textit{pʲ} & \textit{py} & \ipa{pʲ} & palatalized \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -464,27 +476,27 @@ Etmí & \textit{T̪óṙéftìl} & `grass' & steppe & farmers & tribes \\
 \end{table}
 
 \section{Writing}\label{sec:writing}
-All of the known languages are written, in one script or its descendants. Section~\ref{sec:comp-scripts} sets the related ones side by side. Proto-C̣o itself was never written, and everything said of it in this book is reconstruction. The signs of the family are treated together by \citework{w9}{Yarraby ({}1971)}.
+All of the known languages are written, in one script or its descendants. Section~\ref{sec:comp-scripts} sets the related ones side by side. Proto-C̣o itself was never written, and everything said of it in this book is reconstruction. The signs of the family are treated together by \citework{w10}{Ulverard ({}1971)}.
 \section{Earlier work}\label{sec:earlier}
-The C̣o languages were recognized as a family by \citework{w1}{Ostravovar ({}1944)}.
-The sounds of Proto-C̣o were reconstructed by \citework{w3}{Ulverard and Ostravovar ({}1953)}, and \citework{w4}{Sorringham ({}1956)} set the vocabularies side by side.
+The C̣o languages were recognized as a family by \citework{w2}{Ulverard ({}1944)}.
+The sounds of Proto-C̣o were reconstructed by \citework{w4}{Abreningham ({}1953)}, and \citework{w5}{Istingham ({}1956)} set the vocabularies side by side.
 Each of the known languages has a description of its own:
-Kṇe is described by \citework{w13}{Quennuist ({}1979)}, Lünpp̄ine by \citework{w12}{Nethelick ({}1978)}, Lúnpp̄ǘṙé by \citework{w18}{Yarrerby ({}1999)}, Yuṅ by \citework{w19}{Ostravingham ({}1999)}, Lumpp̄ut by \citework{w6}{Ulverard ({}1958)}, C̣o II by \citework{w10}{Ulverovar and Gaumingham ({}1974)}; the texts of Pā́ were edited by \citework{w20}{Sorruist ({}2004)}.
+Kṇe is described by \citework{w14}{Istolt ({}1979)}, Lünpp̄ine by \citework{w13}{Ulveresk ({}1978)}, Lúnpp̄ǘṙé by \citework{w19}{Istesk ({}1999)}, Yuṅ by \citework{w20}{Yarrerby ({}1999)}, Lumpp̄ut by \citework{w7}{Abreningham ({}1958)}, C̣o II by \citework{w11}{Ulverard ({}1974)}; the texts of Pā́ were edited by \citework{w21}{Jorresk ({}2004)}.
 Those who first identified a sound law are named with it where the history of each language is told.
 
 \subsection{Lúnpp̄ǘṙé and C̣o II}\label{sec:dispute-1}
-\citework{w7}{Yarraby and Ostravovar ({}1966)} joined Lúnpp̄ǘṙé and C̣o II in one subgroup, on the strength of four sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:b-history} and~\ref{sec:cc-history}):
+\citework{w8}{Abreningham ({}1966)} joined Lúnpp̄ǘṙé and C̣o II in one subgroup, on the strength of four sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:b-history} and~\ref{sec:cc-history}):
 \textit{loss of j between vowels} (\ref{law:b-1} and~\ref{law:cc-8}), \textit{merger of ŋ with n} (\ref{law:b-9} and~\ref{law:cc-5}), \textit{debuccalization of s before consonants and word-finally} (\ref{law:b-10} and~\ref{law:cc-4}) and \textit{prothesis before s-clusters} (\ref{law:b-11} and~\ref{law:cc-9}).
-\citework{w15}{Vorrimer ({}1990)} answered that the laws came to each of the two independently.
+\citework{w16}{Vorraby ({}1990)} answered that the laws came to each of the two independently.
 The evidence appears to favour the second view.
 C̣o II shares with the other descendants of Proto-Ṅas seven laws that Lúnpp̄ǘṙé never had: \textit{i-umlaut} (law~\ref{law:c-1}), \textit{rhotacism of l between vowels} (law~\ref{law:c-2}), \textit{raising of mid vowels before nasals} (law~\ref{law:c-3}), \textit{fronting of long a} (law~\ref{law:c-4}), \textit{weakening of final stops to a glottal stop} (law~\ref{law:c-6}), \textit{apocope} (law~\ref{law:c-7}) and \textit{merger of final nasals} (law~\ref{law:c-9}).
 The laws they share did not come in one order: in Lúnpp̄ǘṙé, \textit{loss of j between vowels} came before \textit{merger of ŋ with n}, and in C̣o II after it.
 The dates do not agree either: \textit{loss of j between vowels} is put about 3700 years apart in the two.
 
 \subsection{Kṇe and Lünpp̄ine}\label{sec:dispute-2}
-\citework{w16}{Sorruist ({}1990)} joined Kṇe and Lünpp̄ine in one subgroup, on the strength of three sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:ab-history} and~\ref{sec:ac-history}):
+\citework{w17}{Istesk and Jorresk ({}1990)} joined Kṇe and Lünpp̄ine in one subgroup, on the strength of three sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:ab-history} and~\ref{sec:ac-history}):
 \textit{spirantization of intervocalic voiceless stops} (\ref{law:ab-2} and~\ref{law:ac-3}), \textit{loss of tone} (\ref{law:ab-3} and~\ref{law:ac-4}) and \textit{degemination} (\ref{law:ab-9} and~\ref{law:ac-1}).
-\citework{w21}{Quennuist and Gaumingham ({}2005)} answered that the laws came to each of the two independently.
+\citework{w22}{Yarrerby ({}2005)} answered that the laws came to each of the two independently.
 The evidence appears to favour the second view.
 The laws they share did not come in one order: in Kṇe, \textit{spirantization of intervocalic voiceless stops} came before \textit{degemination}, and in Lünpp̄ine after it.
 The dates do not agree either: \textit{degemination} is put about 1500 years apart in the two.
@@ -500,7 +512,7 @@ The chapter on a language first describes it as it is or was. A section on its h
 \excnt=1
 Kṇe is a living language, descended from Proto-Síř (Chapter~\ref{ch:a}).
 What sets it apart from Proto-Síř is first of all its sounds, the work of nine sound laws (Section~\ref{sec:ab-history}). Section~\ref{sec:ab-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-For a fuller account see \citework{w13}{Quennuist ({}1979)}.
+For a fuller account see \citework{w14}{Istolt ({}1979)}.
 
 \section{Phonology}\label{sec:ab-phonology}
 
@@ -1792,7 +1804,7 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \item\label{law:ab-3} \textit{Loss of tone} ({}tone change, 1700–1200 BP).\\*
 \ipa{V > [tone=none]}\\*
 568 words, for example \rec{\ipa{ŋu˥.\allowbreak{}tjə˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ŋu.\allowbreak{}tjə}} `I'; \rec{\ipa{uɲ˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{uɲ}} `you (sg.)'; \rec{\ipa{ɲot˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲot}} `he, she, it'.
-The law was first recognized by \citework{w5}{Braskanto ({}1957)}.
+The law was first recognized by \citework{w6}{Braskolt ({}1957)}.
 \item\label{law:ab-4} \textit{Debuccalization of s before consonants and word-finally} ({}lenition, 1200–700 BP).\\*
 \ipa{s > h / V \_ C}\\*
 \ipa{s > h / V \_ \#}\\*
@@ -1802,7 +1814,7 @@ It seems to have come from Lumpp̄ut, whose speakers were neighbours and had it 
 \ipa{[+syllabic +high -long -nasal] > [lower]}\\*
 265 words, for example \rec{\ipa{ŋu.\allowbreak{}tjə}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈŋo.\allowbreak{}tjə} `I'; \rec{\ipa{uɲ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈoɲ} `you (sg.)'; \rec{\ipa{siɹ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈseɹ} `we'.
 Among the affixes, it touched \gl{GEN} ({}\rec{\ipa{pu-}} > \rec{\ipa{po-}}), \gl{PROG} ({}\rec{\ipa{ɲi-}} > \ipa{ɲe-}), \gl{2PL} ({}\rec{\ipa{i-}} > \ipa{e-}) and four more.
-The first to see it was \citework{w13}{Quennuist ({}1979)}.
+The first to see it was \citework{w14}{Istolt ({}1979)}.
 \item\label{law:ab-6} \textit{Breaking of long high vowels} ({}vowel change, 700–200 BP).\\*
 \ipa{Ø > j / [+syllabic +high +front +long -round] \_}\\*
 \ipa{Ø > w / [+syllabic +high +back +long +round] \_}\\*
@@ -3310,7 +3322,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \excnt=1
 Lünpp̄ine is a living language, descended from Proto-Síř (Chapter~\ref{ch:a}).
 Its sounds are the outcome of the eight sound laws described in Section~\ref{sec:ac-history}. The grammar did not stay as it was either (Section~\ref{sec:ac-grammar}), and part of its vocabulary has been replaced.
-The standard description is that of \citework{w12}{Nethelick ({}1978)}.
+The standard description is that of \citework{w13}{Ulveresk ({}1978)}.
 
 \section{Phonology}\label{sec:ac-phonology}
 
@@ -4588,7 +4600,7 @@ Eleven words, for example \rec{\ipa{paː˥.\allowbreak{}tɲo˥.\allowbreak{}ʈː
 35 words, for example \rec{\ipa{ne.\allowbreak{}henp}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈne.\allowbreak{}henb]} `woman'; \rec{\ipa{iɲ.\allowbreak{}ʈɹoɸʲ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈiɲ.\allowbreak{}ɖɹoɸʲ]} `fruit'; \rec{\ipa{joŋ.\allowbreak{}ti.\allowbreak{}θan}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{[ˈjoŋ.\allowbreak{}di.\allowbreak{}θan]} `nose'.
 In Lünpp̄ine, \ipa{[b]}, \ipa{[d]} and \ipa{[ɖ]} are still allophones of \ipa{/p/}, \ipa{/t/} and \ipa{/ʈ/}: they are predictable from their surroundings.
 It seems to have come from Lúnpp̄ǘṙé, whose speakers were neighbours and had it first.
-First identified by \citework{w12}{Nethelick ({}1978)}.
+First identified by \citework{w13}{Ulveresk ({}1978)}.
 \item\label{law:ac-6} \textit{Weakening of ɡ to a fricative} ({}lenition, 700–200 BP).\\*
 \ipa{ɡ > ɣ}\\*
 Twelve words, for example \rec{\ipa{si.\allowbreak{}ʃemɡ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈsi.\allowbreak{}ʃemɣ} `belly'; \rec{\ipa{loŋ.\allowbreak{}ɡu.\allowbreak{}ɸon}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{loŋ.\allowbreak{}ɣu.\allowbreak{}ɸon}} `flow'; \rec{\ipa{ʈŋiː.\allowbreak{}nenɡ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈʈŋiː.\allowbreak{}nenɣ} `spirit, god'.
@@ -4600,7 +4612,7 @@ Five words, for example \rec{\ipa{jal.\allowbreak{}ɹas.\allowbreak{}liː}}\,>\t
 \ipa{[+syllabic +high +back +round] > [backness=front]}\\*
 194 words, for example \rec{\ipa{ŋu.\allowbreak{}tjə}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈŋy.\allowbreak{}tjə} `I'; \rec{\ipa{uɲ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈyɲ} `you (sg.)'; \rec{\ipa{ul}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈyl} `this'.
 It did not spare the affixes \gl{GEN} ({}\rec{\ipa{pu-}} > \rec{\ipa{py-}}), \gl{3PL} ({}\rec{\ipa{uŋ-}} > \ipa{yŋ-}) and \gl{GEN} ({}\rec{\ipa{pu-}} > \ipa{py-}).
-The law was first recognized by \citework{w17}{Quennuist ({}1998)}.
+The law was first recognized by \citework{w18}{Istolt ({}1998)}.
 \end{enumerate}
 \par}
 
@@ -6113,7 +6125,7 @@ Words with several meanings have them all, and derived words are set in under th
 \excnt=1
 Lúnpp̄ǘṙé is a living language, descended from Proto-C̣o (Chapter~\ref{ch:proto}).
 What sets it apart from Proto-C̣o is first of all its sounds, the work of sixteen sound laws (Section~\ref{sec:b-history}). Section~\ref{sec:b-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-We rely throughout on the description by \citework{w18}{Yarrerby ({}1999)}.
+We rely throughout on the description by \citework{w19}{Istesk ({}1999)}.
 
 \section{Phonology}\label{sec:b-phonology}
 
@@ -7370,7 +7382,7 @@ It also changed the affixes \gl{FUT} ({}\rec{\ipa{ʈ-}} > \ipa{t-}), \gl{1PL} ({
 \ipa{ŋ > n}\\*
 76 words, for example \rec{\ipa{ˈŋy.\allowbreak{}tji}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈny.\allowbreak{}tji}} `I'; \rec{\ipa{ˈtŋa}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtna}} `six'; \rec{\ipa{ˈka.\allowbreak{}ŋy}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈka.\allowbreak{}ny}} `nine'.
 It did not spare the affix \gl{3PL} ({}\rec{\ipa{yŋ-}} > \ipa{yn-}).
-It is known as Zellard's law, after \citework{w8}{Zellard ({}1969)}.
+It is known as Wexander's law, after \citework{w9}{Wexander ({}1969)}.
 \item\label{law:b-10} \textit{Debuccalization of s before consonants and word-finally} ({}lenition, 1800–1300 BP).\\*
 \ipa{s > h / V \_ C}\\*
 \ipa{s > h / V \_ \#}\\*
@@ -8900,7 +8912,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \excnt=1
 Yuṅ is a living language, descended from Proto-Ṅas (Chapter~\ref{ch:c}).
 Section~\ref{sec:ca-history} derives its sounds from those of Proto-Ṅas by ten sound laws. The grammar did not stay as it was either (Section~\ref{sec:ca-grammar}), and part of its vocabulary has been replaced.
-The standard description is that of \citework{w19}{Ostravingham ({}1999)}.
+The standard description is that of \citework{w20}{Yarrerby ({}1999)}.
 
 \section{Phonology}\label{sec:ca-phonology}
 
@@ -10060,7 +10072,7 @@ Eight words, for example \rec{\ipa{ˈiɲɖ.\allowbreak{}ɹe.\allowbreak{}ɸi}}\,
 \item\label{law:ca-8} \textit{Loss of vowel length} ({}merger, 100–0 BP).\\*
 \ipa{[+syllabic +long] > [-long]}\\*
 231 words, for example \rec{\ipa{ˈspɹɛːt}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈspɹɛt} `they'; \rec{\ipa{ˈsuːk}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈsuk} `that'; \rec{\ipa{ˈka.\allowbreak{}ʃuː}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈka.\allowbreak{}ʃu}} `there; that (far off)'.
-It is known as Vorruist's law, after \citework{w23}{Vorruist ({}2016)}.
+It is known as Quennander's law, after \citework{w24}{Quennander and Vorraby ({}2016)}.
 \item\label{law:ca-9} \textit{Intervocalic voicing of fricatives} ({}lenition, 100–0 BP).\\*
 \ipa{[-sonorant +continuant +consonantal -voice -spread -long] > [+voice] / V \_ V}\\*
 38 words, for example \rec{\ipa{ˈka.\allowbreak{}ʃu}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{[ˈka.\allowbreak{}ʒu]} `there; that (far off)'; \rec{\ipa{e.\allowbreak{}ˈɸi.\allowbreak{}ɾi.\allowbreak{}ʈiɲ}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{[e.\allowbreak{}ˈβi.\allowbreak{}ɾi.\allowbreak{}ʈiɲ]} `hundred'; \rec{\ipa{ˈʃtja.\allowbreak{}ɸuŋ}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{[ˈʃtja.\allowbreak{}βuŋ]} `ancestor'.
@@ -11519,7 +11531,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \excnt=1
 Lumpp̄ut is a living language, descended from Proto-Ṅas (Chapter~\ref{ch:c}).
 Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:cb-history}. Section~\ref{sec:cb-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-For a fuller account see \citework{w6}{Ulverard ({}1958)}.
+For a fuller account see \citework{w7}{Abreningham ({}1958)}.
 
 \section{Phonology}\label{sec:cb-phonology}
 
@@ -12796,7 +12808,7 @@ Five words, for example \rec{\ipa{luŋb.\allowbreak{}ˈɸuːt}}\,>\textsubscript
 \ipa{[+syllabic +front +long height=close\_mid] > [-long] / \_ j}\\*
 \ipa{[+syllabic +back +round +long height=close\_mid] > [-long] / \_ w}\\*
 84 words, for example \rec{\ipa{ˈɲoː}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈɲow} `he, she, it'; \rec{\ipa{ˈsoː}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈsow} `what'; \rec{\ipa{ˈteː}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈtej} `how'.
-First identified by \citework{w14}{Ostravingham ({}1980)}.
+First identified by \citework{w15}{Wexander ({}1980)}.
 \item\label{law:cb-7} \textit{Loss of vowel length} ({}merger, 600–100 BP).\\*
 \ipa{[+syllabic +long] > [-long]}\\*
 184 words, for example \rec{\ipa{ˈspɹɛːt}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈspɹɛt} `they'; \rec{\ipa{ˈsuːk}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈsuk} `that'; \rec{\ipa{ˈka.\allowbreak{}ʃuː}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈka.\allowbreak{}ʃu}} `there; that (far off)'.
@@ -12811,7 +12823,7 @@ Fifteen words, for example \rec{\ipa{ˈtin.\allowbreak{}sju}}\,>\textsubscript{9
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ \#}\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ C \#}\\*
 205 words, for example \rec{\ipa{ˈŋu.\allowbreak{}tji}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈŋu.\allowbreak{}tjə} `I'; \rec{\ipa{ˈka.\allowbreak{}ʃu}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈka.\allowbreak{}ʃə} `there; that (far off)'; \rec{\ipa{ˈne.\allowbreak{}t͡ʃiɹ}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈne.\allowbreak{}t͡ʃəɹ} `two'.
-We owe the law to \citework{w14}{Ostravingham ({}1980)}.
+We owe the law to \citework{w15}{Wexander ({}1980)}.
 \end{enumerate}
 \par}
 
@@ -14255,7 +14267,7 @@ Words with several meanings have them all, and derived words are set in under th
 \excnt=1
 C̣o II is a living language, descended from Proto-Ṅas (Chapter~\ref{ch:c}).
 It took ten sound laws to give it the sounds it has (Section~\ref{sec:cc-history}). Its grammar has changed too, as Section~\ref{sec:cc-grammar} tells, and part of its vocabulary has been replaced.
-The standard description is that of \citework{w10}{Ulverovar and Gaumingham ({}1974)}.
+The standard description is that of \citework{w11}{Ulverard ({}1974)}.
 
 \section{Phonology}\label{sec:cc-phonology}
 
@@ -16933,7 +16945,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \excnt=1
 Pā́ is extinct. It is known from texts of about 1100 BP and left no descendants. It descends from Proto-Síř (Chapter~\ref{ch:a}).
 Its sounds are the outcome of the two sound laws described in Section~\ref{sec:aa-history}. Section~\ref{sec:aa-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-The texts were edited by \citework{w20}{Sorruist ({}2004)}.
+The texts were edited by \citework{w21}{Jorresk ({}2004)}.
 
 \section{Phonology}\label{sec:aa-phonology}
 
@@ -18369,7 +18381,7 @@ Of the 205 concepts of the core vocabulary (the Swadesh list), Pā́ still expr
 \par}
 
 \phantomsection\label{tab:aa-loans}%
-The loanwords of Pā́ lie in two layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it. The loans were studied by \citework{w2}{Ulverard ({}1951)}. The entries give the lender's word at the time, the word as it was borrowed, and as it is now, with the word of Proto-Síř it replaced in parentheses.
+The loanwords of Pā́ lie in two layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it. The loans were studied by \citework{w3}{Ulverard and Marrowerby ({}1951)}. The entries give the lender's word at the time, the word as it was borrowed, and as it is now, with the word of Proto-Síř it replaced in parentheses.
 
 \emph{From Lumpp̄ut, about 1700 BP, as the branch began.} 
 Their age shows in `bark', \rec{\ipa{kiʈ͡ʂ˩.\allowbreak{}taː˩}}, which law~\ref{law:a-1} ({}palatalization of velars before front vowels) would have changed if it had been there in time.
@@ -20037,7 +20049,7 @@ The core vocabulary (the Swadesh list) is steadier: 139 of its 206 concepts have
 
 \phantomsection\label{tab:a-loans}%
 
-The words below were taken from Etmí, a language of another family, about 3800 BP, when the two peoples came to be neighbours (Table~\ref{tab:contacts}). Each was fitted to the sounds of Proto-C̣o, and has gone through the sound laws of Proto-Síř since, but not through those that Proto-C̣o had already undergone. The loans were studied by \citework{w22}{Ulverovar and Vorrimer ({}2012)}. Each entry gives the word in Etmí then, as it was borrowed, and as it is now, with the word of Proto-C̣o it replaced in parentheses. 
+The words below were taken from Etmí, a language of another family, about 3800 BP, when the two peoples came to be neighbours (Table~\ref{tab:contacts}). Each was fitted to the sounds of Proto-C̣o, and has gone through the sound laws of Proto-Síř since, but not through those that Proto-C̣o had already undergone. The loans were studied by \citework{w23}{Istesk and Istolt ({}2012)}. Each entry gives the word in Etmí then, as it was borrowed, and as it is now, with the word of Proto-C̣o it replaced in parentheses. 
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexentry{`nose' \rec{\ipa{joŋt˧.\allowbreak{}tam˩}} → \rec{\ipa{ˈjoŋ.\allowbreak{}ti.\allowbreak{}tam}} \into \rec{\ipa{joŋ˥.\allowbreak{}ti˥.\allowbreak{}tan˩}} (\rec{\ipa{ˈme}})}
@@ -22121,7 +22133,7 @@ In Proto-Ṅas, \ipa{[b]}, \ipa{[d]}, \ipa{[ɖ]} and \ipa{[ɡ]} are still alloph
 \ipa{[+syllabic -long -stress] > Ø / V [+sonorant -syllabic] [-sonorant +consonantal] \_ \#}\\*
 \ipa{[+syllabic -long -stress] > Ø / V [-sonorant +continuant +consonantal] [-sonorant -continuant -delrel +consonantal] \_ \#}\\*
 96 words, for example \rec{\ipa{ˈspɹɛː.\allowbreak{}te}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈspɹɛːt} `they'; \rec{\ipa{ˈsuː.\allowbreak{}ke}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈsuːk} `that'; \rec{\ipa{ˈka.\allowbreak{}ŋu}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈkaŋ} `nine'.
-The law was first recognized by \citework{w11}{Vorrimer ({}1975)}.
+The law was first recognized by \citework{w12}{Abreningham ({}1975)}.
 \item\label{law:c-8} \textit{Tapping of intervocalic alveolar stops} ({}lenition, 2300–2100 BP).\\*
 \ipa{[place=alveolar manner=stop -spread -constricted -long] > [manner=tap] / V \_ V}\\*
 28 words, for example \rec{\ipa{nɛː.\allowbreak{}ˈpuː.\allowbreak{}teʔ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{[nɛː.\allowbreak{}ˈpuː.\allowbreak{}ɾeʔ]} `other'; \rec{\ipa{e.\allowbreak{}ˈɸiː.\allowbreak{}ti.\allowbreak{}ʈiɲ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{[e.\allowbreak{}ˈɸiː.\allowbreak{}ɾi.\allowbreak{}ʈiɲ]} `hundred'; \rec{\ipa{ˈu.\allowbreak{}tuʔ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{[ˈu.\allowbreak{}ɾuʔ]} `tooth'.
@@ -26138,29 +26150,30 @@ All the works listed here are invented, like the languages they are about.
 
 \medskip
 {\footnotesize\raggedright
-\bibentry{w5}{Braskanto, Wanda. 1957. Loss of tone in Kṇe. \emph{Transactions of the Tarrowgate Philological Club} 23: 171–187.}
-\bibentry{w12}{Nethelick, Conrad. 1978. \emph{Lünpp̄ine: structure and use}. Quillmarch: Harbour House.}
-\bibentry{w14}{Ostravingham, Marta. 1980. Reduction of unstressed final vowels in Lumpp̄ut: the evidence. \emph{C̣o Studies} 33: 43–67.}
-\bibentry{w19}{Ostravingham, Marta. 1999. \emph{A handbook of Yuṅ}. Corvenburg: Corvenburg University Press.}
-\bibentry{w1}{Ostravovar, Beatrix. 1944. \emph{The C̣o languages: an outline of their relationship}. Hesperholm: Hesperholm University Press.}
-\bibentry{w13}{Quennuist, Adela. 1979. \emph{A handbook of Kṇe}. Merrowford: Merrowford University Press.}
-\bibentry{w17}{Quennuist, Adela. 1998. Fronting of u and the history of Lünpp̄ine. \emph{C̣o Studies} 51: 89–127.}
-\bibentry{w21}{Quennuist, Adela and Rufus Gaumingham. 2005. Kṇe and Lünpp̄ine once more. \emph{Quarterly of Language Descent} 71: 28–39.}
-\bibentry{w4}{Sorringham, Clara. 1956. \emph{An etymological index to the C̣o languages}. Thornquay: Thornquay University Press.}
-\bibentry{w16}{Sorruist, Marta. 1990. Kṇe and Lünpp̄ine: a neglected subgroup. \emph{Tarrowgate Papers in Language Descent} 52: 236–255.}
-\bibentry{w20}{Sorruist, Marta. 2004. \emph{Pā́: texts and commentary}. Eldenmoor: Lantern Press.}
-\bibentry{w2}{Ulverard, Rufus. 1951. The Lumpp̄ut loans in Pā́. \emph{Transactions of the Tarrowgate Philological Club} 17: 53–94.}
-\bibentry{w6}{Ulverard, Rufus. 1958. \emph{A grammar of Lumpp̄ut}. Ostrabridge: Ostrabridge Academy.}
-\bibentry{w3}{Ulverard, Rufus and Beatrix Ostravovar. 1953. \emph{A phonology of Proto-C̣o}. Hesperholm: Lantern Press.}
-\bibentry{w22}{Ulverovar, Bruno and Hugo Vorrimer. 2012. Etmí words in Proto-Síř. \emph{Transactions of the Saltreve Philological Club} 99: 92–102.}
-\bibentry{w10}{Ulverovar, Bruno and Rufus Gaumingham. 1974. \emph{C̣o II: structure and use}. Saltreve: Saltreve Academy.}
-\bibentry{w11}{Vorrimer, Hugo. 1975. Apocope and the history of Proto-Ṅas. \emph{C̣o Studies} 28: 11–41.}
-\bibentry{w15}{Vorrimer, Hugo. 1990. Lúnpp̄ǘṙé and C̣o II once more. \emph{C̣o Studies} 43: 209–247.}
-\bibentry{w23}{Vorruist, Hugo. 2016. Loss of vowel length in Yuṅ: the evidence. \emph{C̣o Studies} 69: 227–262.}
-\bibentry{w9}{Yarraby, Petra. 1971. \emph{The scripts of the C̣o languages}. Hesperholm: Hesperholm University Press.}
-\bibentry{w7}{Yarraby, Petra and Beatrix Ostravovar. 1966. The place of Lúnpp̄ǘṙé and C̣o II in the C̣o family. \emph{C̣o Studies} 19: 174–189.}
-\bibentry{w18}{Yarrerby, Bruno. 1999. \emph{A handbook of Lúnpp̄ǘṙé}. Quillmarch: Lantern Press.}
-\bibentry{w8}{Zellard, Kaspar. 1969. Merger of ŋ with n in Lúnpp̄ǘṙé: the evidence. \emph{C̣o Studies} 22: 106–141.}
+\bibentry{w4}{Abreningham, Selma. 1953. \emph{Proto-C̣o sounds and forms}. Norrinhaven: Harbour House.}
+\bibentry{w7}{Abreningham, Selma. 1958. \emph{Lumpp̄ut: structure and use}. Eldenmoor: Eldenmoor Academy.}
+\bibentry{w8}{Abreningham, Selma. 1966. The place of Lúnpp̄ǘṙé and C̣o II in the C̣o family. \emph{Eldenmoor Papers in Language Descent} 35: 163–204.}
+\bibentry{w12}{Abreningham, Selma. 1975. Apocope in Proto-Ṅas: the evidence. \emph{C̣o Studies} 28: 258–295.}
+\bibentry{w6}{Braskolt, Hugo. 1957. Loss of tone in Kṇe. \emph{Quarterly of Language Descent} 21: 15–28.}
+\bibentry{w19}{Istesk, Clara. 1999. \emph{A handbook of Lúnpp̄ǘṙé}. Eldenmoor: Lantern Press.}
+\bibentry{w23}{Istesk, Clara and Kaspar Istolt. 2012. The Etmí loans in Proto-Síř. \emph{C̣o Studies} 65: 227–262.}
+\bibentry{w17}{Istesk, Clara and Petra Jorresk. 1990. The place of Kṇe and Lünpp̄ine in the C̣o family. \emph{C̣o Studies} 43: 89–127.}
+\bibentry{w5}{Istingham, Conrad. 1956. \emph{A comparative word list of the C̣o languages}. Vellmouth: Vellmouth University Press.}
+\bibentry{w14}{Istolt, Kaspar. 1979. \emph{A handbook of Kṇe}. Quillmarch: Quillmarch University Press.}
+\bibentry{w18}{Istolt, Kaspar. 1998. Fronting of u and the history of Lünpp̄ine. \emph{Quarterly of Language Descent} 62: 88–105.}
+\bibentry{w21}{Jorresk, Petra. 2004. \emph{The Pā́ texts, edited with a grammar}. Ostrabridge: Ostrabridge University Press.}
+\bibentry{w1}{Ostravovar, Beatrix. 1843. \emph{A uniform alphabet for the writing of foreign tongues}. Hesperholm: Hesperholm University Press.}
+\bibentry{w24}{Quennander, Felix and Leonie Vorraby. 2016. Loss of vowel length and the history of Yuṅ. \emph{Quarterly of Language Descent} 80: 5–19.}
+\bibentry{w2}{Ulverard, Rufus. 1944. \emph{On the common origin of the C̣o languages}. Tarrowgate: Tarrowgate Academy.}
+\bibentry{w10}{Ulverard, Rufus. 1971. \emph{The scripts of the C̣o languages}. Merrowford: Harbour House.}
+\bibentry{w11}{Ulverard, Rufus. 1974. \emph{A handbook of C̣o II}. Aldervane: Aldervane University Press.}
+\bibentry{w3}{Ulverard, Rufus and Petra Marrowerby. 1951. Lumpp̄ut words in Pā́. \emph{C̣o Studies} 4: 9–38.}
+\bibentry{w13}{Ulveresk, Ursula. 1978. \emph{Lünpp̄ine: structure and use}. Ostrabridge: Ostrabridge Academy.}
+\bibentry{w16}{Vorraby, Leonie. 1990. Lúnpp̄ǘṙé and C̣o II once more. \emph{Tarrowgate Papers in Language Descent} 52: 236–255.}
+\bibentry{w9}{Wexander, Nora. 1969. Merger of ŋ with n in Lúnpp̄ǘṙé: the evidence. \emph{Aldervane Papers in Language Descent} 46: 59–83.}
+\bibentry{w15}{Wexander, Nora. 1980. Reduction of unstressed final vowels in Lumpp̄ut: the evidence. \emph{Quarterly of Language Descent} 44: 209–247.}
+\bibentry{w20}{Yarrerby, Bruno. 1999. \emph{A grammar of Yuṅ}. Saltreve: Lantern Press.}
+\bibentry{w22}{Yarrerby, Bruno. 2005. Kṇe and Lünpp̄ine once more. \emph{Transactions of the Saltreve Philological Club} 92: 92–102.}
 \par}
 
 \chapter*{Indexes}\label{ch:indexes}
@@ -26549,6 +26562,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{Proto-C̣o}{ch:proto}
 \indexline{Proto-Síř}{ch:a,sec:a-history}
 \indexline{Proto-Ṅas}{ch:c,sec:c-history}
+\indexline{Quennander's law}{law:ca-8}; see \emph{loss of vowel length}
 \indexline{raising of mid vowels before nasals}{law:c-3}
 \indexline{reconstruction, limits of}{sec:comp-recon}
 \indexline{reduction of unstressed final vowels}{law:cb-10,law:a-2}
@@ -26567,17 +26581,16 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{unrounding of front rounded vowels}{law:ca-5}
 \indexline{verb form}{tab:ab-cats,tab:ac-cats,tab:b-cats,tab:ca-cats,tab:cb-cats,tab:cc-cats,tab:aa-cats,tab:a-cats,tab:c-cats,tab:proto-cats}
 \indexline{voicing of stops after nasals}{law:ac-5,law:b-15,law:aa-2,law:c-5}
-\indexline{Vorruist's law}{law:ca-8}; see \emph{loss of vowel length}
 \indexline{vowel length}{sec:ab-phonology,sec:ac-phonology,sec:cc-phonology,sec:aa-phonology,sec:a-phonology,sec:c-phonology,sec:proto-phonology}
 \indexline{weakening of final stops to a glottal stop}{law:c-6}
 \indexline{weakening of initial f to h}{law:cc-2,law:a-7}
 \indexline{weakening of ɡ to a fricative}{law:ac-6,law:ca-2}
+\indexline{Wexander's law}{law:b-9}; see \emph{merger of ŋ with n}
 \indexline{word order, change of}{sec:ab-grammar,sec:ac-grammar,sec:ca-grammar,sec:cc-grammar,sec:aa-grammar,sec:a-grammar,sec:c-grammar}
 \indexline{Yuṅ}{ch:ca,sec:ca-history}
-\indexline{Zellard's law}{law:b-9}; see \emph{merger of ŋ with n}
 \end{multicols}
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 16, with data files of fingerprint \texttt{75be163bbd5a26f0}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 16, with data files of fingerprint \texttt{0b92db2bbb0f1bfa}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

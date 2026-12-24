@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 18,
+  "schema_version": 19,
   "engine_version": "0.1.0",
   "seed": 21,
-  "data_fingerprint": "75be163bbd5a26f0",
+  "data_fingerprint": "0b92db2bbb0f1bfa",
   "family_name": "Ĺamë",
   "romanization": {
     "letters": {
@@ -286529,11 +286529,11 @@ expression: json
     "author": 0,
     "manner": "brisk",
     "year": 2017,
-    "place": "Aldervane",
+    "place": "Hesperholm",
     "fieldwork": "bc",
     "thanks": [
-      13,
-      11
+      15,
+      14
     ],
     "scholars": [
       {
@@ -286547,19 +286547,24 @@ expression: json
         "affiliation": "Norrinhaven Academy of Letters"
       },
       {
-        "given": "Wanda",
-        "surname": "Lorvard",
-        "affiliation": "Hesperholm Institute for the History of Languages"
+        "given": "Selma",
+        "surname": "Corvanto",
+        "affiliation": "University of Merrowford"
       },
       {
-        "given": "Jonas",
-        "surname": "Wexuist",
-        "affiliation": "University of Aldervane"
+        "given": "Ursula",
+        "surname": "Nethelaby",
+        "affiliation": "Quillmarch Academy of Letters"
       },
       {
-        "given": "Nora",
-        "surname": "Weximer",
-        "affiliation": "Aldervane Institute for the History of Languages"
+        "given": "Kaspar",
+        "surname": "Corvard",
+        "affiliation": "Ostrabridge Institute for the History of Languages"
+      },
+      {
+        "given": "Leonie",
+        "surname": "Quennerby",
+        "affiliation": "University of Saltreve"
       },
       {
         "given": "Marta",
@@ -286605,6 +286610,16 @@ expression: json
         "given": "Leonie",
         "surname": "Braskerby",
         "affiliation": "University of Quillmarch"
+      },
+      {
+        "given": "Ida",
+        "surname": "Keskesk",
+        "affiliation": "Saltreve Institute for the History of Languages"
+      },
+      {
+        "given": "Oscar",
+        "surname": "Braskolt",
+        "affiliation": "Thornquay Academy of Letters"
       }
     ],
     "works": [
@@ -286612,12 +286627,27 @@ expression: json
         "authors": [
           1
         ],
-        "year": 1901,
-        "title": "On the common origin of the Ĺamë languages",
+        "year": 1843,
+        "title": "The traveller's alphabet",
         "publication": {
           "kind": "book",
           "place": "Quillmarch",
           "press": "Quillmarch University Press"
+        },
+        "subject": {
+          "kind": "earlier_romanization"
+        }
+      },
+      {
+        "authors": [
+          2
+        ],
+        "year": 1901,
+        "title": "The Ĺamë languages: an outline of their relationship",
+        "publication": {
+          "kind": "book",
+          "place": "Quillmarch",
+          "press": "Quillmarch Academy"
         },
         "subject": {
           "kind": "family"
@@ -286625,16 +286655,16 @@ expression: json
       },
       {
         "authors": [
-          1
+          3
         ],
         "year": 1912,
-        "title": "Tones from lost final obstruents in Proto-Mī́mú",
+        "title": "Tones from lost final obstruents in Proto-Mī́mú: the evidence",
         "publication": {
           "kind": "article",
-          "journal": "Transactions of the Quillmarch Philological Club",
-          "volume": 29,
-          "first_page": 264,
-          "last_page": 284
+          "journal": "Transactions of the Thornquay Philological Club",
+          "volume": 19,
+          "first_page": 137,
+          "last_page": 162
         },
         "subject": {
           "kind": "laws",
@@ -286643,15 +286673,14 @@ expression: json
       },
       {
         "authors": [
-          2,
-          3
+          4
         ],
         "year": 1918,
         "title": "A comparative word list of the Ĺamë languages",
         "publication": {
           "kind": "book",
-          "place": "Merrowford",
-          "press": "Merrowford Academy"
+          "place": "Ostrabridge",
+          "press": "Lantern Press"
         },
         "subject": {
           "kind": "vocabulary"
@@ -286659,15 +286688,14 @@ expression: json
       },
       {
         "authors": [
-          2,
-          4
+          5
         ],
         "year": 1918,
-        "title": "A grammar of Şánşîʼşút",
+        "title": "Şánşîʼşút: structure and use",
         "publication": {
           "kind": "book",
-          "place": "Ostrabridge",
-          "press": "Lantern Press"
+          "place": "Quillmarch",
+          "press": "Quillmarch Academy"
         },
         "subject": {
           "kind": "language",
@@ -286676,16 +286704,16 @@ expression: json
       },
       {
         "authors": [
-          1
+          2
         ],
         "year": 1928,
         "title": "ʼÂ and Bunz: a neglected subgroup",
         "publication": {
           "kind": "article",
-          "journal": "Transactions of the Quillmarch Philological Club",
-          "volume": 45,
-          "first_page": 144,
-          "last_page": 171
+          "journal": "Quarterly of Language Descent",
+          "volume": 52,
+          "first_page": 2,
+          "last_page": 35
         },
         "subject": {
           "kind": "claim",
@@ -286694,16 +286722,16 @@ expression: json
       },
       {
         "authors": [
-          1
+          6
         ],
         "year": 1934,
         "title": "Consonant shift and the history of Tjixx",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 60,
-          "first_page": 146,
-          "last_page": 161
+          "journal": "Merrowford Papers in Language Descent",
+          "volume": 35,
+          "first_page": 218,
+          "last_page": 255
         },
         "subject": {
           "kind": "laws",
@@ -286712,16 +286740,17 @@ expression: json
       },
       {
         "authors": [
-          5
+          4,
+          7
         ],
         "year": 1942,
         "title": "ʼÂ and Bunz once more",
         "publication": {
           "kind": "article",
-          "journal": "Ĺamë Studies",
-          "volume": 38,
-          "first_page": 60,
-          "last_page": 97
+          "journal": "Transactions of the Thornquay Philological Club",
+          "volume": 49,
+          "first_page": 150,
+          "last_page": 170
         },
         "subject": {
           "kind": "reply",
@@ -286730,17 +286759,16 @@ expression: json
       },
       {
         "authors": [
-          3,
-          6
+          5
         ],
         "year": 1944,
         "title": "Kipenna words in Şánşîʼşút",
         "publication": {
           "kind": "article",
-          "journal": "Transactions of the Saltreve Philological Club",
-          "volume": 54,
-          "first_page": 110,
-          "last_page": 147
+          "journal": "Ĺamë Studies",
+          "volume": 40,
+          "first_page": 96,
+          "last_page": 124
         },
         "subject": {
           "kind": "loans",
@@ -286749,16 +286777,16 @@ expression: json
       },
       {
         "authors": [
-          4
+          7
         ],
         "year": 1956,
         "title": "The place of Şánşîʼşút and Ciqʰa in the Ĺamë family",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 82,
-          "first_page": 81,
-          "last_page": 121
+          "journal": "Ĺamë Studies",
+          "volume": 52,
+          "first_page": 69,
+          "last_page": 86
         },
         "subject": {
           "kind": "claim",
@@ -286767,15 +286795,15 @@ expression: json
       },
       {
         "authors": [
-          6
+          8
         ],
         "year": 1961,
-        "title": "Reduction of unstressed final vowels in Proto-Djikkë",
+        "title": "Reduction of unstressed final vowels and the history of Proto-Djikkë",
         "publication": {
           "kind": "article",
           "journal": "Quarterly of Language Descent",
-          "volume": 87,
-          "first_page": 224,
+          "volume": 85,
+          "first_page": 211,
           "last_page": 237
         },
         "subject": {
@@ -286785,14 +286813,14 @@ expression: json
       },
       {
         "authors": [
-          7
+          9
         ],
         "year": 1965,
         "title": "A handbook of Mīmë",
         "publication": {
           "kind": "book",
-          "place": "Eldenmoor",
-          "press": "Harbour House"
+          "place": "Vellmouth",
+          "press": "Vellmouth Academy"
         },
         "subject": {
           "kind": "language",
@@ -286801,14 +286829,14 @@ expression: json
       },
       {
         "authors": [
-          8
+          9
         ],
         "year": 1967,
-        "title": "A grammar of Bunz",
+        "title": "A handbook of Bunz",
         "publication": {
           "kind": "book",
-          "place": "Merrowford",
-          "press": "Lantern Press"
+          "place": "Ostrabridge",
+          "press": "Ostrabridge Academy"
         },
         "subject": {
           "kind": "language",
@@ -286817,16 +286845,31 @@ expression: json
       },
       {
         "authors": [
-          8
+          9
+        ],
+        "year": 1968,
+        "title": "A romanization of the Ĺamë languages",
+        "publication": {
+          "kind": "book",
+          "place": "Tarrowgate",
+          "press": "Tarrowgate Academy"
+        },
+        "subject": {
+          "kind": "romanization"
+        }
+      },
+      {
+        "authors": [
+          9
         ],
         "year": 1969,
         "title": "Şánşîʼşút and Ciqʰa once more",
         "publication": {
           "kind": "article",
-          "journal": "Saltreve Papers in Language Descent",
-          "volume": 77,
-          "first_page": 123,
-          "last_page": 147
+          "journal": "Ĺamë Studies",
+          "volume": 65,
+          "first_page": 158,
+          "last_page": 195
         },
         "subject": {
           "kind": "reply",
@@ -286835,14 +286878,14 @@ expression: json
       },
       {
         "authors": [
-          8
+          10
         ],
         "year": 1971,
         "title": "A grammar of Ciqʰa",
         "publication": {
           "kind": "book",
-          "place": "Aldervane",
-          "press": "Lantern Press"
+          "place": "Merrowford",
+          "press": "Merrowford Academy"
         },
         "subject": {
           "kind": "language",
@@ -286851,14 +286894,15 @@ expression: json
       },
       {
         "authors": [
-          8
+          8,
+          11
         ],
         "year": 1977,
         "title": "A handbook of ʼÂ",
         "publication": {
           "kind": "book",
-          "place": "Corvenburg",
-          "press": "Corvenburg Academy"
+          "place": "Aldervane",
+          "press": "Harbour House"
         },
         "subject": {
           "kind": "language",
@@ -286867,14 +286911,14 @@ expression: json
       },
       {
         "authors": [
-          9
+          7
         ],
         "year": 1978,
         "title": "The scripts of the Ĺamë languages",
         "publication": {
           "kind": "book",
-          "place": "Quillmarch",
-          "press": "Harbour House"
+          "place": "Aldervane",
+          "press": "Aldervane University Press"
         },
         "subject": {
           "kind": "writing"
@@ -286882,17 +286926,16 @@ expression: json
       },
       {
         "authors": [
-          7,
-          10
+          12
         ],
         "year": 1983,
-        "title": "Loss of vowel length and the history of Bunz",
+        "title": "Loss of vowel length in Bunz",
         "publication": {
           "kind": "article",
           "journal": "Ĺamë Studies",
           "volume": 79,
-          "first_page": 51,
-          "last_page": 71
+          "first_page": 65,
+          "last_page": 89
         },
         "subject": {
           "kind": "laws",
@@ -286901,14 +286944,15 @@ expression: json
       },
       {
         "authors": [
-          7
+          8,
+          13
         ],
         "year": 1986,
-        "title": "Tjixx: structure and use",
+        "title": "A grammar of Tjixx",
         "publication": {
           "kind": "book",
-          "place": "Thornquay",
-          "press": "Thornquay University Press"
+          "place": "Norrinhaven",
+          "press": "Norrinhaven University Press"
         },
         "subject": {
           "kind": "language",
@@ -286917,16 +286961,16 @@ expression: json
       },
       {
         "authors": [
-          11
+          14
         ],
         "year": 1997,
         "title": "Lengthening of stressed vowels in open syllables in ʼÂ: the evidence",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 123,
-          "first_page": 158,
-          "last_page": 173
+          "journal": "Transactions of the Tarrowgate Philological Club",
+          "volume": 108,
+          "first_page": 192,
+          "last_page": 212
         },
         "subject": {
           "kind": "laws",
@@ -286935,17 +286979,16 @@ expression: json
       },
       {
         "authors": [
-          0,
-          12
+          15
         ],
         "year": 1999,
         "title": "Proto-Djikkë words in ʼÂ",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 125,
-          "first_page": 146,
-          "last_page": 174
+          "journal": "Hesperholm Papers in Language Descent",
+          "volume": 121,
+          "first_page": 38,
+          "last_page": 71
         },
         "subject": {
           "kind": "loans",
@@ -286954,108 +286997,272 @@ expression: json
       },
       {
         "authors": [
-          13
+          16
         ],
         "year": 2009,
         "title": "A phonology of Proto-Ĺamë",
         "publication": {
           "kind": "book",
-          "place": "Norrinhaven",
-          "press": "Norrinhaven University Press"
+          "place": "Ostrabridge",
+          "press": "Ostrabridge University Press"
         },
         "subject": {
           "kind": "proto"
         }
       }
     ],
+    "romanization": {
+      "kind": "revised",
+      "earlier": {
+        "work": 0,
+        "scheme": {
+          "letters": {
+            "p": "p",
+            "b": "b",
+            "ɓ": "b",
+            "ɸ": "f",
+            "β": "v",
+            "m": "m",
+            "ʙ": "br",
+            "p͡f": "pf",
+            "b͡v": "bv",
+            "f": "f",
+            "v": "w",
+            "ɱ": "m",
+            "ʋ": "v",
+            "t̪": "t",
+            "d̪": "d",
+            "t̪͡θ": "tth",
+            "d̪͡ð": "ddh",
+            "θ": "th",
+            "ð": "th",
+            "n̪": "n",
+            "t": "t",
+            "d": "d",
+            "ɗ": "d",
+            "t͡s": "z",
+            "d͡z": "dz",
+            "t͡ɬ": "tl",
+            "d͡ɮ": "dl",
+            "s": "s",
+            "z": "s",
+            "ɬ": "l",
+            "ɮ": "l",
+            "n": "n",
+            "r": "r",
+            "ɾ": "r",
+            "ɺ": "l",
+            "ɹ": "r",
+            "l": "l",
+            "t͡ʃ": "tsch",
+            "d͡ʒ": "dsch",
+            "ʃ": "sch",
+            "ʒ": "sch",
+            "ʈ": "t",
+            "ɖ": "d",
+            "ʈ͡ʂ": "ch",
+            "ɖ͡ʐ": "j",
+            "ʂ": "sh",
+            "ʐ": "zh",
+            "ɳ": "n",
+            "ɽ": "r",
+            "ɻ": "r",
+            "ɭ": "l",
+            "c": "ky",
+            "ɟ": "gy",
+            "ʄ": "j",
+            "c͡ç": "ch",
+            "ɟ͡ʝ": "j",
+            "ç": "ch",
+            "ʝ": "y",
+            "ɲ": "ny",
+            "j": "j",
+            "ʎ": "ly",
+            "k": "k",
+            "ɡ": "g",
+            "ɠ": "g",
+            "k͡x": "kh",
+            "ɡ͡ɣ": "gh",
+            "x": "ch",
+            "ɣ": "gh",
+            "ŋ": "ng",
+            "ɰ": "w",
+            "ʟ": "l",
+            "k͡p": "kp",
+            "ɡ͡b": "gb",
+            "ʍ": "wh",
+            "ŋ͡m": "ngm",
+            "w": "w",
+            "q": "k",
+            "ɢ": "g",
+            "ʛ": "g",
+            "q͡χ": "kh",
+            "ɢ͡ʁ": "gh",
+            "χ": "ch",
+            "ʁ": "gh",
+            "ɴ": "ng",
+            "ʀ": "r",
+            "ħ": "h",
+            "ʕ": "'",
+            "ʔ": "'",
+            "h": "h",
+            "ɦ": "h",
+            "i": "i",
+            "y": "ü",
+            "ɨ": "i",
+            "ʉ": "ü",
+            "ɯ": "u",
+            "u": "u",
+            "ɪ": "i",
+            "ʏ": "ü",
+            "ʊ": "u",
+            "e": "e",
+            "ø": "ö",
+            "ɘ": "e",
+            "ɵ": "ö",
+            "ɤ": "o",
+            "o": "o",
+            "ə": "e",
+            "ɛ": "e",
+            "œ": "ö",
+            "ɜ": "e",
+            "ɞ": "ö",
+            "ʌ": "u",
+            "ɔ": "o",
+            "æ": "a",
+            "ɐ": "a",
+            "ɶ": "ö",
+            "a": "a",
+            "ɑ": "a",
+            "ɒ": "o"
+          },
+          "marks": {
+            "long_vowel": "h",
+            "nasal_vowel": "n",
+            "aspirated": "‘",
+            "breathy": "h",
+            "ejective": "",
+            "labialized": "w",
+            "palatalized": "y"
+          }
+        },
+        "confusions": [
+          {
+            "language": "aa",
+            "words": [
+              732,
+              861
+            ],
+            "spelling": "asi"
+          },
+          {
+            "language": "aa",
+            "words": [
+              0,
+              788
+            ],
+            "spelling": "kü"
+          },
+          {
+            "language": "aa",
+            "words": [
+              97,
+              2046
+            ],
+            "spelling": "chü"
+          }
+        ]
+      },
+      "work": 13
+    },
     "findings": [
       {
         "law": {
           "branch": "a",
           "law": 2
         },
-        "work": 1
+        "work": 2
       },
       {
         "law": {
           "branch": "a",
           "law": 5
         },
-        "work": 1,
-        "eponym": 1
+        "work": 2,
+        "eponym": 3
       },
       {
         "law": {
           "branch": "a",
           "law": 7
         },
-        "work": 1
+        "work": 2
       },
       {
         "law": {
           "branch": "aa",
           "law": 6
         },
-        "work": 18,
-        "eponym": 11
+        "work": 20,
+        "eponym": 14
       },
       {
         "law": {
           "branch": "ab",
           "law": 2
         },
-        "work": 3
+        "work": 4
       },
       {
         "law": {
           "branch": "ac",
           "law": 7
         },
-        "work": 10
+        "work": 11
       },
       {
         "law": {
           "branch": "b",
           "law": 3
         },
-        "work": 9,
-        "eponym": 6
+        "work": 10,
+        "eponym": 8
       },
       {
         "law": {
           "branch": "ba",
           "law": 1
         },
-        "work": 13
+        "work": 15
       },
       {
         "law": {
           "branch": "bb",
           "law": 3
         },
-        "work": 5
+        "work": 6
       },
       {
         "law": {
           "branch": "bc",
           "law": 3
         },
-        "work": 16
+        "work": 18
       },
       {
         "law": {
           "branch": "bc",
           "law": 4
         },
-        "work": 16,
-        "eponym": 7
+        "work": 18,
+        "eponym": 12
       },
       {
         "law": {
           "branch": "bc",
           "law": 6
         },
-        "work": 16
+        "work": 18
       }
     ],
     "disputes": [
@@ -287166,8 +287373,8 @@ expression: json
             "second": 2
           }
         ],
-        "claim": 4,
-        "reply": 6
+        "claim": 5,
+        "reply": 7
       },
       {
         "a": "ab",
@@ -287260,8 +287467,8 @@ expression: json
             ]
           }
         ],
-        "claim": 8,
-        "reply": 12
+        "claim": 9,
+        "reply": 14
       }
     ],
     "chronologies": [

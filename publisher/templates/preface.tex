@@ -16,6 +16,13 @@ It rests on the labour of others: on ((( citet(a.family) ))), without whom there
 ((* else *))
 Two books made this one possible, those of ((( citet(a.family) ))) and ((( citet(a.proto) ))). What is new is the order of the sound laws. I argue it from the words, branch by branch, and where the words are silent I say that too.
 ((* endif *))
+((* if v.romanization.history == "proposed" *))
+((* if a.manner == "cautious" *))
+I also venture to put forward a new romanization, for the reasons given on page~\pageref{ch:romanization}.
+((* else *))
+The romanization is new as well; page~\pageref{ch:romanization} says what was wrong with the old one.
+((* endif *))
+((* endif *))
 ((* if a.disputes *))
 
 ((* set d = a.disputes[0] *))

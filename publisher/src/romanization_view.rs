@@ -9,18 +9,24 @@ use conlang_engine::phonology::segment::{
 };
 use conlang_engine::phonology::word::Tone;
 use conlang_engine::record::FamilyRecord;
+use conlang_engine::scholarship::RomanizationHistory;
 use conlang_engine::writing::Writing;
 use serde::Serialize;
 
-use crate::shared::display_name;
+use crate::apparatus_view::{Cite, cite};
+use crate::shared::{display_name, gloss_of};
 
 /// A sound of at most this many languages has them named beside it.
 const FEW: usize = 2;
+/// How many letters with several values an earlier romanization is blamed for.
+const MERGERS: usize = 4;
 
 /// A letter that does not have the value of the same letter of the IPA.
 #[derive(Debug, Serialize)]
 pub struct LetterRow {
     pub letter: String,
+    /// What the earlier romanization wrote, if there was one.
+    pub earlier: Option<String>,
     pub ipa: String,
     /// The sound in words, as "voiceless velar fricative".
     pub sound: String,
@@ -36,6 +42,7 @@ pub struct LetterRow {
 pub struct MarkRow {
     pub meaning: &'static str,
     pub letter: String,
+    pub earlier: Option<String>,
     pub ipa: String,
 }
 
@@ -47,8 +54,48 @@ pub struct ToneRow {
     pub chao: &'static str,
 }
 
+/// A word as each romanization writes it.
+#[derive(Debug, Serialize)]
+pub struct WordView {
+    pub ipa: String,
+    pub gloss: String,
+    pub letters: String,
+}
+
+/// Two words that the earlier romanization wrote alike.
+#[derive(Debug, Serialize)]
+pub struct ConfusionView {
+    pub language: String,
+    pub spelling: String,
+    pub words: Vec<WordView>,
+}
+
+/// A letter that stood for several sounds of the family.
+#[derive(Debug, Serialize)]
+pub struct Merger {
+    pub letter: String,
+    pub sounds: Vec<String>,
+}
+
+/// The romanization that was in use before, and what was wrong with it.
+#[derive(Debug, Serialize)]
+pub struct EarlierView {
+    pub cite: Option<Cite>,
+    /// Its age in years, rounded.
+    pub age: u32,
+    pub mergers: Vec<Merger>,
+    /// What it did not write.
+    pub unwritten: Vec<&'static str>,
+    pub confusions: Vec<ConfusionView>,
+}
+
 #[derive(Debug, Serialize)]
 pub struct RomanizationView {
+    /// `standard`, `revised` or `proposed`.
+    pub history: &'static str,
+    /// Who set out the romanization of the book, if not its author.
+    pub cite: Option<Cite>,
+    pub earlier: Option<EarlierView>,
     /// Letters written as in the IPA.
     pub same: Vec<String>,
     pub consonants: Vec<LetterRow>,
@@ -95,7 +142,11 @@ fn describe(seg: Segment) -> String {
 
 /// The marks in use, each on the first sound of the family that has it and
 /// no other mark, or else on the first that has it.
-fn marks(scheme: &Romanization, sounds: &BTreeSet<Segment>) -> Vec<MarkRow> {
+fn marks(
+    scheme: &Romanization,
+    earlier: Option<&Romanization>,
+    sounds: &BTreeSet<Segment>,
+) -> Vec<MarkRow> {
     type Test = fn(Segment) -> bool;
     fn consonant(s: Segment, test: impl Fn(Consonant) -> bool) -> bool {
         matches!(s, Segment::Consonant(c) if test(c))
@@ -130,14 +181,94 @@ fn marks(scheme: &Romanization, sounds: &BTreeSet<Segment>) -> Vec<MarkRow> {
             Some(MarkRow {
                 meaning,
                 letter: scheme.spell(s),
+                earlier: earlier.map(|e| e.spell(s)),
                 ipa: s.to_string(),
             })
         })
         .collect()
 }
 
+/// What the earlier romanization did wrong with these sounds.
+fn earlier_view(
+    record: &FamilyRecord,
+    sounds: &BTreeSet<Segment>,
+    tonal: bool,
+) -> Option<EarlierView> {
+    let earlier = record.scholarship.romanization.earlier()?;
+    let scheme = &earlier.scheme;
+    let mut values: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for s in sounds.iter().copied().map(base).collect::<BTreeSet<_>>() {
+        values
+            .entry(scheme.spell(s))
+            .or_default()
+            .push(s.to_string());
+    }
+    let mut mergers: Vec<Merger> = values
+        .into_iter()
+        .filter(|(_, sounds)| sounds.len() > 1)
+        .map(|(letter, sounds)| Merger { letter, sounds })
+        .collect();
+    mergers.sort_by_key(|m| std::cmp::Reverse(m.sounds.len()));
+    mergers.truncate(MERGERS);
+    let has = |test: fn(Segment) -> bool| sounds.iter().any(|&s| test(s));
+    let m = &scheme.marks;
+    let unwritten = [
+        (
+            m.long_vowel.is_empty() && has(|s| matches!(s, Segment::Vowel(v) if v.long)),
+            "the length of vowels",
+        ),
+        (
+            m.aspirated.is_empty()
+                && has(
+                    |s| matches!(s, Segment::Consonant(c) if c.phonation == Phonation::Aspirated),
+                ),
+            "aspiration",
+        ),
+        (
+            m.ejective.is_empty()
+                && has(
+                    |s| matches!(s, Segment::Consonant(c) if c.airstream == Airstream::Ejective),
+                ),
+            "ejectives",
+        ),
+        (tonal, "tone"),
+    ];
+    let nodes = record.root.nodes();
+    let confusions = earlier.confusions.iter().filter_map(|c| {
+        let node = nodes.iter().find(|n| n.id == c.language)?;
+        let l = &node.language;
+        let word = |id| {
+            let x = l.lexicon.get(id)?;
+            Some(WordView {
+                ipa: x.form.to_string(),
+                gloss: gloss_of(record, l, id),
+                letters: l.orthography.spell(&x.form),
+            })
+        };
+        Some(ConfusionView {
+            language: display_name(node),
+            spelling: c.spelling.clone(),
+            words: c.words.iter().copied().filter_map(word).collect(),
+        })
+    });
+    let cite = cite(record, earlier.work);
+    let year = cite.as_ref().map_or(0, |c| c.year);
+    Some(EarlierView {
+        age: (record.scholarship.year.saturating_sub(year) + 5) / 10 * 10,
+        cite,
+        mergers,
+        unwritten: unwritten
+            .into_iter()
+            .filter_map(|(so, what)| so.then_some(what))
+            .collect(),
+        confusions: confusions.collect(),
+    })
+}
+
 pub fn build(record: &FamilyRecord) -> RomanizationView {
     let scheme = &record.romanization;
+    let history = &record.scholarship.romanization;
+    let before = history.earlier().map(|e| &e.scheme);
     let mut spoken: BTreeMap<Segment, Vec<String>> = BTreeMap::new();
     let mut old: BTreeMap<Segment, Vec<String>> = BTreeMap::new();
     let mut sounds: BTreeSet<Segment> = BTreeSet::new();
@@ -162,25 +293,35 @@ pub fn build(record: &FamilyRecord) -> RomanizationView {
         }
     }
     let mut view = RomanizationView {
+        history: match history {
+            RomanizationHistory::Standard { .. } => "standard",
+            RomanizationHistory::Revised { .. } => "revised",
+            RomanizationHistory::Proposed { .. } => "proposed",
+        },
+        cite: history.work().and_then(|w| cite(record, w)),
+        earlier: earlier_view(record, &sounds, !tones.is_empty()),
         same: Vec::new(),
         consonants: Vec::new(),
         vowels: Vec::new(),
-        marks: marks(scheme, &sounds),
+        marks: marks(scheme, before, &sounds),
         tones: Vec::new(),
     };
     for s in sounds.iter().copied().map(base).collect::<BTreeSet<_>>() {
         let (letter, ipa) = (scheme.spell(s), s.to_string());
+        let earlier = before.map(|e| e.spell(s));
         let (names, is_old) = match (spoken.remove(&s), old.remove(&s)) {
             (Some(names), _) => (names, false),
             (None, names) => (names.unwrap_or_default(), true),
         };
         // The IPA has a letter of its own for g.
-        if letter == ipa.replace('ɡ', "g") && names.len() > FEW && !is_old {
+        let as_before = earlier.as_ref().is_none_or(|e| *e == letter);
+        if letter == ipa.replace('ɡ', "g") && as_before && names.len() > FEW && !is_old {
             view.same.push(letter);
             continue;
         }
         let row = LetterRow {
             letter,
+            earlier,
             ipa,
             sound: describe(s),
             only: if names.len() <= FEW {

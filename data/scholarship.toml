@@ -68,6 +68,22 @@ journals = [
     "{family} Studies",
 ]
 
+# -------------------------------------------------------- the romanization
+
+# What lies behind the romanization of the book, by weight: it is the only
+# one there has been; it is a modern one that replaced an old and faulty one,
+# as Pinyin did Wade-Giles; or the author proposes it in place of the old one.
+[romanization]
+standard = 1
+revised = 1
+proposed = 1
+# How many years before the book the old system appeared, which must be
+# before the family was recognized, and how many the modern one did.
+earlier_min = 160
+earlier_max = 220
+modern_min = 8
+modern_max = 50
+
 # -------------------------------------------------------------- the works
 
 [works]
@@ -108,6 +124,16 @@ law = [
 ]
 loans = ["{lender} words in {language}", "The {lender} loans in {language}"]
 writing = ["The scripts of the {family} languages", "Writing among the {family} peoples"]
+romanization = [
+    "A romanization of the {family} languages",
+    "Writing the {family} languages in Latin letters",
+]
+# From before the languages were known to be related.
+earlier_romanization = [
+    "A uniform alphabet for the writing of foreign tongues",
+    "An essay on the spelling of foreign tongues in Roman letters",
+    "The traveller's alphabet",
+]
 claim = [
     "{a} and {b}: a neglected subgroup",
     "The place of {a} and {b} in the {family} family",

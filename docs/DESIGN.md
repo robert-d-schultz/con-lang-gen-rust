@@ -722,6 +722,8 @@ Before this each language drew its own spellings from shared conventions. In 13 
 
 Only spellings, and the names made of them, changed in existing seeds. The record is at schema version 18.
 
+**Where it comes from.** The romanization has an invented history (`scholarship.romanization`), one of three, by the weights in `data/scholarship.toml`: it is a scholar's and the only one there is; it is a modern one that took the place of an old one, as Pinyin did of Wade–Giles, and the book uses it; or the author proposes it in place of the old one. The old one is about 200 years old, older than the study of the family. It is drawn from `[earlier]` in `data/romanization.toml`, which spells by the habits of English, French or German, gives one letter to several sounds and never writes tone. As with the disputes, the faults are real: the engine looks for words of the attested languages that differ and that the old system writes alike, and if it finds none, the family has only the one system. The guide shows those words, and the old spellings beside the new. The record is at schema version 19.
+
 ### The book goes back in time, as built
 
 The pamphlet used to give the proto-language, then a chapter with the sound laws of every branch, then the descendants. Now it leads from what is known best to what is known least, and ends with the proto-language. This is a change of the publisher only: records are as before.

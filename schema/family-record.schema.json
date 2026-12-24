@@ -1265,6 +1265,31 @@
         }
       ]
     },
+    "Confusion": {
+      "description": "Two words that a romanization writes alike, though they differ.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "spelling": {
+          "type": "string"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LexemeId"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "required": [
+        "language",
+        "words",
+        "spelling"
+      ]
+    },
     "Construction": {
       "description": "Something that languages say in different ways.",
       "oneOf": [
@@ -1503,6 +1528,30 @@
           "type": "string",
           "const": "sign"
         }
+      ]
+    },
+    "EarlierRomanization": {
+      "description": "A romanization that was found wanting.",
+      "type": "object",
+      "properties": {
+        "confusions": {
+          "description": "Words that show its faults: at least one pair.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Confusion"
+          }
+        },
+        "scheme": {
+          "$ref": "#/$defs/Romanization"
+        },
+        "work": {
+          "$ref": "#/$defs/WorkId"
+        }
+      },
+      "required": [
+        "work",
+        "scheme",
+        "confusions"
       ]
     },
     "Ending": {
@@ -6005,7 +6054,7 @@
       ]
     },
     "Romanization": {
-      "description": "A family's romanization. It can write every sound there is, each in a way\nof its own.",
+      "description": "A romanization. That of a family can write every sound there is, each in\na way of its own; an earlier one writes many alike.",
       "type": "object",
       "properties": {
         "letters": {
@@ -6022,6 +6071,66 @@
       "required": [
         "letters",
         "marks"
+      ]
+    },
+    "RomanizationHistory": {
+      "description": "How the romanization of the book came to be.",
+      "oneOf": [
+        {
+          "description": "There has only been the one.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "standard"
+            },
+            "work": {
+              "$ref": "#/$defs/WorkId"
+            }
+          },
+          "required": [
+            "kind",
+            "work"
+          ]
+        },
+        {
+          "description": "It took the place of an earlier one.",
+          "type": "object",
+          "properties": {
+            "earlier": {
+              "$ref": "#/$defs/EarlierRomanization"
+            },
+            "kind": {
+              "type": "string",
+              "const": "revised"
+            },
+            "work": {
+              "$ref": "#/$defs/WorkId"
+            }
+          },
+          "required": [
+            "kind",
+            "earlier",
+            "work"
+          ]
+        },
+        {
+          "description": "The author proposes it in place of an earlier one.",
+          "type": "object",
+          "properties": {
+            "earlier": {
+              "$ref": "#/$defs/EarlierRomanization"
+            },
+            "kind": {
+              "type": "string",
+              "const": "proposed"
+            }
+          },
+          "required": [
+            "kind",
+            "earlier"
+          ]
+        }
       ]
     },
     "Rule": {
@@ -6093,6 +6202,9 @@
         "place": {
           "type": "string"
         },
+        "romanization": {
+          "$ref": "#/$defs/RomanizationHistory"
+        },
         "scholars": {
           "type": "array",
           "items": {
@@ -6135,6 +6247,7 @@
         "thanks",
         "scholars",
         "works",
+        "romanization",
         "findings",
         "disputes",
         "chronologies",
@@ -7097,6 +7210,32 @@
             "kind": {
               "type": "string",
               "const": "writing"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "A way to write the languages in Latin letters, from before they were\nknown to be related.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "earlier_romanization"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The romanization that the book uses.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "romanization"
             }
           },
           "required": [

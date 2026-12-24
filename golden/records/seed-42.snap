@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 18,
+  "schema_version": 19,
   "engine_version": "0.1.0",
   "seed": 42,
-  "data_fingerprint": "75be163bbd5a26f0",
+  "data_fingerprint": "0b92db2bbb0f1bfa",
   "family_name": "Pjẹ́npū̀ñ",
   "romanization": {
     "letters": {
@@ -246572,7 +246572,7 @@ expression: json
     "author": 0,
     "manner": "cautious",
     "year": 2007,
-    "place": "Vellmouth",
+    "place": "Aldervane",
     "fieldwork": "ba",
     "thanks": [
       10,
@@ -246870,14 +246870,29 @@ expression: json
           11,
           9
         ],
+        "year": 1974,
+        "title": "A romanization of the Pjẹ́npū̀ñ languages",
+        "publication": {
+          "kind": "book",
+          "place": "Hesperholm",
+          "press": "Hesperholm University Press"
+        },
+        "subject": {
+          "kind": "romanization"
+        }
+      },
+      {
+        "authors": [
+          12
+        ],
         "year": 1987,
-        "title": "Spirantization of intervocalic voiceless stops in Sáw",
+        "title": "Spirantization of intervocalic voiceless stops in Sáw: the evidence",
         "publication": {
           "kind": "article",
-          "journal": "Hesperholm Papers in Language Descent",
-          "volume": 140,
-          "first_page": 293,
-          "last_page": 334
+          "journal": "Pjẹ́npū̀ñ Studies",
+          "volume": 116,
+          "first_page": 162,
+          "last_page": 177
         },
         "subject": {
           "kind": "laws",
@@ -246889,11 +246904,11 @@ expression: json
           12
         ],
         "year": 1990,
-        "title": "Ñóvñbjè: structure and use",
+        "title": "A grammar of Ñóvñbjè",
         "publication": {
           "kind": "book",
-          "place": "Tarrowgate",
-          "press": "Tarrowgate University Press"
+          "place": "Corvenburg",
+          "press": "Corvenburg Academy"
         },
         "subject": {
           "kind": "language",
@@ -246902,14 +246917,15 @@ expression: json
       },
       {
         "authors": [
-          12
+          13,
+          14
         ],
         "year": 1991,
         "title": "A grammar of Óẹ́",
         "publication": {
           "kind": "book",
-          "place": "Merrowford",
-          "press": "Merrowford Academy"
+          "place": "Vellmouth",
+          "press": "Harbour House"
         },
         "subject": {
           "kind": "language",
@@ -246918,17 +246934,16 @@ expression: json
       },
       {
         "authors": [
-          13,
-          14
+          11
         ],
         "year": 1992,
-        "title": "Tọ̀làpʰẹ̀ words in Proto-Pìmù",
+        "title": "The Tọ̀làpʰẹ̀ loans in Proto-Pìmù",
         "publication": {
           "kind": "article",
-          "journal": "Quarterly of Language Descent",
-          "volume": 144,
-          "first_page": 46,
-          "last_page": 75
+          "journal": "Hesperholm Papers in Language Descent",
+          "volume": 143,
+          "first_page": 3,
+          "last_page": 45
         },
         "subject": {
           "kind": "loans",
@@ -246937,13 +246952,13 @@ expression: json
       },
       {
         "authors": [
-          11
+          15
         ],
         "year": 1993,
-        "title": "A grammar of Sáw",
+        "title": "Sáw: structure and use",
         "publication": {
           "kind": "book",
-          "place": "Quillmarch",
+          "place": "Tarrowgate",
           "press": "Lantern Press"
         },
         "subject": {
@@ -246953,16 +246968,16 @@ expression: json
       },
       {
         "authors": [
-          15
+          11
         ],
         "year": 1993,
-        "title": "Fortition of w in Óẹ́",
+        "title": "Fortition of w and the history of Óẹ́",
         "publication": {
           "kind": "article",
-          "journal": "Pjẹ́npū̀ñ Studies",
-          "volume": 122,
-          "first_page": 20,
-          "last_page": 40
+          "journal": "Transactions of the Vellmouth Philological Club",
+          "volume": 154,
+          "first_page": 155,
+          "last_page": 166
         },
         "subject": {
           "kind": "laws",
@@ -246970,6 +246985,10 @@ expression: json
         }
       }
     ],
+    "romanization": {
+      "kind": "standard",
+      "work": 12
+    },
     "findings": [
       {
         "law": {
@@ -247026,22 +247045,22 @@ expression: json
           "branch": "ac",
           "law": 2
         },
-        "work": 12,
-        "eponym": 11
+        "work": 13,
+        "eponym": 12
       },
       {
         "law": {
           "branch": "ac",
           "law": 6
         },
-        "work": 12
+        "work": 13
       },
       {
         "law": {
           "branch": "ac",
           "law": 7
         },
-        "work": 16
+        "work": 17
       },
       {
         "law": {
@@ -247056,8 +247075,8 @@ expression: json
           "branch": "ba",
           "law": 6
         },
-        "work": 17,
-        "eponym": 15
+        "work": 18,
+        "eponym": 11
       }
     ],
     "disputes": [

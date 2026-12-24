@@ -229,7 +229,7 @@ fn person(record: &FamilyRecord, id: ScholarId) -> Person {
     )
 }
 
-fn cite(record: &FamilyRecord, id: WorkId) -> Option<Cite> {
+pub(crate) fn cite(record: &FamilyRecord, id: WorkId) -> Option<Cite> {
     let work = record.scholarship.works.get(id.0)?;
     let authors: Vec<&str> = work
         .authors

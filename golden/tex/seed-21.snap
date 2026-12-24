@@ -126,15 +126,15 @@ expression: tex
 \markboth{PREFACE}{PREFACE}
 This book describes the six known Ĺamë languages and says how they came to be what they are. It starts from what can be heard and read, the living languages first, and works back to Proto-Ĺamë, which nobody ever wrote down. I have kept to what the words show, and have been brief.
 
-Two books made this one possible, those of \citework{w1}{Ulveringham ({}1901)} and \citework{w21}{Braskerby ({}2009)}. What is new is the order of the sound laws. I argue it from the words, branch by branch, and where the words are silent I say that too.
+Two books made this one possible, those of \citework{w2}{Corvanto ({}1901)} and \citework{w23}{Braskolt ({}2009)}. What is new is the order of the sound laws. I argue it from the words, branch by branch, and where the words are silent I say that too.
 
-I do not believe in the subgroup of \citework{w5}{Ulveringham ({}1928)}, and Section~\ref{sec:dispute-1} says why.
+I do not believe in the subgroup of \citework{w6}{Corvanto ({}1928)}, and Section~\ref{sec:dispute-1} says why.
 
 My greatest debt is to the speakers of Bunz in G̣usbëtrix̣ikqĺë, who taught me their language and were patient with my questions about the others.
-Leonie Braskerby ({}University of Quillmarch) and Elspeth Corvingham ({}University of Ostrabridge) read the chapters in draft and kept me from many errors. Those that are left are mine.
+Ida Keskesk ({}Saltreve Institute for the History of Languages) and Leonie Braskerby ({}University of Quillmarch) read the chapters in draft and kept me from many errors. Those that are left are mine.
 
 \bigskip
-\noindent Aldervane, 2017\hfill Ursula Zelluist
+\noindent Hesperholm, 2017\hfill Ursula Zelluist
 
 \chapter*{Abbreviations}
 \addcontentsline{toc}{chapter}{Abbreviations}
@@ -182,51 +182,66 @@ Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa
 \chapter*{Romanization}\label{ch:romanization}
 \addcontentsline{toc}{chapter}{Romanization}
 \markboth{ROMANIZATION}{ROMANIZATION}
-One romanization serves every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written. The transliterations of the native scripts use the same letters.
+Two systems for writing the Ĺamë languages in Latin letters are met with in the literature. The older is that of \citework{w1}{Ulveringham ({}1843)}, made some 170 years ago, before anyone knew that the languages were related.
+It was a fair beginning, but it does not serve the languages well.
+It uses one spelling for several sounds: \textit{ch} for \ipa{/x/} and \ipa{/χ/}; \textit{e} for \ipa{/e/} and \ipa{/ə/}; \textit{f} for \ipa{/ɸ/} and \ipa{/f/}; \textit{g} for \ipa{/ɡ/} and \ipa{/ɢ/}. It does not write ejectives or tone. Words that differ are therefore written alike:
+\begin{itemize}
+\item ʼÂ \textit{asi} is both \ipa{/ˈa˥.si˥/} `and', here \textit{ásí}, and \ipa{/ˈa˥.zi˥/} `tool', here \textit{ází}.
+\item ʼÂ \textit{kü} is both \ipa{/ˈkʼy˥/} `I', here \textit{k̓ǘ}, and \ipa{/ˈky˥/} `turn', here \textit{kǘ}.
+\item ʼÂ \textit{chü} is both \ipa{/ˈχy˥/} `breathe', here \textit{x̣ǘ}, and \ipa{/ˈχy˥˩/} `fill', here \textit{x̣ü̂}.
+\end{itemize}
+The newer system, that of \citework{w14}{Keskolt ({}1968)}, corrects these faults, and it is the one used in this book. Readers who come from the older literature will find the earlier spellings beside the new ones below.
+Names of languages in the titles of older works have been respelled in the system used here.
+
+The same letters serve every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written. The transliterations of the native scripts use the same letters.
 
 
-These letters have the values they have in the International Phonetic Alphabet: \textit{a}, \textit{b}, \textit{d}, \textit{e}, \textit{f}, \textit{g}, \textit{h}, \textit{i}, \textit{j}, \textit{k}, \textit{l}, \textit{m}, \textit{n}, \textit{o}, \textit{p}, \textit{q}, \textit{r}, \textit{s}, \textit{t}, \textit{u}, \textit{v}, \textit{w}, \textit{x}, \textit{z}. The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
+These letters are as they were, and have the values they have in the International Phonetic Alphabet: \textit{a}, \textit{b}, \textit{d}, \textit{e}, \textit{f}, \textit{g}, \textit{h}, \textit{i}, \textit{j}, \textit{k}, \textit{l}, \textit{m}, \textit{n}, \textit{o}, \textit{p}, \textit{r}, \textit{s}, \textit{t}, \textit{u}, \textit{w}. The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
 
 {\small
-\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\begin{longtable}{@{}llll>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
 \caption{The letters of the romanization}\label{tab:romanization}\\
 \toprule
-\textit{letter} & \textit{IPA} & \textit{sound} & \textit{only in} \\
+\textit{letter} & \textit{earlier} & \textit{IPA} & \textit{sound} & \textit{only in} \\
 \midrule
 \endfirsthead
 \toprule
-\textit{letter} & \textit{IPA} & \textit{sound} & \textit{only in} \\
+\textit{letter} & \textit{earlier} & \textit{IPA} & \textit{sound} & \textit{only in} \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-\textit{p̄} & \ipa{ɸ} & voiceless bilabial fricative &  \\
-\textit{ḇ} & \ipa{β} & voiced bilabial fricative & Mīmë, Tjixx \\
-\textit{ṃ} & \ipa{ɱ} & labiodental nasal & Mīmë, Bunz \\
-\textit{ṯ} & \ipa{θ} & voiceless dental fricative &  \\
-\textit{ḏ} & \ipa{ð} & voiced dental fricative & Tjixx \\
-\textit{c} & \ipa{t͡s} & voiceless alveolar affricate &  \\
-\textit{d͡z} & \ipa{d͡z} & voiced alveolar affricate & Tjixx, Bunz \\
-\textit{ṙ} & \ipa{ɾ} & alveolar tap & Kipenna, Tí \\
-\textit{ç} & \ipa{t͡ʃ} & voiceless postalveolar affricate &  \\
-\textit{ǰ} & \ipa{d͡ʒ} & voiced postalveolar affricate &  \\
-\textit{ş} & \ipa{ʃ} & voiceless postalveolar fricative &  \\
-\textit{ž} & \ipa{ʒ} & voiced postalveolar fricative &  \\
-\textit{ḱ} & \ipa{c} & voiceless palatal stop & Şànkîʼçut \\
-\textit{ñ} & \ipa{ɲ} & palatal nasal &  \\
-\textit{ĺ} & \ipa{ʎ} & palatal lateral approximant &  \\
-\textit{ḡ} & \ipa{ɣ} & voiced velar fricative & Tjixx \\
-\textit{ṅ} & \ipa{ŋ} & velar nasal & Mīmë, Bunz \\
-\textit{ğ} & \ipa{ɢ} & voiced uvular stop &  \\
-\textit{x̣} & \ipa{χ} & voiceless uvular fricative &  \\
-\textit{g̣} & \ipa{ʁ} & voiced uvular fricative &  \\
-\textit{ṇ} & \ipa{ɴ} & uvular nasal & Mīmë, Bunz \\
-\textit{ʼ} & \ipa{ʔ} & voiceless glottal stop &  \\
+\textit{p̄} & \textit{f} & \ipa{ɸ} & voiceless bilabial fricative &  \\
+\textit{ḇ} & \textit{v} & \ipa{β} & voiced bilabial fricative & Mīmë, Tjixx \\
+\textit{v} & \textit{w} & \ipa{v} & voiced labiodental fricative &  \\
+\textit{ṃ} & \textit{m} & \ipa{ɱ} & labiodental nasal & Mīmë, Bunz \\
+\textit{ṯ} & \textit{th} & \ipa{θ} & voiceless dental fricative &  \\
+\textit{ḏ} & \textit{th} & \ipa{ð} & voiced dental fricative & Tjixx \\
+\textit{c} & \textit{z} & \ipa{t͡s} & voiceless alveolar affricate &  \\
+\textit{d͡z} & \textit{dz} & \ipa{d͡z} & voiced alveolar affricate & Tjixx, Bunz \\
+\textit{z} & \textit{s} & \ipa{z} & voiced alveolar fricative &  \\
+\textit{ṙ} & \textit{r} & \ipa{ɾ} & alveolar tap & Kipenna, Tí \\
+\textit{ç} & \textit{tsch} & \ipa{t͡ʃ} & voiceless postalveolar affricate &  \\
+\textit{ǰ} & \textit{dsch} & \ipa{d͡ʒ} & voiced postalveolar affricate &  \\
+\textit{ş} & \textit{sch} & \ipa{ʃ} & voiceless postalveolar fricative &  \\
+\textit{ž} & \textit{sch} & \ipa{ʒ} & voiced postalveolar fricative &  \\
+\textit{ḱ} & \textit{ky} & \ipa{c} & voiceless palatal stop & Şànkîʼçut \\
+\textit{ñ} & \textit{ny} & \ipa{ɲ} & palatal nasal &  \\
+\textit{ĺ} & \textit{ly} & \ipa{ʎ} & palatal lateral approximant &  \\
+\textit{x} & \textit{ch} & \ipa{x} & voiceless velar fricative &  \\
+\textit{ḡ} & \textit{gh} & \ipa{ɣ} & voiced velar fricative & Tjixx \\
+\textit{ṅ} & \textit{ng} & \ipa{ŋ} & velar nasal & Mīmë, Bunz \\
+\textit{q} & \textit{k} & \ipa{q} & voiceless uvular stop &  \\
+\textit{ğ} & \textit{g} & \ipa{ɢ} & voiced uvular stop &  \\
+\textit{x̣} & \textit{ch} & \ipa{χ} & voiceless uvular fricative &  \\
+\textit{g̣} & \textit{gh} & \ipa{ʁ} & voiced uvular fricative &  \\
+\textit{ṇ} & \textit{ng} & \ipa{ɴ} & uvular nasal & Mīmë, Bunz \\
+\textit{ʼ} & \textit{'} & \ipa{ʔ} & voiceless glottal stop &  \\
 
 \midrule
-\textit{ü} & \ipa{y} & close front rounded vowel &  \\
-\textit{u̇} & \ipa{ʉ} & close central rounded vowel &  \\
-\textit{ë} & \ipa{ə} & mid central unrounded vowel &  \\
+\textit{ü} & \textit{ü} & \ipa{y} & close front rounded vowel &  \\
+\textit{u̇} & \textit{ü} & \ipa{ʉ} & close central rounded vowel &  \\
+\textit{ë} & \textit{e} & \ipa{ə} & mid central unrounded vowel &  \\
 
 \end{longtable}
 }
@@ -235,16 +250,16 @@ What is added to a letter means the same on every letter:
 
 \begin{center}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-\textit{written} & \textit{IPA} & \textit{meaning} \\
+\textit{written} & \textit{earlier} & \textit{IPA} & \textit{meaning} \\
 \midrule
-\textit{ī} & \ipa{iː} & long vowel \\
-\textit{į} & \ipa{ĩ} & nasal vowel \\
-\textit{pp} & \ipa{pː} & long consonant \\
-\textit{pʰ} & \ipa{pʰ} & aspirated \\
-\textit{p̓} & \ipa{pʼ} & ejective \\
-\textit{kʲ} & \ipa{kʲ} & palatalized \\
+\textit{ī} & \textit{ih} & \ipa{iː} & long vowel \\
+\textit{į} & \textit{in} & \ipa{ĩ} & nasal vowel \\
+\textit{pp} & \textit{pp} & \ipa{pː} & long consonant \\
+\textit{pʰ} & \textit{p‘} & \ipa{pʰ} & aspirated \\
+\textit{p̓} & \textit{p} & \ipa{pʼ} & ejective \\
+\textit{kʲ} & \textit{ky} & \ipa{kʲ} & palatalized \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -445,27 +460,27 @@ Tí & \textit{ʼṐkó} & `forest' & forest & foragers & tribes \\
 \end{table}
 
 \section{Writing}\label{sec:writing}
-Five of the six known languages are written, in scripts of three independent origins. Section~\ref{sec:comp-scripts} sets the related ones side by side. Proto-Ĺamë itself was never written, and everything said of it in this book is reconstruction. The signs of the family are treated together by \citework{w16}{Quennolt ({}1978)}.
+Five of the six known languages are written, in scripts of three independent origins. Section~\ref{sec:comp-scripts} sets the related ones side by side. Proto-Ĺamë itself was never written, and everything said of it in this book is reconstruction. The signs of the family are treated together by \citework{w18}{Ostravimer ({}1978)}.
 \section{Earlier work}\label{sec:earlier}
-That the Ĺamë languages are related seems to have been noticed first by \citework{w1}{Ulveringham ({}1901)}.
-The sounds of Proto-Ĺamë were reconstructed by \citework{w21}{Braskerby ({}2009)}, and \citework{w3}{Lorvard and Wexuist ({}1918)} set the vocabularies side by side.
+That the Ĺamë languages are related seems to have been noticed first by \citework{w2}{Corvanto ({}1901)}.
+The sounds of Proto-Ĺamë were reconstructed by \citework{w23}{Braskolt ({}2009)}, and \citework{w4}{Corvard ({}1918)} set the vocabularies side by side.
 For the single languages the reader is referred to these works:
-ʼÂ is described by \citework{w15}{Keskolt ({}1977)}, Şánşîʼşút by \citework{w4}{Lorvard and Weximer ({}1918)}, Mīmë by \citework{w11}{Elskolt ({}1965)}, Ciqʰa by \citework{w14}{Keskolt ({}1971)}, Tjixx by \citework{w18}{Elskolt ({}1986)}, Bunz by \citework{w12}{Keskolt ({}1967)}.
+ʼÂ is described by \citework{w17}{Elskolt and Lorvaby ({}1977)}, Şánşîʼşút by \citework{w5}{Quennerby ({}1918)}, Mīmë by \citework{w12}{Keskolt ({}1965)}, Ciqʰa by \citework{w16}{Quennolt ({}1971)}, Tjixx by \citework{w20}{Elskolt and Corvesk ({}1986)}, Bunz by \citework{w13}{Keskolt ({}1967)}.
 Those who first identified a sound law are named with it where the history of each language is told.
 
 \subsection{ʼÂ and Bunz}\label{sec:dispute-1}
-\citework{w5}{Ulveringham ({}1928)} joined ʼÂ and Bunz in one subgroup, on the strength of three sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:aa-history} and~\ref{sec:bc-history}):
+\citework{w6}{Corvanto ({}1928)} joined ʼÂ and Bunz in one subgroup, on the strength of three sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:aa-history} and~\ref{sec:bc-history}):
 \textit{loss of vowel length} (\ref{law:aa-3} and~\ref{law:bc-4}), \textit{simplification of three-consonant clusters} (\ref{law:aa-4} and~\ref{law:bc-6}) and \textit{intervocalic voicing of stops} (\ref{law:aa-8} and~\ref{law:bc-5}).
-\citework{w7}{Jorresk ({}1942)} answered that the laws came to each of the two independently.
+\citework{w8}{Corvard and Ostravimer ({}1942)} answered that the laws came to each of the two independently.
 The answer is right, and the grouping has to be given up.
 ʼÂ shares with the other descendants of Proto-Mī́mú eight laws that Bunz never had: \textit{metathesis of s and stops} (law~\ref{law:a-1}), \textit{rhotacism} (law~\ref{law:a-2}), \textit{merger of r with l} (law~\ref{law:a-3}), \textit{loss of j between vowels} (law~\ref{law:a-4}), \textit{tones from lost final obstruents} (law~\ref{law:a-5}), \textit{spirantization of intervocalic voiceless stops} (law~\ref{law:a-7}), \textit{stopping of dental fricatives} (law~\ref{law:a-8}) and \textit{weakening of x to h} (law~\ref{law:a-10}).
 Bunz shares with the other descendants of Proto-Djikkë four laws that ʼÂ never had: \textit{fortition of w} (law~\ref{law:b-1}), \textit{i-umlaut} (law~\ref{law:b-2}), \textit{reduction of unstressed final vowels} (law~\ref{law:b-3}) and \textit{assimilation of stop clusters} (law~\ref{law:b-4}).
 The laws they share did not come in one order: in ʼÂ, \textit{simplification of three-consonant clusters} came before \textit{intervocalic voicing of stops}, and in Bunz after it.
 
 \subsection{Şánşîʼşút and Ciqʰa}\label{sec:dispute-2}
-\citework{w9}{Weximer ({}1956)} joined Şánşîʼşút and Ciqʰa in one subgroup, on the strength of two sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:ab-history} and~\ref{sec:ba-history}):
+\citework{w10}{Ostravimer ({}1956)} joined Şánşîʼşút and Ciqʰa in one subgroup, on the strength of two sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:ab-history} and~\ref{sec:ba-history}):
 \textit{lowering of tones after lost voicing} (\ref{law:ab-5} and~\ref{law:ba-7}) and \textit{syncope} (\ref{law:ab-6} and~\ref{law:ba-8}).
-\citework{w13}{Keskolt ({}1969)} answered that the laws came to each of the two independently.
+\citework{w15}{Keskolt ({}1969)} answered that the laws came to each of the two independently.
 The answer is right, and the grouping has to be given up.
 Şánşîʼşút shares with the other descendants of Proto-Mī́mú eight laws that Ciqʰa never had: \textit{metathesis of s and stops} (law~\ref{law:a-1}), \textit{rhotacism} (law~\ref{law:a-2}), \textit{merger of r with l} (law~\ref{law:a-3}), \textit{loss of j between vowels} (law~\ref{law:a-4}), \textit{tones from lost final obstruents} (law~\ref{law:a-5}), \textit{spirantization of intervocalic voiceless stops} (law~\ref{law:a-7}), \textit{stopping of dental fricatives} (law~\ref{law:a-8}) and \textit{weakening of x to h} (law~\ref{law:a-10}).
 Ciqʰa shares with the other descendants of Proto-Djikkë four laws that Şánşîʼşút never had: \textit{fortition of w} (law~\ref{law:b-1}), \textit{i-umlaut} (law~\ref{law:b-2}), \textit{reduction of unstressed final vowels} (law~\ref{law:b-3}) and \textit{assimilation of stop clusters} (law~\ref{law:b-4}).
@@ -481,7 +496,7 @@ The chapter on a language first describes it as it is or was. A section on its h
 \excnt=1
 ʼÂ is a living language, descended from Proto-Mī́mú (Chapter~\ref{ch:a}).
 It took nine sound laws to give it the sounds it has (Section~\ref{sec:aa-history}). Section~\ref{sec:aa-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-For a fuller account see \citework{w15}{Keskolt ({}1977)}.
+For a fuller account see \citework{w17}{Elskolt and Lorvaby ({}1977)}.
 
 \section{Phonology}\label{sec:aa-phonology}
 
@@ -1523,7 +1538,7 @@ Thirteen words, for example \rec{\ipa{ˈsu˥˩}}\,>\textsubscript{2}\hspace{0.2e
 \ipa{[+syllabic +main -long] > [+long] / \_ [-syllabic -long] V}\\*
 239 words, for example \rec{\ipa{ˈla˥.\allowbreak{}χy˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{[ˈlaː˥.\allowbreak{}χy˥]} `where'; \rec{\ipa{ˈχli˥.\allowbreak{}pʼaɸ˥.\allowbreak{}la˥˩}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{[ˈχliː˥.\allowbreak{}pʼa˥.\allowbreak{}ɸla˥˩]} `many'; \rec{\ipa{ˈʎa˥.\allowbreak{}ma˥.\allowbreak{}ʉ˥}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{[ˈʎaː˥.\allowbreak{}ma˥.\allowbreak{}ʉ˥]} `five'.
 In ʼÂ, \ipa{[iː]}, \ipa{[yː]}, \ipa{[ʉː]}, \ipa{[əː]} and \ipa{[aː]} are still allophones of \ipa{/i/}, \ipa{/y/}, \ipa{/ʉ/}, \ipa{/ə/} and \ipa{/a/}: they are predictable from their surroundings.
-It is known as Corvingham's law, after \citework{w19}{Corvingham ({}1997)}.
+It is known as Braskerby's law, after \citework{w21}{Braskerby ({}1997)}.
 \item\label{law:aa-7} \textit{Deaffrication} ({}lenition, 200–0 BP).\\*
 \ipa{[manner=affricate -lateral] > [+continuant]}\\*
 112 words, for example \rec{\ipa{ˈkʰat͡ʃ˥.\allowbreak{}wam˥.\allowbreak{}pla˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈkʰaʃ˥.\allowbreak{}wam˥.\allowbreak{}pla˥} `you (sg.)'; \rec{\ipa{ˈt͡ʃyʔ˥.\allowbreak{}nə˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈʃyʔ˥.\allowbreak{}nə˥} `he, she, it'; \rec{\ipa{ˈt͡ʃi˥.\allowbreak{}at͡ʃ˥.\allowbreak{}kʼi˥.\allowbreak{}li˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈʃi˥.\allowbreak{}aʃ˥.\allowbreak{}kʼi˥.\allowbreak{}li˥} `two'.
@@ -1738,7 +1753,7 @@ In the core vocabulary (the Swadesh list), 147 concepts of 205 have kept their w
 
 \phantomsection\label{tab:aa-loans}%
 
-The words below were taken from Proto-Djikkë about 2200 BP, when the two peoples came to be neighbours (Table~\ref{tab:contacts}). Each was fitted to the sounds of Proto-Mī́mú, and has gone through the sound laws of ʼÂ since, but not through those that Proto-Mī́mú had already undergone. The loans were studied by \citework{w20}{Zelluist and Corvesk ({}1999)}. Each entry gives the word in Proto-Djikkë then, as it was borrowed, and as it is now, with the word of Proto-Mī́mú it replaced in parentheses. 
+The words below were taken from Proto-Djikkë about 2200 BP, when the two peoples came to be neighbours (Table~\ref{tab:contacts}). Each was fitted to the sounds of Proto-Mī́mú, and has gone through the sound laws of ʼÂ since, but not through those that Proto-Mī́mú had already undergone. The loans were studied by \citework{w22}{Keskesk ({}1999)}. Each entry gives the word in Proto-Djikkë then, as it was borrowed, and as it is now, with the word of Proto-Mī́mú it replaced in parentheses. 
 Their age shows in `woman', \rec{\ipa{ˈt͡ʃip˥.\allowbreak{}nək˥}}, which law~\ref{law:a-5} ({}tones from lost final obstruents) would have changed if it had been there in time.
 
 \begin{multicols}{2}\footnotesize\raggedright
@@ -2971,7 +2986,7 @@ Words with several meanings have them all, and derived words are set in under th
 \excnt=1
 Şánşîʼşút is a living language, descended from Proto-Mī́mú (Chapter~\ref{ch:a}).
 Section~\ref{sec:ab-history} derives its sounds from those of Proto-Mī́mú by nine sound laws. Its grammar has changed too, as Section~\ref{sec:ab-grammar} tells, and part of its vocabulary has been replaced.
-We rely throughout on the description by \citework{w4}{Lorvard and Weximer ({}1918)}.
+We rely throughout on the description by \citework{w5}{Quennerby ({}1918)}.
 
 \section{Phonology}\label{sec:ab-phonology}
 
@@ -3934,7 +3949,7 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \ipa{[+consonantal -syllabic secondary=none] > [secondary=palatalized] / V \_ [+syllabic +high +front -long] \#}\\*
 \ipa{[+syllabic +high +front -long] > Ø / [secondary=palatalized] \_ \#}\\*
 58 words, for example \rec{\ipa{ˈjaq˥.\allowbreak{}χa˥.\allowbreak{}li˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈjaq˥.\allowbreak{}χalʲ˥}} `when'; \rec{\ipa{ˈt͡ʃiː˥.\allowbreak{}at͡ʃ˥.\allowbreak{}kʼi˥.\allowbreak{}li˥}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃiː˥.\allowbreak{}at͡ʃ˥.\allowbreak{}kʼilʲ˥}} `two'; \rec{\ipa{ˈli˥.\allowbreak{}qi˥˩}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈliqʲ˥}} `three'.
-We owe the law to \citework{w4}{Lorvard and Weximer ({}1918)}.
+We owe the law to \citework{w5}{Quennerby ({}1918)}.
 \item\label{law:ab-3} \textit{Palatalization of velars before front vowels} ({}palatalization, 1700–1200 BP).\\*
 \ipa{k > t͡ʃ / \_ [+front +syllabic]}\\*
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
@@ -4157,7 +4172,7 @@ Of the 205 concepts of the core vocabulary (the Swadesh list), Şánşîʼşu�
 \par}
 
 \phantomsection\label{tab:ab-loans}%
-The loanwords of Şánşîʼşút lie in two layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it. The loans were studied by \citework{w8}{Wexuist and Ostravimer ({}1944)}. The entries give the lender's word at the time, the word as it was borrowed, and as it is now, with the word of Proto-Mī́mú it replaced in parentheses.
+The loanwords of Şánşîʼşút lie in two layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it. The loans were studied by \citework{w9}{Quennerby ({}1944)}. The entries give the lender's word at the time, the word as it was borrowed, and as it is now, with the word of Proto-Mī́mú it replaced in parentheses.
 
 \emph{From Kipenna, of another family, about 2200 BP, as the branch began.} 
 Their age shows in `spit', \rec{\ipa{ˈid˥.\allowbreak{}pə˥.\allowbreak{}jin˥}}, which law~\ref{law:a-4} ({}loss of j between vowels) would have changed if it had been there in time.
@@ -5443,7 +5458,7 @@ An entry has every meaning of its word, with the words derived from it below. An
 \excnt=1
 Mīmë is a living language, descended from Proto-Mī́mú (Chapter~\ref{ch:a}).
 What sets it apart from Proto-Mī́mú is first of all its sounds, the work of thirteen sound laws (Section~\ref{sec:ac-history}). Section~\ref{sec:ac-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-The standard description is that of \citework{w11}{Elskolt ({}1965)}.
+The standard description is that of \citework{w12}{Keskolt ({}1965)}.
 
 \section{Phonology}\label{sec:ac-phonology}
 
@@ -6300,7 +6315,7 @@ Seventeen words, for example \rec{\ipa{ˈʔam˥}}\,>\textsubscript{6}\hspace{0.2
 \item\label{law:ac-7} \textit{Loss of tone} ({}tone change, 1200–700 BP).\\*
 \ipa{V > [tone=none]}\\*
 576 words, for example \rec{\ipa{ˈkʼu˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʼu}} `I'; \rec{\ipa{ˈkʰat͡ʃ˥.\allowbreak{}vam˥.\allowbreak{}bla˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʰat͡ʃ.\allowbreak{}vam.\allowbreak{}bla}} `you (sg.)'; \rec{\ipa{ˈt͡ʃuʔ˥.\allowbreak{}nə˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡ʃuʔ.\allowbreak{}nə}} `he, she, it'.
-The first to see it was \citework{w11}{Elskolt ({}1965)}.
+The first to see it was \citework{w12}{Keskolt ({}1965)}.
 \item\label{law:ac-8} \textit{Intervocalic voicing of fricatives} ({}lenition, 700–200 BP).\\*
 \ipa{[-sonorant +continuant +consonantal -voice -spread -long] > [+voice] / V \_ V}\\*
 49 words, for example \rec{\ipa{ˈlaː.\allowbreak{}χu}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlaː.\allowbreak{}ʁu}} `where'; \rec{\ipa{ˈʎaː.\allowbreak{}su}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʎaː.\allowbreak{}zu}} `mother'; \rec{\ipa{ˈviː.\allowbreak{}sa}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈviː.\allowbreak{}za}} `fingernail'.
@@ -7797,7 +7812,7 @@ Words with several meanings have them all, and derived words are set in under th
 \excnt=1
 Ciqʰa is a living language, descended from Proto-Djikkë (Chapter~\ref{ch:b}).
 Section~\ref{sec:ba-history} derives its sounds from those of Proto-Djikkë by ten sound laws. The grammar did not stay as it was either (Section~\ref{sec:ba-grammar}), and part of its vocabulary has been replaced.
-We rely throughout on the description by \citework{w14}{Keskolt ({}1971)}.
+We rely throughout on the description by \citework{w16}{Quennolt ({}1971)}.
 
 \section{Phonology}\label{sec:ba-phonology}
 
@@ -8725,7 +8740,7 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \ipa{[-sonorant -continuant -delrel +voice +spread] > [-spread]}\\*
 357 words, for example \rec{\ipa{ˈda.\allowbreak{}zək}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈta.\allowbreak{}zəx}} `you (sg.)'; \rec{\ipa{ˈʁvin.\allowbreak{}hək}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʁvin.\allowbreak{}həx}} `he, she, it'; \rec{\ipa{ˈdji.\allowbreak{}kːə}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtji.\allowbreak{}xːə}} `we'.
 It seems to have come from ʼÂ, whose speakers were neighbours and had it first.
-The law was first recognized by \citework{w14}{Keskolt ({}1971)}.
+The law was first recognized by \citework{w16}{Quennolt ({}1971)}.
 \item\label{law:ba-2} \textit{Loss of final high vowels} ({}loss, 2000–1500 BP).\\*
 \ipa{[+syllabic +high -long] > Ø / V C \_ \#}\\*
 51 words, for example \rec{\ipa{ˈjaχ.\allowbreak{}χa.\allowbreak{}ri}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈjaχ.\allowbreak{}χar}} `when'; \rec{\ipa{ˈʎa.\allowbreak{}ma.\allowbreak{}jʉ}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʎa.\allowbreak{}maj}} `five'; \rec{\ipa{ˈkʰu.\allowbreak{}qːy.\allowbreak{}ʔi}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʰu.\allowbreak{}qːyʔ}} `seven'.
@@ -10167,7 +10182,7 @@ An entry has every meaning of its word, with the words derived from it below. An
 \excnt=1
 Tjixx is a living language, descended from Proto-Djikkë (Chapter~\ref{ch:b}).
 Its sounds are the outcome of the eight sound laws described in Section~\ref{sec:bb-history}. Section~\ref{sec:bb-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
-For a fuller account see \citework{w18}{Elskolt ({}1986)}.
+For a fuller account see \citework{w20}{Elskolt and Corvesk ({}1986)}.
 
 \section{Phonology}\label{sec:bb-phonology}
 
@@ -11122,7 +11137,7 @@ Eight words, for example \rec{\ipa{ˈlilv}}\,>\textsubscript{2}\hspace{0.2em plu
 \ipa{[-sonorant -continuant -delrel +voice -spread -constricted] > [-voice]}\\*
 \ipa{[-sonorant -continuant -delrel +voice +spread] > [-spread]}\\*
 371 words, for example \rec{\ipa{ˈʁvin.\allowbreak{}hək}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈʁvin.\allowbreak{}həx} `he, she, it'; \rec{\ipa{ˈdjikː}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈtjixː} `we'; \rec{\ipa{ˈɡʎa}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʎa}} `they'.
-We owe the law to \citework{w6}{Ulveringham ({}1934)}.
+We owe the law to \citework{w7}{Jorresk ({}1934)}.
 \item\label{law:bb-4} \textit{Palatalization of s before i} ({}palatalization, 1500–1000 BP).\\*
 \ipa{s > ʃ / \_ [+syllabic +high +front]}\\*
 Four words, for example \rec{\ipa{ˈsyː.\allowbreak{}zim.\allowbreak{}pli}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈʃyː.\allowbreak{}zim.\allowbreak{}pli}} `dust'; \rec{\ipa{ˈd͡zin.\allowbreak{}si.\allowbreak{}zjʉn}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{[d͡zin.\allowbreak{}ˈʃi.\allowbreak{}zjʉn]} `thin; narrow'; \rec{\ipa{ˈt͡si.\allowbreak{}siz}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈt͡si.\allowbreak{}ʃiz}} `darkness'.
@@ -12607,7 +12622,7 @@ Words with several meanings have them all, and derived words are set in under th
 \excnt=1
 Bunz is a living language, descended from Proto-Djikkë (Chapter~\ref{ch:b}).
 Section~\ref{sec:bc-history} derives its sounds from those of Proto-Djikkë by eight sound laws. Its grammar has changed too, as Section~\ref{sec:bc-grammar} tells, and part of its vocabulary has been replaced.
-We rely throughout on the description by \citework{w12}{Keskolt ({}1967)}.
+We rely throughout on the description by \citework{w13}{Keskolt ({}1967)}.
 
 \section{Phonology}\label{sec:bc-phonology}
 
@@ -13597,12 +13612,12 @@ Below, each law has its rule and some words that show it. An asterisk stands bef
 \ipa{[+syllabic -long -stress] > Ø / V [+sonorant -syllabic] [-sonorant +consonantal] \_ \#}\\*
 \ipa{[+syllabic -long -stress] > Ø / V [-sonorant +continuant +consonantal] [-sonorant -continuant -delrel +consonantal] \_ \#}\\*
 222 words, for example \rec{\ipa{ˈdji.\allowbreak{}kːə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈdjikː} `we'; \rec{\ipa{ˈan.\allowbreak{}də}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈand} `here'; \rec{\ipa{ˈra.\allowbreak{}qə}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈraq} `where'.
-The first to see it was \citework{w17}{Elskolt and Lorvaby ({}1983)}.
+The first to see it was \citework{w19}{Corvingham ({}1983)}.
 \item\label{law:bc-4} \textit{Loss of vowel length} ({}merger, 1500–1000 BP).\\*
 \ipa{[+syllabic +long] > [-long]}\\*
 Ten words, for example \rec{\ipa{ˈkʰyː.\allowbreak{}d͡zipʰ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈkʰy.\allowbreak{}d͡zipʰ} `bark'; \rec{\ipa{ˈyː.\allowbreak{}məʔ}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\ipa{ˈy.\allowbreak{}məʔ} `die'; \rec{\ipa{ˈkʰyːz}}\,>\textsubscript{4}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʰyz}} `walk'.
 It seems to have come from ʼÂ, whose speakers were neighbours and had it first.
-It is known as Elskolt's law, after \citework{w17}{Elskolt and Lorvaby ({}1983)}.
+It is known as Corvingham's law, after \citework{w19}{Corvingham ({}1983)}.
 \item\label{law:bc-5} \textit{Intervocalic voicing of stops} ({}lenition, 1000–500 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted -long] > [+voice] / V \_ V}\\*
 23 words, for example \rec{\ipa{ˈni.\allowbreak{}təh}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈni.\allowbreak{}dəh} `what'; \rec{\ipa{ˈpʼə.\allowbreak{}ta.\allowbreak{}kʼa.\allowbreak{}t͡ʃi.\allowbreak{}jat͡ʃ.\allowbreak{}kʼir}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpʼə.\allowbreak{}da.\allowbreak{}kʼa.\allowbreak{}t͡ʃi.\allowbreak{}jat͡ʃ.\allowbreak{}kʼir}} `nineteen'; \rec{\ipa{ˈtʰi.\allowbreak{}tu.\allowbreak{}baʎ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtʰi.\allowbreak{}du.\allowbreak{}baʎ}} `child'.
@@ -13610,7 +13625,7 @@ It is known as Elskolt's law, after \citework{w17}{Elskolt and Lorvaby ({}1983)}
 \ipa{C > Ø / C \_ σ C}\\*
 Eight words, for example \rec{\ipa{ˈzumb.\allowbreak{}rə}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈzum.\allowbreak{}rə} `sleep'; \rec{\ipa{ˈzumb.\allowbreak{}rən}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈzum.\allowbreak{}rən}} `bed'; \rec{\ipa{ˈqymb.\allowbreak{}riʃ}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\ipa{ˈqym.\allowbreak{}riʃ} `spit'.
 ʼÂ, spoken next door, had made the same change a little earlier, and that is hardly an accident.
-The law was first recognized by \citework{w17}{Elskolt and Lorvaby ({}1983)}.
+The law was first recognized by \citework{w19}{Corvingham ({}1983)}.
 \item\label{law:bc-7} \textit{Palatalization of s before i} ({}palatalization, 500–0 BP).\\*
 \ipa{s > ʃ / \_ [+syllabic +high +front]}\\*
 Eight words, for example \rec{\ipa{ˈsy.\allowbreak{}zim.\allowbreak{}bli}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈʃy.\allowbreak{}zim.\allowbreak{}bli} `dust'; \rec{\ipa{ˈa.\allowbreak{}də.\allowbreak{}si.\allowbreak{}san.\allowbreak{}dut}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈa.\allowbreak{}də.\allowbreak{}ʃi.\allowbreak{}san.\allowbreak{}dut}} `spear'; \rec{\ipa{ˈsy.\allowbreak{}ɲyɲ}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈʃy.\allowbreak{}ɲyɲ} `magic'.
@@ -15998,7 +16013,7 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ \#}\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ C \#}\\*
 284 words, for example \rec{\ipa{ˈʁvin.\allowbreak{}hak}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈʁvin.\allowbreak{}hək} `he, she, it'; \rec{\ipa{ˈaɲ.\allowbreak{}da}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈaɲ.\allowbreak{}də} `here'; \rec{\ipa{ˈniː.\allowbreak{}tah}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{[ˈniː.\allowbreak{}təh]} `what'.
-It is known as Ostravimer's law, after \citework{w10}{Ostravimer ({}1961)}.
+It is known as Elskolt's law, after \citework{w11}{Elskolt ({}1961)}.
 \item\label{law:b-4} \textit{Assimilation of stop clusters} ({}assimilation, 3500–3000 BP).\\*
 \ipa{[-sonorant -continuant -delrel +consonantal -long] > [+long] / V [-sonorant -continuant -delrel -long] \_ V}\\*
 \ipa{[-sonorant -continuant -delrel -long] > Ø / V \_ [-sonorant -continuant -delrel +consonantal +long]}\\*
@@ -17456,7 +17471,7 @@ Fourteen words, for example \rec{\ipa{ˈd͡ʒas.\allowbreak{}pi}}\,>\textsubscri
 \item\label{law:a-2} \textit{Rhotacism} ({}lenition, 4500–4000 BP).\\*
 \ipa{z > r / V \_ V}\\*
 Fourteen words, for example \rec{\ipa{ˈkʰuː.\allowbreak{}zi}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʰuː.\allowbreak{}ri}} `walk'; \rec{\ipa{ˈsuː.\allowbreak{}zim.\allowbreak{}li}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈsuː.\allowbreak{}rim.\allowbreak{}li}} `dust'; \rec{\ipa{ˈkʰuː.\allowbreak{}zaq}}\,>\textsubscript{2}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʰuː.\allowbreak{}raq}} `stranger'.
-We owe the law to \citework{w2}{Ulveringham ({}1912)}.
+We owe the law to \citework{w3}{Nethelaby ({}1912)}.
 \item\label{law:a-3} \textit{Merger of r with l} ({}merger, 4000–3500 BP).\\*
 \ipa{r > l}\\*
 121 words, for example \rec{\ipa{ˈkʰat͡ʃ.\allowbreak{}wam.\allowbreak{}ra}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʰat͡ʃ.\allowbreak{}wam.\allowbreak{}la}} `you (sg.)'; \rec{\ipa{ˈraː.\allowbreak{}qu}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlaː.\allowbreak{}qu}} `where'; \rec{\ipa{ˈjaq.\allowbreak{}χa.\allowbreak{}ri}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈjaq.\allowbreak{}χa.\allowbreak{}li}} `when'.
@@ -17468,7 +17483,7 @@ We owe the law to \citework{w2}{Ulveringham ({}1912)}.
 \ipa{[-sonorant] > Ø / [+syllabic tone=falling] \_ \#}\\*
 \ipa{[+syllabic tone=none] > [tone=high]}\\*
 571 words, for example \rec{\ipa{ˈkʼu}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈkʼu˥} `I'; \rec{\ipa{ˈkʰat͡ʃ.\allowbreak{}wam.\allowbreak{}la}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈkʰat͡ʃ˥.\allowbreak{}wam˥.\allowbreak{}la˥}} `you (sg.)'; \rec{\ipa{ˈdjip.\allowbreak{}kə}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈdjip˥.\allowbreak{}kə˥} `we'.
-It is known as Ulveringham's law, after \citework{w2}{Ulveringham ({}1912)}.
+It is known as Nethelaby's law, after \citework{w3}{Nethelaby ({}1912)}.
 \item\label{law:a-6} \textit{Stops between nasals and liquids} ({}insertion, 3500–3000 BP).\\*
 \ipa{Ø > b / m \_ [+sonorant +consonantal -nasal]}\\*
 \ipa{Ø > d / n \_ r}\\*
@@ -17476,7 +17491,7 @@ Six words, for example \rec{\ipa{ˈkʰat͡ʃ˥.\allowbreak{}wam˥.\allowbreak{}l
 \item\label{law:a-7} \textit{Spirantization of intervocalic voiceless stops} ({}lenition, 3000–2500 BP).\\*
 \ipa{[-sonorant -continuant -delrel -voice -spread -constricted -long] > [+continuant] / V \_ V}\\*
 68 words, for example \rec{\ipa{ˈniː˥.\allowbreak{}ta˥˩}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈniː˥.\allowbreak{}θa˥˩}} `what'; \rec{\ipa{ˈlaː˥.\allowbreak{}qu˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈlaː˥.\allowbreak{}χu˥} `where'; \rec{\ipa{ˈpʼəː˥.\allowbreak{}ta˥}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈpʼəː˥.\allowbreak{}θa˥}} `nine'.
-The law was first recognized by \citework{w2}{Ulveringham ({}1912)}.
+The law was first recognized by \citework{w3}{Nethelaby ({}1912)}.
 \item\label{law:a-8} \textit{Stopping of dental fricatives} ({}fortition, 3000–2500 BP).\\*
 \ipa{[place=dental manner=fricative] > [-continuant]}\\*
 30 words, for example \rec{\ipa{ˈniː˥.\allowbreak{}θa˥˩}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈniː˥.\allowbreak{}ta˥˩} `what'; \rec{\ipa{ˈpʼəː˥.\allowbreak{}θa˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈpʼəː˥.\allowbreak{}ta˥} `nine'; \rec{\ipa{ˈpʼəː˥.\allowbreak{}θa˥.\allowbreak{}kʼa˥.\allowbreak{}t͡ʃi˥.\allowbreak{}at͡ʃ˥.\allowbreak{}kʼi˥.\allowbreak{}li˥}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈpʼəː˥.\allowbreak{}ta˥.\allowbreak{}kʼa˥.\allowbreak{}t͡ʃi˥.\allowbreak{}at͡ʃ˥.\allowbreak{}kʼi˥.\allowbreak{}li˥} `nineteen'.
@@ -21000,27 +21015,29 @@ All the works listed here are invented, like the languages they are about.
 
 \medskip
 {\footnotesize\raggedright
-\bibentry{w21}{Braskerby, Leonie. 2009. \emph{A phonology of Proto-Ĺamë}. Norrinhaven: Norrinhaven University Press.}
-\bibentry{w19}{Corvingham, Elspeth. 1997. Lengthening of stressed vowels in open syllables in ʼÂ: the evidence. \emph{Quarterly of Language Descent} 123: 158–173.}
-\bibentry{w11}{Elskolt, Conrad. 1965. \emph{A handbook of Mīmë}. Eldenmoor: Harbour House.}
-\bibentry{w18}{Elskolt, Conrad. 1986. \emph{Tjixx: structure and use}. Thornquay: Thornquay University Press.}
-\bibentry{w17}{Elskolt, Conrad and Amos Lorvaby. 1983. Loss of vowel length and the history of Bunz. \emph{Ĺamë Studies} 79: 51–71.}
-\bibentry{w7}{Jorresk, Marta. 1942. ʼÂ and Bunz once more. \emph{Ĺamë Studies} 38: 60–97.}
-\bibentry{w12}{Keskolt, Oscar. 1967. \emph{A grammar of Bunz}. Merrowford: Lantern Press.}
-\bibentry{w13}{Keskolt, Oscar. 1969. Şánşîʼşút and Ciqʰa once more. \emph{Saltreve Papers in Language Descent} 77: 123–147.}
-\bibentry{w14}{Keskolt, Oscar. 1971. \emph{A grammar of Ciqʰa}. Aldervane: Lantern Press.}
-\bibentry{w15}{Keskolt, Oscar. 1977. \emph{A handbook of ʼÂ}. Corvenburg: Corvenburg Academy.}
-\bibentry{w3}{Lorvard, Wanda and Jonas Wexuist. 1918. \emph{A comparative word list of the Ĺamë languages}. Merrowford: Merrowford Academy.}
-\bibentry{w4}{Lorvard, Wanda and Nora Weximer. 1918. \emph{A grammar of Şánşîʼşút}. Ostrabridge: Lantern Press.}
-\bibentry{w10}{Ostravimer, Clara. 1961. Reduction of unstressed final vowels in Proto-Djikkë. \emph{Quarterly of Language Descent} 87: 224–237.}
-\bibentry{w16}{Quennolt, Elspeth. 1978. \emph{The scripts of the Ĺamë languages}. Quillmarch: Harbour House.}
-\bibentry{w1}{Ulveringham, Tobias. 1901. \emph{On the common origin of the Ĺamë languages}. Quillmarch: Quillmarch University Press.}
-\bibentry{w2}{Ulveringham, Tobias. 1912. Tones from lost final obstruents in Proto-Mī́mú. \emph{Transactions of the Quillmarch Philological Club} 29: 264–284.}
-\bibentry{w5}{Ulveringham, Tobias. 1928. ʼÂ and Bunz: a neglected subgroup. \emph{Transactions of the Quillmarch Philological Club} 45: 144–171.}
-\bibentry{w6}{Ulveringham, Tobias. 1934. Consonant shift and the history of Tjixx. \emph{Quarterly of Language Descent} 60: 146–161.}
-\bibentry{w9}{Weximer, Nora. 1956. The place of Şánşîʼşút and Ciqʰa in the Ĺamë family. \emph{Quarterly of Language Descent} 82: 81–121.}
-\bibentry{w8}{Wexuist, Jonas and Clara Ostravimer. 1944. Kipenna words in Şánşîʼşút. \emph{Transactions of the Saltreve Philological Club} 54: 110–147.}
-\bibentry{w20}{Zelluist, Ursula and Wanda Corvesk. 1999. Proto-Djikkë words in ʼÂ. \emph{Quarterly of Language Descent} 125: 146–174.}
+\bibentry{w21}{Braskerby, Leonie. 1997. Lengthening of stressed vowels in open syllables in ʼÂ: the evidence. \emph{Transactions of the Tarrowgate Philological Club} 108: 192–212.}
+\bibentry{w23}{Braskolt, Oscar. 2009. \emph{A phonology of Proto-Ĺamë}. Ostrabridge: Ostrabridge University Press.}
+\bibentry{w2}{Corvanto, Selma. 1901. \emph{The Ĺamë languages: an outline of their relationship}. Quillmarch: Quillmarch Academy.}
+\bibentry{w6}{Corvanto, Selma. 1928. ʼÂ and Bunz: a neglected subgroup. \emph{Quarterly of Language Descent} 52: 2–35.}
+\bibentry{w4}{Corvard, Kaspar. 1918. \emph{A comparative word list of the Ĺamë languages}. Ostrabridge: Lantern Press.}
+\bibentry{w8}{Corvard, Kaspar and Clara Ostravimer. 1942. ʼÂ and Bunz once more. \emph{Transactions of the Thornquay Philological Club} 49: 150–170.}
+\bibentry{w19}{Corvingham, Elspeth. 1983. Loss of vowel length in Bunz. \emph{Ĺamë Studies} 79: 65–89.}
+\bibentry{w11}{Elskolt, Conrad. 1961. Reduction of unstressed final vowels and the history of Proto-Djikkë. \emph{Quarterly of Language Descent} 85: 211–237.}
+\bibentry{w17}{Elskolt, Conrad and Amos Lorvaby. 1977. \emph{A handbook of ʼÂ}. Aldervane: Harbour House.}
+\bibentry{w20}{Elskolt, Conrad and Wanda Corvesk. 1986. \emph{A grammar of Tjixx}. Norrinhaven: Norrinhaven University Press.}
+\bibentry{w7}{Jorresk, Marta. 1934. Consonant shift and the history of Tjixx. \emph{Merrowford Papers in Language Descent} 35: 218–255.}
+\bibentry{w22}{Keskesk, Ida. 1999. Proto-Djikkë words in ʼÂ. \emph{Hesperholm Papers in Language Descent} 121: 38–71.}
+\bibentry{w12}{Keskolt, Oscar. 1965. \emph{A handbook of Mīmë}. Vellmouth: Vellmouth Academy.}
+\bibentry{w13}{Keskolt, Oscar. 1967. \emph{A handbook of Bunz}. Ostrabridge: Ostrabridge Academy.}
+\bibentry{w14}{Keskolt, Oscar. 1968. \emph{A romanization of the Ĺamë languages}. Tarrowgate: Tarrowgate Academy.}
+\bibentry{w15}{Keskolt, Oscar. 1969. Şánşîʼşút and Ciqʰa once more. \emph{Ĺamë Studies} 65: 158–195.}
+\bibentry{w3}{Nethelaby, Ursula. 1912. Tones from lost final obstruents in Proto-Mī́mú: the evidence. \emph{Transactions of the Thornquay Philological Club} 19: 137–162.}
+\bibentry{w10}{Ostravimer, Clara. 1956. The place of Şánşîʼşút and Ciqʰa in the Ĺamë family. \emph{Ĺamë Studies} 52: 69–86.}
+\bibentry{w18}{Ostravimer, Clara. 1978. \emph{The scripts of the Ĺamë languages}. Aldervane: Aldervane University Press.}
+\bibentry{w5}{Quennerby, Leonie. 1918. \emph{Şánşîʼşút: structure and use}. Quillmarch: Quillmarch Academy.}
+\bibentry{w9}{Quennerby, Leonie. 1944. Kipenna words in Şánşîʼşút. \emph{Ĺamë Studies} 40: 96–124.}
+\bibentry{w16}{Quennolt, Elspeth. 1971. \emph{A grammar of Ciqʰa}. Merrowford: Merrowford Academy.}
+\bibentry{w1}{Ulveringham, Tobias. 1843. \emph{The traveller's alphabet}. Quillmarch: Quillmarch University Press.}
 \par}
 
 \chapter*{Indexes}\label{ch:indexes}
@@ -21306,6 +21323,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{aspect}{tab:bc-cats}
 \indexline{assibilation of alveolar stops before i}{law:b-5,law:a-9}
 \indexline{assimilation of stop clusters}{law:b-4}
+\indexline{Braskerby's law}{law:aa-6}; see \emph{lengthening of stressed vowels in open syllables}
 \indexline{Bunz}{sec:dispute-1,ch:bc,sec:bc-history}
 \indexline{case}{tab:aa-cats,tab:ab-cats,tab:ac-cats,tab:a-cats}
 \indexline{case of pronouns}{tab:aa-cats,tab:ab-cats,tab:ac-cats,tab:a-cats}
@@ -21315,13 +21333,13 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{consonant shift}{law:aa-1,law:ba-1,law:bb-3}
 \indexline{core vocabulary}{sec:comp-core}
 \indexline{correspondences of sounds}{sec:comp-corr}
-\indexline{Corvingham's law}{law:aa-6}; see \emph{lengthening of stressed vowels in open syllables}
+\indexline{Corvingham's law}{law:bc-4}; see \emph{loss of vowel length}
 \indexline{deaffrication}{law:aa-7,law:ab-9,law:ac-12}
 \indexline{debuccalization of initial s}{law:aa-2,law:ba-4}
 \indexline{debuccalization of s between vowels}{law:ab-4}
 \indexline{derivation and compounds}{sec:aa-formation,sec:ab-formation,sec:ac-formation,sec:ba-formation,sec:bb-formation,sec:bc-formation,sec:b-formation,sec:a-formation,sec:proto-formation}
 \indexline{elision of vowels in hiatus}{law:ac-3}
-\indexline{Elskolt's law}{law:bc-4}; see \emph{loss of vowel length}
+\indexline{Elskolt's law}{law:b-3}; see \emph{reduction of unstressed final vowels}
 \indexline{evidentiality}{tab:ba-cats}
 \indexline{final devoicing}{law:ac-2}
 \indexline{fortition of initial j}{law:ab-8}
@@ -21358,9 +21376,9 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{nasal place assimilation}{law:ac-9,law:bc-1}
 \indexline{nasal vowels}{sec:ab-phonology}
 \indexline{nasal vowels from final nasals}{law:ab-7}
+\indexline{Nethelaby's law}{law:a-5}; see \emph{tones from lost final obstruents}
 \indexline{number}{tab:bc-cats}
 \indexline{numerals}{sec:aa-numerals,sec:ab-numerals,sec:ac-numerals,sec:ba-numerals,sec:bb-numerals,sec:bc-numerals,sec:b-numerals,sec:a-numerals,sec:proto-numerals}
-\indexline{Ostravimer's law}{law:b-3}; see \emph{reduction of unstressed final vowels}
 \indexline{palatalization of s before i}{law:bb-4,law:bc-7}
 \indexline{palatalization of velars before front vowels}{law:aa-9,law:ab-3,law:b-7}
 \indexline{palatalization of x before front vowels}{law:ba-9}
@@ -21387,7 +21405,6 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{tone}{sec:aa-phonology,sec:ab-phonology,sec:ba-phonology,sec:a-phonology}
 \indexline{tones from lost final glottals}{law:ba-6}
 \indexline{tones from lost final obstruents}{law:a-5}
-\indexline{Ulveringham's law}{law:a-5}; see \emph{tones from lost final obstruents}
 \indexline{unrounding of front rounded vowels}{law:bb-7}
 \indexline{verb form}{tab:aa-cats,tab:ab-cats,tab:ac-cats,tab:bb-cats,tab:a-cats}
 \indexline{voice}{tab:bc-cats}
@@ -21400,7 +21417,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{ʼÂ}{sec:dispute-1,ch:aa,sec:aa-history}
 \end{multicols}
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 21, with data files of fingerprint \texttt{75be163bbd5a26f0}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 21, with data files of fingerprint \texttt{0b92db2bbb0f1bfa}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}
