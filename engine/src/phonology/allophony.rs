@@ -144,12 +144,15 @@ fn phones(word: &Word) -> Vec<Phone> {
 /// How many of `words` a rule changes, on its own.
 #[must_use]
 pub fn words_changed(rule: &Rule, words: &[&Word], frame: Frame<'_>) -> usize {
-    let segs = |ps: &[Phone]| -> Vec<Segment> { ps.iter().map(|p| p.seg).collect() };
     words
         .iter()
         .filter(|w| {
             let before = phones(w);
-            segs(&rule.apply_in(&before, frame)) != segs(&before)
+            let same = |after: Vec<Phone>| {
+                after.len() == before.len()
+                    && after.iter().zip(&before).all(|(a, b)| a.seg == b.seg)
+            };
+            rule.applied(&before, frame).is_some_and(|a| !same(a))
         })
         .count()
 }
@@ -166,7 +169,9 @@ pub fn surface(
     let frame = word_frame(phonotactics, prosody);
     let mut ps = phones(word);
     for r in rules {
-        ps = r.rule.apply_in(&ps, frame);
+        if let Some(next) = r.rule.applied(&ps, frame) {
+            ps = next;
+        }
     }
     let segs: Vec<Segment> = ps.iter().map(|p| p.seg).collect();
     let mut out = reshape(word, &segs, phonotactics);

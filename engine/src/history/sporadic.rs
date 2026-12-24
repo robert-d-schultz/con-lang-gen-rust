@@ -114,15 +114,18 @@ fn doubled(units: &[Unit]) -> Option<usize> {
 /// The word after the change, or `None` if it cannot undergo it.
 #[must_use]
 pub fn strike(kind: SporadicKind, units: &[Unit]) -> Option<Vec<Unit>> {
-    let mut out = units.to_vec();
+    // Most words cannot undergo most changes: nothing is copied for those.
     match kind {
         SporadicKind::Dissimilation { from, to, first } => {
             let (i, j) = pair(units, |a, b| a == from && b == from)?;
+            let mut out = units.to_vec();
             out[if first { i } else { j }].seg = to;
+            Some(out)
         }
         SporadicKind::Exchange => {
             let (i, j) = pair(units, |a, b| a != b && is_liquid(a) && is_liquid(b))?;
             let [a, b] = [units[i].morph, units[j].morph];
+            let mut out = units.to_vec();
             out[i] = Unit {
                 morph: a,
                 ..units[j]
@@ -131,15 +134,17 @@ pub fn strike(kind: SporadicKind, units: &[Unit]) -> Option<Vec<Unit>> {
                 morph: b,
                 ..units[i]
             };
+            Some(out)
         }
         SporadicKind::Haplology => {
             let at = doubled(units)?;
             // The stressed one stays.
             let at = if units[at + 1].stressed { at + 2 } else { at };
+            let mut out = units.to_vec();
             out.drain(at..at + 2);
+            Some(out)
         }
     }
-    Some(out)
 }
 
 /// When a word may be struck, and which may not be.

@@ -3,13 +3,14 @@
 //! events. Everything here is deterministic: [`super::grammatical`] draws
 //! the events, and a replay applies the logged ones to the same effect.
 
+use std::borrow::Cow;
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
 use super::form::{
-    NO_MORPH, Unit, apply_law, finish, loose_syllabify, loose_word, restress, segments, tones,
-    units_of, units_of_segments,
+    NO_MORPH, Unit, apply_law_to, finish, loose_syllabify, loose_word, restress, segments,
+    sounds_of, tones, units_of, units_of_segments,
 };
 use super::grammatical::{GrammarEvent, Innovation};
 use super::lexical::LexicalChange;
@@ -405,20 +406,20 @@ impl<'a> State<'a> {
         let word = self.frame();
         let before = self.lexemes.clone();
         for l in &mut self.lexemes {
-            *l = apply_law(rules, l, word, true);
+            apply_law_to(rules, l, word, true);
         }
         if let Some(back) = split::new_sounds(&before, &self.lexemes)
-            && split::predictable(rules, &back, &self.lexemes.iter().collect::<Vec<_>>(), word)
+            && split::predictable(rules, &back, &self.lexemes, word)
         {
             self.allophony.push((rules.to_vec(), back));
         }
         for cell in self.paradigms.iter_mut().flat_map(|p| &mut p.cells) {
             for w in &mut cell.words {
-                *w = apply_law(rules, w, word, true);
+                apply_law_to(rules, w, word, true);
             }
         }
         if let Some(q) = &mut self.question {
-            *q = apply_law(rules, q, word, true);
+            apply_law_to(rules, q, word, true);
         }
         for e in &mut self.exponents {
             let (left, right) = edges_of(e.info.placement);
@@ -431,9 +432,9 @@ impl<'a> State<'a> {
                 rhythm: None,
                 ..word
             };
-            e.units = apply_law(rules, &e.units, frame, particle);
+            apply_law_to(rules, &mut e.units, frame, particle);
             if let Some(second) = &mut e.second {
-                *second = apply_law(rules, second, frame, particle);
+                apply_law_to(rules, second, frame, particle);
             }
         }
     }
@@ -459,21 +460,21 @@ impl<'a> State<'a> {
     /// Maps new sounds back to their sources in every form.
     pub fn restore(&mut self, back: &BTreeMap<Segment, Segment>) {
         for l in &mut self.lexemes {
-            *l = split::restore(l, back);
+            split::restore(l, back);
         }
         for cell in self.paradigms.iter_mut().flat_map(|p| &mut p.cells) {
             for w in &mut cell.words {
-                *w = split::restore(w, back);
+                split::restore(w, back);
             }
         }
         for e in &mut self.exponents {
-            e.units = split::restore(&e.units, back);
+            split::restore(&mut e.units, back);
             if let Some(second) = &mut e.second {
-                *second = split::restore(second, back);
+                split::restore(second, back);
             }
         }
         if let Some(q) = &mut self.question {
-            *q = split::restore(q, back);
+            split::restore(q, back);
         }
     }
 
@@ -637,14 +638,10 @@ impl<'a> State<'a> {
     /// The segments that occur in the lexemes in use, the paradigms and the
     /// question particle.
     pub fn phonemes_in_use(&self, alive: &[bool]) -> BTreeSet<Segment> {
-        self.words()
-            .into_iter()
-            .enumerate()
-            // The lexemes come first.
-            .filter(|(i, _)| alive.get(*i).copied().unwrap_or(true))
-            .flat_map(|(_, w)| w)
-            .map(|u| u.seg)
-            .collect()
+        // The lexemes come first.
+        let used = |i: usize| alive.get(i).copied().unwrap_or(true);
+        let words = self.words().into_iter().enumerate();
+        sounds_of(words.filter(|(i, _)| used(*i)).flat_map(|(_, w)| w))
     }
 
     /// Each exponent's usual form: for an affix, its most frequent
@@ -705,12 +702,15 @@ impl<'a> State<'a> {
 
     fn ground(&self) -> Ground {
         let word = self.frame();
-        let mut words: Vec<Vec<Unit>> = self.words().into_iter().cloned().collect();
+        let words = self.words().into_iter().map(Vec::as_slice);
+        let mut words: Vec<Cow<'_, [Unit]>> = words.map(Cow::Borrowed).collect();
         let mut living = Vec::new();
         for (rules, back) in self.allophony.iter().rev() {
-            if split::predictable(rules, back, &words.iter().collect::<Vec<_>>(), word) {
+            if split::predictable(rules, back, &words, word) {
                 for w in &mut words {
-                    *w = split::restore(w, back);
+                    if split::has_any(w, back) {
+                        split::restore(w.to_mut(), back);
+                    }
                 }
                 living.push((rules.clone(), back.clone()));
             }
@@ -727,10 +727,10 @@ impl<'a> State<'a> {
     fn said(&self, g: &Ground, units: &[Unit]) -> Vec<Unit> {
         let mut out = units.to_vec();
         for (_, back) in &g.living {
-            out = split::restore(&out, back);
+            split::restore(&mut out, back);
         }
         for (rules, _) in g.living.iter().rev() {
-            out = apply_law(rules, &out, self.frame(), true);
+            apply_law_to(rules, &mut out, self.frame(), true);
         }
         out
     }

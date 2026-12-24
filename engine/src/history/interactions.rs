@@ -8,7 +8,7 @@
 //! - had `j` come straight before `i`, it would have fed `i`
 //!   (counterfeeding) or bled `i` (counterbleeding).
 
-use super::form::{Unit, apply_law};
+use super::form::{Unit, law_applied};
 use super::{Interaction, InteractionKind};
 use crate::lexicon::LexemeId;
 use crate::phonology::rule::{Frame, Rule};
@@ -24,27 +24,33 @@ pub fn find(
     word: Frame<'_>,
     max_examples: usize,
 ) -> Vec<Interaction> {
-    let apply = |rules: &[Rule], units: &[Unit]| apply_law(rules, units, word, true);
+    let apply = |rules: &[Rule], units: &[Unit]| law_applied(rules, units, word, true);
     let mut out = Vec::new();
     for i in 0..laws.len() {
+        // The words that law i changed, as they would be without it just
+        // before law j.
+        let mut without: Vec<Option<Vec<Unit>>> = (0..ids.len())
+            .map(|w| {
+                let (before, after) = (stages[i].get(w)?, stages[i + 1].get(w)?);
+                (before != after).then(|| before.clone())
+            })
+            .collect();
         for j in i + 1..laws.len() {
             let mut found: [Vec<LexemeId>; 4] = Default::default();
             for (w, id) in ids.iter().enumerate() {
-                let (Some(before_i), Some(after_i), Some(before_j), Some(after_j)) = (
-                    stages[i].get(w),
-                    stages[i + 1].get(w),
-                    stages[j].get(w),
-                    stages[j + 1].get(w),
-                ) else {
+                let (Some(before_i), Some(before_j), Some(after_j)) =
+                    (stages[i].get(w), stages[j].get(w), stages[j + 1].get(w))
+                else {
                     continue;
                 };
+                let changed = without[w].is_some();
                 // The history without law i.
-                if before_i != after_i {
-                    let mut form = before_i.clone();
-                    for law in &laws[i + 1..j] {
-                        form = apply(law, &form);
+                if let Some(form) = &mut without[w] {
+                    let next = apply(laws[j], form);
+                    let would = next.is_some();
+                    if let Some(next) = next {
+                        *form = next;
                     }
-                    let would = apply(laws[j], &form) != form;
                     let did = before_j != after_j;
                     if did && !would {
                         found[0].push(*id);
@@ -54,14 +60,12 @@ pub fn find(
                     }
                 }
                 // Law j moved before law i.
-                let swapped = apply(laws[j], before_i);
-                if swapped != *before_i {
-                    let would = apply(laws[i], &swapped) != swapped;
-                    let did = before_i != after_i;
-                    if !did && would {
+                if let Some(swapped) = apply(laws[j], before_i) {
+                    let would = apply(laws[i], &swapped).is_some();
+                    if !changed && would {
                         found[2].push(*id);
                     }
-                    if did && !would {
+                    if changed && !would {
                         found[3].push(*id);
                     }
                 }
@@ -91,7 +95,7 @@ pub fn find(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::history::form::units_of;
+    use crate::history::form::{apply_law, units_of};
     use crate::phonology::rule::WORD_EDGES;
     use crate::phonology::word::Word;
 

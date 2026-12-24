@@ -2,6 +2,8 @@
 //! syllable's stress and tone, and the morpheme they belong to, through
 //! every sound law, and the syllabification of such strings.
 
+use std::collections::BTreeSet;
+
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
@@ -139,11 +141,40 @@ pub fn segments(units: &[Unit]) -> Vec<Segment> {
     units.iter().map(|u| u.seg).collect()
 }
 
+/// The sounds that occur. They are few, so a list finds the repeated ones
+/// faster than the set would.
+#[must_use]
+pub fn sounds_of<'a>(units: impl IntoIterator<Item = &'a Unit>) -> BTreeSet<Segment> {
+    let mut seen: Vec<Segment> = Vec::new();
+    for u in units {
+        if !seen.contains(&u.seg) {
+            seen.push(u.seg);
+        }
+    }
+    seen.into_iter().collect()
+}
+
+/// Whether two unit strings have the same segments.
+#[must_use]
+pub fn same_sounds(a: &[Unit], b: &[Unit]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.seg == y.seg)
+}
+
 /// The tones of a unit string's syllables.
 #[must_use]
 pub fn tones(units: &[Unit]) -> Vec<Option<Tone>> {
     let nuclei = units.iter().filter(|u| u.seg.is_vowel());
     nuclei.map(|u| u.tone).collect()
+}
+
+/// The different tones of a unit string.
+#[must_use]
+pub fn tone_set(units: &[Unit]) -> Vec<Tone> {
+    let nuclei = units.iter().filter(|u| u.seg.is_vowel());
+    let mut out: Vec<Tone> = nuclei.filter_map(|u| u.tone).collect();
+    out.sort_unstable();
+    out.dedup();
+    out
 }
 
 fn has_vowel(units: &[Unit]) -> bool {
@@ -154,14 +185,36 @@ fn has_vowel(units: &[Unit]) -> bool {
 /// a word with no vowel does not apply to it: a law never empties a word.
 #[must_use]
 pub fn apply_law(rules: &[Rule], units: &[Unit], frame: Frame<'_>, protect: bool) -> Vec<Unit> {
-    let mut current = units.to_vec();
+    law_applied(rules, units, frame, protect).unwrap_or_else(|| units.to_vec())
+}
+
+/// What [`apply_law`] makes of the word, or `None` if it leaves the word as
+/// it is. Laws are tried on every word many times over and leave most alone,
+/// so that costs no copy.
+#[must_use]
+pub fn law_applied(
+    rules: &[Rule],
+    units: &[Unit],
+    frame: Frame<'_>,
+    protect: bool,
+) -> Option<Vec<Unit>> {
+    let mut changed: Option<Vec<Unit>> = None;
     for rule in rules {
-        let next = rule.apply_in(&current, frame);
-        if !protect || has_vowel(&next) || !has_vowel(&current) {
-            current = next;
+        let current = changed.as_deref().unwrap_or(units);
+        if let Some(next) = rule.applied(current, frame)
+            && (!protect || has_vowel(&next) || !has_vowel(current))
+        {
+            changed = Some(next);
         }
     }
-    current
+    changed.filter(|c| c != units)
+}
+
+/// Applies a law to a word in place.
+pub fn apply_law_to(rules: &[Rule], units: &mut Vec<Unit>, frame: Frame<'_>, protect: bool) {
+    if let Some(next) = law_applied(rules, units, frame, protect) {
+        *units = next;
+    }
 }
 
 /// Syllabifies any string with at least one vowel: medial clusters give the

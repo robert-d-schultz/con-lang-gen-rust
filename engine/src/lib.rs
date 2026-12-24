@@ -4,6 +4,12 @@
 //! and writes everything it decides into one JSON family record.
 //! See `docs/DESIGN.md`.
 
+/// Generating a family makes and drops a great many short lists, which the
+/// allocator of Windows is slow at. Every program and test that uses the
+/// engine gets this one.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 pub mod alternation;
 pub mod analysis;
 pub mod data;

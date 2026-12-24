@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::form::{Unit, apply_law};
+use super::form::{Unit, law_applied};
 use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::segment::Segment;
 
@@ -64,7 +64,9 @@ pub(super) fn trace<Id: Copy + Ord>(
             };
             let mut form = before.clone();
             for (r, rule) in step.rules.iter().enumerate() {
-                let next = apply_law(std::slice::from_ref(rule), &form, word, true);
+                let Some(next) = law_applied(std::slice::from_ref(rule), &form, word, true) else {
+                    continue;
+                };
                 match step.cause {
                     Some(Cause::Law { law, .. }) => {
                         note(&form, &next, Cause::Law { law, rule: r });
@@ -75,7 +77,9 @@ pub(super) fn trace<Id: Copy + Ord>(
                 form = next;
             }
             // What the rules do not account for struck this word alone.
-            note(&form, after, Cause::Sporadic);
+            if form != *after {
+                note(&form, after, Cause::Sporadic);
+            }
         }
         out.insert(*id, causes);
     }
@@ -85,7 +89,7 @@ pub(super) fn trace<Id: Copy + Ord>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::history::form::units_of_segments;
+    use crate::history::form::{apply_law, units_of_segments};
     use crate::phonology::ipa::parse_segments;
     use crate::phonology::rule::WORD_EDGES;
 

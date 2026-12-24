@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use super::form::{Unit, apply_law};
+use super::form::{Unit, apply_law, law_applied};
 use super::split::{self, Split, SplitOutcome};
 use super::state::State;
 use super::{InheritedAllophony, SoundChange, select};
@@ -40,9 +40,8 @@ pub(super) fn speak(
             .collect();
         // A rule that left none of its source behind would be no allophony
         // but a shift; the parent's rules always leave some.
-        let keeps = split::new_sounds(&before, &after).is_some_and(|back| {
-            split::predictable(rules, &back, &after.iter().collect::<Vec<_>>(), word)
-        });
+        let keeps = split::new_sounds(&before, &after)
+            .is_some_and(|back| split::predictable(rules, &back, &after, word));
         if keeps {
             state.apply(rules);
             spoken.push(r.clone());
@@ -92,7 +91,8 @@ pub(super) fn settle(
             if s.outcome == SplitOutcome::Allophonic {
                 let back = s.restore_map();
                 let words = state.words();
-                if split::predictable(&rules_of(k, log), &back, &words, now) {
+                let plain: Vec<&[Unit]> = words.iter().map(|w| w.as_slice()).collect();
+                if split::predictable(&rules_of(k, log), &back, &plain, now) {
                     // Only the new sounds still said are allophones now.
                     s.sounds
                         .retain(|p| words.iter().copied().flatten().any(|u| u.seg == p.to));
@@ -139,7 +139,7 @@ pub(super) fn settle(
                 .filter(move |r| {
                     stages[k]
                         .iter()
-                        .any(|w| apply_law(std::slice::from_ref(*r), w, then, true) != *w)
+                        .any(|w| law_applied(std::slice::from_ref(*r), w, then, true).is_some())
                 })
                 .map(|r| AllophonicRule {
                     name: change.name.clone(),

@@ -15,12 +15,13 @@
 //! reduced to ə) is a neutralization: nothing in a word says which sound
 //! the ə stands for, so it is a phoneme, with a restricted distribution.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::borrow::{Borrow, Cow};
+use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::form::{Unit, apply_law, segments};
+use super::form::{Unit, law_applied, same_sounds, sounds_of};
 use crate::phonology::inventory::Inventory;
 use crate::phonology::rule::{Carrier, Frame, Rule};
 use crate::phonology::segment::Segment;
@@ -107,7 +108,7 @@ pub(super) fn new_sounds(
     before: &[Vec<Unit>],
     after: &[Vec<Unit>],
 ) -> Option<BTreeMap<Segment, Segment>> {
-    let present: BTreeSet<Segment> = before.iter().flatten().map(|u| u.seg).collect();
+    let present = sounds_of(before.iter().flatten());
     let mut back = BTreeMap::new();
     for (b, a) in before.iter().zip(after) {
         if b.len() != a.len() {
@@ -122,11 +123,18 @@ pub(super) fn new_sounds(
     (!back.is_empty() && !back.keys().any(|s| present.contains(s))).then_some(back)
 }
 
-/// A word with every new sound mapped back to its source.
-pub(super) fn restore(word: &[Unit], back: &BTreeMap<Segment, Segment>) -> Vec<Unit> {
-    word.iter()
-        .map(|u| back.get(&u.seg).map_or(*u, |&s| u.replaced(s)))
-        .collect()
+/// Maps every new sound of a word back to its source.
+pub(super) fn restore(word: &mut [Unit], back: &BTreeMap<Segment, Segment>) {
+    for u in word {
+        if let Some(&s) = back.get(&u.seg) {
+            *u = u.replaced(s);
+        }
+    }
+}
+
+/// Whether a word has any of the new sounds.
+pub(super) fn has_any(word: &[Unit], back: &BTreeMap<Segment, Segment>) -> bool {
+    word.iter().any(|u| back.contains_key(&u.seg))
 }
 
 /// Whether any of the new sounds still occurs in `words`.
@@ -146,23 +154,24 @@ pub(super) fn occurs<'a>(
 pub(super) fn predictable(
     rules: &[Rule],
     back: &BTreeMap<Segment, Segment>,
-    words: &[&Vec<Unit>],
+    words: &[impl Borrow<[Unit]>],
     frame: Frame<'_>,
 ) -> bool {
-    let present: BTreeSet<Segment> = words.iter().copied().flatten().map(|u| u.seg).collect();
+    let present = sounds_of(words.iter().flat_map(Borrow::borrow));
     let sources_survive = back
         .iter()
         .filter(|(new, _)| present.contains(new))
         .all(|(_, source)| present.contains(source));
     sources_survive
         && words.iter().all(|w| {
-            let p = restore(w, back);
-            segments(&apply_law(rules, &p, frame, true)) == segments(w)
+            let w: &[Unit] = w.borrow();
+            let mut restored = Cow::Borrowed(w);
+            if has_any(w, back) {
+                restore(restored.to_mut(), back);
+            }
+            let after = law_applied(rules, &restored, frame, true);
+            same_sounds(after.as_deref().unwrap_or(&restored), w)
         })
-}
-
-fn words(stage: &[Vec<Unit>]) -> Vec<&Vec<Unit>> {
-    stage.iter().collect()
 }
 
 /// Follows each change that made new sounds in some surroundings through
@@ -185,7 +194,7 @@ pub(super) fn follow(
             let back = new_sounds(stages.get(k)?, stages.get(k + 1)?)?;
             // A law that changed every occurrence leaves no source behind:
             // that is a shift, not a split.
-            if !predictable(rules, &back, &words(stages.get(k + 1)?), frame) {
+            if !predictable(rules, &back, stages.get(k + 1)?, frame) {
                 return None;
             }
             let mut outcome = SplitOutcome::Allophonic;
@@ -194,7 +203,7 @@ pub(super) fn follow(
                     outcome = SplitOutcome::Lost { after: law(s) };
                     break;
                 }
-                if !predictable(rules, &back, &words(stage), frame) {
+                if !predictable(rules, &back, stage, frame) {
                     outcome = SplitOutcome::Phonemic { after: law(s) };
                     break;
                 }
@@ -214,7 +223,7 @@ pub(super) fn follow(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::history::form::units_of_segments;
+    use crate::history::form::{apply_law, units_of_segments};
     use crate::phonology::ipa::parse_segments;
     use crate::phonology::rule::WORD_EDGES;
 

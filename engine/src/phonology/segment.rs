@@ -600,7 +600,7 @@ impl Segment {
     #[must_use]
     pub fn is_valid(self) -> bool {
         match self {
-            Self::Vowel(_) => crate::phonology::ipa::render(self).is_some(),
+            Self::Vowel(v) => crate::phonology::ipa::vowel_base(v).is_some(),
             Self::Consonant(c) => consonant_is_valid(c),
         }
     }

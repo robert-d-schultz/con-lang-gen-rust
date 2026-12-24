@@ -7,6 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+mimalloc = { version = "3.7.3", default-features = false }
 rand_chacha = "0.10.0"
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }

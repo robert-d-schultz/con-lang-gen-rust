@@ -898,10 +898,21 @@ impl Rule {
 
     /// Deletes what matches `pattern`, from left to right, each deletion
     /// seeing what the ones before it left.
-    fn delete<T: Carrier>(&self, pattern: &Pattern, units: &[T], frame: Frame<'_>) -> Vec<T> {
+    fn delete<T: Carrier>(
+        &self,
+        pattern: &Pattern,
+        units: &[T],
+        frame: Frame<'_>,
+    ) -> Option<Vec<T>> {
+        let first = units.iter().position(|u| pattern.matches_unit(u))?;
+        let mut syllables = self.syllables(units, frame);
+        let first = (first..units.len()).find(|&i| {
+            pattern.matches_unit(&units[i]) && self.fits(units, (i, i + 1), frame, &syllables)
+        })?;
         let mut out = units.to_vec();
-        let mut syllables = self.syllables(&out, frame);
-        let mut i = 0;
+        out.remove(first);
+        syllables = self.syllables(&out, frame);
+        let mut i = first;
         while i < out.len() {
             if pattern.matches_unit(&out[i]) && self.fits(&out, (i, i + 1), frame, &syllables) {
                 out.remove(i);
@@ -910,7 +921,7 @@ impl Rule {
                 i += 1;
             }
         }
-        out
+        Some(out)
     }
 
     /// Applies the rule to a string of carriers in `frame`: a deletion from
@@ -918,27 +929,37 @@ impl Rule {
     /// of the string as it was before the rule.
     #[must_use]
     pub fn apply_in<T: Carrier>(&self, units: &[T], frame: Frame<'_>) -> Vec<T> {
+        self.applied(units, frame).unwrap_or_else(|| units.to_vec())
+    }
+
+    /// What [`Self::apply_in`] makes of the string, or `None` if the rule
+    /// fits nowhere in it, as is so of most words and most rules: nothing is
+    /// copied to find that out. A rule may fit and still change nothing, as
+    /// when its edit gives no sound that the engine models.
+    #[must_use]
+    pub fn applied<T: Carrier>(&self, units: &[T], frame: Frame<'_>) -> Option<Vec<T>> {
         match frame.rhythm.filter(|_| self.mentions_stress()) {
             None => self.rewrite(units, frame),
-            Some(rhythm) => self
-                .rewrite(&mark_secondary(units, rhythm), frame)
-                .into_iter()
-                .map(|u| u.with_secondary(false))
-                .collect(),
+            Some(rhythm) => {
+                let out = self.rewrite(&mark_secondary(units, rhythm), frame)?;
+                Some(out.into_iter().map(|u| u.with_secondary(false)).collect())
+            }
         }
     }
 
-    fn rewrite<T: Carrier>(&self, units: &[T], frame: Frame<'_>) -> Vec<T> {
-        let syllables = self.syllables(units, frame);
-        let fits = |start: usize, end: usize| self.fits(units, (start, end), frame, &syllables);
+    fn rewrite<T: Carrier>(&self, units: &[T], frame: Frame<'_>) -> Option<Vec<T>> {
         match &self.target {
             Target::Nothing => {
                 let Output::Segment(insert) = self.output else {
-                    return units.to_vec();
+                    return None;
                 };
+                let syllables = self.syllables(units, frame);
+                let fits = |gap: usize| self.fits(units, (gap, gap), frame, &syllables);
+                let first = (0..=units.len()).find(|&gap| fits(gap))?;
                 let mut out = Vec::with_capacity(units.len() + 1);
-                for gap in 0..=units.len() {
-                    if fits(gap, gap) {
+                out.extend_from_slice(&units[..first]);
+                for gap in first..=units.len() {
+                    if gap == first || fits(gap) {
                         let left = gap.checked_sub(1).and_then(|j| units.get(j));
                         out.push(T::inserted(insert, left, units.get(gap)));
                     }
@@ -946,66 +967,78 @@ impl Rule {
                         out.push(u);
                     }
                 }
-                out
+                Some(out)
             }
             Target::Pair(first, second) => {
+                let pair = |i: usize| match units.get(i + 1) {
+                    Some(next) => first.matches_unit(&units[i]) && second.matches_unit(next),
+                    None => false,
+                };
+                let start = (0..units.len()).find(|&i| pair(i))?;
+                let syllables = self.syllables(units, frame);
+                let fits = |i: usize| pair(i) && self.fits(units, (i, i + 2), frame, &syllables);
+                let mut i = (start..units.len()).find(|&i| fits(i))?;
                 let mut out = Vec::with_capacity(units.len());
-                let mut i = 0;
+                out.extend_from_slice(&units[..i]);
                 while i < units.len() {
-                    match units.get(i + 1) {
-                        Some(next)
-                            if first.matches_unit(&units[i])
-                                && second.matches_unit(next)
-                                && fits(i, i + 2) =>
-                        {
-                            out.extend(T::swapped(units[i], *next));
-                            i += 2;
-                        }
-                        _ => {
-                            out.push(units[i]);
-                            i += 1;
-                        }
+                    if fits(i) {
+                        out.extend(T::swapped(units[i], units[i + 1]));
+                        i += 2;
+                    } else {
+                        out.push(units[i]);
+                        i += 1;
                     }
                 }
-                out
+                Some(out)
             }
             Target::Pattern(pattern) if self.output == Output::Nothing => {
                 self.delete(pattern, units, frame)
             }
             Target::Pattern(pattern) => {
+                let start = units.iter().position(|u| pattern.matches_unit(u))?;
+                let syllables = self.syllables(units, frame);
+                let fits = |i: usize| {
+                    pattern.matches_unit(&units[i])
+                        && self.fits(units, (i, i + 1), frame, &syllables)
+                };
+                let first = (start..units.len()).find(|&i| fits(i))?;
                 let mut out = Vec::with_capacity(units.len());
-                for (i, unit) in units.iter().enumerate() {
-                    if !(pattern.matches_unit(unit) && fits(i, i + 1)) {
-                        out.push(*unit);
-                        continue;
-                    }
-                    let seg = unit.segment();
-                    match &self.output {
-                        // Deletions are handled above.
-                        Output::Nothing => {}
-                        // Only a pair can change places.
-                        Output::Swapped => out.push(*unit),
-                        Output::Segment(s) => out.push(unit.replaced(*s)),
-                        Output::Edits(edits) => {
-                            let prev = i
-                                .checked_sub(1)
-                                .and_then(|j| units.get(j))
-                                .map(Carrier::segment);
-                            let next = units.get(i + 1).map(Carrier::segment);
-                            let new = apply_edits(seg, edits, prev, next);
-                            let mut given = edits.iter().filter_map(|e| match e {
-                                Edit::Set(FeatureSpec::Tone(t)) => Some(*t),
-                                _ => None,
-                            });
-                            out.push(match (new, given.next()) {
-                                (None, _) => *unit,
-                                (Some(new), None) => unit.replaced(new),
-                                (Some(new), Some(t)) => unit.replaced(new).with_tone(t),
-                            });
-                        }
-                    }
+                out.extend_from_slice(&units[..first]);
+                for i in first..units.len() {
+                    out.push(if i == first || fits(i) {
+                        self.rewritten(units, i)
+                    } else {
+                        units[i]
+                    });
                 }
-                out
+                Some(out)
+            }
+        }
+    }
+
+    /// The unit at `i` as the rule leaves it where it fits.
+    fn rewritten<T: Carrier>(&self, units: &[T], i: usize) -> T {
+        let unit = units[i];
+        match &self.output {
+            // Deletions are handled apart, and only a pair can change places.
+            Output::Nothing | Output::Swapped => unit,
+            Output::Segment(s) => unit.replaced(*s),
+            Output::Edits(edits) => {
+                let prev = i
+                    .checked_sub(1)
+                    .and_then(|j| units.get(j))
+                    .map(Carrier::segment);
+                let next = units.get(i + 1).map(Carrier::segment);
+                let new = apply_edits(unit.segment(), edits, prev, next);
+                let mut given = edits.iter().filter_map(|e| match e {
+                    Edit::Set(FeatureSpec::Tone(t)) => Some(*t),
+                    _ => None,
+                });
+                match (new, given.next()) {
+                    (None, _) => unit,
+                    (Some(new), None) => unit.replaced(new),
+                    (Some(new), Some(t)) => unit.replaced(new).with_tone(t),
+                }
             }
         }
     }

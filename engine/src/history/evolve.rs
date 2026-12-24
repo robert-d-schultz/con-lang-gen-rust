@@ -2,12 +2,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::form::{self, Unit, apply_law, finish, loose_word};
+use super::catalogue::CatalogueLaw;
+use super::form::{self, Unit, finish, law_applied, loose_word};
 use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
 use super::{
-    Affected, Alignments, Cause, Causes, ChangeKind, Exposure, GrammarChange, GrammarEvent,
-    History, InheritedAllophony, LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome,
+    Affected, Alignments, Cause, Causes, Exposure, GrammarChange, GrammarEvent, History,
+    InheritedAllophony, LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome,
     SporadicChange, Stage, StageUnit, Successor, Trigger, causes, counting, derivational,
     grammatical, harmonic, interactions, kin, lexical, loans, prosodic, select, shifts, split,
     sporadic,
@@ -88,83 +89,125 @@ pub struct Evolved {
     pub stages: Vec<Stage>,
 }
 
-/// A law that can be drawn.
-struct Candidate {
-    name: String,
-    kind: ChangeKind,
-    rules: Vec<Rule>,
-    weight: u32,
-}
-
-/// The laws available now: catalogue laws not yet used that the language
-/// is eligible for.
-fn candidates(
-    cat: &Catalogue,
+/// The laws available now, by their places in the catalogue: those not yet
+/// used that the language is eligible for.
+fn candidates<'c>(
+    cat: &'c Catalogue,
     parent: &Language,
     used: &BTreeSet<String>,
     phonemes: &BTreeSet<Segment>,
     tonal: bool,
-) -> Vec<Candidate> {
-    let d = &cat.sound_changes;
+) -> impl Iterator<Item = (usize, &'c CatalogueLaw)> {
     let has_stress = parent.phonology.prosody.stress.is_some();
-    d.laws
-        .iter()
-        .filter(|l| !used.contains(&l.name) && l.eligible(phonemes, has_stress, tonal))
-        .map(|l| Candidate {
-            name: l.name.clone(),
-            kind: l.kind,
-            rules: l.rules.clone(),
-            weight: l.weight,
-        })
-        .collect()
+    let laws = cat.sound_changes.laws.iter().enumerate();
+    laws.filter(move |(_, l)| !used.contains(&l.name) && l.eligible(phonemes, has_stress, tonal))
 }
 
-/// Whether the rules change at least `enough` of the lexemes in use. It stops
-/// looking when they have, since every law is tried many times over.
-fn changes_enough(
-    rules: &[Rule],
-    lexemes: &[Vec<Unit>],
-    alive: &[bool],
-    word: Frame<'_>,
-    enough: usize,
-) -> bool {
-    let changed = lexemes
-        .iter()
-        .zip(alive)
-        .filter(|(l, a)| **a && apply_law(rules, l, word, true) != **l);
-    changed.take(enough).count() >= enough
+/// What a law would do to a word.
+#[derive(Clone)]
+struct Trial {
+    changes: bool,
+    /// The tones it would leave the word, asked for only of a law that sets
+    /// tones.
+    tones: Vec<Tone>,
 }
 
-/// Whether a law leaves the tones a system: any it brings in is in enough of
-/// the words, and never is one tone all there is.
-fn keeps_tones_apart(
-    rules: &[Rule],
-    lexemes: &[Vec<Unit>],
-    alive: &[bool],
-    word: Frame<'_>,
-    least: usize,
-) -> bool {
-    if !rules.iter().any(Rule::sets_tone) {
-        return true;
+/// What each law would do to each word as it stands. Every law is tried on
+/// the lexicon before each draw, and a law changes few of the words, so what
+/// is known of the others is kept.
+struct Trials<'a> {
+    word: Frame<'a>,
+    /// The words that the trials are of.
+    words: Vec<Vec<Unit>>,
+    /// By law and word.
+    known: Vec<Vec<Option<Trial>>>,
+}
+
+impl<'a> Trials<'a> {
+    fn new(cat: &Catalogue, word: Frame<'a>) -> Self {
+        Self {
+            word,
+            words: Vec::new(),
+            known: vec![Vec::new(); cat.sound_changes.laws.len()],
+        }
     }
-    let count = |rules: &[Rule]| -> BTreeMap<Tone, usize> {
-        let mut seen = BTreeMap::new();
-        for (l, _) in lexemes.iter().zip(alive).filter(|(_, a)| **a) {
-            let tones: BTreeSet<Tone> = form::tones(&apply_law(rules, l, word, true))
-                .into_iter()
-                .flatten()
-                .collect();
-            for t in tones {
-                *seen.entry(t).or_default() += 1;
+
+    /// Forgets the trials of the words that have changed.
+    fn update(&mut self, lexemes: &[Vec<Unit>]) {
+        if self.words.len() != lexemes.len() {
+            self.words = lexemes.to_vec();
+            self.known.iter_mut().for_each(Vec::clear);
+            return;
+        }
+        for (w, (old, new)) in self.words.iter_mut().zip(lexemes).enumerate() {
+            if old != new {
+                old.clone_from(new);
+                for law in &mut self.known {
+                    if let Some(t) = law.get_mut(w) {
+                        *t = None;
+                    }
+                }
             }
         }
-        seen
-    };
-    let (before, after) = (count(&[]), count(rules));
-    after.len() != 1
-        && after
-            .iter()
-            .all(|(t, n)| before.contains_key(t) || *n >= least)
+    }
+
+    /// The trials of a law on the words in use, each made when it is asked
+    /// for.
+    fn of(&mut self, law: usize, rules: &[Rule], alive: &[bool]) -> impl Iterator<Item = &Trial> {
+        let known = &mut self.known[law];
+        known.resize(self.words.len(), None);
+        let (word, tonal) = (self.word, rules.iter().any(Rule::sets_tone));
+        let words = self.words.iter().zip(known).zip(alive);
+        words.filter(|(_, alive)| **alive).map(move |((l, t), _)| {
+            &*t.get_or_insert_with(|| {
+                let after = law_applied(rules, l, word, true);
+                Trial {
+                    changes: after.is_some(),
+                    tones: if tonal {
+                        form::tone_set(after.as_ref().unwrap_or(l))
+                    } else {
+                        Vec::new()
+                    },
+                }
+            })
+        })
+    }
+
+    /// Whether the rules change at least `enough` of the lexemes in use. It
+    /// stops looking when they have.
+    fn changes_enough(
+        &mut self,
+        law: usize,
+        rules: &[Rule],
+        alive: &[bool],
+        enough: usize,
+    ) -> bool {
+        let changed = self.of(law, rules, alive).filter(|t| t.changes);
+        changed.take(enough).count() >= enough
+    }
+
+    /// Whether a law leaves the tones a system: any it brings in is in enough
+    /// of the words, and never is one tone all there is.
+    fn keeps_tones_apart(
+        &mut self,
+        law: usize,
+        rules: &[Rule],
+        alive: &[bool],
+        least: usize,
+    ) -> bool {
+        if !rules.iter().any(Rule::sets_tone) {
+            return true;
+        }
+        let mut after: BTreeMap<Tone, usize> = BTreeMap::new();
+        for t in self.of(law, rules, alive).flat_map(|t| &t.tones) {
+            *after.entry(*t).or_default() += 1;
+        }
+        let before = |tone: Tone| {
+            let mut words = self.words.iter().zip(alive).filter(|(_, a)| **a);
+            words.any(|(l, _)| l.iter().any(|u| u.seg.is_vowel() && u.tone == Some(tone)))
+        };
+        after.len() != 1 && after.iter().all(|(t, n)| *n >= least || before(*t))
+    }
 }
 
 /// How many laws of the catalogue a language could undergo next, if its
@@ -173,34 +216,23 @@ fn keeps_tones_apart(
 pub fn possible_laws(cat: &Catalogue, language: &Language) -> usize {
     let state = State::new(language, &[]);
     let alive = vec![true; state.lexemes.len()];
-    let word = language.phonology.word_frame();
-    candidates(
-        cat,
-        language,
-        &BTreeSet::new(),
-        &state.phonemes(),
-        !state.tones().is_empty(),
-    )
-    .iter()
-    .filter(|c| {
-        changes_enough(
-            &c.rules,
-            &state.lexemes,
-            &alive,
-            word,
-            cat.sound_changes.min_affected_words,
-        )
-    })
-    .count()
+    let mut trials = Trials::new(cat, language.phonology.word_frame());
+    trials.update(&state.lexemes);
+    let enough = cat.sound_changes.min_affected_words;
+    let (none, tonal) = (BTreeSet::new(), !state.tones().is_empty());
+    candidates(cat, language, &none, &state.phonemes(), tonal)
+        .filter(|(law, l)| trials.changes_enough(*law, &l.rules, &alive, enough))
+        .count()
 }
 
 /// The laws of a branch as they are drawn.
-struct Laws {
+struct Laws<'a> {
     /// Those already applied on the lineage, by name.
     used: BTreeSet<String>,
     log: Vec<SoundChange>,
     /// The lexicon before the first law, then after each.
     stages: Vec<Vec<Vec<Unit>>>,
+    trials: Trials<'a>,
 }
 
 /// The epoch whose laws are drawn.
@@ -222,7 +254,7 @@ fn run_laws(
     state: &mut State<'_>,
     rng: &mut Stream,
     epoch: Epoch<'_>,
-    laws: &mut Laws,
+    laws: &mut Laws<'_>,
 ) {
     let Epoch {
         number,
@@ -232,23 +264,21 @@ fn run_laws(
     let d = &cat.sound_changes;
     let t = &d.timing;
     let base = &parent.phonology.phonotactics;
-    let word = parent.phonology.word_frame();
+    let least = d.min_affected_words;
     let n = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
     for _ in 0..n {
         let phonemes = state.phonemes_in_use(alive);
         let tonal = !state.tones().is_empty();
-        let pool: Vec<Candidate> = candidates(cat, parent, &laws.used, &phonemes, tonal)
-            .into_iter()
-            .filter(|c| {
-                let enough = d.min_affected_words;
-                changes_enough(&c.rules, &state.lexemes, alive, word, enough)
+        let trials = &mut laws.trials;
+        trials.update(&state.lexemes);
+        let pool: Vec<&CatalogueLaw> = candidates(cat, parent, &laws.used, &phonemes, tonal)
+            .filter(|(at, l)| {
+                trials.changes_enough(*at, &l.rules, alive, least)
+                    && trials.keeps_tones_apart(*at, &l.rules, alive, least)
             })
-            .filter(|c| {
-                let least = d.min_affected_words;
-                keeps_tones_apart(&c.rules, &state.lexemes, alive, word, least)
-            })
+            .map(|(_, l)| l)
             .collect();
-        let Some(law) = rng.choose_weighted(&pool, |c| c.weight) else {
+        let Some(&law) = rng.choose_weighted(&pool, |l| l.weight) else {
             break;
         };
         let before = state.lexemes.clone();
@@ -539,6 +569,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         used: branch.used.clone(),
         log: Vec::new(),
         stages: vec![state.lexemes.clone()],
+        trials: Trials::new(cat, parent.phonology.word_frame()),
     };
     for epoch in 1..=branch.epochs(t.epoch_years) {
         let date_bp = branch.epoch_start(epoch, t.epoch_years);
