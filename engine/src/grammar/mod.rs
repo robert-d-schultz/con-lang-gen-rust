@@ -14,7 +14,7 @@ use crate::lexicon::forms::{AffixShape, FormMaker};
 use crate::lexicon::{Lexeme, LexemeId};
 use crate::phonology::catalogue::{Weighted, pick};
 use crate::phonology::harmony::{Harmony, Side};
-use crate::phonology::word::{Morph, Word};
+use crate::phonology::word::{Morph, Tone, Word};
 use crate::rng::{Probability, Stream};
 use catalogue::{
     Alignment, BasicOrder, Category, Gram, GrammarData, Host, MorphType, PolarQuestion,
@@ -84,6 +84,10 @@ pub struct Exponent {
     /// Its other shape, taken by the stems of the second set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub alternant: Option<Morph>,
+    /// The tones of its syllables, in both shapes, where they are not all the
+    /// language's default tone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tones: Vec<Tone>,
     pub placement: Placement,
     /// Order outwards from the stem.
     pub rank: u8,
@@ -110,6 +114,12 @@ impl Exponent {
     /// Its form, and its other shape if it has one.
     pub fn shapes(&self) -> impl Iterator<Item = &Morph> {
         std::iter::once(&self.form).chain(&self.alternant)
+    }
+
+    /// A tone for each vowel of one of its shapes; `None` is the default.
+    fn tones_of(&self, shape: &Morph) -> Vec<Option<Tone>> {
+        let vowels = shape.0.iter().filter(|s| s.is_vowel()).enumerate();
+        vowels.map(|(i, _)| self.tones.get(i).copied()).collect()
     }
 }
 
@@ -361,6 +371,7 @@ fn exponents(
                     grams: vec![value.clone()],
                     form,
                     alternant: None,
+                    tones: Vec::new(),
                     placement,
                     rank: sys.rank,
                     source: None,
@@ -381,6 +392,7 @@ fn exponents(
                     grams,
                     form,
                     alternant: None,
+                    tones: Vec::new(),
                     placement: affix_placement,
                     rank: fused.iter().map(|c| c.rank).max().unwrap_or(0),
                     source: None,
@@ -428,6 +440,7 @@ fn mark_questions(
                     grams: vec![gram.clone()],
                     form,
                     alternant: None,
+                    tones: Vec::new(),
                     placement: if morph.suffixing {
                         Placement::Suffix
                     } else {
@@ -689,11 +702,13 @@ impl Morphology {
 
         let mut morphemes = Vec::new();
         let mut segs = Vec::new();
-        let mut prefix_vowels = 0;
+        // Stem tones keep their syllables, and so do those of affixes that
+        // have some; other syllables get the default.
+        let mut tones: Vec<Option<Tone>> = Vec::new();
         for e in &prefixes {
             let form = e.shape(second);
             if !form.0.is_empty() {
-                prefix_vowels += form.0.iter().filter(|s| s.is_vowel()).count();
+                tones.extend(e.tones_of(form));
                 segs.extend(form.0.iter().copied());
                 morphemes.push(Morpheme {
                     form: form.clone(),
@@ -701,6 +716,8 @@ impl Morphology {
                 });
             }
         }
+        let prefix_vowels = tones.len();
+        tones.extend(stem.form.syllables.iter().map(|s| s.tone));
         let stem_segs = stem.form.segments();
         segs.extend(stem_segs.iter().copied());
         morphemes.push(Morpheme {
@@ -710,6 +727,7 @@ impl Morphology {
         for e in &suffixes {
             let form = e.shape(second);
             if !form.0.is_empty() {
+                tones.extend(e.tones_of(form));
                 segs.extend(form.0.iter().copied());
                 morphemes.push(Morpheme {
                     form: form.clone(),
@@ -717,14 +735,11 @@ impl Morphology {
                 });
             }
         }
-        // Stem tones keep their syllables; affix syllables get the default.
-        let mut tones = vec![None; prefix_vowels];
-        tones.extend(stem.form.syllables.iter().map(|s| s.tone));
         let lexical = stem.form.stress.map(|s| s + prefix_vowels);
         let word = maker.finish(&segs, &tones, lexical);
 
         let particle = |e: &Exponent| {
-            let mut w = maker.finish(&e.form.0, &[], None);
+            let mut w = maker.finish(&e.form.0, &e.tones_of(&e.form), None);
             w.stress = None;
             w
         };

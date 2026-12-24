@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::history::possible_laws;
+use conlang_engine::history::{ChangeKind, History, ProsodyChange, possible_laws};
 use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::Language;
 use conlang_engine::{Catalogue, Seed, generate};
@@ -34,7 +34,8 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
         (None, false) => "none".to_owned(),
     };
     add("harmony", harmony);
-    add("tone", format!("{:?}", p.prosody.tone_system));
+    let tones: Vec<&str> = p.prosody.tones.iter().map(|t| t.label()).collect();
+    add("tones", tones.join(" "));
     if !p.prosody.tones.is_empty() {
         add("tone rules", format!("{}", p.prosody.tone_rules.len()));
         for r in &p.prosody.tone_rules {
@@ -69,6 +70,24 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
     );
 }
 
+/// What happened on a branch, by the names of its features.
+fn events(h: &History) -> Vec<&'static str> {
+    let of_prosody = |c: &ProsodyChange| match c {
+        ProsodyChange::TonesArose { .. } => Some("tones arose"),
+        ProsodyChange::TonesLost { .. } => Some("tones lost"),
+        ProsodyChange::TonesChanged { .. } => Some("tones changed"),
+        _ => None,
+    };
+    let mut out: Vec<_> = h.prosody_changes.iter().filter_map(of_prosody).collect();
+    if h.sound_changes
+        .iter()
+        .any(|c| c.kind == ChangeKind::Metathesis)
+    {
+        out.push("metathesis");
+    }
+    out
+}
+
 /// How many seeds are listed for a feature.
 const SHOWN: usize = 12;
 
@@ -95,11 +114,14 @@ fn features(l: &Language) -> Vec<&'static str> {
 struct Part {
     proto: Tally,
     living: Tally,
+    /// How many branches there are, and on how many each event happened.
+    branches: Tally,
     shown: BTreeMap<&'static str, Vec<u64>>,
 }
 
 fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
     let (mut proto, mut living) = (Tally::new(), Tally::new());
+    let mut branches = Tally::new();
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
     for seed in seeds {
         let r = generate(Seed(seed), cat);
@@ -107,6 +129,23 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
             shown.entry(feature).or_default().push(seed);
         }
         measure(cat, &r.root.language, &mut proto);
+        let histories = r
+            .root
+            .nodes()
+            .into_iter()
+            .filter_map(|n| n.history.as_ref());
+        for h in histories {
+            let of_branch = branches.entry("all".to_owned()).or_default();
+            *of_branch.entry("branches".to_owned()).or_default() += 1;
+            for event in events(h) {
+                let seeds = shown.entry(event).or_default();
+                if seeds.last() != Some(&seed) {
+                    seeds.push(seed);
+                }
+                let had = branches.entry("had".to_owned()).or_default();
+                *had.entry(event.to_owned()).or_default() += 1;
+            }
+        }
         for node in r.root.nodes() {
             if node.children.is_empty() && node.id != r.root.id {
                 measure(cat, &node.language, &mut living);
@@ -116,6 +155,7 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
     Part {
         proto,
         living,
+        branches,
         shown,
     }
 }
@@ -140,9 +180,14 @@ fn main() {
         handles.into_iter().map(join).collect()
     });
     let (mut proto, mut living) = (Tally::new(), Tally::new());
+    let mut branches = Tally::new();
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
     for part in parts {
-        for (all, some) in [(&mut proto, part.proto), (&mut living, part.living)] {
+        for (all, some) in [
+            (&mut proto, part.proto),
+            (&mut living, part.living),
+            (&mut branches, part.branches),
+        ] {
             for (k, m) in some {
                 for (v, c) in m {
                     *all.entry(k.clone()).or_default().entry(v).or_default() += c;
@@ -162,6 +207,7 @@ fn main() {
         let seeds: Vec<String> = seeds.iter().map(ToString::to_string).collect();
         println!("{feature:22} {}", seeds.join(" "));
     }
+    println!("== branches: {branches:?}");
     for (title, tally) in [("proto-languages", proto), ("leaf languages", living)] {
         println!("== {title}");
         for (k, m) in tally {

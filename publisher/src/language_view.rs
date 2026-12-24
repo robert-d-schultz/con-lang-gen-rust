@@ -5,7 +5,8 @@ use std::collections::BTreeMap;
 use conlang_engine::alternation::{Alternation, AlternationExample, AlternationKind};
 use conlang_engine::grammar::{Expression, Placement};
 use conlang_engine::lexicon::Origin;
-use conlang_engine::phonology::catalogue::{CodaClass, ToneSystem};
+use conlang_engine::phonology::catalogue::CodaClass;
+use conlang_engine::phonology::word::Tone;
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use conlang_engine::writing::{Script, Writing};
 use serde::Serialize;
@@ -278,6 +279,28 @@ fn alternations(record: &FamilyRecord, lang: &Language) -> Vec<AlternationView> 
     lang.alternations.iter().map(view).collect()
 }
 
+/// How many tones there are of each kind, as "two level tones and one
+/// contour tone".
+fn tone_text(tones: &[Tone]) -> String {
+    let count = |contour: bool| {
+        let kind = |t: &&Tone| matches!(t, Tone::Rising | Tone::Falling) == contour;
+        tones.iter().filter(kind).count()
+    };
+    let part = |n: usize, kind: &str| match n {
+        0 => None,
+        1 => Some(format!("one {kind} tone")),
+        2 => Some(format!("two {kind} tones")),
+        _ => Some(format!("three {kind} tones")),
+    };
+    let parts = [part(count(false), "level"), part(count(true), "contour")];
+    let parts: Vec<String> = parts.into_iter().flatten().collect();
+    if parts.is_empty() {
+        "none".to_owned()
+    } else {
+        parts.join(" and ")
+    }
+}
+
 /// The view of one language; `parent` is `None` for the proto-language.
 pub fn build(
     record: &FamilyRecord,
@@ -396,13 +419,7 @@ pub fn build(
         hiatus: pt.hiatus,
         onset_required: pt.onset_required,
         epenthetic_vowel: pt.epenthetic_vowel.to_string(),
-        tone: match ph.prosody.tone_system {
-            ToneSystem::None => "none",
-            ToneSystem::TwoLevel => "two level tones",
-            ToneSystem::ThreeLevel => "three level tones",
-            ToneSystem::Contour => "three level tones and two contour tones",
-        }
-        .to_owned(),
+        tone: tone_text(&ph.prosody.tones),
         tones: ph
             .prosody
             .tones

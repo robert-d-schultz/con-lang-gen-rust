@@ -20,7 +20,7 @@ use crate::phonology::prosody::{Prosody, Rhythm};
 use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::segment::Segment;
 use crate::phonology::tone::NamedToneRule;
-use crate::phonology::word::Word;
+use crate::phonology::word::{Tone, Word};
 use crate::phonology::word_frame;
 use crate::record::Language;
 use crate::rng::{Seed, Stream};
@@ -96,12 +96,13 @@ fn candidates(
     parent: &Language,
     used: &BTreeSet<String>,
     phonemes: &BTreeSet<Segment>,
+    tonal: bool,
 ) -> Vec<Candidate> {
     let d = &cat.sound_changes;
     let has_stress = parent.phonology.prosody.stress.is_some();
     d.laws
         .iter()
-        .filter(|l| !used.contains(&l.name) && l.eligible(phonemes, has_stress))
+        .filter(|l| !used.contains(&l.name) && l.eligible(phonemes, has_stress, tonal))
         .map(|l| Candidate {
             name: l.name.clone(),
             kind: l.kind,
@@ -119,6 +120,38 @@ fn changed_count(rules: &[Rule], lexemes: &[Vec<Unit>], alive: &[bool], word: Fr
         .count()
 }
 
+/// Whether a law leaves the tones a system: any it brings in is in enough of
+/// the words, and never is one tone all there is.
+fn keeps_tones_apart(
+    rules: &[Rule],
+    lexemes: &[Vec<Unit>],
+    alive: &[bool],
+    word: Frame<'_>,
+    least: usize,
+) -> bool {
+    if !rules.iter().any(Rule::sets_tone) {
+        return true;
+    }
+    let count = |rules: &[Rule]| -> BTreeMap<Tone, usize> {
+        let mut seen = BTreeMap::new();
+        for (l, _) in lexemes.iter().zip(alive).filter(|(_, a)| **a) {
+            let tones: BTreeSet<Tone> = form::tones(&apply_law(rules, l, word, true))
+                .into_iter()
+                .flatten()
+                .collect();
+            for t in tones {
+                *seen.entry(t).or_default() += 1;
+            }
+        }
+        seen
+    };
+    let (before, after) = (count(&[]), count(rules));
+    after.len() != 1
+        && after
+            .iter()
+            .all(|(t, n)| before.contains_key(t) || *n >= least)
+}
+
 /// How many laws of the catalogue a language could undergo next, if its
 /// lineage had used none: what the survey reports.
 #[must_use]
@@ -126,13 +159,19 @@ pub fn possible_laws(cat: &Catalogue, language: &Language) -> usize {
     let state = State::new(language, &[]);
     let alive = vec![true; state.lexemes.len()];
     let word = language.phonology.word_frame();
-    candidates(cat, language, &BTreeSet::new(), &state.phonemes())
-        .iter()
-        .filter(|c| {
-            changed_count(&c.rules, &state.lexemes, &alive, word)
-                >= cat.sound_changes.min_affected_words
-        })
-        .count()
+    candidates(
+        cat,
+        language,
+        &BTreeSet::new(),
+        &state.phonemes(),
+        !state.tones().is_empty(),
+    )
+    .iter()
+    .filter(|c| {
+        changed_count(&c.rules, &state.lexemes, &alive, word)
+            >= cat.sound_changes.min_affected_words
+    })
+    .count()
 }
 
 /// The laws of a branch as they are drawn.
@@ -177,10 +216,15 @@ fn run_laws(
     let n = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
     for _ in 0..n {
         let phonemes = state.phonemes_in_use(alive);
-        let pool: Vec<Candidate> = candidates(cat, parent, &laws.used, &phonemes)
+        let tonal = !state.tones().is_empty();
+        let pool: Vec<Candidate> = candidates(cat, parent, &laws.used, &phonemes, tonal)
             .into_iter()
             .filter(|c| {
                 changed_count(&c.rules, &state.lexemes, alive, word) >= d.min_affected_words
+            })
+            .filter(|c| {
+                let least = d.min_affected_words;
+                keeps_tones_apart(&c.rules, &state.lexemes, alive, word, least)
             })
             .collect();
         let Some(law) = rng.choose_weighted(&pool, |c| c.weight) else {
@@ -243,7 +287,7 @@ fn rebuild_phonology(
     parent: &Language,
     state: &State<'_>,
     inventory: &Inventory,
-    (secondary, tone_rules): (Option<Rhythm>, Vec<NamedToneRule>),
+    (toned, secondary, tone_rules): (&Prosody, Option<Rhythm>, Vec<NamedToneRule>),
 ) -> (Phonotactics, Prosody) {
     let base = &parent.phonology.phonotactics;
     let prefs = &cat.phonology.syllables.epenthetic;
@@ -254,12 +298,12 @@ fn rebuild_phonology(
     let mut open = Phonotactics::from_words(base, &loose, inventory, prefs);
     open.onset_required = false;
     open.hiatus = true;
-    let words = finish_all(&units, &open, &parent.phonology.prosody);
+    let words = finish_all(&units, &open, toned);
     let prosody = Prosody {
         stress: derive_stress(&parent.phonology.prosody, &words),
         secondary,
         tone_rules,
-        ..parent.phonology.prosody.clone()
+        ..toned.clone()
     };
     // The phonotactics are exactly what the finished words show.
     let pt = Phonotactics::from_words(base, &words, inventory, prefs);
@@ -483,9 +527,11 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &mut stream("phonology/rhythm"),
     );
     prosody_changes.extend(rhythm_change);
+    let toned = was.with_tones(&state.tones());
+    prosody_changes.extend(prosodic::follow_tones(&was.tones, &toned.tones, &log));
     let tone_rules = prosodic::follow_tone_rules(
         &cat.allophony,
-        was,
+        (was, &toned.tones),
         &state
             .lexemes
             .iter()
@@ -558,8 +604,13 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             s.note_lost(&inventory, &since(spoken.len() + k));
         }
     }
-    let (phonotactics, prosody) =
-        rebuild_phonology(cat, parent, &state, &inventory, (secondary, tone_rules));
+    let (phonotactics, prosody) = rebuild_phonology(
+        cat,
+        parent,
+        &state,
+        &inventory,
+        (&toned, secondary, tone_rules),
+    );
 
     let (lexicon, alignments) = inherit(
         cat,

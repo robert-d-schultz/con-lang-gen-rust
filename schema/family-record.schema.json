@@ -821,18 +821,32 @@
     },
     "ChangeKind": {
       "description": "What sort of change a law is, for the history chapter's prose.",
-      "type": "string",
-      "enum": [
-        "lenition",
-        "fortition",
-        "assimilation",
-        "palatalization",
-        "loss",
-        "insertion",
-        "metathesis",
-        "vowel_change",
-        "merger",
-        "chain_shift"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "lenition",
+            "fortition",
+            "assimilation",
+            "palatalization",
+            "loss",
+            "insertion",
+            "metathesis",
+            "vowel_change",
+            "merger",
+            "chain_shift"
+          ]
+        },
+        {
+          "description": "Tones left behind by lost consonants or a lost contrast between them.",
+          "type": "string",
+          "const": "tonogenesis"
+        },
+        {
+          "description": "A change of the tones there are.",
+          "type": "string",
+          "const": "tone_change"
+        }
       ]
     },
     "CodaClass": {
@@ -1179,6 +1193,13 @@
               "type": "null"
             }
           ]
+        },
+        "tones": {
+          "description": "The tones of its syllables, in both shapes, where they are not all the\nlanguage's default tone.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Tone"
+          }
         }
       },
       "required": [
@@ -3389,6 +3410,90 @@
             "kind",
             "rule"
           ]
+        },
+        {
+          "description": "A language without tone has come to have these, by a law (counted\nfrom 1).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tones_arose"
+            },
+            "law": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0
+            },
+            "tones": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Tone"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "tones"
+          ]
+        },
+        {
+          "description": "Tone is gone, by a law (counted from 1).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tones_lost"
+            },
+            "law": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The language has other tones than before. No law is named where\nseveral, or none, had to do with it.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Tone"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "tones_changed"
+            },
+            "law": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Tone"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "to"
+          ]
         }
       ]
     },
@@ -4774,7 +4879,7 @@
           "const": "three_level"
         },
         {
-          "description": "Three levels plus rising and falling contours.",
+          "description": "Three levels plus rising and falling contours.\nAt least one contour tone.",
           "type": "string",
           "const": "contour"
         }

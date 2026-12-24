@@ -30,6 +30,10 @@ pub enum ChangeKind {
     VowelChange,
     Merger,
     ChainShift,
+    /// Tones left behind by lost consonants or a lost contrast between them.
+    Tonogenesis,
+    /// A change of the tones there are.
+    ToneChange,
 }
 
 impl ChangeKind {
@@ -47,6 +51,8 @@ impl ChangeKind {
             Self::VowelChange => "vowel change",
             Self::Merger => "merger",
             Self::ChainShift => "chain shift",
+            Self::Tonogenesis => "tonogenesis",
+            Self::ToneChange => "tone change",
         }
     }
 }
@@ -73,6 +79,9 @@ pub struct CatalogueLaw {
     pub requires: Vec<Pattern>,
     #[serde(default)]
     pub forbids: Vec<Pattern>,
+    /// Whether the language must have tone, or must not have it.
+    #[serde(default)]
+    pub tonal: Option<bool>,
     /// Languages showing the change, for the data file's readers.
     #[serde(default)]
     pub example: String,
@@ -82,10 +91,11 @@ impl CatalogueLaw {
     /// Whether the law can apply to a language with these phonemes and,
     /// if its rules mention stress, with stress.
     #[must_use]
-    pub fn eligible(&self, phonemes: &BTreeSet<Segment>, has_stress: bool) -> bool {
+    pub fn eligible(&self, phonemes: &BTreeSet<Segment>, has_stress: bool, tonal: bool) -> bool {
         let present = |p: &Pattern| phonemes.iter().any(|s| p.matches(*s));
         self.requires.iter().all(present)
             && !self.forbids.iter().any(present)
+            && self.tonal.is_none_or(|t| t == tonal)
             && (has_stress || !self.rules.iter().any(Rule::mentions_stress))
     }
 }
@@ -120,6 +130,9 @@ impl SoundChangeData {
                 |r: &Rule| r.mentions_syllables() && r.output != Output::Nothing;
             if law.rules.iter().any(changes_by_syllable) {
                 return Err(format!("law {:?}: only a loss may mention σ", law.name));
+            }
+            if law.tonal.is_none() && law.rules.iter().any(Rule::mentions_tone) {
+                return Err(format!("law {:?} must say `tonal`", law.name));
             }
             if !names.insert(law.name.as_str()) {
                 return Err(format!("law {:?} is listed twice", law.name));
@@ -339,7 +352,7 @@ mod tests {
             .find(|l| l.name == "apocope")
             .expect("apocope is in the catalogue");
         let phonemes = std::collections::BTreeSet::new();
-        assert!(apocope.eligible(&phonemes, true));
-        assert!(!apocope.eligible(&phonemes, false));
+        assert!(apocope.eligible(&phonemes, true, false));
+        assert!(!apocope.eligible(&phonemes, false, false));
     }
 }

@@ -23,7 +23,9 @@
 //! `place=…`, `manner=…`, `phonation=…`, `airstream=…`, `secondary=…`,
 //! `height=…`, `backness=…`; in a class also `±stress`, which a vowel matches
 //! when its syllable has any stress (or none), and `±main`, which it matches
-//! when it has (or has not) the main stress; in an edit also `raise`,
+//! when it has (or has not) the main stress; `tone=…`, a tone by name or
+//! `none`, which a class finds on a vowel and an edit gives it; in an edit
+//! also `raise`,
 //! `lower`, `advance`, `retract`, and `attribute=@next` / `attribute=@prev`
 //! to copy a feature from a neighbour (assimilation). `C` and `V` abbreviate
 //! `[-syllabic]` and `[+syllabic]`.
@@ -53,6 +55,7 @@ use super::segment::{
     Airstream, Backness, Binary, Consonant, Height, Manner, Phonation, Place, Secondary, Segment,
     Vowel,
 };
+use super::word::Tone;
 
 /// One feature condition (in a class) or assignment (in an edit).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -64,6 +67,9 @@ pub enum FeatureSpec {
     Stress(bool),
     /// `±main`: whether the segment's syllable has the main stress.
     MainStress(bool),
+    /// `tone=…`: the tone of the segment's syllable. Like stress, it belongs
+    /// to the word, but a rule can change it.
+    Tone(Option<Tone>),
     Place(Place),
     Manner(Manner),
     Phonation(Phonation),
@@ -79,6 +85,16 @@ pub enum StressDegree {
     Unstressed,
     Secondary,
     Main,
+}
+
+/// What a rule can know of a segment besides the segment itself; a condition
+/// on what is not known matches.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Marks {
+    /// How its syllable is stressed.
+    pub stress: Option<StressDegree>,
+    /// Its syllable's tone, which may be known to be none.
+    pub tone: Option<Option<Tone>>,
 }
 
 /// A natural class: the segments matching every spec. Empty matches all.
@@ -213,17 +229,20 @@ impl FeatureSpec {
     /// property of the segment and always matches here.
     #[must_use]
     pub fn matches(self, seg: Segment) -> bool {
-        self.matches_in(seg, None)
+        self.matches_in(seg, Marks::default())
     }
 
-    /// Whether `seg` has this feature value, where `stress` says how its
-    /// syllable is stressed (`None`: unknown, so a stress condition
-    /// matches).
+    /// Whether `seg` has this feature value, where `marks` says what is known
+    /// of its syllable.
     #[must_use]
-    pub fn matches_in(self, seg: Segment, stress: Option<StressDegree>) -> bool {
+    pub fn matches_in(self, seg: Segment, marks: Marks) -> bool {
         match (self, seg) {
-            (Self::Stress(v), _) => stress.is_none_or(|s| (s != StressDegree::Unstressed) == v),
-            (Self::MainStress(v), _) => stress.is_none_or(|s| (s == StressDegree::Main) == v),
+            (Self::Stress(v), _) => {
+                let stressed = |s| s != StressDegree::Unstressed;
+                marks.stress.is_none_or(|s| stressed(s) == v)
+            }
+            (Self::MainStress(v), _) => marks.stress.is_none_or(|s| (s == StressDegree::Main) == v),
+            (Self::Tone(t), _) => marks.tone.is_none_or(|own| own == t),
             (Self::Binary(f, v), s) => s.binary(f) == v,
             (Self::Place(p), Segment::Consonant(c)) => c.place == p,
             (Self::Manner(m), Segment::Consonant(c)) => c.manner == m,
@@ -258,8 +277,8 @@ impl NaturalClass {
 
     /// Whether a segment with this stress matches every spec.
     #[must_use]
-    pub fn matches_in(&self, seg: Segment, stress: Option<StressDegree>) -> bool {
-        self.0.iter().all(|s| s.matches_in(seg, stress))
+    pub fn matches_in(&self, seg: Segment, marks: Marks) -> bool {
+        self.0.iter().all(|s| s.matches_in(seg, marks))
     }
 
     /// Whether any spec is a stress condition.
@@ -275,20 +294,31 @@ impl Pattern {
     /// Whether `seg` matches (stress conditions aside).
     #[must_use]
     pub fn matches(&self, seg: Segment) -> bool {
-        self.matches_in(seg, None)
+        self.matches_in(seg, Marks::default())
     }
 
     /// Whether a segment with this stress matches.
     #[must_use]
-    pub fn matches_in(&self, seg: Segment, stress: Option<StressDegree>) -> bool {
+    pub fn matches_in(&self, seg: Segment, marks: Marks) -> bool {
         match self {
-            Self::Class(c) => c.matches_in(seg, stress),
+            Self::Class(c) => c.matches_in(seg, marks),
             Self::Segment(s) => *s == seg,
         }
     }
 
     fn matches_unit<T: Carrier>(&self, unit: &T) -> bool {
-        self.matches_in(unit.segment(), unit.stress())
+        let marks = Marks {
+            stress: unit.stress(),
+            tone: unit.tone(),
+        };
+        self.matches_in(unit.segment(), marks)
+    }
+
+    /// Whether this is a class with a condition on tone.
+    #[must_use]
+    pub fn mentions_tone(&self) -> bool {
+        let tone = |s: &FeatureSpec| matches!(s, FeatureSpec::Tone(_));
+        matches!(self, Self::Class(c) if c.0.iter().any(tone))
     }
 
     /// Whether this is a class with a stress condition.
@@ -389,6 +419,15 @@ pub trait Carrier: Copy {
     fn segment(&self) -> Segment;
     /// How its syllable is stressed, if known.
     fn stress(&self) -> Option<StressDegree>;
+    /// The tone of its syllable, if known: `Some(None)` is known to be none.
+    fn tone(&self) -> Option<Option<Tone>> {
+        None
+    }
+    /// The same carrier with another tone, if it can bear one.
+    #[must_use]
+    fn with_tone(self, _: Option<Tone>) -> Self {
+        self
+    }
     /// The same carrier with or without secondary stress, which is worked
     /// out anew for each rule and never kept.
     #[must_use]
@@ -544,7 +583,7 @@ fn assign_vowel(mut v: Vowel, spec: FeatureSpec) -> Option<Vowel> {
                 v.height = Height::OpenMid;
             }
         }
-        F::Stress(_) | F::MainStress(_) => return None,
+        F::Stress(_) | F::MainStress(_) | F::Tone(_) => return None,
         F::Binary(Binary::Front, true) => v.backness = Backness::Front,
         F::Binary(Binary::Front, false) => {
             if v.backness == Backness::Front {
@@ -582,7 +621,9 @@ fn assign_consonant(mut c: Consonant, spec: FeatureSpec) -> Option<Consonant> {
         F::Airstream(a) => c.airstream = a,
         F::Secondary(s) => c.secondary = s,
         F::Binary(f, value) => assign_consonant_binary(&mut c, f, value)?,
-        F::Height(_) | F::Backness(_) | F::Stress(_) | F::MainStress(_) => return None,
+        F::Height(_) | F::Backness(_) | F::Stress(_) | F::MainStress(_) | F::Tone(_) => {
+            return None;
+        }
     }
     Some(c)
 }
@@ -951,14 +992,37 @@ impl Rule {
                                 .and_then(|j| units.get(j))
                                 .map(Carrier::segment);
                             let next = units.get(i + 1).map(Carrier::segment);
-                            let new = apply_edits(seg, edits, prev, next).unwrap_or(seg);
-                            out.push(unit.replaced(new));
+                            let new = apply_edits(seg, edits, prev, next);
+                            let mut given = edits.iter().filter_map(|e| match e {
+                                Edit::Set(FeatureSpec::Tone(t)) => Some(*t),
+                                _ => None,
+                            });
+                            out.push(match (new, given.next()) {
+                                (None, _) => *unit,
+                                (Some(new), None) => unit.replaced(new),
+                                (Some(new), Some(t)) => unit.replaced(new).with_tone(t),
+                            });
                         }
                     }
                 }
                 out
             }
         }
+    }
+
+    /// Whether the rule gives or takes tones.
+    #[must_use]
+    pub fn sets_tone(&self) -> bool {
+        let tone = |e: &Edit| matches!(e, Edit::Set(FeatureSpec::Tone(_)));
+        matches!(&self.output, Output::Edits(edits) if edits.iter().any(tone))
+    }
+
+    /// Whether the rule has to do with tone, as a condition or a result.
+    #[must_use]
+    pub fn mentions_tone(&self) -> bool {
+        let target = matches!(&self.target, Target::Pattern(p) if p.mentions_tone());
+        let around = |e: &EnvItem| matches!(e, EnvItem::Pattern(p) if p.mentions_tone());
+        target || self.sets_tone() || self.left.iter().chain(&self.right).any(around)
     }
 
     /// Whether the target or environment mentions stress.
@@ -1033,6 +1097,7 @@ impl std::fmt::Display for FeatureSpec {
             Self::Binary(b, v) => write!(f, "{}{}", if v { '+' } else { '-' }, b.name()),
             Self::Stress(v) => write!(f, "{}stress", if v { '+' } else { '-' }),
             Self::MainStress(v) => write!(f, "{}main", if v { '+' } else { '-' }),
+            Self::Tone(t) => write!(f, "tone={}", t.map_or("none", Tone::label)),
             Self::Place(x) => write!(f, "place={}", enum_name(x)),
             Self::Manner(x) => write!(f, "manner={}", enum_name(x)),
             Self::Phonation(x) => write!(f, "phonation={}", enum_name(x)),
@@ -1061,6 +1126,8 @@ fn parse_spec(token: &str) -> Result<FeatureSpec, RuleError> {
         return Err(RuleError::Feature(token.to_owned()));
     };
     Ok(match attribute {
+        "tone" if value == "none" => FeatureSpec::Tone(None),
+        "tone" => FeatureSpec::Tone(Some(parse_enum(attribute, value)?)),
         "place" => FeatureSpec::Place(parse_enum(attribute, value)?),
         "manner" => FeatureSpec::Manner(parse_enum(attribute, value)?),
         "phonation" => FeatureSpec::Phonation(parse_enum(attribute, value)?),
@@ -1463,6 +1530,34 @@ mod tests {
         // Every vowel raises once, even though the output of one raising
         // would match the target again.
         assert_eq!(run("V > [raise]", "aɛeɪ"), "ɜeii");
+    }
+
+    #[test]
+    fn rules_give_tones_and_ask_for_them() {
+        use crate::history::form::{segments, units_of};
+        let apply = |rules: &[&str], word: &str| {
+            let mut units = units_of(&word.parse().expect("word parses"), 0);
+            for r in rules {
+                let rule: Rule = r.parse().expect("rule parses");
+                assert_eq!(rule.to_string(), *r);
+                assert!(rule.mentions_tone());
+                units = rule.apply_in(&units, WORD_EDGES);
+            }
+            let tones: Vec<_> = crate::history::form::tones(&units);
+            let tones: Vec<&str> = tones.iter().map(|t| t.map_or("-", Tone::label)).collect();
+            format!(
+                "{} {}",
+                ipa::render_segments(&segments(&units)),
+                tones.join(" ")
+            )
+        };
+        let falling = "V > [tone=falling] / _ s";
+        let rest = "[+syllabic tone=none] > [tone=high]";
+        assert_eq!(apply(&[falling], "ta.kas"), "takas - falling");
+        assert_eq!(apply(&[falling, rest], "ta.kas"), "takas high falling");
+        assert_eq!(apply(&[falling, "V > [tone=none]"], "tas"), "tas -");
+        let raise = "[+syllabic tone=low] > [tone=high raise]";
+        assert_eq!(apply(&[raise], "te˩.te˥"), "tite high high");
     }
 
     #[test]

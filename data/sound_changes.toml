@@ -4,7 +4,8 @@
 # no step merges into a vowel or consonant that has yet to move).
 #
 # `kind`: lenition, fortition, assimilation, palatalization, loss,
-#   insertion, metathesis, vowel_change, merger, chain_shift.
+#   insertion, metathesis, vowel_change, merger, chain_shift,
+#   tonogenesis, tone_change.
 # `requires`: the language must have a phoneme matching each pattern.
 # `forbids`: the language must have no phoneme matching any pattern.
 # A law whose rules mention stress only applies to languages with stress.
@@ -469,6 +470,92 @@ rules = ["[+syllabic +high -long] > Ø / V C _ #"]
 weight = 5
 example = "Slavic, Old English"
 
+# ------------------------------------------------------- losses with a trace
+
+# What is lost leaves its length, its quality or a tone on its neighbour.
+# Such a law marks the neighbour first and then loses the sound beside the
+# mark, so that where the neighbour cannot take the mark nothing is lost.
+# On compensatory lengthening: Hayes 1989, who has the Latin case; the other
+# examples are from memory.
+
+[[laws]]
+name = "loss of h and ʔ after vowels, with lengthening"
+kind = "loss"
+rules = [
+  "[+syllabic -long] > [+long] / _ [place=glottal] C",
+  "[+syllabic -long] > [+long] / _ [place=glottal] #",
+  "[place=glottal] > Ø / [+syllabic +long] _ C",
+  "[place=glottal] > Ø / [+syllabic +long] _ #",
+]
+weight = 5
+requires = ["[place=glottal]"]
+example = "Turkish (kahve > kaːve)"
+
+[[laws]]
+name = "loss of r after vowels, with lengthening"
+kind = "loss"
+rules = [
+  "[+syllabic -long] > [+long] / _ r C",
+  "[+syllabic -long] > [+long] / _ r #",
+  "r > Ø / [+syllabic +long] _ C",
+  "r > Ø / [+syllabic +long] _ #",
+]
+weight = 3
+requires = ["r"]
+example = "English of England (arm, for)"
+
+[[laws]]
+name = "loss of nasals before voiceless fricatives, with lengthening"
+kind = "loss"
+rules = [
+  "[+syllabic -long] > [+long] / _ [+nasal -syllabic] [-sonorant +continuant -voice +consonantal]",
+  "[+nasal -syllabic] > Ø / [+syllabic +long] _ [-sonorant +continuant -voice +consonantal]",
+]
+weight = 4
+example = "Old English (fīf 'five', gōs 'goose')"
+
+[[laws]]
+name = "loss of s before sonorants, with lengthening"
+kind = "loss"
+rules = [
+  "[+syllabic -long] > [+long] / _ s [+sonorant -syllabic]",
+  "s > Ø / [+syllabic +long] _ [+sonorant -syllabic]",
+]
+weight = 3
+requires = ["s"]
+example = "Latin (*kasnos > cānus)"
+
+[[laws]]
+name = "loss of final ə, with lengthening"
+kind = "loss"
+rules = [
+  "[+syllabic -long] > [+long] / _ C ə #",
+  "ə > Ø / [+syllabic +long] C _ #",
+]
+weight = 5
+requires = ["ə"]
+example = "Middle English (namə > naːm)"
+
+[[laws]]
+name = "loss of final i, with fronting"
+kind = "loss"
+rules = [
+  "[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front -long] #",
+  "[+syllabic +high +front -long] > Ø / [+syllabic +front] C _ #",
+]
+weight = 4
+example = "Old English (*mūsi > mȳs 'mice')"
+
+[[laws]]
+name = "loss of final i, with palatalization"
+kind = "loss"
+rules = [
+  "[+consonantal -syllabic secondary=none] > [secondary=palatalized] / V _ [+syllabic +high +front -long] #",
+  "[+syllabic +high +front -long] > Ø / [secondary=palatalized] _ #",
+]
+weight = 3
+example = "Romanian (lupi > lupʲ 'wolves')"
+
 # ---------------------------------------------------------------- insertion
 
 [[laws]]
@@ -813,3 +900,112 @@ weight = 4
 requires = ["k", "t"]
 forbids = ["ʔ"]
 example = "Hawaiian (*tapu > kapu, *ika > iʔa)"
+
+# ---------------------------------------------------------------------- tone
+
+# Tones come from consonants that are lost, or that lose their voice
+# (Haudricourt 1954 on Vietnamese; Matisoff 1973; Hombert, Ohala and Ewan
+# 1979). The vowels beside them are marked first, and all others get the
+# remaining tone, so that a language without tone becomes one with tone on
+# every syllable. `tonal` says whether a language must have tone for a law,
+# or must not have it. A law is not drawn if it would leave only one tone,
+# or bring one in that is in fewer than `min_affected_words` words. The
+# weights are guesses, low enough that about as many living languages have
+# tone as in WALS 13A (some 42%). Vietnamese and Kammu were checked against a source;
+# the other examples are from memory, and the Punjabi tone is described both
+# as low and as falling.
+
+[[laws]]
+name = "tones from lost final glottals"
+kind = "tonogenesis"
+rules = [
+  "V > [tone=rising] / _ ʔ #",
+  "V > [tone=falling] / _ h #",
+  "[place=glottal] > Ø / V _ #",
+  "[+syllabic tone=none] > [tone=mid]",
+]
+weight = 2
+tonal = false
+requires = ["[place=glottal]"]
+example = "Vietnamese"
+
+[[laws]]
+name = "tones from lost final obstruents"
+kind = "tonogenesis"
+rules = [
+  "V > [tone=falling] / _ [-sonorant] #",
+  "[-sonorant] > Ø / [+syllabic tone=falling] _ #",
+  "[+syllabic tone=none] > [tone=high]",
+]
+weight = 1
+tonal = false
+example = "Lhasa Tibetan"
+
+[[laws]]
+name = "tones from lost voicing"
+kind = "tonogenesis"
+rules = [
+  "V > [tone=low] / [-sonorant +voice -constricted] _",
+  "V > [tone=low] / [-sonorant +voice -constricted] [+sonorant -syllabic] _",
+  "[+syllabic tone=none] > [tone=high]",
+  "[-sonorant +voice -constricted] > [-voice]",
+]
+weight = 2
+tonal = false
+requires = ["[-sonorant +voice -constricted]", "[-sonorant -voice]"]
+example = "Kammu"
+
+[[laws]]
+name = "tones from lost breathy voice"
+kind = "tonogenesis"
+rules = [
+  "V > [tone=low] / [-sonorant +voice +spread +consonantal] _",
+  "[+syllabic tone=none] > [tone=high]",
+  "[-sonorant +voice +spread +consonantal] > [-voice -spread]",
+]
+weight = 3
+tonal = false
+requires = ["[-sonorant +voice +spread +consonantal]"]
+example = "Punjabi"
+
+# The split of each tone in two by the voicing of the initial, simplified to
+# the five tones there are here.
+[[laws]]
+name = "lowering of tones after lost voicing"
+kind = "tone_change"
+rules = [
+  "[+syllabic tone=high] > [tone=rising] / [-sonorant +voice -constricted] _",
+  "[+syllabic tone=mid] > [tone=low] / [-sonorant +voice -constricted] _",
+  "[-sonorant +voice -constricted] > [-voice]",
+]
+weight = 4
+tonal = true
+requires = ["[-sonorant +voice -constricted]", "[-sonorant -voice]"]
+example = "Chinese varieties"
+
+# No example is given for this law and the next: the change is of a common
+# kind, but no source was at hand.
+[[laws]]
+name = "levelling of contour tones"
+kind = "tone_change"
+rules = [
+  "[+syllabic tone=rising] > [tone=high]",
+  "[+syllabic tone=falling] > [tone=low]",
+]
+weight = 3
+tonal = true
+
+[[laws]]
+name = "merger of mid with low tone"
+kind = "tone_change"
+rules = ["[+syllabic tone=mid] > [tone=low]"]
+weight = 3
+tonal = true
+
+[[laws]]
+name = "loss of tone"
+kind = "tone_change"
+rules = ["V > [tone=none]"]
+weight = 3
+tonal = true
+example = "Swahili"

@@ -8,7 +8,7 @@ use conlang_engine::history::{History, ProsodyChange, Split, SplitOutcome, Succe
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::StressRule;
-use conlang_engine::phonology::word::Word;
+use conlang_engine::phonology::word::{Tone, Word};
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
@@ -367,7 +367,7 @@ pub fn build(
             });
             same.map(|b| (a, b))
         })
-        .filter(|(a, b)| a.form != b.form || a.alternant != b.alternant)
+        .filter(|(a, b)| exponent_form(a) != exponent_form(b))
         .map(|(a, b)| AffixChange {
             category: category_labels(a),
             value: a.gloss(),
@@ -411,7 +411,11 @@ pub fn build(
         phonemes_gained: in_order(daughter, &|s| !before.contains(s)),
         stress_before: stress_adjective(parent.phonology.prosody.stress).to_owned(),
         stress_after: stress_adjective(daughter.phonology.prosody.stress).to_owned(),
-        prosody_changes: history.prosody_changes.iter().map(prosody_change).collect(),
+        prosody_changes: history
+            .prosody_changes
+            .iter()
+            .map(|c| prosody_change(c, history))
+            .collect(),
         complexity_before: complexity_label(parent.phonology.phonotactics.complexity).to_owned(),
         complexity_after: complexity_label(daughter.phonology.phonotactics.complexity).to_owned(),
         grammar: grammar_view::build(record, parent, history),
@@ -419,8 +423,35 @@ pub fn build(
     }
 }
 
-fn prosody_change(c: &ProsodyChange) -> String {
+fn prosody_change(c: &ProsodyChange, history: &History) -> String {
+    let names = |tones: &[Tone]| {
+        let names: Vec<&str> = tones.iter().map(|t| t.label()).collect();
+        match names.split_last() {
+            Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
+            _ => names.concat(),
+        }
+    };
+    let by = |law: Option<usize>| {
+        let n = law?;
+        let c = history.sound_changes.get(n.checked_sub(1)?)?;
+        Some(format!("law {n} ({})", c.name))
+    };
     match c {
+        ProsodyChange::TonesArose { tones, law } => format!(
+            "The language has become a tone language: {} gave it its tones, {}.",
+            by(*law).unwrap_or_else(|| "the laws".to_owned()),
+            names(tones)
+        ),
+        ProsodyChange::TonesLost { law } => format!(
+            "The tones of the parent are gone{}.",
+            by(*law).map_or_else(String::new, |l| format!(", by {l}"))
+        ),
+        ProsodyChange::TonesChanged { from, to, law } => format!(
+            "The tones, {} in the parent, are now {}{}.",
+            names(from),
+            names(to),
+            by(*law).map_or_else(String::new, |l| format!(", through {l}"))
+        ),
         ProsodyChange::SecondaryStressArose { rhythm } => {
             format!("Secondary stress has arisen, on {}.", rhythm_text(*rhythm))
         }

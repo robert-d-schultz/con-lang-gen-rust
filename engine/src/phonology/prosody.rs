@@ -1,5 +1,7 @@
 //! Tone and stress.
 
+use std::collections::BTreeSet;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -118,13 +120,31 @@ pub fn generate(data: &PhonologyData, rng: &mut Stream) -> Prosody {
 impl Prosody {
     /// The tone given to syllables with no lexical tone of their own, such as
     /// epenthetic ones: low in a two-tone system, mid otherwise (the usual
-    /// default tones; Yip 2002 ch. 4).
+    /// default tones; Yip 2002 ch. 4), or the nearest to it that there is.
     #[must_use]
     pub fn default_tone(&self) -> Option<Tone> {
-        match self.tone_system {
-            ToneSystem::None => None,
-            ToneSystem::TwoLevel => Some(Tone::Low),
-            ToneSystem::ThreeLevel | ToneSystem::Contour => Some(Tone::Mid),
+        let order = match self.tone_system {
+            ToneSystem::None => return None,
+            ToneSystem::TwoLevel => [Tone::Low, Tone::Mid, Tone::High],
+            ToneSystem::ThreeLevel | ToneSystem::Contour => [Tone::Mid, Tone::Low, Tone::High],
+        };
+        let level = order.into_iter().find(|t| self.tones.contains(t));
+        level.or_else(|| self.tones.first().copied())
+    }
+
+    /// The same prosody with only these tones.
+    #[must_use]
+    pub fn with_tones(&self, tones: &BTreeSet<Tone>) -> Self {
+        let contour = |t: &Tone| matches!(t, Tone::Rising | Tone::Falling);
+        Self {
+            tone_system: match tones.len() {
+                0 => ToneSystem::None,
+                _ if tones.iter().any(contour) => ToneSystem::Contour,
+                1 | 2 => ToneSystem::TwoLevel,
+                _ => ToneSystem::ThreeLevel,
+            },
+            tones: tones.iter().copied().collect(),
+            ..self.clone()
         }
     }
 
@@ -199,6 +219,19 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_tones_make_the_system_and_the_default() {
+        use Tone::{Falling, High, Low, Mid};
+        let of = |tones: &[Tone]| {
+            let p = prosody(StressRule::Initial).with_tones(&tones.iter().copied().collect());
+            (p.tone_system, p.default_tone())
+        };
+        assert_eq!(of(&[]), (ToneSystem::None, None));
+        assert_eq!(of(&[Low, High]), (ToneSystem::TwoLevel, Some(Low)));
+        assert_eq!(of(&[Low, Mid, High]), (ToneSystem::ThreeLevel, Some(Mid)));
+        assert_eq!(of(&[Falling, High]), (ToneSystem::Contour, Some(High)));
     }
 
     #[test]

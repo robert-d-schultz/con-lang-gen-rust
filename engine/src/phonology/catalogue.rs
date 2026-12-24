@@ -273,6 +273,7 @@ pub enum ToneSystem {
     /// High, mid and low.
     ThreeLevel,
     /// Three levels plus rising and falling contours.
+    /// At least one contour tone.
     Contour,
 }
 

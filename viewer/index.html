@@ -561,7 +561,7 @@ function parentOf(node) {
 }
 
 function prosodyChange({ kind, ...rest }) {
-  const text = (v) => v && typeof v === "object" ? Object.entries(v).map(([k, x]) => `${label(k)} ${label(String(x))}`).join(", ") : String(v);
+  const text = (v) => Array.isArray(v) ? v.map(label).join(", ") : v && typeof v === "object" ? Object.entries(v).map(([k, x]) => `${label(k)} ${label(String(x))}`).join(", ") : String(v);
   const more = Object.entries(rest).map(([k, v]) => `${label(k)}: ${text(v)}`).join("; ");
   return label(kind) + (more ? ` (${more})` : "");
 }
@@ -663,7 +663,7 @@ function grammar(L) {
       : el("p", { class: "muted" }, "No grammatical categories are expressed."),
     m.exponents.length ? el("details", {}, el("summary", {}, `Exponents (${m.exponents.length})`),
       table(["categories", "values", "form", "placement", "rank"], m.exponents.map((e) =>
-        [e.categories.map(label).join(" + "), grams(e.grams), ipa([e.form, e.alternant].filter((x) => x !== undefined).map((x) => x || "∅").join(" / ")), label(e.placement), String(e.rank)]))) : null);
+        [e.categories.map(label).join(" + "), grams(e.grams), ipa([e.form, e.alternant].filter((x) => x !== undefined).map((x) => x || "∅").join(" / ") + (e.tones ? ` (${e.tones.join(", ")})` : "")), label(e.placement), String(e.rank)]))) : null);
   if ((m.second_shape || []).length) out.append(el("p", {}, `Words that take the second shape of affixes with two (${m.second_shape.length}): ${m.second_shape.map(gloss).join(", ")}.`));
   if ((L.alternations || []).length) {
     out.append(el("h3", {}, "Alternations"),

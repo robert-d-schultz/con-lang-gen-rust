@@ -5,9 +5,11 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::SoundChange;
 use crate::phonology::allophony::AllophonyData;
 use crate::phonology::catalogue::RhythmData;
 use crate::phonology::prosody::{Prosody, Rhythm};
+use crate::phonology::rule::Rule;
 use crate::phonology::tone::{self, NamedToneRule, ToneRuleData};
 use crate::phonology::word::Tone;
 use crate::rng::{Probability, Stream};
@@ -40,6 +42,23 @@ pub enum ProsodyChange {
     ToneRuleFrozen {
         rule: NamedToneRule,
     },
+    /// A language without tone has come to have these, by a law (counted
+    /// from 1).
+    TonesArose {
+        tones: Vec<Tone>,
+        law: Option<usize>,
+    },
+    /// Tone is gone, by a law (counted from 1).
+    TonesLost {
+        law: Option<usize>,
+    },
+    /// The language has other tones than before. No law is named where
+    /// several, or none, had to do with it.
+    TonesChanged {
+        from: Vec<Tone>,
+        to: Vec<Tone>,
+        law: Option<usize>,
+    },
 }
 
 /// What becomes of the parent's tone rules as the branch begins: those that
@@ -66,11 +85,36 @@ pub(super) fn leave_tone_rules(
     changes
 }
 
+/// What the laws did to the set of tones, if anything.
+pub(super) fn follow_tones(
+    from: &[Tone],
+    to: &[Tone],
+    laws: &[SoundChange],
+) -> Option<ProsodyChange> {
+    let toned = |c: &SoundChange| c.rules.iter().any(Rule::sets_tone);
+    let mut by = (1..).zip(laws).filter(|(_, c)| toned(c)).map(|(n, _)| n);
+    let law = by.next().filter(|_| by.next().is_none());
+    match (from.is_empty(), to.is_empty()) {
+        _ if from == to => None,
+        (true, _) => Some(ProsodyChange::TonesArose {
+            tones: to.to_vec(),
+            law,
+        }),
+        (_, true) => Some(ProsodyChange::TonesLost { law }),
+        _ => Some(ProsodyChange::TonesChanged {
+            from: from.to_vec(),
+            to: to.to_vec(),
+            law,
+        }),
+    }
+}
+
 /// The daughter's tone rules: the parent's that have not gone and still
-/// change enough of its `words`, and perhaps a new one. Logs what happens.
+/// change enough of its `words`, and perhaps a new one, of its own `tones`.
+/// Logs what happens.
 pub(super) fn follow_tone_rules(
     data: &AllophonyData,
-    parent: &Prosody,
+    (parent, tones): (&Prosody, &[Tone]),
     words: &[Vec<Option<Tone>>],
     years: u32,
     changes: &mut Vec<ProsodyChange>,
@@ -96,7 +140,6 @@ pub(super) fn follow_tone_rules(
     let arises = rng.chance(data.tone.arises.scaled(u64::from(years), 1000));
     if arises && rules.len() < tone::MAX_RULES {
         let not = [rules.clone(), parent.tone_rules.clone()].concat();
-        let tones = &parent.tones;
         if let Some(rule) = tone::draw(&data.tone, &data.tone_rules, tones, words, &not, rng) {
             rules.push(rule.clone());
             changes.push(ProsodyChange::ToneRuleArose { rule });

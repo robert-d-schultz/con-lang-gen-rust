@@ -292,7 +292,10 @@ fn conditioned(rule: &Rule) -> bool {
     let picky = |s: &FeatureSpec| {
         matches!(
             s,
-            FeatureSpec::Stress(_) | FeatureSpec::Binary(Binary::Long | Binary::Nasal, _)
+            FeatureSpec::Stress(_)
+                | FeatureSpec::MainStress(_)
+                | FeatureSpec::Tone(_)
+                | FeatureSpec::Binary(Binary::Long | Binary::Nasal, _)
         )
     };
     !rule.left.is_empty()

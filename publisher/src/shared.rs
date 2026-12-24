@@ -6,7 +6,7 @@ use conlang_engine::grammar::catalogue::Host;
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::Complexity;
-use conlang_engine::phonology::word::Morph;
+use conlang_engine::phonology::word::{Morph, Tone};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use serde::Serialize;
 
@@ -98,7 +98,34 @@ pub fn affix_form(m: &Morph) -> String {
 /// An exponent's form, or both of its shapes, as "le / la".
 #[must_use]
 pub fn exponent_form(e: &Exponent) -> String {
-    e.shapes().map(affix_form).collect::<Vec<_>>().join(" / ")
+    let shapes = e.shapes().map(|m| toned_form(m, &e.tones));
+    shapes.collect::<Vec<_>>().join(" / ")
+}
+
+/// An affix's form with the tones of its vowels, if it has any of its own:
+/// each before the next consonant or vowel, the last at the end.
+fn toned_form(m: &Morph, tones: &[Tone]) -> String {
+    if tones.is_empty() || m.0.is_empty() {
+        return affix_form(m);
+    }
+    let vowels = m.0.iter().filter(|s| s.is_vowel()).count();
+    let mut tones = tones.iter();
+    let mut out = String::new();
+    let mut last = "";
+    let mut met = 0;
+    for s in &m.0 {
+        out.push_str(&s.to_string());
+        if s.is_vowel() {
+            met += 1;
+            let tone = tones.next().map_or("", |t| t.chao());
+            if met < vowels {
+                out.push_str(tone);
+            } else {
+                last = tone;
+            }
+        }
+    }
+    out + last
 }
 
 /// The categories an exponent expresses, as "number + case".

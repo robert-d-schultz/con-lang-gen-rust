@@ -7,6 +7,7 @@ use std::sync::OnceLock;
 use conlang_engine::history::replay;
 use conlang_engine::language::occurring_segments;
 use conlang_engine::phonology::segment::is_geminate;
+use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::record::{Language, LanguageNode};
 use conlang_engine::sentence::{Sentence, Token, Tree};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
@@ -309,18 +310,29 @@ fn replaying_the_log_reproduces_the_daughter() {
                     assert_eq!(form.as_ref(), Some(&l.form), "seed {seed} {id}");
                 }
                 let mut last = std::collections::BTreeMap::new();
+                let mut toned = std::collections::BTreeMap::new();
                 for change in &history.sound_changes {
                     assert!(!change.affected.is_empty(), "seed {seed} {id}: idle law");
                     for a in &change.affected {
-                        assert_ne!(a.before.phonemes(), a.after.phonemes());
+                        // A law may change nothing but the tones.
+                        assert_ne!(a.before, a.after, "seed {seed} {id}: idle");
                         // The laws' output, with sounds that are still
                         // allophones mapped back to their phonemes.
                         last.insert(a.lexeme, history.phonemic(&a.after.segments()));
+                        toned.insert(a.lexeme, tones_of(&a.after));
                     }
                 }
                 for l in &lang.lexicon.lexemes {
                     if let Some(p) = last.get(&l.id) {
                         assert_eq!(*p, l.form.segments(), "seed {seed} {id}: {:?}", l.id);
+                    }
+                    for t in toned
+                        .get(&l.id)
+                        .into_iter()
+                        .flat_map(|t| t.iter().zip(tones_of(&l.form)))
+                    {
+                        // An inserted vowel gets its tone at the end.
+                        assert!(t.0.is_none() || *t.0 == t.1, "seed {seed} {id}: {}", l.form);
                     }
                 }
                 let names: BTreeSet<&str> = history
@@ -637,7 +649,7 @@ fn secondary_stress_follows_the_rhythm() {
 #[test]
 fn tone_rules_act_and_are_logged() {
     use conlang_engine::history::ProsodyChange as Change;
-    use conlang_engine::phonology::tone::{MAX_RULES, tones_of};
+    use conlang_engine::phonology::tone::MAX_RULES;
     let mut fates = BTreeSet::new();
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
@@ -686,6 +698,71 @@ fn tone_rules_act_and_are_logged() {
         }
     }
     assert_eq!(fates.len(), 3, "{fates:?}");
+}
+
+/// A tonal language has a tone on every syllable, and exactly the tones its
+/// words have; another has none. The log accounts for every difference from
+/// the parent, and tones are born and lost over the seeds.
+#[test]
+fn tones_come_and_go_with_the_laws() {
+    use conlang_engine::history::ProsodyChange as Change;
+    let mut fates = BTreeSet::new();
+    for_each_record(0..REPLAY_SEEDS, |seed, record| {
+        for node in nodes(&record.root).into_iter().skip(1) {
+            let lang = &node.language;
+            let tones = &lang.phonology.prosody.tones;
+            let at = format!("seed {seed} {}", node.id);
+            assert_ne!(tones.len(), 1, "{at}: one tone is none");
+            let cells = lang.grammar.paradigms.iter().flat_map(|p| &p.cells);
+            let words = lang.lexicon.lexemes.iter().map(|l| &l.form);
+            let mut met = BTreeSet::new();
+            for w in words.chain(cells.flat_map(|c| &c.words)) {
+                for s in &w.syllables {
+                    assert_eq!(s.tone.is_some(), !tones.is_empty(), "{at}: {w}");
+                    met.extend(s.tone);
+                }
+            }
+            met.extend(
+                lang.grammar
+                    .syntax
+                    .question_particle
+                    .iter()
+                    .flat_map(|w| w.syllables.iter().filter_map(|s| s.tone)),
+            );
+            assert_eq!(met.into_iter().collect::<Vec<_>>(), *tones, "{at}");
+            for e in &lang.grammar.morphology.exponents {
+                assert!(e.tones.iter().all(|t| tones.contains(t)), "{at}");
+            }
+        }
+    });
+    for record in records() {
+        for parent in nodes(&record.root) {
+            for child in &parent.children {
+                let history = child.history.as_ref().expect("history");
+                let mut now = parent.language.phonology.prosody.tones.clone();
+                for c in &history.prosody_changes {
+                    match c {
+                        Change::TonesArose { tones, .. } => {
+                            assert!(now.is_empty());
+                            now.clone_from(tones);
+                            fates.insert("arose");
+                        }
+                        Change::TonesLost { .. } => {
+                            now.clear();
+                            fates.insert("lost");
+                        }
+                        Change::TonesChanged { from, to, .. } => {
+                            assert_eq!(now, *from);
+                            now.clone_from(to);
+                        }
+                        _ => {}
+                    }
+                }
+                assert_eq!(now, child.language.phonology.prosody.tones, "{}", child.id);
+            }
+        }
+    }
+    assert!(fates.contains("arose"), "{fates:?}");
 }
 
 /// Where a language has vowel harmony, every root and every inflected word

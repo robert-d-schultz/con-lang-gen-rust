@@ -11,7 +11,7 @@ use super::segment::Segment;
 use super::segment::Vowel;
 use super::tone::{CatalogueToneRule, ToneRuleData, tones_of};
 use super::vowel_space::quality;
-use super::word::Word;
+use super::word::{Tone, Word};
 use crate::phonology::word_frame;
 use crate::rng::Stream;
 
@@ -66,12 +66,13 @@ impl CatalogueRule {
     }
 }
 
-/// A segment and how its syllable is stressed, if it is the nucleus, so that a
-/// rule conditioned on stress (one that began as a sound law) applies.
+/// A segment and its syllable's stress and tone, if it is the nucleus, so that
+/// a rule conditioned on them (one that began as a sound law) applies.
 #[derive(Clone, Copy)]
 struct Phone {
     seg: Segment,
     stress: Option<StressDegree>,
+    tone: Option<Tone>,
 }
 
 impl Carrier for Phone {
@@ -80,6 +81,12 @@ impl Carrier for Phone {
     }
     fn stress(&self) -> Option<StressDegree> {
         self.stress
+    }
+    fn tone(&self) -> Option<Option<Tone>> {
+        Some(self.tone)
+    }
+    fn with_tone(self, tone: Option<Tone>) -> Self {
+        Self { tone, ..self }
     }
     fn with_secondary(self, secondary: bool) -> Self {
         let stress = self.stress.map(|s| match (s, secondary) {
@@ -99,12 +106,14 @@ impl Carrier for Phone {
                     StressDegree::Unstressed
                 }
             }),
+            tone: self.tone.filter(|_| seg.is_vowel()),
         }
     }
     fn inserted(seg: Segment, _: Option<&Self>, _: Option<&Self>) -> Self {
         Self {
             seg,
             stress: Some(StressDegree::Unstressed),
+            tone: None,
         }
     }
 }
@@ -125,6 +134,7 @@ fn phones(word: &Word) -> Vec<Phone> {
                         StressDegree::Unstressed
                     }
                 }),
+                tone: syl.tone.filter(|_| nucleus),
             });
         }
     }
@@ -278,8 +288,8 @@ mod tests {
     use crate::data::Catalogue;
     use crate::history::form::{Unit, units_of_segments};
     use crate::phonology::ipa::{parse_segments, render_segments};
-    use crate::phonology::rule::WORD_EDGES;
-    use crate::phonology::word::Word;
+    use crate::phonology::rule::{Carrier, WORD_EDGES};
+    use crate::phonology::word::{Tone, Word};
 
     fn rule(name: &str, notation: &str) -> AllophonicRule {
         AllophonicRule {
@@ -403,16 +413,32 @@ mod tests {
                 [units, stressed]
             })
             .collect();
-        let allophonic = cat.allophony.rules.iter().map(|r| (&r.name, &r.rule));
-        let laws = &cat.sound_changes.laws;
-        let laws = laws
+        let toned: Vec<Vec<Unit>> = words
             .iter()
-            .flat_map(|l| l.rules.iter().map(move |r| (&l.name, r)));
-        for (name, rule) in allophonic.chain(laws) {
-            assert!(
-                words.iter().any(|w| rule.apply_in(w, WORD_EDGES) != *w),
-                "{name}: {rule} changes nothing"
-            );
+            .flat_map(|units| {
+                let with = |t| units.iter().map(|u| u.with_tone(Some(t))).collect();
+                Tone::ALL.map(with)
+            })
+            .collect();
+        for r in &cat.allophony.rules {
+            let changed = |w: &Vec<Unit>| r.rule.apply_in(w, WORD_EDGES) != *w;
+            let (name, rule) = (&r.name, &r.rule);
+            assert!(words.iter().any(changed), "{name}: {rule} changes nothing");
+        }
+        // The rules of a law apply in order, and a later one may need the
+        // mark an earlier one makes.
+        for law in &cat.sound_changes.laws {
+            let start = if law.tonal == Some(true) {
+                &toned
+            } else {
+                &words
+            };
+            let mut now = start.clone();
+            for rule in &law.rules {
+                let next: Vec<_> = now.iter().map(|w| rule.apply_in(w, WORD_EDGES)).collect();
+                assert!(next != now, "{}: {rule} changes nothing", law.name);
+                now = next;
+            }
         }
     }
 

@@ -27,7 +27,7 @@ use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::{Edge, Frame, Rule};
 use crate::phonology::segment::Segment;
 use crate::phonology::tone::ToneRule;
-use crate::phonology::word::{Morph, Word};
+use crate::phonology::word::{Morph, Tone, Word};
 use crate::record::{Language, Phonology};
 
 /// One paradigm cell, traced through the history.
@@ -319,14 +319,21 @@ impl<'a> State<'a> {
                 .morphology
                 .exponents
                 .iter()
-                .map(|e| ExponentTrace {
-                    info: e.clone(),
-                    units: units_of_segments(&e.form.0, NO_MORPH),
-                    second: e
-                        .alternant
-                        .as_ref()
-                        .map(|m| units_of_segments(&m.0, NO_MORPH)),
-                    live: true,
+                .map(|e| {
+                    let units = |m: &Morph| {
+                        let mut units = units_of_segments(&m.0, NO_MORPH);
+                        let vowels = units.iter_mut().filter(|u| u.seg.is_vowel());
+                        for (u, t) in vowels.zip(&e.tones) {
+                            u.tone = Some(*t);
+                        }
+                        units
+                    };
+                    ExponentTrace {
+                        info: e.clone(),
+                        units: units(&e.form),
+                        second: e.alternant.as_ref().map(units),
+                        live: true,
+                    }
                 })
                 .collect(),
             question: grammar
@@ -449,6 +456,12 @@ impl<'a> State<'a> {
         if let Some(q) = &mut self.question {
             *q = split::restore(q, back);
         }
+    }
+
+    /// The tones that the words have.
+    pub fn tones(&self) -> BTreeSet<Tone> {
+        let words = self.words();
+        words.iter().flat_map(|w| tones(w)).flatten().collect()
     }
 
     /// Whether a word takes second shapes.
@@ -598,7 +611,7 @@ impl<'a> State<'a> {
 
     /// Each exponent's usual form: for an affix, its most frequent
     /// realization in the paradigms (ties go to the first seen), with the
-    /// tones it was first seen with, or, for one no paradigm shows, its own
+    /// tones it most often has there, or, for one no paradigm shows, its own
     /// evolution with the stem side left open. The two shapes of an affix are
     /// counted each among the words that take it.
     pub fn usual_forms(&self) -> Vec<Shapes> {
@@ -616,7 +629,8 @@ impl<'a> State<'a> {
                 let m = unstressed(&cell.morpheme(k));
                 let second = second && self.exponents[e].second.is_some();
                 let tally = seen.entry((e, second)).or_default();
-                match tally.iter_mut().find(|(x, _)| segments(x) == segments(&m)) {
+                let same = |x: &[Unit]| segments(x) == segments(&m) && tones(x) == tones(&m);
+                match tally.iter_mut().find(|(x, _)| same(x)) {
                     Some((_, n)) => *n += 1,
                     None => tally.push((m, 1)),
                 }
@@ -628,9 +642,16 @@ impl<'a> State<'a> {
             .map(|(i, e)| {
                 let usual = |second: bool, own: &Vec<Unit>| {
                     let best = seen.get(&(i, second)).and_then(|t| {
-                        t.iter()
-                            .enumerate()
-                            .max_by_key(|(order, (_, n))| (*n, Reverse(*order)))
+                        // The sounds first, whatever their tones.
+                        let of_sounds = |m: &[Unit]| -> usize {
+                            let alike = t.iter().filter(|(x, _)| segments(x) == segments(m));
+                            alike.map(|(_, n)| n).sum()
+                        };
+                        let first =
+                            |m: &[Unit]| t.iter().position(|(x, _)| segments(x) == segments(m));
+                        t.iter().enumerate().max_by_key(|(order, (m, n))| {
+                            (of_sounds(m), Reverse(first(m)), *n, Reverse(*order))
+                        })
                     });
                     best.map_or_else(|| own.clone(), |(_, (m, _))| m.clone())
                 };
@@ -1189,6 +1210,7 @@ impl<'a> State<'a> {
                     grams: vec![i.gram.clone()],
                     form: Morph(segments(&units)),
                     alternant: None,
+                    tones: Vec::new(),
                     placement,
                     rank,
                     source: i.source.clone(),
@@ -1386,6 +1408,7 @@ impl<'a> State<'a> {
             .map(|(e, usual)| Exponent {
                 form: Morph(segments(&usual.first)),
                 alternant: usual.second.as_ref().map(|s| Morph(segments(s))),
+                tones: affix_tones(&usual.first, prosody),
                 ..e.info.clone()
             })
             .collect();
@@ -1492,6 +1515,21 @@ impl CellTrace {
         let morph = morph_index(k);
         let units = self.words.iter().flatten();
         units.filter(|u| u.morph == morph).copied().collect()
+    }
+}
+
+/// The tones of an affix that has any but the language's default tone.
+fn affix_tones(units: &[Unit], prosody: &Prosody) -> Vec<Tone> {
+    let Some(default) = prosody.default_tone() else {
+        return Vec::new();
+    };
+    let own = |t: Option<Tone>| t.filter(|t| prosody.tones.contains(t));
+    let all = tones(units).into_iter();
+    let all: Vec<Tone> = all.map(|t| own(t).unwrap_or(default)).collect();
+    if all.iter().all(|t| *t == default) {
+        Vec::new()
+    } else {
+        all
     }
 }
 

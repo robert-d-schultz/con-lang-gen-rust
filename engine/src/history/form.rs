@@ -48,6 +48,17 @@ impl Carrier for Unit {
         })
     }
 
+    fn tone(&self) -> Option<Option<Tone>> {
+        Some(self.tone)
+    }
+
+    fn with_tone(self, tone: Option<Tone>) -> Self {
+        Self {
+            tone: tone.filter(|_| self.seg.is_vowel()),
+            ..self
+        }
+    }
+
     fn with_secondary(self, secondary: bool) -> Self {
         Self { secondary, ..self }
     }
