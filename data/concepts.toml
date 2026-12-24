@@ -16,6 +16,8 @@
 #   swadesh    true for the 207 core items
 #   only_with_clusivity  true for a word only languages with an inclusive
 #              and an exclusive 'we' have
+#   value      for a number, which one; those above five have a word only
+#              where the language counts in a way that needs it
 #   made       usual ways to make the word out of others, as `use: word`
 #              for an affix (the uses are in word_formation.toml), or as two
 #              words for a compound, the head last; they are commonplaces,
@@ -49,11 +51,11 @@ concepts = [
     { id = "some", gloss = "some", pos = "determiner", field = "quantity", stability = 4, frequency = 2, swadesh = true },
     { id = "few", gloss = "few", pos = "determiner", field = "quantity", stability = 4, frequency = 3, swadesh = true },
     { id = "other", gloss = "other", pos = "determiner", field = "quantity", stability = 4, frequency = 2, swadesh = true },
-    { id = "one", gloss = "one", pos = "numeral", field = "numerals", stability = 1, frequency = 1, swadesh = true },
-    { id = "two", gloss = "two", pos = "numeral", field = "numerals", stability = 1, frequency = 1, swadesh = true },
-    { id = "three", gloss = "three", pos = "numeral", field = "numerals", stability = 1, frequency = 2, swadesh = true },
-    { id = "four", gloss = "four", pos = "numeral", field = "numerals", stability = 1, frequency = 2, swadesh = true },
-    { id = "five", gloss = "five", pos = "numeral", field = "numerals", stability = 1, frequency = 2, swadesh = true },
+    { id = "one", gloss = "one", pos = "numeral", field = "numerals", stability = 1, frequency = 1, swadesh = true, value = 1 },
+    { id = "two", gloss = "two", pos = "numeral", field = "numerals", stability = 1, frequency = 1, swadesh = true, value = 2 },
+    { id = "three", gloss = "three", pos = "numeral", field = "numerals", stability = 1, frequency = 2, swadesh = true, value = 3 },
+    { id = "four", gloss = "four", pos = "numeral", field = "numerals", stability = 1, frequency = 2, swadesh = true, value = 4 },
+    { id = "five", gloss = "five", pos = "numeral", field = "numerals", stability = 1, frequency = 2, swadesh = true, value = 5 },
     { id = "big", gloss = "big", pos = "adjective", field = "dimensions", stability = 3, frequency = 2, swadesh = true },
     { id = "long", gloss = "long", pos = "adjective", field = "dimensions", stability = 3, frequency = 2, swadesh = true },
     { id = "wide", gloss = "wide", pos = "adjective", field = "dimensions", stability = 4, frequency = 3, swadesh = true },
@@ -640,4 +642,32 @@ concepts = [
     { id = "row", gloss = "row (v.)", pos = "verb", field = "sailing", stability = 3, frequency = 5 },
     { id = "sailor", gloss = "sailor", pos = "noun", field = "sailing", stability = 5, frequency = 5, made = ["boat person", "agent: row", "sea person"] },
     { id = "harbour", gloss = "harbour", pos = "noun", field = "sailing", stability = 5, frequency = 5, made = ["boat house", "place: boat"] },
+
+    # Higher numbers. Which of them a language has a word for follows from how
+    # it counts (numerals.toml).
+    { id = "six", gloss = "six", pos = "numeral", field = "numerals", stability = 2, frequency = 3, value = 6 },
+    { id = "seven", gloss = "seven", pos = "numeral", field = "numerals", stability = 2, frequency = 3, value = 7 },
+    { id = "eight", gloss = "eight", pos = "numeral", field = "numerals", stability = 2, frequency = 3, value = 8 },
+    { id = "nine", gloss = "nine", pos = "numeral", field = "numerals", stability = 2, frequency = 3, value = 9 },
+    { id = "ten", gloss = "ten", pos = "numeral", field = "numerals", stability = 2, frequency = 3, value = 10, made = ["two hand"] },
+    { id = "eleven", gloss = "eleven", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 11 },
+    { id = "twelve", gloss = "twelve", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 12 },
+    { id = "thirteen", gloss = "thirteen", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 13 },
+    { id = "fourteen", gloss = "fourteen", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 14 },
+    { id = "fifteen", gloss = "fifteen", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 15 },
+    { id = "sixteen", gloss = "sixteen", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 16 },
+    { id = "seventeen", gloss = "seventeen", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 17 },
+    { id = "eighteen", gloss = "eighteen", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 18 },
+    { id = "nineteen", gloss = "nineteen", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 19 },
+    { id = "twenty", gloss = "twenty", pos = "numeral", field = "numerals", stability = 2, frequency = 3, value = 20 },
+    { id = "thirty", gloss = "thirty", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 30 },
+    { id = "forty", gloss = "forty", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 40 },
+    { id = "fifty", gloss = "fifty", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 50 },
+    { id = "sixty", gloss = "sixty", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 60 },
+    { id = "seventy", gloss = "seventy", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 70 },
+    { id = "eighty", gloss = "eighty", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 80 },
+    { id = "ninety", gloss = "ninety", pos = "numeral", field = "numerals", stability = 2, frequency = 4, value = 90 },
+    { id = "hundred", gloss = "hundred", pos = "numeral", field = "numerals", stability = 3, frequency = 3, value = 100, made = ["big ten", "ten ten"] },
+    { id = "four_hundred", gloss = "four hundred", pos = "numeral", field = "numerals", stability = 3, frequency = 5, value = 400, made = ["big twenty", "twenty twenty"] },
+    { id = "thousand", gloss = "thousand", pos = "numeral", field = "numerals", stability = 3, frequency = 4, value = 1000, made = ["big hundred", "ten hundred"] },
 ]

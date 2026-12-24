@@ -8,7 +8,7 @@ use crate::grammar;
 use crate::grammar::Lever;
 use crate::language::{Draft, occurring_segments};
 use crate::lexicon::forms::FormMaker;
-use crate::lexicon::{self, Lexeme, LexemeId, formation};
+use crate::lexicon::{self, Lexeme, LexemeId, formation, numerals};
 use crate::phonology::inventory::{self, Inventory};
 use crate::phonology::phonotactics::{self, Phonotactics};
 use crate::phonology::segment::Segment;
@@ -111,6 +111,13 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
     if grammar.has_clusivity() {
         lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
     }
+    let mut numerals = numerals::generate(
+        &cat.numerals,
+        &cat.lexicon,
+        &maker,
+        (seed, "proto/numerals"),
+        &mut lexicon,
+    );
     let mut formation_rng = stream("formation");
     let follows = formation_rng.chance(cat.formation.follows_genitive);
     let head_last = grammar.syntax.is(Lever::GenitiveFirst) == follows;
@@ -129,6 +136,14 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         (seed, "proto/formation"),
         &keep,
         &mut lexicon,
+    );
+    numerals::fuse_some(
+        &cat.numerals,
+        &cat.lexicon,
+        &maker,
+        &mut stream("numerals/fused"),
+        &mut lexicon,
+        &mut numerals,
     );
 
     let used = occurring_segments(&lexicon, &grammar, &formation);
@@ -165,6 +180,7 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         lexicon,
         grammar,
         formation,
+        numerals,
     }
     .finish(seed, cat, "proto")
 }

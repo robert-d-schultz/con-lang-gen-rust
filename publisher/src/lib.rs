@@ -11,6 +11,7 @@ pub mod grammar_view;
 pub mod history_view;
 pub mod index_view;
 pub mod language_view;
+pub mod numerals_view;
 pub mod paradigm_view;
 pub mod phonology_view;
 pub mod polish;

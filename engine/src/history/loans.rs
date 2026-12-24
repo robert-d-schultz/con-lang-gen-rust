@@ -130,7 +130,7 @@ pub fn draw(
             concept: concept.id.clone(),
             epoch: 1,
             date_bp: first.start_bp,
-            old: old.id,
+            old: Some(old.id),
             new: LexemeId(next),
             successor: Successor::Loan {
                 source,
@@ -232,6 +232,7 @@ mod tests {
             for s in 0..100 {
                 let span = Span {
                     id: format!("test{s}"),
+                    parent: "proto".to_owned(),
                     epochs: vec![super::super::lexical::Epoch {
                         start_bp: 1000,
                         years: 500,

@@ -514,6 +514,8 @@ const TABS = [
   ["grammar", "Grammar"],
   ["sentences", "Sentences"],
   ["lexicon", "Lexicon"],
+  ["formation", "Word formation"],
+  ["numerals", "Numerals"],
   ["script", "Script"],
   ["orthography", "Orthography"],
   ["json", "Record"],
@@ -531,7 +533,7 @@ function renderLanguage() {
     el("p", { class: "muted" }, `${status(current) === "proto" ? "proto-language" : status(current)}, ${dateText(current)}`),
     el("div", { class: "tabs", role: "tablist" }, TABS.map(([id, name]) =>
       el("button", { role: "tab", "aria-selected": String(tab === id), onclick: () => { tab = id; renderLanguage(); } }, name))));
-  const body = { phonology, history, grammar, sentences, lexicon, script, orthography, json: rawJson }[tab](L);
+  const body = { phonology, history, grammar, sentences, lexicon, formation, numerals, script, orthography, json: rawJson }[tab](L);
   sec.append(body);
 }
 
@@ -692,9 +694,9 @@ function history() {
           const nw = c.successor.source;
           const lender = c.successor.kind === "loan" ? displayName(nodes(record.root).find((n) => n.id === c.successor.from)) : null;
           return [String(c.date_bp), (record.concepts[c.concept] || { gloss: c.concept }).gloss,
-            ipa(form(parent.language, c.old) || "(a new word of this branch)"),
+            c.old === undefined ? "none" : ipa(form(parent.language, c.old) || "(a new word of this branch)"),
             ipa(form(current.language, c.new) || (nw ? `${c.successor.source} (later lost)` : "")),
-            lender ? `borrowed from ${lender}: ${c.successor.model} > ${c.successor.source}` : nw ? "new word" : `extended from ‘${(record.concepts[c.successor.from] || { gloss: c.successor.from }).gloss}’`];
+            lender ? `borrowed from ${lender}: ${c.successor.model} > ${c.successor.source}` : c.successor.built ? `made of ${madeOf(c.successor.built)}` : nw ? "new word" : `extended from ‘${(record.concepts[c.successor.from] || { gloss: c.successor.from }).gloss}’`];
         }))
       : el("p", { class: "muted" }, "None."));
 }
@@ -815,6 +817,14 @@ function formation(L) {
     ...((f.obscured || []).length ? [
       el("h4", {}, "Words that no longer show their making"),
       table(["word", "made of", "the same parts now"], f.obscured.map((o) => [ipa(`/${own(o.lexeme).form}/`), madeOf(own(o.lexeme).built), o.remade ? ipa(`/${o.remade}/`) : ""]))] : []));
+}
+
+function numerals(L) {
+  const n = L.numerals;
+  const say = (ids) => ids.map((id) => L.lexicon.lexemes.find((l) => l.id === id).form).join(" ");
+  return el("div", {},
+    el("p", {}, `${label(n.system)}, up to ${n.limit}; the multiplier comes ${n.multiplier_first ? "first" : "last"}, the ${n.larger_first ? "larger" : "smaller"} part of a sum first${n.linker === undefined ? "" : `, linked by ${say([n.linker])}`}`),
+    table(["number", "words"], Object.entries(n.examples).map(([v, ids]) => [v, ipa(say(ids))])));
 }
 
 function lexicon(L) {

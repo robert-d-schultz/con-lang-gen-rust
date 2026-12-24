@@ -59,6 +59,9 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
         "hidden built words",
         format!("{:03}", l.formation.obscured.len() / 10 * 10),
     );
+    add("numerals", format!("{:?}", l.numerals.system));
+    add("counts to", format!("{:04}", l.numerals.limit));
+    add("fused numbers", format!("{:02}", l.numerals.fused.len()));
     add("lexemes", format!("{:03}", l.lexicon.lexemes.len() / 5 * 5));
     let syllables: usize = l.lexicon.lexemes.iter().map(|x| x.form.len()).sum();
     let mean = syllables * 10 / l.lexicon.lexemes.len().max(1);

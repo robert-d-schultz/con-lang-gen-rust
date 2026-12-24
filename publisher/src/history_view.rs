@@ -159,6 +159,8 @@ pub struct Loan {
 pub struct VocabularyView {
     /// Concepts whose word was replaced, counting every replacement.
     pub changes: usize,
+    /// Numbers that got a word where they had none.
+    pub gained: usize,
     pub new_words: usize,
     pub extensions: usize,
     pub loans: Vec<Loan>,
@@ -700,7 +702,9 @@ pub fn vocabulary(
                             .get(from)
                             .map_or_else(|| from.0.clone(), |i| i.gloss.clone()),
                     ),
-                    Successor::NewWord { .. } | Successor::Loan { .. } => None,
+                    Successor::NewWord { .. }
+                    | Successor::Coined { .. }
+                    | Successor::Loan { .. } => None,
                 },
                 borrowed_from: match &last.successor {
                     Successor::Loan { from, .. } => Some(name_of(from)),
@@ -738,20 +742,20 @@ pub fn vocabulary(
                 model: model.to_string(),
                 adapted: source.to_string(),
                 now: form(daughter, c.new),
-                replaced: form(parent, c.old).unwrap_or_default(),
+                replaced: c.old.and_then(|id| form(parent, id)).unwrap_or_default(),
             })
         })
         .collect();
+    let replaced = || changes.iter().filter(|c| c.old.is_some());
     VocabularyView {
         loans,
         lender,
-        changes: changes.len(),
-        new_words: changes
-            .iter()
+        changes: replaced().count(),
+        gained: changes.len() - replaced().count(),
+        new_words: replaced()
             .filter(|c| matches!(c.successor, Successor::NewWord { .. }))
             .count(),
-        extensions: changes
-            .iter()
+        extensions: replaced()
             .filter(|c| matches!(c.successor, Successor::Extension { .. }))
             .count(),
         lost: parent

@@ -1,0 +1,44 @@
+((= How one language counts. Expects `l`, `lname`, `pname` and `key`, as
+   language.tex does. The numbers themselves are shown where the whole
+   lexicon is. =))
+((* macro said(x) *))\ipa{((( x.form )))} `((( x.value )))'((* endmacro *))
+\section{Numerals}\label{sec:((( key )))-numerals}
+((* set n = l.numerals *))
+((* if n.system == "restricted to low numbers" *))
+((( lname ))) has few words for numbers, and counts no higher than ((( n.limit ))).
+((* else *))
+The system is ((( n.system ))). It reaches ((( n.limit ))).
+((* endif *))
+Single words exist for ((* for r in n.words *))((* if r[0] == r[1] *))((( r[0] )))((* else *))((( r[0] )))--((( r[1] )))((* endif *))((* if not loop.last *))((* if loop.revindex == 2 *)) and ((* else *)), ((* endif *))((* endif *))((* endfor *)).
+((* if n.fused_teens or n.fused_tens *))
+The numbers ((* if n.fused_teens *))11--19((* endif *))((* if n.fused_teens and n.fused_tens *)) and ((* endif *))((* if n.fused_tens *))30--90((* endif *)) were once put together from others, and are now single words too.
+((* endif *))
+((* if n.sum *))
+In a sum the ((( "larger" if n.larger_first else "smaller" ))) part comes first((* if n.linker *)), with \ipa{((( n.linker[0] )))} `((( n.linker[1] )))' between the parts((* endif *)): ((( said(n.sum) ))).
+((* endif *))
+((* if n.multiple *))
+In a multiple the multiplier comes ((( "first" if n.multiplier_first else "last" ))): ((( said(n.multiple) ))).
+((* endif *))
+((* for c in n.changes *))
+((* if c.kind == "system" *))
+In ((( pname ))) the system was still ((( c.from ))).
+((* elif c.kind == "fused" *))
+In ((( pname ))) ((( c.to ))) were still said in two words.
+((* elif c.kind == "power" *))
+((( pname ))) had no word for ((( c.to ))).
+((* elif c.kind == "turned" *))
+In ((( pname ))) the ((( "smaller" if c.to == "larger" else "larger" ))) part of a sum came first.
+((* elif c.kind == "linker_gained" *))
+((( pname ))) put no word between the parts of a sum; this one continues its \rec{\ipa{((( c.to )))}}.
+((* else *))
+((( pname ))) had a linking word between the parts.
+((* endif *))
+((* endfor *))
+((* if l.listing == "full" *))
+
+\begin{multicols}{3}\footnotesize\raggedright
+((* for x in n.examples *))
+\lexentry{\makebox[2.4em][r]{((( x.value )))}\enspace\ipa{((( x.form )))}}
+((* endfor *))
+\end{multicols}
+((* endif *))

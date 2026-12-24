@@ -13,6 +13,7 @@ use crate::history::History;
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::formation::WordFormation;
+use crate::lexicon::numerals::Numerals;
 use crate::phonology::allophony::AllophonicRule;
 use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
@@ -82,6 +83,7 @@ pub struct Language {
     pub grammar: Grammar,
     /// How it makes new words from its own.
     pub formation: WordFormation,
+    pub numerals: Numerals,
     /// How morphemes change where they meet, with words that show it.
     pub alternations: Vec<Alternation>,
     /// Example sentences, and the family's parallel text, in the language.

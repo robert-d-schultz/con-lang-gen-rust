@@ -281,6 +281,9 @@ One word of ((( d.parent ))) went out of use altogether.
 ((* elif voc.lost *))
 ((( voc.lost|words|capitalize ))) words of ((( d.parent ))) went out of use altogether.
 ((* endif *))
+((* if voc.gained *))
+((( voc.gained|words|capitalize ))) number((* if voc.gained > 1 *))s((* endif *)) got a word where there had been none (Section~\ref{sec:((( d.key )))-numerals}).
+((* endif *))
 Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), ((( d.name ))) still expresses ((( voc.core_kept ))) with the word ((( d.parent ))) used for them((* if voc.core *)); Table~\ref{tab:((( d.key )))-vocab} lists the others((* endif *)).
 ((* if voc.core *))
 

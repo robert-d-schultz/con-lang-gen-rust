@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
 use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::formation::Built;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::word::Word;
@@ -31,6 +32,13 @@ pub enum Successor {
         /// Its form at the start of the branch, in the parent's phonology.
         /// The branch's laws run on it from there.
         source: Word,
+    },
+    /// A word made of the language's own words: a new lexeme.
+    Coined {
+        /// Its form at the start of the branch, in the parent's phonology.
+        source: Word,
+        /// Which of the parent's words it was made of, and how.
+        built: Built,
     },
     /// The word for a related concept took this one over too, as a word
     /// for 'tree' comes to mean 'wood'.
@@ -57,7 +65,9 @@ impl Successor {
     #[must_use]
     pub const fn source(&self) -> Option<&Word> {
         match self {
-            Self::NewWord { source } | Self::Loan { source, .. } => Some(source),
+            Self::NewWord { source } | Self::Coined { source, .. } | Self::Loan { source, .. } => {
+                Some(source)
+            }
             Self::Extension { .. } => None,
         }
     }
@@ -71,8 +81,10 @@ pub struct LexicalChange {
     /// years before the present.
     pub epoch: u32,
     pub date_bp: u32,
-    /// The lexeme that expressed the concept before.
-    pub old: LexemeId,
+    /// The lexeme that expressed the concept before; `None` for a number
+    /// that had no word of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub old: Option<LexemeId>,
     /// The lexeme that expresses it after.
     pub new: LexemeId,
     pub successor: Successor,
@@ -124,17 +136,19 @@ pub fn outcome(parent: &Lexicon, changes: &[LexicalChange]) -> Outcome {
         ..Outcome::default()
     };
     for c in changes {
-        if let Some(list) = out.concepts.get_mut(&c.old) {
+        if let Some(old) = c.old
+            && let Some(list) = out.concepts.get_mut(&old)
+        {
             list.retain(|x| *x != c.concept);
             if list.is_empty() {
-                out.died.insert(c.old, c.epoch);
+                out.died.insert(old, c.epoch);
             }
         }
         if c.successor.source().is_some() {
             let at = out
                 .order
                 .iter()
-                .position(|id| *id == c.old)
+                .position(|id| Some(*id) == c.old)
                 .map_or(out.order.len(), |i| i + 1);
             out.order.insert(at, c.new);
             out.born.insert(c.new, c.epoch);
@@ -159,19 +173,25 @@ pub struct Epoch {
 /// The branch as the draw needs it.
 pub struct Span {
     pub id: String,
+    /// The parent's node id.
+    pub parent: String,
     /// The epochs, from the first.
     pub epochs: Vec<Epoch>,
     /// The id the first new lexeme gets; later ones count up from it.
     pub first_id: u32,
 }
 
-/// The words no change replaces: those of the sample paradigms, and the
-/// word for 'not' where it is the grammar's negative particle.
+/// The words no change replaces: those of the sample paradigms, the word for
+/// 'not' where it is the grammar's negative particle, and numbers whose
+/// parts have grown together, since one of a series does not change alone.
 pub(super) fn protected_lexemes(parent: &Language) -> BTreeSet<LexemeId> {
     let mut out: BTreeSet<LexemeId> = parent.grammar.paradigms.iter().map(|p| p.lexeme).collect();
     if parent.grammar.negates_by_particle() {
         out.extend(parent.lexicon.for_concept("not").map(|l| l.id));
     }
+    let numerals = &parent.numerals;
+    let fused = numerals.fused.iter().filter_map(|n| numerals.words.get(n));
+    out.extend(fused);
     out
 }
 
@@ -259,7 +279,7 @@ pub fn draw(
                         concept: concept.id.clone(),
                         epoch,
                         date_bp,
-                        old,
+                        old: Some(old),
                         new,
                         successor: Successor::Extension { from: from.clone() },
                     });
@@ -283,7 +303,7 @@ pub fn draw(
                 concept: concept.id.clone(),
                 epoch,
                 date_bp,
-                old,
+                old: Some(old),
                 new,
                 successor,
             });
@@ -318,7 +338,7 @@ mod tests {
             concept: ConceptId(concept.to_owned()),
             epoch,
             date_bp: 0,
-            old: LexemeId(old),
+            old: Some(LexemeId(old)),
             new: LexemeId(new),
             successor: if extension {
                 Successor::Extension {
@@ -381,8 +401,7 @@ mod tests {
         let parent = &record.root.language;
         let mut replaced = [0u64; 5];
         let mut exposed = [0u64; 5];
-        let protected: BTreeSet<LexemeId> =
-            parent.grammar.paradigms.iter().map(|p| p.lexeme).collect();
+        let protected = protected_lexemes(parent);
         for l in &parent.lexicon.lexemes {
             for c in &l.concepts {
                 let Some(concept) = cat.lexicon.concept(c) else {
@@ -398,6 +417,7 @@ mod tests {
         for s in 0..400 {
             let span = Span {
                 id: format!("test{s}"),
+                parent: "proto".to_owned(),
                 epochs: vec![Epoch {
                     start_bp: 1000,
                     years,

@@ -181,7 +181,7 @@ pub(crate) fn words_in(
         .flat_map(|l| l.concepts.iter().map(|c| (c.clone(), l.id)))
         .collect();
     for c in changes.iter().filter(|c| c.epoch <= epoch) {
-        debug_assert!(c.successor.source().is_none() || c.new != c.old);
+        debug_assert!(c.successor.source().is_none() || Some(c.new) != c.old);
         out.insert(c.concept.clone(), c.new);
     }
     out

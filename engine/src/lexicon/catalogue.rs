@@ -72,9 +72,19 @@ pub struct Concept {
     /// Usual ways to make a word for it out of others.
     #[serde(default)]
     pub made: Vec<Way>,
+    /// For a number, which one. Above five it has a word only where the
+    /// language's way of counting gives it one.
+    #[serde(default)]
+    pub value: Option<u32>,
 }
 
 impl Concept {
+    /// Whether every language has a word for it.
+    #[must_use]
+    pub fn is_universal(&self) -> bool {
+        !self.only_with_clusivity && self.value.is_none_or(|v| v <= 5)
+    }
+
     /// The first word of the gloss, as Leipzig glosses use one word.
     #[must_use]
     pub fn short_gloss(&self) -> &str {
@@ -170,6 +180,12 @@ impl LexiconData {
             concepts: concepts.concepts,
             colex,
         })
+    }
+
+    /// The concept of a number.
+    #[must_use]
+    pub fn number(&self, value: u32) -> Option<&Concept> {
+        self.concepts.iter().find(|c| c.value == Some(value))
     }
 
     /// Looks up a concept.

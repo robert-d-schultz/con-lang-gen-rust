@@ -9,6 +9,7 @@ use crate::data::Catalogue;
 use crate::grammar::Grammar;
 use crate::lexicon::Lexicon;
 use crate::lexicon::formation::WordFormation;
+use crate::lexicon::numerals::Numerals;
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
@@ -64,6 +65,7 @@ pub(crate) struct Draft {
     pub lexicon: Lexicon,
     pub grammar: Grammar,
     pub formation: WordFormation,
+    pub numerals: Numerals,
 }
 
 impl Draft {
@@ -80,6 +82,7 @@ impl Draft {
             lexicon,
             grammar,
             formation,
+            numerals,
         } = self;
         let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
         let vowel_space = vowel_space::generate(
@@ -130,6 +133,7 @@ impl Draft {
             renderings,
             grammar,
             formation,
+            numerals,
             alternations: Vec::new(),
             sentences: Sentences::default(),
             writing: None,

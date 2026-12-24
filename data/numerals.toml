@@ -1,0 +1,92 @@
+# Counting (DESIGN.md "M11 as built"). Number words are ordinary words of
+# the lexicon, for the concepts with a `value` in concepts.toml. This file
+# says which of them a kind of system has, and how the rest are put together.
+
+# The kinds of system, weighted by the languages in WALS 131A (Comrie 2013):
+# decimal 125, hybrid vigesimal-decimal 22, pure vigesimal 20, restricted 20.
+# (Its other values, 5 languages with another base and 4 with body-part
+# systems, are left out.) How many vigesimal systems count by fives below
+# ten is a guess.
+#   words   the numbers that always have a word of their own
+#   powers  the numbers that may have one, smallest first, each only if the
+#           one before it does, and the chance of it (guesses)
+[[systems]]
+kind = "decimal"
+weight = 125
+words = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+powers = [{ value = 100, p = 0.92 }, { value = 1000, p = 0.6 }]
+[[systems]]
+kind = "vigesimal_decimal"
+weight = 22
+words = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20]
+powers = [{ value = 100, p = 0.92 }, { value = 1000, p = 0.5 }]
+[[systems]]
+kind = "vigesimal"
+weight = 14
+words = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20]
+powers = [{ value = 400, p = 0.5 }]
+[[systems]]
+kind = "quinary_vigesimal"
+weight = 6
+words = [1, 2, 3, 4, 5, 20]
+powers = [{ value = 400, p = 0.3 }]
+[[systems]]
+kind = "restricted"
+weight = 20
+words = [1, 2, 3, 4, 5]
+powers = []
+
+# Everything below is a guess.
+[rules]
+# The chance that a quinary system has a word for ten beside "two fives".
+ten_in_quinary = 0.5
+# The chance that a restricted system adds to five, up to nine.
+restricted_adds = 0.5
+# The chance that what multiplies comes before what it multiplies ("two
+# ten"), and that the larger part of a sum comes first ("ten two").
+multiplier_first = 0.88
+larger_first = 0.8
+# The chance of a linking word in sums where none is needed to keep them
+# apart from products, and the words it may be.
+linker = 0.2
+linkers = ["and", "with"]
+# The chance that twenty is called "person", for all the fingers and toes.
+twenty_is_person = 0.25
+# The chances that eleven to nineteen, and the tens, have grown together
+# into single words, where they are put together in that way.
+teens_fused = 0.4
+tens_fused = 0.35
+
+# On the branches, all by the millennium.
+[change]
+teens_fuse = 0.15
+tens_fuse = 0.12
+# A missing power gets a word.
+power_gained = 0.35
+# The larger part of new sums comes first, or no longer does.
+sum_turns = 0.05
+linker_gained = 0.04
+linker_lost = 0.12
+
+# A system gives way to another, whose missing words are then made or
+# borrowed. Nearly always it is a larger or a decimal one that wins.
+[[change.shifts]]
+from = "restricted"
+to = "decimal"
+p = 0.25
+[[change.shifts]]
+from = "quinary_vigesimal"
+to = "vigesimal"
+p = 0.12
+[[change.shifts]]
+from = "vigesimal"
+to = "vigesimal_decimal"
+p = 0.12
+[[change.shifts]]
+from = "vigesimal_decimal"
+to = "decimal"
+p = 0.12
+[[change.shifts]]
+from = "decimal"
+to = "vigesimal_decimal"
+p = 0.015

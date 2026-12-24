@@ -1126,6 +1126,8 @@ fn analysis_agrees_with_the_lexicons() {
 #[test]
 fn lexical_change_keeps_every_concept_expressed() {
     use conlang_engine::lexicon::Origin;
+    use conlang_engine::lexicon::catalogue::ConceptId;
+    let cat = catalogue();
     for (seed, record) in records().iter().enumerate() {
         let concepts = |n: &LanguageNode| -> BTreeSet<String> {
             n.language
@@ -1138,7 +1140,13 @@ fn lexical_change_keeps_every_concept_expressed() {
         let proto = concepts(&record.root);
         let mut new_ids = BTreeSet::new();
         for node in nodes(&record.root).into_iter().skip(1) {
-            assert_eq!(concepts(node), proto, "seed {seed} {}", node.id);
+            let now = concepts(node);
+            assert!(now.is_superset(&proto), "seed {seed} {}", node.id);
+            for extra in now.difference(&proto) {
+                let concept = ConceptId(extra.clone());
+                let value = cat.lexicon.concept(&concept).and_then(|c| c.value);
+                assert!(value.is_some_and(|v| v > 5), "seed {seed}: {extra} is new");
+            }
             let history = node.history.as_ref().expect("history");
             for c in &history.lexical_changes {
                 if c.successor.source().is_some() {
@@ -1213,6 +1221,73 @@ fn built_words_are_made_of_their_parts() {
         enough(derived) && enough(compounds),
         "only {derived} derived words and {compounds} compounds"
     );
+}
+
+/// Every number a language can count to has words of its own that no other
+/// number has. How a daughter counts follows from its parent, its words and
+/// the log of its branch.
+#[test]
+fn numbers_are_told_apart() {
+    use conlang_engine::lexicon::numerals;
+    let cat = catalogue();
+    let mut kinds = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let n = &lang.numerals;
+            kinds.insert(n.system);
+            let mut said = BTreeSet::new();
+            for value in 1..=n.limit {
+                let at = format!("seed {seed} {}: {value}", node.id);
+                let words = n
+                    .compose(value)
+                    .unwrap_or_else(|| panic!("{at} has no words"));
+                assert!(words.iter().all(|w| lang.lexicon.get(*w).is_some()), "{at}");
+                assert!(said.insert(words), "{at} is said like another");
+            }
+            assert!(n.compose(n.limit + 1).is_none() && n.compose(0).is_none());
+            for (value, words) in &n.examples {
+                assert_eq!(n.compose(*value).as_ref(), Some(words));
+            }
+            for child in &node.children {
+                let h = child.history.as_ref().expect("history");
+                let own = &child.language;
+                let from = (n, &lang.lexicon);
+                let follows =
+                    numerals::follow(&cat.lexicon, from, &h.numeral_changes, &own.lexicon);
+                assert_eq!(follows, own.numerals, "seed {seed} {}", child.id);
+            }
+        }
+    }
+    assert_eq!(kinds.len(), 5, "{kinds:?}");
+}
+
+/// The kinds of counting systems are as common as the data say.
+#[test]
+fn counting_systems_are_as_common_as_in_the_data() {
+    let cat = catalogue();
+    let n = 300u64;
+    let counts = std::sync::Mutex::new(std::collections::BTreeMap::new());
+    for_each_record(1000..1000 + n, |_, r| {
+        let mut counts = counts.lock().expect("no thread panics");
+        *counts
+            .entry(r.root.language.numerals.system)
+            .or_insert(0u64) += 1;
+    });
+    let counts = counts.into_inner().expect("no thread panics");
+    let total: u64 = cat
+        .numerals
+        .systems
+        .iter()
+        .map(|s| u64::from(s.weight))
+        .sum();
+    for s in &cat.numerals.systems {
+        let expected = n * u64::from(s.weight) / total;
+        let drawn = counts.get(&s.kind).copied().unwrap_or(0);
+        // About three standard deviations.
+        let far = drawn.abs_diff(expected).pow(2) > 9 * expected + 9;
+        assert!(!far, "{:?}: drawn {drawn}, expected {expected}", s.kind);
+    }
 }
 
 /// Every language says every example it should and tells the whole text; a

@@ -3,6 +3,7 @@
 pub mod catalogue;
 pub mod formation;
 pub mod forms;
+pub mod numerals;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -11,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::phonology::word::Word;
 use crate::rng::Stream;
-use catalogue::{ConceptId, LexiconData, PartOfSpeech};
+use catalogue::{Concept, ConceptId, LexiconData, PartOfSpeech};
 use formation::Built;
 use forms::FormMaker;
 
@@ -87,6 +88,30 @@ impl Lexicon {
     pub fn get(&self, id: LexemeId) -> Option<&Lexeme> {
         self.lexemes.iter().find(|l| l.id == id)
     }
+
+    /// Adds a word, after the last one of its class.
+    pub fn add(
+        &mut self,
+        concept: &Concept,
+        form: Word,
+        origin: Origin,
+        built: Option<Built>,
+    ) -> LexemeId {
+        let id = self.lexemes.iter().map(|l| l.id.0 + 1).max();
+        let id = LexemeId(id.unwrap_or(0));
+        let last = self.lexemes.iter().rposition(|l| l.pos == concept.pos);
+        let lexeme = Lexeme {
+            id,
+            concepts: vec![concept.id.clone()],
+            pos: concept.pos,
+            form,
+            origin,
+            built,
+        };
+        let at = last.map_or(self.lexemes.len(), |i| i + 1);
+        self.lexemes.insert(at, lexeme);
+        id
+    }
 }
 
 /// Groups concepts into the sets that share one word.
@@ -130,7 +155,7 @@ fn concept_groups(data: &LexiconData, rng: &mut Stream) -> (Vec<Vec<ConceptId>>,
     }
 
     let mut groups: BTreeMap<usize, Vec<ConceptId>> = BTreeMap::new();
-    let everywhere = |(_, c): &(usize, &catalogue::Concept)| !c.only_with_clusivity;
+    let everywhere = |(_, c): &(usize, &catalogue::Concept)| c.is_universal();
     for (i, c) in data.concepts.iter().enumerate().filter(everywhere) {
         let r = root(&mut parent, i);
         groups.entry(r).or_default().push(c.id.clone());

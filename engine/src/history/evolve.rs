@@ -8,13 +8,13 @@ use super::state::{State, derive_stress};
 use super::{
     Affected, Alignments, Cause, Causes, ChangeKind, Exposure, GrammarChange, GrammarEvent,
     History, InheritedAllophony, LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome,
-    SporadicChange, Stage, StageUnit, Successor, Trigger, causes, derivational, grammatical,
-    harmonic, interactions, lexical, loans, prosodic, select, shifts, split, sporadic,
+    SporadicChange, Stage, StageUnit, Successor, Trigger, causes, counting, derivational,
+    grammatical, harmonic, interactions, lexical, loans, prosodic, select, shifts, split, sporadic,
 };
 use crate::data::Catalogue;
 use crate::language::Draft;
 use crate::lexicon::formation::WordFormation;
-use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin};
+use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin, numerals};
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::inventory::Inventory;
@@ -426,6 +426,16 @@ fn inherit(
                     })
                 }
                 None => {
+                    let entered = lexical_changes.iter().find(|c| c.new == lid);
+                    let (origin, built) = match entered.map(|c| &c.successor) {
+                        Some(Successor::Loan { from, .. }) => {
+                            (Origin::Loan { from: from.clone() }, None)
+                        }
+                        Some(Successor::Coined { built, .. }) => {
+                            (Origin::Coined, Some(built.clone()))
+                        }
+                        _ => (Origin::NewWord, None),
+                    };
                     let pos = concepts
                         .first()
                         .and_then(|c| cat.lexicon.concept(c))
@@ -435,17 +445,8 @@ fn inherit(
                         concepts,
                         pos,
                         form: form?,
-                        built: None,
-                        origin: lexical_changes
-                            .iter()
-                            .find(|c| c.new == lid)
-                            .and_then(|c| match &c.successor {
-                                Successor::Loan { from, .. } => {
-                                    Some(Origin::Loan { from: from.clone() })
-                                }
-                                _ => None,
-                            })
-                            .unwrap_or(Origin::NewWord),
+                        origin,
+                        built,
                     })
                 }
             }
@@ -470,6 +471,10 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     // start, so every law of the branch shapes them.
     let span = lexical::Span {
         id: id.to_owned(),
+        parent: match &id[..id.len().saturating_sub(1)] {
+            "" => "proto".to_owned(),
+            up => up.to_owned(),
+        },
         epochs: (1..=branch.epochs(t.epoch_years))
             .map(|e| lexical::Epoch {
                 start_bp: branch.epoch_start(e, t.epoch_years),
@@ -481,7 +486,15 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     let loans = branch
         .contact
         .map(|c| loans::draw(seed, cat, parent, &span, c));
-    let lexical_changes = lexical::draw(seed, cat, parent, &span, loans.unwrap_or_default());
+    let mut lexical_changes = lexical::draw(seed, cat, parent, &span, loans.unwrap_or_default());
+    let numeral_changes = counting::draw(
+        seed,
+        cat,
+        parent,
+        &span,
+        branch.contact,
+        &mut lexical_changes,
+    );
     let life = lexical::outcome(&parent.lexicon, &lexical_changes);
     let mut state = State::new(parent, &lexical_changes);
     let years = branch.start_bp.saturating_sub(branch.end_bp);
@@ -733,6 +746,12 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         word_frame(&phonotactics, &prosody),
         &surfaced.iter().collect::<Vec<_>>(),
     ));
+    let numerals = numerals::follow(
+        &cat.lexicon,
+        (&parent.numerals, &parent.lexicon),
+        &numeral_changes,
+        &lexicon,
+    );
     let mut language = Draft {
         inventory,
         phonotactics,
@@ -742,6 +761,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         lexicon,
         grammar,
         formation: WordFormation::default(),
+        numerals,
     }
     .finish(seed, cat, id);
     let vowel_shifts = shifts::follow(cat, parent, &language, &stages);
@@ -759,6 +779,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         grammar_changes,
         lexical_changes,
         formation_changes: Vec::new(),
+        numeral_changes,
     };
     history.formation_changes = derivational::draw(parent, &history, &language);
     language.formation = derivational::follow(cat, parent, &history, &language);

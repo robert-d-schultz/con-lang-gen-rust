@@ -23,6 +23,7 @@
 
 pub mod catalogue;
 pub mod causes;
+mod counting;
 pub mod derivational;
 mod evolve;
 pub mod form;
@@ -58,6 +59,7 @@ pub use split::{LostSound, SoundPair, Split, SplitOutcome};
 pub use sporadic::{SporadicChange, SporadicKind};
 
 use crate::lexicon::LexemeId;
+use crate::lexicon::numerals::NumeralChange;
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::rule::Rule;
@@ -174,6 +176,10 @@ pub struct History {
     /// What happened over the branch to the ways of making words.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub formation_changes: Vec<FormationChange>,
+    /// What happened to the way of counting. The number words that came
+    /// with it are among the lexical changes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub numeral_changes: Vec<NumeralChange>,
 }
 
 /// For each lexeme a daughter inherited, where each segment of its form
