@@ -4,7 +4,8 @@
 //! `A` is a natural class, a literal segment, or `Ø` (insertion); `B` is a
 //! feature edit, a literal segment, or `Ø` (deletion); `X` and `Y` are
 //! sequences of classes, literals, the word boundary `#` and the syllable
-//! boundary `σ`.
+//! boundary `σ`. Two neighbours change places in a rule whose `A` is two
+//! items and whose `B` is `2 1`.
 //!
 //! Notation, as it appears in `data/` catalogues and in the record:
 //!
@@ -15,6 +16,7 @@
 //! V > Ø / _ #                                apocope
 //! Ø > ə / C _ C                              epenthesis
 //! C > Ø / C _ σ C                            cluster simplification
+//! V r > 2 1 / C _ C                          metathesis
 //! ```
 //!
 //! Inside brackets: `±feature` for the binary features in [`Binary`],
@@ -161,6 +163,8 @@ pub enum Target {
     /// `Ø`: insertion between segments.
     Nothing,
     Pattern(Pattern),
+    /// Two neighbours, which only a metathesis rewrites.
+    Pair(Pattern, Pattern),
 }
 
 /// The right-hand side of a rule.
@@ -170,6 +174,8 @@ pub enum Output {
     Nothing,
     Edits(Vec<Edit>),
     Segment(Segment),
+    /// `2 1`: the two of a [`Target::Pair`] change places.
+    Swapped,
 }
 
 /// A rewrite rule `target > output / left _ right`.
@@ -194,6 +200,8 @@ pub enum RuleError {
     Item(String),
     #[error("insertion (Ø > …) needs a literal segment as output")]
     Insertion,
+    #[error("two neighbours can only change places: `A B > 2 1`")]
+    Pair,
     #[error("feature {0} cannot be assigned by an edit")]
     NotAssignable(String),
 }
@@ -390,6 +398,12 @@ pub trait Carrier: Copy {
     fn replaced(&self, seg: Segment) -> Self;
     /// A newly inserted segment between `left` and `right`.
     fn inserted(seg: Segment, left: Option<&Self>, right: Option<&Self>) -> Self;
+    /// Two neighbours in each other's places. What belongs to the place and
+    /// not to the sound, such as the morpheme, stays where it was.
+    #[must_use]
+    fn swapped(first: Self, second: Self) -> [Self; 2] {
+        [second, first]
+    }
 }
 
 impl Carrier for Segment {
@@ -893,6 +907,27 @@ impl Rule {
                 }
                 out
             }
+            Target::Pair(first, second) => {
+                let mut out = Vec::with_capacity(units.len());
+                let mut i = 0;
+                while i < units.len() {
+                    match units.get(i + 1) {
+                        Some(next)
+                            if first.matches_unit(&units[i])
+                                && second.matches_unit(next)
+                                && fits(i, i + 2) =>
+                        {
+                            out.extend(T::swapped(units[i], *next));
+                            i += 2;
+                        }
+                        _ => {
+                            out.push(units[i]);
+                            i += 1;
+                        }
+                    }
+                }
+                out
+            }
             Target::Pattern(pattern) if self.output == Output::Nothing => {
                 self.delete(pattern, units, frame)
             }
@@ -907,6 +942,8 @@ impl Rule {
                     match &self.output {
                         // Deletions are handled above.
                         Output::Nothing => {}
+                        // Only a pair can change places.
+                        Output::Swapped => out.push(*unit),
                         Output::Segment(s) => out.push(unit.replaced(*s)),
                         Output::Edits(edits) => {
                             let prev = i
@@ -927,7 +964,11 @@ impl Rule {
     /// Whether the target or environment mentions stress.
     #[must_use]
     pub fn mentions_stress(&self) -> bool {
-        let target = matches!(&self.target, Target::Pattern(p) if p.mentions_stress());
+        let target = match &self.target {
+            Target::Nothing => false,
+            Target::Pattern(p) => p.mentions_stress(),
+            Target::Pair(a, b) => a.mentions_stress() || b.mentions_stress(),
+        };
         target
             || self
                 .left
@@ -948,6 +989,7 @@ impl Rule {
             return None;
         }
         match &self.output {
+            Output::Swapped => None,
             Output::Nothing => Some(None),
             Output::Segment(s) => (*s != seg).then_some(Some(*s)),
             Output::Edits(edits) => {
@@ -966,6 +1008,8 @@ impl Rule {
 // ---------------------------------------------------------------- notation
 
 const NULL_SIGNS: [&str; 2] = ["Ø", "∅"];
+/// The output of a metathesis: the second item, then the first.
+const SWAPPED: &str = "2 1";
 
 fn enum_name<T: Serialize>(value: T) -> String {
     serde_json::to_value(value)
@@ -1092,11 +1136,13 @@ impl std::fmt::Display for Rule {
         match &self.target {
             Target::Nothing => f.write_str("Ø")?,
             Target::Pattern(p) => write!(f, "{p}")?,
+            Target::Pair(a, b) => write!(f, "{a} {b}")?,
         }
         f.write_str(" > ")?;
         match &self.output {
             Output::Nothing => f.write_str("Ø")?,
             Output::Segment(s) => write!(f, "{s}")?,
+            Output::Swapped => f.write_str(SWAPPED)?,
             Output::Edits(edits) => {
                 f.write_str("[")?;
                 for (i, e) in edits.iter().enumerate() {
@@ -1233,10 +1279,15 @@ impl std::str::FromStr for Rule {
         let target = if NULL_SIGNS.contains(&lhs) {
             Target::Nothing
         } else {
-            Target::Pattern(parse_pattern(lhs)?)
+            match tokens(lhs).as_slice() {
+                [first, second] => Target::Pair(parse_pattern(first)?, parse_pattern(second)?),
+                _ => Target::Pattern(parse_pattern(lhs)?),
+            }
         };
         let output = if NULL_SIGNS.contains(&rhs) {
             Output::Nothing
+        } else if rhs == SWAPPED {
+            Output::Swapped
         } else if let Some(body) = bracket_body(rhs) {
             Output::Edits(
                 body.split_whitespace()
@@ -1248,6 +1299,9 @@ impl std::str::FromStr for Rule {
         };
         if target == Target::Nothing && !matches!(output, Output::Segment(_)) {
             return Err(RuleError::Insertion);
+        }
+        if matches!(target, Target::Pair(..)) != (output == Output::Swapped) {
+            return Err(RuleError::Pair);
         }
 
         let (left, right) = match env {
@@ -1412,6 +1466,17 @@ mod tests {
     }
 
     #[test]
+    fn neighbours_change_places() {
+        assert_eq!(run("V r > 2 1 / C _ C", "ɡord"), "ɡrod");
+        assert_eq!(run("V r > 2 1 / C _ C", "ord"), "ord");
+        // A pair is used up: its second item begins no pair of its own.
+        assert_eq!(run("C C > 2 1", "ptk"), "tpk");
+        for bad in ["V r > a", "V > 2 1", "V r C > 2 1", "V r > Ø"] {
+            assert!(bad.parse::<Rule>().is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn deletions_apply_from_left_to_right() {
         let syncope = "V > Ø / V C _ C V";
         assert_eq!(run(syncope, "kalidu"), "kaldu");
@@ -1494,7 +1559,7 @@ mod tests {
             .prop_map(|ix| ix.into_iter().map(|i| ALL_SEGMENTS[i]).collect())
     }
 
-    const PROPERTY_RULES: [&str; 8] = [
+    const PROPERTY_RULES: [&str; 9] = [
         "[-sonorant -voice] > [+voice] / V _ V",
         "[+nasal] > [place=@next] / _ C",
         "V > Ø / _ #",
@@ -1503,6 +1568,7 @@ mod tests {
         "[-sonorant] > [-voice] / _ #",
         "V > Ø / V C _ C V",
         "C > Ø / C _ σ C",
+        "V C > 2 1 / C _ C",
     ];
 
     proptest! {

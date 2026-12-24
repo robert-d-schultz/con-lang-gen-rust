@@ -4,7 +4,7 @@
 # no step merges into a vowel or consonant that has yet to move).
 #
 # `kind`: lenition, fortition, assimilation, palatalization, loss,
-#   insertion, vowel_change, merger, chain_shift.
+#   insertion, metathesis, vowel_change, merger, chain_shift.
 # `requires`: the language must have a phoneme matching each pattern.
 # `forbids`: the language must have no phoneme matching any pattern.
 # A law whose rules mention stress only applies to languages with stress.
@@ -516,6 +516,48 @@ rules = ["Ø > ə / C _ [+sonorant +consonantal] #"]
 weight = 4
 requires = ["ə"]
 example = "Old English (æcer 'field')"
+
+# ---------------------------------------------------------------- metathesis
+
+# Two neighbours change places. General accounts: Blevins and Garrett 1998
+# ("The origins of consonant-vowel metathesis"), Hume 2004 on consonants.
+
+[[laws]]
+name = "metathesis of vowels and liquids"
+kind = "metathesis"
+rules = ["[+syllabic] [+sonorant +consonantal -nasal -long] > 2 1 / C _ C"]
+weight = 4
+example = "Slavic (*gordŭ > Old Church Slavonic gradŭ)"
+
+[[laws]]
+name = "metathesis of r and vowels"
+kind = "metathesis"
+rules = ["r [+syllabic -long] > 2 1 / C _ C"]
+weight = 3
+requires = ["r"]
+example = "Old English (hros > hors)"
+
+[[laws]]
+name = "metathesis of s and stops"
+kind = "metathesis"
+rules = ["s [-sonorant -continuant -delrel +consonantal -long] > 2 1 / V _"]
+weight = 3
+requires = ["s"]
+example = "Late West Saxon (āscian > āxian)"
+
+[[laws]]
+name = "metathesis of coronal and other stops"
+kind = "metathesis"
+rules = ["[place=alveolar manner=stop -long] [-coronal manner=stop +consonantal -long] > 2 1 / V _ V"]
+weight = 3
+example = "Tagalog (atip 'roof', aptan 'to roof')"
+
+[[laws]]
+name = "metathesis in final syllables"
+kind = "metathesis"
+rules = ["[-syllabic -long] [+syllabic -long] > 2 1 / V _ #"]
+weight = 2
+example = "Rotuman, in its incomplete phase (hosa > hoas 'flower')"
 
 # ------------------------------------------------------------ vowel changes
 

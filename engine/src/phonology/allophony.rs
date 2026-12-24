@@ -381,6 +381,7 @@ mod tests {
                     words.push(format!("t{v}t{w}{c}"));
                     words.push(format!("{c}{v}t{w}"));
                     words.push(format!("a{c}{v}ta"));
+                    words.push(format!("t{c}{v}ta"));
                 }
             }
             for d in consonants {
@@ -388,6 +389,7 @@ mod tests {
                 words.push(format!("{c}{d}a"));
                 words.push(format!("a{c}{d}"));
                 words.push(format!("a{c}t{d}a"));
+                words.push(format!("ta{c}{d}a"));
             }
         }
         let words: Vec<Vec<Unit>> = words

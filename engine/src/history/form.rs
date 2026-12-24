@@ -76,6 +76,11 @@ impl Carrier for Unit {
             source: None,
         }
     }
+
+    fn swapped(first: Self, second: Self) -> [Self; 2] {
+        let [a, b] = [first.morph, second.morph];
+        [Self { morph: a, ..second }, Self { morph: b, ..first }]
+    }
 }
 
 /// A word's segments as units, all in morpheme `morph`, each with its own
@@ -323,6 +328,22 @@ mod tests {
         };
         assert_eq!(show("ka.ti"), "ka.ˈti");
         assert_eq!(show("ˈka.ti"), "ˈka.ti");
+    }
+
+    #[test]
+    fn metathesis_moves_the_sound_and_not_the_morpheme() {
+        let rule: Rule = "C C > 2 1 / V _ V".parse().expect("parses");
+        let mut units = units_of(&word("ˈat"), 0);
+        units.extend(units_of(&word("ka˥"), 1));
+        let after = apply_law(&[rule], &units, WORD_EDGES, true);
+        assert_eq!(
+            crate::phonology::ipa::render_segments(&segments(&after)),
+            "akta"
+        );
+        let of = |f: fn(&Unit) -> u16| after.iter().map(f).collect::<Vec<_>>();
+        assert_eq!(of(|u| u.morph), [0, 0, 1, 1]);
+        assert_eq!(of(|u| u.source.unwrap_or(9)), [0, 0, 1, 1]);
+        assert_eq!(after[1].origin, units[2].origin);
     }
 
     #[test]
