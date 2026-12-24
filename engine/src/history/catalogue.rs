@@ -67,6 +67,16 @@ pub struct Timing {
     pub laws_per_epoch_max: u32,
 }
 
+/// How stress moves by a change of rule.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StressShiftData {
+    pub per_millennium: Probability,
+    /// The chance per thousand years that a tone language gives up stress.
+    pub lost_with_tone: Probability,
+    pub min_moved_words: usize,
+}
+
 /// One law a language may undergo.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -108,6 +118,7 @@ pub struct SoundChangeData {
     pub min_affected_words: usize,
     pub max_interaction_examples: usize,
     pub timing: Timing,
+    pub stress_shift: StressShiftData,
     pub sporadic: SporadicData,
     pub laws: Vec<CatalogueLaw>,
 }

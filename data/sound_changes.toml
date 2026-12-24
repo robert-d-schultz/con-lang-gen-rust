@@ -37,6 +37,21 @@ epoch_years = 500
 laws_per_epoch_min = 1
 laws_per_epoch_max = 3
 
+# ---------------------------------------------------------------- stress
+
+# Stress may come to fall by another rule, in every word at once, as when
+# Germanic moved it to the first syllable and Swahili to the last but one.
+# This happens at the end of a branch, so that a law conditioned by the old
+# stress loses its reason (Verner's law). The new rule is drawn by the weights
+# of [prosody] in phonology.toml, of the rules that count syllables. All
+# rates are guesses.
+[stress_shift]
+per_millennium = 0.06
+# A language with tone may give up stress.
+lost_with_tone = 0.1
+# A shift must move the stress of this many words.
+min_moved_words = 20
+
 # ---------------------------------------------------------------- sporadic
 
 # Changes that strike single words (Campbell 2013, ch. 2): one of two like

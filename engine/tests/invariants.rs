@@ -810,6 +810,39 @@ fn tones_come_and_go_with_the_laws() {
     assert!(fates.contains("arose"), "{fates:?}");
 }
 
+/// Stress that comes to fall by another rule does so in every word, and a
+/// language always has stress or tone.
+#[test]
+fn stress_shifts_reach_every_word() {
+    use conlang_engine::history::ProsodyChange as Change;
+    let mut shifts = 0;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root).into_iter().skip(1) {
+            let at = format!("seed {seed} {}", node.id);
+            let lang = &node.language;
+            let prosody = &lang.phonology.prosody;
+            assert!(
+                prosody.stress.is_some() || !prosody.tones.is_empty(),
+                "{at}"
+            );
+            let history = node.history.as_ref().expect("history");
+            for c in &history.prosody_changes {
+                let Change::StressShifted { from, to } = c else {
+                    continue;
+                };
+                shifts += 1;
+                assert_ne!(from, to, "{at}");
+                assert_eq!(*to, prosody.stress, "{at}");
+                for l in &lang.lexicon.lexemes {
+                    let want = prosody.stress_position(&l.form, None);
+                    assert_eq!(l.form.stress, want, "{at}: {}", l.form);
+                }
+            }
+        }
+    }
+    assert!(shifts > 0);
+}
+
 /// Where a language has vowel harmony, every root and every inflected word
 /// has vowels of one set, and an affix the shape for its stem's. A language
 /// that lost it says so in its log, and lists the words that still take

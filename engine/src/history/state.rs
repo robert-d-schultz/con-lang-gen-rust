@@ -574,7 +574,13 @@ impl<'a> State<'a> {
             .collect()
     }
 
-    fn stress_rule(&self) -> Option<StressRule> {
+    /// The parent's stress rule.
+    pub const fn parent_stress(&self) -> Option<StressRule> {
+        self.parent.prosody.stress
+    }
+
+    /// The rule by which the words are stressed now.
+    pub fn stress_rule(&self) -> Option<StressRule> {
         let base = &self.parent.phonotactics;
         let words: Vec<Word> = self
             .words()
@@ -608,6 +614,19 @@ impl<'a> State<'a> {
             }
         }
         any
+    }
+
+    /// Stresses every word but the particles by `rule`, or takes the stress
+    /// away.
+    pub fn shift_stress(&mut self, rule: Option<StressRule>) {
+        let cells = self.paradigms.iter_mut().flat_map(|p| &mut p.cells);
+        let words = cells.filter_map(|c| c.words.get_mut(c.main));
+        for w in self.lexemes.iter_mut().chain(words) {
+            *w = unstressed(w);
+        }
+        if let Some(rule) = rule {
+            self.restress_by(rule);
+        }
     }
 
     /// The segments that occur in words: the current phonemes.

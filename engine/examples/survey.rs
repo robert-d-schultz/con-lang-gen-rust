@@ -73,6 +73,9 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
 /// What happened on a branch, by the names of its features.
 fn events(h: &History) -> Vec<&'static str> {
     let of_prosody = |c: &ProsodyChange| match c {
+        ProsodyChange::StressShifted { to: None, .. } => Some("stress given up"),
+        ProsodyChange::StressShifted { from: None, .. } => Some("stress arose"),
+        ProsodyChange::StressShifted { .. } => Some("stress shifted"),
         ProsodyChange::TonesArose { .. } => Some("tones arose"),
         ProsodyChange::TonesLost { .. } => Some("tones lost"),
         ProsodyChange::TonesChanged { .. } => Some("tones changed"),

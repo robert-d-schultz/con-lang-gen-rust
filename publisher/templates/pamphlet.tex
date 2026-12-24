@@ -187,7 +187,7 @@ In the process the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) 
 ((* elif h.phonemes_gained *))
 In the process the language kept every phoneme of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
 ((* endif *))
-((* if h.stress_before != h.stress_after *))
+((* if h.stress_before != h.stress_after and not h.stress_told *))
 The ((( h.stress_before ))) stress of ((( d.parent ))) has become ((( h.stress_after ))) stress.
 ((* endif *))
 ((* for s in h.prosody_changes *))

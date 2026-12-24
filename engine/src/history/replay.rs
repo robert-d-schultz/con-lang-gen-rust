@@ -64,6 +64,11 @@ pub fn replay(
     if let Some(rule) = history.restressed_by {
         state.restress_by(rule);
     }
+    for c in &history.prosody_changes {
+        if let ProsodyChange::StressShifted { to, .. } = c {
+            state.shift_stress(*to);
+        }
+    }
     for back in history.restore_maps() {
         state.restore(&back);
     }

@@ -197,6 +197,8 @@ pub struct HistoryView {
     /// The stress patterns before and after, as adjectives ("penultimate").
     pub stress_before: String,
     pub stress_after: String,
+    /// Whether `prosody_changes` tells how the stress changed.
+    pub stress_told: bool,
     /// A sentence for each change of the secondary stress or the tone rules.
     pub prosody_changes: Vec<String>,
     pub complexity_before: String,
@@ -462,6 +464,10 @@ pub fn build(
         phonemes_gained: in_order(daughter, &|s| !before.contains(s)),
         stress_before: stress_adjective(parent.phonology.prosody.stress).to_owned(),
         stress_after: stress_adjective(daughter.phonology.prosody.stress).to_owned(),
+        stress_told: history
+            .prosody_changes
+            .iter()
+            .any(|c| matches!(c, ProsodyChange::StressShifted { .. })),
         prosody_changes: history
             .prosody_changes
             .iter()
@@ -488,6 +494,21 @@ fn prosody_change(c: &ProsodyChange, history: &History) -> String {
         Some(format!("law {n} ({})", c.name))
     };
     match c {
+        ProsodyChange::StressShifted {
+            from: Some(from),
+            to: Some(to),
+        } => format!(
+            "Stress moved in every word at once, after the laws: from {} stress it went over to {} stress.",
+            stress_adjective(Some(*from)),
+            stress_adjective(Some(*to))
+        ),
+        ProsodyChange::StressShifted { from: None, to } => format!(
+            "Without tones, the language has come to stress its words, with {} stress.",
+            stress_adjective(*to)
+        ),
+        ProsodyChange::StressShifted { to: None, .. } => {
+            "Stress has been given up, and the tones alone are left.".to_owned()
+        }
         ProsodyChange::TonesArose { tones, law } => format!(
             "The language has become a tone language: {} gave it its tones, {}.",
             by(*law).unwrap_or_else(|| "the laws".to_owned()),

@@ -15,6 +15,7 @@ use crate::data::Catalogue;
 use crate::language::Draft;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin};
 use crate::phonology::allophony;
+use crate::phonology::catalogue::StressRule;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::{Prosody, Rhythm};
@@ -275,6 +276,35 @@ fn stress_places(words: &[Vec<Unit>]) -> Vec<(usize, usize)> {
         .collect()
 }
 
+/// Moves the stress by a change of rule, if the branch has one that enough
+/// words show. Returns the rule to look for first in the daughter: the new
+/// one, or the parent's.
+fn shift_stress(
+    cat: &Catalogue,
+    state: &mut State<'_>,
+    years: u32,
+    rng: &mut Stream,
+    changes: &mut Vec<ProsodyChange>,
+) -> Option<StressRule> {
+    let data = cat.sound_changes.stress_shift;
+    let from = state.stress_rule();
+    let tonal = !state.tones().is_empty();
+    let rules = &cat.phonology.prosody.stress;
+    let old = state.parent_stress();
+    let Some(to) = prosodic::shift_stress(data, rules, (from, tonal), years, rng) else {
+        return old;
+    };
+    let mut moved = state.clone();
+    moved.shift_stress(to);
+    let pairs = moved.lexemes.iter().zip(&state.lexemes);
+    if pairs.filter(|(a, b)| a != b).count() < data.min_moved_words {
+        return old;
+    }
+    *state = moved;
+    changes.push(ProsodyChange::StressShifted { from, to });
+    to
+}
+
 fn finish_all(units: &[&Vec<Unit>], pt: &Phonotactics, prosody: &Prosody) -> Vec<Word> {
     units
         .iter()
@@ -301,7 +331,7 @@ fn rebuild_phonology(
     open.hiatus = true;
     let words = finish_all(&units, &open, toned);
     let prosody = Prosody {
-        stress: derive_stress(&parent.phonology.prosody, &words),
+        stress: derive_stress(toned, &words),
         secondary,
         tone_rules,
         ..toned.clone()
@@ -535,6 +565,14 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     // A word that lost its stressed vowel is stressed anew before its sounds
     // are analysed, since stress may be what makes a sound predictable.
     let restressed_by = state.restress();
+    let mut stress_changes = Vec::new();
+    let stressed_by = shift_stress(
+        cat,
+        &mut state,
+        years,
+        &mut stream("phonology/stress"),
+        &mut stress_changes,
+    );
 
     let word = parent.phonology.word_frame();
     let (secondary, rhythm_change) = prosodic::follow_rhythm(
@@ -545,8 +583,13 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &mut stream("phonology/rhythm"),
     );
     prosody_changes.extend(rhythm_change);
-    let toned = was.with_tones(&state.tones());
+    let toned = Prosody {
+        stress: stressed_by,
+        ..was.with_tones(&state.tones())
+    };
     prosody_changes.extend(prosodic::follow_tones(&was.tones, &toned.tones, &log));
+    // A language that lost its tones may have come to stress its words for it.
+    prosody_changes.extend(stress_changes);
     let tone_rules = prosodic::follow_tone_rules(
         &cat.allophony,
         (was, &toned.tones),

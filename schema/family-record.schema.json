@@ -3319,6 +3319,39 @@
       "description": "One change of the prosody.",
       "oneOf": [
         {
+          "description": "Stress has come to fall by another rule in every word, after the\nlaws. `None` is no stress.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StressRule"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "stress_shifted"
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StressRule"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
           "type": "object",
           "properties": {
             "kind": {

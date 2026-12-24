@@ -6,8 +6,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::SoundChange;
+use super::catalogue::StressShiftData;
 use crate::phonology::allophony::AllophonyData;
-use crate::phonology::catalogue::RhythmData;
+use crate::phonology::catalogue::{RhythmData, StressRule, Weighted};
 use crate::phonology::prosody::{Prosody, Rhythm};
 use crate::phonology::rule::Rule;
 use crate::phonology::tone::{self, NamedToneRule, ToneRuleData};
@@ -18,6 +19,12 @@ use crate::rng::{Probability, Stream};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case", tag = "kind")]
 pub enum ProsodyChange {
+    /// Stress has come to fall by another rule in every word, after the
+    /// laws. `None` is no stress.
+    StressShifted {
+        from: Option<StressRule>,
+        to: Option<StressRule>,
+    },
     SecondaryStressArose {
         rhythm: Rhythm,
     },
@@ -83,6 +90,36 @@ pub(super) fn leave_tone_rules(
         }
     }
     changes
+}
+
+/// Whether stress comes to fall by another rule over `years`, and by which:
+/// `Some(None)` gives it up. A language always has tone or stress, so one
+/// that lost its tones and has no stress gets one.
+pub(super) fn shift_stress(
+    data: StressShiftData,
+    rules: &[Weighted<StressRule>],
+    (from, tonal): (Option<StressRule>, bool),
+    years: u32,
+    rng: &mut Stream,
+) -> Option<Option<StressRule>> {
+    let over = |p: Probability| p.scaled(u64::from(years), 1000);
+    let (shifts, lost) = (
+        rng.chance(over(data.per_millennium)),
+        rng.chance(over(data.lost_with_tone)),
+    );
+    // Only rules that count syllables: the weight of a syllable may still
+    // change when the forms are done.
+    let counts = |r: StressRule| !matches!(r, StressRule::Lexical | StressRule::WeightSensitive);
+    let pool: Vec<&Weighted<StressRule>> = rules
+        .iter()
+        .filter(|w| counts(w.value) && Some(w.value) != from)
+        .collect();
+    let to = rng.choose_weighted(&pool, |w| w.weight).map(|w| w.value);
+    match from {
+        None => to.filter(|_| !tonal).map(Some),
+        Some(_) if tonal && lost => Some(None),
+        Some(_) => to.filter(|_| shifts).map(Some),
+    }
 }
 
 /// What the laws did to the set of tones, if anything.
