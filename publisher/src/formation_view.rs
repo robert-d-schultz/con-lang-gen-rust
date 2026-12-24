@@ -12,6 +12,8 @@ use crate::shared::gloss_of;
 
 /// How many examples an affix or the compounds get.
 const MAX_EXAMPLES: usize = 2;
+/// How many compounds are shown.
+const MAX_COMPOUNDS: usize = 4;
 /// How many words that hide their making are listed.
 const MAX_OBSCURED: usize = 6;
 
@@ -54,6 +56,9 @@ pub struct ObscuredView {
 #[derive(Debug, Serialize)]
 pub struct FormationView {
     pub affixes: Vec<AffixView>,
+    pub compounds: usize,
+    pub head_last: bool,
+    pub compound_examples: Vec<BuiltView>,
     /// How many of the language's words are derived.
     pub derived: usize,
     /// How many built words no longer show their making.
@@ -157,6 +162,16 @@ pub fn build(record: &FamilyRecord, lang: &Language) -> FormationView {
     let derived = |b: &Built| matches!(b.parts, Parts::Derived { .. });
     FormationView {
         affixes: f.affixes.iter().map(affix).collect(),
+        compounds: built().filter(|(_, b)| !derived(b)).count(),
+        head_last: f.head_last,
+        compound_examples: built()
+            .filter(|(l, _)| !hidden(l.id))
+            .filter_map(|(l, b)| match b.parts {
+                Parts::Compound { first, second, .. } => view(l, &[first, second]),
+                Parts::Derived { .. } => None,
+            })
+            .take(MAX_COMPOUNDS)
+            .collect(),
         derived: built().filter(|(_, b)| derived(b)).count(),
         hidden: f.obscured.len(),
         obscured: obscured.take(MAX_OBSCURED).collect(),

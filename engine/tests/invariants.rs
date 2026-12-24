@@ -1168,7 +1168,7 @@ fn built_words_are_made_of_their_parts() {
     use conlang_engine::lexicon::formation::{Parts, compose};
     use conlang_engine::lexicon::forms::FormMaker;
     let cat = catalogue();
-    let mut derived = 0;
+    let (mut derived, mut compounds) = (0, 0);
     for (seed, record) in records().iter().enumerate() {
         let proto = &record.root.language;
         let maker = FormMaker::of(&cat, proto);
@@ -1181,6 +1181,7 @@ fn built_words_are_made_of_their_parts() {
                 Parts::Compound { first, second, .. } => vec![first, second],
             };
             derived += usize::from(parts.len() == 1);
+            compounds += usize::from(parts.len() == 2);
             for part in parts {
                 let part = proto.lexicon.get(part).expect("the part exists");
                 assert!(part.built.is_none(), "seed {seed} {built}");
@@ -1207,9 +1208,10 @@ fn built_words_are_made_of_their_parts() {
             }
         }
     }
+    let enough = |n: usize| n > 20 * records().len();
     assert!(
-        derived > 20 * records().len(),
-        "only {derived} derived words"
+        enough(derived) && enough(compounds),
+        "only {derived} derived words and {compounds} compounds"
     );
 }
 

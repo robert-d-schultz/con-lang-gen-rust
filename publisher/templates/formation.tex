@@ -13,6 +13,12 @@ New words are made from others with ((( f.affixes|length|words ))) ((* if f.affi
 ((* else *))
 No affix makes new words.
 ((* endif *))
+((* if f.compounds *))
+((* if f.affixes *))
+
+((* endif *))
+The lexicon has ((( f.compounds|words ))) compound((* if f.compounds > 1 *))s((* endif *)). New ones put the head ((( "last" if f.head_last else "first" )))((* for x in f.compound_examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form )))/} `((( x.word.gloss )))' is made of \ipa{/((( x.parts[0].form )))/} `((( x.parts[0].gloss )))' and \ipa{/((( x.parts[1].form )))/} `((( x.parts[1].gloss )))'((* endfor *)).
+((* endif *))
 ((* if f.hidden *))
 ((( f.hidden|words|capitalize ))) built ((* if f.hidden == 1 *))word no longer shows its making((* else *))words no longer show their making((* endif *))((* if f.hidden > f.obscured|length *)), among them((* else *)):((* endif *))
 ((* for o in f.obscured *))
