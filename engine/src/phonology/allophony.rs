@@ -379,12 +379,13 @@ mod tests {
             "ŋ", "ʎ", "ʒ",
         ];
         let vowels = [
-            "i", "e", "ɛ", "a", "ɔ", "o", "u", "y", "ə", "aː", "eː", "oː", "ã",
+            "i", "e", "ɛ", "a", "ɔ", "o", "u", "y", "ə", "aː", "eː", "oː", "iː", "uː", "ã",
         ];
         // V, CV, VC, VCV, VCCV and VCVCV words, stressed or not.
         let mut words = Vec::new();
         for c in consonants {
             for v in vowels {
+                words.push(format!("t{v}{c}ta"));
                 for w in vowels {
                     words.push(format!("{v}{c}{w}"));
                     words.push(format!("{v}{w}"));

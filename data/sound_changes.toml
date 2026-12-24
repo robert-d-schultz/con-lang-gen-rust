@@ -729,6 +729,84 @@ requires = ["u"]
 forbids = ["ɯ"]
 example = "Japanese"
 
+# ---------------------------------------------------------------- diphthongs
+
+# A diphthong is a vowel and a glide. Breaking puts the glide in beside a
+# vowel and then changes the vowel beside it; monophthongization marks the
+# vowel and then loses the glide, but only at the end of a word or before a
+# consonant, since before a vowel the glide begins a syllable.
+
+[[laws]]
+name = "breaking of long mid vowels"
+kind = "vowel_change"
+rules = [
+  "Ø > j / [+syllabic +front +long height=close_mid] _",
+  "Ø > w / [+syllabic +back +round +long height=close_mid] _",
+  "[+syllabic +front +long height=close_mid] > [-long] / _ j",
+  "[+syllabic +back +round +long height=close_mid] > [-long] / _ w",
+]
+weight = 4
+requires = ["[+syllabic +front +long height=close_mid]"]
+example = "English (day, go)"
+
+[[laws]]
+name = "breaking of long high vowels"
+kind = "vowel_change"
+rules = [
+  "Ø > j / [+syllabic +high +front +long -round] _",
+  "Ø > w / [+syllabic +high +back +long +round] _",
+  "[+syllabic +high +front +long -round] > [backness=central height=open -long] / _ j",
+  "[+syllabic +high +back +long +round] > [-round backness=central height=open -long] / _ w",
+]
+weight = 5
+requires = ["[+syllabic +high +long]"]
+example = "English, German (time, Haus)"
+
+[[laws]]
+name = "breaking of stressed open-mid vowels"
+kind = "vowel_change"
+rules = [
+  "Ø > j / C _ [+syllabic +main +front -round -long height=open_mid]",
+  "Ø > w / C _ [+syllabic +main +back +round -long height=open_mid]",
+  "[+syllabic +main +front -round -long height=open_mid] > [raise] / j _",
+  "[+syllabic +main +back +round -long height=open_mid] > [raise] / w _",
+]
+weight = 5
+requires = ["[+syllabic height=open_mid -long]"]
+example = "Spanish (tierra, bueno)"
+
+[[laws]]
+name = "levelling of aj and aw to long vowels"
+kind = "vowel_change"
+rules = [
+  "[+syllabic +low -long] > [-round height=close_mid backness=front +long] / _ j C",
+  "[+syllabic +low -long] > [-round height=close_mid backness=front +long] / _ j #",
+  "[+syllabic +low -long] > [-round height=close_mid backness=back +round +long] / _ w C",
+  "[+syllabic +low -long] > [-round height=close_mid backness=back +round +long] / _ w #",
+  "j > Ø / [+syllabic +front +long height=close_mid] _ C",
+  "j > Ø / [+syllabic +front +long height=close_mid] _ #",
+  "w > Ø / [+syllabic +back +round +long height=close_mid] _ C",
+  "w > Ø / [+syllabic +back +round +long height=close_mid] _ #",
+]
+weight = 5
+example = "Sanskrit, Latin to Romance (aurum > Italian oro)"
+
+[[laws]]
+name = "levelling of ej and ow to long vowels"
+kind = "vowel_change"
+rules = [
+  "[+syllabic +front -round -low -high -long] > [+long] / _ j C",
+  "[+syllabic +front -round -low -high -long] > [+long] / _ j #",
+  "[+syllabic +back +round -low -high -long] > [+long] / _ w C",
+  "[+syllabic +back +round -low -high -long] > [+long] / _ w #",
+  "j > Ø / [+syllabic +front -round -low -high +long] _ C",
+  "j > Ø / [+syllabic +front -round -low -high +long] _ #",
+  "w > Ø / [+syllabic +back +round -low -high +long] _ C",
+  "w > Ø / [+syllabic +back +round -low -high +long] _ #",
+]
+weight = 4
+example = "Japanese (ei > eː, ou > oː)"
+
 # ---------------------------------------------------------------- mergers
 
 [[laws]]
