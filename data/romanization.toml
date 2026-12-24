@@ -1,138 +1,171 @@
-# Romanization: how a language's phonemes are written in Latin letters.
+# Romanization: how a family's sounds are written in Latin letters. One scheme
+# serves the whole family (and the neighbours whose words it borrows): a sound
+# has the same letter in every language, and no two sounds share a letter.
 #
-# `default` gives the spelling of a base IPA letter; anything not listed is
-# written as itself. `variants` lists alternative spellings, one chosen per
-# language, as real practical orthographies differ (English sh, Czech š,
-# Albanian sh, Portuguese x for /ʃ/). Diacritic options for length, nasality,
-# aspiration, ejectives and tone are chosen the same way.
+# Letters are given out once the whole family is known. The sounds in `plain`
+# get theirs first. The others follow, those of the most languages first, and
+# each takes the first letter of its row in `letters` that is still free. So
+# a sound takes a plain letter that nothing else in the family needs, then a
+# letter with a diacritic, and only then a letter of its own.
+#
+# The diacritics mean the same wherever they can: a dot below is retroflex on
+# a consonant and lax or open on a vowel, a line is a fricative beside its
+# stop, a dot above an implosive, an acute a palatal, and two dots a vowel
+# made further front or back than the plain one. Vowel letters do not use the
+# acute, grave, circumflex and caron, which write tone, nor the macron, which
+# writes length.
 
+# One of these is drawn for the family. Its letters are tried first.
+styles = [
+    { "ʃ" = "š", "ʒ" = "ž", "t͡ʃ" = "č", "d͡ʒ" = "ǰ" },
+    { "ʃ" = "š", "ʒ" = "ž", "t͡ʃ" = "č", "d͡ʒ" = "j" },
+    { "ʃ" = "ş", "ʒ" = "ž", "t͡ʃ" = "ç", "d͡ʒ" = "j" },
+    { "ʃ" = "ś", "ʒ" = "ź", "t͡ʃ" = "ć", "d͡ʒ" = "ǰ" },
+]
+# One option is drawn for each of these, and tried first.
 variants = [
-    { ipa = "ʃ", options = ["sh", "š", "x", "sy"] },
-    { ipa = "ʒ", options = ["zh", "ž", "j"] },
-    { ipa = "t͡ʃ", options = ["ch", "č", "c", "tsh"] },
-    { ipa = "d͡ʒ", options = ["j", "dž", "dj"] },
-    { ipa = "t͡s", options = ["ts", "c", "z"] },
-    { ipa = "ŋ", options = ["ng", "ŋ", "ñ", "nh"] },
-    { ipa = "ɲ", options = ["ny", "ñ", "nj"] },
-    { ipa = "j", options = ["y", "j", "i"] },
-    { ipa = "x", options = ["kh", "x", "h"] },
-    { ipa = "ʔ", options = ["'", "ʼ", "q"] },
-    { ipa = "ɾ", options = ["r", "rh"] },
-    { ipa = "ə", options = ["e", "ë", "ə"] },
-    { ipa = "ɨ", options = ["y", "ı", "ï", "u"] },
+    { ipa = "j", options = ["y", "j"] },
+    { ipa = "ɲ", options = ["ñ", "ń"] },
 ]
 
-# Marks added after (or on) a base spelling.
-long_vowel = ["double", "macron", "colon"]
-nasal_vowel = ["tilde", "ogonek", "n"]
-aspirated = ["h"]
-breathy = ["h"]
-ejective = ["'"]
-labialized = ["w"]
-palatalized = ["y", "j"]
-long_consonant = ["double"]
-# Tone marks on the vowel: acute high, grave low, unmarked mid, caron
-# rising, circumflex falling; or the tone is left unwritten.
-tone = ["accents", "none"]
+# Marks added after a letter, one of each drawn for the family. Long
+# consonants are written double. A family with tones writes nasal vowels with
+# `nasal_with_tone`, which leaves the place above the letter to the tones.
+[marks]
+long_vowel = ["\u0304"]
+nasal_vowel = ["\u0303", "\u0328"]
+nasal_with_tone = "\u0328"
+aspirated = ["ʰ"]
+breathy = ["ʰ"]
+ejective = ["\u0313"]
+labialized = ["ʷ"]
+palatalized = ["ʲ"]
 
-# Spelling of each base IPA letter not written as itself. (A table, so it
-# comes last: TOML puts every later key inside it.)
-[default]
+[plain]
+"p" = "p"
+"b" = "b"
+"t" = "t"
+"d" = "d"
+"k" = "k"
 "ɡ" = "g"
-"ʔ" = "'"
-"ŋ" = "ng"
-"ɲ" = "ny"
-"ʃ" = "sh"
-"ʒ" = "zh"
-"t͡ʃ" = "ch"
-"d͡ʒ" = "j"
-"t͡s" = "ts"
-"d͡z" = "dz"
-"θ" = "th"
-"ð" = "dh"
-"x" = "kh"
-"ɣ" = "gh"
-"χ" = "kh"
-"ʁ" = "gh"
 "q" = "q"
-"ɢ" = "G"
-"ħ" = "ḥ"
-"ʕ" = "ʿ"
-"ɸ" = "ph"
-"β" = "bh"
-"ç" = "hy"
-"ʝ" = "y"
-"ɬ" = "lh"
-"ɮ" = "dl"
-"t͡ɬ" = "tl"
-"d͡ɮ" = "dl"
-"ɾ" = "r"
-"ɹ" = "r"
-"ɻ" = "r"
-"ʀ" = "rr"
-"ʙ" = "br"
-"ɽ" = "rd"
-"ɺ" = "lr"
-"j" = "y"
-"ɰ" = "w"
-"ʋ" = "v"
-"ʎ" = "ly"
-"ʟ" = "L"
-"ɭ" = "ḷ"
-"ɳ" = "ṇ"
-"ʈ" = "ṭ"
-"ɖ" = "ḍ"
-"ʂ" = "ṣ"
-"ʐ" = "ẓ"
-"ʈ͡ʂ" = "ch"
-"ɖ͡ʐ" = "j"
-"c" = "ky"
-"ɟ" = "gy"
-"c͡ç" = "ch"
-"ɟ͡ʝ" = "j"
-"k͡x" = "kx"
-"ɡ͡ɣ" = "gg"
-"q͡χ" = "qx"
-"ɢ͡ʁ" = "gq"
-"p͡f" = "pf"
-"b͡v" = "bv"
-"t̪͡θ" = "tth"
-"d̪͡ð" = "ddh"
-"k͡p" = "kp"
-"ɡ͡b" = "gb"
-"ŋ͡m" = "ngm"
-"ʍ" = "hw"
-"ɱ" = "m"
-"ɴ" = "N"
-"ɓ" = "b'"
-"ɗ" = "d'"
-"ʄ" = "j'"
-"ɠ" = "g'"
-"ʛ" = "G'"
-"t̪" = "t"
-"d̪" = "d"
-"n̪" = "n"
-"ɦ" = "h"
-"ɨ" = "y"
-"ʉ" = "ü"
-"ɯ" = "ı"
-"ɪ" = "i"
-"ʏ" = "ü"
-"ʊ" = "u"
-"ø" = "ö"
-"ɘ" = "ë"
-"ɵ" = "ö"
-"ɤ" = "ë"
-"ə" = "e"
-"ɛ" = "è"
-"œ" = "ö"
-"ɜ" = "ë"
-"ɞ" = "ö"
-"ʌ" = "â"
-"ɔ" = "ò"
-"æ" = "ä"
-"ɐ" = "a"
-"ɶ" = "ö"
-"ɑ" = "a"
-"ɒ" = "å"
+"m" = "m"
+"n" = "n"
+"r" = "r"
+"l" = "l"
+"f" = "f"
+"v" = "v"
+"s" = "s"
+"z" = "z"
+"x" = "x"
+"h" = "h"
+"w" = "w"
+"i" = "i"
+"e" = "e"
+"a" = "a"
+"o" = "o"
+"u" = "u"
 "y" = "ü"
+"ø" = "ö"
+
+[letters]
+# Stops.
+"t̪" = ["t", "t̪"]
+"d̪" = ["d", "d̪"]
+"ʈ" = ["ṭ", "ʈ"]
+"ɖ" = ["ḍ", "ɖ"]
+"c" = ["ḱ"]
+"ɟ" = ["ǵ", "ɟ"]
+"ɢ" = ["g̣", "ğ", "ɢ"]
+"ʔ" = ["ʼ", "ʔ"]
+"k͡p" = ["k͡p"]
+"ɡ͡b" = ["g͡b"]
+# Implosives.
+"ɓ" = ["ḃ", "ɓ"]
+"ɗ" = ["ḋ", "ɗ"]
+"ʄ" = ["ʄ"]
+"ɠ" = ["ġ", "ɠ"]
+"ʛ" = ["ʛ"]
+# Affricates.
+"p͡f" = ["p͡f"]
+"b͡v" = ["b͡v"]
+"t̪͡θ" = ["t͡θ"]
+"d̪͡ð" = ["d͡ð"]
+"t͡s" = ["c", "t͡s"]
+"d͡z" = ["d͡z"]
+"t͡ʃ" = ["č", "t͡ʃ"]
+"d͡ʒ" = ["ǰ", "d͡ʒ"]
+"ʈ͡ʂ" = ["c̣", "ʈ͡ʂ"]
+"ɖ͡ʐ" = ["j̣", "ɖ͡ʐ"]
+"c͡ç" = ["ć", "c͡ç"]
+"ɟ͡ʝ" = ["ɟ͡ʝ"]
+"k͡x" = ["k͡x"]
+"ɡ͡ɣ" = ["g͡ɣ"]
+"q͡χ" = ["q͡χ"]
+"ɢ͡ʁ" = ["ɢ͡ʁ"]
+"t͡ɬ" = ["t͡l"]
+"d͡ɮ" = ["d͡l"]
+# Fricatives.
+"ɸ" = ["f", "p̄", "ɸ"]
+"β" = ["v", "ḇ", "β"]
+"θ" = ["ṯ", "θ"]
+"ð" = ["ḏ", "ð"]
+"ʃ" = ["š", "ʃ"]
+"ʒ" = ["ž", "ʒ"]
+"ʂ" = ["ṣ", "ʂ"]
+"ʐ" = ["ẓ", "ʐ"]
+"ç" = ["x́", "ç"]
+"ʝ" = ["ÿ", "ʝ"]
+"ɣ" = ["ḡ", "ɣ"]
+"ʍ" = ["ẇ", "ʍ"]
+"χ" = ["x", "x̣", "χ"]
+"ʁ" = ["g̣", "ğ", "ʁ"]
+"ħ" = ["ḥ", "ħ"]
+"ʕ" = ["ʿ", "ʕ"]
+"ɦ" = ["h", "ḧ", "ɦ"]
+"ɬ" = ["ł", "ɬ"]
+"ɮ" = ["ɮ"]
+# Nasals.
+"ɱ" = ["ṃ", "ɱ"]
+"n̪" = ["n", "n̪"]
+"ɳ" = ["ṇ", "n̈", "ɳ"]
+"ɲ" = ["ñ", "ɲ"]
+"ŋ" = ["ṅ", "ŋ"]
+"ŋ͡m" = ["ŋ͡m"]
+"ɴ" = ["ṇ", "n̈", "ɴ"]
+# Liquids and glides.
+"ʙ" = ["ʙ"]
+"ʀ" = ["r", "r̄", "ʀ"]
+"ɾ" = ["r", "ṙ", "ɾ"]
+"ɽ" = ["ṛ", "ɽ"]
+"ɺ" = ["ɺ"]
+"ɹ" = ["r", "ř", "ɹ"]
+"ɻ" = ["ṛ", "ɻ"]
+"ʋ" = ["v", "v̇", "ʋ"]
+"j" = ["y", "j"]
+"ɰ" = ["ẅ", "ɰ"]
+"ɭ" = ["ḷ", "ɭ"]
+"ʎ" = ["ĺ", "ʎ"]
+"ʟ" = ["ʟ"]
+# Vowels.
+"ɨ" = ["ï", "ị̈", "ɨ"]
+"ʉ" = ["ü", "u̇", "ʉ"]
+"ɯ" = ["ï", "ị̈", "ɯ"]
+"ɪ" = ["i", "ị", "ɪ"]
+"ʏ" = ["ü", "ụ̈", "ʏ"]
+"ʊ" = ["u", "ụ", "ʊ"]
+"ɘ" = ["ë", "ẹ̈", "ė", "ɘ"]
+"ɵ" = ["ö", "ȯ", "ɵ"]
+"ɤ" = ["ë", "ẹ̈", "ė", "ɤ"]
+"ə" = ["ë", "ė", "ə"]
+"ɛ" = ["e", "ẹ", "ɛ"]
+"œ" = ["ö", "ọ̈", "œ"]
+"ɜ" = ["ë", "ẹ̈", "ɜ"]
+"ɞ" = ["ö", "ọ̈", "ɞ"]
+"ʌ" = ["ă", "ʌ"]
+"ɔ" = ["o", "ọ", "ɔ"]
+"æ" = ["ä", "æ"]
+"ɐ" = ["ă", "ɐ"]
+"ɶ" = ["ɶ"]
+"ɑ" = ["a", "ạ", "ɑ"]
+"ɒ" = ["å", "ɒ"]

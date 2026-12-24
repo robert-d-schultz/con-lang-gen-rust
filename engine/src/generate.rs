@@ -10,6 +10,8 @@ use crate::history::loans::{Exposure, Model};
 use crate::history::{self, Alignments, Branch, Causes, Evolved, GrammarEvent, History, Stage};
 use crate::lexicon::Lexeme;
 use crate::lexicon::catalogue::ConceptId;
+use crate::phonology::inventory::Inventory;
+use crate::phonology::orthography::Romanization;
 use crate::phonology::word::Word;
 use crate::record::{ConceptInfo, FamilyRecord, Language, LanguageNode, OutsideLanguage};
 use crate::rng::{Probability, Seed, Stream};
@@ -368,7 +370,31 @@ fn abbreviations(cat: &Catalogue, root: &LanguageNode) -> BTreeMap<String, Strin
 #[must_use]
 pub fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
     let (_, world) = setting(seed, cat);
-    proto::generate(seed, cat, &unknown(seed, cat, &world, "proto"))
+    let mut proto = proto::generate(seed, cat, &unknown(seed, cat, &world, "proto"));
+    let scheme = romanization(seed, cat, &[&proto], &[]);
+    proto.romanize(&scheme);
+    proto
+}
+
+/// Draws the romanization of a family, whose neighbours' words are written in
+/// it too.
+fn romanization(
+    seed: Seed,
+    cat: &Catalogue,
+    family: &[&Language],
+    neighbours: &[&Language],
+) -> Romanization {
+    let sounds = |l: &&Language| l.phonology.inventory.clone();
+    let own: Vec<Inventory> = family.iter().map(sounds).collect();
+    let others: Vec<Inventory> = neighbours.iter().map(sounds).collect();
+    let tones = (family.iter().chain(neighbours)).any(|l| !l.phonology.prosody.tones.is_empty());
+    Romanization::draw(
+        &cat.romanization,
+        &own,
+        &others,
+        tones,
+        &mut Stream::new(seed, "romanization"),
+    )
 }
 
 /// What a first language has no word for: the things its speakers never saw,
@@ -395,8 +421,18 @@ fn setting(seed: Seed, cat: &Catalogue) -> (Shape, World) {
 pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     let (shape, mut world) = setting(seed, cat);
     let proto = proto::generate(seed, cat, &unknown(seed, cat, &world, &shape.id));
-    let (mut outsiders, whole) = outside_languages(seed, cat, &world);
+    let (mut outsiders, mut whole) = outside_languages(seed, cat, &world);
     let mut grown = grow(seed, cat, proto, &shape, &world, &outsiders);
+    let family: Vec<&Language> = grown.values().map(|g| &g.language).collect();
+    let neighbours: Vec<&Language> = whole.iter().collect();
+    let romanization = romanization(seed, cat, &family, &neighbours);
+    for g in grown.values_mut() {
+        g.language.romanize(&romanization);
+    }
+    for (l, known) in whole.iter_mut().zip(&mut outsiders) {
+        l.romanize(&romanization);
+        known.orthography = l.orthography.clone();
+    }
     let mut stages: BTreeMap<String, Vec<Stage>> = BTreeMap::new();
     let mut alignments: BTreeMap<String, Alignments> = BTreeMap::new();
     let mut causes: BTreeMap<String, Causes> = BTreeMap::new();
@@ -414,8 +450,8 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         &world,
         &mut root,
         &stages,
-        &mut outsiders,
-        &whole,
+        (&mut outsiders, &whole),
+        &romanization,
     );
     let analysis = crate::analysis::analyse(cat, &root, &alignments, &causes);
     let reconstruction = crate::reconstruction::check(
@@ -434,6 +470,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         seed,
         data_fingerprint: cat.fingerprint.clone(),
         family_name: root.language.name.clone(),
+        romanization,
         world,
         root,
         outsiders,

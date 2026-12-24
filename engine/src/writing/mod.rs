@@ -43,8 +43,7 @@ use crate::history::events::Successor;
 use crate::history::{History, Stage, StageUnit, stage_units};
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
-use crate::phonology::inventory::Inventory;
-use crate::phonology::orthography::{self, Orthography};
+use crate::phonology::orthography::{Orthography, Romanization};
 use crate::phonology::segment::{Segment, distance};
 use crate::phonology::word::Morph;
 use crate::record::{Language, LanguageNode, OutsideLanguage};
@@ -886,8 +885,8 @@ pub fn write_family(
     world: &World,
     root: &mut LanguageNode,
     stages: &BTreeMap<String, Vec<Stage>>,
-    outsiders: &mut [OutsideLanguage],
-    whole: &[Language],
+    (outsiders, whole): (&mut [OutsideLanguage], &[Language]),
+    scheme: &Romanization,
 ) {
     let mut branches = Vec::new();
     flatten(root, None, stages, &mut branches);
@@ -936,7 +935,7 @@ pub fn write_family(
     for (_, k, e) in moments {
         scribe.step(k, e, plans[k]);
     }
-    let mut written = scribe.finish();
+    let mut written = scribe.finish(scheme);
     for l in outsiders {
         l.writing = written.remove(&l.id).map(|w| w.0);
     }
@@ -990,7 +989,7 @@ impl Scribe<'_> {
 
     /// The finished writing of each language, with the written form of each
     /// word of its sentences, by node id.
-    fn finish(self) -> BTreeMap<String, (Writing, Vec<Option<String>>)> {
+    fn finish(self, scheme: &Romanization) -> BTreeMap<String, (Writing, Vec<Option<String>>)> {
         let mut next_char = FIRST_CHAR;
         let mut out = BTreeMap::new();
         for (k, b) in self.branches.iter().enumerate() {
@@ -1000,7 +999,7 @@ impl Scribe<'_> {
             let Some(spelling) = p.spelling.take() else {
                 continue;
             };
-            // The older sounds need spellings too, by the same conventions.
+            // The older sounds need spellings too, by the same scheme.
             let letters = p.words.values().flat_map(|w| &w.letters);
             let letters = letters.flat_map(|l| {
                 let shown = p.script.shown(l).into_iter().map(|x| x.seg);
@@ -1009,12 +1008,8 @@ impl Scribe<'_> {
             let sounds = letters
                 .chain(p.script.letters())
                 .chain(b.language.phonology.inventory.all());
-            let romanization = orthography::generate(
-                &self.cat.romanization,
-                &Inventory::from_segments(sounds.collect::<BTreeSet<_>>()),
-                !b.language.phonology.prosody.tones.is_empty(),
-                &mut Stream::new(self.seed, "proto/orthography"),
-            );
+            let tonal = !b.language.phonology.prosody.tones.is_empty();
+            let romanization = scheme.orthography(sounds, tonal);
             self.encode(&mut p.script, &romanization, &mut next_char);
             let words = b
                 .language

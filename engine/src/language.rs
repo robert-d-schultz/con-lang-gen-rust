@@ -14,12 +14,13 @@ use crate::lexicon::numerals::Numerals;
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
+use crate::phonology::orthography::{Orthography, Romanization};
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::segment::Segment;
+use crate::phonology::vowel_space;
 use crate::phonology::word::Word;
 use crate::phonology::word_frame;
-use crate::phonology::{orthography, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
 use crate::sentence::Sentences;
@@ -85,6 +86,19 @@ pub fn occurring_segments(
     set
 }
 
+impl Language {
+    /// Spells every word by the family's romanization.
+    pub(crate) fn romanize(&mut self, scheme: &Romanization) {
+        let tonal = !self.phonology.prosody.tones.is_empty();
+        self.orthography = scheme.orthography(self.phonology.inventory.all(), tonal);
+        for l in &self.lexicon.lexemes {
+            if let Some(r) = self.renderings.get_mut(&l.id.0) {
+                r.spelling = self.orthography.spell(&l.form);
+            }
+        }
+    }
+}
+
 /// A language's sounds, words and grammar, from which the rest follows.
 pub(crate) struct Draft {
     pub inventory: Inventory,
@@ -99,9 +113,10 @@ pub(crate) struct Draft {
 }
 
 impl Draft {
-    /// Measures the vowels, and spells and pronounces every word. `id` is
-    /// the language's node id, which names its random streams. The name,
-    /// the sentences and the writing wait until the whole family exists.
+    /// Measures the vowels, and pronounces every word. `id` is
+    /// the language's node id, which names its random streams. The
+    /// romanization, the name, the sentences and the writing wait until the
+    /// whole family exists.
     pub(crate) fn finish(self, seed: Seed, cat: &Catalogue, id: &str) -> Language {
         let Self {
             inventory,
@@ -125,21 +140,13 @@ impl Draft {
             &vowel_space,
             &allophony::vowel_changes(&allophony, &words, word_frame(&phonotactics, &prosody)),
         );
-        // One romanization serves the whole family: every language draws its
-        // conventions from the proto-language's stream.
-        let orthography = orthography::generate(
-            &cat.romanization,
-            &inventory,
-            !prosody.tones.is_empty(),
-            &mut Stream::new(seed, "proto/orthography"),
-        );
         let renderings = lexicon
             .lexemes
             .iter()
             .map(|l| {
                 let surface = allophony::surface(&allophony, &phonotactics, &prosody, &l.form);
                 let rendering = Rendering {
-                    spelling: orthography.spell(&l.form),
+                    spelling: String::new(),
                     surface: (surface != l.form).then_some(surface),
                 };
                 (l.id.0, rendering)
@@ -158,7 +165,7 @@ impl Draft {
                 vowel_allophones,
                 statistics,
             },
-            orthography,
+            orthography: Orthography::default(),
             lexicon,
             renderings,
             grammar,

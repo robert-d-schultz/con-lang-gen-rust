@@ -51,6 +51,10 @@
       "description": "How much of the proto-language the attested languages alone give back.",
       "$ref": "#/$defs/Reconstruction"
     },
+    "romanization": {
+      "description": "How the languages are written in Latin letters: one scheme for all.",
+      "$ref": "#/$defs/Romanization"
+    },
     "root": {
       "$ref": "#/$defs/LanguageNode"
     },
@@ -81,6 +85,7 @@
     "seed",
     "data_fingerprint",
     "family_name",
+    "romanization",
     "world",
     "root",
     "text_title",
@@ -3688,6 +3693,42 @@
         "below"
       ]
     },
+    "Marks": {
+      "description": "What is added to a letter for each feature it does not show itself.",
+      "type": "object",
+      "properties": {
+        "aspirated": {
+          "type": "string"
+        },
+        "breathy": {
+          "type": "string"
+        },
+        "ejective": {
+          "type": "string"
+        },
+        "labialized": {
+          "type": "string"
+        },
+        "long_vowel": {
+          "type": "string"
+        },
+        "nasal_vowel": {
+          "type": "string"
+        },
+        "palatalized": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "long_vowel",
+        "nasal_vowel",
+        "aspirated",
+        "breathy",
+        "ejective",
+        "labialized",
+        "palatalized"
+      ]
+    },
     "MeaningRule": {
       "description": "The gender that the nouns of a group of meanings have.",
       "type": "object",
@@ -4496,7 +4537,7 @@
       ]
     },
     "Orthography": {
-      "description": "A language's romanization: the spelling of each phoneme, and the tone\nconvention.",
+      "description": "What a language uses of its family's romanization.",
       "type": "object",
       "properties": {
         "spellings": {
@@ -5963,6 +6004,26 @@
         }
       ]
     },
+    "Romanization": {
+      "description": "A family's romanization. It can write every sound there is, each in a way\nof its own.",
+      "type": "object",
+      "properties": {
+        "letters": {
+          "description": "The letter of each sound without length, nasality, aspiration, or\nejective or secondary articulation, which `marks` add.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "marks": {
+          "$ref": "#/$defs/Marks"
+        }
+      },
+      "required": [
+        "letters",
+        "marks"
+      ]
+    },
     "Rule": {
       "description": "A rewrite rule in the notation `A > B / X _ Y`; see engine/src/phonology/rule.rs.",
       "type": "string"
@@ -7409,10 +7470,18 @@
     },
     "ToneMarks": {
       "description": "Whether tone is written.",
-      "type": "string",
-      "enum": [
-        "accents",
-        "none"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "accents"
+          ]
+        },
+        {
+          "description": "The language has no tones.",
+          "type": "string",
+          "const": "none"
+        }
       ]
     },
     "ToneRule": {

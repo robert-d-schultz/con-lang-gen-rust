@@ -17,7 +17,7 @@ no recompiling. Their fingerprint goes into every family record.
 | `family.toml` | The family tree's shape and dates, and how languages are named |
 | `world.toml` | The map, the peoples and their societies, contact, and which words are borrowed |
 | `scholarship.toml` | The invented author, scholars and works, disputes over subgrouping, and the costs of the reconstruction check |
-| `romanization.toml` | Spelling conventions for romanizations |
+| `romanization.toml` | The letters and marks a family's romanization is drawn from |
 | `basic-english.toml` | The larger concept list from the Haskell `raw/meanings`, from which concepts were picked; not read |
 
 Weights are commented with their typological sources where they have one (WALS

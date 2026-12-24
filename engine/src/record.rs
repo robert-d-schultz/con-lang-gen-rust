@@ -18,7 +18,7 @@ use crate::lexicon::numerals::Numerals;
 use crate::phonology::allophony::AllophonicRule;
 use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
-use crate::phonology::orthography::Orthography;
+use crate::phonology::orthography::{Orthography, Romanization};
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::Frame;
@@ -184,6 +184,8 @@ pub struct FamilyRecord {
     pub data_fingerprint: String,
     /// The family's name, as in "the Varn languages".
     pub family_name: String,
+    /// How the languages are written in Latin letters: one scheme for all.
+    pub romanization: Romanization,
     /// The land the family lives in, its peoples, and what happened to them.
     pub world: World,
     pub root: LanguageNode,

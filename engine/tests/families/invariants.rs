@@ -1884,3 +1884,47 @@ fn settled_lands_have_names_of_their_own() {
         }
     }
 }
+
+/// One romanization serves a family and its neighbours: a sound has the same
+/// spelling in every language, and no other sound has it.
+#[test]
+fn a_family_has_one_romanization() {
+    // Letters outside the Latin alphabet are for a sound of a language or
+    // two; diacritics write the rest.
+    let special = |s: &str| s.chars().any(|c| ('\u{0250}'..='\u{02AF}').contains(&c));
+    let mut common = Vec::new();
+    for (seed, record) in records().iter().enumerate() {
+        let mut sound_of = std::collections::BTreeMap::new();
+        let family = nodes(&record.root).into_iter().map(|n| {
+            let l = &n.language;
+            (&l.phonology.inventory, &l.orthography)
+        });
+        let outside = record
+            .outsiders
+            .iter()
+            .map(|l| (&l.inventory, &l.orthography));
+        for (inventory, orthography) in family.chain(outside) {
+            for s in inventory.all() {
+                let spelling = &orthography.spellings[&s];
+                assert_eq!(*spelling, record.romanization.spell(s), "seed {seed} /{s}/");
+                let first = *sound_of.entry(spelling.clone()).or_insert(s);
+                assert_eq!(first, s, "seed {seed}: both are {spelling}");
+            }
+        }
+        for node in nodes(&record.root) {
+            let l = &node.language;
+            for x in &l.lexicon.lexemes {
+                let spelling = &l.renderings[&x.id.0].spelling;
+                assert_eq!(*spelling, l.orthography.spell(&x.form), "seed {seed}");
+            }
+        }
+        let nodes = nodes(&record.root);
+        for (&s, letter) in &record.romanization.letters {
+            let has = |n: &&&LanguageNode| n.language.phonology.inventory.contains(s);
+            if special(letter) && nodes.iter().filter(has).count() > 2 {
+                common.push(format!("seed {seed}: /{s}/ {letter}"));
+            }
+        }
+    }
+    assert!(common.len() * 20 < records().len(), "{common:?}");
+}

@@ -1,0 +1,56 @@
+((= The guide to the romanization, in the front matter. `r` is its view. =))
+((* macro letters(rows, kind) *))
+((* for x in rows *))
+\textit{((( x.letter )))} & \ipa{((( x.ipa )))} & ((( x.sound ))) & ((* if x.only *))((* if x.old *))old spellings of ((* endif *))((( x.only|join(", ") )))((* elif x.old *))old spellings((* endif *)) \\
+((* endfor *))
+((* endmacro *))
+((* macro heads() *))\textit{letter} & \textit{IPA} & \textit{sound} & \textit{only in} \\((* endmacro *))
+\chapter*{Romanization}\label{ch:romanization}
+\addcontentsline{toc}{chapter}{Romanization}
+\markboth{ROMANIZATION}{ROMANIZATION}
+One romanization serves every language in this book. A letter stands for the same sound wherever it is found, and no two sounds share a letter, so that words of different languages can be compared as they are written.((* if v.scripts.written *)) The transliterations of the native scripts use the same letters.((* endif *))((( "\n\n" )))
+((* if r.same *))
+These letters have the values they have in the International Phonetic Alphabet: ((* for l in r.same *))\textit{((( l )))}((* if not loop.last *)), ((* endif *))((* endfor *)). ((* endif *))The others are given in Table~\ref{tab:romanization}. Where only one or two languages have a sound, they are named beside it.
+
+{\small
+\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\caption{The letters of the romanization}\label{tab:romanization}\\
+\toprule
+((( heads() )))
+\midrule
+\endfirsthead
+\toprule
+((( heads() )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+((( letters(r.consonants) )))
+((* if r.consonants and r.vowels *))\midrule
+((* endif *))
+((( letters(r.vowels) )))
+\end{longtable}
+}
+
+((* if r.marks *))
+What is added to a letter means the same on every letter:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textit{written} & \textit{IPA} & \textit{meaning} \\
+\midrule
+((* for m in r.marks *))
+\textit{((( m.letter )))} & \ipa{((( m.ipa )))} & ((( m.meaning ))) \\
+((* endfor *))
+\bottomrule
+\end{tabular}
+\end{center}
+
+((* endif *))
+((* if r.tones *))
+In the languages that have tones, accents on the vowel show them: ((* for t in r.tones *))\textit{((( t.letter )))} ((( t.name ))) (\ipa{((( t.chao )))})((* if not loop.last *)), ((* endif *))((* endfor *)). An accent stands above any other mark on its vowel.
+
+((* endif *))
+Stress and the division into syllables are not written.

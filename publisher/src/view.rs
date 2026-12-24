@@ -10,6 +10,7 @@ use crate::comparative::{self, ComparativeView};
 use crate::history_view::{self, HistoryView, VocabularyView};
 use crate::index_view::{self, IndexView, Section};
 use crate::language_view::{self, LanguageView, PersonalNameView, native_script};
+use crate::romanization_view::{self, RomanizationView};
 use crate::sentence_view::{self, SentenceView};
 use crate::shared::{Status, display_name};
 use crate::tree_view::{self, TreeFigure};
@@ -115,6 +116,7 @@ pub struct View {
     pub engine_version: String,
     pub data_fingerprint: String,
     pub abbreviations: Vec<(String, String)>,
+    pub romanization: RomanizationView,
     pub intro: IntroView,
     pub world: WorldView,
     pub proto: LanguageView,
@@ -350,6 +352,7 @@ pub fn build(record: &FamilyRecord) -> View {
             .iter()
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
+        romanization: romanization_view::build(record),
         intro,
         world: world_view::build(record, &name_of),
         proto,
