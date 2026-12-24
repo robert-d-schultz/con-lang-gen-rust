@@ -7,30 +7,11 @@ use conlang_engine::history::SoundChange;
 use conlang_engine::reconstruction;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::scholarship::{LawRef, Objection, ScholarId, Subject, Work, shows};
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
+use conlang_engine::{Catalogue, FamilyRecord};
+
+use crate::{catalogue, for_each_record, records};
 
 const SEEDS: u64 = 40;
-
-fn catalogue() -> Catalogue {
-    Catalogue::load_default().expect("data loads")
-}
-
-/// Gives each seed's record to `check`, on as many threads as there are
-/// cores.
-fn for_each_record(check: impl Fn(u64, &Catalogue, &FamilyRecord) + Sync) {
-    let cat = catalogue();
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-    std::thread::scope(|scope| {
-        for t in 0..threads {
-            let (cat, check) = (&cat, &check);
-            scope.spawn(move || {
-                for seed in (0..SEEDS).skip(t).step_by(threads) {
-                    check(seed, cat, &generate(Seed(seed), cat));
-                }
-            });
-        }
-    });
-}
 
 fn law<'a>(record: &'a FamilyRecord, at: &LawRef) -> &'a SoundChange {
     let node = record.root.find(&at.branch).expect("the branch exists");
@@ -257,7 +238,8 @@ fn reconstructed(seed: u64, cat: &Catalogue, r: &FamilyRecord) {
 
 #[test]
 fn what_scholars_say_is_so() {
-    for_each_record(|seed, cat, r| {
+    let cat = catalogue();
+    for_each_record(0..SEEDS, |seed, r| {
         literature(seed, cat, r);
         findings(seed, r);
         disputes(seed, r);
@@ -270,10 +252,9 @@ fn what_scholars_say_is_so() {
 /// Every kind of claim occurs somewhere, so that the checks above check it.
 #[test]
 fn every_kind_of_claim_occurs() {
-    let cat = catalogue();
     let mut seen: BTreeSet<&str> = BTreeSet::new();
-    for seed in 0..12 {
-        let s = generate(Seed(seed), &cat).scholarship;
+    for r in records(12) {
+        let s = &r.scholarship;
         for o in s.disputes.iter().flat_map(|d| &d.objections) {
             seen.insert(match o {
                 Objection::CloserKin { .. } => "kin",

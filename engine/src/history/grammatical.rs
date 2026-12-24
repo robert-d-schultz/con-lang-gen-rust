@@ -903,10 +903,14 @@ mod tests {
 
     /// Languages of several families, worn by a branch's changes.
     fn languages(cat: &Catalogue) -> Vec<Language> {
-        (0..12)
-            .flat_map(|s| crate::generate(Seed(s), cat).root.children)
-            .map(|n| n.language)
-            .collect()
+        static LANGUAGES: std::sync::OnceLock<Vec<Language>> = std::sync::OnceLock::new();
+        let made = LANGUAGES.get_or_init(|| {
+            (0..12)
+                .flat_map(|s| crate::generate(Seed(s), cat).root.children)
+                .map(|n| n.language)
+                .collect()
+        });
+        made.clone()
     }
 
     fn moment<'a>(language: &Language, survivors: &'a BTreeSet<LexemeId>) -> Moment<'a> {

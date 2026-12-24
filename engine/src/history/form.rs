@@ -141,17 +141,21 @@ pub fn segments(units: &[Unit]) -> Vec<Segment> {
     units.iter().map(|u| u.seg).collect()
 }
 
-/// The sounds that occur. They are few, so a list finds the repeated ones
-/// faster than the set would.
+/// The sounds that occur. Few of the units bring a new one, so each is first
+/// looked up in a table.
 #[must_use]
 pub fn sounds_of<'a>(units: impl IntoIterator<Item = &'a Unit>) -> BTreeSet<Segment> {
-    let mut seen: Vec<Segment> = Vec::new();
+    let mut seen = [0u64; 1 << 10];
+    let mut out = BTreeSet::new();
     for u in units {
-        if !seen.contains(&u.seg) {
-            seen.push(u.seg);
+        let code = usize::from(u.seg.code());
+        let (at, bit) = (code / 64, 1 << (code % 64));
+        if seen[at] & bit == 0 {
+            seen[at] |= bit;
+            out.insert(u.seg);
         }
     }
-    seen.into_iter().collect()
+    out
 }
 
 /// Whether two unit strings have the same segments.

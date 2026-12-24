@@ -6,6 +6,16 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# No examples in the documentation, and no tests in the program: a build less
+# for each.
+[lib]
+doctest = false
+
+[[bin]]
+name = "conlang-engine"
+path = "src/main.rs"
+test = false
+
 [dependencies]
 mimalloc = { version = "3.7.3", default-features = false }
 rand_chacha = "0.10.0"

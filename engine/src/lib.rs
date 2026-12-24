@@ -35,7 +35,7 @@ pub mod writing;
 pub use data::Catalogue;
 pub use edit::edit_distance;
 pub use error::EngineError;
-pub use generate::generate;
+pub use generate::{generate, proto_language};
 pub use record::FamilyRecord;
 pub use rng::Seed;
 

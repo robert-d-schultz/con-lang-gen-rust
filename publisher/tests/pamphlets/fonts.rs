@@ -175,7 +175,7 @@ fn golden_fonts() {
         .map(|(seed, list)| format!("seed {seed}\n{list}"))
         .collect();
     let mut settings = insta::Settings::clone_current();
-    settings.set_snapshot_path("../../golden/fonts");
+    settings.set_snapshot_path("../../../golden/fonts");
     settings.set_prepend_module_to_snapshot(false);
     settings.bind(|| insta::assert_snapshot!("fonts", text));
 }

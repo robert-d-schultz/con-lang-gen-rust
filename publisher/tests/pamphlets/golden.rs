@@ -6,6 +6,8 @@
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use conlang_engine::record::LanguageNode;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
@@ -61,7 +63,7 @@ fn for_seeds<T: Send>(make: impl Fn(u64) -> T + Sync) -> Vec<(u64, bool, T)> {
 fn golden_pamphlets() {
     let cat = Catalogue::load_default().expect("data loads");
     let mut settings = insta::Settings::clone_current();
-    settings.set_snapshot_path("../../golden/tex");
+    settings.set_snapshot_path("../../../golden/tex");
     settings.set_prepend_module_to_snapshot(false);
     let mut changed = Vec::new();
     let pamphlets =
@@ -205,34 +207,46 @@ fn links_ok(tex: &str, r: &FamilyRecord) -> Result<(), String> {
     Ok(())
 }
 
-/// The records of seeds `0..n`, each through its JSON, generated on as
-/// many threads as there are cores.
-fn records(n: u64, cat: &Catalogue) -> Vec<FamilyRecord> {
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get() as u64);
-    let mut out: Vec<(u64, FamilyRecord)> = std::thread::scope(|scope| {
-        let handles: Vec<_> = (0..threads)
-            .map(|t| {
-                scope.spawn(move || {
-                    (t..n)
-                        .step_by(threads as usize)
-                        .map(|seed| (seed, record(seed, cat)))
-                        .collect::<Vec<_>>()
-                })
-            })
-            .collect();
-        handles
-            .into_iter()
-            .flat_map(|h| h.join().expect("generation does not panic"))
-            .collect()
+/// The records of seeds `0..n`, up to 60, each through its JSON. They are
+/// generated once for all the tests, on as many threads as there are cores.
+fn records(n: usize) -> &'static [FamilyRecord] {
+    static RECORDS: OnceLock<Vec<FamilyRecord>> = OnceLock::new();
+    let all = RECORDS.get_or_init(|| {
+        let cat = Catalogue::load_default().expect("data loads");
+        side_by_side(60, |seed| record(seed as u64, &cat))
     });
-    out.sort_by_key(|(seed, _)| *seed);
-    out.into_iter().map(|(_, r)| r).collect()
+    &all[..n]
+}
+
+/// Makes something of each number below `n`, on as many threads as there are
+/// cores.
+fn side_by_side<T: Send>(n: usize, make: impl Fn(usize) -> T + Sync) -> Vec<T> {
+    let next = AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let mut out: Vec<(usize, T)> = std::thread::scope(|scope| {
+        let work = || {
+            let mut done = Vec::new();
+            loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                if i >= n {
+                    return done;
+                }
+                done.push((i, make(i)));
+            }
+        };
+        let handles: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
+        let done = handles.into_iter().map(|h| h.join().expect("no panic"));
+        done.flatten().collect()
+    });
+    out.sort_by_key(|(i, _)| *i);
+    out.into_iter().map(|(_, t)| t).collect()
 }
 
 #[test]
 fn pamphlets_are_well_formed_and_deterministic() {
-    let cat = Catalogue::load_default().expect("data loads");
-    for (seed, r) in records(60, &cat).iter().enumerate() {
+    let records = records(60);
+    side_by_side(records.len(), |seed| {
+        let r = &records[seed];
         let tex = conlang_publisher::pamphlet_tex(r).expect("renders");
         if let Err(e) = structure_ok(&tex) {
             panic!("seed {seed}: {e}");
@@ -249,7 +263,7 @@ fn pamphlets_are_well_formed_and_deterministic() {
             conlang_publisher::pamphlet_tex(r).expect("renders"),
             "seed {seed}"
         );
-    }
+    });
 }
 
 /// Unstarred forms in a history are forms of the daughter: its own phonemic
@@ -284,9 +298,8 @@ fn unstarred_forms_are_the_daughters() {
             check(seed, r, node, seen);
         }
     }
-    let cat = Catalogue::load_default().expect("data loads");
     let mut seen = [0; 2];
-    for (seed, r) in records(20, &cat).iter().enumerate() {
+    for (seed, r) in records(20).iter().enumerate() {
         check(seed, r, &r.root, &mut seen);
     }
     assert!(seen.iter().all(|&n| n > 0), "both kinds occur: {seen:?}");
@@ -296,9 +309,8 @@ fn unstarred_forms_are_the_daughters() {
 /// laws that are said to have changed it did, and the other did not.
 #[test]
 fn arguments_show_what_they_say() {
-    let cat = Catalogue::load_default().expect("data loads");
     let mut seen = BTreeSet::new();
-    for (seed, r) in records(20, &cat).iter().enumerate() {
+    for (seed, r) in records(20).iter().enumerate() {
         for node in view::build(r).nodes {
             for a in &node.notes.arguments {
                 let at = format!("seed {seed} {} {} < {}", node.key, a.earlier, a.later);

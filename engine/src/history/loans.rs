@@ -169,7 +169,7 @@ mod tests {
     fn adapted_words_fit_the_language() {
         let cat = Catalogue::load_default().expect("data loads");
         for seed in 0..20 {
-            let language = crate::generate(Seed(seed), &cat).root.language;
+            let language = crate::proto_language(Seed(seed), &cat);
             let maker = FormMaker::of(&cat, &language);
             for foreign in ["θaʒ", "strɛŋk", "y", "qʼoːɬi", "mbatu", "ãeo"] {
                 let word = adapt(&maker, &units(foreign));
@@ -186,7 +186,7 @@ mod tests {
     #[test]
     fn a_word_that_fits_already_is_kept() {
         let cat = Catalogue::load_default().expect("data loads");
-        let language = crate::generate(Seed(3), &cat).root.language;
+        let language = crate::proto_language(Seed(3), &cat);
         let maker = FormMaker::of(&cat, &language);
         for l in &language.lexicon.lexemes {
             let own: Vec<StageUnit> = super::super::form::units_of(&l.form, 0)
@@ -206,34 +206,51 @@ mod tests {
     #[test]
     fn loan_rates_match_the_data() {
         let cat = Catalogue::load_default().expect("data loads");
-        let parent = crate::generate(Seed(7), &cat).root.language;
-        // A lender whose every word is unlike the borrower's.
-        let foreign = |n: usize| units(["katupi", "mosune", "tilaku"][n % 3]);
+        let parent = crate::proto_language(Seed(7), &cat);
+        // A lender whose every word is unlike the borrower's and unlike the
+        // others: four syllables of the borrower's sounds.
+        let inventory = &parent.phonology.inventory;
+        let onsets: Vec<Segment> = inventory.consonants.iter().copied().take(6).collect();
+        let vowels: Vec<Segment> = inventory.vowels.iter().copied().take(3).collect();
+        let (c, v) = (onsets.len(), vowels.len());
+        let foreign = |n: usize| -> Vec<StageUnit> {
+            let digit = |k: u32| n / (c * v).pow(k) % (c * v);
+            let syllable = |d: usize| [onsets[d % c], vowels[d / c]];
+            let segs = (0..4).flat_map(|k| syllable(digit(k)));
+            segs.map(|seg| StageUnit {
+                seg,
+                tone: None,
+                source: None,
+            })
+            .collect()
+        };
+        let mut exposure = Exposure {
+            lender: "x".to_owned(),
+            percent: 250,
+            specialties: BTreeSet::new(),
+            words: BTreeMap::new(),
+        };
         let mut expected = 0u64;
-        let mut drawn = 0u64;
         let protected = protected_lexemes(&parent);
+        let kin = cat.lexicon.kin();
         for (n, c) in cat.lexicon.concepts.iter().enumerate() {
             let Some(l) = parent.lexicon.for_concept(&c.id.0) else {
                 continue;
             };
-            if protected.contains(&l.id) || c.field == "colour" {
+            let shared = l.concepts.iter().filter(|c| kin.contains(c)).count() > 1;
+            if shared || protected.contains(&l.id) || c.field == "colour" {
                 continue;
             }
-            let exposure = Exposure {
-                lender: "x".to_owned(),
-                percent: 250,
-                specialties: BTreeSet::new(),
-                words: BTreeMap::from([(
-                    c.id.clone(),
-                    Model {
-                        lexeme: LexemeId(9999),
-                        units: foreign(n),
-                        form: "ka".parse().expect("parses"),
-                    },
-                )]),
+            let model = Model {
+                lexeme: LexemeId(9999),
+                units: foreign(n),
+                form: "ka".parse().expect("parses"),
             };
+            exposure.words.insert(c.id.clone(), model);
             expected += 100 * u64::from(chance(&cat, &c.field, &c.id, &exposure).ppm());
-            for s in 0..100 {
+        }
+        let drawn: u64 = (0..100)
+            .map(|s| {
                 let span = Span {
                     id: format!("test{s}"),
                     parent: "proto".to_owned(),
@@ -243,9 +260,9 @@ mod tests {
                     }],
                     first_id: 10_000,
                 };
-                drawn += draw(Seed(s), &cat, &parent, &span, &exposure).len() as u64;
-            }
-        }
+                draw(Seed(s), &cat, &parent, &span, &exposure).len() as u64
+            })
+            .sum();
         let expected = expected / 1_000_000;
         assert!(expected > 1000, "{expected}");
         assert!(

@@ -6,6 +6,14 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[lib]
+doctest = false
+
+[[bin]]
+name = "conlang-publisher"
+path = "src/main.rs"
+test = false
+
 [dependencies]
 anyhow = "1.0.105"
 conlang-engine = { version = "0.1.0", path = "../engine" }

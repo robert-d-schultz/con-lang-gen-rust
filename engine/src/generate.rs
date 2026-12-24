@@ -235,6 +235,13 @@ fn abbreviations(cat: &Catalogue, root: &LanguageNode) -> BTreeMap<String, Strin
         .collect()
 }
 
+/// The proto-language of a seed's family, without its descendants, name and
+/// sentences, for whoever needs no more than that.
+#[must_use]
+pub fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
+    proto::generate(seed, cat)
+}
+
 /// Generates a whole family record from a seed.
 #[must_use]
 pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {

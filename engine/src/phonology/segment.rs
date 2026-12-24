@@ -595,6 +595,30 @@ impl Segment {
         }
     }
 
+    /// A number of its own for each segment, for tables by segment. It is not
+    /// for the record: another version may number them otherwise.
+    #[must_use]
+    pub const fn code(self) -> u16 {
+        match self {
+            Self::Consonant(c) => {
+                let code = c.place as u16;
+                let code = code << 3 | c.manner as u16;
+                let code = code << 1 | c.lateral as u16;
+                let code = code << 2 | c.phonation as u16;
+                let code = code << 2 | c.airstream as u16;
+                let code = code << 2 | c.secondary as u16;
+                code << 1 | c.long as u16
+            }
+            Self::Vowel(v) => {
+                let code = v.height as u16;
+                let code = code << 2 | v.backness as u16;
+                let code = code << 1 | v.rounded as u16;
+                let code = code << 1 | v.nasal as u16;
+                1 << 15 | code << 1 | v.long as u16
+            }
+        }
+    }
+
     /// Whether the engine uses this combination of features. Exactly the
     /// valid segments have an IPA symbol.
     #[must_use]
@@ -773,6 +797,13 @@ pub fn distance(a: Segment, b: Segment) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_segment_has_a_code_of_its_own() {
+        let all = &crate::phonology::ipa::ALL_SEGMENTS;
+        let codes: std::collections::BTreeSet<u16> = all.iter().map(|s| s.code()).collect();
+        assert_eq!(codes.len(), all.len());
+    }
 
     #[test]
     fn derived_features_of_familiar_segments() {

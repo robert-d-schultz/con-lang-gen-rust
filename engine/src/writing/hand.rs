@@ -299,8 +299,16 @@ impl<'a> Artist<'a> {
                 continue;
             };
             let raster = picture(&glyph);
-            let apart = taken.iter().map(|t| t.distance(&raster)).min();
-            let apart = apart.unwrap_or(u32::MAX);
+            // Once it is too like one sign, and no more unlike than the best
+            // so far, the rest of the signs cannot save it.
+            let hopeless = |a: u32| a < least && best.as_ref().is_some_and(|(b, _)| a <= *b);
+            let apart = taken.iter().try_fold(u32::MAX, |apart, t| {
+                let apart = apart.min(t.distance(&raster));
+                (!hopeless(apart)).then_some(apart)
+            });
+            let Some(apart) = apart else {
+                continue;
+            };
             if apart >= least {
                 return glyph;
             }

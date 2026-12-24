@@ -2,7 +2,6 @@
 //! seeds.
 
 use std::collections::BTreeSet;
-use std::sync::OnceLock;
 
 use conlang_engine::history::{History, replay};
 use conlang_engine::language::occurring_segments;
@@ -12,11 +11,9 @@ use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{Language, LanguageNode};
 use conlang_engine::sentence::{Sentence, Token, Tree};
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
+use conlang_engine::{FamilyRecord, Seed, generate, proto_language};
 
-fn catalogue() -> Catalogue {
-    Catalogue::load_default().expect("data loads")
-}
+use crate::{catalogue, each_seed, for_each_record};
 
 /// How many seeds the invariants are checked over.
 const SEEDS: u64 = 60;
@@ -25,58 +22,16 @@ const SEEDS: u64 = 60;
 /// of the first 300 seeds broke it when it was checked over only 60.
 const REPLAY_SEEDS: u64 = 300;
 
-/// Generates each seed's record and gives it to `check`, on as many threads
-/// as there are cores, without keeping the records.
-fn for_each_record(seeds: std::ops::Range<u64>, check: impl Fn(u64, &FamilyRecord) + Sync) {
-    let cat = catalogue();
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-    std::thread::scope(|scope| {
-        for t in 0..threads {
-            let (cat, check, seeds) = (&cat, &check, seeds.clone());
-            scope.spawn(move || {
-                for seed in seeds.skip(t).step_by(threads) {
-                    check(seed, &generate(Seed(seed), cat));
-                }
-            });
-        }
-    });
-}
-
-/// The records of seeds `0..SEEDS`, generated once for all the tests, on
-/// as many threads as there are cores.
 fn records() -> &'static [FamilyRecord] {
-    static RECORDS: OnceLock<Vec<FamilyRecord>> = OnceLock::new();
-    RECORDS.get_or_init(|| {
-        let cat = catalogue();
-        let threads = std::thread::available_parallelism().map_or(4, |n| n.get() as u64);
-        let mut out: Vec<(u64, FamilyRecord)> = std::thread::scope(|scope| {
-            let handles: Vec<_> = (0..threads)
-                .map(|t| {
-                    let cat = &cat;
-                    scope.spawn(move || {
-                        (t..SEEDS)
-                            .step_by(threads as usize)
-                            .map(|seed| (seed, generate(Seed(seed), cat)))
-                            .collect::<Vec<_>>()
-                    })
-                })
-                .collect();
-            handles
-                .into_iter()
-                .flat_map(|h| h.join().expect("generation does not panic"))
-                .collect()
-        });
-        out.sort_by_key(|(seed, _)| *seed);
-        out.into_iter().map(|(_, r)| r).collect()
-    })
+    crate::records(SEEDS)
 }
 
 #[test]
 fn same_seed_gives_byte_identical_records() {
     let cat = catalogue();
     for seed in [0, 1, 99, u64::MAX] {
-        let a = generate(Seed(seed), &cat).to_json().unwrap();
-        let b = generate(Seed(seed), &cat).to_json().unwrap();
+        let a = generate(Seed(seed), cat).to_json().unwrap();
+        let b = generate(Seed(seed), cat).to_json().unwrap();
         assert_eq!(a, b, "seed {seed}");
     }
 }
@@ -84,8 +39,8 @@ fn same_seed_gives_byte_identical_records() {
 #[test]
 fn different_seeds_give_different_records() {
     let cat = catalogue();
-    let a = generate(Seed(1), &cat).to_json().unwrap();
-    let b = generate(Seed(2), &cat).to_json().unwrap();
+    let a = generate(Seed(1), cat).to_json().unwrap();
+    let b = generate(Seed(2), cat).to_json().unwrap();
     assert_ne!(a, b);
 }
 
@@ -1024,7 +979,7 @@ fn every_branch_has_sound_changes() {
 fn records_round_trip_through_json() {
     let cat = catalogue();
     for seed in 0..10 {
-        let record = generate(Seed(seed), &cat);
+        let record = generate(Seed(seed), cat);
         let json = record.to_json().unwrap();
         let back: FamilyRecord = serde_json::from_str(&json).unwrap();
         assert_eq!(back, record, "seed {seed}");
@@ -1182,7 +1137,7 @@ fn built_words_are_made_of_their_parts() {
     let (mut lost, mut arisen, mut coined) = (0, 0, 0);
     for (seed, record) in records().iter().enumerate() {
         let proto = &record.root.language;
-        let maker = FormMaker::of(&cat, proto);
+        let maker = FormMaker::of(cat, proto);
         for l in &proto.lexicon.lexemes {
             let Some(built) = &l.built else { continue };
             let form = compose(&maker, &proto.formation, &proto.lexicon, built.parts);
@@ -1212,7 +1167,7 @@ fn built_words_are_made_of_their_parts() {
                     }
                 }
                 let history = child.history.as_ref().expect("history");
-                let maker = FormMaker::of(&cat, lang);
+                let maker = FormMaker::of(cat, lang);
                 for c in &history.lexical_changes {
                     if let Successor::Coined { source, built } = &c.successor {
                         let form = compose(&maker, &lang.formation, &lang.lexicon, built.parts);
@@ -1225,7 +1180,7 @@ fn built_words_are_made_of_their_parts() {
                     lost += usize::from(matches!(c, FormationChange::AffixLost { .. }));
                     arisen += usize::from(matches!(c, FormationChange::AffixArose { .. }));
                 }
-                let follows = derivational::follow(&cat, lang, history, &child.language);
+                let follows = derivational::follow(cat, lang, history, &child.language);
                 assert_eq!(
                     follows, child.language.formation,
                     "seed {seed} {}",
@@ -1316,14 +1271,12 @@ fn numbers_are_told_apart() {
 fn counting_systems_are_as_common_as_in_the_data() {
     let cat = catalogue();
     let n = 300u64;
-    let counts = std::sync::Mutex::new(std::collections::BTreeMap::new());
-    for_each_record(1000..1000 + n, |_, r| {
-        let mut counts = counts.lock().expect("no thread panics");
-        *counts
-            .entry(r.root.language.numerals.system)
-            .or_insert(0u64) += 1;
-    });
-    let counts = counts.into_inner().expect("no thread panics");
+    let mut counts = std::collections::BTreeMap::new();
+    for system in each_seed(1000..1000 + n, |s| {
+        proto_language(Seed(s), cat).numerals.system
+    }) {
+        *counts.entry(system).or_insert(0u64) += 1;
+    }
     let total: u64 = cat
         .numerals
         .systems

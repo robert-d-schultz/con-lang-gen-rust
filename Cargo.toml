@@ -16,6 +16,16 @@ unsafe_code = "forbid"
 unwrap_used = "warn"
 dbg_macro = "warn"
 
+# Line numbers in backtraces are all the debugging information that is used,
+# and the rest makes every build and link slower.
+[profile.dev]
+debug = "line-tables-only"
+
 # The tests generate hundreds of families: optimized, they run far faster.
+# Level 2 takes longer to compile than it saves.
 [profile.test]
 opt-level = 1
+
+# Dependencies are compiled once.
+[profile.test.package."*"]
+opt-level = 2

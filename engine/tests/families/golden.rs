@@ -6,7 +6,9 @@
 
 use std::fmt::Write as _;
 
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
+use conlang_engine::{FamilyRecord, Seed, generate};
+
+use crate::catalogue;
 
 /// The golden seeds, and whether each has a full snapshot.
 fn seeds() -> Vec<(u64, bool)> {
@@ -76,14 +78,14 @@ fn for_seeds<T: Send>(make: impl Fn(u64) -> T + Sync) -> Vec<(u64, bool, T)> {
 
 #[test]
 fn golden_records() {
-    let cat = Catalogue::load_default().expect("data loads");
+    let cat = catalogue();
     let mut settings = insta::Settings::clone_current();
-    settings.set_snapshot_path("../../golden/records");
+    settings.set_snapshot_path("../../../golden/records");
     settings.set_prepend_module_to_snapshot(false);
     // Check every seed before failing, so a review sees all changes at once.
     let mut changed = Vec::new();
     let records = for_seeds(|seed| {
-        let record = generate(Seed(seed), &cat);
+        let record = generate(Seed(seed), cat);
         let json = record.to_json().expect("serializes");
         (summary(seed, &record, &json), json)
     });

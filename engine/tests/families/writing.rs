@@ -2,8 +2,8 @@
 //! fonts" and "M6 as built".
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::OnceLock;
 
+use conlang_engine::FamilyRecord;
 use conlang_engine::phonology::Segment;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::writing::change::{joined, mirrored, restyled};
@@ -13,26 +13,11 @@ use conlang_engine::writing::{
     Abecedary, Change, Direction, Division, Glyph, Naming, Placement, Role, ScriptKind,
     ScriptOrigin, Sign, SignId, Writing,
 };
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 const SEEDS: u64 = 80;
 
 fn records() -> &'static [FamilyRecord] {
-    static RECORDS: OnceLock<Vec<FamilyRecord>> = OnceLock::new();
-    RECORDS.get_or_init(|| {
-        let cat = Catalogue::load_default().expect("data loads");
-        let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-        std::thread::scope(|scope| {
-            let cat = &cat;
-            let part = move |t| {
-                let seeds = (0..SEEDS).skip(t).step_by(threads);
-                seeds.map(|s| generate(Seed(s), cat)).collect::<Vec<_>>()
-            };
-            let handles: Vec<_> = (0..threads).map(|t| scope.spawn(move || part(t))).collect();
-            let done = handles.into_iter().map(|h| h.join().expect("no panic"));
-            done.flatten().collect()
-        })
-    })
+    crate::records(SEEDS)
 }
 
 /// Calls `check` for every language, with its parent and a label.

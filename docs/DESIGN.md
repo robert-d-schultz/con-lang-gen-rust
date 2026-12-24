@@ -347,6 +347,7 @@ Three kinds of tests guard the project: golden seeds catch any unintended change
   - Correspondence tables that recover the sound laws: a simple comparative reconstruction should get most proto-segments right.
 - **Build check.** The golden pamphlets compile with LuaLaTeX in CI, with no undefined references and no missing glyphs.
 - **Tooling.** Property tests use proptest, golden snapshots use insta, and the distribution tests are plain Rust tests run with cargo test.
+- **Speed.** The integration tests of each crate are one binary (`engine/tests/families`, `publisher/tests/pamphlets`), since each more is a slow link, and those that need many families share one batch of them. `engine/examples/bench.rs` times the generation of families and prints a hash of each record, so that work on speed can show it changed nothing.
 
 ## Relationship to current code
 
