@@ -41,6 +41,7 @@ pub struct Step {
 /// A word's forms through some laws, with its gloss.
 #[derive(Debug, Serialize)]
 pub struct Derivation {
+    pub lexeme: LexemeId,
     pub gloss: String,
     pub steps: Vec<Step>,
 }
@@ -243,46 +244,76 @@ fn own_form(form: &Word, output: &Word) -> String {
     format!("[{said}]")
 }
 
-/// Builds the view of the history that turned `parent` into `daughter`.
-#[must_use]
-pub fn build(
-    record: &FamilyRecord,
-    parent: &Language,
-    daughter: &Language,
-    history: &History,
-) -> HistoryView {
-    let changes = &history.sound_changes;
-    // Every change, in order, with the forms it found and left.
-    let place = |epoch, sporadic, index| Place {
-        epoch,
-        sporadic,
-        index,
-    };
-    let mut steps: Vec<(Place, LexemeId, &Word, &Word)> = Vec::new();
-    for (k, c) in changes.iter().enumerate() {
-        let at = place(c.epoch, false, k);
-        let of_law = c.affected.iter();
-        steps.extend(of_law.map(|a| (at, a.lexeme, &a.before, &a.after)));
+/// Follows the words of a branch through its changes.
+pub struct Tracer<'a> {
+    record: &'a FamilyRecord,
+    parent: &'a Language,
+    daughter: &'a Language,
+    history: &'a History,
+    /// Every change, in order, with the forms it found and left.
+    steps: Vec<(Place, LexemeId, &'a Word, &'a Word)>,
+    /// The last change of each lexeme: its form after that is the
+    /// daughter's, if the daughter still has the word.
+    last: BTreeMap<LexemeId, Place>,
+}
+
+impl<'a> Tracer<'a> {
+    #[must_use]
+    pub fn new(
+        record: &'a FamilyRecord,
+        parent: &'a Language,
+        daughter: &'a Language,
+        history: &'a History,
+    ) -> Self {
+        let mut steps: Vec<(Place, LexemeId, &Word, &Word)> = Vec::new();
+        for (index, c) in history.sound_changes.iter().enumerate() {
+            let at = Place {
+                epoch: c.epoch,
+                sporadic: false,
+                index,
+            };
+            let of_law = c.affected.iter();
+            steps.extend(of_law.map(|a| (at, a.lexeme, &a.before, &a.after)));
+        }
+        for (index, c) in history.sporadic_changes.iter().enumerate() {
+            let at = Place {
+                epoch: c.epoch,
+                sporadic: true,
+                index,
+            };
+            steps.push((at, c.lexeme, &c.before, &c.after));
+        }
+        steps.sort_by_key(|(at, id, ..)| (*at, *id));
+        let last = steps.iter().map(|(at, id, ..)| (*id, *at)).collect();
+        Self {
+            record,
+            parent,
+            daughter,
+            history,
+            steps,
+            last,
+        }
     }
-    for (k, c) in history.sporadic_changes.iter().enumerate() {
-        let at = place(c.epoch, true, k);
-        steps.push((at, c.lexeme, &c.before, &c.after));
-    }
-    steps.sort_by_key(|(at, id, ..)| (*at, *id));
-    // The last change of each lexeme: its form after that is the
-    // daughter's, if the daughter still has the word.
-    let last: BTreeMap<LexemeId, Place> = steps.iter().map(|(at, id, ..)| (*id, *at)).collect();
-    let own = |id: LexemeId, at: Place, output: &Word| -> Option<String> {
-        let is_last = last.get(&id) == Some(&at);
-        let lexeme = daughter.lexicon.get(id).filter(|_| is_last)?;
+
+    fn own(&self, id: LexemeId, at: Place, output: &Word) -> Option<String> {
+        let is_last = self.last.get(&id) == Some(&at);
+        let lexeme = self.daughter.lexicon.get(id).filter(|_| is_last)?;
         Some(own_form(&lexeme.form, output))
-    };
-    // The steps of one word through every change, or one of them, in order.
-    let derive = |id: LexemeId, only: Option<Place>| -> Derivation {
-        let of_word = steps.iter().filter(|(_, l, ..)| *l == id);
+    }
+
+    /// The steps of one word through some laws, in order. There are none if
+    /// none of the laws changed it.
+    #[must_use]
+    pub fn derive(&self, id: LexemeId, laws: &[usize]) -> Derivation {
+        self.follow(id, |at| !at.sporadic && laws.contains(&at.index))
+    }
+
+    /// The steps of one word through the changes to be shown, in order.
+    fn follow(&self, id: LexemeId, show: impl Fn(Place) -> bool) -> Derivation {
+        let of_word = self.steps.iter().filter(|(_, l, ..)| *l == id);
         let mut steps: Vec<Step> = Vec::new();
         for (at, _, before, after) in of_word {
-            if only.is_some_and(|o| o != *at) {
+            if !show(*at) {
                 continue;
             }
             if steps.is_empty() {
@@ -293,7 +324,7 @@ pub fn build(
                     attested: false,
                 });
             }
-            let own = own(id, *at, after);
+            let own = self.own(id, *at, after);
             steps.push(Step {
                 attested: own.is_some(),
                 form: own.unwrap_or_else(|| after.to_string()),
@@ -304,21 +335,39 @@ pub fn build(
         // A word that entered the branch has no gloss in the parent, and
         // one that was replaced again before the branch ended none in the
         // daughter either: it is glossed by the concepts it was coined for.
-        let mut gloss = gloss_of(record, parent, id);
+        let mut gloss = gloss_of(self.record, self.parent, id);
         if gloss.is_empty() {
-            gloss = gloss_of(record, daughter, id);
+            gloss = gloss_of(self.record, self.daughter, id);
         }
         if gloss.is_empty() {
-            gloss = history
+            gloss = self
+                .history
                 .lexical_changes
                 .iter()
                 .filter(|c| c.new == id && c.successor.source().is_some())
-                .filter_map(|c| record.concepts.get(&c.concept).map(|i| i.gloss.clone()))
+                .filter_map(|c| self.record.concepts.get(&c.concept))
+                .map(|i| i.gloss.clone())
                 .collect::<Vec<_>>()
                 .join("; ");
         }
-        Derivation { gloss, steps }
-    };
+        Derivation {
+            lexeme: id,
+            gloss,
+            steps,
+        }
+    }
+}
+
+/// Builds the view of the history that turned `parent` into `daughter`.
+#[must_use]
+pub fn build(
+    record: &FamilyRecord,
+    parent: &Language,
+    daughter: &Language,
+    history: &History,
+) -> HistoryView {
+    let changes = &history.sound_changes;
+    let tracer = Tracer::new(record, parent, daughter, history);
 
     let epoch_years = history.epoch_years;
     let laws = changes
@@ -338,7 +387,7 @@ pub fn build(
                     .affected
                     .iter()
                     .take(LAW_EXAMPLES)
-                    .map(|a| derive(a.lexeme, Some(place(c.epoch, false, k))))
+                    .map(|a| tracer.derive(a.lexeme, &[k]))
                     .collect(),
                 split: c.split.as_ref().map(|s| split_view(s, history)),
             }
@@ -352,7 +401,7 @@ pub fn build(
             SporadicKind::Exchange => "exchange",
             SporadicKind::Haplology => "haplology",
         };
-        let word = derive(c.lexeme, Some(place(c.epoch, true, k)));
+        let word = tracer.follow(c.lexeme, |at| at.sporadic && at.index == k);
         match sporadic.iter_mut().find(|s| s.kind == kind) {
             Some(s) => s.words.push(word),
             None => sporadic.push(SporadicView {
@@ -381,7 +430,7 @@ pub fn build(
     let derivations = order
         .iter()
         .take(DERIVATIONS)
-        .map(|(_, id)| derive(*id, None))
+        .map(|(_, id)| tracer.follow(*id, |_| true))
         .collect();
 
     let before: BTreeSet<String> = parent

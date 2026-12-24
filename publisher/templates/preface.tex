@@ -1,0 +1,37 @@
+((= The author's preface. =))
+((* from "macros.tex" import citet *))
+((* set a = v.apparatus *))
+((* set count = v.intro.living|length + v.intro.extinct|length *))
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+\markboth{PREFACE}{PREFACE}
+((* if a.manner == "cautious" *))
+This book is an attempt to describe the ((( count|words ))) known ((( v.family ))) languages, and the changes that seem to have led to them from ((( proto ))). It can be no more than a sketch. Where the evidence allows of more than one answer I have tried to say so, and the reader should not take a form with an asterisk for a form that anyone has heard.
+((* else *))
+This book describes the ((( count|words ))) known ((( v.family ))) languages and says how they came to be what they are. It starts from ((( proto ))) and follows every branch down to its last language. I have kept to what the words show, and have been brief.
+((* endif *))
+
+((* if a.manner == "cautious" *))
+It rests on the labour of others: on ((( citet(a.family) ))), without whom there would be no family to speak of, and on ((( citet(a.proto) ))), whose reconstruction I have followed further than I had expected to. What may be new is that the order of the sound laws is argued, branch by branch, from the words themselves, and that the places where no argument can be found are marked.
+((* else *))
+Two books made this one possible, those of ((( citet(a.family) ))) and ((( citet(a.proto) ))). What is new is the order of the sound laws. I argue it from the words, branch by branch, and where the words are silent I say that too.
+((* endif *))
+((* if a.disputes *))
+
+((* set d = a.disputes[0] *))
+((* if a.manner == "cautious" *))
+On the subgrouping I have come, with some hesitation, to side against ((( citet(d.claim) ))). My reasons are given in Section~\ref{((( d.label )))}, and others may weigh them differently.
+((* else *))
+I do not believe in the subgroup of ((( citet(d.claim) ))), and Section~\ref{((( d.label )))} says why.
+((* endif *))
+((* endif *))
+
+((* if a.fieldwork *))
+My greatest debt is to the speakers of ((( a.fieldwork.language )))((* if a.fieldwork.region *)) in ((( a.fieldwork.region )))((* endif *)), who taught me their language and were patient with my questions about the others.
+((* endif *))
+((* if a.thanks *))
+((* for t in a.thanks *))((( t.name ))) ({}((( t.affiliation ))))((* if not loop.last *)) and ((* endif *))((* endfor *)) read the chapters in draft and kept me from many errors. Those that are left are mine.
+((* endif *))
+
+\bigskip
+\noindent ((( a.place ))), ((( a.year )))\hfill ((( a.author.name )))

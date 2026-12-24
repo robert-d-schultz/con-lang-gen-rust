@@ -502,6 +502,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     let mut grammar_changes = Vec::new();
     let mut sporadic_rng = stream("history/sporadic");
     let mut sporadic_changes: Vec<SporadicChange> = Vec::new();
+    let phonemes: BTreeSet<Segment> = parent.phonology.inventory.all().collect();
     let mut laws = Laws {
         used: branch.used.clone(),
         log: Vec::new(),
@@ -528,6 +529,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             date_bp,
             years: branch.epoch_length(epoch, t.epoch_years),
             alive: &alive,
+            phonemes: &phonemes,
             struck: &struck,
         };
         let data = &cat.sound_changes.sporadic;

@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use conlang_engine::history::{ChangeKind, History, ProsodyChange, possible_laws};
 use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::Language;
-use conlang_engine::{Catalogue, Seed, generate};
+use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 /// Parameter, then value, then how many languages have it.
 type Tally = BTreeMap<String, BTreeMap<String, u64>>;
@@ -122,11 +122,12 @@ struct Part {
     /// How many branches there are, and on how many each event happened.
     branches: Tally,
     shown: BTreeMap<&'static str, Vec<u64>>,
+    book: Tally,
 }
 
 fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
     let (mut proto, mut living) = (Tally::new(), Tally::new());
-    let mut branches = Tally::new();
+    let (mut branches, mut book) = (Tally::new(), Tally::new());
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
     for seed in seeds {
         let r = generate(Seed(seed), cat);
@@ -134,6 +135,7 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
             shown.entry(feature).or_default().push(seed);
         }
         measure(cat, &r.root.language, &mut proto);
+        measure_book(&r, &mut book);
         let histories = r
             .root
             .nodes()
@@ -162,7 +164,37 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
         living,
         branches,
         shown,
+        book,
     }
+}
+
+/// The book: its literature, and how far the comparative method gets.
+fn measure_book(r: &FamilyRecord, tally: &mut Tally) {
+    let mut add =
+        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let percent = |n: usize, of: usize| format!("{:02}", 100 * n / of.max(1) / 10 * 10);
+    let (s, c) = (&r.scholarship, &r.reconstruction);
+    add("works", format!("{:02}", s.works.len() / 3 * 3));
+    add(
+        "laws with finders",
+        format!("{:02}", s.findings.len() / 3 * 3),
+    );
+    add("disputes", format!("{}", s.disputes.len()));
+    for d in &s.disputes {
+        add("laws shared by accident", format!("{}", d.shared.len()));
+    }
+    add(
+        "sounds recovered %",
+        percent(c.right as usize, c.segments as usize),
+    );
+    add(
+        "words recovered %",
+        percent(c.exact as usize, c.words.len()),
+    );
+    add(
+        "words reconstructed %",
+        percent(c.words.len(), c.proto_words as usize),
+    );
 }
 
 fn main() {
@@ -185,13 +217,14 @@ fn main() {
         handles.into_iter().map(join).collect()
     });
     let (mut proto, mut living) = (Tally::new(), Tally::new());
-    let mut branches = Tally::new();
+    let (mut branches, mut book) = (Tally::new(), Tally::new());
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
     for part in parts {
         for (all, some) in [
             (&mut proto, part.proto),
             (&mut living, part.living),
             (&mut branches, part.branches),
+            (&mut book, part.book),
         ] {
             for (k, m) in some {
                 for (v, c) in m {
@@ -213,7 +246,11 @@ fn main() {
         println!("{feature:22} {}", seeds.join(" "));
     }
     println!("== branches: {branches:?}");
-    for (title, tally) in [("proto-languages", proto), ("leaf languages", living)] {
+    for (title, tally) in [
+        ("proto-languages", proto),
+        ("leaf languages", living),
+        ("the book", book),
+    ] {
         println!("== {title}");
         for (k, m) in tally {
             let total: u64 = m.values().sum();

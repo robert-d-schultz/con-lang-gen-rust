@@ -255,6 +255,13 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     let text_title = sentence::compose_family(seed, cat, &world, &mut root);
     crate::writing::write_family(seed, cat, &world, &mut root, &stages);
     let analysis = crate::analysis::analyse(cat, &root, &alignments, &causes);
+    let reconstruction = crate::reconstruction::check(
+        &cat.scholarship.reconstruction,
+        &cat.sound_changes,
+        &root,
+        &analysis,
+    );
+    let scholarship = crate::scholarship::compose(seed, cat, &root, &world);
     let concepts = concepts(cat, &root);
     let abbreviations = abbreviations(cat, &root);
 
@@ -268,6 +275,8 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         root,
         text_title,
         analysis,
+        reconstruction,
+        scholarship,
         concepts,
         abbreviations,
     }

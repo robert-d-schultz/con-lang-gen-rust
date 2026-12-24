@@ -1,0 +1,38 @@
+((= The bibliography and the two indexes. =))
+((* set a = v.apparatus *))
+\chapter*{References}\label{ch:references}
+\addcontentsline{toc}{chapter}{References}
+\markboth{REFERENCES}{REFERENCES}
+All the works listed here are invented, like the languages they are about.
+
+\medskip
+{\footnotesize\raggedright
+((* for e in a.bibliography *))
+\bibentry{((( e.key )))}{((( e.authors ))). ((( e.year ))). ((* if e.book *))\emph{((( e.title )))}. ((( e.book.place ))): ((( e.book.press ))).((* else *))((( e.title ))). \emph{((( e.article.journal )))} ((( e.article.volume ))): ((( e.article.pages ))).((* endif *))}
+((* endfor *))
+\par}
+
+((* set ix = v.index *))
+\chapter*{Indexes}\label{ch:indexes}
+\addcontentsline{toc}{chapter}{Indexes}
+\markboth{INDEXES}{INDEXES}
+((* if ix.forms *))
+\section*{Forms}
+The words discussed in Chapter~\ref{ch:history}, in the order of the Latin alphabet, with each letter of the phonetic alphabet beside the Latin one it resembles. The lexicon at the end of each language's chapter gives the others.
+\begin{multicols}{3}\footnotesize\raggedright
+((* for g in ix.forms *))
+\par((* if not loop.first *))\medskip((* endif *))\noindent\textbf{((( g.language )))}\par\nopagebreak
+((* for e in g.entries *))
+\indexline{((* if g.reconstructed *))\rec{\ipa{((( e.form )))}}((* else *))\ipa{((( e.form )))}((* endif *)) `((( e.gloss )))'}{((( e.labels|join(",") )))}
+((* endfor *))
+((* endfor *))
+\end{multicols}
+((* endif *))
+
+\section*{Subjects}
+\begin{multicols}{2}\footnotesize\raggedright
+((* for e in ix.subjects *))
+\indexline{((( e.term )))}{((( e.labels|join(",") )))}((* if e.see *)); see \emph{((( e.see )))}((* endif *))
+
+((* endfor *))
+\end{multicols}

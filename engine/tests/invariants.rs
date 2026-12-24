@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use conlang_engine::history::{History, replay};
 use conlang_engine::language::occurring_segments;
 use conlang_engine::lexicon::LexemeId;
-use conlang_engine::phonology::segment::is_geminate;
+use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{Language, LanguageNode};
@@ -309,7 +309,9 @@ fn sporadic_changes_strike_few_words() {
     let most = catalogue().sound_changes.sporadic.most_per_mille;
     let mut kinds = BTreeSet::new();
     for (seed, record) in records().iter().enumerate() {
-        for node in nodes(&record.root).into_iter().skip(1) {
+        let all = nodes(&record.root).into_iter();
+        for (parent, node) in all.flat_map(|p| p.children.iter().map(move |c| (p, c))) {
+            let phonemes: BTreeSet<_> = parent.language.phonology.inventory.all().collect();
             let history = node.history.as_ref().expect("history");
             let changes = &history.sporadic_changes;
             let at = format!("seed {seed} {}", node.id);
@@ -325,6 +327,14 @@ fn sporadic_changes_strike_few_words() {
                 match c.change {
                     SporadicKind::Haplology => assert_eq!(before.len(), after.len() + 2, "{at}"),
                     _ => assert_eq!(before.len(), after.len(), "{at}"),
+                }
+                // An allophone is not free to turn up elsewhere. (The sound
+                // that did move may have an allophone in its new place.)
+                if c.change == SporadicKind::Exchange {
+                    let liquid = |s: &Segment| s.consonant().is_some_and(|c| c.is_liquid());
+                    let moved = before.iter().zip(&after).filter(|(b, a)| b != a);
+                    let mut liquids = moved.map(|(b, _)| b).filter(|b| liquid(b));
+                    assert!(liquids.all(|b| phonemes.contains(b)), "{at}");
                 }
                 kinds.insert(c.change.label());
             }

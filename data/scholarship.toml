@@ -1,0 +1,144 @@
+# The book about the family: its author, the scholars before them, their
+# works, and a simple comparative method to check what they could have found.
+#
+# Nothing here has a source. The rates are guesses, tuned by eye, and every
+# name of a person, a place, a journal or a publisher is made up. They are
+# not to be replaced by those of real scholars or real works.
+
+# ------------------------------------------------------------- the people
+
+[people]
+# A surname is a beginning and an end. The parts are chosen so that the
+# whole looks like a surname and is nobody's in particular.
+surname_starts = [
+    "Abren", "Brask", "Corv", "Drell", "Elsk", "Fenn", "Gaum", "Harrow",
+    "Ist", "Jorr", "Kesk", "Lorv", "Marrow", "Nethel", "Ostrav", "Pell",
+    "Quenn", "Rusk", "Sorr", "Thell", "Ulver", "Vorr", "Wex", "Yarr", "Zell",
+]
+surname_ends = [
+    "aby", "ander", "ard", "ovar", "ingham", "ick", "imer", "esk", "olt",
+    "erby", "uist", "anto",
+]
+given = [
+    "Adela", "Amos", "Beatrix", "Bruno", "Clara", "Conrad", "Dora", "Edmund",
+    "Elspeth", "Felix", "Greta", "Hugo", "Ida", "Jonas", "Kaspar", "Leonie",
+    "Magnus", "Marta", "Nora", "Oscar", "Petra", "Rufus", "Selma", "Tobias",
+    "Ursula", "Victor", "Wanda", "Xenia",
+]
+# How long after a first work a scholar may still publish, in years.
+career_years = 38
+# The chance that a work is by someone who has published before, if one is
+# still active, and that it has a second author.
+known_author = 0.45
+second_author = 0.15
+
+[book]
+# The year on the title page, and how many years before it the family was
+# first recognized.
+year_min = 2005
+year_max = 2024
+study_min = 60
+study_max = 140
+# The least number of years from the work that founded the study to a claim
+# about the subgrouping, and the most from that claim to the reply.
+claim_after = 5
+reply_within = 25
+# How the author writes, by weight.
+cautious = 1
+brisk = 1
+
+[places]
+names = [
+    "Vellmouth", "Ostrabridge", "Tarrowgate", "Corvenburg", "Saltreve",
+    "Merrowford", "Eldenmoor", "Hesperholm", "Norrinhaven", "Aldervane",
+    "Thornquay", "Quillmarch",
+]
+# `{place}` is one of the names above.
+affiliations = [
+    "University of {place}",
+    "{place} Institute for the History of Languages",
+    "{place} Academy of Letters",
+]
+presses = ["{place} University Press", "{place} Academy", "Lantern Press", "Harbour House"]
+# `{family}` is the name of the family.
+journals = [
+    "{place} Papers in Language Descent",
+    "Transactions of the {place} Philological Club",
+    "Quarterly of Language Descent",
+    "{family} Studies",
+]
+
+# -------------------------------------------------------------- the works
+
+[works]
+# A family has this many works, all told.
+min = 10
+max = 25
+# Of the articles on sound laws, how many there are for every ten branches,
+# and the most laws one of them finds.
+law_articles_per_ten_branches = 6
+laws_per_article_max = 3
+# The most laws that the description of a language finds on its branch.
+laws_per_description_max = 1
+# The chance that a law found in an article is named after its finder. A
+# scholar gives a name to one law at most.
+eponym = 0.5
+# Works on borrowed words, one for each borrower, at most.
+loan_works_max = 2
+
+# Titles, in sentence case. `{family}`, `{language}` and `{lender}` are
+# names of languages, `{a}` and `{b}` those that were grouped, `{Law}`
+# the name of a law with a capital.
+[titles]
+family = [
+    "The {family} languages: an outline of their relationship",
+    "On the common origin of the {family} languages",
+]
+proto = ["A phonology of Proto-{family}", "Proto-{family} sounds and forms"]
+vocabulary = [
+    "A comparative word list of the {family} languages",
+    "An etymological index to the {family} languages",
+]
+living = ["A grammar of {language}", "{language}: structure and use", "A handbook of {language}"]
+extinct = ["The {language} texts, edited with a grammar", "{language}: texts and commentary"]
+law = [
+    "{Law} in {language}",
+    "{Law} in {language}: the evidence",
+    "{Law} and the history of {language}",
+]
+loans = ["{lender} words in {language}", "The {lender} loans in {language}"]
+writing = ["The scripts of the {family} languages", "Writing among the {family} peoples"]
+claim = [
+    "{a} and {b}: a neglected subgroup",
+    "The place of {a} and {b} in the {family} family",
+]
+reply = [
+    "{a} and {b} once more",
+    "Against a {a}--{b} subgroup",
+]
+
+# ----------------------------------------------------------- the disputes
+
+[disputes]
+# Two branches are taken for one subgroup only if they share this many laws
+# that each underwent by itself, on its own branch.
+min_shared_laws = 2
+max = 2
+# Laws shared by accident count as far apart in time from this many years on.
+apart_years = 1000
+
+# ------------------------------------------------------ the reconstruction
+
+[reconstruction]
+# What the comparative method takes a change from one sound to another to
+# cost, going forward in time. A change that some law of sound_changes.toml
+# makes is a usual one. Any other costs `unusual`, and `per_feature` for
+# each step between the sounds.
+usual = 3
+unusual = 5
+per_feature = 1
+loss = 5
+insertion = 8
+# The cost of leaving a sound without a partner when two words are aligned,
+# in the units of the distance between sounds.
+gap = 5

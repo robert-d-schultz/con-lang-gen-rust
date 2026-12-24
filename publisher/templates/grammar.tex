@@ -31,7 +31,7 @@ The vowels of a stem no longer always showed which shape of an affix it took, an
 The word for `((( c.gloss )))' became a particle marking polar questions, at the ((( c.placement ))) of the clause.
 ((* endif *))
 ((* if c.examples *))
-Compare ((* for e in c.examples *))((* if c.kind != "levelled" *))`((( e.gloss )))' ((* endif *))\gl{((( e.grams )))} \rec{\ipa{((( e.before )))}}, later \rec{\ipa{((( e.after )))}}((* if not loop.last *)); ((* endif *))((* endfor *)).
+Compare ((* for e in c.examples *))((* if c.kind != "levelled" *))`((( e.gloss )))' ((* endif *))\gl{((( e.grams )))} \rec{\ipa{((( e.before|syllables )))}}, later \rec{\ipa{((( e.after|syllables )))}}((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* endif *))
 ((* endmacro *))
 ((* if h.grammar *))

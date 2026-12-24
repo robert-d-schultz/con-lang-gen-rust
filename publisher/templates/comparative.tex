@@ -120,6 +120,22 @@ One word entered an ancestor of a branch and survives in two or more of its daug
 ((* endfor *))
 ((* endif *))
 
+((* set r = v.apparatus.recovery *))
+((* if r.words *))
+
+\section{What can be recovered}\label{sec:comp-recon}
+How far would the attested languages lead by themselves, if nothing were known of ((( proto )))? As a test, the comparative method was applied mechanically to the ((( r.words ))) words of ((( proto ))) that survive in two or more of its branches; the other ((( r.proto_words - r.words ))) of the ((( r.proto_words ))) words are lost to it. Which words are cognate and how the family divides were taken as known, and stress and tone were left aside.
+((* if toned("comp/recovery", ["cautious", "brisk"]) == 0 *))
+Of the sounds in these words the method seems to get about ((( r.percent_sounds ))) percent right, and ((( r.exact|words ))) of the words are right in every sound.
+((* else *))
+It gets ((( r.percent_sounds ))) percent of the sounds in these words right, and ((( r.exact|words ))) of the words in every sound.
+((* endif *))
+Of the ((( r.phonemes ))) phonemes of ((( proto ))) it finds ((( r.phonemes_found )))((* if r.phonemes_wrong *)), and it sets up ((( r.phonemes_wrong|words ))) that never existed((* endif *)).
+((* if r.mistakes *))
+Its commonest mistakes are these: ((* for m in r.mistakes *))((* if m.proto and m.taken_for *))\rec{\ipa{((( m.proto )))}} reconstructed as \rec{\ipa{((( m.taken_for )))}}((* elif m.proto *))\rec{\ipa{((( m.proto )))}} overlooked((* else *))\rec{\ipa{((( m.taken_for )))}} where there was nothing((* endif *)) ({}((( m.count|times ))))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))
+((* endif *))
+
 ((* from "macros.tex" import glossed *))
 \section{A parallel text}\label{sec:comp-text}
 ((* set t = v.text *))

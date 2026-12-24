@@ -4,7 +4,8 @@
 //!
 //! They come at the end of an epoch, after its laws and before what happens
 //! to the grammar. A change never brings in a sound the language does not
-//! have, and the words of the sample paradigms are left alone.
+//! have, nor puts one of its allophones in a new place, where it would be
+//! taken for another sound. The words of the sample paradigms are left alone.
 
 use std::collections::BTreeSet;
 
@@ -147,6 +148,9 @@ pub(super) struct Moment<'a> {
     pub date_bp: u32,
     pub years: u32,
     pub alive: &'a [bool],
+    /// The parent's phonemes. A sound that came up on the branch may be an
+    /// allophone, bound to its surroundings.
+    pub phonemes: &'a BTreeSet<Segment>,
     /// The words struck on this branch so far.
     pub struck: &'a BTreeSet<LexemeId>,
 }
@@ -160,7 +164,8 @@ pub(super) fn run_epoch(
 ) -> Vec<SporadicChange> {
     let most = state.lexemes.len() * data.most_per_mille / 1000;
     let p = data.per_millennium.scaled(u64::from(now.years), 1000);
-    let sounds = state.phonemes_in_use(now.alive);
+    let mut sounds = state.phonemes_in_use(now.alive);
+    sounds.retain(|s| now.phonemes.contains(s));
     let mut kinds = vec![SporadicKind::Exchange, SporadicKind::Haplology];
     for d in data
         .dissimilations
@@ -184,7 +189,13 @@ pub(super) fn run_epoch(
     let mut out: Vec<SporadicChange> = Vec::new();
     for lexeme in words {
         let possible: Vec<SporadicKind> = state.lexeme(lexeme).map_or_else(Vec::new, |units| {
-            let can = |k: &&SporadicKind| strike(**k, units).is_some_and(|new| new != *units);
+            let can = |k: &&SporadicKind| {
+                strike(**k, units).is_some_and(|new| {
+                    let moved = || new.iter().zip(units).filter(|(a, b)| a.seg != b.seg);
+                    let free = || moved().all(|(a, _)| sounds.contains(&a.seg));
+                    new != *units && (**k != SporadicKind::Exchange || free())
+                })
+            };
             kinds.iter().filter(can).copied().collect()
         });
         if possible.is_empty() || !rng.chance(p) || now.struck.len() + out.len() >= most {

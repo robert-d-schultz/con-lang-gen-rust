@@ -295,3 +295,27 @@ fn the_openai_adapter() {
     assert!(asked[0].starts_with("POST /v1/chat/completions "));
     assert!(asked[0].contains("authorization: Bearer secret"));
 }
+
+/// No scholar's name, year or reference goes to the model: each citation is
+/// wholly within a fact.
+#[test]
+fn citations_are_never_sent() {
+    let (record, tex) = pamphlet(42);
+    let paragraphs = prose::paragraphs(&tex, &names(&record), 12);
+    let mut cited = 0;
+    for p in &paragraphs {
+        let source = &tex[p.range.clone()];
+        let held: usize = p
+            .facts
+            .iter()
+            .map(|f| f.matches("\\citework{").count())
+            .sum();
+        assert_eq!(held, source.matches("\\citework{").count(), "{source}");
+        assert!(!p.text.contains('\\'), "{}", p.text);
+        for s in &record.scholarship.scholars {
+            assert!(!p.text.contains(&s.surname), "{}: {}", s.surname, p.text);
+        }
+        cited += held;
+    }
+    assert!(cited >= 10, "only {cited} citations in the prose");
+}

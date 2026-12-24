@@ -5,8 +5,10 @@
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use serde::Serialize;
 
+use crate::apparatus_view::{self, ApparatusView, BranchNotes};
 use crate::comparative::{self, ComparativeView};
 use crate::history_view::{self, HistoryView, VocabularyView};
+use crate::index_view::{self, IndexView, Section};
 use crate::language_view::{self, LanguageView, native_script};
 use crate::sentence_view::{self, SentenceView};
 use crate::shared::{Status, display_name};
@@ -33,6 +35,8 @@ pub struct NodeView {
     pub language: LanguageView,
     pub history: HistoryView,
     pub vocabulary: VocabularyView,
+    /// The works on it and the arguments about it.
+    pub notes: BranchNotes,
 }
 
 /// A split, for the introduction's account of the family.
@@ -82,6 +86,8 @@ pub struct View {
     pub comparative: ComparativeView,
     pub text: TextView,
     pub scripts: ScriptsView,
+    pub apparatus: ApparatusView,
+    pub index: IndexView,
 }
 
 /// The parallel text as one language tells it.
@@ -170,6 +176,7 @@ pub fn build(record: &FamilyRecord) -> View {
                     history,
                     &name_of,
                 ),
+                notes: apparatus_view::branch(record, parent, node),
             })
         })
         .collect();
@@ -214,6 +221,16 @@ pub fn build(record: &FamilyRecord) -> View {
     let mut views = vec![&mut proto];
     views.extend(nodes.iter_mut().map(|n| &mut n.language));
     language_view::choose_trees(&languages, &mut views);
+    let apparatus = apparatus_view::build(record, &name_of);
+    let sections: Vec<Section<'_>> = nodes
+        .iter()
+        .map(|n| Section {
+            key: &n.key,
+            history: &n.history,
+            notes: &n.notes,
+        })
+        .collect();
+    let index = index_view::build(record, &sections, &apparatus);
     let every: Vec<&LanguageNode> = all.iter().map(|(n, _, _)| *n).collect();
 
     View {
@@ -233,5 +250,7 @@ pub fn build(record: &FamilyRecord) -> View {
         comparative: comparative::build(record),
         text: text_view(record, &every),
         scripts: writing_view::scripts(&every),
+        apparatus,
+        index,
     }
 }

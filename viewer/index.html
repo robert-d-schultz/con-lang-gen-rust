@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 11;
+const SUPPORTED_SCHEMA = 12;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -415,6 +415,53 @@ function worldPart() {
     table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])));
 }
 
+// The invented literature: who wrote what, who found which law, what was
+// disputed, and how far the comparative method gets.
+function cite(id) {
+  const s = record.scholarship, w = s.works[id];
+  return `${w.authors.map((a) => s.scholars[a].surname).join(" and ")} ${w.year}`;
+}
+
+function lawText({ branch, law }) {
+  const n = nodes(record.root).find((x) => x.id === branch);
+  return `${displayName(n)} ${law} (${n.history.sound_changes[law - 1].name})`;
+}
+
+function bookPart() {
+  const s = record.scholarship, c = record.reconstruction;
+  const name = (id) => displayName(nodes(record.root).find((n) => n.id === id));
+  const person = (p) => `${p.given} ${p.surname}`;
+  const author = s.scholars[s.author];
+  const objection = (d, o) => o.kind === "closer_kin"
+    ? `${name(o.language)} shares with the rest of ${name(o.ancestor)} what the other lacks: ${o.laws.map(lawText).join(", ")}`
+    : o.kind === "opposite_orders"
+      ? `opposite orders: ${d.shared[o.first].name}, ${d.shared[o.second].name}`
+      : `${o.years} years apart: ${d.shared[o.shared].name}`;
+  const pct = (n, of) => (of ? `${n} of ${of} (${Math.round(100 * n / of)}%)` : "0");
+  return el("div", {},
+    el("h3", {}, "The book and its literature (all invented)"),
+    el("p", {}, `By ${person(author)}, ${author.affiliation}, ${s.year}; manner: ${label(s.manner)}.` +
+      (s.fieldwork ? ` Fieldwork on ${name(s.fieldwork)}.` : "")),
+    table(["year", "authors", "title", "about", "laws found"], s.works.map((w, i) => {
+      const { kind, ...rest } = w.subject;
+      const about = Object.entries(rest).map(([k, v]) => k === "dispute" ? `${name(s.disputes[v].a)} + ${name(s.disputes[v].b)}` : name(v));
+      return [String(w.year), w.authors.map((a) => person(s.scholars[a])).join(", "), w.title, [label(kind), ...about].join(": "),
+        s.findings.filter((f) => f.work === i).map((f) => lawText(f.law)).join("; ")];
+    })),
+    ...(s.disputes.length ? [el("h3", {}, "Disputed groupings"),
+      table(["grouped", "shared laws", "why not", "claim", "reply"], s.disputes.map((d) => [`${name(d.a)} + ${name(d.b)}`,
+        d.shared.map((x) => x.name).join("; "), d.objections.map((o) => objection(d, o)).join("; "), cite(d.claim), cite(d.reply)]))] : []),
+    el("h3", {}, "The reconstruction check"),
+    facts([
+      ["words with evidence", pct(c.words.length, c.proto_words)],
+      ["words wholly right", pct(c.exact, c.words.length)],
+      ["sounds right", pct(c.right, c.segments)],
+      ["phonemes found", pct(c.phonemes_found, c.phonemes)],
+      ["phonemes that were not there", c.phonemes_wrong.join(", ") || "none"],
+      ["commonest mistakes", c.mistakes.slice(0, 8).map((m) => `${m.proto || "∅"} as ${m.reconstructed || "∅"} ×${m.count}`).join(", ")],
+    ]));
+}
+
 function familyPage() {
   const a = record.analysis;
   const byId = new Map(nodes(record.root).map((n) => [n.id, n]));
@@ -438,6 +485,7 @@ function familyPage() {
     el("p", {}, `${nodes(record.root).length} languages; Proto-${record.family_name} is dated ${record.root.date_bp} BP. Click a language to open it.`),
     treeSvg(),
     ...(record.world ? [worldPart()] : []),
+    ...(record.scholarship ? [bookPart()] : []),
     el("h3", {}, "Shared core vocabulary (%)"),
     table(["", ...names, `from Proto-${record.family_name}`], a.languages.map((id, i) => [names[i],
       ...a.languages.map((_, j) => {
@@ -593,14 +641,22 @@ function history() {
     const l = lang.lexicon.lexemes.find((x) => x.id === id);
     return l ? l.form : null;
   };
+  // A record of an older version has none.
+  const s = record.scholarship || { findings: [], wear: [], chronologies: [] };
+  const at = (x) => x.law.branch === current.id;
+  const found = (i) => s.findings.filter((f) => at(f) && f.law.law === i)
+    .map((f) => cite(f.work) + (f.eponym === undefined ? "" : ` (${s.scholars[f.eponym].surname}’s law)`)).join("");
+  const worn = (i) => s.wear.filter((w) => at(w) && w.law.law === i).map((w) => `${w.gloss} ${w.before} > ${w.after || "∅"}`).join(", ");
+  const order = s.chronologies.find((c) => c.branch === current.id) || { arguments: [], open: [] };
   return el("div", {},
     el("p", {}, `From ${displayName(parent)} (${h.start_bp} BP) to ${displayName(current)} (${dateText(current)}), in epochs of ${h.epoch_years} years.`),
     el("h3", {}, `Sound laws (${h.sound_changes.length})`),
-    table(["#", "law", "rules", "epoch (BP)", "words", "split"], h.sound_changes.map((c, i) => [
+    table(["#", "law", "rules", "epoch (BP)", "words", "split", "affixes", "identified by"], h.sound_changes.map((c, i) => [
       String(i + 1), c.name, el("span", {}, c.rules.flatMap((r, j) => [j ? el("br") : "", ipa(r)])), String(c.date_bp),
       el("details", {}, el("summary", {}, String(c.affected.length)),
         el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(x.lexeme)}’`))))),
       c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}${(c.split.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}` : "",
+      worn(i + 1), found(i + 1),
     ])),
     ...((h.sporadic_changes || []).length ? [
       el("h3", {}, `Sporadic changes (${h.sporadic_changes.length})`),
@@ -612,6 +668,12 @@ function history() {
       el("h3", {}, "Changes of prosody"),
       el("ul", {}, h.prosody_changes.map((c) => el("li", {}, prosodyChange(c)))),
     ] : []),
+    el("h3", {}, "Arguments for their order"),
+    table(["order", "why", "words"], order.arguments.map((k) => {
+      const x = h.interactions[k];
+      return [`${x.earlier + 1} before ${x.later + 1}`, `the first ${label(x.kind)} the second`, x.lexemes.map((l) => `‘${gloss(l)}’`).join(", ")];
+    })),
+    ...(order.open.length ? [el("p", { class: "muted" }, `No word shows the order of ${order.open.map((i) => `${i} and ${i + 1}`).join(", ")}.`)] : []),
     el("h3", {}, `Grammatical changes (${(h.grammar_changes || []).length})`),
     (h.grammar_changes || []).length
       ? table(["epoch (BP)", "event", "details", "cause", "examples"], h.grammar_changes.map((c) => {

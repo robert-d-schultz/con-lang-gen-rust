@@ -3,10 +3,10 @@ source: engine/tests/golden.rs
 expression: json
 ---
 {
-  "schema_version": 11,
+  "schema_version": 12,
   "engine_version": "0.1.0",
   "seed": 5,
-  "data_fingerprint": "5df04bb44f9a50a6",
+  "data_fingerprint": "58fb65c2c9601b52",
   "family_name": "Yu",
   "world": {
     "width": 1000,
@@ -101428,7 +101428,15 @@ expression: json
               "count": 1,
               "examples": [
                 202
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -101450,7 +101458,10 @@ expression: json
                 20,
                 43,
                 49
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -101459,14 +101470,30 @@ expression: json
                 54,
                 185,
                 193
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "ɸ",
               "count": 1,
               "examples": [
                 48
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 3,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -101497,7 +101524,10 @@ expression: json
                 18,
                 20,
                 39
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -101506,7 +101536,15 @@ expression: json
                 54,
                 185,
                 202
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -101548,7 +101586,10 @@ expression: json
                 11,
                 12,
                 43
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -101556,7 +101597,15 @@ expression: json
               "examples": [
                 106,
                 162
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "ɸ",
@@ -101564,7 +101613,12 @@ expression: json
               "examples": [
                 119,
                 169
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "aa",
+                "change": 4
+              }
             }
           ],
           [
@@ -101575,7 +101629,10 @@ expression: json
                 11,
                 12,
                 105
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -101583,14 +101640,27 @@ expression: json
               "examples": [
                 106,
                 162
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "β",
               "count": 1,
               "examples": [
                 169
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "ab",
+                "change": 4
+              }
             }
           ],
           [
@@ -101621,7 +101691,10 @@ expression: json
                 11,
                 12,
                 59
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -101630,7 +101703,15 @@ expression: json
                 66,
                 106,
                 145
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ],
           [
@@ -101641,14 +101722,25 @@ expression: json
                 12,
                 43,
                 59
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
               "count": 1,
               "examples": [
                 106
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -101762,14 +101854,25 @@ expression: json
                 7,
                 21,
                 125
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "β",
               "count": 1,
               "examples": [
                 112
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 6,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -101780,7 +101883,10 @@ expression: json
                 7,
                 16,
                 40
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -101788,14 +101894,30 @@ expression: json
               "examples": [
                 21,
                 28
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "β",
               "count": 1,
               "examples": [
                 70
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -101806,21 +101928,40 @@ expression: json
                 7,
                 16,
                 40
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
               "count": 1,
               "examples": [
                 21
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "β",
               "count": 1,
               "examples": [
                 70
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -101831,7 +101972,10 @@ expression: json
                 7,
                 40,
                 46
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -101839,7 +101983,15 @@ expression: json
               "examples": [
                 21,
                 28
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -101855,7 +102007,10 @@ expression: json
                 1,
                 3,
                 23
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "n",
@@ -101863,14 +102018,30 @@ expression: json
               "examples": [
                 129,
                 226
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": null,
               "count": 1,
               "examples": [
                 17
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 2,
+                "rules": [
+                  2
+                ]
+              }
             }
           ],
           [
@@ -102004,14 +102175,30 @@ expression: json
               "count": 1,
               "examples": [
                 119
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "v",
               "count": 1,
               "examples": [
                 121
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102022,7 +102209,10 @@ expression: json
                 5,
                 55,
                 62
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102030,14 +102220,30 @@ expression: json
               "examples": [
                 33,
                 204
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "v",
               "count": 1,
               "examples": [
                 121
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102055,7 +102261,15 @@ expression: json
               "count": 1,
               "examples": [
                 204
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -102097,7 +102311,10 @@ expression: json
                 7,
                 12,
                 17
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "ɾ",
@@ -102106,7 +102323,15 @@ expression: json
                 198,
                 201,
                 215
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 4,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": null,
@@ -102114,7 +102339,15 @@ expression: json
               "examples": [
                 72,
                 236
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102125,7 +102358,10 @@ expression: json
                 7,
                 21,
                 57
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102134,7 +102370,15 @@ expression: json
                 136,
                 180,
                 236
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "d",
@@ -102142,7 +102386,15 @@ expression: json
               "examples": [
                 12,
                 60
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102153,7 +102405,10 @@ expression: json
                 7,
                 21,
                 63
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102162,14 +102417,30 @@ expression: json
                 5,
                 60,
                 72
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "θ",
               "count": 1,
               "examples": [
                 160
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 3,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102209,7 +102480,15 @@ expression: json
                 5,
                 72,
                 136
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -102259,7 +102538,10 @@ expression: json
                 9,
                 10,
                 41
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102268,7 +102550,15 @@ expression: json
                 31,
                 73,
                 80
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "ɾ",
@@ -102277,7 +102567,15 @@ expression: json
                 114,
                 121,
                 134
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 4,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102288,7 +102586,10 @@ expression: json
                 9,
                 41,
                 57
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102297,14 +102598,30 @@ expression: json
                 18,
                 73,
                 80
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "ɾ",
               "count": 1,
               "examples": [
                 62
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 4,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102315,7 +102632,10 @@ expression: json
                 9,
                 10,
                 60
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102324,7 +102644,15 @@ expression: json
                 73,
                 80,
                 164
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "ɾ",
@@ -102332,7 +102660,15 @@ expression: json
               "examples": [
                 62,
                 121
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102363,7 +102699,10 @@ expression: json
                 9,
                 10,
                 57
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102372,7 +102711,15 @@ expression: json
                 18,
                 73,
                 80
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -102406,14 +102753,22 @@ expression: json
                 118,
                 146,
                 189
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "θ",
               "count": 1,
               "examples": [
                 46
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "aa",
+                "change": 4
+              }
             }
           ],
           [
@@ -102472,7 +102827,10 @@ expression: json
                 3,
                 12,
                 20
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102481,7 +102839,15 @@ expression: json
                 80,
                 189,
                 202
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 3,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "ʃ",
@@ -102489,7 +102855,15 @@ expression: json
               "examples": [
                 30,
                 218
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102500,7 +102874,10 @@ expression: json
                 3,
                 12,
                 21
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102508,7 +102885,15 @@ expression: json
               "examples": [
                 80,
                 221
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 3,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "z",
@@ -102516,7 +102901,15 @@ expression: json
               "examples": [
                 171,
                 239
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 6,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102545,7 +102938,15 @@ expression: json
                 54,
                 138,
                 158
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 3,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102574,7 +102975,15 @@ expression: json
                 138,
                 158,
                 171
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 3,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102585,7 +102994,10 @@ expression: json
                 3,
                 20,
                 21
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "r",
@@ -102594,7 +103006,15 @@ expression: json
                 54,
                 138,
                 158
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 3,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": null,
@@ -102603,7 +103023,15 @@ expression: json
                 12,
                 111,
                 186
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -102653,7 +103081,15 @@ expression: json
               "examples": [
                 169,
                 189
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 2,
+                "rules": [
+                  2
+                ]
+              }
             }
           ],
           [
@@ -102664,7 +103100,10 @@ expression: json
                 22,
                 71,
                 74
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102673,7 +103112,15 @@ expression: json
                 166,
                 168,
                 169
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 2,
+                "rules": [
+                  2
+                ]
+              }
             }
           ],
           [
@@ -102713,7 +103160,10 @@ expression: json
               "count": 1,
               "examples": [
                 166
-              ]
+              ],
+              "condition": {
+                "kind": "sporadic"
+              }
             }
           ]
         ]
@@ -102736,7 +103186,10 @@ expression: json
               "count": 1,
               "examples": [
                 1
-              ]
+              ],
+              "condition": {
+                "kind": "sporadic"
+              }
             }
           ],
           [
@@ -102747,7 +103200,10 @@ expression: json
                 1,
                 7,
                 9
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102755,14 +103211,25 @@ expression: json
               "examples": [
                 145,
                 231
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "l",
               "count": 1,
               "examples": [
                 1
-              ]
+              ],
+              "condition": {
+                "kind": "sporadic"
+              }
             }
           ],
           [
@@ -102780,7 +103247,10 @@ expression: json
               "count": 1,
               "examples": [
                 7
-              ]
+              ],
+              "condition": {
+                "kind": "sporadic"
+              }
             }
           ],
           [
@@ -102798,7 +103268,10 @@ expression: json
               "count": 1,
               "examples": [
                 218
-              ]
+              ],
+              "condition": {
+                "kind": "sporadic"
+              }
             }
           ],
           [
@@ -102888,7 +103361,10 @@ expression: json
                 0,
                 3,
                 4
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102897,7 +103373,15 @@ expression: json
                 104,
                 144,
                 168
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -102915,7 +103399,10 @@ expression: json
               "count": 1,
               "examples": [
                 4
-              ]
+              ],
+              "condition": {
+                "kind": "sporadic"
+              }
             }
           ],
           [
@@ -102937,7 +103424,10 @@ expression: json
                 0,
                 3,
                 4
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -102946,14 +103436,25 @@ expression: json
                 104,
                 144,
                 195
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "bc",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "r",
               "count": 1,
               "examples": [
                 4
-              ]
+              ],
+              "condition": {
+                "kind": "sporadic"
+              }
             }
           ]
         ]
@@ -102980,7 +103481,10 @@ expression: json
                 2,
                 13,
                 14
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "ʒ",
@@ -102989,7 +103493,15 @@ expression: json
                 159,
                 166,
                 169
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 6,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103000,7 +103512,10 @@ expression: json
                 2,
                 14,
                 52
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103009,14 +103524,30 @@ expression: json
                 67,
                 153,
                 176
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "ʒ",
               "count": 1,
               "examples": [
                 232
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103054,14 +103585,30 @@ expression: json
               "count": 1,
               "examples": [
                 176
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "ʒ",
               "count": 1,
               "examples": [
                 232
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ]
         ]
@@ -103111,7 +103658,10 @@ expression: json
                 17,
                 21,
                 64
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "ç",
@@ -103120,7 +103670,12 @@ expression: json
                 36,
                 99,
                 172
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "aa",
+                "change": 1
+              }
             }
           ],
           [
@@ -103180,7 +103735,15 @@ expression: json
               "count": 1,
               "examples": [
                 17
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 8,
+                "rules": [
+                  6
+                ]
+              }
             }
           ]
         ]
@@ -103196,7 +103759,10 @@ expression: json
                 24,
                 44,
                 78
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "t͡ʃ",
@@ -103205,7 +103771,12 @@ expression: json
                 1,
                 15,
                 30
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "aa",
+                "change": 2
+              }
             },
             {
               "segment": null,
@@ -103214,7 +103785,15 @@ expression: json
                 20,
                 37,
                 44
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103225,7 +103804,10 @@ expression: json
                 8,
                 44,
                 86
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103234,7 +103816,15 @@ expression: json
                 37,
                 44,
                 57
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "t͡ʃ",
@@ -103243,7 +103833,12 @@ expression: json
                 1,
                 15,
                 170
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "ab",
+                "change": 2
+              }
             }
           ],
           [
@@ -103254,7 +103849,10 @@ expression: json
                 1,
                 8,
                 24
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103263,14 +103861,30 @@ expression: json
                 16,
                 20,
                 37
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "x",
               "count": 1,
               "examples": [
                 157
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 3,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103281,7 +103895,10 @@ expression: json
                 1,
                 8,
                 24
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103290,7 +103907,15 @@ expression: json
                 16,
                 37,
                 44
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ],
           [
@@ -103301,7 +103926,10 @@ expression: json
                 1,
                 24,
                 44
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103310,7 +103938,15 @@ expression: json
                 20,
                 37,
                 44
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -103326,7 +103962,10 @@ expression: json
                 7,
                 22,
                 46
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "x",
@@ -103335,7 +103974,12 @@ expression: json
                 74,
                 146,
                 217
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "aa",
+                "change": 4
+              }
             },
             {
               "segment": null,
@@ -103343,14 +103987,27 @@ expression: json
               "examples": [
                 147,
                 170
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "t͡ʃ",
               "count": 1,
               "examples": [
                 112
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "aa",
+                "change": 3
+              }
             }
           ],
           [
@@ -103361,7 +104018,10 @@ expression: json
                 7,
                 22,
                 125
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "d͡ʒ",
@@ -103370,7 +104030,12 @@ expression: json
                 61,
                 112,
                 141
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "ab",
+                "change": 3
+              }
             },
             {
               "segment": "ɣ",
@@ -103379,14 +104044,27 @@ expression: json
                 74,
                 146,
                 217
-              ]
+              ],
+              "condition": {
+                "kind": "inherited",
+                "language": "ab",
+                "change": 4
+              }
             },
             {
               "segment": null,
               "count": 1,
               "examples": [
                 170
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103397,7 +104075,10 @@ expression: json
                 7,
                 22,
                 70
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103406,7 +104087,15 @@ expression: json
                 147,
                 170,
                 227
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ],
           [
@@ -103417,7 +104106,10 @@ expression: json
                 7,
                 22,
                 46
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103425,7 +104117,15 @@ expression: json
               "examples": [
                 147,
                 170
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ],
           [
@@ -103436,7 +104136,10 @@ expression: json
                 7,
                 22,
                 46
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103444,7 +104147,15 @@ expression: json
               "examples": [
                 147,
                 170
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -103460,7 +104171,10 @@ expression: json
                 1,
                 6,
                 22
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "x",
@@ -103469,7 +104183,15 @@ expression: json
                 7,
                 40,
                 55
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103480,7 +104202,10 @@ expression: json
                 1,
                 6,
                 22
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "ɣ",
@@ -103489,7 +104214,15 @@ expression: json
                 7,
                 55,
                 150
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 6,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103500,7 +104233,10 @@ expression: json
                 1,
                 6,
                 7
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103509,7 +104245,15 @@ expression: json
                 22,
                 32,
                 171
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "ɣ",
@@ -103517,7 +104261,15 @@ expression: json
               "examples": [
                 40,
                 55
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103528,7 +104280,10 @@ expression: json
                 1,
                 6,
                 7
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103537,7 +104292,15 @@ expression: json
                 22,
                 31,
                 83
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "ɣ",
@@ -103545,7 +104308,15 @@ expression: json
               "examples": [
                 40,
                 55
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 1,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103556,7 +104327,10 @@ expression: json
                 1,
                 6,
                 7
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103565,7 +104339,15 @@ expression: json
                 22,
                 32,
                 40
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 10,
+                "rules": [
+                  2
+                ]
+              }
             }
           ]
         ]
@@ -103581,7 +104363,10 @@ expression: json
                 9,
                 37,
                 42
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103590,14 +104375,30 @@ expression: json
                 4,
                 118,
                 174
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 2,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "n",
               "count": 1,
               "examples": [
                 12
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103608,7 +104409,10 @@ expression: json
                 9,
                 37,
                 42
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103616,7 +104420,15 @@ expression: json
               "examples": [
                 4,
                 174
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 2,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": "n",
@@ -103624,7 +104436,15 @@ expression: json
               "examples": [
                 12,
                 60
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103826,7 +104646,10 @@ expression: json
                 1,
                 3,
                 6
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "a",
@@ -103835,7 +104658,15 @@ expression: json
                 10,
                 30,
                 64
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 11,
+                "rules": [
+                  3
+                ]
+              }
             },
             {
               "segment": "e",
@@ -103843,14 +104674,30 @@ expression: json
               "examples": [
                 218,
                 243
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 4,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "eː",
               "count": 1,
               "examples": [
                 80
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 3,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103861,7 +104708,10 @@ expression: json
                 1,
                 3,
                 6
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "ə",
@@ -103870,7 +104720,16 @@ expression: json
                 18,
                 22,
                 44
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 5,
+                "rules": [
+                  1,
+                  2
+                ]
+              }
             },
             {
               "segment": null,
@@ -103879,7 +104738,16 @@ expression: json
                 1,
                 82,
                 90
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 10,
+                "rules": [
+                  1,
+                  2
+                ]
+              }
             },
             {
               "segment": "iː",
@@ -103898,7 +104766,10 @@ expression: json
                 1,
                 3,
                 5
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -103907,14 +104778,32 @@ expression: json
                 1,
                 22,
                 48
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 9,
+                "rules": [
+                  1,
+                  2,
+                  3
+                ]
+              }
             },
             {
               "segment": "eː",
               "count": 1,
               "examples": [
                 80
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 7,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103925,7 +104814,10 @@ expression: json
                 1,
                 3,
                 5
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "eː",
@@ -103934,7 +104826,15 @@ expression: json
                 10,
                 64,
                 65
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -103945,7 +104845,10 @@ expression: json
                 1,
                 3,
                 5
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "eː",
@@ -103954,7 +104857,15 @@ expression: json
                 10,
                 48,
                 157
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ]
         ]
@@ -103970,7 +104881,10 @@ expression: json
                 4,
                 25,
                 44
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "eː",
@@ -103979,7 +104893,15 @@ expression: json
                 119,
                 203,
                 215
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104039,7 +104961,10 @@ expression: json
                 1,
                 2,
                 7
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "a",
@@ -104048,7 +104973,15 @@ expression: json
                 65,
                 74,
                 77
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 11,
+                "rules": [
+                  4
+                ]
+              }
             },
             {
               "segment": "oː",
@@ -104057,7 +104990,15 @@ expression: json
                 33,
                 84,
                 114
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 4,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "o",
@@ -104065,7 +105006,15 @@ expression: json
               "examples": [
                 20,
                 121
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 4,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104085,7 +105034,15 @@ expression: json
                 38,
                 74,
                 77
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 10,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "ə",
@@ -104101,7 +105058,15 @@ expression: json
               "count": 1,
               "examples": [
                 168
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104112,7 +105077,10 @@ expression: json
                 1,
                 2,
                 7
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "yː",
@@ -104121,7 +105089,15 @@ expression: json
                 65,
                 74,
                 77
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": null,
@@ -104130,14 +105106,30 @@ expression: json
                 74,
                 77,
                 217
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 9,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "øː",
               "count": 1,
               "examples": [
                 66
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 7,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104148,7 +105140,10 @@ expression: json
                 1,
                 2,
                 7
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "yː",
@@ -104157,7 +105152,15 @@ expression: json
                 33,
                 65,
                 74
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104168,7 +105171,10 @@ expression: json
                 2,
                 7,
                 20
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "yː",
@@ -104177,7 +105183,15 @@ expression: json
                 38,
                 74,
                 77
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "øː",
@@ -104186,7 +105200,15 @@ expression: json
                 1,
                 86,
                 137
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "bc",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             }
           ]
         ]
@@ -104209,7 +105231,15 @@ expression: json
               "count": 1,
               "examples": [
                 93
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104269,7 +105299,10 @@ expression: json
                 7,
                 9,
                 11
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "aː",
@@ -104278,7 +105311,15 @@ expression: json
                 22,
                 37,
                 40
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104307,7 +105348,17 @@ expression: json
                 9,
                 37,
                 55
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ab",
+                "law": 10,
+                "rules": [
+                  1,
+                  2,
+                  3
+                ]
+              }
             },
             {
               "segment": "aː",
@@ -104316,7 +105367,15 @@ expression: json
                 166,
                 169,
                 174
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "a",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104327,7 +105386,10 @@ expression: json
                 5,
                 7,
                 9
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": null,
@@ -104336,7 +105398,16 @@ expression: json
                 9,
                 20,
                 35
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "ba",
+                "law": 9,
+                "rules": [
+                  1,
+                  2
+                ]
+              }
             },
             {
               "segment": "aː",
@@ -104345,7 +105416,15 @@ expression: json
                 22,
                 37,
                 40
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104356,7 +105435,10 @@ expression: json
                 5,
                 7,
                 9
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "aː",
@@ -104365,14 +105447,30 @@ expression: json
                 22,
                 37,
                 40
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "eː",
               "count": 1,
               "examples": [
                 17
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 8,
+                "rules": [
+                  2
+                ]
+              }
             }
           ],
           [
@@ -104383,7 +105481,10 @@ expression: json
                 5,
                 9,
                 12
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "aː",
@@ -104392,21 +105493,45 @@ expression: json
                 7,
                 22,
                 37
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 2,
+                "rules": [
+                  1
+                ]
+              }
             },
             {
               "segment": "eː",
               "count": 1,
               "examples": [
                 17
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "b",
+                "law": 8,
+                "rules": [
+                  2
+                ]
+              }
             },
             {
               "segment": null,
               "count": 1,
               "examples": [
                 40
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "bc",
+                "law": 7,
+                "rules": [
+                  1
+                ]
+              }
             }
           ]
         ]
@@ -104422,7 +105547,10 @@ expression: json
                 0,
                 59,
                 75
-              ]
+              ],
+              "condition": {
+                "kind": "elsewhere"
+              }
             },
             {
               "segment": "aː",
@@ -104431,7 +105559,15 @@ expression: json
                 9,
                 55,
                 230
-              ]
+              ],
+              "condition": {
+                "kind": "law",
+                "language": "aa",
+                "law": 8,
+                "rules": [
+                  1
+                ]
+              }
             }
           ],
           [
@@ -104570,6 +105706,1443 @@ expression: json
         "of": 207
       }
     ]
+  },
+  "reconstruction": {
+    "words": [
+      {
+        "lexeme": 0,
+        "form": "laː"
+      },
+      {
+        "lexeme": 1,
+        "form": "xrermorke"
+      },
+      {
+        "lexeme": 2,
+        "form": "ʃo"
+      },
+      {
+        "lexeme": 3,
+        "form": "smel"
+      },
+      {
+        "lexeme": 4,
+        "form": "eruːŋfle"
+      },
+      {
+        "lexeme": 6,
+        "form": "xe"
+      },
+      {
+        "lexeme": 7,
+        "form": "tuːxrorkɸar"
+      },
+      {
+        "lexeme": 8,
+        "form": "ko"
+      },
+      {
+        "lexeme": 9,
+        "form": "taŋaːrar"
+      },
+      {
+        "lexeme": 10,
+        "form": "tajunyː"
+      },
+      {
+        "lexeme": 11,
+        "form": "pa"
+      },
+      {
+        "lexeme": 12,
+        "form": "paŋtʔuːs"
+      },
+      {
+        "lexeme": 14,
+        "form": "ʃme"
+      },
+      {
+        "lexeme": 17,
+        "form": "ʃaʃtaj"
+      },
+      {
+        "lexeme": 18,
+        "form": "lapre"
+      },
+      {
+        "lexeme": 20,
+        "form": "speŋora"
+      },
+      {
+        "lexeme": 21,
+        "form": "stjaɸ"
+      },
+      {
+        "lexeme": 22,
+        "form": "kaːnex"
+      },
+      {
+        "lexeme": 23,
+        "form": "ɓam"
+      },
+      {
+        "lexeme": 24,
+        "form": "krø"
+      },
+      {
+        "lexeme": 31,
+        "form": "erelhwe"
+      },
+      {
+        "lexeme": 33,
+        "form": "pyːmaf"
+      },
+      {
+        "lexeme": 36,
+        "form": "juː"
+      },
+      {
+        "lexeme": 37,
+        "form": "ŋaːŋaŋ"
+      },
+      {
+        "lexeme": 38,
+        "form": "syːlø"
+      },
+      {
+        "lexeme": 40,
+        "form": "ɸaːuxyː"
+      },
+      {
+        "lexeme": 42,
+        "form": "ŋuː"
+      },
+      {
+        "lexeme": 43,
+        "form": "pøpnyːl"
+      },
+      {
+        "lexeme": 44,
+        "form": "meːkxe"
+      },
+      {
+        "lexeme": 45,
+        "form": "lo"
+      },
+      {
+        "lexeme": 46,
+        "form": "katøtɸa"
+      },
+      {
+        "lexeme": 52,
+        "form": "ʃa"
+      },
+      {
+        "lexeme": 55,
+        "form": "faːaɣ"
+      },
+      {
+        "lexeme": 57,
+        "form": "swottø"
+      },
+      {
+        "lexeme": 59,
+        "form": "pa"
+      },
+      {
+        "lexeme": 60,
+        "form": "teŋdŋle"
+      },
+      {
+        "lexeme": 61,
+        "form": "ke"
+      },
+      {
+        "lexeme": 62,
+        "form": "fateː"
+      },
+      {
+        "lexeme": 64,
+        "form": "tejej"
+      },
+      {
+        "lexeme": 65,
+        "form": "tyːmej"
+      },
+      {
+        "lexeme": 69,
+        "form": "pø"
+      },
+      {
+        "lexeme": 71,
+        "form": "tan"
+      },
+      {
+        "lexeme": 72,
+        "form": "ma"
+      },
+      {
+        "lexeme": 73,
+        "form": "to"
+      },
+      {
+        "lexeme": 74,
+        "form": "xnokyːmø"
+      },
+      {
+        "lexeme": 75,
+        "form": "meŋʔaː"
+      },
+      {
+        "lexeme": 76,
+        "form": "prarraxʔø"
+      },
+      {
+        "lexeme": 77,
+        "form": "tyːnø"
+      },
+      {
+        "lexeme": 78,
+        "form": "kyː"
+      },
+      {
+        "lexeme": 80,
+        "form": "nesnan"
+      },
+      {
+        "lexeme": 84,
+        "form": "ʃnyːŋaː"
+      },
+      {
+        "lexeme": 86,
+        "form": "norksaː"
+      },
+      {
+        "lexeme": 87,
+        "form": "do"
+      },
+      {
+        "lexeme": 88,
+        "form": "natfnø"
+      },
+      {
+        "lexeme": 89,
+        "form": "xa"
+      },
+      {
+        "lexeme": 98,
+        "form": "tej"
+      },
+      {
+        "lexeme": 99,
+        "form": "je"
+      },
+      {
+        "lexeme": 101,
+        "form": "tettje"
+      },
+      {
+        "lexeme": 103,
+        "form": "doʃø"
+      },
+      {
+        "lexeme": 104,
+        "form": "klaːn"
+      },
+      {
+        "lexeme": 105,
+        "form": "pe"
+      },
+      {
+        "lexeme": 106,
+        "form": "ʃnapme"
+      },
+      {
+        "lexeme": 110,
+        "form": "beʃfaɸ"
+      },
+      {
+        "lexeme": 114,
+        "form": "tyːtaɾ"
+      },
+      {
+        "lexeme": 118,
+        "form": "taŋs"
+      },
+      {
+        "lexeme": 119,
+        "form": "fejaf"
+      },
+      {
+        "lexeme": 121,
+        "form": "totaːfaŋ"
+      },
+      {
+        "lexeme": 122,
+        "form": "saː"
+      },
+      {
+        "lexeme": 129,
+        "form": "lemtlamøŋ"
+      },
+      {
+        "lexeme": 136,
+        "form": "tatfe"
+      },
+      {
+        "lexeme": 139,
+        "form": "ʔø"
+      },
+      {
+        "lexeme": 141,
+        "form": "ŋeɸɡejs"
+      },
+      {
+        "lexeme": 144,
+        "form": "ŋla"
+      },
+      {
+        "lexeme": 145,
+        "form": "treːxxrerlpwa"
+      },
+      {
+        "lexeme": 147,
+        "form": "te"
+      },
+      {
+        "lexeme": 148,
+        "form": "kfa"
+      },
+      {
+        "lexeme": 153,
+        "form": "kaʃ"
+      },
+      {
+        "lexeme": 156,
+        "form": "tojtaːn"
+      },
+      {
+        "lexeme": 163,
+        "form": "ʃa"
+      },
+      {
+        "lexeme": 164,
+        "form": "potka"
+      },
+      {
+        "lexeme": 165,
+        "form": "po"
+      },
+      {
+        "lexeme": 166,
+        "form": "paʃorøpne"
+      },
+      {
+        "lexeme": 168,
+        "form": "ɸleɸxønpa"
+      },
+      {
+        "lexeme": 169,
+        "form": "tapanʃøj"
+      },
+      {
+        "lexeme": 170,
+        "form": "kefne"
+      },
+      {
+        "lexeme": 171,
+        "form": "paːzax"
+      },
+      {
+        "lexeme": 172,
+        "form": "jaːtfer"
+      },
+      {
+        "lexeme": 174,
+        "form": "kaskxa"
+      },
+      {
+        "lexeme": 178,
+        "form": "doɡdruː"
+      },
+      {
+        "lexeme": 188,
+        "form": "wenʃ"
+      },
+      {
+        "lexeme": 189,
+        "form": "ŋanʃtaŋije"
+      },
+      {
+        "lexeme": 192,
+        "form": "sedna"
+      },
+      {
+        "lexeme": 198,
+        "form": "skaθetla"
+      },
+      {
+        "lexeme": 202,
+        "form": "saːasma"
+      },
+      {
+        "lexeme": 203,
+        "form": "teːnan"
+      },
+      {
+        "lexeme": 204,
+        "form": "laːf"
+      },
+      {
+        "lexeme": 205,
+        "form": "taːpø"
+      },
+      {
+        "lexeme": 207,
+        "form": "jo"
+      },
+      {
+        "lexeme": 208,
+        "form": "kaʔxa"
+      },
+      {
+        "lexeme": 209,
+        "form": "kna"
+      },
+      {
+        "lexeme": 217,
+        "form": "kyːk"
+      },
+      {
+        "lexeme": 218,
+        "form": "erereθa"
+      },
+      {
+        "lexeme": 219,
+        "form": "saløme"
+      },
+      {
+        "lexeme": 226,
+        "form": "tømtefra"
+      },
+      {
+        "lexeme": 232,
+        "form": "jaːʒøn"
+      },
+      {
+        "lexeme": 234,
+        "form": "najupø"
+      },
+      {
+        "lexeme": 235,
+        "form": "pen"
+      },
+      {
+        "lexeme": 244,
+        "form": "spra"
+      }
+    ],
+    "proto_words": 246,
+    "exact": 14,
+    "segments": 521,
+    "right": 320,
+    "phonemes": 37,
+    "phonemes_found": 25,
+    "phonemes_wrong": [
+      "θ",
+      "z",
+      "ɾ",
+      "ʒ",
+      "ɣ",
+      "h",
+      "yː",
+      "e",
+      "eː",
+      "ø",
+      "o"
+    ],
+    "mistakes": [
+      {
+        "proto": "i",
+        "reconstructed": "e",
+        "count": 44
+      },
+      {
+        "proto": "u",
+        "reconstructed": "ø",
+        "count": 21
+      },
+      {
+        "proto": "d",
+        "reconstructed": "t",
+        "count": 20
+      },
+      {
+        "proto": "u",
+        "reconstructed": "o",
+        "count": 18
+      },
+      {
+        "proto": "b",
+        "reconstructed": "p",
+        "count": 10
+      },
+      {
+        "proto": "ɡ",
+        "reconstructed": "k",
+        "count": 9
+      },
+      {
+        "proto": "u",
+        "reconstructed": "yː",
+        "count": 8
+      },
+      {
+        "proto": "k",
+        "count": 6
+      },
+      {
+        "proto": "a",
+        "reconstructed": "aː",
+        "count": 6
+      },
+      {
+        "reconstructed": "r",
+        "count": 5
+      },
+      {
+        "proto": "d",
+        "count": 4
+      },
+      {
+        "proto": "iː",
+        "reconstructed": "e",
+        "count": 4
+      },
+      {
+        "proto": "iː",
+        "reconstructed": "eː",
+        "count": 4
+      },
+      {
+        "proto": "uː",
+        "reconstructed": "yː",
+        "count": 4
+      },
+      {
+        "reconstructed": "j",
+        "count": 3
+      },
+      {
+        "reconstructed": "e",
+        "count": 3
+      },
+      {
+        "proto": "ɗ",
+        "reconstructed": "t",
+        "count": 3
+      },
+      {
+        "proto": "s",
+        "count": 3
+      },
+      {
+        "proto": "aː",
+        "reconstructed": "a",
+        "count": 3
+      },
+      {
+        "reconstructed": "a",
+        "count": 2
+      },
+      {
+        "proto": "mː",
+        "reconstructed": "m",
+        "count": 2
+      },
+      {
+        "proto": "t",
+        "count": 2
+      },
+      {
+        "proto": "ɡ",
+        "count": 2
+      },
+      {
+        "proto": "i",
+        "reconstructed": "u",
+        "count": 2
+      },
+      {
+        "reconstructed": "n",
+        "count": 1
+      },
+      {
+        "reconstructed": "x",
+        "count": 1
+      },
+      {
+        "reconstructed": "ɣ",
+        "count": 1
+      },
+      {
+        "reconstructed": "i",
+        "count": 1
+      },
+      {
+        "reconstructed": "u",
+        "count": 1
+      },
+      {
+        "reconstructed": "o",
+        "count": 1
+      },
+      {
+        "reconstructed": "aː",
+        "count": 1
+      },
+      {
+        "proto": "p",
+        "count": 1
+      },
+      {
+        "proto": "pː",
+        "reconstructed": "ɸ",
+        "count": 1
+      },
+      {
+        "proto": "b",
+        "count": 1
+      },
+      {
+        "proto": "b",
+        "reconstructed": "j",
+        "count": 1
+      },
+      {
+        "proto": "m",
+        "count": 1
+      },
+      {
+        "proto": "t",
+        "reconstructed": "θ",
+        "count": 1
+      },
+      {
+        "proto": "t",
+        "reconstructed": "d",
+        "count": 1
+      },
+      {
+        "proto": "tː",
+        "reconstructed": "θ",
+        "count": 1
+      },
+      {
+        "proto": "d",
+        "reconstructed": "n",
+        "count": 1
+      },
+      {
+        "proto": "ɗ",
+        "reconstructed": "d",
+        "count": 1
+      },
+      {
+        "proto": "s",
+        "reconstructed": "z",
+        "count": 1
+      },
+      {
+        "proto": "s",
+        "reconstructed": "r",
+        "count": 1
+      },
+      {
+        "proto": "n",
+        "count": 1
+      },
+      {
+        "proto": "rː",
+        "reconstructed": "r",
+        "count": 1
+      },
+      {
+        "proto": "l",
+        "reconstructed": "r",
+        "count": 1
+      },
+      {
+        "proto": "ʃ",
+        "reconstructed": "ʒ",
+        "count": 1
+      },
+      {
+        "proto": "ʃː",
+        "reconstructed": "ʃ",
+        "count": 1
+      },
+      {
+        "proto": "k",
+        "reconstructed": "ɾ",
+        "count": 1
+      },
+      {
+        "proto": "k",
+        "reconstructed": "ŋ",
+        "count": 1
+      },
+      {
+        "proto": "x",
+        "count": 1
+      },
+      {
+        "proto": "x",
+        "reconstructed": "h",
+        "count": 1
+      },
+      {
+        "proto": "ŋ",
+        "count": 1
+      },
+      {
+        "proto": "ŋː",
+        "reconstructed": "ŋ",
+        "count": 1
+      },
+      {
+        "proto": "i",
+        "count": 1
+      },
+      {
+        "proto": "u",
+        "count": 1
+      },
+      {
+        "proto": "a",
+        "count": 1
+      }
+    ]
+  },
+  "scholarship": {
+    "author": 0,
+    "manner": "cautious",
+    "year": 2018,
+    "place": "Hesperholm",
+    "fieldwork": "bc",
+    "thanks": [
+      11,
+      13
+    ],
+    "scholars": [
+      {
+        "given": "Bruno",
+        "surname": "Harrowolt",
+        "affiliation": "Corvenburg Institute for the History of Languages"
+      },
+      {
+        "given": "Felix",
+        "surname": "Harrowanto",
+        "affiliation": "Vellmouth Academy of Letters"
+      },
+      {
+        "given": "Ida",
+        "surname": "Wexovar",
+        "affiliation": "Tarrowgate Academy of Letters"
+      },
+      {
+        "given": "Adela",
+        "surname": "Fennaby",
+        "affiliation": "Quillmarch Institute for the History of Languages"
+      },
+      {
+        "given": "Petra",
+        "surname": "Vorresk",
+        "affiliation": "Thornquay Institute for the History of Languages"
+      },
+      {
+        "given": "Nora",
+        "surname": "Pelluist",
+        "affiliation": "University of Saltreve"
+      },
+      {
+        "given": "Kaspar",
+        "surname": "Ulverimer",
+        "affiliation": "University of Quillmarch"
+      },
+      {
+        "given": "Kaspar",
+        "surname": "Fennerby",
+        "affiliation": "Eldenmoor Institute for the History of Languages"
+      },
+      {
+        "given": "Dora",
+        "surname": "Gaumanto",
+        "affiliation": "Corvenburg Academy of Letters"
+      },
+      {
+        "given": "Selma",
+        "surname": "Harrowesk",
+        "affiliation": "Norrinhaven Academy of Letters"
+      },
+      {
+        "given": "Wanda",
+        "surname": "Istovar",
+        "affiliation": "Eldenmoor Institute for the History of Languages"
+      },
+      {
+        "given": "Selma",
+        "surname": "Jorraby",
+        "affiliation": "University of Thornquay"
+      },
+      {
+        "given": "Conrad",
+        "surname": "Braskanto",
+        "affiliation": "University of Vellmouth"
+      },
+      {
+        "given": "Tobias",
+        "surname": "Marrowolt",
+        "affiliation": "Corvenburg Institute for the History of Languages"
+      }
+    ],
+    "works": [
+      {
+        "authors": [
+          1,
+          2
+        ],
+        "year": 1914,
+        "title": "The Yu languages: an outline of their relationship",
+        "publication": {
+          "kind": "book",
+          "place": "Ostrabridge",
+          "press": "Ostrabridge University Press"
+        },
+        "subject": {
+          "kind": "family"
+        }
+      },
+      {
+        "authors": [
+          3
+        ],
+        "year": 1916,
+        "title": "The Proto-Kénéeyéeŋ loans in Sá",
+        "publication": {
+          "kind": "article",
+          "journal": "Quarterly of Language Descent",
+          "volume": 31,
+          "first_page": 286,
+          "last_page": 326
+        },
+        "subject": {
+          "kind": "loans",
+          "borrower": "aa"
+        }
+      },
+      {
+        "authors": [
+          4
+        ],
+        "year": 1918,
+        "title": "An etymological index to the Yu languages",
+        "publication": {
+          "kind": "book",
+          "place": "Aldervane",
+          "press": "Aldervane Academy"
+        },
+        "subject": {
+          "kind": "vocabulary"
+        }
+      },
+      {
+        "authors": [
+          5
+        ],
+        "year": 1919,
+        "title": "The place of Narh and Proto-Kénéeyéeŋ in the Yu family",
+        "publication": {
+          "kind": "article",
+          "journal": "Transactions of the Merrowford Philological Club",
+          "volume": 8,
+          "first_page": 127,
+          "last_page": 152
+        },
+        "subject": {
+          "kind": "claim",
+          "dispute": 0
+        }
+      },
+      {
+        "authors": [
+          5
+        ],
+        "year": 1922,
+        "title": "Thêʼtǿn: structure and use",
+        "publication": {
+          "kind": "book",
+          "place": "Merrowford",
+          "press": "Lantern Press"
+        },
+        "subject": {
+          "kind": "language",
+          "language": "bb"
+        }
+      },
+      {
+        "authors": [
+          5
+        ],
+        "year": 1927,
+        "title": "A handbook of Yýy",
+        "publication": {
+          "kind": "book",
+          "place": "Aldervane",
+          "press": "Aldervane University Press"
+        },
+        "subject": {
+          "kind": "language",
+          "language": "ba"
+        }
+      },
+      {
+        "authors": [
+          1,
+          6
+        ],
+        "year": 1928,
+        "title": "A grammar of Xeneyeŋ",
+        "publication": {
+          "kind": "book",
+          "place": "Quillmarch",
+          "press": "Quillmarch Academy"
+        },
+        "subject": {
+          "kind": "language",
+          "language": "bc"
+        }
+      },
+      {
+        "authors": [
+          3,
+          7
+        ],
+        "year": 1929,
+        "title": "Loss of tone and the history of Xeneyeŋ",
+        "publication": {
+          "kind": "article",
+          "journal": "Yu Studies",
+          "volume": 12,
+          "first_page": 156,
+          "last_page": 172
+        },
+        "subject": {
+          "kind": "laws",
+          "branch": "bc"
+        }
+      },
+      {
+        "authors": [
+          2
+        ],
+        "year": 1932,
+        "title": "A handbook of Narh",
+        "publication": {
+          "kind": "book",
+          "place": "Tarrowgate",
+          "press": "Tarrowgate Academy"
+        },
+        "subject": {
+          "kind": "language",
+          "language": "ab"
+        }
+      },
+      {
+        "authors": [
+          8
+        ],
+        "year": 1936,
+        "title": "Loss of glottalization in Thêʼtǿn: the evidence",
+        "publication": {
+          "kind": "article",
+          "journal": "Quarterly of Language Descent",
+          "volume": 51,
+          "first_page": 112,
+          "last_page": 129
+        },
+        "subject": {
+          "kind": "laws",
+          "branch": "bb"
+        }
+      },
+      {
+        "authors": [
+          3
+        ],
+        "year": 1938,
+        "title": "Narh and Proto-Kénéeyéeŋ once more",
+        "publication": {
+          "kind": "article",
+          "journal": "Yu Studies",
+          "volume": 21,
+          "first_page": 183,
+          "last_page": 198
+        },
+        "subject": {
+          "kind": "reply",
+          "dispute": 0
+        }
+      },
+      {
+        "authors": [
+          8
+        ],
+        "year": 1959,
+        "title": "The scripts of the Yu languages",
+        "publication": {
+          "kind": "book",
+          "place": "Hesperholm",
+          "press": "Lantern Press"
+        },
+        "subject": {
+          "kind": "writing"
+        }
+      },
+      {
+        "authors": [
+          9
+        ],
+        "year": 1979,
+        "title": "A phonology of Proto-Yu",
+        "publication": {
+          "kind": "book",
+          "place": "Vellmouth",
+          "press": "Vellmouth Academy"
+        },
+        "subject": {
+          "kind": "proto"
+        }
+      },
+      {
+        "authors": [
+          9
+        ],
+        "year": 1987,
+        "title": "Breaking of long high vowels in Sá: the evidence",
+        "publication": {
+          "kind": "article",
+          "journal": "Transactions of the Corvenburg Philological Club",
+          "volume": 75,
+          "first_page": 231,
+          "last_page": 247
+        },
+        "subject": {
+          "kind": "laws",
+          "branch": "aa"
+        }
+      },
+      {
+        "authors": [
+          10
+        ],
+        "year": 1988,
+        "title": "Raising of mid vowels before nasals in Yýy",
+        "publication": {
+          "kind": "article",
+          "journal": "Quarterly of Language Descent",
+          "volume": 103,
+          "first_page": 66,
+          "last_page": 96
+        },
+        "subject": {
+          "kind": "laws",
+          "branch": "ba"
+        }
+      },
+      {
+        "authors": [
+          11
+        ],
+        "year": 1998,
+        "title": "A grammar of Sá",
+        "publication": {
+          "kind": "book",
+          "place": "Saltreve",
+          "press": "Saltreve University Press"
+        },
+        "subject": {
+          "kind": "language",
+          "language": "aa"
+        }
+      },
+      {
+        "authors": [
+          12
+        ],
+        "year": 1999,
+        "title": "Lowering of short high vowels and the history of Narh",
+        "publication": {
+          "kind": "article",
+          "journal": "Quarterly of Language Descent",
+          "volume": 114,
+          "first_page": 186,
+          "last_page": 213
+        },
+        "subject": {
+          "kind": "laws",
+          "branch": "ab"
+        }
+      },
+      {
+        "authors": [
+          13
+        ],
+        "year": 2012,
+        "title": "The Proto-Kénéeyéeŋ loans in Narh",
+        "publication": {
+          "kind": "article",
+          "journal": "Yu Studies",
+          "volume": 95,
+          "first_page": 268,
+          "last_page": 283
+        },
+        "subject": {
+          "kind": "loans",
+          "borrower": "ab"
+        }
+      }
+    ],
+    "findings": [
+      {
+        "law": {
+          "branch": "aa",
+          "law": 1
+        },
+        "work": 13
+      },
+      {
+        "law": {
+          "branch": "aa",
+          "law": 3
+        },
+        "work": 15
+      },
+      {
+        "law": {
+          "branch": "aa",
+          "law": 7
+        },
+        "work": 13
+      },
+      {
+        "law": {
+          "branch": "aa",
+          "law": 11
+        },
+        "work": 13
+      },
+      {
+        "law": {
+          "branch": "ab",
+          "law": 2
+        },
+        "work": 8
+      },
+      {
+        "law": {
+          "branch": "ab",
+          "law": 7
+        },
+        "work": 16,
+        "eponym": 12
+      },
+      {
+        "law": {
+          "branch": "ab",
+          "law": 9
+        },
+        "work": 16
+      },
+      {
+        "law": {
+          "branch": "ba",
+          "law": 2
+        },
+        "work": 14,
+        "eponym": 10
+      },
+      {
+        "law": {
+          "branch": "bb",
+          "law": 2
+        },
+        "work": 9,
+        "eponym": 8
+      },
+      {
+        "law": {
+          "branch": "bb",
+          "law": 4
+        },
+        "work": 4
+      },
+      {
+        "law": {
+          "branch": "bc",
+          "law": 4
+        },
+        "work": 7,
+        "eponym": 3
+      }
+    ],
+    "disputes": [
+      {
+        "a": "ab",
+        "b": "b",
+        "shared": [
+          {
+            "name": "weakening of final stops to a glottal stop",
+            "in_a": {
+              "branch": "ab",
+              "law": 4
+            },
+            "in_b": {
+              "branch": "b",
+              "law": 6
+            }
+          },
+          {
+            "name": "intervocalic voicing of fricatives",
+            "in_a": {
+              "branch": "ab",
+              "law": 6
+            },
+            "in_b": {
+              "branch": "b",
+              "law": 1
+            }
+          },
+          {
+            "name": "lowering of short high vowels",
+            "in_a": {
+              "branch": "ab",
+              "law": 7
+            },
+            "in_b": {
+              "branch": "b",
+              "law": 9
+            }
+          },
+          {
+            "name": "prothesis before initial r",
+            "in_a": {
+              "branch": "ab",
+              "law": 9
+            },
+            "in_b": {
+              "branch": "b",
+              "law": 11
+            }
+          }
+        ],
+        "objections": [
+          {
+            "kind": "closer_kin",
+            "language": "ab",
+            "ancestor": "a",
+            "laws": [
+              {
+                "branch": "a",
+                "law": 1
+              },
+              {
+                "branch": "a",
+                "law": 2
+              },
+              {
+                "branch": "a",
+                "law": 3
+              },
+              {
+                "branch": "a",
+                "law": 4
+              },
+              {
+                "branch": "a",
+                "law": 5
+              },
+              {
+                "branch": "a",
+                "law": 6
+              },
+              {
+                "branch": "a",
+                "law": 7
+              },
+              {
+                "branch": "a",
+                "law": 8
+              },
+              {
+                "branch": "a",
+                "law": 9
+              }
+            ]
+          },
+          {
+            "kind": "opposite_orders",
+            "first": 0,
+            "second": 1
+          },
+          {
+            "kind": "apart_in_time",
+            "shared": 1,
+            "years": 2800
+          }
+        ],
+        "claim": 3,
+        "reply": 10
+      }
+    ],
+    "chronologies": [
+      {
+        "branch": "a",
+        "arguments": [
+          0,
+          2,
+          3,
+          4,
+          7,
+          9
+        ],
+        "open": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "branch": "aa",
+        "arguments": [
+          0,
+          4,
+          9,
+          10,
+          17,
+          18,
+          19,
+          21
+        ],
+        "open": [
+          2,
+          4,
+          5,
+          7,
+          9,
+          10
+        ]
+      },
+      {
+        "branch": "ab",
+        "arguments": [
+          0,
+          4,
+          5,
+          8,
+          9,
+          10
+        ],
+        "open": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "branch": "b",
+        "arguments": [
+          0,
+          2,
+          3,
+          5,
+          6,
+          7,
+          10,
+          11,
+          13
+        ],
+        "open": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "branch": "ba",
+        "arguments": [
+          0,
+          3,
+          8,
+          10,
+          11,
+          15,
+          18
+        ],
+        "open": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "branch": "bb",
+        "arguments": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "open": [
+          1,
+          2,
+          3,
+          5,
+          6
+        ]
+      },
+      {
+        "branch": "bc",
+        "arguments": [
+          0,
+          1,
+          3
+        ],
+        "open": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "wear": []
   },
   "concepts": {
     "all": {

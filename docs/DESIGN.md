@@ -79,7 +79,7 @@ flowchart LR
   A --> R[("Family record (JSON)<br/>versioned schema, the only contract")]
   subgraph Publisher["Publisher (Rust)"]
     T["Templates<br/>prose, tables, glosses, trees"] -.-> L["LLM polish (optional)<br/>facts must survive"]
-    L -.-> X["LuaLaTeX build<br/>fontspec, forest, expex, Biber"]
+    L -.-> X["LuaLaTeX build<br/>fontspec, forest, expex"]
     T --> X
     F["Font builder<br/>fontations: one OTF per script"] --> X
     X --> PDF["PDF pamphlet<br/>plus the record and build log"]
@@ -245,7 +245,7 @@ A later option writes the pamphlet as if the author worked backwards, from the m
 
 **Build**
 
-The publisher writes `.tex` files, fonts and figures into one build folder, runs LuaLaTeX and Biber, and produces the PDF. The family record and the build log are kept beside it.
+The publisher writes `.tex` files, fonts and figures into one build folder, runs Tectonic or LuaLaTeX, and produces the PDF. The bibliography and the indexes are written straight into the LaTeX. The family record and the build log are kept beside it.
 
 ## Data model and architecture
 
@@ -292,7 +292,7 @@ The engine runs top to bottom. Not drawn are `data.rs`, which gathers every modu
 
 ```mermaid
 flowchart TD
-  generate --> tree & world & proto & history & names & sentence & writing & analysis
+  generate --> tree & world & proto & history & names & sentence & writing & analysis & reconstruction & scholarship
   proto --> language & grammar & lexicon & phonology
   history --> language & grammar & lexicon & phonology
   language["language<br/>what follows from<br/>sounds, words, grammar"] --> phonology
@@ -300,6 +300,8 @@ flowchart TD
   sentence --> world & grammar
   writing --> history & sentence & world
   grammar --> lexicon --> phonology
+  reconstruction --> analysis & history
+  scholarship --> history & world & reconstruction
 ```
 
 `history/mod.rs` has the types of the record. `evolve` makes them, `lexical`, `loans` and `grammatical` draw their parts, `phonemicize` tells phonemes from allophones, `shifts` follows the vowels, and `replay` plays the log back.
@@ -310,7 +312,8 @@ In the publisher, `view.rs` puts the whole pamphlet together from one module per
 flowchart TD
   main --> polish & font & render
   render --> view
-  view --> language_view & history_view & world_view & comparative & tree_view
+  view --> language_view & history_view & world_view & comparative & tree_view & apparatus_view & index_view
+  index_view --> apparatus_view --> history_view
   language_view --> phonology_view & paradigm_view & syntax_view & sentence_view & writing_view & vowel_chart & grammar_view
   world_view --> history_view --> grammar_view & vowel_chart
   phonology_view & paradigm_view & writing_view & grammar_view & comparative & font --> shared
@@ -319,7 +322,7 @@ flowchart TD
 **Implementation languages**
 
 - **Engine: Rust.** Algebraic data types and pattern matching suit feature bundles and rewrite rules, and it runs fast enough to simulate many seeds. `serde` handles the record, `rand_chacha` gives seedable random streams that are the same on every platform, and `proptest` and `insta` cover property and snapshot tests.
-- **Publisher: Rust too,** so the project has one toolchain. minijinja renders the templates, the fontations crates build the fonts, an HTTP client talks to each LLM provider, and std::process runs LuaLaTeX and Biber. Python's fontTools is more mature than the Rust font crates; if they fall short, a small fontTools script is the fallback for that one step.
+- **Publisher: Rust too,** so the project has one toolchain. minijinja renders the templates, the fontations crates build the fonts, an HTTP client talks to each LLM provider, and std::process runs the TeX engine. Python's fontTools is more mature than the Rust font crates; if they fall short, a small fontTools script is the fallback for that one step.
 - **Viewer: a static web page** that loads the record JSON. No server, no engine code.
 
 [Rattle](https://github.com/anthropics/rattle) was considered for the engine and set aside: it runs only on Linux, takes hours to bootstrap, and is an unmaintained research preview.
@@ -373,7 +376,7 @@ Phase one (M0–M8, below) built every part of the program once, most of them in
 | | Milestone | Today | After |
 | --- | --- | --- | --- |
 | M9 | Phonology (done) | An inventory, syllable shapes, up to 3 allophonic rules | Harmony, geminates, secondary stress, alternations, phoneme statistics |
-| M10 | Sound change | 48 laws; no metathesis, tonogenesis or compensatory lengthening | About 80 laws, those three included, and sporadic changes |
+| M10 | Sound change (done) | 48 laws; no metathesis, tonogenesis or compensatory lengthening | About 80 laws, those three included, and sporadic changes |
 | M11 | Words | 253 concepts, every word a bare root | About 600 concepts, derivation, compounds, numerals, directed shifts of meaning |
 | M12 | Inflection | One regular pattern per category, affixes and particles only | Gender, inflection classes, irregular words, stem change, voice, inflected pronouns |
 | M13 | Syntax | 22 examples of basic clauses, 3 short texts | About 40 examples, more clause types, linkers that change, longer texts |
@@ -559,6 +562,71 @@ flowchart LR
 ```
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
+
+### M10 as built
+
+The catalogue has 111 laws, from 50, and a language can undergo about 47 of them at a time instead of about 22. The record is at schema version 12.
+
+**Metathesis** is a new kind of rule, `V r > 2 1 / C _ C`: two neighbours change places. A sound that moves takes over the morpheme of the place it moves to, so that an affix stays an affix.
+
+**Losses that leave a trace** need no new mechanism. A law is several rules in order, so it marks the neighbour first and then loses the sound beside the mark. Where the neighbour cannot take the mark (a vowel that is already long), nothing is lost. The mark is length, a vowel's quality, palatalization or a tone.
+
+**Tonogenesis.** A rule can ask for a tone (`tone=high`, `tone=none`) and set one. Tones are phonemes as soon as they are born, since the analysis into phonemes goes by segments alone. So a law gives every syllable its tone and removes what conditioned it in one step, and no language is left with tones that can be predicted from its consonants. A law is not drawn if it would leave a single tone or one that hardly any word has. Tones also split, level out, merge and disappear.
+
+- `History.prosody_changes` says which law made, changed or lost the tones.
+- An affix has the tones that the sample paradigms show (`Exponent.tones`).
+- Of the living languages 46% have tone, against 43% of the proto-languages (300 seeds). The weights were set for a balance like that.
+
+**Diphthongs** are a vowel and a glide. Three laws break vowels and two level diphthongs.
+
+**Sporadic changes** (`history/sporadic.rs`): dissimilation, the exchange of two liquids, and haplology strike single words at the end of an epoch. They have a list of their own, `History.sporadic_changes`, so that `sound_changes` still holds only laws. Such a word is no evidence for how the laws bear on one another, or for what is a phoneme. Words that have a sample paradigm are never struck. Only sounds that the parent had as phonemes trade places or stand in for others, since an allophone put elsewhere would be taken for another sound.
+
+**Stress shifts** are drawn once for a branch, like the changes of rhythm, and come after its laws. The new rule is one that counts syllables; weight-sensitive and lexical stress come about only as they did before. A language with tone may give stress up, and one that loses its tones and has no stress gets it.
+
+**Conditions of the correspondences.** The branches keep track of which rule changed each sound of each word (`history/causes.rs`, not in the record). A reflex gets a condition (`Reflex.condition`) if one law explains at least 75% of its words and touches at most 15% of the others; the one common reflex left over is "elsewhere". The table names the surroundings if they can be put in a few words, and otherwise the law.
+
+**Harmony seldom lives on.** In 300 seeds 13% of the proto-languages have it and 2% of the living languages; in another 3% it is frozen in the affixes. More laws give it more ways to be hidden, and no law was made to spare it.
+
+**Guesses.** The weights of the laws, and every rate of sporadic change and stress shift. Sources were checked for the tones of Vietnamese and Kammu and for Latin compensatory lengthening. Most of the other examples in `data/sound_changes.toml` are from memory.
+
+**Not yet done:** a tone does not move to the next syllable when its vowel is lost; tones arise in roots and affixes alike, never from intonation; stress never becomes weight-sensitive by a change of rule; sporadic changes include no assimilation at a distance, contamination or taboo; a word with a paradigm cannot be irregular in this way.
+
+**Length.** Seed 42 went from 285 pages to 289.
+
+### M16 as built, first part
+
+The book has an author, a literature, arguments for the order of its laws, disputes, and indexes. **Still to come, as the second part:** *Better variety*, that is, more variants for the sentences that recur in every chapter, picked so that neighbours differ. It waits until the other milestones have added their prose.
+
+**Who decides what.** The engine composes everything that is claimed (`engine/src/scholarship/`) once the family is finished, on random streams of its own (`scholarship/<what>`). It changes nothing in the family: the languages of existing seeds are the same as before. People, dates and titles are drawn. What is said about the languages is not: `evidence.rs` reads it out of the log and uses no randomness. The publisher only phrases it.
+
+**All of it is invented,** and the book says so on the back of its title page, above the bibliography and in the colophon. Surnames are put together from parts in `data/scholarship.toml`, and so are places, journals and publishers. A test keeps the names of some well-known linguists out. No number in that file has a source, and it says so.
+
+**The author** has a name, an affiliation, a preface and a manner, cautious or brisk. The templates' `toned(key, tones)` picks among phrasings by tone: the author's own manner is likeliest, a plain phrasing is possible, and the other manner is rare. So far it governs the new prose; the older sentences follow with the second part.
+
+**The literature** has 10 to 25 works: one that founded the study of the family, a reconstruction, a word list, a description of each attested language, and works on scripts, loans, single sound laws and disputes. Dates agree with one another: scholars have careers, a reply comes after its claim, and nobody answers themselves. Citations are links to a bibliography that the publisher sorts and writes into the LaTeX.
+
+**Sound laws have finders.** An article on a branch identifies one to three of its laws, and the first may carry the finder's name. Laws that changed many words, or are rare in the catalogue, are likelier to be picked. The others have no finder, and nothing is said.
+
+**The order is argued.** Each branch has a section *The order of the laws*, from the feeding, bleeding, counterfeeding and counterbleeding in `history.interactions`. An argument that follows from two others is left out, so the table holds exactly the arguments that are needed. Each is shown on a word, taken through the two laws and those between. An interaction may say what the later law would have done had it come first; it counts only if the later law did change a word that nothing had changed since the earlier one, since otherwise the word does not show it. The section also names the runs of laws in which no word decides between neighbours. There are many of these, and the order given there is only the engine's.
+
+**Disputes.** Two branches that are no subgroup, but underwent the same laws by themselves, are said to have been grouped by one scholar and separated by another. Only laws of the two branches themselves count, at least two, since an older law would also be found in their relatives. A dispute needs a fact against it as well: laws that one of the two shares with its true relatives, shared laws in opposite orders, or a shared law at very different dates. With 48 laws in the catalogue, branches share so many that nearly every family has two disputes, the most there may be. More laws (M10) should make them rarer.
+
+**Cross-references.** A law names the affixes it wore down, and the *Origins* section of the language refers back to those laws. This holds only for affixes still in the same use in the daughter, whose whole history the laws explain.
+
+**The indexes** need no outside program. The publisher sorts the entries, and each lists the labels of its places; a small LaTeX macro turns them into page numbers, each page once. The index of forms covers the words discussed in the history chapter, for the proto-language and the attested languages. A word in a lexicon only is not in it.
+
+**The reconstruction check** (`engine/src/reconstruction.rs`) is a simple comparative method. It aligns cognates sound by sound, and reconstructs in each place the sound from which the cheapest changes lead down the tree to all the reflexes (Sankoff's algorithm). Changes known to the catalogue of laws are cheap, and loss is cheaper than insertion. It never sees the words of the proto-language or of any other ancestor; a test empties them and gets the same result. It is told which words are cognate and how the family divides, which a real scholar would have to find out, so its figure is an upper bound for a method this simple. For most families it gets 60 to 90 percent of the sounds right, in the words found in two or more of the first branches. Those are 30 to 80 percent of the proto-language's words. The comparative chapter reports the figures, and `examples/survey.rs` counts them.
+
+**The polish pass** freezes a citation as one fact.
+
+**The record** is at schema version 11: `scholarship` and `reconstruction`. The viewer's family page shows both, and its history tab the arguments, the finders and the worn affixes.
+
+**Not done, or done simply:**
+
+- Works are cited where they belong, but the text never quotes or discusses them, apart from the disputes.
+- The reconstruction ignores stress and tone, does not look at the surroundings of a sound, and does not weed out sounds that turn up in a word or two.
+- A dispute is always settled in favour of the true tree.
+- The indexes give no pages for the lexicons, and there is no index of scholars.
 
 ### M15 as built, first part
 
@@ -793,8 +861,8 @@ M0 and M1 are in place. Where the code departs from the plan above, or settles s
 - **Record encoding.** Segments, words, morphs and rules are serialized as IPA strings and rule notation (`ˈka˥.tu˩`, `[+nasal -syllabic] > [place=@next] / _ [-sonorant]`), not as feature bundles. They parse back losslessly, and the record stays readable in a diff. The code's names for the feature types are `FeatureSpec` and `NaturalClass`. A segment's romanization lives in the language's orthography, not in the segment.
 - **Random helpers.** The engine uses `rand_chacha` (ChaCha12) streams but its own samplers (bounded integers, weighted choice, shuffling, sampling without replacement, Zipf, triangular), not `rand`'s distributions, so a `rand` upgrade cannot change any output. Stream ids are FNV-1a hashes of the subsystem name.
 - **Command lines.** The engine crate also has a small binary: `conlang-engine generate --seed N [--out FILE]` and `conlang-engine schema`. The publisher runs as `conlang-publisher --record FILE [--out DIR] [--pdf]`.
-- **Publisher.** Templates are compiled into the binary. Output is LaTeX-escaped by default through a custom minijinja formatter, and templates mark trusted markup explicitly. Prose variants are picked by `variant(key, n)` from a stream named by the seed and the key, so adding a variant in one place never reshuffles another. The skeleton pamphlet has front matter (abbreviations and conventions), the proto-language chapter and a colophon. Oral vowels are also drawn on the IPA vowel trapezoid (TikZ, integer coordinates computed in the view model). The introduction, the fictional apparatus and the bibliography are still to come. Golden `.tex` files live in `golden/tex/`.
-- **TeX engine: Tectonic first.** `--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), a single self-contained executable, packaged with Rust and built on XeTeX, that fetches only the LaTeX packages it needs and caches them. It falls back to LuaLaTeX when Tectonic is not installed. The templates use only `fontspec`-level features, so both engines build them. Charis SIL, which ships with both, is loaded by file name. All ten golden pamphlets compile with no errors, overfull boxes or missing glyphs. Biber is not bundled with Tectonic, which will matter when the bibliography arrives. The publisher's tests check the `.tex` only structurally (balanced braces and environments), so that `cargo test` needs no TeX install.
+- **Publisher.** Templates are compiled into the binary. Output is LaTeX-escaped by default through a custom minijinja formatter, and templates mark trusted markup explicitly. Prose variants are picked by `variant(key, n)` from a stream named by the seed and the key, so adding a variant in one place never reshuffles another. The skeleton pamphlet has front matter (abbreviations and conventions), the proto-language chapter and a colophon. Oral vowels are also drawn on the IPA vowel trapezoid (TikZ, integer coordinates computed in the view model). The introduction came with M3, and the fictional apparatus and the bibliography with M16. Golden `.tex` files live in `golden/tex/`.
+- **TeX engine: Tectonic first.** `--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), a single self-contained executable, packaged with Rust and built on XeTeX, that fetches only the LaTeX packages it needs and caches them. It falls back to LuaLaTeX when Tectonic is not installed. The templates use only `fontspec`-level features, so both engines build them. Charis SIL, which ships with both, is loaded by file name. All ten golden pamphlets compile with no errors, overfull boxes or missing glyphs. Biber is not bundled with Tectonic, so the bibliography (M16) does without it. The publisher's tests check the `.tex` only structurally (balanced braces and environments), so that `cargo test` needs no TeX install.
 - **Viewer.** `viewer/index.html` is a single static page. It shows inventories as lists rather than charts, because the record holds IPA strings rather than features, and the viewer contains no engine logic.
 - **Vowel space.** The engine gives each oral vowel quality a mean place on the IPA trapezoid (height and backness in thousandths), F1 and F2 in Hz, and the token spread of each (`vowel_space` in the record). Places start at the cardinal positions and repel one another, after dispersion theory (Liljencrants and Lindblom 1972), so the /e/ of a five-vowel system settles lower than cardinal [e]. Seeded jitter follows. Everything is integer arithmetic, and the tunables are in `data/phonology.toml` `[vowel_space]`. The pamphlet draws each vowel's dot at its mean, with dashed boundaries between the Voronoi cells of the means, clipped to the trapezoid. The vowels of a rounding pair share one dot, at the mean of the two. With equal spread these are the best classification boundaries, and they are always convex. A rounding pair shares one region, since the chart has no rounding axis. The formant table waits for attested languages: nobody can record a proto-language.
 - **Vowel allophones.** For each allophonic rule, the engine traces vowel-quality changes back to the original phoneme and records each allophone with a place: the phoneme's mean, moved as far as the rule moves the cardinal vowels (`vowel_allophones`). The publisher draws a small chart for each rule that moves a vowel, laid out like those of the vowel shifts (see "M2 as built"), so it shows which vowels move but not the measured places. Rules that change only nasality or length draw nothing. `data/allophony.toml` gained four vowel processes, each forbidden where its output would merge with an existing phoneme.
@@ -815,8 +883,8 @@ The engine now evolves the proto-language into one daughter (node id `a`) by sou
 - **The change log.** The design's `ChangeEvent` is, for now, a `SoundChange` in the daughter node's `history`: name, kind, rules, epoch and date, trigger, and every changed lexeme with its form just before and after (syllabified loosely against the parent's clusters). `history.interactions` records, for each pair of laws, the lexemes showing that the earlier one feeds or bleeds the later one, or that the later one would have fed or bled the earlier had they applied in the other order (Kiparsky 1968). Replaying the log on the parent (starting from its allophones, and mapping back the sounds still allophonic at the end) reproduces the daughter's lexicon exactly. A test checks this for 60 seeds, and another checks that no recorded allophone is in a daughter's inventory.
 - **Vowel shifts.** `history.vowel_shifts` records, for each quality change a law made to a parent vowel, the law, the quality reached, and how many of the vowel's occurrences the law changed out of how many it could have. The quality reached is placed at the daughter's measured position for it, where the daughter has it. The pamphlet does not draw these: crediting each change to the parent's vowel makes one jump of two steps (o > u > y looks like o > y), and all laws on one chart were a tangle. Instead `publisher/src/vowel_chart.rs` reads each law's own steps from the log and draws a small chart for each law, two to a row, under its number and name. Vowels stand at their cardinal places, not the measured ones, and a rounding pair has two places side by side, so that an arrow from [u] to [y] does not seem to point at [i]. Arrows run from symbol to symbol and bend round any symbol in the way; vowels the law left alone are grey. Changes that are still allophonic are left out, as the daughter's own charts show them. An arrow is solid if the law has no conditions and dashed if it applies in some surroundings only.
 - **The pamphlet.** After the proto-language's chapter, a *Historical phonology* chapter has one section per daughter. Each section gives a chronology table (law, period, words affected), the numbered laws in the rule notation with an example and, for a split, what became of its new sounds, the vowel-shift chart, and sample derivations that mark each step with its law's number and asterisk every unattested stage. The last step is the daughter's own form, in brackets where a sound is still an allophone; a word the daughter has lost has only starred forms. Each daughter then has its own chapter. It opens with *Origins* (phonemes lost and gained, changes to stress and syllable structure, and a table of affixes reshaped by sound change), then follows the proto-language's chapter layout. Its vowel chart is drawn "as measured" with a formant table, and its lexicon gives each word's etymon.
-- **The order is told, not argued.** The pamphlet presents the laws in the order they applied, as fact, like the rest of the family. The interactions in the record (feeding, bleeding and so on) are kept for a later chapter on how the order could be reconstructed, and are not printed yet.
-- **Not yet.** Metathesis, tonogenesis and compensatory lengthening are not in the catalogue. The record's schema version is now 1.
+- **The order is told, and since M16 also argued.** The pamphlet presents the laws in the order they applied, as fact, like the rest of the family. The interactions in the record (feeding, bleeding and so on) then show how much of that order the words themselves prove, and where they prove nothing (see "M16 as built, first part").
+- **Not yet.** Metathesis, tonogenesis and compensatory lengthening are not in the catalogue (they came with M10). The record's schema version is now 1.
 
 ### M3 as built
 

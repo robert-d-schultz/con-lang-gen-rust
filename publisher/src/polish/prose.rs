@@ -11,7 +11,9 @@ use std::ops::Range;
 
 /// The commands that may stand in a line of prose. Any other makes the line
 /// layout, which is left alone.
-const INLINE: [&str; 8] = ["ipa", "emph", "rec", "gl", "ref", "textit", "_", "%"];
+const INLINE: [&str; 9] = [
+    "ipa", "emph", "rec", "gl", "ref", "citework", "textit", "_", "%",
+];
 
 /// Words that are numbers, frozen like digits.
 #[rustfmt::skip]
@@ -488,6 +490,24 @@ mod tests {
         assert_eq!(p.facts[4], "\\ipa{/iː/}, \\ipa{/ĩ/} and \\ipa{/u/}");
         assert_eq!(p.facts[6], "`to eat'");
         assert_eq!(p.facts[3], "4300 BP");
+    }
+
+    #[test]
+    fn a_citation_is_one_fact() {
+        let p = one(
+            "The law was found by \\citework{w3}{Pellander and Fennard ({}1932)}, whose \
+             reasons (\\citework{w4}{Ruskick 1940}) are given under law~\\ref{law:a-3}.",
+        );
+        assert_eq!(
+            p.text,
+            "The law was found by [1], whose reasons ([2]) are given under [3]."
+        );
+        assert_eq!(p.facts[0], "\\citework{w3}{Pellander and Fennard (1932)}");
+        let refused = restore(
+            &p,
+            "By [2] and [1] the law was found, for reasons given under [3].",
+        );
+        assert!(refused.is_err());
     }
 
     #[test]
