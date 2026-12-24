@@ -339,7 +339,19 @@ pub fn restore(p: &Paragraph, reply: &str) -> Result<String, String> {
             return Err(format!("marker [{n}] is stuck to a word"));
         }
         out.push_str(before);
-        out.push_str(&cased(&p.facts[next], &out));
+        let fact = &p.facts[next];
+        // A number word with a capital inside a sentence is a name, as that
+        // of a land called Two.
+        let was_first = || {
+            let at = p.text.find(&format!("[{n}]"));
+            at.is_some_and(|at| starts_sentence(&p.text[..at]))
+        };
+        let named = fact.starts_with(char::is_uppercase) && !was_first();
+        if named {
+            out.push_str(fact);
+        } else {
+            out.push_str(&cased(fact, &out));
+        }
         next = n;
         rest = after;
     }
@@ -351,18 +363,21 @@ pub fn restore(p: &Paragraph, reply: &str) -> Result<String, String> {
     Ok(out.replace('—', "---").replace('–', "--"))
 }
 
+/// Whether what comes after `before` begins a sentence.
+fn starts_sentence(before: &str) -> bool {
+    let before = before.trim_end();
+    before.is_empty() || before.ends_with(['.', '?', '!'])
+}
+
 /// A number word with the capital its new place asks for; any other fact as
 /// it is.
 fn cased(fact: &str, before: &str) -> String {
     if !(is_number(fact) && fact.chars().all(|c| c.is_ascii_alphabetic() || c == '-')) {
         return fact.to_owned();
     }
-    let before = before.trim_end();
     let mut chars = fact.chars();
     match chars.next() {
-        Some(c) if before.is_empty() || before.ends_with(['.', '?', '!']) => {
-            c.to_uppercase().chain(chars).collect()
-        }
+        Some(c) if starts_sentence(before) => c.to_uppercase().chain(chars).collect(),
         Some(c) => c.to_lowercase().chain(chars).collect(),
         None => String::new(),
     }
@@ -507,6 +522,10 @@ mod tests {
     #[test]
     fn an_unchanged_paragraph_comes_back_as_it_was() {
         let text = "Two laws turned \\ipa{p} into \\ipa{f}, as Table~\\ref{t} shows. Varn lost it.";
+        let p = one(text);
+        assert_eq!(restore(&p, &p.text).as_deref(), Ok(text));
+        // A land may have a name that is a number word.
+        let text = "Two peoples left Varn long ago, the one for Two, the other for the coast.";
         let p = one(text);
         assert_eq!(restore(&p, &p.text).as_deref(), Ok(text));
     }
