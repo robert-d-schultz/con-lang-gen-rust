@@ -142,6 +142,7 @@ impl Catalogue {
         };
         // What the types cannot check.
         sound_changes.check(cat.sound_changes.validate())?;
+        lexical_change.check(cat.lexical_change.validate(&cat.lexicon))?;
         family.check(cat.family.validate())?;
         grammar_change.check(cat.grammar_change.validate())?;
         sentences.check(cat.sentences.validate(&cat.lexicon))?;

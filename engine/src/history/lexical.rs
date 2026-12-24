@@ -1,6 +1,7 @@
 //! Lexical change on a branch (DESIGN.md "Lexical change"): a concept's
-//! word gives way to a new word of unknown origin, or to the word for a
-//! related concept, at a rate set by the concept's stability.
+//! word gives way to a new word of unknown origin, to one made of other
+//! words, or to the word for a related concept, at a rate set by the
+//! concept's stability.
 //!
 //! Replacements are drawn before the sound laws run. A new word is made in
 //! the parent's phonology and goes through every law of the branch along
@@ -16,7 +17,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
 use crate::lexicon::catalogue::ConceptId;
-use crate::lexicon::formation::Built;
+use crate::lexicon::formation::{Built, Workshop};
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::word::Word;
@@ -212,6 +213,13 @@ pub fn draw(
     let mut rng = Stream::new(seed, &format!("{}/lexicon/change", span.id));
     let protected = protected_lexemes(parent);
     let maker = FormMaker::of(cat, parent);
+    let shop = Workshop {
+        maker,
+        formation: &parent.formation,
+        lexicon: &parent.lexicon,
+        longest: cat.formation.longest,
+        id: &span.parent,
+    };
     let mut used: BTreeSet<String> = parent
         .lexicon
         .lexemes
@@ -248,7 +256,8 @@ pub fn draw(
             if !rng.chance(p) || (epoch == 1 && borrowed.contains(&concept.id)) {
                 continue;
             }
-            // Partners with a word of their own, in data order.
+            // Partners with a word of their own, in data order, then those
+            // whose words shift to this meaning.
             let partners: Vec<&ConceptId> = cat
                 .lexicon
                 .colex
@@ -259,15 +268,23 @@ pub fn draw(
                     [a, b] if *b == concept.id => Some(a),
                     _ => None,
                 })
+                .chain(
+                    data.shifts
+                        .iter()
+                        .filter_map(|s| (s.to == concept.id).then_some(&s.from)),
+                )
                 .filter(|p| owner.get(*p).is_some_and(|o| *o != old))
                 .collect();
+            let part = |c: &ConceptId| {
+                let l = parent.lexicon.for_concept(&c.0)?;
+                (l.id != old).then_some(l.id)
+            };
+            let made = shop.options(concept, &part, &used);
+            let weigh = |possible: bool, weight| if possible { weight } else { 0 };
             let weights = [
                 data.new_word,
-                if partners.is_empty() {
-                    0
-                } else {
-                    data.extension
-                },
+                weigh(!partners.is_empty(), data.extension),
+                weigh(!made.is_empty(), data.coined),
             ];
             let successor = match rng.weighted_index(&weights) {
                 Some(1) => {
@@ -285,6 +302,13 @@ pub fn draw(
                     });
                     owner.insert(concept.id.clone(), new);
                     continue;
+                }
+                Some(2) => {
+                    let Some((built, source)) = rng.choose(&made).cloned() else {
+                        continue;
+                    };
+                    used.insert(source.phonemes());
+                    Successor::Coined { source, built }
                 }
                 _ => {
                     let mut word_rng = Stream::derive(

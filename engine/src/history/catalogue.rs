@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use super::sporadic::SporadicData;
 use crate::grammar::catalogue::{Category, Gram};
 use crate::grammar::{Lever, Niche};
-use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::phonology::rule::{Output, Pattern, Rule};
 use crate::phonology::segment::Segment;
 use crate::rng::Probability;
@@ -162,11 +162,39 @@ pub struct LexicalChangeData {
     /// The chance of replacement within a thousand years, by stability
     /// class 1 to 5.
     pub replacement_per_millennium: [Probability; 5],
-    /// Weights of the two kinds of successor.
+    /// Weights of the kinds of successor.
     pub new_word: u32,
     pub extension: u32,
+    pub coined: u32,
     /// Semantic fields whose words are never replaced.
     pub protected_fields: Vec<String>,
+    /// Shifts of meaning that go one way.
+    pub shifts: Vec<MeaningShift>,
+}
+
+/// The word for one concept comes to be used for another.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeaningShift {
+    pub from: ConceptId,
+    pub to: ConceptId,
+}
+
+impl LexicalChangeData {
+    /// Checks that the shifts lead from one known concept to another.
+    pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
+        for s in &self.shifts {
+            for c in [&s.from, &s.to] {
+                if lexicon.concept(c).is_none() {
+                    return Err(format!("a shift mentions the unknown concept {c}"));
+                }
+            }
+            if s.from == s.to {
+                return Err(format!("{} shifts to itself", s.from));
+            }
+        }
+        Ok(())
+    }
 }
 
 /// `data/grammar_change.toml`.

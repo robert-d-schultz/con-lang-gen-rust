@@ -14,6 +14,7 @@ use conlang_engine::phonology::word::{Tone, Word};
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
+use crate::formation_view::made_of;
 use crate::grammar_view::{self, GrammarItem};
 use crate::phonology_view::rhythm_text;
 use crate::shared::{category_labels, complexity_label, exponent_form, gloss_of};
@@ -135,6 +136,8 @@ pub struct Replacement {
     pub extended_from: Option<String>,
     /// For a loanword, the lender's name.
     pub borrowed_from: Option<String>,
+    /// What the new word was made of.
+    pub made_of: Option<String>,
     /// The start of the epoch it happened in, in years before the present.
     pub date_bp: u32,
     pub epoch_end_bp: u32,
@@ -162,7 +165,12 @@ pub struct VocabularyView {
     /// Numbers that got a word where they had none.
     pub gained: usize,
     pub new_words: usize,
+    /// Words made of the language's own.
+    pub coined: usize,
     pub extensions: usize,
+    /// Some words that moved to a related meaning outside the core
+    /// vocabulary, which has a table: from which concept to which.
+    pub moved: Vec<(String, String)>,
     pub loans: Vec<Loan>,
     /// The lender's name and node id, if there are loans.
     pub lender: Option<(String, String)>,
@@ -653,6 +661,9 @@ fn split_view(s: &Split, history: &History) -> SplitView {
     }
 }
 
+/// How many words with a new meaning are cited.
+const MAX_MOVED: usize = 5;
+
 /// The lexeme a language uses for a concept.
 fn word_for<'a>(lang: &'a Language, c: &ConceptId) -> Option<&'a conlang_engine::lexicon::Lexeme> {
     lang.lexicon.lexemes.iter().find(|l| l.concepts.contains(c))
@@ -706,6 +717,12 @@ pub fn vocabulary(
                     | Successor::Coined { .. }
                     | Successor::Loan { .. } => None,
                 },
+                made_of: match &last.successor {
+                    Successor::Coined { built, .. } => {
+                        Some(made_of(built, &|id| gloss_of(record, parent, id)))
+                    }
+                    _ => None,
+                },
                 borrowed_from: match &last.successor {
                     Successor::Loan { from, .. } => Some(name_of(from)),
                     _ => None,
@@ -755,6 +772,9 @@ pub fn vocabulary(
         new_words: replaced()
             .filter(|c| matches!(c.successor, Successor::NewWord { .. }))
             .count(),
+        coined: replaced()
+            .filter(|c| matches!(c.successor, Successor::Coined { .. }))
+            .count(),
         extensions: replaced()
             .filter(|c| matches!(c.successor, Successor::Extension { .. }))
             .count(),
@@ -764,6 +784,19 @@ pub fn vocabulary(
             .iter()
             .filter(|l| daughter.lexicon.get(l.id).is_none())
             .count(),
+        moved: replaced()
+            .filter_map(|c| {
+                let Successor::Extension { from } = &c.successor else {
+                    return None;
+                };
+                let to = record.concepts.get(&c.concept).filter(|i| !i.swadesh)?;
+                let from = record.concepts.get(from)?;
+                // Only what the daughter still shows.
+                let now = word_for(daughter, &c.concept)?;
+                (now.id == c.new).then(|| (from.gloss.clone(), to.gloss.clone()))
+            })
+            .take(MAX_MOVED)
+            .collect(),
         core_kept,
         core_of,
         core,

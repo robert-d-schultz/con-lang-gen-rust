@@ -273,9 +273,12 @@ Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced
 ((* endif *))
 ((* set sources = [] *))
 ((* if voc.new_words *))((* set sources = sources + [voc.new_words|times ~ " by a new word of unknown origin"] *))((* endif *))
+((* if voc.coined *))((* set sources = sources + [voc.coined|times ~ " by a word made of its own words"] *))((* endif *))
 ((* if voc.extensions *))((* set sources = sources + [voc.extensions|times ~ " by extending the word for a related concept"] *))((* endif *))
 ((* if voc.loans *))((* set sources = sources + [voc.loans|length|times ~ " by a word borrowed from " ~ voc.lender[0]] *))((* endif *))
 ((( names(sources) ))).
+((* for m in voc.moved *))((* if loop.first *))The word for `((( m[0] )))' came to be used for `((( m[1] )))' too((* else *))((* if loop.last *)), and that((* else *)), that((* endif *)) for `((( m[0] )))' for `((( m[1] )))'((* endif *))((* if loop.last *)).((* endif *))((* endfor *))
+
 ((* if voc.lost == 1 *))
 One word of ((( d.parent ))) went out of use altogether.
 ((* elif voc.lost *))
@@ -302,7 +305,7 @@ Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), (
 \bottomrule
 \endlastfoot
 ((* for r in voc.core *))
-`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & \ipa{((( r.after|syllables )))} & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
+`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & \ipa{((( r.after|syllables )))} & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
 ((* endfor *))
 \end{longtable}
 \par}

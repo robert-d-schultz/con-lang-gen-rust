@@ -10,15 +10,107 @@
 # Meade 2007).
 replacement_per_millennium = [0.04, 0.09, 0.17, 0.27, 0.40]
 
-# Where the successor comes from, as weights. A `new_word` is a root of
-# unknown origin, as most replacements look to historians. An `extension`
-# is the word for a related concept taking this one over too, as a word
-# for 'tree' comes to mean 'wood': it is drawn only when one of the
-# concept's colexification partners (colexification.toml) has a word of
-# its own.
+# Where the successor comes from, as weights (guesses). A `new_word` is a
+# root of unknown origin, as most replacements look to historians. An
+# `extension` is the word for a related concept taking this one over too, as
+# a word for 'tree' comes to mean 'wood': it is drawn only when one of the
+# concept's colexification partners (colexification.toml), or the start of a
+# shift that leads to it (below), has a word of its own. A `coined` word is
+# made of the language's own words in one of the usual ways (`made` in
+# concepts.toml), if there is one that gives a new form.
 new_word = 3
 extension = 2
+coined = 3
 
 # Fields whose words are never replaced: the colour terms keep to the
 # Berlin–Kay stage drawn for the family.
 protected_fields = ["colour"]
+
+# Shifts of meaning that go one way: the word for `from` comes to be used for
+# `to` as well, and keeps its old meaning unless that gets another word. Each
+# has an example after it, or is marked as a guess. The examples are well
+# known ones, given from memory and not checked against a catalogue of
+# shifts.
+shifts = [
+    { from = "head", to = "chief" },  # Latin caput 'head' > French chef 'chief'
+    { from = "head", to = "top" },  # English head of the page
+    { from = "cup", to = "head" },  # German Kopf 'head', once 'cup'
+    { from = "pot", to = "head" },  # Latin testa 'pot' > French tete 'head'
+    { from = "hold", to = "understand" },  # English grasp, German begreifen
+    { from = "see", to = "know" },  # Greek oida 'I know', from the root of Latin videre 'see'
+    { from = "see", to = "understand" },  # English I see
+    { from = "hear", to = "understand" },  # common in Australia (Evans and Wilkins 2000)
+    { from = "tongue", to = "language" },  # Latin lingua
+    { from = "eye", to = "spring" },  # Arabic ayn
+    { from = "eye", to = "face" },  # a guess
+    { from = "mouth", to = "door" },  # Latin ostium 'door', from os 'mouth'
+    { from = "mouth", to = "face" },  # Latin os, both
+    { from = "skin", to = "leather" },  # French cuir, from Latin corium 'hide'
+    { from = "heart", to = "mind" },  # Chinese xin, both
+    { from = "heart", to = "middle" },  # English the heart of the matter
+    { from = "breath", to = "soul" },  # Latin anima, both
+    { from = "breath", to = "spirit" },  # Latin spiritus
+    { from = "shadow", to = "ghost" },  # Latin umbra, both
+    { from = "shadow", to = "soul" },  # a guess
+    { from = "sky", to = "spirit" },  # Mongolian tenger, both 'sky' and 'god'
+    { from = "spirit", to = "ghost" },  # English ghost, German Geist 'spirit'
+    { from = "hearth", to = "fire" },  # Latin focus 'hearth' > French feu 'fire'
+    { from = "sun", to = "day" },  # Hungarian nap, both
+    { from = "moon", to = "month" },  # Turkish ay, both
+    { from = "summer", to = "year" },  # Russian let 'of years', from leto 'summer'
+    { from = "winter", to = "year" },  # Old English counted years in winters
+    { from = "day", to = "time" },  # a guess
+    { from = "child", to = "slave" },  # Greek pais, both
+    { from = "man", to = "husband" },  # German Mann, both
+    { from = "woman", to = "wife" },  # German Frau, both
+    { from = "person", to = "man" },  # Latin homo 'person' > French homme 'man'
+    { from = "father", to = "priest" },  # English Father
+    { from = "father", to = "ancestor" },  # English our fathers
+    { from = "stranger", to = "guest" },  # Latin hostis and English guest are one word
+    { from = "stranger", to = "enemy" },  # Latin hostis 'stranger', later 'enemy'
+    { from = "house", to = "family" },  # English the House of York
+    { from = "fence", to = "town" },  # German Zaun 'fence' is English town
+    { from = "village", to = "town" },  # a guess
+    { from = "wood", to = "forest" },  # English wood, both
+    { from = "root", to = "medicine" },  # a guess
+    { from = "animal", to = "deer" },  # English deer, once any animal; German Tier 'animal'
+    { from = "food", to = "meat" },  # English meat, once any food
+    { from = "bread", to = "food" },  # a guess
+    { from = "grain", to = "barley" },  # a guess
+    { from = "fat", to = "oil" },  # a guess
+    { from = "clay", to = "pot" },  # a guess
+    { from = "cloth", to = "clothes" },  # a guess
+    { from = "cloud", to = "sky" },  # Old Norse sky 'cloud' > English sky
+    { from = "earth", to = "field" },  # a guess
+    { from = "stone", to = "mountain" },  # a guess
+    { from = "lip", to = "shore" },  # a guess
+    { from = "word", to = "story" },  # a guess
+    { from = "road", to = "journey" },  # a guess
+    { from = "hit", to = "kill" },  # English slay, German schlagen 'hit'
+    { from = "hit", to = "fight" },  # French se battre, from Latin battuere 'beat'
+    { from = "cut", to = "reap" },  # a guess
+    { from = "hold", to = "have" },  # Latin tenere 'hold' > Spanish tener 'have'
+    { from = "take", to = "buy" },  # Latin emere 'take', later 'buy'
+    { from = "give", to = "sell" },  # Old English sellan 'give' > sell
+    { from = "count", to = "think" },  # English reckon
+    { from = "seek", to = "ask" },  # Latin quaerere, both
+    { from = "seek", to = "want" },  # Latin quaerere 'seek' > Spanish querer 'want'
+    { from = "want", to = "love" },  # Spanish querer, both
+    { from = "sit", to = "live" },  # Swahili kaa, both 'sit' and 'live, stay'
+    { from = "walk", to = "go" },  # a guess
+    { from = "run", to = "flee" },  # a guess
+    { from = "fall", to = "die" },  # English to fall in battle
+    { from = "sleep", to = "die" },  # a euphemism in many languages
+    { from = "leave", to = "die" },  # English to depart
+    { from = "carry", to = "wear" },  # French porter, both
+    { from = "carry", to = "bear_child" },  # English bear
+    { from = "dig", to = "bury" },  # a guess
+    { from = "straight", to = "correct" },  # Latin rectus 'straight', English right
+    { from = "straight", to = "right" },  # English right
+    { from = "high", to = "deep" },  # Latin altus, both
+    { from = "good", to = "beautiful" },  # Latin bellus 'pretty', from the root of bonus 'good'
+    { from = "strong", to = "fast" },  # English fast, once 'firm'
+    { from = "new", to = "young" },  # a guess
+    { from = "hard", to = "strong" },  # a guess
+    { from = "sharp", to = "bitter" },  # a guess
+]
