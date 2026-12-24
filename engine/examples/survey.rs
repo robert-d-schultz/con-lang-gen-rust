@@ -5,7 +5,9 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::history::{ChangeKind, History, ProsodyChange, possible_laws};
+use conlang_engine::history::{
+    ChangeKind, FormationChange, History, ProsodyChange, Successor, possible_laws,
+};
 use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::Language;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
@@ -128,6 +130,38 @@ fn features(l: &Language) -> Vec<&'static str> {
     out
 }
 
+/// What happened to the words on a branch.
+fn measure_branch(h: &History, tally: &mut Tally) {
+    let mut add =
+        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    for c in &h.lexical_changes {
+        let how = match &c.successor {
+            Successor::NewWord { .. } => "new word",
+            Successor::Coined { .. } => "made of its own words",
+            Successor::Extension { .. } => "another word extended",
+            Successor::Loan { .. } => "borrowed",
+        };
+        add("words replaced or gained", how.to_owned());
+    }
+    for c in &h.formation_changes {
+        let what = match c {
+            FormationChange::AffixLost { form, .. } if form.0.is_empty() => "affix worn away",
+            FormationChange::AffixLost { .. } => "affix lost",
+            FormationChange::AffixArose { .. } => "affix arose",
+            FormationChange::CompoundsTurned { .. } => "compounds turned",
+        };
+        add("word formation", what.to_owned());
+    }
+    for c in &h.numeral_changes {
+        let what = format!("{c:?}");
+        let what = what.split([' ', '{']).next().unwrap_or_default();
+        add("numeral changes", what.to_owned());
+    }
+    for c in &h.kinship_changes {
+        add("kin terms", format!("{:?}: {} > {}", c.part, c.from, c.to));
+    }
+}
+
 /// What some of the seeds give.
 struct Part {
     proto: Tally,
@@ -155,6 +189,7 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
             .into_iter()
             .filter_map(|n| n.history.as_ref());
         for h in histories {
+            measure_branch(h, &mut branches);
             let of_branch = branches.entry("all".to_owned()).or_default();
             *of_branch.entry("branches".to_owned()).or_default() += 1;
             for event in events(h) {
@@ -258,10 +293,10 @@ fn main() {
         let seeds: Vec<String> = seeds.iter().map(ToString::to_string).collect();
         println!("{feature:22} {}", seeds.join(" "));
     }
-    println!("== branches: {branches:?}");
     for (title, tally) in [
         ("proto-languages", proto),
         ("leaf languages", living),
+        ("branches", branches),
         ("the book", book),
     ] {
         println!("== {title}");

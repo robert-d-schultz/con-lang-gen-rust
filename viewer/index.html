@@ -826,6 +826,10 @@ function formation(L) {
     f.affixes.length
       ? table(["makes", "affix"], f.affixes.map((a) => [a.use, ipa(a.suffix ? `-${a.form}` : `${a.form}-`)]))
       : el("p", { class: "muted" }, "No affix makes new words."),
+    ...((current.history || {}).formation_changes || []).map((c) => el("p", {},
+      c.kind === "affix_lost" ? `The ${c.use} affix of the parent makes no more words.`
+        : c.kind === "affix_arose" ? `The ${c.affix.use} affix grew out of the word /${c.word}/.`
+          : `New compounds have the head ${c.head_last ? "last" : "first"}, unlike the parent's.`)),
     ...((f.obscured || []).length ? [
       el("h4", {}, "Words that no longer show their making"),
       table(["word", "made of", "the same parts now"], f.obscured.map((o) => [ipa(`/${own(o.lexeme).form}/`), madeOf(own(o.lexeme).built), o.remade ? ipa(`/${o.remade}/`) : ""]))] : []));

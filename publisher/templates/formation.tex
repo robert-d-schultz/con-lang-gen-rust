@@ -13,11 +13,15 @@ New words are made from others with ((( f.affixes|length|words ))) ((* if f.affi
 ((* else *))
 No affix makes new words.
 ((* endif *))
+((* for x in f.arisen *))
+The affix \ipa{((( x.form|syllables )))} is new: it is what became of the word \ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' at the head of compounds((* if x.shown_by *)) such as \ipa{/((( x.shown_by.form|syllables )))/} `((( x.shown_by.gloss )))'((* endif *)).
+((* endfor *))
+((* for x in f.lost *))
+((( pname )))'s \ipa{((( x.form|syllables )))}, which made ((( x.makes ))), ((* if x.worn *))was worn away by the sound laws((* else *))makes no more words((* endif *))((* if x.count *)), but ((( x.count|words ))) that it made ((* if x.count == 1 *))is((* else *))are((* endif *)) still in use((* endif *)).
+((* endfor *))
 ((* if f.compounds *))
-((* if f.affixes *))
 
-((* endif *))
-The lexicon has ((( f.compounds|words ))) compound((* if f.compounds > 1 *))s((* endif *)). New ones put the head ((( "last" if f.head_last else "first" )))((* for x in f.compound_examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' is made of \ipa{/((( x.parts[0].form|syllables )))/} `((( x.parts[0].gloss )))' and \ipa{/((( x.parts[1].form|syllables )))/} `((( x.parts[1].gloss )))'((* endfor *)).
+The lexicon has ((( f.compounds|words ))) compound((* if f.compounds > 1 *))s((* endif *)). New ones put the head ((( "last" if f.head_last else "first" )))((* if f.turned *)), against the order of ((( pname )))((* endif *))((* for x in f.compound_examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' is made of \ipa{/((( x.parts[0].form|syllables )))/} `((( x.parts[0].gloss )))' and \ipa{/((( x.parts[1].form|syllables )))/} `((( x.parts[1].gloss )))'((* endfor *)).
 ((* endif *))
 ((* if f.hidden *))
 ((( f.hidden|words|capitalize ))) built ((* if f.hidden == 1 *))word no longer shows its making((* else *))words no longer show their making((* endif *))((* if f.hidden > f.obscured|length *)), among them((* else *)):((* endif *))((* for o in f.obscured *)) \ipa{/((( o.word.form|syllables )))/} `((( o.word.gloss )))', once ((( o.made_of )))((* if o.remade *)), which would now give \ipa{/((( o.remade|syllables )))/}((* endif *))((* if not loop.last *));((* else *)).((* endif *))((* endfor *))

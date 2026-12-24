@@ -229,6 +229,8 @@ fn subjects(
         }
         let order = language.grammar.syntax.order().label();
         s.add(&format!("{order} order"), format!("sec:{key}-syntax"));
+        s.add("derivation and compounds", format!("sec:{key}-formation"));
+        s.add("numerals", format!("sec:{key}-numerals"));
         if let Some(h) = &node.history {
             for term in h
                 .grammar_changes

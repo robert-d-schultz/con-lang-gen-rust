@@ -539,7 +539,7 @@ pub fn build(
         writing: writing_view::build(record, node, parent_node, name_of),
         font: font.map(str::to_owned),
         listing: listing(status),
-        formation: formation_view::build(record, lang),
+        formation: formation_view::build(record, lang, parent.zip(node.history.as_ref())),
         kinship: kinship_view::build(record, lang, node.history.as_ref()),
         numerals: numerals_view::build(record, lang, parent.zip(node.history.as_ref())),
         listed: fields

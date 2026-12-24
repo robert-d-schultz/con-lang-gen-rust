@@ -786,7 +786,8 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         numeral_changes,
         kinship_changes,
     };
-    history.formation_changes = derivational::draw(parent, &history, &language);
+    history.formation_changes =
+        derivational::draw(cat, parent, &history, &language, &mut stream("formation"));
     language.formation = derivational::follow(cat, parent, &history, &language);
     let epochs = branch.epochs(t.epoch_years);
     let stages = epoch_stages(epochs, &ids, &law_stages, &history);

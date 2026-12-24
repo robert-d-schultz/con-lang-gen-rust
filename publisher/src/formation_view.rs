@@ -1,6 +1,7 @@
 //! The view of word formation: the affixes and compounds of a language, and
 //! the built words that no longer show how they were made.
 
+use conlang_engine::history::{FormationChange, History};
 use conlang_engine::lexicon::formation::{Affix, AffixUse, Built, Parts};
 use conlang_engine::lexicon::{Lexeme, LexemeId};
 use conlang_engine::phonology::harmony::Side;
@@ -64,6 +65,34 @@ pub struct FormationView {
     /// How many built words no longer show their making.
     pub hidden: usize,
     pub obscured: Vec<ObscuredView>,
+    /// The parent's affixes that make no more words here.
+    pub lost: Vec<LostView>,
+    /// The affixes that grew out of words.
+    pub arisen: Vec<ArisenView>,
+    /// Whether the head of new compounds changed sides.
+    pub turned: bool,
+}
+
+/// An affix that makes no more words.
+#[derive(Debug, Serialize)]
+pub struct LostView {
+    /// The parent's form.
+    pub form: String,
+    pub makes: &'static str,
+    /// Whether the sound laws left nothing of it.
+    pub worn: bool,
+    /// How many words it made are still in use.
+    pub count: usize,
+}
+
+/// An affix that was a word.
+#[derive(Debug, Serialize)]
+pub struct ArisenView {
+    pub form: String,
+    pub makes: &'static str,
+    pub word: WordView,
+    /// A compound that shows the way.
+    pub shown_by: Option<WordView>,
 }
 
 /// What an affix makes.
@@ -104,7 +133,11 @@ fn word(record: &FamilyRecord, lang: &Language, l: &Lexeme) -> WordView {
 }
 
 /// Reads off how the language makes words.
-pub fn build(record: &FamilyRecord, lang: &Language) -> FormationView {
+pub fn build(
+    record: &FamilyRecord,
+    lang: &Language,
+    parent: Option<(&Language, &History)>,
+) -> FormationView {
     let f = &lang.formation;
     let hidden = |id: LexemeId| f.obscured.iter().any(|o| o.lexeme == id);
     let built = || {
@@ -159,6 +192,52 @@ pub fn build(record: &FamilyRecord, lang: &Language) -> FormationView {
             remade: o.remade.as_ref().map(ToString::to_string),
         })
     });
+    let affixed = |form: &Morph, suffix: bool| {
+        if suffix {
+            format!("-{form}")
+        } else {
+            format!("{form}-")
+        }
+    };
+    let changes = parent.map_or(&[][..], |(_, h)| h.formation_changes.as_slice());
+    let lost = changes.iter().filter_map(|c| {
+        let FormationChange::AffixLost { by, form } = c else {
+            return None;
+        };
+        let was = parent?.0.formation.affix(*by)?;
+        let made = |b: &Built| matches!(b.parts, Parts::Derived { by: x, .. } if x == *by);
+        Some(LostView {
+            form: affixed(&was.form, was.suffix),
+            makes: makes(*by),
+            worn: form.0.is_empty(),
+            count: built().filter(|(_, b)| made(b)).count(),
+        })
+    });
+    let arisen = changes.iter().filter_map(|c| {
+        let FormationChange::AffixArose {
+            affix,
+            word: old,
+            shown_by,
+        } = c
+        else {
+            return None;
+        };
+        let shown = shown_by.iter().find(|id| !hidden(**id));
+        Some(ArisenView {
+            form: affixed(&affix.form, affix.suffix),
+            makes: makes(affix.by),
+            word: WordView {
+                form: old.to_string(),
+                gloss: gloss_of(record, lang, affix.source?),
+            },
+            shown_by: shown
+                .and_then(|id| lang.lexicon.get(*id))
+                .map(|l| word(record, lang, l)),
+        })
+    });
+    let turned = changes
+        .iter()
+        .any(|c| matches!(c, FormationChange::CompoundsTurned { .. }));
     let derived = |b: &Built| matches!(b.parts, Parts::Derived { .. });
     FormationView {
         affixes: f.affixes.iter().map(affix).collect(),
@@ -175,5 +254,8 @@ pub fn build(record: &FamilyRecord, lang: &Language) -> FormationView {
         derived: built().filter(|(_, b)| derived(b)).count(),
         hidden: f.obscured.len(),
         obscured: obscured.take(MAX_OBSCURED).collect(),
+        lost: lost.collect(),
+        arisen: arisen.collect(),
+        turned,
     }
 }

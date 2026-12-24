@@ -1172,11 +1172,12 @@ fn lexical_change_keeps_every_concept_expressed() {
 /// it makes words follows from its parent and the log of its branch.
 #[test]
 fn built_words_are_made_of_their_parts() {
-    use conlang_engine::history::derivational;
+    use conlang_engine::history::{FormationChange, derivational};
     use conlang_engine::lexicon::formation::{Parts, compose};
     use conlang_engine::lexicon::forms::FormMaker;
     let cat = catalogue();
     let (mut derived, mut compounds) = (0, 0);
+    let (mut lost, mut arisen) = (0, 0);
     for (seed, record) in records().iter().enumerate() {
         let proto = &record.root.language;
         let maker = FormMaker::of(&cat, proto);
@@ -1207,6 +1208,10 @@ fn built_words_are_made_of_their_parts() {
                     }
                 }
                 let history = child.history.as_ref().expect("history");
+                for c in &history.formation_changes {
+                    lost += usize::from(matches!(c, FormationChange::AffixLost { .. }));
+                    arisen += usize::from(matches!(c, FormationChange::AffixArose { .. }));
+                }
                 let follows = derivational::follow(&cat, lang, history, &child.language);
                 assert_eq!(
                     follows, child.language.formation,
@@ -1216,6 +1221,7 @@ fn built_words_are_made_of_their_parts() {
             }
         }
     }
+    assert!(lost > 0 && arisen > 0, "{lost} lost, {arisen} arisen");
     let enough = |n: usize| n > 20 * records().len();
     assert!(
         enough(derived) && enough(compounds),
