@@ -1,0 +1,49 @@
+((= The arguments for the order of a branch's laws. Expects `d` (a node view),
+   `h`, `key`, `lname`, as history.tex does. =))
+((* from "macros.tex" import steps *))
+((* set n = d.notes *))
+((* macro span(run) *))((( run[0] )))((* if run[1] == run[0] + 1 *)) and ((* else *))--((* endif *))((( run[1] )))((* endmacro *))
+
+\subsection{The order of the laws}\label{sec:((( key )))-order}
+((* if n.arguments *))
+((* if toned(key ~ "/order", ["cautious", "brisk"]) == 0 *))
+The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:((( key )))-order} gives the arguments that seem to be needed.
+((* else *))
+The words themselves show in what order some of the laws applied. Table~\ref{tab:((( key )))-order} gives an argument for each pair that needs one.
+((* endif *))
+Whatever else single words show about the order follows from these.
+((* else *))
+No word of the core vocabulary shows which of two laws came first.
+((* endif *))
+((* if n.open *))
+((* if n.arguments *))
+No word tells which of two neighbours came first among laws ((* for r in n.open *))((( span(r) )))((* if loop.revindex == 2 *)) or among laws ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))
+((* if toned(key ~ "/open", ["cautious", "brisk"]) == 0 *))
+There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+((* else *))
+There the order given is a guess.
+((* endif *))
+((* endif *))
+((* if n.arguments *))
+
+{\small
+((* set head *))\textit{order} & \textit{argument} & \textit{word} \\((* endset *))
+\begin{longtable}{@{}L{0.13\linewidth}L{0.35\linewidth}L{0.45\linewidth}@{}}
+\caption{Arguments for the order of the laws from ((( pname ))) to ((( lname )))}\label{tab:((( key )))-order}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+((* for x in n.arguments *))
+\label{((( x.label )))}((( x.earlier ))) before ((( x.later ))) & ((* if x.kind == "feeds" *))law ((( x.earlier ))) made what law ((( x.later ))) applied to((* elif x.kind == "bleeds" *))law ((( x.earlier ))) took away what law ((( x.later ))) would have changed((* elif x.kind == "counterfeeds" *))law ((( x.later ))) made what law ((( x.earlier ))) would have changed, but too late((* else *))law ((( x.later ))) destroyed the conditions in which law ((( x.earlier ))) had applied((* endif *)) & ((* if x.word *))`((( x.word.gloss )))' ((( steps(x.word) )))((* endif *)) \\
+((* endfor *))
+\end{longtable}
+\par}
+((* endif *))

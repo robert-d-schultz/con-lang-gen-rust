@@ -142,6 +142,12 @@
 \end{figure}
 ((* endmacro *))
 
+((= A work as cited: "Surname (1932)" in a sentence, "Surname 1932" within
+   parentheses. Each is one command, so that a rewording cannot take it
+   apart. =))
+((* macro citet(c) *))\citework{((( c.key )))}{((( c.authors ))) ({}((( c.year ))))}((* endmacro *))
+((* macro citep(c) *))\citework{((( c.key )))}{((( c.authors ))) ((( c.year )))}((* endmacro *))
+
 ((= Text in a script of the family, in the font of the language `key`. =))
 ((* macro native(key, text) *)){\native((( key ))) ((( text )))}((* endmacro *))
 

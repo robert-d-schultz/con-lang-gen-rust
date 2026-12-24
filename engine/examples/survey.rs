@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::Language;
-use conlang_engine::{Catalogue, Seed, generate};
+use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 /// Parameter, then value, then how many languages have it.
 type Tally = BTreeMap<String, BTreeMap<String, u64>>;
@@ -86,13 +86,42 @@ fn features(l: &Language) -> Vec<&'static str> {
     out
 }
 
+/// The book: its literature, and how far the comparative method gets.
+fn measure_book(r: &FamilyRecord, tally: &mut Tally) {
+    let mut add =
+        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let percent = |n: usize, of: usize| format!("{:02}", 100 * n / of.max(1) / 10 * 10);
+    let (s, c) = (&r.scholarship, &r.reconstruction);
+    add("works", format!("{:02}", s.works.len() / 3 * 3));
+    add(
+        "laws with finders",
+        format!("{:02}", s.findings.len() / 3 * 3),
+    );
+    add("disputes", format!("{}", s.disputes.len()));
+    for d in &s.disputes {
+        add("laws shared by accident", format!("{}", d.shared.len()));
+    }
+    add(
+        "sounds recovered %",
+        percent(c.right as usize, c.segments as usize),
+    );
+    add(
+        "words recovered %",
+        percent(c.exact as usize, c.words.len()),
+    );
+    add(
+        "words reconstructed %",
+        percent(c.words.len(), c.proto_words as usize),
+    );
+}
+
 fn main() {
     let n: u64 = std::env::args()
         .nth(1)
         .and_then(|s| s.parse().ok())
         .unwrap_or(200);
     let cat = Catalogue::load_default().expect("data loads");
-    let (mut proto, mut living) = (Tally::new(), Tally::new());
+    let (mut proto, mut living, mut book) = (Tally::new(), Tally::new(), Tally::new());
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
     for seed in 0..n {
         let r = generate(Seed(seed), &cat);
@@ -108,13 +137,18 @@ fn main() {
                 measure(&node.language, &mut living);
             }
         }
+        measure_book(&r, &mut book);
     }
     println!("== seeds to look at");
     for (feature, seeds) in &shown {
         let seeds: Vec<String> = seeds.iter().map(ToString::to_string).collect();
         println!("{feature:22} {}", seeds.join(" "));
     }
-    for (title, tally) in [("proto-languages", proto), ("leaf languages", living)] {
+    for (title, tally) in [
+        ("proto-languages", proto),
+        ("leaf languages", living),
+        ("the book", book),
+    ] {
         println!("== {title}");
         for (k, m) in tally {
             let total: u64 = m.values().sum();

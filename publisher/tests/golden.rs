@@ -10,6 +10,7 @@ use std::fmt::Write as _;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 use conlang_publisher::history_view::build;
+use conlang_publisher::view;
 
 /// The golden seeds, and whether each has a full snapshot.
 fn seeds() -> Vec<(u64, bool)> {
@@ -152,6 +153,58 @@ fn structure_ok(tex: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// What stands in braces after each `command` in the source.
+fn arguments<'a>(tex: &'a str, command: &str) -> Vec<&'a str> {
+    let opening = format!("\\{command}{{");
+    tex.match_indices(&opening)
+        .filter_map(|(at, _)| {
+            let rest = &tex[at + opening.len()..];
+            rest.find('}').map(|end| &rest[..end])
+        })
+        // In the preamble the commands are defined.
+        .filter(|a| !a.starts_with(['\\', '#']))
+        .collect()
+}
+
+/// Checks that every reference has its one label, and that every work in
+/// the bibliography is cited and every work cited is there.
+fn links_ok(tex: &str, r: &FamilyRecord) -> Result<(), String> {
+    let mut labels = BTreeSet::new();
+    for l in arguments(tex, "label") {
+        if !labels.insert(l) {
+            return Err(format!("two places are labelled {l}"));
+        }
+    }
+    if let Some(l) = arguments(tex, "ref").iter().find(|l| !labels.contains(*l)) {
+        return Err(format!("nothing is labelled {l}"));
+    }
+    let index = view::build(r).index;
+    let forms = index
+        .forms
+        .iter()
+        .flat_map(|g| &g.entries)
+        .map(|e| &e.labels);
+    for entry in forms.chain(index.subjects.iter().map(|e| &e.labels)) {
+        if entry.is_empty() {
+            return Err("an index entry leads nowhere".to_owned());
+        }
+        if let Some(l) = entry.iter().find(|l| !labels.contains(l.as_str())) {
+            return Err(format!("the index sends to {l}, which is not there"));
+        }
+        if !tex.contains(&format!("{{{}}}", entry.join(","))) {
+            return Err(format!("{entry:?} is not printed"));
+        }
+    }
+    let entries: BTreeSet<&str> = arguments(tex, "bibentry").into_iter().collect();
+    let cited: BTreeSet<&str> = arguments(tex, "citework").into_iter().collect();
+    if entries.len() != r.scholarship.works.len() || entries != cited {
+        return Err(format!(
+            "the bibliography has {entries:?}, but cited are {cited:?}"
+        ));
+    }
+    Ok(())
+}
+
 /// The records of seeds `0..n`, each through its JSON, generated on as
 /// many threads as there are cores.
 fn records(n: u64, cat: &Catalogue) -> Vec<FamilyRecord> {
@@ -182,6 +235,9 @@ fn pamphlets_are_well_formed_and_deterministic() {
     for (seed, r) in records(60, &cat).iter().enumerate() {
         let tex = conlang_publisher::pamphlet_tex(r).expect("renders");
         if let Err(e) = structure_ok(&tex) {
+            panic!("seed {seed}: {e}");
+        }
+        if let Err(e) = links_ok(&tex, r) {
             panic!("seed {seed}: {e}");
         }
         assert!(
@@ -234,4 +290,31 @@ fn unstarred_forms_are_the_daughters() {
         check(seed, r, &r.root, &mut seen);
     }
     assert!(seen.iter().all(|&n| n > 0), "both kinds occur: {seen:?}");
+}
+
+/// The word given for the order of two laws shows what it is said to: the
+/// laws that are said to have changed it did, and the other did not.
+#[test]
+fn arguments_show_what_they_say() {
+    let cat = Catalogue::load_default().expect("data loads");
+    let mut seen = BTreeSet::new();
+    for (seed, r) in records(20, &cat).iter().enumerate() {
+        for node in view::build(r).nodes {
+            for a in &node.notes.arguments {
+                let at = format!("seed {seed} {} {} < {}", node.key, a.earlier, a.later);
+                assert!(a.earlier < a.later, "{at}");
+                let word = a.word.as_ref().unwrap_or_else(|| panic!("{at}: no word"));
+                let by: BTreeSet<usize> = word.steps.iter().filter_map(|s| s.law).collect();
+                let applied = (by.contains(&a.earlier), by.contains(&a.later));
+                let expected = match a.kind {
+                    "feeds" | "counterbleeds" => (true, true),
+                    "bleeds" => (true, false),
+                    _ => (false, true),
+                };
+                assert_eq!(applied, expected, "{at}: {}", a.kind);
+                seen.insert(a.kind);
+            }
+        }
+    }
+    assert_eq!(seen.len(), 4, "every kind occurs: {seen:?}");
 }

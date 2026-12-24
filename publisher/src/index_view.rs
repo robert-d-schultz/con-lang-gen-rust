@@ -1,0 +1,301 @@
+//! The two indexes: of the forms the history chapter discusses, and of
+//! subjects. An entry has the labels of the places it is found at, in the
+//! order of the book. LaTeX turns them into page numbers (`\pages` in
+//! `pamphlet.tex`), so no outside program has to sort anything.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use conlang_engine::history::{GrammarEvent, Successor};
+use conlang_engine::lexicon::LexemeId;
+use conlang_engine::phonology::word::Word;
+use conlang_engine::record::{FamilyRecord, LanguageNode};
+use conlang_engine::writing::script::ScriptKind;
+use serde::Serialize;
+
+use crate::apparatus_view::{ApparatusView, BranchNotes};
+use crate::history_view::HistoryView;
+use crate::shared::{display_name, gloss_of};
+
+/// The section on one branch, as far as the indexes need it.
+pub struct Section<'a> {
+    /// The language's node id.
+    pub key: &'a str,
+    pub history: &'a HistoryView,
+    pub notes: &'a BranchNotes,
+}
+
+/// A word with the places that discuss it.
+#[derive(Debug, Serialize)]
+pub struct FormEntry {
+    pub form: String,
+    pub gloss: String,
+    pub labels: Vec<String>,
+}
+
+/// The words of one language.
+#[derive(Debug, Serialize)]
+pub struct FormGroup {
+    pub language: String,
+    pub reconstructed: bool,
+    pub entries: Vec<FormEntry>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct SubjectEntry {
+    pub term: String,
+    pub labels: Vec<String>,
+    /// The entry to look under for more.
+    pub see: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct IndexView {
+    pub forms: Vec<FormGroup>,
+    pub subjects: Vec<SubjectEntry>,
+}
+
+/// The sounds in the order a reader looks for them: each IPA letter beside
+/// the Latin one it is like. Letters that are not here come last, by code
+/// point.
+const ALPHABET: &str =
+    "aɑɐæʌbɓβcɕçdɖɗðeəɘɛɜɤfɸgɡɠɢʛɣhħɦiɨɪɯjʝɟʄkxχlɫɬɭɮʎʟmɱnɲŋɳɴoɔøœɒɵpqrɾɹɻʀʁɽsʃʂtθʈuʉʊvʋwʍyʏzʒʐʑʔʕ";
+
+/// A form's place in the index: its letters first, and then the form itself,
+/// so that forms that differ only in marks have an order too.
+fn sort_key(form: &Word) -> (Vec<(usize, char)>, String) {
+    let text = form.to_string();
+    let letters = text
+        .chars()
+        .filter(|c| c.is_alphabetic() && !"ːʰʷʲˠˤʼˈ".contains(*c));
+    let place = |c: char| ALPHABET.chars().position(|a| a == c).unwrap_or(usize::MAX);
+    (letters.map(|c| (place(c), c)).collect(), text)
+}
+
+/// The words a branch's section discusses, with the places, in the order
+/// they stand there.
+fn discussed(node: &Section<'_>) -> Vec<(LexemeId, String)> {
+    let mut out = Vec::new();
+    for (law, notes) in node.history.laws.iter().zip(&node.notes.laws) {
+        out.extend(law.examples.iter().map(|e| (e.lexeme, notes.label.clone())));
+    }
+    for a in &node.notes.arguments {
+        out.extend(a.word.iter().map(|w| (w.lexeme, a.label.clone())));
+    }
+    for (i, d) in node.history.derivations.iter().enumerate() {
+        out.push((d.lexeme, format!("der:{}-{}", node.key, i + 1)));
+    }
+    out
+}
+
+fn group(
+    record: &FamilyRecord,
+    node: &LanguageNode,
+    places: &BTreeMap<LexemeId, Vec<String>>,
+) -> Option<FormGroup> {
+    let words = places
+        .iter()
+        .filter_map(|(id, labels)| Some((&node.language.lexicon.get(*id)?.form, id, labels)));
+    let mut words: Vec<_> = words.collect();
+    words.sort_by_cached_key(|(form, id, _)| (sort_key(form), **id));
+    let entries: Vec<FormEntry> = words
+        .into_iter()
+        .map(|(form, id, labels)| FormEntry {
+            form: form.to_string(),
+            gloss: gloss_of(record, &node.language, *id),
+            labels: labels.clone(),
+        })
+        .collect();
+    (!entries.is_empty()).then(|| FormGroup {
+        language: display_name(node),
+        reconstructed: !node.children.is_empty(),
+        entries,
+    })
+}
+
+/// Words of the proto-language wherever a branch discusses them, and those
+/// of each attested language where its own branch does.
+fn forms(record: &FamilyRecord, nodes: &[Section<'_>]) -> Vec<FormGroup> {
+    let mut everywhere: BTreeMap<LexemeId, Vec<String>> = BTreeMap::new();
+    let mut out = Vec::new();
+    for view in nodes {
+        let mut here: BTreeMap<LexemeId, Vec<String>> = BTreeMap::new();
+        for (id, label) in discussed(view) {
+            everywhere.entry(id).or_default().push(label.clone());
+            here.entry(id).or_default().push(label);
+        }
+        let node = record.root.find(view.key);
+        let attested = node.filter(|n| n.children.is_empty());
+        out.extend(attested.and_then(|n| group(record, n, &here)));
+    }
+    out.splice(0..0, group(record, &record.root, &everywhere));
+    out
+}
+
+/// Gathers labels under terms, each once and in the order given.
+#[derive(Default)]
+struct Subjects(BTreeMap<String, Vec<String>>);
+
+impl Subjects {
+    fn add(&mut self, term: &str, label: String) {
+        let labels = self.0.entry(term.to_owned()).or_default();
+        if !labels.contains(&label) {
+            labels.push(label);
+        }
+    }
+}
+
+/// What the grammatical history of a branch has in it.
+const fn event_term(e: &GrammarEvent) -> Option<&'static str> {
+    match e {
+        GrammarEvent::ValuesMerged { .. } => Some("merger of grammatical values"),
+        GrammarEvent::Levelled { .. } => Some("levelling, analogical"),
+        GrammarEvent::Grammaticalized { .. } => Some("grammaticalization"),
+        GrammarEvent::RivalWon { .. } => Some("word order, change of"),
+        _ => None,
+    }
+}
+
+const fn script_term(kind: ScriptKind) -> &'static str {
+    match kind {
+        ScriptKind::Alphabet => "alphabets",
+        ScriptKind::Abjad => "abjads",
+        ScriptKind::Abugida => "abugidas",
+        ScriptKind::Syllabary => "syllabaries",
+    }
+}
+
+/// The part of a law's name before any parentheses.
+fn law_term(name: &str) -> &str {
+    name.split(" (").next().unwrap_or(name)
+}
+
+fn subjects(
+    record: &FamilyRecord,
+    nodes: &[Section<'_>],
+    apparatus: &ApparatusView,
+) -> Vec<SubjectEntry> {
+    let mut s = Subjects::default();
+    let mut see: BTreeMap<String, String> = BTreeMap::new();
+    for d in &apparatus.disputes {
+        s.add("subgrouping, disputed", d.label.clone());
+        s.add(&d.a, d.label.clone());
+        s.add(&d.b, d.label.clone());
+    }
+    s.add("map", "fig:map".to_owned());
+    s.add("migrations", "sec:world".to_owned());
+    for node in record.root.nodes() {
+        let key = &node.id;
+        let language = &node.language;
+        let name = display_name(node);
+        let view = nodes.iter().find(|n| n.key == *key);
+        if let Some(view) = view {
+            s.add(&name, format!("sec:{key}-history"));
+            for (law, notes) in view.history.laws.iter().zip(&view.notes.laws) {
+                let term = law_term(&law.name);
+                s.add(term, notes.label.clone());
+                if let Some(e) = &notes.eponym {
+                    let own = format!("{e}'s law");
+                    s.add(&own, notes.label.clone());
+                    see.insert(own, term.to_owned());
+                }
+                if !notes.worn.is_empty() {
+                    s.add("affixes, worn by sound law", notes.label.clone());
+                }
+            }
+            if !view.notes.arguments.is_empty() {
+                s.add("chronology, relative", format!("sec:{key}-order"));
+            }
+        }
+        s.add(&name, format!("ch:{key}"));
+        if !language.phonology.prosody.tones.is_empty() {
+            s.add("tone", format!("sec:{key}-phonology"));
+        }
+        let vowels = &language.phonology.inventory.vowels;
+        if vowels.iter().any(|v| v.vowel().is_some_and(|v| v.nasal)) {
+            s.add("nasal vowels", format!("sec:{key}-phonology"));
+        }
+        if vowels.iter().any(|v| v.vowel().is_some_and(|v| v.long)) {
+            s.add("vowel length", format!("sec:{key}-phonology"));
+        }
+        let categories: BTreeSet<&str> = language
+            .grammar
+            .morphology
+            .categories
+            .iter()
+            .map(|c| c.category.label())
+            .collect();
+        for c in categories {
+            s.add(c, format!("tab:{key}-cats"));
+        }
+        let order = language.grammar.syntax.order().label();
+        s.add(&format!("{order} order"), format!("sec:{key}-syntax"));
+        if let Some(h) = &node.history {
+            for term in h
+                .grammar_changes
+                .iter()
+                .filter_map(|c| event_term(&c.event))
+            {
+                s.add(term, format!("sec:{key}-grammar"));
+            }
+            let mut changes = h.lexical_changes.iter();
+            if changes.any(|c| matches!(c.successor, Successor::Loan { .. })) {
+                s.add("loanwords", format!("tab:{key}-loans"));
+            }
+        }
+        // Only the leaves of the tree have a section on their writing.
+        if let Some(w) = language
+            .writing
+            .as_ref()
+            .filter(|_| node.children.is_empty())
+        {
+            s.add(script_term(w.script.kind), format!("sec:{key}-writing"));
+            if w.inscription.is_some() {
+                s.add("inscriptions", format!("sec:{key}-inscription"));
+            }
+        }
+    }
+    s.add("correspondences of sounds", "sec:comp-corr".to_owned());
+    s.add("cognate sets", "sec:comp-cognates".to_owned());
+    s.add("core vocabulary", "sec:comp-core".to_owned());
+    s.add("reconstruction, limits of", "sec:comp-recon".to_owned());
+    s.add("parallel text", "sec:comp-text".to_owned());
+    // Capitals and accents make no difference to where a term stands.
+    let mut out: Vec<SubjectEntry> =
+        s.0.into_iter()
+            .map(|(term, labels)| SubjectEntry {
+                see: see.get(&term).cloned(),
+                term,
+                labels,
+            })
+            .collect();
+    out.sort_by_cached_key(|e| {
+        let letters: String = e.term.chars().filter(|c| c.is_alphanumeric()).collect();
+        (letters.to_lowercase(), e.term.clone())
+    });
+    out
+}
+
+/// Builds both indexes.
+#[must_use]
+pub fn build(record: &FamilyRecord, nodes: &[Section<'_>], apparatus: &ApparatusView) -> IndexView {
+    IndexView {
+        forms: forms(record, nodes),
+        subjects: subjects(record, nodes, apparatus),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn forms_are_sorted_by_letter_and_not_by_mark() {
+        let mut words: Vec<Word> = ["ˈzi.ta", "ˈɲa.ta", "ˈna.ta", "ˈtu.na", "a.ˈna"]
+            .iter()
+            .map(|w| w.parse().expect("a word"))
+            .collect();
+        words.sort_by_cached_key(sort_key);
+        let sorted: Vec<String> = words.iter().map(ToString::to_string).collect();
+        assert_eq!(sorted, ["a.ˈna", "ˈna.ta", "ˈɲa.ta", "ˈtu.na", "ˈzi.ta"]);
+    }
+}

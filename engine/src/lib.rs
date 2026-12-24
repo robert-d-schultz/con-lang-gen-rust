@@ -17,8 +17,10 @@ pub mod lexicon;
 mod names;
 pub mod phonology;
 mod proto;
+pub mod reconstruction;
 pub mod record;
 pub mod rng;
+pub mod scholarship;
 pub mod sentence;
 pub mod tree;
 pub mod world;
@@ -32,4 +34,4 @@ pub use record::FamilyRecord;
 pub use rng::Seed;
 
 /// Version of the family-record schema this engine writes.
-pub const RECORD_SCHEMA_VERSION: u32 = 10;
+pub const RECORD_SCHEMA_VERSION: u32 = 11;

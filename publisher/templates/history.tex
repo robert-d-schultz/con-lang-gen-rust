@@ -1,7 +1,7 @@
 ((= The historical phonology of one branch. Expects `h` (a history view),
    `lname` (the daughter's name), `pname` (the parent's name) and `key` (a
    prefix for variant() keys and labels). =))
-((* from "macros.tex" import shiftcharts, deriv, steps, fate, phones, phonemes, phonemehood *))
+((* from "macros.tex" import citet, shiftcharts, deriv, steps, fate, phones, phonemes, phonemehood *))
 \section{From ((( pname ))) to ((( lname )))}\label{sec:((( key )))-history}
 
 \subsection{Overview}
@@ -47,16 +47,32 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 {\raggedright
 \begin{enumerate}
 ((* for law in h.laws *))
-\item \textit{((( law.name|capitalize )))} ({}((( law.kind ))), ((( law.dates ))) BP).\\*
+((* set note = d.notes.laws[loop.index0] *))
+\item\label{((( note.label )))} \textit{((( law.name|capitalize )))} ({}((( law.kind ))), ((( law.dates ))) BP).\\*
 ((* for r in law.rules *))
 \ipa{((( r )))}\\*
 ((* endfor *))
 ((* if law.count == 1 *))One word((* else *))((( law.count|words|capitalize ))) words((* endif *)), for example ((* for e in law.examples *))((( deriv(e) )))((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* if law.split *))((( fate(law.split, lname) )))
 ((* endif *))
+((* if note.worn *))
+It also changed the affix((* if note.worn|length > 1 *))es((* endif *)) ((* for w in note.worn *))\gl{((( w.gloss )))} ({}\rec{\ipa{((( w.before )))}} > ((* if w.attested *))\ipa{((( w.after )))}((* else *))\rec{\ipa{((( w.after )))}}((* endif *)))((* if loop.revindex == 2 and not note.worn_more *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if note.worn_more *)) and ((( note.worn_more|words ))) more((* endif *)).
+((* endif *))
+((* if note.found *))
+((* if note.eponym *))
+It is known as ((( note.eponym )))'s law, after ((( citet(note.found) ))).
+((* elif variant(key ~ "/found-" ~ law.number, 2) == 0 *))
+First identified by ((( citet(note.found) ))).
+((* else *))
+The law was first recognized by ((( citet(note.found) ))).
+((* endif *))
+((* endif *))
 ((* endfor *))
 \end{enumerate}
 \par}
+((* if h.laws|length > 1 *))
+((* include "order.tex" *))
+((* endif *))
 
 ((* if h.shifts *))
 \subsection{Vowel shifts}
@@ -83,7 +99,7 @@ Table~\ref{tab:((( key )))-deriv} follows some of the words that changed most th
 \bottomrule
 \endlastfoot
 ((* for d in h.derivations *))
-`((( d.gloss )))' & ((( steps(d) ))) \\
+\label{der:((( key )))-((( loop.index )))}`((( d.gloss )))' & ((( steps(d) ))) \\
 ((* endfor *))
 \end{longtable}
 ((* endif *))

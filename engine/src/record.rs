@@ -23,7 +23,9 @@ use crate::phonology::statistics::Statistics;
 use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
 use crate::phonology::word_frame;
+use crate::reconstruction::Reconstruction;
 use crate::rng::Seed;
+use crate::scholarship::Scholarship;
 use crate::sentence::Sentences;
 use crate::world::World;
 use crate::writing::Writing;
@@ -153,6 +155,11 @@ pub struct FamilyRecord {
     /// The comparison of the attested languages: cognates,
     /// correspondences and core-vocabulary retention.
     pub analysis: Analysis,
+    /// How much of the proto-language the attested languages alone give back.
+    pub reconstruction: Reconstruction,
+    /// The invented author, literature and disputes of the book, and the
+    /// evidence for the order of the sound laws.
+    pub scholarship: Scholarship,
     /// Every concept the lexicons mention.
     pub concepts: BTreeMap<ConceptId, ConceptInfo>,
     /// Gloss abbreviations used anywhere in the record, with their meanings.

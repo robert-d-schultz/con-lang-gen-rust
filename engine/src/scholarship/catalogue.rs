@@ -1,0 +1,140 @@
+//! `data/scholarship.toml`: the parts that scholars, places and works are
+//! made of, and how many there are.
+
+use serde::Deserialize;
+
+use crate::reconstruction::ReconstructionData;
+use crate::rng::Probability;
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScholarshipData {
+    pub people: PeopleData,
+    pub book: BookData,
+    pub places: PlaceData,
+    pub works: WorkData,
+    pub titles: Titles,
+    pub disputes: DisputeData,
+    pub reconstruction: ReconstructionData,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PeopleData {
+    pub surname_starts: Vec<String>,
+    pub surname_ends: Vec<String>,
+    pub given: Vec<String>,
+    pub career_years: u32,
+    pub known_author: Probability,
+    pub second_author: Probability,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BookData {
+    pub year_min: u32,
+    pub year_max: u32,
+    pub study_min: u32,
+    pub study_max: u32,
+    pub claim_after: u32,
+    pub reply_within: u32,
+    pub cautious: u32,
+    pub brisk: u32,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlaceData {
+    pub names: Vec<String>,
+    pub affiliations: Vec<String>,
+    pub presses: Vec<String>,
+    pub journals: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorkData {
+    pub min: usize,
+    pub max: usize,
+    pub law_articles_per_ten_branches: usize,
+    pub laws_per_article_max: u32,
+    pub laws_per_description_max: u32,
+    pub eponym: Probability,
+    pub loan_works_max: usize,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Titles {
+    pub family: Vec<String>,
+    pub proto: Vec<String>,
+    pub vocabulary: Vec<String>,
+    pub living: Vec<String>,
+    pub extinct: Vec<String>,
+    pub law: Vec<String>,
+    pub loans: Vec<String>,
+    pub writing: Vec<String>,
+    pub claim: Vec<String>,
+    pub reply: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DisputeData {
+    pub min_shared_laws: usize,
+    pub max: usize,
+    pub apart_years: u32,
+}
+
+impl ScholarshipData {
+    /// Checks what the types cannot.
+    pub fn validate(&self) -> Result<(), String> {
+        let (p, b, l, t) = (&self.people, &self.book, &self.places, &self.titles);
+        let lists = [
+            ("surname_starts", &p.surname_starts),
+            ("surname_ends", &p.surname_ends),
+            ("given", &p.given),
+            ("[places] names", &l.names),
+            ("affiliations", &l.affiliations),
+            ("presses", &l.presses),
+            ("journals", &l.journals),
+            ("[titles] family", &t.family),
+            ("[titles] proto", &t.proto),
+            ("[titles] vocabulary", &t.vocabulary),
+            ("[titles] living", &t.living),
+            ("[titles] extinct", &t.extinct),
+            ("[titles] law", &t.law),
+            ("[titles] loans", &t.loans),
+            ("[titles] writing", &t.writing),
+            ("[titles] claim", &t.claim),
+            ("[titles] reply", &t.reply),
+        ];
+        if let Some((name, _)) = lists.iter().find(|(_, l)| l.is_empty()) {
+            return Err(format!("{name} needs at least one entry"));
+        }
+        // Every work may need a scholar of its own, or two.
+        if p.surname_starts.len() * p.surname_ends.len() < 4 * self.works.max {
+            return Err("[people] has too few surnames for [works] max".to_owned());
+        }
+        // A journal without the family's name is there from the first.
+        if l.journals.iter().all(|j| j.contains("{family}")) {
+            return Err("[places] needs a journal of no one family".to_owned());
+        }
+        if b.year_min > b.year_max
+            || b.study_min > b.study_max
+            || b.study_min < b.claim_after + 10
+            || b.reply_within < 2
+            || b.year_min < b.study_max
+            || b.cautious + b.brisk == 0
+        {
+            return Err("bad [book] numbers".to_owned());
+        }
+        if self.works.min > self.works.max || self.works.laws_per_article_max == 0 {
+            return Err("bad [works] numbers".to_owned());
+        }
+        if self.disputes.min_shared_laws == 0 {
+            return Err("[disputes] min_shared_laws must be at least 1".to_owned());
+        }
+        Ok(())
+    }
+}
