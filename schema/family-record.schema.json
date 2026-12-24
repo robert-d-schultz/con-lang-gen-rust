@@ -1660,6 +1660,76 @@
             "lender",
             "relation"
           ]
+        },
+        {
+          "description": "A land changed hands.",
+          "type": "object",
+          "properties": {
+            "by": {
+              "$ref": "#/$defs/Folk"
+            },
+            "came_from": {
+              "description": "The land they came from; `None` if it is beyond the map.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RegionId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fate": {
+              "$ref": "#/$defs/Fate"
+            },
+            "from": {
+              "description": "Whose land it was.",
+              "$ref": "#/$defs/Folk"
+            },
+            "kind": {
+              "type": "string",
+              "const": "taking"
+            },
+            "region": {
+              "$ref": "#/$defs/RegionId"
+            }
+          },
+          "required": [
+            "kind",
+            "region",
+            "by",
+            "from",
+            "fate"
+          ]
+        },
+        {
+          "description": "An attack on a people of the family that took no land.",
+          "type": "object",
+          "properties": {
+            "by": {
+              "$ref": "#/$defs/Folk"
+            },
+            "from": {
+              "$ref": "#/$defs/RegionId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "raid"
+            },
+            "on": {
+              "$ref": "#/$defs/Folk"
+            },
+            "region": {
+              "$ref": "#/$defs/RegionId"
+            }
+          },
+          "required": [
+            "kind",
+            "by",
+            "from",
+            "region",
+            "on"
+          ]
         }
       ]
     },
@@ -1774,6 +1844,144 @@
         }
       ]
     },
+    "Fate": {
+      "description": "What became of a people whose land was taken. Peoples on the move give\nway; settled ones fight.",
+      "oneOf": [
+        {
+          "description": "It took the next land, whose people come next in the events.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "moved_on"
+            },
+            "to": {
+              "$ref": "#/$defs/RegionId"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ]
+        },
+        {
+          "description": "It fell back on land of its own or of its kin.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "withdrew"
+            },
+            "to": {
+              "$ref": "#/$defs/RegionId"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ]
+        },
+        {
+          "description": "It went beyond the map.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "left"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "It tried to take the next land and was beaten.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/RegionId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "broken"
+            }
+          },
+          "required": [
+            "kind",
+            "at"
+          ]
+        },
+        {
+          "description": "It broke up among its neighbours.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "scattered"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "It became one with those who came, without much of a war.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "absorbed"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "It was conquered and lived on as subjects.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "subjected"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "It was conquered, and the survivors fled.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "fled"
+            },
+            "to": {
+              "$ref": "#/$defs/RegionId"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ]
+        },
+        {
+          "description": "It was destroyed.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "destroyed"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
     "Feature": {
       "description": "Something that adds to a plain sound, and may be written apart from it.",
       "type": "string",
@@ -1813,6 +2021,30 @@
       "required": [
         "law",
         "work"
+      ]
+    },
+    "Folk": {
+      "description": "A people of any descent, as it lived at some time.",
+      "type": "object",
+      "properties": {
+        "livelihood": {
+          "$ref": "#/$defs/Livelihood"
+        },
+        "mobility": {
+          "$ref": "#/$defs/Mobility"
+        },
+        "society": {
+          "$ref": "#/$defs/Society"
+        },
+        "who": {
+          "$ref": "#/$defs/Holder"
+        }
+      },
+      "required": [
+        "who",
+        "livelihood",
+        "society",
+        "mobility"
       ]
     },
     "ForeignSpelling": {
@@ -2979,6 +3211,92 @@
         "interactions"
       ]
     },
+    "Holder": {
+      "description": "Who holds a land.",
+      "oneOf": [
+        {
+          "description": "The speakers of a language of the family, by node id.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "speakers"
+            },
+            "language": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "language"
+          ]
+        },
+        {
+          "description": "One of the peoples of another family, whose id is that of the\nlanguage it is known by.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "outside"
+            },
+            "people": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "family",
+            "people"
+          ]
+        },
+        {
+          "description": "A people of whose language nothing is known.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "unknown"
+            },
+            "people": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "people"
+          ]
+        }
+      ]
+    },
+    "Holding": {
+      "description": "A region in the hands of one people, until the next holding of it.",
+      "type": "object",
+      "properties": {
+        "folk": {
+          "$ref": "#/$defs/Folk"
+        },
+        "from_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "region": {
+          "$ref": "#/$defs/RegionId"
+        }
+      },
+      "required": [
+        "region",
+        "from_bp",
+        "folk"
+      ]
+    },
     "Host": {
       "description": "The word class a category belongs to.",
       "oneOf": [
@@ -3900,6 +4218,15 @@
       },
       "required": [
         "count"
+      ]
+    },
+    "Mobility": {
+      "description": "How a people is tied to its land.",
+      "type": "string",
+      "enum": [
+        "nomadic",
+        "semi_nomadic",
+        "settled"
       ]
     },
     "Morph": {
@@ -4841,6 +5168,9 @@
         "livelihood": {
           "$ref": "#/$defs/Livelihood"
         },
+        "mobility": {
+          "$ref": "#/$defs/Mobility"
+        },
         "society": {
           "$ref": "#/$defs/Society"
         }
@@ -4849,7 +5179,8 @@
         "language",
         "home",
         "livelihood",
-        "society"
+        "society",
+        "mobility"
       ]
     },
     "PersonalName": {
@@ -5668,7 +5999,7 @@
           }
         },
         "name": {
-          "description": "What the first people to live there called it; `None` for a region\nwhere nobody of the family ever lived.",
+          "description": "What the first people of the family to live there called it, or where\nnone did, the nearest.",
           "type": [
             "string",
             "null"
@@ -8153,8 +8484,15 @@
           "format": "uint32",
           "minimum": 0
         },
+        "holdings": {
+          "description": "Who held which land from when, in order of date: every region has a\nholder from the first date on.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Holding"
+          }
+        },
         "outsiders": {
-          "description": "The peoples of other families, who were there all along.",
+          "description": "The peoples of other families that the family met, each in the part of\nits land that it held all along.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/People"
@@ -8191,6 +8529,7 @@
         "regions",
         "borders",
         "peoples",
+        "holdings",
         "events",
         "eras"
       ]

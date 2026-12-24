@@ -89,6 +89,9 @@ keep_livelihood = 0.75
 familiar = 3
 # Foragers form no larger societies than this.
 largest_foragers = "tribe"
+# How each livelihood ties a people to its land. Those on the move give way to
+# newcomers; settled peoples fight.
+mobility = { forager = "nomadic", herder = "semi_nomadic", farmer = "settled", trader = "settled" }
 
 # Why part of a people leaves when a language splits. `livelihoods` limits a
 # motive to peoples who live that way; an empty list is anyone.
@@ -131,10 +134,34 @@ later = 0.15
 most = 3
 
 [outsiders]
-# How many peoples of other families live near this one, if there is land
-# left for them.
+# How many other language families the family has dealings with, if there is
+# land left for them.
 min = 1
 max = 3
+# How many regions the peoples of one such family have at first. One of them
+# they keep to the present.
+lands_min = 1
+lands_max = 4
+
+# All land is settled, at every date. This is how it changes hands. The
+# languages do not depend on it. The numbers are guesses, meant to give a
+# time of migrations like that of late antique Europe.
+[settlement]
+# Once in so many years there is a chance that peoples outside the family
+# stir: they come from beyond the map, or fall on a neighbour.
+every_years = 400
+stir = 0.6
+beyond = 0.45
+newcomers = { forager = 1, herder = 7, farmer = 2 }
+# How many peoples one arrival may set moving, each pushing the next.
+chain = 4
+# The chance that settled people beat off those who were pushed out of their
+# own land.
+holds = 0.35
+# What becomes of a settled people whose land is taken, by weight, and of a
+# people of the family whose language ends.
+settled = { absorbed = 1, subjected = 5, fled = 4, destroyed = 2 }
+family = { absorbed = 4, subjected = 4, fled = 0, destroyed = 1 }
 
 [spread]
 # Neighbours share more than words. A sound law that a neighbour has had in

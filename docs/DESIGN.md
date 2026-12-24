@@ -98,7 +98,7 @@ The world is a small event timeline over a region graph. Its only job is to tell
 
 - **Regions.** 6–20 nodes, each with a terrain (coast, steppe, forest, mountain, river valley, island) and adjacency edges marked as easy or hard to cross.
 - **Peoples.** One people speaks each language node. Each has a home region, a size class (band, tribe, chiefdom, state) and a subsistence mode (forager, herder, farmer, trader).
-- **Events.** A dated list: migration, split, contact, conquest or prestige shift, isolation, literacy adopted.
+- **Events.** A dated list: migration, split, land taken, raid, contact, conquest or prestige shift, isolation, literacy adopted. All land is settled at every date.
 - **Eras.** Absolute dates in years before the present, used to space the family tree and to set how many change steps each branch gets. The default is 3–4 generations, loosely Bronze Age, Iron Age, medieval and modern, ending in about 5 living languages. Some branches die out along the way, and the pamphlet describes them as extinct languages known from old texts.
 
 **How events drive the language simulation**
@@ -354,7 +354,8 @@ flowchart TD
   language_view --> syntax_view & paradigm_view & kinship_view & numerals_view & writing_view
   syntax_view --> history_view
   history_view --> formation_view & grammar_view & phonology_view & vowel_chart
-  world_view --> contact_view & writing_view
+  world_view --> contact_view & writing_view & settlement_view
+  history_view --> settlement_view --> map_view
   contact_view --> grammar_view --> construction_view --> inflection_view
   paradigm_view --> inflection_view
   kinship_view --> formation_view
@@ -723,6 +724,20 @@ Before this each language drew its own spellings from shared conventions. In 13 
 Only spellings, and the names made of them, changed in existing seeds. The record is at schema version 18.
 
 **Where it comes from.** The romanization has an invented history (`scholarship.romanization`), one of three, by the weights in `data/scholarship.toml`: it is a scholar's and the only one there is; it is a modern one that took the place of an old one, as Pinyin did of Wade–Giles, and the book uses it; or the author proposes it in place of the old one. The old one is about 200 years old, older than the study of the family. It is drawn from `[earlier]` in `data/romanization.toml`, which spells by the habits of English, French or German, gives one letter to several sounds and never writes tone. As with the disputes, the faults are real: the engine looks for words of the attested languages that differ and that the old system writes alike, and if it finds none, the family has only the one system. The guide shows those words, and the old spellings beside the new. The record is at schema version 19.
+
+### All land is settled, as built
+
+There used to be empty land for a people to move to, and one to three neighbours that sat in one place for thousands of years. Now every region has a holder at every date (`World::holdings`), and `engine/src/world/settlement.rs` plays how land changes hands.
+
+- **Who.** A `Folk` is a people of the family, one of a known other family, or one whose language is unknown. An outside language now stands for a whole family with one to four regions at first. Its words do not change over time: the book says that they are cited in one conventional form, since it is unclear which language of the family lent them and when. Each such family keeps the one region that contact is reckoned from.
+- **Giving way and fighting.** Livelihood decides how a people is tied to its land (`[peoples] mobility`). Foragers and herders give way, and may push the next people out in turn, or go beyond the map, or break on settled neighbours. Farmers and traders fight: they are conquered, flee, are destroyed or, seldom, merge with the newcomers (`Fate`).
+- **What sets it off.** Splits of the family, the end of a language that died out, and stirs among the others: a people from beyond the map, or one that falls on its neighbour. On a people of the family that is a raid, which takes no land. A split for war follows a raid if there is anyone to make one.
+- **The languages do not depend on it.** It is played over the finished tree with random streams of its own, so it changes no sounds, grammars or words. A people of the family is never driven from its home while its language lives, since the home stands for a whole branch. Doing so would need homes that change within a branch.
+- **Unknown languages** are only hinted at: where a branch has words of unknown origin, its chapter names the people that had the land before, or an unknown neighbour, as a possible source. No word is marked as theirs in the record.
+- **Pamphlet:** a sketch of the lands, a story for each migration, and up to six maps in time, two to a page, with the dates grouped so that no map covers too long a span. All regions have names, those outside the family's reach from its nearest neighbours. The viewer's map has a slider for the date.
+- **Guesses:** all numbers of `[settlement]`.
+
+The record is at schema version 20. *Left open:* more realistic maps.
 
 ### The book goes back in time, as built
 

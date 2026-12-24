@@ -4,14 +4,16 @@
 //!
 //! The world is laid over the family tree once the tree is drawn. At each
 //! split one daughter's people stays where the parent's was, and the others
-//! move to free land nearby. Peoples of other families live in the land that
-//! this one leaves free. A people then has neighbours, and may borrow words
+//! move to land nearby that no other people of the family has. All of it is
+//! somebody's already: `settlement` tells whose, and what became of them.
+//! Peoples of other families have land that this one never takes. A people then has neighbours, and may borrow words
 //! from them, as its branch begins or later on it. A lender's branch always
 //! began earlier, or was drawn to come first of those that began at once, so
 //! there is an order in which every lender's language is known before it is
 //! borrowed from.
 
 pub mod catalogue;
+mod settlement;
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
@@ -68,6 +70,17 @@ impl Livelihood {
     pub const ALL: [Self; 4] = [Self::Forager, Self::Herder, Self::Farmer, Self::Trader];
 }
 
+/// How a people is tied to its land.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum Mobility {
+    Nomadic,
+    SemiNomadic,
+    Settled,
+}
+
 /// How large a society a people forms, smallest first.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
@@ -110,8 +123,8 @@ pub struct RegionId(pub usize);
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Region {
-    /// What the first people to live there called it; `None` for a region
-    /// where nobody of the family ever lived.
+    /// What the first people of the family to live there called it, or where
+    /// none did, the nearest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// What that means: a word for the land, or one for what it is like and
@@ -143,6 +156,87 @@ pub struct People {
     pub home: RegionId,
     pub livelihood: Livelihood,
     pub society: Society,
+    pub mobility: Mobility,
+}
+
+/// Who holds a land.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Holder {
+    /// The speakers of a language of the family, by node id.
+    Speakers { language: String },
+    /// One of the peoples of another family, whose id is that of the
+    /// language it is known by.
+    Outside { family: String, people: u32 },
+    /// A people of whose language nothing is known.
+    Unknown { people: u32 },
+}
+
+impl Holder {
+    /// Whether two peoples are one, or of one other family.
+    #[must_use]
+    pub fn is_kin(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Outside { family: a, .. }, Self::Outside { family: b, .. }) => a == b,
+            _ => self == other,
+        }
+    }
+}
+
+/// A people of any descent, as it lived at some time.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Folk {
+    pub who: Holder,
+    pub livelihood: Livelihood,
+    pub society: Society,
+    pub mobility: Mobility,
+}
+
+impl Folk {
+    /// A people of the family.
+    fn of(p: &People) -> Self {
+        Self {
+            who: Holder::Speakers {
+                language: p.language.clone(),
+            },
+            livelihood: p.livelihood,
+            society: p.society,
+            mobility: p.mobility,
+        }
+    }
+}
+
+/// A region in the hands of one people, until the next holding of it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Holding {
+    pub region: RegionId,
+    pub from_bp: u32,
+    pub folk: Folk,
+}
+
+/// What became of a people whose land was taken. Peoples on the move give
+/// way; settled ones fight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Fate {
+    /// It took the next land, whose people come next in the events.
+    MovedOn { to: RegionId },
+    /// It fell back on land of its own or of its kin.
+    Withdrew { to: RegionId },
+    /// It went beyond the map.
+    Left,
+    /// It tried to take the next land and was beaten.
+    Broken { at: RegionId },
+    /// It broke up among its neighbours.
+    Scattered,
+    /// It became one with those who came, without much of a war.
+    Absorbed,
+    /// It was conquered and lived on as subjects.
+    Subjected,
+    /// It was conquered, and the survivors fled.
+    Fled { to: RegionId },
+    /// It was destroyed.
+    Destroyed,
 }
 
 /// A people's move to a new land.
@@ -183,6 +277,24 @@ pub enum Event {
         lender: String,
         relation: Relation,
     },
+    /// A land changed hands.
+    Taking {
+        region: RegionId,
+        by: Folk,
+        /// The land they came from; `None` if it is beyond the map.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        came_from: Option<RegionId>,
+        /// Whose land it was.
+        from: Folk,
+        fate: Fate,
+    },
+    /// An attack on a people of the family that took no land.
+    Raid {
+        by: Folk,
+        from: RegionId,
+        region: RegionId,
+        on: Folk,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -219,7 +331,11 @@ pub struct World {
     pub borders: Vec<Border>,
     /// One for each language, parents before daughters.
     pub peoples: Vec<People>,
-    /// The peoples of other families, who were there all along.
+    /// Who held which land from when, in order of date: every region has a
+    /// holder from the first date on.
+    pub holdings: Vec<Holding>,
+    /// The peoples of other families that the family met, each in the part of
+    /// its land that it held all along.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub outsiders: Vec<People>,
     /// In order of date.
@@ -247,6 +363,50 @@ impl World {
         self.regions.get(id.0)
     }
 
+    /// Who holds a region just after the events of a date.
+    #[must_use]
+    pub fn holder(&self, id: RegionId, date_bp: u32) -> Option<&Folk> {
+        let mut latest_first = self.holdings.iter().rev();
+        let h = latest_first.find(|h| h.region == id && h.from_bp >= date_bp)?;
+        Some(&h.folk)
+    }
+
+    /// The regions that border on one.
+    #[must_use]
+    pub fn neighbours(&self, id: RegionId) -> Vec<RegionId> {
+        let beside = self.borders.iter().filter_map(|b| match b.between {
+            [a, b] if a == id => Some(b),
+            [a, b] if b == id => Some(a),
+            _ => None,
+        });
+        beside.collect()
+    }
+
+    /// The column and row of a region on the grid, from the bottom left.
+    #[must_use]
+    pub fn cell(&self, id: RegionId) -> (u32, u32) {
+        self.region(id).map_or((0, 0), |r| (r.x / CELL, r.y / CELL))
+    }
+
+    /// The cell next to a region whose land is not on the map, if there is
+    /// one: the way in and out.
+    #[must_use]
+    pub fn beyond(&self, id: RegionId) -> Option<(u32, u32)> {
+        let (c, r) = self.cell(id);
+        let (columns, rows) = (self.width / CELL, self.height / CELL);
+        let known: BTreeSet<(u32, u32)> = (0..self.regions.len())
+            .map(|i| self.cell(RegionId(i)))
+            .collect();
+        let around = [
+            (c.checked_sub(1), Some(r)),
+            (Some(c), r.checked_add(1)),
+            (c.checked_add(1), Some(r)),
+            (Some(c), r.checked_sub(1)),
+        ];
+        let mut cells = around.into_iter().filter_map(|(c, r)| Some((c?, r?)));
+        cells.find(|x| x.0 < columns && x.1 < rows && !known.contains(x))
+    }
+
     /// Whom a language borrowed words from on its branch, in order.
     #[must_use]
     pub fn meetings(&self, language: &str) -> Vec<Meeting<'_>> {
@@ -272,12 +432,7 @@ impl World {
         let Some(home) = self.people(language).map(|p| p.home) else {
             return BTreeSet::new();
         };
-        let around = self.borders.iter().filter_map(|b| match b.between {
-            [a, b] if a == home => Some(b),
-            [a, b] if b == home => Some(a),
-            _ => None,
-        });
-        let near: BTreeSet<Terrain> = around
+        let near: BTreeSet<Terrain> = (self.neighbours(home).into_iter())
             .chain([home])
             .filter_map(|r| Some(self.region(r)?.terrain))
             .collect();
@@ -287,7 +442,11 @@ impl World {
 
     /// What it costs to go from one region to every other, and the region
     /// each is reached from.
-    fn ways(&self, data: &WorldData, from: RegionId) -> BTreeMap<RegionId, (u32, RegionId)> {
+    pub(crate) fn ways(
+        &self,
+        data: &WorldData,
+        from: RegionId,
+    ) -> BTreeMap<RegionId, (u32, RegionId)> {
         let mut found = BTreeMap::new();
         let mut open = BTreeSet::from([(0, from, from)]);
         while let Some((cost, at, via)) = open.pop_first() {
@@ -424,6 +583,7 @@ fn draw_map(data: &WorldData, rng: &mut Stream) -> World {
         regions,
         borders,
         peoples: Vec::new(),
+        holdings: Vec::new(),
         outsiders: Vec::new(),
         events: Vec::new(),
         eras: Vec::new(),
@@ -582,6 +742,7 @@ fn split(
             home,
             livelihood,
             society: draw_society(data, date_bp, livelihood, rng),
+            mobility: data.peoples.mobility_of(livelihood),
         };
         placed.insert(k, people);
     }
@@ -623,6 +784,7 @@ fn settle_outsiders(data: &WorldData, world: &mut World, date_bp: u32, rng: &mut
             home,
             livelihood,
             society: draw_society(data, date_bp, livelihood, rng),
+            mobility: data.peoples.mobility_of(livelihood),
         });
     }
 }
@@ -734,6 +896,7 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
         home,
         livelihood,
         society: draw_society(data, shape.date_bp, livelihood, &mut rng),
+        mobility: data.peoples.mobility_of(livelihood),
     };
     let mut placed = BTreeMap::from([(0, first)]);
 
@@ -751,6 +914,7 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
 
     let mut rng = Stream::new(seed, "world/outsiders");
     settle_outsiders(data, &mut world, shape.date_bp, &mut rng);
+    (world.holdings, world.events) = settlement::play(seed, data, &world, &all);
 
     // Which of two branches comes first, for one to borrow from the other:
     // the older, and of two that begin at once the one drawn to.
@@ -766,7 +930,8 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
         .flat_map(|at| meet_all(seed, data, &world, &all, (at, &places), epoch_years))
         .collect();
     world.events.extend(contacts);
-    // At one date the splits stay before the contacts they led to.
+    // At one date the splits stay before the contacts they led to, and what
+    // came of a split or a taking right after it.
     world.events.sort_by_key(|e| Reverse(e.date_bp));
 
     let until = |i: usize| data.eras.get(i + 1).map_or(0, |e| e.from_bp);
@@ -920,5 +1085,119 @@ mod tests {
                 assert!(p.livelihood != Livelihood::Forager || p.society <= Society::Tribe);
             }
         }
+    }
+
+    /// Every region has a holder at every date, and a people of the family
+    /// holds its home from the start of its branch to its end.
+    #[test]
+    fn all_land_is_settled_at_all_times() {
+        for (seed, (shape, w)) in worlds(300).iter().enumerate() {
+            let regions = || (0..w.regions.len()).map(RegionId);
+            assert!(w.holdings.is_sorted_by_key(|h| Reverse(h.from_bp)));
+            for r in regions() {
+                assert!(w.holder(r, shape.date_bp).is_some(), "seed {seed}: {r:?}");
+            }
+            let mut all = Vec::new();
+            spans(shape, None, &mut all);
+            for (s, p) in all.iter().zip(&w.peoples) {
+                let start = s.start_bp.unwrap_or(shape.date_bp);
+                let holds = |r: RegionId, date: u32| {
+                    let folk = w.holder(r, date).expect("a holder");
+                    matches!(&folk.who, Holder::Speakers { language } if *language == p.language)
+                };
+                let last = if s.shape.date_bp == 0 {
+                    0
+                } else {
+                    s.shape.date_bp + 1
+                };
+                // A branch may be as short as a year on paper.
+                if last <= start && s.parent.is_some() {
+                    assert!(holds(p.home, start) && holds(p.home, last), "seed {seed}");
+                }
+                if s.shape.date_bp > 0 {
+                    let left = regions().filter(|r| holds(*r, s.shape.date_bp)).count();
+                    assert_eq!(left, 0, "seed {seed}: {} is over", p.language);
+                }
+            }
+            for p in &w.outsiders {
+                for h in w.holdings.iter().filter(|h| h.region == p.home) {
+                    let own = matches!(&h.folk.who, Holder::Outside { family, .. } if *family == p.language);
+                    assert!(own, "seed {seed}: {} lost its land", p.language);
+                }
+            }
+        }
+    }
+
+    /// Whoever moves takes somebody's land; peoples on the move give way and
+    /// settled ones fight; and one who moved on is the next to take land.
+    #[test]
+    fn land_is_taken_from_somebody() {
+        let (mut chains, mut fights, mut raids, mut takings) = (0, 0, 0, 0);
+        for (seed, (_, w)) in worlds(300).iter().enumerate() {
+            for (i, e) in w.events.iter().enumerate() {
+                let (region, by, came_from, from, fate) = match &e.event {
+                    Event::Taking {
+                        region,
+                        by,
+                        came_from,
+                        from,
+                        fate,
+                    } => (region, by, came_from, from, fate),
+                    Event::Raid {
+                        by,
+                        from,
+                        region,
+                        on,
+                    } => {
+                        raids += 1;
+                        assert!(!matches!(by.who, Holder::Speakers { .. }), "seed {seed}");
+                        assert!(matches!(on.who, Holder::Speakers { .. }), "seed {seed}");
+                        assert!(w.neighbours(*from).contains(region), "seed {seed}");
+                        continue;
+                    }
+                    Event::Split { migrations, .. } => {
+                        for m in migrations {
+                            let took = w.events.iter().any(|x| {
+                                matches!(&x.event, Event::Taking { by, region, .. }
+                                    if x.date_bp == e.date_bp
+                                        && Some(region) == m.path.last()
+                                        && by.who == Holder::Speakers { language: m.language.clone() })
+                            });
+                            assert!(took, "seed {seed}: {} took no land", m.language);
+                        }
+                        continue;
+                    }
+                    Event::Contact { .. } => continue,
+                };
+                takings += 1;
+                assert_ne!(by.who, from.who, "seed {seed}");
+                if let Some(c) = came_from {
+                    assert!(w.neighbours(*c).contains(region), "seed {seed}");
+                }
+                let family = matches!(from.who, Holder::Speakers { .. });
+                let fought = matches!(
+                    fate,
+                    Fate::Absorbed | Fate::Subjected | Fate::Fled { .. } | Fate::Destroyed
+                );
+                let settled = family || from.mobility == Mobility::Settled;
+                assert_eq!(fought, settled, "seed {seed}: {from:?} {fate:?}");
+                fights += usize::from(fought);
+                if let Fate::MovedOn { to } = fate {
+                    chains += 1;
+                    let Event::Taking {
+                        region: next, by, ..
+                    } = &w.events[i + 1].event
+                    else {
+                        panic!("seed {seed}: nobody moved on")
+                    };
+                    assert_eq!((next, &by.who), (to, &from.who), "seed {seed}");
+                }
+            }
+        }
+        assert!(takings > 3000, "{takings} takings");
+        assert!(
+            chains > 300 && fights > 600 && raids > 100,
+            "{chains} {fights} {raids}"
+        );
     }
 }

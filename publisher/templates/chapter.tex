@@ -117,6 +117,28 @@ Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced
 ((( names(sources) ))).
 ((* for m in voc.moved *))((* if loop.first *))The word for `((( m[0] )))' came to be used for `((( m[1] )))' too((* else *))((* if loop.last *)), and that((* else *)), that((* endif *)) for `((( m[0] )))' for `((( m[1] )))'((* endif *))((* if loop.last *)).((* endif *))((* endfor *))
 
+((* set x = voc.strangers *))
+((* if x *))
+((* set tongue = "a lost language of the " ~ x.family ~ " family" if x.family else "a language of which nothing else is known" *))
+((* if x.place == "beside" *))((( say(d.key ~ "/strangers", plain=[
+  "Some of the words without a known origin may come from the " ~ x.who ~ " of " ~ x.region ~ ", next door, who spoke " ~ tongue ~ ".",
+  "The " ~ x.who ~ " of neighbouring " ~ x.region ~ " spoke " ~ tongue ~ ", and may have lent some of the words that have no etymology.",
+]) )))((* elif x.place == "under" *))((( say(d.key ~ "/strangers", plain=[
+  "The " ~ x.who ~ " who had " ~ x.region ~ " before lived on under the newcomers. They spoke " ~ tongue ~ ", and some of the words without an origin are probably theirs.",
+  "Some of the words without a known origin were probably learned from the " ~ x.who ~ " whom the newcomers found in " ~ x.region ~ " and ruled from then on. Those spoke " ~ tongue ~ ".",
+]) )))((* else *))((( say(d.key ~ "/strangers", plain=[
+  "Before its speakers came, " ~ x.region ~ " was the land of " ~ x.who ~ " who spoke " ~ tongue ~ ". Few of them stayed, but some of the words without an origin may be theirs.",
+  "Some of the words without a known origin may go back to the " ~ x.who ~ " who were driven out of " ~ x.region ~ ", and who spoke " ~ tongue ~ ".",
+]) )))((* endif *))
+((* if voc.local *))
+((* set many = voc.local|length > 1 *))
+((( " " )))((( say(d.key ~ "/local", plain=[
+  ("Those for " if many else "That for ") ~ quoted(voc.local) ~ (" are" if many else " is") ~ " of the kind that one learns from the people of a land.",
+  "One thinks first of " ~ ("those" if many else "that") ~ " for " ~ quoted(voc.local) ~ ", since the names of plants and animals are often learned on the spot.",
+  "Good candidates are the new words for " ~ quoted(voc.local) ~ "." if many else "A good candidate is the new word for " ~ quoted(voc.local) ~ ".",
+]) )))
+((* endif *))
+((* endif *))
 ((* set gone_word = say(d.key ~ "/lost-words", plain=["went out of use altogether", "died out", "did not come down to " ~ d.name]) *))
 ((* if voc.lost == 1 *))
 One word of ((( d.parent ))) ((( gone_word ))).
@@ -169,14 +191,14 @@ The third demonstrative of ((( d.parent ))), for what was farther off than `that
 
 \phantomsection\label{tab:((( d.key )))-loans}%
 ((* if voc.layers|length > 1 *))
-The loanwords of ((( d.name ))) lie in ((( voc.layers|length|words ))) layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it.((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) The entries give the lender's word at the time, the word as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.
+The loanwords of ((( d.name ))) lie in ((( voc.layers|length|words ))) layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it.((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) The entries give the lender's word((* if voc.layers|rejectattr("outside")|list *)) at the time((* endif *)), the word as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.
 ((* endif *))
 ((* for y in voc.layers *))
 
 ((* if loop.length > 1 *))
-\emph{From ((( y.lender )))((* if y.outside *)), of another family((* endif *)), about ((( y.date_bp ))) BP((* if y.first *)), as the branch began((* endif *)).}((( " " )))
+\emph{From ((* if y.outside *))a language of the ((( y.lender ))) family((* else *))((( y.lender )))((* endif *)), about ((( y.date_bp ))) BP((* if y.first *)), as the branch began((* endif *)).}((( " " )))
 ((* else *))
-The words below were taken from ((( y.lender )))((* if y.outside *)), a language of another family,((* endif *)) about ((( y.date_bp ))) BP, ((* if y.first *))when the two peoples came to be neighbours((* else *))in the middle of the history of ((( d.name )))((* endif *)) (Table~\ref{tab:contacts}). ((* if y.first *))Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* else *))Each was fitted to the sounds the language had then, and only later laws have changed it.((* endif *))((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) Each entry gives the word in ((( y.lender ))) then, as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.((( " " )))
+The words below were taken from ((* if y.outside *))a language of the ((( y.lender ))) family((* else *))((( y.lender )))((* endif *)) about ((( y.date_bp ))) BP, ((* if y.first *))when the two peoples came to be neighbours((* else *))in the middle of the history of ((( d.name )))((* endif *)) (Table~\ref{tab:contacts}). ((* if y.first *))Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* else *))Each was fitted to the sounds the language had then, and only later laws have changed it.((* endif *))((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) Each entry gives the word ((* if y.outside *))in the form cited for the ((( y.lender ))) languages((* else *))in ((( y.lender ))) then((* endif *)), as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.((( " " )))
 ((* endif *))
 ((* if y.witness *))
 ((* if loop.index is odd *))Their age shows in `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, which law~\ref{((( y.witness.label )))} ({}((( y.witness.law )))) would have changed if it had been there in time.((* else *))They came too late for law~\ref{((( y.witness.label )))} ({}((( y.witness.law )))), or `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, would have been changed by it.((* endif *))

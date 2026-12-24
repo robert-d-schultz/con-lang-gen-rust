@@ -14,7 +14,7 @@ use crate::phonology::word::Word;
 use crate::record::{Language, LanguageNode, OutsideLanguage, PersonalName};
 use crate::rng::{Seed, Stream};
 use crate::tree::NamingData;
-use crate::world::World;
+use crate::world::{RegionId, World};
 
 /// Roman numerals for telling apart languages that would share a name.
 fn roman(n: usize) -> String {
@@ -149,6 +149,55 @@ fn name_regions(
     }
 }
 
+/// Names the regions where no people of the family lived and none that it
+/// knows by name: each has the name its nearest neighbours of the family gave
+/// it, a plain word if one is left and a compound if not.
+fn name_other_regions(
+    cat: &Catalogue,
+    world: &mut World,
+    root: &LanguageNode,
+    taken: &mut BTreeSet<String>,
+) {
+    let min = cat.family.naming.min_distance;
+    for i in 0..world.regions.len() {
+        if world.regions[i].name.is_some() {
+            continue;
+        }
+        let ways = world.ways(&cat.world, RegionId(i));
+        // The earliest of the nearest.
+        let nearest = (world.peoples.iter()).min_by_key(|p| ways.get(&p.home).map(|w| w.0));
+        let namer = nearest.and_then(|p| root.find(&p.language));
+        let land = cat.world.terrains.get(&world.regions[i].terrain);
+        let (Some(node), Some(land)) = (namer, land) else {
+            continue;
+        };
+        let lang = &node.language;
+        let unlike = |n: &String| taken.iter().all(|t| distance(n, t) >= min);
+        let plain = land.names.iter().filter_map(|c| {
+            let word = &lang.lexicon.for_concept(&c.0)?.form;
+            Some((lang.orthography.spell_name(word), vec![c.clone()]))
+        });
+        let modifiers = cat.family.place_names.modifiers.iter();
+        let described = modifiers.flat_map(|m| land.names.iter().map(move |h| (m, h)));
+        let described = described.filter_map(|(m, h)| {
+            let name = lang.orthography.spell_name(&compound(cat, lang, m, h)?);
+            Some((name, vec![m.clone(), h.clone()]))
+        });
+        let (name, meaning) = plain
+            .chain(described)
+            .find(|(n, _)| unlike(n))
+            .unwrap_or_else(|| {
+                let own = (&lang.lexicon, &lang.orthography);
+                name_for(land.names.iter(), min, own, taken)
+            });
+        taken.insert(name.clone());
+        let region = &mut world.regions[i];
+        region.name = Some(name);
+        region.meaning = meaning;
+        region.named_in = Some(node.id.clone());
+    }
+}
+
 /// The names people bear, each language keeping most of its parent's and
 /// saying them in its own words.
 fn name_people(seed: Seed, cat: &Catalogue, node: &mut LanguageNode, parent: &[Vec<ConceptId>]) {
@@ -229,6 +278,7 @@ pub(crate) fn name_all(
         region.meaning = meaning;
         region.named_in = Some(l.id.clone());
     }
+    name_other_regions(cat, world, root, &mut taken);
     name_people(seed, cat, root, &[]);
 }
 

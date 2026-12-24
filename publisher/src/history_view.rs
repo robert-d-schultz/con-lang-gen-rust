@@ -19,6 +19,7 @@ use serde::Serialize;
 use crate::formation_view::made_of;
 use crate::grammar_view::{self, GrammarItem};
 use crate::phonology_view::rhythm_text;
+use crate::settlement_view::{self, Strangers};
 use crate::shared::law_label;
 use crate::shared::{category_labels, complexity_label, exponent_form, gloss_of};
 use crate::vowel_chart::{self, Panel};
@@ -207,6 +208,10 @@ pub struct VocabularyView {
     /// Numbers that got a word where they had none.
     pub gained: usize,
     pub new_words: usize,
+    /// Those who may have been the source of some of them, and new words
+    /// for things that one learns from the people of a land.
+    pub strangers: Option<Strangers>,
+    pub local: Vec<String>,
     /// Words made of the language's own.
     pub coined: usize,
     pub extensions: usize,
@@ -711,6 +716,16 @@ fn split_view(s: &Split, history: &History) -> SplitView {
     }
 }
 
+/// The semantic fields of words that newcomers learn from the people of a
+/// land, and how many such words are cited.
+const LOCAL_FIELDS: [&str; 2] = ["plants", "animals"];
+/// What all plants and animals have, or are, is no such thing.
+const EVERYWHERE: [&str; 13] = [
+    "wing", "tail", "claw", "horn", "egg", "feather", "nest", "leaf", "root", "bark", "tree",
+    "animal", "bird",
+];
+const MAX_LOCAL: usize = 4;
+
 /// How many words with a new meaning are cited.
 const MAX_MOVED: usize = 5;
 
@@ -814,7 +829,17 @@ pub fn vocabulary(
     let lost = history.lexical_losses.iter().map(|l| &l.concept);
     let has_third = |l: &Language| word_for(l, &ConceptId(THIRD_DEGREE.to_owned())).is_some();
     let replaced = || changes.iter().filter(|c| c.old.is_some());
+    let new = |c: &&LexicalChange| matches!(c.successor, Successor::NewWord { .. });
+    let kept = |c: &&LexicalChange| word_for(daughter, &c.concept).is_some_and(|l| l.id == c.new);
+    let local = |c: &&LexicalChange| {
+        let known = info(&c.concept).is_some_and(|i| LOCAL_FIELDS.contains(&i.field.as_str()));
+        known && !EVERYWHERE.contains(&c.concept.0.as_str())
+    };
+    let local = changes.iter().filter(new).filter(kept).filter(local);
     VocabularyView {
+        strangers: settlement_view::strangers(&record.world, &node.id, history.start_bp, name_of)
+            .filter(|_| changes.iter().any(|c| new(&c))),
+        local: local.map(|c| gloss(&c.concept)).take(MAX_LOCAL).collect(),
         loans: layers.iter().map(|l| l.loans.len()).sum(),
         layers,
         changes: replaced().count(),

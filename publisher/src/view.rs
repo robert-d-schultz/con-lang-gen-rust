@@ -12,9 +12,10 @@ use crate::index_view::{self, IndexView, Section};
 use crate::language_view::{self, LanguageView, PersonalNameView, native_script};
 use crate::romanization_view::{self, RomanizationView};
 use crate::sentence_view::{self, SentenceView};
+use crate::settlement_view::era_at;
 use crate::shared::{Status, display_name};
 use crate::tree_view::{self, TreeFigure};
-use crate::world_view::{self, WorldView, era_at};
+use crate::world_view::{self, WorldView};
 use crate::writing_view::{self, ScriptsView};
 
 /// A language below the proto-language: its sketch, the history that made

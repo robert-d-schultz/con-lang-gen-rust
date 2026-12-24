@@ -337,7 +337,9 @@ function treeSvg() {
 // region is a square of the grid, borders that are hard to cross are thick,
 // and a short arrow crosses each border that a migration did, there and back
 // on opposite sides of the text.
-function mapSvg() {
+// The map just after the events of a date, with the migrations of the
+// `span` years before it.
+function mapSvg(date, span) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = (tag, attrs, ...kids) => {
     const e = document.createElementNS(NS, tag);
@@ -371,7 +373,7 @@ function mapSvg() {
     svg("text", { x: sx, y: sy + 6, "text-anchor": "middle", "font-size": 18, "font-style": "italic", fill: "var(--muted)", ...(upright ? { transform: `rotate(-90 ${sx} ${sy})` } : {}) }, "sea"));
   w.regions.forEach((_, i) => {
     const [x, y] = corner(cell(i));
-    g.append(svg("rect", { x, y, width: C, height: C, fill: w.peoples[0].home === i ? "var(--hl)" : "var(--bg)", stroke: "var(--line)", "stroke-width": 2 }));
+    g.append(svg("rect", { x, y, width: C, height: C, fill: ((holderAt(i, date) || {}).who || {}).kind === "speakers" ? "var(--hl)" : "var(--bg)", stroke: "var(--line)", "stroke-width": 2 }));
   });
   for (const b of w.borders.filter((b) => b.hard)) {
     const [p, q] = b.between.map((i) => corner(cell(i)));
@@ -380,8 +382,13 @@ function mapSvg() {
     g.append(svg("line", { x1: x, y1: y, x2, y2, stroke: "var(--muted)", "stroke-width": 6 }));
   }
   const hops = new Set();
-  for (const e of w.events) {
+  for (const e of w.events.filter((e) => e.date_bp >= date && e.date_bp < date + span)) {
     for (const m of e.event.migrations || []) m.path.slice(1).forEach((to, i) => hops.add(`${m.path[i]} ${to}`));
+    if (e.event.kind !== "taking") continue;
+    const { region, came_from, fate } = e.event;
+    if (came_from !== undefined) hops.add(`${came_from} ${region}`);
+    const to = fate.to ?? fate.at;
+    if (to !== undefined) hops.add(`${region} ${to}`);
   }
   for (const hop of hops) {
     const [[x1, y1], [x2, y2]] = hop.split(" ").map((i) => corner(cell(Number(i))).map((v) => v + C / 2));
@@ -394,9 +401,13 @@ function mapSvg() {
   const all = nodes(record.root);
   w.regions.forEach((r, i) => {
     const [x, y] = corner(cell(i)).map((v) => v + C / 2);
-    const lines = w.peoples.filter((p) => p.home === i).map((p) => all.find((n) => n.id === p.language))
-      .map((n) => ({ text: displayName(n) + (status(n) === "extinct" ? " †" : ""), node: n }));
-    for (const p of (w.outsiders || []).filter((p) => p.home === i)) lines.push({ text: nameOf(p.language).toUpperCase() });
+    const lines = [], folk = holderAt(i, date);
+    if (folk && folk.who.kind === "speakers") {
+      const n = all.find((n) => n.id === folk.who.language);
+      lines.push({ text: displayName(n) + (status(n) === "extinct" ? " †" : ""), node: n });
+    } else if (folk) {
+      lines.push({ text: folk.who.kind === "outside" ? nameOf(folk.who.family).toUpperCase() : label(folk.livelihood) });
+    }
     if (r.name) lines.push({ text: r.name, italic: true });
     lines.push({ text: label(r.terrain), muted: true });
     lines.forEach((l, k) => g.append(svg("text", {
@@ -409,23 +420,54 @@ function mapSvg() {
   return g;
 }
 
+// Who holds a region just after the events of a date.
+function holderAt(region, date) {
+  const h = record.world.holdings.filter((h) => h.region === region && h.from_bp >= date);
+  return h.length ? h[h.length - 1].folk : null;
+}
+
+// The map with a slider for its date.
+function mapThroughTime() {
+  const STEP = 100;
+  const start = Math.max(...record.world.holdings.map((h) => h.from_bp));
+  const box = el("div", {}), when = el("span", {}), slider = document.createElement("input");
+  Object.assign(slider, { type: "range", min: -start, max: 0, step: STEP, value: 0 });
+  slider.setAttribute("aria-label", "date of the map");
+  slider.style.width = "20rem";
+  const draw = () => {
+    const date = -Number(slider.value);
+    when.textContent = date ? ` ${date} BP` : " present";
+    box.replaceChildren(mapSvg(date, STEP * 5));
+  };
+  slider.addEventListener("input", draw);
+  draw();
+  return el("div", {}, el("p", {}, slider, when), box);
+}
+
 function worldPart() {
   const w = record.world;
   const name = nameOf;
   const region = (i) => `${w.regions[i].name || "?"} (${w.regions[i].meaning ? `‘${nameMeans(w.regions[i].meaning)}’, ` : ""}${label(w.regions[i].terrain)})`;
-  const tell = ({ event: e }) => e.kind === "split"
+  const folk = (f) => f.who.kind === "speakers" ? name(f.who.language)
+    : (f.who.kind === "outside" ? `${name(f.who.family)} ` : "") + `${label(f.livelihood)} (${label(f.society)})`;
+  const tell = ({ event: e }) => e.kind === "taking"
+    ? `${region(e.region)}: taken by ${folk(e.by)}${e.came_from === undefined ? " from beyond the map" : ` from ${region(e.came_from)}`}; ${folk(e.from)}: ${label(e.fate.kind)}` +
+      ((e.fate.to ?? e.fate.at) === undefined ? "" : ` ${region(e.fate.to ?? e.fate.at)}`)
+    : e.kind === "raid"
+    ? `${folk(e.by)} from ${region(e.from)} raided ${folk(e.on)}`
+    : e.kind === "split"
     ? `${name(e.language)} split (${label(e.motive)}): ${name(e.stayed)} stayed` +
       e.migrations.map((m) => `; ${name(m.language)} went to ${region(m.path[m.path.length - 1])}`).join("")
     : `${name(e.borrower)} borrowed from ${name(e.lender)} (${label(e.relation)})`;
   return el("div", {},
     el("h3", {}, "World"),
-    mapSvg(),
-    el("p", { class: "muted" }, "The homeland is shaded and nothing is known of the hatched land. Thick lines are borders that are hard to cross; arrows show migrations. Capitals name the peoples of other families."),
-    table(["people", "home", "livelihood", "society"], w.peoples.concat(w.outsiders || []).map((p) => [name(p.language) + (p.language.startsWith("x") ? " (another family)" : ""), region(p.home), label(p.livelihood), label(p.society)])),
+    mapThroughTime(),
+    el("p", { class: "muted" }, "Lands of the family are shaded; the hatched land is settled too, but outside this history. Thick lines are borders that are hard to cross; arrows show the moves of the last 500 years. Capitals name other language families, and where the language is unknown the map says how people live."),
+    table(["people", "home", "livelihood", "society"], w.peoples.concat(w.outsiders || []).map((p) => [name(p.language) + (p.language.startsWith("x") ? " (another language family)" : ""), region(p.home), label(p.livelihood), label(p.society)])),
     el("h3", {}, "Events"),
     table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])),
     ...(record.outsiders || []).flatMap((l) => [
-      el("h3", {}, `${l.name}, of another family`),
+      el("h3", {}, `${l.name}, another language family`),
       el("p", {}, "Consonants: ", ipa(l.inventory.consonants.join(" ")), "; vowels: ", ipa(l.inventory.vowels.join(" "))),
       el("details", {}, el("summary", {}, `${l.lexicon.lexemes.length} words`),
         table(["word", "meaning"], l.lexicon.lexemes.map((x) => [ipa(x.form), glosses(x.concepts)]))),

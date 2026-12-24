@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::{Livelihood, Motive, Society, Terrain};
+use super::{Livelihood, Mobility, Motive, Society, Terrain};
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::rng::Probability;
 
@@ -51,6 +51,14 @@ pub struct PeopleData {
     pub keep_livelihood: Probability,
     pub familiar: u32,
     pub largest_foragers: Society,
+    pub mobility: BTreeMap<Livelihood, Mobility>,
+}
+
+impl PeopleData {
+    #[must_use]
+    pub fn mobility_of(&self, l: Livelihood) -> Mobility {
+        self.mobility.get(&l).copied().unwrap_or(Mobility::Settled)
+    }
 }
 
 /// `[[motives]]`: a reason to leave.
@@ -85,6 +93,42 @@ pub struct ContactData {
 pub struct OutsiderData {
     pub min: u32,
     pub max: u32,
+    /// How many regions the peoples of one family have at first.
+    pub lands_min: u32,
+    pub lands_max: u32,
+}
+
+/// `[settlement.*]`: what becomes of those who fight for their land, by
+/// weight.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FallData {
+    pub absorbed: u32,
+    pub subjected: u32,
+    pub fled: u32,
+    pub destroyed: u32,
+}
+
+/// `[settlement]`: how land changes hands.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SettlementData {
+    /// Once in so many years, peoples outside the family may stir.
+    pub every_years: u32,
+    pub stir: Probability,
+    /// The chance that those who stir come from beyond the map.
+    pub beyond: Probability,
+    /// How those from beyond the map live, by weight.
+    pub newcomers: BTreeMap<Livelihood, u32>,
+    /// How many peoples one arrival may set moving.
+    pub chain: usize,
+    /// The chance that a settled people holds its land against one that was
+    /// pushed out of its own.
+    pub holds: Probability,
+    /// A settled people outside the family.
+    pub settled: FallData,
+    /// A people of the family whose language ends.
+    pub family: FallData,
 }
 
 /// `[spread]`: what neighbours take over from each other beside words.
@@ -150,6 +194,7 @@ pub struct WorldData {
     pub motives: Vec<MotiveData>,
     pub contact: ContactData,
     pub outsiders: OutsiderData,
+    pub settlement: SettlementData,
     pub spread: SpreadData,
     pub pace: PaceData,
     pub lands: Vec<LandData>,
@@ -191,7 +236,17 @@ impl WorldData {
         {
             return Err("[[motives]] needs one that anyone may have".to_owned());
         }
+        if let Some(l) = (Livelihood::ALL.iter()).find(|l| !self.peoples.mobility.contains_key(l)) {
+            return Err(format!("[peoples.mobility] has no {l:?}"));
+        }
+        let s = &self.settlement;
+        let falls = [&s.settled, &s.family].map(|f| f.absorbed + f.subjected + f.destroyed);
+        if s.every_years < 10 || falls.contains(&0) || s.newcomers.values().all(|w| *w == 0) {
+            return Err("bad [settlement] numbers".to_owned());
+        }
         if self.outsiders.min > self.outsiders.max
+            || self.outsiders.lands_min == 0
+            || self.outsiders.lands_min > self.outsiders.lands_max
             || self.spread.law_factor == 0
             || self.spread.setting_factor == 0
         {

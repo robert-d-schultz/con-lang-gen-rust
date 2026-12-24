@@ -1868,19 +1868,15 @@ fn people_bear_names_of_their_own_words() {
     assert!(kept > 100 && new > 100, "{kept} kept, {new} new");
 }
 
-/// Every land the family lived in has a name, and no two share one.
+/// Every land has a name, since all are settled, and no two share one.
 #[test]
-fn settled_lands_have_names_of_their_own() {
+fn lands_have_names_of_their_own() {
     for (seed, record) in records().iter().enumerate() {
-        let world = &record.world;
         let mut names = BTreeSet::new();
-        for (i, r) in world.regions.iter().enumerate() {
-            let mut peoples = world.peoples.iter().chain(&world.outsiders);
-            let settled = peoples.any(|p| p.home.0 == i);
-            assert_eq!(settled, r.name.is_some(), "seed {seed}: region {i}");
-            if let Some(n) = &r.name {
-                assert!(names.insert(n), "seed {seed}: {n} twice");
-            }
+        for (i, r) in record.world.regions.iter().enumerate() {
+            let n = r.name.as_ref();
+            let n = n.unwrap_or_else(|| panic!("seed {seed}: region {i} has no name"));
+            assert!(names.insert(n), "seed {seed}: {n} twice");
         }
     }
 }
