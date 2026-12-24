@@ -129,8 +129,20 @@ dominant_percent = 250
 # The chance that a word is borrowed from a neighbour, by semantic field.
 # Fields not listed are never borrowed from. The order of the fields follows
 # the World Loanword Database (Haspelmath and Tadmor 2009): much for society,
-# the house, tools and food; little for body parts, kin and perception.
+# the house, tools and food; little for body parts, kin and perception. The
+# rates themselves are tuned, not measured, and the places given to healing,
+# herding, trade and travel, and sailing, which are no fields of that study,
+# are guesses.
 [loans]
+belief = 0.17
+clothing = 0.16
+"law and custom" = 0.15
+"trade and travel" = 0.15
+farming = 0.12
+herding = 0.12
+war = 0.12
+sailing = 0.14
+"sickness and healing" = 0.08
 society = 0.16
 artefacts = 0.14
 dwelling = 0.14
@@ -161,14 +173,14 @@ numerals = 0.02
 [specialties]
 factor = 4
 [specialties.livelihoods]
-forager = ["hunt", "bow", "honey", "deer", "bear", "bark", "root"]
-herder = ["cattle", "sheep", "horse", "milk", "meat", "grass"]
-farmer = ["grain", "bread", "seed", "pot", "house", "door", "village"]
-trader = ["cloth", "boat", "salt", "road", "count", "friend"]
+forager = ["hunt", "hunter", "bow", "arrow", "honey", "deer", "bear", "fox", "bark", "root", "berry", "net"]
+herder = ["cattle", "sheep", "horse", "goat", "milk", "butter", "cheese", "meat", "grass", "pasture", "wool", "leather"]
+farmer = ["grain", "bread", "seed", "pot", "house", "door", "village", "field", "plough", "flour", "beer", "millstone"]
+trader = ["cloth", "boat", "salt", "road", "count", "friend", "trade", "buy", "sell", "gold", "silver", "copper"]
 [specialties.terrains]
-coast = ["sea", "fish", "salt", "boat", "sand"]
-island = ["sea", "fish", "boat", "swim", "bird"]
+coast = ["sea", "fish", "salt", "boat", "sand", "net", "shore", "sail", "oar", "harbour"]
+island = ["sea", "fish", "boat", "swim", "bird", "island", "sail", "oar"]
 steppe = ["horse", "grass", "wind"]
 forest = ["forest", "tree", "wood", "axe", "deer"]
-mountain = ["mountain", "snow", "ice", "stone"]
-river_valley = ["river", "fish", "boat", "earth"]
+mountain = ["mountain", "snow", "ice", "stone", "cave", "valley", "copper"]
+river_valley = ["river", "fish", "boat", "earth", "clay", "reed", "bridge"]

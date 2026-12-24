@@ -4,6 +4,7 @@
 
 use conlang_engine::analysis::Reflex;
 use conlang_engine::lexicon::LexemeId;
+use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::record::{FamilyRecord, LanguageNode};
 use serde::Serialize;
 
@@ -39,9 +40,13 @@ pub struct ComparativeView {
     pub shared: Vec<CompRow>,
     /// One row per proto-language segment.
     pub correspondences: Vec<CompRow>,
-    /// Cognate sets going back to the proto-language, then those going back
-    /// to an ancestor of a branch.
+    /// Cognate sets of core concepts going back to the proto-language, then
+    /// those going back to an ancestor of a branch.
     pub cognates: Vec<CognateRow>,
+    /// How many sets there are in all, and how many of them go back to an
+    /// ancestor of a branch: the tables show only core vocabulary.
+    pub sets: usize,
+    pub innovations: usize,
     pub branches: Vec<BranchCognates>,
     /// Each language column's width in the landscape tables.
     pub widths: Widths,
@@ -163,12 +168,20 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
                 .collect(),
         })
     };
+    let is_core = |c: &ConceptId| record.concepts.get(c).is_some_and(|i| i.swadesh);
     let mut cognates = Vec::new();
+    let (mut sets, mut innovations) = (0, 0);
     let mut branches: Vec<BranchCognates> = Vec::new();
     for set in &a.cognate_sets {
         let Some(origin) = record.root.find(&set.origin) else {
             continue;
         };
+        sets += 1;
+        innovations += usize::from(origin.history.is_some());
+        let etymon = origin.language.lexicon.get(set.lexeme);
+        if !etymon.is_some_and(|l| l.concepts.iter().any(is_core)) {
+            continue;
+        }
         if origin.history.is_none() {
             cognates.extend(row(set.lexeme, origin, &leaves));
             continue;
@@ -201,6 +214,8 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
         shared,
         correspondences,
         cognates,
+        sets,
+        innovations,
         branches,
         widths: Widths {
             reflex: width(780, leaves.len()),
