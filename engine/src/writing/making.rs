@@ -310,6 +310,7 @@ impl Maker<'_> {
             digraphs: BTreeMap::new(),
             ligatures: Vec::new(),
             abecedary: None,
+            numbers: None,
             signs: Vec::new(),
         };
         self.draw_conventions(&mut script, speech, rng);

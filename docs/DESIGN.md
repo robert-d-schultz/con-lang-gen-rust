@@ -382,7 +382,7 @@ Phase one (M0–M8, below) built every part of the program once, most of them in
 | M12 | Inflection (done) | One regular pattern per category, affixes and particles only | Gender, inflection classes, irregular words, stem change, voice, inflected pronouns |
 | M13 | Syntax (done) | 22 examples of basic clauses, 3 short texts | About 40 examples, more clause types, linkers that change, longer texts |
 | M14 | World and contact (done) | Loans only as a branch begins, only within the family | Outside peoples, contact at any date, spreading features, words for new lands |
-| M15 | Writing | Letters and marks, left to right | Numerals, punctuation, digraphs, ligatures, letter names, direction, inscriptions |
+| M15 | Writing (done) | Letters and marks, left to right | Numerals, punctuation, digraphs, ligatures, letter names, direction, inscriptions |
 | M16 | The book | Accurate but anonymous | An author, sources, a bibliography, arguments for the order of changes, an index |
 
 **The order follows the dependencies.** Sounds come first because every form is made of them, and words come before inflection because gender and inflection classes belong to words. Writing waits for numerals (M11) and for outside peoples to borrow from (M14). The book comes last, when there is most to write about. M14 and M15 could swap if foreign scripts were left out.
@@ -702,9 +702,31 @@ The book has an author, a literature, arguments for the order of its laws, dispu
 - A dispute is always settled in favour of the true tree.
 - The indexes give no pages for the lexicons, and there is no index of scholars.
 
+### M15 as built, second part
+
+The three things that waited for numerals (M11) and outside peoples (M14). Like the rest of writing they run last and on streams of their own, so nothing but the writing of existing seeds changed. The record is at schema version 17. All rates are guesses, and marked so in `data/writing.toml`.
+
+**Signs for numbers** (`writing/numbers.rs`) are of three kinds:
+
+- *Additive.* Signs for one, the base and its powers, and in most scripts for the fives, each repeated as often as needed. One is a single stroke where that is unlike every letter. Some scripts take a sign from the word for the number: its first letter, or its word sign.
+- *Alphabetic.* The letters in the order of recital are the units, the tens and the hundreds. This needs 18 letters and a language that counts by tens. A letter whose sound is lost stays on as a number, as Greek *koppa* did.
+- *By place.* Digits and a sign for nothing. The digits up to three, and all of those of a base of twenty, are made of strokes, as with the Maya.
+
+The base follows the language's own numerals, ten or twenty; a language that hardly counts has no signs, and gives up those of a script it borrows. A branch may gain signs, or change to digits by place. Those are learned from a neighbour who has them, with their shapes, or, less often and only from 2500 BP on, invented. Both are in the log with their date and teacher. A property test writes numbers and reads them back.
+
+Of 200 families' attested written languages, 46 percent add signs up, 11 percent use letters, 26 percent digits by place, and 17 percent write numbers in words.
+
+**Scripts from outside.** Half of the peoples of other families write, since some date between 4000 and 2000 BP, with a script of their own or one borrowed. It does not change after that. Languages of the family borrow from them as from one another, and do so for a quarter of the scripts now in use. The record keeps their writing in `outsiders`.
+
+**Loans in the lender's spelling.** Where a word is borrowed between two written languages whose alphabets or abjads come of one, it keeps the lender's spelling half of the time, letter for letter by descent. The segments of the borrowed form are aligned with those letters, so the spelling goes through the branch, and into daughters, like any other until a reform. `Written.foreign` names the lender. This is rare: one written language in twenty has any such word.
+
+**The pamphlet** has a table of the number signs with a few numbers written out, names borrowed words that keep a foreign spelling, and draws outside scripts at the root of the figures of descent. Their fonts are made like the others.
+
+**Not done, or done simply:** numbers are not used in the sentences, which have words for them; no system multiplies, as the Chinese one does, or subtracts, as the Roman one can; outside peoples' scripts never change, so a late borrower gets the first shapes.
+
 ### M15 as built, first part
 
-Everything in M15 that needs nothing from later milestones. **Still to come:** signs for numbers (they wait for M11), scripts from outside the family, and loans that keep the lender's spelling (both wait for M14).
+Everything in M15 that needs nothing from later milestones. The rest is in the second part above.
 
 All of it lives in `engine/src/writing/`, on random streams of its own (`<language>/writing/<epoch>/<what>`), so the letters of existing seeds kept their shapes, but for scripts that now turn round. It is drawn when a script is made, since the proto-language has no writing, and is inherited, borrowed and changed from there. Every change is in the script's log. No survey counts these things, so all the rates in `data/writing.toml` are guesses informed by the history of real scripts, and are marked so.
 
@@ -851,7 +873,7 @@ Languages now come to be written, and every script has a font.
 **Not yet done:**
 
 - Kerning. (Ligatures, digraphs and writing from right to left came with M15.)
-- Scripts from outside the family.
+- Scripts from outside the family (these came with M15).
 - Abjads are not tied to templatic morphology, which is not generated.
 
 ### M5 as built

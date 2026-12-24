@@ -13,6 +13,7 @@ use conlang_engine::history::{
 };
 use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::Language;
+use conlang_engine::writing::{Change, NumberSystem};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 /// Parameter, then value, then how many languages have it.
@@ -309,11 +310,13 @@ struct Part {
     branches: Tally,
     shown: BTreeMap<&'static str, Vec<u64>>,
     book: Tally,
+    writing: Tally,
 }
 
 fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
     let (mut proto, mut living) = (Tally::new(), Tally::new());
     let (mut branches, mut book) = (Tally::new(), Tally::new());
+    let mut writing = Tally::new();
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
     for seed in seeds {
         let r = generate(Seed(seed), cat);
@@ -322,6 +325,14 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
         }
         measure(cat, &r.root.language, &mut proto);
         measure_book(&r, &mut book);
+        let mut written = Vec::new();
+        measure_writing(&r, &mut writing, &mut written);
+        for what in written {
+            let seeds = shown.entry(what).or_default();
+            if seeds.last() != Some(&seed) {
+                seeds.push(seed);
+            }
+        }
         let world = proto.entry("peoples of other families".to_owned());
         let count = world.or_default().entry(r.outsiders.len().to_string());
         *count.or_default() += 1;
@@ -355,6 +366,58 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
         branches,
         shown,
         book,
+        writing,
+    }
+}
+
+/// How the languages of a family write.
+fn measure_writing(r: &FamilyRecord, tally: &mut Tally, shown: &mut Vec<&'static str>) {
+    let mut add =
+        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let is_outside = |id: &str| r.outsiders.iter().any(|l| l.id == id);
+    for l in &r.outsiders {
+        add("other peoples write", l.writing.is_some().to_string());
+    }
+    for node in r.root.nodes() {
+        let Some(w) = &node.language.writing else {
+            continue;
+        };
+        let leaf = node.children.is_empty();
+        let numbers = w.script.numbers.as_ref();
+        if leaf {
+            let system = numbers.map(|n| format!("{:?}, by {}", n.system, n.base));
+            add("numbers", system.unwrap_or_else(|| "in words".to_owned()));
+            let whose = if is_outside(&w.maker) {
+                "another family"
+            } else {
+                "the family"
+            };
+            add("script made by", whose.to_owned());
+            let foreign = w.words.values().filter(|x| x.foreign.is_some()).count();
+            add(
+                "words in a foreign spelling",
+                format!("{:02}", foreign.div_ceil(5) * 5),
+            );
+            if let Some(n) = numbers {
+                shown.push(match n.system {
+                    NumberSystem::Additive => "numbers added up",
+                    NumberSystem::Alphabetic => "numbers in letters",
+                    NumberSystem::Place => "numbers by place",
+                });
+            }
+            shown.extend((foreign > 4).then_some("foreign spellings"));
+            shown.extend(is_outside(&w.maker).then_some("script from outside"));
+        }
+        for c in &w.changes {
+            if let Change::Numbers { system, from, .. } = &c.change {
+                let from = if from.is_some() {
+                    " from a neighbour"
+                } else {
+                    ""
+                };
+                add("numbers changed to", format!("{system:?}{from}"));
+            }
+        }
     }
 }
 
@@ -408,6 +471,7 @@ fn main() {
     });
     let (mut proto, mut living) = (Tally::new(), Tally::new());
     let (mut branches, mut book) = (Tally::new(), Tally::new());
+    let mut writing = Tally::new();
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
     for part in parts {
         for (all, some) in [
@@ -415,6 +479,7 @@ fn main() {
             (&mut living, part.living),
             (&mut branches, part.branches),
             (&mut book, part.book),
+            (&mut writing, part.writing),
         ] {
             for (k, m) in some {
                 for (v, c) in m {
@@ -439,6 +504,7 @@ fn main() {
         ("proto-languages", proto),
         ("leaf languages", living),
         ("branches", branches),
+        ("writing", writing),
         ("the book", book),
     ] {
         println!("== {title}");

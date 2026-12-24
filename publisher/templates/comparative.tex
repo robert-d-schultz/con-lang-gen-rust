@@ -182,7 +182,7 @@ In translation it runs:
 \section{Scripts}\label{sec:comp-scripts}
 ((* for f in w.families *))
 ((* if loop.first *))
-Scripts have spread within the family by inheritance and by borrowing. ((* endif *))((( f.users|words|capitalize ))) languages use the ((( f.kind ))) first made for ((( f.maker ))), or scripts descended from it (Figure~\ref{fig:scripts-((( f.maker_key )))}).
+Scripts have spread within the family by inheritance and by borrowing((* if w.families|selectattr("outside")|list *)), and have come into it from outside((* endif *)). ((* endif *))((( f.users|words|capitalize ))) ((* if f.users == 1 *))language uses((* else *))languages use((* endif *)) the ((( f.kind ))) first made for ((( f.maker )))((* if f.outside *)), the language of a people of another family((* endif *)), or ((* if f.users == 1 *))a script((* else *))scripts((* endif *)) descended from it (Figure~\ref{fig:scripts-((( f.maker_key )))}).
 ((* endfor *))
 ((* if w.alone *))
 ((* from "macros.tex" import names *))

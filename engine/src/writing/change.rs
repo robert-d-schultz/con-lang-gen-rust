@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::catalogue::Change as Rates;
 use super::hand::LETTER_HEIGHT;
 use super::names::Naming;
+use super::numbers::NumberSystem;
 use super::script::{Direction, Division, Hand, Nib, Placement, Role, Sign, SignId};
 use super::stroke::{Glyph, Piece, Point, Raster, Stroke};
 use crate::phonology::segment::Segment;
@@ -134,6 +135,29 @@ pub enum Change {
         placement: Option<Placement>,
         signs: Vec<SignId>,
     },
+    /// Numbers came to be written in another way, or, without a system, in
+    /// words only.
+    Numbers {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        system: Option<NumberSystem>,
+        /// The language it was learned from.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<String>,
+        /// The signs made or taken over for it.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        signs: Vec<SignId>,
+    },
+}
+
+impl Change {
+    /// Signs for numbers went out of use.
+    pub(super) const fn no_numbers() -> Self {
+        Self::Numbers {
+            system: None,
+            from: None,
+            signs: Vec::new(),
+        }
+    }
 }
 
 /// A change of a script, with its date.

@@ -13,16 +13,24 @@ adoption = 0.1
 # are known from their texts.
 living = 0.9
 # The chance that a people in need of a script borrows one from a written
-# language of the family, if there is one, instead of making its own.
+# language, if there is one, instead of making its own.
 borrowing = 0.65
 # How much likelier it is to borrow from a people in reach (world.toml
 # `[contact]`) than from one further away.
 near = 6
-# The chance that a branch gives up its inherited script for another one of
-# the family, when there is one of a different descent.
+# The chance that a branch gives up its inherited script for another one,
+# when there is one of a different descent.
 replacement = 0.12
 # The chance, per 500 years, that spelling is reformed to follow speech.
 reform = 0.1
+# The chance that a people of another family writes, and the dates between
+# which it began to: some of them long before the family. Guesses.
+outsiders = 0.5
+outsiders_bp = [2000, 4000]
+# The chance that a word borrowed from another written language keeps the
+# spelling it had there, as French words do in English, where both write
+# with letters of one descent. A guess.
+foreign_spelling = 0.5
 
 [kinds]
 # Weights before the language is looked at.
@@ -470,6 +478,31 @@ weight = 10
 [[inscriptions.support]]
 name = "a large potsherd"
 weight = 10
+
+[numbers]
+# The rates are guesses. Digits that count by their place, with a sign for
+# nothing, were invented only a few times (Mesopotamia, China, the Maya,
+# India), but spread to nearly everybody.
+# The chance that a new script has signs for numbers.
+chance = 0.7
+# The chance that these are the letters in their order, as in Greek and
+# Hebrew, in an alphabet or abjad with 18 letters or more, where people count
+# by tens.
+alphabetic = 0.4
+# Otherwise they are signs repeated as often as needed. The chances that five,
+# fifty and so on have signs too, and that signs are taken from the words for
+# the numbers.
+fives = 0.6
+from_words = 0.35
+# The chance that borrowers of a script take over how it writes numbers.
+kept_by_borrowers = 0.85
+# The chance, per 500 years, that a script without them gets some.
+gained = 0.25
+# The chances, per 500 years, of digits that count by their place: learned
+# from a people in reach that has them, or invented, from some date on.
+place_learned = 0.35
+place_invented = 0.06
+place_since_bp = 2500
 
 [shapes]
 # The least unlikeness of two signs, in cells of a coarse raster (50 units

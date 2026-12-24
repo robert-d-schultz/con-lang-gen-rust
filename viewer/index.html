@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 16;
+const SUPPORTED_SCHEMA = 17;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -931,12 +931,38 @@ function roleText(r) {
     case "feature_mark": return r.feature;
     case "tone_mark": return `tone ${r.tone}`;
     case "determinative": return `silent: ${r.field}`;
+    case "number": return "a number";
     case "divider": return "between words";
     case "sentence_end": return "end of a sentence";
     case "text_end": return "end of a text";
     case "word": return (record.concepts[r.concept] || { gloss: r.concept }).gloss;
     default: return label(r.kind);
   }
+}
+
+const numberSystem = { additive: "signs added up", alphabetic: "the letters in their order", place: "digits by place" };
+
+// A number as the script writes it: the ids of its signs.
+function writeNumber(numbers, n) {
+  const out = [], values = Object.keys(numbers.signs).map(Number).sort((a, b) => b - a);
+  if (numbers.system === "place") {
+    for (; n > 0; n = Math.floor(n / numbers.base)) out.unshift(numbers.signs[n % numbers.base]);
+  } else {
+    let top = 1;
+    while (top <= values[0]) top *= numbers.base;
+    if (n >= top) return null;
+    for (const v of values) for (; n >= v; n -= v) out.push(numbers.signs[v]);
+  }
+  return out;
+}
+
+function numberSigns(s) {
+  const find = (id) => s.signs.find((x) => x.id === id);
+  const line = (ids) => (s.direction === "right_to_left" ? [...ids].reverse() : ids).map((id) => glyph(find(id).glyph, s.hand));
+  const shown = [12, 47, 365, 1984].map((n) => [n, writeNumber(s.numbers, n)]).filter((x) => x[1]);
+  return [el("h3", {}, `Numbers: ${numberSystem[s.numbers.system]}, by ${s.numbers.base}`),
+    el("div", { class: "signs" }, Object.entries(s.numbers.signs).map(([v, id]) => el("div", {}, glyph(find(id).glyph, s.hand), el("div", {}, v)))),
+    table(["number", "written"], shown.map(([n, ids]) => [String(n), el("span", {}, line(ids))]))];
 }
 
 function changeText(c) {
@@ -953,6 +979,7 @@ function changeText(c) {
     case "division": return `between words: ${label(c.to)}, formerly ${label(c.from)}`;
     case "stop": return `${roleText(c.role)}: a mark ${c.used ? "taken up" : "given up"}`;
     case "determinatives": return c.placement ? `determinatives taken up, ${c.placement} the word` : "determinatives given up";
+    case "numbers": return `numbers: ${c.system ? numberSystem[c.system] : "in words only"}${c.from ? `, learned from ${nameOf(c.from)}` : ""}`;
     default: return "spelling reformed";
   }
 }
@@ -978,10 +1005,11 @@ function script(L) {
   const w = L.writing;
   if (!w) return el("p", { class: "muted" }, "This language is not written.");
   const s = w.script, o = w.origin;
-  const name = (id) => { const n = nodes(record.root).find((x) => x.id === id); return n ? displayName(n) : id; };
+  const name = nameOf;
   const made = { invented: `made ${o.date_bp} BP`, inherited: `inherited from ${name(o.from)}`, borrowed: `borrowed from ${name(o.from)}, ${o.date_bp} BP` };
   const letters = Object.entries(w.spelling.values);
   const old = L.lexicon.lexemes.filter((l) => w.words[l.id] && w.words[l.id].once);
+  const foreign = L.lexicon.lexemes.filter((l) => w.words[l.id] && w.words[l.id].foreign);
   return el("div", {},
     facts([
       ["kind", s.logograms ? `${s.kind} with word signs` : s.kind],
@@ -1009,12 +1037,17 @@ function script(L) {
       return el("div", {}, glyph(sign.glyph, s.hand), el("div", {}, ipa(`/${l.name}/`)),
         el("div", { class: "muted" }, l.lexeme !== undefined ? `‘${gloss}’` : gloss ? `once ‘${gloss}’` : ""));
     }))] : []),
+    ...(s.numbers ? numberSigns(s) : []),
     el("h3", {}, "What the letters write today"),
     table(["letter of", "phonemes", "silent"], letters.map(([k, v]) => [ipa(`/${k}/`), ipa(v.sounds.map((x) => `/${x}/`).join(", ")), v.silent ? "often" : ""])),
     el("h3", {}, `Words spelled as they were once said (${old.length} of ${Object.keys(w.words).length})`),
     table(["gloss", "written", "transliteration", "then", "now"], old.map((l) => [
       glosses(l.concepts),
       native(w.words[l.id].text, w), el("em", {}, w.words[l.id].transliteration), ipa(`*${w.words[l.id].once}`), ipa(`/${l.form}/`)])),
+    foreign.length ? el("h3", {}, "Words in the spelling of the language they came from") : null,
+    foreign.length ? table(["gloss", "written", "transliteration", "from", "now"], foreign.map((l) => [
+      glosses(l.concepts),
+      native(w.words[l.id].text, w), el("em", {}, w.words[l.id].transliteration), name(w.words[l.id].foreign.from), ipa(`/${l.form}/`)])) : null,
     w.inscription ? inscription(L) : null,
     el("h3", {}, "Changes in the script"),
     (w.changes || []).length ? table(["date (BP)", "change", "before", "after"], w.changes.map(({ date_bp, change: c }) => [

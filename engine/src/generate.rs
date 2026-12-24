@@ -155,20 +155,26 @@ fn settings_then(parent: &Language, history: &History, date_bp: u32) -> BTreeMap
 
 /// Makes the languages of the peoples of other families: sounds and words
 /// that are kept, and nothing else.
-fn outside_languages(seed: Seed, cat: &Catalogue, world: &World) -> Vec<OutsideLanguage> {
+fn outside_languages(
+    seed: Seed,
+    cat: &Catalogue,
+    world: &World,
+) -> (Vec<OutsideLanguage>, Vec<Language>) {
     let one = |p: &People| {
         let mut rng = Stream::derive(seed, "outsiders", &p.language);
         let own = Seed(rng.next_u64());
         let language = proto::generate(own, cat, &unknown(own, cat, world, &p.language));
-        OutsideLanguage {
+        let known = OutsideLanguage {
             id: p.language.clone(),
             name: String::new(),
-            inventory: language.phonology.inventory,
-            orthography: language.orthography,
-            lexicon: language.lexicon,
-        }
+            inventory: language.phonology.inventory.clone(),
+            orthography: language.orthography.clone(),
+            lexicon: language.lexicon.clone(),
+            writing: None,
+        };
+        (known, language)
     };
-    world.outsiders.iter().map(one).collect()
+    world.outsiders.iter().map(one).unzip()
 }
 
 /// Evolves every language of the drawn tree. A language comes after its
@@ -389,7 +395,7 @@ fn setting(seed: Seed, cat: &Catalogue) -> (Shape, World) {
 pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     let (shape, mut world) = setting(seed, cat);
     let proto = proto::generate(seed, cat, &unknown(seed, cat, &world, &shape.id));
-    let mut outsiders = outside_languages(seed, cat, &world);
+    let (mut outsiders, whole) = outside_languages(seed, cat, &world);
     let mut grown = grow(seed, cat, proto, &shape, &world, &outsiders);
     let mut stages: BTreeMap<String, Vec<Stage>> = BTreeMap::new();
     let mut alignments: BTreeMap<String, Alignments> = BTreeMap::new();
@@ -402,7 +408,15 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     let mut root = assemble(&shape, &mut grown).expect("the proto-language is always grown");
     names::name_all(seed, cat, &mut root, &mut outsiders, &mut world);
     let text_title = sentence::compose_family(seed, cat, &world, &mut root);
-    crate::writing::write_family(seed, cat, &world, &mut root, &stages);
+    crate::writing::write_family(
+        seed,
+        cat,
+        &world,
+        &mut root,
+        &stages,
+        &mut outsiders,
+        &whole,
+    );
     let analysis = crate::analysis::analyse(cat, &root, &alignments, &causes);
     let reconstruction = crate::reconstruction::check(
         &cat.scholarship.reconstruction,

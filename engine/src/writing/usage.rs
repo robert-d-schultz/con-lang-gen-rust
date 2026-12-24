@@ -113,6 +113,8 @@ impl Scribe<'_> {
             self.borrow_names(&mut p, k, e, &mut self.stream(k, e, "names/borrowed"));
         }
         self.name_letters(&mut p, k, &mut self.stream(k, e, "names"));
+        let made_here = matches!(p.origin, ScriptOrigin::Invented { .. });
+        changes.extend(self.begin_numbers(&mut p, k, e, made_here));
         refresh(&mut p.script);
         p.changes.extend(dated(date_bp, changes));
         self.practices[k] = Some(p);
@@ -200,6 +202,7 @@ impl Scribe<'_> {
                 signs,
             });
         }
+        changes.extend(self.change_numbers(&mut p, k, e));
         refresh(&mut p.script);
         p.changes.extend(dated(date_bp, changes));
         self.practices[k] = Some(p);

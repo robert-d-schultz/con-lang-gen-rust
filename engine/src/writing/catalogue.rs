@@ -20,6 +20,13 @@ pub struct Literacy {
     pub near: u32,
     pub replacement: Probability,
     pub reform: Probability,
+    /// The chance that a people of another family writes, and the dates
+    /// between which it began to.
+    pub outsiders: Probability,
+    pub outsiders_bp: [u32; 2],
+    /// The chance that a borrowed word keeps the lender's spelling, where
+    /// the two scripts allow it.
+    pub foreign_spelling: Probability,
 }
 
 /// `[kinds]`: which kind of script suits a language.
@@ -278,6 +285,29 @@ pub struct Determinatives {
     pub count: [u32; 2],
 }
 
+/// `[numbers]`: signs for numbers.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Numbers {
+    /// The chance that a new script has them.
+    pub chance: Probability,
+    /// The chance that they are its letters, if it has enough.
+    pub alphabetic: Probability,
+    /// The chances that an additive system has signs for five, fifty and so
+    /// on, and that it takes signs from the words for the numbers.
+    pub fives: Probability,
+    pub from_words: Probability,
+    pub kept_by_borrowers: Probability,
+    /// The chance, per 500 years, that a script without any gets them.
+    pub gained: Probability,
+    /// The chances, per 500 years, that digits that count by their place are
+    /// learned from a neighbour who has them, and that they are invented,
+    /// from some date on.
+    pub place_learned: Probability,
+    pub place_invented: Probability,
+    pub place_since_bp: u32,
+}
+
 /// `[change]`: how scripts change.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -322,6 +352,7 @@ pub struct WritingData {
     pub direction: Directions,
     pub punctuation: Punctuation,
     pub determinatives: Determinatives,
+    pub numbers: Numbers,
     pub shapes: Shapes,
     pub change: Change,
 }
@@ -342,6 +373,10 @@ impl WritingData {
             if self.frames.iter().all(|f| weight(f) == 0) {
                 return Err("no [[frame]] has a weight".to_owned());
             }
+        }
+        let [from, to] = self.literacy.outsiders_bp;
+        if from == 0 || from > to {
+            return Err("[literacy] outsiders_bp must be a span of the past".to_owned());
         }
         if self.kinds.alphabet == 0 {
             return Err("[kinds] alphabet needs a weight: it suits every language".to_owned());

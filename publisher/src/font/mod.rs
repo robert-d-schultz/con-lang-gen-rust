@@ -572,20 +572,26 @@ pub fn build(
     Ok((glyphs.len(), font.build()))
 }
 
-/// The font of every written language, in tree order.
+/// The font of every written language, in tree order, and then those of the
+/// peoples of other families whose scripts are shown.
 pub fn fonts(record: &FamilyRecord) -> anyhow::Result<Vec<FontFile>> {
     let nodes = record.root.nodes();
     let written = nodes
         .into_iter()
         .filter_map(|n| Some((n, n.language.writing.as_ref()?)));
-    written
-        .map(|(n, w)| {
-            let evolved = writing_view::evolution(record, n);
-            let older: Vec<(char, Glyph)> = evolved.into_iter().flat_map(|e| e.shapes).collect();
-            let (glyphs, bytes) = build(&w.script, &older, &display_name(n), record.seed.0)
-                .with_context(|| format!("building the font of {}", n.id))?;
+    let own = written.map(|(n, w)| {
+        let evolved = writing_view::evolution(record, n);
+        let older: Vec<(char, Glyph)> = evolved.into_iter().flat_map(|e| e.shapes).collect();
+        (n.id.as_str(), display_name(n), w, older)
+    });
+    let others = writing_view::neighbours(record).into_iter();
+    let others = others.map(|(l, w)| (l.id.as_str(), l.name.clone(), w, Vec::new()));
+    own.chain(others)
+        .map(|(id, name, w, older)| {
+            let (glyphs, bytes) = build(&w.script, &older, &name, record.seed.0)
+                .with_context(|| format!("building the font of {id}"))?;
             Ok(FontFile {
-                key: n.id.clone(),
+                key: writing_view::font_key(id),
                 glyphs,
                 bytes,
             })

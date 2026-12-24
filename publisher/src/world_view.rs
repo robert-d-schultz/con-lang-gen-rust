@@ -7,10 +7,12 @@ use conlang_engine::record::FamilyRecord;
 use conlang_engine::world::{
     CELL, Event, Livelihood, Motive, People, RegionId, Side, Society, Terrain, World,
 };
+use conlang_engine::writing::ScriptOrigin;
 use serde::Serialize;
 
 use crate::contact_view::{self, AreaView, ContactView};
 use crate::shared::meaning;
+use crate::writing_view;
 
 /// The width and height of a region on the map, in tenths of a millimetre.
 const SIDE: u32 = 236;
@@ -65,6 +67,15 @@ pub struct SeaView {
     pub rotate: u32,
 }
 
+/// A people of another family that wrote.
+#[derive(Debug, Serialize)]
+pub struct Literate {
+    pub name: String,
+    pub since_bp: u32,
+    /// Whether a language of the family has a script of the same descent.
+    pub taught: bool,
+}
+
 /// A people that left when its language split.
 #[derive(Debug, Serialize)]
 pub struct Leaver {
@@ -114,8 +125,31 @@ pub struct WorldView {
     pub contacts: Vec<ContactView>,
     /// The peoples of other families.
     pub outsiders: Vec<PeopleRow>,
+    /// Those of them that wrote, by when they began to.
+    pub literate: Vec<Literate>,
     /// A feature that contact spread.
     pub area: Option<AreaView>,
+}
+
+fn literate(record: &FamilyRecord) -> Vec<Literate> {
+    let known: Vec<&str> = (writing_view::neighbours(record).iter())
+        .map(|(l, _)| l.id.as_str())
+        .collect();
+    let writers = record.outsiders.iter().filter_map(|l| {
+        let (ScriptOrigin::Invented { date_bp } | ScriptOrigin::Borrowed { date_bp, .. }) =
+            &l.writing.as_ref()?.origin
+        else {
+            return None;
+        };
+        Some(Literate {
+            name: l.name.clone(),
+            since_bp: *date_bp,
+            taught: known.contains(&l.id.as_str()),
+        })
+    });
+    let mut out: Vec<Literate> = writers.collect();
+    out.sort_by_key(|l| std::cmp::Reverse(l.since_bp));
+    out
 }
 
 const fn terrain(t: Terrain) -> &'static str {
@@ -374,6 +408,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
         partings,
         contacts: contact_view::contacts(record, name_of),
         outsiders: rows(&world.outsiders),
+        literate: literate(record),
         area,
     }
 }

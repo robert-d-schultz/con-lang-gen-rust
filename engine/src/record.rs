@@ -168,6 +168,10 @@ pub struct OutsideLanguage {
     pub inventory: Inventory,
     pub orthography: Orthography,
     pub lexicon: Lexicon,
+    /// Its writing, if its people wrote before or beside the family. It is
+    /// not followed through time either.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub writing: Option<Writing>,
 }
 
 /// The whole record.

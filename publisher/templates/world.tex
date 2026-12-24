@@ -17,7 +17,7 @@ The speakers of ((( proto ))) were ((( home.livelihood ))) living in ((( home.so
 
 ((* endfor *))
 ((* if o.outsiders *))
-((* if o.outsiders|length == 1 *))One people of another family lived((* else *))((( o.outsiders|length|words|capitalize ))) peoples of other families lived((* endif *)) near them: ((* for p in o.outsiders *))the ((( p.name ))) in ((( p.region ))) ({}((( p.terrain ))))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)). Their ((* if o.outsiders|length == 1 *))language is((* else *))languages are((* endif *)) known here only by the words that others took from ((* if o.outsiders|length == 1 *))it((* else *))them((* endif *)).
+((* if o.outsiders|length == 1 *))One people of another family lived((* else *))((( o.outsiders|length|words|capitalize ))) peoples of other families lived((* endif *)) near them: ((* for p in o.outsiders *))the ((( p.name ))) in ((( p.region ))) ({}((( p.terrain ))))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)). Their ((* if o.outsiders|length == 1 *))language is((* else *))languages are((* endif *)) known here only by ((* if o.literate *))a few texts and by ((* endif *))the words that others took from ((* if o.outsiders|length == 1 *))it((* else *))them((* endif *)).((* set told = namespace(taught=false) *))((* for p in o.literate *)) The ((( p.name ))) had come to write by about ((( p.since_bp ))) BP((* if p.taught and told.taught *)), and passed their signs on too((* elif p.taught *)), and their signs are among those that the family uses((* set told.taught = true *))((* elif loop.first *)), though no language of the family has its script from them((* endif *)).((* endfor *))
 
 ((* endif *))
 ((* if o.contacts *))

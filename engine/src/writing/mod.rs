@@ -17,6 +17,7 @@ pub mod hand;
 pub mod inscription;
 mod making;
 pub mod names;
+pub mod numbers;
 pub mod script;
 pub mod steps;
 pub mod stroke;
@@ -30,6 +31,7 @@ use serde::{Deserialize, Serialize};
 pub use change::{Change, HandChange, Redrawing, ScriptChange};
 pub use inscription::{InscribedSign, InscribedWord, Inscription};
 pub use names::{Abecedary, NamedLetter, Naming};
+pub use numbers::{NumberSigns, NumberSystem};
 pub use script::{
     Convention, Direction, Division, Feature, Hand, Ligature, MarkPlace, Nib, Placement, Role,
     Script, ScriptKind, Sign, SignId,
@@ -37,14 +39,15 @@ pub use script::{
 pub use stroke::Glyph;
 
 use crate::data::Catalogue;
-use crate::history::Stage;
+use crate::history::lexical::Successor;
+use crate::history::{History, Stage, StageUnit, stage_units};
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::{self, Orthography};
 use crate::phonology::segment::{Segment, distance};
 use crate::phonology::word::Morph;
-use crate::record::{Language, LanguageNode};
+use crate::record::{Language, LanguageNode, OutsideLanguage};
 use crate::rng::{Probability, Seed, Stream};
 use crate::sentence::{GlossedMorph, Token};
 use crate::world::World;
@@ -67,7 +70,7 @@ pub enum ScriptOrigin {
     Invented { date_bp: u32 },
     /// It is the parent's.
     Inherited { from: String },
-    /// It was taken from another language of the family.
+    /// It was taken from another language, of the family or not.
     Borrowed { from: String, date_bp: u32 },
 }
 
@@ -105,6 +108,19 @@ pub struct Written {
     /// said that way.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub once: Option<Morph>,
+    /// The spelling the word was borrowed with, if it keeps that. Then its
+    /// letters are no older pronunciation of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub foreign: Option<ForeignSpelling>,
+}
+
+/// The spelling of a word in the language it was borrowed from.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct ForeignSpelling {
+    /// The lender, by node id.
+    pub from: String,
+    /// The sounds the letters stand for by themselves.
+    pub letters: Morph,
 }
 
 /// A language's writing.
@@ -131,6 +147,9 @@ pub struct Writing {
 struct Spelt {
     letters: Vec<Letter>,
     places: Vec<Option<u16>>,
+    /// The language, as a branch, that the spelling was borrowed from with
+    /// the word.
+    foreign: Option<usize>,
 }
 
 /// The writing of one language as it stands at some moment.
@@ -161,6 +180,19 @@ struct Branch<'a> {
     dates: Vec<u32>,
     leaf: bool,
     stages: &'a [Stage],
+    /// The lender of each word borrowed on the branch, and its word there.
+    loans: BTreeMap<LexemeId, (&'a str, LexemeId)>,
+}
+
+/// The words borrowed on a branch.
+fn borrowed(history: Option<&History>) -> BTreeMap<LexemeId, (&str, LexemeId)> {
+    let changes = history.into_iter().flat_map(|h| &h.lexical_changes);
+    changes
+        .filter_map(|c| match &c.successor {
+            Successor::Loan { from, word, .. } => Some((c.new, (from.as_str(), *word))),
+            _ => None,
+        })
+        .collect()
 }
 
 /// What a language's branch means to do about writing, and when: an index
@@ -203,6 +235,7 @@ fn flatten<'a>(
         dates,
         leaf: node.children.is_empty(),
         stages: stages.get(&node.id).map_or(&[], Vec::as_slice),
+        loans: borrowed(node.history.as_ref()),
     });
     for c in &node.children {
         flatten(c, Some(at), stages, out);
@@ -340,20 +373,35 @@ impl Scribe<'_> {
                     from: self.branches[j].id.clone(),
                     date_bp,
                 };
-                Some((script, changes, origin, p.maker))
+                Some((
+                    script,
+                    changes,
+                    origin,
+                    p.maker,
+                    Some(p.script.signs.clone()),
+                ))
             });
         }
         if taken.is_none() && may_invent {
             let script = maker.invent(&speech, self.branches[k].language, rng);
-            taken = Some((script, Vec::new(), ScriptOrigin::Invented { date_bp }, k));
+            taken = Some((
+                script,
+                Vec::new(),
+                ScriptOrigin::Invented { date_bp },
+                k,
+                None,
+            ));
         }
         self.next_id = maker.next_id;
-        let Some((mut script, changes, origin, maker)) = taken else {
+        let Some((mut script, changes, origin, maker, lent)) = taken else {
             return false;
         };
+        // Letters that write numbers outlive the sounds they were for.
+        let kept = lent.is_none_or(|old| script.keep_number_signs(&old));
         for s in &mut script.signs {
             s.first = Some(s.glyph.clone());
         }
+        let changes = changes.into_iter().chain((!kept).then(Change::no_numbers));
         self.practices[k] = Some(Practice {
             script,
             origin,
@@ -362,7 +410,7 @@ impl Scribe<'_> {
             follows_bp: date_bp,
             words: spelt(speech.words),
             spelling: None,
-            changes: dated(date_bp, changes),
+            changes: dated(date_bp, changes.collect()),
         });
         true
     }
@@ -381,7 +429,9 @@ impl Scribe<'_> {
         for (id, letters) in b.stages.first().map(said_at).unwrap_or_default() {
             if !known(id) {
                 let usual = spelling.as_ref().map(|s| &s.phonemes);
-                p.words.insert(id, by_sound(&p.script, usual, letters));
+                let as_lent = self.as_lent(k, &p.script, id, &letters);
+                let word = as_lent.unwrap_or_else(|| by_sound(&p.script, usual, letters));
+                p.words.insert(id, word);
             }
         }
         Some(Practice {
@@ -397,16 +447,68 @@ impl Scribe<'_> {
     /// Spells the words that have come into the language since its spelling
     /// was last looked at, as they sound then.
     fn take_in(&mut self, k: usize, e: usize) {
-        let Some(p) = &mut self.practices[k] else {
+        let Some(p) = &self.practices[k] else {
             return;
         };
         let stage = self.branches[k].stages.get(e);
+        let mut new = BTreeMap::new();
         for (id, letters) in stage.map(said_at).unwrap_or_default() {
             if !p.words.contains_key(&id) {
-                let word = by_sound(&p.script, None, letters);
-                p.words.insert(id, word);
+                let as_lent = self.as_lent(k, &p.script, id, &letters);
+                let word = as_lent.unwrap_or_else(|| by_sound(&p.script, None, letters));
+                new.insert(id, word);
             }
         }
+        if let Some(p) = &mut self.practices[k] {
+            p.words.extend(new);
+        }
+    }
+
+    /// A word just borrowed, `said`, in the lender's spelling, if both write
+    /// with letters of one descent and the borrowers care to keep it.
+    fn as_lent(&self, k: usize, script: &Script, id: LexemeId, said: &[Letter]) -> Option<Spelt> {
+        let b = &self.branches[k];
+        let (lender, word) = b.loans.get(&id)?;
+        let j = self.branches.iter().position(|b| b.id == *lender)?;
+        let theirs = self.practices[j].as_ref()?;
+        let spelled = &theirs.words.get(word)?.letters;
+        let same_way = script.kind == theirs.script.kind
+            && matches!(script.kind, ScriptKind::Alphabet | ScriptKind::Abjad);
+        let mut rng = Stream::new(self.seed, &format!("{}/writing/loans/{}", b.id, id.0));
+        if !same_way || !rng.chance(self.cat.writing.literacy.foreign_spelling) {
+            return None;
+        }
+        // Each letter by the one that comes of the same sign here.
+        let mut shared = 0;
+        let letters: Vec<Letter> = spelled
+            .iter()
+            .map(|l| {
+                let sound = theirs.script.key(l.seg);
+                let sign = theirs.script.sign(&Role::Letter { sound });
+                let here = sign.and_then(|s| script.signs.iter().find(|x| x.id == s.id));
+                let seg = match here.map(|s| &s.role) {
+                    Some(Role::Letter { sound: s }) => {
+                        shared += 1;
+                        if *s == sound { l.seg } else { *s }
+                    }
+                    _ => l.seg,
+                };
+                Letter {
+                    seg: nearest(script, seg),
+                    tone: None,
+                }
+            })
+            .collect();
+        let sounds = |l: &[Letter]| -> Vec<Segment> { l.iter().map(|x| x.seg).collect() };
+        let plain = by_sound(script, None, said.to_vec());
+        // Where nothing would tell the spelling from the usual one, it is
+        // the usual one.
+        let differs = sounds(&plain.letters) != sounds(&letters);
+        (shared > 0 && differs).then(|| Spelt {
+            places: aligned(&sounds(said), &sounds(&letters)),
+            letters,
+            foreign: Some(j),
+        })
     }
 
     fn reform(&mut self, k: usize, e: usize, rng: &mut Stream) {
@@ -427,6 +529,9 @@ impl Scribe<'_> {
         else {
             return;
         };
+        if !script.keep_number_signs(&p.script.signs) {
+            changes.push(Change::no_numbers());
+        }
         refresh(&mut script);
         self.next_id = maker.next_id;
         for s in &mut script.signs {
@@ -560,7 +665,11 @@ impl Scribe<'_> {
                 .flat_map(|(_, parts)| *parts)
                 .collect();
             used.extend(parts);
-            let dropped = making::drop_unused(&mut p.script, &used);
+            let old = p.script.signs.clone();
+            let mut dropped = making::drop_unused(&mut p.script, &used);
+            if !p.script.keep_number_signs(&old) {
+                dropped.push(Change::no_numbers());
+            }
             let date_bp = b.end_bp;
             p.changes.extend(dated(date_bp, dropped));
         }
@@ -697,11 +806,47 @@ fn whole(letters: Vec<Letter>) -> Spelt {
     Spelt {
         places: (0..letters.len()).map(|i| u16::try_from(i).ok()).collect(),
         letters,
+        foreign: None,
     }
 }
 
 fn spelt(words: BTreeMap<LexemeId, Vec<Letter>>) -> BTreeMap<LexemeId, Spelt> {
     words.into_iter().map(|(id, l)| (id, whole(l))).collect()
+}
+
+/// Which of `letters` each of the sounds `said` is best taken to be spelled
+/// by, in their order.
+fn aligned(said: &[Segment], letters: &[Segment]) -> Vec<Option<u16>> {
+    /// The cost of a silent letter, or of a sound without one.
+    const GAP: u32 = 6;
+    let (n, m) = (said.len(), letters.len());
+    // The least cost of what is left from each pair of places on.
+    let mut cost = vec![vec![0u32; m + 1]; n + 1];
+    for i in (0..=n).rev() {
+        for j in (0..=m).rev() {
+            let skip_sound = (i < n).then(|| cost[i + 1][j] + GAP);
+            let skip_letter = (j < m).then(|| cost[i][j + 1] + GAP);
+            let both = (i < n && j < m && said[i].is_vowel() == letters[j].is_vowel())
+                .then(|| cost[i + 1][j + 1] + distance(said[i], letters[j]));
+            let least = [both, skip_sound, skip_letter].into_iter().flatten().min();
+            cost[i][j] = least.unwrap_or(0);
+        }
+    }
+    let mut out = Vec::with_capacity(n);
+    let (mut i, mut j) = (0, 0);
+    while i < n {
+        let matches = j < m && said[i].is_vowel() == letters[j].is_vowel();
+        if matches && cost[i][j] == cost[i + 1][j + 1] + distance(said[i], letters[j]) {
+            out.push(u16::try_from(j).ok());
+            (i, j) = (i + 1, j + 1);
+        } else if cost[i][j] == cost[i + 1][j] + GAP {
+            out.push(None);
+            i += 1;
+        } else {
+            j += 1;
+        }
+    }
+    out
 }
 
 /// A word spelled as it sounds: each phoneme by its usual letter, if that is
@@ -732,17 +877,45 @@ fn nearest(script: &Script, seg: Segment) -> Segment {
 
 /// Gives the languages of a family their writing. `stages` holds the forms
 /// of each branch's words at the ends of its epochs; `world` says who lives
-/// near whom.
+/// near whom. `whole` has the languages of `outsiders` in full. Their peoples
+/// may have come to write by themselves, and then the family can learn from
+/// them; after that their writing stays as it was.
 pub fn write_family(
     seed: Seed,
     cat: &Catalogue,
     world: &World,
     root: &mut LanguageNode,
     stages: &BTreeMap<String, Vec<Stage>>,
+    outsiders: &mut [OutsideLanguage],
+    whole: &[Language],
 ) {
     let mut branches = Vec::new();
     flatten(root, None, stages, &mut branches);
-    let plans = plan(seed, cat, &branches);
+    let mut plans = plan(seed, cat, &branches);
+    let family = branches.len();
+    let unchanging: Vec<Stage> = whole.iter().map(as_ever).collect();
+    for ((l, language), stage) in outsiders.iter().zip(whole).zip(&unchanging) {
+        let d = &cat.writing.literacy;
+        let mut rng = Stream::new(seed, &format!("{}/writing/literacy", l.id));
+        /// The dates of peoples known from outside only are known roughly.
+        const ROUND: u32 = 50;
+        let writes = rng.chance(d.outsiders);
+        let [from, to] = d.outsiders_bp;
+        branches.push(Branch {
+            id: l.id.clone(),
+            parent: None,
+            language,
+            end_bp: 0,
+            dates: vec![rng.range_inclusive(from.div_ceil(ROUND), to / ROUND) * ROUND],
+            leaf: false,
+            stages: std::slice::from_ref(stage),
+            loans: BTreeMap::new(),
+        });
+        plans.push(Plan {
+            adopts: writes.then_some(0),
+            ..Plan::default()
+        });
+    }
     let mut scribe = Scribe {
         seed,
         cat,
@@ -753,7 +926,7 @@ pub fn write_family(
     };
     let mut moments: Vec<(u32, usize, usize)> = Vec::new();
     for (k, b) in scribe.branches.iter().enumerate() {
-        if b.parent.is_some() {
+        if b.parent.is_some() || k >= family {
             let dates = b.dates.iter().enumerate();
             moments.extend(dates.map(|(e, &date)| (date, k, e)));
         }
@@ -763,8 +936,26 @@ pub fn write_family(
     for (_, k, e) in moments {
         scribe.step(k, e, plans[k]);
     }
-    let written = scribe.finish();
+    let mut written = scribe.finish();
+    for l in outsiders {
+        l.writing = written.remove(&l.id).map(|w| w.0);
+    }
     apply(root, written);
+}
+
+/// The words of a language that is not followed through time, as a stage.
+fn as_ever(language: &Language) -> Stage {
+    let words = language.lexicon.lexemes.iter();
+    words
+        .map(|l| {
+            let units = (0..).zip(stage_units(&l.form));
+            let units = units.map(|(i, u)| StageUnit {
+                source: Some(i),
+                ..u
+            });
+            (l.id, units.collect())
+        })
+        .collect()
 }
 
 impl Scribe<'_> {
@@ -849,7 +1040,12 @@ impl Scribe<'_> {
                             kind.map(|s| s.transliteration.clone()),
                             shown,
                         ),
-                        once: (then != l.form.segments()).then_some(Morph(then)),
+                        once: (w.foreign.is_none() && then != l.form.segments())
+                            .then(|| Morph(then.clone())),
+                        foreign: w.foreign.map(|j| ForeignSpelling {
+                            from: self.branches[j].id.clone(),
+                            letters: Morph(then),
+                        }),
                     };
                     Some((l.id.0, written))
                 })
@@ -927,6 +1123,7 @@ impl Scribe<'_> {
                 }
                 Role::VowelMark { vowel } => named(*vowel),
                 Role::Carrier => "ʾ".to_owned(),
+                Role::Number { value } => value.to_string(),
                 Role::Mute
                 | Role::FeatureMark { .. }
                 | Role::ToneMark { .. }

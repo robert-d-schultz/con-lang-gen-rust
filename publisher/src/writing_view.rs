@@ -7,12 +7,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use conlang_engine::edit_distance;
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
-use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode, OutsideLanguage};
 use conlang_engine::sentence::Sentence;
 use conlang_engine::writing::steps::{self, Step, StepKind};
 use conlang_engine::writing::{
     Change, Convention, Direction, Division, Feature, Glyph, HandChange, InscribedWord, Naming,
-    Nib, Placement, Redrawing, Role, Script, ScriptKind, ScriptOrigin, Sign, SignId, Writing,
+    Nib, NumberSystem, Placement, Redrawing, Role, Script, ScriptKind, ScriptOrigin, Sign, SignId,
+    Writing,
 };
 use serde::Serialize;
 
@@ -24,6 +25,10 @@ use crate::tex;
 const COLUMNS: usize = 8;
 /// How many old spellings are shown.
 const OLD_SPELLINGS: usize = 8;
+/// How many foreign spellings are shown.
+const FOREIGN: usize = 4;
+/// The numbers shown as they are written, as far as the script goes.
+const NUMBERS: [u32; 5] = [12, 47, 365, 1984, 20_306];
 /// How many signs are shown as they were and as they are.
 const REDRAWN: usize = 8;
 /// How many signs are shown step by step, and how many shapes each has.
@@ -232,6 +237,39 @@ pub struct InscriptionView {
     pub sentences: Vec<SentenceView>,
 }
 
+/// A number with its sign or signs.
+#[derive(Debug, Serialize)]
+pub struct NumberCell {
+    pub value: u32,
+    pub text: String,
+}
+
+/// How numbers are written.
+#[derive(Debug, Serialize)]
+pub struct NumbersView {
+    /// `additive`, `alphabetic` or `place`.
+    pub system: &'static str,
+    pub base: u32,
+    pub signs: Vec<Vec<NumberCell>>,
+    /// Some numbers that take more than one sign.
+    pub examples: Vec<NumberCell>,
+    /// The number of a letter, or of what was one, for an additive system
+    /// that takes signs from the words for the numbers.
+    pub from_word: Option<NumberCell>,
+    /// A number whose sign is a letter that writes no sound any more.
+    pub relic: Option<NumberCell>,
+}
+
+/// A borrowed word in the spelling of the lender.
+#[derive(Debug, Serialize)]
+pub struct ForeignWord {
+    pub gloss: String,
+    pub text: String,
+    pub transliteration: String,
+    pub now: String,
+    pub from: String,
+}
+
 /// The silent signs for the kind of a word's meaning.
 #[derive(Debug, Serialize)]
 pub struct Determinatives {
@@ -246,6 +284,8 @@ pub struct Determinatives {
 pub struct ChangeView {
     pub date_bp: u32,
     pub how: &'static str,
+    /// The people it was learned from.
+    pub from: Option<String>,
 }
 
 /// A sign as it was and as it is.
@@ -305,6 +345,10 @@ pub struct WritingView {
     pub old: usize,
     pub old_spellings: Vec<OldSpelling>,
     pub homophones: Option<Homophones>,
+    /// How many borrowed words keep the lender's spelling, and some of them.
+    pub foreign: usize,
+    pub foreign_words: Vec<ForeignWord>,
+    pub numbers: Option<NumbersView>,
     pub adaptations: Vec<Adaptation>,
     pub changes: Vec<ChangeView>,
     pub redrawn_count: usize,
@@ -328,10 +372,14 @@ fn order(seg: Segment) -> (usize, usize, Segment) {
 }
 
 fn rows<T>(cells: Vec<T>) -> Vec<Vec<T>> {
+    rows_of(cells, COLUMNS)
+}
+
+fn rows_of<T>(cells: Vec<T>, columns: usize) -> Vec<Vec<T>> {
     let mut out: Vec<Vec<T>> = Vec::new();
     for cell in cells {
         match out.last_mut() {
-            Some(row) if row.len() < COLUMNS => row.push(cell),
+            Some(row) if row.len() < columns => row.push(cell),
             _ => out.push(vec![cell]),
         }
     }
@@ -369,6 +417,7 @@ const fn feature_name(f: Feature) -> &'static str {
 }
 
 struct Builder<'a> {
+    name_of: &'a dyn Fn(&str) -> String,
     record: &'a FamilyRecord,
     lang: &'a Language,
     w: &'a Writing,
@@ -668,6 +717,66 @@ impl Builder<'_> {
         })
     }
 
+    fn numbers(&self) -> Option<NumbersView> {
+        let script = self.script();
+        let numbers = script.numbers.as_ref()?;
+        let sign_of = |id: SignId| script.signs.iter().find(|s| s.id == id);
+        let cell = |(&value, &id): (&u32, &SignId)| {
+            let text = sign_of(id)?.char.to_string();
+            Some(NumberCell { value, text })
+        };
+        let signs: Vec<NumberCell> = numbers.signs.iter().filter_map(cell).collect();
+        let first = |wanted: &dyn Fn(&Role) -> bool| {
+            let mut all = numbers.signs.iter();
+            let found = all.find(|(_, id)| sign_of(**id).is_some_and(|s| wanted(&s.role)));
+            found.and_then(cell)
+        };
+        let additive = numbers.system == NumberSystem::Additive;
+        let alphabetic = numbers.system == NumberSystem::Alphabetic;
+        Some(NumbersView {
+            system: match numbers.system {
+                NumberSystem::Additive => "additive",
+                NumberSystem::Alphabetic => "alphabetic",
+                NumberSystem::Place => "place",
+            },
+            base: numbers.base,
+            examples: NUMBERS
+                .into_iter()
+                .filter_map(|value| {
+                    let text = script.as_set(&script.number(value)?);
+                    Some(NumberCell { value, text })
+                })
+                .collect(),
+            from_word: first(&|r| !matches!(r, Role::Number { .. })).filter(|_| additive),
+            relic: first(&|r| matches!(r, Role::Number { .. })).filter(|_| alphabetic),
+            signs: rows_of(signs, 10),
+        })
+    }
+
+    /// The words that keep the spelling they were borrowed with, those
+    /// furthest from their pronunciation first.
+    fn foreign_words(&self) -> Vec<ForeignWord> {
+        let mut found = Vec::new();
+        for (id, written) in &self.w.words {
+            let word = self.lang.lexicon.get(LexemeId(*id));
+            if let (Some(foreign), Some(l)) = (&written.foreign, word) {
+                let far = edit_distance(&foreign.letters.0, &l.form.segments());
+                found.push((std::cmp::Reverse(far), *id, written, foreign, l));
+            }
+        }
+        found.sort_by_key(|f| (f.0, f.1));
+        let words = found.into_iter();
+        words
+            .map(|(_, _, written, foreign, l)| ForeignWord {
+                gloss: glosses(self.record, &l.concepts),
+                text: self.script().as_set(&written.text),
+                transliteration: written.transliteration.clone(),
+                now: l.form.to_string(),
+                from: (self.name_of)(&foreign.from),
+            })
+            .collect()
+    }
+
     fn adaptations(&self) -> Vec<Adaptation> {
         let mut out: Vec<Adaptation> = Vec::new();
         for c in &self.w.changes {
@@ -756,10 +865,20 @@ impl Builder<'_> {
                     Some(_) => "determinatives",
                     None => "no_determinatives",
                 },
+                Change::Numbers { system, .. } => match system {
+                    Some(NumberSystem::Additive) => "additive",
+                    Some(NumberSystem::Alphabetic) => "alphabetic",
+                    Some(NumberSystem::Place) => "place",
+                    None => "no_numbers",
+                },
                 _ => return None,
             };
             let date_bp = c.date_bp;
-            Some(ChangeView { date_bp, how })
+            let from = match &c.change {
+                Change::Numbers { from, .. } => from.as_deref().map(self.name_of),
+                _ => None,
+            };
+            Some(ChangeView { date_bp, how, from })
         });
         let mut changes: Vec<ChangeView> = changes.collect();
         changes.sort_by_key(|c| std::cmp::Reverse(c.date_bp));
@@ -923,6 +1042,7 @@ pub fn build(
 ) -> Option<WritingView> {
     let w = node.language.writing.as_ref()?;
     let b = Builder {
+        name_of,
         record,
         lang: &node.language,
         w,
@@ -936,6 +1056,9 @@ pub fn build(
     let finals = script.signs.iter().filter(|s| s.final_form.is_some());
     let theirs = parent.and_then(|p| Some((p.id.as_str(), p.language.writing.as_ref()?)));
     let (redrawn_count, redrawn) = b.redrawn(&node.id, theirs);
+    let mut foreign_words = b.foreign_words();
+    let foreign = foreign_words.len();
+    foreign_words.truncate(FOREIGN);
     let char_of = |role: Role| script.sign(&role).map(|s| s.char.to_string());
     let is_word = |s: &&Sign| matches!(s.role, Role::Word { .. });
     Some(WritingView {
@@ -998,6 +1121,9 @@ pub fn build(
         old: w.words.values().filter(|x| x.once.is_some()).count(),
         old_spellings: b.old_spellings(),
         homophones: b.homophones(),
+        foreign,
+        foreign_words,
+        numbers: b.numbers(),
         adaptations: b.adaptations(),
         changes: b.changes(),
         redrawn_count,
@@ -1091,8 +1217,11 @@ pub struct FontView {
 pub struct ScriptFamily {
     pub maker_key: String,
     pub maker: String,
+    /// Whether that is a people of another family.
+    pub outside: bool,
     pub kind: &'static str,
-    /// How many languages, ancestors included, are written with it.
+    /// How many languages of the family, ancestors included, are written
+    /// with it.
     pub users: usize,
     /// Its descent, in `forest`'s bracket notation, ready for LaTeX.
     pub forest: String,
@@ -1111,18 +1240,53 @@ pub struct ScriptsView {
     pub alone: Vec<String>,
 }
 
+/// A language that is written, of the family or not.
+#[derive(Clone)]
+struct User<'a> {
+    id: &'a str,
+    name: String,
+    outside: bool,
+    writing: &'a Writing,
+}
+
+/// The end of the names of a language's font commands, which cannot hold
+/// digits: its node id, or, for a people of another family, such as `x1`,
+/// one with a letter instead. No node has an `x` in its id's first place.
+#[must_use]
+pub fn font_key(id: &str) -> String {
+    let letter = |c: char| match c.to_digit(10) {
+        Some(d) => char::from_u32(u32::from('a') + d).unwrap_or('a'),
+        None => c,
+    };
+    id.chars().map(letter).collect()
+}
+
+/// The peoples of other families whose scripts the family has to do with,
+/// each with its writing.
+#[must_use]
+pub fn neighbours(record: &FamilyRecord) -> Vec<(&OutsideLanguage, &Writing)> {
+    let nodes = record.root.nodes();
+    let written = nodes.iter().filter_map(|n| n.language.writing.as_ref());
+    let makers: BTreeSet<&str> = written.map(|w| w.maker.as_str()).collect();
+    let outside = record.outsiders.iter();
+    outside
+        .filter_map(|l| Some((l, l.writing.as_ref()?)))
+        .filter(|(_, w)| makers.contains(w.maker.as_str()))
+        .collect()
+}
+
 /// One script's descent among the languages that use it.
 struct Descent<'a> {
-    users: BTreeMap<&'a str, (&'a LanguageNode, &'a Writing)>,
+    users: BTreeMap<&'a str, User<'a>>,
     /// The signs shown for each.
     samples: Vec<SignId>,
 }
 
 /// The signs most widely shared, and among those the most often redrawn.
-fn samples(users: &BTreeMap<&str, (&LanguageNode, &Writing)>) -> Vec<SignId> {
+fn samples(users: &BTreeMap<&str, User<'_>>) -> Vec<SignId> {
     let mut shapes: BTreeMap<SignId, (usize, BTreeSet<String>)> = BTreeMap::new();
-    for (_, w) in users.values() {
-        for s in &w.script.signs {
+    for user in users.values() {
+        for s in &user.writing.script.signs {
             if matches!(s.role, Role::Letter { .. } | Role::Syllable { .. }) {
                 let seen = shapes.entry(s.id).or_default();
                 seen.0 += 1;
@@ -1140,7 +1304,7 @@ fn samples(users: &BTreeMap<&str, (&LanguageNode, &Writing)>) -> Vec<SignId> {
 impl<'a> Descent<'a> {
     /// The language of this script that `key` had it from.
     fn source(&self, key: &str) -> Option<&'a str> {
-        let (_, w) = self.users.get(key)?;
+        let w = self.users.get(key)?.writing;
         let from = match &w.origin {
             ScriptOrigin::Invented { .. } => return None,
             ScriptOrigin::Inherited { from } | ScriptOrigin::Borrowed { from, .. } => from,
@@ -1155,12 +1319,13 @@ impl<'a> Descent<'a> {
     }
 
     fn write(&self, key: &'a str, seen: &mut BTreeSet<&'a str>, out: &mut String) {
-        let Some((node, w)) = self.users.get(key) else {
+        let Some(user) = self.users.get(key) else {
             return;
         };
         if !seen.insert(key) {
             return;
         }
+        let w = user.writing;
         let signs: Vec<String> = self
             .samples
             .iter()
@@ -1169,14 +1334,15 @@ impl<'a> Descent<'a> {
                 sign.map_or_else(|| "–".to_owned(), |s| s.char.to_string())
             })
             .collect();
-        let name = tex::escape(&display_name(node));
+        let name = tex::escape(&user.name);
         let (how, edge) = match &w.origin {
             ScriptOrigin::Invented { date_bp } => (format!(", {date_bp} BP"), ""),
             ScriptOrigin::Inherited { .. } => (String::new(), ""),
             ScriptOrigin::Borrowed { date_bp, .. } => (format!(", {date_bp} BP"), ", edge=dashed"),
         };
         out.push_str(&format!(
-            "[{{{name}{how}\\\\{{\\large\\native{key} {}}}}}{edge}",
+            "[{{{name}{how}\\\\{{\\large\\native{} {}}}}}{edge}",
+            font_key(key),
             signs.join(" ")
         ));
         for k in self.users.keys() {
@@ -1208,54 +1374,66 @@ impl<'a> Descent<'a> {
 
 /// The scripts of the family. `nodes` are all its languages, in tree order.
 #[must_use]
-pub fn scripts(nodes: &[&LanguageNode]) -> ScriptsView {
+pub fn scripts(record: &FamilyRecord, nodes: &[&LanguageNode]) -> ScriptsView {
     let written: Vec<(&LanguageNode, &Writing)> = nodes
         .iter()
         .filter_map(|n| Some((*n, n.language.writing.as_ref()?)))
         .collect();
-    let mut by_maker: Vec<(&str, Vec<(&LanguageNode, &Writing)>)> = Vec::new();
-    for &(n, w) in &written {
-        match by_maker.iter_mut().find(|(m, _)| *m == w.maker) {
-            Some((_, users)) => users.push((n, w)),
-            None => by_maker.push((&w.maker, vec![(n, w)])),
+    let own = written.iter().map(|(n, w)| User {
+        id: &n.id,
+        name: display_name(n),
+        outside: false,
+        writing: w,
+    });
+    let others = neighbours(record);
+    let others = others.into_iter().map(|(l, w)| User {
+        id: &l.id,
+        name: l.name.clone(),
+        outside: true,
+        writing: w,
+    });
+    let all: Vec<User<'_>> = own.chain(others).collect();
+    let mut by_maker: Vec<(&str, Vec<User<'_>>)> = Vec::new();
+    for user in &all {
+        let maker = user.writing.maker.as_str();
+        match by_maker.iter_mut().find(|(m, _)| *m == maker) {
+            Some((_, users)) => users.push(user.clone()),
+            None => by_maker.push((maker, vec![user.clone()])),
         }
     }
-    let name = |id: &str| {
-        let node = nodes.iter().find(|n| n.id == id);
-        node.map(|n| display_name(n)).unwrap_or_default()
-    };
     let mut families = Vec::new();
     let mut alone = Vec::new();
     let made = by_maker.len();
     for (maker, users) in by_maker {
-        if let [(n, _)] = users.as_slice() {
-            alone.push(display_name(n));
+        if let [user] = users.as_slice() {
+            alone.push(user.name.clone());
             continue;
         }
-        let kind = users
-            .iter()
-            .find(|(n, _)| n.id == maker)
+        let first = all.iter().find(|u| u.id == maker);
+        let kind = first
             .or(users.first())
-            .map_or("script", |(_, w)| kind_name(w.script.kind));
-        let users: BTreeMap<_, _> = users.into_iter().map(|u| (u.0.id.as_str(), u)).collect();
+            .map_or("script", |u| kind_name(u.writing.script.kind));
+        let users: BTreeMap<_, _> = users.into_iter().map(|u| (u.id, u)).collect();
         let descent = Descent {
             samples: samples(&users),
             users,
         };
         families.push(ScriptFamily {
-            maker_key: maker.to_owned(),
-            maker: name(maker),
+            maker_key: font_key(maker),
+            maker: first.map(|u| u.name.clone()).unwrap_or_default(),
+            outside: first.is_some_and(|u| u.outside),
             kind,
-            users: descent.users.len(),
+            users: descent.users.values().filter(|u| !u.outside).count(),
             forest: descent.forest(),
         });
     }
     ScriptsView {
-        fonts: written
+        fonts: all
             .iter()
-            .map(|(n, w)| FontView {
-                key: n.id.clone(),
-                historical: w
+            .map(|u| FontView {
+                key: font_key(u.id),
+                historical: u
+                    .writing
                     .script
                     .signs
                     .iter()

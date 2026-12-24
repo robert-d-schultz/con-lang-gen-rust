@@ -964,6 +964,43 @@
             "kind",
             "signs"
           ]
+        },
+        {
+          "description": "Numbers came to be written in another way, or, without a system, in\nwords only.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The language it was learned from.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "numbers"
+            },
+            "signs": {
+              "description": "The signs made or taken over for it.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SignId"
+              }
+            },
+            "system": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NumberSystem"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
         }
       ]
     },
@@ -1722,6 +1759,24 @@
       "required": [
         "law",
         "work"
+      ]
+    },
+    "ForeignSpelling": {
+      "description": "The spelling of a word in the language it was borrowed from.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The lender, by node id.",
+          "type": "string"
+        },
+        "letters": {
+          "description": "The sounds the letters stand for by themselves.",
+          "$ref": "#/$defs/Morph"
+        }
+      },
+      "required": [
+        "from",
+        "letters"
       ]
     },
     "FormChange": {
@@ -4027,6 +4082,56 @@
         }
       ]
     },
+    "NumberSigns": {
+      "description": "The signs a script writes numbers with.",
+      "type": "object",
+      "properties": {
+        "base": {
+          "description": "What it counts by: ten or twenty.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "signs": {
+          "description": "The sign of each number that has one. Some are letters, or signs for\nwords.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^\\d+$": {
+              "$ref": "#/$defs/SignId"
+            }
+          }
+        },
+        "system": {
+          "$ref": "#/$defs/NumberSystem"
+        }
+      },
+      "required": [
+        "system",
+        "base",
+        "signs"
+      ]
+    },
+    "NumberSystem": {
+      "description": "How the signs of a number add up to it.",
+      "oneOf": [
+        {
+          "description": "Signs of its own for a few numbers, repeated as often as needed.",
+          "type": "string",
+          "const": "additive"
+        },
+        {
+          "description": "The letters in their order.",
+          "type": "string",
+          "const": "alphabetic"
+        },
+        {
+          "description": "Digits that count by their place, with one for nothing.",
+          "type": "string",
+          "const": "place"
+        }
+      ]
+    },
     "NumeralChange": {
       "description": "A change in how a language counts, beside the words it gains or replaces,\nwhich are among its lexical changes.",
       "oneOf": [
@@ -4429,6 +4534,17 @@
         },
         "orthography": {
           "$ref": "#/$defs/Orthography"
+        },
+        "writing": {
+          "description": "Its writing, if its people wrote before or beside the family. It is\nnot followed through time either.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Writing"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -5788,6 +5904,25 @@
           ]
         },
         {
+          "description": "A number, and nothing else.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "number"
+            },
+            "value": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
           "description": "The sign between two words.",
           "type": "object",
           "properties": {
@@ -6048,6 +6183,17 @@
           "description": "Whether words that have a sign of their own are written with it.",
           "type": "boolean"
         },
+        "numbers": {
+          "description": "How numbers are written, if not in words only.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumberSigns"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "signs": {
           "type": "array",
           "items": {
@@ -6148,7 +6294,7 @@
           ]
         },
         {
-          "description": "It was taken from another language of the family.",
+          "description": "It was taken from another language, of the family or not.",
           "type": "object",
           "properties": {
             "date_bp": {
@@ -7916,6 +8062,17 @@
       "description": "The written form of a word.",
       "type": "object",
       "properties": {
+        "foreign": {
+          "description": "The spelling the word was borrowed with, if it keeps that. Then its\nletters are no older pronunciation of its own.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ForeignSpelling"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "once": {
           "description": "The pronunciation the spelling follows, where the word is no longer\nsaid that way.",
           "anyOf": [

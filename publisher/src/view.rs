@@ -266,7 +266,7 @@ pub fn build(record: &FamilyRecord) -> View {
         nodes,
         comparative: comparative::build(record),
         text: text_view(record, &every),
-        scripts: writing_view::scripts(&every),
+        scripts: writing_view::scripts(record, &every),
         apparatus,
         index,
     }

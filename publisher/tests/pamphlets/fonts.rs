@@ -6,9 +6,10 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use conlang_engine::record::LanguageNode;
+use conlang_engine::writing::Writing;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 use conlang_publisher::font::{FontFile, fonts};
-use conlang_publisher::writing_view::evolution;
+use conlang_publisher::writing_view::{evolution, font_key, neighbours};
 use write_fonts::read::types::{GlyphId, Tag};
 use write_fonts::read::{FontRef, TableProvider};
 
@@ -47,8 +48,10 @@ fn hash(bytes: &[u8]) -> u64 {
     })
 }
 
-fn check(record: &FamilyRecord, node: &LanguageNode, file: &FontFile) {
-    let id = &node.id;
+/// Checks the font of a script. `node` is its language, unless that is of
+/// another family.
+fn check(record: &FamilyRecord, w: &Writing, node: Option<&LanguageNode>, file: &FontFile) {
+    let id = &file.key;
     let font = FontRef::new(&file.bytes).expect("the font parses");
     let count = font.maxp().expect("maxp").num_glyphs();
     assert_eq!(usize::from(count), file.glyphs, "{id}");
@@ -56,9 +59,8 @@ fn check(record: &FamilyRecord, node: &LanguageNode, file: &FontFile) {
     let loca = font.loca(None).expect("loca");
     let glyf = font.glyf().expect("glyf");
     let hmtx = font.hmtx().expect("hmtx");
-    let w = node.language.writing.as_ref().expect("written");
-    let sentences = &node.language.sentences;
-    let tokens = sentences.examples.iter().chain(&sentences.text);
+    let sentences = node.iter().map(|n| &n.language.sentences);
+    let tokens = sentences.flat_map(|s| s.examples.iter().chain(&s.text));
     let tokens = tokens.flat_map(|s| &s.words);
     let text = tokens.filter_map(|t| t.written.as_deref());
     let text = text.chain(w.words.values().map(|x| x.text.as_str()));
@@ -76,7 +78,8 @@ fn check(record: &FamilyRecord, node: &LanguageNode, file: &FontFile) {
             "{id}: {c:?} is {advance} wide"
         );
     }
-    for (c, _) in evolution(record, node).iter().flat_map(|e| &e.shapes) {
+    let evolved = node.map(|n| evolution(record, n)).unwrap_or_default();
+    for (c, _) in evolved.iter().flat_map(|e| &e.shapes) {
         let glyph = cmap.map_codepoint(*c).unwrap_or(GlyphId::NOTDEF);
         assert_ne!(glyph, GlyphId::NOTDEF, "{id}: no {c:?}");
     }
@@ -134,12 +137,23 @@ fn fonts_hold_the_text_and_are_deterministic() {
         let mut all = BTreeMap::new();
         nodes(&r.root, &mut all);
         let files = fonts(r).expect("the fonts build");
-        let written = all.values().filter(|n| n.language.writing.is_some());
-        assert_eq!(files.len(), written.count());
+        let mut scripts: BTreeMap<String, (&Writing, Option<&LanguageNode>)> = BTreeMap::new();
+        for node in all.values() {
+            if let Some(w) = &node.language.writing {
+                scripts.insert(font_key(&node.id), (w, Some(node)));
+            }
+        }
+        for (l, w) in neighbours(r) {
+            let old = scripts.insert(font_key(&l.id), (w, None));
+            assert!(old.is_none(), "{} shares a key", l.id);
+        }
+        assert_eq!(files.len(), scripts.len());
         let again = fonts(r).expect("the fonts build");
         for (file, again) in files.iter().zip(&again) {
             assert!(file.bytes == again.bytes, "{} differs", file.key);
-            check(r, all[file.key.as_str()], file);
+            assert!(file.key.chars().all(char::is_alphabetic));
+            let (w, node) = scripts[&file.key];
+            check(r, w, node, file);
         }
         files.len()
     });

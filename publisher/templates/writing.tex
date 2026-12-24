@@ -154,6 +154,53 @@ Names begin with the sounds that the letters once had: that of {\large((( native
 One letter has another shape at the end of a word: ((* else *))
 Some letters have another shape at the end of a word: ((* endif *))((* for f in w.finals *))\textit{((( f.name )))} is {\large\native((( w.key )))\addfontfeatures{RawFeature=-calt}((( f.text )))} within a word and {\large((( native(w.key, f.text) )))} at its end((* if not loop.last *)), ((* endif *))((* endfor *)).
 ((* endif *))
+((* if w.numbers *))
+((* set n = w.numbers *))
+((* set pick = variant(key ~ "/numbers", 2) *))
+((* set base = "ten" if n.base == 10 else "twenty" *))
+
+((* if n.system == "additive" *))
+((* if pick == 0 *))
+Numbers have signs of their own, each repeated as often as it is needed, the larger before the smaller.
+((* else *))
+To write a number, its signs are set down from the largest to the smallest, each as many times as it goes into what is left.
+((* endif *))
+((* if n.from_word *))
+Some of them come from the words for the numbers: that for ((( n.from_word.value ))) also serves in spelling.
+((* endif *))
+((* elif n.system == "alphabetic" *))
+((* if pick == 0 *))
+Numbers are written with the letters: in the order in which they are recited, they stand for the units, the tens and the hundreds, and are added up.
+((* else *))
+The letters serve as numbers too. Counted off in their order, the first nine are the units, the next nine the tens, and any that are left the hundreds; a number is the sum of its letters.
+((* endif *))
+((* if n.relic *))
+The sign for ((( n.relic.value ))), {\large((( native(w.key, n.relic.text) )))}, was once a letter, and is now used in numbers only.
+((* endif *))
+((* else *))
+((* if pick == 0 *))
+Numbers are written with ((( base ))) digits, one of them for nothing: each counts ((( base ))) times as much as it would one place further on.
+((* else *))
+There are ((( base ))) digits, nought among them, and what each is worth depends on its place: from the end of a number, every step multiplies it by ((( base ))).
+((* endif *))
+((* endif *))
+Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)); with them, ((* for x in n.examples *))((( x.value ))) is {\large((( native(w.key, x.text) )))}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endif *)).
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={*{((( n.signs[0]|length )))}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+((* for row in n.signs *))
+((* for c in row *))
+{{\Large((( native(w.key, c.text) )))}\rule[-1.3ex]{0pt}{4ex}\\((( c.value )))}((* if not loop.last *)) & ((* endif *))
+((* endfor *))
+\\
+((* endfor *))
+\end{tblr}
+\end{adjustbox}
+\caption{The signs for numbers of ((( lname )))}\label{tab:((( key )))-numbers}
+\end{table}
+((* endif *))
 ((* if w.elements *))
 
 Signs for words of related meaning often share an element, as Table~\ref{tab:((( key )))-words} shows.
@@ -179,11 +226,14 @@ Spelling follows the pronunciation of about ((( w.follows_bp ))) BP. Sound laws 
 The words are spelled as they were said about ((( w.follows_bp ))) BP. Of the ((( w.words ))) in the lexicon, ((( w.old ))) ((* if w.old == 1 *))has((* else *))have((* endif *)) since come to be pronounced otherwise, but kept ((* if w.old == 1 *))its spelling((* else *))their spellings((* endif *)).
 ((* endif *))
 ((* else *))
-Every word in the lexicon is spelled as it is said((* if w.follows_bp *)): nothing in the pronunciation of about ((( w.follows_bp ))) BP, which the spelling follows, has changed since((* endif *)).
+((* if w.foreign *))But for a few borrowed words, every((* else *))Every((* endif *)) word in the lexicon is spelled as it is said((* if w.follows_bp *)): nothing in the pronunciation of about ((( w.follows_bp ))) BP, which the spelling follows, has changed since((* endif *)).
 ((* endif *))
 ((* if w.homophones *))
 ((* set h = w.homophones *))
 Spelling keeps some words apart that now sound the same: \ipa{/((( h.sound )))/} is written ((( native(w.key, h.words[0].text) ))) for `((( h.words[0].gloss )))' and ((( native(w.key, h.words[1].text) ))) for `((( h.words[1].gloss )))'.
+((* endif *))
+((* if w.foreign *))
+Of the borrowed words, ((( w.foreign|words ))) ((* if w.foreign == 1 *))keeps((* else *))keep((* endif *)) the spelling ((* if w.foreign == 1 *))it((* else *))they((* endif *)) had in the language ((* if w.foreign == 1 *))it((* else *))they((* endif *)) came from, which writes with letters of the same descent((* if w.foreign > w.foreign_words|length *)), among them((* else *)):((* endif *)) ((* for x in w.foreign_words *))((( native(w.key, x.text) ))) \textit{((( x.transliteration )))} `((( x.gloss )))', said \ipa{/((( x.now )))/}((* if loop.last or w.foreign_words[loop.index].from != x.from *)) (from ((( x.from ))))((* endif *))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
 ((* endif *))
 ((* if w.old_spellings *))
 Table~\ref{tab:((( key )))-spellings} gives words whose spelling is furthest from their pronunciation.
@@ -249,9 +299,13 @@ The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropp
   "no_ligature": "a pair of joined letters was given up",
   "determinatives": "silent signs for the kind of a word's meaning came into use",
   "no_determinatives": "the silent signs for the kind of a word's meaning were given up",
+  "additive": "signs for numbers came into use",
+  "alphabetic": "the letters came to serve as numbers",
+  "place": "digits that count by their place, with one for nothing, came into use",
+  "no_numbers": "the signs for numbers were given up",
 } *))
 ((* for u in w.changes *))
-((( about(u.date_bp)|upfirst ))), ((( told[u.how] ))).
+((* if u.how == "no_numbers" and w.origin == "borrowed" and u.date_bp == w.since_bp *))The signs that the lenders wrote numbers with were not taken over((* else *))((( about(u.date_bp)|upfirst ))), ((( told[u.how] )))((* endif *))((* if u.from *)), learned from ((( u.from )))((* endif *)).
 ((* endfor *))
 ((* if w.redrawn *))
 ((( w.redrawn_count|words|capitalize ))) ((* if w.redrawn_count == 1 *))sign has((* else *))signs have((* endif *)) come to look different since the script was ((* if w.origin == "inherited" *))that of ((( w.from )))((* else *))((( w.origin )))((* endif *)); Table~\ref{tab:((( key )))-redrawn} compares ((* if w.redrawn_count > w.redrawn|length *))some of them((* elif w.redrawn_count == 1 *))its shapes((* else *))their shapes((* endif *)).

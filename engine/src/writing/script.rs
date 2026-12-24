@@ -6,6 +6,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::names::Abecedary;
+use super::numbers::NumberSigns;
 use super::stroke::{Glyph, Raster};
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::orthography::Orthography;
@@ -265,6 +266,10 @@ pub enum Role {
     Determinative {
         field: String,
     },
+    /// A number, and nothing else.
+    Number {
+        value: u32,
+    },
     /// The sign between two words.
     Divider,
     /// The sign at the end of a sentence.
@@ -360,6 +365,9 @@ pub struct Script {
     /// The names and the order of the letters. A syllabary has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub abecedary: Option<Abecedary>,
+    /// How numbers are written, if not in words only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub numbers: Option<NumberSigns>,
     pub signs: Vec<Sign>,
 }
 

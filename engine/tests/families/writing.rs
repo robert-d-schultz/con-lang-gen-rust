@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::FamilyRecord;
+use conlang_engine::history::lexical::Successor;
 use conlang_engine::phonology::Segment;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::writing::change::{joined, mirrored, restyled};
@@ -115,8 +116,9 @@ fn every_letter_has_a_sign() {
             }
         };
         for x in &node.language.lexicon.lexemes {
-            let once = w.words[&x.id.0].once.clone();
-            check(once.map_or_else(|| x.form.segments(), |m| m.0));
+            let word = w.words[&x.id.0].clone();
+            let letters = word.foreign.map(|f| f.letters).or(word.once);
+            check(letters.map_or_else(|| x.form.segments(), |m| m.0));
         }
         for seg in node.language.phonology.inventory.all() {
             check(vec![w.spelling.phonemes[&seg]]);
@@ -177,7 +179,9 @@ fn replay(w: &Writing, parent: Option<&LanguageNode>) -> BTreeMap<SignId, Glyph>
         .changes
         .iter()
         .flat_map(|c| match &c.change {
-            Change::NewLetter { signs, .. } | Change::Determinatives { signs, .. } => signs.clone(),
+            Change::NewLetter { signs, .. }
+            | Change::Determinatives { signs, .. }
+            | Change::Numbers { signs, .. } => signs.clone(),
             Change::Division { sign, .. } => sign.iter().copied().collect(),
             Change::Stop { sign, .. } => vec![*sign],
             _ => Vec::new(),
@@ -201,7 +205,9 @@ fn replay(w: &Writing, parent: Option<&LanguageNode>) -> BTreeMap<SignId, Glyph>
     }
     for c in &w.changes {
         match &c.change {
-            Change::NewLetter { signs: new, .. } | Change::Determinatives { signs: new, .. } => {
+            Change::NewLetter { signs: new, .. }
+            | Change::Determinatives { signs: new, .. }
+            | Change::Numbers { signs: new, .. } => {
                 signs.extend(new.iter().filter_map(|id| Some((*id, first(id)?))));
             }
             Change::Division { sign: new, .. } => {
@@ -256,8 +262,15 @@ fn the_log_gives_the_signs() {
 
 #[test]
 fn scripts_come_from_somewhere() {
-    let mut borrowed = 0;
+    let (mut borrowed, mut from_outside) = (0, 0);
     for r in records() {
+        for l in &r.outsiders {
+            let Some(w) = &l.writing else {
+                continue;
+            };
+            assert!(!matches!(w.origin, ScriptOrigin::Inherited { .. }));
+            assert_eq!(w.words.len(), l.lexicon.lexemes.len());
+        }
         let mut stack: Vec<(&LanguageNode, Option<&LanguageNode>)> = vec![(&r.root, None)];
         while let Some((n, parent)) = stack.pop() {
             stack.extend(n.children.iter().map(|c| (c, Some(n))));
@@ -279,6 +292,18 @@ fn scripts_come_from_somewhere() {
                 ScriptOrigin::Borrowed { from, date_bp } => {
                     borrowed += 1;
                     assert!((n.date_bp..=begun).contains(date_bp));
+                    if let Some(l) = r.outsiders.iter().find(|l| l.id == *from) {
+                        let theirs = l.writing.as_ref().expect("written");
+                        let (ScriptOrigin::Invented { date_bp: since }
+                        | ScriptOrigin::Borrowed { date_bp: since, .. }) = &theirs.origin
+                        else {
+                            panic!("a script from nowhere");
+                        };
+                        assert!(since >= date_bp);
+                        assert_eq!(theirs.maker, w.maker);
+                        from_outside += 1;
+                        continue;
+                    }
                     let lender = find(&r.root, from).expect("a language");
                     // It was spoken, and written, at the time.
                     let start = lender.history.as_ref().map_or(u32::MAX, |h| h.start_bp);
@@ -289,6 +314,49 @@ fn scripts_come_from_somewhere() {
         }
     }
     assert!(borrowed > 20);
+    assert!(from_outside > 5, "{from_outside}");
+}
+
+/// A word that keeps a foreign spelling was borrowed, by the language or an
+/// ancestor, from the language named, and both write with letters of one
+/// descent.
+#[test]
+fn foreign_spellings_come_with_loans() {
+    let mut kept = 0;
+    for r in records() {
+        for node in r.root.nodes() {
+            let Some(w) = &node.language.writing else {
+                continue;
+            };
+            for (id, word) in &w.words {
+                let Some(from) = word.foreign.as_ref().map(|f| &f.from) else {
+                    continue;
+                };
+                kept += 1;
+                let at = format!("seed {} {}: {id}", r.seed.0, node.id);
+                assert!(word.once.is_none(), "{at}");
+                assert!(!word.text.is_empty(), "{at}");
+                let line = r.root.nodes().into_iter();
+                let line = line.filter(|n| node.id.starts_with(&n.id));
+                let mut changes = line
+                    .filter_map(|n| n.history.as_ref())
+                    .flat_map(|h| &h.lexical_changes);
+                let borrowed = changes.any(|c| {
+                    let lender = match &c.successor {
+                        Successor::Loan { from, .. } => Some(from),
+                        _ => None,
+                    };
+                    c.new.0 == *id && lender == Some(from)
+                });
+                assert!(borrowed, "{at}");
+                assert!(matches!(
+                    w.script.kind,
+                    ScriptKind::Alphabet | ScriptKind::Abjad
+                ));
+            }
+        }
+    }
+    assert!(kept > 20, "{kept}");
 }
 
 /// What an older spelling says a word sounded like is what it sounded like:
@@ -415,6 +483,59 @@ fn the_log_gives_the_usage() {
     });
     assert_eq!(seen.len(), 5, "{seen:?}");
     assert_eq!(changed.len(), 5, "{changed:?}");
+}
+
+/// Every number up to the limit of a script reads back as itself, from signs
+/// that the script has. The parent's way of writing them and the log give
+/// the daughter's.
+#[test]
+fn numbers_read_back() {
+    let mut ways = BTreeMap::new();
+    let mut changed = BTreeSet::new();
+    each(|at, node, parent| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let system = |w: &Writing| w.script.numbers.as_ref().map(|n| n.system);
+        let old = parent.and_then(|p| p.language.writing.as_ref());
+        let old = old.filter(|_| matches!(w.origin, ScriptOrigin::Inherited { .. }));
+        let mut then = old.map(system);
+        for c in &w.changes {
+            if let Change::Numbers {
+                system,
+                from,
+                signs,
+            } = &c.change
+            {
+                assert!(then != Some(*system), "{at}");
+                assert!(system.is_some() || signs.is_empty(), "{at}");
+                then = Some(*system);
+                changed.insert((system.is_some(), from.is_some()));
+            }
+        }
+        assert!(then.is_none_or(|t| t == system(w)), "{at}: {then:?}");
+        let Some(numbers) = &w.script.numbers else {
+            let number = |s: &Sign| matches!(s.role, Role::Number { .. });
+            assert!(!w.script.signs.iter().any(number), "{at}");
+            return;
+        };
+        *ways.entry(format!("{:?}", numbers.system)).or_insert(0) += 1;
+        let distinct: BTreeSet<&SignId> = numbers.signs.values().collect();
+        assert_eq!(distinct.len(), numbers.signs.len(), "{at}");
+        for s in &w.script.signs {
+            if let Role::Number { value } = s.role {
+                assert_eq!(numbers.signs.get(&value), Some(&s.id), "{at}");
+            }
+        }
+        for n in (1..=numbers.limit().min(1200)).chain([numbers.limit()]) {
+            let signs = numbers.write(n).expect("within the limit");
+            assert_eq!(numbers.read(&signs), Some(n), "{at}");
+            assert!(w.script.number(n).is_some(), "{at}: {n}");
+        }
+        assert_eq!(numbers.write(numbers.limit() + 1), None);
+    });
+    assert_eq!(ways.len(), 3, "{ways:?}");
+    assert_eq!(changed.len(), 3, "{changed:?}");
 }
 
 /// Setting a line in reverse keeps every mark behind its letter, and doing

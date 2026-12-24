@@ -390,6 +390,37 @@ impl<'a> Artist<'a> {
         Glyph(strokes)
     }
 
+    /// How unlike each other two simple signs must be.
+    #[must_use]
+    pub const fn least(&self) -> u32 {
+        self.data.shapes.min_mark_distance
+    }
+
+    /// Strokes to count by: one for each unit, standing or lying, and a bar
+    /// below them for each five.
+    #[must_use]
+    pub fn tally(&self, ones: u32, fives: u32, lying: bool) -> Glyph {
+        /// Between one stroke and the next.
+        const GAP: i32 = 150;
+        let count = |n: u32| 0..i32::try_from(n).unwrap_or(0);
+        let foot = if fives > 0 { LETTER_HEIGHT - 250 } else { 0 };
+        let one = |k: i32| {
+            if lying {
+                let y = LETTER_HEIGHT / 2 + k * GAP;
+                [Point::new(0, y), Point::new(self.width(), y)]
+            } else {
+                let x = k * GAP;
+                [Point::new(x, LETTER_HEIGHT), Point::new(x, foot)]
+            }
+        };
+        let five = |k: i32| {
+            let y = k * GAP;
+            [Point::new(0, y), Point::new(3 * GAP, y)]
+        };
+        let lines = count(ones).map(one).chain(count(fives).map(five));
+        Glyph(lines.map(|l| Stroke::through(&l, false, 0)).collect())
+    }
+
     /// A sign that divides text, such as a dot or a bar. These are the same
     /// in every hand but for their corners.
     #[must_use]

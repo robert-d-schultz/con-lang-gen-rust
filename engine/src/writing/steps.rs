@@ -50,9 +50,9 @@ pub fn line<'a>(root: &'a LanguageNode, id: &str) -> Vec<&'a LanguageNode> {
 /// Whether a change brought a sign into being.
 fn made(change: &Change, id: SignId) -> bool {
     match change {
-        Change::NewLetter { signs, .. } | Change::Determinatives { signs, .. } => {
-            signs.contains(&id)
-        }
+        Change::NewLetter { signs, .. }
+        | Change::Determinatives { signs, .. }
+        | Change::Numbers { signs, .. } => signs.contains(&id),
         Change::Division { sign, .. } => *sign == Some(id),
         Change::Stop { sign, used, .. } => *used && *sign == id,
         _ => false,
