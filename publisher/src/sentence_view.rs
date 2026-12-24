@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::catalogue::Category;
+use conlang_engine::grammar::terms::Category;
 use conlang_engine::record::Language;
 use conlang_engine::sentence::{PhraseLabel, Sentence, Token, Tree, WordClass};
 use conlang_engine::writing::Script;

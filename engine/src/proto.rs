@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use crate::data::Catalogue;
 use crate::grammar;
 use crate::grammar::Lever;
-use crate::grammar::catalogue::MorphType;
+use crate::grammar::terms::MorphType;
 use crate::language::{Draft, occurring_segments};
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
@@ -173,7 +173,7 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
         &mut stream("phonology/tone-rules"),
     );
     let allophony = allophony::generate(
-        cat,
+        &cat.allophony,
         &inventory,
         word_frame(&phonotactics, &prosody),
         &words,

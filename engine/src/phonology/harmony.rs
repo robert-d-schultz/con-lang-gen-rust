@@ -10,42 +10,10 @@ use std::collections::BTreeSet;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::catalogue::{HarmonyData, HarmonyFeature, HarmonySystem, Side};
 use super::inventory::Inventory;
 use super::segment::{Segment, Vowel, distance};
-use crate::rng::{Probability, Stream};
-
-/// What the two vowels of a pair differ in.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum HarmonyFeature {
-    /// Front against back.
-    Backness,
-    /// Unrounded against rounded.
-    Rounding,
-    /// Advanced against retracted tongue root.
-    TongueRoot,
-}
-
-/// One of the two sets of vowels.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Side {
-    First,
-    Second,
-}
-
-impl Side {
-    /// The other set.
-    #[must_use]
-    pub const fn other(self) -> Self {
-        match self {
-            Self::First => Self::Second,
-            Self::Second => Self::First,
-        }
-    }
-}
+use crate::rng::Stream;
 
 /// A language's vowel harmony.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -149,27 +117,6 @@ impl Harmony {
         };
         (!out.first.is_empty() && !out.second.is_empty()).then_some(out)
     }
-}
-
-/// A harmony system in the catalogue.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct HarmonySystem {
-    pub feature: HarmonyFeature,
-    /// Short oral vowels; long and nasal ones go with them.
-    pub pairs: Vec<[Segment; 2]>,
-    #[serde(default)]
-    pub forbids: Vec<Segment>,
-    pub default: Side,
-    pub weight: u32,
-}
-
-/// How often harmony occurs, and which kinds there are.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct HarmonyData {
-    pub p: Probability,
-    pub systems: Vec<HarmonySystem>,
 }
 
 fn quality(seg: Segment) -> Option<Segment> {

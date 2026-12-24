@@ -5,8 +5,8 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::catalogue::{Category, Host};
 use conlang_engine::grammar::construction::Linker;
+use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::grammar::{Lever, Process};
 use conlang_engine::history::{
     ChangeKind, FormationChange, GrammarEvent, History, ProsodyChange, Successor, possible_laws,

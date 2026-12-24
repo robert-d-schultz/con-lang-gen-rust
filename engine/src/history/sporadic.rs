@@ -147,6 +147,13 @@ pub fn strike(kind: SporadicKind, units: &[Unit]) -> Option<Vec<Unit>> {
     }
 }
 
+/// Strikes one word of a language, if it can undergo the change.
+pub(super) fn apply(state: &mut State<'_>, id: LexemeId, kind: SporadicKind) {
+    if let Some(new) = state.lexeme(id).and_then(|u| strike(kind, u)) {
+        state.respell(id, &new);
+    }
+}
+
 /// When a word may be struck, and which may not be.
 pub(super) struct Moment<'a> {
     pub epoch: u32,
@@ -210,7 +217,7 @@ pub(super) fn run_epoch(
         else {
             continue;
         };
-        state.strike(lexeme, change);
+        apply(state, lexeme, change);
         if let Some(after) = state.loose_word(lexeme) {
             out.push(SporadicChange {
                 lexeme,

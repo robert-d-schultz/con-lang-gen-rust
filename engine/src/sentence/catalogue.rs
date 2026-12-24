@@ -5,8 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
-use crate::grammar::catalogue::{Category, Gram};
+use crate::grammar::terms::Category;
 use crate::grammar::{Lever, Niche};
+use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::world::{Livelihood, Terrain};
 

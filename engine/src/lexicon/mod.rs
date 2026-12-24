@@ -11,13 +11,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::grammar::catalogue::Gram;
 use crate::phonology::word::Word;
 use crate::rng::Stream;
+use catalogue::Gram;
 use catalogue::{Concept, ConceptId, LexiconData, PartOfSpeech};
+use catalogue::{KinPart, KinPattern};
 use formation::Built;
 use forms::FormMaker;
-use kinship::{KinPart, KinPattern};
 
 /// A lexeme's identifier, unique within the family. A daughter's inherited
 /// lexeme keeps its parent's id, so the id follows one word down the tree,

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::catalogue::Host;
+use conlang_engine::grammar::terms::Host;
 use conlang_engine::grammar::{Cell, PARADIGM_CONCEPTS, Paradigm};
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;

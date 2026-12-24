@@ -12,115 +12,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-
+use super::events::{Epoch, LexicalChange, Span, Successor, WordLoss};
 use super::loans::{self, Exposure};
 use crate::data::Catalogue;
 use crate::lexicon::catalogue::ConceptId;
-use crate::lexicon::formation::{Built, Workshop};
+use crate::lexicon::formation::Workshop;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::word::Word;
 use crate::record::Language;
 use crate::rng::{Probability, Seed, Stream};
-
-/// Where a concept's new word came from.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum Successor {
-    /// A word of unknown origin: a new lexeme.
-    NewWord {
-        /// Its form at the start of the branch, in the parent's phonology.
-        /// The branch's laws run on it from there.
-        source: Word,
-    },
-    /// A word made of the language's own words: a new lexeme.
-    Coined {
-        /// Its form at the start of the branch, in the parent's phonology.
-        source: Word,
-        /// Which of the parent's words it was made of, and how.
-        built: Built,
-    },
-    /// The word for a related concept took this one over too, as a word
-    /// for 'tree' comes to mean 'wood'.
-    Extension {
-        /// The related concept, whose word the new one is.
-        from: ConceptId,
-    },
-    /// A word of a neighbour's language: a new lexeme.
-    Loan {
-        /// Its form as the borrowers first said it: in the parent's
-        /// phonology if it came as the branch began, and otherwise with the
-        /// sounds of the time, allophones and all. The laws run on it from
-        /// there.
-        source: Word,
-        /// The lender, by node id, and its word.
-        from: String,
-        word: LexemeId,
-        /// The word as the lender said it at the time, without its stress.
-        model: Word,
-        /// The laws it came too late for, though they would have changed it:
-        /// earlier ones of the branch, by number, or for a word that came as
-        /// the branch began, those of the parent's branch.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        missed: Vec<u32>,
-    },
-}
-
-impl Successor {
-    /// The first form of a word that was new to the language; `None` for
-    /// an extension, which makes no new lexeme.
-    #[must_use]
-    pub const fn source(&self) -> Option<&Word> {
-        match self {
-            Self::NewWord { source } | Self::Coined { source, .. } | Self::Loan { source, .. } => {
-                Some(source)
-            }
-            Self::Extension { .. } => None,
-        }
-    }
-}
-
-/// One concept's word replaced.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct LexicalChange {
-    pub concept: ConceptId,
-    /// The epoch it happened in, counted from 1, and that epoch's start in
-    /// years before the present.
-    pub epoch: u32,
-    pub date_bp: u32,
-    /// The lexeme that expressed the concept before; `None` for a number
-    /// that had no word of its own.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub old: Option<LexemeId>,
-    /// The lexeme that expresses it after.
-    pub new: LexemeId,
-    pub successor: Successor,
-}
-
-impl LexicalChange {
-    /// Whether the word came into the language in the middle of the branch,
-    /// so that the laws before its epoch never touched it. Any other new word
-    /// had been there, in marginal use, since the branch began.
-    #[must_use]
-    pub const fn enters_late(&self) -> bool {
-        matches!(self.successor, Successor::Loan { .. }) && self.epoch > 1
-    }
-}
-
-/// A concept that a language lost its word for, since the thing was not to be
-/// found where its speakers had come to live.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct WordLoss {
-    pub concept: ConceptId,
-    /// The epoch it happened in, counted from 1, and that epoch's start in
-    /// years before the present.
-    pub epoch: u32,
-    pub date_bp: u32,
-    /// The lexeme that had expressed it.
-    pub lexeme: LexemeId,
-}
 
 /// What a branch's surroundings do to its words.
 #[derive(Clone, Copy, Debug)]
@@ -214,26 +115,6 @@ pub fn outcome(parent: &Lexicon, changes: &[LexicalChange], losses: &[WordLoss])
         remove(&mut out, l.lexeme, &l.concept, l.epoch);
     }
     out
-}
-
-/// One epoch of a branch.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Epoch {
-    /// Its start, in years before the present.
-    pub start_bp: u32,
-    /// Its length: the last epoch of a branch may be cut short.
-    pub years: u32,
-}
-
-/// The branch as the draw needs it.
-pub struct Span {
-    pub id: String,
-    /// The parent's node id.
-    pub parent: String,
-    /// The epochs, from the first.
-    pub epochs: Vec<Epoch>,
-    /// The id the first new lexeme gets; later ones count up from it.
-    pub first_id: u32,
 }
 
 /// The words no change replaces: those of the sample paradigms, the word for

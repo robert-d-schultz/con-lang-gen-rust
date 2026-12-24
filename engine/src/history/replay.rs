@@ -4,10 +4,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::form::finish;
 use super::state::State;
-use super::{History, ProsodyChange, lexical};
+use super::{History, ProsodyChange, lexical, sporadic};
 use crate::grammar::Grammar;
-use crate::grammar::catalogue::Gram;
 use crate::lexicon::LexemeId;
+use crate::lexicon::catalogue::Gram;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::word::Word;
@@ -64,7 +64,7 @@ pub fn replay(
             state.apply(&c.rules);
         }
         for c in history.sporadic_changes.iter().filter(|c| c.epoch == epoch) {
-            state.strike(c.lexeme, c.change);
+            sporadic::apply(&mut state, c.lexeme, c.change);
         }
         for c in history.grammar_changes.iter().filter(|c| c.epoch == epoch) {
             state.enact(&c.event);

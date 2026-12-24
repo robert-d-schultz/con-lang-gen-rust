@@ -138,11 +138,12 @@ fn short(record: &FamilyRecord, concept: &str) -> String {
 
 #[must_use]
 pub fn build(record: &FamilyRecord, lang: &Language) -> ConstructionsView {
-    use conlang_engine::grammar::catalogue::{Category, Gram};
+    use conlang_engine::grammar::terms::Category;
+    use conlang_engine::lexicon::catalogue::Gram;
     let s: &Syntax = &lang.grammar.syntax;
     let how = |c: Construction| s.pattern(c).map(|p| manner(c, p));
     let has = |c: Category, g: &str| lang.grammar.morphology.has(c, &Gram(g.to_owned()));
-    let causative = conlang_engine::lexicon::formation::AffixUse::Causative;
+    let causative = conlang_engine::lexicon::catalogue::AffixUse::Causative;
     let linker = |l| s.linker(l).map(|c| short(record, &c.0));
     ConstructionsView {
         comparison: how(Construction::Comparison),

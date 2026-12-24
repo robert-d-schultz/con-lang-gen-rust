@@ -5,8 +5,6 @@ use std::collections::BTreeSet;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::formation::Way;
-use super::kinship::{self, Covering, KinPattern};
 use crate::rng::Probability;
 
 /// A concept's identifier, such as `hand` or `you_sg`.
@@ -198,7 +196,7 @@ impl LexiconData {
             concepts: concepts.concepts,
             colex,
         };
-        kinship::validate(&data)?;
+        validate_kinship(&data)?;
         Ok(data)
     }
 
@@ -212,5 +210,253 @@ impl LexiconData {
     #[must_use]
     pub fn concept(&self, id: &ConceptId) -> Option<&Concept> {
         self.concepts.iter().find(|c| &c.id == id)
+    }
+}
+
+/// A grammatical value, glossed with its Leipzig abbreviation (`PL`, `ACC`).
+#[derive(
+    Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(transparent)]
+pub struct Gram(pub String);
+
+impl std::fmt::Display for Gram {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// What a derivational affix makes.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum AffixUse {
+    /// One who does it.
+    Agent,
+    /// What it is done with.
+    Instrument,
+    /// Where it is done, or where the thing is.
+    Place,
+    /// The doing of it, or what comes of it.
+    Action,
+    /// The quality of being so.
+    Quality,
+    /// A small or young one.
+    Diminutive,
+    /// To make someone do it, or something be so.
+    Causative,
+    /// Having it.
+    Having,
+    /// Lacking it.
+    Lacking,
+}
+
+impl AffixUse {
+    pub const ALL: [Self; 9] = [
+        Self::Agent,
+        Self::Instrument,
+        Self::Place,
+        Self::Action,
+        Self::Quality,
+        Self::Diminutive,
+        Self::Causative,
+        Self::Having,
+        Self::Lacking,
+    ];
+
+    /// Its name, as in the record and the data.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Agent => "agent",
+            Self::Instrument => "instrument",
+            Self::Place => "place",
+            Self::Action => "action",
+            Self::Quality => "quality",
+            Self::Diminutive => "diminutive",
+            Self::Causative => "causative",
+            Self::Having => "having",
+            Self::Lacking => "lacking",
+        }
+    }
+
+    /// The word class of what it makes.
+    #[must_use]
+    pub const fn makes(self) -> PartOfSpeech {
+        match self {
+            Self::Agent
+            | Self::Instrument
+            | Self::Place
+            | Self::Action
+            | Self::Quality
+            | Self::Diminutive => PartOfSpeech::Noun,
+            Self::Causative => PartOfSpeech::Verb,
+            Self::Having | Self::Lacking => PartOfSpeech::Adjective,
+        }
+    }
+
+    /// Whether it goes on words of this class.
+    #[must_use]
+    pub const fn takes(self, pos: PartOfSpeech) -> bool {
+        use PartOfSpeech::{Adjective, Noun, Verb};
+        match self {
+            Self::Agent | Self::Action => matches!(pos, Verb),
+            Self::Instrument | Self::Place => matches!(pos, Verb | Noun),
+            Self::Quality => matches!(pos, Adjective),
+            Self::Diminutive | Self::Having | Self::Lacking => matches!(pos, Noun),
+            Self::Causative => matches!(pos, Verb | Adjective),
+        }
+    }
+}
+
+/// A usual way to express a concept with other words (`made` in
+/// concepts.toml): `agent: hunt`, or `eye water`, the head last.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "String")]
+pub enum Way {
+    Derived {
+        by: AffixUse,
+        base: ConceptId,
+    },
+    Compound {
+        modifier: ConceptId,
+        head: ConceptId,
+    },
+}
+
+impl TryFrom<String> for Way {
+    type Error = String;
+
+    fn try_from(s: String) -> Result<Self, String> {
+        let concept = |c: &str| ConceptId(c.to_owned());
+        if let Some((by, base)) = s.split_once(": ") {
+            let by = AffixUse::ALL.into_iter().find(|u| u.name() == by);
+            return Ok(Self::Derived {
+                by: by.ok_or_else(|| format!("no affix is for {s:?}"))?,
+                base: concept(base),
+            });
+        }
+        match s.split(' ').collect::<Vec<_>>()[..] {
+            [modifier, head] => Ok(Self::Compound {
+                modifier: concept(modifier),
+                head: concept(head),
+            }),
+            _ => Err(format!("{s:?} is neither `use: word` nor two words")),
+        }
+    }
+}
+
+impl Way {
+    /// The concepts whose words it uses.
+    #[must_use]
+    pub fn parts(&self) -> Vec<&ConceptId> {
+        match self {
+            Self::Derived { base, .. } => vec![base],
+            Self::Compound { modifier, head } => vec![modifier, head],
+        }
+    }
+
+    /// Checks that it makes a word of the concept's class from words of
+    /// classes it can take.
+    fn validate(&self, concept: &Concept, all: &[Concept]) -> Result<(), String> {
+        let find = |id: &ConceptId| {
+            let found = all.iter().find(|c| c.id == *id);
+            found.ok_or_else(|| format!("{}: made of an unknown concept {id}", concept.id))
+        };
+        for part in self.parts() {
+            if find(part)?.id == concept.id {
+                return Err(format!("{}: made of itself", concept.id));
+            }
+        }
+        if let Self::Derived { by, base } = self
+            && (!by.takes(find(base)?.pos) || by.makes() != concept.pos)
+        {
+            return Err(format!("{}: {} of {base}", concept.id, by.name()));
+        }
+        Ok(())
+    }
+}
+
+/// A part of the kin terms that is arranged on its own.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum KinPart {
+    Siblings,
+    /// Parents with their brothers and sisters.
+    Parents,
+    Grandparents,
+}
+
+impl KinPart {
+    pub const ALL: [Self; 3] = [Self::Siblings, Self::Parents, Self::Grandparents];
+}
+
+/// `[[kinship]]` of `data/colexification.toml`: one way to arrange a part.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KinPattern {
+    pub part: KinPart,
+    pub name: String,
+    pub weight: u32,
+    /// The relatives that share a term: every relative of the part is in one
+    /// group.
+    pub groups: Vec<Vec<ConceptId>>,
+}
+
+/// `[[covering]]`: the gloss of a word that covers these concepts, and
+/// perhaps more.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Covering {
+    pub concepts: Vec<ConceptId>,
+    pub gloss: String,
+}
+
+impl LexiconData {
+    /// The pattern of a part with this name.
+    #[must_use]
+    pub fn kin_pattern(&self, part: KinPart, name: &str) -> Option<&KinPattern> {
+        let mut patterns = self.colex.kinship.iter();
+        patterns.find(|p| p.part == part && p.name == name)
+    }
+
+    /// The relatives whose terms the patterns arrange.
+    #[must_use]
+    pub fn kin(&self) -> BTreeSet<&ConceptId> {
+        let patterns = self.colex.kinship.iter();
+        patterns.flat_map(|p| p.groups.iter().flatten()).collect()
+    }
+}
+
+/// Checks that each part has a pattern and that its patterns arrange the
+/// same known concepts, each once.
+fn validate_kinship(data: &LexiconData) -> Result<(), String> {
+    for part in KinPart::ALL {
+        let mut seen: Option<BTreeSet<&ConceptId>> = None;
+        for p in data.colex.kinship.iter().filter(|p| p.part == part) {
+            let all: Vec<&ConceptId> = p.groups.iter().flatten().collect();
+            let set: BTreeSet<&ConceptId> = all.iter().copied().collect();
+            if set.len() != all.len() || seen.as_ref().is_some_and(|s| *s != set) {
+                return Err(format!("the pattern {} does not fit {part:?}", p.name));
+            }
+            seen = Some(set);
+        }
+        let known = |c: &&ConceptId| data.concept(c).is_none();
+        match seen {
+            None => return Err(format!("{part:?} has no pattern")),
+            Some(set) => {
+                if let Some(c) = set.into_iter().find(known) {
+                    return Err(format!("unknown concept {c}"));
+                }
+            }
+        }
+    }
+    let mut covered = data.colex.covering.iter().flat_map(|c| &c.concepts);
+    match covered.find(|c| data.concept(c).is_none()) {
+        Some(c) => Err(format!("unknown concept {c}")),
+        None => Ok(()),
     }
 }

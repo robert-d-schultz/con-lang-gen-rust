@@ -13,7 +13,7 @@ use super::making::Maker;
 use super::script::{
     Direction, Division, Ligature, Placement, Role, Script, ScriptKind, Sign, SignId,
 };
-use super::stroke::{Glyph, Raster};
+use super::stroke::Glyph;
 use super::{Practice, Scribe, ScriptOrigin, dated, over, refresh};
 use crate::rng::Stream;
 
@@ -28,12 +28,6 @@ fn draw_division(weights: Divisions, rng: &mut Stream) -> Division {
     ];
     let drawn = rng.choose_weighted(&options, |o| o.1);
     drawn.map_or(Division::Space, |o| o.0)
-}
-
-/// The pictures of the signs that are no marks.
-fn rasters(script: &Script) -> Vec<Raster> {
-    let signs = script.signs.iter().filter(|s| s.mark.is_none());
-    signs.map(Sign::raster).collect()
 }
 
 impl Scribe<'_> {
@@ -61,7 +55,7 @@ impl Scribe<'_> {
 
     fn add_point(&mut self, p: &mut Practice, role: Role, rng: &mut Stream) -> SignId {
         let artist = Artist::new(&self.cat.writing, &p.script.hand);
-        let glyph = artist.point(&rasters(&p.script), rng);
+        let glyph = artist.point(&p.script.rasters(), rng);
         self.add_sign(p, role, glyph)
     }
 
@@ -223,7 +217,7 @@ impl Scribe<'_> {
         fields
             .map(|field| {
                 let artist = Artist::new(&self.cat.writing, &p.script.hand);
-                let glyph = artist.sign(&rasters(&p.script), rng);
+                let glyph = artist.sign(&p.script.rasters(), rng);
                 self.add_sign(p, Role::Determinative { field }, glyph)
             })
             .collect()
@@ -257,7 +251,7 @@ fn add_ligature(p: &mut Practice, least: u32) -> Option<[SignId; 2]> {
     let mut often: Vec<([SignId; 2], u32)> = meetings.into_iter().collect();
     often.sort_by_key(|&(pair, n)| (Reverse(n), pair));
     let known = |id: SignId| script.signs.iter().find(|s| s.id == id);
-    let taken = rasters(script);
+    let taken = script.rasters();
     let found = often
         .into_iter()
         .take_while(|(_, n)| *n >= least)

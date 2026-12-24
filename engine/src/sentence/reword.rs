@@ -5,9 +5,10 @@ use super::build::Speaker;
 use super::catalogue::{
     Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, Term, Time, VoiceKind,
 };
-use crate::grammar::catalogue::{Category, Gram};
 use crate::grammar::construction::{Construction, Pattern};
-use crate::lexicon::formation::AffixUse;
+use crate::grammar::terms::Category;
+use crate::lexicon::catalogue::AffixUse;
+use crate::lexicon::catalogue::Gram;
 
 impl Speaker<'_> {
     fn pattern(&self, c: Construction) -> Option<Pattern> {

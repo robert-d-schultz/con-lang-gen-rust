@@ -2,9 +2,10 @@
 //! the built words that no longer show how they were made.
 
 use conlang_engine::history::{FormationChange, History};
-use conlang_engine::lexicon::formation::{Affix, AffixUse, Built, Parts};
+use conlang_engine::lexicon::catalogue::AffixUse;
+use conlang_engine::lexicon::formation::{Affix, Built, Parts};
 use conlang_engine::lexicon::{Lexeme, LexemeId};
-use conlang_engine::phonology::harmony::Side;
+use conlang_engine::phonology::catalogue::Side;
 use conlang_engine::phonology::word::Morph;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;

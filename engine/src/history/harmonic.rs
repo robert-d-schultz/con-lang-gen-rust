@@ -9,7 +9,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::form::Unit;
-use crate::phonology::harmony::{Harmony, Side};
+use crate::phonology::catalogue::Side;
+use crate::phonology::harmony::Harmony;
 use crate::phonology::segment::Segment;
 
 /// The parent's harmony carried over to the vowels in `words`, or `None` if

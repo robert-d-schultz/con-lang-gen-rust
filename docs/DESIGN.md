@@ -288,35 +288,80 @@ The program splits into an **engine**, which simulates the family and writes one
 
 **Modules**
 
-The engine runs top to bottom. Not drawn are `data.rs`, which gathers every module's catalogue into one `Catalogue`, `record.rs`, which gathers their results into one `FamilyRecord`, and `rng.rs`. Modules read the first and fill the second, so both point to and from almost everything; that is the price of one contract, and the only circle meant to be there.
+Modules depend on each other in one direction only. Two rules keep it so:
+
+- A type goes in the lowest module that needs it, apart from the code that draws it. What can happen on a branch is in `history/events.rs`, so that the modules that draw events and the one that applies them both build on it; the terms of grammar are in `grammar/terms.rs`; a data file's shape is in its `catalogue.rs`, or in a module that this one uses.
+- A submodule may use the types of the module it is part of (`sentence/build.rs` those of `sentence/mod.rs`). No other circle is meant to be there, but for the one below.
+
+The engine runs top to bottom. An arrow means "uses"; one that follows from others is left out. Not drawn are `data.rs`, which gathers every module's catalogue into one `Catalogue`, `record.rs`, which gathers their results into one `FamilyRecord`, and `rng.rs`. Modules read the first and fill the second, so both point to and from almost everything; that is the price of one contract. `phonology`, `lexicon`, `grammar`, `tree`, `world` and `statistics`, at the bottom, use neither of the two.
 
 ```mermaid
 flowchart TD
-  generate --> tree & world & proto & history & names & sentence & writing & analysis & reconstruction & scholarship
-  proto --> language & grammar & lexicon & phonology
-  history --> language & grammar & lexicon & phonology
-  language["language<br/>what follows from<br/>sounds, words, grammar"] --> phonology
-  world --> tree
+  generate --> proto & names & writing & scholarship
+  proto --> language
+  scholarship --> reconstruction & world
+  reconstruction --> analysis --> history
+  writing --> history & sentence
+  history --> language
+  language["language<br/>what follows from<br/>sounds, words, grammar"] --> alternation & statistics & sentence
   sentence --> world & grammar
-  writing --> history & sentence & world
-  grammar --> lexicon --> phonology
-  reconstruction --> analysis & history
-  scholarship --> history & world & reconstruction
+  alternation --> grammar
+  names --> world
+  world --> tree --> lexicon
+  grammar --> lexicon
+  statistics --> lexicon
+  lexicon --> phonology
 ```
 
-`history/mod.rs` has the types of the record. `evolve` makes them, `lexical`, `loans` and `grammatical` draw their parts, `phonemicize` tells phonemes from allophones, `shifts` follows the vowels, and `replay` plays the log back.
+`language` uses only the empty `Sentences` that a language starts with; `generate` has the sentences made once the whole family exists.
 
-In the publisher, `view.rs` puts the whole pamphlet together from one module per part. What several parts need is in `shared.rs`, which uses none of them.
+Inside `history`, `mod.rs` has the types of the record but for the events. `evolve` runs a branch, and `replay` plays its log back:
+
+```mermaid
+flowchart TD
+  evolve --> kin & counting & grammatical & sporadic & phonemicize & interactions & causes & derivational & prosodic & shifts
+  replay --> lexical & sporadic & prosodic
+  kin --> lexical --> loans
+  counting --> loans
+  grammatical --> state & catalogue
+  sporadic --> state
+  phonemicize --> state
+  state["state<br/>every form, as the<br/>changes run on it"] --> loans & harmonic & split
+  loans --> events
+  harmonic & split & interactions & causes & derivational & shifts --> form
+  prosodic --> catalogue --> sporadic
+```
+
+Inside `writing`, `mod.rs` follows the scripts through the family, and `names`, `numbers` and `usage` are parts of that work:
+
+```mermaid
+flowchart TD
+  mod --> usage & names & numbers & inscription
+  usage --> making
+  making --> change
+  names & numbers & steps --> change
+  change --> hand --> catalogue --> script["script<br/>what a script is"] --> stroke
+  inscription --> catalogue
+```
+
+In the publisher, `view.rs` puts the whole pamphlet together from one module per part. What several parts need is in `shared.rs`, which uses none of them; almost every part uses it, so it is not drawn.
 
 ```mermaid
 flowchart TD
   main --> polish & font & render
   render --> view
-  view --> language_view & history_view & world_view & comparative & tree_view & apparatus_view & index_view
+  view --> language_view & index_view & world_view & comparative & tree_view
   index_view --> apparatus_view --> history_view
-  language_view --> phonology_view & paradigm_view & syntax_view & sentence_view & writing_view & vowel_chart & grammar_view
-  world_view --> history_view --> grammar_view & vowel_chart
-  phonology_view & paradigm_view & writing_view & grammar_view & comparative & font --> shared
+  language_view --> syntax_view & paradigm_view & kinship_view & numerals_view & writing_view
+  syntax_view --> history_view
+  history_view --> formation_view & grammar_view & phonology_view & vowel_chart
+  world_view --> contact_view & writing_view
+  contact_view --> grammar_view --> construction_view --> inflection_view
+  paradigm_view --> inflection_view
+  kinship_view --> formation_view
+  font --> writing_view --> sentence_view
+  comparative --> environment
+  render & polish & sentence_view & comparative --> tex
 ```
 
 **Implementation languages**
@@ -779,7 +824,7 @@ All of it lives in `engine/src/writing/`, on random streams of its own (`<langua
 
 A language's sounds now act on one another, and what they do can change. The record is at schema version 10.
 
-**Phoneme statistics** (`phonology/statistics.rs`) are counted from the lexicon when a language is complete, so nothing is drawn. The engine looks for a minimal pair for each kind of contrast, and takes a near-minimal one, marked ≈, only where there is no exact one.
+**Phoneme statistics** (`statistics.rs`) are counted from the lexicon when a language is complete, so nothing is drawn. The engine looks for a minimal pair for each kind of contrast, and takes a near-minimal one, marked ≈, only where there is no exact one.
 
 **Geminates.** A tenth of proto-languages have long partners for some consonants, only between vowels. They close the syllable before them for stress, and resist lenition. New laws make them (stop clusters assimilate, consonants lengthen before *j*).
 

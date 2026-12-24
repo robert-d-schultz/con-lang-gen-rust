@@ -13,7 +13,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::segment::{
-    Airstream, Backness, Consonant, Height, Manner, Phonation, Place, Secondary, Segment, Vowel,
+    Airstream, Articulator, Backness, Consonant, Height, Manner, Phonation, Place, Secondary,
+    Segment, Vowel,
 };
 
 // Affricates and doubly articulated stops use the tie bar U+0361 and dental
@@ -187,6 +188,86 @@ pub fn render(seg: Segment) -> Option<String> {
             Some(s)
         }
     }
+}
+
+impl Segment {
+    /// Whether the engine uses this combination of features. Exactly the
+    /// valid segments have an IPA symbol.
+    #[must_use]
+    pub fn is_valid(self) -> bool {
+        match self {
+            Self::Vowel(v) => vowel_base(v).is_some(),
+            Self::Consonant(c) => consonant_is_valid(c),
+        }
+    }
+}
+
+fn consonant_is_valid(c: Consonant) -> bool {
+    let sonorant = !c.manner.is_obstruent();
+    // Sonorants are modally voiced and pulmonic.
+    if sonorant && (c.phonation != Phonation::Voiced || c.airstream != Airstream::Pulmonic) {
+        return false;
+    }
+    match c.airstream {
+        Airstream::Pulmonic => {}
+        // Ejectives: voiceless stops, affricates and fricatives, no glottals.
+        Airstream::Ejective => {
+            if c.phonation != Phonation::Voiceless || c.place.articulator() == Articulator::Guttural
+            {
+                return false;
+            }
+        }
+        // Implosives: voiced stops at the places the IPA has letters for.
+        Airstream::Implosive => {
+            if c.manner != Manner::Stop
+                || c.phonation != Phonation::Voiced
+                || c.lateral
+                || !matches!(
+                    c.place,
+                    Place::Bilabial
+                        | Place::Alveolar
+                        | Place::Palatal
+                        | Place::Velar
+                        | Place::Uvular
+                )
+            {
+                return false;
+            }
+        }
+    }
+    // Aspiration and breathy voice only on stops and affricates.
+    if matches!(c.phonation, Phonation::Aspirated | Phonation::Breathy)
+        && !matches!(c.manner, Manner::Stop | Manner::Affricate)
+    {
+        return false;
+    }
+    // Secondary articulation only where it is a distinct, attested series:
+    // not on glottals, glides, or segments already at that place.
+    match c.secondary {
+        Secondary::None => {}
+        Secondary::Labialized => {
+            if c.place.articulator() == Articulator::Labial
+                || c.place == Place::Glottal
+                || c.is_glide()
+            {
+                return false;
+            }
+        }
+        Secondary::Palatalized => {
+            if matches!(c.place, Place::Palatal | Place::Glottal | Place::Pharyngeal)
+                || c.is_glide()
+            {
+                return false;
+            }
+        }
+    }
+    // No laryngeal contrasts on the laryngeals themselves.
+    if c.place.articulator() == Articulator::Guttural
+        && (c.phonation != Phonation::Voiceless && c.phonation != Phonation::Voiced)
+    {
+        return false;
+    }
+    render(Segment::Consonant(c)).is_some()
 }
 
 /// Every valid segment, enumerated over the whole feature space.

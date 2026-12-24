@@ -10,8 +10,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
-use crate::grammar::catalogue::{Category, Gram, Host};
+use crate::grammar::terms::{Category, Host};
 use crate::grammar::{Cell, Exponent, Morpheme, Placement};
+use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::PartOfSpeech;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{Lexeme, LexemeId};

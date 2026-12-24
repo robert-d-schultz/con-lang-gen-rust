@@ -28,6 +28,7 @@ pub mod record;
 pub mod rng;
 pub mod scholarship;
 pub mod sentence;
+pub mod statistics;
 pub mod tree;
 pub mod world;
 pub mod writing;

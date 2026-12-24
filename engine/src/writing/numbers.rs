@@ -10,102 +10,15 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-
 use super::change::Change;
 use super::hand::Artist;
+use super::script::{NumberSigns, NumberSystem};
 use super::script::{Role, Script, ScriptKind, Sign, SignId};
 use super::stroke::{Glyph, Raster};
 use super::{Practice, Scribe, over};
 use crate::lexicon::numerals::SystemKind;
 use crate::record::Language;
 use crate::rng::Stream;
-
-/// How the signs of a number add up to it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum NumberSystem {
-    /// Signs of its own for a few numbers, repeated as often as needed.
-    Additive,
-    /// The letters in their order.
-    Alphabetic,
-    /// Digits that count by their place, with one for nothing.
-    Place,
-}
-
-/// The signs a script writes numbers with.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct NumberSigns {
-    pub system: NumberSystem,
-    /// What it counts by: ten or twenty.
-    pub base: u32,
-    /// The sign of each number that has one. Some are letters, or signs for
-    /// words.
-    pub signs: BTreeMap<u32, SignId>,
-}
-
-/// The most places of a number written by place that are looked at.
-const PLACES: u32 = 6;
-
-impl NumberSigns {
-    /// The highest number it is used for.
-    #[must_use]
-    pub fn limit(&self) -> u32 {
-        let top = self.signs.keys().next_back().copied().unwrap_or(0);
-        match self.system {
-            NumberSystem::Place => self.base.saturating_pow(PLACES) - 1,
-            // The highest power of the base with a sign, or a multiple of
-            // it, repeated until the next would need a new one.
-            NumberSystem::Additive | NumberSystem::Alphabetic => {
-                let mut power = 1;
-                while power <= top {
-                    power *= self.base;
-                }
-                power - 1
-            }
-        }
-    }
-
-    /// The signs of a number, the largest part first; `None` for nothing and
-    /// beyond the limit.
-    #[must_use]
-    pub fn write(&self, n: u32) -> Option<Vec<SignId>> {
-        if !(1..=self.limit()).contains(&n) {
-            return None;
-        }
-        let mut out = Vec::new();
-        let mut rest = n;
-        if self.system == NumberSystem::Place {
-            while rest > 0 {
-                out.push(*self.signs.get(&(rest % self.base))?);
-                rest /= self.base;
-            }
-            out.reverse();
-        } else {
-            for (&value, &sign) in self.signs.iter().rev() {
-                while value > 0 && rest >= value {
-                    out.push(sign);
-                    rest -= value;
-                }
-            }
-        }
-        Some(out)
-    }
-
-    /// The number that some signs write.
-    #[must_use]
-    pub fn read(&self, signs: &[SignId]) -> Option<u32> {
-        let value = |id: &SignId| self.signs.iter().find(|s| s.1 == id).map(|s| *s.0);
-        signs.iter().try_fold(0u32, |sum, id| {
-            let sum = match self.system {
-                NumberSystem::Place => sum.checked_mul(self.base)?,
-                NumberSystem::Additive | NumberSystem::Alphabetic => sum,
-            };
-            sum.checked_add(value(id)?)
-        })
-    }
-}
 
 impl Script {
     /// A number as text in the script, in the order it is read.
@@ -163,11 +76,6 @@ fn counting_base(language: &Language) -> Option<u32> {
     }
 }
 
-fn rasters(signs: &[Sign]) -> Vec<Raster> {
-    let signs = signs.iter().filter(|s| s.mark.is_none());
-    signs.map(Sign::raster).collect()
-}
-
 impl Scribe<'_> {
     /// Draws a way of writing numbers for a language, and makes its signs.
     /// Returns the new ones, or `None` if the language hardly counts.
@@ -211,7 +119,7 @@ impl Scribe<'_> {
             let id = word.unwrap_or_else(|| {
                 let glyph = {
                     let artist = Artist::new(&self.cat.writing, &p.script.hand);
-                    let taken = rasters(&p.script.signs);
+                    let taken = p.script.rasters();
                     let strokes = (value == 1).then(|| artist.tally(1, 0, false));
                     own_or_drawn(&artist, strokes, &taken, rng)
                 };
@@ -257,7 +165,7 @@ impl Scribe<'_> {
         let lying = rng.index(2) == 0;
         let mut signs = BTreeMap::new();
         for value in 0..base {
-            let taken = rasters(&p.script.signs);
+            let taken = p.script.rasters();
             let role = Role::Number { value };
             let theirs = foreign.get(&value).filter(|s| {
                 let (raster, known) = (s.raster(), |x: &Sign| x.id == s.id);

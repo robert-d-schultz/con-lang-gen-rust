@@ -2,14 +2,15 @@
 
 use conlang_engine::grammar::{Exponent, Placement};
 use conlang_engine::lexicon::Lexeme;
+use conlang_engine::phonology::catalogue::{HarmonyFeature, Side};
 use conlang_engine::phonology::catalogue::{RhythmOrigin, StressRule};
-use conlang_engine::phonology::harmony::{Harmony, HarmonyFeature, Side};
+use conlang_engine::phonology::harmony::Harmony;
 use conlang_engine::phonology::prosody::Rhythm;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment, is_geminate};
-use conlang_engine::phonology::statistics::{Contrast, PhonemeCount};
 use conlang_engine::phonology::tone::{NamedToneRule, ToneRule, tones_of};
 use conlang_engine::phonology::word::{Morph, Word};
 use conlang_engine::record::{FamilyRecord, Language};
+use conlang_engine::statistics::{Contrast, PhonemeCount};
 use serde::Serialize;
 
 use crate::shared::{Row, Table, affix_form, gloss_of, glosses};

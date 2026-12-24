@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::StageUnit;
-use super::lexical::{LexicalChange, Span, Successor};
+use super::events::{LexicalChange, Span, Successor};
 use crate::data::Catalogue;
 use crate::grammar::Lever;
 use crate::lexicon::LexemeId;
@@ -300,7 +300,7 @@ mod tests {
                 let span = Span {
                     id: format!("test{s}"),
                     parent: "proto".to_owned(),
-                    epochs: vec![super::super::lexical::Epoch {
+                    epochs: vec![crate::history::events::Epoch {
                         start_bp: 1000,
                         years: 500,
                     }],

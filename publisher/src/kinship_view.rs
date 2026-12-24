@@ -4,7 +4,8 @@ use std::collections::BTreeSet;
 
 use conlang_engine::history::History;
 use conlang_engine::lexicon::LexemeId;
-use conlang_engine::lexicon::kinship::{KinPart, KinshipChange};
+use conlang_engine::lexicon::catalogue::KinPart;
+use conlang_engine::lexicon::kinship::KinshipChange;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 

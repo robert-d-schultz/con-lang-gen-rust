@@ -198,7 +198,7 @@ fn geminates_stand_between_vowels() {
 /// in exactly the one segment, tone or place of stress it is given for.
 #[test]
 fn minimal_pairs_differ_in_one_thing() {
-    use conlang_engine::phonology::statistics::Contrast;
+    use conlang_engine::statistics::Contrast;
     let mut seen = BTreeSet::new();
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
@@ -440,7 +440,7 @@ fn syntax_and_morphology_agree_on_negation() {
 #[test]
 fn grammatical_statements_have_forms() {
     use conlang_engine::grammar::CategorySystem;
-    use conlang_engine::grammar::catalogue::{Alignment, Category, PolarQuestion};
+    use conlang_engine::grammar::terms::{Alignment, Category, PolarQuestion};
     for (seed, record) in records().iter().enumerate() {
         let not = |n: &LanguageNode| n.language.lexicon.for_concept("not").map(|l| l.id);
         for node in nodes(&record.root) {
@@ -503,7 +503,7 @@ fn grammatical_statements_have_forms() {
 /// the type and expression are what the exponents show.
 #[test]
 fn a_changed_grammar_is_still_whole() {
-    use conlang_engine::grammar::catalogue::MorphType;
+    use conlang_engine::grammar::terms::MorphType;
     use conlang_engine::grammar::{Expression, Role};
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
@@ -829,7 +829,7 @@ fn stress_shifts_reach_every_word() {
 #[test]
 fn harmony_holds_or_is_logged_as_lost() {
     use conlang_engine::history::GrammarEvent as Event;
-    use conlang_engine::phonology::harmony::Side;
+    use conlang_engine::phonology::catalogue::Side;
     let mut seen = BTreeSet::new();
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
@@ -1229,7 +1229,10 @@ fn kin_terms_follow_their_patterns() {
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
             let lexicon = &node.language.lexicon;
-            assert_eq!(lexicon.kinship.len(), kinship::KinPart::ALL.len());
+            assert_eq!(
+                lexicon.kinship.len(),
+                conlang_engine::lexicon::catalogue::KinPart::ALL.len()
+            );
             for (part, name) in &lexicon.kinship {
                 let pattern = cat.lexicon.kin_pattern(*part, name).expect("a pattern");
                 let at = format!("seed {seed} {}: {name}", node.id);
@@ -1374,7 +1377,7 @@ fn sentences_are_whole() {
 /// questions and clauses.
 #[test]
 fn sentences_follow_the_grammar() {
-    use conlang_engine::grammar::catalogue::{BasicOrder, Category, PolarQuestion};
+    use conlang_engine::grammar::terms::{BasicOrder, Category, PolarQuestion};
     use conlang_engine::grammar::{Lever, Niche};
     use conlang_engine::lexicon::catalogue::ConceptId;
     let cat = catalogue();
@@ -1516,9 +1519,10 @@ fn sentences_follow_the_grammar() {
 /// for.
 #[test]
 fn constructions_follow_the_grammar() {
-    use conlang_engine::grammar::catalogue::{Category, Gram};
     use conlang_engine::grammar::construction::{Construction, Pattern};
+    use conlang_engine::grammar::terms::Category;
     use conlang_engine::grammar::{Lever, Niche};
+    use conlang_engine::lexicon::catalogue::Gram;
     use conlang_engine::sentence::WordClass;
     fn classes(tree: &Tree, out: &mut Vec<WordClass>) {
         match tree {
@@ -1597,7 +1601,7 @@ fn constructions_follow_the_grammar() {
 /// Where no case marks a role, an adposition does.
 #[test]
 fn places_are_marked() {
-    use conlang_engine::grammar::catalogue::Category;
+    use conlang_engine::grammar::terms::Category;
     let (mut by_case, mut by_adposition) = (0, 0);
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {

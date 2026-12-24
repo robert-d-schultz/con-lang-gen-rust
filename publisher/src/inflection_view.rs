@@ -3,11 +3,12 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::grammar::catalogue::{Category, Gram, Host};
+use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::grammar::{
     Cell, Ending, Exponent, InflectionClass, Paradigm, Placement, Process, StemPlace,
 };
 use conlang_engine::lexicon::Lexeme;
+use conlang_engine::lexicon::catalogue::Gram;
 use conlang_engine::lexicon::catalogue::PartOfSpeech;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;

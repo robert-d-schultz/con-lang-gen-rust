@@ -2,12 +2,13 @@
 //! are named in print.
 
 use conlang_engine::grammar::Exponent;
-use conlang_engine::grammar::catalogue::Host;
+use conlang_engine::grammar::terms::Host;
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::Complexity;
 use conlang_engine::phonology::word::{Morph, Tone};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use conlang_engine::scholarship::LawRef;
 use serde::Serialize;
 
 /// One row of a chart: a label and its cells.
@@ -175,4 +176,30 @@ pub fn meaning(record: &FamilyRecord, concepts: &[ConceptId]) -> String {
     let bare = |g: String| g.split(" (").next().unwrap_or_default().to_owned();
     let words: Vec<String> = concepts.iter().filter_map(gloss).map(bare).collect();
     words.join(" ")
+}
+
+/// Where a law is described.
+#[must_use]
+pub fn law_label(at: &LawRef) -> String {
+    format!("law:{}-{}", at.branch, at.law)
+}
+
+/// A share as a percentage, rounded to the nearest; `None` of nothing.
+#[must_use]
+pub fn percent(n: u32, of: u32) -> Option<u32> {
+    let rounded = (u64::from(n) * 100 + u64::from(of) / 2).checked_div(u64::from(of))?;
+    u32::try_from(rounded).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::percent;
+
+    #[test]
+    fn percentages_round_to_the_nearest() {
+        assert_eq!(percent(1, 3), Some(33));
+        assert_eq!(percent(2, 3), Some(67));
+        assert_eq!(percent(1, 2), Some(50));
+        assert_eq!(percent(0, 0), None);
+    }
 }

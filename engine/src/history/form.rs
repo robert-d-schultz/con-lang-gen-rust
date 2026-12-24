@@ -181,7 +181,7 @@ pub fn tone_set(units: &[Unit]) -> Vec<Tone> {
     out
 }
 
-fn has_vowel(units: &[Unit]) -> bool {
+pub(super) fn has_vowel(units: &[Unit]) -> bool {
     units.iter().any(|u| u.seg.is_vowel())
 }
 

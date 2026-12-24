@@ -6,10 +6,10 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::inventory::Inventory;
-use super::segment::{Airstream, Consonant, Phonation, Secondary, Segment, Vowel};
-use super::word::{Tone, Word};
 use crate::lexicon::{LexemeId, Lexicon};
+use crate::phonology::inventory::Inventory;
+use crate::phonology::segment::{Airstream, Consonant, Phonation, Secondary, Segment, Vowel};
+use crate::phonology::word::{Tone, Word};
 
 /// How often a phoneme occurs in the citation forms of the lexicon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

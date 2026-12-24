@@ -5,13 +5,15 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::lexical::{LexicalChange, Span, Successor, protected_lexemes};
+use super::events::{LexicalChange, Span, Successor};
+use super::lexical::protected_lexemes;
 use crate::data::Catalogue;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::KinPart;
 use crate::lexicon::formation::Workshop;
 use crate::lexicon::forms::FormMaker;
-use crate::lexicon::kinship::{KinPart, KinshipChange};
+use crate::lexicon::kinship::KinshipChange;
 use crate::phonology::word::Word;
 use crate::record::Language;
 use crate::rng::{Seed, Stream};

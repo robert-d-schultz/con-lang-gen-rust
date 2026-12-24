@@ -4,6 +4,7 @@ pub mod catalogue;
 pub mod construction;
 pub mod inflection;
 pub mod syntax;
+pub mod terms;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -11,23 +12,24 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::lexicon::Lexicon;
+use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::lexicon::forms::{AffixShape, FormMaker};
 use crate::lexicon::{Lexeme, LexemeId};
+use crate::phonology::catalogue::Side;
 use crate::phonology::catalogue::{Weighted, pick};
-use crate::phonology::harmony::{Harmony, Side};
+use crate::phonology::harmony::Harmony;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::{Morph, Tone, Word};
 use crate::rng::{Probability, Stream};
-use catalogue::{
-    Alignment, BasicOrder, Category, Gram, GrammarData, Host, MorphType, PolarQuestion,
-};
+use catalogue::GrammarData;
 pub use inflection::{
     Ending, EndingRule, GenderRules, InflectionClass, MeaningRule, Process, SoundPair, StemPlace,
     Suppletion,
 };
 use inflection::{draw_classes, draw_gender, draw_reduplication};
 pub use syntax::{Lever, Niche, Rival, Role, Setting, Syntax};
+use terms::{Alignment, BasicOrder, Category, Host, MorphType, PolarQuestion};
 
 /// How a category is expressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

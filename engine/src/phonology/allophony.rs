@@ -254,13 +254,12 @@ fn reshape(word: &Word, segs: &[super::segment::Segment], phonotactics: &Phonota
 /// Chooses allophonic rules for a language: eligible by inventory, and
 /// visibly active in `words`.
 pub fn generate(
-    data: &super::super::data::Catalogue,
+    d: &AllophonyData,
     inventory: &Inventory,
     frame: Frame<'_>,
     words: &[&Word],
     rng: &mut Stream,
 ) -> Vec<AllophonicRule> {
-    let d = &data.allophony;
     let has_stress = words.iter().any(|w| w.stress.is_some());
     let candidates: Vec<(usize, &CatalogueRule)> = d
         .rules

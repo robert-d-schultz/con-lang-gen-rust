@@ -4,15 +4,14 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::data::Catalogue;
+use crate::phonology::catalogue::Side;
 use crate::phonology::catalogue::{SegmentFrequency, WordData};
-use crate::phonology::harmony::{Harmony, Side};
+use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::{Inventory, frequency_weight};
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::segment::{Segment, is_geminate};
 use crate::phonology::word::{Tone, Word};
-use crate::record::Language;
 use crate::rng::Stream;
 
 /// The segmental shape of a grammatical affix.
@@ -46,21 +45,6 @@ pub struct FormMaker<'a> {
     pub phonotactics: &'a Phonotactics,
     pub prosody: &'a Prosody,
     pub harmony: Option<&'a Harmony>,
-}
-
-impl<'a> FormMaker<'a> {
-    /// The maker of a finished language's forms.
-    #[must_use]
-    pub fn of(cat: &'a Catalogue, language: &'a Language) -> Self {
-        Self {
-            words: &cat.phonology.words,
-            frequency: &cat.phonology.segment_frequency,
-            inventory: &language.phonology.inventory,
-            phonotactics: &language.phonology.phonotactics,
-            prosody: &language.phonology.prosody,
-            harmony: language.phonology.harmony.as_ref(),
-        }
-    }
 }
 
 impl FormMaker<'_> {

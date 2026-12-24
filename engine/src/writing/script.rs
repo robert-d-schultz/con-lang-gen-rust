@@ -5,9 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::names::Abecedary;
-use super::numbers::NumberSigns;
 use super::stroke::{Glyph, Raster};
+use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::segment::{Airstream, Phonation, Secondary, Segment};
@@ -426,6 +425,12 @@ impl Cluster {
 }
 
 impl Script {
+    /// The pictures of the signs that are no marks.
+    pub(super) fn rasters(&self) -> Vec<Raster> {
+        let signs = self.signs.iter().filter(|s| s.mark.is_none());
+        signs.map(Sign::raster).collect()
+    }
+
     #[must_use]
     pub fn convention(&self, feature: Feature) -> Convention {
         let c = self.conventions.get(&feature).copied();
@@ -809,5 +814,121 @@ impl Script {
             }
         }
         out
+    }
+}
+
+/// What the letters are called by.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Naming {
+    /// Words that began with their sounds when they were named.
+    Words,
+    /// The sounds themselves, with a vowel after a consonant.
+    Sounds,
+}
+
+/// A letter in the order of recital.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct NamedLetter {
+    pub sign: SignId,
+    /// Its name as it is said in the language.
+    pub name: Word,
+    /// The word of the lexicon that the name is, if it still is one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lexeme: Option<LexemeId>,
+    /// What the word meant to those who first used it as a name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meaning: Option<ConceptId>,
+}
+
+/// The letters in the order they are learned and recited in.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Abecedary {
+    pub naming: Naming,
+    pub letters: Vec<NamedLetter>,
+}
+
+/// How the signs of a number add up to it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum NumberSystem {
+    /// Signs of its own for a few numbers, repeated as often as needed.
+    Additive,
+    /// The letters in their order.
+    Alphabetic,
+    /// Digits that count by their place, with one for nothing.
+    Place,
+}
+
+/// The signs a script writes numbers with.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct NumberSigns {
+    pub system: NumberSystem,
+    /// What it counts by: ten or twenty.
+    pub base: u32,
+    /// The sign of each number that has one. Some are letters, or signs for
+    /// words.
+    pub signs: BTreeMap<u32, SignId>,
+}
+
+/// The most places of a number written by place that are looked at.
+const PLACES: u32 = 6;
+
+impl NumberSigns {
+    /// The highest number it is used for.
+    #[must_use]
+    pub fn limit(&self) -> u32 {
+        let top = self.signs.keys().next_back().copied().unwrap_or(0);
+        match self.system {
+            NumberSystem::Place => self.base.saturating_pow(PLACES) - 1,
+            // The highest power of the base with a sign, or a multiple of
+            // it, repeated until the next would need a new one.
+            NumberSystem::Additive | NumberSystem::Alphabetic => {
+                let mut power = 1;
+                while power <= top {
+                    power *= self.base;
+                }
+                power - 1
+            }
+        }
+    }
+
+    /// The signs of a number, the largest part first; `None` for nothing and
+    /// beyond the limit.
+    #[must_use]
+    pub fn write(&self, n: u32) -> Option<Vec<SignId>> {
+        if !(1..=self.limit()).contains(&n) {
+            return None;
+        }
+        let mut out = Vec::new();
+        let mut rest = n;
+        if self.system == NumberSystem::Place {
+            while rest > 0 {
+                out.push(*self.signs.get(&(rest % self.base))?);
+                rest /= self.base;
+            }
+            out.reverse();
+        } else {
+            for (&value, &sign) in self.signs.iter().rev() {
+                while value > 0 && rest >= value {
+                    out.push(sign);
+                    rest -= value;
+                }
+            }
+        }
+        Some(out)
+    }
+
+    /// The number that some signs write.
+    #[must_use]
+    pub fn read(&self, signs: &[SignId]) -> Option<u32> {
+        let value = |id: &SignId| self.signs.iter().find(|s| s.1 == id).map(|s| *s.0);
+        signs.iter().try_fold(0u32, |sum, id| {
+            let sum = match self.system {
+                NumberSystem::Place => sum.checked_mul(self.base)?,
+                NumberSystem::Additive | NumberSystem::Alphabetic => sum,
+            };
+            sum.checked_add(value(id)?)
+        })
     }
 }

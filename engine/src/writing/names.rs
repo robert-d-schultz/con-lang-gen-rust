@@ -8,51 +8,18 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-
 use super::change::Change;
+use super::script::{Abecedary, NamedLetter, Naming};
 use super::script::{Letter, Role, Script, ScriptKind, SignId};
 use super::{Practice, Scribe, ScriptOrigin, dated};
 use crate::history::StageUnit;
 use crate::history::loans::adapt;
 use crate::lexicon::LexemeId;
-use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
+use crate::lexicon::catalogue::PartOfSpeech;
 use crate::lexicon::forms::FormMaker;
 use crate::phonology::segment::{Backness, Height, Manner, Place, Segment};
 use crate::phonology::word::Word;
 use crate::rng::Stream;
-
-/// What the letters are called by.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum Naming {
-    /// Words that began with their sounds when they were named.
-    Words,
-    /// The sounds themselves, with a vowel after a consonant.
-    Sounds,
-}
-
-/// A letter in the order of recital.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct NamedLetter {
-    pub sign: SignId,
-    /// Its name as it is said in the language.
-    pub name: Word,
-    /// The word of the lexicon that the name is, if it still is one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub lexeme: Option<LexemeId>,
-    /// What the word meant to those who first used it as a name.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub meaning: Option<ConceptId>,
-}
-
-/// The letters in the order they are learned and recited in.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct Abecedary {
-    pub naming: Naming,
-    pub letters: Vec<NamedLetter>,
-}
 
 /// The place of a sound in an order by sounds: vowels first, and consonants
 /// from the back of the mouth to the front, as in India.

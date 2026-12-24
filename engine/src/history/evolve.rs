@@ -619,14 +619,14 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
 
     // Which words are replaced, and when. New words join the forms from the
     // start, so every law of the branch shapes them.
-    let span = lexical::Span {
+    let span = super::events::Span {
         id: id.to_owned(),
         parent: match &id[..id.len().saturating_sub(1)] {
             "" => "proto".to_owned(),
             up => up.to_owned(),
         },
         epochs: (1..=branch.epochs(t.epoch_years))
-            .map(|e| lexical::Epoch {
+            .map(|e| super::events::Epoch {
                 start_bp: branch.epoch_start(e, t.epoch_years),
                 years: branch.epoch_length(e, t.epoch_years),
             })

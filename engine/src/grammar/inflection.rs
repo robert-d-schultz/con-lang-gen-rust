@@ -7,12 +7,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::catalogue::{Category, Gram, GrammarData, Host, MorphType};
+use super::catalogue::GrammarData;
+use super::catalogue::{ClassData, GenderData, MeaningGroup};
+use super::terms::{Category, Host, MorphType};
 use super::{Exponent, Morphology, Placement};
-use crate::lexicon::catalogue::{Concept, ConceptId, LexiconData, PartOfSpeech};
+use crate::lexicon::catalogue::Gram;
+use crate::lexicon::catalogue::{Concept, LexiconData, PartOfSpeech};
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon};
-use crate::phonology::catalogue::{Weighted, pick};
+use crate::phonology::catalogue::pick;
 use crate::phonology::segment::{Backness, Height, Segment};
 use crate::phonology::word::{Morph, Word};
 use crate::rng::{Probability, Stream};
@@ -81,83 +84,6 @@ pub struct GenderRules {
     pub endings: Vec<EndingRule>,
     /// The gender of the nouns that no rule covers.
     pub otherwise: Gram,
-}
-
-/// Nouns whose meanings go together, as a gender or a classifier has them.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct MeaningGroup {
-    #[serde(default)]
-    pub fields: Vec<String>,
-    #[serde(default)]
-    pub concepts: Vec<ConceptId>,
-}
-
-impl MeaningGroup {
-    #[must_use]
-    pub fn has(&self, concept: &Concept) -> bool {
-        self.concepts.contains(&concept.id) || self.fields.contains(&concept.field)
-    }
-}
-
-/// One gender of a system in the data.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct GenderValue {
-    pub gram: Gram,
-    /// The groups of meanings whose nouns have it.
-    #[serde(default)]
-    pub groups: Vec<String>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct GenderSystem {
-    pub weight: u32,
-    pub values: Vec<GenderValue>,
-    pub otherwise: Gram,
-}
-
-/// `[gender]` in `data/grammar.toml`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct GenderData {
-    pub p: Probability,
-    pub by_ending: Probability,
-    pub stray: Probability,
-    pub verb_agrees: Probability,
-    pub number_agrees: Probability,
-    pub systems: Vec<GenderSystem>,
-}
-
-/// `[classes]` in `data/grammar.toml`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ClassData {
-    pub fusional: Probability,
-    pub agglutinating: Probability,
-    pub third: Probability,
-    pub by_ending: Probability,
-    /// The part of the words that each class must get by its endings; if one
-    /// gets fewer, no ending tells the classes.
-    pub least_percent: usize,
-    pub share: Vec<Weighted<Probability>>,
-    pub own_exponent: Probability,
-}
-
-/// Words that may take a stem of another origin for some of their forms.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SuppletionData {
-    pub host: Host,
-    /// The chance that a language has such words.
-    pub p: Probability,
-    /// How many of them it then has.
-    pub words: Vec<Weighted<u32>>,
-    /// The words, likeliest first.
-    pub concepts: Vec<ConceptId>,
-    /// The values the other stem may stand for.
-    pub values: Vec<(Category, Gram)>,
 }
 
 /// A class of words with some exponents of its own. A word is in the main
@@ -534,17 +460,6 @@ pub(super) fn draw_reduplication(data: &GrammarData, exponents: &mut [Exponent],
             e.process = Some(Process::Reduplication { whole });
         }
     }
-}
-
-/// A value that reduplication may express.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ReduplicationData {
-    pub category: Category,
-    pub grams: Vec<Gram>,
-    pub p: Probability,
-    /// The chance that it is the whole stem that is said twice.
-    pub whole: Probability,
 }
 
 impl Morphology {

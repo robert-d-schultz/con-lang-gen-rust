@@ -1,11 +1,11 @@
 //! The typed contents of `data/phonology.toml`. See that file for what each
 //! value means and where it comes from.
 
-use serde::Deserialize;
-
 use std::collections::BTreeMap;
 
-use super::harmony::HarmonyData;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
 use super::segment::{Articulator, Height, Manner, Place, Segment};
 use crate::rng::Probability;
 
@@ -377,4 +377,58 @@ pub struct VowelSpaceData {
     pub f1_spread: i64,
     pub f2_spread: i64,
     pub spread_jitter: u32,
+}
+
+/// What the two vowels of a pair differ in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum HarmonyFeature {
+    /// Front against back.
+    Backness,
+    /// Unrounded against rounded.
+    Rounding,
+    /// Advanced against retracted tongue root.
+    TongueRoot,
+}
+
+/// One of the two sets of vowels.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum Side {
+    First,
+    Second,
+}
+
+impl Side {
+    /// The other set.
+    #[must_use]
+    pub const fn other(self) -> Self {
+        match self {
+            Self::First => Self::Second,
+            Self::Second => Self::First,
+        }
+    }
+}
+
+/// A harmony system in the catalogue.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HarmonySystem {
+    pub feature: HarmonyFeature,
+    /// Short oral vowels; long and nasal ones go with them.
+    pub pairs: Vec<[Segment; 2]>,
+    #[serde(default)]
+    pub forbids: Vec<Segment>,
+    pub default: Side,
+    pub weight: u32,
+}
+
+/// How often harmony occurs, and which kinds there are.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HarmonyData {
+    pub p: Probability,
+    pub systems: Vec<HarmonySystem>,
 }

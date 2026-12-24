@@ -8,8 +8,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::sporadic::SporadicData;
-use crate::grammar::catalogue::{Category, Gram};
+use crate::grammar::terms::Category;
 use crate::grammar::{Lever, Niche};
+use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::phonology::rule::{Output, Pattern, Rule};
 use crate::phonology::segment::Segment;

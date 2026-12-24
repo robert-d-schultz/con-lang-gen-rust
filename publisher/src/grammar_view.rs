@@ -3,12 +3,12 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::catalogue::Host;
 use conlang_engine::grammar::construction::Pattern;
+use conlang_engine::grammar::terms::Host;
 use conlang_engine::grammar::{self, Lever, Niche, Placement, Rival, StemPlace, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
 use conlang_engine::lexicon::catalogue::ConceptId;
-use conlang_engine::phonology::harmony::Side;
+use conlang_engine::phonology::catalogue::Side;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;

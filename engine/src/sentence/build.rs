@@ -9,12 +9,14 @@ use super::catalogue::{
 };
 use super::{GlossedMorph, PhraseLabel, Token, Tree, WordClass};
 use crate::data::Catalogue;
-use crate::grammar::catalogue::{Category, Gram, Host, PolarQuestion};
 use crate::grammar::construction::{Construction, Linker, Pattern};
 use crate::grammar::syntax::{Node, Phrase};
+use crate::grammar::terms::{Category, Host, PolarQuestion};
 use crate::grammar::{self, Lever, Morphology, Niche, Placement, Role};
+use crate::lexicon::catalogue::AffixUse;
 use crate::lexicon::catalogue::ConceptId;
-use crate::lexicon::formation::{AffixUse, derive};
+use crate::lexicon::catalogue::Gram;
+use crate::lexicon::formation::derive;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{Lexeme, LexemeId};
 use crate::phonology::word::{Morph, Word};

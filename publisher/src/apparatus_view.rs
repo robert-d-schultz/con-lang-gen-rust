@@ -11,7 +11,7 @@ use conlang_engine::scholarship::{
 use serde::Serialize;
 
 use crate::history_view::{Derivation, Tracer};
-use crate::shared::display_name;
+use crate::shared::{display_name, law_label, percent};
 
 /// How many of the affixes a law changed are named.
 const WORN_NAMED: usize = 3;
@@ -212,12 +212,6 @@ pub struct BranchNotes {
     pub wearing: Vec<LawLink>,
 }
 
-/// Where a law is described.
-#[must_use]
-pub fn law_label(at: &LawRef) -> String {
-    format!("law:{}-{}", at.branch, at.law)
-}
-
 fn scholar(record: &FamilyRecord, id: ScholarId) -> Option<&Scholar> {
     record.scholarship.scholars.get(id.0)
 }
@@ -258,17 +252,14 @@ fn on(record: &FamilyRecord, subject: &Subject) -> Option<Cite> {
     cite(record, WorkId(at))
 }
 
-fn percent(n: u32, of: u32) -> u32 {
-    (n * 100 + of / 2).checked_div(of).unwrap_or(0)
-}
-
 fn recovery(r: &Reconstruction) -> RecoveryView {
     RecoveryView {
         words: r.words.len(),
         proto_words: r.proto_words,
         exact: r.exact,
-        percent_exact: percent(r.exact, u32::try_from(r.words.len()).unwrap_or(u32::MAX)),
-        percent_sounds: percent(r.right, r.segments),
+        percent_exact: percent(r.exact, u32::try_from(r.words.len()).unwrap_or(u32::MAX))
+            .unwrap_or(0),
+        percent_sounds: percent(r.right, r.segments).unwrap_or(0),
         phonemes: r.phonemes,
         phonemes_found: r.phonemes_found,
         phonemes_wrong: r.phonemes_wrong.len(),

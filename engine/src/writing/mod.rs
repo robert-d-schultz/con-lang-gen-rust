@@ -30,16 +30,16 @@ use serde::{Deserialize, Serialize};
 
 pub use change::{Change, HandChange, Redrawing, ScriptChange};
 pub use inscription::{InscribedSign, InscribedWord, Inscription};
-pub use names::{Abecedary, NamedLetter, Naming};
-pub use numbers::{NumberSigns, NumberSystem};
+pub use script::{Abecedary, NamedLetter, Naming};
 pub use script::{
     Convention, Direction, Division, Feature, Hand, Ligature, MarkPlace, Nib, Placement, Role,
     Script, ScriptKind, Sign, SignId,
 };
+pub use script::{NumberSigns, NumberSystem};
 pub use stroke::Glyph;
 
 use crate::data::Catalogue;
-use crate::history::lexical::Successor;
+use crate::history::events::Successor;
 use crate::history::{History, Stage, StageUnit, stage_units};
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;

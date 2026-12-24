@@ -9,6 +9,7 @@ use crate::data::Catalogue;
 use crate::grammar::{Grammar, Process};
 use crate::lexicon::Lexicon;
 use crate::lexicon::formation::WordFormation;
+use crate::lexicon::forms::FormMaker;
 use crate::lexicon::numerals::Numerals;
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::harmony::Harmony;
@@ -18,10 +19,26 @@ use crate::phonology::prosody::Prosody;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
 use crate::phonology::word_frame;
-use crate::phonology::{orthography, statistics, vowel_space};
+use crate::phonology::{orthography, vowel_space};
 use crate::record::{Language, Phonology, Rendering};
 use crate::rng::{Seed, Stream};
 use crate::sentence::Sentences;
+use crate::statistics;
+
+impl<'a> FormMaker<'a> {
+    /// The maker of a finished language's forms.
+    #[must_use]
+    pub fn of(cat: &'a Catalogue, language: &'a Language) -> Self {
+        Self {
+            words: &cat.phonology.words,
+            frequency: &cat.phonology.segment_frequency,
+            inventory: &language.phonology.inventory,
+            phonotactics: &language.phonology.phonotactics,
+            prosody: &language.phonology.prosody,
+            harmony: language.phonology.harmony.as_ref(),
+        }
+    }
+}
 
 /// Every segment that occurs in the language's phonemic forms: lexemes,
 /// affixes, paradigm cells and the question particle.

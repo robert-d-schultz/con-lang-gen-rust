@@ -2,215 +2,17 @@
 
 use std::collections::BTreeMap;
 
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
 use super::construction::{ClassifiersData, ConstructionData, Linker};
-use super::inflection::{ClassData, GenderData, MeaningGroup, ReduplicationData, SuppletionData};
+use super::terms::{Alignment, BasicOrder, Category, Host, MorphType, PolarQuestion};
+use crate::lexicon::catalogue::Gram;
+
 use super::syntax::Lever;
-use crate::lexicon::catalogue::{ConceptId, LexiconData};
+use crate::lexicon::catalogue::{Concept, ConceptId, LexiconData};
 use crate::lexicon::forms::AffixShape;
 use crate::phonology::catalogue::Weighted;
 use crate::rng::Probability;
-
-/// A grammatical category.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Category {
-    Number,
-    Case,
-    Definiteness,
-    Aspect,
-    Tense,
-    Mood,
-    Evidentiality,
-    /// Subject person-number agreement on the verb.
-    Agreement,
-    Negation,
-    /// Declarative or interrogative, where polar questions are marked on
-    /// the verb.
-    Interrogative,
-    /// The gender of the noun, on what modifies it.
-    Gender,
-    /// The number of the noun, on what modifies it.
-    NumberConcord,
-    /// The gender of the subject, on the verb.
-    VerbGender,
-    /// The person of the possessor, on the noun.
-    Possessor,
-    /// Case on pronouns, which may keep more of it than nouns do.
-    PronounCase,
-    Voice,
-    /// Whether a verb is finite, a command, or a noun or adjective.
-    Form,
-}
-
-impl Category {
-    /// English name.
-    #[must_use]
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::Number => "number",
-            Self::Case => "case",
-            Self::Definiteness => "definiteness",
-            Self::Aspect => "aspect",
-            Self::Tense => "tense",
-            Self::Mood => "mood",
-            Self::Evidentiality => "evidentiality",
-            Self::Agreement => "subject agreement",
-            Self::Negation => "negation",
-            Self::Interrogative => "polar question",
-            Self::Gender => "gender",
-            Self::NumberConcord => "number agreement",
-            Self::VerbGender => "gender agreement",
-            Self::Possessor => "possessor",
-            Self::PronounCase => "case of pronouns",
-            Self::Voice => "voice",
-            Self::Form => "verb form",
-        }
-    }
-
-    /// The category that shows agreement with this one, and so changes when
-    /// this one does.
-    #[must_use]
-    pub const fn agreeing(self) -> Option<Self> {
-        match self {
-            Self::Gender => Some(Self::VerbGender),
-            Self::Number => Some(Self::NumberConcord),
-            _ => None,
-        }
-    }
-
-    /// Whether its values are those of another category or of the lexicon,
-    /// so that none of them can go while the others stay.
-    #[must_use]
-    pub const fn is_agreement(self) -> bool {
-        matches!(
-            self,
-            Self::Agreement | Self::VerbGender | Self::NumberConcord | Self::Possessor
-        )
-    }
-
-    /// Whether it belongs to the many forms of a full paradigm. The values
-    /// of the others are each shown once.
-    #[must_use]
-    pub const fn is_crossed(self) -> bool {
-        matches!(
-            self,
-            Self::Number
-                | Self::Case
-                | Self::Definiteness
-                | Self::Agreement
-                | Self::Tense
-                | Self::Gender
-                | Self::NumberConcord
-                | Self::PronounCase
-        )
-    }
-}
-
-/// The word class a category belongs to.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Host {
-    Noun,
-    Verb,
-    /// Adjectives and demonstratives.
-    Adjective,
-    Pronoun,
-}
-
-impl Host {
-    pub const ALL: [Self; 4] = [Self::Noun, Self::Verb, Self::Adjective, Self::Pronoun];
-}
-
-/// A grammatical value, glossed with its Leipzig abbreviation (`PL`, `ACC`).
-#[derive(
-    Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(transparent)]
-pub struct Gram(pub String);
-
-impl std::fmt::Display for Gram {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.0)
-    }
-}
-
-/// Morphological type.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum MorphType {
-    Isolating,
-    Agglutinating,
-    Fusional,
-}
-
-/// Morphosyntactic alignment of core arguments, as case or agreement shows
-/// it.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Alignment {
-    Accusative,
-    Ergative,
-    /// Neither case nor agreement tells the core arguments apart.
-    Neutral,
-}
-
-/// Basic order of subject, object and verb.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum BasicOrder {
-    Sov,
-    Svo,
-    Vso,
-    Vos,
-    Ovs,
-    Osv,
-}
-
-impl BasicOrder {
-    /// Whether the object precedes the verb.
-    #[must_use]
-    pub const fn is_ov(self) -> bool {
-        matches!(self, Self::Sov | Self::Osv | Self::Ovs)
-    }
-
-    /// The order written as in typology, "SOV".
-    #[must_use]
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::Sov => "SOV",
-            Self::Svo => "SVO",
-            Self::Vso => "VSO",
-            Self::Vos => "VOS",
-            Self::Ovs => "OVS",
-            Self::Osv => "OSV",
-        }
-    }
-}
-
-/// How polar (yes/no) questions are formed.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum PolarQuestion {
-    Particle,
-    VerbMorphology,
-    Intonation,
-    WordOrder,
-}
 
 /// One value system for a category.
 #[derive(Clone, Debug, Deserialize)]
@@ -395,7 +197,6 @@ impl GrammarData {
     }
 }
 
-/// `data/grammar.toml`.
 /// `[distance]`: how many degrees of distance the demonstratives tell apart.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -408,6 +209,7 @@ pub struct DistanceData {
     pub lost_per_millennium: Probability,
 }
 
+/// `data/grammar.toml`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GrammarData {
@@ -427,4 +229,92 @@ pub struct GrammarData {
     pub constructions: Vec<ConstructionData>,
     pub classifiers: ClassifiersData,
     pub abbreviations: BTreeMap<String, String>,
+}
+
+/// Nouns whose meanings go together, as a gender or a classifier has them.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeaningGroup {
+    #[serde(default)]
+    pub fields: Vec<String>,
+    #[serde(default)]
+    pub concepts: Vec<ConceptId>,
+}
+
+impl MeaningGroup {
+    #[must_use]
+    pub fn has(&self, concept: &Concept) -> bool {
+        self.concepts.contains(&concept.id) || self.fields.contains(&concept.field)
+    }
+}
+
+/// One gender of a system in the data.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GenderValue {
+    pub gram: Gram,
+    /// The groups of meanings whose nouns have it.
+    #[serde(default)]
+    pub groups: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GenderSystem {
+    pub weight: u32,
+    pub values: Vec<GenderValue>,
+    pub otherwise: Gram,
+}
+
+/// `[gender]` in `data/grammar.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GenderData {
+    pub p: Probability,
+    pub by_ending: Probability,
+    pub stray: Probability,
+    pub verb_agrees: Probability,
+    pub number_agrees: Probability,
+    pub systems: Vec<GenderSystem>,
+}
+
+/// `[classes]` in `data/grammar.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClassData {
+    pub fusional: Probability,
+    pub agglutinating: Probability,
+    pub third: Probability,
+    pub by_ending: Probability,
+    /// The part of the words that each class must get by its endings; if one
+    /// gets fewer, no ending tells the classes.
+    pub least_percent: usize,
+    pub share: Vec<Weighted<Probability>>,
+    pub own_exponent: Probability,
+}
+
+/// Words that may take a stem of another origin for some of their forms.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SuppletionData {
+    pub host: Host,
+    /// The chance that a language has such words.
+    pub p: Probability,
+    /// How many of them it then has.
+    pub words: Vec<Weighted<u32>>,
+    /// The words, likeliest first.
+    pub concepts: Vec<ConceptId>,
+    /// The values the other stem may stand for.
+    pub values: Vec<(Category, Gram)>,
+}
+
+/// A value that reduplication may express.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReduplicationData {
+    pub category: Category,
+    pub grams: Vec<Gram>,
+    pub p: Probability,
+    /// The chance that it is the whole stem that is said twice.
+    pub whole: Probability,
 }

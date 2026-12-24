@@ -8,25 +8,26 @@ use std::cmp::Reverse;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
+use super::events::LexicalChange;
+use super::events::{GrammarEvent, Innovation};
 use super::form::{
-    NO_MORPH, Unit, apply_law_to, finish, loose_syllabify, loose_word, restress, segments,
-    sounds_of, tones, units_of, units_of_segments,
+    NO_MORPH, Unit, apply_law_to, finish, has_vowel, loose_syllabify, loose_word, restress,
+    segments, sounds_of, tones, units_of, units_of_segments,
 };
-use super::grammatical::{GrammarEvent, Innovation};
-use super::lexical::LexicalChange;
 use super::loans::adapt;
-use super::sporadic::{self, SporadicKind};
 use super::{StageUnit, harmonic, split};
 use crate::data::Catalogue;
-use crate::grammar::catalogue::{Alignment, Category, Gram, Host, MorphType, PolarQuestion};
+use crate::grammar::terms::{Alignment, Category, Host, MorphType, PolarQuestion};
 use crate::grammar::{
     CategorySystem, Cell, Exponent, Expression, Grammar, Lever, Morpheme, Morphology, Paradigm,
     Placement, Process, Rival, SoundPair, StemPlace, Suppletion, Syntax, inflection,
 };
 use crate::lexicon::LexemeId;
+use crate::lexicon::catalogue::Gram;
 use crate::lexicon::forms::FormMaker;
+use crate::phonology::catalogue::Side;
 use crate::phonology::catalogue::StressRule;
-use crate::phonology::harmony::{Harmony, Side};
+use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
@@ -208,10 +209,6 @@ fn unstressed(units: &[Unit]) -> Vec<Unit> {
             ..*u
         })
         .collect()
-}
-
-fn has_vowel(units: &[Unit]) -> bool {
-    units.iter().any(|u| u.seg.is_vowel())
 }
 
 /// What is left of a word that joins another as an affix: its first
@@ -565,14 +562,11 @@ impl<'a> State<'a> {
         self.paradigms.iter().map(|p| p.lexeme).collect()
     }
 
-    /// Changes one word sporadically. It is then said as the language would
-    /// say it: stressed by its rule, and with the allophones its sounds have
-    /// in their new surroundings.
-    pub fn strike(&mut self, id: LexemeId, kind: SporadicKind) {
-        let Some(new) = self.lexeme(id).and_then(|u| sporadic::strike(kind, u)) else {
-            return;
-        };
-        let new = self.inflected(&self.ground(), &new);
+    /// Gives one word new sounds. It is then said as the language would say
+    /// it: stressed by its rule, and with the allophones its sounds have in
+    /// their new surroundings.
+    pub fn respell(&mut self, id: LexemeId, new: &[Unit]) {
+        let new = self.inflected(&self.ground(), new);
         if let Some(at) = self.ids.iter().position(|i| *i == id) {
             self.lexemes[at] = new;
         }

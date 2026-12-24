@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::FamilyRecord;
-use conlang_engine::history::lexical::Successor;
+use conlang_engine::history::events::Successor;
 use conlang_engine::phonology::Segment;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::writing::change::{joined, mirrored, restyled};

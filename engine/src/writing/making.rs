@@ -10,7 +10,7 @@ use super::script::{
     Sign, SignId,
 };
 use super::stroke::{Glyph, Raster};
-use crate::grammar::catalogue::MorphType;
+use crate::grammar::terms::MorphType;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::phonology::catalogue::Complexity;
@@ -279,11 +279,6 @@ impl Maker<'_> {
             let sign = self.sign(role, Some(place), glyph);
             script.signs.push(sign);
         }
-    }
-
-    fn rasters(script: &Script) -> Vec<Raster> {
-        let letters = script.signs.iter().filter(|s| s.mark.is_none());
-        letters.map(|s| s.glyph.raster()).collect()
     }
 
     /// Makes a script for a language from nothing.
@@ -666,7 +661,7 @@ impl Maker<'_> {
                 .collect(),
             None => Vec::new(),
         };
-        let taken = Self::rasters(script);
+        let taken = script.rasters();
         // One addition serves a whole row of syllables.
         let mut ways = Addition::ALL.to_vec();
         rng.shuffle(&mut ways);

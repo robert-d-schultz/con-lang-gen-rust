@@ -7,217 +7,25 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-
 use super::catalogue::{Cline, GrammarChangeData, Pronoun as AgreementPronoun};
-use super::lexical::{LexicalChange, WordLoss};
+use super::events::{Cause, FormChange, GrammarChange, GrammarEvent, Innovation, NewParadigm};
+use super::events::{LexicalChange, WordLoss};
 use super::loans::Exposure;
 use super::state::State;
 use crate::data::Catalogue;
-use crate::grammar::catalogue::{BasicOrder, Category, Gram, Host, PolarQuestion};
-use crate::grammar::construction::{Classifier, Construction, Linker, Pattern, PatternData};
-use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source, StemPlace};
+use crate::grammar::construction::{Classifier, Linker, PatternData};
+use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
+use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source};
 use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::Gram;
 use crate::lexicon::{LexemeId, Lexicon};
-use crate::phonology::harmony::Side;
+use crate::phonology::catalogue::Side;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
 use crate::rng::{Probability, Stream};
 
 /// How many example forms an event keeps.
 const EXAMPLES: usize = 3;
-
-/// A new exponent of a value.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct Innovation {
-    pub gram: Gram,
-    /// The word it comes from; `None` for a value left unmarked.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub source: Option<Source>,
-    /// The word's form at the time.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub word: Option<Word>,
-}
-
-/// A sample paradigm that starts on the branch, for a word class that did
-/// not inflect before.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct NewParadigm {
-    pub lexeme: LexemeId,
-    pub gloss: String,
-}
-
-/// What happened to the grammar.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum GrammarEvent {
-    /// A setting opposite to a lever's own arose in a niche.
-    RivalArose {
-        lever: Lever,
-        niche: Niche,
-        share: u8,
-    },
-    /// The rival gained ground.
-    RivalSpread { lever: Lever, share: u8 },
-    /// The rival went out of use.
-    RivalFaded { lever: Lever },
-    /// The rival became the rule in its niche, and only there.
-    RivalSettled { lever: Lever },
-    /// The rival replaced the lever's setting.
-    RivalWon {
-        lever: Lever,
-        /// Where the old setting survives.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        relic: Option<Niche>,
-        /// The basic order before and after, for a lever of the clause.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        orders: Option<(BasicOrder, BasicOrder)>,
-    },
-    /// An exception gave way to the lever's main setting.
-    RelicLost { lever: Lever, niche: Niche },
-    /// Two values of a category became one.
-    ValuesMerged {
-        category: Category,
-        kept: Gram,
-        lost: Gram,
-        /// The name of the merged value: usually `kept`.
-        into: Gram,
-    },
-    /// A category lost its last contrast.
-    CategoryLost { category: Category },
-    /// Words became markers of a category's values: a new category, a new
-    /// value of an old one, or a new marker for a value whose own had worn
-    /// away.
-    Grammaticalized {
-        category: Category,
-        host: Host,
-        innovations: Vec<Innovation>,
-        placement: Placement,
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        paradigms: Vec<NewParadigm>,
-    },
-    /// A category's particles became affixes.
-    Bound { category: Category },
-    /// An irregular paradigm was remade from its citation form and the
-    /// usual affixes.
-    Levelled { lexeme: LexemeId },
-    /// An affix had worn away, but its effect on the stem was left and came
-    /// to express the value.
-    StemChanged {
-        category: Category,
-        gram: Gram,
-        /// The inflection class whose affix it was, if not the main one.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        class: Option<u8>,
-        place: StemPlace,
-        pairs: Vec<SoundPair>,
-    },
-    /// A word took a stem from another word for one of its values.
-    SuppletionArose {
-        lexeme: LexemeId,
-        from: Source,
-        host: Host,
-        category: Category,
-        gram: Gram,
-        /// The stem at the time.
-        stem: Word,
-        /// The word's sample paradigm, if it had none.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        paradigm: Option<NewParadigm>,
-    },
-    /// A word gave up its stems of another origin.
-    SuppletionLost { lexeme: LexemeId },
-    /// The words of an inflection class went over to the main one, all but
-    /// those kept.
-    ClassEmptied { class: u8, kept: Vec<LexemeId> },
-    /// The two sets of vowels could no longer be told apart in every word, so
-    /// harmony stopped being a rule. Affixes in two shapes keep them, and
-    /// each word the one it had.
-    HarmonyLost {
-        /// The law (counted from 1) after which stems no longer showed their
-        /// set, where the words alone tell.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        after: Option<usize>,
-    },
-    /// Affixes in two shapes, left by a harmony that had gone, kept only one.
-    AffixesLevelled { kept: Side },
-    /// A word became the particle of polar questions.
-    QuestionParticle {
-        source: Source,
-        /// Whether it ends the clause.
-        last: bool,
-    },
-    /// A construction came to follow another pattern. None before for one
-    /// that the language had no forms for, and none after for one it has
-    /// none for any more.
-    PatternChanged {
-        construction: Construction,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        from: Option<Pattern>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        to: Option<Pattern>,
-    },
-    /// Another word came to introduce a kind of clause, or one did for the
-    /// first time, or none does any more.
-    LinkerChanged {
-        linker: Linker,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        from: Option<ConceptId>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        to: Option<ConceptId>,
-    },
-    /// A word came to be used as a classifier. The first of a language is the
-    /// one that counts everything.
-    ClassifierArose { classifier: Classifier },
-    /// A classifier went out of use, and another counts what it counted.
-    ClassifierLost { concept: ConceptId },
-}
-
-/// Why it happened, as far as the grammar shows.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum Cause {
-    /// No cause but the language's own drift.
-    Drift,
-    /// The new setting suits the order of verb and object better.
-    Harmony,
-    /// Case no longer told subject from object.
-    CaseLoss,
-    /// Sound change had made the forms alike.
-    Erosion,
-    /// The regular forms of other words were the model.
-    Analogy,
-    /// The forms it needed had come into the language, or had gone.
-    Forms,
-}
-
-/// An inflected form before and after an event.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct FormChange {
-    pub lexeme: LexemeId,
-    /// The values of the form after the event.
-    pub grams: Vec<Gram>,
-    pub before: Vec<Word>,
-    pub after: Vec<Word>,
-}
-
-/// One grammatical event as it happened on a branch.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct GrammarChange {
-    /// The epoch it belongs to, counted from 1. Within an epoch, the
-    /// grammar changes after the sounds have.
-    pub epoch: u32,
-    /// The start of that epoch, in years before the present.
-    pub date_bp: u32,
-    pub cause: Cause,
-    /// The neighbour, by node id, whose language had the same setting.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub neighbour: Option<String>,
-    pub event: GrammarEvent,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub examples: Vec<FormChange>,
-}
 
 /// The epoch being drawn, and the words in use in it.
 pub(super) struct Moment<'a> {

@@ -9,7 +9,7 @@ use conlang_engine::record::{FamilyRecord, LanguageNode};
 use serde::Serialize;
 
 use crate::environment;
-use crate::shared::{display_name, glosses};
+use crate::shared::{display_name, glosses, percent};
 use crate::tex;
 
 /// A row of a comparative table.
@@ -101,12 +101,9 @@ fn width(share: usize, n: usize) -> String {
     format!("0.{each:03}\\linewidth")
 }
 
-/// `n` out of `of` as a rounded percentage.
-fn percent(n: u32, of: u32) -> String {
-    if of == 0 {
-        return String::new();
-    }
-    ((u64::from(n) * 100 + u64::from(of) / 2) / u64::from(of)).to_string()
+/// A share in percent, or an empty cell if there is nothing to share.
+fn share(n: u32, of: u32) -> String {
+    percent(n, of).map_or_else(String::new, |p| p.to_string())
 }
 
 /// When an outcome was the outcome in the language `leaf`: the surroundings
@@ -172,7 +169,7 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
         .collect();
     let index = |id: &str| a.languages.iter().position(|x| x == id);
 
-    let retention = a.retention.iter().map(|r| percent(r.kept, r.of)).collect();
+    let retention = a.retention.iter().map(|r| share(r.kept, r.of)).collect();
     let shared = leaves
         .iter()
         .enumerate()
@@ -186,7 +183,7 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
                     a.shared
                         .iter()
                         .find(|s| index(&s.a) == Some(j) && index(&s.b) == Some(i))
-                        .map(|s| percent(s.shared, s.of))
+                        .map(|s| share(s.shared, s.of))
                         .unwrap_or_default()
                 })
                 .collect(),
@@ -289,13 +286,5 @@ mod tests {
     fn widths_share_the_line() {
         assert_eq!(width(780, 6), "0.130\\linewidth");
         assert_eq!(width(640, 9), "0.071\\linewidth");
-    }
-
-    #[test]
-    fn percentages_round_to_the_nearest() {
-        assert_eq!(percent(1, 3), "33");
-        assert_eq!(percent(2, 3), "67");
-        assert_eq!(percent(1, 2), "50");
-        assert_eq!(percent(0, 0), "");
     }
 }

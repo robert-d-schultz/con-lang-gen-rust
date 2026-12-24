@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::Change as Rates;
 use super::hand::LETTER_HEIGHT;
-use super::names::Naming;
-use super::numbers::NumberSystem;
+use super::script::Naming;
+use super::script::NumberSystem;
 use super::script::{Direction, Division, Hand, Nib, Placement, Role, Sign, SignId};
 use super::stroke::{Glyph, Piece, Point, Raster, Stroke};
 use crate::phonology::segment::Segment;

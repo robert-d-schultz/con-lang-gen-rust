@@ -7,9 +7,9 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::catalogue::{Category, Gram};
-use super::syntax::Syntax;
+use super::terms::Category;
 use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::Gram;
 use crate::rng::{Probability, Stream};
 
 /// Something that languages say in different ways.
@@ -236,34 +236,6 @@ pub(super) fn draw_classifiers(data: &ClassifiersData, rng: &mut Stream) -> Vec<
     }
     add(&data.general, &[], rng);
     out
-}
-
-impl Syntax {
-    /// The pattern a construction follows.
-    #[must_use]
-    pub fn pattern(&self, c: Construction) -> Option<Pattern> {
-        self.constructions.get(&c).copied()
-    }
-
-    /// The concept whose word introduces a kind of clause, if one does.
-    #[must_use]
-    pub const fn linker(&self, l: Linker) -> Option<&ConceptId> {
-        match l {
-            Linker::Relativizer => self.relativizer.as_ref(),
-            Linker::Complementizer => self.complementizer.as_ref(),
-            Linker::Purpose => self.purpose.as_ref(),
-            Linker::Temporal => self.temporal.as_ref(),
-        }
-    }
-
-    pub fn set_linker(&mut self, l: Linker, word: Option<ConceptId>) {
-        match l {
-            Linker::Relativizer => self.relativizer = word,
-            Linker::Complementizer => self.complementizer = word,
-            Linker::Purpose => self.purpose = word,
-            Linker::Temporal => self.temporal = word,
-        }
-    }
 }
 
 #[cfg(test)]

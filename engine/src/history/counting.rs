@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use super::lexical::{Epoch, LexicalChange, Span, Successor};
+use super::events::{Epoch, LexicalChange, Span, Successor};
 use super::loans::{Exposure, adapt};
 use crate::data::Catalogue;
 use crate::lexicon::LexemeId;

@@ -16,10 +16,10 @@ use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use conlang_engine::scholarship::LawRef;
 use serde::Serialize;
 
-use crate::apparatus_view::law_label;
 use crate::formation_view::made_of;
 use crate::grammar_view::{self, GrammarItem};
 use crate::phonology_view::rhythm_text;
+use crate::shared::law_label;
 use crate::shared::{category_labels, complexity_label, exponent_form, gloss_of};
 use crate::vowel_chart::{self, Panel};
 

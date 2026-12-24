@@ -3,8 +3,9 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::catalogue::{Alignment, Category, Gram, PolarQuestion};
+use conlang_engine::grammar::terms::{Alignment, Category, PolarQuestion};
 use conlang_engine::grammar::{CategorySystem, Exponent, Expression, Grammar, Lever, Placement};
+use conlang_engine::lexicon::catalogue::Gram;
 use conlang_engine::record::Language;
 
 use crate::history_view::THIRD_DEGREE;
