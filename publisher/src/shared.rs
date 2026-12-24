@@ -166,3 +166,13 @@ pub const fn complexity_label(c: Complexity) -> &'static str {
         Complexity::Complex => "complex",
     }
 }
+
+/// What a name means that is made of words for `concepts`, a modifier and the
+/// word it modifies or only that: `white river`.
+#[must_use]
+pub fn meaning(record: &FamilyRecord, concepts: &[ConceptId]) -> String {
+    let gloss = |c: &ConceptId| record.concepts.get(c).map(|i| i.gloss.clone());
+    let bare = |g: String| g.split(" (").next().unwrap_or_default().to_owned();
+    let words: Vec<String> = concepts.iter().filter_map(gloss).map(bare).collect();
+    words.join(" ")
+}

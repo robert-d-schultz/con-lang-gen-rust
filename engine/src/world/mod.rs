@@ -4,10 +4,12 @@
 //!
 //! The world is laid over the family tree once the tree is drawn. At each
 //! split one daughter's people stays where the parent's was, and the others
-//! move to free land nearby. A people then has neighbours, and may borrow
-//! words from one of them at the start of its branch. Its lender's branch
-//! always began earlier, so there is an order in which every lender's
-//! language is known before it is borrowed from.
+//! move to free land nearby. Peoples of other families live in the land that
+//! this one leaves free. A people then has neighbours, and may borrow words
+//! from them, as its branch begins or later on it. A lender's branch always
+//! began earlier, or was drawn to come first of those that began at once, so
+//! there is an order in which every lender's language is known before it is
+//! borrowed from.
 
 pub mod catalogue;
 
@@ -18,7 +20,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::lexicon::catalogue::ConceptId;
-use crate::rng::{Seed, Stream};
+use crate::rng::{Probability, Seed, Stream};
 use crate::tree::Shape;
 use catalogue::WorldData;
 
@@ -112,6 +114,13 @@ pub struct Region {
     /// where nobody of the family ever lived.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// What that means: a word for the land, or one for what it is like and
+    /// one for the land.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub meaning: Vec<ConceptId>,
+    /// The language the name is from, by node id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub named_in: Option<String>,
     pub terrain: Terrain,
     /// Its place on the map, in units from the south-western corner.
     pub x: u32,
@@ -182,6 +191,14 @@ pub struct WorldEvent {
     pub event: Event,
 }
 
+/// A contact, as the people who borrowed see it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Meeting<'a> {
+    pub date_bp: u32,
+    pub lender: &'a str,
+    pub relation: Relation,
+}
+
 /// A named stretch of time.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Era {
@@ -202,6 +219,9 @@ pub struct World {
     pub borders: Vec<Border>,
     /// One for each language, parents before daughters.
     pub peoples: Vec<People>,
+    /// The peoples of other families, who were there all along.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outsiders: Vec<People>,
     /// In order of date.
     pub events: Vec<WorldEvent>,
     /// The eras the family lived through, the oldest first.
@@ -212,7 +232,14 @@ impl World {
     /// The people that speaks a language.
     #[must_use]
     pub fn people(&self, language: &str) -> Option<&People> {
-        self.peoples.iter().find(|p| p.language == language)
+        let mut all = self.peoples.iter().chain(&self.outsiders);
+        all.find(|p| p.language == language)
+    }
+
+    /// Whether a language is one of another family.
+    #[must_use]
+    pub fn is_outside(&self, language: &str) -> bool {
+        self.outsiders.iter().any(|p| p.language == language)
     }
 
     #[must_use]
@@ -220,17 +247,42 @@ impl World {
         self.regions.get(id.0)
     }
 
-    /// Who a language borrowed words from.
+    /// Whom a language borrowed words from on its branch, in order.
     #[must_use]
-    pub fn lender(&self, language: &str) -> Option<(&str, Relation)> {
-        self.events.iter().find_map(|e| match &e.event {
+    pub fn meetings(&self, language: &str) -> Vec<Meeting<'_>> {
+        let met = self.events.iter().filter_map(|e| match &e.event {
             Event::Contact {
                 borrower,
                 lender,
                 relation,
-            } if borrower == language => Some((lender.as_str(), *relation)),
+            } if borrower == language => Some(Meeting {
+                date_bp: e.date_bp,
+                lender,
+                relation: *relation,
+            }),
             _ => None,
-        })
+        });
+        met.collect()
+    }
+
+    /// The things of the land that a people does not know, since they are
+    /// found neither where it lives nor next to it.
+    #[must_use]
+    pub fn unknown(&self, data: &WorldData, language: &str) -> BTreeSet<ConceptId> {
+        let Some(home) = self.people(language).map(|p| p.home) else {
+            return BTreeSet::new();
+        };
+        let around = self.borders.iter().filter_map(|b| match b.between {
+            [a, b] if a == home => Some(b),
+            [a, b] if b == home => Some(a),
+            _ => None,
+        });
+        let near: BTreeSet<Terrain> = around
+            .chain([home])
+            .filter_map(|r| Some(self.region(r)?.terrain))
+            .collect();
+        let absent = (data.lands.iter()).filter(|l| !l.terrains.iter().any(|t| near.contains(t)));
+        absent.flat_map(|l| l.concepts.iter().cloned()).collect()
     }
 
     /// What it costs to go from one region to every other, and the region
@@ -341,6 +393,8 @@ fn draw_map(data: &WorldData, rng: &mut Stream) -> World {
                 |at: u32| at * CELL + CELL / 2 - m.jitter + rng.range_inclusive(0, 2 * m.jitter);
             Region {
                 name: None,
+                meaning: Vec::new(),
+                named_in: None,
                 terrain,
                 x: place(cell.0),
                 y: place(cell.1),
@@ -370,6 +424,7 @@ fn draw_map(data: &WorldData, rng: &mut Stream) -> World {
         regions,
         borders,
         peoples: Vec::new(),
+        outsiders: Vec::new(),
         events: Vec::new(),
         eras: Vec::new(),
     }
@@ -541,34 +596,75 @@ fn split(
     });
 }
 
-/// Draws whom a people borrows from when its branch begins, if anyone.
+/// Settles peoples of other families in land where nobody of this one ever
+/// lives, the nearest the likeliest.
+fn settle_outsiders(data: &WorldData, world: &mut World, date_bp: u32, rng: &mut Stream) {
+    let n = rng.range_inclusive(data.outsiders.min, data.outsiders.max);
+    for k in 1..=n {
+        let taken: BTreeSet<RegionId> = (world.peoples.iter().chain(&world.outsiders))
+            .map(|p| p.home)
+            .collect();
+        let beside = |r: RegionId| {
+            let mut borders = world.borders.iter().map(|b| b.between);
+            let inside = |x: RegionId| world.peoples.iter().any(|p| p.home == x);
+            borders.any(|[a, b]| (a == r && inside(b)) || (b == r && inside(a)))
+        };
+        let free: Vec<(RegionId, u32)> = (0..world.regions.len())
+            .map(RegionId)
+            .filter(|r| !taken.contains(r))
+            .map(|r| (r, if beside(r) { 4 } else { 1 }))
+            .collect();
+        let Some(&(home, _)) = rng.choose_weighted(&free, |(_, w)| *w) else {
+            return;
+        };
+        let livelihood = draw_livelihood(data, world.regions[home.0].terrain, None, rng);
+        world.outsiders.push(People {
+            language: format!("x{k}"),
+            home,
+            livelihood,
+            society: draw_society(data, date_bp, livelihood, rng),
+        });
+    }
+}
+
+/// Draws whom a people borrows from at a date on its branch, if anyone.
+/// `first` holds the languages whose branches come before its own.
 fn meet(
     data: &WorldData,
     world: &World,
     all: &[Span<'_>],
     at: usize,
+    (date_bp, chance): (u32, Probability),
+    (first, before): (&dyn Fn(usize) -> bool, &[WorldEvent]),
     rng: &mut Stream,
 ) -> Option<WorldEvent> {
-    let date_bp = all[at].start_bp?;
     let borrower = &all[at].shape.id;
     let me = world.people(borrower)?;
-    let met: Vec<(&People, u32)> = all
+    let known = |id: &str| {
+        before
+            .iter()
+            .any(|e| matches!(&e.event, Event::Contact { lender, .. } if lender == id))
+    };
+    let family = all
         .iter()
         .enumerate()
         // Peoples of a branch that had begun already and had not ended.
-        // The sisters' has only now begun; the parent's is over.
+        // The parent's is over.
         .filter(|(k, s)| {
             s.start_bp.is_some_and(|b| b > date_bp)
                 && s.shape.date_bp <= date_bp
                 && all[at].parent != Some(*k)
+                && first(*k)
         })
-        .filter_map(|(_, s)| {
-            let near = world.distance(data, borrower, &s.shape.id)?;
-            Some((world.people(&s.shape.id)?, near))
-        })
+        .map(|(_, s)| s.shape.id.as_str());
+    let outside = world.outsiders.iter().map(|p| p.language.as_str());
+    let met: Vec<(&People, u32)> = family
+        .chain(outside)
+        .filter(|id| !known(id))
+        .filter_map(|id| Some((world.people(id)?, world.distance(data, borrower, id)?)))
         .filter(|(_, near)| *near > 0)
         .collect();
-    if met.is_empty() || !rng.chance(data.contact.chance) {
+    if met.is_empty() || !rng.chance(chance) {
         return None;
     }
     // Large and near peoples have the most to give.
@@ -588,9 +684,43 @@ fn meet(
     })
 }
 
-/// Draws the world of a family whose tree is `shape`.
+/// The contacts of a branch: as it begins, and at the start of any later
+/// epoch.
+fn meet_all(
+    seed: Seed,
+    data: &WorldData,
+    world: &World,
+    all: &[Span<'_>],
+    (at, places): (usize, &[(Reverse<u32>, u32)]),
+    epoch_years: u32,
+) -> Vec<WorldEvent> {
+    let Some(start) = all[at].start_bp else {
+        return Vec::new();
+    };
+    let id = &all[at].shape.id;
+    let years = start.saturating_sub(all[at].shape.date_bp);
+    let first = |k: usize| places[k] < places[at];
+    let mut out: Vec<WorldEvent> = Vec::new();
+    for epoch in 0..years.div_ceil(epoch_years.max(1)) {
+        if out.len() >= data.contact.most {
+            break;
+        }
+        let (name, chance) = if epoch == 0 {
+            (format!("world/contact/{id}"), data.contact.chance)
+        } else {
+            (format!("world/contact/{id}/{epoch}"), data.contact.later)
+        };
+        let mut rng = Stream::new(seed, &name);
+        let when = (start - epoch * epoch_years, chance);
+        out.extend(meet(data, world, all, at, when, (&first, &out), &mut rng));
+    }
+    out
+}
+
+/// Draws the world of a family whose tree is `shape`, and whose history runs
+/// in epochs of `epoch_years`.
 #[must_use]
-pub fn draw(seed: Seed, data: &WorldData, shape: &Shape) -> World {
+pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> World {
     let mut world = draw_map(data, &mut Stream::new(seed, "world/map"));
     let mut all = Vec::new();
     spans(shape, None, &mut all);
@@ -619,11 +749,21 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape) -> World {
     }
     world.peoples = placed.into_values().collect();
 
-    let contacts: Vec<WorldEvent> = (0..all.len())
-        .filter_map(|at| {
-            let mut rng = Stream::new(seed, &format!("world/contact/{}", all[at].shape.id));
-            meet(data, &world, &all, at, &mut rng)
+    let mut rng = Stream::new(seed, "world/outsiders");
+    settle_outsiders(data, &mut world, shape.date_bp, &mut rng);
+
+    // Which of two branches comes first, for one to borrow from the other:
+    // the older, and of two that begin at once the one drawn to.
+    let places: Vec<(Reverse<u32>, u32)> = all
+        .iter()
+        .map(|s| {
+            let mut rng = Stream::derive(seed, "world/contact/order", &s.shape.id);
+            let start = s.start_bp.unwrap_or(u32::MAX);
+            (Reverse(start), rng.range_inclusive(0, u32::MAX - 1))
         })
+        .collect();
+    let contacts: Vec<WorldEvent> = (0..all.len())
+        .flat_map(|at| meet_all(seed, data, &world, &all, (at, &places), epoch_years))
         .collect();
     world.events.extend(contacts);
     // At one date the splits stay before the contacts they led to.
@@ -654,7 +794,8 @@ mod tests {
         (0..n)
             .map(|s| {
                 let shape = tree::draw(&cat.family.tree, &mut Stream::new(Seed(s), "tree"));
-                let world = draw(Seed(s), &cat.world, &shape);
+                let years = cat.sound_changes.timing.epoch_years;
+                let world = draw(Seed(s), &cat.world, &shape, years);
                 (shape, world)
             })
             .collect()
@@ -727,7 +868,7 @@ mod tests {
     /// so the languages can be grown in an order that knows every lender.
     #[test]
     fn lenders_are_older_and_still_there() {
-        let mut contacts = 0;
+        let (mut contacts, mut outside) = (0, 0);
         for (seed, (shape, w)) in worlds(300).iter().enumerate() {
             let mut all = Vec::new();
             spans(shape, None, &mut all);
@@ -738,7 +879,14 @@ mod tests {
                 } = &e.event
                 {
                     contacts += 1;
-                    assert_eq!(find(borrower).start_bp, Some(e.date_bp), "seed {seed}");
+                    let b = find(borrower);
+                    assert!(b.start_bp >= Some(e.date_bp), "seed {seed}");
+                    assert!(b.shape.date_bp < e.date_bp, "seed {seed}");
+                    if w.is_outside(lender) {
+                        outside += 1;
+                        continue;
+                    }
+                    assert!(find(lender).start_bp >= b.start_bp, "seed {seed}");
                     assert!(find(lender).start_bp > Some(e.date_bp), "seed {seed}");
                     assert!(find(lender).shape.date_bp <= e.date_bp, "seed {seed}");
                 }
@@ -746,6 +894,23 @@ mod tests {
         }
         // Most families have contact in them.
         assert!(contacts > 300, "{contacts} contacts in 300 families");
+        assert!(outside > 100, "{outside} contacts with other families");
+    }
+
+    /// Peoples of other families have land that no people of this one ever
+    /// had, and nearly every family has one.
+    #[test]
+    fn outsiders_live_apart() {
+        let mut with = 0;
+        for (seed, (_, w)) in worlds(300).iter().enumerate() {
+            with += usize::from(!w.outsiders.is_empty());
+            let homes: BTreeSet<RegionId> = w.peoples.iter().map(|p| p.home).collect();
+            assert!(
+                w.outsiders.iter().all(|p| !homes.contains(&p.home)),
+                "seed {seed}"
+            );
+        }
+        assert!(with > 270, "{with} of 300 families have neighbours");
     }
 
     #[test]

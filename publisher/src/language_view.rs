@@ -8,7 +8,7 @@ use conlang_engine::lexicon::formation::Parts;
 use conlang_engine::lexicon::{Lexeme, LexemeId, Origin};
 use conlang_engine::phonology::catalogue::CodaClass;
 use conlang_engine::phonology::word::Tone;
-use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode, PersonalName};
 use conlang_engine::writing::{Script, Writing};
 use serde::Serialize;
 
@@ -22,7 +22,7 @@ use crate::paradigm_view::{self, ParadigmView};
 use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
-    Row, Status, Table, complexity_label, exponent_form, gloss_of, glosses, host_name,
+    Row, Status, Table, complexity_label, exponent_form, gloss_of, glosses, host_name, meaning,
 };
 use crate::vowel_chart::{self, VowelCharts};
 use crate::writing_view::{self, WritingView};
@@ -98,6 +98,26 @@ pub struct SyntaxFacts {
     pub marking: MarkingView,
 }
 
+/// A name that somebody may bear.
+#[derive(Debug, Serialize)]
+pub struct PersonalNameView {
+    pub name: String,
+    pub form: String,
+    /// What it is made of: `wolf-friend`.
+    pub meaning: String,
+    pub inherited: bool,
+}
+
+pub fn personal_names(record: &FamilyRecord, lang: &Language) -> Vec<PersonalNameView> {
+    let view = |n: &PersonalName| PersonalNameView {
+        name: n.name.clone(),
+        form: n.form.to_string(),
+        meaning: meaning(record, &n.meaning),
+        inherited: n.inherited,
+    };
+    lang.personal_names.iter().map(view).collect()
+}
+
 fn syntax_facts(record: &FamilyRecord, lang: &Language) -> SyntaxFacts {
     SyntaxFacts {
         syntax: syntax_view::facts(lang),
@@ -157,6 +177,8 @@ pub struct LanguageView {
     /// Those of the language it comes from, so that a daughter's section can
     /// leave out what it says already.
     pub parent_facts: Option<SyntaxFacts>,
+    /// What its speakers are called.
+    pub personal_names: Vec<PersonalNameView>,
     /// Glossed example sentences, by what they illustrate.
     pub examples: BTreeMap<String, SentenceView>,
     /// A syntax tree, for the few languages of a pamphlet that show one.
@@ -564,6 +586,7 @@ pub fn build(
             .collect(),
         inflection: inflection_view::build(record, lang, parent),
         facts: syntax_facts(record, lang),
+        personal_names: personal_names(record, lang),
         parent_facts: parent.map(|p| syntax_facts(record, p)),
         examples: sentence_view::examples(lang, parent, native_script(node)),
         tree: None,

@@ -381,7 +381,7 @@ Phase one (M0–M8, below) built every part of the program once, most of them in
 | M11 | Words (done) | 253 concepts, every word a bare root | About 600 concepts, derivation, compounds, numerals, directed shifts of meaning |
 | M12 | Inflection (done) | One regular pattern per category, affixes and particles only | Gender, inflection classes, irregular words, stem change, voice, inflected pronouns |
 | M13 | Syntax (done) | 22 examples of basic clauses, 3 short texts | About 40 examples, more clause types, linkers that change, longer texts |
-| M14 | World and contact | Loans only as a branch begins, only within the family | Outside peoples, contact at any date, spreading features, words for new lands |
+| M14 | World and contact (done) | Loans only as a branch begins, only within the family | Outside peoples, contact at any date, spreading features, words for new lands |
 | M15 | Writing | Letters and marks, left to right | Numerals, punctuation, digraphs, ligatures, letter names, direction, inscriptions |
 | M16 | The book | Accurate but anonymous | An author, sources, a bibliography, arguments for the order of changes, an index |
 
@@ -563,6 +563,21 @@ flowchart LR
 ```
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
+
+### M14 as built
+
+- **Contact at any date.** A people may meet a neighbour as its branch begins and at the start of every later epoch, up to three on one branch (`[contact]` in `data/world.toml`). A word that comes in the middle of a branch has no form until then. When it enters (`welcome` in `history/evolve.rs`), it is fitted to the sounds, syllables and stress the language has at that moment, allophones included, so the analysis of allophones sees a word like any other. It is left out of the evidence for how laws bear on each other, since laws before it never touched it.
+- **What a loan missed.** Each loan lists the laws that would have changed it if it had been there in time: earlier ones of the branch, or for a loan at the start of a branch, those of the parent's. About a third of all loans have such a law. The pamphlet uses one as evidence for the age of each layer.
+- **Outside peoples.** One to three, with ids `x1`, `x2`, `x3`. Each is a proto-language from a seed derived from the family's, of which the record keeps the sounds, spelling, words and name (`outsiders`). They lend and never borrow, and do not change, so a word lent early and one lent late have the same model.
+- **Spread.** A sound law that a neighbour had in the last thousand years is four times likelier to be drawn, and its `trigger` names the neighbour. A setting of the syntax that a neighbour has arises three times as often as a rival, and the change names the neighbour. Outside peoples have neither laws nor a grammar to give. In a survey of 200 families 7% of laws and 17% of new rivals had a neighbour behind them.
+- **Pace.** Inflection is simplified at 60% of the usual rate where a people has met nobody, and at 160% under a dominant neighbour. Nothing else changes more slowly in isolation.
+- **Lands and words.** `[[lands]]` says which things are known only near which kinds of land: the sea and its trade, mountains, marshes, forests. A people knows its own region and those next to it. A new word is a loan if a neighbour has one, or else built, extended from something like it, or new. A word for what was left behind is forgotten in time (`lexical_losses`). An example is made only of words the language has, and the family's text only of words that all of its languages have.
+- **A third demonstrative** (WALS 41A) is a word of its own, `yonder`. A proto-language has it in 40% of cases, and branches gain and lose it.
+- **Names.** A land is named by the first people of the family to live there, with one word or a compound such as "white river". Personal names are made of one or two parts. They are handed down by meaning and said in each language's own words of the day, so they are not worn down as real names are. The pamphlet gives them in the section on word formation and names those who told the parallel text.
+- **Pamphlet:** outside peoples and the meanings of names in the section on the world, a table of all contacts, loans by layer, words gained and lost with the land, the neighbour behind a law or an order of words, and a map of the law, or else the setting, that was passed on most often. Seed 42 has 288 pages.
+- **Guesses:** all factors of spread and pace, how often names are of two parts and how fast they go out of use, and which things belong to which land.
+
+**Done simply:** a law spreads only with the wording it has in the catalogue, and only within the family; names of people do not occur inside the sentences.
 
 ### M13 as built
 
@@ -797,12 +812,8 @@ The family now lives somewhere. A small world gives its languages speakers, land
 
 **The record** is at schema version 8: `world`, the `loan` successor and the `loan` origin. The viewer's family page has the map, the peoples and the events.
 
-**Not yet done:**
+**Not yet done at the time:** later contact, spreading features, peoples of other families and words for new lands, all of which came with M14. Still so:
 
-- Contact happens only as a branch begins, so long branches and the first daughters of the proto-language, which have no neighbours yet, borrow nothing. Later loans would have to enter among the sound laws, which the analysis of allophones does not allow for.
-- Isolation does not change the rate of change, dominance does not simplify grammar, and no feature but words spreads between neighbours.
-- New land and livelihoods bring no new words and lose none: every language still has a word for every concept.
-- There are no peoples outside the family, so no loans or scripts from them.
 - Words the lender itself lost later on its branch are never borrowed, since their forms are not kept.
 
 ### M6 as built

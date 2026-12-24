@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 15;
+const SUPPORTED_SCHEMA = 16;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -222,6 +222,16 @@ function displayName(node) {
   const s = status(node);
   return s === "proto" || s === "ancestor" ? `Proto-${node.language.name}` : node.language.name;
 }
+
+// The name of a language by node id, those of other families included.
+function nameOf(id) {
+  const n = nodes(record.root).find((x) => x.id === id);
+  const other = (record.outsiders || []).find((x) => x.id === id);
+  return n ? displayName(n) : other ? other.name : id;
+}
+
+// What a name made of words for `concepts` means.
+const nameMeans = (concepts) => (concepts || []).map((c) => (record.concepts[c] || { gloss: c }).gloss).join(" ");
 
 function dateText(node) {
   return node.date_bp ? `${node.date_bp} BP` : "present";
@@ -386,6 +396,7 @@ function mapSvg() {
     const [x, y] = corner(cell(i)).map((v) => v + C / 2);
     const lines = w.peoples.filter((p) => p.home === i).map((p) => all.find((n) => n.id === p.language))
       .map((n) => ({ text: displayName(n) + (status(n) === "extinct" ? " †" : ""), node: n }));
+    for (const p of (w.outsiders || []).filter((p) => p.home === i)) lines.push({ text: nameOf(p.language).toUpperCase() });
     if (r.name) lines.push({ text: r.name, italic: true });
     lines.push({ text: label(r.terrain), muted: true });
     lines.forEach((l, k) => g.append(svg("text", {
@@ -400,8 +411,8 @@ function mapSvg() {
 
 function worldPart() {
   const w = record.world;
-  const name = (id) => displayName(nodes(record.root).find((n) => n.id === id));
-  const region = (i) => `${w.regions[i].name || "?"} (${label(w.regions[i].terrain)})`;
+  const name = nameOf;
+  const region = (i) => `${w.regions[i].name || "?"} (${w.regions[i].meaning ? `‘${nameMeans(w.regions[i].meaning)}’, ` : ""}${label(w.regions[i].terrain)})`;
   const tell = ({ event: e }) => e.kind === "split"
     ? `${name(e.language)} split (${label(e.motive)}): ${name(e.stayed)} stayed` +
       e.migrations.map((m) => `; ${name(m.language)} went to ${region(m.path[m.path.length - 1])}`).join("")
@@ -409,10 +420,16 @@ function worldPart() {
   return el("div", {},
     el("h3", {}, "World"),
     mapSvg(),
-    el("p", { class: "muted" }, "The homeland is shaded and nothing is known of the hatched land. Thick lines are borders that are hard to cross; arrows show migrations."),
-    table(["people", "home", "livelihood", "society"], w.peoples.map((p) => [name(p.language), region(p.home), label(p.livelihood), label(p.society)])),
+    el("p", { class: "muted" }, "The homeland is shaded and nothing is known of the hatched land. Thick lines are borders that are hard to cross; arrows show migrations. Capitals name the peoples of other families."),
+    table(["people", "home", "livelihood", "society"], w.peoples.concat(w.outsiders || []).map((p) => [name(p.language) + (p.language.startsWith("x") ? " (another family)" : ""), region(p.home), label(p.livelihood), label(p.society)])),
     el("h3", {}, "Events"),
-    table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])));
+    table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])),
+    ...(record.outsiders || []).flatMap((l) => [
+      el("h3", {}, `${l.name}, of another family`),
+      el("p", {}, "Consonants: ", ipa(l.inventory.consonants.join(" ")), "; vowels: ", ipa(l.inventory.vowels.join(" "))),
+      el("details", {}, el("summary", {}, `${l.lexicon.lexemes.length} words`),
+        table(["word", "meaning"], l.lexicon.lexemes.map((x) => [ipa(x.form), glosses(x.concepts)]))),
+    ]));
 }
 
 // The invented literature: who wrote what, who found which law, what was
@@ -429,7 +446,7 @@ function lawText({ branch, law }) {
 
 function bookPart() {
   const s = record.scholarship, c = record.reconstruction;
-  const name = (id) => displayName(nodes(record.root).find((n) => n.id === id));
+  const name = (id) => nameOf(id);
   const person = (p) => `${p.given} ${p.surname}`;
   const author = s.scholars[s.author];
   const objection = (d, o) => o.kind === "closer_kin"
@@ -653,12 +670,12 @@ function history() {
   return el("div", {},
     el("p", {}, `From ${displayName(parent)} (${h.start_bp} BP) to ${displayName(current)} (${dateText(current)}), in epochs of ${h.epoch_years} years.`),
     el("h3", {}, `Sound laws (${h.sound_changes.length})`),
-    table(["#", "law", "rules", "epoch (BP)", "words", "split", "affixes", "identified by"], h.sound_changes.map((c, i) => [
+    table(["#", "law", "rules", "epoch (BP)", "words", "split", "affixes", "identified by", "from"], h.sound_changes.map((c, i) => [
       String(i + 1), c.name, el("span", {}, c.rules.flatMap((r, j) => [j ? el("br") : "", ipa(r)])), String(c.date_bp),
       el("details", {}, el("summary", {}, String(c.affected.length)),
         el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(x.lexeme)}’`))))),
       c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}${(c.split.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}` : "",
-      worn(i + 1), found(i + 1),
+      worn(i + 1), found(i + 1), c.trigger && c.trigger.neighbour ? nameOf(c.trigger.neighbour.language) : "",
     ])),
     ...((h.sporadic_changes || []).length ? [
       el("h3", {}, `Sporadic changes (${h.sporadic_changes.length})`),
@@ -684,7 +701,7 @@ function history() {
             : v && typeof v === "object" ? Object.values(v).map(text).join(" ") : String(v);
           return [String(c.date_bp), label(kind),
             Object.entries(rest).map(([k, v]) => `${label(k)}: ${label(text(v))}`).join("; "),
-            label(c.cause),
+            label(c.cause) + (c.neighbour ? `, as in neighbouring ${nameOf(c.neighbour)}` : ""),
             (c.examples || []).map((e) => `${e.grams.join(".")} ${e.before.join(" ")} > ${e.after.join(" ")}`).join("; ")];
         }))
       : el("p", { class: "muted" }, "None."),
@@ -692,13 +709,17 @@ function history() {
     (h.lexical_changes || []).length
       ? table(["epoch (BP)", "concept", "old word", "new word", "how"], h.lexical_changes.map((c) => {
           const nw = c.successor.source;
-          const lender = c.successor.kind === "loan" ? displayName(nodes(record.root).find((n) => n.id === c.successor.from)) : null;
+          const lender = c.successor.kind === "loan" ? nameOf(c.successor.from) : null;
           return [String(c.date_bp), (record.concepts[c.concept] || { gloss: c.concept }).gloss,
             c.old === undefined ? "none" : ipa(form(parent.language, c.old) || "(a new word of this branch)"),
             ipa(form(current.language, c.new) || (nw ? `${c.successor.source} (later lost)` : "")),
-            lender ? `borrowed from ${lender}: ${c.successor.model} > ${c.successor.source}` : c.successor.built ? `made of ${madeOf(c.successor.built)}` : nw ? "new word" : `extended from ‘${(record.concepts[c.successor.from] || { gloss: c.successor.from }).gloss}’`];
+            lender ? `borrowed from ${lender}: ${c.successor.model} > ${c.successor.source}${c.successor.missed ? `; too late for ${c.epoch > 1 ? "" : `${displayName(parent)} `}law ${c.successor.missed.join(", ")}` : ""}` : c.successor.built ? `made of ${madeOf(c.successor.built)}` : nw ? "new word" : `extended from ‘${(record.concepts[c.successor.from] || { gloss: c.successor.from }).gloss}’`];
         }))
-      : el("p", { class: "muted" }, "None."));
+      : el("p", { class: "muted" }, "None."),
+    ...((h.lexical_losses || []).length ? [
+      el("h3", {}, `Words lost (${h.lexical_losses.length})`),
+      table(["epoch (BP)", "concept"], h.lexical_losses.map((l) => [String(l.date_bp), conceptGloss(l.concept)])),
+    ] : []));
 }
 
 function grammar(L) {
@@ -843,6 +864,10 @@ function formation(L) {
     f.affixes.length
       ? table(["makes", "affix"], f.affixes.map((a) => [a.use, ipa(a.suffix ? `-${a.form}` : `${a.form}-`)]))
       : el("p", { class: "muted" }, "No affix makes new words."),
+    ...((L.personal_names || []).length ? [
+      el("h3", {}, "Personal names"),
+      table(["name", "form", "meaning", "from the parent"], L.personal_names.map((n) => [n.name, ipa(n.form), nameMeans(n.meaning), n.inherited ? "yes" : ""])),
+    ] : []),
     ...((current.history || {}).formation_changes || []).map((c) => el("p", {},
       c.kind === "affix_lost" ? `The ${c.use} affix of the parent makes no more words.`
         : c.kind === "affix_arose" ? `The ${c.affix.use} affix grew out of the word /${c.word}/.`
@@ -884,7 +909,7 @@ function lexicon(L) {
         return [infos.map((i) => i.gloss).join("; "), [...new Set(infos.map((i) => i.field))].join(", "), l.pos,
           ...(L.writing ? [(L.writing.words[l.id] ? native(L.writing.words[l.id].text, L.writing) : "")] : []),
           ...(inflects ? [[l.gender, l.class ? `class ${l.class}` : null].filter(Boolean).join(", ")] : []),
-          el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind) + (l.origin.from ? ` (${displayName(nodes(record.root).find((n) => n.id === l.origin.from))})` : "") + (l.built ? `: ${madeOf(l.built)}` : "")];
+          el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind) + (l.origin.from ? ` (${nameOf(l.origin.from)})` : "") + (l.built ? `: ${madeOf(l.built)}` : "")];
       })));
   };
   search.addEventListener("input", draw);

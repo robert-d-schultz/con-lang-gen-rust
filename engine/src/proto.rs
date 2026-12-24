@@ -8,6 +8,7 @@ use crate::grammar;
 use crate::grammar::Lever;
 use crate::grammar::catalogue::MorphType;
 use crate::language::{Draft, occurring_segments};
+use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{self, formation, numerals};
 use crate::phonology::inventory::{self, Inventory};
@@ -58,8 +59,9 @@ fn prune(
     pruned
 }
 
-/// Generates the proto-language.
-pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
+/// Generates the proto-language, whose speakers know nothing of the concepts
+/// in `unknown`.
+pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId>) -> Language {
     let stream = |name: &str| Stream::new(seed, &format!("proto/{name}"));
     let inventory = inventory::generate(&cat.phonology, &mut stream("phonology/inventory"));
     let inventory = inventory::geminates(
@@ -87,6 +89,10 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         harmony: harmony.as_ref(),
     };
     let mut lexicon = lexicon::generate(&cat.lexicon, &maker, seed, "proto/lexicon");
+    for l in &mut lexicon.lexemes {
+        l.concepts.retain(|c| !unknown.contains(c));
+    }
+    lexicon.lexemes.retain(|l| !l.concepts.is_empty());
     let mut grammar = grammar::generate(&cat.grammar, &lexicon, &maker, &stream);
     grammar::draw_linkers(
         &cat.grammar,

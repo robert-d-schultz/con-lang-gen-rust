@@ -306,6 +306,16 @@ grams = ["HAB", "PROG", "PFV"]
 p = 0.12
 whole = 0.2
 
+# Demonstratives tell near from far, and in some languages also what is far
+# from what is farther. WALS 41A (Diessel): two degrees in 127 languages,
+# three in 88, more in 12, none in 7. How soon a third degree comes and goes
+# is a guess; Latin had one, most of its daughters lost it.
+[distance]
+third = "yonder"
+three = 0.4
+gained_per_millennium = 0.05
+lost_per_millennium = 0.08
+
 [syntax]
 # WALS 81A: SOV 565, SVO 488, VSO 95, VOS 25, OVS 11, OSV 4 languages.
 order = [

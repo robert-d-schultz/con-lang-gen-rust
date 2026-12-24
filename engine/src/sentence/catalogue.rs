@@ -524,6 +524,13 @@ pub struct SentenceData {
     pub texts: Vec<Text>,
 }
 
+/// Whether every concept that a clause names is `known`.
+pub fn is_sayable(clause: &Clause, choice: &Choice, known: &dyn Fn(&str) -> bool) -> bool {
+    let mut all = Vec::new();
+    terms(clause, &mut all);
+    all.iter().all(|t| t.concept(choice).is_none_or(known))
+}
+
 /// Every concept a clause names, slots included.
 fn terms<'a>(c: &'a Clause, out: &mut Vec<&'a Term>) {
     fn of_np<'a>(np: &'a Np, out: &mut Vec<&'a Term>) {
@@ -642,11 +649,18 @@ impl SentenceData {
 
     /// What fills the slots of the texts for a people.
     #[must_use]
-    pub fn locals(&self, living: Option<Livelihood>, land: Option<Terrain>) -> Choice {
+    /// Only what `known` says every teller has a word for counts.
+    pub fn locals(
+        &self,
+        living: Option<Livelihood>,
+        land: Option<Terrain>,
+        known: &dyn Fn(&ConceptId) -> bool,
+    ) -> Choice {
         let one = |l: &Local| {
             let by_life = living.and_then(|x| l.livelihoods.get(&x));
-            let found = by_life.or_else(|| land.and_then(|x| l.terrains.get(&x)));
-            let found = found.or_else(|| l.all().next())?;
+            let by_land = land.and_then(|x| l.terrains.get(&x));
+            let fits = by_life.into_iter().chain(by_land).chain(l.all());
+            let found = fits.into_iter().find(|c| known(c))?;
             Some((l.slot.clone(), found.clone()))
         };
         self.locals.iter().filter_map(one).collect()
@@ -684,7 +698,7 @@ impl SentenceData {
             // Whatever the people and their land.
             for living in Livelihood::ALL.map(Some) {
                 for land in Terrain::ALL.map(Some) {
-                    check(&s.clause, &self.locals(living, land), &s.english)?;
+                    check(&s.clause, &self.locals(living, land, &|_| true), &s.english)?;
                 }
             }
         }

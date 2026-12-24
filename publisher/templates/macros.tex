@@ -105,6 +105,7 @@
 ((* macro ipalist(list) *))((* for x in list *))\ipa{((( x )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 
 ((= A list of names, as "A, B and C". =))
+((* macro quoted(list) *))((* for x in list *))`((( x )))'((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 ((* macro names(list) *))((* for x in list *))((( x )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 
 ((= The family tree as a circle: the proto-language at the centre, the

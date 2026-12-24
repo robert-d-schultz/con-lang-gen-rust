@@ -5,6 +5,7 @@
 pub mod apparatus_view;
 pub mod comparative;
 mod construction_view;
+pub mod contact_view;
 pub mod environment;
 pub mod font;
 pub mod formation_view;

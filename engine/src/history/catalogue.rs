@@ -181,6 +181,12 @@ pub struct MeaningShift {
 }
 
 impl LexicalChangeData {
+    /// The concepts whose words shift to a meaning.
+    pub fn shifts_to<'a>(&'a self, to: &'a ConceptId) -> impl Iterator<Item = &'a ConceptId> {
+        let shifts = self.shifts.iter().filter(move |s| s.to == *to);
+        shifts.map(|s| &s.from)
+    }
+
     /// Checks that the shifts lead from one known concept to another.
     pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
         for s in &self.shifts {

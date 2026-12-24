@@ -12,7 +12,8 @@
 
 use serde::Deserialize;
 
-use crate::rng::Stream;
+use crate::lexicon::catalogue::{ConceptId, LexiconData};
+use crate::rng::{Probability, Stream};
 
 /// A choice of how many daughters a split gives, with its weight.
 #[derive(Clone, Debug, Deserialize)]
@@ -53,9 +54,32 @@ pub struct TreeData {
 #[serde(deny_unknown_fields)]
 pub struct NamingData {
     /// Concepts whose word may name a language, in order of preference.
-    pub concepts: Vec<String>,
+    pub concepts: Vec<ConceptId>,
     /// The fewest edits that must separate two names.
     pub min_distance: usize,
+}
+
+/// `[place_names]`: how lands are named.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlaceNameData {
+    /// How often the name says what the land is like.
+    pub described: Probability,
+    pub modifiers: Vec<ConceptId>,
+}
+
+/// `[personal_names]`: what people are called.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PersonalNameData {
+    /// How many names are given for a language.
+    pub count: usize,
+    /// How often a name has no modifier.
+    pub simple: Probability,
+    /// How likely a name is to go out of fashion within a thousand years.
+    pub lost_per_millennium: Probability,
+    pub modifiers: Vec<ConceptId>,
+    pub heads: Vec<ConceptId>,
 }
 
 /// `data/family.toml`.
@@ -64,11 +88,13 @@ pub struct NamingData {
 pub struct FamilyData {
     pub tree: TreeData,
     pub naming: NamingData,
+    pub place_names: PlaceNameData,
+    pub personal_names: PersonalNameData,
 }
 
 impl FamilyData {
     /// Checks the numbers are usable.
-    pub fn validate(&self) -> Result<(), String> {
+    pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
         let t = &self.tree;
         if t.proto_age_min > t.proto_age_max
             || t.depth_min == 0
@@ -88,6 +114,12 @@ impl FamilyData {
         }
         if self.naming.concepts.is_empty() {
             return Err("[naming] needs at least one concept".to_owned());
+        }
+        let (places, people) = (&self.place_names, &self.personal_names);
+        let named = self.naming.concepts.iter().chain(&places.modifiers);
+        let mut named = named.chain(&people.modifiers).chain(&people.heads);
+        if let Some(c) = named.find(|c| lexicon.concept(c).is_none()) {
+            return Err(format!("names use the unknown concept {}", c.0));
         }
         Ok(())
     }

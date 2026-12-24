@@ -273,7 +273,7 @@ fn unstarred_forms_are_the_daughters() {
     fn check(seed: usize, r: &FamilyRecord, parent: &LanguageNode, seen: &mut [usize; 2]) {
         for node in &parent.children {
             let history = node.history.as_ref().expect("history");
-            let view = build(r, &parent.language, &node.language, history);
+            let view = build(r, &parent.language, &node.language, history, &str::to_owned);
             let lexemes = &node.language.lexicon.lexemes;
             let forms: BTreeSet<String> = lexemes.iter().map(|l| l.form.to_string()).collect();
             let steps = view.laws.iter().flat_map(|l| &l.examples);

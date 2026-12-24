@@ -121,6 +121,12 @@ The noun possessed also has an affix for the person of its possessor, which make
 ((( x.setting|upfirst ))) ((( v ))) also found, chiefly ((( x.niche ))).
 ((* endif *))
 ((* endfor *))
+((* elif id == "distance" *))
+((* if s.distance == "three" *))
+The demonstratives tell three degrees of distance apart: near, far, and farther off.
+((* else *))
+The demonstratives tell only near from far.
+((* endif *))
 ((* elif id == "demonstratives" *))
 ((* if s.demonstrative == s.numeral *))
 Demonstratives and numbers come ((( s.numeral ))) the noun.
@@ -285,6 +291,7 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( ex("possessive_pronoun") )))
 ((( ex("emphatic_genitive") )))
 ((( fact("demonstratives") )))
+((( fact("distance") )))
 ((( fact("counted") )))
 ((( fact("classifiers") )))
 ((( ex("demonstrative") )))

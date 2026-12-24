@@ -58,6 +58,13 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 ((* if note.worn *))
 It also changed the affix((* if note.worn|length > 1 *))es((* endif *)) ((* for w in note.worn *))\gl{((( w.gloss )))} ({}\rec{\ipa{((( w.before )))}} > ((* if w.attested *))\ipa{((( w.after )))}((* else *))\rec{\ipa{((( w.after )))}}((* endif *)))((* if loop.revindex == 2 and not note.worn_more *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if note.worn_more *)) and ((( note.worn_more|words ))) more((* endif *)).
 ((* endif *))
+((* if law.neighbour *))
+((* if variant(key ~ "/spread-" ~ law.number, 2) == 0 *))
+The neighbouring ((( law.neighbour ))) had had the same change not long before.
+((* else *))
+It seems to have come from ((( law.neighbour ))), whose speakers were neighbours and had it first.
+((* endif *))
+((* endif *))
 ((* if note.found *))
 ((* if note.eponym *))
 It is known as ((( note.eponym )))'s law, after ((( citet(note.found) ))).

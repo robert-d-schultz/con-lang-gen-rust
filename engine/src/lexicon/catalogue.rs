@@ -151,6 +151,18 @@ pub struct LexiconData {
 }
 
 impl LexiconData {
+    /// The concepts that some languages use one word for with this one.
+    pub fn related<'a>(&'a self, id: &'a ConceptId) -> impl Iterator<Item = &'a ConceptId> {
+        self.colex
+            .pairs
+            .iter()
+            .filter_map(move |p| match &p.concepts {
+                [a, b] if a == id => Some(b),
+                [a, b] if b == id => Some(a),
+                _ => None,
+            })
+    }
+
     /// Combines the two files, checking that every concept they mention
     /// exists and that ids are unique.
     pub fn from_parts(concepts: ConceptFile, colex: ColexFile) -> Result<Self, String> {

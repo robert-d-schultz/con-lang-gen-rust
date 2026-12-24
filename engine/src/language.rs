@@ -149,6 +149,7 @@ impl Draft {
             numerals,
             alternations: Vec::new(),
             sentences: Sentences::default(),
+            personal_names: Vec::new(),
             writing: None,
         };
         language.alternations = alternation::find(&language, cat);

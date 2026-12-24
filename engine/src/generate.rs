@@ -5,13 +5,16 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::data::Catalogue;
+use crate::grammar::Lever;
 use crate::history::loans::{Exposure, Model};
-use crate::history::{self, Alignments, Branch, Causes, Evolved, History, Stage};
+use crate::history::{self, Alignments, Branch, Causes, Evolved, GrammarEvent, History, Stage};
+use crate::lexicon::Lexeme;
 use crate::lexicon::catalogue::ConceptId;
-use crate::record::{ConceptInfo, FamilyRecord, Language, LanguageNode};
-use crate::rng::{Seed, Stream};
+use crate::phonology::word::Word;
+use crate::record::{ConceptInfo, FamilyRecord, Language, LanguageNode, OutsideLanguage};
+use crate::rng::{Probability, Seed, Stream};
 use crate::tree::{self, Shape};
-use crate::world::{self, Relation, World};
+use crate::world::{self, Meeting, People, Relation, World};
 use crate::{names, proto, sentence};
 
 /// A language that has been grown, with what others may need of it.
@@ -27,17 +30,79 @@ struct Grown {
     causes: Causes,
 }
 
-/// Which people meets which lender's words as its branch begins at
-/// `date_bp`: the lender's words as they were then.
-fn exposure(
+/// What a people met of its neighbours: the words of each as they were when
+/// the contact began, and what it had changed.
+fn exposures(
     cat: &Catalogue,
     world: &World,
+    outside: &[OutsideLanguage],
     grown: &BTreeMap<String, Grown>,
-    (lender, relation): (&str, Relation),
-    (lender_parent, date_bp): (&Language, u32),
-) -> Option<Exposure> {
-    let g = grown.get(lender)?;
-    let history = g.history.as_ref()?;
+    parents: &BTreeMap<&str, &str>,
+    (borrower, start_bp): (&str, u32),
+) -> Vec<Exposure> {
+    let epoch_years = cat.sound_changes.timing.epoch_years;
+    let one = |m: Meeting<'_>| {
+        let dominant = m.relation == Relation::Dominance;
+        let blank = Exposure {
+            lender: m.lender.to_owned(),
+            percent: if dominant {
+                cat.world.contact.dominant_percent
+            } else {
+                100
+            },
+            specialties: world.specialties(&cat.world, m.lender),
+            words: BTreeMap::new(),
+            epoch: 1 + start_bp.saturating_sub(m.date_bp) / epoch_years.max(1),
+            dominant,
+            laws: Vec::new(),
+            settings: BTreeMap::new(),
+        };
+        if let Some(l) = outside.iter().find(|l| l.id == m.lender) {
+            let words = models_of(l);
+            return Some(Exposure { words, ..blank });
+        }
+        let g = grown.get(m.lender)?;
+        let lender_parent = &grown.get(*parents.get(m.lender)?)?.language;
+        let history = g.history.as_ref()?;
+        Some(Exposure {
+            words: words_then(lender_parent, g, history, m.date_bp),
+            laws: (history.sound_changes.iter())
+                .map(|c| (c.name.clone(), c.date_bp))
+                .collect(),
+            settings: settings_then(lender_parent, history, m.date_bp),
+            ..blank
+        })
+    };
+    let met = world.meetings(borrower);
+    met.into_iter().filter_map(one).collect()
+}
+
+/// The words of a language of another family, which does not change.
+fn models_of(l: &OutsideLanguage) -> BTreeMap<ConceptId, Model> {
+    let of = |x: &Lexeme| {
+        let form = Word {
+            stress: None,
+            ..x.form.clone()
+        };
+        Model {
+            lexeme: x.id,
+            units: history::stage_units(&x.form),
+            form,
+        }
+    };
+    let lexemes = l.lexicon.lexemes.iter();
+    lexemes
+        .flat_map(|x| x.concepts.iter().map(move |c| (c.clone(), of(x))))
+        .collect()
+}
+
+/// The words of a language of the family at a date on its branch.
+fn words_then(
+    parent: &Language,
+    g: &Grown,
+    history: &History,
+    date_bp: u32,
+) -> BTreeMap<ConceptId, Model> {
     // Its forms are known as they were at the ends of its epochs: the nearest
     // of those will do.
     let away = |epoch: usize| {
@@ -45,11 +110,17 @@ fn exposure(
         let end = history.start_bp.saturating_sub(years).max(history.end_bp);
         end.abs_diff(date_bp)
     };
-    let epoch = (0..g.stages.len()).min_by_key(|&e| away(e))?;
+    let Some(epoch) = (0..g.stages.len()).min_by_key(|&e| away(e)) else {
+        return BTreeMap::new();
+    };
     let stage = &g.stages[epoch];
     let epoch = u32::try_from(epoch).unwrap_or(0);
-    let base = &lender_parent.phonology.phonotactics;
-    let words = history::words_in(&lender_parent.lexicon, &history.lexical_changes, epoch)
+    let base = &parent.phonology.phonotactics;
+    let changes = (
+        history.lexical_changes.as_slice(),
+        history.lexical_losses.as_slice(),
+    );
+    history::words_in(&parent.lexicon, changes, epoch)
         .into_iter()
         .filter_map(|(concept, lexeme)| {
             // Words the lender has lost since are not known.
@@ -64,16 +135,40 @@ fn exposure(
                 },
             ))
         })
-        .collect();
-    Some(Exposure {
-        lender: lender.to_owned(),
-        percent: match relation {
-            Relation::Neighbours => 100,
-            Relation::Dominance => cat.world.contact.dominant_percent,
-        },
-        specialties: world.specialties(&cat.world, lender),
-        words,
-    })
+        .collect()
+}
+
+/// How a language's syntax was set at a date on its branch.
+fn settings_then(parent: &Language, history: &History, date_bp: u32) -> BTreeMap<Lever, bool> {
+    let levers = parent.grammar.syntax.levers();
+    let mut out: BTreeMap<Lever, bool> = levers.iter().map(|(l, s)| (*l, s.value)).collect();
+    let past = history.grammar_changes.iter();
+    for c in past.filter(|c| c.date_bp >= date_bp) {
+        if let GrammarEvent::RivalWon { lever, .. } = &c.event
+            && let Some(value) = out.get_mut(lever)
+        {
+            *value = !*value;
+        }
+    }
+    out
+}
+
+/// Makes the languages of the peoples of other families: sounds and words
+/// that are kept, and nothing else.
+fn outside_languages(seed: Seed, cat: &Catalogue, world: &World) -> Vec<OutsideLanguage> {
+    let one = |p: &People| {
+        let mut rng = Stream::derive(seed, "outsiders", &p.language);
+        let own = Seed(rng.next_u64());
+        let language = proto::generate(own, cat, &unknown(own, cat, world, &p.language));
+        OutsideLanguage {
+            id: p.language.clone(),
+            name: String::new(),
+            inventory: language.phonology.inventory,
+            orthography: language.orthography,
+            lexicon: language.lexicon,
+        }
+    };
+    world.outsiders.iter().map(one).collect()
 }
 
 /// Evolves every language of the drawn tree. A language comes after its
@@ -85,6 +180,7 @@ fn grow(
     proto: Language,
     shape: &Shape,
     world: &World,
+    outside: &[OutsideLanguage],
 ) -> BTreeMap<String, Grown> {
     let mut next_lexeme_id = proto.lexicon.lexemes.iter().map(|l| l.id.0 + 1).max();
     let mut grown = BTreeMap::from([(
@@ -113,30 +209,48 @@ fn grow(
     // A lender's branch begins before its borrower's, so there is always one
     // that is ready.
     while let Some(at) = waiting.iter().position(|(parent, c)| {
-        let lender = world.lender(&c.id);
-        grown.contains_key(&parent.id) && lender.is_none_or(|(id, _)| grown.contains_key(id))
+        let lenders = world.meetings(&c.id);
+        let known = |id: &str| world.is_outside(id) || grown.contains_key(id);
+        grown.contains_key(&parent.id) && lenders.iter().all(|m| known(m.lender))
     }) {
         let (parent, c) = waiting.remove(at);
-        let contact = world.lender(&c.id).and_then(|lender| {
-            let above = grown.get(*parents.get(lender.0)?)?;
-            exposure(
-                cat,
-                world,
-                &grown,
-                lender,
-                (&above.language, parent.date_bp),
-            )
-        });
+        let start = (c.id.as_str(), parent.date_bp);
+        let contacts = exposures(cat, world, outside, &grown, &parents, start);
         let Some(from) = grown.get(&parent.id) else {
             break;
         };
+        let lexicon = &from.language.lexicon;
+        let unknown = world.unknown(&cat.world, &c.id);
+        let (left, met): (BTreeSet<ConceptId>, BTreeSet<ConceptId>) = (cat
+            .world
+            .lands
+            .iter()
+            .flat_map(|l| l.concepts.iter().cloned()))
+        .partition(|c| unknown.contains(c));
+        let has = |c: &ConceptId| lexicon.for_concept(&c.0).is_some();
+        let forgotten = cat.world.new_lands.forgotten_per_millennium;
+        let left = left.into_iter().filter(|c| has(c));
+        let mut left: BTreeMap<ConceptId, Probability> = left.map(|c| (c, forgotten)).collect();
+        let mut met: BTreeSet<ConceptId> = met.into_iter().filter(|c| !has(c)).collect();
+        // The third demonstrative comes and goes whatever the land.
+        let distance = &cat.grammar.distance;
+        let years = u64::from(parent.date_bp.saturating_sub(c.date_bp));
+        let gained = distance.gained_per_millennium.scaled(years, 1000);
+        if has(&distance.third) {
+            left.insert(distance.third.clone(), distance.lost_per_millennium);
+        } else if Stream::new(seed, &format!("{}/distance", c.id)).chance(gained) {
+            met.insert(distance.third.clone());
+        }
         let branch = Branch {
             id: &c.id,
             start_bp: parent.date_bp,
             end_bp: c.date_bp,
             used: &from.used,
+            earlier: from.history.as_ref().map_or(&[], |h| &h.sound_changes),
             first_lexeme_id: next_lexeme_id.unwrap_or(0),
-            contact: contact.as_ref(),
+            contacts: &contacts,
+            met: &met,
+            left: &left,
         };
         let Evolved {
             language,
@@ -181,12 +295,20 @@ fn assemble(shape: &Shape, grown: &mut BTreeMap<String, Grown>) -> Option<Langua
     })
 }
 
-/// What every concept in the family's lexicons means.
-fn concepts(cat: &Catalogue, root: &LanguageNode) -> BTreeMap<ConceptId, ConceptInfo> {
+/// What every concept in the lexicons means.
+fn concepts(
+    cat: &Catalogue,
+    root: &LanguageNode,
+    outsiders: &[OutsideLanguage],
+) -> BTreeMap<ConceptId, ConceptInfo> {
     let clusivity = root.language.grammar.has_clusivity();
     let nodes = root.nodes();
     let lexemes = nodes.iter().flat_map(|n| &n.language.lexicon.lexemes);
-    let ids: BTreeSet<&ConceptId> = lexemes.flat_map(|l| &l.concepts).collect();
+    let lexemes = lexemes.chain(outsiders.iter().flat_map(|l| &l.lexicon.lexemes));
+    // A word may also have come and gone within a branch.
+    let histories = nodes.iter().filter_map(|n| n.history.as_ref());
+    let passing = histories.flat_map(|h| h.lexical_changes.iter().map(|c| &c.concept));
+    let ids: BTreeSet<&ConceptId> = lexemes.flat_map(|l| &l.concepts).chain(passing).collect();
     ids.into_iter()
         .filter_map(|id| {
             let c = cat.lexicon.concept(id)?;
@@ -239,16 +361,36 @@ fn abbreviations(cat: &Catalogue, root: &LanguageNode) -> BTreeMap<String, Strin
 /// sentences, for whoever needs no more than that.
 #[must_use]
 pub fn proto_language(seed: Seed, cat: &Catalogue) -> Language {
-    proto::generate(seed, cat)
+    let (_, world) = setting(seed, cat);
+    proto::generate(seed, cat, &unknown(seed, cat, &world, "proto"))
+}
+
+/// What a first language has no word for: the things its speakers never saw,
+/// and maybe the third demonstrative.
+fn unknown(seed: Seed, cat: &Catalogue, world: &World, people: &str) -> BTreeSet<ConceptId> {
+    let mut out = world.unknown(&cat.world, people);
+    let distance = &cat.grammar.distance;
+    if !Stream::new(seed, "proto/distance").chance(distance.three) {
+        out.insert(distance.third.clone());
+    }
+    out
+}
+
+/// The tree of a seed's family and its world.
+fn setting(seed: Seed, cat: &Catalogue) -> (Shape, World) {
+    let shape = tree::draw(&cat.family.tree, &mut Stream::new(seed, "tree"));
+    let epoch_years = cat.sound_changes.timing.epoch_years;
+    let world = world::draw(seed, &cat.world, &shape, epoch_years);
+    (shape, world)
 }
 
 /// Generates a whole family record from a seed.
 #[must_use]
 pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
-    let shape = tree::draw(&cat.family.tree, &mut Stream::new(seed, "tree"));
-    let mut world = world::draw(seed, &cat.world, &shape);
-    let proto = proto::generate(seed, cat);
-    let mut grown = grow(seed, cat, proto, &shape, &world);
+    let (shape, mut world) = setting(seed, cat);
+    let proto = proto::generate(seed, cat, &unknown(seed, cat, &world, &shape.id));
+    let mut outsiders = outside_languages(seed, cat, &world);
+    let mut grown = grow(seed, cat, proto, &shape, &world, &outsiders);
     let mut stages: BTreeMap<String, Vec<Stage>> = BTreeMap::new();
     let mut alignments: BTreeMap<String, Alignments> = BTreeMap::new();
     let mut causes: BTreeMap<String, Causes> = BTreeMap::new();
@@ -258,7 +400,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         causes.insert(id.clone(), std::mem::take(&mut g.causes));
     }
     let mut root = assemble(&shape, &mut grown).expect("the proto-language is always grown");
-    names::name_all(cat, &mut root, &mut world);
+    names::name_all(seed, cat, &mut root, &mut outsiders, &mut world);
     let text_title = sentence::compose_family(seed, cat, &world, &mut root);
     crate::writing::write_family(seed, cat, &world, &mut root, &stages);
     let analysis = crate::analysis::analyse(cat, &root, &alignments, &causes);
@@ -268,8 +410,8 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         &root,
         &analysis,
     );
-    let scholarship = crate::scholarship::compose(seed, cat, &root, &world);
-    let concepts = concepts(cat, &root);
+    let scholarship = crate::scholarship::compose(seed, cat, &root, &outsiders, &world);
+    let concepts = concepts(cat, &root, &outsiders);
     let abbreviations = abbreviations(cat, &root);
 
     FamilyRecord {
@@ -280,6 +422,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         family_name: root.language.name.clone(),
         world,
         root,
+        outsiders,
         text_title,
         analysis,
         reconstruction,

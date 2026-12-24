@@ -11,7 +11,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::{Cline, GrammarChangeData, Pronoun as AgreementPronoun};
-use super::lexical::LexicalChange;
+use super::lexical::{LexicalChange, WordLoss};
+use super::loans::Exposure;
 use super::state::State;
 use crate::data::Catalogue;
 use crate::grammar::catalogue::{BasicOrder, Category, Gram, Host, PolarQuestion};
@@ -210,6 +211,9 @@ pub struct GrammarChange {
     /// The start of that epoch, in years before the present.
     pub date_bp: u32,
     pub cause: Cause,
+    /// The neighbour, by node id, whose language had the same setting.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neighbour: Option<String>,
     pub event: GrammarEvent,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub examples: Vec<FormChange>,
@@ -224,12 +228,16 @@ pub(super) struct Moment<'a> {
     pub words: BTreeMap<ConceptId, LexemeId>,
     /// The lexemes that last to the end of the branch.
     pub survivors: &'a BTreeSet<LexemeId>,
+    /// The peoples in contact with this one by then.
+    pub neighbours: Vec<&'a Exposure>,
+    /// How fast inflection is simplified, in percent of the usual.
+    pub pace: u32,
 }
 
 /// Which lexeme expresses each concept in an epoch.
 pub(crate) fn words_in(
     parent: &Lexicon,
-    changes: &[LexicalChange],
+    (changes, losses): (&[LexicalChange], &[WordLoss]),
     epoch: u32,
 ) -> BTreeMap<ConceptId, LexemeId> {
     let mut out: BTreeMap<ConceptId, LexemeId> = parent
@@ -240,6 +248,9 @@ pub(crate) fn words_in(
     for c in changes.iter().filter(|c| c.epoch <= epoch) {
         debug_assert!(c.successor.source().is_none() || Some(c.new) != c.old);
         out.insert(c.concept.clone(), c.new);
+    }
+    for l in losses.iter().filter(|l| l.epoch <= epoch) {
+        out.remove(&l.concept);
     }
     out
 }
@@ -295,6 +306,12 @@ impl<'a> Draw<'a, '_, '_> {
             .chance(per_millennium.scaled(u64::from(self.now.years), 1000))
     }
 
+    /// The same for something that makes inflection simpler, which depends on
+    /// whom the people has dealings with.
+    fn simplifies(&mut self, per_millennium: Probability) -> bool {
+        self.happens(per_millennium.scaled(u64::from(self.now.pace), 100))
+    }
+
     fn enact(&mut self, cause: Cause, event: GrammarEvent) {
         let before = match event {
             GrammarEvent::Grammaticalized { .. }
@@ -325,6 +342,7 @@ impl<'a> Draw<'a, '_, '_> {
             epoch: self.now.epoch,
             date_bp: self.now.date_bp,
             cause,
+            neighbour: None,
             event,
             examples,
         });
@@ -480,7 +498,7 @@ impl<'a> Draw<'a, '_, '_> {
             let Some(at) = values.iter().position(|v| *v == d.gram).filter(|&i| i > 0) else {
                 continue;
             };
-            if !self.happens(d.per_millennium) {
+            if !self.simplifies(d.per_millennium) {
                 continue;
             }
             if values.len() == 2 {
@@ -503,7 +521,7 @@ impl<'a> Draw<'a, '_, '_> {
     fn abandonment(&mut self) {
         let rate = self.data.grammaticalization.lost_category_per_millennium;
         for n in &self.data.neglect {
-            if self.state.system(n.category).is_some() && self.happens(n.per_millennium) {
+            if self.state.system(n.category).is_some() && self.simplifies(n.per_millennium) {
                 let category = n.category;
                 self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
             }
@@ -511,7 +529,7 @@ impl<'a> Draw<'a, '_, '_> {
         for c in self.cat.grammar.all_categories() {
             let without = Probability::from_ppm(Probability::SCALE - c.p.ppm());
             let rate = rate.and(without);
-            if self.state.system(c.name).is_some() && self.happens(rate) {
+            if self.state.system(c.name).is_some() && self.simplifies(rate) {
                 let category = c.name;
                 self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
             }
@@ -523,7 +541,7 @@ impl<'a> Draw<'a, '_, '_> {
         let Some(values) = (self.state.system(Category::Gender)).map(|s| s.values.clone()) else {
             return;
         };
-        if values.len() < 3 || !self.happens(self.data.gender.merge_per_millennium) {
+        if values.len() < 3 || !self.simplifies(self.data.gender.merge_per_millennium) {
             return;
         }
         let kept = self.rng.index(values.len() - 1);
@@ -538,7 +556,7 @@ impl<'a> Draw<'a, '_, '_> {
         for class in classes {
             let idle = self.state.class_is_idle(class);
             let d = self.data.classes;
-            if !idle && !self.happens(d.empty_per_millennium) {
+            if !idle && !self.simplifies(d.empty_per_millennium) {
                 continue;
             }
             let mut members: Vec<(u8, LexemeId)> = self
@@ -584,7 +602,7 @@ impl<'a> Draw<'a, '_, '_> {
             let class = usize::from(self.frequency(lexeme) - 1);
             let levelling = &self.data.levelling;
             let percent = u64::from(levelling.suppletion_percent);
-            if self.happens(levelling.per_millennium[class].scaled(percent, 100)) {
+            if self.simplifies(levelling.per_millennium[class].scaled(percent, 100)) {
                 self.enact(Cause::Analogy, GrammarEvent::SuppletionLost { lexeme });
             }
         }
@@ -1201,7 +1219,14 @@ impl<'a> Draw<'a, '_, '_> {
                 100
             };
             let rate = d.rival_per_millennium.scaled(u64::from(pace), 100);
-            let rate = rate.and(share);
+            let set = self.state.syntax.is(lever);
+            let model = self.now.neighbours.iter().find(|n| {
+                let theirs = n.settings.get(&lever);
+                theirs.is_some_and(|t| *t != set)
+            });
+            let factor = model.map_or(1, |_| self.cat.world.spread.setting_factor);
+            let rate = rate.and(share).scaled(u64::from(factor), 1);
+            let model = model.map(|n| n.lender.clone());
             if !busy
                 && self.happens(rate)
                 && let Some(&niche) = self.rng.choose(&places.arises)
@@ -1215,6 +1240,9 @@ impl<'a> Draw<'a, '_, '_> {
                         share,
                     },
                 );
+                if let Some(last) = self.log.last_mut() {
+                    last.neighbour = model;
+                }
             }
         }
     }
@@ -1372,8 +1400,10 @@ mod tests {
             epoch: 1,
             date_bp: 1000,
             years: 500,
-            words: words_in(&language.lexicon, &[], 1),
+            words: words_in(&language.lexicon, (&[], &[]), 1),
             survivors,
+            neighbours: Vec::new(),
+            pace: 100,
         }
     }
 

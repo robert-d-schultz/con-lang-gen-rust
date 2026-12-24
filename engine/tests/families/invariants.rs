@@ -1089,8 +1089,8 @@ fn analysis_agrees_with_the_lexicons() {
     assert!(conditions > 0);
 }
 
-/// Lexical replacement keeps every concept expressed, never reuses an id
-/// for an unrelated word, and leaves each new word's history in the log.
+/// Lexical replacement keeps every concept expressed that is not of a land
+/// left behind, never reuses an id for an unrelated word, and leaves each new word's history in the log.
 #[test]
 fn lexical_change_keeps_every_concept_expressed() {
     use conlang_engine::lexicon::Origin;
@@ -1109,11 +1109,17 @@ fn lexical_change_keeps_every_concept_expressed() {
         let mut new_ids = BTreeSet::new();
         for node in nodes(&record.root).into_iter().skip(1) {
             let now = concepts(node);
-            assert!(now.is_superset(&proto), "seed {seed} {}", node.id);
+            let land = |c: &String| {
+                let mut all = cat.world.lands.iter().flat_map(|l| &l.concepts);
+                all.any(|x| x.0 == *c) || cat.grammar.distance.third.0 == *c
+            };
+            let mut gone = proto.difference(&now);
+            assert!(gone.all(land), "seed {seed} {}", node.id);
             for extra in now.difference(&proto) {
                 let concept = ConceptId(extra.clone());
                 let value = cat.lexicon.concept(&concept).and_then(|c| c.value);
-                assert!(value.is_some_and(|v| v > 5), "seed {seed}: {extra} is new");
+                let new = value.is_some_and(|v| v > 5) || land(extra);
+                assert!(new, "seed {seed}: {extra} is new");
             }
             let history = node.history.as_ref().expect("history");
             for c in &history.lexical_changes {
@@ -1618,36 +1624,66 @@ fn places_are_marked() {
     assert!(by_case > 0 && by_adposition > 0);
 }
 
-/// Every loan comes from the people the world says the borrowers met, at the
-/// start of the branch; its model is the lender's word of the time, and its
-/// adapted form is a word the borrowers could say.
+/// Every loan comes from a people the world says the borrowers met, in the
+/// epoch the contact began in; its model is the lender's word of the time, and
+/// its adapted form is a word the borrowers could say.
 #[test]
 fn loans_come_from_the_neighbours_met() {
     use conlang_engine::history::Successor;
     use conlang_engine::lexicon::Origin;
-    let mut loans = 0;
+    let (mut loans, mut late, mut outside) = (0, 0, 0);
     for (seed, record) in records().iter().enumerate() {
         let all = nodes(&record.root);
         for parent in &all {
             for node in &parent.children {
                 let at = format!("seed {seed} {}", node.id);
                 let history = node.history.as_ref().expect("history");
-                let met = record.world.lender(&node.id).map(|(id, _)| id);
+                let met = record.world.meetings(&node.id);
                 for c in &history.lexical_changes {
                     let Successor::Loan {
-                        source, from, word, ..
+                        source,
+                        from,
+                        word,
+                        missed,
+                        ..
                     } = &c.successor
                     else {
                         continue;
                     };
                     loans += 1;
-                    assert_eq!(Some(from.as_str()), met, "{at}");
-                    assert_eq!((c.epoch, c.date_bp), (1, parent.date_bp), "{at}");
-                    let lender = all.iter().find(|n| n.id == *from).expect("a lender");
-                    assert!(
-                        lender.language.lexicon.get(*word).is_some(),
-                        "{at}: {word:?}"
-                    );
+                    let meeting = met.iter().find(|m| m.lender == from);
+                    let meeting = meeting.unwrap_or_else(|| panic!("{at}: never met {from}"));
+                    assert_eq!(c.date_bp, meeting.date_bp, "{at}");
+                    let years = (c.epoch - 1) * history.epoch_years;
+                    assert_eq!(c.date_bp, history.start_bp - years, "{at}");
+                    let stranger = record.outsiders.iter().find(|l| l.id == *from);
+                    let lexicon = if let Some(l) = stranger {
+                        outside += 1;
+                        &l.lexicon
+                    } else {
+                        let lender = all.iter().find(|n| n.id == *from).expect("a lender");
+                        // It was spoken then.
+                        let start = lender.history.as_ref().expect("a branch").start_bp;
+                        assert!((lender.date_bp..=start).contains(&c.date_bp), "{at}");
+                        &lender.language.lexicon
+                    };
+                    assert!(lexicon.get(*word).is_some(), "{at}: {word:?}");
+                    let earlier = if c.epoch > 1 {
+                        &history.sound_changes
+                    } else {
+                        parent
+                            .history
+                            .as_ref()
+                            .map_or(&history.sound_changes, |h| &h.sound_changes)
+                    };
+                    for law in missed {
+                        let law = &earlier[*law as usize - 1];
+                        assert!(law.date_bp > c.date_bp, "{at}: {}", law.name);
+                    }
+                    if c.epoch > 1 {
+                        late += 1;
+                        continue;
+                    }
                     let ph = &parent.language.phonology;
                     assert!(ph.phonotactics.word_ok(source), "{at}: {source}");
                     let own = |s| ph.inventory.contains(s);
@@ -1655,13 +1691,177 @@ fn loans_come_from_the_neighbours_met() {
                 }
                 for l in &node.language.lexicon.lexemes {
                     if let Origin::Loan { from } = &l.origin {
-                        assert_eq!(Some(from.as_str()), met, "{at}");
+                        assert!(met.iter().any(|m| m.lender == from), "{at}");
                     }
                 }
             }
         }
     }
     assert!(loans > 1000, "{loans} loans in {SEEDS} families");
+    assert!(late > 100, "{late} of them late");
+    assert!(outside > 100, "{outside} of them from outside");
+}
+
+/// Peoples who never meet anybody borrow nothing, and nothing is laid to a
+/// neighbour.
+#[test]
+fn without_contact_nothing_is_borrowed() {
+    use conlang_engine::history::Successor;
+    use conlang_engine::rng::Probability;
+    let mut cat = catalogue().clone();
+    cat.world.contact.chance = Probability::NEVER;
+    cat.world.contact.later = Probability::NEVER;
+    for seed in 0..10 {
+        let record = generate(Seed(seed), &cat);
+        for history in nodes(&record.root)
+            .iter()
+            .filter_map(|n| n.history.as_ref())
+        {
+            let mut words = history.lexical_changes.iter();
+            assert!(words.all(|c| !matches!(c.successor, Successor::Loan { .. })));
+            assert!(
+                history
+                    .sound_changes
+                    .iter()
+                    .all(|c| c.trigger.neighbour().is_none())
+            );
+            assert!(
+                history
+                    .grammar_changes
+                    .iter()
+                    .all(|c| c.neighbour.is_none())
+            );
+        }
+    }
+}
+
+/// A law or a setting is laid to a neighbour only if the people had met it by
+/// then, and only if a language of the family had the law shortly before.
+#[test]
+fn what_spreads_comes_from_a_neighbour_met_before() {
+    use conlang_engine::history::Trigger;
+    let cat = catalogue();
+    let (mut laws, mut settings) = (0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let at = format!("seed {seed} {}", node.id);
+            let Some(history) = &node.history else {
+                continue;
+            };
+            let met = record.world.meetings(&node.id);
+            let known =
+                |id: &str, date: u32| met.iter().any(|m| m.lender == id && m.date_bp >= date);
+            for c in &history.sound_changes {
+                let Trigger::Neighbour { language } = &c.trigger else {
+                    continue;
+                };
+                laws += 1;
+                assert!(known(language, c.date_bp), "{at}: {}", c.name);
+                let source = record.root.find(language).expect("one of the family");
+                let theirs = &source.history.as_ref().expect("a branch").sound_changes;
+                let window = c.date_bp..=c.date_bp + cat.world.spread.law_years;
+                let same = |x: &&_| -> bool {
+                    let x: &conlang_engine::history::SoundChange = x;
+                    x.name == c.name && window.contains(&x.date_bp)
+                };
+                assert!(theirs.iter().find(same).is_some(), "{at}: {}", c.name);
+            }
+            for c in &history.grammar_changes {
+                if let Some(language) = &c.neighbour {
+                    settings += 1;
+                    assert!(known(language, c.date_bp), "{at}");
+                }
+            }
+        }
+    }
+    assert!(laws > 20, "{laws} laws spread");
+    assert!(settings > 5, "{settings} settings spread");
+}
+
+/// A people has a word for everything but what its land never showed it, and
+/// loses only words for what it left behind.
+#[test]
+fn words_follow_the_land() {
+    let cat = catalogue();
+    let (mut missing, mut lost, mut gained) = (0, 0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let at = format!("seed {seed} {}", node.id);
+            let unknown = record.world.unknown(&cat.world, &node.id);
+            let lexicon = &node.language.lexicon;
+            let of_land: BTreeSet<&str> = (cat.world.lands.iter())
+                .flat_map(|l| l.concepts.iter().map(|c| c.0.as_str()))
+                .collect();
+            for c in &cat.lexicon.concepts {
+                if lexicon.for_concept(&c.id.0).is_none() && of_land.contains(c.id.0.as_str()) {
+                    assert!(unknown.contains(&c.id), "{at}: no word for {}", c.id.0);
+                    missing += 1;
+                }
+            }
+            let Some(history) = &node.history else {
+                continue;
+            };
+            for l in &history.lexical_losses {
+                let of_grammar = l.concept == cat.grammar.distance.third;
+                let gone = unknown.contains(&l.concept) || of_grammar;
+                assert!(gone, "{at}: {}", l.concept.0);
+                assert!(lexicon.for_concept(&l.concept.0).is_none(), "{at}");
+                lost += 1;
+            }
+            let new = history.lexical_changes.iter();
+            gained += new
+                .filter(|c| c.old.is_none() && of_land.contains(c.concept.0.as_str()))
+                .count();
+        }
+    }
+    assert!(
+        missing > 100 && lost > 20 && gained > 20,
+        "{missing} {lost} {gained}"
+    );
+}
+
+/// Somebody's name is made of the language's own words, as its compounds are,
+/// and is called inherited only if the parent has one of the same meaning.
+#[test]
+fn people_bear_names_of_their_own_words() {
+    let cat = catalogue();
+    let (mut kept, mut new) = (0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        let all = nodes(&record.root);
+        let parent_of = |id: &str| {
+            let mut all = all.iter();
+            all.find(|p| p.children.iter().any(|c| c.id == id))
+        };
+        for node in &all {
+            let at = format!("seed {seed} {}", node.id);
+            let names = &node.language.personal_names;
+            assert!(names.len() >= 4, "{at}: {} names", names.len());
+            assert!(names.len() <= cat.family.personal_names.count, "{at}");
+            let mut seen = BTreeSet::new();
+            for n in names {
+                assert!(seen.insert(&n.name), "{at}: {} twice", n.name);
+                let word = |c: &conlang_engine::lexicon::catalogue::ConceptId| {
+                    let l = node.language.lexicon.for_concept(&c.0);
+                    l.unwrap_or_else(|| panic!("{at}: no word for {}", c.0))
+                };
+                let longest = n.meaning.iter().map(|c| word(c).form.len()).sum::<usize>();
+                assert!(n.form.len() <= longest + 1, "{at}: {}", n.form);
+                if let [c] = n.meaning.as_slice() {
+                    assert_eq!(n.form, word(c).form, "{at}");
+                }
+                let before = parent_of(&node.id).map(|p| &p.language.personal_names);
+                let had = before.is_some_and(|b| b.iter().any(|x| x.meaning == n.meaning));
+                assert!(had || !n.inherited, "{at}: {}", n.name);
+                kept += usize::from(n.inherited);
+                new += usize::from(!n.inherited);
+            }
+        }
+        for r in &record.world.regions {
+            assert_eq!(r.name.is_some(), r.named_in.is_some(), "seed {seed}");
+            assert_eq!(r.name.is_some(), !r.meaning.is_empty(), "seed {seed}");
+        }
+    }
+    assert!(kept > 100 && new > 100, "{kept} kept, {new} new");
 }
 
 /// Every land the family lived in has a name, and no two share one.
@@ -1671,7 +1871,8 @@ fn settled_lands_have_names_of_their_own() {
         let world = &record.world;
         let mut names = BTreeSet::new();
         for (i, r) in world.regions.iter().enumerate() {
-            let settled = world.peoples.iter().any(|p| p.home.0 == i);
+            let mut peoples = world.peoples.iter().chain(&world.outsiders);
+            let settled = peoples.any(|p| p.home.0 == i);
             assert_eq!(settled, r.name.is_some(), "seed {seed}: region {i}");
             if let Some(n) = &r.name {
                 assert!(names.insert(n), "seed {seed}: {n} twice");

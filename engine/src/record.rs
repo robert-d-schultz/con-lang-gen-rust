@@ -71,6 +71,18 @@ pub struct Rendering {
     pub surface: Option<Word>,
 }
 
+/// What somebody may be called.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct PersonalName {
+    /// What it is made of: a word, or a modifier and the word it modifies.
+    pub meaning: Vec<ConceptId>,
+    pub form: Word,
+    /// Romanized.
+    pub name: String,
+    /// Whether the parent language had a name of the same meaning.
+    pub inherited: bool,
+}
+
 /// One language.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Language {
@@ -89,6 +101,9 @@ pub struct Language {
     pub alternations: Vec<Alternation>,
     /// Example sentences, and the family's parallel text, in the language.
     pub sentences: Sentences,
+    /// Names that its speakers bear.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub personal_names: Vec<PersonalName>,
     /// Its writing; `None` for a language that is not written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub writing: Option<Writing>,
@@ -143,6 +158,18 @@ pub struct ConceptInfo {
     pub swadesh: bool,
 }
 
+/// A language of another family: as much of it as its neighbours took over
+/// words from. It is not followed through time.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct OutsideLanguage {
+    /// `x1`, `x2` and so on, as in the world's peoples.
+    pub id: String,
+    pub name: String,
+    pub inventory: Inventory,
+    pub orthography: Orthography,
+    pub lexicon: Lexicon,
+}
+
 /// The whole record.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct FamilyRecord {
@@ -156,6 +183,9 @@ pub struct FamilyRecord {
     /// The land the family lives in, its peoples, and what happened to them.
     pub world: World,
     pub root: LanguageNode,
+    /// The languages of the peoples of other families.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outsiders: Vec<OutsideLanguage>,
     /// The title of the parallel text that every language tells.
     pub text_title: String,
     /// The comparison of the attested languages: cognates,

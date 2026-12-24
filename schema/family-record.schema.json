@@ -40,6 +40,13 @@
       "description": "The family's name, as in \"the Varn languages\".",
       "type": "string"
     },
+    "outsiders": {
+      "description": "The languages of the peoples of other families.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/OutsideLanguage"
+      }
+    },
     "reconstruction": {
       "description": "How much of the proto-language the attested languages alone give back.",
       "$ref": "#/$defs/Reconstruction"
@@ -1931,6 +1938,13 @@
           "items": {
             "$ref": "#/$defs/FormChange"
           }
+        },
+        "neighbour": {
+          "description": "The neighbour, by node id, whose language had the same setting.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -2788,6 +2802,13 @@
             "$ref": "#/$defs/LexicalChange"
           }
         },
+        "lexical_losses": {
+          "description": "Concepts that were left without a word, in the order it happened.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WordLoss"
+          }
+        },
         "numeral_changes": {
           "description": "What happened to the way of counting. The number words that came\nwith it are among the lexical changes.",
           "type": "array",
@@ -3184,6 +3205,13 @@
         },
         "orthography": {
           "$ref": "#/$defs/Orthography"
+        },
+        "personal_names": {
+          "description": "Names that its speakers bear.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PersonalName"
+          }
         },
         "phonology": {
           "$ref": "#/$defs/Phonology"
@@ -4382,6 +4410,35 @@
         "tone_marks"
       ]
     },
+    "OutsideLanguage": {
+      "description": "A language of another family: as much of it as its neighbours took over\nwords from. It is not followed through time.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "`x1`, `x2` and so on, as in the world's peoples.",
+          "type": "string"
+        },
+        "inventory": {
+          "$ref": "#/$defs/Inventory"
+        },
+        "lexicon": {
+          "$ref": "#/$defs/Lexicon"
+        },
+        "name": {
+          "type": "string"
+        },
+        "orthography": {
+          "$ref": "#/$defs/Orthography"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "inventory",
+        "orthography",
+        "lexicon"
+      ]
+    },
     "Paradigm": {
       "description": "A sample inflectional paradigm.",
       "type": "object",
@@ -4587,6 +4644,36 @@
         "home",
         "livelihood",
         "society"
+      ]
+    },
+    "PersonalName": {
+      "description": "What somebody may be called.",
+      "type": "object",
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/Word"
+        },
+        "inherited": {
+          "description": "Whether the parent language had a name of the same meaning.",
+          "type": "boolean"
+        },
+        "meaning": {
+          "description": "What it is made of: a word, or a modifier and the word it modifies.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
+        "name": {
+          "description": "Romanized.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "meaning",
+        "form",
+        "name",
+        "inherited"
       ]
     },
     "PhonemeCount": {
@@ -5367,8 +5454,22 @@
     "Region": {
       "type": "object",
       "properties": {
+        "meaning": {
+          "description": "What that means: a word for the land, or one for what it is like and\none for the land.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
         "name": {
           "description": "What the first people to live there called it; `None` for a region\nwhere nobody of the family ever lived.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "named_in": {
+          "description": "The language the name is from, by node id.",
           "type": [
             "string",
             "null"
@@ -6909,12 +7010,21 @@
               "type": "string",
               "const": "loan"
             },
+            "missed": {
+              "description": "The laws it came too late for, though they would have changed it:\nearlier ones of the branch, by number, or for a word that came as\nthe branch began, those of the parent's branch.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0
+              }
+            },
             "model": {
               "description": "The word as the lender said it at the time, without its stress.",
               "$ref": "#/$defs/Word"
             },
             "source": {
-              "description": "Its form as the borrowers first said it, in the parent's\nphonology. The branch's laws run on it from there.",
+              "description": "Its form as the borrowers first said it: in the parent's\nphonology if it came as the branch began, and otherwise with the\nsounds of the time, allophones and all. The laws run on it from\nthere.",
               "$ref": "#/$defs/Word"
             },
             "word": {
@@ -7316,6 +7426,28 @@
           "description": "The language's own drift, not contact or any world event.",
           "type": "string",
           "const": "internal"
+        },
+        {
+          "description": "A neighbour's language had undergone the same law not long before.",
+          "type": "object",
+          "properties": {
+            "neighbour": {
+              "type": "object",
+              "properties": {
+                "language": {
+                  "description": "Its node id.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "language"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "neighbour"
+          ]
         }
       ]
     },
@@ -7568,6 +7700,36 @@
         "head_last"
       ]
     },
+    "WordLoss": {
+      "description": "A concept that a language lost its word for, since the thing was not to be\nfound where its speakers had come to live.",
+      "type": "object",
+      "properties": {
+        "concept": {
+          "$ref": "#/$defs/ConceptId"
+        },
+        "date_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "epoch": {
+          "description": "The epoch it happened in, counted from 1, and that epoch's start in\nyears before the present.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "lexeme": {
+          "description": "The lexeme that had expressed it.",
+          "$ref": "#/$defs/LexemeId"
+        }
+      },
+      "required": [
+        "concept",
+        "epoch",
+        "date_bp",
+        "lexeme"
+      ]
+    },
     "Work": {
       "description": "An invented work.",
       "type": "object",
@@ -7636,6 +7798,13 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0
+        },
+        "outsiders": {
+          "description": "The peoples of other families, who were there all along.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/People"
+          }
         },
         "peoples": {
           "description": "One for each language, parents before daughters.",

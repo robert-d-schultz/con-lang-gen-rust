@@ -46,6 +46,9 @@ The word for `((( c.gloss )))' was no longer used as a classifier.
 ((* elif c.kind == "question" *))
 The word for `((( c.gloss )))' became a particle marking polar questions, at the ((( c.placement ))) of the clause.
 ((* endif *))
+((* if c.neighbour *))
+((* if c.kind == "won" *)) It was the pattern of the neighbouring ((( c.neighbour ))) already.((* elif c.kind != "faded" *))The neighbouring ((( c.neighbour ))) had that pattern already.((* endif *))
+((* endif *))
 ((* if c.examples *))
 Compare ((* for e in c.examples *))((* if c.kind != "levelled" *))`((( e.gloss )))' ((* endif *))\gl{((( e.grams )))} \rec{\ipa{((( e.before|syllables )))}}, later \rec{\ipa{((( e.after|syllables )))}}((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* endif *))

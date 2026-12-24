@@ -52,7 +52,7 @@ pub use evolve::{Branch, Evolved, evolve, possible_laws};
 use form::{Unit, loose_word};
 pub(crate) use grammatical::words_in;
 pub use grammatical::{Cause, FormChange, GrammarChange, GrammarEvent, Innovation, NewParadigm};
-pub use lexical::{LexicalChange, Successor};
+pub use lexical::{LexicalChange, Successor, WordLoss};
 pub use loans::Exposure;
 pub use prosodic::ProsodyChange;
 pub use replay::{Replayed, replay};
@@ -69,11 +69,27 @@ use crate::phonology::segment::Segment;
 use crate::phonology::word::{Tone, Word};
 
 /// What set a change off.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Trigger {
     /// The language's own drift, not contact or any world event.
     Internal,
+    /// A neighbour's language had undergone the same law not long before.
+    Neighbour {
+        /// Its node id.
+        language: String,
+    },
+}
+
+impl Trigger {
+    /// The neighbour that the law came from, by node id.
+    #[must_use]
+    pub fn neighbour(&self) -> Option<&str> {
+        match self {
+            Self::Neighbour { language } => Some(language),
+            _ => None,
+        }
+    }
 }
 
 /// A lexeme a law changed.
@@ -175,6 +191,9 @@ pub struct History {
     /// Concepts whose word was replaced, in the order it happened.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lexical_changes: Vec<LexicalChange>,
+    /// Concepts that were left without a word, in the order it happened.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lexical_losses: Vec<WordLoss>,
     /// What happened over the branch to the ways of making words.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub formation_changes: Vec<FormationChange>,
@@ -244,6 +263,23 @@ pub struct VowelShift {
 }
 
 impl History {
+    /// The languages that words were borrowed from, in the order of the first
+    /// loan, and how many came from each.
+    #[must_use]
+    pub fn lenders(&self) -> Vec<(&str, usize)> {
+        let mut out: Vec<(&str, usize)> = Vec::new();
+        for c in &self.lexical_changes {
+            let Successor::Loan { from, .. } = &c.successor else {
+                continue;
+            };
+            match out.iter_mut().find(|(l, _)| l == from) {
+                Some((_, n)) => *n += 1,
+                None => out.push((from, 1)),
+            }
+        }
+        out
+    }
+
     /// For each law or inherited rule whose new sounds are allophones in
     /// the daughter, latest first, the map from each new sound back to its source: the order in
     /// which to apply them to the laws' output to get phonemic forms.
@@ -272,6 +308,17 @@ impl History {
         }
         out
     }
+}
+
+/// A word's sounds, as those of a stage are given.
+pub(crate) fn stage_units(word: &Word) -> Vec<StageUnit> {
+    let units = form::units_of(word, 0);
+    let unit = |u: &Unit| StageUnit {
+        seg: u.seg,
+        tone: u.tone,
+        source: None,
+    };
+    units.iter().map(unit).collect()
 }
 
 /// A word as said at a stage, syllabified loosely by `base`; the stages do

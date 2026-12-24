@@ -158,7 +158,17 @@ pub fn is_called_for(lang: &Language, t: &catalogue::Template) -> bool {
         })
     };
     let morphology = &lang.grammar.morphology;
-    t.niche.is_none_or(apart) && t.needs.as_ref().is_none_or(|(c, g)| morphology.has(*c, g))
+    t.niche.is_none_or(apart)
+        && t.needs.as_ref().is_none_or(|(c, g)| morphology.has(*c, g))
+        && choices(lang, t).next().is_some()
+}
+
+/// The ways to fill an example's slots with words the language has. It may
+/// lack those for what its speakers have never seen.
+fn choices<'a>(lang: &'a Language, t: &'a catalogue::Template) -> impl Iterator<Item = &'a Choice> {
+    let known = |c: &str| lang.lexicon.for_concept(c).is_some();
+    let all = t.choices.iter();
+    all.filter(move |c| catalogue::is_sayable(&t.clause, c, &known))
 }
 
 fn compose(
@@ -180,7 +190,8 @@ fn compose(
         .filter_map(|t| {
             // A stream each, so a new example changes no other.
             let mut rng = Stream::derive(seed, &format!("{id}/sentences"), &t.id);
-            let choice = rng.choose(&t.choices)?;
+            let choices: Vec<&Choice> = choices(lang, t).collect();
+            let choice = *rng.choose(&choices)?;
             let (tree, words) = Speaker::new(cat, lang, choice, false)
                 .emphatic(t.emphatic)
                 .say(&t.clause)?;
@@ -224,8 +235,22 @@ pub fn compose_family(
         let there = land.is_some_and(|l| t.suits.terrains.contains(&l));
         1 + 2 * u32::from(living) + 2 * u32::from(there)
     };
-    let text = Stream::new(seed, "text").choose_weighted(&cat.sentences.texts, suits);
-    let locals = cat.sentences.locals(first.map(|p| p.livelihood), land);
+    let nodes = root.nodes();
+    let known = |c: &str| {
+        let mut all = nodes.iter().map(|n| &n.language.lexicon);
+        all.all(|l| l.for_concept(c).is_some())
+    };
+    let data = &cat.sentences;
+    let living = first.map(|p| p.livelihood);
+    let locals = data.locals(living, land, &|c| known(&c.0));
+    // A text that every language of the family has the words for.
+    let sayable = |t: &&catalogue::Text| {
+        let mut all = t.sentences.iter();
+        all.all(|s| catalogue::is_sayable(&s.clause, &locals, &known))
+    };
+    let texts: Vec<&catalogue::Text> = data.texts.iter().filter(sayable).collect();
+    let text = Stream::new(seed, "text").choose_weighted(&texts, |t| suits(t));
+    let text = text.copied();
     let mut stack = vec![root];
     while let Some(node) = stack.pop() {
         node.language.sentences = compose(seed, cat, &node.id, &node.language, (text, &locals));

@@ -321,6 +321,23 @@ Other forms of `((( p.gloss )))': ((* for o in p.others *))\ipa{((( o.form )))} 
 ((* endif *))
 
 ((* include "formation.tex" *))
+((* if l.personal_names *))
+\subsection{Personal names}\label{sec:((( key )))-names}
+((* macro called(all) *))((* for n in all *))((( n.name ))) `((( n.meaning )))'((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+((* if l.root *))
+People were called by one word or by two, as in many old societies. The daughters' names point to these, in modern dress: ((( called(l.personal_names) ))).
+((* else *))
+((* set kept = l.personal_names|selectattr("inherited")|list *))
+((* set fresh = l.personal_names|rejectattr("inherited")|list *))
+((* if kept and fresh *))
+((* if variant(key ~ "/names", 2) == 0 *))Of the names in use, some have been handed down since ((( pname ))), though said with the words of ((( lname ))): ((( called(kept) ))). Others are newer: ((( called(fresh) ))).((* else *))Names such as ((( called(kept) ))) continue those of ((( pname ))); ((( called(fresh) ))) came into fashion later.((* endif *))
+((* elif kept *))
+The names are still those of ((( pname ))): ((( called(kept) ))).
+((* else *))
+None of the names known from ((( pname ))) is in use any more. Common ones are ((( called(fresh) ))).
+((* endif *))
+((* endif *))
+((* endif *))
 ((* include "numerals.tex" *))
 ((* include "kinship.tex" *))
 ((* include "syntax.tex" *))

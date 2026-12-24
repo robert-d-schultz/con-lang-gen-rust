@@ -50,6 +50,8 @@ pub struct GrammarItem {
     pub niche: Option<&'static str>,
     /// Where the old setting survives.
     pub relic: Option<&'static str>,
+    /// The neighbour whose language had the new setting already.
+    pub neighbour: Option<String>,
     /// Whether a setting still competing is the commoner one.
     pub majority: bool,
     /// The sound law after which harmony no longer showed, if one did it.
@@ -101,14 +103,10 @@ const fn niche_phrase(n: Niche) -> &'static str {
     }
 }
 
-/// The two settings of a lever as noun phrases: its main one, then the
-/// other.
-fn settings(syntax: &Syntax, lever: Lever) -> (String, String) {
-    if let Some(to) = syntax.order_with(lever) {
-        let order = |o: &str| format!("{o} order");
-        return (order(syntax.order().label()), order(to.label()));
-    }
-    let (on, off) = match lever {
+/// The two settings of a lever that no other bears on, on and off, as noun
+/// phrases.
+const fn pair(lever: Lever) -> (&'static str, &'static str) {
+    match lever {
         Lever::Postpositions => ("postpositions", "prepositions"),
         Lever::GenitiveFirst => ("genitives before the noun", "genitives after the noun"),
         Lever::AdjectiveFirst => ("adjectives before the noun", "adjectives after the noun"),
@@ -132,7 +130,23 @@ fn settings(syntax: &Syntax, lever: Lever) -> (String, String) {
         Lever::VerbFinal | Lever::VerbFronting | Lever::SubjectFinal | Lever::ObjectFronting => {
             ("the old order", "the new order")
         }
-    };
+    }
+}
+
+/// A setting of a lever of the noun phrase, as a noun phrase.
+pub const fn setting(lever: Lever, on: bool) -> &'static str {
+    let (yes, no) = pair(lever);
+    if on { yes } else { no }
+}
+
+/// The two settings of a lever as noun phrases: its main one, then the
+/// other.
+fn settings(syntax: &Syntax, lever: Lever) -> (String, String) {
+    if let Some(to) = syntax.order_with(lever) {
+        let order = |o: &str| format!("{o} order");
+        return (order(syntax.order().label()), order(to.label()));
+    }
+    let (on, off) = pair(lever);
     let pair = if syntax.is(lever) {
         (on, off)
     } else {
@@ -251,12 +265,19 @@ struct Open {
     /// The epoch it arose in; `None` if before the branch.
     since: Option<u32>,
     rival: Rival,
+    /// The neighbour, by node id, that had the setting then.
+    neighbour: Option<String>,
 }
 
 /// Tells the grammatical changes of a branch, in the order they were
 /// complete. A setting that arose and faded within it is passed over.
 #[must_use]
-pub fn build(record: &FamilyRecord, parent: &Language, history: &History) -> Vec<GrammarItem> {
+pub fn build(
+    record: &FamilyRecord,
+    parent: &Language,
+    history: &History,
+    name_of: &dyn Fn(&str) -> String,
+) -> Vec<GrammarItem> {
     let gloss = |c: &ConceptId| record.concepts.get(c).map(|i| i.gloss.clone());
     let span = |from: u32, to: u32| {
         let end = to.saturating_sub(history.epoch_years).max(history.end_bp);
@@ -275,7 +296,15 @@ pub fn build(record: &FamilyRecord, parent: &Language, history: &History) -> Vec
     for (&lever, s) in syntax.levers() {
         if let Some(r) = &s.rival {
             let rival = r.clone();
-            open.insert(lever, Open { since: None, rival });
+            let neighbour = None;
+            open.insert(
+                lever,
+                Open {
+                    since: None,
+                    rival,
+                    neighbour,
+                },
+            );
         }
     }
     let story = |syntax: &Syntax, lever: Lever, o: Option<&Open>, kind, now: u32| {
@@ -287,6 +316,7 @@ pub fn build(record: &FamilyRecord, parent: &Language, history: &History) -> Vec
             new,
             old,
             plural: plural(lever),
+            neighbour: o.and_then(|o| Some(name_of(o.neighbour.as_ref()?))),
             niche: o
                 .filter(|o| o.since.is_some() || kind == "settled")
                 .map(|o| niche_phrase(o.rival.niche)),
@@ -313,7 +343,15 @@ pub fn build(record: &FamilyRecord, parent: &Language, history: &History) -> Vec
                     share: *share,
                 };
                 let since = Some(c.date_bp);
-                open.insert(*lever, Open { since, rival });
+                let neighbour = c.neighbour.clone();
+                open.insert(
+                    *lever,
+                    Open {
+                        since,
+                        rival,
+                        neighbour,
+                    },
+                );
             }
             GrammarEvent::RivalSpread { lever, share } => {
                 if let Some(o) = open.get_mut(lever) {

@@ -135,7 +135,7 @@ Written signs are given in the shapes they have today. They are transliterated b
 Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa{X} and before \ipa{Y}. Classes of sounds are written in square brackets as sets of distinctive features, such as \ipa{[+nasal]}.
 
 \mainmatter
-((* from "macros.tex" import citet, citep, names, phonemes, treefigure *))
+((* from "macros.tex" import citet, citep, names, quoted, phonemes, treefigure *))
 ((* set i = v.intro *))
 \chapter{Introduction}\label{ch:intro}
 \section{The family}\label{sec:family}
@@ -275,7 +275,7 @@ Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced
 ((* if voc.new_words *))((* set sources = sources + [voc.new_words|times ~ " by a new word of unknown origin"] *))((* endif *))
 ((* if voc.coined *))((* set sources = sources + [voc.coined|times ~ " by a word made of its own words"] *))((* endif *))
 ((* if voc.extensions *))((* set sources = sources + [voc.extensions|times ~ " by extending the word for a related concept"] *))((* endif *))
-((* if voc.loans *))((* set sources = sources + [voc.loans|length|times ~ " by a word borrowed from " ~ voc.lender[0]] *))((* endif *))
+((* if voc.loans *))((* set sources = sources + [voc.loans|times ~ " by a word borrowed from " ~ ("a neighbour" if voc.layers|length == 1 else "neighbours")] *))((* endif *))
 ((( names(sources) ))).
 ((* for m in voc.moved *))((* if loop.first *))The word for `((( m[0] )))' came to be used for `((( m[1] )))' too((* else *))((* if loop.last *)), and that((* else *)), that((* endif *)) for `((( m[0] )))' for `((( m[1] )))'((* endif *))((* if loop.last *)).((* endif *))((* endfor *))
 
@@ -286,6 +286,18 @@ One word of ((( d.parent ))) went out of use altogether.
 ((* endif *))
 ((* if voc.gained *))
 ((( voc.gained|words|capitalize ))) number((* if voc.gained > 1 *))s((* endif *)) got a word where there had been none (Section~\ref{sec:((( d.key )))-numerals}).
+((* endif *))
+((* if voc.learned *))
+((* if variant(d.key ~ "/learned", 2) == 0 *))The new land had things for which ((( d.parent ))) had no word.((* else *))Its speakers came to know things that ((( d.parent ))) had no word for.((* endif *)) ((* set plain = voc.learned|rejectattr("borrowed_from")|rejectattr("extended_from")|rejectattr("made_of")|list *))((* set known = voc.learned|reject("in", plain)|list *))((* macro named(w) *))`((( w.gloss )))'((* if w.form *)), ((* if d.status == "ancestor" *))\rec{\ipa{((( w.form|syllables )))}}((* else *))\ipa{((( w.form|syllables )))}((* endif *))((* endif *))((* endmacro *))((* for w in known *))((* if loop.first *))The word((* else *))that((* endif *)) for ((( named(w) )))((* if w.form *)),((* endif *)) ((* if w.borrowed_from *))was borrowed from ((( w.borrowed_from )))((* elif w.extended_from *))is that for `((( w.extended_from )))'((* else *))was made of ((( w.made_of )))((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))((* if plain *)) ((* if plain|length == 1 *))The word((* else *))The words((* endif *)) for ((* for w in plain *))((( named(w) )))((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if plain|length == 1 *)) is((* else *)) are((* endif *)) of unknown origin.((* endif *))
+
+((* endif *))
+((* if voc.forgotten *))
+Not found where ((( d.name ))) came to be spoken, ((( quoted(voc.forgotten) ))) lost ((* if voc.forgotten|length == 1 *))its word((* else *))their words((* endif *)).
+((* endif *))
+((* if voc.distance == "gained" *))
+A third demonstrative arose, for what is farther off than `that' (Section~\ref{sec:((( d.key )))-syntax}).
+((* elif voc.distance == "lost" *))
+The third demonstrative of ((( d.parent ))), for what was farther off than `that', went out of use.
 ((* endif *))
 Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), ((( d.name ))) still expresses ((( voc.core_kept ))) with the word ((( d.parent ))) used for them((* if voc.core *)); Table~\ref{tab:((( d.key )))-vocab} lists the others((* endif *)).
 ((* if voc.core *))
@@ -313,13 +325,27 @@ Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), (
 ((* if voc.loans *))
 
 \phantomsection\label{tab:((( d.key )))-loans}%
-The words below were taken from ((( voc.lender[0] ))) about ((( h.start_bp ))) BP, when the two peoples came to be neighbours (Section~\ref{sec:world}). Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) Each entry gives the word in ((( voc.lender[0] ))) then, as it was borrowed, and as it is now, with the word it replaced in parentheses.
+((* if voc.layers|length > 1 *))
+The loanwords of ((( d.name ))) lie in ((( voc.layers|length|words ))) layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it.((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) The entries give the lender's word at the time, the word as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.
+((* endif *))
+((* for y in voc.layers *))
+
+((* if loop.length > 1 *))
+\emph{From ((( y.lender )))((* if y.outside *)), of another family((* endif *)), about ((( y.date_bp ))) BP((* if y.first *)), as the branch began((* endif *)).}((( " " )))
+((* else *))
+The words below were taken from ((( y.lender )))((* if y.outside *)), a language of another family,((* endif *)) about ((( y.date_bp ))) BP, ((* if y.first *))when the two peoples came to be neighbours((* else *))in the middle of the history of ((( d.name )))((* endif *)) (Table~\ref{tab:contacts}). ((* if y.first *))Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* else *))Each was fitted to the sounds the language had then, and only later laws have changed it.((* endif *))((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) Each entry gives the word in ((( y.lender ))) then, as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.((( " " )))
+((* endif *))
+((* if y.witness *))
+((* if loop.index is odd *))Their age shows in `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, which law~\ref{((( y.witness.label )))} ({}((( y.witness.law )))) would have changed if it had been there in time.((* else *))They came too late for law~\ref{((( y.witness.label )))} ({}((( y.witness.law )))), or `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, would have been changed by it.((* endif *))
+
+((* endif *))
 
 \begin{multicols}{2}\footnotesize\raggedright
-((* for r in voc.loans *))
+((* for r in y.loans *))
 \lexentry{`((( r.gloss )))' \rec{\ipa{((( r.model|syllables )))}} → \rec{\ipa{((( r.adapted|syllables )))}} \into ((* if r.now *))((* if d.status == "ancestor" *))\rec{\ipa{((( r.now|syllables )))}}((* else *))\ipa{((( r.now|syllables )))}((* endif *))((* else *))lost((* endif *))((* if r.replaced *)) (\rec{\ipa{((( r.replaced|syllables )))}})((* endif *))}
 ((* endfor *))
 \end{multicols}
+((* endfor *))
 ((* endif *))
 ((* else *))
 The vocabulary of ((( d.parent ))) survives in ((( d.name ))) without replacement.

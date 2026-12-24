@@ -7,6 +7,7 @@ use conlang_engine::grammar::catalogue::{Alignment, Category, Gram, PolarQuestio
 use conlang_engine::grammar::{CategorySystem, Exponent, Expression, Grammar, Lever, Placement};
 use conlang_engine::record::Language;
 
+use crate::history_view::THIRD_DEGREE;
 use crate::shared::exponent_form;
 
 /// The facts, by name.
@@ -37,6 +38,9 @@ pub fn facts(lang: &Language) -> BTreeMap<String, String> {
         let value = if syn.is(lever) { on } else { off };
         syntax.insert(key.to_owned(), value.to_owned());
     }
+    let third = lang.lexicon.for_concept(THIRD_DEGREE).is_some();
+    let degrees = if third { "three" } else { "two" };
+    syntax.insert("distance".to_owned(), degrees.to_owned());
     marking_view(&lang.grammar, &mut syntax);
     negation_view(lang, &mut syntax);
     syntax

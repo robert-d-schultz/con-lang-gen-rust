@@ -23,6 +23,9 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
         |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
     measure_inflection(l, &mut add);
     measure_constructions(l, &mut add);
+    let third = l.lexicon.for_concept(&cat.grammar.distance.third.0);
+    let degrees = if third.is_some() { "three" } else { "two" };
+    add("degrees of distance", degrees.to_owned());
     let p = &l.phonology;
     add("stress", format!("{:?}", p.prosody.stress));
     let rhythm = p.prosody.secondary.map(|r| r.from);
@@ -254,6 +257,31 @@ fn measure_branch(h: &History, tally: &mut Tally) {
         };
         add("words replaced or gained", how.to_owned());
     }
+    let from_neighbours = h.sound_changes.iter().map(|c| c.trigger.neighbour());
+    for lender in from_neighbours {
+        let from = lender.map_or("none", |_| "a neighbour");
+        add("laws that came from", from.to_owned());
+    }
+    let rivals = h.grammar_changes.iter();
+    for c in rivals.filter(|c| matches!(c.event, GrammarEvent::RivalArose { .. })) {
+        let from = c.neighbour.as_ref().map_or("none", |_| "a neighbour");
+        add("settings that came from", from.to_owned());
+    }
+    let layers: std::collections::BTreeSet<(u32, &str)> = (h.lexical_changes.iter())
+        .filter_map(|c| match &c.successor {
+            Successor::Loan { from, .. } => Some((c.epoch, from.as_str())),
+            _ => None,
+        })
+        .collect();
+    add("layers of loans", layers.len().to_string());
+    for c in &h.lexical_changes {
+        if let Successor::Loan { missed, .. } = &c.successor {
+            let shows = if missed.is_empty() { "no" } else { "yes" };
+            let kind = if c.enters_late() { "late" } else { "first" };
+            add(&format!("{kind} loan shows its age"), shows.to_owned());
+        }
+    }
+    add("words lost with a land", h.lexical_losses.len().to_string());
     for c in &h.formation_changes {
         let what = match c {
             FormationChange::AffixLost { form, .. } if form.0.is_empty() => "affix worn away",
@@ -294,6 +322,9 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
         }
         measure(cat, &r.root.language, &mut proto);
         measure_book(&r, &mut book);
+        let world = proto.entry("peoples of other families".to_owned());
+        let count = world.or_default().entry(r.outsiders.len().to_string());
+        *count.or_default() += 1;
         let histories = r
             .root
             .nodes()

@@ -396,6 +396,18 @@ impl GrammarData {
 }
 
 /// `data/grammar.toml`.
+/// `[distance]`: how many degrees of distance the demonstratives tell apart.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DistanceData {
+    /// The demonstrative that only some languages have.
+    pub third: ConceptId,
+    /// How likely a proto-language is to have it.
+    pub three: Probability,
+    pub gained_per_millennium: Probability,
+    pub lost_per_millennium: Probability,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GrammarData {
@@ -410,6 +422,7 @@ pub struct GrammarData {
     pub classes: ClassData,
     pub suppletion: Vec<SuppletionData>,
     pub reduplication: Vec<ReduplicationData>,
+    pub distance: DistanceData,
     pub syntax: SyntaxData,
     pub constructions: Vec<ConstructionData>,
     pub classifiers: ClassifiersData,

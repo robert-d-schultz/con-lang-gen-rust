@@ -380,16 +380,8 @@ impl Scribe<'_> {
         let known = |id| self.branches[parent].language.lexicon.get(id).is_some();
         for (id, letters) in b.stages.first().map(said_at).unwrap_or_default() {
             if !known(id) {
-                let letters = letters.into_iter().map(|l| Letter {
-                    seg: spelling
-                        .as_ref()
-                        .and_then(|s| s.phonemes.get(&l.seg))
-                        .copied()
-                        .unwrap_or_else(|| nearest(&p.script, l.seg)),
-                    ..l
-                });
-                let letters: Vec<Letter> = letters.collect();
-                p.words.insert(id, whole(letters));
+                let usual = spelling.as_ref().map(|s| &s.phonemes);
+                p.words.insert(id, by_sound(&p.script, usual, letters));
             }
         }
         Some(Practice {
@@ -400,6 +392,21 @@ impl Scribe<'_> {
             changes: Vec::new(),
             ..p
         })
+    }
+
+    /// Spells the words that have come into the language since its spelling
+    /// was last looked at, as they sound then.
+    fn take_in(&mut self, k: usize, e: usize) {
+        let Some(p) = &mut self.practices[k] else {
+            return;
+        };
+        let stage = self.branches[k].stages.get(e);
+        for (id, letters) in stage.map(said_at).unwrap_or_default() {
+            if !p.words.contains_key(&id) {
+                let word = by_sound(&p.script, None, letters);
+                p.words.insert(id, word);
+            }
+        }
     }
 
     fn reform(&mut self, k: usize, e: usize, rng: &mut Stream) {
@@ -505,7 +512,8 @@ impl Scribe<'_> {
             };
             let form = l.form.segments();
             let sources = last.and_then(|s| s.get(&l.id));
-            let places = match (sources, p.stage) {
+            let there = |s: &usize| b.stages.get(*s).is_some_and(|s| s.contains_key(&l.id));
+            let places = match (sources, p.stage.filter(there)) {
                 // Aligned through the source both forms have at the start
                 // of the branch.
                 (Some(now), Some(stage)) => {
@@ -696,6 +704,20 @@ fn spelt(words: BTreeMap<LexemeId, Vec<Letter>>) -> BTreeMap<LexemeId, Spelt> {
     words.into_iter().map(|(id, l)| (id, whole(l))).collect()
 }
 
+/// A word spelled as it sounds: each phoneme by its usual letter, if that is
+/// known, and otherwise by the likest there is.
+fn by_sound(
+    script: &Script,
+    usual: Option<&BTreeMap<Segment, Segment>>,
+    word: Vec<Letter>,
+) -> Spelt {
+    let letter = |l: Letter| Letter {
+        seg: (usual.and_then(|u| u.get(&l.seg)).copied()).unwrap_or_else(|| nearest(script, l.seg)),
+        ..l
+    };
+    whole(word.into_iter().map(letter).collect())
+}
+
 /// A sound that the script can write, as like `seg` as possible.
 fn nearest(script: &Script, seg: Segment) -> Segment {
     let letters = script.letters();
@@ -752,6 +774,7 @@ impl Scribe<'_> {
         if e == 0 {
             self.practices[k] = self.inherit(k);
         }
+        self.take_in(k, e);
         if plan.adopts == Some(e) {
             self.adopt(k, e, true, &mut rng);
             self.begin_usage(k, e);

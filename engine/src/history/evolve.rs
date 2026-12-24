@@ -10,13 +10,12 @@ use super::{
     Affected, Alignments, Cause, Causes, Exposure, GrammarChange, GrammarEvent, History,
     InheritedAllophony, LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome,
     SporadicChange, Stage, StageUnit, Successor, Trigger, causes, counting, derivational,
-    grammatical, harmonic, interactions, kin, lexical, loans, prosodic, select, shifts, split,
-    sporadic,
+    grammatical, harmonic, interactions, kin, lexical, prosodic, select, shifts, split, sporadic,
 };
 use crate::data::Catalogue;
 use crate::grammar::Ending;
 use crate::language::Draft;
-use crate::lexicon::catalogue::PartOfSpeech;
+use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::formation::WordFormation;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin, kinship, numerals};
 use crate::phonology::allophony::{self, AllophonicRule};
@@ -30,7 +29,7 @@ use crate::phonology::tone::NamedToneRule;
 use crate::phonology::word::{Tone, Word};
 use crate::phonology::word_frame;
 use crate::record::Language;
-use crate::rng::{Seed, Stream};
+use crate::rng::{Probability, Seed, Stream};
 
 /// One edge of the family tree, as [`evolve`] runs it.
 #[derive(Clone, Copy, Debug)]
@@ -45,11 +44,17 @@ pub struct Branch<'a> {
     /// applies at most once along a lineage, so each stage of a language's
     /// history has changes of its own.
     pub used: &'a BTreeSet<String>,
+    /// The laws of the parent's own branch.
+    pub earlier: &'a [SoundChange],
     /// The id for the branch's first new word. Ids are unique across the
     /// family, so lexemes with one id are always cognate.
     pub first_lexeme_id: u32,
-    /// The neighbour whose words the people met as the branch began.
-    pub contact: Option<&'a Exposure>,
+    /// The neighbours the people met, as the branch began and later on it.
+    pub contacts: &'a [Exposure],
+    /// What its speakers got to know as the branch began, where the parent
+    /// had no word for it, and what they left behind.
+    pub met: &'a BTreeSet<ConceptId>,
+    pub left: &'a BTreeMap<ConceptId, Probability>,
 }
 
 impl Branch<'_> {
@@ -247,6 +252,8 @@ struct Epoch<'a> {
     /// Which lexemes of the state are in use in it: a law is drawn, and its
     /// effects logged, by those.
     alive: &'a [bool],
+    /// The peoples in contact with this one by then.
+    neighbours: &'a [&'a Exposure],
 }
 
 /// Draws and applies the laws of one epoch.
@@ -262,11 +269,21 @@ fn run_laws(
         number,
         date_bp,
         alive,
+        neighbours,
     } = epoch;
     let d = &cat.sound_changes;
     let t = &d.timing;
     let base = &parent.phonology.phonotactics;
     let least = d.min_affected_words;
+    let spread = cat.world.spread;
+    // The neighbour that has had a law lately.
+    let model = |law: &CatalogueLaw| {
+        let recent = |(name, date): &(String, u32)| {
+            *name == law.name && *date >= date_bp && *date <= date_bp + spread.law_years
+        };
+        let had = neighbours.iter().find(|n| n.laws.iter().any(recent));
+        had.map(|n| n.lender.clone())
+    };
     let n = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
     for _ in 0..n {
         let phonemes = state.phonemes_in_use(alive);
@@ -280,7 +297,11 @@ fn run_laws(
             })
             .map(|(_, l)| l)
             .collect();
-        let Some(&law) = rng.choose_weighted(&pool, |l| l.weight) else {
+        let weight = |l: &&CatalogueLaw| {
+            let factor = model(l).map_or(1, |_| spread.law_factor);
+            l.weight * factor
+        };
+        let Some(&law) = rng.choose_weighted(&pool, weight) else {
             break;
         };
         let before = state.lexemes.clone();
@@ -308,7 +329,9 @@ fn run_laws(
             rules: law.rules.clone(),
             epoch: number,
             date_bp,
-            trigger: Trigger::Internal,
+            trigger: model(law).map_or(Trigger::Internal, |language| Trigger::Neighbour {
+                language,
+            }),
             affected,
             split: None,
         });
@@ -392,7 +415,8 @@ fn rebuild_phonology(
     (pt, prosody)
 }
 
-/// The words at the start of a branch and at the end of each epoch.
+/// The words at the start of a branch and at the end of each epoch, without
+/// those that were still to come.
 /// `law_stages` holds them before the first law and after each. Sounds that
 /// were allophones at the time are mapped back to their phonemes.
 fn epoch_stages(
@@ -428,6 +452,7 @@ fn epoch_stages(
             let words = law_stages.get(done).into_iter().flatten();
             ids.iter()
                 .zip(words)
+                .filter(|(_, units)| !units.is_empty())
                 .map(|(id, units)| {
                     let units = units.iter().map(|u| StageUnit {
                         seg: phoneme(u.seg),
@@ -519,6 +544,71 @@ fn inherit(
     (lexicon, alignments)
 }
 
+/// Lets in the words borrowed at the start of a later epoch, said as the
+/// language now says them. Says whether there were any.
+fn welcome(
+    cat: &Catalogue,
+    state: &mut State<'_>,
+    changes: &mut [LexicalChange],
+    contacts: &[Exposure],
+    epoch: u32,
+) -> bool {
+    let mut new: Vec<(&mut LexicalChange, &[StageUnit])> = Vec::new();
+    for c in changes
+        .iter_mut()
+        .filter(|c| c.epoch == epoch && c.enters_late())
+    {
+        let model = contacts
+            .iter()
+            .filter(|x| x.epoch == epoch)
+            .find_map(|x| x.words.get(&c.concept));
+        if let Some(model) = model {
+            new.push((c, &model.units));
+        }
+    }
+    if new.is_empty() {
+        return false;
+    }
+    let foreign: Vec<&[StageUnit]> = new.iter().map(|(_, u)| *u).collect();
+    let said = state.naturalized(cat, &foreign);
+    for ((change, _), word) in new.into_iter().zip(said) {
+        if let Successor::Loan { source, .. } = &mut change.successor {
+            *source = word;
+        }
+        state.enter(change);
+    }
+    true
+}
+
+/// Notes for each borrowed word the laws that show how young it is: they were
+/// over when it came, and it still had what they change.
+fn note_missed(
+    changes: &mut [LexicalChange],
+    laws: &[SoundChange],
+    earlier: &[SoundChange],
+    frame: Frame<'_>,
+) {
+    // An allophone that a law left behind is not in a borrowed phoneme.
+    let lasting = |c: &SoundChange| {
+        let split = c.split.as_ref();
+        split.is_none_or(|s| s.outcome != SplitOutcome::Allophonic)
+    };
+    for c in changes {
+        let late = c.enters_late();
+        let Successor::Loan { source, missed, .. } = &mut c.successor else {
+            continue;
+        };
+        let word = form::units_of(source, 0);
+        let over = if late { laws } else { earlier };
+        *missed = (1..)
+            .zip(over)
+            .filter(|(_, l)| if late { l.epoch < c.epoch } else { lasting(l) })
+            .filter(|(_, l)| form::law_applied(&l.rules, &word, frame, true).is_some())
+            .map(|(number, _)| number)
+            .collect();
+    }
+}
+
 /// Evolves `parent` into a daughter along one edge of the tree.
 #[must_use]
 pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Evolved {
@@ -543,20 +633,22 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             .collect(),
         first_id: branch.first_lexeme_id,
     };
-    let loans = branch
-        .contact
-        .map(|c| loans::draw(seed, cat, parent, &span, c));
-    let mut lexical_changes = lexical::draw(seed, cat, parent, &span, loans.unwrap_or_default());
+    let around = lexical::Surroundings {
+        contacts: branch.contacts,
+        met: branch.met,
+        left: branch.left,
+    };
+    let (mut lexical_changes, lexical_losses) = lexical::draw(seed, cat, parent, &span, &around);
     let numeral_changes = counting::draw(
         seed,
         cat,
         parent,
         &span,
-        branch.contact,
+        branch.contacts.iter().find(|c| c.epoch == 1),
         &mut lexical_changes,
     );
     let kinship_changes = kin::draw(seed, cat, parent, &span, &mut lexical_changes);
-    let life = lexical::outcome(&parent.lexicon, &lexical_changes);
+    let life = lexical::outcome(&parent.lexicon, &lexical_changes, &lexical_losses);
     let mut state = State::new(parent, &lexical_changes);
     let years = branch.start_bp.saturating_sub(branch.end_bp);
     let mut tone_rng = stream("phonology/tone-rules");
@@ -587,6 +679,19 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     };
     for epoch in 1..=branch.epochs(t.epoch_years) {
         let date_bp = branch.epoch_start(epoch, t.epoch_years);
+        let neighbours: Vec<&Exposure> =
+            (branch.contacts.iter().filter(|c| c.epoch <= epoch)).collect();
+        // The words borrowed now come in as the language stands.
+        let any = welcome(
+            cat,
+            &mut state,
+            &mut lexical_changes,
+            branch.contacts,
+            epoch,
+        );
+        if let Some(last) = laws.stages.last_mut().filter(|_| any) {
+            last.clone_from(&state.lexemes);
+        }
         let alive: Vec<bool> = state.ids.iter().map(|i| life.alive(*i, epoch)).collect();
         run_laws(
             cat,
@@ -597,6 +702,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
                 number: epoch,
                 date_bp,
                 alive: &alive,
+                neighbours: &neighbours,
             },
             &mut laws,
         );
@@ -620,8 +726,18 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             epoch,
             date_bp,
             years: branch.epoch_length(epoch, t.epoch_years),
-            words: grammatical::words_in(&parent.lexicon, &lexical_changes, epoch),
+            words: grammatical::words_in(
+                &parent.lexicon,
+                (&lexical_changes, &lexical_losses),
+                epoch,
+            ),
             survivors: &survivors,
+            pace: match neighbours.as_slice() {
+                [] => cat.world.pace.isolated,
+                all if all.iter().any(|n| n.dominant) => cat.world.pace.dominated,
+                _ => 100,
+            },
+            neighbours,
         };
         grammatical::run_epoch(
             cat,
@@ -688,7 +804,11 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     // The laws alone do not explain a word that was struck by a sporadic
     // change, so it is no evidence for how they bear on one another.
     let struck: BTreeSet<LexemeId> = sporadic_changes.iter().map(|c| c.lexeme).collect();
-    let regular: Vec<bool> = ids.iter().map(|i| !struck.contains(i)).collect();
+    // Nor do those before it entered explain a word that came late.
+    let late = lexical_changes.iter().filter(|c| c.enters_late());
+    let late: BTreeSet<LexemeId> = late.map(|c| c.new).collect();
+    let regular = |i: &LexemeId| !struck.contains(i) && !late.contains(i);
+    let regular: Vec<bool> = ids.iter().map(regular).collect();
     let of_laws = |stages: &[Vec<Vec<Unit>>]| -> Vec<Vec<Vec<Unit>>> {
         stages.iter().map(|s| select(s, &regular)).collect()
     };
@@ -786,6 +906,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             epoch,
             date_bp: branch.epoch_start(epoch, t.epoch_years),
             cause: Cause::Erosion,
+            neighbour: None,
             event,
             examples: Vec::new(),
         });
@@ -840,6 +961,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         prosody_changes,
         grammar_changes,
         lexical_changes,
+        lexical_losses,
         formation_changes: Vec::new(),
         numeral_changes,
         kinship_changes,
@@ -847,6 +969,12 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     history.formation_changes =
         derivational::draw(cat, parent, &history, &language, &mut stream("formation"));
     language.formation = derivational::follow(cat, parent, &history, &language);
+    note_missed(
+        &mut history.lexical_changes,
+        &history.sound_changes,
+        branch.earlier,
+        parent.phonology.word_frame(),
+    );
     let epochs = branch.epochs(t.epoch_years);
     let stages = epoch_stages(epochs, &ids, &law_stages, &history);
     Evolved {
@@ -898,15 +1026,18 @@ mod tests {
 
     #[test]
     fn the_epochs_cover_the_branch_exactly() {
-        let used = BTreeSet::new();
+        let (used, none) = (BTreeSet::new(), BTreeSet::new());
         for (start_bp, end_bp) in [(3000, 2400), (3000, 2000), (700, 0), (400, 0)] {
             let b = Branch {
                 id: "a",
                 start_bp,
                 end_bp,
                 used: &used,
+                earlier: &[],
                 first_lexeme_id: 0,
-                contact: None,
+                contacts: &[],
+                met: &none,
+                left: &BTreeMap::new(),
             };
             let lengths: Vec<u32> = (1..=b.epochs(500))
                 .map(|e| b.epoch_length(e, 500))

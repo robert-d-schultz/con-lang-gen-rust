@@ -120,6 +120,21 @@ One word entered an ancestor of a branch and survives in two or more of its daug
 ((* endfor *))
 ((* endif *))
 
+((* set a = v.world.area *))
+((* if a *))
+((* import "map.tex" as map *))
+((* from "macros.tex" import names *))
+
+\section{A shared feature that is not inherited}\label{sec:comp-area}
+Neighbours grow alike, whatever their descent. ((* if a.kind == "law" *))The sound law of ((( a.feature )))((* else *))The placing of ((( a.feature )))((* endif *)) is a case in point: ((* for p in a.passages *))((* if loop.first *))the speakers of ((* endif *))((( p.to ))) took it over from ((* if loop.first *))those of ((* endif *))((( p.from ))) about ((( p.date_bp ))) BP((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *)). Among the attested languages ((( names(a.with) ))) have it today or had it when they were written down; ((( names(a.without) ))) ((* if a.without|length == 1 *))does((* else *))do((* endif *)) not. Figure~\ref{fig:area} shows where. To count it as a sign of common descent would be a mistake.
+
+\begin{figure}[htbp]
+\centering
+((( map.land(v.world, "areal") )))
+\caption{The spread of a feature by contact: ((( a.feature ))). Shaded regions are home to an attested language that has it.}\label{fig:area}
+\end{figure}
+((* endif *))
+
 ((* set r = v.apparatus.recovery *))
 ((* if r.words *))
 
@@ -152,6 +167,11 @@ In translation it runs:
 
 \subsection*{((( x.name )))}
 \excnt=1
+((* if x.tellers *))
+((* set who = x.tellers[variant(x.key ~ "/teller", x.tellers|length)] *))
+\noindent ((* if x.extinct *))Written down by((* else *))Told by((* endif *)) ((( who.name ))) (`((( who.meaning )))') of \textit{((( x.home )))}.
+
+((* endif *))
 ((* for y in x.sentences *))
 ((( glossed(y) )))
 ((* endfor *))

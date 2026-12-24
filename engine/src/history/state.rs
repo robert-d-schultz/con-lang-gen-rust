@@ -14,16 +14,20 @@ use super::form::{
 };
 use super::grammatical::{GrammarEvent, Innovation};
 use super::lexical::LexicalChange;
+use super::loans::adapt;
 use super::sporadic::{self, SporadicKind};
-use super::{harmonic, split};
+use super::{StageUnit, harmonic, split};
+use crate::data::Catalogue;
 use crate::grammar::catalogue::{Alignment, Category, Gram, Host, MorphType, PolarQuestion};
 use crate::grammar::{
     CategorySystem, Cell, Exponent, Expression, Grammar, Lever, Morpheme, Morphology, Paradigm,
     Placement, Process, Rival, SoundPair, StemPlace, Suppletion, Syntax, inflection,
 };
 use crate::lexicon::LexemeId;
+use crate::lexicon::forms::FormMaker;
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::harmony::{Harmony, Side};
+use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::rule::{Edge, Frame, Rule};
@@ -412,7 +416,10 @@ impl<'a> State<'a> {
         };
         for c in changes {
             if let Some(source) = c.successor.source() {
-                state.lexemes.push(units_of(source, NO_MORPH));
+                // A word that is yet to come has no form.
+                let late = c.enters_late();
+                let units = (!late).then(|| units_of(source, NO_MORPH));
+                state.lexemes.push(units.unwrap_or_default());
                 state.ids.push(c.new);
             }
         }
@@ -422,6 +429,58 @@ impl<'a> State<'a> {
             state.second = words.filter(|(_, l)| second(l)).map(|(i, _)| *i).collect();
         }
         state
+    }
+
+    /// Lets a word in that comes in the middle of the branch.
+    pub fn enter(&mut self, change: &LexicalChange) {
+        let Some(source) = change.successor.source().filter(|_| change.enters_late()) else {
+            return;
+        };
+        let units = units_of(source, NO_MORPH);
+        self.second.remove(&change.new);
+        if let Some(h) = &self.parent.harmony
+            && h.class(&segments(&units)) == Side::Second
+        {
+            self.second.insert(change.new);
+        }
+        if let Some(at) = self.ids.iter().position(|i| *i == change.new) {
+            self.lexemes[at] = units;
+        }
+    }
+
+    /// Foreign words as the language would say them now: with the sounds, the
+    /// syllables and the stress its words have, and the allophones.
+    pub fn naturalized(&self, cat: &Catalogue, foreign: &[&[StageUnit]]) -> Vec<Word> {
+        let ground = self.ground();
+        let base = &self.parent.phonotactics;
+        let mut words: Vec<Vec<Unit>> = self.words().into_iter().cloned().collect();
+        for (_, back) in &ground.living {
+            words.iter_mut().for_each(|w| split::restore(w, back));
+        }
+        let inventory = Inventory::from_segments(sounds_of(words.iter().flatten()));
+        let loose = words.iter().filter_map(|w| loose_word(w, base));
+        let loose: Vec<Word> = loose.collect();
+        let prefs = &cat.phonology.syllables.epenthetic;
+        let phonotactics = Phonotactics::from_words(base, &loose, &inventory, prefs);
+        let prosody = Prosody {
+            stress: ground.stress,
+            ..self.parent.prosody.with_tones(&self.tones())
+        };
+        let harmony = self.harmony();
+        let maker = FormMaker {
+            words: &cat.phonology.words,
+            frequency: &cat.phonology.segment_frequency,
+            inventory: &inventory,
+            phonotactics: &phonotactics,
+            prosody: &prosody,
+            harmony: harmony.as_ref(),
+        };
+        let one = |units: &&[StageUnit]| {
+            let word = adapt(&maker, units);
+            let said = self.said(&ground, &units_of(&word, NO_MORPH));
+            loose_word(&said, base).unwrap_or(word)
+        };
+        foreign.iter().map(one).collect()
     }
 
     /// Makes the tones that a rule gives every word's own.

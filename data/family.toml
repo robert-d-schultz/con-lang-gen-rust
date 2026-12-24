@@ -47,3 +47,22 @@ concepts = ["person", "man", "we", "earth", "tongue", "name"]
 # changed to turn one name into the other. Cognate names such as Piémpun
 # and Piémpyn are hard to tell apart in running text.
 min_distance = 3
+
+# Peoples name their lands by what is found there, some of them with a word
+# for what it is like, as in Greenland or the Black Forest. All shares here
+# are guesses.
+[place_names]
+described = 0.6
+modifiers = ["white", "black", "big", "long", "high", "red", "cold", "dry", "deep", "dark", "far", "green", "new", "old"]
+
+# Personal names of two parts were usual in the old Indo-European languages:
+# Greek Philippos 'lover of horses', Old English Eadweard 'rich guard'. The
+# parts are handed down with the custom, each language saying them in its own
+# words of the day, and names go out of fashion.
+[personal_names]
+count = 8
+# Of names with one part only.
+simple = 0.25
+lost_per_millennium = 0.25
+modifiers = ["good", "strong", "wise", "brave", "beautiful", "war", "peace", "wolf", "bear", "horse", "gold", "king", "sun", "star", "moon", "fire", "white", "dawn", "road", "stone", "old", "spear"]
+heads = ["friend", "son", "daughter", "wolf", "bear", "spear", "light", "gift", "hand", "heart", "song", "bird", "shield", "helper", "hunter", "guest", "stone", "star"]

@@ -5,11 +5,12 @@ use std::collections::BTreeSet;
 
 use conlang_engine::record::FamilyRecord;
 use conlang_engine::world::{
-    CELL, Event, Livelihood, Motive, RegionId, Relation, Side, Society, Terrain, World,
+    CELL, Event, Livelihood, Motive, People, RegionId, Side, Society, Terrain, World,
 };
 use serde::Serialize;
 
-use crate::history_view;
+use crate::contact_view::{self, AreaView, ContactView};
+use crate::shared::meaning;
 
 /// The width and height of a region on the map, in tenths of a millimetre.
 const SIDE: u32 = 236;
@@ -42,6 +43,10 @@ pub struct RegionView {
     pub languages: Vec<(String, bool)>,
     /// Whether the proto-language was spoken there.
     pub homeland: bool,
+    /// Whether an attested language there has the feature that spread.
+    pub areal: bool,
+    /// The people of another family that lives there.
+    pub outsiders: Option<String>,
 }
 
 /// A line on the map: a border that is hard to cross, or an arrow over one.
@@ -68,16 +73,7 @@ pub struct Leaver {
     pub terrain: String,
 }
 
-/// A people that borrowed words.
-#[derive(Debug, Serialize)]
-pub struct ContactView {
-    pub borrower: String,
-    pub lender: String,
-    pub dominant: bool,
-    pub words: usize,
-}
-
-/// A split and the contacts it led to.
+/// A split of a language.
 #[derive(Debug, Serialize)]
 pub struct Parting {
     pub key: String,
@@ -87,7 +83,6 @@ pub struct Parting {
     pub motive: String,
     pub stayed: String,
     pub leavers: Vec<Leaver>,
-    pub contacts: Vec<ContactView>,
 }
 
 /// A row of the table of peoples.
@@ -95,6 +90,8 @@ pub struct Parting {
 pub struct PeopleRow {
     pub name: String,
     pub region: String,
+    /// What the region's name means.
+    pub region_means: String,
     pub terrain: String,
     pub livelihood: String,
     pub society: String,
@@ -114,7 +111,11 @@ pub struct WorldView {
     /// proto-language's.
     pub peoples: Vec<PeopleRow>,
     pub partings: Vec<Parting>,
-    pub contacts: usize,
+    pub contacts: Vec<ContactView>,
+    /// The peoples of other families.
+    pub outsiders: Vec<PeopleRow>,
+    /// A feature that contact spread.
+    pub area: Option<AreaView>,
 }
 
 const fn terrain(t: Terrain) -> &'static str {
@@ -252,6 +253,7 @@ fn region_name(world: &World, id: RegionId) -> (String, String) {
 pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldView {
     let world = &record.world;
     let start = origin(world.sea);
+    let area = contact_view::area(record, name_of);
     let regions = world
         .regions
         .iter()
@@ -280,13 +282,19 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                     .filter(|n| n.children.is_empty())
                     .map(|n| (name_of(&n.id), n.date_bp > 0))
                     .collect(),
+                areal: area.as_ref().is_some_and(|a| {
+                    let mut here = world.peoples.iter().filter(|p| p.home == RegionId(i));
+                    here.any(|p| a.ids.contains(&p.language))
+                }),
+                outsiders: (world.outsiders.iter())
+                    .find(|p| p.home == RegionId(i))
+                    .map(|p| name_of(&p.language)),
                 homeland: world.peoples.first().is_some_and(|p| p.home.0 == i),
             }
         })
         .collect();
     let mut partings: Vec<Parting> = Vec::new();
     let mut hops = BTreeSet::new();
-    let mut contacts = 0;
     for e in &world.events {
         match &e.event {
             Event::Split {
@@ -324,36 +332,26 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                             }
                         })
                         .collect(),
-                    contacts: Vec::new(),
                 });
             }
-            Event::Contact {
-                borrower,
-                lender,
-                relation,
-            } => {
-                contacts += 1;
-                let node = record.root.find(borrower);
-                let history = node.and_then(|n| n.history.as_ref());
-                let words = history.map_or(0, history_view::loan_count);
-                // The contact followed the split its borrower came from.
-                let from = |p: &&mut Parting| {
-                    record
-                        .root
-                        .find(&p.key)
-                        .is_some_and(|n| n.children.iter().any(|c| c.id == *borrower))
-                };
-                if let Some(p) = partings.iter_mut().find(from) {
-                    p.contacts.push(ContactView {
-                        borrower: name_of(borrower),
-                        lender: name_of(lender),
-                        dominant: *relation == Relation::Dominance,
-                        words,
-                    });
-                }
-            }
+            Event::Contact { .. } => {}
         }
     }
+    let rows = |peoples: &[People]| -> Vec<PeopleRow> {
+        let row = |p: &People| {
+            let (region, terrain) = region_name(world, p.home);
+            let named = world.region(p.home);
+            PeopleRow {
+                name: name_of(&p.language),
+                region,
+                region_means: named.map_or_else(String::new, |r| meaning(record, &r.meaning)),
+                terrain,
+                livelihood: livelihood(p.livelihood).to_owned(),
+                society: society(p.society).to_owned(),
+            }
+        };
+        peoples.iter().map(row).collect()
+    };
     let across = |n: u32| n / CELL * SIDE;
     WorldView {
         land: [
@@ -372,22 +370,11 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
             .map(|b| edge(start, cell(world, b.between[0]), cell(world, b.between[1])))
             .collect(),
         crossings: hops.iter().map(|&(a, b)| crossing(start, a, b)).collect(),
-        peoples: world
-            .peoples
-            .iter()
-            .map(|p| {
-                let (region, terrain) = region_name(world, p.home);
-                PeopleRow {
-                    name: name_of(&p.language),
-                    region,
-                    terrain,
-                    livelihood: livelihood(p.livelihood).to_owned(),
-                    society: society(p.society).to_owned(),
-                }
-            })
-            .collect(),
+        peoples: rows(&world.peoples),
         partings,
-        contacts,
+        contacts: contact_view::contacts(record, name_of),
+        outsiders: rows(&world.outsiders),
+        area,
     }
 }
 

@@ -63,6 +63,7 @@ impl Draw<'_> {
                     source,
                     from: exposure.lender.clone(),
                     word: model.lexeme,
+                    missed: Vec::new(),
                     model: model.form.clone(),
                 };
                 self.enter(&concept.id, epoch, loan);

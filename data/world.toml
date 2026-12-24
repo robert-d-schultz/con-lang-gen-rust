@@ -125,6 +125,57 @@ chance = 0.8
 dominance = 0.5
 # How much more is borrowed from a dominant people, in percent.
 dominant_percent = 250
+# The chance of a contact with one more people at the start of each later
+# epoch, and the most peoples a language borrows from on one branch.
+later = 0.15
+most = 3
+
+[outsiders]
+# How many peoples of other families live near this one, if there is land
+# left for them.
+min = 1
+max = 3
+
+[spread]
+# Neighbours share more than words. A sound law that a neighbour has had in
+# the last `law_years` is this many times likelier, and so is a setting of
+# the syntax that a neighbour has. The factors are guesses; that both spread
+# is not (Trubetzkoy's Sprachbund; Thomason and Kaufman 1988).
+law_factor = 4
+law_years = 1000
+setting_factor = 3
+
+[pace]
+# How fast inflection is simplified, in percent of the usual: slower where a
+# people has no neighbours, faster under a dominant one (Trudgill 2011). The
+# figures are guesses.
+isolated = 60
+dominated = 160
+
+# Things that only those have a word for who live near them, by the kinds of
+# land they are found in. A people knows its own land and the regions that
+# border on it.
+[[lands]]
+concepts = ["sea", "shore", "island", "sail", "sailor", "harbour"]
+terrains = ["coast", "island"]
+[[lands]]
+concepts = ["mountain", "cave", "eagle"]
+terrains = ["mountain"]
+[[lands]]
+concepts = ["marsh", "reed", "otter"]
+terrains = ["river_valley", "coast"]
+[[lands]]
+concepts = ["bear", "mushroom", "oak"]
+terrains = ["forest", "mountain"]
+
+[new_lands]
+# The chance that the word for something new is a neighbour's, if one of them
+# has it. The others are made of the language's own words, shifted from
+# something like it, or new.
+borrowed = 0.6
+# The chance per millennium that the word for something left behind is
+# forgotten. A guess.
+forgotten_per_millennium = 0.4
 
 # The chance that a word is borrowed from a neighbour, by semantic field.
 # Fields not listed are never borrowed from. The order of the fields follows

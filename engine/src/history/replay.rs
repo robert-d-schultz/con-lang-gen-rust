@@ -37,7 +37,11 @@ pub fn replay(
     phonotactics: &Phonotactics,
     prosody: &Prosody,
 ) -> Replayed {
-    let life = lexical::outcome(&parent.lexicon, &history.lexical_changes);
+    let life = lexical::outcome(
+        &parent.lexicon,
+        &history.lexical_changes,
+        &history.lexical_losses,
+    );
     let mut state = State::new(parent, &history.lexical_changes);
     for c in &history.prosody_changes {
         if let ProsodyChange::ToneRuleFrozen { rule } = c {
@@ -51,7 +55,11 @@ pub fn replay(
     let struck = history.sporadic_changes.iter().map(|c| c.epoch);
     let laws = laws.chain(struck);
     let events = history.grammar_changes.iter().map(|c| c.epoch);
-    for epoch in 1..=laws.chain(events).max().unwrap_or(0) {
+    let entries = history.lexical_changes.iter().map(|c| c.epoch);
+    for epoch in 1..=laws.chain(events).chain(entries).max().unwrap_or(0) {
+        for c in history.lexical_changes.iter().filter(|c| c.epoch == epoch) {
+            state.enter(c);
+        }
         for c in history.sound_changes.iter().filter(|c| c.epoch == epoch) {
             state.apply(&c.rules);
         }

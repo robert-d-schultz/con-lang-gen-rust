@@ -10,8 +10,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::StageUnit;
-use super::lexical::{LexicalChange, Span, Successor, protected_lexemes};
+use super::lexical::{LexicalChange, Span, Successor};
 use crate::data::Catalogue;
+use crate::grammar::Lever;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
@@ -40,6 +41,27 @@ pub struct Exposure {
     pub specialties: BTreeSet<ConceptId>,
     /// The lender's word for each concept.
     pub words: BTreeMap<ConceptId, Model>,
+    /// The epoch of the borrower's branch that the contact began in, counted
+    /// from 1.
+    pub epoch: u32,
+    /// Whether the lender was the dominant people.
+    pub dominant: bool,
+    /// The lender's sound laws, each with its date.
+    pub laws: Vec<(String, u32)>,
+    /// How the lender's syntax was set at the time.
+    pub settings: BTreeMap<Lever, bool>,
+}
+
+/// The borrowing language as an epoch begins.
+pub(super) struct Ground<'a> {
+    pub parent: &'a Language,
+    pub protected: &'a BTreeSet<LexemeId>,
+    /// Which lexeme expresses each concept.
+    pub owner: &'a BTreeMap<ConceptId, LexemeId>,
+    /// What its speakers have just got to know.
+    pub met: &'a BTreeSet<ConceptId>,
+    pub epoch: u32,
+    pub date_bp: u32,
 }
 
 /// The chance that a concept's word is borrowed.
@@ -84,46 +106,51 @@ pub fn adapt(maker: &FormMaker<'_>, units: &[StageUnit]) -> Word {
     maker.finish(&maker.harmonized(segs), &tones, None)
 }
 
-/// Draws the words borrowed at the start of a branch, in concept-list order.
-/// Words that would sound like one the language has are not borrowed, which
-/// leaves out cognates that are still the same.
-#[must_use]
-pub fn draw(
+/// Draws the words borrowed in the epoch in which a contact begins, in
+/// concept-list order. Words that would sound like one the language has are
+/// not borrowed, which leaves out cognates that are still the same. After the
+/// first epoch the forms are provisional: how the words are said then shows
+/// only once the laws before it have run.
+pub(super) fn draw(
     seed: Seed,
     cat: &Catalogue,
-    parent: &Language,
     span: &Span,
+    ground: &Ground<'_>,
     exposure: &Exposure,
+    used: &mut BTreeSet<String>,
+    next: &mut u32,
 ) -> Vec<LexicalChange> {
-    let Some(first) = span.epochs.first() else {
-        return Vec::new();
+    let epoch = ground.epoch;
+    let name = match epoch {
+        1 => format!("{}/lexicon/loans", span.id),
+        _ => format!("{}/lexicon/loans/{epoch}", span.id),
     };
-    let mut rng = Stream::new(seed, &format!("{}/lexicon/loans", span.id));
-    let protected = protected_lexemes(parent);
+    let mut rng = Stream::new(seed, &name);
     let kin = cat.lexicon.kin();
-    let maker = FormMaker::of(cat, parent);
-    let mut used: BTreeSet<String> = parent
-        .lexicon
-        .lexemes
-        .iter()
-        .map(|l| l.form.phonemes())
-        .collect();
-    let mut next = span.first_id;
+    let maker = FormMaker::of(cat, ground.parent);
     let mut changes = Vec::new();
     for concept in &cat.lexicon.concepts {
-        let taken = rng.chance(chance(cat, &concept.field, &concept.id, exposure));
-        let (Some(old), Some(model)) = (
-            parent.lexicon.for_concept(&concept.id.0),
-            exposure.words.get(&concept.id),
-        ) else {
+        let old = ground.owner.get(&concept.id).copied();
+        let new = old.is_none() && ground.met.contains(&concept.id) && epoch == 1;
+        let new = new && cat.world.loans.contains_key(&concept.field);
+        let taken = rng.chance(if new {
+            cat.world.new_lands.borrowed
+        } else {
+            chance(cat, &concept.field, &concept.id, exposure)
+        });
+        let Some(model) = exposure.words.get(&concept.id) else {
             continue;
         };
+        if !taken || (old.is_none() && !new) {
+            continue;
+        }
         // A term that several relatives share is not borrowed for one.
-        let shared = old.concepts.iter().filter(|c| kin.contains(c)).count() > 1;
+        let sharing = ground.owner.iter().filter(|(_, l)| Some(**l) == old);
+        let shared = old.is_some() && sharing.filter(|(c, _)| kin.contains(*c)).count() > 1;
         let kept = shared
-            || protected.contains(&old.id)
+            || old.is_some_and(|l| ground.protected.contains(&l))
             || cat.lexical_change.protected_fields.contains(&concept.field);
-        if !taken || kept {
+        if kept {
             continue;
         }
         let source = adapt(&maker, &model.units);
@@ -132,24 +159,26 @@ pub fn draw(
         }
         changes.push(LexicalChange {
             concept: concept.id.clone(),
-            epoch: 1,
-            date_bp: first.start_bp,
-            old: Some(old.id),
-            new: LexemeId(next),
+            epoch,
+            date_bp: ground.date_bp,
+            old,
+            new: LexemeId(*next),
             successor: Successor::Loan {
                 source,
                 from: exposure.lender.clone(),
                 word: model.lexeme,
+                missed: Vec::new(),
                 model: model.form.clone(),
             },
         });
-        next += 1;
+        *next += 1;
     }
     changes
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::lexical::protected_lexemes;
     use super::*;
     use crate::phonology::ipa::parse_segments;
 
@@ -229,6 +258,10 @@ mod tests {
             percent: 250,
             specialties: BTreeSet::new(),
             words: BTreeMap::new(),
+            epoch: 1,
+            dominant: true,
+            laws: Vec::new(),
+            settings: BTreeMap::new(),
         };
         let mut expected = 0u64;
         let protected = protected_lexemes(&parent);
@@ -249,6 +282,19 @@ mod tests {
             exposure.words.insert(c.id.clone(), model);
             expected += 100 * u64::from(chance(&cat, &c.field, &c.id, &exposure).ppm());
         }
+        let lexemes = &parent.lexicon.lexemes;
+        let owner: BTreeMap<ConceptId, LexemeId> = (lexemes.iter())
+            .flat_map(|l| l.concepts.iter().map(|c| (c.clone(), l.id)))
+            .collect();
+        let used: BTreeSet<String> = lexemes.iter().map(|l| l.form.phonemes()).collect();
+        let ground = Ground {
+            parent: &parent,
+            protected: &protected,
+            owner: &owner,
+            met: &BTreeSet::new(),
+            epoch: 1,
+            date_bp: 1000,
+        };
         let drawn: u64 = (0..100)
             .map(|s| {
                 let span = Span {
@@ -260,7 +306,9 @@ mod tests {
                     }],
                     first_id: 10_000,
                 };
-                draw(Seed(s), &cat, &parent, &span, &exposure).len() as u64
+                let (mut used, mut next) = (used.clone(), 10_000);
+                let out = &mut used;
+                draw(Seed(s), &cat, &span, &ground, &exposure, out, &mut next).len() as u64
             })
             .sum();
         let expected = expected / 1_000_000;

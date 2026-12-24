@@ -20,9 +20,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
 use crate::grammar::Placement;
-use crate::history::Successor;
+use crate::history::{History, Successor};
 use crate::phonology::word::Morph;
-use crate::record::LanguageNode;
+use crate::record::{LanguageNode, OutsideLanguage};
 use crate::rng::{Seed, Stream};
 use crate::world::World;
 use catalogue::{PlaceData, ScholarshipData, Titles};
@@ -322,7 +322,7 @@ struct Plan {
 struct Family<'a> {
     name: &'a str,
     nodes: Vec<&'a LanguageNode>,
-    world: &'a World,
+    outsiders: &'a [OutsideLanguage],
 }
 
 impl Family<'_> {
@@ -332,6 +332,18 @@ impl Family<'_> {
 
     fn print(&self, id: &str) -> String {
         self.node(id).map(printed).unwrap_or_default()
+    }
+
+    /// The language that `borrower` took the most words from.
+    fn lender(&self, borrower: &str) -> String {
+        let history = self.node(borrower).and_then(|n| n.history.as_ref());
+        let lenders = history.map(History::lenders).unwrap_or_default();
+        let most = lenders.iter().map(|(_, n)| *n).max();
+        let main = lenders.iter().find(|(_, n)| Some(*n) == most);
+        main.map_or_else(String::new, |(id, _)| {
+            let outside = self.outsiders.iter().find(|l| l.id == *id);
+            outside.map_or_else(|| self.print(id), |l| l.name.clone())
+        })
     }
 
     /// The name of a law in the log.
@@ -371,9 +383,8 @@ impl Family<'_> {
                 &titles.law
             }
             Subject::Loans { borrower } => {
-                let lender = self.world.lender(borrower).map_or("", |(id, _)| id);
                 values.push(("language", self.print(borrower)));
-                values.push(("lender", self.print(lender)));
+                values.push(("lender", self.lender(borrower)));
                 &titles.loans
             }
             Subject::Claim { dispute } | Subject::Reply { dispute } => {
@@ -538,13 +549,19 @@ fn plan(
 
 /// Composes the scholarship of a finished family.
 #[must_use]
-pub fn compose(seed: Seed, cat: &Catalogue, root: &LanguageNode, world: &World) -> Scholarship {
+pub fn compose(
+    seed: Seed,
+    cat: &Catalogue,
+    root: &LanguageNode,
+    outsiders: &[OutsideLanguage],
+    world: &World,
+) -> Scholarship {
     let data = &cat.scholarship;
     let stream = |name: &str| Stream::derive(seed, "scholarship", name);
     let family = Family {
         name: &root.language.name,
         nodes: root.nodes(),
-        world,
+        outsiders,
     };
 
     let mut book = stream("book");
@@ -560,6 +577,7 @@ pub fn compose(seed: Seed, cat: &Catalogue, root: &LanguageNode, world: &World) 
         .iter()
         .map(|n| n.language.name.clone())
         .collect();
+    taken.extend(outsiders.iter().map(|l| l.name.clone()));
     taken.extend(world.regions.iter().filter_map(|r| r.name.clone()));
     let mut people = People {
         data,

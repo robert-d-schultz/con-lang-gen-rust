@@ -72,6 +72,61 @@ pub struct ContactData {
     pub chance: Probability,
     pub dominance: Probability,
     pub dominant_percent: u32,
+    /// The chance, in each later epoch of a branch, of contact with one more
+    /// people.
+    pub later: Probability,
+    /// How many peoples a language borrows from on one branch at most.
+    pub most: usize,
+}
+
+/// `[outsiders]`: the peoples whose languages are not of the family.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OutsiderData {
+    pub min: u32,
+    pub max: u32,
+}
+
+/// `[spread]`: what neighbours take over from each other beside words.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpreadData {
+    /// How many times likelier a sound law is that a neighbour has had
+    /// lately.
+    pub law_factor: u32,
+    /// How long after a neighbour's law it still counts as recent.
+    pub law_years: u32,
+    /// How many times likelier a setting of the syntax is to arise that a
+    /// neighbour has.
+    pub setting_factor: u32,
+}
+
+/// `[pace]`: how fast inflection is simplified, in percent of the usual.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PaceData {
+    pub isolated: u32,
+    pub dominated: u32,
+}
+
+/// `[[lands]]`: things that only those know who live near them.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LandData {
+    pub concepts: Vec<ConceptId>,
+    pub terrains: Vec<Terrain>,
+}
+
+/// `[new_lands]`: what a move does to such words.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NewLandData {
+    /// The chance that a word for a new thing is borrowed, if there is
+    /// someone to borrow it from.
+    pub borrowed: Probability,
+    /// The chance per millennium that the word for a thing left behind is
+    /// forgotten.
+    pub forgotten_per_millennium: Probability,
 }
 
 /// `[specialties]`: what a people has the words for.
@@ -94,6 +149,11 @@ pub struct WorldData {
     pub peoples: PeopleData,
     pub motives: Vec<MotiveData>,
     pub contact: ContactData,
+    pub outsiders: OutsiderData,
+    pub spread: SpreadData,
+    pub pace: PaceData,
+    pub lands: Vec<LandData>,
+    pub new_lands: NewLandData,
     /// The chance that a word is borrowed, by semantic field.
     pub loans: BTreeMap<String, Probability>,
     pub specialties: SpecialtyData,
@@ -131,13 +191,20 @@ impl WorldData {
         {
             return Err("[[motives]] needs one that anyone may have".to_owned());
         }
+        if self.outsiders.min > self.outsiders.max
+            || self.spread.law_factor == 0
+            || self.spread.setting_factor == 0
+        {
+            return Err("bad [outsiders] or [spread] numbers".to_owned());
+        }
         let s = &self.specialties;
         let mut named = self
             .terrains
             .values()
             .flat_map(|t| &t.names)
             .chain(s.livelihoods.values().flatten())
-            .chain(s.terrains.values().flatten());
+            .chain(s.terrains.values().flatten())
+            .chain(self.lands.iter().flat_map(|l| &l.concepts));
         if let Some(c) = named.find(|c| lexicon.concept(c).is_none()) {
             return Err(format!("unknown concept {c}"));
         }

@@ -3,9 +3,9 @@
 ((* from "macros.tex" import names *))
 ((* set o = v.world *))
 ((* set home = o.peoples[0] *))
-((* macro land(terrain) *))((* if terrain == "island" *))an ((* elif terrain != "mountains" *))a ((* endif *))((( terrain )))((* endmacro *))
+((* macro land(terrain) *))((* if terrain == "island" *))an ((* elif terrain != "mountains" *))a ((* endif *))((* if terrain == "coast" *))stretch of ((* endif *))((( terrain )))((* endmacro *))
 \section{The speakers and their world}\label{sec:world}
-The speakers of ((( proto ))) were ((( home.livelihood ))) living in ((( home.society ))). Their homeland was ((( home.region ))), ((( land(home.terrain) ))). Regions are called here by a word from the language of the first people of the family to live in them. Figure~\ref{fig:map} is a sketch of the area, and Table~\ref{tab:peoples} lists the peoples.
+The speakers of ((( proto ))) were ((( home.livelihood ))) living in ((( home.society ))). Their homeland was ((( home.region ))), ((( land(home.terrain) ))). A region goes here by the name that the first people of the family to live in it gave it. Figure~\ref{fig:map} is a sketch of the area, and Table~\ref{tab:peoples} lists the peoples.
 
 ((* for p in o.partings *))
 ((* if p.motive == "crowding" *))((* set why = "As the land grew crowded" *))
@@ -14,46 +14,50 @@ The speakers of ((( proto ))) were ((( home.livelihood ))) living in ((( home.so
 ((* elif p.motive == "pasture" *))((* set why = "In search of pasture" *))
 ((* else *))((* set why = "Following trade" *))((* endif *))
 ((( why ))), about ((( p.date_bp ))) BP ({}((( p.era )))), part of the ((( p.name ))) people left((* if p.leavers *)): the later speakers of ((* for l in p.leavers *))((( l.name ))) for ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endif *)). Those who stayed became the speakers of ((( p.stayed ))).
-((* for c in p.contacts *))
-((* if c.dominant *))
-The speakers of ((( c.borrower ))) came under the sway of the ((( c.lender ))) people,((* else *))
-The speakers of ((( c.borrower ))) had the ((( c.lender ))) people for neighbours,((* endif *)) ((* if c.words == 0 *))but no word borrowed from them is known((* elif c.words == 1 *))from whom they borrowed one word((* else *))from whom they borrowed ((( c.words|words ))) words((* endif *)).
-((* endfor *))
 
 ((* endfor *))
-((* if not o.contacts *))
-No contact between the peoples has left its mark on their languages.
+((* if o.outsiders *))
+((* if o.outsiders|length == 1 *))One people of another family lived((* else *))((( o.outsiders|length|words|capitalize ))) peoples of other families lived((* endif *)) near them: ((* for p in o.outsiders *))the ((( p.name ))) in ((( p.region ))) ({}((( p.terrain ))))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)). Their ((* if o.outsiders|length == 1 *))language is((* else *))languages are((* endif *)) known here only by the words that others took from ((* if o.outsiders|length == 1 *))it((* else *))them((* endif *)).
+
 ((* endif *))
+((* if o.contacts *))
+Peoples who came to be neighbours learned from each other. Table~\ref{tab:contacts} lists the contacts that have left a mark.
 
+((* else *))
+No contact between the peoples has left its mark on their languages.
+
+((* endif *))
+((* import "map.tex" as map *))
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.1mm, y=0.1mm]
-\fill[gray!20] ( ((( o.sea.from.x ))), ((( o.sea.from.y ))) ) rectangle ( ((( o.sea.to.x ))), ((( o.sea.to.y ))) );
-\node[gray, font=\itshape, rotate=((( o.sea.rotate )))] at ( ((( o.sea.at.x ))), ((( o.sea.at.y ))) ) {sea};
-\fill[pattern=north east lines, pattern color=gray!40] ( ((( o.land[0].x ))), ((( o.land[0].y ))) ) rectangle ( ((( o.land[1].x ))), ((( o.land[1].y ))) );
-((* for r in o.regions *))
-\draw[gray!50, fill=((* if r.homeland *))gray!12((* else *))white((* endif *))] ( ((( r.from.x ))), ((( r.from.y ))) ) rectangle ( ((( r.to.x ))), ((( r.to.y ))) );
-\node[font=\scriptsize, inner sep=0pt] at ( ((( r.at.x ))), ((( r.at.y ))) ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}((* for l in r.languages *))\textbf{((( l[0] )))((* if l[1] *))\,†((* endif *))}\\((* endfor *))((* if r.name *))\textit{((( r.name )))}\\((* endif *))\textcolor{gray}{((( r.terrain )))}\end{tabular}}};
-((* endfor *))
-((* for b in o.hard_borders *))
-\draw[gray, line width=0.7mm] ( ((( b.from.x ))), ((( b.from.y ))) ) -- ( ((( b.to.x ))), ((( b.to.y ))) );
-((* endfor *))
-((* for c in o.crossings *))
-\draw[thick, ->, >=stealth] ( ((( c.from.x ))), ((( c.from.y ))) ) -- ( ((( c.to.x ))), ((( c.to.y ))) );
-((* endfor *))
-\end{tikzpicture}
-\caption{The lands of the ((( v.family ))) languages. Each square is a region, with the languages known from it in bold; the homeland is shaded, and nothing is known of the hatched land. Thick lines are borders that are hard to cross, and arrows show where peoples moved from one region into the next. The map is a sketch and has no scale.}\label{fig:map}
+((( map.land(o, "homeland") )))
+\caption{The lands of the ((( v.family ))) languages. Each square is a region, with the languages known from it in bold((* if o.outsiders *)) and the peoples of other families in plain capitals((* endif *)); the homeland is shaded, and nothing is known of the hatched land. Thick lines are borders that are hard to cross, and arrows show where peoples moved from one region into the next. The map is a sketch and has no scale.}\label{fig:map}
 \end{figure}
 
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={lllll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-speakers of & region & land & livelihood & society \\
-((* for p in o.peoples *))
-((( p.name ))) & \textit{((( p.region )))} & ((( p.terrain ))) & ((( p.livelihood ))) & ((( p.society ))) \\
+\begin{tblr}{colspec={llllll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+speakers of & region & meaning & land & livelihood & society \\
+((* for p in o.peoples + o.outsiders *))
+((( p.name ))) & \textit{((( p.region )))} & `((( p.region_means )))' & ((( p.terrain ))) & ((( p.livelihood ))) & ((( p.society ))) \\
 ((* endfor *))
 \end{tblr}
 \end{adjustbox}
-\caption{The peoples of the family, in the lands where each language arose or came to be spoken}\label{tab:peoples}
+\caption{The peoples of the family((* if o.outsiders *)), and those of other families((* endif *)), in the lands where each language arose or came to be spoken}\label{tab:peoples}
 \end{table}
+((* if o.contacts *))
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={rllrrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+{}date BP & speakers of & learned from & words & sound laws & word order \\
+((* for c in o.contacts *))
+((( c.date_bp ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.dominant *))*((* endif *)) & ((( c.words ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
+((* endfor *))
+\end{tblr}
+\end{adjustbox}
+\caption{Contacts between the peoples, with the number of words borrowed, of sound laws that followed the same law in the neighbour's language, and of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other}\label{tab:contacts}
+\end{table}
+((* endif *))

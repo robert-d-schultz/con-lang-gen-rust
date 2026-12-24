@@ -9,7 +9,7 @@ use crate::apparatus_view::{self, ApparatusView, BranchNotes};
 use crate::comparative::{self, ComparativeView};
 use crate::history_view::{self, HistoryView, VocabularyView};
 use crate::index_view::{self, IndexView, Section};
-use crate::language_view::{self, LanguageView, native_script};
+use crate::language_view::{self, LanguageView, PersonalNameView, native_script};
 use crate::sentence_view::{self, SentenceView};
 use crate::shared::{Status, display_name};
 use crate::tree_view::{self, TreeFigure};
@@ -95,6 +95,12 @@ pub struct View {
 pub struct Telling {
     pub name: String,
     pub key: String,
+    pub extinct: bool,
+    /// The names that whoever told it may bear; none for a language that is
+    /// only reconstructed.
+    pub tellers: Vec<PersonalNameView>,
+    /// The land of its speakers.
+    pub home: String,
     pub sentences: Vec<SentenceView>,
 }
 
@@ -130,6 +136,15 @@ fn text_view(record: &FamilyRecord, all: &[&LanguageNode]) -> TextView {
             .map(|n| Telling {
                 name: display_name(n),
                 key: n.id.clone(),
+                extinct: Status::of(n) == Status::Extinct,
+                tellers: if Status::of(n) == Status::Proto {
+                    Vec::new()
+                } else {
+                    language_view::personal_names(record, &n.language)
+                },
+                home: (record.world.people(&n.id))
+                    .and_then(|p| record.world.region(p.home)?.name.clone())
+                    .unwrap_or_default(),
                 sentences: {
                     let text = &n.language.sentences.text;
                     let last = text.len().saturating_sub(1);
@@ -150,7 +165,9 @@ pub fn build(record: &FamilyRecord) -> View {
     let names = |n: &[LanguageNode]| n.iter().map(display_name).collect::<Vec<_>>();
     let name_of = |id: &str| {
         let node = all.iter().find(|(n, _, _)| n.id == id);
-        node.map(|(n, _, _)| display_name(n)).unwrap_or_default()
+        let outside = || Some(record.outsiders.iter().find(|l| l.id == id)?.name.clone());
+        let name = node.map(|(n, _, _)| display_name(n)).or_else(outside);
+        name.unwrap_or_default()
     };
 
     let mut nodes: Vec<NodeView> = all
@@ -168,14 +185,14 @@ pub fn build(record: &FamilyRecord) -> View {
                 parent_key: parent.id.clone(),
                 daughters: names(&node.children),
                 language: language_view::build(record, node, Some(parent), &name_of),
-                history: history_view::build(record, &parent.language, &node.language, history),
-                vocabulary: history_view::vocabulary(
+                history: history_view::build(
                     record,
                     &parent.language,
                     &node.language,
                     history,
                     &name_of,
                 ),
+                vocabulary: history_view::vocabulary(record, parent, node, history, &name_of),
                 notes: apparatus_view::branch(record, parent, node),
             })
         })

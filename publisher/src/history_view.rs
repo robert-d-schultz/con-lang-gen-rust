@@ -2,18 +2,21 @@
 //! applied, sample derivations, and a summary of what changed. Every
 //! fact comes from the daughter node's change log; nothing is re-derived.
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::history::{
-    History, ProsodyChange, Split, SplitOutcome, SporadicKind, Successor,
+    History, LexicalChange, ProsodyChange, Split, SplitOutcome, SporadicKind, Successor,
 };
 use conlang_engine::lexicon::LexemeId;
-use conlang_engine::lexicon::catalogue::ConceptId;
+use conlang_engine::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use conlang_engine::phonology::catalogue::StressRule;
 use conlang_engine::phonology::word::{Tone, Word};
-use conlang_engine::record::{FamilyRecord, Language};
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use conlang_engine::scholarship::LawRef;
 use serde::Serialize;
 
+use crate::apparatus_view::law_label;
 use crate::formation_view::made_of;
 use crate::grammar_view::{self, GrammarItem};
 use crate::phonology_view::rhythm_text;
@@ -57,6 +60,8 @@ pub struct LawView {
     pub epoch: u32,
     /// The epoch's span, as "1600–1100".
     pub dates: String,
+    /// The neighbour whose language had had it not long before.
+    pub neighbour: Option<String>,
     /// How many words of the lexicon it changed.
     pub count: usize,
     pub examples: Vec<Derivation>,
@@ -153,8 +158,45 @@ pub struct Loan {
     pub adapted: String,
     /// As the daughter has it; `None` if it was lost again.
     pub now: Option<String>,
-    /// The parent's word that it replaced.
-    pub replaced: String,
+    /// The parent's word that it replaced, unless that was newer or there
+    /// was none.
+    pub replaced: Option<String>,
+}
+
+/// A borrowed word that a sound law would have changed, had it been in the
+/// language in time.
+#[derive(Debug, Serialize)]
+pub struct Witness {
+    pub gloss: String,
+    /// As it was first said.
+    pub form: String,
+    /// The label of the law in the text, and its name.
+    pub label: String,
+    pub law: String,
+}
+
+/// The words taken from one lender at one time.
+#[derive(Debug, Serialize)]
+pub struct Layer {
+    pub lender: String,
+    /// Whether the lender's language is of another family.
+    pub outside: bool,
+    pub date_bp: u32,
+    /// Whether it came as the branch began.
+    pub first: bool,
+    pub loans: Vec<Loan>,
+    /// What shows that they came late.
+    pub witness: Option<Witness>,
+}
+
+/// A word for something new to the speakers.
+#[derive(Debug, Serialize)]
+pub struct Learned {
+    pub gloss: String,
+    pub form: Option<String>,
+    pub extended_from: Option<String>,
+    pub borrowed_from: Option<String>,
+    pub made_of: Option<String>,
 }
 
 /// What became of a parent's vocabulary on a branch.
@@ -171,9 +213,15 @@ pub struct VocabularyView {
     /// Some words that moved to a related meaning outside the core
     /// vocabulary, which has a table: from which concept to which.
     pub moved: Vec<(String, String)>,
-    pub loans: Vec<Loan>,
-    /// The lender's name and node id, if there are loans.
-    pub lender: Option<(String, String)>,
+    /// The words borrowed, by lender and date.
+    pub layers: Vec<Layer>,
+    pub loans: usize,
+    /// Words for things that the parent's speakers had not known.
+    pub learned: Vec<Learned>,
+    /// Words that were forgotten, for things not found in the new land.
+    pub forgotten: Vec<String>,
+    /// The third demonstrative, if the daughter gained or lost it.
+    pub distance: Option<&'static str>,
     /// The parent's words that the daughter no longer has.
     pub lost: usize,
     /// Swadesh concepts the daughter expresses with the parent's word, out
@@ -375,6 +423,7 @@ pub fn build(
     parent: &Language,
     daughter: &Language,
     history: &History,
+    name_of: &dyn Fn(&str) -> String,
 ) -> HistoryView {
     let changes = &history.sound_changes;
     let tracer = Tracer::new(record, parent, daughter, history);
@@ -392,6 +441,7 @@ pub fn build(
                 rules: c.rules.iter().map(ToString::to_string).collect(),
                 epoch: c.epoch,
                 dates: format!("{}–{}", c.date_bp, end),
+                neighbour: c.trigger.neighbour().map(name_of),
                 count: c.affected.len(),
                 examples: c
                     .affected
@@ -534,7 +584,7 @@ pub fn build(
             .collect(),
         complexity_before: complexity_label(parent.phonology.phonotactics.complexity).to_owned(),
         complexity_after: complexity_label(daughter.phonology.phonotactics.complexity).to_owned(),
-        grammar: grammar_view::build(record, parent, history),
+        grammar: grammar_view::build(record, parent, history, name_of),
         affix_changes,
     }
 }
@@ -673,11 +723,12 @@ fn word_for<'a>(lang: &'a Language, c: &ConceptId) -> Option<&'a conlang_engine:
 #[must_use]
 pub fn vocabulary(
     record: &FamilyRecord,
-    parent: &Language,
-    daughter: &Language,
+    parent_node: &LanguageNode,
+    node: &LanguageNode,
     history: &History,
     name_of: &dyn Fn(&str) -> String,
 ) -> VocabularyView {
+    let (parent, daughter) = (&parent_node.language, &node.language);
     let changes = &history.lexical_changes;
     let mut core = Vec::new();
     let mut core_of = 0;
@@ -735,40 +786,46 @@ pub fn vocabulary(
             });
         }
     }
-    let mut lender = None;
-    let loans = changes
-        .iter()
-        .filter_map(|c| {
-            let Successor::Loan {
-                source,
-                from,
-                model,
-                ..
-            } = &c.successor
-            else {
-                return None;
-            };
-            lender = Some((name_of(from), from.clone()));
-            let form = |l: &Language, id| l.lexicon.get(id).map(|l| l.form.to_string());
-            Some(Loan {
-                gloss: record
-                    .concepts
-                    .get(&c.concept)
-                    .map(|i| i.gloss.clone())
-                    .unwrap_or_default(),
-                model: model.to_string(),
-                adapted: source.to_string(),
-                now: form(daughter, c.new),
-                replaced: c.old.and_then(|id| form(parent, id)).unwrap_or_default(),
-            })
-        })
-        .collect();
+    let layers = layers(record, (parent_node, node), history, name_of);
+    let info = |c: &ConceptId| record.concepts.get(c);
+    let gloss = |c: &ConceptId| info(c).map(|i| i.gloss.clone()).unwrap_or_default();
+    let number = |c: &ConceptId| info(c).is_some_and(|i| i.pos == PartOfSpeech::Numeral);
+    let third = |c: &ConceptId| c.0 == THIRD_DEGREE;
+    let entered = || changes.iter().filter(|c| c.old.is_none());
+    let learned = entered().filter(|c| !number(&c.concept) && !third(&c.concept));
+    let learned = learned.map(|c| Learned {
+        gloss: gloss(&c.concept),
+        form: word_for(daughter, &c.concept).map(|l| l.form.to_string()),
+        extended_from: match &c.successor {
+            Successor::Extension { from } => Some(gloss(from)),
+            _ => None,
+        },
+        borrowed_from: match &c.successor {
+            Successor::Loan { from, .. } => Some(name_of(from)),
+            _ => None,
+        },
+        made_of: match &c.successor {
+            Successor::Coined { built, .. } => {
+                Some(made_of(built, &|id| gloss_of(record, parent, id)))
+            }
+            _ => None,
+        },
+    });
+    let lost = history.lexical_losses.iter().map(|l| &l.concept);
+    let has_third = |l: &Language| word_for(l, &ConceptId(THIRD_DEGREE.to_owned())).is_some();
     let replaced = || changes.iter().filter(|c| c.old.is_some());
     VocabularyView {
-        loans,
-        lender,
+        loans: layers.iter().map(|l| l.loans.len()).sum(),
+        layers,
         changes: replaced().count(),
-        gained: changes.len() - replaced().count(),
+        gained: entered().filter(|c| number(&c.concept)).count(),
+        learned: learned.collect(),
+        forgotten: lost.filter(|c| !third(c)).map(gloss).collect(),
+        distance: match (has_third(parent), has_third(daughter)) {
+            (false, true) => Some("gained"),
+            (true, false) => Some("lost"),
+            _ => None,
+        },
         new_words: replaced()
             .filter(|c| matches!(c.successor, Successor::NewWord { .. }))
             .count(),
@@ -803,11 +860,81 @@ pub fn vocabulary(
     }
 }
 
-/// How many words were borrowed on a branch.
-#[must_use]
-pub fn loan_count(history: &History) -> usize {
-    let changes = history.lexical_changes.iter();
-    changes
-        .filter(|c| matches!(c.successor, Successor::Loan { .. }))
-        .count()
+/// The demonstrative for what is farther off than `that`.
+pub const THIRD_DEGREE: &str = "yonder";
+
+/// The words borrowed on a branch, by lender and date, with a sign of their
+/// age for each lot.
+fn layers(
+    record: &FamilyRecord,
+    (parent, node): (&LanguageNode, &LanguageNode),
+    history: &History,
+    name_of: &dyn Fn(&str) -> String,
+) -> Vec<Layer> {
+    let gloss = |c: &ConceptId| {
+        let info = record.concepts.get(c);
+        info.map(|i| i.gloss.clone()).unwrap_or_default()
+    };
+    let form = |l: &Language, id| l.lexicon.get(id).map(|l| l.form.to_string());
+    let lenders: BTreeMap<(Reverse<u32>, &str), Vec<&LexicalChange>> = history
+        .lexical_changes
+        .iter()
+        .filter_map(|c| match &c.successor {
+            Successor::Loan { from, .. } => Some(((Reverse(c.date_bp), from.as_str()), c)),
+            _ => None,
+        })
+        .fold(BTreeMap::new(), |mut all, (key, c)| {
+            all.entry(key).or_insert_with(Vec::new).push(c);
+            all
+        });
+    let layer = |((Reverse(date_bp), from), changes): (_, Vec<&LexicalChange>)| {
+        let mut witness = None;
+        let mut loans = Vec::new();
+        for c in changes {
+            let Successor::Loan {
+                source,
+                model,
+                missed,
+                ..
+            } = &c.successor
+            else {
+                continue;
+            };
+            let first = !c.enters_late();
+            let owner = if first { parent } else { node };
+            let laws = owner.history.as_ref().map(|h| &h.sound_changes);
+            // The youngest law missed says the most.
+            let law = missed.last().and_then(|&n| {
+                let n = usize::try_from(n).ok()?;
+                Some((n, laws?.get(n.checked_sub(1)?)?))
+            });
+            if let (None, Some((number, law))) = (&witness, law) {
+                witness = Some(Witness {
+                    gloss: gloss(&c.concept),
+                    form: source.to_string(),
+                    label: law_label(&LawRef {
+                        branch: owner.id.clone(),
+                        law: number,
+                    }),
+                    law: law.name.clone(),
+                });
+            }
+            loans.push(Loan {
+                gloss: gloss(&c.concept),
+                model: model.to_string(),
+                adapted: source.to_string(),
+                now: form(&node.language, c.new),
+                replaced: c.old.and_then(|id| form(&parent.language, id)),
+            });
+        }
+        Layer {
+            lender: name_of(from),
+            outside: record.world.is_outside(from),
+            date_bp,
+            first: date_bp == history.start_bp,
+            loans,
+            witness,
+        }
+    };
+    lenders.into_iter().map(layer).collect()
 }

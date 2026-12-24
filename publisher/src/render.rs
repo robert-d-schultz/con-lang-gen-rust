@@ -21,6 +21,7 @@ use crate::view::View;
 /// The templates, compiled into the binary: they are the publisher's code.
 const TEMPLATES: &[(&str, &str)] = &[
     ("pamphlet.tex", include_str!("../templates/pamphlet.tex")),
+    ("map.tex", include_str!("../templates/map.tex")),
     ("world.tex", include_str!("../templates/world.tex")),
     ("preface.tex", include_str!("../templates/preface.tex")),
     (
