@@ -5,11 +5,11 @@
 ((* if l.listing == "full" or k.changes *))
 \section{Kin terms}\label{sec:((( key )))-kinship}
 ((* for c in k.changes *))
-The terms for ((( c[0] ))) are arranged ((( c[2] ))), where ((( pname ))) had them ((( c[1] ))).
+The terms for ((( c[0] ))) have gone over from the pattern `((( c[1] )))' of ((( pname ))) to `((( c[2] )))'.
 ((* endfor *))
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 ((* for p in k.parts *))
-\item ((( p.part|capitalize ))) are arranged ((( p.pattern ))): ((* for t in p.terms *))\ipa{/((( t.form )))/} `((( t.gloss )))'((* if not loop.last *)), ((* endif *))((* endfor *)).
+\item ((( p.part|capitalize ))), ((( p.pattern ))): ((* for t in p.terms *))\ipa{/((( t.form )))/} `((( t.gloss )))'((* if not loop.last *)), ((* endif *))((* endfor *)).
 ((* endfor *))
 \end{itemize}
 ((* endif *))

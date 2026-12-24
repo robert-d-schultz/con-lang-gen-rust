@@ -22,6 +22,13 @@
         "$ref": "#/$defs/ConceptInfo"
       }
     },
+    "covering": {
+      "description": "What a word that covers several concepts is called; the first that\nfits holds.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Covering"
+      }
+    },
     "data_fingerprint": {
       "description": "Fingerprint of the `data/` files used.",
       "type": "string"
@@ -74,6 +81,7 @@
     "reconstruction",
     "scholarship",
     "concepts",
+    "covering",
     "abbreviations"
   ],
   "$defs": {
@@ -116,6 +124,89 @@
         "lexeme",
         "before",
         "after"
+      ]
+    },
+    "Affix": {
+      "description": "A derivational affix.",
+      "type": "object",
+      "properties": {
+        "form": {
+          "description": "Where the language has harmony, its shape in words of the first set.",
+          "$ref": "#/$defs/Morph"
+        },
+        "source": {
+          "description": "The word it once was, if that is known.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LexemeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "suffix": {
+          "description": "Whether it follows the base.",
+          "type": "boolean"
+        },
+        "use": {
+          "$ref": "#/$defs/AffixUse"
+        }
+      },
+      "required": [
+        "use",
+        "form",
+        "suffix"
+      ]
+    },
+    "AffixUse": {
+      "description": "What a derivational affix makes.",
+      "oneOf": [
+        {
+          "description": "One who does it.",
+          "type": "string",
+          "const": "agent"
+        },
+        {
+          "description": "What it is done with.",
+          "type": "string",
+          "const": "instrument"
+        },
+        {
+          "description": "Where it is done, or where the thing is.",
+          "type": "string",
+          "const": "place"
+        },
+        {
+          "description": "The doing of it, or what comes of it.",
+          "type": "string",
+          "const": "action"
+        },
+        {
+          "description": "The quality of being so.",
+          "type": "string",
+          "const": "quality"
+        },
+        {
+          "description": "A small or young one.",
+          "type": "string",
+          "const": "diminutive"
+        },
+        {
+          "description": "To make someone do it, or something be so.",
+          "type": "string",
+          "const": "causative"
+        },
+        {
+          "description": "Having it.",
+          "type": "string",
+          "const": "having"
+        },
+        {
+          "description": "Lacking it.",
+          "type": "string",
+          "const": "lacking"
+        }
       ]
     },
     "Alignment": {
@@ -375,6 +466,10 @@
         "between",
         "hard"
       ]
+    },
+    "Built": {
+      "description": "How a word was made, from which words of which node: `12.agent@proto` for a derived word, `12+45*@a` for a compound with a star at its head.",
+      "type": "string"
     },
     "Category": {
       "description": "A grammatical category.",
@@ -1160,6 +1255,26 @@
         "reflexes"
       ]
     },
+    "Covering": {
+      "description": "`[[covering]]`: the gloss of a word that covers these concepts, and\nperhaps more.",
+      "type": "object",
+      "properties": {
+        "concepts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
+        "gloss": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "concepts",
+        "gloss"
+      ]
+    },
     "Direction": {
       "description": "Which way a line of text runs.",
       "type": "string",
@@ -1476,6 +1591,80 @@
         "grams",
         "before",
         "after"
+      ]
+    },
+    "FormationChange": {
+      "description": "What happened to the ways of making words.",
+      "oneOf": [
+        {
+          "description": "An affix no longer makes new words. Those it made stay.",
+          "type": "object",
+          "properties": {
+            "form": {
+              "description": "What the sound laws had left of it; empty if that is why.",
+              "$ref": "#/$defs/Morph"
+            },
+            "kind": {
+              "type": "string",
+              "const": "affix_lost"
+            },
+            "use": {
+              "$ref": "#/$defs/AffixUse"
+            }
+          },
+          "required": [
+            "kind",
+            "use",
+            "form"
+          ]
+        },
+        {
+          "description": "The head of some compounds became an affix.",
+          "type": "object",
+          "properties": {
+            "affix": {
+              "$ref": "#/$defs/Affix"
+            },
+            "kind": {
+              "type": "string",
+              "const": "affix_arose"
+            },
+            "shown_by": {
+              "description": "The compounds that it was the head of.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LexemeId"
+              }
+            },
+            "word": {
+              "description": "The word's form.",
+              "$ref": "#/$defs/Word"
+            }
+          },
+          "required": [
+            "kind",
+            "affix",
+            "word",
+            "shown_by"
+          ]
+        },
+        {
+          "description": "New compounds have their head on the other side, following the order\nof the genitive and its noun.",
+          "type": "object",
+          "properties": {
+            "head_last": {
+              "type": "boolean"
+            },
+            "kind": {
+              "type": "string",
+              "const": "compounds_turned"
+            }
+          },
+          "required": [
+            "kind",
+            "head_last"
+          ]
+        }
       ]
     },
     "GlossedMorph": {
@@ -2129,6 +2318,13 @@
           "format": "uint32",
           "minimum": 0
         },
+        "formation_changes": {
+          "description": "What happened over the branch to the ways of making words.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormationChange"
+          }
+        },
         "grammar_changes": {
           "description": "What happened to the grammar, in order. Within an epoch these come\nafter the sound laws, whose output they act on.",
           "type": "array",
@@ -2149,11 +2345,25 @@
             "$ref": "#/$defs/Interaction"
           }
         },
+        "kinship_changes": {
+          "description": "Which relatives came to share a term, or no longer do. The words are\namong the lexical changes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KinshipChange"
+          }
+        },
         "lexical_changes": {
           "description": "Concepts whose word was replaced, in the order it happened.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/LexicalChange"
+          }
+        },
+        "numeral_changes": {
+          "description": "What happened to the way of counting. The number words that came\nwith it are among the lexical changes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NumeralChange"
           }
         },
         "prosody_changes": {
@@ -2441,6 +2651,43 @@
         "vowels"
       ]
     },
+    "KinPart": {
+      "description": "A part of the kin terms that is arranged on its own.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "siblings",
+            "grandparents"
+          ]
+        },
+        {
+          "description": "Parents with their brothers and sisters.",
+          "type": "string",
+          "const": "parents"
+        }
+      ]
+    },
+    "KinshipChange": {
+      "description": "One part's pattern gave way to another on a branch. The words that\nchanged with it are among the lexical changes.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "part": {
+          "$ref": "#/$defs/KinPart"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "from",
+        "to"
+      ]
+    },
     "Language": {
       "description": "One language.",
       "type": "object",
@@ -2452,6 +2699,10 @@
             "$ref": "#/$defs/Alternation"
           }
         },
+        "formation": {
+          "description": "How it makes new words from its own.",
+          "$ref": "#/$defs/WordFormation"
+        },
         "grammar": {
           "$ref": "#/$defs/Grammar"
         },
@@ -2461,6 +2712,9 @@
         "name": {
           "description": "The language's name for itself, romanized.",
           "type": "string"
+        },
+        "numerals": {
+          "$ref": "#/$defs/Numerals"
         },
         "orthography": {
           "$ref": "#/$defs/Orthography"
@@ -2501,6 +2755,8 @@
         "lexicon",
         "renderings",
         "grammar",
+        "formation",
+        "numerals",
         "alternations",
         "sentences"
       ]
@@ -2645,6 +2901,17 @@
       "description": "One word of the lexicon.",
       "type": "object",
       "properties": {
+        "built": {
+          "description": "What it was made of, if not a root: kept when it is inherited.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Built"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "concepts": {
           "description": "The concepts it expresses; more than one when it colexifies.",
           "type": "array",
@@ -2703,8 +2970,15 @@
           "$ref": "#/$defs/LexemeId"
         },
         "old": {
-          "description": "The lexeme that expressed the concept before.",
-          "$ref": "#/$defs/LexemeId"
+          "description": "The lexeme that expressed the concept before; `None` for a number\nthat had no word of its own.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LexemeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "successor": {
           "$ref": "#/$defs/Successor"
@@ -2714,7 +2988,6 @@
         "concept",
         "epoch",
         "date_bp",
-        "old",
         "new",
         "successor"
       ]
@@ -2727,6 +3000,13 @@
           "description": "The Berlin–Kay stage of the colour vocabulary.",
           "type": "string"
         },
+        "kinship": {
+          "description": "Which relatives share a term: the name of the pattern of each part.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
         "lexemes": {
           "type": "array",
           "items": {
@@ -2736,7 +3016,8 @@
       },
       "required": [
         "lexemes",
-        "colour_stage"
+        "colour_stage",
+        "kinship"
       ]
     },
     "Ligature": {
@@ -3157,6 +3438,188 @@
         }
       ]
     },
+    "NumeralChange": {
+      "description": "A change in how a language counts, beside the words it gains or replaces,\nwhich are among its lexical changes.",
+      "oneOf": [
+        {
+          "description": "It counts by another number.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/SystemKind"
+            },
+            "kind": {
+              "type": "string",
+              "const": "system"
+            },
+            "to": {
+              "$ref": "#/$defs/SystemKind"
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "to"
+          ]
+        },
+        {
+          "description": "Eleven to nineteen, or the tens, became single words.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "fused"
+            },
+            "teens": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "teens"
+          ]
+        },
+        {
+          "description": "It got a word for a higher number.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "power"
+            },
+            "value": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The parts of new sums stand the other way round.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sum_turned"
+            },
+            "larger_first": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "larger_first"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "linker_gained"
+            },
+            "word": {
+              "$ref": "#/$defs/LexemeId"
+            }
+          },
+          "required": [
+            "kind",
+            "word"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "linker_lost"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "Numerals": {
+      "description": "How a language counts.",
+      "type": "object",
+      "properties": {
+        "examples": {
+          "description": "Some numbers in words: those to twenty, the tens and a few large\nones. They follow from the rest.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^\\d+$": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LexemeId"
+              }
+            }
+          }
+        },
+        "fused": {
+          "description": "Those of them that were once put together from others.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "larger_first": {
+          "description": "Whether \"ten\" comes before \"two\" in twelve.",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "The highest number it has a way to say.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "linker": {
+          "description": "The word between the parts of a sum.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LexemeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "multiplier_first": {
+          "description": "Whether \"two\" comes before \"ten\" in twenty.",
+          "type": "boolean"
+        },
+        "system": {
+          "$ref": "#/$defs/SystemKind"
+        },
+        "words": {
+          "description": "The numbers that are single words.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^\\d+$": {
+              "$ref": "#/$defs/LexemeId"
+            }
+          }
+        }
+      },
+      "required": [
+        "system",
+        "limit",
+        "words",
+        "multiplier_first",
+        "larger_first",
+        "examples"
+      ]
+    },
     "Objection": {
       "description": "A fact that tells against a subgroup.",
       "oneOf": [
@@ -3240,6 +3703,29 @@
         }
       ]
     },
+    "Obscured": {
+      "description": "A built word that no longer looks like what it was made of.",
+      "type": "object",
+      "properties": {
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        },
+        "remade": {
+          "description": "What the language would make of the same parts today; `None` if it\nhas lost one of them, or the affix.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Word"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "lexeme"
+      ]
+    },
     "Origin": {
       "description": "Where a lexeme comes from.",
       "oneOf": [
@@ -3250,6 +3736,19 @@
             "kind": {
               "type": "string",
               "const": "proto_root"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Made of the language's own words; [`Lexeme::built`] says of which.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "coined"
             }
           },
           "required": [
@@ -5583,6 +6082,29 @@
           ]
         },
         {
+          "description": "A word made of the language's own words: a new lexeme.",
+          "type": "object",
+          "properties": {
+            "built": {
+              "description": "Which of the parent's words it was made of, and how.",
+              "$ref": "#/$defs/Built"
+            },
+            "kind": {
+              "type": "string",
+              "const": "coined"
+            },
+            "source": {
+              "description": "Its form at the start of the branch, in the parent's phonology.",
+              "$ref": "#/$defs/Word"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "built"
+          ]
+        },
+        {
           "description": "The word for a related concept took this one over too, as a word\nfor 'tree' comes to mean 'wood'.",
           "type": "object",
           "properties": {
@@ -5693,6 +6215,36 @@
         "levers",
         "alignment",
         "polar_question"
+      ]
+    },
+    "SystemKind": {
+      "description": "The kind of a counting system, after WALS 131A.",
+      "oneOf": [
+        {
+          "description": "By tens.",
+          "type": "string",
+          "const": "decimal"
+        },
+        {
+          "description": "By twenties up to a hundred, and by hundreds from there.",
+          "type": "string",
+          "const": "vigesimal_decimal"
+        },
+        {
+          "description": "By twenties.",
+          "type": "string",
+          "const": "vigesimal"
+        },
+        {
+          "description": "By twenties, and below them by fives.",
+          "type": "string",
+          "const": "quinary_vigesimal"
+        },
+        {
+          "description": "Only the lowest numbers.",
+          "type": "string",
+          "const": "restricted"
+        }
       ]
     },
     "Terrain": {
@@ -6136,6 +6688,34 @@
           "type": "string",
           "const": "complementizer"
         }
+      ]
+    },
+    "WordFormation": {
+      "description": "How a language makes new words.",
+      "type": "object",
+      "properties": {
+        "affixes": {
+          "description": "The affixes that still make new words.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Affix"
+          }
+        },
+        "head_last": {
+          "description": "Whether the head of a compound comes last.",
+          "type": "boolean"
+        },
+        "obscured": {
+          "description": "Built words whose making can no longer be heard.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Obscured"
+          }
+        }
+      },
+      "required": [
+        "affixes",
+        "head_last"
       ]
     },
     "Work": {

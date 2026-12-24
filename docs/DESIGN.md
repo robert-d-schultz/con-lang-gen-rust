@@ -377,7 +377,7 @@ Phase one (M0–M8, below) built every part of the program once, most of them in
 | --- | --- | --- | --- |
 | M9 | Phonology (done) | An inventory, syllable shapes, up to 3 allophonic rules | Harmony, geminates, secondary stress, alternations, phoneme statistics |
 | M10 | Sound change (done) | 48 laws; no metathesis, tonogenesis or compensatory lengthening | About 80 laws, those three included, and sporadic changes |
-| M11 | Words | 253 concepts, every word a bare root | About 600 concepts, derivation, compounds, numerals, directed shifts of meaning |
+| M11 | Words (done) | 253 concepts, every word a bare root | About 600 concepts, derivation, compounds, numerals, directed shifts of meaning |
 | M12 | Inflection | One regular pattern per category, affixes and particles only | Gender, inflection classes, irregular words, stem change, voice, inflected pronouns |
 | M13 | Syntax | 22 examples of basic clauses, 3 short texts | About 40 examples, more clause types, linkers that change, longer texts |
 | M14 | World and contact | Loans only as a branch begins, only within the family | Outside peoples, contact at any date, spreading features, words for new lands |
@@ -543,7 +543,7 @@ Each has a default, so that none holds up the work.
 
 - [x] **Golden snapshots.** They took 44 MB, and M11 will at least double the lexicon in them. **Decided:** full snapshots for four seeds (5, 8, 21 and 42), and a hash with a short summary for the other six.
 - [ ] **How rare is rare?** At true frequencies, many families will have no gender, harmony or tonogenesis, and seed 42 may show little of a milestone's work. *Default:* keep true frequencies, and choose golden seeds so that every feature occurs in at least one.
-- [ ] **Size of the lexicon.** *Default:* 600 concepts, printed in full only for the proto-language and the living languages; other chapters list the words that are new or have changed in meaning.
+- [x] **Size of the lexicon.** **Decided:** 605 concepts, printed in full only for the proto-language and the living languages; other chapters list the words that are new or have changed in meaning.
 
 ## Phase one roadmap (done)
 
@@ -562,6 +562,37 @@ flowchart LR
 ```
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
+
+### M11 as built
+
+A language makes words out of its own, counts, and names its relatives by a system, and all three change on the branches.
+
+**The lexicon in print** came first, since the word list was to double. It is set in two columns, with derived words under the word they come from. The proto-language and the living languages list every word, an extinct language the words of its texts and those that are new or changed in meaning, and an ancestor only the latter. The tables of cognates in the comparative chapter show the core vocabulary only, and give the number of all sets. Seed 42 went from 285 pages to 213 by that alone, and stands at 266 with all of M10 and M11, against 289 with M10 only.
+
+**The concept list** has 605 entries. Stability outside the Swadesh list is a guess, as the file says, and so are the loan rates of the fields that are new. Nothing in it is later than the Bronze Age. Retention, the core tables and glottochronology stay on the Swadesh list.
+
+**Built words.** `made` in `concepts.toml` lists the usual ways to express a concept with others: `agent: hunt`, or `eye water` for a tear. `engine/src/lexicon/formation.rs` turns a way into a word by the rules of the language: its affix or its two words, harmony, repair of syllables, stress. In the proto-language the chance of a built word depends on how frequent the concept is; the Swadesh list mostly keeps its roots. The parts are always roots there, so nothing is built on a built word. `Lexeme.built` is the link to the parts, written `12.agent@proto`, or `12+45*@a` with a star at the head; after the `@` stands the node whose words were used. It stays with the word when a daughter inherits it.
+
+**A built word is one lexeme** and goes through the sound laws as a whole. `formation.obscured` lists those whose making can no longer be heard: a part has been lost, or more than about a third of the sounds differ from what the parts would give now. The pamphlet shows some of them with that form.
+
+**Affixes change** like any affix, by the laws, on their own (`engine/src/history/derivational.rs`). One may stop making words, or be worn away. A new one grows only out of a word that is the head of compounds the language has, and keeps the first syllable of it. The head of new compounds may change sides after the order of the genitive has.
+
+**Numerals** (`engine/src/lexicon/numerals.rs`). The kind of system is drawn with the weights of WALS 131A. `numerals` in the record has the kind, the limit, the numbers that are single words with their lexemes, which of these have grown together, the order of multiplier and base and of the parts of a sum, and the linking word. `Numerals::compose` gives the words of any number from that, which is what number signs (M15) need. Where the orders of sums and multiples would make two numbers sound alike there is always a linking word, and a test says every number up to the limit. On a branch (`engine/src/history/counting.rs`) the teens or the tens grow together, a higher power gets a word, sums turn round, linkers come and go, or one system gives way to another, which borrows its words from a neighbour, builds them or makes them up.
+
+**Replacement** of a word has a third way beside a new word and a neighbouring concept's word: a derivation or compound of the parent's words, made as the branch begins and taken through all its laws, like every new word. Eighty-one directed shifts of meaning in `lexical_change.toml` add to the colexification partners. Their examples are given from memory, and those without one are marked as guesses.
+
+**Kin terms** (`engine/src/lexicon/kinship.rs`) come in three parts: siblings, parents with their siblings, and grandparents. Each has patterns of sharing a word, in `colexification.toml`, with guessed weights. Relatives that share a term change it together, and a shared term is not borrowed for one of them. A pattern may give way to another at the end of a branch, by merging terms or by new ones. `covering` in the record says that a word for an elder and a younger brother is glossed `brother`.
+
+**The record** is at schema version 13. New are `formation`, `numerals`, `lexicon.kinship`, `Lexeme.built`, the origin `coined`, the successor `coined`, `covering`, and `formation_changes`, `numeral_changes` and `kinship_changes` in a history. A lexical change has no `old` where a number had no word before. The record of seed 42 went from 3.7 MB to 6.0 MB.
+
+**Not done, or done simply:**
+
+- Affixes have no conditions on the base beyond its word class, and no two of them compete for the same use.
+- A compound is always two words, and what stands between them, such as a linking vowel, is not modelled.
+- A branch builds its new words with the parent's words and affixes, not with those of the epoch.
+- How often languages build words, lose affixes, or change their kin terms is guessed throughout. The loan rates by field could not be checked against the World Loanword Database, whose figures were not at hand.
+- Number words above five are found only in the numerals section and the lexicon; the example sentences do not count.
+- No body-part counting, and no bases beside 5, 10 and 20.
 
 ### M10 as built
 
