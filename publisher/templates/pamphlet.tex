@@ -62,6 +62,11 @@
     \fi}%
   \endgroup}
 \makeatother
+% The lexicons: a heading for each semantic field, and an entry with the
+% word it comes from after \from.
+\newcommand{\lexfield}[1]{\par\vspace{0.8ex}\noindent\textbf{#1}\par\nopagebreak}
+\newcommand{\lexentry}[1]{\par\noindent\hangindent=1em\hangafter=1 #1\par}
+\newcommand{\from}{{\textless}\,}
 \newcommand{\indexline}[2]{\par\noindent\hangindent=1em\hangafter=1 #1\enspace\pages{#2}}
 ((* if v.scripts.fonts *))
 % Signs lost from an inscription: a shaded patch as wide as they were.

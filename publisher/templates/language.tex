@@ -152,9 +152,9 @@ No allophonic processes need describing: phonemes are realized close to the valu
 
 \subsection{Frequency and contrast}
 ((* set s = l.statistics *))
-The words listed in Section~\ref{sec:((( key )))-lexicon} hold ((( s.total ))) phonemes. The commonest consonants among them are ((( shares(s.consonants) ))), and the commonest vowels ((( shares(s.vowels) ))).
+The ((( l.lexeme_count ))) words of the lexicon hold ((( s.total ))) phonemes. The commonest consonants among them are ((( shares(s.consonants) ))), and the commonest vowels ((( shares(s.vowels) ))).
 ((* if s.never_initial *))
-No word of that list begins with ((( phonemes(s.never_initial, "or") ))).
+None of them begins with ((( phonemes(s.never_initial, "or") ))).
 ((* endif *))
 ((* if s.only_final *))
 The only consonants that end a word are ((( phonemes(s.only_final) ))).
@@ -277,7 +277,7 @@ category & host & values & expression \\
 
 ((* if l.harmony and not l.harmony.alive *))
 ((* set v = l.harmony *))
-Some affixes have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ipa{((( a[1] )))} or \ipa{((( a[2] )))}((* if not loop.last *)), ((* endif *))((* endfor *)). They are what is left of a vowel harmony. Not every stem shows by its sound any more which one it takes, so the choice has to be learnt with the word: ((( v.second_words ))) of the ((( v.words ))) words of the lexicon take the second shape, and are marked \textsuperscript{2} there.
+Some affixes have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ipa{((( a[1] )))} or \ipa{((( a[2] )))}((* if not loop.last *)), ((* endif *))((* endfor *)). They are what is left of a vowel harmony. Not every stem shows by its sound any more which one it takes, so the choice has to be learnt with the word: ((( v.second_words ))) of the ((( v.words ))) words of the lexicon take the second shape, and are marked \textsuperscript{2} in Section~\ref{sec:((( key )))-lexicon}.
 
 ((* endif *))
 ((* if l.alternations *))
@@ -321,44 +321,31 @@ Other forms of `((( p.gloss )))': ((* for o in p.others *))\ipa{((( o.form )))} 
 
 ((* include "syntax.tex" *))
 \section{Lexicon}\label{sec:((( key )))-lexicon}
-((* if not l.root *))
-The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field, each with the ((( pname ))) form it continues((* if l.new_words *)), or, if it entered the language after ((( pname ))), marked \emph{new} or with the language it was borrowed from((* endif *)). Where the ((( pname ))) word meant something else, its meaning there is given too.
-((* elif variant(key ~ "/lexicon", 2) == 0 *))
-The core vocabulary of ((( lname ))), ((( l.lexeme_count ))) roots, is listed below by semantic field.
-((* else *))
-The ((( l.lexeme_count ))) roots below, grouped by semantic field, make up the core vocabulary of ((( lname ))).
-((* endif *))
-Where one root covers several concepts, all are given.((* if l.allophony *)) Phonetic forms are given, below the phonemic ones, only where they differ.((* endif *)) The colour vocabulary is at Berlin and Kay's stage ((( l.colour_stage ))).
-((* for f in l.fields *))
-
-\subsection*{((( f.name|capitalize )))}
 ((* if l.root *))
-((* set head *))\textit{gloss} & \textit{form} & \textit{pronunciation} \\((* endset *))
-\begin{longtable}{@{}L{0.3\linewidth}L{0.25\linewidth}L{0.35\linewidth}@{}}
-\toprule
-((( head|safe )))
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-((* for e in f.entries *))
-`((( e.gloss )))' & \textit{((( e.spelling )))} & \ipa{/((( e.phonemic )))/}((* if e.surface *))\newline\ipa{[((( e.surface )))]}((* endif *)) \\
-((* endfor *))
-\end{longtable}
+((* if variant(key ~ "/lexicon", 2) == 0 *))
+The vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field.
 ((* else *))
-{\small\setlength{\tabcolsep}{((* if l.font *))3pt((* else *))4pt((* endif *))}
-((* set head *))\textit{gloss} & ((* if l.font *))\textit{written} & ((* endif *))\textit{form} & \textit{pronunciation} & \textit{from} \\((* endset *))
-\begin{longtable}{((* if l.font *))@{}L{0.16\linewidth}L{0.175\linewidth}L{0.195\linewidth}L{0.2\linewidth}L{0.2\linewidth}@{}((* else *))@{}L{0.16\linewidth}L{0.23\linewidth}L{0.25\linewidth}L{0.26\linewidth}@{}((* endif *))}
-\toprule
-((( head|safe )))
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-((* for e in f.entries *))
-`((( e.gloss )))'((* if e.second_shape *))\textsuperscript{2}((* endif *)) & ((* if l.font *))((* if e.native *))\adjustbox{max width=\linewidth}{((( native(l.font, e.native) )))}((* endif *)) & ((* endif *))\textit{((( e.spelling )))} & \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *))\newline\ipa{[((( e.surface|syllables )))]}((* endif *)) & ((* if e.new_word *))\emph{new}((* elif e.borrowed_from *))from ((( e.borrowed_from )))((* else *))\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *)) \\
-((* endfor *))
-\end{longtable}
-\par}
+The ((( l.lexeme_count ))) words below, grouped by semantic field, make up the known vocabulary of ((( lname ))).
 ((* endif *))
+((* elif l.listing == "full" *))
+The vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field. After each word that ((( pname ))) had stands its form there((* if l.new_words *)); the others are marked \emph{new} or with the language they were borrowed from((* endif *)).
+((* elif l.listed == 0 *))
+Of ((( l.lexeme_count ))) words of ((( lname ))), all continue words of ((( pname ))) (Section~\ref{sec:((( d.parent_key )))-lexicon}) in the same meaning.
+((* elif l.listing == "texts" *))
+Of the ((( l.lexeme_count ))) words of ((( lname ))), only ((( l.listed ))) are listed below: those of its text (Section~\ref{sec:comp-text}), and those that ((( pname ))) did not have or used in another meaning. The rest continue words of ((( pname ))) unchanged in meaning.
+((* else *))
+Of the ((( l.lexeme_count ))) words of ((( lname ))), only the ((( l.listed ))) are listed below that ((( pname ))) did not have or used in another meaning. The rest continue words of ((( pname ))) unchanged in meaning.
+((* endif *))
+((* if l.fields *))
+Where one word covers several concepts, all are given.((* if not l.root *)) Where the ((( pname ))) word meant something else, its meaning there is given too.((* endif *))((* if l.allophony *)) Phonetic forms are given only where they differ from the phonemic ones.((* endif *)) ((* endif *))The colour vocabulary is at Berlin and Kay's stage ((( l.colour_stage ))).
+((* if l.fields *))
+
+\begin{multicols}{2}\footnotesize\raggedright
+((* for f in l.fields *))
+\lexfield{((( f.name|capitalize )))}
+((* for e in f.entries *))
+\lexentry{\textit{((( e.spelling )))}((* if e.second_shape *))\textsuperscript{2}((* endif *))((* if l.font and e.native *)) ((( native(l.font, e.native) )))((* endif *)) \ipa{/((( e.phonemic|syllables )))/}((* if e.surface *)) \ipa{[((( e.surface|syllables )))]}((* endif *)) `((( e.gloss )))'((* if not l.root *)) ((* if e.new_word *))\emph{new}((* elif e.borrowed_from *))from ((( e.borrowed_from )))((* else *))\from\rec{\ipa{((( e.etymon|syllables )))}}((* if e.etymon_gloss *)) `((( e.etymon_gloss )))'((* endif *))((* endif *))((* endif *))}
 ((* endfor *))
+((* endfor *))
+\end{multicols}
+((* endif *))
