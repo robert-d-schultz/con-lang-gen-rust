@@ -278,6 +278,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         reconstruction,
         scholarship,
         concepts,
+        covering: cat.lexicon.colex.covering.clone(),
         abbreviations,
     }
 }

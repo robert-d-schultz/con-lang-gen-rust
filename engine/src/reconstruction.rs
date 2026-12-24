@@ -448,6 +448,7 @@ mod tests {
         let mut out = Lexicon {
             lexemes: Vec::new(),
             colour_stage: String::new(),
+            kinship: BTreeMap::new(),
         };
         for (i, w) in words.iter().enumerate() {
             out.lexemes.push(Lexeme {

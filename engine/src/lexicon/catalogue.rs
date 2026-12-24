@@ -6,6 +6,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::formation::Way;
+use super::kinship::{self, Covering, KinPattern};
 use crate::rng::Probability;
 
 /// A concept's identifier, such as `hand` or `you_sg`.
@@ -135,6 +136,11 @@ pub struct ColourStage {
 pub struct ColexFile {
     pub pairs: Vec<ColexPair>,
     pub colour_stages: Vec<ColourStage>,
+    /// The chance within a thousand years that a part of the kin terms is
+    /// arranged anew.
+    pub kinship_change: Probability,
+    pub kinship: Vec<KinPattern>,
+    pub covering: Vec<Covering>,
 }
 
 /// The lexicon catalogues, cross-checked.
@@ -176,10 +182,12 @@ impl LexiconData {
                 return Err(format!("colexification.toml mentions unknown concept {id}"));
             }
         }
-        Ok(Self {
+        let data = Self {
             concepts: concepts.concepts,
             colex,
-        })
+        };
+        kinship::validate(&data)?;
+        Ok(data)
     }
 
     /// The concept of a number.

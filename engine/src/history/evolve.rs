@@ -9,12 +9,13 @@ use super::{
     Affected, Alignments, Cause, Causes, ChangeKind, Exposure, GrammarChange, GrammarEvent,
     History, InheritedAllophony, LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome,
     SporadicChange, Stage, StageUnit, Successor, Trigger, causes, counting, derivational,
-    grammatical, harmonic, interactions, lexical, loans, prosodic, select, shifts, split, sporadic,
+    grammatical, harmonic, interactions, kin, lexical, loans, prosodic, select, shifts, split,
+    sporadic,
 };
 use crate::data::Catalogue;
 use crate::language::Draft;
 use crate::lexicon::formation::WordFormation;
-use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin, numerals};
+use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin, kinship, numerals};
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::inventory::Inventory;
@@ -455,6 +456,7 @@ fn inherit(
     let lexicon = Lexicon {
         lexemes,
         colour_stage: parent.lexicon.colour_stage.clone(),
+        kinship: BTreeMap::new(),
     };
     (lexicon, alignments)
 }
@@ -495,6 +497,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         branch.contact,
         &mut lexical_changes,
     );
+    let kinship_changes = kin::draw(seed, cat, parent, &span, &mut lexical_changes);
     let life = lexical::outcome(&parent.lexicon, &lexical_changes);
     let mut state = State::new(parent, &lexical_changes);
     let years = branch.start_bp.saturating_sub(branch.end_bp);
@@ -701,7 +704,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         (&toned, secondary, tone_rules),
     );
 
-    let (lexicon, alignments) = inherit(
+    let (mut lexicon, alignments) = inherit(
         cat,
         parent,
         &state,
@@ -710,6 +713,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &phonotactics,
         &prosody,
     );
+    lexicon.kinship = kinship::follow(&parent.lexicon.kinship, &kinship_changes);
     let harmony = state.lasting_harmony();
     if let Some(was) = parent.phonology.harmony.as_ref()
         && state.is_harmonic()
@@ -780,6 +784,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         lexical_changes,
         formation_changes: Vec::new(),
         numeral_changes,
+        kinship_changes,
     };
     history.formation_changes = derivational::draw(parent, &history, &language);
     language.formation = derivational::follow(cat, parent, &history, &language);

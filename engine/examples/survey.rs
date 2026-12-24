@@ -52,6 +52,9 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
     add("morph type", format!("{:?}", l.grammar.morphology.kind));
     add("allophony rules", format!("{:02}", p.allophony.len()));
     add("colour stage", l.lexicon.colour_stage.clone());
+    for (part, name) in &l.lexicon.kinship {
+        add(&format!("kin terms: {part:?}"), name.clone());
+    }
     add("affixes", format!("{}", l.formation.affixes.len()));
     let built = l.lexicon.lexemes.iter().filter(|x| x.built.is_some());
     add("built words", format!("{:03}", built.count() / 10 * 10));

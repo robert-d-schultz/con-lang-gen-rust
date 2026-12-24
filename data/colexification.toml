@@ -55,3 +55,101 @@ colour_stages = [
     { stage = "IV", weight = 33, groups = [["white"], ["red"], ["yellow"], ["green"], ["black"]] },
     { stage = "V+", weight = 35, groups = [["white"], ["red"], ["yellow"], ["green"], ["black"]] },
 ]
+
+# Kin terms: which relatives share a word. Each part has patterns, one of
+# which is drawn for the family with its weight; the first relative of a
+# group is the one whose word the others take when they come to share it.
+# `brother` and `sister` are the elder ones where age is told apart. The
+# patterns are the usual types of the anthropologists (lineal, bifurcate
+# merging and so on, after Lowie); how common each is, and how often one
+# gives way to another, are guesses.
+kinship_change = 0.12
+[[kinship]]
+part = "siblings"
+name = "by sex"
+weight = 35
+groups = [["brother", "younger_brother"], ["sister", "younger_sister"]]
+[[kinship]]
+part = "siblings"
+name = "by sex and age"
+weight = 28
+groups = [["brother"], ["sister"], ["younger_brother"], ["younger_sister"]]
+[[kinship]]
+part = "siblings"
+name = "by age, and by sex for the elder"
+weight = 20
+groups = [["brother"], ["sister"], ["younger_brother", "younger_sister"]]
+[[kinship]]
+part = "siblings"
+name = "by age"
+weight = 12
+groups = [["brother", "sister"], ["younger_brother", "younger_sister"]]
+[[kinship]]
+part = "siblings"
+name = "all alike"
+weight = 5
+groups = [["brother", "sister", "younger_brother", "younger_sister"]]
+[[kinship]]
+part = "parents"
+name = "lineal"
+weight = 25
+groups = [["father"], ["mother"], ["fathers_brother", "mothers_brother"], ["fathers_sister", "mothers_sister"]]
+[[kinship]]
+part = "parents"
+name = "bifurcate collateral"
+weight = 30
+groups = [["father"], ["mother"], ["fathers_brother"], ["mothers_brother"], ["fathers_sister"], ["mothers_sister"]]
+[[kinship]]
+part = "parents"
+name = "bifurcate merging"
+weight = 30
+groups = [["father", "fathers_brother"], ["mother", "mothers_sister"], ["mothers_brother"], ["fathers_sister"]]
+[[kinship]]
+part = "parents"
+name = "generational"
+weight = 15
+groups = [["father", "fathers_brother", "mothers_brother"], ["mother", "fathers_sister", "mothers_sister"]]
+[[kinship]]
+part = "grandparents"
+name = "by sex"
+weight = 70
+groups = [["grandfather"], ["grandmother"]]
+[[kinship]]
+part = "grandparents"
+name = "all alike"
+weight = 30
+groups = [["grandfather", "grandmother"]]
+
+# What a word that covers several concepts is called in English. The first
+# line that fits is used, so larger sets come first; a line with one concept
+# holds where the word covers none of the others.
+[[covering]]
+concepts = ["brother", "sister", "younger_brother", "younger_sister"]
+gloss = "sibling"
+[[covering]]
+concepts = ["brother", "younger_brother"]
+gloss = "brother"
+[[covering]]
+concepts = ["sister", "younger_sister"]
+gloss = "sister"
+[[covering]]
+concepts = ["brother", "sister"]
+gloss = "elder sibling"
+[[covering]]
+concepts = ["younger_brother", "younger_sister"]
+gloss = "younger sibling"
+[[covering]]
+concepts = ["brother"]
+gloss = "elder brother"
+[[covering]]
+concepts = ["sister"]
+gloss = "elder sister"
+[[covering]]
+concepts = ["fathers_brother", "mothers_brother"]
+gloss = "uncle"
+[[covering]]
+concepts = ["fathers_sister", "mothers_sister"]
+gloss = "aunt"
+[[covering]]
+concepts = ["grandfather", "grandmother"]
+gloss = "grandparent"

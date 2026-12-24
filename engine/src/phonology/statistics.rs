@@ -469,6 +469,7 @@ mod tests {
                 })
                 .collect(),
             colour_stage: "V".to_owned(),
+            kinship: std::collections::BTreeMap::new(),
         }
     }
 

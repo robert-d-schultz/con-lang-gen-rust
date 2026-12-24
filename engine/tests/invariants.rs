@@ -1223,6 +1223,33 @@ fn built_words_are_made_of_their_parts() {
     );
 }
 
+/// Relatives share words just as the pattern of the kin terms has it, in
+/// every language, and the patterns follow from the log.
+#[test]
+fn kin_terms_follow_their_patterns() {
+    use conlang_engine::lexicon::kinship;
+    let cat = catalogue();
+    let mut changed = 0;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lexicon = &node.language.lexicon;
+            assert_eq!(lexicon.kinship.len(), kinship::KinPart::ALL.len());
+            for (part, name) in &lexicon.kinship {
+                let pattern = cat.lexicon.kin_pattern(*part, name).expect("a pattern");
+                let at = format!("seed {seed} {}: {name}", node.id);
+                assert!(kinship::fits(pattern, lexicon), "{at}");
+            }
+            for child in &node.children {
+                let changes = &child.history.as_ref().expect("history").kinship_changes;
+                changed += changes.len();
+                let follows = kinship::follow(&lexicon.kinship, changes);
+                assert_eq!(follows, child.language.lexicon.kinship);
+            }
+        }
+    }
+    assert!(changed > 0);
+}
+
 /// Every number a language can count to has words of its own that no other
 /// number has. How a daughter counts follows from its parent, its words and
 /// the log of its branch.

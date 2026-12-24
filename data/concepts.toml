@@ -643,6 +643,16 @@ concepts = [
     { id = "sailor", gloss = "sailor", pos = "noun", field = "sailing", stability = 5, frequency = 5, made = ["boat person", "agent: row", "sea person"] },
     { id = "harbour", gloss = "harbour", pos = "noun", field = "sailing", stability = 5, frequency = 5, made = ["boat house", "place: boat"] },
 
+    # Kin. How these share words is set by [kinship] in colexification.toml.
+    { id = "younger_brother", gloss = "younger brother", pos = "noun", field = "kinship", stability = 3, frequency = 3, made = ["small brother"] },
+    { id = "younger_sister", gloss = "younger sister", pos = "noun", field = "kinship", stability = 3, frequency = 3, made = ["small sister"] },
+    { id = "fathers_brother", gloss = "father's brother", pos = "noun", field = "kinship", stability = 4, frequency = 4, made = ["father brother"] },
+    { id = "mothers_brother", gloss = "mother's brother", pos = "noun", field = "kinship", stability = 4, frequency = 4, made = ["mother brother"] },
+    { id = "fathers_sister", gloss = "father's sister", pos = "noun", field = "kinship", stability = 4, frequency = 4, made = ["father sister"] },
+    { id = "mothers_sister", gloss = "mother's sister", pos = "noun", field = "kinship", stability = 4, frequency = 4, made = ["mother sister"] },
+    { id = "grandfather", gloss = "grandfather", pos = "noun", field = "kinship", stability = 4, frequency = 3, made = ["old father", "big father"] },
+    { id = "grandmother", gloss = "grandmother", pos = "noun", field = "kinship", stability = 4, frequency = 3, made = ["old mother", "big mother"] },
+
     # Higher numbers. Which of them a language has a word for follows from how
     # it counts (numerals.toml).
     { id = "six", gloss = "six", pos = "numeral", field = "numerals", stability = 2, frequency = 3, value = 6 },

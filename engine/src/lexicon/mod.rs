@@ -3,6 +3,7 @@
 pub mod catalogue;
 pub mod formation;
 pub mod forms;
+pub mod kinship;
 pub mod numerals;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -15,6 +16,7 @@ use crate::rng::Stream;
 use catalogue::{Concept, ConceptId, LexiconData, PartOfSpeech};
 use formation::Built;
 use forms::FormMaker;
+use kinship::{KinPart, KinPattern};
 
 /// A lexeme's identifier, unique within the family. A daughter's inherited
 /// lexeme keeps its parent's id, so the id follows one word down the tree,
@@ -74,6 +76,8 @@ pub struct Lexicon {
     pub lexemes: Vec<Lexeme>,
     /// The Berlin–Kay stage of the colour vocabulary.
     pub colour_stage: String,
+    /// Which relatives share a term: the name of the pattern of each part.
+    pub kinship: BTreeMap<KinPart, String>,
 }
 
 impl Lexicon {
@@ -115,7 +119,11 @@ impl Lexicon {
 }
 
 /// Groups concepts into the sets that share one word.
-fn concept_groups(data: &LexiconData, rng: &mut Stream) -> (Vec<Vec<ConceptId>>, String) {
+fn concept_groups(
+    data: &LexiconData,
+    kinship: &[&KinPattern],
+    rng: &mut Stream,
+) -> (Vec<Vec<ConceptId>>, String) {
     // Union-find over concept indices, in data order.
     let index: BTreeMap<&ConceptId, usize> = data
         .concepts
@@ -148,6 +156,11 @@ fn concept_groups(data: &LexiconData, rng: &mut Stream) -> (Vec<Vec<ConceptId>>,
             }
         }
     }
+    for group in kinship.iter().flat_map(|p| &p.groups) {
+        for pair in group.windows(2) {
+            join(&mut parent, &pair[0], &pair[1]);
+        }
+    }
     for pair in &data.colex.pairs {
         if rng.chance(pair.p) {
             join(&mut parent, &pair.concepts[0], &pair.concepts[1]);
@@ -172,7 +185,8 @@ pub fn generate(
     stream: &str,
 ) -> Lexicon {
     let mut rng = Stream::derive(seed, stream, "concepts");
-    let (groups, colour_stage) = concept_groups(data, &mut rng);
+    let kinship = kinship::draw(data, &mut Stream::derive(seed, stream, "kinship"));
+    let (groups, colour_stage) = concept_groups(data, &kinship, &mut rng);
     let mut used: BTreeSet<String> = BTreeSet::new();
     let mut lexemes = Vec::with_capacity(groups.len());
     for (i, group) in groups.into_iter().enumerate() {
@@ -202,6 +216,7 @@ pub fn generate(
     Lexicon {
         lexemes,
         colour_stage,
+        kinship: kinship.iter().map(|p| (p.part, p.name.clone())).collect(),
     }
 }
 

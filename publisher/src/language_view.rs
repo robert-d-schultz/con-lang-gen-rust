@@ -14,6 +14,7 @@ use serde::Serialize;
 
 use crate::formation_view::{self, FormationView, made_of, maker_of};
 use crate::grammar_view::{self, VariationView};
+use crate::kinship_view::{self, KinshipView};
 use crate::numerals_view::{self, NumeralsView};
 use crate::paradigm_view::{self, ParadigmView};
 use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
@@ -140,6 +141,7 @@ pub struct LanguageView {
     pub font: Option<String>,
     pub formation: FormationView,
     pub numerals: NumeralsView,
+    pub kinship: KinshipView,
     pub fields: Vec<Field>,
     /// Which words `fields` holds: `full` for all of them, `texts` for those
     /// that are new, changed in meaning or found in the texts, and `changed`
@@ -538,6 +540,7 @@ pub fn build(
         font: font.map(str::to_owned),
         listing: listing(status),
         formation: formation_view::build(record, lang),
+        kinship: kinship_view::build(record, lang, node.history.as_ref()),
         numerals: numerals_view::build(record, lang, parent.zip(node.history.as_ref())),
         listed: fields
             .iter()

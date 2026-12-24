@@ -100,6 +100,7 @@ pub fn draw(
     };
     let mut rng = Stream::new(seed, &format!("{}/lexicon/loans", span.id));
     let protected = protected_lexemes(parent);
+    let kin = cat.lexicon.kin();
     let maker = FormMaker::of(cat, parent);
     let mut used: BTreeSet<String> = parent
         .lexicon
@@ -117,7 +118,10 @@ pub fn draw(
         ) else {
             continue;
         };
-        let kept = protected.contains(&old.id)
+        // A term that several relatives share is not borrowed for one.
+        let shared = old.concepts.iter().filter(|c| kin.contains(c)).count() > 1;
+        let kept = shared
+            || protected.contains(&old.id)
             || cat.lexical_change.protected_fields.contains(&concept.field);
         if !taken || kept {
             continue;

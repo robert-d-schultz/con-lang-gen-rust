@@ -5,9 +5,9 @@
 ((* if f.affixes *))
 New words are made from others with ((( f.affixes|length|words ))) ((* if f.affixes|length == 1 *))affix((* else *))affixes((* endif *))((* if f.derived *)), to which the lexicon owes ((( f.derived|words ))) of its words((* endif *)).
 
-\begin{itemize}\small
+\begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 ((* for a in f.affixes *))
-\item \ipa{((( a.form )))}((* if a.second *)) or \ipa{((( a.second )))}((* endif *)) makes ((( a.makes )))((* for x in a.examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form )))/} `((( x.word.gloss )))' from \ipa{/((( x.parts[0].form )))/} `((( x.parts[0].gloss )))'((* endfor *)).
+\item \ipa{((( a.form|syllables )))}((* if a.second *)) or \ipa{((( a.second )))}((* endif *)) makes ((( a.makes )))((* for x in a.examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' from \ipa{/((( x.parts[0].form|syllables )))/} `((( x.parts[0].gloss )))'((* endfor *)).
 ((* endfor *))
 \end{itemize}
 ((* else *))
@@ -17,11 +17,9 @@ No affix makes new words.
 ((* if f.affixes *))
 
 ((* endif *))
-The lexicon has ((( f.compounds|words ))) compound((* if f.compounds > 1 *))s((* endif *)). New ones put the head ((( "last" if f.head_last else "first" )))((* for x in f.compound_examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form )))/} `((( x.word.gloss )))' is made of \ipa{/((( x.parts[0].form )))/} `((( x.parts[0].gloss )))' and \ipa{/((( x.parts[1].form )))/} `((( x.parts[1].gloss )))'((* endfor *)).
+The lexicon has ((( f.compounds|words ))) compound((* if f.compounds > 1 *))s((* endif *)). New ones put the head ((( "last" if f.head_last else "first" )))((* for x in f.compound_examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' is made of \ipa{/((( x.parts[0].form|syllables )))/} `((( x.parts[0].gloss )))' and \ipa{/((( x.parts[1].form|syllables )))/} `((( x.parts[1].gloss )))'((* endfor *)).
 ((* endif *))
 ((* if f.hidden *))
-((( f.hidden|words|capitalize ))) built ((* if f.hidden == 1 *))word no longer shows its making((* else *))words no longer show their making((* endif *))((* if f.hidden > f.obscured|length *)), among them((* else *)):((* endif *))
-((* for o in f.obscured *))
-\ipa{/((( o.word.form )))/} `((( o.word.gloss )))', once ((( o.made_of )))((* if o.remade *)), which would now give \ipa{/((( o.remade )))/}((* endif *))((* if not loop.last *)); ((* else *)).((* endif *))
-((* endfor *))
+((( f.hidden|words|capitalize ))) built ((* if f.hidden == 1 *))word no longer shows its making((* else *))words no longer show their making((* endif *))((* if f.hidden > f.obscured|length *)), among them((* else *)):((* endif *))((* for o in f.obscured *)) \ipa{/((( o.word.form|syllables )))/} `((( o.word.gloss )))', once ((( o.made_of )))((* if o.remade *)), which would now give \ipa{/((( o.remade|syllables )))/}((* endif *))((* if not loop.last *));((* else *)).((* endif *))((* endfor *))
+
 ((* endif *))

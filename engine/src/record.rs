@@ -13,6 +13,7 @@ use crate::history::History;
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::formation::WordFormation;
+use crate::lexicon::kinship::Covering;
 use crate::lexicon::numerals::Numerals;
 use crate::phonology::allophony::AllophonicRule;
 use crate::phonology::harmony::Harmony;
@@ -167,6 +168,9 @@ pub struct FamilyRecord {
     pub scholarship: Scholarship,
     /// Every concept the lexicons mention.
     pub concepts: BTreeMap<ConceptId, ConceptInfo>,
+    /// What a word that covers several concepts is called; the first that
+    /// fits holds.
+    pub covering: Vec<Covering>,
     /// Gloss abbreviations used anywhere in the record, with their meanings.
     pub abbreviations: BTreeMap<String, String>,
 }

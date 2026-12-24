@@ -30,6 +30,7 @@ pub mod form;
 pub mod grammatical;
 mod harmonic;
 mod interactions;
+mod kin;
 pub mod lexical;
 pub mod loans;
 mod phonemicize;
@@ -59,6 +60,7 @@ pub use split::{LostSound, SoundPair, Split, SplitOutcome};
 pub use sporadic::{SporadicChange, SporadicKind};
 
 use crate::lexicon::LexemeId;
+use crate::lexicon::kinship::KinshipChange;
 use crate::lexicon::numerals::NumeralChange;
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
@@ -180,6 +182,10 @@ pub struct History {
     /// with it are among the lexical changes.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub numeral_changes: Vec<NumeralChange>,
+    /// Which relatives came to share a term, or no longer do. The words are
+    /// among the lexical changes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kinship_changes: Vec<KinshipChange>,
 }
 
 /// For each lexeme a daughter inherited, where each segment of its form

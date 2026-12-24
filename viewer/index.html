@@ -500,7 +500,7 @@ function familyPage() {
         const origin = byId.get(set.origin);
         const etymon = origin.language.lexicon.lexemes.find((l) => l.id === set.lexeme) || protoWord(set.lexeme);
         return [displayName(origin), etymon ? ipa(`*${etymon.form}`) : "",
-          etymon ? etymon.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ") : "",
+          etymon ? glosses(etymon.concepts) : "",
           ...a.languages.map((id) => {
             const l = byId.get(id).language.lexicon.lexemes.find((x) => x.id === set.lexeme);
             return l ? ipa(l.form) : "";
@@ -600,7 +600,7 @@ function statistics(L) {
   if (!s) return [];
   const word = (id) => {
     const l = L.lexicon.lexemes.find((x) => x.id === id);
-    const c = l.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ");
+    const c = glosses(l.concepts);
     return el("span", {}, `/${l.form}/ `, el("em", {}, c));
   };
   const counts = s.phonemes.slice().sort((a, b) => b.count - a.count);
@@ -705,7 +705,7 @@ function grammar(L) {
   const g = L.grammar, s = g.syntax, m = g.morphology;
   const gloss = (id) => {
     const lx = L.lexicon.lexemes.find((l) => l.id === id);
-    return lx ? lx.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ") : `#${id}`;
+    return lx ? glosses(lx.concepts) : `#${id}`;
   };
   const on = (lever) => s.levers[lever]?.value;
   // Niches set the other way, and a rival setting still competing.
@@ -795,13 +795,25 @@ function sentences(L) {
     el("h3", {}, record.text_title), L.sentences.text.map(one));
 }
 
+// What a word means; concepts that English has one word for are given by it.
+function glosses(concepts) {
+  const out = [], covered = new Set();
+  for (const c of concepts) {
+    if (covered.has(c)) continue;
+    const v = record.covering.find((x) => x.concepts.includes(c) && x.concepts.every((y) => concepts.includes(y) && !covered.has(y)));
+    if (v) v.concepts.forEach((y) => covered.add(y));
+    out.push(v ? v.gloss : (record.concepts[c] || { gloss: c }).gloss);
+  }
+  return out.join("; ");
+}
+
 // The parts a word was made of, in the language that made it.
 function madeOf(built) {
   const [parts, at] = built.split("@");
   const maker = nodes(record.root).find((n) => n.id === at);
   const gloss = (id) => {
     const lx = maker.language.lexicon.lexemes.find((l) => l.id === Number(id.replace("*", "")));
-    return lx ? `‘${lx.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ")}’` : `#${id}`;
+    return lx ? `‘${glosses(lx.concepts)}’` : `#${id}`;
   };
   const [base, use] = parts.split(".");
   return use ? `${gloss(base)} + ${use}` : parts.split("+").map(gloss).join(" + ");
@@ -858,7 +870,7 @@ function lexicon(L) {
   draw();
   return el("div", {},
     el("p", {}, search, " ", field, " ", el("label", {}, swadesh, " Swadesh list only"),
-      el("span", { class: "muted" }, ` · colour terms at Berlin–Kay stage ${L.lexicon.colour_stage}`)),
+      el("span", { class: "muted" }, ` · colour terms at Berlin–Kay stage ${L.lexicon.colour_stage}; kin terms: ${Object.entries(L.lexicon.kinship).map(([k, v]) => `${k} ${v}`).join(", ")}`)),
     holder);
 }
 
@@ -953,7 +965,7 @@ function script(L) {
     table(["letter of", "phonemes", "silent"], letters.map(([k, v]) => [ipa(`/${k}/`), ipa(v.sounds.map((x) => `/${x}/`).join(", ")), v.silent ? "often" : ""])),
     el("h3", {}, `Words spelled as they were once said (${old.length} of ${Object.keys(w.words).length})`),
     table(["gloss", "written", "transliteration", "then", "now"], old.map((l) => [
-      l.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; "),
+      glosses(l.concepts),
       native(w.words[l.id].text, w), el("em", {}, w.words[l.id].transliteration), ipa(`*${w.words[l.id].once}`), ipa(`/${l.form}/`)])),
     w.inscription ? inscription(L) : null,
     el("h3", {}, "Changes in the script"),

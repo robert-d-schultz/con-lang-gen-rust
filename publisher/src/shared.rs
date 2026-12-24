@@ -68,14 +68,26 @@ pub fn display_name(node: &LanguageNode) -> String {
     }
 }
 
-/// The glosses of a lexeme's concepts, joined.
+/// The glosses of a lexeme's concepts, joined. Concepts that English has one
+/// word for, such as an elder and a younger brother, are given by that.
 #[must_use]
 pub fn glosses(record: &FamilyRecord, concepts: &[ConceptId]) -> String {
-    concepts
-        .iter()
-        .filter_map(|c| record.concepts.get(c).map(|i| i.gloss.clone()))
-        .collect::<Vec<_>>()
-        .join("; ")
+    let mut out: Vec<&str> = Vec::new();
+    let mut covered: Vec<&ConceptId> = Vec::new();
+    for c in concepts {
+        if covered.contains(&c) {
+            continue;
+        }
+        let free = |x: &ConceptId| concepts.contains(x) && !covered.contains(&x);
+        let mut covering = record.covering.iter().filter(|v| v.concepts.contains(c));
+        if let Some(v) = covering.find(|v| v.concepts.iter().all(free)) {
+            out.push(&v.gloss);
+            covered.extend(&v.concepts);
+        } else if let Some(i) = record.concepts.get(c) {
+            out.push(&i.gloss);
+        }
+    }
+    out.join("; ")
 }
 
 /// The gloss of a lexeme in a language; empty if it has no such word.

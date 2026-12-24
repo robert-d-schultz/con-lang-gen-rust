@@ -196,6 +196,14 @@ pub(super) fn protected_lexemes(parent: &Language) -> BTreeSet<LexemeId> {
     out
 }
 
+/// The concepts a lexeme expresses now.
+fn concepts_of(
+    owner: &BTreeMap<ConceptId, LexemeId>,
+    id: LexemeId,
+) -> impl Iterator<Item = &ConceptId> {
+    owner.iter().filter(move |(_, o)| **o == id).map(|(c, _)| c)
+}
+
 /// Draws the replacements of a branch, epoch by epoch, in concept-list
 /// order, each with the chance its length gives. The words of sample
 /// paradigms and of protected fields are kept, and so is the word for 'not'
@@ -227,6 +235,7 @@ pub fn draw(
         .map(|l| l.form.phonemes())
         .collect();
     // Which lexeme expresses each concept now.
+    let kin = cat.lexicon.kin();
     let mut owner: BTreeMap<ConceptId, LexemeId> = BTreeMap::new();
     for l in &parent.lexicon.lexemes {
         for c in &l.concepts {
@@ -248,6 +257,18 @@ pub fn draw(
                 continue;
             };
             if protected.contains(&old) || data.protected_fields.contains(&concept.field) {
+                continue;
+            }
+            // Relatives that share a term change it together, at the rate of
+            // the first of them.
+            let is_kin = kin.contains(&concept.id);
+            let mut relatives: Vec<ConceptId> = Vec::new();
+            if is_kin {
+                let sharing = concepts_of(&owner, old).filter(|c| kin.contains(c));
+                relatives.extend(sharing.cloned());
+            }
+            relatives.sort_by_key(|c| cat.lexicon.concepts.iter().position(|x| x.id == *c));
+            if relatives.first().is_some_and(|c| *c != concept.id) {
                 continue;
             }
             let rate =
@@ -273,7 +294,11 @@ pub fn draw(
                         .iter()
                         .filter_map(|s| (s.to == concept.id).then_some(&s.from)),
                 )
-                .filter(|p| owner.get(*p).is_some_and(|o| *o != old))
+                .filter(|p| {
+                    let new = owner.get(*p).filter(|o| **o != old);
+                    let taken = |id| concepts_of(&owner, id).any(|c| kin.contains(c));
+                    new.is_some_and(|&id| !is_kin || !taken(id))
+                })
                 .collect();
             let part = |c: &ConceptId| {
                 let l = parent.lexicon.for_concept(&c.0)?;
@@ -291,17 +316,7 @@ pub fn draw(
                     let Some(&from) = rng.choose(&partners) else {
                         continue;
                     };
-                    let new = owner.get(from).copied().unwrap_or(old);
-                    changes.push(LexicalChange {
-                        concept: concept.id.clone(),
-                        epoch,
-                        date_bp,
-                        old: Some(old),
-                        new,
-                        successor: Successor::Extension { from: from.clone() },
-                    });
-                    owner.insert(concept.id.clone(), new);
-                    continue;
+                    Successor::Extension { from: from.clone() }
                 }
                 Some(2) => {
                     let Some((built, source)) = rng.choose(&made).cloned() else {
@@ -321,17 +336,32 @@ pub fn draw(
                     Successor::NewWord { source }
                 }
             };
-            let new = LexemeId(next);
-            next += 1;
-            changes.push(LexicalChange {
-                concept: concept.id.clone(),
-                epoch,
-                date_bp,
-                old: Some(old),
-                new,
-                successor,
-            });
-            owner.insert(concept.id.clone(), new);
+            let new = match &successor {
+                Successor::Extension { from } => owner.get(from).copied().unwrap_or(old),
+                _ => {
+                    next += 1;
+                    LexemeId(next - 1)
+                }
+            };
+            let from = match &successor {
+                Successor::Extension { from } => from.clone(),
+                _ => concept.id.clone(),
+            };
+            let mut replace = |concept: ConceptId, successor| {
+                owner.insert(concept.clone(), new);
+                changes.push(LexicalChange {
+                    concept,
+                    epoch,
+                    date_bp,
+                    old: Some(old),
+                    new,
+                    successor,
+                });
+            };
+            replace(concept.id.clone(), successor);
+            for c in relatives.into_iter().skip(1) {
+                replace(c, Successor::Extension { from: from.clone() });
+            }
         }
     }
     changes
@@ -385,6 +415,7 @@ mod tests {
                 lexeme(2, &["hand"]),
             ],
             colour_stage: String::new(),
+            kinship: BTreeMap::new(),
         };
         let changes = [
             // 'wood' gets a word of its own; 'dog' a new word, itself

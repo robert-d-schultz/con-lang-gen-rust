@@ -1,0 +1,15 @@
+((= Which relatives share a word. Expects `l`, `lname`, `pname` and `key`, as
+   language.tex does. A language whose lexicon is not listed in full gets the
+   section only if its system changed. =))
+((* set k = l.kinship *))
+((* if l.listing == "full" or k.changes *))
+\section{Kin terms}\label{sec:((( key )))-kinship}
+((* for c in k.changes *))
+The terms for ((( c[0] ))) are arranged ((( c[2] ))), where ((( pname ))) had them ((( c[1] ))).
+((* endfor *))
+\begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
+((* for p in k.parts *))
+\item ((( p.part|capitalize ))) are arranged ((( p.pattern ))): ((* for t in p.terms *))\ipa{/((( t.form )))/} `((( t.gloss )))'((* if not loop.last *)), ((* endif *))((* endfor *)).
+((* endfor *))
+\end{itemize}
+((* endif *))
