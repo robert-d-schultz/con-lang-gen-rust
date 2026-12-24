@@ -8,11 +8,12 @@ use super::state::{State, derive_stress};
 use super::{
     Affected, Alignments, Cause, Causes, ChangeKind, Exposure, GrammarChange, GrammarEvent,
     History, InheritedAllophony, LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome,
-    SporadicChange, Stage, StageUnit, Successor, Trigger, causes, grammatical, harmonic,
-    interactions, lexical, loans, prosodic, select, shifts, split, sporadic,
+    SporadicChange, Stage, StageUnit, Successor, Trigger, causes, derivational, grammatical,
+    harmonic, interactions, lexical, loans, prosodic, select, shifts, split, sporadic,
 };
 use crate::data::Catalogue;
 use crate::language::Draft;
+use crate::lexicon::formation::WordFormation;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin};
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
@@ -434,6 +435,7 @@ fn inherit(
                         concepts,
                         pos,
                         form: form?,
+                        built: None,
                         origin: lexical_changes
                             .iter()
                             .find(|c| c.new == lid)
@@ -731,7 +733,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         word_frame(&phonotactics, &prosody),
         &surfaced.iter().collect::<Vec<_>>(),
     ));
-    let language = Draft {
+    let mut language = Draft {
         inventory,
         phonotactics,
         prosody,
@@ -739,10 +741,11 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         allophony,
         lexicon,
         grammar,
+        formation: WordFormation::default(),
     }
     .finish(seed, cat, id);
     let vowel_shifts = shifts::follow(cat, parent, &language, &stages);
-    let history = History {
+    let mut history = History {
         start_bp: branch.start_bp,
         end_bp: branch.end_bp,
         epoch_years: t.epoch_years,
@@ -755,7 +758,10 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         prosody_changes,
         grammar_changes,
         lexical_changes,
+        formation_changes: Vec::new(),
     };
+    history.formation_changes = derivational::draw(parent, &history, &language);
+    language.formation = derivational::follow(cat, parent, &history, &language);
     let epochs = branch.epochs(t.epoch_years);
     let stages = epoch_stages(epochs, &ids, &law_stages, &history);
     Evolved {

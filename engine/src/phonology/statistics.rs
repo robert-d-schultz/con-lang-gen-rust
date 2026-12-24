@@ -465,6 +465,7 @@ mod tests {
                     pos: PartOfSpeech::Noun,
                     form: w.parse().expect("word parses"),
                     origin: Origin::ProtoRoot,
+                    built: None,
                 })
                 .collect(),
             colour_stage: "V".to_owned(),

@@ -1,6 +1,7 @@
 //! The lexicon: which words a language has, and their forms.
 
 pub mod catalogue;
+pub mod formation;
 pub mod forms;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::phonology::word::Word;
 use crate::rng::Stream;
 use catalogue::{ConceptId, LexiconData, PartOfSpeech};
+use formation::Built;
 use forms::FormMaker;
 
 /// A lexeme's identifier, unique within the family. A daughter's inherited
@@ -28,6 +30,8 @@ pub struct LexemeId(pub u32);
 pub enum Origin {
     /// A root of the proto-language, with no further etymology.
     ProtoRoot,
+    /// Made of the language's own words; [`Lexeme::built`] says of which.
+    Coined,
     /// Inherited from the parent language's lexeme with the same id.
     Inherited,
     /// A word of unknown origin that replaced an older one on the branch
@@ -50,6 +54,17 @@ pub struct Lexeme {
     /// The citation (underlying) form.
     pub form: Word,
     pub origin: Origin,
+    /// What it was made of, if not a root: kept when it is inherited.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub built: Option<Built>,
+}
+
+impl Lexeme {
+    /// Whether it expresses this concept.
+    #[must_use]
+    pub fn has(&self, concept: &str) -> bool {
+        self.concepts.iter().any(|c| c.0 == concept)
+    }
 }
 
 /// A language's lexicon.
@@ -64,9 +79,7 @@ impl Lexicon {
     /// The lexeme expressing `concept`, if any.
     #[must_use]
     pub fn for_concept(&self, concept: &str) -> Option<&Lexeme> {
-        self.lexemes
-            .iter()
-            .find(|l| l.concepts.iter().any(|c| c.0 == concept))
+        self.lexemes.iter().find(|l| l.has(concept))
     }
 
     /// Looks up a lexeme.
@@ -158,6 +171,7 @@ pub fn generate(
             pos: head.pos,
             form,
             origin: Origin::ProtoRoot,
+            built: None,
         });
     }
     Lexicon {
@@ -204,6 +218,7 @@ pub fn add_clusivity(
                 pos: c.pos,
                 form,
                 origin: Origin::ProtoRoot,
+                built: None,
             },
         );
     }

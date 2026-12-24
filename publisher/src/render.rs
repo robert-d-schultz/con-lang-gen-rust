@@ -31,6 +31,7 @@ const TEMPLATES: &[(&str, &str)] = &[
     ("apparatus.tex", include_str!("../templates/apparatus.tex")),
     ("macros.tex", include_str!("../templates/macros.tex")),
     ("language.tex", include_str!("../templates/language.tex")),
+    ("formation.tex", include_str!("../templates/formation.tex")),
     ("syntax.tex", include_str!("../templates/syntax.tex")),
     ("writing.tex", include_str!("../templates/writing.tex")),
     ("history.tex", include_str!("../templates/history.tex")),

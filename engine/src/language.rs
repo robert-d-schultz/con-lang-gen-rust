@@ -8,6 +8,7 @@ use crate::alternation;
 use crate::data::Catalogue;
 use crate::grammar::Grammar;
 use crate::lexicon::Lexicon;
+use crate::lexicon::formation::WordFormation;
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
@@ -24,7 +25,11 @@ use crate::sentence::Sentences;
 /// Every segment that occurs in the language's phonemic forms: lexemes,
 /// affixes, paradigm cells and the question particle.
 #[must_use]
-pub fn occurring_segments(lexicon: &Lexicon, grammar: &Grammar) -> BTreeSet<Segment> {
+pub fn occurring_segments(
+    lexicon: &Lexicon,
+    grammar: &Grammar,
+    formation: &WordFormation,
+) -> BTreeSet<Segment> {
     let mut set: BTreeSet<Segment> = lexicon
         .lexemes
         .iter()
@@ -32,6 +37,9 @@ pub fn occurring_segments(lexicon: &Lexicon, grammar: &Grammar) -> BTreeSet<Segm
         .collect();
     for e in &grammar.morphology.exponents {
         set.extend(e.shapes().flat_map(|m| m.0.iter().copied()));
+    }
+    for a in &formation.affixes {
+        set.extend(a.form.0.iter().copied());
     }
     for p in &grammar.paradigms {
         for c in &p.cells {
@@ -55,6 +63,7 @@ pub(crate) struct Draft {
     pub allophony: Vec<AllophonicRule>,
     pub lexicon: Lexicon,
     pub grammar: Grammar,
+    pub formation: WordFormation,
 }
 
 impl Draft {
@@ -70,6 +79,7 @@ impl Draft {
             allophony,
             lexicon,
             grammar,
+            formation,
         } = self;
         let words: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
         let vowel_space = vowel_space::generate(
@@ -119,6 +129,7 @@ impl Draft {
             lexicon,
             renderings,
             grammar,
+            formation,
             alternations: Vec::new(),
             sentences: Sentences::default(),
             writing: None,

@@ -23,6 +23,7 @@
 
 pub mod catalogue;
 pub mod causes;
+pub mod derivational;
 mod evolve;
 pub mod form;
 pub mod grammatical;
@@ -44,6 +45,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub use catalogue::ChangeKind;
+pub use derivational::FormationChange;
 pub use evolve::{Branch, Evolved, evolve, possible_laws};
 use form::{Unit, loose_word};
 pub(crate) use grammatical::words_in;
@@ -169,6 +171,9 @@ pub struct History {
     /// Concepts whose word was replaced, in the order it happened.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lexical_changes: Vec<LexicalChange>,
+    /// What happened over the branch to the ways of making words.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub formation_changes: Vec<FormationChange>,
 }
 
 /// For each lexeme a daughter inherited, where each segment of its form

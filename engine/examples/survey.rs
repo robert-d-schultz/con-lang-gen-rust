@@ -52,6 +52,13 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
     add("morph type", format!("{:?}", l.grammar.morphology.kind));
     add("allophony rules", format!("{:02}", p.allophony.len()));
     add("colour stage", l.lexicon.colour_stage.clone());
+    add("affixes", format!("{}", l.formation.affixes.len()));
+    let built = l.lexicon.lexemes.iter().filter(|x| x.built.is_some());
+    add("built words", format!("{:03}", built.count() / 10 * 10));
+    add(
+        "hidden built words",
+        format!("{:03}", l.formation.obscured.len() / 10 * 10),
+    );
     add("lexemes", format!("{:03}", l.lexicon.lexemes.len() / 5 * 5));
     let syllables: usize = l.lexicon.lexemes.iter().map(|x| x.form.len()).sum();
     let mean = syllables * 10 / l.lexicon.lexemes.len().max(1);

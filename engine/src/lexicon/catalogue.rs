@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::formation::Way;
 use crate::rng::Probability;
 
 /// A concept's identifier, such as `hand` or `you_sg`.
@@ -68,6 +69,9 @@ pub struct Concept {
     /// Its gloss in such a language, where that differs.
     #[serde(default)]
     pub clusivity_gloss: Option<String>,
+    /// Usual ways to make a word for it out of others.
+    #[serde(default)]
+    pub made: Vec<Way>,
 }
 
 impl Concept {
@@ -144,6 +148,11 @@ impl LexiconData {
                     "concept {}: stability and frequency are 1 to 5",
                     c.id
                 ));
+            }
+        }
+        for c in &concepts.concepts {
+            for way in &c.made {
+                way.validate(c, &concepts.concepts)?;
             }
         }
         let mentioned = colex.pairs.iter().flat_map(|p| p.concepts.iter()).chain(

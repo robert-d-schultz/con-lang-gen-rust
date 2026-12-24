@@ -309,6 +309,7 @@ mod tests {
             pos: PartOfSpeech::Noun,
             form: "ta".parse().expect("parses"),
             origin: Origin::ProtoRoot,
+            built: None,
         }
     }
 

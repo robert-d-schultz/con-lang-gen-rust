@@ -4,13 +4,15 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::alternation::{Alternation, AlternationExample, AlternationKind};
 use conlang_engine::grammar::{Expression, Placement};
-use conlang_engine::lexicon::{LexemeId, Origin};
+use conlang_engine::lexicon::formation::Parts;
+use conlang_engine::lexicon::{Lexeme, LexemeId, Origin};
 use conlang_engine::phonology::catalogue::CodaClass;
 use conlang_engine::phonology::word::Tone;
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use conlang_engine::writing::{Script, Writing};
 use serde::Serialize;
 
+use crate::formation_view::{self, FormationView, made_of, maker_of};
 use crate::grammar_view::{self, VariationView};
 use crate::paradigm_view::{self, ParadigmView};
 use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
@@ -41,6 +43,11 @@ pub struct LexEntry {
     pub new_word: bool,
     /// The lender's name, if the word was borrowed on that branch.
     pub borrowed_from: Option<String>,
+    /// What the language, or its parent as the branch began, made it of.
+    pub made_of: Option<String>,
+    /// The words derived from this one, when they are listed under it: they
+    /// have no entry of their own.
+    pub derived: Vec<LexEntry>,
 }
 
 #[derive(Debug, Serialize)]
@@ -130,6 +137,7 @@ pub struct LanguageView {
     /// The node id, if the language is attested in writing, so that its
     /// words are shown in its script.
     pub font: Option<String>,
+    pub formation: FormationView,
     pub fields: Vec<Field>,
     /// Which words `fields` holds: `full` for all of them, `texts` for those
     /// that are new, changed in meaning or found in the texts, and `changed`
@@ -169,7 +177,7 @@ const fn listing(status: Status) -> &'static str {
 }
 
 /// The lexicon by semantic field, in concept-list order, with the words that
-/// `listing` asks for, and a few words that show the allophony.
+/// `listing` asks for, derived words under their root if it is listed, and a few words that show the allophony.
 fn lexicon(
     record: &FamilyRecord,
     lang: &Language,
@@ -183,8 +191,10 @@ fn lexicon(
         .iter()
         .flat_map(|s| s.words.iter().filter_map(|w| w.lexeme))
         .collect();
-    let mut fields: Vec<Field> = Vec::new();
+    // The entries, with the field and the root of each.
+    let mut entries: Vec<(LexemeId, String, Option<LexemeId>, LexEntry)> = Vec::new();
     let mut allophony_examples = Vec::new();
+    let made_here = |l: &Lexeme| l.built.clone().filter(|_| l.origin == Origin::Coined);
     for l in &lang.lexicon.lexemes {
         let Some(first) = l.concepts.first().and_then(|c| record.concepts.get(c)) else {
             continue;
@@ -220,16 +230,55 @@ fn lexicon(
                 .map(|p| glosses(record, &p.concepts)),
             second_shape: lang.grammar.morphology.second_shape.contains(&l.id),
             new_word: l.origin == Origin::NewWord,
+            made_of: made_here(l).map(|b| {
+                let maker = maker_of(record, &b).unwrap_or(lang);
+                made_of(&b, &|id| gloss_of(record, maker, id))
+            }),
+            derived: Vec::new(),
             borrowed_from: match &l.origin {
                 Origin::Loan { from } => Some(name_of(from)),
                 _ => None,
             },
             gloss,
         };
-        match fields.iter_mut().find(|f| f.name == first.field) {
+        let root = l.built.as_ref().and_then(|b| match b.parts {
+            Parts::Derived { base, .. } => Some(base),
+            Parts::Compound { .. } => None,
+        });
+        entries.push((l.id, first.field.clone(), root, entry));
+    }
+    let listed: BTreeSet<LexemeId> = entries.iter().map(|e| e.0).collect();
+    let roots: BTreeMap<LexemeId, Option<LexemeId>> = entries.iter().map(|e| (e.0, e.2)).collect();
+    // A word derived from a derived word goes under the first of them.
+    let under = |id: LexemeId| {
+        let up = |id: &LexemeId| {
+            roots
+                .get(id)
+                .copied()
+                .flatten()
+                .filter(|r| listed.contains(r))
+        };
+        std::iter::successors(up(&id), up).last()
+    };
+    let mut derived: BTreeMap<LexemeId, Vec<LexEntry>> = BTreeMap::new();
+    let mut fields: Vec<Field> = Vec::new();
+    let (nested, own): (Vec<_>, Vec<_>) = entries.into_iter().partition(|e| under(e.0).is_some());
+    for (id, _, _, entry) in nested {
+        derived.extend(
+            under(id)
+                .filter(|r| !derived.contains_key(r))
+                .map(|r| (r, Vec::new())),
+        );
+        if let Some(list) = under(id).and_then(|r| derived.get_mut(&r)) {
+            list.push(entry);
+        }
+    }
+    for (id, field, _, mut entry) in own {
+        entry.derived = derived.remove(&id).unwrap_or_default();
+        match fields.iter_mut().find(|f| f.name == field) {
             Some(f) => f.entries.push(entry),
             None => fields.push(Field {
-                name: first.field.clone(),
+                name: field,
                 entries: vec![entry],
             }),
         }
@@ -486,14 +535,24 @@ pub fn build(
         writing: writing_view::build(record, node, parent_node, name_of),
         font: font.map(str::to_owned),
         listing: listing(status),
-        listed: fields.iter().map(|f| f.entries.len()).sum(),
+        formation: formation_view::build(record, lang),
+        listed: fields
+            .iter()
+            .flat_map(|f| &f.entries)
+            .map(|e| 1 + e.derived.len())
+            .sum(),
         fields,
         lexeme_count: lang.lexicon.lexemes.len(),
         new_words: lang
             .lexicon
             .lexemes
             .iter()
-            .filter(|l| matches!(l.origin, Origin::NewWord | Origin::Loan { .. }))
+            .filter(|l| {
+                matches!(
+                    l.origin,
+                    Origin::NewWord | Origin::Coined | Origin::Loan { .. }
+                )
+            })
             .count(),
         colour_stage: lang.lexicon.colour_stage.clone(),
     }

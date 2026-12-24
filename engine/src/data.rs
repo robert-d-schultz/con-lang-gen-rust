@@ -12,6 +12,7 @@ use crate::error::EngineError;
 use crate::grammar::catalogue::GrammarData;
 use crate::history::catalogue::{GrammarChangeData, LexicalChangeData, SoundChangeData};
 use crate::lexicon::catalogue::LexiconData;
+use crate::lexicon::formation::FormationData;
 use crate::phonology::allophony::AllophonyData;
 use crate::phonology::catalogue::PhonologyData;
 use crate::phonology::orthography::RomanizationData;
@@ -38,6 +39,7 @@ pub struct Catalogue {
     pub writing: WritingData,
     pub world: WorldData,
     pub scholarship: ScholarshipData,
+    pub formation: FormationData,
     /// FNV-1a over the files' contents (line endings normalized), as hex.
     pub fingerprint: String,
 }
@@ -114,6 +116,7 @@ impl Catalogue {
         let writing = files.read("writing.toml")?;
         let world = files.read("world.toml")?;
         let scholarship = files.read("scholarship.toml")?;
+        let formation = files.read("word_formation.toml")?;
 
         let lexicon = LexiconData::from_parts(concepts.parse()?, colexification.parse()?);
         let cat = Self {
@@ -130,6 +133,7 @@ impl Catalogue {
             writing: writing.parse()?,
             world: world.parse()?,
             scholarship: scholarship.parse()?,
+            formation: formation.parse()?,
             fingerprint: format!("{:016x}", fnv1a64(&files.all)),
         };
         // What the types cannot check.
@@ -140,6 +144,7 @@ impl Catalogue {
         writing.check(cat.writing.validate())?;
         world.check(cat.world.validate(&cat.lexicon))?;
         scholarship.check(cat.scholarship.validate())?;
+        formation.check(cat.formation.validate(&cat.lexicon))?;
         Ok(cat)
     }
 

@@ -202,7 +202,7 @@ fn inventory_is_exactly_the_occurring_segments() {
             let id = &node.id;
             let lang = &node.language;
             let inventory: BTreeSet<_> = lang.phonology.inventory.all().collect();
-            let occurring = occurring_segments(&lang.lexicon, &lang.grammar);
+            let occurring = occurring_segments(&lang.lexicon, &lang.grammar, &lang.formation);
             assert_eq!(inventory, occurring, "seed {seed} {id}");
             let pt = &lang.phonology.phonotactics;
             assert!(
@@ -1157,6 +1157,60 @@ fn lexical_change_keeps_every_concept_expressed() {
             }
         }
     }
+}
+
+/// A built word of the proto-language is what its parts give, and its parts
+/// are roots. A daughter keeps the making of every word it inherits, and how
+/// it makes words follows from its parent and the log of its branch.
+#[test]
+fn built_words_are_made_of_their_parts() {
+    use conlang_engine::history::derivational;
+    use conlang_engine::lexicon::formation::{Parts, compose};
+    use conlang_engine::lexicon::forms::FormMaker;
+    let cat = catalogue();
+    let mut derived = 0;
+    for (seed, record) in records().iter().enumerate() {
+        let proto = &record.root.language;
+        let maker = FormMaker::of(&cat, proto);
+        for l in &proto.lexicon.lexemes {
+            let Some(built) = &l.built else { continue };
+            let form = compose(&maker, &proto.formation, &proto.lexicon, built.parts);
+            assert_eq!(form.as_ref(), Some(&l.form), "seed {seed} {built}");
+            let parts = match built.parts {
+                Parts::Derived { base, .. } => vec![base],
+                Parts::Compound { first, second, .. } => vec![first, second],
+            };
+            derived += usize::from(parts.len() == 1);
+            for part in parts {
+                let part = proto.lexicon.get(part).expect("the part exists");
+                assert!(part.built.is_none(), "seed {seed} {built}");
+            }
+        }
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            for a in &lang.formation.affixes {
+                assert!(!a.form.0.is_empty(), "seed {seed} {}", node.id);
+            }
+            for child in &node.children {
+                for l in &child.language.lexicon.lexemes {
+                    if let Some(was) = lang.lexicon.get(l.id) {
+                        assert_eq!(l.built, was.built, "seed {seed} {}", child.id);
+                    }
+                }
+                let history = child.history.as_ref().expect("history");
+                let follows = derivational::follow(&cat, lang, history, &child.language);
+                assert_eq!(
+                    follows, child.language.formation,
+                    "seed {seed} {}",
+                    child.id
+                );
+            }
+        }
+    }
+    assert!(
+        derived > 20 * records().len(),
+        "only {derived} derived words"
+    );
 }
 
 /// Every language says every example it should and tells the whole text; a

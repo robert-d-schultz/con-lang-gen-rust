@@ -793,6 +793,30 @@ function sentences(L) {
     el("h3", {}, record.text_title), L.sentences.text.map(one));
 }
 
+// The parts a word was made of, in the language that made it.
+function madeOf(built) {
+  const [parts, at] = built.split("@");
+  const maker = nodes(record.root).find((n) => n.id === at);
+  const gloss = (id) => {
+    const lx = maker.language.lexicon.lexemes.find((l) => l.id === Number(id.replace("*", "")));
+    return lx ? `‘${lx.concepts.map((c) => (record.concepts[c] || { gloss: c }).gloss).join("; ")}’` : `#${id}`;
+  };
+  const [base, use] = parts.split(".");
+  return use ? `${gloss(base)} + ${use}` : parts.split("+").map(gloss).join(" + ");
+}
+
+function formation(L) {
+  const f = L.formation;
+  const own = (id) => L.lexicon.lexemes.find((l) => l.id === id);
+  return el("div", {},
+    f.affixes.length
+      ? table(["makes", "affix"], f.affixes.map((a) => [a.use, ipa(a.suffix ? `-${a.form}` : `${a.form}-`)]))
+      : el("p", { class: "muted" }, "No affix makes new words."),
+    ...((f.obscured || []).length ? [
+      el("h4", {}, "Words that no longer show their making"),
+      table(["word", "made of", "the same parts now"], f.obscured.map((o) => [ipa(`/${own(o.lexeme).form}/`), madeOf(own(o.lexeme).built), o.remade ? ipa(`/${o.remade}/`) : ""]))] : []));
+}
+
 function lexicon(L) {
   const fields = [...new Set(L.lexicon.lexemes.flatMap((l) => l.concepts.map((c) => (record.concepts[c] || {}).field)).filter(Boolean))];
   const search = el("input", { type: "search", placeholder: "Filter by gloss, form or spelling" });
@@ -815,7 +839,7 @@ function lexicon(L) {
         const r = L.renderings[l.id] || {};
         return [infos.map((i) => i.gloss).join("; "), [...new Set(infos.map((i) => i.field))].join(", "), l.pos,
           ...(L.writing ? [(L.writing.words[l.id] ? native(L.writing.words[l.id].text, L.writing) : "")] : []),
-          el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind) + (l.origin.from ? ` (${displayName(nodes(record.root).find((n) => n.id === l.origin.from))})` : "")];
+          el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind) + (l.origin.from ? ` (${displayName(nodes(record.root).find((n) => n.id === l.origin.from))})` : "") + (l.built ? `: ${madeOf(l.built)}` : "")];
       })));
   };
   search.addEventListener("input", draw);

@@ -1,0 +1,77 @@
+# Word formation: how a language makes words out of its own words (DESIGN.md
+# "M11 as built").
+#
+# No survey was at hand for how common the affixes are, what shape and side
+# they take, or how fast they come and go. Every number in this file is a
+# guess.
+
+# How many derivational affixes a proto-language has.
+affixes_min = 5
+affixes_max = 8
+# The chance that such an affix is a suffix, by whether the language's
+# inflection is mostly suffixing.
+suffix_with_suffixes = 0.92
+suffix_with_prefixes = 0.45
+shapes = { V = 1, C = 0, CV = 5, VC = 4, CVC = 4 }
+
+# The chance that the head of a compound stands where the order of genitive
+# and noun puts it, and not on the other side, as an older order had it.
+follows_genitive = 0.85
+
+# The longest word that is built, in syllables.
+longest = 5
+
+# The chance that the proto-language has a built word for a concept with a
+# usual way of building one (`made` in concepts.toml), by the concept's
+# frequency class (1 most frequent). `core` is for the Swadesh list, whose
+# words mostly stay roots.
+built = [0.1, 0.25, 0.5, 0.65, 0.75]
+core = 0.04
+
+# On the branches: the chance that an affix stops making new words, that a
+# use without an affix gets one from the head of compounds (only where there
+# are such compounds), and that new compounds follow an order of genitive and
+# noun that has turned round.
+lost_per_millennium = 0.12
+arises_per_millennium = 0.45
+turned_per_millennium = 0.4
+
+# What the affixes are for. `sources` are the words that such an affix grows
+# out of when it has been the second member, or the head, of compounds, as
+# English -dom and -hood, German -heit and French -ment were words once.
+[[affixes]]
+use = "agent"
+weight = 10
+sources = ["person", "man"]
+[[affixes]]
+use = "instrument"
+weight = 7
+sources = ["stick", "stone"]
+[[affixes]]
+use = "place"
+weight = 7
+sources = ["house", "earth", "field"]
+[[affixes]]
+use = "action"
+weight = 10
+sources = []
+[[affixes]]
+use = "quality"
+weight = 8
+sources = []
+[[affixes]]
+use = "diminutive"
+weight = 9
+sources = ["child"]
+[[affixes]]
+use = "causative"
+weight = 7
+sources = []
+[[affixes]]
+use = "having"
+weight = 8
+sources = []
+[[affixes]]
+use = "lacking"
+weight = 5
+sources = []

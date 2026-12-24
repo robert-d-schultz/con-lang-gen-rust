@@ -5,9 +5,10 @@ use std::collections::BTreeSet;
 
 use crate::data::Catalogue;
 use crate::grammar;
+use crate::grammar::Lever;
 use crate::language::{Draft, occurring_segments};
 use crate::lexicon::forms::FormMaker;
-use crate::lexicon::{self, Lexeme};
+use crate::lexicon::{self, Lexeme, LexemeId, formation};
 use crate::phonology::inventory::{self, Inventory};
 use crate::phonology::phonotactics::{self, Phonotactics};
 use crate::phonology::segment::Segment;
@@ -110,8 +111,27 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
     if grammar.has_clusivity() {
         lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
     }
+    let mut formation_rng = stream("formation");
+    let follows = formation_rng.chance(cat.formation.follows_genitive);
+    let head_last = grammar.syntax.is(Lever::GenitiveFirst) == follows;
+    let formation = formation::generate(
+        &cat.formation,
+        &maker,
+        (grammar.morphology.suffixing, head_last),
+        &mut formation_rng,
+    );
+    // The grammar has the forms of these words already.
+    let keep: BTreeSet<LexemeId> = grammar.paradigms.iter().map(|p| p.lexeme).collect();
+    formation::build(
+        &cat.formation,
+        &cat.lexicon,
+        (maker, &formation),
+        (seed, "proto/formation"),
+        &keep,
+        &mut lexicon,
+    );
 
-    let used = occurring_segments(&lexicon, &grammar);
+    let used = occurring_segments(&lexicon, &grammar, &formation);
     let inventory = prune(cat, &inventory, &mut phonotactics, &used);
 
     let harmony = harmony.and_then(|h| h.among(&inventory));
@@ -144,6 +164,7 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         allophony,
         lexicon,
         grammar,
+        formation,
     }
     .finish(seed, cat, "proto")
 }

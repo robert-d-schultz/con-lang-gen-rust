@@ -456,6 +456,7 @@ mod tests {
                 concepts: Vec::new(),
                 pos: PartOfSpeech::Noun,
                 origin: Origin::Inherited,
+                built: None,
             });
         }
         out
