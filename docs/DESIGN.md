@@ -29,24 +29,23 @@ The deliverable is a LaTeX monograph of roughly 40–120 pages (more for large f
    1. The speakers and their world: a one-page summary with a map.
    2. The family tree, with dates of the splits.
    3. Sources and prior scholarship (fictional, cited).
-3. **Proto-Varn.** A full grammar sketch:
-   1. Phonology: consonant and vowel charts, allophony, stress and tone.
-   2. Phonotactics: syllable templates, permitted clusters.
-   3. Morphology: inflectional paradigms, derivation, compounding.
-   4. Syntax: word order, parameters, glossed examples, and a syntax tree only where word order hides the structure.
-   5. Glossed example sentences with free translations.
-   6. Core lexicon by semantic field.
-4. **Historical phonology.** For each branch, the ordered sound laws with environment, examples and relative chronology. Includes chain-shift diagrams and before/after vowel charts.
-5. **One chapter per descendant**, nested as the tree nests:
-   1. What changed from its parent: sound laws, grammar changes, lexical replacements, loans.
-   2. A full synchronic sketch, in the same structure as Proto-Varn.
-   3. Its writing system, set in its own generated font.
-6. **Comparative appendix.**
-   1. Cognate sets across the modern languages.
-   2. Sound-correspondence tables.
-   3. A Swadesh-list comparison.
-   4. One parallel text, in the proto-language and every attested one.
-7. **Back matter.** Bibliography, index of forms.
+   4. The plan of the book.
+3. **Part: the living languages**, one chapter each:
+   1. A full synchronic sketch:
+      1. Phonology: consonant and vowel charts, allophony, stress and tone.
+      2. Phonotactics: syllable templates, permitted clusters.
+      3. Morphology: inflectional paradigms, derivation, compounding.
+      4. Syntax: word order, parameters, glossed examples, and a syntax tree only where word order hides the structure.
+   2. Its writing system, set in its own generated font.
+   3. Its history since its parent: the ordered sound laws with environment, examples and relative chronology, chain-shift diagrams, then the changes in grammar and vocabulary, with loans.
+   4. Lexicon by semantic field.
+4. **Parts: the written languages**, one for each era, the latest first. Extinct languages and ancestors with writing, in chapters of the same form.
+5. **Part: the reconstructed languages.**
+   1. The languages compared, which is the evidence for what follows: a Swadesh-list comparison, sound correspondences, cognate sets, the descent of the scripts.
+   2. The ancestors that were never written, the latest first.
+   3. **Proto-Varn**, last: how much of it can be recovered, then a sketch and a lexicon like the others.
+6. **Appendix.** One parallel text, in every attested language and the proto-language.
+7. **Back matter.** Bibliography, indexes of forms and subjects.
 
 **Artifacts and how they are typeset**
 
@@ -237,11 +236,11 @@ The publisher turns the family record into LaTeX in two layers. Deterministic te
 
 **Point of view**
 
-The first version presents the family objectively: the proto-language as generated, then its descendants in historical order, with no reconstruction.
+The program works forwards, but the pamphlet is written by someone in the present who works backwards: from the living languages, whose speakers can be asked, through those known from writing, to the ancestors and the proto-language, which are only reconstructed (see "The book goes back in time, as built"). Proto forms carry asterisks, and the comparative chapter presents correspondences as evidence for them.
 
-A later option writes the pamphlet as if the author worked backwards, from the modern languages to the proto-language, even though the program works forwards. In that version proto forms carry asterisks, and the comparative appendix presents correspondences as evidence for them. A simple comparative reconstruction over the daughters shows where the "author" would have got the proto-language wrong, and those mismatches become footnotes about uncertain reconstructions.
+What is said of the reconstructed languages is still the truth as generated. A later step would give what the author could know instead. A simple comparative reconstruction over the daughters shows where the "author" would have got the proto-language wrong, and those mismatches become footnotes about uncertain reconstructions.
 
-**Lost information.** Both versions deliberately throw information away, because real scholars never see everything. Proto-language words with no surviving descendant, grammar that left no trace, and extinct branches known only from fragments are marked unrecoverable by a loss filter in the analysis step. The pamphlet presents only what survives, with honest gaps such as "the original meaning is unknown". The viewer still shows everything.
+**Lost information.** That step would also deliberately throw information away, because real scholars never see everything. Proto-language words with no surviving descendant, grammar that left no trace, and extinct branches known only from fragments are marked unrecoverable by a loss filter in the analysis step. The pamphlet presents only what survives, with honest gaps such as "the original meaning is unknown". The viewer still shows everything.
 
 **Build**
 
@@ -581,7 +580,7 @@ The pamphlet still lacks what makes a monograph read like one. Most of this was 
 
 *Tests:* every citation has its entry and every entry is cited; every claim about a law refers to one in the log.
 
-*Not in this phase:* the pamphlet written backwards from the modern languages, and the loss filter. They are the natural start of phase three.
+*Not in this phase:* the pamphlet written backwards from the modern languages (since built, see below), and the loss filter. They are the natural start of phase three.
 
 ### To settle on the way
 
@@ -711,6 +710,20 @@ The catalogue has 111 laws, from 50, and a language can undergo about 47 of them
 **Not yet done:** a tone does not move to the next syllable when its vowel is lost; tones arise in roots and affixes alike, never from intonation; stress never becomes weight-sensitive by a change of rule; sporadic changes include no assimilation at a distance, contamination or taboo; a word with a paradigm cannot be irregular in this way.
 
 **Length.** Seed 42 went from 285 pages to 289.
+
+### The book goes back in time, as built
+
+The pamphlet used to give the proto-language, then a chapter with the sound laws of every branch, then the descendants. Now it leads from what is known best to what is known least, and ends with the proto-language. This is a change of the publisher only: records are as before.
+
+**Parts.** `view.rs` sorts the languages by how they are known (`Evidence`: speech, writing, descendants) and then by date, the latest first; living languages keep the order of the tree. Every language therefore comes before the one it descends from. Languages known from writing are divided by the eras of the record. They are the extinct ones and the ancestors that have writing, which a family may lack: seed 42 has neither. An ancestor with writing is still called "Proto-", as Proto-Norse is, and has no more than short inscriptions; to treat it as fully attested, like Latin, would need changes in the engine too.
+
+**Each chapter has its own history**, between the sketch and the lexicon: sound laws, their order, what came of them, and the changes in grammar and vocabulary.
+
+**Nothing leans on a chapter to come.** The syntax of a daughter used to be told by its differences from the parent. Attested languages now have it in full, and so has the proto-language. An ancestor is compared with the daughter that builds its examples most like it, which the reader has met. Genders are always described in full. Etymologies and histories still name the parent, with a reference forward.
+
+**The comparison comes before the reconstructions**, since it is their evidence, and the check of what can be recovered opens the last chapter. Only the parallel text is left in the appendix, with the proto-language's version at the end.
+
+*Left open:* the loss filter. The chapter on the proto-language still gives all its words, also those that no descendant kept and nobody could reconstruct.
 
 ### M16 as built, second part
 
@@ -1068,7 +1081,7 @@ The engine now grows a whole family tree, replaces words as well as sounds, and 
   **Decided:** Rust for the engine. Rattle is set aside, so there is no M0 spike.
 - [x] **Reconstruction depth.** Should the "author" only present the true proto-language, or run a real comparative reconstruction and discuss where it differs from the truth?
 
-  **Decided:** the objective view comes first: the proto-language as generated, then the descendants in historical order, with no reconstruction. A reconstruction view may come later.
+  **Decided:** the objective view comes first: the proto-language as generated, then the descendants in historical order, with no reconstruction. A reconstruction view may come later. **Since changed:** the book goes from the living languages back to the proto-language. The forms it gives are still the true ones.
 - [x] **Concept list source.** A curated list of about 1,000 concepts (simpler), or WordNet, with hypernyms filling gaps (as the README proposes)?
 
   **Decided:** a curated list of about 1,000 concepts for now, behind a pluggable concept source so WordNet can be added later.

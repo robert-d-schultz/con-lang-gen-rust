@@ -1,5 +1,5 @@
 ((= Gender, inflection classes, irregular words and pronouns. Expects `l`,
-   `lname`, `pname`, `pkey` and `key`, as language.tex does. Each part stands only
+   `lname`, `pname`, `key` and `first`, as language.tex does. Each part stands only
    where the language has it. =))
 ((* macro words(list) *))((* for w in list *))\ipa{((( w.form )))} `((( w.gloss )))'((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 ((* macro listed(list, word="and") *))((* for x in list *))((( x )))((* if loop.revindex == 2 *)) ((( word ))) ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
@@ -18,10 +18,6 @@ The value \gl{((( r.gram )))} has no affix. It is marked by a change of the ((( 
 ((* set g = n.genders *))
 
 \subsection{Gender}\label{sec:((( key )))-gender}
-((* if g.inherited *))
-((( lname ))) keeps the ((( g.genders|length|words ))) genders of ((( pname )))((* if g.blurred *)) (Section~\ref{sec:((( pkey )))-gender}), but sound change has blurred the endings that used to tell them, and more nouns must be learnt: ((* else *)), with the same rules (Section~\ref{sec:((( pkey )))-gender}): ((* endif *))((* for x in g.genders *))\gl{((( x.gram )))} has ((( x.count ))) nouns((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).((* if not g.adjectives *)) Adjectives no longer show them; only the verb does.((* endif *))
-
-((* else *))
 ((* if g.before *))
 Of the genders of ((( pname ))), ((( listed(g.before) ))), ((( lname ))) has ((( g.genders|length|words ))) left.
 ((* else *))
@@ -30,7 +26,9 @@ Nouns belong to one of ((( g.genders|length|words ))) genders.
 ((* if g.adjectives *))
 Adjectives and demonstratives agree with their noun in gender((* if g.number *)) and number((* endif *))((* if g.verbs *)), and the verb agrees in gender with its subject((* endif *)). ((* elif g.verbs *))
 Only the verb shows them, which agrees with its subject. ((* endif *))
-((* if g.by_ending *))
+((* if g.by_ending and g.blurred *))
+Where the meaning of a noun does not give its gender, its ending once did. Sound change has blurred the endings, and many nouns must be learnt.
+((* elif g.by_ending *))
 Where the meaning of a noun does not give its gender, its ending usually does, and a few nouns must be learnt.
 ((* else *))
 The gender of a noun goes by its meaning, but a few nouns must be learnt.
@@ -40,7 +38,6 @@ The gender of a noun goes by its meaning, but a few nouns must be learnt.
 \item \gl{((( x.gram )))}, ((( x.count ))) nouns: ((* if x.groups *))((( listed(x.groups) )))((* endif *))((* if x.endings *))((* if x.groups *)); ((* endif *))other nouns in ((( listed(x.endings, "or") )))((* endif *))((* if x.otherwise and not g.by_ending *))((* if x.groups *)); and ((* endif *))all that belong to no other gender((* endif *))((* if not x.groups and not x.endings and (g.by_ending or not x.otherwise) *))a mixed group((* endif *)). Examples: ((( words(x.examples) ))).
 ((* endfor *))
 \end{itemize}
-((* endif *))
 ((* endif *))
 ((* if n.classes *))
 
@@ -64,7 +61,7 @@ Nothing in the stem tells which words belong to ((* if c.unmarked|length == 1 *)
 ((* if n.irregular *))
 
 \subsection{Irregular words}\label{sec:((( key )))-irregular}
-((* if pname is defined *))
+((* if not first *))
 These words have a form from a stem of another origin:
 ((* else *))
 Some of the most frequent words have a form from a stem of another origin, as English \textit{go} has \textit{went}:

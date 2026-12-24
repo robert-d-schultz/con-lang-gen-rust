@@ -54,11 +54,14 @@ At milestone M8 the family is a dated tree of a proto-language, its
 descendants over three or four generations (some extinct), and the sound
 laws, grammatical changes and word replacements on every branch. Its peoples
 live on a small map, and neighbours borrow words from each other. The pamphlet has an
-introduction with a circular family tree and a map, a grammar sketch of every
-language with glossed example sentences, one short text told in the
-proto-language and every attested language, the historical phonology of every branch, the writing system of each
-written language, and a comparative appendix with cognate sets, sound
-correspondences and the descent of the scripts. Each script is set in a font
+introduction with a circular family tree and a map, and then goes back in time:
+from the living languages, through those known from writing, to the ancestors
+and the proto-language, which are reconstructed. Every language has a chapter
+with a grammar sketch, glossed example sentences, its writing system, the sound
+laws and other changes that made it, and its words. Before the reconstructions
+stands their evidence: cognate sets, sound correspondences and the descent of
+the scripts. An appendix has one short text in the proto-language and every
+attested language. Each script is set in a font
 generated for it, written to `build/fonts/`. See the roadmap in the
 design document.
 

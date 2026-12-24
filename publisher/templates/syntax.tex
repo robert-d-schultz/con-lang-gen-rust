@@ -1,8 +1,9 @@
 ((= The syntax of one language, with glossed examples. Expects `l`, `lname`
    and `key`, as language.tex does. An example follows the statement it
    illustrates; `ex` prints nothing for one the language does not have. A
-   daughter language gets only the statements that are not those of its
-   parent, `pname`, and the examples that are built otherwise. =))
+   language that is `l.compared` with another, which the reader has met, gets
+   only the statements that are not true of that one, and the examples that
+   are built otherwise. =))
 ((* from "macros.tex" import example *))
 ((* macro says(id, f, key) *))
 ((* set s = f.syntax *))
@@ -312,19 +313,19 @@ A chain of actions by one subject is expressed ((( c.chaining ))).
 ((* endmacro *))
 ((* macro fact(id) *))
 ((* set own = says(id, l.facts, key)|trim *))
-((* if own and (not l.parent_facts or own != says(id, l.parent_facts, key)|trim) *))
+((* if own and (not l.compared or own != says(id, l.compared.facts, key)|trim) *))
 ((( own )))
-((* elif not own and l.parent_facts and says(id, l.parent_facts, key)|trim *))
+((* elif not own and l.compared and says(id, l.compared.facts, key)|trim *))
 ((* if id == "classifiers" *))
-((( say(key ~ "/classifiers-lost", plain=[
-  "Numbers no longer take a classifier.",
-  "The classifiers after numbers have gone out of use."
+((( say(key ~ "/no-classifiers", plain=[
+  "Numbers do not take a classifier, as they do in " ~ l.compared.name ~ ".",
+  "The classifiers that " ~ l.compared.name ~ " has after numbers are not found."
 ]) )))
 ((* elif id == "clause_variation" or id == "phrase_variation" *))
 ((( say(key ~ "/orders" ~ ("-1" if id == "clause_variation" else "-2"), plain=[
-  "The orders that " ~ pname ~ " had beside its usual ones are gone.",
-  "Only the usual orders of " ~ pname ~ " are left.",
-  "The variation in order that " ~ pname ~ " allowed has been given up.",
+  "The orders that " ~ l.compared.name ~ " has beside its usual ones are not found.",
+  "There is no sign of the variation in order that " ~ l.compared.name ~ " allows.",
+  "The variation in order that " ~ l.compared.name ~ " allows is unknown here.",
 ]) )))
 ((* endif *))
 ((* endif *))
@@ -342,11 +343,12 @@ A chain of actions by one subject is expressed ((( c.chaining ))).
 ((* endif *))
 ((* endmacro *))
 \section{Syntax}\label{sec:((( key )))-syntax}
-((* if l.parent_facts *))
+((* if l.compared *))
+((* set there = l.compared.name ~ " (Section~\\ref{sec:" ~ l.compared.key ~ "-syntax})" *))
 ((( say(key ~ "/syntax-rest", plain=[
-  "What this section does not mention is as in " ~ pname ~ " (Section~\\ref{sec:" ~ pkey ~ "-syntax}), and so are the constructions that it gives no example of.",
-  "Only what sets the syntax apart from that of " ~ pname ~ " (Section~\\ref{sec:" ~ pkey ~ "-syntax}) is described and illustrated here.",
-  "The syntax is that of " ~ pname ~ " (Section~\\ref{sec:" ~ pkey ~ "-syntax}) but for what follows.",
+  "Of its daughters, " ~ there ~ " is the most like it in syntax. What this section does not mention is as it is there, and so are the constructions that it gives no example of.",
+  "Only what sets the syntax apart from that of its daughter " ~ there ~ " is described and illustrated here.",
+  "The syntax is that of its daughter " ~ there ~ " but for what follows.",
 ]) )))
 ((* endif *))
 ((* set body *))

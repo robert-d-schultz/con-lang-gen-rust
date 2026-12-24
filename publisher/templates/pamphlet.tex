@@ -45,6 +45,12 @@
 
 \newcommand{\ipa}[1]{#1}
 \newcommand{\gl}[1]{\textsc{\MakeLowercase{#1}}}
+% A part of the book, with a few words on its title page about the languages
+% in it.
+\makeatletter
+\newcommand{\bookpart}[2]{\def\pamph@note{#2}\part{#1}}
+\renewcommand{\@endpart}{\par\vspace{3em}\begin{quote}\pamph@note\end{quote}\vfil\newpage}
+\makeatother
 \newcommand{\rec}[1]{*#1}
 % A citation, linked to its entry in the bibliography.
 \newcommand{\citework}[2]{\hyperlink{bib:#1}{#2}}
@@ -182,213 +188,31 @@ language & status & date (BP) & descends from \\
 ((* endif *))
 ((* include "scholarship.tex" *))
 
+((* include "plan.tex" *))
+
+((* for p in v.parts *))
+((* include "part.tex" *))
+((* if p.evidence == "descendants" *))
+((* include "comparative.tex" *))
+((* endif *))
+((* for d in p.nodes *))
+((* include "chapter.tex" *))
+((* endfor *))
+((* endfor *))
+
 \chapter{((( proto )))}\label{ch:proto}
 \excnt=1
-((* with l = v.proto, lname = proto, key = "proto" *))
+((( proto ))), spoken about ((( v.intro.proto_date ))) BP, is the ancestor of all the languages in this book. Nothing written in it has come down to us. All that this chapter says of it was inferred from its descendants, by the correspondences of Chapter~\ref{ch:comparative} and by undoing, one after another, the changes told in the chapters before this one.
+
+((* include "recovery.tex" *))
+
+((* with l = v.proto, lname = proto, key = "proto", first = false *))
 ((* include "language.tex" *))
+((* include "lexicon.tex" *))
 ((* endwith *))
 
-((* if v.nodes *))
-\chapter{Historical phonology}\label{ch:history}
-((* if variant("history/intro", 2) == 0 *))
-This chapter traces the regular sound changes that divide the languages of the family, branch by branch: each section takes one language from its immediate ancestor, in the order of the family tree. The laws of each branch are numbered in the order in which they applied.
-((* else *))
-The sound systems of the ((( v.family ))) languages are the outcome of the regular changes described here, one section for each branch of the family tree, from a language's immediate ancestor to the language itself. Within a section the laws are numbered in the order in which they applied.
-((* endif *))
-
-((* for d in v.nodes *))
-((* with h = d.history, lname = d.name, pname = d.parent, key = d.key *))
-((* include "history.tex" *))
-((* endwith *))
-((* endfor *))
-((* endif *))
-
-((* for d in v.nodes *))
-((* set h = d.history *))
-((* set voc = d.vocabulary *))
-\chapter{((( d.name )))}\label{ch:((( d.key )))}
-\excnt=1
-\section{Origins}\label{sec:((( d.key )))-origins}
-((* if d.status == "ancestor" *))
-((( d.name ))), spoken about ((( d.date_bp ))) BP, is the common ancestor of ((( names(d.daughters) ))). It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
-((* elif d.status == "extinct" *))
-((( d.name ))) is extinct. It is known from texts of about ((( d.date_bp ))) BP and left no descendants. It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
-((* else *))
-((( d.name ))) is a living language, descended from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
-((* endif *))
-((* set laws = h.laws|length|words ~ (" sound law" if h.laws|length == 1 else " sound laws") *))
-((( say(d.key ~ "/opening", plain=[
-  "Its sounds are the outcome of the " ~ laws ~ " described in Section~\\ref{sec:" ~ d.key ~ "-history}.",
-  "What sets it apart from " ~ d.parent ~ " is first of all its sounds, the work of " ~ laws ~ " (Section~\\ref{sec:" ~ d.key ~ "-history}).",
-  "Section~\\ref{sec:" ~ d.key ~ "-history} derives its sounds from those of " ~ d.parent ~ " by " ~ laws ~ ".",
-], brisk=[
-  "It took " ~ laws ~ " to give it the sounds it has (Section~\\ref{sec:" ~ d.key ~ "-history}).",
-]) ))) ((* if h.grammar *))((( say(d.key ~ "/opening-grammar", plain=[
-  "Its grammar has changed too, as Section~\\ref{sec:" ~ d.key ~ "-grammar} tells",
-  "Section~\\ref{sec:" ~ d.key ~ "-grammar} is about what changed in its grammar",
-  "The grammar did not stay as it was either (Section~\\ref{sec:" ~ d.key ~ "-grammar})",
-]) )))((* else *))Its grammar is inherited unchanged in structure, though sound change has reshaped its forms((* endif *))((* if voc.changes *)), and part of its vocabulary has been replaced((* endif *)).
-((* if d.notes.description *))
-((* if d.status == "extinct" *))
-The texts were edited by ((( citet(d.notes.description) ))).
-((* else *))
-((* set pick = variant(d.key ~ "/described", 3) *))
-((* if pick == 0 *))
-The standard description is that of ((( citet(d.notes.description) ))).
-((* elif pick == 1 *))
-We rely throughout on the description by ((( citet(d.notes.description) ))).
-((* else *))
-For a fuller account see ((( citet(d.notes.description) ))).
-((* endif *))
-((* endif *))
-((* endif *))
-((* set gone = say(d.key ~ "/process", plain=["In the process", "Along the way", "In all"]) *))
-((* set lost = "phoneme" if h.phonemes_lost|length == 1 else "phonemes" *))
-((* if h.phonemes_lost and h.phonemes_gained *))
-((( gone ))) the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
-((* elif h.phonemes_lost *))
-((( gone ))) the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))), and gained none.
-((* elif h.phonemes_gained *))
-((( gone ))) the language kept every phoneme of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
-((* endif *))
-((* if h.stress_before != h.stress_after and not h.stress_told *))
-The ((( h.stress_before ))) stress of ((( d.parent ))) has become ((( h.stress_after ))) stress.
-((* endif *))
-((* for s in h.prosody_changes *))
-((( s )))
-((* endfor *))
-((* if h.complexity_before != h.complexity_after *))
-Syllable structure, ((( h.complexity_before ))) in ((( d.parent ))), is now ((( h.complexity_after ))).
-((* endif *))
-((* if h.affix_changes *))
-((( say(d.key ~ "/reshaped", plain=[
-  "Sound change has also reshaped the inflectional affixes, as Table~\\ref{tab:" ~ d.key ~ "-affixes} shows.",
-  "The laws did not stop at the inflectional affixes. Table~\\ref{tab:" ~ d.key ~ "-affixes} compares them before and after.",
-  "Table~\\ref{tab:" ~ d.key ~ "-affixes} shows what became of the inflectional affixes under the same laws.",
-]) )))
-((* if d.notes.wearing|length == 1 *))
-Law~\ref{((( d.notes.wearing[0].label )))} ({}((( d.notes.wearing[0].name )))) had a part in this.
-((* elif d.notes.wearing *))
-Laws ((* for l in d.notes.wearing *))\ref{((( l.label )))}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)) all had a part in this.
-((* endif *))
-
-\begin{table}[htbp]
-\centering\small
-\begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-category & value & ((( d.parent ))) & ((( d.name ))) \\
-((* for a in h.affix_changes *))
-((( a.category ))) & \gl{((( a.value )))} & \ipa{((( a.before )))} & \ipa{((( a.after )))} \\
-((* endfor *))
-\end{tblr}
-\caption{Inflectional affixes changed by sound law in ((( d.name )))}\label{tab:((( d.key )))-affixes}
-\end{table}
-((* endif *))
-
-((* include "grammar.tex" *))
-\subsection{Vocabulary}\label{sec:((( d.key )))-vocabulary}
-((* if voc.changes *))
-((* set pick = variant(d.key ~ "/vocab", 3) *))
-((* if pick == 0 *))
-In the ((( h.span_years ))) years since ((( d.parent ))), ((( voc.changes ))) of its concepts came to be expressed by other words:
-((* elif pick == 1 *))
-The vocabulary of ((( d.parent ))) did not come down whole. Since then ((( voc.changes ))) concepts have been given another word:
-((* else *))
-Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced ((( voc.changes ))) times:
-((* endif *))
-((* set sources = [] *))
-((* if voc.new_words *))((* set sources = sources + [voc.new_words|times ~ " by a new word of unknown origin"] *))((* endif *))
-((* if voc.coined *))((* set sources = sources + [voc.coined|times ~ " by a word made of its own words"] *))((* endif *))
-((* if voc.extensions *))((* set sources = sources + [voc.extensions|times ~ " by extending the word for a related concept"] *))((* endif *))
-((* if voc.loans *))((* set sources = sources + [voc.loans|times ~ " by a word borrowed from " ~ ("a neighbour" if voc.layers|length == 1 else "neighbours")] *))((* endif *))
-((( names(sources) ))).
-((* for m in voc.moved *))((* if loop.first *))The word for `((( m[0] )))' came to be used for `((( m[1] )))' too((* else *))((* if loop.last *)), and that((* else *)), that((* endif *)) for `((( m[0] )))' for `((( m[1] )))'((* endif *))((* if loop.last *)).((* endif *))((* endfor *))
-
-((* set gone_word = say(d.key ~ "/lost-words", plain=["went out of use altogether", "died out", "did not come down to " ~ d.name]) *))
-((* if voc.lost == 1 *))
-One word of ((( d.parent ))) ((( gone_word ))).
-((* elif voc.lost *))
-((( voc.lost|words|capitalize ))) words of ((( d.parent ))) ((( gone_word ))).
-((* endif *))
-((* if voc.gained *))
-((( voc.gained|words|capitalize ))) number((* if voc.gained > 1 *))s((* endif *)) got a word where there had been none (Section~\ref{sec:((( d.key )))-numerals}).
-((* endif *))
-((* if voc.learned *))
-((* if variant(d.key ~ "/learned", 2) == 0 *))The new land had things for which ((( d.parent ))) had no word.((* else *))Its speakers came to know things that ((( d.parent ))) had no word for.((* endif *)) ((* set plain = voc.learned|rejectattr("borrowed_from")|rejectattr("extended_from")|rejectattr("made_of")|list *))((* set known = voc.learned|reject("in", plain)|list *))((* macro named(w) *))`((( w.gloss )))'((* if w.form *)), ((* if d.status == "ancestor" *))\rec{\ipa{((( w.form|syllables )))}}((* else *))\ipa{((( w.form|syllables )))}((* endif *))((* endif *))((* endmacro *))((* for w in known *))((* if loop.first *))The word((* else *))that((* endif *)) for ((( named(w) )))((* if w.form *)),((* endif *)) ((* if w.borrowed_from *))was borrowed from ((( w.borrowed_from )))((* elif w.extended_from *))is that for `((( w.extended_from )))'((* else *))was made of ((( w.made_of )))((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))((* if plain *)) ((* if plain|length == 1 *))The word((* else *))The words((* endif *)) for ((* for w in plain *))((( named(w) )))((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if plain|length == 1 *)) is((* else *)) are((* endif *)) of unknown origin.((* endif *))
-
-((* endif *))
-((* if voc.forgotten *))
-Not found where ((( d.name ))) came to be spoken, ((( quoted(voc.forgotten) ))) lost ((* if voc.forgotten|length == 1 *))its word((* else *))their words((* endif *)).
-((* endif *))
-((* if voc.distance == "gained" *))
-A third demonstrative arose, for what is farther off than `that' (Section~\ref{sec:((( d.key )))-syntax}).
-((* elif voc.distance == "lost" *))
-The third demonstrative of ((( d.parent ))), for what was farther off than `that', went out of use.
-((* endif *))
-((( say(d.key ~ "/core", plain=[
-  "Of the " ~ voc.core_of ~ " concepts of the core vocabulary (the Swadesh list), " ~ d.name ~ " still expresses " ~ voc.core_kept ~ " with the word " ~ d.parent ~ " used for them",
-  "The core vocabulary (the Swadesh list) is steadier: " ~ voc.core_kept ~ " of its " ~ voc.core_of ~ " concepts have the word they had in " ~ d.parent,
-  "In the core vocabulary (the Swadesh list), " ~ voc.core_kept ~ " concepts of " ~ voc.core_of ~ " have kept their words since " ~ d.parent,
-]) )))((* if voc.core *)); Table~\ref{tab:((( d.key )))-vocab} lists the others((* endif *)).
-((* if voc.core *))
-
-{\small\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{gloss} & \textit{((( d.parent )))} & \textit{((( d.name )))} & \textit{source} & \textit{period (BP)} \\((* endset *))
-\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
-\caption{Replacements in the core vocabulary from ((( d.parent ))) to ((( d.name )))}\label{tab:((( d.key )))-vocab}\\
-\toprule
-((( head|safe )))
-\midrule
-\endfirsthead
-\toprule
-((( head|safe )))
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-((* for r in voc.core *))
-`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & \ipa{((( r.after|syllables )))} & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
-((* endfor *))
-\end{longtable}
-\par}
-((* endif *))
-((* if voc.loans *))
-
-\phantomsection\label{tab:((( d.key )))-loans}%
-((* if voc.layers|length > 1 *))
-The loanwords of ((( d.name ))) lie in ((( voc.layers|length|words ))) layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it.((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) The entries give the lender's word at the time, the word as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.
-((* endif *))
-((* for y in voc.layers *))
-
-((* if loop.length > 1 *))
-\emph{From ((( y.lender )))((* if y.outside *)), of another family((* endif *)), about ((( y.date_bp ))) BP((* if y.first *)), as the branch began((* endif *)).}((( " " )))
-((* else *))
-The words below were taken from ((( y.lender )))((* if y.outside *)), a language of another family,((* endif *)) about ((( y.date_bp ))) BP, ((* if y.first *))when the two peoples came to be neighbours((* else *))in the middle of the history of ((( d.name )))((* endif *)) (Table~\ref{tab:contacts}). ((* if y.first *))Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* else *))Each was fitted to the sounds the language had then, and only later laws have changed it.((* endif *))((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) Each entry gives the word in ((( y.lender ))) then, as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.((( " " )))
-((* endif *))
-((* if y.witness *))
-((* if loop.index is odd *))Their age shows in `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, which law~\ref{((( y.witness.label )))} ({}((( y.witness.law )))) would have changed if it had been there in time.((* else *))They came too late for law~\ref{((( y.witness.label )))} ({}((( y.witness.law )))), or `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, would have been changed by it.((* endif *))
-
-((* endif *))
-
-\begin{multicols}{2}\footnotesize\raggedright
-((* for r in y.loans *))
-\lexentry{`((( r.gloss )))' \rec{\ipa{((( r.model|syllables )))}} → \rec{\ipa{((( r.adapted|syllables )))}} \into ((* if r.now *))((* if d.status == "ancestor" *))\rec{\ipa{((( r.now|syllables )))}}((* else *))\ipa{((( r.now|syllables )))}((* endif *))((* else *))lost((* endif *))((* if r.replaced *)) (\rec{\ipa{((( r.replaced|syllables )))}})((* endif *))}
-((* endfor *))
-\end{multicols}
-((* endfor *))
-((* endif *))
-((* else *))
-The vocabulary of ((( d.parent ))) survives in ((( d.name ))) without replacement.
-((* endif *))
-
-((* with l = d.language, lname = d.name, key = d.key, pname = d.parent, pkey = d.parent_key *))
-((* include "language.tex" *))
-((* if l.writing *))
-((* include "writing.tex" *))
-((* endif *))
-((* endwith *))
-((* endfor *))
-
-((* include "comparative.tex" *))
+\appendix
+((* include "text.tex" *))
 
 \backmatter
 ((* include "apparatus.tex" *))

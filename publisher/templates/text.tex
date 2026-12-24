@@ -1,0 +1,27 @@
+((= One text in every attested language and, last, in the proto-language.
+   Expects `v` and `proto`, as comparative.tex does. =))
+((* from "macros.tex" import glossed *))
+\chapter{A parallel text}\label{ch:text}
+((* set t = v.text *))
+((* if variant("comp/text", 2) == 0 *))
+The short text below, \emph{((( t.title )))}, was put into each of the attested languages, and last into ((( proto ))) as far as that is reconstructed.
+((* else *))
+To let the languages be compared in use, this appendix gives one short text, \emph{((( t.title )))}, in each of the attested languages and, at the end, in ((( proto ))) as reconstructed.
+((* endif *))
+In translation it runs:
+\begin{quote}
+((( t.translation|join(" ") )))
+\end{quote}
+((* for x in t.tellings *))
+
+\section*{((( x.name )))}
+\excnt=1
+((* if x.tellers *))
+((* set who = x.tellers[variant(x.key ~ "/teller", x.tellers|length)] *))
+\noindent ((* if x.extinct *))Written down by((* else *))Told by((* endif *)) ((( who.name ))) (`((( who.meaning )))') of \textit{((( x.home )))}.
+
+((* endif *))
+((* for y in x.sentences *))
+((( glossed(y) )))
+((* endfor *))
+((* endfor *))

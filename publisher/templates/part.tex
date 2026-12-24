@@ -1,0 +1,13 @@
+((= The title page of a part of the book. Expects `p` (a part view) and `proto`,
+   as pamphlet.tex does. =))
+((* set one = p.nodes|length == 1 *))
+((* if p.evidence == "speech" *))
+\bookpart{The living languages}{These languages are spoken today. What is said of their sounds, words and sentences can be checked with those who speak them. Only their histories rest on inference.}
+((* elif p.evidence == "writing" *))
+((* set texts = p.nodes|selectattr("status", "equalto", "extinct")|map(attribute="name")|list *))
+((* set stones = p.nodes|rejectattr("status", "equalto", "extinct")|map(attribute="name")|list *))
+((* from "macros.tex" import names *))
+\bookpart{Written languages of the ((( p.era )))}{((* if one *))Nobody speaks this language any more, but it was written((* else *))Nobody speaks these languages any more, but they were written((* endif *)).((* if texts *)) ((( names(texts) ))) ((( "is" if texts|length == 1 else "are" ))) known from texts, which show the words and how they were joined, and the sounds as far as the spelling does.((* endif *))((* if stones *)) Of ((( names(stones) ))) there are only short inscriptions, and most of what is said of ((( "it" if stones|length == 1 else "them" ))) is inferred from the languages that came from ((( "it" if stones|length == 1 else "them" ))).((* endif *))}
+((* else *))
+\bookpart{The reconstructed languages}{Nothing written in ((( "these languages" if p.nodes else "this language" ))) is known. What is said here is inferred from the languages of the earlier parts, which are first set side by side. ((* if p.nodes *))The reconstructions then go back step by step, the latest first, to ((( proto ))), the ancestor of them all.((* else *))The part ends with ((( proto ))), the ancestor of them all.((* endif *))}
+((* endif *))

@@ -138,18 +138,19 @@ fn shape(lang: &Language, s: &Sentence) -> Vec<(WordClass, Vec<String>)> {
     kinds.into_iter().zip(s.words.iter().map(marks)).collect()
 }
 
-/// The examples by id. A daughter that builds one as its parent does is
-/// spared it, all but the first two, which show its words.
+/// The examples by id. A language that builds one as the language it is
+/// `compared` with does is spared it, all but the first two, which show its
+/// words.
 #[must_use]
 pub fn examples(
     lang: &Language,
-    parent: Option<&Language>,
+    compared: Option<&Language>,
     native: Option<(&str, &Script)>,
 ) -> BTreeMap<String, SentenceView> {
     let new = |s: &&Sentence| {
-        let old = parent.and_then(|p| Some((p, find(p, &s.id)?)));
+        let other = compared.and_then(|c| Some((c, find(c, &s.id)?)));
         ["intransitive", "transitive"].contains(&s.id.as_str())
-            || old.is_none_or(|(p, old)| shape(p, old) != shape(lang, s))
+            || other.is_none_or(|(c, theirs)| shape(c, theirs) != shape(lang, s))
     };
     let all = lang.sentences.examples.iter().filter(new);
     all.map(|s| (s.id.clone(), sentence(s, native, false)))

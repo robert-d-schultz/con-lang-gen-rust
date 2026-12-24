@@ -1,4 +1,4 @@
-//! The two indexes: of the forms the history chapter discusses, and of
+//! The two indexes: of the forms the sections on history discuss, and of
 //! subjects. An entry has the labels of the places it is found at, in the
 //! order of the book. LaTeX turns them into page numbers (`\pages` in
 //! `pamphlet.tex`), so no outside program has to sort anything.
@@ -112,8 +112,8 @@ fn group(
     })
 }
 
-/// Words of the proto-language wherever a branch discusses them, and those
-/// of each attested language where its own branch does.
+/// Words of each attested language where its own branch discusses them, and
+/// those of the proto-language wherever any does.
 fn forms(record: &FamilyRecord, nodes: &[Section<'_>]) -> Vec<FormGroup> {
     let mut everywhere: BTreeMap<LexemeId, Vec<String>> = BTreeMap::new();
     let mut out = Vec::new();
@@ -127,7 +127,7 @@ fn forms(record: &FamilyRecord, nodes: &[Section<'_>]) -> Vec<FormGroup> {
         let attested = node.filter(|n| n.children.is_empty());
         out.extend(attested.and_then(|n| group(record, n, &here)));
     }
-    out.splice(0..0, group(record, &record.root, &everywhere));
+    out.extend(group(record, &record.root, &everywhere));
     out
 }
 
@@ -177,7 +177,7 @@ fn law_term(name: &str) -> &str {
 }
 
 fn subjects(
-    record: &FamilyRecord,
+    book: &[&LanguageNode],
     nodes: &[Section<'_>],
     apparatus: &ApparatusView,
 ) -> Vec<SubjectEntry> {
@@ -190,11 +190,12 @@ fn subjects(
     }
     s.add("map", "fig:map".to_owned());
     s.add("migrations", "sec:world".to_owned());
-    for node in record.root.nodes() {
+    for node in book {
         let key = &node.id;
         let language = &node.language;
         let name = display_name(node);
         let view = nodes.iter().find(|n| n.key == *key);
+        s.add(&name, format!("ch:{key}"));
         if let Some(view) = view {
             s.add(&name, format!("sec:{key}-history"));
             for (law, notes) in view.history.laws.iter().zip(&view.notes.laws) {
@@ -213,7 +214,6 @@ fn subjects(
                 s.add("chronology, relative", format!("sec:{key}-order"));
             }
         }
-        s.add(&name, format!("ch:{key}"));
         if !language.phonology.prosody.tones.is_empty() {
             s.add("tone", format!("sec:{key}-phonology"));
         }
@@ -267,7 +267,7 @@ fn subjects(
     s.add("cognate sets", "sec:comp-cognates".to_owned());
     s.add("core vocabulary", "sec:comp-core".to_owned());
     s.add("reconstruction, limits of", "sec:comp-recon".to_owned());
-    s.add("parallel text", "sec:comp-text".to_owned());
+    s.add("parallel text", "ch:text".to_owned());
     // Capitals and accents make no difference to where a term stands.
     let mut out: Vec<SubjectEntry> =
         s.0.into_iter()
@@ -284,12 +284,18 @@ fn subjects(
     out
 }
 
-/// Builds both indexes.
+/// Builds both indexes. `book` has every language in the order of the book,
+/// and `nodes` the sections on their histories in the same order.
 #[must_use]
-pub fn build(record: &FamilyRecord, nodes: &[Section<'_>], apparatus: &ApparatusView) -> IndexView {
+pub fn build(
+    record: &FamilyRecord,
+    book: &[&LanguageNode],
+    nodes: &[Section<'_>],
+    apparatus: &ApparatusView,
+) -> IndexView {
     IndexView {
         forms: forms(record, nodes),
-        subjects: subjects(record, nodes, apparatus),
+        subjects: subjects(book, nodes, apparatus),
     }
 }
 

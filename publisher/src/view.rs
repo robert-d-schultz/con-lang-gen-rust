@@ -13,7 +13,7 @@ use crate::language_view::{self, LanguageView, PersonalNameView, native_script};
 use crate::sentence_view::{self, SentenceView};
 use crate::shared::{Status, display_name};
 use crate::tree_view::{self, TreeFigure};
-use crate::world_view::{self, WorldView};
+use crate::world_view::{self, WorldView, era_at};
 use crate::writing_view::{self, ScriptsView};
 
 /// A language below the proto-language: its sketch, the history that made
@@ -30,6 +30,8 @@ pub struct NodeView {
     pub date_bp: u32,
     pub parent: String,
     pub parent_key: String,
+    /// Whether anything written in it is known.
+    pub written: bool,
     /// The daughters' printed names, for an ancestor.
     pub daughters: Vec<String>,
     pub language: LanguageView,
@@ -37,6 +39,41 @@ pub struct NodeView {
     pub vocabulary: VocabularyView,
     /// The works on it and the arguments about it.
     pub notes: BranchNotes,
+}
+
+/// The kinds of evidence that a language can be known from, best first. They
+/// divide the book.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Evidence {
+    /// Its speakers.
+    Speech,
+    /// What was written in it.
+    Writing,
+    /// Only the languages that came from it.
+    Descendants,
+}
+
+impl Evidence {
+    fn of(node: &LanguageNode) -> Self {
+        match Status::of(node) {
+            Status::Living => Self::Speech,
+            Status::Extinct => Self::Writing,
+            Status::Ancestor if node.language.writing.is_some() => Self::Writing,
+            Status::Ancestor | Status::Proto => Self::Descendants,
+        }
+    }
+}
+
+/// A part of the book: languages known in the same way and, if that is from
+/// writing, in the same era.
+#[derive(Debug, Serialize)]
+pub struct PartView {
+    pub evidence: Evidence,
+    /// The era of the languages, if they are known from writing.
+    pub era: Option<String>,
+    /// Its languages, without the proto-language, which ends the last part.
+    pub nodes: Vec<NodeView>,
 }
 
 /// A split, for the introduction's account of the family.
@@ -81,8 +118,9 @@ pub struct View {
     pub intro: IntroView,
     pub world: WorldView,
     pub proto: LanguageView,
-    /// Every language below the proto-language, parent before children.
-    pub nodes: Vec<NodeView>,
+    /// Every language below the proto-language, from the present back: each
+    /// comes before the one it descends from.
+    pub parts: Vec<PartView>,
     pub comparative: ComparativeView,
     pub text: TextView,
     pub scripts: ScriptsView,
@@ -112,6 +150,30 @@ pub struct TextView {
     pub tellings: Vec<Telling>,
 }
 
+impl View {
+    /// Every language below the proto-language, in the order of the book.
+    pub fn nodes(&self) -> impl Iterator<Item = &NodeView> {
+        self.parts.iter().flat_map(|p| &p.nodes)
+    }
+}
+
+/// The languages in the order of the book, from the present back to the
+/// proto-language: the living ones, in the order of the tree, then those
+/// known from writing and those only reconstructed, the latest first.
+fn from_the_present<'a>(all: &[&'a LanguageNode]) -> Vec<&'a LanguageNode> {
+    let mut out = all.to_vec();
+    out.sort_by_key(|n| (Evidence::of(n) as u8, n.date_bp));
+    out
+}
+
+/// The daughter that an ancestor is described by comparison with: the one
+/// that builds its sentences most like it.
+fn nearest_daughter(node: &LanguageNode) -> Option<&LanguageNode> {
+    let unlike =
+        |d: &&LanguageNode| sentence_view::examples(&node.language, Some(&d.language), None).len();
+    node.children.iter().min_by_key(unlike)
+}
+
 /// Every node with its parent, parent before children.
 fn walk<'a>(
     node: &'a LanguageNode,
@@ -125,7 +187,8 @@ fn walk<'a>(
     }
 }
 
-/// The parallel text in the proto-language and the attested languages.
+/// The parallel text in the attested languages and the proto-language, in
+/// the order of `all`.
 fn text_view(record: &FamilyRecord, all: &[&LanguageNode]) -> TextView {
     let told = all.iter().filter(|n| Status::of(n) != Status::Ancestor);
     let root = &record.root.language.sentences.text;
@@ -170,10 +233,12 @@ pub fn build(record: &FamilyRecord) -> View {
         name.unwrap_or_default()
     };
 
-    let mut nodes: Vec<NodeView> = all
+    let every: Vec<&LanguageNode> = all.iter().map(|(n, _, _)| *n).collect();
+    let book = from_the_present(&every);
+    let mut nodes: Vec<NodeView> = book
         .iter()
-        .filter_map(|&(node, parent, _)| {
-            let parent = parent?;
+        .filter_map(|&node| {
+            let parent = all.iter().find(|(n, _, _)| n.id == node.id)?.1?;
             let history = node.history.as_ref()?;
             let status = Status::of(node);
             Some(NodeView {
@@ -183,8 +248,15 @@ pub fn build(record: &FamilyRecord) -> View {
                 date_bp: node.date_bp,
                 parent: display_name(parent),
                 parent_key: parent.id.clone(),
+                written: node.language.writing.is_some(),
                 daughters: names(&node.children),
-                language: language_view::build(record, node, Some(parent), &name_of),
+                language: language_view::build(
+                    record,
+                    node,
+                    Some(parent),
+                    nearest_daughter(node),
+                    &name_of,
+                ),
                 history: history_view::build(
                     record,
                     &parent.language,
@@ -233,10 +305,10 @@ pub fn build(record: &FamilyRecord) -> View {
         figure: tree_view::figure(&record.root, &display_name),
     };
 
-    let mut proto = language_view::build(record, &record.root, None, &name_of);
-    let languages: Vec<&Language> = all.iter().map(|(n, _, _)| &n.language).collect();
-    let mut views = vec![&mut proto];
-    views.extend(nodes.iter_mut().map(|n| &mut n.language));
+    let mut proto = language_view::build(record, &record.root, None, None, &name_of);
+    let languages: Vec<&Language> = book.iter().map(|n| &n.language).collect();
+    let mut views: Vec<&mut LanguageView> = nodes.iter_mut().map(|n| &mut n.language).collect();
+    views.push(&mut proto);
     language_view::choose_trees(&languages, &mut views);
     let apparatus = apparatus_view::build(record, &name_of);
     let sections: Vec<Section<'_>> = nodes
@@ -247,8 +319,26 @@ pub fn build(record: &FamilyRecord) -> View {
             notes: &n.notes,
         })
         .collect();
-    let index = index_view::build(record, &sections, &apparatus);
-    let every: Vec<&LanguageNode> = all.iter().map(|(n, _, _)| *n).collect();
+    let index = index_view::build(record, &book, &sections, &apparatus);
+    let mut parts: Vec<PartView> = Vec::new();
+    // The proto-language comes last, and has no view among `nodes`.
+    let mut views = nodes.into_iter();
+    for node in &book {
+        let evidence = Evidence::of(node);
+        let written = evidence == Evidence::Writing;
+        let era = written.then(|| era_at(&record.world, node.date_bp));
+        let same = |p: &&mut PartView| p.evidence == evidence && p.era == era;
+        if let Some(part) = parts.last_mut().filter(same) {
+            part.nodes.extend(views.next());
+        } else {
+            let nodes = views.next().into_iter().collect();
+            parts.push(PartView {
+                evidence,
+                era,
+                nodes,
+            });
+        }
+    }
 
     View {
         family: record.family_name.clone(),
@@ -263,9 +353,9 @@ pub fn build(record: &FamilyRecord) -> View {
         intro,
         world: world_view::build(record, &name_of),
         proto,
-        nodes,
+        parts,
         comparative: comparative::build(record),
-        text: text_view(record, &every),
+        text: text_view(record, &book),
         scripts: writing_view::scripts(record, &every),
         apparatus,
         index,

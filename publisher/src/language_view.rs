@@ -128,6 +128,14 @@ fn syntax_facts(record: &FamilyRecord, lang: &Language) -> SyntaxFacts {
     }
 }
 
+/// A language that another is described by comparison with.
+#[derive(Debug, Serialize)]
+pub struct ComparedView {
+    pub name: String,
+    pub key: String,
+    pub facts: SyntaxFacts,
+}
+
 #[derive(Debug, Serialize)]
 pub struct LanguageView {
     pub name: String,
@@ -174,9 +182,9 @@ pub struct LanguageView {
     pub paradigms: Vec<ParadigmView>,
     pub inflection: InflectionView,
     pub facts: SyntaxFacts,
-    /// Those of the language it comes from, so that a daughter's section can
-    /// leave out what it says already.
-    pub parent_facts: Option<SyntaxFacts>,
+    /// For an ancestor of a branch, one of its daughters: the reader has met
+    /// it, and the section on syntax leaves out what is the same there.
+    pub compared: Option<ComparedView>,
     /// What its speakers are called.
     pub personal_names: Vec<PersonalNameView>,
     /// Glossed example sentences, by what they illustrate.
@@ -430,11 +438,13 @@ fn tone_text(tones: &[Tone]) -> String {
     }
 }
 
-/// The view of one language; `parent` is `None` for the proto-language.
+/// The view of one language; `parent_node` is `None` for the proto-language.
+/// `compared` is the language, if any, that spares it a full syntax.
 pub fn build(
     record: &FamilyRecord,
     node: &LanguageNode,
     parent_node: Option<&LanguageNode>,
+    compared: Option<&LanguageNode>,
     name_of: &dyn Fn(&str) -> String,
 ) -> LanguageView {
     let lang = &node.language;
@@ -587,8 +597,12 @@ pub fn build(
         inflection: inflection_view::build(record, lang, parent),
         facts: syntax_facts(record, lang),
         personal_names: personal_names(record, lang),
-        parent_facts: parent.map(|p| syntax_facts(record, p)),
-        examples: sentence_view::examples(lang, parent, native_script(node)),
+        compared: compared.map(|c| ComparedView {
+            name: name_of(&c.id),
+            key: c.id.clone(),
+            facts: syntax_facts(record, &c.language),
+        }),
+        examples: sentence_view::examples(lang, compared.map(|c| &c.language), native_script(node)),
         tree: None,
         writing: writing_view::build(record, node, parent_node, name_of),
         font: font.map(str::to_owned),
@@ -619,8 +633,8 @@ pub fn build(
 }
 
 /// Gives a few languages a syntax tree: the first whose verb has moved, the
-/// first whose question word has, and, if there is neither, the
-/// proto-language's relative clause. Glossed examples do for the rest.
+/// first whose question word has, and, if there is neither, the relative
+/// clause of the first of all. Glossed examples do for the rest.
 pub fn choose_trees(languages: &[&Language], views: &mut [&mut LanguageView]) {
     for kind in ["verb", "question"] {
         let mut free = languages.iter().zip(views.iter_mut());

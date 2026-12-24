@@ -47,10 +47,9 @@ pub struct GendersView {
     pub adjectives: bool,
     pub number: bool,
     pub verbs: bool,
-    /// Whether endings tell the gender much less often than in the parent.
+    /// Whether endings tell the gender much less often than in the parent or
+    /// the proto-language.
     pub blurred: bool,
-    /// Whether the parent has the same genders.
-    pub inherited: bool,
     /// Those of the parent, if they are others.
     pub before: Vec<String>,
 }
@@ -208,6 +207,22 @@ fn genders(
             .cloned()
     };
     let grams = all(lang)?;
+    let before = parent.and_then(all);
+    // The percentage of nouns whose ending and gender go by the rules.
+    let regular = |l: &Language| {
+        let nouns = l.lexicon.lexemes.iter().filter_map(|w| {
+            let gender = w.gender.as_ref()?;
+            let ending = Ending::of(&w.form.segments());
+            let rule = rules.endings.iter().find(|r| r.ending == ending)?;
+            Some(rule.gender == *gender)
+        });
+        let nouns: Vec<bool> = nouns.collect();
+        nouns.iter().filter(|r| **r).count() * 100 / nouns.len().max(1)
+    };
+    let blurred = [parent, Some(&record.root.language)]
+        .into_iter()
+        .flatten()
+        .any(|l| regular(lang) + 10 <= regular(l));
     let genders = grams
         .iter()
         .map(|g| {
@@ -221,7 +236,8 @@ fn genders(
             let step = (nouns.len() / EXAMPLES).max(1);
             let examples = nouns.iter().step_by(step).take(EXAMPLES);
             let groups = rules.meanings.iter().filter(|r| r.gender == *g);
-            let endings = rules.endings.iter().filter(|r| r.gender == *g);
+            // Endings that no longer tell the gender are not given for it.
+            let endings = rules.endings.iter().filter(|r| !blurred && r.gender == *g);
             GenderView {
                 gram: g.0.clone(),
                 count: nouns.len(),
@@ -232,26 +248,13 @@ fn genders(
             }
         })
         .collect();
-    let before = parent.and_then(all);
-    // The percentage of nouns whose ending and gender go by the rules.
-    let regular = |l: &Language| {
-        let nouns = l.lexicon.lexemes.iter().filter_map(|w| {
-            let gender = w.gender.as_ref()?;
-            let ending = Ending::of(&w.form.segments());
-            let rule = rules.endings.iter().find(|r| r.ending == ending)?;
-            Some(rule.gender == *gender)
-        });
-        let nouns: Vec<bool> = nouns.collect();
-        nouns.iter().filter(|r| **r).count() * 100 / nouns.len().max(1)
-    };
     Some(GendersView {
         genders,
-        blurred: parent.is_some_and(|p| regular(lang) + 10 <= regular(p)),
+        blurred,
         by_ending: !rules.endings.is_empty(),
         adjectives: values(lang, Category::Gender).is_some(),
         number: values(lang, Category::NumberConcord).is_some(),
         verbs: values(lang, Category::VerbGender).is_some(),
-        inherited: before.as_ref() == Some(&grams),
         before: before
             .filter(|b| *b != grams)
             .unwrap_or_default()

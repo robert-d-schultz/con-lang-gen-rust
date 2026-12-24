@@ -1,11 +1,11 @@
-((= The comparative appendix: the attested languages side by side. Expects
-   `v` (the view) and `proto` (the proto-language's printed name). =))
+((= The attested languages side by side: the evidence for the reconstructions,
+   which follow it. Expects `v` (the view) and `proto` (the proto-language's
+   printed name). =))
 ((* set c = v.comparative *))
 ((* if c.languages|length >= 2 *))
-\appendix
-\chapter{Comparative tables}\label{ch:comparative}
+\chapter{The languages compared}\label{ch:comparative}
 ((* set n = c.languages|length *))
-These tables set the ((( n|words ))) attested languages of the family side by side((* if true in c.extinct *)), the extinct ones as their texts record them((* endif *)). The ancestors of the branches are reconstructions, and are left out. Forms are phonemic.
+What is known of the languages that were never written rests on a comparison of those that came from them. The tables of this chapter set the ((( n|words ))) attested languages of the family side by side((* if true in c.extinct *)), the extinct ones as their texts record them((* endif *)). The ancestors of the branches are left out, and ((( proto ))) is given as it is reconstructed in Chapter~\ref{ch:proto}. Forms are phonemic.
 
 \section{Core vocabulary}\label{sec:comp-core}
 ((* if variant("comp/core", 2) == 0 *))
@@ -33,7 +33,7 @@ Table~\ref{tab:comp-corr} gives the reflexes of each ((( proto ))) phoneme in th
 ((* else *))
 For each phoneme of ((( proto ))), Table~\ref{tab:comp-corr} lists what it became in the inherited words of each language, the commonest outcome first.
 ((* endif *))
-Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅} marks loss. Where one law explains most of the words with an outcome and few of the others, the table adds in small type where it applied, as the surroundings were at the time. The laws it names by number are those of the language at the head of the column, unless it names another; Chapter~\ref{ch:history} gives the laws.
+Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅} marks loss. Where one law explains most of the words with an outcome and few of the others, the table adds in small type where it applied, as the surroundings were at the time. The laws it names by number are those of the language at the head of the column, unless it names another; they are given in the section on its history in its own chapter.
 
 \begin{landscape}
 {\small
@@ -135,47 +135,6 @@ Neighbours grow alike, whatever their descent. ((* if a.kind == "law" *))The sou
 \end{figure}
 ((* endif *))
 
-((* set r = v.apparatus.recovery *))
-((* if r.words *))
-
-\section{What can be recovered}\label{sec:comp-recon}
-How far would the attested languages lead by themselves, if nothing were known of ((( proto )))? As a test, the comparative method was applied mechanically to the ((( r.words ))) words of ((( proto ))) that survive in two or more of its branches; the other ((( r.proto_words - r.words ))) of the ((( r.proto_words ))) words are lost to it. Which words are cognate and how the family divides were taken as known, and stress and tone were left aside.
-((* if toned("comp/recovery", ["cautious", "brisk"]) == 0 *))
-Of the sounds in these words the method seems to get about ((( r.percent_sounds ))) percent right, and ((( r.exact|words ))) of the words are right in every sound.
-((* else *))
-It gets ((( r.percent_sounds ))) percent of the sounds in these words right, and ((( r.exact|words ))) of the words in every sound.
-((* endif *))
-Of the ((( r.phonemes ))) phonemes of ((( proto ))) it finds ((( r.phonemes_found )))((* if r.phonemes_wrong *)), and it sets up ((( r.phonemes_wrong|words ))) that never existed((* endif *)).
-((* if r.mistakes *))
-Its commonest mistakes are these: ((* for m in r.mistakes *))((* if m.proto and m.taken_for *))\rec{\ipa{((( m.proto )))}} reconstructed as \rec{\ipa{((( m.taken_for )))}}((* elif m.proto *))\rec{\ipa{((( m.proto )))}} overlooked((* else *))\rec{\ipa{((( m.taken_for )))}} where there was nothing((* endif *)) ({}((( m.count|times ))))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
-((* endif *))
-((* endif *))
-
-((* from "macros.tex" import glossed *))
-\section{A parallel text}\label{sec:comp-text}
-((* set t = v.text *))
-((* if variant("comp/text", 2) == 0 *))
-The short text below, \emph{((( t.title )))}, was put into each of the attested languages, and into ((( proto ))) as far as that is reconstructed.
-((* else *))
-To let the languages be compared in use, this section gives one short text, \emph{((( t.title )))}, in ((( proto ))) as reconstructed and in each of the attested languages.
-((* endif *))
-In translation it runs:
-\begin{quote}
-((( t.translation|join(" ") )))
-\end{quote}
-((* for x in t.tellings *))
-
-\subsection*{((( x.name )))}
-\excnt=1
-((* if x.tellers *))
-((* set who = x.tellers[variant(x.key ~ "/teller", x.tellers|length)] *))
-\noindent ((* if x.extinct *))Written down by((* else *))Told by((* endif *)) ((( who.name ))) (`((( who.meaning )))') of \textit{((( x.home )))}.
-
-((* endif *))
-((* for y in x.sentences *))
-((( glossed(y) )))
-((* endfor *))
-((* endfor *))
 ((* set w = v.scripts *))
 ((* if w.families *))
 

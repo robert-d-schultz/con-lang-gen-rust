@@ -282,6 +282,14 @@ fn region_name(world: &World, id: RegionId) -> (String, String) {
     })
 }
 
+/// The name of the era that a date falls in.
+#[must_use]
+pub fn era_at(world: &World, date_bp: u32) -> String {
+    let mut latest_first = world.eras.iter().rev();
+    let era = latest_first.find(|x| x.from_bp >= date_bp);
+    era.map(|x| x.name.clone()).unwrap_or_default()
+}
+
 /// Builds the view. `name_of` gives a language's printed name by node id.
 #[must_use]
 pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldView {
@@ -344,13 +352,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                 partings.push(Parting {
                     key: language.clone(),
                     date_bp: e.date_bp,
-                    era: world
-                        .eras
-                        .iter()
-                        .rev()
-                        .find(|x| x.from_bp >= e.date_bp)
-                        .map(|x| x.name.clone())
-                        .unwrap_or_default(),
+                    era: era_at(world, e.date_bp),
                     name: name_of(language),
                     motive: motive(*why).to_owned(),
                     stayed: name_of(stayed),

@@ -266,6 +266,49 @@ fn pamphlets_are_well_formed_and_deterministic() {
     });
 }
 
+/// The book goes back in time: the living languages, then those known from
+/// writing, then the reconstructed ones, each before the language it comes
+/// from and the proto-language last. The history of each is in its chapter.
+#[test]
+fn the_book_goes_back_in_time() {
+    let mut kinds = BTreeSet::new();
+    for (seed, r) in records(60).iter().enumerate() {
+        let tex = conlang_publisher::pamphlet_tex(r).expect("renders");
+        let at = |label: String| {
+            let place = tex.find(&format!("\\label{{{label}}}"));
+            place.unwrap_or_else(|| panic!("seed {seed}: no {label}"))
+        };
+        let view = view::build(r);
+        let nodes: Vec<_> = view.nodes().collect();
+        assert_eq!(nodes.len() + 1, r.root.nodes().len(), "seed {seed}");
+        let mut chapters: Vec<usize> = Vec::new();
+        for n in &nodes {
+            let chapter = at(format!("ch:{}", n.key));
+            assert!(chapter < at(format!("ch:{}", n.parent_key)), "seed {seed}");
+            chapters.push(chapter);
+        }
+        chapters.push(at("ch:proto".to_owned()));
+        assert!(chapters.is_sorted(), "seed {seed}");
+        for (n, bounds) in nodes.iter().zip(chapters.windows(2)) {
+            let history = at(format!("sec:{}-history", n.key));
+            assert!((bounds[0]..bounds[1]).contains(&history), "seed {seed}");
+            // Only a language that comes after another leans on it.
+            if let Some(c) = &n.language.compared {
+                assert_eq!(n.status, "ancestor", "seed {seed}");
+                assert!(at(format!("ch:{}", c.key)) < bounds[0], "seed {seed}");
+            }
+        }
+        // The evidence for the reconstructions stands before them.
+        let last = view.parts.last().expect("there are parts");
+        let compared = at("ch:comparative".to_owned());
+        assert!(chapters[chapters.len() - 1 - last.nodes.len()] > compared);
+        let order: Vec<u8> = view.parts.iter().map(|p| p.evidence as u8).collect();
+        assert!(order.is_sorted(), "seed {seed}");
+        kinds.extend(order);
+    }
+    assert_eq!(kinds.len(), 3, "every kind of evidence occurs");
+}
+
 /// Unstarred forms in a history are forms of the daughter: its own phonemic
 /// ones, or bracketed pronunciations.
 #[test]
@@ -311,7 +354,7 @@ fn unstarred_forms_are_the_daughters() {
 fn arguments_show_what_they_say() {
     let mut seen = BTreeSet::new();
     for (seed, r) in records(20).iter().enumerate() {
-        for node in view::build(r).nodes {
+        for node in view::build(r).nodes() {
             for a in &node.notes.arguments {
                 let at = format!("seed {seed} {} {} < {}", node.key, a.earlier, a.later);
                 assert!(a.earlier < a.later, "{at}");
