@@ -6,15 +6,15 @@ use super::form::{self, Unit, apply_law, finish, loose_word};
 use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
 use super::{
-    Affected, Alignments, Cause, ChangeKind, Exposure, GrammarChange, GrammarEvent, History,
-    LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome, SporadicChange, Stage,
-    StageUnit, Successor, Trigger, grammatical, harmonic, interactions, lexical, loans, prosodic,
-    select, shifts, split, sporadic,
+    Affected, Alignments, Cause, Causes, ChangeKind, Exposure, GrammarChange, GrammarEvent,
+    History, InheritedAllophony, LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome,
+    SporadicChange, Stage, StageUnit, Successor, Trigger, causes, grammatical, harmonic,
+    interactions, lexical, loans, prosodic, select, shifts, split, sporadic,
 };
 use crate::data::Catalogue;
 use crate::language::Draft;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin};
-use crate::phonology::allophony;
+use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
@@ -78,6 +78,9 @@ pub struct Evolved {
     pub language: Language,
     pub history: History,
     pub alignments: Alignments,
+    /// What changed each sound of the inherited words. Not in the record
+    /// either: the conditions of its correspondences come from it.
+    pub causes: Causes,
     /// The words at the start of the branch, then at the end of each epoch.
     /// They are not in the record, which has the laws they follow from.
     pub stages: Vec<Stage>,
@@ -643,6 +646,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         (word, word.with_rhythm(secondary)),
     );
     let all_stages = stages;
+    let causes = trace_causes(&spoken, &inherited, &log, &all_stages, &ids, word);
     // The vowel shifts are those of the parent's own words.
     let from_parent: Vec<bool> = ids.iter().map(|i| !life.born.contains_key(i)).collect();
     let stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &from_parent)).collect();
@@ -756,8 +760,43 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         language,
         history,
         alignments,
+        causes,
         stages,
     }
+}
+
+/// What changed each sound of the words: the parent's allophones that became
+/// phonemes, the laws and the sporadic changes. `stages` holds the words
+/// before the first of them and after each. Changes whose results are still
+/// allophones made none of the daughter's phonemes and are left out.
+fn trace_causes(
+    spoken: &[AllophonicRule],
+    inherited: &[InheritedAllophony],
+    log: &[SoundChange],
+    stages: &[Vec<Vec<Unit>>],
+    ids: &[LexemeId],
+    word: Frame<'_>,
+) -> Causes {
+    let phonemic = |s: &Split| s.outcome != SplitOutcome::Allophonic;
+    let own = spoken.iter().map(|r| {
+        let at = inherited.iter().position(|i| i.rule == r.rule);
+        causes::Step {
+            rules: std::slice::from_ref(&r.rule),
+            cause: at
+                .filter(|&k| phonemic(&inherited[k].split))
+                .map(causes::Cause::Inherited),
+        }
+    });
+    let laws = log.iter().enumerate().map(|(law, c)| causes::Step {
+        rules: &c.rules,
+        cause: c
+            .split
+            .as_ref()
+            .is_none_or(phonemic)
+            .then_some(causes::Cause::Law { law, rule: 0 }),
+    });
+    let steps: Vec<causes::Step<'_>> = own.chain(laws).collect();
+    causes::trace(&steps, stages, ids, word)
 }
 
 #[cfg(test)]

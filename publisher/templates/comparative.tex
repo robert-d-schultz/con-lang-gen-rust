@@ -33,7 +33,7 @@ Table~\ref{tab:comp-corr} gives the reflexes of each ((( proto ))) phoneme in th
 ((* else *))
 For each phoneme of ((( proto ))), Table~\ref{tab:comp-corr} lists what it became in the inherited words of each language, the commonest outcome first.
 ((* endif *))
-Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅} marks loss. A phoneme with several outcomes in one language was usually split by its surroundings; Chapter~\ref{ch:history} gives the laws.
+Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅} marks loss. Where one law explains most of the words with an outcome and few of the others, the table adds in small type where it applied, as the surroundings were at the time. The laws it names by number are those of the language at the head of the column, unless it names another; Chapter~\ref{ch:history} gives the laws.
 
 \begin{landscape}
 {\small
@@ -51,7 +51,7 @@ Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅}
 \bottomrule
 \endlastfoot
 ((* for r in c.correspondences *))
-\rec{\ipa{((( r.label )))}} ((* for x in r.cells *))& \ipa{((( x )))} ((* endfor *))\\
+\rec{\ipa{((( r.label )))}} ((* for cell in r.cells *))& ((* for x in cell *))((* if x.rare *))({}((* endif *))\ipa{((( x.sound )))}((* if x.when *)) {\scriptsize ((( x.when|safe )))}((* endif *))((* if x.rare *)))((* endif *))((* if not loop.last *)), ((* endif *))((* else *))—((* endfor *)) ((* endfor *))\\
 ((* endfor *))
 \end{longtable}
 \par}

@@ -22,6 +22,7 @@
 //! [`replay`] plays it back.
 
 pub mod catalogue;
+pub mod causes;
 mod evolve;
 pub mod form;
 pub mod grammatical;
@@ -173,6 +174,10 @@ pub struct History {
 /// For each lexeme a daughter inherited, where each segment of its form
 /// stood in the parent's form (`None` for an inserted segment).
 pub type Alignments = BTreeMap<LexemeId, Vec<Option<u16>>>;
+
+/// For each inherited word, what changed each sound of the parent's form on
+/// the branch, in order.
+pub type Causes = BTreeMap<LexemeId, Vec<Vec<causes::Cause>>>;
 
 /// A segment of a word at some moment of a branch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

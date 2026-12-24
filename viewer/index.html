@@ -422,9 +422,17 @@ function familyPage() {
   const pct = (n, of) => (of ? String(Math.round(100 * n / of)) : "");
   const proto = record.root.language;
   const protoWord = (id) => proto.lexicon.lexemes.find((l) => l.id === id);
+  // The law, or the parent's allophone, that explains a reflex.
+  const when = (c) => {
+    if (!c) return "";
+    if (!c.language) return ` (${label(c.kind)})`;
+    const node = nodes(record.root).find((n) => n.id === c.language);
+    const change = c.kind === "law" ? node.history.sound_changes[c.law - 1] : node.history.inherited[c.change - 1];
+    return ` (${change.name}, ${displayName(node)})`;
+  };
   const cell = (rs) => {
     const total = rs.reduce((t, r) => t + r.count, 0);
-    return total ? rs.map((r) => `${r.segment === null ? "∅" : r.segment} ×${r.count}`).join(", ") : "—";
+    return total ? rs.map((r) => `${r.segment === null ? "∅" : r.segment} ×${r.count}${when(r.condition)}`).join(", ") : "—";
   };
   return el("div", {},
     el("p", {}, `${nodes(record.root).length} languages; Proto-${record.family_name} is dated ${record.root.date_bp} BP. Click a language to open it.`),

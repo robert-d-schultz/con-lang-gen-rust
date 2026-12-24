@@ -1025,6 +1025,15 @@ impl Rule {
         target || self.sets_tone() || self.left.iter().chain(&self.right).any(around)
     }
 
+    /// Whether the rule asks for anything but the sound it changes.
+    #[must_use]
+    pub fn is_conditioned(&self) -> bool {
+        let around = !self.left.is_empty() || !self.right.is_empty();
+        around
+            || self.mentions_stress()
+            || matches!(&self.target, Target::Pattern(p) if p.mentions_tone())
+    }
+
     /// Whether the target or environment mentions stress.
     #[must_use]
     pub fn mentions_stress(&self) -> bool {

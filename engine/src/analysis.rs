@@ -10,14 +10,16 @@
 //! record of which segment each segment descends from, composed down each
 //! lineage, not from aligning forms after the fact.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
-use crate::history::Alignments;
+use crate::history::causes::Cause;
+use crate::history::{Alignments, Causes};
 use crate::lexicon::LexemeId;
+use crate::phonology::rule::Rule;
 use crate::phonology::segment::Segment;
 use crate::record::LanguageNode;
 
@@ -37,6 +39,32 @@ pub struct CognateSet {
     pub languages: Vec<String>,
 }
 
+/// Why a segment had one outcome rather than another, where most of the words
+/// that show the outcome have it from one cause and few others do.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case", tag = "kind")]
+pub enum Condition {
+    /// Rules of a sound law, which applied in some surroundings only.
+    Law {
+        /// The node on whose branch the law applied.
+        language: String,
+        /// Its place in that branch's `sound_changes`, from 1.
+        law: usize,
+        /// Which of its rules changed the segment, from 1.
+        rules: Vec<usize>,
+    },
+    /// An allophone of the parent of `language` that became a phoneme.
+    Inherited {
+        language: String,
+        /// Its place in that branch's `inherited`, from 1.
+        change: usize,
+    },
+    /// Changes of single words.
+    Sporadic,
+    /// The outcome left over where the other common ones have a condition.
+    Elsewhere,
+}
+
 /// One outcome of a proto-language segment in one language.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Reflex {
@@ -46,6 +74,10 @@ pub struct Reflex {
     pub count: u32,
     /// Some of them, in the proto-language's lexicon order.
     pub examples: Vec<LexemeId>,
+    /// Only where the segment has several reflexes and one cause explains
+    /// this one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub condition: Option<Condition>,
 }
 
 /// What one segment of the proto-language became in each attested
@@ -129,6 +161,126 @@ fn to_root(
     composed
 }
 
+/// What changed the segment at `at` in the root's form of a lexeme, branch by
+/// branch down `path`, in order.
+fn trail(
+    path: &[&str],
+    alignments: &BTreeMap<String, Alignments>,
+    causes: &BTreeMap<String, Causes>,
+    id: LexemeId,
+    mut at: usize,
+) -> Vec<(usize, Cause)> {
+    let mut out = Vec::new();
+    for (depth, node) in path.iter().enumerate() {
+        let of_word = causes.get(*node).and_then(|c| c.get(&id));
+        let own = of_word.and_then(|w| w.get(at)).into_iter().flatten();
+        out.extend(own.map(|c| (depth, *c)));
+        let step = alignments.get(*node).and_then(|a| a.get(&id));
+        let next = step.and_then(|s| s.iter().position(|q| q.map(usize::from) == Some(at)));
+        let Some(next) = next else {
+            break;
+        };
+        at = next;
+    }
+    out
+}
+
+/// One segment of one word: what became of it, and what changed it.
+struct Occurrence {
+    reflex: Option<Segment>,
+    trail: Vec<(usize, Cause)>,
+}
+
+/// Outcomes in fewer of the words than one in this many are rare.
+pub const RARE: u32 = 10;
+/// Of the words with an outcome, the percentage at least that must have it
+/// from its cause.
+const MOST: usize = 75;
+/// Of the words with another outcome, the percentage at most that may show
+/// the cause too.
+const FEW: usize = 15;
+
+/// Finds the conditions of the reflexes in one language, whose lineage is
+/// `path`. `rule` finds a cause's rule in the history of a node.
+fn explain(
+    reflexes: &mut [Reflex],
+    seen: &[Occurrence],
+    path: &[&str],
+    rule: impl Fn(&str, Cause) -> Option<Rule>,
+) {
+    if reflexes.len() < 2 {
+        return;
+    }
+    // A law counts as one cause, whichever of its rules did it.
+    let whole = |c: Cause| match c {
+        Cause::Law { law, .. } => Cause::Law { law, rule: 0 },
+        other => other,
+    };
+    for r in reflexes.iter_mut() {
+        // How many occurrences with this reflex, and without it, each cause
+        // touched, and by which rules.
+        let mut tally: BTreeMap<(usize, Cause), ([usize; 2], BTreeSet<usize>)> = BTreeMap::new();
+        let mut total = [0, 0];
+        for o in seen {
+            let other = usize::from(o.reflex != r.segment);
+            total[other] += 1;
+            let causes: BTreeSet<_> = o.trail.iter().map(|(d, c)| (*d, whole(*c))).collect();
+            for c in causes {
+                tally.entry(c).or_default().0[other] += 1;
+            }
+            if other == 0 {
+                for (d, c) in &o.trail {
+                    if let Cause::Law { rule, .. } = c {
+                        tally.entry((*d, whole(*c))).or_default().1.insert(*rule);
+                    }
+                }
+            }
+        }
+        let conditioned = |d: usize, c: Cause| {
+            let node = path.get(d).copied().unwrap_or_default();
+            rule(node, c).is_some_and(|r| r.is_conditioned())
+        };
+        let best = tally
+            .into_iter()
+            .filter(|((d, c), (n, rules))| {
+                let asks = match c {
+                    Cause::Law { law, .. } => rules
+                        .iter()
+                        .all(|&rule| conditioned(*d, Cause::Law { law: *law, rule })),
+                    Cause::Inherited(_) => conditioned(*d, *c),
+                    Cause::Sporadic => true,
+                };
+                asks && n[0] * 100 >= MOST * total[0] && n[1] * 100 <= FEW * total[1]
+            })
+            // The clearest one, and of equals the latest.
+            .max_by_key(|(at, (n, _))| ((n[0] * total[1]).saturating_sub(n[1] * total[0]), *at));
+        r.condition = best.map(|((d, c), (_, rules))| {
+            let language = path.get(d).copied().unwrap_or_default().to_owned();
+            match c {
+                Cause::Law { law, .. } => Condition::Law {
+                    language,
+                    law: law + 1,
+                    rules: rules.into_iter().map(|r| r + 1).collect(),
+                },
+                Cause::Inherited(k) => Condition::Inherited {
+                    language,
+                    change: k + 1,
+                },
+                Cause::Sporadic => Condition::Sporadic,
+            }
+        });
+    }
+    let total: u32 = reflexes.iter().map(|r| r.count).sum();
+    let common = |r: &&mut Reflex| r.count * RARE >= total;
+    let (mut left, with): (Vec<_>, Vec<_>) = reflexes
+        .iter_mut()
+        .filter(common)
+        .partition(|r| r.condition.is_none());
+    if let ([rest], false) = (left.as_mut_slice(), with.is_empty()) {
+        rest.condition = Some(Condition::Elsewhere);
+    }
+}
+
 /// Which lexeme a language uses for each concept.
 fn words(node: &LanguageNode) -> BTreeMap<&str, LexemeId> {
     node.language
@@ -141,12 +293,13 @@ fn words(node: &LanguageNode) -> BTreeMap<&str, LexemeId> {
 
 /// Compares the attested languages of a family. `alignments` holds, for
 /// each node but the root, its inherited words aligned with their etyma in
-/// its parent.
+/// its parent, and `causes` what changed their sounds.
 #[must_use]
 pub fn analyse(
     cat: &Catalogue,
     root: &LanguageNode,
     alignments: &BTreeMap<String, Alignments>,
+    causes: &BTreeMap<String, Causes>,
 ) -> Analysis {
     let mut all = Vec::new();
     walk(root, &mut Vec::new(), &mut all);
@@ -192,6 +345,7 @@ pub fn analyse(
     // Reflexes of each proto segment, language by language.
     let proto = &root.language;
     let mut tallies: BTreeMap<Segment, Vec<Vec<Reflex>>> = BTreeMap::new();
+    let mut seen: BTreeMap<(Segment, usize), Vec<Occurrence>> = BTreeMap::new();
     for (i, (node, path)) in leaves.iter().enumerate() {
         let lexicon = &node.language.lexicon;
         for etymon in &proto.lexicon.lexemes {
@@ -207,6 +361,10 @@ pub fn analyse(
                     .iter()
                     .position(|q| q.map(usize::from) == Some(p))
                     .and_then(|j| segs.get(j).copied());
+                seen.entry((seg, i)).or_default().push(Occurrence {
+                    reflex,
+                    trail: trail(path, alignments, causes, etymon.id, p),
+                });
                 let row = tallies
                     .entry(seg)
                     .or_insert_with(|| vec![Vec::new(); leaves.len()]);
@@ -222,20 +380,32 @@ pub fn analyse(
                         segment: reflex,
                         count: 1,
                         examples: vec![etymon.id],
+                        condition: None,
                     }),
                 }
             }
         }
     }
+    let rule = |node: &str, cause: Cause| -> Option<Rule> {
+        let history = root.find(node)?.history.as_ref()?;
+        match cause {
+            Cause::Law { law, rule } => history.sound_changes.get(law)?.rules.get(rule).cloned(),
+            Cause::Inherited(k) => Some(history.inherited.get(k)?.rule.clone()),
+            Cause::Sporadic => None,
+        }
+    };
     let correspondences = proto
         .phonology
         .inventory
         .all()
         .filter_map(|seg| {
             let mut reflexes = tallies.remove(&seg)?;
-            for cell in &mut reflexes {
+            for (i, cell) in reflexes.iter_mut().enumerate() {
                 // Most frequent first; ties keep the order first seen.
                 cell.sort_by_key(|r| std::cmp::Reverse(r.count));
+                if let (Some(seen), Some((_, path))) = (seen.get(&(seg, i)), leaves.get(i)) {
+                    explain(cell, seen, path, rule);
+                }
             }
             Some(Correspondence {
                 proto: seg,
@@ -309,6 +479,44 @@ pub fn analyse(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cause_that_sets_an_outcome_apart_is_its_condition() {
+        let seg = |s: &str| crate::phonology::ipa::parse_segment(s).expect("parses");
+        let voiced = (0, Cause::Law { law: 0, rule: 0 });
+        let everywhere = (0, Cause::Law { law: 1, rule: 0 });
+        let mut seen = Vec::new();
+        for _ in 0..8 {
+            seen.push(Occurrence {
+                reflex: Some(seg("b")),
+                trail: vec![voiced, everywhere],
+            });
+            seen.push(Occurrence {
+                reflex: Some(seg("p")),
+                trail: vec![everywhere],
+            });
+        }
+        let reflex = |s| Reflex {
+            segment: Some(seg(s)),
+            count: 8,
+            examples: Vec::new(),
+            condition: None,
+        };
+        let mut reflexes = [reflex("b"), reflex("p")];
+        let rules = ["p > b / V _ V", "p > p"].map(|r| r.parse::<Rule>().expect("parses"));
+        let rule = |_: &str, c: Cause| match c {
+            Cause::Law { law, .. } => rules.get(law).cloned(),
+            _ => None,
+        };
+        explain(&mut reflexes, &seen, &["a"], rule);
+        let law = Condition::Law {
+            language: "a".to_owned(),
+            law: 1,
+            rules: vec![1],
+        };
+        let got = reflexes.map(|r| r.condition);
+        assert_eq!(got, [Some(law), Some(Condition::Elsewhere)]);
+    }
 
     #[test]
     fn alignments_compose_down_a_lineage() {

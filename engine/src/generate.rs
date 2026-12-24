@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::data::Catalogue;
 use crate::history::loans::{Exposure, Model};
-use crate::history::{self, Alignments, Branch, Evolved, History, Stage};
+use crate::history::{self, Alignments, Branch, Causes, Evolved, History, Stage};
 use crate::lexicon::catalogue::ConceptId;
 use crate::record::{ConceptInfo, FamilyRecord, Language, LanguageNode};
 use crate::rng::{Seed, Stream};
@@ -24,6 +24,7 @@ struct Grown {
     stages: Vec<Stage>,
     /// Its inherited words aligned with their etyma in its parent.
     alignments: Alignments,
+    causes: Causes,
 }
 
 /// Which people meets which lender's words as its branch begins at
@@ -94,6 +95,7 @@ fn grow(
             used: BTreeSet::new(),
             stages: Vec::new(),
             alignments: Alignments::new(),
+            causes: Causes::new(),
         },
     )]);
     let parents: BTreeMap<&str, &str> = shape
@@ -140,6 +142,7 @@ fn grow(
             language,
             history,
             alignments,
+            causes,
             stages,
         } = history::evolve(seed, cat, &from.language, &branch);
         next_lexeme_id =
@@ -154,6 +157,7 @@ fn grow(
                 used,
                 stages,
                 alignments,
+                causes,
             },
         );
     }
@@ -240,15 +244,17 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     let mut grown = grow(seed, cat, proto, &shape, &world);
     let mut stages: BTreeMap<String, Vec<Stage>> = BTreeMap::new();
     let mut alignments: BTreeMap<String, Alignments> = BTreeMap::new();
+    let mut causes: BTreeMap<String, Causes> = BTreeMap::new();
     for (id, g) in grown.iter_mut().filter(|(_, g)| g.history.is_some()) {
         stages.insert(id.clone(), std::mem::take(&mut g.stages));
         alignments.insert(id.clone(), std::mem::take(&mut g.alignments));
+        causes.insert(id.clone(), std::mem::take(&mut g.causes));
     }
     let mut root = assemble(&shape, &mut grown).expect("the proto-language is always grown");
     names::name_all(cat, &mut root, &mut world);
     let text_title = sentence::compose_family(seed, cat, &world, &mut root);
     crate::writing::write_family(seed, cat, &world, &mut root, &stages);
-    let analysis = crate::analysis::analyse(cat, &root, &alignments);
+    let analysis = crate::analysis::analyse(cat, &root, &alignments, &causes);
     let concepts = concepts(cat, &root);
     let abbreviations = abbreviations(cat, &root);
 

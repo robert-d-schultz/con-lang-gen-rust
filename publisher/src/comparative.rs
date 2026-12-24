@@ -2,18 +2,39 @@
 //! languages arranged as tables. Shares are rounded integer percentages;
 //! every count comes from the record.
 
-use conlang_engine::analysis::Reflex;
+use conlang_engine::analysis::{Condition, RARE, Reflex};
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::record::{FamilyRecord, LanguageNode};
 use serde::Serialize;
 
+use crate::environment;
 use crate::shared::{display_name, glosses};
+use crate::tex;
 
 /// A row of a comparative table.
 #[derive(Debug, Serialize)]
 pub struct CompRow {
     pub label: String,
     pub cells: Vec<String>,
+}
+
+/// A row of the table of correspondences.
+#[derive(Debug, Serialize)]
+pub struct CorrespondenceRow {
+    pub label: String,
+    /// The reflexes in each language, the commonest first; none where no
+    /// word with the segment survives.
+    pub cells: Vec<Vec<ReflexView>>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ReflexView {
+    /// The sound, or `∅`.
+    pub sound: String,
+    /// Whether it is in under a tenth of the words.
+    pub rare: bool,
+    /// When it was the outcome, in LaTeX; empty if no one cause says.
+    pub when: String,
 }
 
 /// A cognate set as a row.
@@ -38,7 +59,7 @@ pub struct ComparativeView {
     /// Shared core vocabulary, as a lower triangle of percentages.
     pub shared: Vec<CompRow>,
     /// One row per proto-language segment.
-    pub correspondences: Vec<CompRow>,
+    pub correspondences: Vec<CorrespondenceRow>,
     /// Cognate sets going back to the proto-language, then those going back
     /// to an ancestor of a branch.
     pub cognates: Vec<CognateRow>,
@@ -83,25 +104,56 @@ fn percent(n: u32, of: u32) -> String {
     ((u64::from(n) * 100 + u64::from(of) / 2) / u64::from(of)).to_string()
 }
 
-/// A language's reflexes of one segment: most frequent first, those
-/// behind under a tenth of the words in parentheses.
-fn reflex_cell(reflexes: &[Reflex]) -> String {
-    let total: u32 = reflexes.iter().map(|r| r.count).sum();
-    if total == 0 {
-        return "—".to_owned();
+/// When an outcome was the outcome in the language `leaf`: the surroundings
+/// if they can be told in a few words, else the law, which is another
+/// language's if it applied before that of `leaf` split off. In LaTeX.
+fn when(record: &FamilyRecord, condition: &Condition, leaf: &LanguageNode) -> String {
+    let of = |id: &str| match record.root.find(id) {
+        Some(node) if id != leaf.id => format!(" of {}", tex::escape(&display_name(node))),
+        _ => String::new(),
+    };
+    let history = |id: &str| record.root.find(id)?.history.as_ref();
+    match condition {
+        Condition::Law {
+            language,
+            law,
+            rules,
+        } => {
+            let change = law.checked_sub(1);
+            let change = change.and_then(|k| history(language)?.sound_changes.get(k));
+            let rules: Vec<_> = rules
+                .iter()
+                .filter_map(|r| change?.rules.get(r.checked_sub(1)?))
+                .collect();
+            let phrase = environment::phrase_all(&rules);
+            phrase.unwrap_or_else(|| format!("by law {law}{}", of(language)))
+        }
+        Condition::Inherited { language, change } => {
+            let change = change.checked_sub(1);
+            let change = change.and_then(|k| history(language)?.inherited.get(k));
+            change
+                .and_then(|c| environment::phrase(&c.rule))
+                .unwrap_or_default()
+        }
+        Condition::Sporadic => "sporadically".to_owned(),
+        Condition::Elsewhere => "elsewhere".to_owned(),
     }
+}
+
+/// A language's reflexes of one segment: most frequent first.
+fn reflex_cell(record: &FamilyRecord, reflexes: &[Reflex], leaf: &LanguageNode) -> Vec<ReflexView> {
+    let total: u32 = reflexes.iter().map(|r| r.count).sum();
     reflexes
         .iter()
         .map(|r| {
-            let s = r.segment.map_or_else(|| "∅".to_owned(), |s| s.to_string());
-            if r.count * 10 < total {
-                format!("({s})")
-            } else {
-                s
+            let when = r.condition.as_ref().map(|c| when(record, c, leaf));
+            ReflexView {
+                sound: r.segment.map_or_else(|| "∅".to_owned(), |s| s.to_string()),
+                rare: r.count * RARE < total,
+                when: when.unwrap_or_default(),
             }
         })
-        .collect::<Vec<_>>()
-        .join(", ")
+        .collect()
 }
 
 /// Builds the comparative view of a record.
@@ -139,9 +191,14 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
     let correspondences = a
         .correspondences
         .iter()
-        .map(|c| CompRow {
+        .map(|c| CorrespondenceRow {
             label: c.proto.to_string(),
-            cells: c.reflexes.iter().map(|r| reflex_cell(r)).collect(),
+            cells: c
+                .reflexes
+                .iter()
+                .zip(&leaves)
+                .map(|(r, leaf)| reflex_cell(record, r, leaf))
+                .collect(),
         })
         .collect();
 

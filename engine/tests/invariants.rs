@@ -1043,7 +1043,9 @@ fn schema_file_is_current() {
 /// every attested language exactly once.
 #[test]
 fn analysis_agrees_with_the_lexicons() {
+    use conlang_engine::analysis::Condition;
     use std::collections::BTreeMap;
+    let mut conditions = 0;
     for (seed, record) in records().iter().enumerate() {
         let a = &record.analysis;
         let leaves: Vec<&LanguageNode> = nodes(&record.root)
@@ -1078,6 +1080,26 @@ fn analysis_agrees_with_the_lexicons() {
                 .collect();
             assert_eq!(counted, expected, "seed {seed} {}", leaf.id);
         }
+        for r in a.correspondences.iter().flat_map(|c| &c.reflexes) {
+            for x in r {
+                let Some(Condition::Law {
+                    language,
+                    law,
+                    rules,
+                }) = &x.condition
+                else {
+                    continue;
+                };
+                // The law is there, changed one of the words, and asks for
+                // surroundings.
+                let node = record.root.find(language).expect("a known node");
+                let laws = &node.history.as_ref().expect("history").sound_changes;
+                let law = &laws[law - 1];
+                assert!(rules.iter().all(|r| law.rules[r - 1].is_conditioned()));
+                assert!(!rules.is_empty() && r.len() > 1, "seed {seed}");
+                conditions += 1;
+            }
+        }
         for r in &a.retention {
             assert!(r.kept <= r.of, "seed {seed}");
         }
@@ -1085,6 +1107,7 @@ fn analysis_agrees_with_the_lexicons() {
             assert!(s.shared <= s.of, "seed {seed}");
         }
     }
+    assert!(conditions > 0);
 }
 
 /// Lexical replacement keeps every concept expressed, never reuses an id
