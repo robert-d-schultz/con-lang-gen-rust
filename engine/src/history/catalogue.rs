@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::sporadic::SporadicData;
 use crate::grammar::catalogue::{Category, Gram};
 use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::ConceptId;
@@ -107,6 +108,7 @@ pub struct SoundChangeData {
     pub min_affected_words: usize,
     pub max_interaction_examples: usize,
     pub timing: Timing,
+    pub sporadic: SporadicData,
     pub laws: Vec<CatalogueLaw>,
 }
 

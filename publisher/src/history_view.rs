@@ -4,7 +4,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::history::{History, ProsodyChange, Split, SplitOutcome, Successor};
+use conlang_engine::history::{
+    History, ProsodyChange, Split, SplitOutcome, SporadicKind, Successor,
+};
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::StressRule;
@@ -28,6 +30,8 @@ pub struct Step {
     pub form: String,
     /// The law that produced this form; `None` for the starting form.
     pub law: Option<usize>,
+    /// Whether a sporadic change produced it, not a law.
+    pub sporadic: bool,
     /// Whether this is the daughter's own form, which carries no asterisk.
     /// It is in brackets when the law made an allophone, which the
     /// daughter's phonemic form does not show.
@@ -57,6 +61,23 @@ pub struct LawView {
     /// For a law that made new sounds only in some surroundings, what
     /// became of them.
     pub split: Option<SplitView>,
+}
+
+/// The words that changed sporadically in one way.
+#[derive(Debug, Serialize)]
+pub struct SporadicView {
+    /// `dissimilation`, `exchange` or `haplology`.
+    pub kind: String,
+    pub words: Vec<Derivation>,
+}
+
+/// A change of a word: a law or a sporadic change, by its epoch and its
+/// place in the log. The sporadic changes of an epoch come after its laws.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Place {
+    epoch: u32,
+    sporadic: bool,
+    index: usize,
 }
 
 /// What became of new sounds made in some surroundings.
@@ -161,6 +182,7 @@ pub struct HistoryView {
     pub epoch_years: u32,
     pub epochs: u32,
     pub laws: Vec<LawView>,
+    pub sporadic: Vec<SporadicView>,
     pub derivations: Vec<Derivation>,
     /// A chart for each law that moved vowels, but not for changes that are
     /// still allophonic.
@@ -228,41 +250,53 @@ pub fn build(
     history: &History,
 ) -> HistoryView {
     let changes = &history.sound_changes;
-    // The last law to change each lexeme: its form after that law is the
-    // daughter's, if the daughter still has the word.
-    let mut last: BTreeMap<LexemeId, usize> = BTreeMap::new();
+    // Every change, in order, with the forms it found and left.
+    let place = |epoch, sporadic, index| Place {
+        epoch,
+        sporadic,
+        index,
+    };
+    let mut steps: Vec<(Place, LexemeId, &Word, &Word)> = Vec::new();
     for (k, c) in changes.iter().enumerate() {
-        for a in &c.affected {
-            last.insert(a.lexeme, k);
-        }
+        let at = place(c.epoch, false, k);
+        let of_law = c.affected.iter();
+        steps.extend(of_law.map(|a| (at, a.lexeme, &a.before, &a.after)));
     }
-    let own = |id: LexemeId, k: usize, output: &Word| -> Option<String> {
-        let is_last = last.get(&id) == Some(&k);
+    for (k, c) in history.sporadic_changes.iter().enumerate() {
+        let at = place(c.epoch, true, k);
+        steps.push((at, c.lexeme, &c.before, &c.after));
+    }
+    steps.sort_by_key(|(at, id, ..)| (*at, *id));
+    // The last change of each lexeme: its form after that is the
+    // daughter's, if the daughter still has the word.
+    let last: BTreeMap<LexemeId, Place> = steps.iter().map(|(at, id, ..)| (*id, *at)).collect();
+    let own = |id: LexemeId, at: Place, output: &Word| -> Option<String> {
+        let is_last = last.get(&id) == Some(&at);
         let lexeme = daughter.lexicon.get(id).filter(|_| is_last)?;
         Some(own_form(&lexeme.form, output))
     };
-    // The steps of one word through some laws, in order.
-    let derive = |id: LexemeId, laws: &[usize]| -> Derivation {
+    // The steps of one word through every change, or one of them, in order.
+    let derive = |id: LexemeId, only: Option<Place>| -> Derivation {
+        let of_word = steps.iter().filter(|(_, l, ..)| *l == id);
         let mut steps: Vec<Step> = Vec::new();
-        for &k in laws {
-            let Some(a) = changes
-                .get(k)
-                .and_then(|c| c.affected.iter().find(|a| a.lexeme == id))
-            else {
+        for (at, _, before, after) in of_word {
+            if only.is_some_and(|o| o != *at) {
                 continue;
-            };
+            }
             if steps.is_empty() {
                 steps.push(Step {
-                    form: a.before.to_string(),
+                    form: before.to_string(),
                     law: None,
+                    sporadic: false,
                     attested: false,
                 });
             }
-            let own = own(id, k, &a.after);
+            let own = own(id, *at, after);
             steps.push(Step {
                 attested: own.is_some(),
-                form: own.unwrap_or_else(|| a.after.to_string()),
-                law: Some(k + 1),
+                form: own.unwrap_or_else(|| after.to_string()),
+                law: (!at.sporadic).then_some(at.index + 1),
+                sporadic: at.sporadic,
             });
         }
         // A word that entered the branch has no gloss in the parent, and
@@ -302,12 +336,29 @@ pub fn build(
                     .affected
                     .iter()
                     .take(LAW_EXAMPLES)
-                    .map(|a| derive(a.lexeme, &[k]))
+                    .map(|a| derive(a.lexeme, Some(place(c.epoch, false, k))))
                     .collect(),
                 split: c.split.as_ref().map(|s| split_view(s, history)),
             }
         })
         .collect();
+
+    let mut sporadic: Vec<SporadicView> = Vec::new();
+    for (k, c) in history.sporadic_changes.iter().enumerate() {
+        let kind = match c.change {
+            SporadicKind::Dissimilation { .. } => "dissimilation",
+            SporadicKind::Exchange => "exchange",
+            SporadicKind::Haplology => "haplology",
+        };
+        let word = derive(c.lexeme, Some(place(c.epoch, true, k)));
+        match sporadic.iter_mut().find(|s| s.kind == kind) {
+            Some(s) => s.words.push(word),
+            None => sporadic.push(SporadicView {
+                kind: kind.to_owned(),
+                words: vec![word],
+            }),
+        }
+    }
 
     // The words that went through the most laws, in lexicon order on ties.
     let mut count: BTreeMap<LexemeId, usize> = BTreeMap::new();
@@ -325,11 +376,10 @@ pub fn build(
         .map(|(i, l)| (i, l.id))
         .collect();
     order.sort_by_key(|(i, id)| (std::cmp::Reverse(count.get(id).copied().unwrap_or(0)), *i));
-    let all: Vec<usize> = (0..changes.len()).collect();
     let derivations = order
         .iter()
         .take(DERIVATIONS)
-        .map(|(_, id)| derive(*id, &all))
+        .map(|(_, id)| derive(*id, None))
         .collect();
 
     let before: BTreeSet<String> = parent
@@ -395,6 +445,7 @@ pub fn build(
             .saturating_sub(history.end_bp)
             .div_ceil(epoch_years.max(1)),
         laws,
+        sporadic,
         derivations,
         dashed_shifts: shifts.iter().any(|p| p.dashed),
         hidden_shifts: !vowel_chart::shift_panels(parent, hidden).is_empty(),

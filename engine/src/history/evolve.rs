@@ -7,8 +7,9 @@ use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
 use super::{
     Affected, Alignments, Cause, ChangeKind, Exposure, GrammarChange, GrammarEvent, History,
-    LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome, Stage, StageUnit, Successor,
-    Trigger, grammatical, harmonic, interactions, lexical, loans, prosodic, select, shifts, split,
+    LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome, SporadicChange, Stage,
+    StageUnit, Successor, Trigger, grammatical, harmonic, interactions, lexical, loans, prosodic,
+    select, shifts, split, sporadic,
 };
 use crate::data::Catalogue;
 use crate::language::Draft;
@@ -466,6 +467,8 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     let (spoken, stages) = phonemicize::speak(parent, &mut state, &keep);
     let mut grammar_rng = stream("grammar/change");
     let mut grammar_changes = Vec::new();
+    let mut sporadic_rng = stream("history/sporadic");
+    let mut sporadic_changes: Vec<SporadicChange> = Vec::new();
     let mut laws = Laws {
         used: branch.used.clone(),
         log: Vec::new(),
@@ -486,6 +489,21 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             },
             &mut laws,
         );
+        let struck: BTreeSet<LexemeId> = sporadic_changes.iter().map(|c| c.lexeme).collect();
+        let moment = sporadic::Moment {
+            epoch,
+            date_bp,
+            years: branch.epoch_length(epoch, t.epoch_years),
+            alive: &alive,
+            struck: &struck,
+        };
+        let data = &cat.sound_changes.sporadic;
+        let new = sporadic::run_epoch(data, &moment, &mut state, &mut sporadic_rng);
+        // The last stage is the end of the epoch.
+        if let Some(last) = laws.stages.last_mut().filter(|_| !new.is_empty()) {
+            last.clone_from(&state.lexemes);
+        }
+        sporadic_changes.extend(new);
         let now = grammatical::Moment {
             epoch,
             date_bp,
@@ -542,10 +560,17 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &mut tone_rng,
     );
     let laws: Vec<&[Rule]> = log.iter().map(|c| c.rules.as_slice()).collect();
+    // The laws alone do not explain a word that was struck by a sporadic
+    // change, so it is no evidence for how they bear on one another.
+    let struck: BTreeSet<LexemeId> = sporadic_changes.iter().map(|c| c.lexeme).collect();
+    let regular: Vec<bool> = ids.iter().map(|i| !struck.contains(i)).collect();
+    let of_laws = |stages: &[Vec<Vec<Unit>>]| -> Vec<Vec<Vec<Unit>>> {
+        stages.iter().map(|s| select(s, &regular)).collect()
+    };
     let mut interactions = interactions::find(
-        &law_stages,
+        &of_laws(&law_stages),
         &laws,
-        &ids,
+        &select(&ids, &regular),
         word,
         cat.sound_changes.max_interaction_examples,
     );
@@ -561,7 +586,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         .chain(laws)
         .collect();
     stages.extend(law_stages.iter().skip(1).cloned());
-    let splits = split::follow(&changes, &stages, spoken.len(), word);
+    let splits = split::follow(&changes, &of_laws(&stages), spoken.len(), word);
     let Settled {
         from_parent: mut allophony,
         from_laws,
@@ -674,6 +699,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         epoch_years: t.epoch_years,
         sound_changes: log,
         interactions,
+        sporadic_changes,
         vowel_shifts,
         inherited,
         restressed_by,

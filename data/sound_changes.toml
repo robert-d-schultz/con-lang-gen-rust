@@ -37,6 +37,25 @@ epoch_years = 500
 laws_per_epoch_min = 1
 laws_per_epoch_max = 3
 
+# ---------------------------------------------------------------- sporadic
+
+# Changes that strike single words (Campbell 2013, ch. 2): one of two like
+# sounds becomes another, two liquids change places, or one of two like
+# syllables drops. How often is a guess: what matters is that a few words of
+# a language break the laws and most do not.
+[sporadic]
+# The chance, per thousand years, of each word that could be struck.
+per_millennium = 0.05
+# The most words one branch strikes, per thousand of its lexicon.
+most_per_mille = 15
+# Latin arbor > Spanish árbol, Late Latin pelegrinus < peregrinus, Latin
+# venenum > Italian veleno.
+dissimilations = [
+  { from = "r", to = "l" },
+  { from = "l", to = "r" },
+  { from = "n", to = "l" },
+]
+
 # ---------------------------------------------------------------- lenition
 
 # Geminates resist lenition (Hayes 1986, "Inalterability in CV phonology";

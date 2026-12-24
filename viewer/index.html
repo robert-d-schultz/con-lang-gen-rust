@@ -594,6 +594,12 @@ function history() {
         el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(x.lexeme)}’`))))),
       c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}${(c.split.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}` : "",
     ])),
+    ...((h.sporadic_changes || []).length ? [
+      el("h3", {}, `Sporadic changes (${h.sporadic_changes.length})`),
+      table(["epoch (BP)", "word", "change", "kind"], h.sporadic_changes.map((c) => [
+        String(c.date_bp), `‘${gloss(c.lexeme)}’`, ipa(`${c.before} > ${c.after}`),
+        label(c.kind) + (c.from ? ` (${c.from} > ${c.to})` : "")])),
+    ] : []),
     ...((h.prosody_changes || []).length ? [
       el("h3", {}, "Changes of prosody"),
       el("ul", {}, h.prosody_changes.map((c) => el("li", {}, prosodyChange(c)))),

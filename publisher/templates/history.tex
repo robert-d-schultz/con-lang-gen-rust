@@ -58,6 +58,15 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \end{enumerate}
 \par}
 
+((* if h.sporadic *))
+\subsection{Sporadic changes}
+Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
+((* for s in h.sporadic *))
+((* if s.kind == "dissimilation" *))One of two like consonants became another in((* elif s.kind == "exchange" *))Two liquids changed places in((* else *))One of two like syllables dropped out of((* endif *))((( " " )))
+((* for d in s.words *))((( deriv(d) )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* endfor *))
+
+((* endif *))
 ((* if h.shifts *))
 \subsection{Vowel shifts}
 Figure~\ref{fig:((( key )))-shifts} shows what the laws did to the vowels of ((( pname ))), law by law.((* if h.dashed_shifts *)) A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.((* endif *))((* if h.hidden_shifts *)) Changes whose results are still allophones in ((( lname ))) are left out; its own vowel charts show them.((* endif *))

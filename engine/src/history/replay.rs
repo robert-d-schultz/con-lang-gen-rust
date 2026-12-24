@@ -44,10 +44,15 @@ pub fn replay(
         state.apply(std::slice::from_ref(&i.rule));
     }
     let laws = history.sound_changes.iter().map(|c| c.epoch);
+    let struck = history.sporadic_changes.iter().map(|c| c.epoch);
+    let laws = laws.chain(struck);
     let events = history.grammar_changes.iter().map(|c| c.epoch);
     for epoch in 1..=laws.chain(events).max().unwrap_or(0) {
         for c in history.sound_changes.iter().filter(|c| c.epoch == epoch) {
             state.apply(&c.rules);
+        }
+        for c in history.sporadic_changes.iter().filter(|c| c.epoch == epoch) {
+            state.strike(c.lexeme, c.change);
         }
         for c in history.grammar_changes.iter().filter(|c| c.epoch == epoch) {
             state.enact(&c.event);

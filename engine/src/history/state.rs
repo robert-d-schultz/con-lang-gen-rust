@@ -13,6 +13,7 @@ use super::form::{
 };
 use super::grammatical::{GrammarEvent, Innovation};
 use super::lexical::LexicalChange;
+use super::sporadic::{self, SporadicKind};
 use super::{harmonic, split};
 use crate::grammar::catalogue::{Alignment, Category, Gram, Host, MorphType, PolarQuestion};
 use crate::grammar::{
@@ -434,6 +435,24 @@ impl<'a> State<'a> {
             if let Some(second) = &mut e.second {
                 *second = apply_law(rules, second, frame, particle);
             }
+        }
+    }
+
+    /// The lexemes that have a sample paradigm.
+    pub fn shown_lexemes(&self) -> BTreeSet<LexemeId> {
+        self.paradigms.iter().map(|p| p.lexeme).collect()
+    }
+
+    /// Changes one word sporadically. It is then said as the language would
+    /// say it: stressed by its rule, and with the allophones its sounds have
+    /// in their new surroundings.
+    pub fn strike(&mut self, id: LexemeId, kind: SporadicKind) {
+        let Some(new) = self.lexeme(id).and_then(|u| sporadic::strike(kind, u)) else {
+            return;
+        };
+        let new = self.inflected(&self.ground(), &new);
+        if let Some(at) = self.ids.iter().position(|i| *i == id) {
+            self.lexemes[at] = new;
         }
     }
 

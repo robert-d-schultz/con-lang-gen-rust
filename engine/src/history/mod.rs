@@ -34,6 +34,7 @@ pub mod prosodic;
 mod replay;
 mod shifts;
 pub mod split;
+pub mod sporadic;
 mod state;
 
 use std::collections::BTreeMap;
@@ -51,6 +52,7 @@ pub use loans::Exposure;
 pub use prosodic::ProsodyChange;
 pub use replay::{Replayed, replay};
 pub use split::{LostSound, SoundPair, Split, SplitOutcome};
+pub use sporadic::{SporadicChange, SporadicKind};
 
 use crate::lexicon::LexemeId;
 use crate::phonology::catalogue::StressRule;
@@ -138,6 +140,11 @@ pub struct History {
     /// The sound laws in the order they applied: the relative chronology.
     pub sound_changes: Vec<SoundChange>,
     pub interactions: Vec<Interaction>,
+    /// Changes of single words, in order. Those of an epoch come after its
+    /// laws. No word they struck is evidence in `interactions` or in what
+    /// became of a split.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sporadic_changes: Vec<SporadicChange>,
     /// How the laws moved the parent's vowels, for a chain-shift chart:
     /// each change of vowel quality, credited to the parent's vowel.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

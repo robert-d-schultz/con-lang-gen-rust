@@ -6,7 +6,7 @@ expression: json
   "schema_version": 11,
   "engine_version": "0.1.0",
   "seed": 8,
-  "data_fingerprint": "4487a34df6a08e8e",
+  "data_fingerprint": "358ea06f568b4cb9",
   "family_name": "Kunim",
   "world": {
     "width": 1000,
@@ -10131,7 +10131,7 @@ expression: json
                 },
                 {
                   "phoneme": "n",
-                  "count": 61,
+                  "count": 60,
                   "initial": 19,
                   "last": 17
                 },
@@ -10143,7 +10143,7 @@ expression: json
                 },
                 {
                   "phoneme": "l",
-                  "count": 63,
+                  "count": 64,
                   "initial": 21,
                   "last": 16
                 },
@@ -11734,7 +11734,7 @@ expression: json
                   "walk"
                 ],
                 "pos": "verb",
-                "form": "maw.ˈnon",
+                "form": "maw.ˈlon",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -13446,7 +13446,7 @@ expression: json
               "spelling": "minhh"
             },
             "119": {
-              "spelling": "mawnon"
+              "spelling": "mawlon"
             },
             "120": {
               "spelling": "wı"
@@ -18990,11 +18990,11 @@ expression: json
                     "lexeme": 160
                   },
                   {
-                    "word": "maw.ˈnon",
-                    "spelling": "mawnon",
+                    "word": "maw.ˈlon",
+                    "spelling": "mawlon",
                     "morphs": [
                       {
-                        "form": "mawnon",
+                        "form": "mawlon",
                         "gloss": "walk"
                       }
                     ],
@@ -20779,6 +20779,19 @@ expression: json
               ]
             }
           ],
+          "sporadic_changes": [
+            {
+              "lexeme": 119,
+              "kind": "dissimilation",
+              "from": "n",
+              "to": "l",
+              "first": true,
+              "epoch": 3,
+              "date_bp": 2600,
+              "before": "maw.ˈnon",
+              "after": "maw.ˈlon"
+            }
+          ],
           "vowel_shifts": [
             {
               "law": 9,
@@ -22264,21 +22277,21 @@ expression: json
                     },
                     {
                       "phoneme": "n",
-                      "count": 57,
+                      "count": 56,
                       "initial": 16,
                       "last": 19
                     },
                     {
                       "phoneme": "r",
-                      "count": 73,
+                      "count": 74,
                       "initial": 18,
-                      "last": 14
+                      "last": 16
                     },
                     {
                       "phoneme": "l",
                       "count": 63,
                       "initial": 21,
-                      "last": 18
+                      "last": 16
                     },
                     {
                       "phoneme": "lː",
@@ -22447,6 +22460,18 @@ expression: json
                       "words": [
                         211,
                         648
+                      ],
+                      "exact": false
+                    },
+                    {
+                      "contrast": "consonant_length",
+                      "sounds": [
+                        "l",
+                        "lː"
+                      ],
+                      "words": [
+                        75,
+                        641
                       ],
                       "exact": false
                     },
@@ -23527,7 +23552,7 @@ expression: json
                       "tooth"
                     ],
                     "pos": "noun",
-                    "form": "ˈer.tɤl",
+                    "form": "ˈel.tɤr",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -24013,7 +24038,7 @@ expression: json
                       "walk"
                     ],
                     "pos": "verb",
-                    "form": "maw.ˈnon",
+                    "form": "maw.ˈlon",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -24951,7 +24976,7 @@ expression: json
                       "name"
                     ],
                     "pos": "noun",
-                    "form": "ˈt͡se.maj.slol",
+                    "form": "ˈt͡se.maj.slor",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -25561,7 +25586,7 @@ expression: json
                   "spelling": "ran"
                 },
                 "75": {
-                  "spelling": "ertël"
+                  "spelling": "eltër"
                 },
                 "76": {
                   "spelling": "të"
@@ -25636,7 +25661,7 @@ expression: json
                   "spelling": "kabërëk"
                 },
                 "119": {
-                  "spelling": "mawnon"
+                  "spelling": "mawlon"
                 },
                 "120": {
                   "spelling": "wë"
@@ -25762,7 +25787,7 @@ expression: json
                   "spelling": "pëh"
                 },
                 "205": {
-                  "spelling": "zemajslol"
+                  "spelling": "zemajslor"
                 },
                 "206": {
                   "spelling": "sye"
@@ -31346,16 +31371,16 @@ expression: json
                         "written": ""
                       },
                       {
-                        "word": "maw.ˈnon",
-                        "spelling": "mawnon",
+                        "word": "maw.ˈlon",
+                        "spelling": "mawlon",
                         "morphs": [
                           {
-                            "form": "mawnon",
+                            "form": "mawlon",
                             "gloss": "walk"
                           }
                         ],
                         "lexeme": 119,
-                        "written": ""
+                        "written": ""
                       },
                       {
                         "word": "le.ɣas.ˈta.al.le",
@@ -32372,8 +32397,8 @@ expression: json
                     "once": "kapɯrɯk"
                   },
                   "119": {
-                    "text": "",
-                    "transliteration": "mwnn"
+                    "text": "",
+                    "transliteration": "mwln"
                   },
                   "120": {
                     "text": "",
@@ -32569,9 +32594,9 @@ expression: json
                     "once": "pɯx"
                   },
                   "205": {
-                    "text": "",
-                    "transliteration": "zmjsll",
-                    "once": "t͡simajsloli"
+                    "text": "",
+                    "transliteration": "zmjslr",
+                    "once": "t͡simajslori"
                   },
                   "206": {
                     "text": "",
@@ -33824,8 +33849,8 @@ expression: json
                     },
                     {
                       "lexeme": 205,
-                      "before": "ˈt͡si.maj.slo.li",
-                      "after": "ˈt͡si.maj.slol"
+                      "before": "ˈt͡si.maj.slo.ri",
+                      "after": "ˈt͡si.maj.slor"
                     },
                     {
                       "lexeme": 216,
@@ -34071,8 +34096,8 @@ expression: json
                     },
                     {
                       "lexeme": 75,
-                      "before": "ˈir.tɯl",
-                      "after": "ˈer.tɤl"
+                      "before": "ˈil.tɯr",
+                      "after": "ˈel.tɤr"
                     },
                     {
                       "lexeme": 76,
@@ -34371,8 +34396,8 @@ expression: json
                     },
                     {
                       "lexeme": 205,
-                      "before": "ˈt͡si.maj.slol",
-                      "after": "ˈt͡se.maj.slol"
+                      "before": "ˈt͡si.maj.slor",
+                      "after": "ˈt͡se.maj.slor"
                     },
                     {
                       "lexeme": 206,
@@ -34723,8 +34748,7 @@ expression: json
                   "later": 5,
                   "kind": "feeds",
                   "lexemes": [
-                    154,
-                    205
+                    154
                   ]
                 },
                 {
@@ -34813,6 +34837,38 @@ expression: json
                     19,
                     20
                   ]
+                }
+              ],
+              "sporadic_changes": [
+                {
+                  "lexeme": 205,
+                  "kind": "dissimilation",
+                  "from": "l",
+                  "to": "r",
+                  "first": false,
+                  "epoch": 1,
+                  "date_bp": 1800,
+                  "before": "ˈt͡si.maj.slo.li",
+                  "after": "ˈt͡si.maj.slo.ri"
+                },
+                {
+                  "lexeme": 75,
+                  "kind": "exchange",
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "before": "ˈir.tɯl",
+                  "after": "ˈil.tɯr"
+                },
+                {
+                  "lexeme": 192,
+                  "kind": "dissimilation",
+                  "from": "n",
+                  "to": "l",
+                  "first": true,
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "before": "non.mat͡s.ri.ˈjo",
+                  "after": "lon.mat͡s.ri.ˈjo"
                 }
               ],
               "vowel_shifts": [
@@ -36236,19 +36292,19 @@ expression: json
                     },
                     {
                       "phoneme": "n",
-                      "count": 62,
+                      "count": 61,
                       "initial": 20,
                       "last": 15
                     },
                     {
                       "phoneme": "r",
-                      "count": 70,
+                      "count": 69,
                       "initial": 20,
                       "last": 12
                     },
                     {
                       "phoneme": "l",
-                      "count": 64,
+                      "count": 66,
                       "initial": 21,
                       "last": 15
                     },
@@ -37933,7 +37989,7 @@ expression: json
                       "walk"
                     ],
                     "pos": "verb",
-                    "form": "maw.ˈnon",
+                    "form": "maw.ˈlon",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -38087,7 +38143,7 @@ expression: json
                       "push"
                     ],
                     "pos": "verb",
-                    "form": "ˈnar.sjar",
+                    "form": "ˈnal.sjar",
                     "origin": {
                       "kind": "inherited"
                     }
@@ -39603,7 +39659,7 @@ expression: json
                   "spelling": "minhh"
                 },
                 "119": {
-                  "spelling": "mawnon"
+                  "spelling": "mawlon"
                 },
                 "120": {
                   "spelling": "wı"
@@ -39638,7 +39694,7 @@ expression: json
                   "spelling": "lısy"
                 },
                 "133": {
-                  "spelling": "narsjar"
+                  "spelling": "nalsjar"
                 },
                 "137": {
                   "spelling": "inhksa"
@@ -45749,11 +45805,11 @@ expression: json
                         "written": ""
                       },
                       {
-                        "word": "maw.ˈnon",
-                        "spelling": "mawnon",
+                        "word": "maw.ˈlon",
+                        "spelling": "mawlon",
                         "morphs": [
                           {
-                            "form": "mawnon",
+                            "form": "mawlon",
                             "gloss": "walk"
                           }
                         ],
@@ -51378,6 +51434,19 @@ expression: json
                   ]
                 }
               ],
+              "sporadic_changes": [
+                {
+                  "lexeme": 133,
+                  "kind": "dissimilation",
+                  "from": "r",
+                  "to": "l",
+                  "first": true,
+                  "epoch": 3,
+                  "date_bp": 800,
+                  "before": "ˈnar.sjar",
+                  "after": "ˈnal.sjar"
+                }
+              ],
               "vowel_shifts": [
                 {
                   "law": 5,
@@ -52781,19 +52850,19 @@ expression: json
                 },
                 {
                   "phoneme": "n",
-                  "count": 71,
+                  "count": 70,
                   "initial": 16,
                   "last": 22
                 },
                 {
                   "phoneme": "r",
-                  "count": 55,
+                  "count": 54,
                   "initial": 14,
                   "last": 0
                 },
                 {
                   "phoneme": "l",
-                  "count": 69,
+                  "count": 71,
                   "initial": 17,
                   "last": 9
                 },
@@ -54315,7 +54384,7 @@ expression: json
                   "die"
                 ],
                 "pos": "verb",
-                "form": "ˈmbra.mbrə",
+                "form": "ˈmbramb.lə",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -55009,7 +55078,7 @@ expression: json
                   "road"
                 ],
                 "pos": "noun",
-                "form": "ji.ˈnin",
+                "form": "ji.ˈlin",
                 "origin": {
                   "kind": "new_word"
                 }
@@ -56064,7 +56133,7 @@ expression: json
               "spelling": "tuha"
             },
             "107": {
-              "spelling": "mbrambre"
+              "spelling": "mbramble"
             },
             "108": {
               "spelling": "tuhe"
@@ -56374,7 +56443,7 @@ expression: json
               "spelling": "lokre"
             },
             "499": {
-              "spelling": "jinin"
+              "spelling": "jilin"
             },
             "500": {
               "spelling": "pidōlah",
@@ -59120,11 +59189,11 @@ expression: json
                 "translation": "The road is long.",
                 "words": [
                   {
-                    "word": "ji.ˈni.nal",
-                    "spelling": "jininal",
+                    "word": "ji.ˈli.nal",
+                    "spelling": "jilinal",
                     "morphs": [
                       {
-                        "form": "jinin",
+                        "form": "jilin",
                         "gloss": "road"
                       },
                       {
@@ -63017,9 +63086,9 @@ expression: json
                 "once": "tusa"
               },
               "107": {
-                "text": "",
-                "transliteration": "mrmr",
-                "once": "mramri"
+                "text": "",
+                "transliteration": "mrml",
+                "once": "mramli"
               },
               "108": {
                 "text": "",
@@ -63485,7 +63554,8 @@ expression: json
               },
               "499": {
                 "text": "",
-                "transliteration": "jnn"
+                "transliteration": "jnn",
+                "once": "jinin"
               },
               "500": {
                 "text": "",
@@ -64392,8 +64462,8 @@ expression: json
                 },
                 {
                   "lexeme": 133,
-                  "before": "ˈnarx.sjar",
-                  "after": "ˈnarx.sar"
+                  "before": "ˈnarx.sjal",
+                  "after": "ˈnarx.sal"
                 },
                 {
                   "lexeme": 152,
@@ -64532,8 +64602,8 @@ expression: json
                 },
                 {
                   "lexeme": 133,
-                  "before": "ˈnarx.sar",
-                  "after": "ˈnaːx.saː"
+                  "before": "ˈnarx.sal",
+                  "after": "ˈnaːx.sal"
                 },
                 {
                   "lexeme": 146,
@@ -64700,8 +64770,8 @@ expression: json
                 },
                 {
                   "lexeme": 107,
-                  "before": "ˈmra.mri",
-                  "after": "ˈmbramb.ri"
+                  "before": "ˈmram.li",
+                  "after": "ˈmbramb.li"
                 },
                 {
                   "lexeme": 125,
@@ -65218,8 +65288,8 @@ expression: json
                 },
                 {
                   "lexeme": 107,
-                  "before": "ˈmbramb.ri",
-                  "after": "ˈmbramb.rə"
+                  "before": "ˈmbramb.li",
+                  "after": "ˈmbramb.lə"
                 },
                 {
                   "lexeme": 108,
@@ -65856,6 +65926,41 @@ expression: json
                 179,
                 210
               ]
+            }
+          ],
+          "sporadic_changes": [
+            {
+              "lexeme": 133,
+              "kind": "dissimilation",
+              "from": "r",
+              "to": "l",
+              "first": false,
+              "epoch": 1,
+              "date_bp": 3600,
+              "before": "ˈnarx.sjar",
+              "after": "ˈnarx.sjal"
+            },
+            {
+              "lexeme": 107,
+              "kind": "dissimilation",
+              "from": "r",
+              "to": "l",
+              "first": false,
+              "epoch": 2,
+              "date_bp": 3100,
+              "before": "ˈmra.mri",
+              "after": "ˈmram.li"
+            },
+            {
+              "lexeme": 499,
+              "kind": "dissimilation",
+              "from": "n",
+              "to": "l",
+              "first": true,
+              "epoch": 6,
+              "date_bp": 1100,
+              "before": "ji.ˈnin",
+              "after": "ji.ˈlin"
             }
           ],
           "vowel_shifts": [
@@ -68365,7 +68470,7 @@ expression: json
                 ],
                 [
                   "n",
-                  "r",
+                  "l",
                   "r"
                 ],
                 [
@@ -68684,21 +68789,21 @@ expression: json
                 },
                 {
                   "phoneme": "r",
-                  "count": 78,
+                  "count": 79,
                   "initial": 15,
-                  "last": 12
+                  "last": 15
                 },
                 {
                   "phoneme": "l",
-                  "count": 61,
+                  "count": 60,
                   "initial": 17,
-                  "last": 12
+                  "last": 10
                 },
                 {
                   "phoneme": "lʲ",
                   "count": 4,
                   "initial": 0,
-                  "last": 4
+                  "last": 3
                 },
                 {
                   "phoneme": "t͡ʃ",
@@ -69868,7 +69973,7 @@ expression: json
                   "tooth"
                 ],
                 "pos": "noun",
-                "form": "ˈir.tyl",
+                "form": "ˈil.tyr",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -71321,7 +71426,7 @@ expression: json
                   "go"
                 ],
                 "pos": "verb",
-                "form": "ˈnrry.lə",
+                "form": "ˈnlry.rə",
                 "origin": {
                   "kind": "new_word"
                 }
@@ -71343,7 +71448,7 @@ expression: json
                   "house"
                 ],
                 "pos": "noun",
-                "form": "ly.ˈdil",
+                "form": "ly.ˈdir",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -71376,7 +71481,7 @@ expression: json
                   "chief"
                 ],
                 "pos": "noun",
-                "form": "ˈva.xralʲ",
+                "form": "ˈvax.lʲar",
                 "origin": {
                   "kind": "inherited"
                 }
@@ -71932,7 +72037,7 @@ expression: json
               "spelling": "rvi"
             },
             "75": {
-              "spelling": "irtül"
+              "spelling": "iltür"
             },
             "76": {
               "spelling": "tü"
@@ -72136,13 +72241,13 @@ expression: json
               "spelling": "tit"
             },
             "209": {
-              "spelling": "lüdil"
+              "spelling": "lüdir"
             },
             "210": {
               "spelling": "tügühmüm"
             },
             "212": {
-              "spelling": "vahralj"
+              "spelling": "vahljar"
             },
             "216": {
               "spelling": "silj"
@@ -72490,7 +72595,7 @@ expression: json
               "spelling": "malamhve"
             },
             "830": {
-              "spelling": "nrrüle"
+              "spelling": "nlrüre"
             },
             "831": {
               "spelling": "lün"
@@ -75112,11 +75217,11 @@ expression: json
                 "translation": "The chief gave the man a horse.",
                 "words": [
                   {
-                    "word": "ˈva.xra.lʲal",
-                    "spelling": "vahraljal",
+                    "word": "ˈvax.lʲa.ral",
+                    "spelling": "vahljaral",
                     "morphs": [
                       {
-                        "form": "vaxralʲ",
+                        "form": "vaxlʲar",
                         "gloss": "chief"
                       },
                       {
@@ -76525,11 +76630,11 @@ expression: json
                     "written": ""
                   },
                   {
-                    "word": "ly.ˈdi.lal",
-                    "spelling": "lüdilal",
+                    "word": "ly.ˈdi.ral",
+                    "spelling": "lüdiral",
                     "morphs": [
                       {
-                        "form": "lydil",
+                        "form": "lydir",
                         "gloss": "house"
                       },
                       {
@@ -76658,11 +76763,11 @@ expression: json
                 "translation": "The chief stood and called the son.",
                 "words": [
                   {
-                    "word": "ˈva.xra.lʲal",
-                    "spelling": "vahraljal",
+                    "word": "ˈvax.lʲa.ral",
+                    "spelling": "vahljaral",
                     "morphs": [
                       {
-                        "form": "vaxralʲ",
+                        "form": "vaxlʲar",
                         "gloss": "chief"
                       },
                       {
@@ -77957,11 +78062,11 @@ expression: json
                     "written": ""
                   },
                   {
-                    "word": "ˈnrry.lə.və.hu",
-                    "spelling": "nrrülevehu",
+                    "word": "ˈnlry.rə.və.hu",
+                    "spelling": "nlrürevehu",
                     "morphs": [
                       {
-                        "form": "nrrylə",
+                        "form": "nlryrə",
                         "gloss": "go"
                       },
                       {
@@ -82075,8 +82180,8 @@ expression: json
                 },
                 {
                   "lexeme": 209,
-                  "before": "ly.ˈtil",
-                  "after": "ly.ˈdil"
+                  "before": "ly.ˈtir",
+                  "after": "ly.ˈdir"
                 },
                 {
                   "lexeme": 210,
@@ -82285,8 +82390,8 @@ expression: json
                 },
                 {
                   "lexeme": 75,
-                  "before": "ˈir.ty.lə",
-                  "after": "ˈir.tyːl"
+                  "before": "ˈil.ty.rə",
+                  "after": "ˈil.tyːr"
                 },
                 {
                   "lexeme": 96,
@@ -82452,8 +82557,8 @@ expression: json
                 },
                 {
                   "lexeme": 75,
-                  "before": "ˈir.tyːl",
-                  "after": "ˈir.tyl"
+                  "before": "ˈil.tyːr",
+                  "after": "ˈil.tyr"
                 },
                 {
                   "lexeme": 96,
@@ -82649,8 +82754,8 @@ expression: json
                 },
                 {
                   "lexeme": 212,
-                  "before": "wa.xralʲ",
-                  "after": "va.xralʲ"
+                  "before": "wax.lʲar",
+                  "after": "vax.lʲar"
                 },
                 {
                   "lexeme": 243,
@@ -82836,8 +82941,8 @@ expression: json
                 },
                 {
                   "lexeme": 830,
-                  "before": "ˈnryr.lə",
-                  "after": "ˈnrry.lə"
+                  "before": "ˈnlyr.rə",
+                  "after": "ˈnlry.rə"
                 },
                 {
                   "lexeme": 832,
@@ -83030,8 +83135,7 @@ expression: json
               "later": 9,
               "kind": "feeds",
               "lexemes": [
-                62,
-                212
+                62
               ]
             },
             {
@@ -83319,6 +83423,51 @@ expression: json
                 48,
                 119
               ]
+            }
+          ],
+          "sporadic_changes": [
+            {
+              "lexeme": 209,
+              "kind": "dissimilation",
+              "from": "l",
+              "to": "r",
+              "first": false,
+              "epoch": 2,
+              "date_bp": 3100,
+              "before": "ly.ˈtil",
+              "after": "ly.ˈtir"
+            },
+            {
+              "lexeme": 229,
+              "kind": "exchange",
+              "epoch": 4,
+              "date_bp": 2100,
+              "before": "lirk.py.ˈpix",
+              "after": "rilk.py.ˈpix"
+            },
+            {
+              "lexeme": 75,
+              "kind": "exchange",
+              "epoch": 5,
+              "date_bp": 1600,
+              "before": "ˈir.ty.lə",
+              "after": "ˈil.ty.rə"
+            },
+            {
+              "lexeme": 212,
+              "kind": "exchange",
+              "epoch": 7,
+              "date_bp": 600,
+              "before": "wa.xralʲ",
+              "after": "wax.lʲar"
+            },
+            {
+              "lexeme": 830,
+              "kind": "exchange",
+              "epoch": 7,
+              "date_bp": 600,
+              "before": "ˈnryr.lə",
+              "after": "ˈnlyr.rə"
             }
           ],
           "vowel_shifts": [
@@ -87830,7 +87979,7 @@ expression: json
           [
             {
               "segment": "n",
-              "count": 32,
+              "count": 31,
               "examples": [
                 11,
                 13,
@@ -87851,12 +88000,19 @@ expression: json
               "examples": [
                 51
               ]
+            },
+            {
+              "segment": "l",
+              "count": 1,
+              "examples": [
+                119
+              ]
             }
           ],
           [
             {
               "segment": "n",
-              "count": 33,
+              "count": 32,
               "examples": [
                 11,
                 12,
@@ -87869,6 +88025,13 @@ expression: json
               "examples": [
                 35,
                 137
+              ]
+            },
+            {
+              "segment": "l",
+              "count": 1,
+              "examples": [
+                119
               ]
             }
           ],
@@ -87929,7 +88092,7 @@ expression: json
           [
             {
               "segment": "r",
-              "count": 42,
+              "count": 41,
               "examples": [
                 1,
                 6,
@@ -87944,12 +88107,19 @@ expression: json
                 54,
                 62
               ]
+            },
+            {
+              "segment": "l",
+              "count": 1,
+              "examples": [
+                133
+              ]
             }
           ],
           [
             {
               "segment": "r",
-              "count": 28,
+              "count": 27,
               "examples": [
                 1,
                 6,
@@ -87963,6 +88133,13 @@ expression: json
                 7,
                 13,
                 54
+              ]
+            },
+            {
+              "segment": "l",
+              "count": 1,
+              "examples": [
+                107
               ]
             }
           ],
@@ -87985,7 +88162,7 @@ expression: json
           [
             {
               "segment": "l",
-              "count": 40,
+              "count": 39,
               "examples": [
                 4,
                 8,
@@ -87997,6 +88174,13 @@ expression: json
               "count": 1,
               "examples": [
                 36
+              ]
+            },
+            {
+              "segment": "r",
+              "count": 1,
+              "examples": [
+                205
               ]
             }
           ],
@@ -88033,7 +88217,7 @@ expression: json
           [
             {
               "segment": "l",
-              "count": 37,
+              "count": 36,
               "examples": [
                 4,
                 8,
@@ -88047,6 +88231,13 @@ expression: json
                 20,
                 212,
                 216
+              ]
+            },
+            {
+              "segment": "r",
+              "count": 1,
+              "examples": [
+                209
               ]
             }
           ]

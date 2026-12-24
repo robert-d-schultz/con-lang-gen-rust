@@ -77,7 +77,7 @@
 
 ((= A word's forms through some sound laws: reconstructed stages carry an
    asterisk, and each arrow carries the number of the law. =))
-((* macro steps(d) *))((* for s in d.steps *))((* if s.law *))\,>\textsubscript{((( s.law )))}\hspace{0.2em plus 0.1em}((* endif *))((* if s.attested *))\ipa{((( s.form )))}((* else *))\rec{\ipa{((( s.form )))}}((* endif *))((* endfor *))((* endmacro *))
+((* macro steps(d) *))((* for s in d.steps *))((* if s.law *))\,>\textsubscript{((( s.law )))}\hspace{0.2em plus 0.1em}((* elif s.sporadic *))\,>\textsubscript{s}\hspace{0.2em plus 0.1em}((* endif *))((* if s.attested *))\ipa{((( s.form )))}((* else *))\rec{\ipa{((( s.form )))}}((* endif *))((* endfor *))((* endmacro *))
 
 ((* macro deriv(d) *))((( steps(d) ))) `((( d.gloss )))'((* endmacro *))
 

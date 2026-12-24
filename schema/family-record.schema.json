@@ -1981,6 +1981,13 @@
             "$ref": "#/$defs/SoundChange"
           }
         },
+        "sporadic_changes": {
+          "description": "Changes of single words, in order. Those of an epoch come after its\nlaws. No word they struck is evidence in `interactions` or in what\nbecame of a split.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SporadicChange"
+          }
+        },
         "start_bp": {
           "description": "When the branch began: the parent's date, in years before present.",
           "type": "integer",
@@ -4590,6 +4597,95 @@
             "status"
           ]
         }
+      ]
+    },
+    "SporadicChange": {
+      "description": "A sporadic change as it happened on a branch.",
+      "type": "object",
+      "properties": {
+        "after": {
+          "description": "Its form just after.",
+          "$ref": "#/$defs/Word"
+        },
+        "before": {
+          "description": "The word's form just before.",
+          "$ref": "#/$defs/Word"
+        },
+        "date_bp": {
+          "description": "The start of that epoch, in years before the present.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "epoch": {
+          "description": "The epoch it belongs to, counted from 1; it came after its laws.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        }
+      },
+      "oneOf": [
+        {
+          "description": "Of two like consonants with a vowel or more between them, one became\nanother sound: the first or the second.",
+          "type": "object",
+          "properties": {
+            "first": {
+              "type": "boolean"
+            },
+            "from": {
+              "$ref": "#/$defs/Segment"
+            },
+            "kind": {
+              "type": "string",
+              "const": "dissimilation"
+            },
+            "to": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "to",
+            "first"
+          ]
+        },
+        {
+          "description": "Two different liquids with a vowel or more between them changed\nplaces.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "exchange"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "One of two like syllables in a row was dropped.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "haplology"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ],
+      "required": [
+        "lexeme",
+        "epoch",
+        "date_bp",
+        "before",
+        "after"
       ]
     },
     "Statistics": {

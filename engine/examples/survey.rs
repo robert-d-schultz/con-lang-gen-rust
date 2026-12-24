@@ -85,6 +85,8 @@ fn events(h: &History) -> Vec<&'static str> {
     {
         out.push("metathesis");
     }
+    let kinds = h.sporadic_changes.iter().map(|c| c.change.label());
+    out.extend(kinds.collect::<std::collections::BTreeSet<_>>());
     out
 }
 

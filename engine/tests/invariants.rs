@@ -4,10 +4,12 @@
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
-use conlang_engine::history::replay;
+use conlang_engine::history::{History, replay};
 use conlang_engine::language::occurring_segments;
+use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::phonology::tone::tones_of;
+use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{Language, LanguageNode};
 use conlang_engine::sentence::{Sentence, Token, Tree};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
@@ -286,6 +288,51 @@ fn minimal_pairs_differ_in_one_thing() {
     }
 }
 
+/// Each word's form after the last law or sporadic change that touched it.
+fn last_forms(history: &History) -> std::collections::BTreeMap<LexemeId, &Word> {
+    let laws = history.sound_changes.iter().flat_map(|c| {
+        let words = c.affected.iter();
+        words.map(|a| ((c.epoch, false), a.lexeme, &a.after))
+    });
+    let struck = history.sporadic_changes.iter();
+    let struck = struck.map(|c| ((c.epoch, true), c.lexeme, &c.after));
+    let mut all: Vec<_> = laws.chain(struck).collect();
+    all.sort_by_key(|(at, ..)| *at);
+    all.into_iter().map(|(_, id, w)| (id, w)).collect()
+}
+
+/// A few words of a language break the laws, each once in its history, and
+/// never by a sound the language did not have.
+#[test]
+fn sporadic_changes_strike_few_words() {
+    use conlang_engine::history::SporadicKind;
+    let most = catalogue().sound_changes.sporadic.most_per_mille;
+    let mut kinds = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root).into_iter().skip(1) {
+            let history = node.history.as_ref().expect("history");
+            let changes = &history.sporadic_changes;
+            let at = format!("seed {seed} {}", node.id);
+            let words = node.language.lexicon.lexemes.len() + history.lexical_changes.len();
+            assert!(changes.len() <= words * most / 1000 + 1, "{at}");
+            let struck: BTreeSet<LexemeId> = changes.iter().map(|c| c.lexeme).collect();
+            assert_eq!(struck.len(), changes.len(), "{at}: a word struck twice");
+            for i in &history.interactions {
+                assert!(i.lexemes.iter().all(|l| !struck.contains(l)), "{at}");
+            }
+            for c in changes {
+                let (before, after) = (c.before.segments(), c.after.segments());
+                match c.change {
+                    SporadicKind::Haplology => assert_eq!(before.len(), after.len() + 2, "{at}"),
+                    _ => assert_eq!(before.len(), after.len(), "{at}"),
+                }
+                kinds.insert(c.change.label());
+            }
+        }
+    }
+    assert_eq!(kinds.len(), 3, "{kinds:?}");
+}
+
 /// Replaying a node's change log from its parent reproduces the node, and
 /// the log's last form of each lexeme is the node's form.
 #[test]
@@ -309,30 +356,31 @@ fn replaying_the_log_reproduces_the_daughter() {
                     assert_eq!(*rid, l.id, "seed {seed} {id}");
                     assert_eq!(form.as_ref(), Some(&l.form), "seed {seed} {id}");
                 }
-                let mut last = std::collections::BTreeMap::new();
-                let mut toned = std::collections::BTreeMap::new();
+                // The words as the changes left them, with sounds that are
+                // still allophones mapped back to their phonemes.
+                let last = last_forms(history);
+                let phonemic = |w: &Word| history.phonemic(&w.segments());
                 for change in &history.sound_changes {
                     assert!(!change.affected.is_empty(), "seed {seed} {id}: idle law");
                     for a in &change.affected {
                         // A law may change nothing but the tones.
                         assert_ne!(a.before, a.after, "seed {seed} {id}: idle");
-                        // The laws' output, with sounds that are still
-                        // allophones mapped back to their phonemes.
-                        last.insert(a.lexeme, history.phonemic(&a.after.segments()));
-                        toned.insert(a.lexeme, tones_of(&a.after));
                     }
                 }
                 for l in &lang.lexicon.lexemes {
                     if let Some(p) = last.get(&l.id) {
-                        assert_eq!(*p, l.form.segments(), "seed {seed} {id}: {:?}", l.id);
+                        assert_eq!(
+                            phonemic(p),
+                            l.form.segments(),
+                            "seed {seed} {id}: {:?}",
+                            l.id
+                        );
                     }
-                    for t in toned
-                        .get(&l.id)
-                        .into_iter()
-                        .flat_map(|t| t.iter().zip(tones_of(&l.form)))
-                    {
+                    if let Some(w) = last.get(&l.id) {
                         // An inserted vowel gets its tone at the end.
-                        assert!(t.0.is_none() || *t.0 == t.1, "seed {seed} {id}: {}", l.form);
+                        for (was, is) in tones_of(w).into_iter().zip(tones_of(&l.form)) {
+                            assert!(was.is_none() || was == is, "seed {seed} {id}: {}", l.form);
+                        }
                     }
                 }
                 let names: BTreeSet<&str> = history
@@ -370,17 +418,14 @@ fn allophony_gives_back_the_laws_output() {
                                 .is_some_and(|s| s.outcome == SplitOutcome::Allophonic)
                     })
             });
-            let mut last = std::collections::BTreeMap::new();
-            for a in changes.iter().flat_map(|c| &c.affected) {
-                last.insert(a.lexeme, a.after.segments());
-            }
+            let last = last_forms(history);
             for l in &node.language.lexicon.lexemes {
                 if let Some(after) = last.get(&l.id) {
                     let said =
                         surface(&rules, &phonology.phonotactics, &phonology.prosody, &l.form);
                     assert_eq!(
                         said.segments(),
-                        *after,
+                        after.segments(),
                         "seed {seed} {}: {}",
                         node.id,
                         l.form
