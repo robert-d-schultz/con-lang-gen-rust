@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 19,
+  "schema_version": 20,
   "engine_version": "0.1.0",
   "seed": 16,
-  "data_fingerprint": "0b92db2bbb0f1bfa",
+  "data_fingerprint": "75ffe58948807706",
   "family_name": "C̣o",
   "romanization": {
     "letters": {
@@ -145,11 +145,21 @@ expression: json
     "sea": "west",
     "regions": [
       {
+        "name": "Yǘncǘṙǘlǘ",
+        "meaning": [
+          "sea"
+        ],
+        "named_in": "b",
         "terrain": "coast",
         "x": 124,
         "y": 81
       },
       {
+        "name": "Lüṣüṇün",
+        "meaning": [
+          "sea"
+        ],
+        "named_in": "ac",
         "terrain": "coast",
         "x": 86,
         "y": 312
@@ -166,6 +176,11 @@ expression: json
         "y": 515
       },
       {
+        "name": "Ṭostā",
+        "meaning": [
+          "bird"
+        ],
+        "named_in": "ac",
         "terrain": "island",
         "x": 112,
         "y": 729
@@ -182,21 +197,41 @@ expression: json
         "y": 84
       },
       {
+        "name": "Népà",
+        "meaning": [
+          "forest"
+        ],
+        "named_in": "b",
         "terrain": "forest",
         "x": 301,
         "y": 302
       },
       {
+        "name": "Ṭeńna",
+        "meaning": [
+          "mountain"
+        ],
+        "named_in": "proto",
         "terrain": "mountain",
         "x": 294,
         "y": 729
       },
       {
+        "name": "Yúśú",
+        "meaning": [
+          "grass"
+        ],
+        "named_in": "b",
         "terrain": "steppe",
         "x": 477,
         "y": 92
       },
       {
+        "name": "Ép",
+        "meaning": [
+          "tree"
+        ],
+        "named_in": "aa",
         "terrain": "forest",
         "x": 496,
         "y": 297
@@ -235,6 +270,11 @@ expression: json
         "y": 125
       },
       {
+        "name": "Kṇóhóṅṇë́",
+        "meaning": [
+          "deer"
+        ],
+        "named_in": "aa",
         "terrain": "forest",
         "x": 693,
         "y": 294
@@ -442,61 +482,718 @@ expression: json
         "language": "proto",
         "home": 10,
         "livelihood": "farmer",
-        "society": "chiefdom"
+        "society": "chiefdom",
+        "mobility": "settled"
       },
       {
         "language": "a",
         "home": 9,
         "livelihood": "forager",
-        "society": "band"
+        "society": "band",
+        "mobility": "nomadic"
       },
       {
         "language": "aa",
         "home": 13,
         "livelihood": "herder",
-        "society": "tribe"
+        "society": "tribe",
+        "mobility": "semi_nomadic"
       },
       {
         "language": "ab",
         "home": 9,
         "livelihood": "forager",
-        "society": "tribe"
+        "society": "tribe",
+        "mobility": "nomadic"
       },
       {
         "language": "ac",
         "home": 2,
         "livelihood": "farmer",
-        "society": "chiefdom"
+        "society": "chiefdom",
+        "mobility": "settled"
       },
       {
         "language": "b",
         "home": 4,
         "livelihood": "farmer",
-        "society": "chiefdom"
+        "society": "chiefdom",
+        "mobility": "settled"
       },
       {
         "language": "c",
         "home": 10,
         "livelihood": "farmer",
-        "society": "band"
+        "society": "band",
+        "mobility": "settled"
       },
       {
         "language": "ca",
         "home": 10,
         "livelihood": "farmer",
-        "society": "state"
+        "society": "state",
+        "mobility": "settled"
       },
       {
         "language": "cb",
         "home": 14,
         "livelihood": "herder",
-        "society": "chiefdom"
+        "society": "chiefdom",
+        "mobility": "semi_nomadic"
       },
       {
         "language": "cc",
         "home": 11,
         "livelihood": "forager",
-        "society": "band"
+        "society": "band",
+        "mobility": "nomadic"
+      }
+    ],
+    "holdings": [
+      {
+        "region": 0,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 1
+          },
+          "livelihood": "farmer",
+          "society": "tribe",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 1,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 2
+          },
+          "livelihood": "trader",
+          "society": "tribe",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 2,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 3
+          },
+          "livelihood": "herder",
+          "society": "chiefdom",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 3,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 4
+          },
+          "livelihood": "farmer",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 4,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 5
+          },
+          "livelihood": "farmer",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 5,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 6
+          },
+          "livelihood": "forager",
+          "society": "band",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 6,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 7
+          },
+          "livelihood": "forager",
+          "society": "band",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 7,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 8
+          },
+          "livelihood": "farmer",
+          "society": "tribe",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 8,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 9
+          },
+          "livelihood": "forager",
+          "society": "tribe",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 9,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 10
+          },
+          "livelihood": "trader",
+          "society": "tribe",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 10,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "proto"
+          },
+          "livelihood": "farmer",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 11,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 11
+          },
+          "livelihood": "farmer",
+          "society": "tribe",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 12,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "outside",
+            "family": "x1",
+            "people": 4
+          },
+          "livelihood": "forager",
+          "society": "tribe",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 13,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "outside",
+            "family": "x1",
+            "people": 3
+          },
+          "livelihood": "farmer",
+          "society": "tribe",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 14,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "outside",
+            "family": "x1",
+            "people": 2
+          },
+          "livelihood": "herder",
+          "society": "tribe",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 15,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "outside",
+            "family": "x2",
+            "people": 1
+          },
+          "livelihood": "farmer",
+          "society": "tribe",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 16,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "outside",
+            "family": "x1",
+            "people": 1
+          },
+          "livelihood": "herder",
+          "society": "tribe",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 10,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "c"
+          },
+          "livelihood": "farmer",
+          "society": "band",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 9,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "a"
+          },
+          "livelihood": "forager",
+          "society": "band",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 4,
+        "from_bp": 3800,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "b"
+          },
+          "livelihood": "farmer",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 0,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 1
+          },
+          "livelihood": "farmer",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 1,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 2
+          },
+          "livelihood": "trader",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 2,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 3
+          },
+          "livelihood": "herder",
+          "society": "tribe",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 3,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 4
+          },
+          "livelihood": "trader",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 5,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 6
+          },
+          "livelihood": "forager",
+          "society": "tribe",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 6,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 7
+          },
+          "livelihood": "forager",
+          "society": "tribe",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 7,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 8
+          },
+          "livelihood": "herder",
+          "society": "state",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 8,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 9
+          },
+          "livelihood": "forager",
+          "society": "band",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 11,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 11
+          },
+          "livelihood": "farmer",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 13,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "outside",
+            "family": "x1",
+            "people": 3
+          },
+          "livelihood": "farmer",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 14,
+        "from_bp": 3000,
+        "folk": {
+          "who": {
+            "kind": "outside",
+            "family": "x1",
+            "people": 2
+          },
+          "livelihood": "herder",
+          "society": "band",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 13,
+        "from_bp": 2640,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 12
+          },
+          "livelihood": "farmer",
+          "society": "tribe",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 10,
+        "from_bp": 2100,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "ca"
+          },
+          "livelihood": "farmer",
+          "society": "state",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 14,
+        "from_bp": 2100,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "cb"
+          },
+          "livelihood": "herder",
+          "society": "chiefdom",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 11,
+        "from_bp": 2100,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "cc"
+          },
+          "livelihood": "forager",
+          "society": "band",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 9,
+        "from_bp": 1700,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "ab"
+          },
+          "livelihood": "forager",
+          "society": "tribe",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 13,
+        "from_bp": 1700,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "aa"
+          },
+          "livelihood": "herder",
+          "society": "tribe",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 2,
+        "from_bp": 1700,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "ac"
+          },
+          "livelihood": "farmer",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 0,
+        "from_bp": 1500,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 1
+          },
+          "livelihood": "herder",
+          "society": "state",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 1,
+        "from_bp": 1500,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 2
+          },
+          "livelihood": "trader",
+          "society": "state",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 3,
+        "from_bp": 1500,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 4
+          },
+          "livelihood": "trader",
+          "society": "state",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 5,
+        "from_bp": 1500,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 6
+          },
+          "livelihood": "forager",
+          "society": "band",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 8,
+        "from_bp": 1500,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 9
+          },
+          "livelihood": "forager",
+          "society": "tribe",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 12,
+        "from_bp": 1500,
+        "folk": {
+          "who": {
+            "kind": "outside",
+            "family": "x1",
+            "people": 4
+          },
+          "livelihood": "forager",
+          "society": "band",
+          "mobility": "nomadic"
+        }
+      },
+      {
+        "region": 13,
+        "from_bp": 1100,
+        "folk": {
+          "who": {
+            "kind": "speakers",
+            "language": "cb"
+          },
+          "livelihood": "herder",
+          "society": "chiefdom",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 0,
+        "from_bp": 500,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 1
+          },
+          "livelihood": "trader",
+          "society": "state",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 1,
+        "from_bp": 500,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 2
+          },
+          "livelihood": "trader",
+          "society": "chiefdom",
+          "mobility": "settled"
+        }
+      },
+      {
+        "region": 7,
+        "from_bp": 500,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 8
+          },
+          "livelihood": "herder",
+          "society": "tribe",
+          "mobility": "semi_nomadic"
+        }
+      },
+      {
+        "region": 6,
+        "from_bp": 250,
+        "folk": {
+          "who": {
+            "kind": "unknown",
+            "people": 13
+          },
+          "livelihood": "herder",
+          "society": "band",
+          "mobility": "semi_nomadic"
+        }
       }
     ],
     "outsiders": [
@@ -504,13 +1201,15 @@ expression: json
         "language": "x1",
         "home": 16,
         "livelihood": "herder",
-        "society": "tribe"
+        "society": "tribe",
+        "mobility": "semi_nomadic"
       },
       {
         "language": "x2",
         "home": 15,
         "livelihood": "farmer",
-        "society": "tribe"
+        "society": "tribe",
+        "mobility": "settled"
       }
     ],
     "events": [
@@ -545,10 +1244,153 @@ expression: json
       {
         "date_bp": 3800,
         "event": {
+          "kind": "taking",
+          "region": 9,
+          "by": {
+            "who": {
+              "kind": "speakers",
+              "language": "a"
+            },
+            "livelihood": "forager",
+            "society": "band",
+            "mobility": "nomadic"
+          },
+          "came_from": 10,
+          "from": {
+            "who": {
+              "kind": "unknown",
+              "people": 10
+            },
+            "livelihood": "trader",
+            "society": "tribe",
+            "mobility": "settled"
+          },
+          "fate": {
+            "kind": "subjected"
+          }
+        }
+      },
+      {
+        "date_bp": 3800,
+        "event": {
+          "kind": "taking",
+          "region": 4,
+          "by": {
+            "who": {
+              "kind": "speakers",
+              "language": "b"
+            },
+            "livelihood": "farmer",
+            "society": "chiefdom",
+            "mobility": "settled"
+          },
+          "came_from": 5,
+          "from": {
+            "who": {
+              "kind": "unknown",
+              "people": 5
+            },
+            "livelihood": "farmer",
+            "society": "chiefdom",
+            "mobility": "settled"
+          },
+          "fate": {
+            "kind": "fled",
+            "to": 7
+          }
+        }
+      },
+      {
+        "date_bp": 3800,
+        "event": {
           "kind": "contact",
           "borrower": "a",
           "lender": "x2",
           "relation": "neighbours"
+        }
+      },
+      {
+        "date_bp": 3070,
+        "event": {
+          "kind": "raid",
+          "by": {
+            "who": {
+              "kind": "outside",
+              "family": "x1",
+              "people": 3
+            },
+            "livelihood": "farmer",
+            "society": "tribe",
+            "mobility": "settled"
+          },
+          "from": 13,
+          "region": 9,
+          "on": {
+            "who": {
+              "kind": "speakers",
+              "language": "a"
+            },
+            "livelihood": "forager",
+            "society": "band",
+            "mobility": "nomadic"
+          }
+        }
+      },
+      {
+        "date_bp": 2640,
+        "event": {
+          "kind": "taking",
+          "region": 13,
+          "by": {
+            "who": {
+              "kind": "unknown",
+              "people": 12
+            },
+            "livelihood": "farmer",
+            "society": "tribe",
+            "mobility": "settled"
+          },
+          "from": {
+            "who": {
+              "kind": "outside",
+              "family": "x1",
+              "people": 3
+            },
+            "livelihood": "farmer",
+            "society": "chiefdom",
+            "mobility": "settled"
+          },
+          "fate": {
+            "kind": "fled",
+            "to": 9
+          }
+        }
+      },
+      {
+        "date_bp": 2100,
+        "event": {
+          "kind": "raid",
+          "by": {
+            "who": {
+              "kind": "outside",
+              "family": "x1",
+              "people": 2
+            },
+            "livelihood": "herder",
+            "society": "band",
+            "mobility": "semi_nomadic"
+          },
+          "from": 14,
+          "region": 10,
+          "on": {
+            "who": {
+              "kind": "speakers",
+              "language": "c"
+            },
+            "livelihood": "farmer",
+            "society": "band",
+            "mobility": "settled"
+          }
         }
       },
       {
@@ -577,6 +1419,66 @@ expression: json
               ]
             }
           ]
+        }
+      },
+      {
+        "date_bp": 2100,
+        "event": {
+          "kind": "taking",
+          "region": 14,
+          "by": {
+            "who": {
+              "kind": "speakers",
+              "language": "cb"
+            },
+            "livelihood": "herder",
+            "society": "chiefdom",
+            "mobility": "semi_nomadic"
+          },
+          "came_from": 10,
+          "from": {
+            "who": {
+              "kind": "outside",
+              "family": "x1",
+              "people": 2
+            },
+            "livelihood": "herder",
+            "society": "band",
+            "mobility": "semi_nomadic"
+          },
+          "fate": {
+            "kind": "withdrew",
+            "to": 16
+          }
+        }
+      },
+      {
+        "date_bp": 2100,
+        "event": {
+          "kind": "taking",
+          "region": 11,
+          "by": {
+            "who": {
+              "kind": "speakers",
+              "language": "cc"
+            },
+            "livelihood": "forager",
+            "society": "band",
+            "mobility": "nomadic"
+          },
+          "came_from": 12,
+          "from": {
+            "who": {
+              "kind": "unknown",
+              "people": 11
+            },
+            "livelihood": "farmer",
+            "society": "chiefdom",
+            "mobility": "settled"
+          },
+          "fate": {
+            "kind": "subjected"
+          }
         }
       },
       {
@@ -628,6 +1530,65 @@ expression: json
       {
         "date_bp": 1700,
         "event": {
+          "kind": "taking",
+          "region": 13,
+          "by": {
+            "who": {
+              "kind": "speakers",
+              "language": "aa"
+            },
+            "livelihood": "herder",
+            "society": "tribe",
+            "mobility": "semi_nomadic"
+          },
+          "came_from": 9,
+          "from": {
+            "who": {
+              "kind": "unknown",
+              "people": 12
+            },
+            "livelihood": "farmer",
+            "society": "tribe",
+            "mobility": "settled"
+          },
+          "fate": {
+            "kind": "fled",
+            "to": 14
+          }
+        }
+      },
+      {
+        "date_bp": 1700,
+        "event": {
+          "kind": "taking",
+          "region": 2,
+          "by": {
+            "who": {
+              "kind": "speakers",
+              "language": "ac"
+            },
+            "livelihood": "farmer",
+            "society": "chiefdom",
+            "mobility": "settled"
+          },
+          "came_from": 1,
+          "from": {
+            "who": {
+              "kind": "unknown",
+              "people": 3
+            },
+            "livelihood": "herder",
+            "society": "tribe",
+            "mobility": "semi_nomadic"
+          },
+          "fate": {
+            "kind": "left"
+          }
+        }
+      },
+      {
+        "date_bp": 1700,
+        "event": {
           "kind": "contact",
           "borrower": "aa",
           "lender": "cb",
@@ -644,6 +1605,32 @@ expression: json
         }
       },
       {
+        "date_bp": 1570,
+        "event": {
+          "kind": "raid",
+          "by": {
+            "who": {
+              "kind": "unknown",
+              "people": 8
+            },
+            "livelihood": "herder",
+            "society": "state",
+            "mobility": "semi_nomadic"
+          },
+          "from": 7,
+          "region": 11,
+          "on": {
+            "who": {
+              "kind": "speakers",
+              "language": "cc"
+            },
+            "livelihood": "forager",
+            "society": "band",
+            "mobility": "nomadic"
+          }
+        }
+      },
+      {
         "date_bp": 1200,
         "event": {
           "kind": "contact",
@@ -653,12 +1640,96 @@ expression: json
         }
       },
       {
+        "date_bp": 1100,
+        "event": {
+          "kind": "taking",
+          "region": 13,
+          "by": {
+            "who": {
+              "kind": "speakers",
+              "language": "cb"
+            },
+            "livelihood": "herder",
+            "society": "chiefdom",
+            "mobility": "semi_nomadic"
+          },
+          "came_from": 14,
+          "from": {
+            "who": {
+              "kind": "speakers",
+              "language": "aa"
+            },
+            "livelihood": "herder",
+            "society": "tribe",
+            "mobility": "semi_nomadic"
+          },
+          "fate": {
+            "kind": "subjected"
+          }
+        }
+      },
+      {
+        "date_bp": 1010,
+        "event": {
+          "kind": "raid",
+          "by": {
+            "who": {
+              "kind": "outside",
+              "family": "x1",
+              "people": 1
+            },
+            "livelihood": "herder",
+            "society": "tribe",
+            "mobility": "semi_nomadic"
+          },
+          "from": 16,
+          "region": 14,
+          "on": {
+            "who": {
+              "kind": "speakers",
+              "language": "cb"
+            },
+            "livelihood": "herder",
+            "society": "chiefdom",
+            "mobility": "semi_nomadic"
+          }
+        }
+      },
+      {
         "date_bp": 700,
         "event": {
           "kind": "contact",
           "borrower": "ac",
           "lender": "b",
           "relation": "neighbours"
+        }
+      },
+      {
+        "date_bp": 250,
+        "event": {
+          "kind": "taking",
+          "region": 6,
+          "by": {
+            "who": {
+              "kind": "unknown",
+              "people": 13
+            },
+            "livelihood": "herder",
+            "society": "band",
+            "mobility": "semi_nomadic"
+          },
+          "from": {
+            "who": {
+              "kind": "unknown",
+              "people": 7
+            },
+            "livelihood": "forager",
+            "society": "tribe",
+            "mobility": "nomadic"
+          },
+          "fate": {
+            "kind": "left"
+          }
         }
       }
     ],
