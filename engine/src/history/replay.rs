@@ -1,11 +1,12 @@
 //! Replaying a branch from its log, to check that the log tells all.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::form::finish;
 use super::state::State;
 use super::{History, ProsodyChange, lexical};
 use crate::grammar::Grammar;
+use crate::grammar::catalogue::Gram;
 use crate::lexicon::LexemeId;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
@@ -18,6 +19,9 @@ use crate::record::Language;
 pub struct Replayed {
     pub lexemes: Vec<(LexemeId, Option<Word>)>,
     pub grammar: Grammar,
+    /// The gender and the class of the parent's words, where they have one.
+    pub genders: BTreeMap<LexemeId, Gram>,
+    pub classes: BTreeMap<LexemeId, u8>,
 }
 
 /// Replays a branch on the parent: its lexical changes, then epoch by epoch
@@ -72,7 +76,15 @@ pub fn replay(
     for back in history.restore_maps() {
         state.restore(&back);
     }
+    let grammar = state.grammar(phonotactics, prosody);
+    let alive = |id: &LexemeId| survivors.contains(id);
     Replayed {
+        genders: (state.genders.iter().filter(|(id, _)| alive(id)))
+            .map(|(id, g)| (*id, g.clone()))
+            .collect(),
+        classes: (state.classes.iter().filter(|(id, _)| alive(id)))
+            .map(|(id, c)| (*id, *c))
+            .collect(),
         lexemes: life
             .survivors()
             .map(|id| {
@@ -80,6 +92,6 @@ pub fn replay(
                 (id, units.and_then(|u| finish(u, phonotactics, prosody)))
             })
             .collect(),
-        grammar: state.grammar(phonotactics, prosody),
+        grammar,
     }
 }

@@ -5,7 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
-use crate::grammar::Niche;
+use crate::grammar::catalogue::{Category, Gram};
+use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::world::{Livelihood, Terrain};
 
@@ -65,6 +66,12 @@ impl Person {
 pub struct Term(String);
 
 impl Term {
+    /// A concept that no choice fills.
+    #[must_use]
+    pub fn of(concept: &str) -> Self {
+        Self(concept.to_owned())
+    }
+
     /// The concept it stands for under a choice.
     #[must_use]
     pub fn concept<'a>(&'a self, choice: &'a Choice) -> Option<&'a str> {
@@ -89,6 +96,38 @@ pub enum Head {
     Gap,
 }
 
+impl Np {
+    /// A pronoun for the subject of the clause before, which is not said.
+    #[must_use]
+    pub fn unsaid(person: Person) -> Self {
+        Self {
+            unsaid: true,
+            same: true,
+            ..Self::of(Head::Pronoun(person))
+        }
+    }
+
+    /// A phrase that is only its head.
+    #[must_use]
+    pub const fn of(head: Head) -> Self {
+        Self {
+            head,
+            plural: false,
+            indefinite: false,
+            same: false,
+            unsaid: false,
+            adjective: None,
+            demonstrative: None,
+            number: None,
+            quantifier: None,
+            long: false,
+            possessor: None,
+            relative: None,
+            and: None,
+        }
+    }
+}
+
 /// A noun phrase.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(try_from = "RawNp")]
@@ -98,7 +137,16 @@ pub struct Np {
     pub indefinite: bool,
     /// A pronoun for the subject of the clause before.
     pub same: bool,
+    /// Never said, whatever the language does with its pronouns.
+    pub unsaid: bool,
     pub adjective: Option<Term>,
+    /// 'This' or 'that'.
+    pub demonstrative: Option<Term>,
+    pub number: Option<u32>,
+    /// 'All', 'many' or 'some'.
+    pub quantifier: Option<Term>,
+    /// Whether its relative clause is a long one.
+    pub long: bool,
     pub possessor: Option<Box<Np>>,
     pub relative: Option<Box<Clause>>,
     pub and: Option<Box<Np>>,
@@ -119,6 +167,11 @@ struct RawNp {
     #[serde(default)]
     same: bool,
     adjective: Option<Term>,
+    demonstrative: Option<Term>,
+    number: Option<u32>,
+    quantifier: Option<Term>,
+    #[serde(default)]
+    long: bool,
     of: Option<Box<Np>>,
     relative: Option<Box<Clause>>,
     and: Option<Box<Np>>,
@@ -135,7 +188,12 @@ impl TryFrom<RawNp> for Np {
             (None, None, None, true) => Head::Gap,
             _ => return Err("a noun phrase has one of noun, pronoun, question and gap"),
         };
-        let modified = raw.adjective.is_some() || raw.of.is_some() || raw.relative.is_some();
+        let counted = raw.number.is_some() || raw.quantifier.is_some();
+        let modified = raw.adjective.is_some()
+            || raw.of.is_some()
+            || raw.relative.is_some()
+            || raw.demonstrative.is_some()
+            || counted;
         if modified && !matches!(head, Head::Noun(_)) {
             return Err("only a noun takes modifiers");
         }
@@ -144,7 +202,12 @@ impl TryFrom<RawNp> for Np {
             plural: raw.plural,
             indefinite: raw.indefinite,
             same: raw.same,
+            unsaid: false,
             adjective: raw.adjective,
+            demonstrative: raw.demonstrative,
+            number: raw.number,
+            quantifier: raw.quantifier,
+            long: raw.long,
             possessor: raw.of,
             relative: raw.relative,
             and: raw.and,
@@ -183,6 +246,14 @@ pub enum ObliqueRole {
     Goal,
     Instrument,
     Recipient,
+    /// What something is compared with, as the place it is seen from.
+    Source,
+    /// The one who has something.
+    Possessor,
+    /// What someone has with them.
+    Companion,
+    /// After an adposition, whatever cases there are.
+    Unmarked,
 }
 
 impl ObliqueRole {
@@ -194,6 +265,10 @@ impl ObliqueRole {
             Self::Goal => &["ALL", "DAT", "LOC"],
             Self::Instrument => &["INS", "COM"],
             Self::Recipient => &["DAT", "ALL"],
+            Self::Source => &["ABL", "LOC"],
+            Self::Possessor => &["DAT", "LOC"],
+            Self::Companion => &["COM", "INS"],
+            Self::Unmarked => &[],
         }
     }
 }
@@ -205,7 +280,28 @@ pub struct Oblique {
     /// The adposition to use where no case marks the role.
     #[serde(default)]
     pub word: Option<Term>,
+    /// What the adposition means here, if not what its word does.
+    #[serde(skip)]
+    pub sense: Option<&'static str>,
     pub np: Np,
+}
+
+/// A voice other than the active.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VoiceKind {
+    /// What is done matters, and who does it is not said.
+    Passive,
+    /// Who does it matters, and to what is not said.
+    Antipassive,
+}
+
+/// The part of a clause that answers a question.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FocusPart {
+    Subject,
+    Object,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -251,6 +347,92 @@ pub struct Clause {
     pub because: Option<Box<Clause>>,
     #[serde(default, rename = "if")]
     pub condition: Option<Box<Clause>>,
+    #[serde(default)]
+    pub when: Option<Box<Clause>>,
+    /// What the same subject does next, as one chain of actions.
+    #[serde(default)]
+    pub then: Option<Box<Clause>>,
+    /// What the subject does it for.
+    #[serde(default)]
+    pub purpose: Option<Box<Clause>>,
+    /// What the subject wants or begins to do.
+    #[serde(default)]
+    pub to: Option<Box<Clause>>,
+    /// What the subject has the adjective more than.
+    #[serde(default)]
+    pub than: Option<Np>,
+    /// Who makes the subject do it.
+    #[serde(default)]
+    pub causer: Option<Np>,
+    /// That there is such a thing as the subject.
+    #[serde(default)]
+    pub exists: bool,
+    /// An order to the one spoken to.
+    #[serde(default)]
+    pub command: bool,
+    #[serde(default)]
+    pub voice: Option<VoiceKind>,
+    #[serde(default)]
+    pub focus: Option<FocusPart>,
+    /// The form of the verb where it is not finite, which the grammar
+    /// decides.
+    #[serde(skip)]
+    pub form: Option<&'static str>,
+    /// Whether the clause depends on what someone wants.
+    #[serde(skip)]
+    pub wished: bool,
+    /// Whether nothing introduces a clause that is the object.
+    #[serde(skip)]
+    pub bare: bool,
+    /// Whether the verb takes the causative affix.
+    #[serde(skip)]
+    pub caused: bool,
+    /// What stands before the clause as its topic.
+    #[serde(skip)]
+    pub frame: Option<Np>,
+    /// A clause that follows with nothing between.
+    #[serde(skip)]
+    pub next: Option<Box<Clause>>,
+}
+
+impl Clause {
+    /// A clause of a subject and a verb in the past.
+    #[must_use]
+    pub fn of(subject: Np, verb: Term) -> Self {
+        Self {
+            subject,
+            verb,
+            object: None,
+            adjective: None,
+            noun: None,
+            that: None,
+            obliques: Vec::new(),
+            tense: Time::default(),
+            aspect: Course::default(),
+            negative: false,
+            question: None,
+            topic: false,
+            and: None,
+            because: None,
+            condition: None,
+            when: None,
+            then: None,
+            purpose: None,
+            to: None,
+            than: None,
+            causer: None,
+            exists: false,
+            command: false,
+            voice: None,
+            focus: None,
+            form: None,
+            wished: false,
+            bare: false,
+            caused: false,
+            frame: None,
+            next: None,
+        }
+    }
 }
 
 /// An example sentence with slots.
@@ -261,6 +443,15 @@ pub struct Template {
     /// Only for languages in which some lever is set apart in this niche.
     #[serde(default)]
     pub niche: Option<Niche>,
+    /// The lever that must be set apart there, if not just any.
+    #[serde(default)]
+    pub lever: Option<Lever>,
+    /// Only for languages with this value.
+    #[serde(default)]
+    pub needs: Option<(Category, Gram)>,
+    /// Whether it is said with emphasis.
+    #[serde(default)]
+    pub emphatic: bool,
     pub english: String,
     pub clause: Clause,
     pub choices: Vec<Choice>,
@@ -290,6 +481,24 @@ pub struct Text {
     pub sentences: Vec<TextSentence>,
 }
 
+/// What the life of the people and their land put in a slot that every text
+/// may use.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Local {
+    pub slot: String,
+    #[serde(default)]
+    pub livelihoods: BTreeMap<Livelihood, ConceptId>,
+    #[serde(default)]
+    pub terrains: BTreeMap<Terrain, ConceptId>,
+}
+
+impl Local {
+    fn all(&self) -> impl Iterator<Item = &ConceptId> {
+        self.livelihoods.values().chain(self.terrains.values())
+    }
+}
+
 /// English forms that the regular rules do not give, by concept.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -297,6 +506,9 @@ pub struct English {
     pub past: BTreeMap<ConceptId, String>,
     pub present: BTreeMap<ConceptId, String>,
     pub plural: BTreeMap<ConceptId, String>,
+    /// Participles that are not the past.
+    pub participle: BTreeMap<ConceptId, String>,
+    pub comparative: BTreeMap<ConceptId, String>,
 }
 
 /// `data/sentences.toml`.
@@ -304,6 +516,9 @@ pub struct English {
 #[serde(deny_unknown_fields)]
 pub struct SentenceData {
     pub common_adjectives: Vec<ConceptId>,
+    /// The adpositions that count as old ones, not newly made.
+    pub old_adpositions: Vec<ConceptId>,
+    pub locals: Vec<Local>,
     pub english: English,
     pub examples: Vec<Template>,
     pub texts: Vec<Text>,
@@ -316,6 +531,8 @@ fn terms<'a>(c: &'a Clause, out: &mut Vec<&'a Term>) {
             out.push(t);
         }
         out.extend(&np.adjective);
+        out.extend(&np.demonstrative);
+        out.extend(&np.quantifier);
         for inner in np.possessor.iter().chain(&np.and) {
             of_np(inner, out);
         }
@@ -325,14 +542,25 @@ fn terms<'a>(c: &'a Clause, out: &mut Vec<&'a Term>) {
     }
     out.push(&c.verb);
     out.extend(&c.adjective);
-    for np in std::iter::once(&c.subject).chain(&c.object).chain(&c.noun) {
+    let further = c.than.iter().chain(&c.causer);
+    let nps = std::iter::once(&c.subject).chain(&c.object).chain(&c.noun);
+    for np in nps.chain(further) {
         of_np(np, out);
     }
     for o in &c.obliques {
         out.extend(&o.word);
         of_np(&o.np, out);
     }
-    let further = [&c.that, &c.and, &c.because, &c.condition];
+    let further = [
+        &c.that,
+        &c.and,
+        &c.because,
+        &c.condition,
+        &c.when,
+        &c.then,
+        &c.purpose,
+        &c.to,
+    ];
     for inner in further.into_iter().flatten() {
         terms(inner, out);
     }
@@ -385,6 +613,23 @@ impl SentenceData {
                 }),
                 "s" => irregular(&e.present).unwrap_or_else(|| with_s(word)),
                 "pl" => irregular(&e.plural).unwrap_or_else(|| with_s(word)),
+                "part" => irregular(&e.participle)
+                    .or_else(|| irregular(&e.past))
+                    .unwrap_or_else(|| {
+                        let ending = if word.ends_with('e') { "d" } else { "ed" };
+                        format!("{word}{ending}")
+                    }),
+                "ing" => format!("{}ing", word.strip_suffix('e').unwrap_or(word)),
+                "er" => match word.strip_suffix('y') {
+                    Some(stem) => format!("{stem}ier"),
+                    None if word.ends_with('e') => format!("{word}r"),
+                    None => irregular(&e.comparative).unwrap_or_else(|| format!("{word}er")),
+                },
+                "upper" => {
+                    let mut letters = word.chars();
+                    let first = letters.next().map(|c| c.to_uppercase().to_string());
+                    first.unwrap_or_default() + letters.as_str()
+                }
                 "a" if word.starts_with(['a', 'e', 'i', 'o', 'u']) => format!("an {word}"),
                 "a" => format!("a {word}"),
                 other => return Err(format!("unknown form {other:?} in {english:?}")),
@@ -395,10 +640,21 @@ impl SentenceData {
         Ok(out)
     }
 
+    /// What fills the slots of the texts for a people.
+    #[must_use]
+    pub fn locals(&self, living: Option<Livelihood>, land: Option<Terrain>) -> Choice {
+        let one = |l: &Local| {
+            let by_life = living.and_then(|x| l.livelihoods.get(&x));
+            let found = by_life.or_else(|| land.and_then(|x| l.terrains.get(&x)));
+            let found = found.or_else(|| l.all().next())?;
+            Some((l.slot.clone(), found.clone()))
+        };
+        self.locals.iter().filter_map(one).collect()
+    }
+
     /// Checks that every sentence can be built: each term is a concept or a
     /// slot that every choice fills, and each translation comes out.
     pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
-        let nowhere = Choice::new();
         let check = |clause: &Clause, choice: &Choice, english: &str| -> Result<(), String> {
             let mut all = Vec::new();
             terms(clause, &mut all);
@@ -425,11 +681,18 @@ impl SentenceData {
             return Err("there is no parallel text".to_owned());
         }
         for s in self.texts.iter().flat_map(|t| &t.sentences) {
-            check(&s.clause, &nowhere, &s.english)?;
+            // Whatever the people and their land.
+            for living in Livelihood::ALL.map(Some) {
+                for land in Terrain::ALL.map(Some) {
+                    check(&s.clause, &self.locals(living, land), &s.english)?;
+                }
+            }
         }
         let e = &self.english;
-        let forms = [&e.past, &e.present, &e.plural].into_iter();
+        let further = [&e.participle, &e.comparative];
+        let forms = [&e.past, &e.present, &e.plural].into_iter().chain(further);
         let ids = forms.flat_map(|m| m.keys()).chain(&self.common_adjectives);
+        let ids = ids.chain(&self.old_adpositions);
         for id in ids {
             if lexicon.concept(id).is_none() {
                 return Err(format!("unknown concept {id}"));

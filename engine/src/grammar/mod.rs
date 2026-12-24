@@ -1,6 +1,8 @@
 //! Grammar: syntax parameters, morphology and paradigms.
 
 pub mod catalogue;
+pub mod construction;
+pub mod inflection;
 pub mod syntax;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -9,16 +11,22 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::lexicon::Lexicon;
-use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
+use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::lexicon::forms::{AffixShape, FormMaker};
 use crate::lexicon::{Lexeme, LexemeId};
 use crate::phonology::catalogue::{Weighted, pick};
 use crate::phonology::harmony::{Harmony, Side};
+use crate::phonology::segment::Segment;
 use crate::phonology::word::{Morph, Tone, Word};
 use crate::rng::{Probability, Stream};
 use catalogue::{
     Alignment, BasicOrder, Category, Gram, GrammarData, Host, MorphType, PolarQuestion,
 };
+pub use inflection::{
+    Ending, EndingRule, GenderRules, InflectionClass, MeaningRule, Process, SoundPair, StemPlace,
+    Suppletion,
+};
+use inflection::{draw_classes, draw_gender, draw_reduplication};
 pub use syntax::{Lever, Niche, Rival, Role, Setting, Syntax};
 
 /// How a category is expressed.
@@ -95,9 +103,55 @@ pub struct Exponent {
     /// history.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<Source>,
+    /// What it does to the stem, where it is not an affix; its form is then
+    /// empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub process: Option<Process>,
+    /// The inflection class whose words have it in place of the main
+    /// class's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class: Option<u8>,
 }
 
 impl Exponent {
+    /// An affix or particle that expresses one value.
+    pub(crate) const fn new(
+        categories: Vec<Category>,
+        grams: Vec<Gram>,
+        form: Morph,
+        placement: Placement,
+        rank: u8,
+    ) -> Self {
+        Self {
+            categories,
+            grams,
+            form,
+            alternant: None,
+            tones: Vec::new(),
+            placement,
+            rank,
+            source: None,
+            process: None,
+            class: None,
+        }
+    }
+
+    /// Whether it can be heard, at least in some words.
+    #[must_use]
+    pub const fn is_overt(&self) -> bool {
+        !self.form.0.is_empty() || self.process.is_some()
+    }
+
+    /// The sounds it adds to a stem.
+    fn on(&self, stem: &[Segment], second: bool) -> Morph {
+        match &self.process {
+            Some(Process::Reduplication { whole }) => {
+                Morph(stem[..inflection::copied(*whole, stem)].to_vec())
+            }
+            _ => self.shape(second).clone(),
+        }
+    }
+
     /// Its gloss: its values, joined as in "PST.3SG".
     #[must_use]
     pub fn gloss(&self) -> String {
@@ -142,6 +196,14 @@ pub struct Morphology {
     /// sound says so any more.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub second_shape: Vec<LexemeId>,
+    /// How nouns get their gender, if they have one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gender: Option<GenderRules>,
+    /// The inflection classes other than the main one of each word class.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub classes: Vec<InflectionClass>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub suppletive: Vec<Suppletion>,
 }
 
 /// One morph in an inflected form, with its gloss.
@@ -227,13 +289,13 @@ const fn particle_category(c: Category) -> bool {
 }
 
 fn categories(
-    data: &GrammarData,
+    data: &[catalogue::CategoryData],
     kind: MorphType,
     syntax: &Syntax,
     rng: &mut Stream,
 ) -> Vec<CategorySystem> {
     let mut out = Vec::new();
-    for c in &data.categories {
+    for c in data {
         if !rng.chance(c.p) {
             continue;
         }
@@ -316,11 +378,12 @@ fn exponents(
     data: &GrammarData,
     morph: &Morphology,
     syntax: &Syntax,
+    hosts: &[Host],
     maker: &FormMaker<'_>,
     rng: &mut Stream,
 ) -> Vec<Exponent> {
     let d = &data.morphology;
-    let mut taken = BTreeSet::new();
+    let mut taken: BTreeSet<Morph> = morph.exponents.iter().map(|e| e.form.clone()).collect();
     let mut out = Vec::new();
     let affix_placement = if morph.suffixing {
         Placement::Suffix
@@ -334,7 +397,7 @@ fn exponents(
         Placement::ParticleBefore
     };
 
-    for host in [Host::Noun, Host::Verb] {
+    for &host in hosts {
         let mut systems: Vec<&CategorySystem> =
             morph.categories.iter().filter(|c| c.host == host).collect();
         systems.sort_by_key(|c| c.rank);
@@ -366,16 +429,8 @@ fn exponents(
                 } else {
                     fresh_morph(maker, shapes, &mut taken, rng)
                 };
-                out.push(Exponent {
-                    categories: vec![sys.category],
-                    grams: vec![value.clone()],
-                    form,
-                    alternant: None,
-                    tones: Vec::new(),
-                    placement,
-                    rank: sys.rank,
-                    source: None,
-                });
+                let (categories, grams) = (vec![sys.category], vec![value.clone()]);
+                out.push(Exponent::new(categories, grams, form, placement, sys.rank));
             }
         }
         if !fused.is_empty() {
@@ -387,16 +442,10 @@ fn exponents(
                 } else {
                     fresh_morph(maker, &d.affix_shapes, &mut taken, rng)
                 };
-                out.push(Exponent {
-                    categories: fused.iter().map(|c| c.category).collect(),
-                    grams,
-                    form,
-                    alternant: None,
-                    tones: Vec::new(),
-                    placement: affix_placement,
-                    rank: fused.iter().map(|c| c.rank).max().unwrap_or(0),
-                    source: None,
-                });
+                let categories = fused.iter().map(|c| c.category).collect();
+                let rank = fused.iter().map(|c| c.rank).max().unwrap_or(0);
+                let placement = affix_placement;
+                out.push(Exponent::new(categories, grams, form, placement, rank));
             }
         }
     }
@@ -435,20 +484,14 @@ fn mark_questions(
             let asking = fresh_morph(maker, &data.morphology.affix_shapes, &mut taken, rng);
             // Declaratives are the unmarked kind of clause.
             for (gram, form) in values.iter().zip([Morph(Vec::new()), asking]) {
-                morph.exponents.push(Exponent {
-                    categories: vec![Category::Interrogative],
-                    grams: vec![gram.clone()],
-                    form,
-                    alternant: None,
-                    tones: Vec::new(),
-                    placement: if morph.suffixing {
-                        Placement::Suffix
-                    } else {
-                        Placement::Prefix
-                    },
-                    rank,
-                    source: None,
-                });
+                let placement = if morph.suffixing {
+                    Placement::Suffix
+                } else {
+                    Placement::Prefix
+                };
+                let (categories, grams) = (vec![Category::Interrogative], vec![gram.clone()]);
+                let new = Exponent::new(categories, grams, form, placement, rank);
+                morph.exponents.push(new);
             }
             morph.categories.push(CategorySystem {
                 category: Category::Interrogative,
@@ -489,6 +532,33 @@ pub fn draw_linkers(data: &GrammarData, syntax: &mut Syntax, rng: &mut Stream) {
     }
     if rng.chance(d.complementizer) {
         syntax.complementizer = pick_ref(rng, &d.complementizers);
+    }
+    syntax.purpose = pick_ref(rng, &d.purposes);
+    syntax.temporal = pick_ref(rng, &d.temporals);
+}
+
+/// Draws what else the noun phrase and the clause have: the places of
+/// demonstratives and numbers, the pattern of each construction, and the
+/// classifiers. Each has a stream of its own.
+pub fn draw_constructions(
+    data: &GrammarData,
+    grammar: &mut Grammar,
+    stream: &dyn Fn(&str) -> Stream,
+) {
+    let mut rng = stream("grammar/noun_phrase");
+    for lever in [Lever::DemonstrativeFirst, Lever::NumeralFirst] {
+        let ov = grammar.syntax.order().is_ov();
+        let value = rng.chance(data.syntax.share_on(lever, ov, false));
+        grammar.syntax.set(lever, value);
+    }
+    let morphology = &grammar.morphology;
+    let has = |c: Category, g: &Gram| morphology.has(c, g);
+    let patterns = construction::draw_constructions(&data.constructions, &has, stream);
+    grammar.syntax.constructions = patterns;
+    if morphology.gender.is_none() {
+        let mut rng = stream("grammar/classifiers");
+        let classifiers = construction::draw_classifiers(&data.classifiers, &mut rng);
+        grammar.syntax.classifiers = classifiers;
     }
 }
 
@@ -582,35 +652,98 @@ impl Grammar {
 }
 
 /// The concepts whose words are shown as sample paradigms, by preference:
-/// for each word class, the first two of these frequent concepts that a
-/// language has separate words for.
-pub const PARADIGM_CONCEPTS: [(Host, [&str; 4]); 2] = [
-    (Host::Noun, ["person", "water", "eye", "dog"]),
-    (Host::Verb, ["see", "eat", "give", "come"]),
+/// for each word class, as many as the number says of these frequent
+/// concepts that a language has separate words for.
+pub const PARADIGM_CONCEPTS: [(Host, usize, &[&str]); 4] = [
+    (Host::Noun, 2, &["person", "water", "eye", "dog"]),
+    (Host::Verb, 2, &["see", "eat", "give", "come"]),
+    (Host::Adjective, 2, &["big", "that", "good"]),
+    (
+        Host::Pronoun,
+        7,
+        &["i", "you_sg", "he", "we_incl", "we", "you_pl", "they"],
+    ),
 ];
 
-/// The lexemes shown as sample paradigms.
-fn paradigm_lexemes(lexicon: &Lexicon) -> Vec<(&Lexeme, Host)> {
-    let mut out = Vec::new();
-    for (host, preferred) in PARADIGM_CONCEPTS {
-        let pos = match host {
-            Host::Noun => PartOfSpeech::Noun,
-            Host::Verb => PartOfSpeech::Verb,
-        };
+/// The lexemes shown as sample paradigms: the preferred ones, one for each
+/// inflection class, and the words with a stem of another origin.
+fn paradigm_lexemes<'a>(
+    lexicon: &'a Lexicon,
+    concepts: &LexiconData,
+    morphology: &Morphology,
+) -> Vec<(&'a Lexeme, Host)> {
+    let mut out: Vec<(&Lexeme, Host)> = Vec::new();
+    for (host, wanted, preferred) in PARADIGM_CONCEPTS {
         let mut picked = 0;
+        let add = |l: &'a Lexeme, out: &mut Vec<(&'a Lexeme, Host)>| {
+            let new = !out.iter().any(|(x, _)| x.id == l.id);
+            if new {
+                out.push((l, host));
+            }
+            new
+        };
+        let of_host = |l: &&Lexeme| inflection::host_of(l.pos) == Some(host);
         for concept in preferred {
-            if picked == 2 {
+            if picked == wanted {
                 break;
             }
-            if let Some(l) = lexicon.for_concept(concept).filter(|l| l.pos == pos)
-                && !out.iter().any(|(x, _): &(&Lexeme, Host)| x.id == l.id)
+            if let Some(l) = lexicon.for_concept(concept).filter(of_host)
+                && add(l, &mut out)
             {
-                out.push((l, host));
                 picked += 1;
             }
         }
+        for c in morphology.classes.iter().filter(|c| c.host == host) {
+            let shown = |(l, _): &(&Lexeme, Host)| of_host(l) && l.class == Some(c.id);
+            if out.iter().any(shown) {
+                continue;
+            }
+            let frequency = |l: &&Lexeme| {
+                let first = l.concepts.first().and_then(|c| concepts.concept(c));
+                (first.map_or(u8::MAX, |c| c.frequency), l.id)
+            };
+            let members = lexicon.lexemes.iter().filter(of_host);
+            let members = members.filter(|l| l.class == Some(c.id));
+            if let Some(l) = members.min_by_key(frequency) {
+                add(l, &mut out);
+            }
+        }
+        for s in morphology.suppletive.iter().filter(|s| s.host == host) {
+            if let Some(l) = lexicon.get(s.lexeme) {
+                add(l, &mut out);
+            }
+        }
     }
+    out.retain(|(_, host)| !morphology.host_categories(*host).is_empty());
     out
+}
+
+/// Fills in the sample paradigms, once every word has its form, its gender
+/// and its class.
+pub fn show(
+    grammar: &mut Grammar,
+    lexicon: &Lexicon,
+    concepts: &LexiconData,
+    maker: &FormMaker<'_>,
+) {
+    let morphology = &grammar.morphology;
+    let shown = paradigm_lexemes(lexicon, concepts, morphology).into_iter();
+    grammar.paradigms = shown
+        .map(|(lexeme, host)| {
+            let concept = lexeme.concepts.first().and_then(|c| concepts.concept(c));
+            let gloss = concept.map_or("?", |c| c.short_gloss());
+            let cells = morphology
+                .cell_specs(host)
+                .iter()
+                .map(|spec| morphology.inflect(maker, lexeme, gloss, host, spec))
+                .collect();
+            Paradigm {
+                lexeme: lexeme.id,
+                host,
+                cells,
+            }
+        })
+        .collect();
 }
 
 impl Morphology {
@@ -628,22 +761,28 @@ impl Morphology {
     pub fn negates_before(&self) -> Option<bool> {
         self.exponents
             .iter()
-            .find(|e| e.categories.contains(&Category::Negation) && !e.form.0.is_empty())
+            .find(|e| e.categories.contains(&Category::Negation) && e.is_overt())
             .map(|e| matches!(e.placement, Placement::Prefix | Placement::ParticleBefore))
     }
 
     /// The exponents realizing `grams` (one value per category of the
     /// host), inner first.
-    pub(crate) fn exponents_for(&self, host: Host, grams: &[(Category, Gram)]) -> Vec<&Exponent> {
+    pub(crate) fn exponents_for(
+        &self,
+        host: Host,
+        class: Option<u8>,
+        grams: &[(Category, Gram)],
+    ) -> Vec<&Exponent> {
         let cats: BTreeSet<Category> = self
             .host_categories(host)
             .iter()
             .map(|c| c.category)
             .collect();
-        let mut found: Vec<&Exponent> = self
+        let found: Vec<&Exponent> = self
             .exponents
             .iter()
             .filter(|e| e.categories.iter().all(|c| cats.contains(c)))
+            .filter(|e| inflection::shows(&e.categories, grams))
             .filter(|e| {
                 e.categories
                     .iter()
@@ -651,6 +790,9 @@ impl Morphology {
                     .all(|(c, g)| grams.iter().any(|(gc, gg)| gc == c && gg == g))
             })
             .collect();
+        let mut found = inflection::by_class(found, class, |e| {
+            (e.class, e.categories.clone(), e.grams.clone())
+        });
         found.sort_by_key(|e| e.rank);
         found
     }
@@ -674,8 +816,21 @@ impl Morphology {
         host: Host,
         grams: &[(Category, Gram)],
     ) -> Cell {
-        let exps = self.exponents_for(host, grams);
+        let exps = self.exponents_for(host, stem.class, grams);
         let second = self.takes_second(maker.harmony, stem);
+        let stem_word = self
+            .other_stem(stem.id, grams)
+            .map_or(&stem.form, |s| &s.stem);
+        let mut stem_segs = stem_word.segments();
+        let mut gloss = gloss.to_owned();
+        for e in &exps {
+            if let Some(Process::StemChange { place, pairs }) = &e.process
+                && let Some((at, seg)) = inflection::changed(*place, pairs, &stem_segs)
+            {
+                stem_segs[at] = seg;
+                gloss = format!("{gloss}\\{}", e.gloss());
+            }
+        }
         let mut prefixes: Vec<&Exponent> = exps
             .iter()
             .copied()
@@ -706,36 +861,35 @@ impl Morphology {
         // have some; other syllables get the default.
         let mut tones: Vec<Option<Tone>> = Vec::new();
         for e in &prefixes {
-            let form = e.shape(second);
+            let form = e.on(&stem_segs, second);
             if !form.0.is_empty() {
-                tones.extend(e.tones_of(form));
+                tones.extend(e.tones_of(&form));
                 segs.extend(form.0.iter().copied());
                 morphemes.push(Morpheme {
-                    form: form.clone(),
+                    form,
                     gloss: e.gloss(),
                 });
             }
         }
         let prefix_vowels = tones.len();
-        tones.extend(stem.form.syllables.iter().map(|s| s.tone));
-        let stem_segs = stem.form.segments();
+        tones.extend(stem_word.syllables.iter().map(|s| s.tone));
         segs.extend(stem_segs.iter().copied());
         morphemes.push(Morpheme {
-            form: Morph(stem_segs),
-            gloss: gloss.to_owned(),
+            form: Morph(stem_segs.clone()),
+            gloss,
         });
         for e in &suffixes {
-            let form = e.shape(second);
+            let form = e.on(&stem_segs, second);
             if !form.0.is_empty() {
-                tones.extend(e.tones_of(form));
+                tones.extend(e.tones_of(&form));
                 segs.extend(form.0.iter().copied());
                 morphemes.push(Morpheme {
-                    form: form.clone(),
+                    form,
                     gloss: e.gloss(),
                 });
             }
         }
-        let lexical = stem.form.stress.map(|s| s + prefix_vowels);
+        let lexical = stem_word.stress.map(|s| s + prefix_vowels);
         let word = maker.finish(&segs, &tones, lexical);
 
         let particle = |e: &Exponent| {
@@ -768,23 +922,20 @@ impl Morphology {
         }
     }
 
-    /// Every cell to show for a host: the full product of noun categories;
-    /// for verbs, agreement crossed with tense, plus each other value in the
-    /// third person singular.
+    /// Every cell to show for a host: the full product of the categories that
+    /// are crossed, such as case and number or person and tense, and each
+    /// other value once, with the unmarked values of the rest.
     pub(crate) fn cell_specs(&self, host: Host) -> Vec<Vec<(Category, Gram)>> {
         let systems = self.host_categories(host);
         let defaults: Vec<(Category, Gram)> = systems
             .iter()
             .filter_map(|s| s.values.first().map(|g| (s.category, g.clone())))
             .collect();
-        let crossed: Vec<&CategorySystem> = match host {
-            Host::Noun => systems.clone(),
-            Host::Verb => systems
-                .iter()
-                .copied()
-                .filter(|s| matches!(s.category, Category::Agreement | Category::Tense))
-                .collect(),
-        };
+        let crossed: Vec<&CategorySystem> = systems
+            .iter()
+            .copied()
+            .filter(|s| s.category.is_crossed())
+            .collect();
         let lists: Vec<&[Gram]> = crossed.iter().map(|s| s.values.as_slice()).collect();
         let mut specs = Vec::new();
         for combo in product(&lists) {
@@ -796,34 +947,29 @@ impl Morphology {
             }
             specs.push(spec);
         }
-        if host == Host::Verb {
-            for sys in systems
-                .iter()
-                .filter(|s| !crossed.iter().any(|c| c.category == s.category))
-            {
-                for g in sys.values.iter().skip(1) {
-                    let mut spec = defaults.clone();
-                    if let Some(slot) = spec.iter_mut().find(|(c, _)| *c == sys.category) {
-                        slot.1 = g.clone();
-                    }
-                    specs.push(spec);
+        for sys in systems.iter().filter(|s| !s.category.is_crossed()) {
+            for g in sys.values.iter().skip(1) {
+                let mut spec = defaults.clone();
+                if let Some(slot) = spec.iter_mut().find(|(c, _)| *c == sys.category) {
+                    slot.1 = g.clone();
                 }
+                specs.push(spec);
             }
         }
         specs
     }
 }
 
-/// Generates a grammar for a language whose lexicon and phonology exist.
-/// `questions` is the stream for the marking of polar questions.
+/// Generates a grammar for a language whose lexicon and phonology exist, all
+/// but the sample paradigms: see [`show`]. `stream` gives the language's
+/// random streams by name.
 pub fn generate(
     data: &GrammarData,
     lexicon: &Lexicon,
-    concept_gloss: &dyn Fn(&Lexeme) -> String,
     maker: &FormMaker<'_>,
-    rng: &mut Stream,
-    questions: &mut Stream,
+    stream: &dyn Fn(&str) -> Stream,
 ) -> Grammar {
+    let rng = &mut stream("grammar");
     let mut syntax = syntax(data, rng);
     let kind = pick(rng, &data.morphology.types).unwrap_or(MorphType::Agglutinating);
     let suffixing = given(
@@ -832,7 +978,7 @@ pub fn generate(
         data.morphology.suffixing_given_ov,
         data.morphology.suffixing_given_vo,
     );
-    let categories = categories(data, kind, &syntax, rng);
+    let categories = categories(&data.categories, kind, &syntax, rng);
     let kind = effective_kind(kind, &categories);
     syntax.alignment = shown_alignment(syntax.alignment, &categories);
     let agreement = categories.iter().any(|c| c.category == Category::Agreement);
@@ -846,8 +992,18 @@ pub fn generate(
         categories,
         exponents: Vec::new(),
         second_shape: Vec::new(),
+        gender: None,
+        classes: Vec::new(),
+        suppletive: Vec::new(),
     };
-    morphology.exponents = exponents(data, &morphology, &syntax, maker, rng);
+    morphology.exponents = exponents(
+        data,
+        &morphology,
+        &syntax,
+        &[Host::Noun, Host::Verb],
+        maker,
+        rng,
+    );
     // A negative particle is the word for 'not', not a word of its own.
     if let Some(not) = lexicon.for_concept("not") {
         for e in &mut morphology.exponents {
@@ -860,7 +1016,11 @@ pub fn generate(
             }
         }
     }
+    let questions = &mut stream("grammar/questions");
     mark_questions(data, &mut syntax, &mut morphology, maker, questions);
+    if morphology.kind != MorphType::Isolating {
+        inflect_further(data, &mut morphology, &syntax, (lexicon, maker), stream);
+    }
     if let Some(h) = maker.harmony {
         for e in &mut morphology.exponents {
             let other = Morph(h.shifted(&e.form.0, Side::Second));
@@ -872,28 +1032,153 @@ pub fn generate(
     if let Some(before) = morphology.negates_before() {
         syntax.set(Lever::NegationBeforeVerb, before);
     }
-
-    let paradigms = paradigm_lexemes(lexicon)
-        .into_iter()
-        .filter(|(_, host)| !morphology.host_categories(*host).is_empty())
-        .map(|(lexeme, host)| {
-            let gloss = concept_gloss(lexeme);
-            let cells = morphology
-                .cell_specs(host)
-                .iter()
-                .map(|spec| morphology.inflect(maker, lexeme, &gloss, host, spec))
-                .collect();
-            Paradigm {
-                lexeme: lexeme.id,
-                host,
-                cells,
-            }
-        })
-        .collect();
     Grammar {
         syntax,
         morphology,
-        paradigms,
+        paradigms: Vec::new(),
+    }
+}
+
+/// Adds what only languages with affixes have: gender and the agreement with
+/// it, the case of pronouns, voice and the other forms of the verb,
+/// reduplication and inflection classes. Each is drawn from a stream of its
+/// own.
+fn inflect_further(
+    data: &GrammarData,
+    morph: &mut Morphology,
+    syntax: &Syntax,
+    (lexicon, maker): (&Lexicon, &FormMaker<'_>),
+    stream: &dyn Fn(&str) -> Stream,
+) {
+    draw_reduplication(
+        data,
+        &mut morph.exponents,
+        &mut stream("grammar/reduplication"),
+    );
+    let system = |category, host, values, rank| CategorySystem {
+        category,
+        host,
+        values,
+        expression: Expression::Affix,
+        rank,
+    };
+    let values = |morph: &Morphology, c: Category| morph.system(c).map(|s| s.values.clone());
+
+    // Pronouns take the noun's case endings.
+    if let Some(cases) = values(morph, Category::Case) {
+        let own = |e: &Exponent, case: &Gram| -> bool {
+            let mut parts = e.categories.iter().zip(&e.grams);
+            parts.all(|(c, g)| match c {
+                Category::Case => g == case,
+                Category::Number => g.0 == "SG",
+                _ => g.0 == "INDF",
+            }) && e.categories.contains(&Category::Case)
+        };
+        for case in &cases {
+            let form = morph.exponents.iter().find(|e| own(e, case)).cloned();
+            let (form, placement) = form.map_or_else(
+                || (Morph(Vec::new()), Placement::Suffix),
+                |e| (e.form, e.placement),
+            );
+            let grams = vec![case.clone()];
+            let new = Exponent::new(vec![Category::PronounCase], grams, form, placement, 1);
+            morph.exponents.push(new);
+        }
+        let new = system(Category::PronounCase, Host::Pronoun, cases, 1);
+        morph.categories.push(new);
+    }
+
+    let mut rng = stream("grammar/gender");
+    if let Some((genders, rules)) = draw_gender(&data.gender, &mut rng) {
+        morph.gender = Some(rules);
+        let number = values(morph, Category::Number);
+        let gender = system(Category::Gender, Host::Adjective, genders.clone(), 1);
+        morph.categories.push(gender);
+        if let Some(number) = number.filter(|_| rng.chance(data.gender.number_agrees)) {
+            let concord = system(Category::NumberConcord, Host::Adjective, number, 2);
+            morph.categories.push(concord);
+        }
+        let new = exponents(data, morph, syntax, &[Host::Adjective], maker, &mut rng);
+        morph.exponents.extend(new);
+        let agrees = morph.system(Category::Agreement).is_some();
+        if agrees && rng.chance(data.gender.verb_agrees) {
+            let new = system(Category::VerbGender, Host::Verb, genders, 5);
+            simple_exponents(data, morph, &new, maker, &mut rng);
+            morph.categories.push(new);
+        }
+    }
+
+    let mut rng = stream("grammar/inflection");
+    for new in categories(&data.inflections, morph.kind, syntax, &mut rng) {
+        simple_exponents(data, morph, &new, maker, &mut rng);
+        morph.categories.push(new);
+    }
+
+    let mut rng = stream("grammar/classes");
+    let mut taken: BTreeSet<Morph> = morph.exponents.iter().map(|e| e.form.clone()).collect();
+    for host in [Host::Noun, Host::Verb] {
+        for mut class in draw_classes(&data.classes, morph.kind, (host, lexicon), &mut rng) {
+            // Numbers are not used twice, whatever the word class.
+            class.id = u8::try_from(2 + morph.classes.len()).unwrap_or(u8::MAX);
+            let ours: Vec<Exponent> = morph
+                .exponents
+                .iter()
+                .filter(|e| {
+                    let of_host = |c: &Category| {
+                        c.is_crossed() && morph.system(*c).is_some_and(|s| s.host == host)
+                    };
+                    e.class.is_none()
+                        && e.process.is_none()
+                        && !e.placement.is_particle()
+                        && e.categories.iter().all(of_host)
+                })
+                .cloned()
+                .collect();
+            let overt: Vec<&Exponent> = ours.iter().filter(|e| e.is_overt()).collect();
+            // One at least is the class's own.
+            let sure = rng.index(overt.len().max(1));
+            let mut any = false;
+            for (i, e) in overt.into_iter().enumerate() {
+                if rng.chance(data.classes.own_exponent) || i == sure {
+                    let shapes = &data.morphology.affix_shapes;
+                    morph.exponents.push(Exponent {
+                        form: fresh_morph(maker, shapes, &mut taken, &mut rng),
+                        class: Some(class.id),
+                        ..e.clone()
+                    });
+                    any = true;
+                }
+            }
+            if any {
+                morph.classes.push(class);
+            }
+        }
+    }
+}
+
+/// Gives the values of a category an affix each; the first has none.
+fn simple_exponents(
+    data: &GrammarData,
+    morph: &mut Morphology,
+    system: &CategorySystem,
+    maker: &FormMaker<'_>,
+    rng: &mut Stream,
+) {
+    let mut taken: BTreeSet<Morph> = morph.exponents.iter().map(|e| e.form.clone()).collect();
+    let placement = if morph.suffixing {
+        Placement::Suffix
+    } else {
+        Placement::Prefix
+    };
+    for (i, value) in system.values.iter().enumerate() {
+        let form = if i == 0 {
+            Morph(Vec::new())
+        } else {
+            fresh_morph(maker, &data.morphology.affix_shapes, &mut taken, rng)
+        };
+        let (categories, grams) = (vec![system.category], vec![value.clone()]);
+        let new = Exponent::new(categories, grams, form, placement, system.rank);
+        morph.exponents.push(new);
     }
 }
 
@@ -957,6 +1242,9 @@ mod tests {
                 categories: vec![tense.clone(), person.clone()],
                 exponents: Vec::new(),
                 second_shape: Vec::new(),
+                gender: None,
+                classes: Vec::new(),
+                suppletive: Vec::new(),
             },
             paradigms: vec![Paradigm {
                 lexeme: LexemeId(0),

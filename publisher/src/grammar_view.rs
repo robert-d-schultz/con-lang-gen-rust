@@ -4,13 +4,16 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::grammar::catalogue::Host;
-use conlang_engine::grammar::{self, Lever, Niche, Placement, Rival, Syntax};
+use conlang_engine::grammar::construction::Pattern;
+use conlang_engine::grammar::{self, Lever, Niche, Placement, Rival, StemPlace, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
+use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::harmony::Side;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
+use crate::construction_view;
 use crate::shared::{glosses, host_name};
 
 /// A word that became a marker.
@@ -70,6 +73,9 @@ pub struct GrammarItem {
 /// An exception to a word-order rule, or a setting that competes with it.
 #[derive(Debug, Serialize)]
 pub struct VariationView {
+    /// Whether it is about the noun phrase or about the clause.
+    pub in_phrase: bool,
+    pub in_clause: bool,
     pub setting: String,
     pub plural: bool,
     pub niche: &'static str,
@@ -90,6 +96,7 @@ const fn niche_phrase(n: Niche) -> &'static str {
         Niche::OldAdposition => "among a few old adpositions",
         Niche::LongModifier => "with long relative clauses",
         Niche::Prohibition => "in prohibitions",
+        Niche::LowNumber => "with the numbers one and two",
         Niche::SameSubject => "where the subject is that of the preceding clause",
     }
 }
@@ -116,6 +123,11 @@ fn settings(syntax: &Syntax, lever: Lever) -> (String, String) {
             "a clause-initial question particle",
         ),
         Lever::ProDrop => ("omitted subject pronouns", "expressed subject pronouns"),
+        Lever::DemonstrativeFirst => (
+            "demonstratives before the noun",
+            "demonstratives after the noun",
+        ),
+        Lever::NumeralFirst => ("numbers before the noun", "numbers after the noun"),
         // A movement that another now hides leaves the order as it is.
         Lever::VerbFinal | Lever::VerbFronting | Lever::SubjectFinal | Lever::ObjectFronting => {
             ("the old order", "the new order")
@@ -138,6 +150,18 @@ fn plural(lever: Lever) -> bool {
         )
 }
 
+/// Whether a lever orders the noun phrase.
+const fn in_phrase(lever: Lever) -> bool {
+    matches!(
+        lever,
+        Lever::GenitiveFirst
+            | Lever::AdjectiveFirst
+            | Lever::RelativeFirst
+            | Lever::DemonstrativeFirst
+            | Lever::NumeralFirst
+    )
+}
+
 /// The exceptions and competing settings of a language's syntax.
 #[must_use]
 pub fn variation(syntax: &Syntax) -> Vec<VariationView> {
@@ -156,6 +180,8 @@ pub fn variation(syntax: &Syntax) -> Vec<VariationView> {
             out.push(VariationView {
                 setting,
                 plural: plural(lever),
+                in_phrase: in_phrase(lever),
+                in_clause: !in_phrase(lever),
                 niche: niche_phrase(n),
                 kind: "exception",
             });
@@ -164,6 +190,8 @@ pub fn variation(syntax: &Syntax) -> Vec<VariationView> {
             out.push(VariationView {
                 setting: settings(syntax, lever).1,
                 plural: plural(lever),
+                in_phrase: in_phrase(lever),
+                in_clause: !in_phrase(lever),
                 niche: niche_phrase(r.niche),
                 kind: if r.share > 50 { "majority" } else { "minority" },
             });
@@ -179,6 +207,7 @@ const fn cause_key(c: Cause) -> &'static str {
         Cause::CaseLoss => "case_loss",
         Cause::Erosion => "erosion",
         Cause::Analogy => "analogy",
+        Cause::Forms => "forms",
     }
 }
 
@@ -228,7 +257,7 @@ struct Open {
 /// complete. A setting that arose and faded within it is passed over.
 #[must_use]
 pub fn build(record: &FamilyRecord, parent: &Language, history: &History) -> Vec<GrammarItem> {
-    let gloss = |c| record.concepts.get(c).map(|i| i.gloss.clone());
+    let gloss = |c: &ConceptId| record.concepts.get(c).map(|i| i.gloss.clone());
     let span = |from: u32, to: u32| {
         let end = to.saturating_sub(history.epoch_years).max(history.end_bp);
         format!("{from}–{end}")
@@ -373,6 +402,56 @@ pub fn build(record: &FamilyRecord, parent: &Language, history: &History) -> Vec
                 gloss: word_gloss(record, parent, history, *lexeme),
                 ..plain("levelled")
             }),
+            GrammarEvent::StemChanged { gram, place, .. } => out.push(GrammarItem {
+                grams: vec![gram.0.clone()],
+                placement: match place {
+                    StemPlace::FirstVowel | StemPlace::LastVowel => "vowel",
+                    StemPlace::FirstConsonant | StemPlace::LastConsonant => "consonant",
+                }
+                .to_owned(),
+                ..plain("stem_changed")
+            }),
+            GrammarEvent::SuppletionArose {
+                lexeme,
+                from,
+                gram,
+                stem,
+                ..
+            } => out.push(GrammarItem {
+                gloss: word_gloss(record, parent, history, *lexeme),
+                grams: vec![gram.0.clone()],
+                markers: vec![MarkerView {
+                    gram: gram.0.clone(),
+                    gloss: gloss(&from.concept).unwrap_or_default(),
+                    form: stem.to_string(),
+                }],
+                ..plain("suppletion")
+            }),
+            GrammarEvent::SuppletionLost { lexeme } => out.push(GrammarItem {
+                gloss: word_gloss(record, parent, history, *lexeme),
+                ..plain("suppletion_lost")
+            }),
+            GrammarEvent::ClassEmptied { class, kept } => {
+                let classes = &parent.grammar.morphology.classes;
+                let host = classes.iter().find(|c| c.id == *class).map(|c| c.host);
+                let kept = kept.iter().filter(|id| {
+                    parent
+                        .lexicon
+                        .get(**id)
+                        .is_some_and(|l| l.class == Some(*class))
+                });
+                out.push(GrammarItem {
+                    category: host.map(host_name).unwrap_or_default().to_owned(),
+                    markers: kept
+                        .map(|id| MarkerView {
+                            gram: String::new(),
+                            gloss: word_gloss(record, parent, history, *id),
+                            form: String::new(),
+                        })
+                        .collect(),
+                    ..plain("class_emptied")
+                });
+            }
             GrammarEvent::HarmonyLost { after } => out.push(GrammarItem {
                 law: *after,
                 ..plain("harmony_lost")
@@ -392,6 +471,47 @@ pub fn build(record: &FamilyRecord, parent: &Language, history: &History) -> Vec
                     ..plain("question")
                 });
             }
+            GrammarEvent::PatternChanged {
+                construction,
+                from,
+                to,
+            } => {
+                let how = |p: &Option<Pattern>| {
+                    let text = p.map(|p| construction_view::manner(*construction, p));
+                    text.unwrap_or_default().to_owned()
+                };
+                out.push(GrammarItem {
+                    category: construction_view::name(*construction).to_owned(),
+                    new: how(to),
+                    old: how(from),
+                    ..plain("pattern")
+                });
+            }
+            GrammarEvent::LinkerChanged { linker, from, to } => {
+                let word = |c: &Option<ConceptId>| {
+                    let word = c.as_ref().and_then(&gloss);
+                    word.unwrap_or_default()
+                };
+                out.push(GrammarItem {
+                    category: construction_view::clauses(*linker).to_owned(),
+                    new: word(to),
+                    old: word(from),
+                    ..plain("linker")
+                });
+            }
+            GrammarEvent::ClassifierArose { classifier } => {
+                let c = construction_view::classifier(record, parent, classifier);
+                out.push(GrammarItem {
+                    gloss: c.gloss,
+                    category: c.counts,
+                    new_category: classifier.groups.is_empty(),
+                    ..plain("classifier")
+                });
+            }
+            GrammarEvent::ClassifierLost { concept } => out.push(GrammarItem {
+                gloss: gloss(concept).unwrap_or_default(),
+                ..plain("classifier_lost")
+            }),
         }
     }
     for (lever, o) in open {

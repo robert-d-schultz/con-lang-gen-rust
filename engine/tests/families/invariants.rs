@@ -10,7 +10,7 @@ use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{Language, LanguageNode};
-use conlang_engine::sentence::{Sentence, Token, Tree};
+use conlang_engine::sentence::{Sentence, Token, Tree, is_called_for};
 use conlang_engine::{FamilyRecord, Seed, generate, proto_language};
 
 use crate::{catalogue, each_seed, for_each_record};
@@ -308,6 +308,11 @@ fn replaying_the_log_reproduces_the_daughter() {
                 let id = &child.id;
                 let history = child.history.as_ref().expect("a child has a history");
                 let lang = &child.language;
+                for t in &catalogue().sentences.examples {
+                    let there = lang.sentences.examples.iter().any(|s| s.id == t.id);
+                    let called_for = is_called_for(lang, t);
+                    assert_eq!(there, called_for, "seed {seed} {id}: {}", t.id);
+                }
                 let replayed = replay(
                     &parent.language,
                     history,
@@ -315,6 +320,13 @@ fn replaying_the_log_reproduces_the_daughter() {
                     &lang.phonology.prosody,
                 );
                 assert_eq!(replayed.grammar, lang.grammar, "seed {seed} {id}");
+                for l in parent.language.lexicon.lexemes.iter() {
+                    if let Some(now) = lang.lexicon.get(l.id) {
+                        let at = format!("seed {seed} {id}: {}", now.form);
+                        assert_eq!(replayed.genders.get(&l.id), now.gender.as_ref(), "{at}");
+                        assert_eq!(replayed.classes.get(&l.id), now.class.as_ref(), "{at}");
+                    }
+                }
                 check_tones(seed, child);
                 let replayed = replayed.lexemes;
                 assert_eq!(replayed.len(), lang.lexicon.lexemes.len());
@@ -446,7 +458,8 @@ fn grammatical_statements_have_forms() {
                 question == PolarQuestion::VerbMorphology,
                 "{at}"
             );
-            let (case, agreement) = (has(Category::Case), has(Category::Agreement));
+            let case = has(Category::Case) || has(Category::PronounCase);
+            let agreement = has(Category::Agreement);
             match g.syntax.alignment {
                 Alignment::Ergative => assert!(case, "{at}"),
                 Alignment::Accusative => assert!(case || agreement, "{at}"),
@@ -1313,18 +1326,21 @@ fn sentences_are_whole() {
         }
     }
     let cat = catalogue();
-    let always = cat.sentences.examples.iter().filter(|t| t.niche.is_none());
-    let always: Vec<&str> = always.map(|t| t.id.as_str()).collect();
     for (seed, record) in records().iter().enumerate() {
-        let text = cat.sentences.texts.iter();
-        let text = text.clone().find(|t| t.title == record.text_title);
-        let length = text.expect("a text of the data").sentences.len();
         for node in nodes(&record.root) {
             let lang = &node.language;
             let own = &lang.sentences;
             let ids: BTreeSet<&str> = own.examples.iter().map(|s| s.id.as_str()).collect();
-            assert!(always.iter().all(|a| ids.contains(a)), "seed {seed}");
-            assert_eq!(own.text.len(), length, "seed {seed} {}", node.id);
+            let called_for = cat.sentences.examples.iter();
+            let called_for = called_for.filter(|t| is_called_for(lang, t));
+            let called_for: BTreeSet<&str> = called_for.map(|t| t.id.as_str()).collect();
+            assert_eq!(called_for, ids, "seed {seed} {}", node.id);
+            let lengths = cat.sentences.texts.iter().map(|t| t.sentences.len());
+            assert!(
+                lengths.into_iter().all(|n| n == own.text.len()),
+                "seed {seed} {}",
+                node.id
+            );
             let inventory: BTreeSet<_> = lang.phonology.inventory.all().collect();
             for s in sentences(lang) {
                 let at = format!("seed {seed} {} {}", node.id, s.id);
@@ -1352,12 +1368,13 @@ fn sentences_are_whole() {
 /// questions and clauses.
 #[test]
 fn sentences_follow_the_grammar() {
-    use conlang_engine::grammar::catalogue::{BasicOrder, PolarQuestion};
+    use conlang_engine::grammar::catalogue::{BasicOrder, Category, PolarQuestion};
     use conlang_engine::grammar::{Lever, Niche};
     use conlang_engine::lexicon::catalogue::ConceptId;
     let cat = catalogue();
     let mut orders = BTreeSet::new();
     let mut inverted = 0;
+    let mut agreeing = 0;
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
             let lang = &node.language;
@@ -1401,6 +1418,29 @@ fn sentences_follow_the_grammar() {
             orders.insert(syntax.order());
             assert_eq!(order_of(example("negation")), syntax.order(), "{at}");
 
+            for (id, noun) in [("adjective", "p"), ("copula", "a")] {
+                let s = example(id);
+                let noun = &s.words[slot(s, noun)];
+                let noun = noun.lexeme.and_then(|l| lang.lexicon.get(l));
+                let adjective = &s.words[slot(s, "q")];
+                let gender = noun.expect("a noun").gender.as_ref();
+                for (c, value) in [
+                    (Category::Gender, gender.map(|g| g.0.as_str())),
+                    (Category::NumberConcord, Some("SG")),
+                ] {
+                    let Some(system) = lang.grammar.morphology.system(c) else {
+                        continue;
+                    };
+                    for v in &system.values {
+                        let shown = adjective.morphs.iter().filter(|m| m.grammatical);
+                        let mut values = shown.flat_map(|m| m.gloss.split('.'));
+                        let wrong = Some(v.0.as_str()) != value;
+                        assert!(!(wrong && values.any(|g| g == v.0)), "{at} {id}: {v}");
+                    }
+                    agreeing += 1;
+                }
+            }
+
             let s = example("adjective");
             let first = slot(s, "q") < slot(s, "p");
             assert_eq!(first, syntax.is(Lever::AdjectiveFirst), "{at}");
@@ -1429,8 +1469,8 @@ fn sentences_follow_the_grammar() {
             // affirmative one, a verb is negative for want of the latter.
             let mut exponents = lang.grammar.morphology.exponents.iter();
             let worn = exponents.any(|e| e.gloss() == "NEG" && e.form.0.is_empty());
-            if worn && !glossed(example("negation"), "NEG") {
-                assert!(glossed(example("transitive"), "AFF"), "{at}");
+            if worn && !glossed(example("negation"), "NEG") && glossed(example("transitive"), "AFF")
+            {
                 assert!(!glossed(example("negation"), "AFF"), "{at}");
             } else {
                 assert!(glossed(example("negation"), "NEG"), "{at}");
@@ -1462,6 +1502,90 @@ fn sentences_follow_the_grammar() {
     }
     assert!(orders.len() >= 4, "too few orders seen: {orders:?}");
     assert!(inverted > 0, "no question by word order seen");
+    assert!(agreeing > 100, "adjectives agreed {agreeing} times only");
+}
+
+/// Demonstratives, numbers and classifiers stand where the levers put them,
+/// and every construction follows a pattern that the grammar has the forms
+/// for.
+#[test]
+fn constructions_follow_the_grammar() {
+    use conlang_engine::grammar::catalogue::{Category, Gram};
+    use conlang_engine::grammar::construction::{Construction, Pattern};
+    use conlang_engine::grammar::{Lever, Niche};
+    use conlang_engine::sentence::WordClass;
+    fn classes(tree: &Tree, out: &mut Vec<WordClass>) {
+        match tree {
+            Tree::Phrase { children, .. } => children.iter().for_each(|c| classes(c, out)),
+            Tree::Moved { tree, .. } => classes(tree, out),
+            Tree::Word { class, .. } => out.push(*class),
+            Tree::Trace { .. } | Tree::Dropped | Tree::Gap => {}
+        }
+    }
+    let cat = catalogue();
+    let mut seen: BTreeSet<(Construction, Pattern)> = BTreeSet::new();
+    let mut classified = 0;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let syntax = &lang.grammar.syntax;
+            let at = format!("seed {seed} {}", node.id);
+            let has = |c: Category, g: &Gram| lang.grammar.morphology.has(c, g);
+            for c in &cat.grammar.constructions {
+                let now = syntax.pattern(c.name);
+                let open = c.open(&has);
+                assert_eq!(now.is_none(), open.is_empty(), "{at}: {:?}", c.name);
+                if let Some(now) = now {
+                    assert!(open.iter().any(|p| p.pattern == now), "{at}: {now:?}");
+                    seen.insert((c.name, now));
+                }
+            }
+            let example = |id: &str| -> Vec<WordClass> {
+                let mut all = lang.sentences.examples.iter();
+                let s = all.find(|s| s.id == id).expect("always there");
+                let mut out = Vec::new();
+                classes(&s.tree, &mut out);
+                // Case may be marked by a word of its own.
+                out.retain(|c| *c != WordClass::Particle);
+                out
+            };
+            // A word of the class next to a noun, on the side of the lever.
+            for (id, class, lever) in [
+                (
+                    "demonstrative",
+                    WordClass::Determiner,
+                    Lever::DemonstrativeFirst,
+                ),
+                ("numeral", WordClass::Numeral, Lever::NumeralFirst),
+            ] {
+                let words = example(id);
+                let place = words.iter().position(|c| *c == class);
+                let Some(place) = place else {
+                    panic!("{at}: no {class:?} in {id}");
+                };
+                let set_apart = [Niche::Emphasis, Niche::LowNumber]
+                    .iter()
+                    .any(|n| syntax.is_among(lever, &[*n]) != syntax.is(lever));
+                if set_apart {
+                    continue;
+                }
+                let near = |c: &WordClass| {
+                    *c == WordClass::Noun || *c == WordClass::Classifier || *c == WordClass::Numeral
+                };
+                let after = words.get(place + 1).is_some_and(near);
+                let before = place > 0 && near(&words[place - 1]);
+                let right = if syntax.is(lever) { after } else { before };
+                assert!(right, "{at} {id}: {words:?}");
+            }
+            let counts = example("numeral").contains(&WordClass::Classifier);
+            assert_eq!(counts, !syntax.classifiers.is_empty(), "{at}");
+            classified += usize::from(counts);
+        }
+    }
+    let all = cat.grammar.constructions.iter().map(|c| c.patterns.len());
+    let all: usize = all.sum();
+    assert!(seen.len() * 10 >= all * 9, "only {} of {all}", seen.len());
+    assert!(classified > 0, "no classifier seen");
 }
 
 /// Where no case marks a role, an adposition does.

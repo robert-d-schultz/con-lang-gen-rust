@@ -6,9 +6,10 @@ use std::collections::BTreeSet;
 use crate::data::Catalogue;
 use crate::grammar;
 use crate::grammar::Lever;
+use crate::grammar::catalogue::MorphType;
 use crate::language::{Draft, occurring_segments};
 use crate::lexicon::forms::FormMaker;
-use crate::lexicon::{self, Lexeme, LexemeId, formation, numerals};
+use crate::lexicon::{self, formation, numerals};
 use crate::phonology::inventory::{self, Inventory};
 use crate::phonology::phonotactics::{self, Phonotactics};
 use crate::phonology::segment::Segment;
@@ -57,14 +58,6 @@ fn prune(
     pruned
 }
 
-fn gloss(cat: &Catalogue, lexeme: &Lexeme) -> String {
-    lexeme
-        .concepts
-        .first()
-        .and_then(|c| cat.lexicon.concept(c))
-        .map_or_else(|| "?".to_owned(), |c| c.short_gloss().to_owned())
-}
-
 /// Generates the proto-language.
 pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
     let stream = |name: &str| Stream::new(seed, &format!("proto/{name}"));
@@ -94,20 +87,13 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         harmony: harmony.as_ref(),
     };
     let mut lexicon = lexicon::generate(&cat.lexicon, &maker, seed, "proto/lexicon");
-    let gloss_of = |l: &Lexeme| gloss(cat, l);
-    let mut grammar = grammar::generate(
-        &cat.grammar,
-        &lexicon,
-        &gloss_of,
-        &maker,
-        &mut stream("grammar"),
-        &mut stream("grammar/questions"),
-    );
+    let mut grammar = grammar::generate(&cat.grammar, &lexicon, &maker, &stream);
     grammar::draw_linkers(
         &cat.grammar,
         &mut grammar.syntax,
         &mut stream("grammar/linkers"),
     );
+    grammar::draw_constructions(&cat.grammar, &mut grammar, &stream);
     if grammar.has_clusivity() {
         lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
     }
@@ -127,14 +113,11 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         (grammar.morphology.suffixing, head_last),
         &mut formation_rng,
     );
-    // The grammar has the forms of these words already.
-    let keep: BTreeSet<LexemeId> = grammar.paradigms.iter().map(|p| p.lexeme).collect();
     formation::build(
         &cat.formation,
         &cat.lexicon,
         (maker, &formation),
         (seed, "proto/formation"),
-        &keep,
         &mut lexicon,
     );
     numerals::fuse_some(
@@ -145,6 +128,25 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue) -> Language {
         &mut lexicon,
         &mut numerals,
     );
+
+    grammar::inflection::assign(
+        &cat.grammar,
+        &cat.lexicon,
+        &grammar.morphology,
+        (seed, "proto/inflection"),
+        &mut lexicon,
+    );
+    if grammar.morphology.kind != MorphType::Isolating {
+        grammar.morphology.suppletive = grammar::inflection::draw_suppletion(
+            &cat.grammar,
+            &lexicon,
+            &cat.lexicon,
+            &maker,
+            &grammar.morphology,
+            &mut stream("grammar/suppletion"),
+        );
+    }
+    grammar::show(&mut grammar, &lexicon, &cat.lexicon, &maker);
 
     let used = occurring_segments(&lexicon, &grammar, &formation);
     let inventory = prune(cat, &inventory, &mut phonotactics, &used);

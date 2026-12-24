@@ -466,6 +466,8 @@ mod tests {
                     form: w.parse().expect("word parses"),
                     origin: Origin::ProtoRoot,
                     built: None,
+                    gender: None,
+                    class: None,
                 })
                 .collect(),
             colour_stage: "V".to_owned(),

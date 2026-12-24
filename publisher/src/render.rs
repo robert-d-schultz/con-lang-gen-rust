@@ -31,6 +31,10 @@ const TEMPLATES: &[(&str, &str)] = &[
     ("apparatus.tex", include_str!("../templates/apparatus.tex")),
     ("macros.tex", include_str!("../templates/macros.tex")),
     ("language.tex", include_str!("../templates/language.tex")),
+    (
+        "inflection.tex",
+        include_str!("../templates/inflection.tex"),
+    ),
     ("formation.tex", include_str!("../templates/formation.tex")),
     ("numerals.tex", include_str!("../templates/numerals.tex")),
     ("kinship.tex", include_str!("../templates/kinship.tex")),
@@ -87,6 +91,14 @@ fn number_words(n: u64) -> String {
         .map_or_else(|| n.to_string(), |w| (*w).to_owned())
 }
 
+/// A small number in Roman numerals, as inflection classes are numbered.
+fn roman(n: usize) -> String {
+    const NUMERALS: [&str; 10] = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
+    n.checked_sub(1)
+        .and_then(|i| NUMERALS.get(i))
+        .map_or_else(|| n.to_string(), |s| (*s).to_owned())
+}
+
 /// How often: "once", "twice", or "12 times".
 fn times(n: u64) -> String {
     match n {
@@ -132,6 +144,7 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
     env.set_formatter(formatter);
     env.add_filter("tex", |s: String| Value::from_safe_string(tex::escape(&s)));
     env.add_filter("words", number_words);
+    env.add_filter("roman", roman);
     env.add_filter("times", times);
     env.add_filter("upfirst", upfirst);
     env.add_filter("syllables", |s: String| {

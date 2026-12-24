@@ -78,6 +78,16 @@ arises = ["emphasis"]
 survives = []
 
 [[drift.niches]]
+levers = ["demonstrative_first"]
+arises = ["emphasis"]
+survives = []
+
+[[drift.niches]]
+levers = ["numeral_first"]
+arises = ["emphasis"]
+survives = ["low_number"]
+
+[[drift.niches]]
 levers = ["pro_drop"]
 arises = ["same_subject"]
 survives = ["subordinate"]
@@ -124,6 +134,72 @@ per_millennium = 0.15
 # frequency class of the word (1 most frequent): frequent words keep their
 # irregularities longest (Bybee 1985).
 per_millennium = [0.1, 0.2, 0.35, 0.5, 0.6]
+
+# A word with a stem of another origin is as irregular as can be, but it is
+# learnt as such: how likely it is to be levelled, in percent of the rate
+# above.
+suppletion_percent = 25
+
+[gender]
+# The chance that two genders of three or more become one, as the masculine
+# and the feminine did in Danish and Dutch. A guess.
+merge_per_millennium = 0.12
+
+[classes]
+# The chance that the words of a lesser inflection class go over to the main
+# one, as most strong nouns of Old English did, and that a few of the most
+# frequent stay behind, as *ox*, *child* and *foot*. Guesses.
+empty_per_millennium = 0.2
+survivors = 0.6
+most_survivors = 4
+
+[suppletion]
+# The chance that a word takes one form from the paradigm of another, as *go*
+# took *went* from *wend*. Which values can be taken over is in grammar.toml.
+arise_per_millennium = 0.05
+pairs = [
+    { word = "go", from = ["walk", "run", "return"] },
+    { word = "be", from = ["stand", "sit", "live"] },
+    { word = "come", from = ["return", "walk"] },
+    { word = "eat", from = ["bite", "swallow"] },
+    { word = "say", from = ["speak", "call"] },
+    { word = "give", from = ["take", "send"] },
+    { word = "see", from = ["know", "hear"] },
+    { word = "take", from = ["hold", "carry"] },
+    { word = "die", from = ["fall", "sleep"] },
+    { word = "person", from = ["people", "man"] },
+    { word = "child", from = ["son", "small"] },
+]
+
+# Agreement and the case of pronouns come and go with what they agree with,
+# and can also be lost by themselves. Guesses.
+[[neglect]]
+category = "gender"
+per_millennium = 0.05
+[[neglect]]
+category = "verb_gender"
+per_millennium = 0.08
+[[neglect]]
+category = "number_concord"
+per_millennium = 0.08
+[[neglect]]
+category = "pronoun_case"
+per_millennium = 0.04
+
+[linkers]
+# The chance that a kind of clause without a word to introduce it gets one,
+# and that such a word gives way to another, as Latin *quod* and English
+# *that* did more than once. Guesses.
+arise_per_millennium = 0.15
+renewed_per_millennium = 0.1
+
+[classifiers]
+# The chance that a language without gender begins to count with a
+# classifier, that it takes up one more, and that one goes out of use.
+# Guesses.
+first_per_millennium = 0.04
+more_per_millennium = 0.2
+lost_per_millennium = 0.12
 
 [harmony]
 # Once sound change has hidden which set of vowels a stem belongs to, its
@@ -238,6 +314,27 @@ gram = "NEG"
 sources = ["not"]
 weight = 3
 affix = true
+
+[[clines]]
+category = "voice"
+gram = "PASS"
+sources = ["fall", "eat", "take"]
+weight = 2
+[[clines]]
+category = "form"
+gram = "IMP"
+sources = ["go", "give"]
+weight = 1
+[[clines]]
+category = "form"
+gram = "VN"
+sources = ["thing", "work_n"]
+weight = 2
+[[clines]]
+category = "form"
+gram = "PTCP"
+sources = ["that"]
+weight = 1
 
 # Agreement comes from the subject pronouns, all at once. The third person
 # singular stays unmarked, as it most often is.

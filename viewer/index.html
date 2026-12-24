@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 13;
+const SUPPORTED_SCHEMA = 15;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -729,6 +729,13 @@ function grammar(L) {
       ["pro-drop", where("pro_drop", on("pro_drop") ? "yes" : "no")],
       ["polar questions", label(s.polar_question) + (s.question_particle ? where("question_particle_final", ` /${s.question_particle}/ ${on("question_particle_final") ? "final" : "initial"}`) : "")],
       ["content questions", where("wh_initial", on("wh_initial") ? "wh-word initial" : "in situ")],
+      ["demonstrative", where("demonstrative_first", on("demonstrative_first") ? "before noun" : "after noun")],
+      ["number", where("numeral_first", on("numeral_first") ? "before noun" : "after noun")],
+      ["classifiers", (s.classifiers || []).map((c) =>
+        `‘${c.concept}’ for ${(c.groups || []).map(label).join(" and ") || "all the rest"}`).join(", ") || "none"],
+      ...Object.entries(s.constructions || {}).map(([k, v]) => [label(k), label(v)]),
+      ["word for purpose", s.purpose ? `the word for ‘${s.purpose}’` : "none"],
+      ["word for time", s.temporal ? `the word for ‘${s.temporal}’` : "none"],
       ["relativizer", s.relativizer ? `the word for ‘${s.relativizer}’` : "none"],
       ["complementizer", s.complementizer ? `the word for ‘${s.complementizer}’` : "none"],
       ["negator", where("negation_before_verb", on("negation_before_verb") ? "before verb" : "after verb")],
@@ -739,9 +746,13 @@ function grammar(L) {
       ? table(["category", "host", "values", "expression", "rank"], m.categories.map((c) =>
           [label(c.category), c.host, grams(c.values, ", "), c.expression, String(c.rank)]))
       : el("p", { class: "muted" }, "No grammatical categories are expressed."),
+    m.gender ? el("p", {}, `The gender of a noun goes by its meaning (${(m.gender.meanings || []).map((x) => `${label(x.group)}: ${x.gender}`).join(", ")})${(m.gender.endings || []).length ? `, then by its ending (${m.gender.endings.map((x) => `${label(x.ending)}: ${x.gender}`).join(", ")})` : ""}; otherwise ${m.gender.otherwise}.`) : null,
+    (m.classes || []).length ? el("p", {}, `Inflection classes beside the main one: ${m.classes.map((c) => `${c.id} of ${c.host}s (${L.lexicon.lexemes.filter((l) => l.class === c.id).length} words${(c.endings || []).length ? `; new words that end in ${c.endings.map(label).join(", ")}` : ""})`).join("; ")}.`) : null,
+    (m.suppletive || []).length ? el("details", {}, el("summary", {}, `Stems of another origin (${m.suppletive.length})`),
+      table(["word", "value", "stem"], m.suppletive.map((s) => [`‘${gloss(s.lexeme)}’`, grams([s.gram]), ipa(s.stem)]))) : null,
     m.exponents.length ? el("details", {}, el("summary", {}, `Exponents (${m.exponents.length})`),
       table(["categories", "values", "form", "placement", "rank"], m.exponents.map((e) =>
-        [e.categories.map(label).join(" + "), grams(e.grams), ipa([e.form, e.alternant].filter((x) => x !== undefined).map((x) => x || "∅").join(" / ") + (e.tones ? ` (${e.tones.join(", ")})` : "")), label(e.placement), String(e.rank)]))) : null);
+        [e.categories.map(label).join(" + ") + (e.class ? `, class ${e.class}` : ""), grams(e.grams), e.process ? process(e.process) : ipa([e.form, e.alternant].filter((x) => x !== undefined).map((x) => x || "∅").join(" / ") + (e.tones ? ` (${e.tones.join(", ")})` : "")), label(e.placement), String(e.rank)]))) : null);
   if ((m.second_shape || []).length) out.append(el("p", {}, `Words that take the second shape of affixes with two (${m.second_shape.length}): ${m.second_shape.map(gloss).join(", ")}.`));
   if ((L.alternations || []).length) {
     out.append(el("h3", {}, "Alternations"),
@@ -761,6 +772,12 @@ function grammar(L) {
       ]))));
   }
   return out;
+}
+
+// How a value is marked without an affix.
+function process(p) {
+  return p.kind === "reduplication" ? (p.whole ? "the stem twice" : "the first syllable twice")
+    : `${label(p.place)}: ${p.pairs.map((x) => `${x.from} → ${x.to}`).join(", ")}`;
 }
 
 const PHRASES = { sentence: "S", complementizer: "CP", verb: "VP", verb_group: "V′", noun: "NP", adposition: "PP" };
@@ -849,6 +866,7 @@ function lexicon(L) {
   const field = el("select", {}, el("option", { value: "" }, "all fields"), fields.map((f) => el("option", { value: f }, f)));
   const swadesh = el("input", { type: "checkbox" });
   const holder = el("div");
+  const inflects = L.lexicon.lexemes.some((l) => l.gender || l.class);
   const draw = () => {
     const q = search.value.trim().toLowerCase();
     const rows = L.lexicon.lexemes.filter((l) => {
@@ -860,11 +878,12 @@ function lexicon(L) {
       return [l.form, r.spelling || "", r.surface || "", ...infos.map((i) => i.gloss)].some((s) => s.toLowerCase().includes(q));
     });
     holder.replaceChildren(el("p", { class: "muted" }, `${rows.length} of ${L.lexicon.lexemes.length} lexemes`),
-      table(["gloss", "field", "pos", ...(L.writing ? ["written"] : []), "spelling", "phonemic", "phonetic", "origin"], rows.map((l) => {
+      table(["gloss", "field", "pos", ...(L.writing ? ["written"] : []), ...(inflects ? ["inflection"] : []), "spelling", "phonemic", "phonetic", "origin"], rows.map((l) => {
         const infos = l.concepts.map((c) => record.concepts[c] || { gloss: c });
         const r = L.renderings[l.id] || {};
         return [infos.map((i) => i.gloss).join("; "), [...new Set(infos.map((i) => i.field))].join(", "), l.pos,
           ...(L.writing ? [(L.writing.words[l.id] ? native(L.writing.words[l.id].text, L.writing) : "")] : []),
+          ...(inflects ? [[l.gender, l.class ? `class ${l.class}` : null].filter(Boolean).join(", ")] : []),
           el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind) + (l.origin.from ? ` (${displayName(nodes(record.root).find((n) => n.id === l.origin.from))})` : "") + (l.built ? `: ${madeOf(l.built)}` : "")];
       })));
   };

@@ -14,7 +14,9 @@ use super::{
     sporadic,
 };
 use crate::data::Catalogue;
+use crate::grammar::Ending;
 use crate::language::Draft;
+use crate::lexicon::catalogue::PartOfSpeech;
 use crate::lexicon::formation::WordFormation;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin, kinship, numerals};
 use crate::phonology::allophony::{self, AllophonicRule};
@@ -448,8 +450,7 @@ fn inherit(
     state: &State<'_>,
     life: &lexical::Outcome,
     lexical_changes: &[LexicalChange],
-    phonotactics: &Phonotactics,
-    prosody: &Prosody,
+    (phonotactics, prosody): (&Phonotactics, &Prosody),
 ) -> (Lexicon, Alignments) {
     let units: BTreeMap<LexemeId, &Vec<Unit>> =
         state.ids.iter().copied().zip(&state.lexemes).collect();
@@ -467,6 +468,8 @@ fn inherit(
                         concepts,
                         form: form.unwrap_or_else(|| l.form.clone()),
                         origin: Origin::Inherited,
+                        gender: state.genders.get(&lid).cloned(),
+                        class: state.classes.get(&lid).copied(),
                         ..l.clone()
                     })
                 }
@@ -485,13 +488,24 @@ fn inherit(
                         .first()
                         .and_then(|c| cat.lexicon.concept(c))
                         .map(|c| c.pos)?;
+                    let form = form?;
+                    // A new word has the gender and the class that the rules
+                    // of the time give it.
+                    let segs = form.segments();
+                    let concept = concepts.first().and_then(|c| cat.lexicon.concept(c));
+                    let rules = state.morphology.gender.as_ref();
+                    let rules = rules.filter(|_| pos == PartOfSpeech::Noun);
+                    let gender = rules.map(|r| r.of(&cat.grammar.groups, concept, &segs));
+                    let class = state.morphology.class_by_ending(pos, Ending::of(&segs));
                     Some(Lexeme {
                         id: lid,
                         concepts,
                         pos,
-                        form: form?,
+                        form,
                         origin,
                         built,
+                        gender,
+                        class,
                     })
                 }
             }
@@ -755,8 +769,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &state,
         &life,
         &lexical_changes,
-        &phonotactics,
-        &prosody,
+        (&phonotactics, &prosody),
     );
     lexicon.kinship = kinship::follow(&parent.lexicon.kinship, &kinship_changes);
     let harmony = state.lasting_harmony();

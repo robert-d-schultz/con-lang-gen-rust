@@ -44,6 +44,14 @@ fn event_name(e: &GrammarEvent) -> String {
         GrammarEvent::QuestionParticle { .. } => "question particle".into(),
         GrammarEvent::HarmonyLost { .. } => "harmony lost".into(),
         GrammarEvent::AffixesLevelled { .. } => "affixes levelled".into(),
+        GrammarEvent::StemChanged { .. } => "stem change".into(),
+        GrammarEvent::SuppletionArose { .. } => "suppletion".into(),
+        GrammarEvent::SuppletionLost { .. } => "suppletion lost".into(),
+        GrammarEvent::ClassEmptied { .. } => "class emptied".into(),
+        GrammarEvent::PatternChanged { construction, .. } => format!("pattern: {construction:?}"),
+        GrammarEvent::LinkerChanged { linker, .. } => format!("linker: {linker:?}"),
+        GrammarEvent::ClassifierArose { .. } => "classifier arose".into(),
+        GrammarEvent::ClassifierLost { .. } => "classifier lost".into(),
     }
 }
 

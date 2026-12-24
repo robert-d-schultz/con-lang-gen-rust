@@ -8,6 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::{Alignment, BasicOrder, PolarQuestion};
+use super::construction::{Classifier, Construction, Pattern};
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::word::Word;
 
@@ -37,10 +38,13 @@ pub enum Lever {
     QuestionParticleFinal,
     /// Subject pronouns may be left out.
     ProDrop,
+    DemonstrativeFirst,
+    /// Numbers, and words such as 'many', stand before the noun.
+    NumeralFirst,
 }
 
 impl Lever {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 14] = [
         Self::VerbFinal,
         Self::VerbFronting,
         Self::SubjectFinal,
@@ -53,6 +57,8 @@ impl Lever {
         Self::NegationBeforeVerb,
         Self::QuestionParticleFinal,
         Self::ProDrop,
+        Self::DemonstrativeFirst,
+        Self::NumeralFirst,
     ];
 
     /// The levers that decide the order of subject, object and verb.
@@ -97,6 +103,8 @@ pub enum Niche {
     Prohibition,
     /// Where the subject is that of the clause before.
     SameSubject,
+    /// With the numbers one and two.
+    LowNumber,
 }
 
 /// A competing setting of a lever, the opposite of its main one.
@@ -147,6 +155,19 @@ pub struct Syntax {
     /// The concept whose word introduces complement clauses, if one does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub complementizer: Option<ConceptId>,
+    /// The concept whose word introduces clauses of purpose.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub purpose: Option<ConceptId>,
+    /// The concept whose word introduces clauses of time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temporal: Option<ConceptId>,
+    /// The pattern each construction follows.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub constructions: BTreeMap<Construction, Pattern>,
+    /// The classifiers that numbers stand with, the one for all the rest
+    /// last. None where nouns are counted without.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub classifiers: Vec<Classifier>,
 }
 
 /// What a word does in a clause.
@@ -267,6 +288,10 @@ impl Syntax {
             question_particle: None,
             relativizer: None,
             complementizer: None,
+            purpose: None,
+            temporal: None,
+            constructions: BTreeMap::new(),
+            classifiers: Vec::new(),
         }
     }
 

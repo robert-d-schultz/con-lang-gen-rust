@@ -539,15 +539,13 @@ impl Workshop<'_> {
 }
 
 /// Gives a proto-language built words in place of some of its roots. A part
-/// is always a root, and a word that others are made of stays one. `keep`
-/// are lexemes that the grammar already uses. Each concept draws from its
-/// own stream under `stream`.
+/// is always a root, and a word that others are made of stays one. Each
+/// concept draws from its own stream under `stream`.
 pub fn build(
     data: &FormationData,
     concepts: &LexiconData,
     (maker, formation): (FormMaker<'_>, &WordFormation),
     (seed, stream): (Seed, &str),
-    keep: &BTreeSet<LexemeId>,
     lexicon: &mut Lexicon,
 ) {
     let mut used: BTreeSet<String> = lexicon.lexemes.iter().map(|l| l.form.phonemes()).collect();
@@ -565,7 +563,7 @@ pub fn build(
         } else {
             data.built[usize::from(concept.frequency.clamp(1, 5) - 1)]
         };
-        if !rng.chance(p) || keep.contains(&id) || parts_so_far.contains(&id) {
+        if !rng.chance(p) || parts_so_far.contains(&id) {
             continue;
         }
         let shop = Workshop {

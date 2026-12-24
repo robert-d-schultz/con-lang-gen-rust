@@ -484,7 +484,8 @@
             "tense",
             "mood",
             "evidentiality",
-            "negation"
+            "negation",
+            "voice"
           ]
         },
         {
@@ -496,6 +497,36 @@
           "description": "Declarative or interrogative, where polar questions are marked on\nthe verb.",
           "type": "string",
           "const": "interrogative"
+        },
+        {
+          "description": "The gender of the noun, on what modifies it.",
+          "type": "string",
+          "const": "gender"
+        },
+        {
+          "description": "The number of the noun, on what modifies it.",
+          "type": "string",
+          "const": "number_concord"
+        },
+        {
+          "description": "The gender of the subject, on the verb.",
+          "type": "string",
+          "const": "verb_gender"
+        },
+        {
+          "description": "The person of the possessor, on the noun.",
+          "type": "string",
+          "const": "possessor"
+        },
+        {
+          "description": "Case on pronouns, which may keep more of it than nouns do.",
+          "type": "string",
+          "const": "pronoun_case"
+        },
+        {
+          "description": "Whether a verb is finite, a command, or a noun or adjective.",
+          "type": "string",
+          "const": "form"
         }
       ]
     },
@@ -562,6 +593,11 @@
           "description": "The regular forms of other words were the model.",
           "type": "string",
           "const": "analogy"
+        },
+        {
+          "description": "The forms it needed had come into the language, or had gone.",
+          "type": "string",
+          "const": "forms"
         }
       ]
     },
@@ -986,6 +1022,26 @@
         "open"
       ]
     },
+    "Classifier": {
+      "description": "A word that stands with a number when things of one kind are counted: 'two\ntail dog'.",
+      "type": "object",
+      "properties": {
+        "concept": {
+          "description": "The concept whose word it is.",
+          "$ref": "#/$defs/ConceptId"
+        },
+        "groups": {
+          "description": "The groups of meanings it counts; none for the one that counts all\nthe rest.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "concept"
+      ]
+    },
     "CodaClass": {
       "description": "Which consonants may close a syllable.",
       "type": "string",
@@ -1157,6 +1213,61 @@
           "required": [
             "kind"
           ]
+        }
+      ]
+    },
+    "Construction": {
+      "description": "Something that languages say in different ways.",
+      "oneOf": [
+        {
+          "description": "\"The bear is bigger than the wolf.\"",
+          "type": "string",
+          "const": "comparison"
+        },
+        {
+          "description": "\"The man has a dog.\"",
+          "type": "string",
+          "const": "possession"
+        },
+        {
+          "description": "\"There is a dog in the house.\"",
+          "type": "string",
+          "const": "existence"
+        },
+        {
+          "description": "\"The man took the spear and killed the bear.\"",
+          "type": "string",
+          "const": "chaining"
+        },
+        {
+          "description": "Which objects take the accusative.",
+          "type": "string",
+          "const": "object_marking"
+        },
+        {
+          "description": "\"It was the wolf that the man killed.\"",
+          "type": "string",
+          "const": "focus"
+        },
+        {
+          "description": "\"Do not eat the meat!\"",
+          "type": "string",
+          "const": "prohibition"
+        },
+        {
+          "description": "\"The child wants to sleep.\"",
+          "type": "string",
+          "const": "wanting"
+        },
+        {
+          "description": "\"The woman came to see the child.\"",
+          "type": "string",
+          "const": "purpose"
+        },
+        {
+          "description": "Whether a noun after a number is plural.",
+          "type": "string",
+          "const": "counted_noun"
         }
       ]
     },
@@ -1345,6 +1456,32 @@
         }
       ]
     },
+    "Ending": {
+      "description": "How a word ends, as far as gender and class go by it.",
+      "type": "string",
+      "enum": [
+        "consonant",
+        "low_vowel",
+        "front_vowel",
+        "back_vowel"
+      ]
+    },
+    "EndingRule": {
+      "description": "The gender that nouns with an ending have, if their meaning gives none.",
+      "type": "object",
+      "properties": {
+        "ending": {
+          "$ref": "#/$defs/Ending"
+        },
+        "gender": {
+          "$ref": "#/$defs/Gram"
+        }
+      },
+      "required": [
+        "ending",
+        "gender"
+      ]
+    },
     "Era": {
       "description": "A named stretch of time.",
       "type": "object",
@@ -1450,6 +1587,16 @@
             "$ref": "#/$defs/Category"
           }
         },
+        "class": {
+          "description": "The inflection class whose words have it in place of the main\nclass's.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
         "form": {
           "description": "Its form; empty for a zero exponent. Where harmony gives an affix two\nshapes, or once did, this is the one with vowels of the first set.",
           "$ref": "#/$defs/Morph"
@@ -1463,6 +1610,17 @@
         },
         "placement": {
           "$ref": "#/$defs/Placement"
+        },
+        "process": {
+          "description": "What it does to the stem, where it is not an affix; its form is then\nempty.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Process"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "rank": {
           "description": "Order outwards from the stem.",
@@ -1665,6 +1823,34 @@
             "head_last"
           ]
         }
+      ]
+    },
+    "GenderRules": {
+      "description": "How a language gives its nouns their gender (WALS 32A): by meaning, and\nin some languages by form where the meaning says nothing.",
+      "type": "object",
+      "properties": {
+        "endings": {
+          "description": "Empty where form does not count.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EndingRule"
+          }
+        },
+        "meanings": {
+          "description": "The first rule that fits holds.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MeaningRule"
+          }
+        },
+        "otherwise": {
+          "description": "The gender of the nouns that no rule covers.",
+          "$ref": "#/$defs/Gram"
+        }
+      },
+      "required": [
+        "meanings",
+        "otherwise"
       ]
     },
     "GlossedMorph": {
@@ -2029,6 +2215,141 @@
           ]
         },
         {
+          "description": "An affix had worn away, but its effect on the stem was left and came\nto express the value.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/Category"
+            },
+            "class": {
+              "description": "The inflection class whose affix it was, if not the main one.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "gram": {
+              "$ref": "#/$defs/Gram"
+            },
+            "kind": {
+              "type": "string",
+              "const": "stem_changed"
+            },
+            "pairs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SoundPair"
+              }
+            },
+            "place": {
+              "$ref": "#/$defs/StemPlace"
+            }
+          },
+          "required": [
+            "kind",
+            "category",
+            "gram",
+            "place",
+            "pairs"
+          ]
+        },
+        {
+          "description": "A word took a stem from another word for one of its values.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/Category"
+            },
+            "from": {
+              "$ref": "#/$defs/Source"
+            },
+            "gram": {
+              "$ref": "#/$defs/Gram"
+            },
+            "host": {
+              "$ref": "#/$defs/Host"
+            },
+            "kind": {
+              "type": "string",
+              "const": "suppletion_arose"
+            },
+            "lexeme": {
+              "$ref": "#/$defs/LexemeId"
+            },
+            "paradigm": {
+              "description": "The word's sample paradigm, if it had none.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NewParadigm"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stem": {
+              "description": "The stem at the time.",
+              "$ref": "#/$defs/Word"
+            }
+          },
+          "required": [
+            "kind",
+            "lexeme",
+            "from",
+            "host",
+            "category",
+            "gram",
+            "stem"
+          ]
+        },
+        {
+          "description": "A word gave up its stems of another origin.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "suppletion_lost"
+            },
+            "lexeme": {
+              "$ref": "#/$defs/LexemeId"
+            }
+          },
+          "required": [
+            "kind",
+            "lexeme"
+          ]
+        },
+        {
+          "description": "The words of an inflection class went over to the main one, all but\nthose kept.",
+          "type": "object",
+          "properties": {
+            "class": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "kept": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LexemeId"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "class_emptied"
+            }
+          },
+          "required": [
+            "kind",
+            "class",
+            "kept"
+          ]
+        },
+        {
           "description": "The two sets of vowels could no longer be told apart in every word, so\nharmony stopped being a rule. Affixes in two shapes keep them, and\neach word the one it had.",
           "type": "object",
           "properties": {
@@ -2087,6 +2408,114 @@
             "kind",
             "source",
             "last"
+          ]
+        },
+        {
+          "description": "A construction came to follow another pattern. None before for one\nthat the language had no forms for, and none after for one it has\nnone for any more.",
+          "type": "object",
+          "properties": {
+            "construction": {
+              "$ref": "#/$defs/Construction"
+            },
+            "from": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Pattern"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "pattern_changed"
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Pattern"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "construction"
+          ]
+        },
+        {
+          "description": "Another word came to introduce a kind of clause, or one did for the\nfirst time, or none does any more.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConceptId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "linker_changed"
+            },
+            "linker": {
+              "$ref": "#/$defs/Linker"
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConceptId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "linker"
+          ]
+        },
+        {
+          "description": "A word came to be used as a classifier. The first of a language is the\none that counts everything.",
+          "type": "object",
+          "properties": {
+            "classifier": {
+              "$ref": "#/$defs/Classifier"
+            },
+            "kind": {
+              "type": "string",
+              "const": "classifier_arose"
+            }
+          },
+          "required": [
+            "kind",
+            "classifier"
+          ]
+        },
+        {
+          "description": "A classifier went out of use, and another counts what it counted.",
+          "type": "object",
+          "properties": {
+            "concept": {
+              "$ref": "#/$defs/ConceptId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "classifier_lost"
+            }
+          },
+          "required": [
+            "kind",
+            "concept"
           ]
         }
       ]
@@ -2422,10 +2851,47 @@
     },
     "Host": {
       "description": "The word class a category belongs to.",
-      "type": "string",
-      "enum": [
-        "noun",
-        "verb"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "noun",
+            "verb",
+            "pronoun"
+          ]
+        },
+        {
+          "description": "Adjectives and demonstratives.",
+          "type": "string",
+          "const": "adjective"
+        }
+      ]
+    },
+    "InflectionClass": {
+      "description": "A class of words with some exponents of its own. A word is in the main\nclass, which has no entry, unless it says otherwise.",
+      "type": "object",
+      "properties": {
+        "endings": {
+          "description": "The ending that its words have, if the ending tells. New words with\nit join the class.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ending"
+          }
+        },
+        "host": {
+          "$ref": "#/$defs/Host"
+        },
+        "id": {
+          "description": "Its number, from 2: the main class is the first.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "host"
       ]
     },
     "InheritedAllophony": {
@@ -2852,7 +3318,8 @@
             "genitive_first",
             "adjective_first",
             "relative_first",
-            "negation_before_verb"
+            "negation_before_verb",
+            "demonstrative_first"
           ]
         },
         {
@@ -2894,6 +3361,11 @@
           "description": "Subject pronouns may be left out.",
           "type": "string",
           "const": "pro_drop"
+        },
+        {
+          "description": "Numbers, and words such as 'many', stand before the noun.",
+          "type": "string",
+          "const": "numeral_first"
         }
       ]
     },
@@ -2912,6 +3384,16 @@
             }
           ]
         },
+        "class": {
+          "description": "Its inflection class, if not the main one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
         "concepts": {
           "description": "The concepts it expresses; more than one when it colexifies.",
           "type": "array",
@@ -2922,6 +3404,17 @@
         "form": {
           "description": "The citation (underlying) form.",
           "$ref": "#/$defs/Word"
+        },
+        "gender": {
+          "description": "The gender of a noun, in a language that has them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Gram"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "id": {
           "$ref": "#/$defs/LexemeId"
@@ -3043,6 +3536,28 @@
         "glyph"
       ]
     },
+    "Linker": {
+      "description": "A word that introduces a kind of clause.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "relativizer",
+            "complementizer"
+          ]
+        },
+        {
+          "description": "'In order that'.",
+          "type": "string",
+          "const": "purpose"
+        },
+        {
+          "description": "'When'.",
+          "type": "string",
+          "const": "temporal"
+        }
+      ]
+    },
     "Livelihood": {
       "description": "How a people lives.",
       "type": "string",
@@ -3088,6 +3603,23 @@
       "enum": [
         "above",
         "below"
+      ]
+    },
+    "MeaningRule": {
+      "description": "The gender that the nouns of a group of meanings have.",
+      "type": "object",
+      "properties": {
+        "gender": {
+          "$ref": "#/$defs/Gram"
+        },
+        "group": {
+          "description": "The group, as named in `data/grammar.toml`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group",
+        "gender"
       ]
     },
     "Migration": {
@@ -3236,11 +3768,29 @@
             "$ref": "#/$defs/CategorySystem"
           }
         },
+        "classes": {
+          "description": "The inflection classes other than the main one of each word class.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InflectionClass"
+          }
+        },
         "exponents": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Exponent"
           }
+        },
+        "gender": {
+          "description": "How nouns get their gender, if they have one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GenderRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "$ref": "#/$defs/MorphType"
@@ -3254,6 +3804,12 @@
         },
         "suffixing": {
           "type": "boolean"
+        },
+        "suppletive": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Suppletion"
+          }
         }
       },
       "required": [
@@ -3435,6 +3991,11 @@
           "description": "Where the subject is that of the clause before.",
           "type": "string",
           "const": "same_subject"
+        },
+        {
+          "description": "With the numbers one and two.",
+          "type": "string",
+          "const": "low_number"
         }
       ]
     },
@@ -3861,6 +4422,148 @@
         "question"
       ]
     },
+    "Pattern": {
+      "description": "A way to say one of them.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "plural",
+            "singular"
+          ]
+        },
+        {
+          "description": "Big from the wolf: the standard as a place.",
+          "type": "string",
+          "const": "from_standard"
+        },
+        {
+          "description": "Is big, exceeds the wolf.",
+          "type": "string",
+          "const": "exceed"
+        },
+        {
+          "description": "The bear is big, the wolf is not big.",
+          "type": "string",
+          "const": "contrast"
+        },
+        {
+          "description": "Big than the wolf, with a word of its own.",
+          "type": "string",
+          "const": "than_word"
+        },
+        {
+          "description": "With a verb like English *have*.",
+          "type": "string",
+          "const": "have"
+        },
+        {
+          "description": "To the man is a dog.",
+          "type": "string",
+          "const": "at_possessor"
+        },
+        {
+          "description": "The man's dog is.",
+          "type": "string",
+          "const": "possessor_of"
+        },
+        {
+          "description": "The man, a dog is.",
+          "type": "string",
+          "const": "possessor_topic"
+        },
+        {
+          "description": "The man is with a dog.",
+          "type": "string",
+          "const": "with_possessed"
+        },
+        {
+          "description": "With the copula.",
+          "type": "string",
+          "const": "be"
+        },
+        {
+          "description": "With a verb of posture, such as *sit* or *stand*.",
+          "type": "string",
+          "const": "posture"
+        },
+        {
+          "description": "Clauses joined by 'and'.",
+          "type": "string",
+          "const": "coordination"
+        },
+        {
+          "description": "All verbs but the last are participles.",
+          "type": "string",
+          "const": "converb"
+        },
+        {
+          "description": "Verbs one after the other, with nothing between.",
+          "type": "string",
+          "const": "serial"
+        },
+        {
+          "description": "Every object.",
+          "type": "string",
+          "const": "every"
+        },
+        {
+          "description": "Only objects that are definite.",
+          "type": "string",
+          "const": "definite"
+        },
+        {
+          "description": "Only objects that are people or animals.",
+          "type": "string",
+          "const": "animate"
+        },
+        {
+          "description": "Moved to the front of the clause.",
+          "type": "string",
+          "const": "fronted"
+        },
+        {
+          "description": "Said to be the one that a relative clause is about.",
+          "type": "string",
+          "const": "cleft"
+        },
+        {
+          "description": "Where it always stands; only the voice marks it.",
+          "type": "string",
+          "const": "in_place"
+        },
+        {
+          "description": "The imperative, negated.",
+          "type": "string",
+          "const": "negated_imperative"
+        },
+        {
+          "description": "A form of the verb for nothing else.",
+          "type": "string",
+          "const": "own_form"
+        },
+        {
+          "description": "\"You do not eat.\"",
+          "type": "string",
+          "const": "negated_statement"
+        },
+        {
+          "description": "With a verbal noun.",
+          "type": "string",
+          "const": "verbal_noun"
+        },
+        {
+          "description": "With a clause of its own, and the word that introduces it.",
+          "type": "string",
+          "const": "clause"
+        },
+        {
+          "description": "With the bare verb.",
+          "type": "string",
+          "const": "bare_verb"
+        }
+      ]
+    },
     "People": {
       "description": "The speakers of one language, from the start of its branch to its date.",
       "type": "object",
@@ -4110,6 +4813,52 @@
         "verb_morphology",
         "intonation",
         "word_order"
+      ]
+    },
+    "Process": {
+      "description": "Something done to the stem that expresses a value.",
+      "oneOf": [
+        {
+          "description": "The stem said twice, or its beginning, up to the first vowel (WALS\n27A).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "reduplication"
+            },
+            "whole": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "whole"
+          ]
+        },
+        {
+          "description": "Another sound in the stem, as in *foot* and *feet*: what an affix\nthat has worn away left behind.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "stem_change"
+            },
+            "pairs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SoundPair"
+              }
+            },
+            "place": {
+              "$ref": "#/$defs/StemPlace"
+            }
+          },
+          "required": [
+            "kind",
+            "place",
+            "pairs"
+          ]
+        }
       ]
     },
     "Prosody": {
@@ -5620,6 +6369,22 @@
       ]
     },
     "SoundPair": {
+      "description": "A sound for a sound.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Segment"
+        },
+        "to": {
+          "$ref": "#/$defs/Segment"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "SoundPair2": {
       "description": "A new sound a law made, and the sound it came from.",
       "type": "object",
       "properties": {
@@ -5700,7 +6465,7 @@
         "sounds": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SoundPair"
+            "$ref": "#/$defs/SoundPair2"
           }
         }
       },
@@ -5887,6 +6652,16 @@
         "total",
         "phonemes",
         "pairs"
+      ]
+    },
+    "StemPlace": {
+      "description": "The sound of a stem that a stem change concerns.",
+      "type": "string",
+      "enum": [
+        "first_vowel",
+        "last_vowel",
+        "first_consonant",
+        "last_consonant"
       ]
     },
     "StressRule": {
@@ -6156,12 +6931,47 @@
         }
       ]
     },
+    "Suppletion": {
+      "description": "A stem that a word has for one value only, and that is of another origin\nthan the word, as *went* is to *go*.",
+      "type": "object",
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "gram": {
+          "$ref": "#/$defs/Gram"
+        },
+        "host": {
+          "$ref": "#/$defs/Host"
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        },
+        "stem": {
+          "$ref": "#/$defs/Word"
+        }
+      },
+      "required": [
+        "lexeme",
+        "host",
+        "category",
+        "gram",
+        "stem"
+      ]
+    },
     "Syntax": {
       "description": "Word-order and clause-structure parameters.",
       "type": "object",
       "properties": {
         "alignment": {
           "$ref": "#/$defs/Alignment"
+        },
+        "classifiers": {
+          "description": "The classifiers that numbers stand with, the one for all the rest\nlast. None where nouns are counted without.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Classifier"
+          }
         },
         "complementizer": {
           "description": "The concept whose word introduces complement clauses, if one does.",
@@ -6173,6 +6983,13 @@
               "type": "null"
             }
           ]
+        },
+        "constructions": {
+          "description": "The pattern each construction follows.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Pattern"
+          }
         },
         "levers": {
           "type": "object",
@@ -6187,6 +7004,17 @@
         "polar_question": {
           "$ref": "#/$defs/PolarQuestion"
         },
+        "purpose": {
+          "description": "The concept whose word introduces clauses of purpose.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "question_particle": {
           "description": "The question particle, if questions use one.",
           "anyOf": [
@@ -6200,6 +7028,17 @@
         },
         "relativizer": {
           "description": "The concept whose word introduces relative clauses, if one does.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "temporal": {
+          "description": "The concept whose word introduces clauses of time.",
           "anyOf": [
             {
               "$ref": "#/$defs/ConceptId"
@@ -6678,10 +7517,21 @@
             "pronoun",
             "verb",
             "adjective",
+            "numeral",
             "adposition",
             "conjunction",
             "particle"
           ]
+        },
+        {
+          "description": "'This' and 'that', and words such as 'many'.",
+          "type": "string",
+          "const": "determiner"
+        },
+        {
+          "description": "What stands with a number.",
+          "type": "string",
+          "const": "classifier"
         },
         {
           "description": "A word that introduces a clause.",

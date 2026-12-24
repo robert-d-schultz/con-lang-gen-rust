@@ -209,6 +209,30 @@ pub struct GrammarChangeData {
     pub grammaticalization: Grammaticalization,
     pub clines: Vec<Cline>,
     pub agreement: AgreementSource,
+    pub gender: GenderChange,
+    pub classes: ClassChange,
+    pub suppletion: SuppletionChange,
+    pub neglect: Vec<Neglect>,
+    pub linkers: LinkerChange,
+    pub classifiers: ClassifierChange,
+}
+
+/// How the words that introduce clauses change.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LinkerChange {
+    pub arise_per_millennium: Probability,
+    pub renewed_per_millennium: Probability,
+}
+
+/// How classifiers come and go.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClassifierChange {
+    /// The first, in a language without gender.
+    pub first_per_millennium: Probability,
+    pub more_per_millennium: Probability,
+    pub lost_per_millennium: Probability,
 }
 
 /// What becomes of affixes in two shapes when harmony has gone.
@@ -266,6 +290,46 @@ pub struct Disuse {
 pub struct Levelling {
     /// By frequency class, 1 to 5.
     pub per_millennium: [Probability; 5],
+    /// The rate for words with a stem of another origin, in percent of this.
+    pub suppletion_percent: u32,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GenderChange {
+    pub merge_per_millennium: Probability,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClassChange {
+    pub empty_per_millennium: Probability,
+    /// The chance that some words stay in a class the others leave.
+    pub survivors: Probability,
+    pub most_survivors: usize,
+}
+
+/// A word and those that may lend it a stem.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SuppletivePair {
+    pub word: ConceptId,
+    pub from: Vec<ConceptId>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SuppletionChange {
+    pub arise_per_millennium: Probability,
+    pub pairs: Vec<SuppletivePair>,
+}
+
+/// A category that may fall out of use by itself.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Neglect {
+    pub category: Category,
+    pub per_millennium: Probability,
 }
 
 #[derive(Clone, Debug, Deserialize)]

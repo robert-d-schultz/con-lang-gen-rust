@@ -1,73 +1,82 @@
 ---
-source: publisher/tests/fonts.rs
+source: publisher/tests/pamphlets/fonts.rs
 expression: text
 ---
 seed 1
-  a     60 glyphs  35028 bytes 70552a3d762727d5
-  ba    59 glyphs  40120 bytes c2f6adc6e526cc80
-  bb    53 glyphs  33400 bytes eff553d0bae5fafd
-  bca   55 glyphs  29244 bytes b0f6d904dbf36cc6
-  bcb   42 glyphs  22768 bytes 6ce189a01f0f0478
+  a     60 glyphs  35028 bytes be7e1faeb2a6bc4d
+  ba    58 glyphs  36928 bytes a61d9ed94069d56b
+  bb    53 glyphs  33400 bytes af4b4b749008952a
+  bca   52 glyphs  25624 bytes 2318f7d4fb1f7175
+  bcb   41 glyphs  19876 bytes b20944611985740f
 seed 2
-  ab    45 glyphs  22152 bytes 47c8cdc67c3cc29e
-  b     35 glyphs  15392 bytes 6571851a4e4230d4
-  c     41 glyphs  19208 bytes 34ac553ffa82b80c
-  ca    47 glyphs  22808 bytes a7c238ffaaae745a
-  cb    53 glyphs  28360 bytes 45b0893abe5596ef
-  cc    44 glyphs  21328 bytes 1f032992b9958098
-  cd    47 glyphs  22332 bytes 634233c65cbe5e8e
+  ab    51 glyphs  25696 bytes dc2f0839b0193684
+  b     35 glyphs  15116 bytes bc78a5eef592a8f8
+  c     43 glyphs  20136 bytes 9b24c25592d037a9
+  ca    49 glyphs  22260 bytes 28dd7381efe87d17
+  cb    56 glyphs  27348 bytes 157df2cd54a9192c
+  cc    45 glyphs  20304 bytes 67c8195cd293112f
+  cd    48 glyphs  24084 bytes 9a648482d36384a5
 seed 3
-  a     37 glyphs  24692 bytes bbed94dcd1704dc9
-  aa    41 glyphs  26252 bytes 18eff260e0a7f1f7
-  ab    52 glyphs  33612 bytes 2de735c770420ddd
-  b     43 glyphs  28684 bytes f6863ffffac8918e
-  ca    72 glyphs  43804 bytes 838e34b80d3dff02
-  cb    42 glyphs  28040 bytes 4af7386697c57ab2
-  cc    39 glyphs  23388 bytes 5585feaec6f04428
+  a     37 glyphs  24308 bytes 34ff2c143d429298
+  aa    41 glyphs  25888 bytes 7d775df84c73b608
+  ab    54 glyphs  34632 bytes 389759783260a7c9
+  b     43 glyphs  28456 bytes 6f1a6f0b9ad56832
+  ca    72 glyphs  43516 bytes e15577a4e29041fc
+  cb    38 glyphs  23568 bytes 1a4cb9f94c07cf08
+  cc    36 glyphs  21420 bytes 795f1f34a3e8f223
 seed 5
   aa    56 glyphs  36124 bytes a0455172b8717fe5
   ab    43 glyphs  25288 bytes 2e546a80b9b68b39
   b     36 glyphs  22972 bytes 98b12095f1764eb3
-  ba    41 glyphs  25120 bytes a896692642cecdef
+  ba    41 glyphs  25136 bytes 452e4eae609871d5
   bb    50 glyphs  30304 bytes 332660d8d7faa3a8
   bc    49 glyphs  24868 bytes 4582c57e6f4889c8
 seed 8
-  aa    35 glyphs  17048 bytes 7a9dbc17dc6d24d3
-  ab   737 glyphs 650216 bytes 6e37e385276e1f78
-  b     39 glyphs  22520 bytes 504f506d439759fb
-  c     49 glyphs  25980 bytes e00982c22f482775
+  aa    33 glyphs  17880 bytes 43ed38f5ed865f66
+  ab   708 glyphs 636496 bytes f2b72c742142500b
+  b     39 glyphs  22520 bytes 3b71b2f74e16670e
+  c     49 glyphs  25984 bytes 71f8e5d3727de7e6
 seed 13
   a     39 glyphs  20520 bytes 666cfb4929b13330
   b     40 glyphs  20404 bytes a52137c5d64b0fcc
   ba    52 glyphs  27512 bytes 8da5f80f340b94cd
   bb    49 glyphs  26808 bytes d8402c36c1069e20
-  ca    41 glyphs  22192 bytes f4810a5ebcd4adb7
-  cb    47 glyphs  23920 bytes cebe7ad152058365
-  cc    42 glyphs  26284 bytes c7b435be89e54f5a
-  cd    63 glyphs  32592 bytes 480e8eda2ce20574
+  ca    43 glyphs  26568 bytes f36c4a8bf264a460
+  cb    46 glyphs  23952 bytes 455b0d088028fbf5
+  cc    41 glyphs  20156 bytes faeb13547cf69451
+  cd    63 glyphs  32580 bytes 81bb270c703da8cc
   d     65 glyphs  34788 bytes f1b6bf79ae480d36
+seed 16
+  a     39 glyphs  23388 bytes cfb817caa8ecd660
+  aa    37 glyphs  23112 bytes 91977612ad21b787
+  ab    54 glyphs  36064 bytes e705d68a304a4708
+  ac    41 glyphs  24704 bytes ad2b9e3c37e34707
+  b     48 glyphs  30572 bytes 350a07b28a407a3f
+  ca    40 glyphs  24608 bytes f0eb77afc47c2231
+  cb    40 glyphs  24224 bytes 43edb90454f6fc8b
+  cc    37 glyphs  23628 bytes 03bc614925548509
 seed 21
   aa    50 glyphs  31508 bytes 87393bffbbf6567b
-  ab    67 glyphs  48800 bytes b60e47ec53d76a9d
-  ba    31 glyphs  14184 bytes da1dc1dcde1ba13c
-  bb    72 glyphs  42528 bytes b1f92bcb3a6814a1
+  ab    60 glyphs  34120 bytes 65f814cd2bcef676
+  ba    31 glyphs  14192 bytes 16839a985b9ff257
+  bb    73 glyphs  41864 bytes cd7ec4843849ce3e
   bc    42 glyphs  20344 bytes 77910a463073693f
 seed 42
-  aa    59 glyphs  38448 bytes 915073782f2dac95
-  ab    59 glyphs  31828 bytes 5fdd79881f7cc8fb
-  ba    62 glyphs  34996 bytes 22ef0636fd8582ff
-  bb    49 glyphs  31860 bytes 2ad8fd9d70084155
+  aa    49 glyphs  30376 bytes fda9f80638fd6fe3
+  ab    52 glyphs  25988 bytes f471eed8c76aa558
+  ba    62 glyphs  34936 bytes 53e0c0829d9aaf94
+  bb    49 glyphs  31380 bytes e376223af1f7cb6b
 seed 1000
-  aaa   45 glyphs  21672 bytes b8bc9f76aeaa4008
-  aba   73 glyphs  35768 bytes d626bce719b18672
-  abb   42 glyphs  20368 bytes 0d55cccfdde7f9f6
-  b     56 glyphs  27620 bytes 843d9bc4e3e28e2f
+  aaa   44 glyphs  22452 bytes a953fc682d4c37ee
+  aba   68 glyphs  34620 bytes 5914a8be6c276fcd
+  abb   39 glyphs  18800 bytes 6e7ba90367845978
+  b     56 glyphs  27640 bytes 0ec7aa8efba491c4
 seed 31337
-  aa    30 glyphs  19732 bytes 260bd32eb793de7d
-  ab   1338 glyphs 1267480 bytes 72b02561341986b5
-  ac    52 glyphs  33708 bytes 80bd7c146931b077
-  b     37 glyphs  26060 bytes 7f3bc45632d0cef3
-  ba    35 glyphs  24052 bytes f9e565eac0b5e1e3
-  bb    35 glyphs  20216 bytes e9e75296fbfcfca8
-  bc    45 glyphs  32140 bytes c1ae54579130a0a5
-  c     52 glyphs  37240 bytes 04d581c8c8b0492d
+  aa    30 glyphs  19728 bytes 54b146361fee76f1
+  ab   1346 glyphs 1274176 bytes 0a3a1f9df289d026
+  ac    49 glyphs  31984 bytes 4a3735721260404e
+  b     37 glyphs  26068 bytes 944ee6890b227acc
+  ba    35 glyphs  22528 bytes 84c55322901e2880
+  bb    38 glyphs  25244 bytes bf331c278b18d407
+  bc    45 glyphs  32148 bytes 0d3a84ad4d7e098e
+  c     59 glyphs  39664 bytes 20635d81947b4e3d

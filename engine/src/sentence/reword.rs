@@ -1,0 +1,236 @@
+//! Meanings that languages put in different ways, reworded as plain clauses
+//! by the patterns of a language's constructions.
+
+use super::build::Speaker;
+use super::catalogue::{
+    Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, Term, Time, VoiceKind,
+};
+use crate::grammar::catalogue::{Category, Gram};
+use crate::grammar::construction::{Construction, Pattern};
+use crate::lexicon::formation::AffixUse;
+
+impl Speaker<'_> {
+    fn pattern(&self, c: Construction) -> Option<Pattern> {
+        self.lang.grammar.syntax.pattern(c)
+    }
+
+    fn has(&self, category: Category, gram: &str) -> bool {
+        self.morphology().has(category, &Gram(gram.to_owned()))
+    }
+
+    /// The clause as this language would put it.
+    pub(super) fn reworded(&self, c: &Clause) -> Clause {
+        let mut c = c.clone();
+        self.voice(&mut c);
+        self.comparison(&mut c);
+        self.possession(&mut c);
+        self.existence(&mut c);
+        self.causation(&mut c);
+        self.command(&mut c);
+        self.wanting(&mut c);
+        self.chain(&mut c);
+        self.cleft(&mut c);
+        c
+    }
+
+    /// Without a passive, someone unnamed does it.
+    fn voice(&self, c: &mut Clause) {
+        match c.voice {
+            Some(VoiceKind::Passive) => {
+                if self.has(Category::Voice, "PASS") {
+                    if let Some(patient) = c.object.take() {
+                        c.subject = patient;
+                    }
+                } else {
+                    c.subject = Np::of(Head::Pronoun(Person::Pl3));
+                    c.voice = None;
+                }
+            }
+            Some(VoiceKind::Antipassive) => c.object = None,
+            None => {}
+        }
+    }
+
+    fn comparison(&self, c: &mut Clause) {
+        let Some(than) = c.than.take() else { return };
+        let oblique = |np: Np, word: &str, sense| Oblique {
+            role: ObliqueRole::Source,
+            word: Some(Term::of(word)),
+            sense,
+            np,
+        };
+        let next = |subject: Np, verb: &str| Clause {
+            tense: c.tense,
+            aspect: c.aspect,
+            ..Clause::of(subject, Term::of(verb))
+        };
+        match self.pattern(Construction::Comparison) {
+            Some(Pattern::Exceed) => {
+                let subject = Np::unsaid(Self::person(&c.subject, None));
+                c.next = Some(Box::new(Clause {
+                    object: Some(than),
+                    ..next(subject, "win")
+                }));
+            }
+            Some(Pattern::Contrast) => {
+                c.next = Some(Box::new(Clause {
+                    adjective: c.adjective.clone(),
+                    negative: true,
+                    ..next(than, "be")
+                }));
+            }
+            Some(Pattern::ThanWord) => {
+                let mut standard = oblique(than, "what", Some("than"));
+                standard.role = ObliqueRole::Unmarked;
+                c.obliques.push(standard);
+            }
+            _ => c.obliques.push(oblique(than, "at", None)),
+        }
+    }
+
+    fn possession(&self, c: &mut Clause) {
+        if c.verb != Term::of("have") || !matches!(c.subject.head, Head::Noun(_) | Head::Pronoun(_))
+        {
+            return;
+        }
+        let pattern = self.pattern(Construction::Possession);
+        if matches!(pattern, None | Some(Pattern::Have)) {
+            return;
+        }
+        let Some(thing) = c.object.take() else { return };
+        c.verb = Term::of("be");
+        if pattern == Some(Pattern::WithPossessed) {
+            c.obliques.push(Oblique {
+                role: ObliqueRole::Companion,
+                word: Some(Term::of("with")),
+                sense: None,
+                np: thing,
+            });
+            return;
+        }
+        let owner = std::mem::replace(&mut c.subject, thing);
+        match pattern {
+            Some(Pattern::PossessorOf) => c.subject.possessor = Some(Box::new(owner)),
+            Some(Pattern::PossessorTopic) => c.frame = Some(owner),
+            _ => c.obliques.push(Oblique {
+                role: ObliqueRole::Possessor,
+                word: Some(Term::of("at")),
+                sense: None,
+                np: owner,
+            }),
+        }
+    }
+
+    fn existence(&self, c: &mut Clause) {
+        if !std::mem::take(&mut c.exists) {
+            return;
+        }
+        match self.pattern(Construction::Existence) {
+            Some(Pattern::Have) => {
+                let nobody = Np::unsaid(Person::Sg3);
+                c.object = Some(std::mem::replace(&mut c.subject, nobody));
+                c.verb = Term::of("have");
+            }
+            Some(Pattern::Posture) => c.verb = Term::of("sit"),
+            _ => c.verb = Term::of("be"),
+        }
+    }
+
+    /// With the causative affix if the language has one, and otherwise with
+    /// 'make'.
+    fn causation(&self, c: &mut Clause) {
+        let Some(causer) = c.causer.take() else {
+            return;
+        };
+        let affix = self.lang.formation.affix(AffixUse::Causative);
+        if affix.is_some() && c.object.is_none() {
+            c.object = Some(std::mem::replace(&mut c.subject, causer));
+            c.caused = true;
+            return;
+        }
+        let outer = Clause {
+            tense: c.tense,
+            aspect: c.aspect,
+            negative: std::mem::take(&mut c.negative),
+            ..Clause::of(causer, Term::of("make"))
+        };
+        let inner = std::mem::replace(c, outer);
+        c.that = Some(Box::new(inner));
+    }
+
+    fn command(&self, c: &mut Clause) {
+        if !c.command {
+            return;
+        }
+        let statement = Some(Pattern::NegatedStatement);
+        let pattern = self.pattern(Construction::Prohibition);
+        c.tense = Time::Present;
+        if c.negative && pattern == Some(Pattern::OwnForm) {
+            c.negative = false;
+            c.form = Some("PROH");
+        } else if self.has(Category::Form, "IMP") && !(c.negative && pattern == statement) {
+            c.form = Some("IMP");
+        }
+        // The one spoken to is named only in a statement.
+        c.subject.unsaid = c.form.is_some() || !c.negative;
+    }
+
+    fn wanting(&self, c: &mut Clause) {
+        let Some(inner) = c.to.take() else { return };
+        let pattern = self.pattern(Construction::Wanting);
+        c.that = Some(Box::new(self.dependent(*inner, pattern)));
+    }
+
+    /// A clause about what its subject means to do.
+    pub(super) fn dependent(&self, mut inner: Clause, pattern: Option<Pattern>) -> Clause {
+        if pattern == Some(Pattern::Clause) {
+            inner.wished = true;
+            return inner;
+        }
+        inner.subject.unsaid = true;
+        inner.bare = true;
+        if pattern == Some(Pattern::VerbalNoun) {
+            inner.form = Some("VN");
+        }
+        inner
+    }
+
+    fn chain(&self, c: &mut Clause) {
+        let Some(mut then) = c.then.take() else {
+            return;
+        };
+        match self.pattern(Construction::Chaining) {
+            Some(Pattern::Converb) => c.form = Some("PTCP"),
+            Some(Pattern::Serial) => {}
+            _ => {
+                c.and = Some(then);
+                return;
+            }
+        }
+        then.subject.unsaid = true;
+        c.next = Some(then);
+    }
+
+    /// 'It is the wolf that the man killed.'
+    fn cleft(&self, c: &mut Clause) {
+        if self.pattern(Construction::Focus) != Some(Pattern::Cleft) {
+            return;
+        }
+        let place = match c.focus {
+            Some(FocusPart::Object) => c.object.as_mut(),
+            Some(FocusPart::Subject) => Some(&mut c.subject),
+            None => None,
+        };
+        let Some(place) = place else { return };
+        let mut focus = std::mem::replace(place, Np::of(Head::Gap));
+        c.focus = None;
+        let outer = Clause {
+            tense: Time::Present,
+            aspect: Course::Ongoing,
+            ..Clause::of(Np::unsaid(Person::Sg3), Term::of("be"))
+        };
+        let inner = std::mem::replace(c, outer);
+        focus.relative = Some(Box::new(inner));
+        c.noun = Some(focus);
+    }
+}

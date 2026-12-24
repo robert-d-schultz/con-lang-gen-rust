@@ -151,6 +151,13 @@ const fn event_term(e: &GrammarEvent) -> Option<&'static str> {
         GrammarEvent::Levelled { .. } => Some("levelling, analogical"),
         GrammarEvent::Grammaticalized { .. } => Some("grammaticalization"),
         GrammarEvent::RivalWon { .. } => Some("word order, change of"),
+        GrammarEvent::StemChanged { .. } => Some("stem change"),
+        GrammarEvent::ClassifierArose { .. } | GrammarEvent::ClassifierLost { .. } => {
+            Some("classifiers")
+        }
+        GrammarEvent::LinkerChanged { .. } => Some("linking words, renewal of"),
+        GrammarEvent::SuppletionArose { .. } => Some("suppletion"),
+        GrammarEvent::ClassEmptied { .. } => Some("inflection classes, loss of"),
         _ => None,
     }
 }

@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::grammar::catalogue::Gram;
 use crate::phonology::word::Word;
 use crate::rng::Stream;
 use catalogue::{Concept, ConceptId, LexiconData, PartOfSpeech};
@@ -60,6 +61,12 @@ pub struct Lexeme {
     /// What it was made of, if not a root: kept when it is inherited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub built: Option<Built>,
+    /// The gender of a noun, in a language that has them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gender: Option<Gram>,
+    /// Its inflection class, if not the main one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class: Option<u8>,
 }
 
 impl Lexeme {
@@ -111,6 +118,8 @@ impl Lexicon {
             form,
             origin,
             built,
+            gender: None,
+            class: None,
         };
         let at = last.map_or(self.lexemes.len(), |i| i + 1);
         self.lexemes.insert(at, lexeme);
@@ -211,6 +220,8 @@ pub fn generate(
             form,
             origin: Origin::ProtoRoot,
             built: None,
+            gender: None,
+            class: None,
         });
     }
     Lexicon {
@@ -259,6 +270,8 @@ pub fn add_clusivity(
                 form,
                 origin: Origin::ProtoRoot,
                 built: None,
+                gender: None,
+                class: None,
             },
         );
     }

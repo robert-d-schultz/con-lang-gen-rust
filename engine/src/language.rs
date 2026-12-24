@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 use crate::alternation;
 use crate::data::Catalogue;
-use crate::grammar::Grammar;
+use crate::grammar::{Grammar, Process};
 use crate::lexicon::Lexicon;
 use crate::lexicon::formation::WordFormation;
 use crate::lexicon::numerals::Numerals;
@@ -38,6 +38,19 @@ pub fn occurring_segments(
         .collect();
     for e in &grammar.morphology.exponents {
         set.extend(e.shapes().flat_map(|m| m.0.iter().copied()));
+    }
+    for s in &grammar.morphology.suppletive {
+        set.extend(s.stem.segments());
+    }
+    for p in grammar
+        .morphology
+        .exponents
+        .iter()
+        .filter_map(|e| e.process.as_ref())
+    {
+        if let Process::StemChange { pairs, .. } = p {
+            set.extend(pairs.iter().map(|p| p.to));
+        }
     }
     for a in &formation.affixes {
         set.extend(a.form.0.iter().copied());

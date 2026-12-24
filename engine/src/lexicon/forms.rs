@@ -234,6 +234,18 @@ impl FormMaker<'_> {
         word.unwrap_or_else(|| self.attempt(1, rng))
     }
 
+    /// A stem with vowels of the set that another word has, if the language
+    /// has harmony.
+    #[must_use]
+    pub fn harmonized_with(&self, stem: &Word, other: &Word) -> Word {
+        let Some(h) = self.harmony else {
+            return stem.clone();
+        };
+        let segs = h.shifted(&stem.segments(), h.class(&other.segments()));
+        let tones: Vec<Option<Tone>> = stem.syllables.iter().map(|s| s.tone).collect();
+        self.finish(&segs, &tones, stem.stress)
+    }
+
     /// The segments of an affix of the given shape, using single consonants
     /// and short vowels: where the language has harmony, those of the first
     /// set.

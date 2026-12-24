@@ -5,8 +5,10 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::construction::{ClassifiersData, ConstructionData, Linker};
+use super::inflection::{ClassData, GenderData, MeaningGroup, ReduplicationData, SuppletionData};
 use super::syntax::Lever;
-use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::lexicon::forms::AffixShape;
 use crate::phonology::catalogue::Weighted;
 use crate::rng::Probability;
@@ -30,6 +32,19 @@ pub enum Category {
     /// Declarative or interrogative, where polar questions are marked on
     /// the verb.
     Interrogative,
+    /// The gender of the noun, on what modifies it.
+    Gender,
+    /// The number of the noun, on what modifies it.
+    NumberConcord,
+    /// The gender of the subject, on the verb.
+    VerbGender,
+    /// The person of the possessor, on the noun.
+    Possessor,
+    /// Case on pronouns, which may keep more of it than nouns do.
+    PronounCase,
+    Voice,
+    /// Whether a verb is finite, a command, or a noun or adjective.
+    Form,
 }
 
 impl Category {
@@ -47,7 +62,52 @@ impl Category {
             Self::Agreement => "subject agreement",
             Self::Negation => "negation",
             Self::Interrogative => "polar question",
+            Self::Gender => "gender",
+            Self::NumberConcord => "number agreement",
+            Self::VerbGender => "gender agreement",
+            Self::Possessor => "possessor",
+            Self::PronounCase => "case of pronouns",
+            Self::Voice => "voice",
+            Self::Form => "verb form",
         }
+    }
+
+    /// The category that shows agreement with this one, and so changes when
+    /// this one does.
+    #[must_use]
+    pub const fn agreeing(self) -> Option<Self> {
+        match self {
+            Self::Gender => Some(Self::VerbGender),
+            Self::Number => Some(Self::NumberConcord),
+            _ => None,
+        }
+    }
+
+    /// Whether its values are those of another category or of the lexicon,
+    /// so that none of them can go while the others stay.
+    #[must_use]
+    pub const fn is_agreement(self) -> bool {
+        matches!(
+            self,
+            Self::Agreement | Self::VerbGender | Self::NumberConcord | Self::Possessor
+        )
+    }
+
+    /// Whether it belongs to the many forms of a full paradigm. The values
+    /// of the others are each shown once.
+    #[must_use]
+    pub const fn is_crossed(self) -> bool {
+        matches!(
+            self,
+            Self::Number
+                | Self::Case
+                | Self::Definiteness
+                | Self::Agreement
+                | Self::Tense
+                | Self::Gender
+                | Self::NumberConcord
+                | Self::PronounCase
+        )
     }
 }
 
@@ -59,6 +119,13 @@ impl Category {
 pub enum Host {
     Noun,
     Verb,
+    /// Adjectives and demonstratives.
+    Adjective,
+    Pronoun,
+}
+
+impl Host {
+    pub const ALL: [Self; 4] = [Self::Noun, Self::Verb, Self::Adjective, Self::Pronoun];
 }
 
 /// A grammatical value, glossed with its Leipzig abbreviation (`PL`, `ACC`).
@@ -204,6 +271,11 @@ pub struct SyntaxData {
     pub relativizers: Vec<Weighted<ConceptId>>,
     pub complementizer: Probability,
     pub complementizers: Vec<Weighted<ConceptId>>,
+    pub purposes: Vec<Weighted<ConceptId>>,
+    pub temporals: Vec<Weighted<ConceptId>>,
+    pub demonstrative_first: Probability,
+    pub numeral_first_given_ov: Probability,
+    pub numeral_first_given_vo: Probability,
 }
 
 impl SyntaxData {
@@ -227,12 +299,25 @@ impl SyntaxData {
                 (self.pro_drop_given_agreement, self.pro_drop_given_agreement)
             }
             Lever::ProDrop => (self.pro_drop_otherwise, self.pro_drop_otherwise),
+            Lever::DemonstrativeFirst => (self.demonstrative_first, self.demonstrative_first),
+            Lever::NumeralFirst => (self.numeral_first_given_ov, self.numeral_first_given_vo),
             Lever::VerbFinal
             | Lever::VerbFronting
             | Lever::SubjectFinal
             | Lever::ObjectFronting => return Probability::from_ppm(0),
         };
         if ov { if_ov } else { if_vo }
+    }
+
+    /// The words that may introduce a kind of clause.
+    #[must_use]
+    pub fn linker_words(&self, l: Linker) -> &[Weighted<ConceptId>] {
+        match l {
+            Linker::Relativizer => &self.relativizers,
+            Linker::Complementizer => &self.complementizers,
+            Linker::Purpose => &self.purposes,
+            Linker::Temporal => &self.temporals,
+        }
     }
 
     /// The share of languages with the basic order `to`, among those with
@@ -251,12 +336,82 @@ impl SyntaxData {
     }
 }
 
+impl GrammarData {
+    /// Every category that may arise by itself, with its frequency.
+    pub fn all_categories(&self) -> impl Iterator<Item = &CategoryData> {
+        self.categories.iter().chain(&self.inflections)
+    }
+
+    /// Checks what the types cannot: that groups and concepts exist.
+    pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
+        let concepts = self.groups.values().flat_map(|g| &g.concepts);
+        let words = self.suppletion.iter().flat_map(|s| &s.concepts);
+        let counting = self.classifiers.kinds.iter().flat_map(|k| &k.concepts);
+        let counting = counting.chain(&self.classifiers.general);
+        let linkers = [
+            Linker::Relativizer,
+            Linker::Complementizer,
+            Linker::Purpose,
+            Linker::Temporal,
+        ];
+        let linkers = linkers
+            .into_iter()
+            .flat_map(|l| self.syntax.linker_words(l));
+        let linkers = linkers.map(|w| &w.value);
+        for c in &self.constructions {
+            for p in c.patterns.iter().flat_map(|p| &p.becomes) {
+                if !c.patterns.iter().any(|q| q.pattern == *p) {
+                    return Err(format!("{:?} has no pattern {p:?}", c.name));
+                }
+            }
+        }
+        let kinds = self.classifiers.kinds.iter().flat_map(|k| &k.groups);
+        for g in kinds {
+            if !self.groups.contains_key(g) {
+                return Err(format!("unknown group of meanings {g:?}"));
+            }
+        }
+        for c in concepts.chain(words).chain(counting).chain(linkers) {
+            if lexicon.concept(c).is_none() {
+                return Err(format!("unknown concept {c}"));
+            }
+        }
+        for f in self.groups.values().flat_map(|g| &g.fields) {
+            if !lexicon.concepts.iter().any(|c| c.field == *f) {
+                return Err(format!("no concept has the field {f:?}"));
+            }
+        }
+        for s in &self.gender.systems {
+            for g in s.values.iter().flat_map(|v| &v.groups) {
+                if !self.groups.contains_key(g) {
+                    return Err(format!("unknown group of meanings {g:?}"));
+                }
+            }
+            if !s.values.iter().any(|v| v.gram == s.otherwise) {
+                return Err(format!("no gender {}", s.otherwise));
+            }
+        }
+        Ok(())
+    }
+}
+
 /// `data/grammar.toml`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GrammarData {
     pub morphology: MorphologyData,
     pub categories: Vec<CategoryData>,
+    /// Categories that are drawn after the others and that only languages
+    /// with affixes have.
+    pub inflections: Vec<CategoryData>,
+    /// Meanings that genders and classifiers go by, by name.
+    pub groups: BTreeMap<String, MeaningGroup>,
+    pub gender: GenderData,
+    pub classes: ClassData,
+    pub suppletion: Vec<SuppletionData>,
+    pub reduplication: Vec<ReduplicationData>,
     pub syntax: SyntaxData,
+    pub constructions: Vec<ConstructionData>,
+    pub classifiers: ClassifiersData,
     pub abbreviations: BTreeMap<String, String>,
 }

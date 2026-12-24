@@ -2,10 +2,12 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::{Cell, Paradigm};
+use conlang_engine::grammar::catalogue::Host;
+use conlang_engine::grammar::{Cell, PARADIGM_CONCEPTS, Paradigm};
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
+use crate::inflection_view::cell_text;
 use crate::shared::{Row, Table, gloss_of, host_name};
 
 /// One table of a paradigm: the categories outside the table's rows and
@@ -31,12 +33,18 @@ pub struct ParadigmView {
     pub others: Vec<OtherForm>,
 }
 
-fn cell_text(cell: &Cell) -> String {
-    cell.words
-        .iter()
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .join(" ")
+/// Whether a paradigm is printed as tables. The pronouns have a table of
+/// their own, and of the others the regular words show enough: those kept
+/// for their class or their irregular stem are treated with those.
+#[must_use]
+pub fn in_full(lang: &Language, p: &Paradigm) -> bool {
+    let shown = PARADIGM_CONCEPTS.iter().find(|(h, ..)| *h == p.host);
+    let of_concept = |c: &&str| {
+        lang.lexicon
+            .for_concept(c)
+            .is_some_and(|l| l.id == p.lexeme)
+    };
+    p.host != Host::Pronoun && shown.is_some_and(|(.., all)| all.iter().any(of_concept))
 }
 
 /// The view of a paradigm; `None` if its word class has no categories.

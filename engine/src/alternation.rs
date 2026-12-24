@@ -153,9 +153,9 @@ fn inflected<'a>(lang: &'a Language, cat: &Catalogue) -> Vec<Made<'a>> {
         let mut specs: Vec<(Vec<&Exponent>, Spec)> = Vec::new();
         for spec in morphology.cell_specs(host) {
             let overt: Vec<&Exponent> = morphology
-                .exponents_for(host, &spec)
+                .exponents_for(host, None, &spec)
                 .into_iter()
-                .filter(|e| e.shapes().any(|m| !m.0.is_empty()))
+                .filter(|e| e.is_overt())
                 .collect();
             let bound = overt.iter().all(|e| !e.placement.is_particle());
             if bound && !overt.is_empty() && !specs.iter().any(|(o, _)| *o == overt) {
@@ -166,10 +166,12 @@ fn inflected<'a>(lang: &'a Language, cat: &Catalogue) -> Vec<Made<'a>> {
         specs.sort_by_key(|(affixes, _)| affixes.len());
         specs.truncate(FORMS);
         let words = lang.lexicon.lexemes.iter().filter(|l| l.pos == pos);
+        let words = words.filter(|l| l.class.is_none());
         for stem in words.take(WORDS) {
             for (affixes, spec) in &specs {
                 let cell = morphology.inflect(&maker, stem, STEM, host, spec);
-                let at = cell.morphemes.iter().position(|m| m.gloss == STEM);
+                let of_word = |m: &Morpheme| m.gloss == STEM && m.form.0 == stem.form.segments();
+                let at = cell.morphemes.iter().position(of_word);
                 if let (1, Some(at)) = (cell.words.len(), at)
                     && !irregular(lang, stem, host, &cell)
                 {

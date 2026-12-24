@@ -379,8 +379,8 @@ Phase one (M0–M8, below) built every part of the program once, most of them in
 | M9 | Phonology (done) | An inventory, syllable shapes, up to 3 allophonic rules | Harmony, geminates, secondary stress, alternations, phoneme statistics |
 | M10 | Sound change (done) | 48 laws; no metathesis, tonogenesis or compensatory lengthening | About 80 laws, those three included, and sporadic changes |
 | M11 | Words (done) | 253 concepts, every word a bare root | About 600 concepts, derivation, compounds, numerals, directed shifts of meaning |
-| M12 | Inflection | One regular pattern per category, affixes and particles only | Gender, inflection classes, irregular words, stem change, voice, inflected pronouns |
-| M13 | Syntax | 22 examples of basic clauses, 3 short texts | About 40 examples, more clause types, linkers that change, longer texts |
+| M12 | Inflection (done) | One regular pattern per category, affixes and particles only | Gender, inflection classes, irregular words, stem change, voice, inflected pronouns |
+| M13 | Syntax (done) | 22 examples of basic clauses, 3 short texts | About 40 examples, more clause types, linkers that change, longer texts |
 | M14 | World and contact | Loans only as a branch begins, only within the family | Outside peoples, contact at any date, spreading features, words for new lands |
 | M15 | Writing | Letters and marks, left to right | Numerals, punctuation, digraphs, ligatures, letter names, direction, inscriptions |
 | M16 | The book | Accurate but anonymous | An author, sources, a bibliography, arguments for the order of changes, an index |
@@ -563,6 +563,33 @@ flowchart LR
 ```
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
+
+### M13 as built
+
+- **Constructions.** What languages say in different ways is a `Construction`, and each follows a `Pattern` (`engine/src/grammar/construction.rs`): comparison, possession, existence, chains of actions, which objects take the accusative, focus, prohibition, wanting, purpose, and the noun after a number. The patterns, their weights, the forms they need and what they turn into are in `[[constructions]]` of `data/grammar.toml`. On a branch a pattern gives way to one that it can become, or to any when the form it needs has been lost (cause `forms`).
+- **Sentences are written once, as meanings.** A template says "the bear is bigger than the wolf", and `engine/src/sentence/reword.rs` turns that into the clause the language would use, with a verb "exceed", a second, negated clause, or whatever its pattern is, before the clause is built. So a new pattern needs no new templates.
+- **The noun phrase** has demonstratives, numbers, quantifiers and classifiers. Demonstratives and numbers have levers of their own, which drift like the others. Classifiers are chosen by groups of meanings, occur only in languages without gender when they arise, and come and go one kind at a time.
+- **Linkers.** Relativizers, complementizers and the words for clauses of purpose and time arise and are renewed from the words that `data/grammar.toml` lists for each. They are chosen by concept, so they go through the sound laws with their source, and there is no reduced form of them.
+- **Examples:** 49 templates. Those for exceptions name the niche and the lever, and only a language with that exception shows them; `needs` does the same for a form such as the antipassive. `is_called_for` decides, and a test checks over 300 seeds that every example called for can be composed.
+- **Texts:** eight, of twelve sentences each. The animal, place, food, tool and work in them come from the proto-language's land and livelihood.
+- **The pamphlet** compares each statement of a daughter's syntax section with what it would say of the parent, and prints it only if the two differ. An example is printed if it is built otherwise than the parent's, by the classes of its words and what their affixes mark, agreement left aside. Seed 42 has 36 examples for the proto-language and from 6 to 37 for the others, and 284 pages.
+- **Guesses:** the weights of focus, chaining, prohibition, wanting and purpose, the sources of the linkers of purpose and time, and all rates of change. The data file marks them.
+
+**Done simply:** a passive never names who did it; numbers above ten do not occur in sentences; classifiers are not used with demonstratives; an embedded question differs from a main one only by its niche.
+
+### M12 as built
+
+- **Code.** `engine/src/grammar/inflection.rs` holds what a word brings to its inflection: `GenderRules`, `InflectionClass`, `Suppletion`, and the two kinds of exponent that are not affixes, `Process::Reduplication` and `Process::StemChange`. A lexeme has a `gender` and a `class`; no class means the main one. Everything is drawn after the older categories, from streams of its own, so the sounds, words and older affixes of a seed are what they were.
+- **Three hosts became four.** Beside nouns and verbs, `Host::Adjective` covers adjectives and demonstratives, and `Host::Pronoun` the personal pronouns, which take the noun's case endings when a language is made and go their own way afterwards. New categories: gender and number of adjectives, gender of verbs, the possessor marked on the noun, the case of pronouns, voice, and the forms of the verb (finite, imperative, prohibitive, participle, verbal noun). A non-finite form shows no tense, mood or person.
+- **Gender** goes by groups of meanings (`[groups]` in `data/grammar.toml`), then by the ending of the stem where the language has such rules, and a few nouns break the rules. New words get their gender by the rules as they stand. Gender and inflection classes arise only in the proto-language; branches merge and lose them. Adjectives do not agree in case.
+- **Inflection classes** have affixes of their own for some values and share the rest with the main class. An ending tells the class only if each class then gets at least 8% of the words; otherwise the class must be learnt.
+- **Stem change comes only from history.** When a law has worn an affix away, the engine looks at what is left: if the stem still differs, always at the same place and by the same pairs of sounds, and at least half the sample words show it, the change is recorded as the exponent of the value. It is rare, in about 4% of living languages, because most laws that wear off an ending leave no trace in the stem.
+- **Suppletion** is drawn for a few very frequent words, and arises on the branches when a word takes a form from the paradigm of a neighbour in meaning (`[suppletion]` in `data/grammar_change.toml`). It is levelled at a quarter of the rate of other irregularities.
+- **New events:** `stem_changed`, `suppletion_arose`, `suppletion_lost`, `class_emptied`. Lost genders use the older merger of values. Agreement can also fall out of use by itself (`[[neglect]]`).
+- **Sample paradigms** gained words: two adjectives, the pronouns, one word for each inflection class and every word with a second stem. The pamphlet prints full tables only for the two nouns, verbs and adjectives, one table for all pronouns, and the affixes of the classes side by side. A daughter with its parent's genders gets a sentence, not the list again.
+- **Numeral classifiers** belong to the noun phrase and came with M13. A third degree of distance came with M14.
+- **Guesses,** marked so in the data: how common inflection classes are, how often verbs and adjectives agree in gender and number, and all rates of change. `examples/survey.rs` reports what comes out.
+- **Golden seeds:** seed 16 was added as a full snapshot. It has gender with verb agreement, three conjugations, reduplication and suppletion; seeds 1 and 3 have a stem change.
 
 ### M11 as built
 

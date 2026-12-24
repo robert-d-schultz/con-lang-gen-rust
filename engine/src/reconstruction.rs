@@ -458,6 +458,8 @@ mod tests {
                 pos: PartOfSpeech::Noun,
                 origin: Origin::Inherited,
                 built: None,
+                gender: None,
+                class: None,
             });
         }
         out

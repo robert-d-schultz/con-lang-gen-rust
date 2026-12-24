@@ -384,6 +384,8 @@ mod tests {
             form: "ta".parse().expect("parses"),
             origin: Origin::ProtoRoot,
             built: None,
+            gender: None,
+            class: None,
         }
     }
 

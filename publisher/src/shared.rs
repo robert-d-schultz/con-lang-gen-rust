@@ -153,6 +153,8 @@ pub const fn host_name(host: Host) -> &'static str {
     match host {
         Host::Noun => "noun",
         Host::Verb => "verb",
+        Host::Adjective => "adjective",
+        Host::Pronoun => "pronoun",
     }
 }
 

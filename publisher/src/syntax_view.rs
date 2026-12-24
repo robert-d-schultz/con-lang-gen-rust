@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::grammar::catalogue::{Alignment, Category, Gram, PolarQuestion};
-use conlang_engine::grammar::{Exponent, Expression, Grammar, Lever, Placement};
+use conlang_engine::grammar::{CategorySystem, Exponent, Expression, Grammar, Lever, Placement};
 use conlang_engine::record::Language;
 
 use crate::shared::exponent_form;
@@ -25,6 +25,13 @@ pub fn facts(lang: &Language) -> BTreeMap<String, String> {
         ("genitive", Lever::GenitiveFirst, "before", "after"),
         ("adjective", Lever::AdjectiveFirst, "before", "after"),
         ("relative", Lever::RelativeFirst, "before", "after"),
+        (
+            "demonstrative",
+            Lever::DemonstrativeFirst,
+            "before",
+            "after",
+        ),
+        ("numeral", Lever::NumeralFirst, "before", "after"),
         ("wh", Lever::WhInitial, "clause-initially", "in situ"),
     ] {
         let value = if syn.is(lever) { on } else { off };
@@ -42,7 +49,7 @@ fn exponent<'a>(grammar: &'a Grammar, category: Category, gram: &str) -> Option<
         .exponents
         .iter()
         .find(|e| e.categories == [category] && e.grams.iter().any(|g| g.0 == gram))
-        .filter(|e| !e.form.0.is_empty())
+        .filter(|e| e.is_overt())
 }
 
 /// The syntax section's facts on how grammatical relations and polar
@@ -53,7 +60,25 @@ fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
     let system = |c: Category| categories.iter().find(|s| s.category == c);
     let mut put = |key: &str, value: &str| syntax.insert(key.to_owned(), value.to_owned());
     let agreement = system(Category::Agreement);
-    let case = system(Category::Case);
+    let of_nouns = system(Category::Case);
+    let of_pronouns = system(Category::PronounCase);
+    // Pronouns may keep the distinction when nouns have lost it.
+    let has_core = |c: &&CategorySystem| {
+        let mut values = c.values.iter().take(2);
+        values.any(|g| ["ACC", "ERG"].contains(&g.0.as_str()))
+    };
+    let pronouns_only = of_nouns.filter(has_core).is_none();
+    let case = if pronouns_only {
+        of_pronouns.filter(has_core).or(of_nouns)
+    } else {
+        of_nouns
+    };
+    if pronouns_only && case.is_some_and(|c| has_core(&c)) {
+        put("core_case_of_pronouns", "yes");
+    }
+    if system(Category::Possessor).is_some() {
+        put("possessor_marked", "yes");
+    }
     // The first two cases, where they are those of the core arguments.
     let core = case.and_then(|c| c.values.get(..2)).filter(|c| {
         let object_or_agent = |g: &Gram| ["ACC", "ERG"].contains(&g.0.as_str());
@@ -75,7 +100,7 @@ fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
         put("agreement", "yes");
     }
     if let Some(core) = core
-        && grammar.always_alike(Category::Case, core)
+        && case.is_some_and(|c| grammar.always_alike(c.category, core))
     {
         put("core_cases_alike", "yes");
     }

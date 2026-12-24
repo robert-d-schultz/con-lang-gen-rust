@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use conlang_engine::grammar::catalogue::Category;
 use conlang_engine::record::Language;
 use conlang_engine::sentence::{PhraseLabel, Sentence, Token, Tree, WordClass};
 use conlang_engine::writing::Script;
@@ -107,13 +108,50 @@ pub fn sentence(s: &Sentence, native: Option<(&str, &Script)>, closes: bool) -> 
     }
 }
 
-/// The examples by id.
+/// How a sentence is built, whatever its words are: the class of each word
+/// in order, and what its affixes mark. Agreement is left to the paradigms:
+/// it differs from noun to noun, and wears away without the sentence being
+/// built otherwise.
+fn shape(lang: &Language, s: &Sentence) -> Vec<(WordClass, Vec<String>)> {
+    fn classes(tree: &Tree, out: &mut Vec<WordClass>) {
+        match tree {
+            Tree::Phrase { children, .. } => children.iter().for_each(|c| classes(c, out)),
+            Tree::Moved { tree, .. } => classes(tree, out),
+            Tree::Word { class, .. } => out.push(*class),
+            Tree::Trace { .. } | Tree::Dropped | Tree::Gap => {}
+        }
+    }
+    let morphology = &lang.grammar.morphology;
+    let agreeing = [Category::Gender, Category::VerbGender, Category::Agreement];
+    let agreeing: Vec<&str> = (agreeing.into_iter())
+        .filter_map(|c| morphology.system(c))
+        .flat_map(|s| s.values.iter().map(|g| g.0.as_str()))
+        .collect();
+    let mut kinds = Vec::new();
+    classes(&s.tree, &mut kinds);
+    let marks = |w: &Token| -> Vec<String> {
+        let affixes = w.morphs.iter().filter(|m| m.grammatical);
+        let marks = affixes.flat_map(|m| m.gloss.split('.'));
+        let marks = marks.filter(|g| !agreeing.contains(g));
+        marks.map(str::to_owned).collect()
+    };
+    kinds.into_iter().zip(s.words.iter().map(marks)).collect()
+}
+
+/// The examples by id. A daughter that builds one as its parent does is
+/// spared it, all but the first two, which show its words.
 #[must_use]
 pub fn examples(
     lang: &Language,
+    parent: Option<&Language>,
     native: Option<(&str, &Script)>,
 ) -> BTreeMap<String, SentenceView> {
-    let all = lang.sentences.examples.iter();
+    let new = |s: &&Sentence| {
+        let old = parent.and_then(|p| Some((p, find(p, &s.id)?)));
+        ["intransitive", "transitive"].contains(&s.id.as_str())
+            || old.is_none_or(|(p, old)| shape(p, old) != shape(lang, s))
+    };
+    let all = lang.sentences.examples.iter().filter(new);
     all.map(|s| (s.id.clone(), sentence(s, native, false)))
         .collect()
 }
@@ -208,6 +246,9 @@ const fn class_label(c: WordClass) -> &'static str {
         WordClass::Conjunction => "Conj",
         WordClass::Complementizer => "C",
         WordClass::Particle => "Prt",
+        WordClass::Determiner => "D",
+        WordClass::Numeral => "Num",
+        WordClass::Classifier => "Clf",
     }
 }
 

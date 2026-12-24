@@ -12,16 +12,17 @@ use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use conlang_engine::writing::{Script, Writing};
 use serde::Serialize;
 
+use crate::construction_view::{self, ConstructionsView};
 use crate::formation_view::{self, FormationView, made_of, maker_of};
 use crate::grammar_view::{self, VariationView};
+use crate::inflection_view::{self, InflectionView};
 use crate::kinship_view::{self, KinshipView};
 use crate::numerals_view::{self, NumeralsView};
 use crate::paradigm_view::{self, ParadigmView};
 use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
-    Row, Status, Table, category_labels, complexity_label, exponent_form, gloss_of, glosses,
-    host_name,
+    Row, Status, Table, complexity_label, exponent_form, gloss_of, glosses, host_name,
 };
 use crate::vowel_chart::{self, VowelCharts};
 use crate::writing_view::{self, WritingView};
@@ -41,6 +42,10 @@ pub struct LexEntry {
     pub etymon_gloss: Option<String>,
     /// Whether it must be learnt that it takes the second shapes of affixes.
     pub second_shape: bool,
+    /// Its gender, if it is a noun that has one.
+    pub gender: Option<String>,
+    /// The number of its inflection class, if not the first.
+    pub class: Option<usize>,
     /// Whether the word entered the language on the branch from its parent.
     pub new_word: bool,
     /// The lender's name, if the word was borrowed on that branch.
@@ -77,6 +82,30 @@ pub struct CategoryView {
     pub host: String,
     pub values: Vec<String>,
     pub expression: String,
+}
+
+/// What the syntax section makes its statements of.
+#[derive(Debug, Serialize)]
+pub struct SyntaxFacts {
+    pub syntax: BTreeMap<String, String>,
+    /// Exceptions to the order of words, and settings that compete with it.
+    pub variation: Vec<VariationView>,
+    /// The sets of persons that share an agreement form somewhere in the
+    /// sample paradigms.
+    pub merged_persons: Vec<Vec<String>>,
+    pub constructions: ConstructionsView,
+    /// What the examples show of how the language marks things.
+    pub marking: MarkingView,
+}
+
+fn syntax_facts(record: &FamilyRecord, lang: &Language) -> SyntaxFacts {
+    SyntaxFacts {
+        syntax: syntax_view::facts(lang),
+        variation: grammar_view::variation(&lang.grammar.syntax),
+        merged_persons: syntax_view::merged_persons(&lang.grammar),
+        constructions: construction_view::build(record, lang),
+        marking: sentence_view::marking(lang),
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -123,16 +152,13 @@ pub struct LanguageView {
     pub exponents: Table,
     pub alternations: Vec<AlternationView>,
     pub paradigms: Vec<ParadigmView>,
-    pub syntax: BTreeMap<String, String>,
-    /// Exceptions to the order of words, and settings that compete with it.
-    pub variation: Vec<VariationView>,
-    /// The sets of persons that share an agreement form somewhere in the
-    /// sample paradigms.
-    pub merged_persons: Vec<Vec<String>>,
+    pub inflection: InflectionView,
+    pub facts: SyntaxFacts,
+    /// Those of the language it comes from, so that a daughter's section can
+    /// leave out what it says already.
+    pub parent_facts: Option<SyntaxFacts>,
     /// Glossed example sentences, by what they illustrate.
     pub examples: BTreeMap<String, SentenceView>,
-    /// What the examples show of how the language marks things.
-    pub marking: MarkingView,
     /// A syntax tree, for the few languages of a pamphlet that show one.
     pub tree: Option<TreeView>,
     pub writing: Option<WritingView>,
@@ -233,6 +259,8 @@ fn lexicon(
                 .filter(|p| p.concepts != l.concepts)
                 .map(|p| glosses(record, &p.concepts)),
             second_shape: lang.grammar.morphology.second_shape.contains(&l.id),
+            gender: l.gender.as_ref().map(|g| g.0.clone()),
+            class: inflection_view::class_number(lang, l),
             new_word: l.origin == Origin::NewWord,
             made_of: made_here(l).map(|b| {
                 let maker = maker_of(record, &b).unwrap_or(lang);
@@ -436,11 +464,14 @@ pub fn build(
             .exponents
             .iter()
             .map(|e| Row {
-                label: category_labels(e),
+                label: inflection_view::label(lang, e),
                 cells: vec![
                     e.gloss(),
                     exponent_form(e),
                     match e.placement {
+                        _ if e.process.is_some() => {
+                            inflection_view::process_text(e).unwrap_or_default()
+                        }
                         Placement::Prefix => "prefix",
                         Placement::Suffix => "suffix",
                         Placement::ParticleBefore => "particle before",
@@ -528,13 +559,13 @@ pub fn build(
             .grammar
             .paradigms
             .iter()
+            .filter(|p| paradigm_view::in_full(lang, p))
             .filter_map(|p| paradigm_view::build(record, lang, p))
             .collect(),
-        syntax: syntax_view::facts(lang),
-        variation: grammar_view::variation(&lang.grammar.syntax),
-        merged_persons: syntax_view::merged_persons(&lang.grammar),
-        examples: sentence_view::examples(lang, native_script(node)),
-        marking: sentence_view::marking(lang),
+        inflection: inflection_view::build(record, lang, parent),
+        facts: syntax_facts(record, lang),
+        parent_facts: parent.map(|p| syntax_facts(record, p)),
+        examples: sentence_view::examples(lang, parent, native_script(node)),
         tree: None,
         writing: writing_view::build(record, node, parent_node, name_of),
         font: font.map(str::to_owned),

@@ -4,16 +4,19 @@
 use std::cell::Cell;
 
 use super::catalogue::{
-    Choice, Clause, Course, Head, Np, Oblique, ObliqueRole, Person, QuestionKind, Time,
+    Choice, Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, QuestionKind, Time,
+    VoiceKind,
 };
 use super::{GlossedMorph, PhraseLabel, Token, Tree, WordClass};
 use crate::data::Catalogue;
 use crate::grammar::catalogue::{Category, Gram, Host, PolarQuestion};
+use crate::grammar::construction::{Construction, Linker, Pattern};
 use crate::grammar::syntax::{Node, Phrase};
 use crate::grammar::{self, Lever, Morphology, Niche, Placement, Role};
-use crate::lexicon::Lexeme;
 use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::formation::{AffixUse, derive};
 use crate::lexicon::forms::FormMaker;
+use crate::lexicon::{Lexeme, LexemeId};
 use crate::phonology::word::{Morph, Word};
 use crate::record::Language;
 
@@ -109,6 +112,12 @@ fn ordered<T>(first: bool, x: T, y: T) -> Vec<T> {
     if first { vec![x, y] } else { vec![y, x] }
 }
 
+/// The noun that a relative clause belongs to, as its verb may agree with it.
+pub(super) struct Modified {
+    person: Person,
+    gender: Option<Gram>,
+}
+
 /// The phrases that take the places of a clause's words.
 struct Parts {
     subject: Draft,
@@ -127,11 +136,13 @@ struct Parts {
 
 /// One language, and what fills the slots of one sentence.
 pub(super) struct Speaker<'a> {
-    cat: &'a Catalogue,
-    lang: &'a Language,
+    pub(super) cat: &'a Catalogue,
+    pub(super) lang: &'a Language,
     choice: &'a Choice,
     /// Whether the speaker tells what they have only heard.
     reported: bool,
+    /// Whether all of it is said with emphasis.
+    emphatic: bool,
     /// How many movements the sentence has had: each has its own number.
     movements: Cell<u8>,
 }
@@ -143,8 +154,14 @@ impl<'a> Speaker<'a> {
             lang,
             choice,
             reported,
+            emphatic: false,
             movements: Cell::new(0),
         }
+    }
+
+    pub const fn emphatic(mut self, emphatic: bool) -> Self {
+        self.emphatic = emphatic;
+        self
     }
 
     fn next_movement(&self) -> u8 {
@@ -162,10 +179,16 @@ impl<'a> Speaker<'a> {
     }
 
     fn set(&self, lever: Lever, niches: &[Niche]) -> bool {
-        self.lang.grammar.syntax.is_among(lever, niches)
+        let syntax = &self.lang.grammar.syntax;
+        if !self.emphatic {
+            return syntax.is_among(lever, niches);
+        }
+        let mut here = niches.to_vec();
+        here.push(Niche::Emphasis);
+        syntax.is_among(lever, &here)
     }
 
-    fn morphology(&self) -> &'a Morphology {
+    pub(super) fn morphology(&self) -> &'a Morphology {
         &self.lang.grammar.morphology
     }
 
@@ -180,7 +203,8 @@ impl<'a> Speaker<'a> {
             spelling: self.lang.orthography.spell(&word),
             word,
             morphs,
-            lexeme: lexeme.map(|l| l.id),
+            // A word made on the spot is in no lexicon.
+            lexeme: lexeme.map(|l| l.id).filter(|id| id.0 != u32::MAX),
             written: None,
         }
     }
@@ -261,9 +285,15 @@ impl<'a> Speaker<'a> {
             .iter()
             .map(|m| {
                 let affix = exponent(&m.gloss).is_some();
+                // A stem may say more by a change of its own.
+                let own = m.gloss.split_once('\\');
                 GlossedMorph {
                     form: m.form.clone(),
-                    gloss: if affix { &m.gloss } else { gloss }.to_owned(),
+                    gloss: match own {
+                        _ if affix => m.gloss.clone(),
+                        Some((_, value)) => format!("{gloss}\\{value}"),
+                        None => gloss.to_owned(),
+                    },
                     grammatical: affix || gloss_is_gram,
                 }
             })
@@ -297,50 +327,128 @@ impl<'a> Speaker<'a> {
 
     /// The person a verb agrees with. `modified` is that of the noun a
     /// relative clause belongs to.
-    fn person(np: &Np, modified: Option<Person>) -> Person {
+    pub(super) fn person(np: &Np, modified: Option<&Modified>) -> Person {
         match np.head {
             _ if np.and.is_some() => Person::Pl3,
             Head::Pronoun(p) => p,
-            Head::Gap => modified.unwrap_or(Person::Sg3),
-            Head::Noun(_) if np.plural => Person::Pl3,
+            Head::Gap => modified.map_or(Person::Sg3, |m| m.person),
+            Head::Noun(_) if np.plural || np.number.is_some_and(|n| n > 1) => Person::Pl3,
             Head::Noun(_) | Head::Question(_) => Person::Sg3,
         }
     }
 
-    /// A pronoun or question word. It takes case, but no marking of number
-    /// or definiteness alone: those are part of its meaning.
-    fn pronoun(
-        &self,
-        concept: &str,
-        gram: Option<&str>,
-        plural: bool,
-        cases: &[&str],
-    ) -> Option<Draft> {
+    /// A pronoun or question word, in the first of `cases` that pronouns
+    /// have.
+    fn pronoun(&self, concept: &str, gram: Option<&str>, cases: &[&str]) -> Option<Draft> {
         let (lexeme, gloss) = self.lexeme(concept)?;
-        let case = self.value(Category::Case, cases);
-        if case.is_none() || case == self.value(Category::Case, &[]) {
+        let case = self.value(Category::PronounCase, cases);
+        if case.is_none() || case == self.value(Category::PronounCase, &[]) {
             return self.plain(WordClass::Pronoun, concept, gram);
         }
-        let mut morphology = self.morphology().clone();
-        morphology
-            .exponents
-            .retain(|e| e.categories.contains(&Category::Case));
-        let spec = self.noun_spec(plural, gram.is_none(), cases);
+        let spec: Vec<_> = case
+            .map(|c| (Category::PronounCase, c))
+            .into_iter()
+            .collect();
         let gloss = gram.unwrap_or(&gloss);
         let words = self.inflect(
             (lexeme, gloss),
             gram.is_some(),
             WordClass::Pronoun,
-            Host::Noun,
-            &morphology,
+            Host::Pronoun,
+            self.morphology(),
             &spec,
         );
         Some(Self::group(PhraseLabel::Noun, words))
     }
 
-    fn noun_spec(&self, plural: bool, indefinite: bool, cases: &[&str]) -> Vec<(Category, Gram)> {
+    /// The gender of a noun phrase, by its noun. A pronoun has that of the
+    /// male or, in a language without sexes, of the human.
+    fn gender(&self, np: &Np) -> Option<Gram> {
+        let rules = self.morphology().gender.as_ref()?;
+        let of_people = |group: &str| {
+            let rule = rules.meanings.iter().find(|r| r.group == group);
+            rule.map(|r| r.gender.clone())
+        };
+        let own = match &np.head {
+            Head::Noun(t) => self.lexeme(t.concept(self.choice)?)?.0.gender.clone(),
+            Head::Gap => None,
+            Head::Pronoun(_) | Head::Question(_) => {
+                of_people("male").or_else(|| of_people("human"))
+            }
+        };
+        let Some(second) = &np.and else { return own };
+        // Two genders joined have that of the nouns no rule covers.
+        if self.gender(second) == own {
+            own
+        } else {
+            Some(rules.otherwise.clone())
+        }
+    }
+
+    /// An adjective or demonstrative, which agrees with its noun.
+    fn modifier(
+        &self,
+        class: WordClass,
+        concept: &str,
+        gender: Option<&Gram>,
+        plural: bool,
+    ) -> Option<Draft> {
+        let (lexeme, gloss) = self.lexeme(concept)?;
+        let gender: Vec<&str> = gender.iter().map(|g| g.0.as_str()).collect();
+        let number: &[&str] = if plural { &["PL"] } else { &["SG"] };
+        let systems = self.morphology().host_categories(Host::Adjective);
+        if systems.is_empty() {
+            return self.plain(class, concept, None);
+        }
+        let spec: Vec<(Category, Gram)> = systems
+            .iter()
+            .filter_map(|s| {
+                let wanted = match s.category {
+                    Category::Gender => &gender[..],
+                    Category::NumberConcord => number,
+                    _ => &[],
+                };
+                Some((s.category, self.value(s.category, wanted)?))
+            })
+            .collect();
+        let words = self.inflect(
+            (lexeme, &gloss),
+            false,
+            class,
+            Host::Adjective,
+            self.morphology(),
+            &spec,
+        );
+        Some(Self::group(PhraseLabel::Noun, words))
+    }
+
+    /// Whether the noun itself says whose it is, and by which value: a
+    /// pronoun's person always, a noun's only where no case marks it.
+    fn possessor(&self, owner: &Np) -> Option<Gram> {
+        let person = match owner.head {
+            Head::Pronoun(p) => p,
+            _ if self
+                .value(Category::Case, &["GEN"])
+                .is_some_and(|g| g.0 == "GEN") =>
+            {
+                return None;
+            }
+            _ => Self::person(owner, None),
+        };
+        let wanted = format!("{}.POSS", person.gloss());
+        let found = self.value(Category::Possessor, &[&wanted])?;
+        (found.0 == wanted).then_some(found)
+    }
+
+    fn noun_spec(
+        &self,
+        (plural, indefinite): (bool, bool),
+        possessor: Option<&Gram>,
+        cases: &[&str],
+    ) -> Vec<(Category, Gram)> {
         let number: &[&str] = if plural { &["PL"] } else { &["SG"] };
         let definite: &[&str] = if indefinite { &["INDF"] } else { &["DEF"] };
+        let owner: Vec<&str> = possessor.iter().map(|g| g.0.as_str()).collect();
         self.morphology()
             .host_categories(Host::Noun)
             .iter()
@@ -348,6 +456,7 @@ impl<'a> Speaker<'a> {
                 let wanted = match s.category {
                     Category::Number => number,
                     Category::Definiteness => definite,
+                    Category::Possessor => &owner[..],
                     Category::Case => cases,
                     _ => &[],
                 };
@@ -385,15 +494,20 @@ impl<'a> Speaker<'a> {
             Head::Pronoun(p) => {
                 let exclusive = *p == Person::Pl1 && self.lexeme("we_incl").is_some();
                 let gloss = if exclusive { "1PL.EXCL" } else { p.gloss() };
-                return self.pronoun(p.concept(), Some(gloss), p.is_plural(), cases);
+                return self.pronoun(p.concept(), Some(gloss), cases);
             }
             Head::Question(t) => {
-                return self.pronoun(t.concept(self.choice)?, None, false, cases);
+                return self.pronoun(t.concept(self.choice)?, None, cases);
             }
             Head::Noun(t) => t,
         };
         let (lexeme, gloss) = self.lexeme(term.concept(self.choice)?)?;
-        let spec = self.noun_spec(np.plural, np.indefinite, cases);
+        let marked = np.possessor.as_deref().and_then(|p| self.possessor(p));
+        let counted = np.number.is_some_and(|n| n > 1)
+            && self.lang.grammar.syntax.pattern(Construction::CountedNoun)
+                != Some(Pattern::Singular);
+        let plural = np.plural || counted;
+        let spec = self.noun_spec((plural, np.indefinite), marked.as_ref(), cases);
         let mut children = self.inflect(
             (lexeme, &gloss),
             false,
@@ -416,10 +530,29 @@ impl<'a> Speaker<'a> {
             };
             add(
                 self.set(Lever::AdjectiveFirst, niche),
-                self.plain(WordClass::Adjective, concept, None)?,
+                self.modifier(
+                    WordClass::Adjective,
+                    concept,
+                    lexeme.gender.as_ref(),
+                    plural,
+                )?,
             );
         }
-        if let Some(owner) = &np.possessor {
+        if let Some(n) = np.number {
+            let niche: &[Niche] = if n <= 2 { &[Niche::LowNumber] } else { &[] };
+            let first = self.set(Lever::NumeralFirst, niche);
+            add(first, self.number(n, term.concept(self.choice)?)?);
+        }
+        if let Some(t) = &np.quantifier {
+            let word = self.plain(WordClass::Determiner, t.concept(self.choice)?, None)?;
+            add(self.set(Lever::NumeralFirst, &[]), word);
+        }
+        // A pronoun adds nothing to a noun that says whose it is.
+        let owner = np.possessor.as_ref().filter(|o| {
+            let pronoun = matches!(o.head, Head::Pronoun(_));
+            !(pronoun && marked.is_some() && self.set(Lever::ProDrop, &[]))
+        });
+        if let Some(owner) = owner {
             let niche: &[Niche] = if matches!(owner.head, Head::Pronoun(_)) {
                 &[Niche::PronounPossessor]
             } else {
@@ -430,29 +563,87 @@ impl<'a> Speaker<'a> {
                 self.noun_phrase(owner, &["GEN"])?,
             );
         }
+        if let Some(t) = &np.demonstrative {
+            let class = WordClass::Determiner;
+            let word = t.concept(self.choice)?;
+            let word = self.modifier(class, word, lexeme.gender.as_ref(), plural)?;
+            let first = self.set(Lever::DemonstrativeFirst, &[]);
+            let at = if first { 0 } else { children.len() };
+            children.insert(at, word);
+        }
         let noun = Draft::Phrase(PhraseLabel::Noun, children);
         let Some(relative) = &np.relative else {
             return Some(noun);
         };
-        let first = self.set(Lever::RelativeFirst, &[]);
+        let long: &[Niche] = if np.long { &[Niche::LongModifier] } else { &[] };
+        let first = self.set(Lever::RelativeFirst, long);
         let clause = self.sentence(
             relative,
             &[Niche::Subordinate],
-            Some(Self::person(np, None)),
+            Some(&Modified {
+                person: Self::person(np, None),
+                gender: self.gender(np),
+            }),
         )?;
         // The marker stands between the noun and the clause.
-        let clause = self.introduced(
-            clause,
-            match &self.lang.grammar.syntax.relativizer {
-                Some(c) => Some(self.plain(WordClass::Complementizer, &c.0, Some("REL"))?),
-                None => None,
-            },
-            !first,
-        );
+        let clause = self.linked(clause, Linker::Relativizer, !first)?;
         Some(Draft::Phrase(
             PhraseLabel::Noun,
             ordered(first, clause, noun),
         ))
+    }
+
+    /// A number, with the classifier for what is counted. Where a language
+    /// cannot count so far, there are many.
+    fn number(&self, n: u32, counted: &str) -> Option<Draft> {
+        let Some(words) = self.lang.numerals.compose(n) else {
+            return self.plain(WordClass::Determiner, "many", None);
+        };
+        let word = |id| {
+            let lexeme = self.lang.lexicon.get(id)?;
+            let concept = lexeme.concepts.first()?;
+            self.plain(WordClass::Numeral, &concept.0, None)
+        };
+        let mut said: Vec<Draft> = words.into_iter().map(word).collect::<Option<_>>()?;
+        let classifiers = &self.lang.grammar.syntax.classifiers;
+        let info = self.cat.lexicon.concept(&ConceptId(counted.to_owned()))?;
+        let groups = &self.cat.grammar.groups;
+        let mut kinds = classifiers.iter();
+        let kind = kinds.find(|c| {
+            let covers = |g: &String| groups.get(g).is_some_and(|g| g.has(info));
+            c.groups.is_empty() || c.groups.iter().any(covers)
+        });
+        if let Some(c) = kind {
+            said.push(self.plain(WordClass::Classifier, &c.concept.0, Some("CLF"))?);
+        }
+        Some(Self::group(PhraseLabel::Noun, said))
+    }
+
+    /// The cases of an object, by which of them the language marks.
+    fn object_cases(&self, np: &Np) -> &'static [&'static str] {
+        let Head::Noun(t) = &np.head else {
+            return Self::OBJECT;
+        };
+        let marked = match self
+            .lang
+            .grammar
+            .syntax
+            .pattern(Construction::ObjectMarking)
+        {
+            Some(Pattern::Definite) => !np.indefinite,
+            Some(Pattern::Animate) => {
+                let info = t.concept(self.choice).map(|c| ConceptId(c.to_owned()));
+                let info = info.and_then(|c| self.cat.lexicon.concept(&c));
+                let groups = &self.cat.grammar.groups;
+                let of = |g: &str| {
+                    let group = groups.get(g);
+                    group.zip(info).is_some_and(|(g, info)| g.has(info))
+                };
+                of("human") || of("animal")
+            }
+            _ => true,
+        };
+        if marked { Self::OBJECT } else { &[] }
     }
 
     /// A clause with the word that introduces it, if there is one, before
@@ -493,18 +684,47 @@ impl<'a> Speaker<'a> {
         let Some(word) = &o.word else {
             return Some((bare, false));
         };
-        let word = self.plain(WordClass::Adposition, word.concept(self.choice)?, None)?;
-        let after = self.set(Lever::Postpositions, &[]);
+        let concept = word.concept(self.choice)?;
+        let old = &self.cat.sentences.old_adpositions;
+        let niche = if old.iter().any(|c| c.0 == concept) {
+            Niche::OldAdposition
+        } else {
+            Niche::NewAdposition
+        };
+        let mut word = self.plain(WordClass::Adposition, concept, None)?;
+        if let (Some(sense), Draft::Word(_, token)) = (o.sense, &mut word) {
+            for m in &mut token.morphs {
+                sense.clone_into(&mut m.gloss);
+            }
+        }
+        let after = self.set(Lever::Postpositions, &[niche]);
         let children = ordered(!after, word, bare);
         Some((Draft::Phrase(PhraseLabel::Adposition, children), true))
     }
 
     /// The verb with its particles and negator.
-    fn verb(&self, c: &Clause, niches: &[Niche], person: Person) -> Option<Draft> {
+    fn verb(
+        &self,
+        c: &Clause,
+        niches: &[Niche],
+        person: Person,
+        gender: Option<&Gram>,
+    ) -> Option<Draft> {
         let concept = c.verb.concept(self.choice)?;
         let (lexeme, gloss) = self.lexeme(concept)?;
+        let caused = if c.caused {
+            Some(self.causative(lexeme)?)
+        } else {
+            None
+        };
+        let gloss = if c.caused {
+            format!("{gloss}.CAUS")
+        } else {
+            gloss
+        };
+        let lexeme = caused.as_ref().unwrap_or(lexeme);
         let form = |negative: bool| {
-            let spec = self.verb_spec(c, person, negative);
+            let spec = self.verb_spec(c, person, gender, negative);
             self.inflect(
                 (lexeme, &gloss),
                 false,
@@ -520,8 +740,15 @@ impl<'a> Speaker<'a> {
                 let tokens = v.iter().flat_map(Draft::tokens);
                 tokens.map(|t| t.word.clone()).collect()
             };
+            let glossed = |v: &[Draft], gloss: &str| {
+                let tokens = v.iter().flat_map(Draft::tokens);
+                let mut morphs = tokens.flat_map(|t| &t.morphs);
+                morphs.any(|m| m.gloss.split(['.', '\\']).any(|g| g == gloss))
+            };
+            let plain = form(false);
+            let marked = glossed(&words, "NEG") || glossed(&plain, "AFF");
             // Without a negative form of the verb, the word for 'not'.
-            if said(&words) == said(&form(false)) {
+            if said(&words) == said(&plain) || !marked {
                 let not = self.plain(WordClass::Particle, "not", Some("NEG"))?;
                 let at = if self.set(Lever::NegationBeforeVerb, niches) {
                     0
@@ -534,7 +761,27 @@ impl<'a> Speaker<'a> {
         Some(Self::group(PhraseLabel::VerbGroup, words))
     }
 
-    fn verb_spec(&self, c: &Clause, person: Person, negative: bool) -> Vec<(Category, Gram)> {
+    /// A verb with the causative affix. It has no entry of its own.
+    fn causative(&self, verb: &Lexeme) -> Option<Lexeme> {
+        let affix = self.lang.formation.affix(AffixUse::Causative)?;
+        let maker = FormMaker::of(self.cat, self.lang);
+        let form = derive(&maker, affix, &verb.form).unwrap_or_else(|| verb.form.clone());
+        Some(Lexeme {
+            id: LexemeId(u32::MAX),
+            form,
+            ..verb.clone()
+        })
+    }
+
+    fn verb_spec(
+        &self,
+        c: &Clause,
+        person: Person,
+        gender: Option<&Gram>,
+        negative: bool,
+    ) -> Vec<(Category, Gram)> {
+        let gender: Vec<&str> = gender.iter().map(|g| g.0.as_str()).collect();
+        let form: Vec<&str> = c.form.into_iter().collect();
         self.morphology()
             .host_categories(Host::Verb)
             .iter()
@@ -555,6 +802,14 @@ impl<'a> Speaker<'a> {
                     Category::Evidentiality if self.reported => &["REP"],
                     Category::Agreement if person == Person::Pl1 => &agreement,
                     Category::Agreement => &agreement[..1],
+                    Category::VerbGender => &gender[..],
+                    Category::Mood if c.wished => &["SBJV", "IRR", "OPT"],
+                    Category::Voice => match c.voice {
+                        Some(VoiceKind::Passive) => &["PASS"],
+                        Some(VoiceKind::Antipassive) => &["ANTIP"],
+                        None => &[],
+                    },
+                    Category::Form => &form[..],
                     Category::Negation if negative => &["NEG"],
                     Category::Interrogative if c.question.is_some() => &["Q"],
                     _ => &[],
@@ -564,9 +819,30 @@ impl<'a> Speaker<'a> {
             .collect()
     }
 
+    /// A clause with the language's word for clauses of this kind, if it has
+    /// one, before or after it.
+    fn linked(&self, clause: Draft, l: Linker, before: bool) -> Option<Draft> {
+        let Some(c) = self.lang.grammar.syntax.linker(l) else {
+            return Some(clause);
+        };
+        // 'When' means what it says.
+        let gram = (c.0 != "when").then(|| l.gloss());
+        let word = self.plain(WordClass::Complementizer, &c.0, gram)?;
+        Some(self.introduced(clause, Some(word), before))
+    }
+
     /// A clause and those joined to it.
-    fn sentence(&self, c: &Clause, niches: &[Niche], modified: Option<Person>) -> Option<Draft> {
+    fn sentence(&self, c: &Clause, niches: &[Niche], modified: Option<&Modified>) -> Option<Draft> {
+        let c = &self.reworded(c);
         let mut out = self.clause(c, niches, modified)?;
+        if let Some(np) = &c.frame {
+            let frame = self.noun_phrase(np, &[])?;
+            out = Draft::Phrase(PhraseLabel::Complementizer, vec![frame, out]);
+        }
+        if let Some(next) = &c.next {
+            let next = self.sentence(next, niches, modified)?;
+            out = Draft::Phrase(PhraseLabel::Sentence, vec![out, next]);
+        }
         if let Some(second) = &c.and {
             out = Draft::Phrase(
                 PhraseLabel::Sentence,
@@ -589,10 +865,26 @@ impl<'a> Speaker<'a> {
                 out = Draft::Phrase(PhraseLabel::Sentence, ordered(first, clause, out));
             }
         }
+        if let Some(purpose) = &c.purpose {
+            let pattern = self.lang.grammar.syntax.pattern(Construction::Purpose);
+            let inner = self.dependent((**purpose).clone(), pattern);
+            let clause = self.sentence(&inner, &[Niche::Subordinate], None)?;
+            let clause = if inner.wished {
+                self.linked(clause, Linker::Purpose, !last)?
+            } else {
+                clause
+            };
+            out = Draft::Phrase(PhraseLabel::Sentence, ordered(last, clause, out));
+        }
+        if let Some(when) = &c.when {
+            let clause = self.sentence(when, &[Niche::Subordinate], None)?;
+            let clause = self.linked(clause, Linker::Temporal, !last)?;
+            out = Draft::Phrase(PhraseLabel::Sentence, vec![clause, out]);
+        }
         Some(out)
     }
 
-    fn clause(&self, c: &Clause, niches: &[Niche], modified: Option<Person>) -> Option<Draft> {
+    fn clause(&self, c: &Clause, niches: &[Niche], modified: Option<&Modified>) -> Option<Draft> {
         let asks = |np: &Np| matches!(np.head, Head::Question(_));
         let asked = if asks(&c.subject) {
             Some(Role::Subject)
@@ -610,6 +902,9 @@ impl<'a> Speaker<'a> {
         if c.topic {
             here.push(Niche::Topic);
         }
+        if c.command && c.negative {
+            here.push(Niche::Prohibition);
+        }
         let node = self.lang.grammar.syntax.clause_among(&here);
         let verb_final = self.set(Lever::VerbFinal, &here);
 
@@ -619,27 +914,34 @@ impl<'a> Speaker<'a> {
         if c.subject.same {
             pro_niches.push(Niche::SameSubject);
         }
-        let subject = if is_pronoun(&c.subject) && self.set(Lever::ProDrop, &pro_niches) {
+        let left_out = is_pronoun(&c.subject) && self.set(Lever::ProDrop, &pro_niches);
+        let subject = if c.subject.unsaid || left_out {
             Draft::Dropped
         } else {
             self.noun_phrase(&c.subject, subject_cases)?
         };
         let person = Self::person(&c.subject, modified);
+        let gender = match (&c.subject.head, modified) {
+            (Head::Gap, Some(m)) => m.gender.clone(),
+            _ => self.gender(&c.subject),
+        };
         let mut parts = Parts {
             subject,
-            verb: self.verb(c, &here, person)?,
+            verb: self.verb(c, &here, person, gender.as_ref())?,
             object: None,
             bare_recipient: None,
             adjuncts: Vec::new(),
             moved: Vec::new(),
         };
         if let Some(np) = &c.object {
-            parts.object = Some(self.noun_phrase(np, Self::OBJECT)?);
+            parts.object = Some(self.noun_phrase(np, self.object_cases(np))?);
         } else if let Some(np) = &c.noun {
             parts.object = Some(self.noun_phrase(np, &[])?);
         } else if let Some(t) = &c.adjective {
             let concept = t.concept(self.choice)?;
-            parts.object = Some(self.plain(WordClass::Adjective, concept, None)?);
+            let plural = person.is_plural();
+            let class = WordClass::Adjective;
+            parts.object = Some(self.modifier(class, concept, gender.as_ref(), plural)?);
         }
         for o in &c.obliques {
             let (phrase, marked) = self.oblique(o)?;
@@ -652,12 +954,12 @@ impl<'a> Speaker<'a> {
         let mut last = None;
         if let Some(that) = &c.that {
             let clause = self.sentence(that, &[Niche::Subordinate], None)?;
-            let word = match &self.lang.grammar.syntax.complementizer {
-                Some(c) => Some(self.plain(WordClass::Complementizer, &c.0, Some("COMP"))?),
-                None => None,
-            };
             // The marker stands on the side of the verb.
-            let clause = self.introduced(clause, word, !verb_final);
+            let clause = if that.bare {
+                clause
+            } else {
+                self.linked(clause, Linker::Complementizer, !verb_final)?
+            };
             // After the verb, a clause comes last of all, past the subject.
             if verb_final {
                 parts.object = Some(clause);
@@ -681,6 +983,16 @@ impl<'a> Speaker<'a> {
         if let Some(role) = asked
             && self.set(Lever::WhInitial, &here)
         {
+            out = out.front(role, self.next_movement());
+        }
+        let focus = self.lang.grammar.syntax.pattern(Construction::Focus);
+        if focus == Some(Pattern::Fronted)
+            && let Some(part) = c.focus
+        {
+            let role = match part {
+                FocusPart::Subject => Role::Subject,
+                FocusPart::Object => Role::Object,
+            };
             out = out.front(role, self.next_movement());
         }
         if c.question == Some(QuestionKind::Polar) {

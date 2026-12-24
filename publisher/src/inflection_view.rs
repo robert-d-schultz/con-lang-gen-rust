@@ -1,0 +1,526 @@
+//! What words bring to their inflection, for the morphology section: gender,
+//! inflection classes, irregular words, pronouns and demonstratives.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use conlang_engine::grammar::catalogue::{Category, Gram, Host};
+use conlang_engine::grammar::{
+    Cell, Ending, Exponent, InflectionClass, Paradigm, Placement, Process, StemPlace,
+};
+use conlang_engine::lexicon::Lexeme;
+use conlang_engine::lexicon::catalogue::PartOfSpeech;
+use conlang_engine::record::{FamilyRecord, Language};
+use serde::Serialize;
+
+use crate::shared::{Row, Table, category_labels, exponent_form, gloss_of, host_name};
+
+/// How many nouns are given as examples of a gender.
+const EXAMPLES: usize = 4;
+
+/// The percentage of words that must bear out a rule for it to be given.
+const MOSTLY: usize = 80;
+
+/// One gender, with some of its nouns.
+#[derive(Debug, Serialize)]
+pub struct GenderView {
+    pub gram: String,
+    pub count: usize,
+    /// The groups of meanings whose nouns have it.
+    pub groups: Vec<&'static str>,
+    /// The endings whose nouns have it where the meaning does not tell.
+    pub endings: Vec<&'static str>,
+    pub otherwise: bool,
+    pub examples: Vec<WordView>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct WordView {
+    pub form: String,
+    pub gloss: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct GendersView {
+    pub genders: Vec<GenderView>,
+    pub by_ending: bool,
+    pub adjectives: bool,
+    pub number: bool,
+    pub verbs: bool,
+    /// Whether endings tell the gender much less often than in the parent.
+    pub blurred: bool,
+    /// Whether the parent has the same genders.
+    pub inherited: bool,
+    /// Those of the parent, if they are others.
+    pub before: Vec<String>,
+}
+
+/// An affix with a hyphen on the side of the stem.
+fn affix(e: &Exponent) -> String {
+    let form = exponent_form(e);
+    match e.placement {
+        Placement::Prefix => format!("{form}-"),
+        Placement::Suffix => format!("-{form}"),
+        _ => form,
+    }
+}
+
+/// The endings of the words of a class.
+#[derive(Debug, Serialize)]
+pub struct EndingsView {
+    pub names: Vec<&'static str>,
+    /// Whether every word with such an ending is in the class, and no other
+    /// word is. Sound change blurs what the proto-language kept apart.
+    pub exact: bool,
+}
+
+/// The inflection classes of a word class, side by side.
+#[derive(Debug, Serialize)]
+pub struct ClassesView {
+    pub host: &'static str,
+    /// The number of words in each class, the main one first.
+    pub counts: Vec<usize>,
+    /// The endings that tell a class, where they do.
+    pub endings: Vec<EndingsView>,
+    /// The affixes that are not the same in every class.
+    pub table: Table,
+    /// The words of a class that has few left.
+    pub few: Vec<Vec<WordView>>,
+    /// The numbers of the classes with many words that no ending tells.
+    pub unmarked: Vec<usize>,
+}
+
+/// A form that does not follow from the citation form.
+#[derive(Debug, Serialize)]
+pub struct PartView {
+    pub grams: String,
+    pub form: String,
+    /// Whether its stem is of another origin.
+    pub suppletive: bool,
+}
+
+/// Two forms of a word that differ in one value.
+#[derive(Debug, Serialize)]
+pub struct ContrastView {
+    pub gloss: String,
+    pub from: String,
+    pub plain: String,
+    pub to: String,
+    pub marked: String,
+}
+
+/// A word whose forms must be learnt.
+#[derive(Debug, Serialize)]
+pub struct IrregularView {
+    pub gloss: String,
+    pub form: String,
+    pub parts: Vec<PartView>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct InflectionView {
+    pub genders: Option<GendersView>,
+    pub classes: Vec<ClassesView>,
+    pub irregular: Vec<IrregularView>,
+    /// Values that a change of the stem marks, with an example of each.
+    pub stem_changes: Vec<StemChangeView>,
+    pub reduplication: Vec<ReduplicationView>,
+    /// The forms of the pronouns: rows are pronouns, columns cases.
+    pub pronouns: Option<Table>,
+    /// Whether nouns have a case that pronouns lack, or the reverse.
+    pub pronoun_case: &'static str,
+}
+
+#[derive(Debug, Serialize)]
+pub struct StemChangeView {
+    pub gram: String,
+    pub place: &'static str,
+    pub pairs: Vec<(String, String)>,
+    pub example: Option<ContrastView>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ReduplicationView {
+    pub gram: String,
+    pub whole: bool,
+    pub example: Option<ContrastView>,
+}
+
+#[must_use]
+pub fn group_name(group: &str) -> &'static str {
+    match group {
+        "male" => "males",
+        "female" => "females",
+        "human" => "people",
+        "spirit" => "spirits and the lights of the sky",
+        "animal" => "animals",
+        "plant" => "plants",
+        "long" => "long things",
+        "round" => "round things",
+        "flat" => "flat things",
+        "part" => "parts of the body",
+        "mass" => "food and materials",
+        "idea" => "abstract things",
+        _ => "other things",
+    }
+}
+
+const fn ending_name(e: Ending) -> &'static str {
+    match e {
+        Ending::Consonant => "a consonant",
+        Ending::LowVowel => "a low vowel",
+        Ending::FrontVowel => "a front vowel",
+        Ending::BackVowel => "another vowel",
+    }
+}
+
+const fn place_name(p: StemPlace) -> &'static str {
+    match p {
+        StemPlace::FirstVowel => "first vowel",
+        StemPlace::LastVowel => "last vowel",
+        StemPlace::FirstConsonant => "first consonant",
+        StemPlace::LastConsonant => "last consonant",
+    }
+}
+
+fn word(record: &FamilyRecord, lang: &Language, l: &Lexeme) -> WordView {
+    WordView {
+        form: l.form.to_string(),
+        gloss: gloss_of(record, lang, l.id),
+    }
+}
+
+fn values(lang: &Language, c: Category) -> Option<&Vec<Gram>> {
+    lang.grammar.morphology.system(c).map(|s| &s.values)
+}
+
+fn genders(
+    record: &FamilyRecord,
+    lang: &Language,
+    parent: Option<&Language>,
+) -> Option<GendersView> {
+    let m = &lang.grammar.morphology;
+    let rules = m.gender.as_ref()?;
+    let all = |l: &Language| {
+        let of = |c| values(l, c);
+        of(Category::Gender)
+            .or_else(|| of(Category::VerbGender))
+            .cloned()
+    };
+    let grams = all(lang)?;
+    let genders = grams
+        .iter()
+        .map(|g| {
+            let nouns: Vec<&Lexeme> = lang
+                .lexicon
+                .lexemes
+                .iter()
+                .filter(|l| l.gender.as_ref() == Some(g))
+                .collect();
+            // Common words from all over the list.
+            let step = (nouns.len() / EXAMPLES).max(1);
+            let examples = nouns.iter().step_by(step).take(EXAMPLES);
+            let groups = rules.meanings.iter().filter(|r| r.gender == *g);
+            let endings = rules.endings.iter().filter(|r| r.gender == *g);
+            GenderView {
+                gram: g.0.clone(),
+                count: nouns.len(),
+                groups: groups.map(|r| group_name(&r.group)).collect(),
+                endings: endings.map(|r| ending_name(r.ending)).collect(),
+                otherwise: rules.otherwise == *g,
+                examples: examples.map(|l| word(record, lang, l)).collect(),
+            }
+        })
+        .collect();
+    let before = parent.and_then(all);
+    // The percentage of nouns whose ending and gender go by the rules.
+    let regular = |l: &Language| {
+        let nouns = l.lexicon.lexemes.iter().filter_map(|w| {
+            let gender = w.gender.as_ref()?;
+            let ending = Ending::of(&w.form.segments());
+            let rule = rules.endings.iter().find(|r| r.ending == ending)?;
+            Some(rule.gender == *gender)
+        });
+        let nouns: Vec<bool> = nouns.collect();
+        nouns.iter().filter(|r| **r).count() * 100 / nouns.len().max(1)
+    };
+    Some(GendersView {
+        genders,
+        blurred: parent.is_some_and(|p| regular(lang) + 10 <= regular(p)),
+        by_ending: !rules.endings.is_empty(),
+        adjectives: values(lang, Category::Gender).is_some(),
+        number: values(lang, Category::NumberConcord).is_some(),
+        verbs: values(lang, Category::VerbGender).is_some(),
+        inherited: before.as_ref() == Some(&grams),
+        before: before
+            .filter(|b| *b != grams)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|g| g.0)
+            .collect(),
+    })
+}
+
+/// Whether a word is inflected as those of a host are.
+fn of_host(l: &Lexeme, host: Host) -> bool {
+    matches!(
+        (l.pos, host),
+        (PartOfSpeech::Noun, Host::Noun) | (PartOfSpeech::Verb, Host::Verb)
+    )
+}
+
+fn classes(record: &FamilyRecord, lang: &Language, host: Host) -> Option<ClassesView> {
+    let m = &lang.grammar.morphology;
+    let own: Vec<&InflectionClass> = m.classes.iter().filter(|c| c.host == host).collect();
+    if own.is_empty() {
+        return None;
+    }
+    let members = |id: Option<u8>| -> Vec<&Lexeme> {
+        let words = lang.lexicon.lexemes.iter();
+        words
+            .filter(|l| of_host(l, host) && l.class == id)
+            .collect()
+    };
+    let ids: Vec<Option<u8>> = std::iter::once(None)
+        .chain(own.iter().map(|c| Some(c.id)))
+        .collect();
+    let ours = |e: &&Exponent| ids.contains(&e.class) && e.class.is_some();
+    let mut seen = BTreeSet::new();
+    let rows = m.exponents.iter().filter(ours).filter_map(|e| {
+        if !seen.insert((e.categories.clone(), e.grams.clone())) {
+            return None;
+        }
+        let of = |id: Option<u8>| {
+            let same = |x: &&Exponent| {
+                x.class == id && (&x.categories, &x.grams) == (&e.categories, &e.grams)
+            };
+            m.exponents.iter().find(same).map(affix)
+        };
+        let main = of(None).unwrap_or_default();
+        Some(Row {
+            label: e.gloss(),
+            cells: ids
+                .iter()
+                .map(|id| of(*id).unwrap_or_else(|| main.clone()))
+                .collect(),
+        })
+    });
+    let rows = rows.collect();
+    let few = |id: &Option<u8>| -> Vec<WordView> {
+        let words = members(*id);
+        if words.len() > 6 {
+            return Vec::new();
+        }
+        words.into_iter().map(|l| word(record, lang, l)).collect()
+    };
+    let hosted: Vec<&Lexeme> = {
+        let words = lang.lexicon.lexemes.iter();
+        words.filter(|l| of_host(l, host)).collect()
+    };
+    let told_by = |c: &&InflectionClass| {
+        let right = hosted.iter().filter(|l| {
+            let has = c.endings.contains(&Ending::of(&l.form.segments()));
+            has == (l.class == Some(c.id))
+        });
+        let right = right.count();
+        let useful = !c.endings.is_empty() && right * 100 >= hosted.len() * MOSTLY;
+        let names = c.endings.iter().filter(|_| useful);
+        EndingsView {
+            names: names.map(|e| ending_name(*e)).collect(),
+            exact: right == hosted.len(),
+        }
+    };
+    let endings: Vec<EndingsView> = own.iter().map(told_by).collect();
+    let few: Vec<Vec<WordView>> = ids.iter().skip(1).map(few).collect();
+    let told = endings.iter().zip(&few);
+    let told = told.map(|(e, f)| !e.names.is_empty() || !f.is_empty());
+    let unmarked = told
+        .enumerate()
+        .filter(|(_, told)| !told)
+        .map(|(i, _)| i + 2);
+    Some(ClassesView {
+        unmarked: unmarked.collect(),
+        host: host_name(host),
+        counts: ids.iter().map(|id| members(*id).len()).collect(),
+        endings,
+        table: Table {
+            header: (1..=ids.len()).map(|i| format!("class {i}")).collect(),
+            rows,
+        },
+        few,
+    })
+}
+
+/// The words of a cell, as one string.
+pub fn cell_text(cell: &Cell) -> String {
+    let words: Vec<String> = cell.words.iter().map(ToString::to_string).collect();
+    words.join(" ")
+}
+
+/// The words with a stem of another origin, each with the forms it is in.
+fn irregular(record: &FamilyRecord, lang: &Language) -> Vec<IrregularView> {
+    let g = &lang.grammar;
+    let mut words: BTreeMap<u32, IrregularView> = BTreeMap::new();
+    for s in &g.morphology.suppletive {
+        let Some(l) = lang.lexicon.get(s.lexeme) else {
+            continue;
+        };
+        let shown = g.paradigms.iter().find(|p| p.lexeme == s.lexeme);
+        let systems = g.morphology.host_categories(s.host);
+        let at = systems.iter().position(|x| x.category == s.category);
+        let cell = shown.zip(at).and_then(|(p, at)| {
+            let mut cells = p.cells.iter();
+            cells.find(|c| c.grams.get(at) == Some(&s.gram))
+        });
+        let part = PartView {
+            grams: s.gram.0.clone(),
+            form: cell.map_or_else(|| s.stem.to_string(), cell_text),
+            suppletive: true,
+        };
+        let entry = words.entry(s.lexeme.0).or_insert_with(|| IrregularView {
+            gloss: gloss_of(record, lang, l.id),
+            form: l.form.to_string(),
+            parts: Vec::new(),
+        });
+        entry.parts.push(part);
+    }
+    words.into_values().collect()
+}
+
+/// Two forms of a word that differ in one value only, and unlike each other,
+/// from the sample paradigms.
+fn contrast(
+    record: &FamilyRecord,
+    lang: &Language,
+    category: Category,
+    gram: &Gram,
+) -> Option<ContrastView> {
+    let m = &lang.grammar.morphology;
+    let host = m.system(category)?.host;
+    let systems = m.host_categories(host);
+    let at = systems.iter().position(|s| s.category == category)?;
+    let base = systems[at].values.iter().find(|g| *g != gram)?;
+    let of = |p: &Paradigm| {
+        if m.suppletive.iter().any(|s| s.lexeme == p.lexeme) {
+            return None;
+        }
+        let plain = p.cells.iter().filter(|c| c.grams.get(at) == Some(base));
+        plain.into_iter().find_map(|cell| {
+            let mut grams = cell.grams.clone();
+            grams[at] = gram.clone();
+            let marked = p.cells.iter().find(|c| c.grams == grams)?;
+            (cell.words != marked.words).then(|| ContrastView {
+                gloss: gloss_of(record, lang, p.lexeme),
+                from: base.0.clone(),
+                plain: cell_text(cell),
+                to: gram.0.clone(),
+                marked: cell_text(marked),
+            })
+        })
+    };
+    let of_host = lang.grammar.paradigms.iter().filter(|p| p.host == host);
+    of_host.into_iter().find_map(of)
+}
+
+/// The forms of the pronouns in one table.
+fn pronouns(record: &FamilyRecord, lang: &Language) -> Option<Table> {
+    let header = values(lang, Category::PronounCase)?;
+    let rows = lang
+        .grammar
+        .paradigms
+        .iter()
+        .filter(|p| p.host == Host::Pronoun)
+        .map(|p| Row {
+            label: format!("`{}'", gloss_of(record, lang, p.lexeme)),
+            cells: header
+                .iter()
+                .map(|g| {
+                    let cell = p.cells.iter().find(|c| c.grams.first() == Some(g));
+                    cell.map(cell_text).unwrap_or_default()
+                })
+                .collect(),
+        });
+    Some(Table {
+        rows: rows.collect(),
+        header: header.iter().map(|g| g.0.clone()).collect(),
+    })
+}
+
+/// How an exponent that is not an affix is described in the table.
+#[must_use]
+pub fn process_text(e: &Exponent) -> Option<&'static str> {
+    Some(match e.process.as_ref()? {
+        Process::Reduplication { whole: true } => "(the stem twice)",
+        Process::Reduplication { whole: false } => "(the first syllable twice)",
+        Process::StemChange { .. } => "(a change of the stem)",
+    })
+}
+
+/// The label of an exponent in the table: its categories, and its class.
+#[must_use]
+pub fn label(lang: &Language, e: &Exponent) -> String {
+    let m = &lang.grammar.morphology;
+    let Some(id) = e.class else {
+        return category_labels(e);
+    };
+    let host = m.classes.iter().find(|c| c.id == id).map(|c| c.host);
+    let mut same = m.classes.iter().filter(|c| Some(c.host) == host);
+    let at = same.position(|c| c.id == id).map_or(2, |i| i + 2);
+    format!("{}, class {at}", category_labels(e))
+}
+
+/// The number of a word's inflection class, if not the first.
+#[must_use]
+pub fn class_number(lang: &Language, l: &Lexeme) -> Option<usize> {
+    let id = l.class?;
+    let classes = &lang.grammar.morphology.classes;
+    let host = classes.iter().find(|c| c.id == id)?.host;
+    let mut same = classes.iter().filter(|c| c.host == host);
+    same.position(|c| c.id == id).map(|i| i + 2)
+}
+
+pub fn build(record: &FamilyRecord, lang: &Language, parent: Option<&Language>) -> InflectionView {
+    let m = &lang.grammar.morphology;
+    let changes = m.exponents.iter().filter_map(|e| match &e.process {
+        Some(Process::StemChange { place, pairs }) => Some(StemChangeView {
+            gram: e.gloss(),
+            place: place_name(*place),
+            pairs: pairs
+                .iter()
+                .map(|p| (p.from.to_string(), p.to.to_string()))
+                .collect(),
+            example: contrast(record, lang, e.categories[0], &e.grams[0]),
+        }),
+        _ => None,
+    });
+    let copies = m.exponents.iter().filter_map(|e| match &e.process {
+        Some(Process::Reduplication { whole }) => Some(ReduplicationView {
+            gram: e.gloss(),
+            whole: *whole,
+            example: contrast(record, lang, e.categories[0], &e.grams[0]),
+        }),
+        _ => None,
+    });
+    let (nouns, own) = (
+        values(lang, Category::Case),
+        values(lang, Category::PronounCase),
+    );
+    InflectionView {
+        genders: genders(record, lang, parent),
+        classes: [Host::Noun, Host::Verb]
+            .into_iter()
+            .filter_map(|h| classes(record, lang, h))
+            .collect(),
+        irregular: irregular(record, lang),
+        stem_changes: changes.collect(),
+        reduplication: copies.collect(),
+        pronouns: pronouns(record, lang),
+        pronoun_case: match (nouns, own) {
+            (Some(a), Some(b)) if a == b => "same",
+            (Some(a), Some(b)) if a.len() < b.len() => "more",
+            (Some(_), Some(_)) => "other",
+            (None, Some(_)) => "only",
+            (Some(_), None) => "none",
+            (None, None) => "",
+        },
+    }
+}

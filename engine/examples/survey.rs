@@ -5,8 +5,11 @@
 
 use std::collections::BTreeMap;
 
+use conlang_engine::grammar::catalogue::{Category, Host};
+use conlang_engine::grammar::construction::Linker;
+use conlang_engine::grammar::{Lever, Process};
 use conlang_engine::history::{
-    ChangeKind, FormationChange, History, ProsodyChange, Successor, possible_laws,
+    ChangeKind, FormationChange, GrammarEvent, History, ProsodyChange, Successor, possible_laws,
 };
 use conlang_engine::phonology::segment::is_geminate;
 use conlang_engine::record::Language;
@@ -18,6 +21,8 @@ type Tally = BTreeMap<String, BTreeMap<String, u64>>;
 fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
     let mut add =
         |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    measure_inflection(l, &mut add);
+    measure_constructions(l, &mut add);
     let p = &l.phonology;
     add("stress", format!("{:?}", p.prosody.stress));
     let rhythm = p.prosody.secondary.map(|r| r.from);
@@ -105,7 +110,99 @@ fn events(h: &History) -> Vec<&'static str> {
     }
     let kinds = h.sporadic_changes.iter().map(|c| c.change.label());
     out.extend(kinds.collect::<std::collections::BTreeSet<_>>());
+    out.extend(inflection_events(h));
     out
+}
+
+/// The kinds of grammatical event on a branch that a word brings about.
+fn inflection_events(h: &History) -> std::collections::BTreeSet<&'static str> {
+    let of = |e: &GrammarEvent| match e {
+        GrammarEvent::ValuesMerged {
+            category: Category::Gender,
+            ..
+        } => Some("genders merged"),
+        GrammarEvent::CategoryLost {
+            category: Category::Gender,
+        } => Some("gender lost"),
+        GrammarEvent::CategoryLost {
+            category: Category::PronounCase,
+        } => Some("case of pronouns lost"),
+        GrammarEvent::StemChanged { .. } => Some("stem change arose"),
+        GrammarEvent::SuppletionArose { .. } => Some("suppletion arose"),
+        GrammarEvent::SuppletionLost { .. } => Some("suppletion lost"),
+        GrammarEvent::ClassEmptied { kept, .. } if kept.is_empty() => Some("class lost"),
+        GrammarEvent::ClassEmptied { .. } => Some("class shrank"),
+        GrammarEvent::PatternChanged { .. } => Some("construction changed"),
+        GrammarEvent::LinkerChanged { from: None, .. } => Some("linker arose"),
+        GrammarEvent::LinkerChanged { .. } => Some("linker renewed"),
+        GrammarEvent::ClassifierArose { .. } => Some("classifier arose"),
+        GrammarEvent::ClassifierLost { .. } => Some("classifier lost"),
+        _ => None,
+    };
+    h.grammar_changes
+        .iter()
+        .filter_map(|c| of(&c.event))
+        .collect()
+}
+
+/// How a language inflects its words.
+fn measure_inflection(l: &Language, mut add: impl FnMut(&str, String)) {
+    let m = &l.grammar.morphology;
+    let values = |c: Category| m.system(c).map_or(0, |s| s.values.len());
+    let yes = |b: bool| if b { "yes" } else { "no" }.to_owned();
+    add("genders", values(Category::Gender).to_string());
+    if let Some(g) = &m.gender {
+        add("gender by form", yes(!g.endings.is_empty()));
+    }
+    for (name, c) in [
+        ("verb agrees in gender", Category::VerbGender),
+        ("possessor on the noun", Category::Possessor),
+        ("voice", Category::Voice),
+        ("case of nouns", Category::Case),
+        ("case of pronouns", Category::PronounCase),
+        ("verb forms", Category::Form),
+    ] {
+        add(name, yes(values(c) > 0));
+    }
+    let classes = |h: Host| m.classes.iter().filter(|c| c.host == h).count() + 1;
+    add("classes of nouns", classes(Host::Noun).to_string());
+    add("classes of verbs", classes(Host::Verb).to_string());
+    let verbs = m.suppletive.iter().filter(|s| s.host == Host::Verb).count();
+    add("suppletive verbs", verbs.to_string());
+    let process = |p: &dyn Fn(&Process) -> bool| {
+        let mut all = m.exponents.iter().filter_map(|e| e.process.as_ref());
+        yes(all.any(p))
+    };
+    add(
+        "reduplication",
+        process(&|p| matches!(p, Process::Reduplication { .. })),
+    );
+    add(
+        "stem change",
+        process(&|p| matches!(p, Process::StemChange { .. })),
+    );
+}
+
+/// How a language builds its phrases and clauses.
+fn measure_constructions(l: &Language, mut add: impl FnMut(&str, String)) {
+    let s = &l.grammar.syntax;
+    for (c, p) in &s.constructions {
+        add(&format!("{c:?}"), format!("{p:?}"));
+    }
+    add("classifiers", s.classifiers.len().to_string());
+    for (name, lever) in [
+        ("demonstrative first", Lever::DemonstrativeFirst),
+        ("numeral first", Lever::NumeralFirst),
+    ] {
+        add(name, s.is(lever).to_string());
+    }
+    for (name, linker) in [
+        ("word for purpose", Linker::Purpose),
+        ("word for time", Linker::Temporal),
+    ] {
+        let word = s.linker(linker).map_or("none", |c| c.0.as_str());
+        add(name, word.to_owned());
+    }
 }
 
 /// How many seeds are listed for a feature.
@@ -126,6 +223,20 @@ fn features(l: &Language) -> Vec<&'static str> {
     }
     if !p.prosody.tone_rules.is_empty() {
         out.push("tone rules");
+    }
+    let m = &l.grammar.morphology;
+    if m.gender.is_some() {
+        out.push("gender");
+    }
+    if !m.classes.is_empty() {
+        out.push("inflection classes");
+    }
+    if !l.grammar.syntax.classifiers.is_empty() {
+        out.push("classifiers");
+    }
+    let mut processes = m.exponents.iter().filter_map(|e| e.process.as_ref());
+    if processes.any(|p| matches!(p, Process::Reduplication { .. })) {
+        out.push("reduplication");
     }
     out
 }

@@ -55,7 +55,7 @@ systems = [
 name = "case"
 pos = "noun"
 p = 0.62                       # WALS 49A: ~62% have morphological case
-rank = 2
+rank = 3
 # `alignment` restricts a system to languages of that alignment.
 systems = [
     { values = ["NOM", "ACC"], weight = 10, alignment = "accusative" },
@@ -75,7 +75,7 @@ systems = [
 name = "definiteness"
 pos = "noun"
 p = 0.15                       # WALS 37A: definite affixes in ~15%
-rank = 3
+rank = 4
 systems = [{ values = ["INDF", "DEF"], weight = 1 }]
 
 [[categories]]
@@ -141,6 +141,171 @@ p = 0.34                       # WALS 112A: negative affixes in ~34%
 rank = 6
 systems = [{ values = ["AFF", "NEG"], weight = 1 }]
 
+# ------------------------------------------------------------- inflections
+#
+# Drawn after the categories above, each from a stream of its own, and only
+# in languages with affixes. `p` is the chance among those.
+
+[[inflections]]
+name = "possessor"
+pos = "noun"
+p = 0.4                        # WALS 57A: possessive affixes in ~71%, but the
+rank = 2                       # rate falls to half where the noun has case
+systems = [
+    { values = ["UNPOSS", "1SG.POSS", "2SG.POSS", "3SG.POSS", "1PL.POSS", "2PL.POSS", "3PL.POSS"], weight = 1 },
+]
+
+[[inflections]]
+name = "voice"
+pos = "verb"
+p = 0.4                        # WALS 107A: a passive in ~43%; WALS 108A: an
+rank = 0                       # antipassive in ~25%, mostly where ergative
+systems = [
+    { values = ["ACT", "PASS"], weight = 1, alignment = "accusative" },
+    { values = ["ACT", "PASS"], weight = 1, alignment = "neutral" },
+    { values = ["ACT", "PASS"], weight = 2, alignment = "ergative" },
+    { values = ["ACT", "ANTIP"], weight = 3, alignment = "ergative" },
+]
+
+# Forms of the verb that show no tense, mood or person. WALS 70A: a form of
+# its own for commands to one person in ~78%; WALS 71A: a prohibitive unlike
+# the negative imperative in ~66%, though seldom an affix alone. That most
+# languages have a participle and a verbal noun is a guess.
+[[inflections]]
+name = "form"
+pos = "verb"
+p = 0.9
+rank = 9
+systems = [
+    { values = ["FIN", "IMP", "PTCP", "VN"], weight = 40 },
+    { values = ["FIN", "IMP", "PROH", "PTCP", "VN"], weight = 20 },
+    { values = ["FIN", "PTCP", "VN"], weight = 12 },
+    { values = ["FIN", "IMP", "VN"], weight = 14 },
+    { values = ["FIN", "IMP"], weight = 6 },
+    { values = ["FIN", "VN"], weight = 5 },
+    { values = ["FIN", "PTCP"], weight = 3 },
+]
+
+# Meanings that go together, as genders and classifiers sort nouns. A noun is
+# in a group if its concept or its concept's field is listed.
+[groups]
+male = { concepts = ["man", "boy", "husband", "father", "son", "brother", "younger_brother", "fathers_brother", "mothers_brother", "grandfather", "king", "bull"] }
+female = { concepts = ["woman", "girl", "wife", "mother", "daughter", "sister", "younger_sister", "fathers_sister", "mothers_sister", "grandmother", "widow", "cow"] }
+human = { fields = ["people", "kinship"], concepts = ["chief", "friend", "enemy", "helper", "people", "king", "lord", "slave", "guest", "neighbour", "messenger", "singer", "smith", "healer", "teacher", "trader", "thief", "farmer", "herder", "warrior", "priest", "sailor"] }
+spirit = { concepts = ["spirit", "ghost", "soul", "sun", "moon", "star", "thunder"] }
+animal = { concepts = ["animal", "fish", "bird", "dog", "louse", "snake", "worm", "cattle", "sheep", "horse", "wolf", "bear", "deer", "fox", "hare", "mouse", "otter", "frog", "eagle", "owl", "crow", "duck", "goose", "bee", "fly_n", "ant", "spider", "goat", "pig", "cow", "bull", "calf", "lamb"] }
+plant = { fields = ["plants"], concepts = ["barley", "bean", "grain"] }
+long = { concepts = ["tree", "stick", "root", "branch", "rope", "spear", "snake", "worm", "road", "river", "bone", "arm", "leg", "needle", "thread", "arrow", "sword", "oar", "knife", "hair", "tail", "feather", "reed", "horn"] }
+round = { concepts = ["fruit", "seed", "stone", "egg", "berry", "nut", "bean", "head", "eye", "drum", "ring", "wheel", "basket", "pot", "cup", "sun", "moon", "star"] }
+flat = { concepts = ["leaf", "cloth", "bark", "skin", "shield", "net", "field", "hand", "cloak", "sail", "leather"] }
+part = { fields = ["body"] }
+mass = { fields = ["food"], concepts = ["water", "sea", "salt", "sand", "dust", "earth", "clay", "snow", "ice", "rain", "smoke", "ash", "blood", "fat", "gold", "silver", "copper", "wood", "grass", "wool"] }
+idea = { fields = ["perception and thought", "sickness and healing", "life and death", "time", "qualities", "law and custom", "speech and play", "dimensions", "quantity", "space"] }
+
+# Gender or noun class. WALS 30A: none in 145 languages of 257, two in 50,
+# three in 26, four in 12 and five or more in 24. WALS 31A: based on sex in
+# 84 and on something else, mostly animacy, in 28.
+[gender]
+p = 0.5
+# WALS 32A: by meaning alone in 53, by meaning and form in 59.
+by_ending = 0.53
+# The share of the nouns without a gender by meaning that have one no rule
+# explains, as every such system has. A guess.
+stray = 0.08
+# That the verb agrees in gender, where it agrees in person; and adjectives
+# in number, where nouns have it. Guesses.
+verb_agrees = 0.4
+number_agrees = 0.7
+
+# Nouns that no group covers have the gender `otherwise`, unless their ending
+# tells.
+[[gender.systems]]
+weight = 38
+values = [{ gram = "M", groups = ["male"] }, { gram = "F", groups = ["female"] }]
+otherwise = "M"
+[[gender.systems]]
+weight = 14
+values = [{ gram = "AN", groups = ["human", "animal", "spirit"] }, { gram = "INAN" }]
+otherwise = "INAN"
+[[gender.systems]]
+weight = 26
+values = [{ gram = "M", groups = ["male"] }, { gram = "F", groups = ["female"] }, { gram = "N" }]
+otherwise = "N"
+[[gender.systems]]
+weight = 12
+values = [{ gram = "M", groups = ["male"] }, { gram = "F", groups = ["female"] }, { gram = "VEG", groups = ["plant"] }, { gram = "N" }]
+otherwise = "N"
+[[gender.systems]]
+weight = 14
+values = [
+    { gram = "CL1", groups = ["human"] },
+    { gram = "CL2", groups = ["animal", "spirit"] },
+    { gram = "CL3", groups = ["plant", "long"] },
+    { gram = "CL4", groups = ["mass", "idea"] },
+    { gram = "CL5" },
+]
+otherwise = "CL5"
+[[gender.systems]]
+weight = 8
+values = [
+    { gram = "CL1", groups = ["human", "spirit"] },
+    { gram = "CL2", groups = ["animal"] },
+    { gram = "CL3", groups = ["long", "plant"] },
+    { gram = "CL4", groups = ["round", "part"] },
+    { gram = "CL5", groups = ["mass"] },
+    { gram = "CL6" },
+]
+otherwise = "CL6"
+
+# Inflection classes: the chance of a second one, for nouns and for verbs
+# each, and of a third. No count exists; these are guesses, by the common
+# remark that classes go with fusion.
+[classes]
+fusional = 0.55
+agglutinating = 0.12
+third = 0.3
+# Whether the ending of a word tells its class, or it must be learnt.
+by_ending = 0.6
+least_percent = 8
+share = [{ value = 0.3, weight = 3 }, { value = 0.2, weight = 3 }, { value = 0.1, weight = 2 }]
+# The chance that an affix of the main class has another form in a class.
+own_exponent = 0.55
+
+# Stems of another origin. WALS 79A: in tense or aspect in 36% of languages;
+# in nouns and adjectives rarer. The shares there are guesses.
+[[suppletion]]
+host = "verb"
+p = 0.36
+words = [{ value = 1, weight = 5 }, { value = 2, weight = 3 }, { value = 3, weight = 1 }]
+concepts = ["go", "be", "come", "eat", "say", "give", "see", "take", "die"]
+values = [["tense", "PST"], ["aspect", "PFV"], ["tense", "FUT"], ["form", "IMP"]]
+[[suppletion]]
+host = "noun"
+p = 0.12
+words = [{ value = 1, weight = 1 }]
+concepts = ["person", "child", "woman", "man", "cattle"]
+values = [["number", "PL"]]
+[[suppletion]]
+host = "pronoun"
+p = 0.3
+words = [{ value = 1, weight = 3 }, { value = 2, weight = 1 }]
+concepts = ["i", "we", "he"]
+values = [["pronoun_case", "ACC"], ["pronoun_case", "ERG"]]
+
+# Values that reduplication may express. WALS 27A finds it productive in 85%
+# of languages, but mostly outside the plural and the aspects; the shares
+# are guesses.
+[[reduplication]]
+category = "number"
+grams = ["PL"]
+p = 0.12
+whole = 0.5
+[[reduplication]]
+category = "aspect"
+grams = ["HAB", "PROG", "PFV"]
+p = 0.12
+whole = 0.2
+
 [syntax]
 # WALS 81A: SOV 565, SVO 488, VSO 95, VOS 25, OVS 11, OSV 4 languages.
 order = [
@@ -204,6 +369,168 @@ complementizers = [
     { value = "say", weight = 45 },
 ]
 
+# Words that introduce clauses of purpose ('in order that') and of time
+# ('when'), each a use of an ordinary word (Heine & Kuteva 2002). Guesses.
+purposes = [
+    { value = "say", weight = 35 },
+    { value = "give", weight = 25 },
+    { value = "go", weight = 25 },
+    { value = "that", weight = 15 },
+]
+temporals = [
+    { value = "when", weight = 55 },
+    { value = "time", weight = 25 },
+    { value = "day", weight = 10 },
+    { value = "that", weight = 10 },
+]
+# WALS 88A: the demonstrative before the noun in 542 languages, after it in
+# 562; there is little correlation with the order of verb and object.
+demonstrative_first = 0.49
+# WALS 89A: the numeral before the noun in 479 languages, after it in 608.
+numeral_first_given_ov = 0.48
+numeral_first_given_vo = 0.41
+
+# ------------------------------------------------------------ constructions
+#
+# The ways of saying some things that no word or ending says by itself. `needs`
+# is a value the grammar must have for a pattern; a language that loses it takes
+# another. `becomes` lists what a pattern turns into, and `per_millennium` the
+# chance that it does: guesses.
+
+# WALS 121A: a place in 78 languages, 'exceed' in 33, two clauses in 34, a word
+# like 'than' in 22.
+[[constructions]]
+name = "comparison"
+per_millennium = 0.12
+patterns = [
+    { pattern = "from_standard", weight = 78, becomes = ["than_word"] },
+    { pattern = "exceed", weight = 33, becomes = ["from_standard"] },
+    { pattern = "contrast", weight = 34, becomes = ["exceed", "from_standard", "than_word"] },
+    { pattern = "than_word", weight = 22 },
+]
+
+# WALS 117A: 'have' in 63 languages, the place of the possessor in 48, the
+# possessor as a genitive in 22 or as the topic in 48, 'be with' in 59.
+[[constructions]]
+name = "possession"
+per_millennium = 0.12
+patterns = [
+    { pattern = "have", weight = 63 },
+    { pattern = "at_possessor", weight = 48, becomes = ["have"] },
+    { pattern = "possessor_of", weight = 22, becomes = ["have", "possessor_topic"] },
+    { pattern = "possessor_topic", weight = 48, becomes = ["have"] },
+    { pattern = "with_possessed", weight = 59, becomes = ["have"] },
+]
+
+# Guesses, by the remarks in Heine & Kuteva 2002 on where such verbs come from.
+[[constructions]]
+name = "existence"
+per_millennium = 0.08
+patterns = [
+    { pattern = "be", weight = 5, becomes = ["posture"] },
+    { pattern = "posture", weight = 3, becomes = ["be"] },
+    { pattern = "have", weight = 2, becomes = ["be"] },
+]
+
+# Guesses: serial verbs are found above all in West Africa, Southeast Asia and
+# New Guinea, and converbs across inner Asia.
+[[constructions]]
+name = "chaining"
+per_millennium = 0.1
+patterns = [
+    { pattern = "coordination", weight = 5, becomes = ["converb"] },
+    { pattern = "converb", weight = 3, needs = ["form", "PTCP"], becomes = ["coordination"] },
+    { pattern = "serial", weight = 2, becomes = ["coordination"] },
+]
+
+# Bossong 1985 counts over 300 languages whose accusative is not for every
+# object; the shares are guesses.
+[[constructions]]
+name = "object_marking"
+per_millennium = 0.12
+patterns = [
+    { pattern = "every", weight = 6, needs = ["case", "ACC"], becomes = ["definite", "animate"] },
+    { pattern = "definite", weight = 2, needs = ["case", "ACC"], becomes = ["every"] },
+    { pattern = "animate", weight = 2, needs = ["case", "ACC"], becomes = ["every"] },
+]
+
+# Guesses.
+[[constructions]]
+name = "focus"
+per_millennium = 0.1
+patterns = [
+    { pattern = "fronted", weight = 4, becomes = ["in_place"] },
+    { pattern = "cleft", weight = 4, becomes = ["fronted"] },
+    { pattern = "in_place", weight = 3, becomes = ["cleft"] },
+]
+
+# WALS 71A: the plain imperative negated in 113 languages with a negator of
+# statements and in 182 with another; a form not used in commands in 200. A
+# language with a prohibitive uses it.
+[[constructions]]
+name = "prohibition"
+per_millennium = 0.08
+patterns = [
+    { pattern = "own_form", weight = 10000, needs = ["form", "PROH"] },
+    { pattern = "negated_imperative", weight = 60, needs = ["form", "IMP"], becomes = ["negated_statement"] },
+    { pattern = "negated_statement", weight = 40 },
+]
+
+# WALS 124A: the subject of 'to sleep' unsaid in 144 languages of 283, said in
+# 72. How the verb is then put is a guess.
+[[constructions]]
+name = "wanting"
+per_millennium = 0.1
+patterns = [
+    { pattern = "verbal_noun", weight = 5, needs = ["form", "VN"], becomes = ["clause"] },
+    { pattern = "clause", weight = 3, becomes = ["bare_verb"] },
+    { pattern = "bare_verb", weight = 2, becomes = ["clause"] },
+]
+
+# WALS 125A: a deranked verb in most languages. The shares are guesses.
+[[constructions]]
+name = "purpose"
+per_millennium = 0.1
+patterns = [
+    { pattern = "verbal_noun", weight = 5, needs = ["form", "VN"], becomes = ["clause"] },
+    { pattern = "clause", weight = 4, becomes = ["bare_verb"] },
+    { pattern = "bare_verb", weight = 1, becomes = ["clause"] },
+]
+
+# A guess: a number says enough by itself in Turkish and Hungarian.
+[[constructions]]
+name = "counted_noun"
+per_millennium = 0.08
+patterns = [
+    { pattern = "plural", weight = 6, needs = ["number", "PL"], becomes = ["singular"] },
+    { pattern = "singular", weight = 4, needs = ["number", "PL"], becomes = ["plural"] },
+]
+
+# WALS 55A: numeral classifiers in 140 languages of 400, hardly ever beside
+# gender. The words are those they are known to come from (Aikhenvald 2000).
+[classifiers]
+p = 0.45
+each = 0.6
+general = ["thing", "body"]
+[[classifiers.kinds]]
+groups = ["human"]
+concepts = ["person", "name", "body"]
+[[classifiers.kinds]]
+groups = ["animal"]
+concepts = ["tail", "animal", "head"]
+[[classifiers.kinds]]
+groups = ["long"]
+concepts = ["stick", "branch", "root"]
+[[classifiers.kinds]]
+groups = ["round"]
+concepts = ["fruit", "seed", "stone"]
+[[classifiers.kinds]]
+groups = ["flat"]
+concepts = ["leaf", "skin", "cloth"]
+[[classifiers.kinds]]
+groups = ["plant"]
+concepts = ["tree", "root"]
+
 # Gloss abbreviations used above (Leipzig Glossing Rules where available).
 [abbreviations]
 "1" = "first person"
@@ -253,4 +580,31 @@ NEG = "negation, negative"
 DECL = "declarative"
 REL = "relativizer"
 COMP = "complementizer"
+UNPOSS = "without a possessor"
+POSS = "possessor"
+ACT = "active"
+PASS = "passive"
+ANTIP = "antipassive"
+FIN = "finite"
+IMP = "imperative"
+PROH = "prohibitive"
+PTCP = "participle"
+VN = "verbal noun"
+M = "masculine"
+F = "feminine"
+N = "neuter"
+C = "common gender"
+VEG = "gender of plants"
+AN = "animate"
+INAN = "inanimate"
+CL1 = "noun class 1"
+CL2 = "noun class 2"
+CL3 = "noun class 3"
+CL4 = "noun class 4"
+CL5 = "noun class 5"
+CL6 = "noun class 6"
 Q = "interrogative"
+CLF = "classifier"
+PURP = "purpose"
+TEMP = "time"
+CAUS = "causative"

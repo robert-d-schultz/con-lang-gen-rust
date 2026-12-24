@@ -19,7 +19,7 @@ use super::{harmonic, split};
 use crate::grammar::catalogue::{Alignment, Category, Gram, Host, MorphType, PolarQuestion};
 use crate::grammar::{
     CategorySystem, Cell, Exponent, Expression, Grammar, Lever, Morpheme, Morphology, Paradigm,
-    Placement, Rival, Syntax,
+    Placement, Process, Rival, SoundPair, StemPlace, Suppletion, Syntax, inflection,
 };
 use crate::lexicon::LexemeId;
 use crate::phonology::catalogue::StressRule;
@@ -72,6 +72,34 @@ pub(super) struct ExponentTrace {
     pub second: Option<Vec<Unit>>,
     /// Whether it is still in use. Exponents keep their index for good.
     pub live: bool,
+}
+
+impl ExponentTrace {
+    /// Whether it can be heard, at least in some words.
+    pub const fn is_overt(&self) -> bool {
+        !self.units.is_empty() || self.info.process.is_some()
+    }
+
+    const fn reduplicates(&self) -> Option<bool> {
+        match self.info.process {
+            Some(Process::Reduplication { whole }) => Some(whole),
+            _ => None,
+        }
+    }
+
+    const fn stem_change(&self) -> Option<(StemPlace, &Vec<SoundPair>)> {
+        match &self.info.process {
+            Some(Process::StemChange { place, pairs }) => Some((*place, pairs)),
+            _ => None,
+        }
+    }
+}
+
+/// What has been done to every form since the branch began.
+#[derive(Clone)]
+enum Step {
+    Law(Vec<Rule>),
+    Restored(BTreeMap<Segment, Segment>),
 }
 
 /// A change that made allophones: its rules, and the map from each new
@@ -134,6 +162,16 @@ pub(super) struct State<'a> {
     harmonic: bool,
     /// The words that take the second shapes of affixes that have two.
     second: BTreeSet<LexemeId>,
+    /// The gender of the parent's nouns.
+    pub genders: BTreeMap<LexemeId, Gram>,
+    /// The inflection class of the parent's words outside the main ones.
+    pub classes: BTreeMap<LexemeId, u8>,
+    /// The stems of another origin. The form in the first part is out of
+    /// date.
+    pub suppletive: Vec<(Suppletion, Vec<Unit>)>,
+    /// The parent's grammar and words, to follow a form it had.
+    origin: &'a Language,
+    steps: Vec<Step>,
 }
 
 const fn edges_of(placement: Placement) -> (Edge, Edge) {
@@ -183,7 +221,7 @@ pub(super) fn reduced(units: &[Unit], base: &Phonotactics) -> Vec<Unit> {
 
 /// Segments a parent cell into morphemes. A morpheme whose gloss is that of
 /// no exponent is the stem.
-fn trace_cell(grammar: &Grammar, host: Host, cell: &Cell) -> CellTrace {
+fn trace_cell(grammar: &Grammar, host: Host, class: Option<u8>, cell: &Cell) -> CellTrace {
     let morph = &grammar.morphology;
     let grams: Vec<(Category, Gram)> = morph
         .host_categories(host)
@@ -201,6 +239,10 @@ fn trace_cell(grammar: &Grammar, host: Host, cell: &Cell) -> CellTrace {
         })
         .map(|(i, _)| i)
         .collect();
+    let found = inflection::by_class(found, class, |i| {
+        let e = &morph.exponents[i];
+        (e.class, e.categories.clone(), e.grams.clone())
+    });
     let exponents: Vec<Option<usize>> = cell
         .morphemes
         .iter()
@@ -313,7 +355,10 @@ impl<'a> State<'a> {
                     cells: p
                         .cells
                         .iter()
-                        .map(|c| trace_cell(grammar, p.host, c))
+                        .map(|c| {
+                            let class = parent.lexicon.get(p.lexeme).and_then(|l| l.class);
+                            trace_cell(grammar, p.host, class, c)
+                        })
                         .collect(),
                 })
                 .collect(),
@@ -347,11 +392,23 @@ impl<'a> State<'a> {
             morphology: Morphology {
                 exponents: Vec::new(),
                 second_shape: Vec::new(),
+                suppletive: Vec::new(),
                 ..grammar.morphology.clone()
             },
             allophony: Vec::new(),
             harmonic: parent.phonology.harmony.is_some(),
             second: grammar.morphology.second_shape.iter().copied().collect(),
+            genders: (parent.lexicon.lexemes.iter())
+                .filter_map(|l| Some((l.id, l.gender.clone()?)))
+                .collect(),
+            classes: (parent.lexicon.lexemes.iter())
+                .filter_map(|l| Some((l.id, l.class?)))
+                .collect(),
+            suppletive: (grammar.morphology.suppletive.iter())
+                .map(|s| (s.clone(), units_of(&s.stem, NO_MORPH)))
+                .collect(),
+            origin: parent,
+            steps: Vec::new(),
         };
         for c in changes {
             if let Some(source) = c.successor.source() {
@@ -376,6 +433,7 @@ impl<'a> State<'a> {
             .iter_mut()
             .chain(words)
             .chain(&mut self.question)
+            .chain(self.suppletive.iter_mut().map(|(_, u)| u))
         {
             let after = rule.apply(&tones(w));
             for (u, t) in w.iter_mut().filter(|u| u.seg.is_vowel()).zip(after) {
@@ -421,6 +479,10 @@ impl<'a> State<'a> {
         if let Some(q) = &mut self.question {
             apply_law_to(rules, q, word, true);
         }
+        for (_, stem) in &mut self.suppletive {
+            apply_law_to(rules, stem, word, true);
+        }
+        self.steps.push(Step::Law(rules.to_vec()));
         for e in &mut self.exponents {
             let (left, right) = edges_of(e.info.placement);
             // A particle is a word, which no law empties.
@@ -476,6 +538,10 @@ impl<'a> State<'a> {
         if let Some(q) = &mut self.question {
             split::restore(q, back);
         }
+        for (_, stem) in &mut self.suppletive {
+            split::restore(stem, back);
+        }
+        self.steps.push(Step::Restored(back.clone()));
     }
 
     /// The tones that the words have.
@@ -487,6 +553,11 @@ impl<'a> State<'a> {
     /// Whether a word takes second shapes.
     fn is_second(&self, id: LexemeId) -> bool {
         self.second.contains(&id)
+    }
+
+    /// Whether two words take the same shapes of affixes.
+    pub fn sides_with(&self, a: LexemeId, b: LexemeId) -> bool {
+        self.is_second(a) == self.is_second(b)
     }
 
     /// Whether any affix in use has two shapes.
@@ -572,6 +643,7 @@ impl<'a> State<'a> {
                     .flat_map(|c| &c.words),
             )
             .chain(&self.question)
+            .chain(self.suppletive.iter().map(|(_, stem)| stem))
             .collect()
     }
 
@@ -609,6 +681,7 @@ impl<'a> State<'a> {
             *units = next;
         };
         self.lexemes.iter_mut().for_each(&mut fix);
+        self.suppletive.iter_mut().for_each(|(_, s)| fix(s));
         for cell in self.paradigms.iter_mut().flat_map(|p| &mut p.cells) {
             if let Some(w) = cell.words.get_mut(cell.main) {
                 fix(w);
@@ -622,7 +695,8 @@ impl<'a> State<'a> {
     pub fn shift_stress(&mut self, rule: Option<StressRule>) {
         let cells = self.paradigms.iter_mut().flat_map(|p| &mut p.cells);
         let words = cells.filter_map(|c| c.words.get_mut(c.main));
-        for w in self.lexemes.iter_mut().chain(words) {
+        let stems = self.suppletive.iter_mut().map(|(_, s)| s);
+        for w in self.lexemes.iter_mut().chain(words).chain(stems) {
             *w = unstressed(w);
         }
         if let Some(rule) = rule {
@@ -648,7 +722,8 @@ impl<'a> State<'a> {
     /// realization in the paradigms (ties go to the first seen), with the
     /// tones it most often has there, or, for one no paradigm shows, its own
     /// evolution with the stem side left open. The two shapes of an affix are
-    /// counted each among the words that take it.
+    /// counted each among the words that take it. An exponent that is not an
+    /// affix has none.
     pub fn usual_forms(&self) -> Vec<Shapes> {
         let mut seen: BTreeMap<(usize, bool), Tally> = BTreeMap::new();
         let cells = self
@@ -658,7 +733,8 @@ impl<'a> State<'a> {
         for (second, cell) in cells {
             for (k, e) in cell.exponents.iter().enumerate() {
                 let Some(e) = *e else { continue };
-                if !cell.traced || self.exponents[e].info.placement.is_particle() {
+                let info = &self.exponents[e].info;
+                if !cell.traced || info.placement.is_particle() || info.process.is_some() {
                     continue;
                 }
                 let m = unstressed(&cell.morpheme(k));
@@ -749,24 +825,61 @@ impl<'a> State<'a> {
         self.said(g, &stressed)
     }
 
-    /// Builds a cell from the citation form and the usual exponents, in their
-    /// second shapes if the word takes those.
-    fn realize(
-        &self,
-        g: &Ground,
-        (stem, second): (&[Unit], bool),
-        grams: &[(Category, Gram)],
-    ) -> CellTrace {
-        let mut found: Vec<usize> = (0..self.exponents.len())
+    /// The exponents that a word of a class has for these values, inner
+    /// first, whether they can be heard or not.
+    fn exponents_for(&self, class: Option<u8>, grams: &[(Category, Gram)]) -> Vec<usize> {
+        let found: Vec<usize> = (0..self.exponents.len())
             .filter(|&i| {
                 let e = &self.exponents[i];
                 let mut values = e.info.categories.iter().zip(&e.info.grams);
                 e.live
-                    && !(g.usual[i].first.is_empty() && e.info.form.0.is_empty())
+                    && inflection::shows(&e.info.categories, grams)
                     && values.all(|(c, v)| grams.iter().any(|(gc, gv)| gc == c && gv == v))
             })
             .collect();
+        let mut found = inflection::by_class(found, class, |i| {
+            let e = &self.exponents[i].info;
+            (e.class, e.categories.clone(), e.grams.clone())
+        });
         found.sort_by_key(|&i| self.exponents[i].info.rank);
+        found
+    }
+
+    /// Builds a cell from the citation form, or the stem of another origin
+    /// that the word has for it, and the usual exponents of its class, in
+    /// their second shapes if the word takes those. `None` if there is no
+    /// such word.
+    fn realize(&self, g: &Ground, id: LexemeId, grams: &[(Category, Gram)]) -> Option<CellTrace> {
+        let second = self.is_second(id);
+        let mut found = self.exponents_for(self.classes.get(&id).copied(), grams);
+        let other = self.suppletive.iter().find(|(s, _)| {
+            s.lexeme == id && grams.iter().any(|(c, g)| (*c, g) == (s.category, &s.gram))
+        });
+        let mut stem = other
+            .map_or_else(|| self.lexeme(id), |(_, u)| Some(u))?
+            .clone();
+        for &i in &found {
+            if let Some((place, pairs)) = self.exponents[i].stem_change()
+                && let Some((at, seg)) = inflection::changed(place, pairs, &segments(&stem))
+            {
+                stem[at].seg = seg;
+            }
+        }
+        found.retain(|&i| {
+            let e = &self.exponents[i];
+            let silent = g.usual[i].first.is_empty() && e.info.form.0.is_empty();
+            e.reduplicates().is_some() || (!silent && e.info.process.is_none())
+        });
+        let copy = |e: usize| -> Option<Vec<Unit>> {
+            let whole = self.exponents[e].reduplicates()?;
+            let units = &stem[..inflection::copied(whole, &segments(&stem))];
+            let plain = |u: &Unit| Unit { tone: None, ..*u };
+            Some(unstressed(units).iter().map(plain).collect())
+        };
+        let said_as = |e: Option<usize>| match e {
+            None => stem.clone(),
+            Some(e) => copy(e).unwrap_or_else(|| g.usual[e].of(second).clone()),
+        };
         let placed = |p: Placement, outermost_first: bool| {
             let mut v: Vec<usize> = found
                 .iter()
@@ -785,7 +898,7 @@ impl<'a> State<'a> {
         let word: Vec<Unit> = exponents
             .iter()
             .enumerate()
-            .flat_map(|(k, e)| in_morph(e.map_or(stem, |e| g.usual[e].of(second)), k))
+            .flat_map(|(k, e)| in_morph(&said_as(*e), k).collect::<Vec<_>>())
             .collect();
         let mut particles = |list: Vec<usize>| -> Vec<Vec<Unit>> {
             list.into_iter()
@@ -803,13 +916,156 @@ impl<'a> State<'a> {
         let main = words.len();
         words.push(self.inflected(g, &word));
         words.extend(after);
-        CellTrace {
+        Some(CellTrace {
             grams: grams.to_vec(),
             words,
             main,
             exponents,
             traced: true,
+        })
+    }
+
+    /// Remakes the paradigm of a word from its stems and the usual
+    /// exponents.
+    fn remake(&mut self, g: &Ground, lexeme: LexemeId) {
+        self.rebuild(|state, p, cells| {
+            if p.lexeme != lexeme {
+                return cells;
+            }
+            let made = |c: CellTrace| state.realize(g, p.lexeme, &c.grams).unwrap_or(c);
+            cells.into_iter().map(made).collect()
+        });
+    }
+
+    /// A stem of the parent's with the change of form that a value had,
+    /// followed through the branch: the stem alone, and the stem in the
+    /// marked form without its ending.
+    fn followed(&self, stem: &[Unit], marked: (Vec<Unit>, u16)) -> (Vec<Segment>, Vec<Segment>) {
+        let word = self.frame();
+        let run = |mut units: Vec<Unit>| {
+            for s in &self.steps {
+                match s {
+                    Step::Law(rules) => apply_law_to(rules, &mut units, word, true),
+                    Step::Restored(back) => split::restore(&mut units, back),
+                }
+            }
+            units
+        };
+        let (with, of) = marked;
+        let mut with = run(with);
+        with.retain(|u| u.morph == of);
+        (segments(&run(stem.to_vec())), segments(&with))
+    }
+
+    /// What a value that once had an affix, or a change of stem, does to
+    /// stems now: the place and the sounds of the change that the most words
+    /// show, if enough do. It follows from the parent's words and the laws.
+    pub fn stem_change(&self, e: usize) -> Option<(StemPlace, Vec<SoundPair>)> {
+        let parent = self.origin;
+        let own = parent.grammar.morphology.exponents.get(e)?;
+        let [category] = own.categories[..] else {
+            return None;
+        };
+        let system = parent.grammar.morphology.system(category)?;
+        let base = (&parent.phonology.prosody, &parent.phonology.phonotactics);
+        let tally = |place: StemPlace| {
+            let mut all: BTreeMap<Segment, BTreeMap<Segment, usize>> = BTreeMap::new();
+            let mut words = 0;
+            let mut changed = 0;
+            for l in &parent.lexicon.lexemes {
+                let of_host = inflection::host_of(l.pos) == Some(system.host);
+                if !of_host || own.class.is_some_and(|c| l.class != Some(c)) {
+                    continue;
+                }
+                words += 1;
+                let stem = units_of(&l.form, 0);
+                let mut with = stem.clone();
+                if let Some(Process::StemChange { place, pairs }) = &own.process {
+                    if let Some((at, seg)) = inflection::changed(*place, pairs, &segments(&stem)) {
+                        with[at].seg = seg;
+                    }
+                } else {
+                    let harmony = parent.phonology.harmony.as_ref();
+                    let second = parent.grammar.morphology.takes_second(harmony, l);
+                    let affix = units_of_segments(&own.shape(second).0, 1);
+                    with = if own.placement == Placement::Prefix {
+                        [affix, with].concat()
+                    } else {
+                        [with, affix].concat()
+                    };
+                    if let Some(rule) = base.0.stress.filter(|r| *r != StressRule::Lexical) {
+                        with = restress(&unstressed(&with), rule, base);
+                    }
+                }
+                let (bare, marked) = self.followed(&stem, (with, 0));
+                let (Some(i), true) = (place.of(&bare), bare.len() == marked.len()) else {
+                    continue;
+                };
+                let same = (0..bare.len()).all(|k| k == i || bare[k] == marked[k]);
+                if same && bare[i].is_vowel() == marked[i].is_vowel() {
+                    let to = all.entry(bare[i]).or_default();
+                    *to.entry(marked[i]).or_default() += 1;
+                    changed += usize::from(bare[i] != marked[i]);
+                }
+            }
+            (all, changed, words)
+        };
+        let (place, (all, changed, words)) = StemPlace::ALL
+            .into_iter()
+            .map(|p| (p, tally(p)))
+            .max_by_key(|(p, (_, changed, _))| (*changed, Reverse(*p)))?;
+        if changed * 7 < words || changed == 0 {
+            return None;
         }
+        let phonemes = self.phonemes();
+        let pairs: Vec<SoundPair> = all
+            .into_iter()
+            .filter_map(|(from, to)| {
+                // The usual outcome of each sound; a sound that mostly stays
+                // is not in the list.
+                let (to, _) = to.into_iter().max_by_key(|(s, n)| (*n, Reverse(*s)))?;
+                (to != from && phonemes.contains(&to)).then_some(SoundPair { from, to })
+            })
+            .collect();
+        (!pairs.is_empty()).then_some((place, pairs))
+    }
+
+    /// Whether an affix has worn away that the parent's grammar still had.
+    pub fn worn_away(&self) -> Vec<usize> {
+        let usual = self.usual_forms();
+        let had = |i: usize| {
+            let parent = &self.origin.grammar.morphology.exponents;
+            parent.get(i).is_some_and(|e| !e.form.0.is_empty())
+        };
+        (0..self.exponents.len())
+            .filter(|&i| {
+                let e = &self.exponents[i];
+                e.live
+                    && had(i)
+                    && e.info.process.is_none()
+                    && e.info.categories.len() == 1
+                    && !e.info.placement.is_particle()
+                    && usual[i].first.is_empty()
+            })
+            .collect()
+    }
+
+    /// Whether every exponent of a class sounds as the main class's does.
+    pub fn class_is_idle(&self, class: u8) -> bool {
+        let usual = self.usual_forms();
+        let own = (0..self.exponents.len()).filter(|&i| {
+            let e = &self.exponents[i];
+            e.live && e.info.class == Some(class)
+        });
+        own.into_iter().all(|i| {
+            let e = &self.exponents[i].info;
+            let main = self.exponents.iter().position(|x| {
+                x.live
+                    && x.info.class.is_none()
+                    && (&x.info.categories, &x.info.grams) == (&e.categories, &e.grams)
+            });
+            main.is_some_and(|m| segments(&usual[m].first) == segments(&usual[i].first))
+        })
     }
 
     /// Takes an exponent out of a cell. Fails if the cell cannot be
@@ -896,11 +1152,9 @@ impl<'a> State<'a> {
         self.paradigms
             .iter()
             .map(|p| {
-                self.lexeme(p.lexeme).is_some_and(|stem| {
-                    p.cells.iter().any(|c| {
-                        sounds(c)
-                            != sounds(&self.realize(&g, (stem, self.is_second(p.lexeme)), &c.grams))
-                    })
+                p.cells.iter().any(|c| {
+                    let regular = self.realize(&g, p.lexeme, &c.grams);
+                    regular.is_some_and(|r| sounds(&r) != sounds(c))
                 })
             })
             .collect()
@@ -1034,19 +1288,109 @@ impl<'a> State<'a> {
             GrammarEvent::Bound { category } => self.bind(*category),
             GrammarEvent::Levelled { lexeme } => {
                 let g = self.ground();
-                self.rebuild(|state, p, cells| {
-                    let stem = state.lexeme(p.lexeme).filter(|_| p.lexeme == *lexeme);
-                    match stem {
-                        Some(stem) => cells
-                            .into_iter()
-                            .map(|c| {
-                                let second = state.is_second(p.lexeme);
-                                state.realize(&g, (stem, second), &c.grams)
-                            })
-                            .collect(),
-                        None => cells,
-                    }
+                self.remake(&g, *lexeme);
+            }
+            GrammarEvent::StemChanged {
+                category,
+                gram,
+                class,
+                place,
+                pairs,
+            } => {
+                let worn = self.exponents.iter_mut().filter(|e| {
+                    e.live
+                        && e.info.class == *class
+                        && e.info.categories == [*category]
+                        && e.info.grams == [gram.clone()]
                 });
+                for e in worn {
+                    e.info.form = Morph(Vec::new());
+                    e.units.clear();
+                    e.second = None;
+                    e.info.process = Some(Process::StemChange {
+                        place: *place,
+                        pairs: pairs.clone(),
+                    });
+                }
+                self.refresh();
+            }
+            GrammarEvent::SuppletionArose {
+                lexeme,
+                from,
+                host,
+                category,
+                gram,
+                stem,
+                paradigm,
+            } => {
+                if let Some(units) = self.lexeme(from.lexeme).cloned() {
+                    let new = Suppletion {
+                        lexeme: *lexeme,
+                        host: *host,
+                        category: *category,
+                        gram: gram.clone(),
+                        stem: stem.clone(),
+                    };
+                    self.suppletive.push((new, units));
+                }
+                let g = self.ground();
+                if let Some(p) = paradigm {
+                    let specs = self.morphology.cell_specs(*host);
+                    let cells = specs.iter().filter_map(|s| self.realize(&g, *lexeme, s));
+                    let new = ParadigmTrace {
+                        lexeme: *lexeme,
+                        host: *host,
+                        gloss: p.gloss.clone(),
+                        cells: cells.collect(),
+                    };
+                    self.paradigms.push(new);
+                }
+                self.rebuild(|state, p, cells| {
+                    let made = |c: CellTrace| {
+                        if p.lexeme == *lexeme && c.value(*category) == Some(gram) {
+                            state.realize(&g, p.lexeme, &c.grams).unwrap_or(c)
+                        } else {
+                            c
+                        }
+                    };
+                    cells.into_iter().map(made).collect()
+                });
+            }
+            GrammarEvent::SuppletionLost { lexeme } => {
+                self.suppletive.retain(|(s, _)| s.lexeme != *lexeme);
+                let g = self.ground();
+                self.remake(&g, *lexeme);
+            }
+            GrammarEvent::ClassEmptied { class, kept } => {
+                let moved: Vec<LexemeId> = self
+                    .classes
+                    .iter()
+                    .filter(|(id, c)| **c == *class && !kept.contains(id))
+                    .map(|(id, _)| *id)
+                    .collect();
+                for id in &moved {
+                    self.classes.remove(id);
+                }
+                if kept.is_empty() {
+                    for e in &mut self.exponents {
+                        e.live &= e.info.class != Some(*class);
+                    }
+                }
+                for c in self
+                    .morphology
+                    .classes
+                    .iter_mut()
+                    .filter(|c| c.id == *class)
+                {
+                    c.endings.clear();
+                }
+                let g = self.ground();
+                for id in moved {
+                    if self.paradigms.iter().any(|p| p.lexeme == id) {
+                        self.remake(&g, id);
+                    }
+                }
+                self.refresh();
             }
             GrammarEvent::HarmonyLost { .. } => self.harmonic = false,
             GrammarEvent::AffixesLevelled { kept } => self.level_affixes(*kept),
@@ -1057,6 +1401,27 @@ impl<'a> State<'a> {
                     .map(|u| self.said(&g, &unstressed(u)));
                 self.syntax.polar_question = PolarQuestion::Particle;
                 self.syntax.set(Lever::QuestionParticleFinal, *last);
+            }
+            GrammarEvent::PatternChanged {
+                construction, to, ..
+            } => {
+                let all = &mut self.syntax.constructions;
+                match to {
+                    Some(p) => all.insert(*construction, *p),
+                    None => all.remove(construction),
+                };
+            }
+            GrammarEvent::LinkerChanged { linker, to, .. } => {
+                self.syntax.set_linker(*linker, to.clone());
+            }
+            GrammarEvent::ClassifierArose { classifier } => {
+                let all = &mut self.syntax.classifiers;
+                let general = all.pop();
+                all.push(classifier.clone());
+                all.extend(general);
+            }
+            GrammarEvent::ClassifierLost { concept } => {
+                self.syntax.classifiers.retain(|c| c.concept != *concept);
             }
         }
     }
@@ -1087,19 +1452,36 @@ impl<'a> State<'a> {
         self.harmonic = false;
         self.rebuild(|state, p, cells| {
             let changes = state.is_second(p.lexeme) != (kept == Side::Second);
-            match state.lexeme(p.lexeme).filter(|_| changes) {
-                Some(stem) => cells
-                    .into_iter()
-                    .map(|c| state.realize(&g, (stem, false), &c.grams))
-                    .collect(),
-                None => cells,
+            if !changes {
+                return cells;
             }
+            let made = |c: CellTrace| state.realize(&g, p.lexeme, &c.grams).unwrap_or(c);
+            cells.into_iter().map(made).collect()
         });
         self.second.clear();
         self.refresh();
     }
 
     fn merge_values(&mut self, category: Category, kept: &Gram, lost: &Gram, into: &Gram) {
+        if category == Category::Gender {
+            if let Some(rules) = &mut self.morphology.gender {
+                rules.rename(&[kept, lost], into);
+            }
+            for g in self
+                .genders
+                .values_mut()
+                .filter(|g| **g == *kept || **g == *lost)
+            {
+                *g = into.clone();
+            }
+        }
+        self.suppletive
+            .retain(|(s, _)| (s.category, &s.gram) != (category, lost));
+        for (s, _) in &mut self.suppletive {
+            if (s.category, &s.gram) == (category, kept) {
+                s.gram = into.clone();
+            }
+        }
         for e in &mut self.exponents {
             for (c, g) in e.info.categories.iter().zip(&mut e.info.grams) {
                 if *c == category {
@@ -1127,6 +1509,10 @@ impl<'a> State<'a> {
             }
         }
         self.refresh();
+        // What agrees with it loses the value too.
+        if let Some(c) = category.agreeing().filter(|c| self.system(*c).is_some()) {
+            self.merge_values(c, kept, lost, into);
+        }
     }
 
     fn lose_category(&mut self, category: Category) {
@@ -1136,6 +1522,7 @@ impl<'a> State<'a> {
         else {
             return;
         };
+        self.suppletive.retain(|(s, _)| s.category != category);
         let g = self.ground();
         let own: Vec<usize> = self
             .exponents_of(category)
@@ -1172,13 +1559,7 @@ impl<'a> State<'a> {
                     for &e in own.iter().filter(|e| c.exponents.contains(&Some(**e))) {
                         bare = bare.and_then(|b| state.strip(&g, &b, e));
                     }
-                    bare.or_else(|| {
-                        Some(state.realize(
-                            &g,
-                            (state.lexeme(p.lexeme)?, state.is_second(p.lexeme)),
-                            &c.grams,
-                        ))
-                    })
+                    bare.or_else(|| state.realize(&g, p.lexeme, &c.grams))
                 })
                 .collect()
         });
@@ -1187,6 +1568,13 @@ impl<'a> State<'a> {
             .retain(|p| !morphology.host_categories(p.host).is_empty());
         if category == Category::Interrogative {
             self.syntax.polar_question = PolarQuestion::Intonation;
+        }
+        if let Some(c) = category.agreeing().filter(|c| self.system(*c).is_some()) {
+            self.lose_category(c);
+        }
+        if self.system(Category::Gender).is_none() && self.system(Category::VerbGender).is_none() {
+            self.genders.clear();
+            self.morphology.gender = None;
         }
         self.refresh();
     }
@@ -1244,14 +1632,14 @@ impl<'a> State<'a> {
             g.usual.push(shapes.clone());
             self.exponents.push(ExponentTrace {
                 info: Exponent {
-                    categories: vec![category],
-                    grams: vec![i.gram.clone()],
-                    form: Morph(segments(&units)),
-                    alternant: None,
-                    tones: Vec::new(),
-                    placement,
-                    rank,
                     source: i.source.clone(),
+                    ..Exponent::new(
+                        vec![category],
+                        vec![i.gram.clone()],
+                        Morph(segments(&units)),
+                        placement,
+                        rank,
+                    )
                 },
                 units,
                 second: shapes.second,
@@ -1268,13 +1656,13 @@ impl<'a> State<'a> {
         }
         let specs = self.morphology.cell_specs(host);
         self.rebuild(|state, p, cells| {
-            let Some(stem) = state.lexeme(p.lexeme).filter(|_| p.host == host) else {
+            if p.host != host || state.lexeme(p.lexeme).is_none() {
                 return cells;
-            };
+            }
             let second = state.is_second(p.lexeme);
             specs
                 .iter()
-                .map(|spec| {
+                .filter_map(|spec| {
                     let value = spec.iter().find(|(c, _)| *c == category).map(|(_, g)| g);
                     let rest: Vec<(Category, Gram)> = spec
                         .iter()
@@ -1283,7 +1671,12 @@ impl<'a> State<'a> {
                         .collect();
                     let new = added.iter().find(|(gram, _)| Some(gram) == value);
                     let wanted = if is_new { &rest } else { spec };
-                    let old = cells.iter().find(|c| same_grams(&c.grams, wanted));
+                    // A form that is not finite is no finite one with more.
+                    let shown = inflection::shows(&[category], spec);
+                    let bare =
+                        category == Category::Form && !inflection::shows(&[Category::Tense], spec);
+                    let old = cells.iter().filter(|_| !bare);
+                    let old = old.into_iter().find(|c| same_grams(&c.grams, wanted));
                     // An existing form keeps its shape under the new marking.
                     old.and_then(|c| {
                         let mut c = c.clone();
@@ -1293,12 +1686,12 @@ impl<'a> State<'a> {
                             }
                         }
                         c.grams.clone_from(spec);
-                        if let Some((_, e)) = new {
+                        if let Some((_, e)) = new.filter(|_| shown) {
                             state.attach(&g, &mut c, *e, g.usual[*e].of(second));
                         }
                         Some(c)
                     })
-                    .unwrap_or_else(|| state.realize(&g, (stem, second), spec))
+                    .or_else(|| state.realize(&g, p.lexeme, spec))
                 })
                 .collect()
         });
@@ -1349,10 +1742,7 @@ impl<'a> State<'a> {
                             state.attach(&g, &mut bare, e, g.usual[e].of(second));
                             bare
                         }
-                        None => match state.lexeme(p.lexeme) {
-                            Some(stem) => state.realize(&g, (stem, second), &c.grams),
-                            None => c,
-                        },
+                        None => state.realize(&g, p.lexeme, &c.grams).unwrap_or(c),
                     }
                 })
                 .collect()
@@ -1367,7 +1757,7 @@ impl<'a> State<'a> {
         let overt: Vec<&Exponent> = self
             .exponents
             .iter()
-            .filter(|e| e.live && !e.units.is_empty())
+            .filter(|e| e.live && e.is_overt())
             .map(|e| &e.info)
             .collect();
         for s in &mut self.morphology.categories {
@@ -1397,13 +1787,18 @@ impl<'a> State<'a> {
         } else {
             MorphType::Agglutinating
         };
-        let suffixes = affixes
-            .iter()
-            .filter(|e| e.placement == Placement::Suffix)
-            .count();
-        if suffixes * 2 != affixes.len() {
-            self.morphology.suffixing = suffixes * 2 > affixes.len();
+        let affixes = affixes.iter().filter(|e| e.process.is_none());
+        let (suffixes, prefixes): (Vec<&&Exponent>, Vec<&&Exponent>) = affixes
+            .copied()
+            .partition(|e| e.placement == Placement::Suffix);
+        if suffixes.len() != prefixes.len() {
+            self.morphology.suffixing = suffixes.len() > prefixes.len();
         }
+        let live: BTreeSet<u8> = (self.exponents.iter().filter(|e| e.live))
+            .filter_map(|e| e.info.class)
+            .collect();
+        self.morphology.classes.retain(|c| live.contains(&c.id));
+        self.classes.retain(|_, c| live.contains(c));
         let negator = overt
             .iter()
             .find(|e| e.categories.contains(&Category::Negation))
@@ -1420,8 +1815,10 @@ impl<'a> State<'a> {
     /// The alignment that case and agreement show.
     fn alignment(&self) -> Alignment {
         let case = |gram: &str| {
-            self.system(Category::Case)
-                .is_some_and(|s| s.values.iter().any(|g| g.0 == gram))
+            [Category::Case, Category::PronounCase].iter().any(|c| {
+                self.system(*c)
+                    .is_some_and(|s| s.values.iter().any(|g| g.0 == gram))
+            })
         };
         if case("ERG") {
             Alignment::Ergative
@@ -1432,8 +1829,21 @@ impl<'a> State<'a> {
         }
     }
 
+    /// Brings the changes of stem that the parent had up to date with the
+    /// laws. One that no longer shows is no mark any more.
+    fn follow_stem_changes(&mut self) {
+        for i in 0..self.exponents.len() {
+            if self.exponents[i].live && self.exponents[i].stem_change().is_some() {
+                let now = self.stem_change(i);
+                self.exponents[i].info.process =
+                    now.map(|(place, pairs)| Process::StemChange { place, pairs });
+            }
+        }
+    }
+
     /// The finished grammar, in the daughter's phonology.
-    pub fn grammar(&self, pt: &Phonotactics, prosody: &Prosody) -> Grammar {
+    pub fn grammar(&mut self, pt: &Phonotactics, prosody: &Prosody) -> Grammar {
+        self.follow_stem_changes();
         let usual = self.usual_forms();
         let mut syntax = self.syntax.clone();
         syntax.question_particle = self.question.as_ref().and_then(|q| finish(q, pt, prosody));
@@ -1444,10 +1854,17 @@ impl<'a> State<'a> {
             .zip(&usual)
             .filter(|(e, _)| e.live)
             .map(|(e, usual)| Exponent {
+                process: e.info.process.clone(),
                 form: Morph(segments(&usual.first)),
                 alternant: usual.second.as_ref().map(|s| Morph(segments(s))),
                 tones: affix_tones(&usual.first, prosody),
                 ..e.info.clone()
+            })
+            .collect();
+        morphology.suppletive = (self.suppletive.iter())
+            .filter_map(|(s, units)| {
+                let stem = finish(units, pt, prosody)?;
+                Some(Suppletion { stem, ..s.clone() })
             })
             .collect();
         // While there is harmony, a word's vowels say which shapes it takes.
@@ -1465,6 +1882,16 @@ impl<'a> State<'a> {
                     .iter()
                     .map(|s| s.category)
                     .collect();
+                let citation = self.lexeme(p.lexeme).map(|u| segments(u));
+                let class = self.classes.get(&p.lexeme).copied();
+                // The value that a change of the stem marks, if it does.
+                let marked = |c: &CellTrace, k: usize| -> Option<String> {
+                    let found = self.exponents_for(class, &c.grams).into_iter();
+                    let mut e = found.map(|i| &self.exponents[i]);
+                    let e = e.rfind(|e| e.stem_change().is_some())?;
+                    let changed = Some(segments(&c.morpheme(k))) != citation;
+                    changed.then(|| format!("{}\\{}", p.gloss, e.info.gloss()))
+                };
                 let cells = p.cells.iter().map(|c| Cell {
                     grams: order.iter().filter_map(|x| c.value(*x).cloned()).collect(),
                     words: c
@@ -1498,7 +1925,7 @@ impl<'a> State<'a> {
                             Morpheme {
                                 form,
                                 gloss: e.map_or_else(
-                                    || p.gloss.clone(),
+                                    || marked(c, k).unwrap_or_else(|| p.gloss.clone()),
                                     |e| self.exponents[e].info.gloss(),
                                 ),
                             }
@@ -1583,5 +2010,6 @@ fn stem_gloss(grammar: &Grammar, p: &Paradigm) -> String {
         .iter()
         .flat_map(|c| &c.morphemes)
         .find(|m| !glosses.contains(&m.gloss))
-        .map_or_else(|| "?".to_owned(), |m| m.gloss.clone())
+        .and_then(|m| m.gloss.split('\\').next())
+        .map_or_else(|| "?".to_owned(), str::to_owned)
 }

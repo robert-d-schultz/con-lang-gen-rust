@@ -62,6 +62,10 @@ pub enum Livelihood {
     Trader,
 }
 
+impl Livelihood {
+    pub const ALL: [Self; 4] = [Self::Forager, Self::Herder, Self::Farmer, Self::Trader];
+}
+
 /// How large a society a people forms, smallest first.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,

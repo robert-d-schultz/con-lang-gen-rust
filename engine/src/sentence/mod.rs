@@ -10,6 +10,7 @@
 
 mod build;
 pub mod catalogue;
+mod reword;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -73,6 +74,11 @@ pub enum WordClass {
     Pronoun,
     Verb,
     Adjective,
+    /// 'This' and 'that', and words such as 'many'.
+    Determiner,
+    Numeral,
+    /// What stands with a number.
+    Classifier,
     Adposition,
     Conjunction,
     /// A word that introduces a clause.
@@ -138,12 +144,21 @@ pub struct Sentences {
     pub text: Vec<Sentence>,
 }
 
-/// Whether some lever of the language is set apart in a niche.
-fn has_niche(lang: &Language, niche: Niche) -> bool {
-    let levers = lang.grammar.syntax.levers().values();
-    levers.into_iter().any(|s| {
-        s.exceptions.contains(&niche) || s.rival.as_ref().is_some_and(|r| r.niche == niche)
-    })
+/// Whether the language calls for an example: the lever, or some lever, is
+/// set apart in its niche, and the grammar has the value it shows.
+#[must_use]
+pub fn is_called_for(lang: &Language, t: &catalogue::Template) -> bool {
+    let levers = lang.grammar.syntax.levers();
+    let apart = |niche: Niche| {
+        let of_interest = levers
+            .iter()
+            .filter(|(l, _)| t.lever.is_none_or(|x| x == **l));
+        of_interest.into_iter().any(|(_, s)| {
+            s.exceptions.contains(&niche) || s.rival.as_ref().is_some_and(|r| r.niche == niche)
+        })
+    };
+    let morphology = &lang.grammar.morphology;
+    t.niche.is_none_or(apart) && t.needs.as_ref().is_none_or(|(c, g)| morphology.has(*c, g))
 }
 
 fn compose(
@@ -151,7 +166,7 @@ fn compose(
     cat: &Catalogue,
     id: &str,
     lang: &Language,
-    text: Option<&catalogue::Text>,
+    (text, locals): (Option<&catalogue::Text>, &Choice),
 ) -> Sentences {
     let data = &cat.sentences;
     let translate = |english: &str, choice: &Choice| {
@@ -161,12 +176,14 @@ fn compose(
     let examples = data
         .examples
         .iter()
-        .filter(|t| t.niche.is_none_or(|n| has_niche(lang, n)))
+        .filter(|t| is_called_for(lang, t))
         .filter_map(|t| {
             // A stream each, so a new example changes no other.
             let mut rng = Stream::derive(seed, &format!("{id}/sentences"), &t.id);
             let choice = rng.choose(&t.choices)?;
-            let (tree, words) = Speaker::new(cat, lang, choice, false).say(&t.clause)?;
+            let (tree, words) = Speaker::new(cat, lang, choice, false)
+                .emphatic(t.emphatic)
+                .say(&t.clause)?;
             Some(Sentence {
                 id: t.id.clone(),
                 translation: translate(&t.english, choice),
@@ -175,16 +192,15 @@ fn compose(
             })
         })
         .collect();
-    let nothing = Choice::new();
     let text = text
         .iter()
         .flat_map(|t| &t.sentences)
         .enumerate()
         .filter_map(|(i, s)| {
-            let (tree, words) = Speaker::new(cat, lang, &nothing, true).say(&s.clause)?;
+            let (tree, words) = Speaker::new(cat, lang, locals, true).say(&s.clause)?;
             Some(Sentence {
                 id: (i + 1).to_string(),
-                translation: s.english.clone(),
+                translation: translate(&s.english, locals),
                 words,
                 tree,
             })
@@ -209,10 +225,13 @@ pub fn compose_family(
         1 + 2 * u32::from(living) + 2 * u32::from(there)
     };
     let text = Stream::new(seed, "text").choose_weighted(&cat.sentences.texts, suits);
+    let locals = cat.sentences.locals(first.map(|p| p.livelihood), land);
     let mut stack = vec![root];
     while let Some(node) = stack.pop() {
-        node.language.sentences = compose(seed, cat, &node.id, &node.language, text);
+        node.language.sentences = compose(seed, cat, &node.id, &node.language, (text, &locals));
         stack.extend(node.children.iter_mut());
     }
-    text.map(|t| t.title.clone()).unwrap_or_default()
+    let title = text.map(|t| t.title.as_str()).unwrap_or_default();
+    let title = (cat.sentences).translate(&cat.lexicon, title, &locals);
+    title.unwrap_or_default()
 }
