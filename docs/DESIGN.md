@@ -224,6 +224,7 @@ The publisher turns the family record into LaTeX in two layers. Deterministic te
 
 - The document skeleton and every table, gloss and tree are Jinja-syntax templates, rendered with minijinja. LaTeX-safe delimiters (`((* *))` and `((( )))`) avoid clashes with braces.
 - Prose comes from sentence templates with variants, chosen by the seed so the pamphlet doesn't repeat itself. For example: "Proto-Varn \*p became *f* between vowels in all Eastern languages" or "Intervocalic \*p is uniformly reflected as *f* in the Eastern branch".
+- **Every sentence reports something about this family.** Common knowledge of history, anthropology or linguistics ("nomads give way to newcomers", "neighbours grow alike", "morphemes change where they meet") never stands as a statement of its own. It may only support a finding from the record, in the same sentence: "As often happens when a mobile people loses its land, they took that of a neighbour, X". The register is that of a monograph: no scenes, no rhetorical questions, and no details that the record does not have.
 - Templates use academic conventions: hedging ("probably", "the evidence suggests") where the data is ambiguous, cross-references to sections and examples, and footnotes citing the fictional literature.
 - A fictional scholarly apparatus (prior researchers, competing hypotheses about a subgroup, a bibliography) is generated from the change log. For example, an unusual sound law can be presented as "first identified by" a fictional author.
 
@@ -734,7 +735,7 @@ There used to be empty land for a people to move to, and one to three neighbours
 - **What sets it off.** Splits of the family, the end of a language that died out, and stirs among the others: a people from beyond the map, or one that falls on its neighbour. On a people of the family that is a raid, which takes no land. A split for war follows a raid if there is anyone to make one.
 - **The languages do not depend on it.** It is played over the finished tree with random streams of its own, so it changes no sounds, grammars or words. A people of the family is never driven from its home while its language lives, since the home stands for a whole branch. Doing so would need homes that change within a branch.
 - **Unknown languages** are only hinted at: where a branch has words of unknown origin, its chapter names the people that had the land before, or an unknown neighbour, as a possible source. No word is marked as theirs in the record.
-- **Pamphlet:** a sketch of the lands, a story for each migration, and up to six maps in time, two to a page, with the dates grouped so that no map covers too long a span. All regions have names, those outside the family's reach from its nearest neighbours. The viewer's map has a slider for the date.
+- **Pamphlet:** a sketch of the lands, a summary in figures (`Turnover`: how often land changed hands, what became of settled and of mobile peoples, who took up another livelihood), a story for each migration, and up to six maps in time, two to a page, with the dates grouped so that no map covers too long a span. All regions have names, those outside the family's reach from its nearest neighbours. The viewer's map has a slider for the date.
 - **Guesses:** all numbers of `[settlement]`.
 
 The record is at schema version 20. *Left open:* more realistic maps.

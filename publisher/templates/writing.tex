@@ -123,7 +123,7 @@ Two letters together write ((* if w.digraphs|length == 1 *))one sound((* else *)
 ((* if n.alive == n.count *))Every letter is named by a word of the language((* elif n.alive *))The letters have names, ((* if n.alive == 1 *))one of which is still a word((* else *))((( n.alive ))) of which are still words((* endif *)) of the language((* elif w.origin == "borrowed" *))The letters have names, which came with them and mean nothing in ((( lname )))((* else *))The letters have names, none of which is a word of ((( lname ))) any more((* endif *)). ((* else *))((( say(key ~ "/by-sound", plain=["The letters are called by their sounds.", "The letters have no names but their sounds.", "Each letter goes by the sound it has."]) ))) ((* endif *))((( say(key ~ "/recited", plain=[
   "Table~\\ref{tab:" ~ key ~ "-names} gives them in the order in which they are recited.",
   "Their order in recital is that of Table~\\ref{tab:" ~ key ~ "-names}.",
-  "Children learn them in the order of Table~\\ref{tab:" ~ key ~ "-names}.",
+  "The traditional order of the letters is that of Table~\\ref{tab:" ~ key ~ "-names}.",
 ]) )))
 ((* if n.out_of_step *))
 ((* set o = n.out_of_step *))
@@ -230,7 +230,7 @@ Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)); with t
 ((* endif *))
 ((* if w.elements *))
 
-Signs for words of related meaning often share an element, as Table~\ref{tab:((( key )))-words} shows.
+In the script of ((( lname ))), signs for words of related meaning often share an element, as Table~\ref{tab:((( key )))-words} shows.
 
 \begin{table}[htbp]
 \centering\small
@@ -262,7 +262,7 @@ The words are spelled as they were said about ((( w.follows_bp ))) BP. Of the ((
 ((* set h = w.homophones *))
 ((( say(key ~ "/homophones", plain=[
   "Spelling keeps some words apart that now sound the same:",
-  "Words that have come to sound alike may still differ on the page:",
+  "Some words of " ~ lname ~ " that have become homophonous are still distinguished in writing:",
   "Some homophones are told apart in writing:",
 ]) ))) \ipa{/((( h.sound )))/} is written ((( native(w.key, h.words[0].text) ))) for `((( h.words[0].gloss )))' and ((( native(w.key, h.words[1].text) ))) for `((( h.words[1].gloss )))'.
 ((* endif *))
@@ -272,8 +272,8 @@ Of the borrowed words, ((( w.foreign|words ))) ((* if w.foreign == 1 *))keeps((*
 ((* if w.old_spellings *))
 ((( say(key ~ "/furthest", plain=[
   "Table~\\ref{tab:" ~ key ~ "-spellings} gives words whose spelling is furthest from their pronunciation.",
-  "The words that spelling serves worst are in Table~\\ref{tab:" ~ key ~ "-spellings}.",
-  "How far apart the two can be is seen in Table~\\ref{tab:" ~ key ~ "-spellings}.",
+  "The largest discrepancies between spelling and pronunciation are in Table~\\ref{tab:" ~ key ~ "-spellings}.",
+  "The distance between spelling and pronunciation is greatest in the words of Table~\\ref{tab:" ~ key ~ "-spellings}.",
 ]) )))
 
 \begin{table}[htbp]
@@ -297,9 +297,9 @@ gloss & written & transliteration & ((* if w.follows_bp *))((( w.follows_bp ))) 
 The spelling was reformed ((( about(a.date_bp) ))) to follow the speech of the time((* if a.given or a.new or a.pairs or a.dropped *)), and the letters were fitted to it((* endif *)).
 ((* elif w.origin == "borrowed" and a.date_bp == w.since_bp *))
 ((( say(key ~ "/fitted", plain=[
-  "The script had to be fitted to its new language when it was borrowed.",
-  "Those who borrowed the script made it fit their own sounds.",
-  "Made for other sounds, the script was changed as it was taken over.",
+  "The script was adapted to the phonology of " ~ lname ~ " when it was borrowed.",
+  "On its adoption, the script was adapted to the sounds of " ~ lname ~ ".",
+  "Speakers of " ~ lname ~ " modified the script when they took it over.",
 ]) )))
 ((* else *))
 The letters were adjusted ((( about(a.date_bp) ))).

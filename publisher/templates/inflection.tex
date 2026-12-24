@@ -11,7 +11,7 @@
 The value \gl{((( r.gram )))} is marked by reduplication: ((* if r.whole *))the whole stem is said twice((* else *))the stem up to its first vowel is said twice((* endif *))((( example(r) ))).
 ((* endfor *))
 ((* for r in n.stem_changes *))
-The value \gl{((( r.gram )))} has no affix. It is marked by a change of the ((( r.place ))) of the stem: ((* for p in r.pairs *))\ipa{((( p[0] )))} → \ipa{((( p[1] )))}((* if not loop.last *)), ((* endif *))((* endfor *))((( example(r) ))). Other stems stay as they are. The change is what an affix, since worn away, once did to the sound beside it.
+The value \gl{((( r.gram )))} has no affix. It is marked by a change of the ((( r.place ))) of the stem: ((* for p in r.pairs *))\ipa{((( p[0] )))} → \ipa{((( p[1] )))}((* if not loop.last *)), ((* endif *))((* endfor *))((( example(r) ))). Other stems stay as they are. The change goes back to an affix, since lost, that affected the sound beside it.
 ((* endfor *))
 ((* endif *))
 ((* if n.genders *))
@@ -62,9 +62,9 @@ Nothing in the stem tells which words belong to ((* if c.unmarked|length == 1 *)
 
 \subsection{Irregular words}\label{sec:((( key )))-irregular}
 ((* if not first *))
-These words have a form from a stem of another origin:
+These words are suppletive, with a form from a stem of another origin:
 ((* else *))
-Some of the most frequent words have a form from a stem of another origin, as English \textit{go} has \textit{went}:
+Some of the most frequent words are suppletive, with a form from a stem of another origin:
 ((* endif *))
 \begin{itemize}
 ((* for w in n.irregular *))

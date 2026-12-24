@@ -5,7 +5,7 @@
 ((* if f.affixes *))
 ((* set n = f.affixes|length|words ~ (" affix" if f.affixes|length == 1 else " affixes") *))((( say(key ~ "/derives", plain=[
   "New words are made from others with " ~ n,
-  "To make words out of words, " ~ lname ~ " has " ~ n,
+  lname ~ " derives new words by means of " ~ n,
   "Derivation makes use of " ~ n,
 ]) )))((* if f.derived *)), to which the lexicon owes ((( f.derived|words ))) of its words((* endif *)).
 

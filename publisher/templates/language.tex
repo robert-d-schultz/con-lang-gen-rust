@@ -316,9 +316,9 @@ Some affixes have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ip
 ((* if l.alternations *))
 \subsection{Alternations}\label{sec:((( key )))-alternations}
 ((( say(key ~ "/alternations", plain=[
-  "Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.",
-  "When affixes are added, the sounds where they meet the stem may change. Each word below follows the parts it is made of.",
-  "A word is not always the sum of its parts, which are given below before the word they make.",
+  "Stems and affixes of " ~ lname ~ " alternate as follows. Each example is given after the parts it is made of.",
+  "The inflection of " ~ lname ~ " involves these alternations, illustrated by words that follow the parts they are made of.",
+  "The following alternations are found in the inflected words of " ~ lname ~ ". The parts of a word are given before the word they make.",
 ]) )))
 \begin{itemize}
 ((* for a in l.alternations *))
@@ -362,7 +362,7 @@ Other forms of `((( p.gloss )))': ((* for o in p.others *))\ipa{((( o.form )))} 
 \subsection{Personal names}\label{sec:((( key )))-names}
 ((* macro called(all) *))((* for n in all *))((( n.name ))) `((( n.meaning )))'((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 ((* if l.root *))
-People were called by one word or by two, as in many old societies. The daughters' names point to these, in modern dress: ((( called(l.personal_names) ))).
+Personal names consisted of one word or of two. The names used in the daughter languages point to the following, cited here in romanization: ((( called(l.personal_names) ))).
 ((* else *))
 ((* set kept = l.personal_names|selectattr("inherited")|list *))
 ((* set fresh = l.personal_names|rejectattr("inherited")|list *))

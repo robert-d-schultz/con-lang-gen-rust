@@ -1,7 +1,7 @@
 //! How the land changed hands: a story for each migration and what it set
 //! off, and a series of maps of who lived where.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::world::{
     Event, Fate, Folk, Holder, Livelihood, Mobility, Motive, RegionId, Society, Terrain, World,
@@ -75,6 +75,36 @@ pub struct Story {
     /// otherwise the first by whoever stirred. Whoever moved on took the
     /// next.
     pub arrivals: Vec<Arrival>,
+}
+
+/// How many of the peoples who lost their land met with one kind of `Fate`.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct FateCount {
+    pub fate: &'static str,
+    pub count: usize,
+}
+
+/// A people outside the family that took up another livelihood.
+#[derive(Debug, Serialize)]
+pub struct LivelihoodChange {
+    /// As "the herders of X".
+    pub who: String,
+    pub now: &'static str,
+    pub date_bp: u32,
+}
+
+/// What the changes of hands came to over the whole time.
+#[derive(Debug, Serialize)]
+pub struct Turnover {
+    pub from_bp: u32,
+    pub to_bp: u32,
+    pub takings: usize,
+    /// How many of them were by peoples of the family.
+    pub by_family: usize,
+    /// The fates of settled losers and of mobile ones, the commonest first.
+    pub settled: Vec<FateCount>,
+    pub mobile: Vec<FateCount>,
+    pub livelihoods: Vec<LivelihoodChange>,
 }
 
 /// A region on a map of the series.
@@ -194,6 +224,87 @@ fn people_of(
     }
 }
 
+/// The kind of a fate, and the land it names.
+const fn fate_of(fate: Fate) -> (&'static str, Option<RegionId>) {
+    match fate {
+        Fate::MovedOn { to } => ("moved_on", Some(to)),
+        Fate::Withdrew { to } => ("withdrew", Some(to)),
+        Fate::Left => ("left", None),
+        Fate::Broken { at } => ("broken", Some(at)),
+        Fate::Scattered => ("scattered", None),
+        Fate::Absorbed => ("absorbed", None),
+        Fate::Subjected => ("subjected", None),
+        Fate::Fled { to } => ("fled", Some(to)),
+        Fate::Destroyed => ("destroyed", None),
+    }
+}
+
+/// Counts each kind of fate, the commonest first.
+fn count_fates(fates: impl Iterator<Item = &'static str>) -> Vec<FateCount> {
+    let mut counts: BTreeMap<&'static str, usize> = BTreeMap::new();
+    for fate in fates {
+        *counts.entry(fate).or_default() += 1;
+    }
+    let mut out: Vec<FateCount> = (counts.into_iter())
+        .map(|(fate, count)| FateCount { fate, count })
+        .collect();
+    // The sort is stable, so that ties stay in order of name.
+    out.sort_by_key(|c| std::cmp::Reverse(c.count));
+    out
+}
+
+/// The peoples outside the family that took up another livelihood in the
+/// land they held, each change once however many lands they held.
+fn livelihood_changes(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<LivelihoodChange> {
+    let mut held: BTreeMap<usize, &Folk> = BTreeMap::new();
+    let mut seen: BTreeSet<(&Holder, u32)> = BTreeSet::new();
+    let mut out = Vec::new();
+    for h in &world.holdings {
+        let Some(old) = held.insert(h.region.0, &h.folk) else {
+            continue;
+        };
+        if old.who == h.folk.who
+            && old.livelihood != h.folk.livelihood
+            && !matches!(old.who, Holder::Speakers { .. })
+            && seen.insert((&old.who, h.from_bp))
+        {
+            out.push(LivelihoodChange {
+                who: people_of(world, old, h.region, name_of),
+                now: livelihood(h.folk.livelihood),
+                date_bp: h.from_bp,
+            });
+        }
+    }
+    out
+}
+
+/// Sums up how land changed hands, if any did.
+#[must_use]
+pub fn turnover(world: &World, name_of: &dyn Fn(&str) -> String) -> Option<Turnover> {
+    let takings: Vec<(u32, &Folk, &Folk, Fate)> = (world.events.iter())
+        .filter_map(|e| match &e.event {
+            Event::Taking { by, from, fate, .. } => Some((e.date_bp, by, from, *fate)),
+            _ => None,
+        })
+        .collect();
+    let fates = |settled: bool| {
+        let those = (takings.iter())
+            .filter(move |(_, _, from, _)| (from.mobility == Mobility::Settled) == settled);
+        count_fates(those.map(|(.., fate)| fate_of(*fate).0))
+    };
+    Some(Turnover {
+        from_bp: takings.iter().map(|t| t.0).max()?,
+        to_bp: takings.iter().map(|t| t.0).min()?,
+        takings: takings.len(),
+        by_family: (takings.iter())
+            .filter(|(_, by, ..)| matches!(by.who, Holder::Speakers { .. }))
+            .count(),
+        settled: fates(true),
+        mobile: fates(false),
+        livelihoods: livelihood_changes(world, name_of),
+    })
+}
+
 fn arrival(world: &World, event: &Event, name_of: &dyn Fn(&str) -> String) -> Option<Arrival> {
     let Event::Taking {
         region,
@@ -205,17 +316,7 @@ fn arrival(world: &World, event: &Event, name_of: &dyn Fn(&str) -> String) -> Op
     else {
         return None;
     };
-    let (fate, to) = match *fate {
-        Fate::MovedOn { to } => ("moved_on", Some(to)),
-        Fate::Withdrew { to } => ("withdrew", Some(to)),
-        Fate::Left => ("left", None),
-        Fate::Broken { at } => ("broken", Some(at)),
-        Fate::Scattered => ("scattered", None),
-        Fate::Absorbed => ("absorbed", None),
-        Fate::Subjected => ("subjected", None),
-        Fate::Fled { to } => ("fled", Some(to)),
-        Fate::Destroyed => ("destroyed", None),
-    };
+    let (fate, to) = fate_of(*fate);
     let lived = way_of_life(from.livelihood, from.mobility);
     let (loser, ended) = match &from.who {
         Holder::Speakers { language } => {
@@ -532,7 +633,7 @@ pub fn strangers(
 
 #[cfg(test)]
 mod tests {
-    use super::periods;
+    use super::{FateCount, count_fates, periods};
 
     #[test]
     fn periods_cover_every_date_in_order() {
@@ -545,5 +646,20 @@ mod tests {
         }
         assert_eq!(periods(&[900], 5), [(900, 900)]);
         assert!(periods(&[], 5).is_empty());
+    }
+
+    #[test]
+    fn fates_are_counted_the_commonest_first() {
+        let fates = ["withdrew", "left", "fled", "left"];
+        let counted = |fate, count| FateCount { fate, count };
+        assert_eq!(
+            count_fates(fates.into_iter()),
+            [
+                counted("left", 2),
+                counted("fled", 1),
+                counted("withdrew", 1)
+            ]
+        );
+        assert!(count_fates(std::iter::empty()).is_empty());
     }
 }

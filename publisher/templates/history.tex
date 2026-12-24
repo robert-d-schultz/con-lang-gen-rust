@@ -45,8 +45,8 @@ Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over 
 ((* if h.inherited *))
 ((( say(key ~ "/allophones", plain=[
   "The laws acted on words as they were pronounced, so the allophones of " ~ pname ~ " were part of what they changed.",
-  "What the laws found was the speech of the time, allophones and all.",
-  "Sound laws know nothing of phonemes: they changed the allophones of " ~ pname ~ " like any other sound.",
+  "The laws applied to phonetic forms, and so to the allophones of " ~ pname ~ " as well.",
+  "The input to the laws is the phonetic form of the words, including the allophones of " ~ pname ~ ".",
 ]) )))
 ((* for i in h.inherited *))
 In ((( pname ))), ((( phones(i.split.to) ))) ((* if i.split.to|length == 1 *))was an allophone((* else *))were allophones((* endif *)) of ((( phonemes(i.split.from) ))) ({}((( i.name ))))((* if i.split.status == "allophonic" *)), and ((* if i.split.to|length == 1 *))it still is((* else *))they still are((* endif *)) in ((( lname ))).((* elif i.split.status == "phonemic" *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name )))) made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* else *)) Later changes made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* endif *))((( phonemehood(i.split, lname) )))((* else *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name ))))((* else *)) A later change((* endif *)) changed ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) again.((* endif *))((( " " )))
@@ -78,8 +78,8 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 ((* set several = note.worn|length > 1 *))((( say(key ~ "/worn-" ~ law.number, plain=[
   "It also changed the affix" ~ ("es" if several else ""),
   "Among the affixes, it touched",
-  "Inflection felt it too, in the affix" ~ ("es" if several else ""),
-  "It did not spare the affix" ~ ("es" if several else ""),
+  "In inflection, it affected the affix" ~ ("es" if several else ""),
+  "Its effects are also seen in the affix" ~ ("es" if several else ""),
 ]) ))) ((* for w in note.worn *))\gl{((( w.gloss )))} ({}\rec{\ipa{((( w.before )))}} > ((* if w.attested *))\ipa{((( w.after )))}((* else *))\rec{\ipa{((( w.after )))}}((* endif *)))((* if loop.revindex == 2 and not note.worn_more *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if note.worn_more *)) and ((( note.worn_more|words ))) more((* endif *)).
 ((* endif *))
 ((* if law.neighbour *))
@@ -87,9 +87,9 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 ((* if pick == 0 *))
 The neighbouring ((( law.neighbour ))) had had the same change not long before.
 ((* elif pick == 1 *))
-((( law.neighbour ))), spoken next door, had made the same change a little earlier, and that is hardly an accident.
+((( law.neighbour ))), spoken in the adjoining land, had undergone the same change a little earlier, which points to diffusion.
 ((* else *))
-It seems to have come from ((( law.neighbour ))), whose speakers were neighbours and had it first.
+It probably spread from the neighbouring ((( law.neighbour ))), where it is earlier.
 ((* endif *))
 ((* endif *))
 ((* if note.found *))
@@ -118,11 +118,11 @@ The first to see it was ((( citet(note.found) ))).
 ((* if h.sporadic *))
 \subsection{Sporadic changes}
 ((( say(key ~ "/sporadic", plain=[
-  "Here and there a single word changed against the laws, as an arrow with an \\textit{s} marks.",
-  "A few changes were no laws, but happened to one word at a time. Their arrows have an \\textit{s}.",
-  "Some words went their own way. An \\textit{s} at an arrow marks a change of this kind.",
+  "Some words of " ~ lname ~ " show changes that no law accounts for. An \\textit{s} at the arrow marks them.",
+  "The following changes are sporadic, each confined to single words, and are marked by an \\textit{s} at the arrow.",
+  "Besides the regular laws, some changes affected only single words. An \\textit{s} at an arrow marks a change of this kind.",
 ], cautious=[
-  "Not every change can be brought under a law. Those that befell single words are marked by an \\textit{s} at the arrow.",
+  "A few of the changes in " ~ lname ~ " cannot, it seems, be reduced to a law. They are marked by an \\textit{s} at the arrow.",
 ], brisk=[
   "Single words also changed outside the laws; an \\textit{s} at the arrow marks them.",
 ]) )))
@@ -163,8 +163,8 @@ The first to see it was ((( citet(note.found) ))).
 \subsection{Sample derivations}
 ((( say(key ~ "/deriv", plain=[
   "Table~\\ref{tab:" ~ key ~ "-deriv} follows some of the words that changed most through every law that affected them.",
-  "Some words were changed by one law after another. Table~\\ref{tab:" ~ key ~ "-deriv} takes a few of them through every step.",
-  "What the laws amount to together is best seen in single words, such as those in Table~\\ref{tab:" ~ key ~ "-deriv}, which are among the most changed.",
+  "Table~\\ref{tab:" ~ key ~ "-deriv} takes a few words that underwent several of the laws through every step.",
+  "The cumulative effect of the laws is illustrated in Table~\\ref{tab:" ~ key ~ "-deriv} by some of the words that changed most.",
 ], brisk=[
   "The words in Table~\\ref{tab:" ~ key ~ "-deriv} are among the most changed; each is shown law by law.",
 ]) )))

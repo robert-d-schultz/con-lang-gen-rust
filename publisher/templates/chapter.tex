@@ -22,7 +22,7 @@
 ]) ))) ((* if h.grammar *))((( say(d.key ~ "/opening-grammar", plain=[
   "Its grammar has changed too, as Section~\\ref{sec:" ~ d.key ~ "-grammar} tells",
   "Section~\\ref{sec:" ~ d.key ~ "-grammar} is about what changed in its grammar",
-  "The grammar did not stay as it was either (Section~\\ref{sec:" ~ d.key ~ "-grammar})",
+  "There are changes in the grammar as well (Section~\\ref{sec:" ~ d.key ~ "-grammar})",
 ]) )))((* else *))Its grammar is inherited unchanged in structure, though sound change has reshaped its forms((* endif *))((* if voc.changes *)), and part of its vocabulary has been replaced((* endif *)).
 ((* if d.notes.description *))
 ((* if d.status == "extinct" *))
@@ -72,7 +72,7 @@ Syllable structure, ((( h.complexity_before ))) in ((( d.parent ))), is now ((( 
 ((* if h.affix_changes *))
 ((( say(d.key ~ "/reshaped", plain=[
   "Sound change has also reshaped the inflectional affixes, as Table~\\ref{tab:" ~ d.key ~ "-affixes} shows.",
-  "The laws did not stop at the inflectional affixes. Table~\\ref{tab:" ~ d.key ~ "-affixes} compares them before and after.",
+  "The inflectional affixes were affected by the laws as well. Table~\\ref{tab:" ~ d.key ~ "-affixes} compares them before and after.",
   "Table~\\ref{tab:" ~ d.key ~ "-affixes} shows what became of the inflectional affixes under the same laws.",
 ]) )))
 ((* if d.notes.wearing|length == 1 *))
@@ -105,7 +105,7 @@ category & value & ((( d.parent ))) & ((( d.name ))) \\
 ((* if pick == 0 *))
 In the ((( h.span_years ))) years since ((( d.parent ))), ((( voc.changes ))) of its concepts came to be expressed by other words:
 ((* elif pick == 1 *))
-The vocabulary of ((( d.parent ))) did not come down whole. Since then ((( voc.changes ))) concepts have been given another word:
+The vocabulary of ((( d.parent ))) was only partly retained. ((( voc.changes|string|upfirst ))) of its concepts have since been given another word:
 ((* else *))
 Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced ((( voc.changes ))) times:
 ((* endif *))
@@ -121,8 +121,8 @@ Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced
 ((* if x *))
 ((* set tongue = "a lost language of the " ~ x.family ~ " family" if x.family else "a language of which nothing else is known" *))
 ((* if x.place == "beside" *))((( say(d.key ~ "/strangers", plain=[
-  "Some of the words without a known origin may come from the " ~ x.who ~ " of " ~ x.region ~ ", next door, who spoke " ~ tongue ~ ".",
-  "The " ~ x.who ~ " of neighbouring " ~ x.region ~ " spoke " ~ tongue ~ ", and may have lent some of the words that have no etymology.",
+  "Some of the words without a known origin may come from the " ~ x.who ~ " of neighbouring " ~ x.region ~ ", who spoke " ~ tongue ~ ".",
+  "The " ~ x.who ~ " of the adjoining " ~ x.region ~ " spoke " ~ tongue ~ ", and may have lent some of the words that have no etymology.",
 ]) )))((* elif x.place == "under" *))((( say(d.key ~ "/strangers", plain=[
   "The " ~ x.who ~ " who had " ~ x.region ~ " before lived on under the newcomers. They spoke " ~ tongue ~ ", and some of the words without an origin are probably theirs.",
   "Some of the words without a known origin were probably learned from the " ~ x.who ~ " whom the newcomers found in " ~ x.region ~ " and ruled from then on. Those spoke " ~ tongue ~ ".",
@@ -133,8 +133,8 @@ Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced
 ((* if voc.local *))
 ((* set many = voc.local|length > 1 *))
 ((( " " )))((( say(d.key ~ "/local", plain=[
-  ("Those for " if many else "That for ") ~ quoted(voc.local) ~ (" are" if many else " is") ~ " of the kind that one learns from the people of a land.",
-  "One thinks first of " ~ ("those" if many else "that") ~ " for " ~ quoted(voc.local) ~ ", since the names of plants and animals are often learned on the spot.",
+  ("The likeliest are those" if many else "The likeliest is that") ~ " for " ~ quoted(voc.local) ~ ", which " ~ ("belong" if many else "belongs") ~ " to the vocabulary of the local environment.",
+  "This is most plausible for the " ~ ("words" if many else "word") ~ " for " ~ quoted(voc.local) ~ ", since newcomers often adopt local terms of this kind.",
   "Good candidates are the new words for " ~ quoted(voc.local) ~ "." if many else "A good candidate is the new word for " ~ quoted(voc.local) ~ ".",
 ]) )))
 ((* endif *))
@@ -149,7 +149,7 @@ One word of ((( d.parent ))) ((( gone_word ))).
 ((( voc.gained|words|capitalize ))) number((* if voc.gained > 1 *))s((* endif *)) got a word where there had been none (Section~\ref{sec:((( d.key )))-numerals}).
 ((* endif *))
 ((* if voc.learned *))
-((* if variant(d.key ~ "/learned", 2) == 0 *))The new land had things for which ((( d.parent ))) had no word.((* else *))Its speakers came to know things that ((( d.parent ))) had no word for.((* endif *)) ((* set plain = voc.learned|rejectattr("borrowed_from")|rejectattr("extended_from")|rejectattr("made_of")|list *))((* set known = voc.learned|reject("in", plain)|list *))((* macro named(w) *))`((( w.gloss )))'((* if w.form *)), ((* if d.status == "ancestor" *))\rec{\ipa{((( w.form|syllables )))}}((* else *))\ipa{((( w.form|syllables )))}((* endif *))((* endif *))((* endmacro *))((* for w in known *))((* if loop.first *))The word((* else *))that((* endif *)) for ((( named(w) )))((* if w.form *)),((* endif *)) ((* if w.borrowed_from *))was borrowed from ((( w.borrowed_from )))((* elif w.extended_from *))is that for `((( w.extended_from )))'((* else *))was made of ((( w.made_of )))((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))((* if plain *)) ((* if plain|length == 1 *))The word((* else *))The words((* endif *)) for ((* for w in plain *))((( named(w) )))((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if plain|length == 1 *)) is((* else *)) are((* endif *)) of unknown origin.((* endif *))
+((* if variant(d.key ~ "/learned", 2) == 0 *))((( d.name ))) has also acquired words for concepts that ((( d.parent ))) did not express.((* else *))Some words of ((( d.name ))) are for concepts that had no word in ((( d.parent ))).((* endif *)) ((* set plain = voc.learned|rejectattr("borrowed_from")|rejectattr("extended_from")|rejectattr("made_of")|list *))((* set known = voc.learned|reject("in", plain)|list *))((* macro named(w) *))`((( w.gloss )))'((* if w.form *)), ((* if d.status == "ancestor" *))\rec{\ipa{((( w.form|syllables )))}}((* else *))\ipa{((( w.form|syllables )))}((* endif *))((* endif *))((* endmacro *))((* for w in known *))((* if loop.first *))The word((* else *))that((* endif *)) for ((( named(w) )))((* if w.form *)),((* endif *)) ((* if w.borrowed_from *))was borrowed from ((( w.borrowed_from )))((* elif w.extended_from *))is that for `((( w.extended_from )))'((* else *))was made of ((( w.made_of )))((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))((* if plain *)) ((* if plain|length == 1 *))The word((* else *))The words((* endif *)) for ((* for w in plain *))((( named(w) )))((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if plain|length == 1 *)) is((* else *)) are((* endif *)) of unknown origin.((* endif *))
 
 ((* endif *))
 ((* if voc.forgotten *))

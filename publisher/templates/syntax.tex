@@ -29,7 +29,7 @@ The verb, however, agrees with its subject in both kinds of clause.
 ((* elif s.alignment == "accusative" *))
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 ((* if s.core_case_of_pronouns is defined *))
-Only the personal pronouns show it, as in English; with nouns, word order tells the subject from the object.
+Only the personal pronouns show it; with nouns, word order tells the subject from the object.
 ((* endif *))
 ((* elif s.alignment == "by_agreement" *))
 ((* if s.common_case is defined *))Case does not tell the subject from the object((* else *))Nouns do not inflect for case((* endif *)), but the verb agrees with its subject in intransitive and transitive clauses alike, so alignment is accusative.

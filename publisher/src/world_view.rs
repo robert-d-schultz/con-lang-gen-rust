@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use crate::contact_view::{self, AreaView, ContactView};
 use crate::map_view::{self, Ground, Square};
-use crate::settlement_view::{self, Frame, Story, region_name, terrain, way_of_life};
+use crate::settlement_view::{self, Frame, Story, Turnover, region_name, terrain, way_of_life};
 use crate::shared::meaning;
 use crate::writing_view;
 
@@ -66,6 +66,8 @@ pub struct WorldView {
     pub peoples: Vec<PeopleRow>,
     /// How land changed hands, in order of time.
     pub stories: Vec<Story>,
+    /// What those changes came to, if there were any.
+    pub turnover: Option<Turnover>,
     /// The maps of who lived where, the earliest first.
     pub frames: Vec<Frame>,
     pub contacts: Vec<ContactView>,
@@ -143,6 +145,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
         regions,
         peoples: rows(&world.peoples),
         stories: settlement_view::stories(world, name_of),
+        turnover: settlement_view::turnover(world, name_of),
         frames: settlement_view::frames(world, name_of),
         contacts: contact_view::contacts(record, name_of),
         outsiders: rows(&world.outsiders),
