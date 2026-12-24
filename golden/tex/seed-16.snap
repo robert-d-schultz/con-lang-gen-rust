@@ -194,7 +194,7 @@ Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa
 The Cho family comprises seven known languages, six of them spoken today and one known only from older texts. They descend from Proto-Cho, spoken about 3800 years before the present (BP).
 About 3800 BP, Proto-Cho split into Proto-Sír, Lúnpphýré and Proto-Ŋas.
 Proto-Sír in turn divided about 1700 BP into Páa, Kṇe and Lünpphine.
-Proto-Ŋas in turn divided about 2100 BP into Iuŋ, Lumpphut and Cho II.
+About 2100 BP, Proto-Ŋas gave rise to Iuŋ, Lumpphut and Cho II.
 Each branch descends from an ancestor of its own, reconstructed like Proto-Cho and named, like it, with the prefix \emph{Proto-}.
 Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists the languages with their dates.
 
@@ -266,7 +266,7 @@ The speakers of Proto-Cho were farmers living in chiefdoms. Their homeland was S
 
 After years of drought, about 3800 BP ({}Bronze Age), part of the Proto-Cho people left: the later speakers of Proto-Sír for Ṇétnúṭrə́l ({}forest) and those of Lúnpphýré for Íshpiýnáshíný ({}forest). Those who stayed became the speakers of Proto-Ŋas.
 
-In a time of war, about 2100 BP ({}Iron Age), part of the Proto-Ŋas people left: the later speakers of Lumpphut for Oshtrë ({}steppe) and those of Cho II for Anyseeèèruur ({}forest). Those who stayed became the speakers of Iuŋ.
+In a time of war, about 2100 BP ({}Iron Age), part of the Proto-Ŋas people left: the later speakers of Lumpphut for Oshtrë ({}steppe) and those of Cho II for Anyseeèèruur ({}forest). Iuŋ is what was spoken from then on by those who stayed.
 
 After years of drought, about 1700 BP ({}Iron Age), part of the Proto-Sír people left: the later speakers of Páa for Nóshfísiáṭíimrə́ṭ ({}steppe) and those of Lünpphine for Sertshiiomŋüŋy ({}coast). Those who stayed became the speakers of Kṇe.
 
@@ -403,8 +403,8 @@ Two languages may well come to share laws of such common kinds by accident.
 \excnt=1
 \section{Phonology}\label{sec:proto-phonology}
 
-Tables~\ref{tab:proto-cons} and~\ref{tab:proto-vow} give the consonants and vowels that can be reconstructed for Proto-Cho: 17 and ten respectively.
-These counts treat long and nasal vowels as separate phonemes.
+Tables~\ref{tab:proto-cons} and~\ref{tab:proto-vow} give the sounds that can be reconstructed for Proto-Cho, 17 consonants and ten vowels.
+Long and nasal vowels are counted by themselves.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -465,18 +465,18 @@ These counts treat long and nasal vowels as separate phonemes.
 Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
 
 \subsection{Prosody}
-Pitch is not contrastive on the word level.
+There is no evidence of lexical tone.
  Stress is weight-sensitive, as in Latin: it falls on the penultimate syllable if that syllable is heavy (closed or with a long vowel), and otherwise on the antepenultimate.
 Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on every second syllable, counting from the main stress, as in \ipa{[ne.ˌkiɹ.ne.ˌkiɹ.ʈa.ˈɹaː.ʃpo]} `twenty'. Being predictable, it is left out of phonemic ones.
 
 \subsection{Allophony}
-The following allophonic rules apply, in this order, to derive phonetic forms from phonemic ones:
+What is said differs from the phonemes by these rules, each of which applies to what the one before it leaves:
 {\raggedright
 \begin{enumerate}
 \item \textit{Nasal place assimilation:}\\\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}
 \end{enumerate}
 \par}
-Table~\ref{tab:proto-allo} gives examples.
+Words that show them are in Table~\ref{tab:proto-allo}.
 
 \begin{table}[htbp]
 \centering\small
@@ -495,7 +495,7 @@ gloss & phonemic & phonetic \\
 \end{table}
 
 \subsection{Frequency and contrast}
-The 579 words of the lexicon hold 3009 phonemes. The commonest consonants among them are \ipa{/t/} ({}6.6\,\%), \ipa{/k/} ({}5.2\,\%), \ipa{/n/} ({}4.8\,\%), \ipa{/p/} ({}4.7\,\%) and \ipa{/ɹ/} ({}4.6\,\%), and the commonest vowels \ipa{/i/} ({}6.9\,\%), \ipa{/a/} ({}6.9\,\%), \ipa{/u/} ({}6.9\,\%), \ipa{/o/} ({}5.0\,\%) and \ipa{/e/} ({}4.5\,\%).
+Counted over the 579 words of the lexicon, 3009 phonemes in all, the consonants used most are \ipa{/t/} ({}6.6\,\%), \ipa{/k/} ({}5.2\,\%), \ipa{/n/} ({}4.8\,\%), \ipa{/p/} ({}4.7\,\%) and \ipa{/ɹ/} ({}4.6\,\%), and the vowels \ipa{/i/} ({}6.9\,\%), \ipa{/a/} ({}6.9\,\%), \ipa{/u/} ({}6.9\,\%), \ipa{/o/} ({}5.0\,\%) and \ipa{/e/} ({}4.5\,\%).
 Table~\ref{tab:proto-freq} counts every phoneme.
 
 \begin{table}[htbp]
@@ -512,7 +512,7 @@ Table~\ref{tab:proto-freq} counts every phoneme.
 \caption{How often each phoneme of Proto-Cho occurs in the lexicon}\label{tab:proto-freq}
 \end{table}
 
-Table~\ref{tab:proto-pairs} shows the main contrasts with a minimal pair each.
+The main contrasts are borne out by the words in Table~\ref{tab:proto-pairs}, a minimal pair for each.
 
 \begin{table}[htbp]
 \centering\small
@@ -535,16 +535,16 @@ vowel length & \ipa{u} : \ipa{uː} & \ipa{/ˈu/} `all' &  & \ipa{/ˈuː/} `feath
 
 \section{Phonotactics}\label{sec:proto-phonotactics}
 Syllables have the shape \ipa{(C)(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
-A syllable may begin with a vowel.
+Syllables without an onset are allowed.
 The permitted onset clusters are \ipa{pn}, \ipa{pɹ}, \ipa{pɲ}, \ipa{pj}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{tŋ}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{sʈ}, \ipa{sj}, \ipa{sk}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈj}, \ipa{ʃk}, \ipa{ʈn}, \ipa{ʈɹ}, \ipa{ʈj}, \ipa{ʈŋ}, \ipa{ʈ͡ʂɹ}, \ipa{kɳ}, \ipa{kɲ}.
 Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{ɸ}, \ipa{m}, \ipa{mt}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{t}, \ipa{s}, \ipa{n}, \ipa{np}, \ipa{nɸ}, \ipa{nk}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹɸ}, \ipa{ɹʈ}, \ipa{l}, \ipa{lɸ}, \ipa{lʈ}, \ipa{ʃ}, \ipa{ʈ}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳp}, \ipa{ɳɸ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲʃ}, \ipa{ɲʈ͡ʂ}, \ipa{ɲk}, \ipa{j}, \ipa{k}, \ipa{ŋ}, \ipa{ŋp}, \ipa{ŋʃ}.
-Vowels do not stand in hiatus; where two would meet, the first is elided.
+Hiatus is avoided by dropping the first of two vowels.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 
 \section{Morphology}\label{sec:proto-morphology}
 Proto-Cho is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly prefixing.
-The grammatical categories are listed in Table~\ref{tab:proto-cats}, and their exponents in Table~\ref{tab:proto-exps}.
+What is marked, and on which words, is set out in Table~\ref{tab:proto-cats}; the markers themselves are in Table~\ref{tab:proto-exps}.
 
 \begin{table}[htbp]
 \centering\small
@@ -702,7 +702,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-Sample paradigms follow, in phonemic transcription.
+Some words are inflected in full below. Forms are phonemic.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -1059,7 +1059,7 @@ In a multiple the multiplier comes first: \ipa{ˈne.kiɹ e.ˈɸiː.ti.ʈiɲ} `20
 \section{Syntax}\label{sec:proto-syntax}
 
 \subsection{The clause}
-The basic order of the clause is SVO.
+In a basic transitive clause the constituents appear in the order SVO.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 
 \ex
@@ -1234,7 +1234,7 @@ The possessor is marked by the genitive case.
 
 
 
-Demonstratives and numbers come before the noun.
+Numbers stand before the noun, as demonstratives do.
 
 The demonstratives tell three degrees of distance apart: near, far, and farther off.
 
@@ -1383,8 +1383,8 @@ Polar questions are marked by a prefix on the verb, \ipa{/pe-/}, and content-que
 
 
 \subsection{Complex sentences}
-A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
-It is introduced by the word for `that', which stands between the two as a relativizer.
+The noun has its relative clause after it, with nothing in the clause to stand for the noun.
+Between the two stands a relativizer, the word for `that'.
 
 \ex
 \begingl
@@ -1419,7 +1419,7 @@ The object of a verb of speaking may be a clause, which nothing introduces.
 \xe
 
 
-Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+The word for `and' joins clauses; a subject common to both is named once.
 
 \ex
 \begingl
@@ -1516,7 +1516,7 @@ Purpose is expressed with a second verb that nothing introduces.
 
 \section{Lexicon}\label{sec:proto-lexicon}
 The 579 words below, grouped by semantic field, make up the known vocabulary of Proto-Cho.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+Words with several meanings have them all, and derived words are set in under their source. A phonetic form is added where the rules of allophony make a difference. In Berlin and Kay's scale of colour terms, the language stands at stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Pronouns}
@@ -2726,7 +2726,7 @@ This chapter traces the regular sound changes that divide the languages of the f
 
 \subsection{Overview}
 Some 2100 years separate Proto-Cho from Proto-Sír. Over that time, which we divide into five periods of 500 years, ten regular sound laws transformed its sounds.
-Table~\ref{tab:a-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Table~\ref{tab:a-chron} lists them in the order in which they seem to have applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Cho to Proto-Sír, in the order they applied}\label{tab:a-chron}\\
@@ -2762,7 +2762,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
 41 words, for example \rec{\ipa{ˈsuː.\allowbreak{}ke}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈsuː.\allowbreak{}t͡ʃe}} `that'; \rec{\ipa{ˈne.\allowbreak{}kiɹ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈne.\allowbreak{}t͡ʃiɹ}} `two'; \rec{\ipa{ne.\allowbreak{}kiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹaː.\allowbreak{}ʃpo}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹaː.\allowbreak{}ʃpo}} `ten'.
 \ipa{[t͡ʃ]} was at first an allophone of \ipa{/k/}; law 2 ({}reduction of unstressed final vowels) made it unpredictable, and it is a phoneme of Proto-Sír.
-It also changed the affixes \gl{ACC} ({}\rec{\ipa{ke-}} > \rec{\ipa{t͡ʃe-}}), \gl{ABL} ({}\rec{\ipa{ki-}} > \rec{\ipa{t͡ʃi-}}), \gl{ACC} ({}\rec{\ipa{ke-}} > \ipa{t͡ʃe-}) and one more.
+Among the affixes, it touched \gl{ACC} ({}\rec{\ipa{ke-}} > \rec{\ipa{t͡ʃe-}}), \gl{ABL} ({}\rec{\ipa{ki-}} > \rec{\ipa{t͡ʃi-}}), \gl{ACC} ({}\rec{\ipa{ke-}} > \ipa{t͡ʃe-}) and one more.
 \item\label{law:a-2} \textit{Reduction of unstressed final vowels} ({}vowel change, 3800–3300 BP).\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ \#}\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ C \#}\\*
@@ -2804,10 +2804,10 @@ Twelve words, for example \rec{\ipa{paː˥.\allowbreak{}ˈtɲot˥.\allowbreak{}�
 \par}
 
 \subsection{The order of the laws}\label{sec:a-order}
-The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:a-order} gives the arguments that seem to be needed.
-Whatever else single words show about the order follows from these.
+Nothing tells us directly which law came before which. Words that two laws had to do with allow some inferences, and those that the order rests on are set out in Table~\ref{tab:a-order}.
+Other pairs that a word would decide follow from these.
 No word tells which of two neighbours came first among laws 2--10.
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+How they stand here is therefore open to doubt, as are their dates.
 
 {\small
 \begin{longtable}{@{}L{0.13\linewidth}L{0.35\linewidth}L{0.45\linewidth}@{}}
@@ -2832,12 +2832,12 @@ There the order given is no more than the likeliest, and the dates should be tak
 \par}
 
 \subsection{Sporadic changes}
-Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
-One of two like consonants became another in 
+Not every change can be brought under a law. Those that befell single words are marked by an \textit{s} at the arrow.
+Dissimilation, by which one of two like consonants gives way, is seen in 
 \rec{\ipa{ˈna.\allowbreak{}sti.\allowbreak{}nan}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈna.\allowbreak{}sti.\allowbreak{}lan}} `shield', \rec{\ipa{nu.\allowbreak{}ˈska.\allowbreak{}ɖu.\allowbreak{}ɳun}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{nu.\allowbreak{}ˈska.\allowbreak{}ɖu.\allowbreak{}ɳul}} `honey' and \rec{\ipa{ʈne.\allowbreak{}ˈhiːn.\allowbreak{}puː}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ʈle.\allowbreak{}ˈhiːn.\allowbreak{}puː}} `smooth'.
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:a-shifts} shows what the laws did to the vowels of Proto-Cho, law by law. A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
+Figure~\ref{fig:a-shifts} shows what the laws did to the vowels of Proto-Cho, law by law. Where a vowel changed in all its uses the arrow is solid, and where it changed in some of them, dashed.
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
@@ -2888,8 +2888,8 @@ Table~\ref{tab:a-deriv} follows some of the words that changed most through ever
 \section{From Proto-Sír to Páa}\label{sec:aa-history}
 
 \subsection{Overview}
-Some 600 years separate Proto-Sír from Páa. Over that time, which we divide into two periods of 500 years, two regular sound laws transformed its sounds.
-Table~\ref{tab:aa-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Páa goes back to Proto-Sír by two regular sound laws spread over some 600 years, from about 1700 BP on. We reckon with two periods of 500 years.
+Table~\ref{tab:aa-chron} lists them in the order in which they applied, with rough dates in years before the present (BP) and the number of words of the core vocabulary that each changed.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Sír to Páa, in the order they applied}\label{tab:aa-chron}\\
@@ -2908,7 +2908,7 @@ Table~\ref{tab:aa-chron} lists them in the order in which they applied; dates ar
 \end{longtable}
 
 \subsection{The sound laws}
-Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of Páa itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms. A subscript number on an arrow names the law responsible.
+Below, each law has its rule and some words that show it. An asterisk stands before a stage on the way; a form without one is that of Páa, in square brackets if the new sound is still an allophone there, and a word that has since been replaced has none. Numbers under the arrows are those of the laws.
 
 {\raggedright
 \begin{enumerate}
@@ -2924,15 +2924,15 @@ In Páa, \ipa{[b]}, \ipa{[d]}, \ipa{[ɖ]} and \ipa{[ɡ]} are still allophones o
 
 \subsection{The order of the laws}\label{sec:aa-order}
 No word of the core vocabulary shows which of two laws came first.
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+For these, our order is one of several that the evidence allows, and so are the dates.
 
 \subsection{Sporadic changes}
 Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
-One of two like consonants became another in 
+Two like consonants were made unlike in 
 \rec{\ipa{na˥.\allowbreak{}ste˥.\allowbreak{}lan˥}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{la˥.\allowbreak{}ste˥.\allowbreak{}lan˥} `shield'.
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:aa-shifts} shows what the laws did to the vowels of Proto-Sír, law by law. A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
+How the vowels moved on their way from Proto-Sír is drawn in Figure~\ref{fig:aa-shifts}, one panel to a law. Dashed arrows are for changes in some surroundings only, which split a vowel or merged part of it with another; solid ones, for changes everywhere.
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
@@ -2954,7 +2954,7 @@ Figure~\ref{fig:aa-shifts} shows what the laws did to the vowels of Proto-Sír,
 \end{figure}
 
 \subsection{Sample derivations}
-Table~\ref{tab:aa-deriv} follows some of the words that changed most through every law that affected them.
+Some words were changed by one law after another. Table~\ref{tab:aa-deriv} takes a few of them through every step.
 
 \begin{longtable}{@{}L{0.22\linewidth}L{0.74\linewidth}@{}}
 \caption{Sample derivations from Proto-Sír to Páa}\label{tab:aa-deriv}\\
@@ -2975,7 +2975,7 @@ Table~\ref{tab:aa-deriv} follows some of the words that changed most through eve
 
 \subsection{Overview}
 Some 1700 years separate Proto-Sír from Kṇe. Over that time, which we divide into four periods of 500 years, nine regular sound laws transformed its sounds.
-Table~\ref{tab:ab-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Their probable order is that of Table~\ref{tab:ab-chron}. The dates, in years before the present (BP), are no more than estimates; the last column says how many words of the core vocabulary a law touched.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Sír to Kṇe, in the order they applied}\label{tab:ab-chron}\\
@@ -3014,7 +3014,7 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 \item\label{law:ab-3} \textit{Loss of tone} ({}tone change, 1700–1200 BP).\\*
 \ipa{V > [tone=none]}\\*
 568 words, for example \rec{\ipa{ŋu˥.\allowbreak{}tjə˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ŋu.\allowbreak{}tjə}} `I'; \rec{\ipa{uɲ˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{uɲ}} `you (sg.)'; \rec{\ipa{ɲot˥}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ɲot}} `he, she, it'.
-First identified by \citework{w5}{Braskanto ({}1957)}.
+The law was first recognized by \citework{w5}{Braskanto ({}1957)}.
 \item\label{law:ab-4} \textit{Debuccalization of s before consonants and word-finally} ({}lenition, 1200–700 BP).\\*
 \ipa{s > h / V \_ C}\\*
 \ipa{s > h / V \_ \#}\\*
@@ -3023,8 +3023,8 @@ It seems to have come from Lumpphut, whose speakers were neighbours and had it f
 \item\label{law:ab-5} \textit{Lowering of short high vowels} ({}vowel change, 1200–700 BP).\\*
 \ipa{[+syllabic +high -long -nasal] > [lower]}\\*
 265 words, for example \rec{\ipa{ŋu.\allowbreak{}tjə}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈŋo.\allowbreak{}tjə} `I'; \rec{\ipa{uɲ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈoɲ} `you (sg.)'; \rec{\ipa{siɹ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\ipa{ˈseɹ} `we'.
-It also changed the affixes \gl{GEN} ({}\rec{\ipa{pu-}} > \rec{\ipa{po-}}), \gl{PROG} ({}\rec{\ipa{ɲi-}} > \ipa{ɲe-}), \gl{2PL} ({}\rec{\ipa{i-}} > \ipa{e-}) and four more.
-The law was first recognized by \citework{w13}{Quennuist ({}1979)}.
+Inflection felt it too, in the affixes \gl{GEN} ({}\rec{\ipa{pu-}} > \rec{\ipa{po-}}), \gl{PROG} ({}\rec{\ipa{ɲi-}} > \ipa{ɲe-}), \gl{2PL} ({}\rec{\ipa{i-}} > \ipa{e-}) and four more.
+The first to see it was \citework{w13}{Quennuist ({}1979)}.
 \item\label{law:ab-6} \textit{Breaking of long high vowels} ({}vowel change, 700–200 BP).\\*
 \ipa{Ø > j / [+syllabic +high +front +long -round] \_}\\*
 \ipa{Ø > w / [+syllabic +high +back +long +round] \_}\\*
@@ -3040,7 +3040,7 @@ The law was first recognized by \citework{w13}{Quennuist ({}1979)}.
 \ipa{[+syllabic +front +long height=close\_mid] > [-long] / \_ j}\\*
 \ipa{[+syllabic +back +round +long height=close\_mid] > [-long] / \_ w}\\*
 105 words, for example \rec{\ipa{neː}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈnej} `many'; \rec{\ipa{ʈe.\allowbreak{}meː}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈʈe.\allowbreak{}mej} `eight'; \rec{\ipa{ʈe.\allowbreak{}meːt.\allowbreak{}ne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈʈe.\allowbreak{}mejt.\allowbreak{}ne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp} `eighty'.
-It seems to have come from Lumpphut, whose speakers were neighbours and had it first.
+Lumpphut, spoken next door, had made the same change a little earlier, and that is hardly an accident.
 \item\label{law:ab-9} \textit{Degemination} ({}lenition, 200–0 BP).\\*
 \ipa{[-syllabic +long] > [-long]}\\*
 Twelve words, for example \rec{\ipa{paː.\allowbreak{}tɲo.\allowbreak{}ʈːə}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈpaː.\allowbreak{}tɲo.\allowbreak{}ʈə} `river; stream'; \rec{\ipa{e.\allowbreak{}tːəʃ}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈe.\allowbreak{}təʃ} `be'; \rec{\ipa{t͡ʃeʈ͡ʂ.\allowbreak{}ta.\allowbreak{}ʈːo.\allowbreak{}ɳon}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\ipa{ˈt͡ʃeʈ͡ʂ.\allowbreak{}ta.\allowbreak{}ʈo.\allowbreak{}ɳon} `sweat'.
@@ -3051,7 +3051,7 @@ Twelve words, for example \rec{\ipa{paː.\allowbreak{}tɲo.\allowbreak{}ʈːə}}
 The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:ab-order} gives the arguments that seem to be needed.
 Whatever else single words show about the order follows from these.
 No word tells which of two neighbours came first among laws 1--6 or among laws 8 and 9.
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+How they stand here is therefore open to doubt, as are their dates.
 
 {\small
 \begin{longtable}{@{}L{0.13\linewidth}L{0.35\linewidth}L{0.45\linewidth}@{}}
@@ -3073,12 +3073,12 @@ There the order given is no more than the likeliest, and the dates should be tak
 \par}
 
 \subsection{Sporadic changes}
-Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
+Not every change can be brought under a law. Those that befell single words are marked by an \textit{s} at the arrow.
 Two liquids changed places in 
 \rec{\ipa{iː.\allowbreak{}laɹp.\allowbreak{}tɲoː}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{iː.\allowbreak{}ɹalp.\allowbreak{}tɲoː}} `medicine' and \rec{\ipa{al.\allowbreak{}ɹah.\allowbreak{}laj}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{ˈal.\allowbreak{}lah.\allowbreak{}ɹaj} `fly'.
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:ab-shifts} shows what the laws did to the vowels of Proto-Sír, law by law. A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
+Figure~\ref{fig:ab-shifts} shows what the laws did to the vowels of Proto-Sír, law by law. Where a vowel changed in all its uses the arrow is solid, and where it changed in some of them, dashed.
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
@@ -3126,8 +3126,8 @@ Table~\ref{tab:ab-deriv} follows some of the words that changed most through eve
 \section{From Proto-Sír to Lünpphine}\label{sec:ac-history}
 
 \subsection{Overview}
-Some 1700 years separate Proto-Sír from Lünpphine. Over that time, which we divide into four periods of 500 years, eight regular sound laws transformed its sounds.
-Table~\ref{tab:ac-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Lünpphine goes back to Proto-Sír by eight regular sound laws spread over some 1700 years, from about 1700 BP on. We reckon with four periods of 500 years.
+Table~\ref{tab:ac-chron} has them in order, with dates (BP) and the number of core words each changed.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Sír to Lünpphine, in the order they applied}\label{tab:ac-chron}\\
@@ -3152,7 +3152,7 @@ Table~\ref{tab:ac-chron} lists them in the order in which they applied; dates ar
 \end{longtable}
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Lünpphine itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
+Below, each law has its rule and some words that show it. An asterisk stands before a stage on the way; a form without one is that of Lünpphine, in square brackets if the new sound is still an allophone there, and a word that has since been replaced has none. Numbers under the arrows are those of the laws.
 
 {\raggedright
 \begin{enumerate}
@@ -3184,16 +3184,16 @@ Five words, for example \rec{\ipa{jal.\allowbreak{}ɹas.\allowbreak{}liː}}\,>\t
 \item\label{law:ac-8} \textit{Fronting of u} ({}vowel change, 200–0 BP).\\*
 \ipa{[+syllabic +high +back +round] > [backness=front]}\\*
 194 words, for example \rec{\ipa{ŋu.\allowbreak{}tjə}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈŋy.\allowbreak{}tjə} `I'; \rec{\ipa{uɲ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈyɲ} `you (sg.)'; \rec{\ipa{ul}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{ˈyl} `this'.
-It also changed the affixes \gl{GEN} ({}\rec{\ipa{pu-}} > \rec{\ipa{py-}}), \gl{3PL} ({}\rec{\ipa{uŋ-}} > \ipa{yŋ-}) and \gl{GEN} ({}\rec{\ipa{pu-}} > \ipa{py-}).
-First identified by \citework{w17}{Quennuist ({}1998)}.
+It did not spare the affixes \gl{GEN} ({}\rec{\ipa{pu-}} > \rec{\ipa{py-}}), \gl{3PL} ({}\rec{\ipa{uŋ-}} > \ipa{yŋ-}) and \gl{GEN} ({}\rec{\ipa{pu-}} > \ipa{py-}).
+The law was first recognized by \citework{w17}{Quennuist ({}1998)}.
 \end{enumerate}
 \par}
 
 \subsection{The order of the laws}\label{sec:ac-order}
-The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:ac-order} gives the arguments that seem to be needed.
-Whatever else single words show about the order follows from these.
+Nothing tells us directly which law came before which. Words that two laws had to do with allow some inferences, and those that the order rests on are set out in Table~\ref{tab:ac-order}.
+Other pairs that a word would decide follow from these.
 No word tells which of two neighbours came first among laws 1--5 or among laws 6--8.
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+For these, our order is one of several that the evidence allows, and so are the dates.
 
 {\small
 \begin{longtable}{@{}L{0.13\linewidth}L{0.35\linewidth}L{0.45\linewidth}@{}}
@@ -3215,12 +3215,12 @@ There the order given is no more than the likeliest, and the dates should be tak
 \par}
 
 \subsection{Sporadic changes}
-Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
-One of two like consonants became another in 
+A few changes were no laws, but happened to one word at a time. Their arrows have an \textit{s}.
+Dissimilation, by which one of two like consonants gives way, is seen in 
 \rec{\ipa{nan.\allowbreak{}t͡ʃət}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{ˈlan.\allowbreak{}t͡ʃət} `rotten' and \rec{\ipa{ɹa.\allowbreak{}leʃ.\allowbreak{}nol.\allowbreak{}ʃtɹaːn.\allowbreak{}ɖaː}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{ˈɹa.\allowbreak{}leʃ.\allowbreak{}nol.\allowbreak{}ʃtɹaːl.\allowbreak{}ʈaː} `spear'.
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:ac-shifts} shows what the laws did to the vowels of Proto-Sír, law by law.
+The vowels of Proto-Sír can be followed through the laws in Figure~\ref{fig:ac-shifts}.
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
@@ -3242,7 +3242,7 @@ Figure~\ref{fig:ac-shifts} shows what the laws did to the vowels of Proto-Sír,
 \end{figure}
 
 \subsection{Sample derivations}
-Table~\ref{tab:ac-deriv} follows some of the words that changed most through every law that affected them.
+What the laws amount to together is best seen in single words, such as those in Table~\ref{tab:ac-deriv}, which are among the most changed.
 
 \begin{longtable}{@{}L{0.22\linewidth}L{0.74\linewidth}@{}}
 \caption{Sample derivations from Proto-Sír to Lünpphine}\label{tab:ac-deriv}\\
@@ -3268,8 +3268,8 @@ Table~\ref{tab:ac-deriv} follows some of the words that changed most through eve
 \section{From Proto-Cho to Lúnpphýré}\label{sec:b-history}
 
 \subsection{Overview}
-Proto-Cho was spoken about 3800 years before the present. In the eight periods of 500 years between them, the sounds of Proto-Cho were reshaped by sixteen regular sound laws.
-Table~\ref{tab:b-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Proto-Cho was spoken about 3800 years before the present. In the eight periods of 500 years since then, the sounds of Proto-Cho were reshaped by sixteen regular sound laws.
+Their probable order is that of Table~\ref{tab:b-chron}. The dates, in years before the present (BP), are no more than estimates; the last column says how many words of the core vocabulary a law touched.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Cho to Lúnpphýré, in the order they applied}\label{tab:b-chron}\\
@@ -3325,7 +3325,7 @@ Eighteen words, for example \rec{\ipa{ˈtoː.\allowbreak{}jiː}}\,>\textsubscrip
 \ipa{[+syllabic height=close\_mid +back +round] > [raise]}\\*
 \ipa{[+syllabic height=open\_mid +back +round] > [raise]}\\*
 346 words, for example \rec{\ipa{ˈŋu.\allowbreak{}tji}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈŋy.\allowbreak{}tji}} `I'; \rec{\ipa{ˈũ}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈỹ}} `you (sg.)'; \rec{\ipa{ˈɲot}}\,>\textsubscript{5}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɲut}} `he, she, it'.
-It also changed the affixes \gl{1PL} ({}\rec{\ipa{ʈo-}} > \rec{\ipa{ʈu-}}), \gl{3PL} ({}\rec{\ipa{uŋ-}} > \rec{\ipa{yŋ-}}), \gl{GEN} ({}\rec{\ipa{pu-}} > \ipa{py-}) and one more.
+Inflection felt it too, in the affixes \gl{1PL} ({}\rec{\ipa{ʈo-}} > \rec{\ipa{ʈu-}}), \gl{3PL} ({}\rec{\ipa{uŋ-}} > \rec{\ipa{yŋ-}}), \gl{GEN} ({}\rec{\ipa{pu-}} > \ipa{py-}) and one more.
 \item\label{law:b-6} \textit{Loss of final stops} ({}loss, 2800–2300 BP).\\*
 \ipa{[-sonorant -continuant] > Ø / V \_ \#}\\*
 67 words, for example \rec{\ipa{ˈɲut}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈɲu}} `he, she, it'; \rec{\ipa{ˈsuk}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈsu}} `what'; \rec{\ipa{na.\allowbreak{}ˈby.\allowbreak{}dek}}\,>\textsubscript{6}\hspace{0.2em plus 0.1em}\rec{\ipa{na.\allowbreak{}ˈby.\allowbreak{}de}} `other'.
@@ -3339,7 +3339,7 @@ It also changed the affixes \gl{FUT} ({}\rec{\ipa{ʈ-}} > \ipa{t-}), \gl{1PL} ({
 \item\label{law:b-9} \textit{Merger of ŋ with n} ({}merger, 2300–1800 BP).\\*
 \ipa{ŋ > n}\\*
 76 words, for example \rec{\ipa{ˈŋy.\allowbreak{}tji}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈny.\allowbreak{}tji}} `I'; \rec{\ipa{ˈtŋa}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtna}} `six'; \rec{\ipa{ˈka.\allowbreak{}ŋy}}\,>\textsubscript{9}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈka.\allowbreak{}ny}} `nine'.
-It also changed the affix \gl{3PL} ({}\rec{\ipa{yŋ-}} > \ipa{yn-}).
+It did not spare the affix \gl{3PL} ({}\rec{\ipa{yŋ-}} > \ipa{yn-}).
 It is known as Zellard's law, after \citework{w8}{Zellard ({}1969)}.
 \item\label{law:b-10} \textit{Debuccalization of s before consonants and word-finally} ({}lenition, 1800–1300 BP).\\*
 \ipa{s > h / V \_ C}\\*
@@ -3372,7 +3372,7 @@ Nine words, for example \rec{\ipa{ˈtɹy}}\,>\textsubscript{14}\hspace{0.2em plu
 
 \subsection{The order of the laws}\label{sec:b-order}
 The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:b-order} gives the arguments that seem to be needed.
-Whatever else single words show about the order follows from these.
+Arguments that these make unnecessary are left out.
 No word tells which of two neighbours came first among laws 1--10 or among laws 11--16.
 There the order given is no more than the likeliest, and the dates should be taken with the same caution.
 
@@ -3400,10 +3400,10 @@ There the order given is no more than the likeliest, and the dates should be tak
 \par}
 
 \subsection{Sporadic changes}
-Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
+Not every change can be brought under a law. Those that befell single words are marked by an \textit{s} at the arrow.
 One of two like consonants became another in 
 \rec{\ipa{pɲimt.\allowbreak{}nol.\allowbreak{}ˈʃtɹan.\allowbreak{}ʈa}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{pɲimt.\allowbreak{}lol.\allowbreak{}ˈʃtɹan.\allowbreak{}ʈa}} `arrow', \rec{\ipa{ny.\allowbreak{}ɡy.\allowbreak{}ˈnat.\allowbreak{}t͡si}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ly.\allowbreak{}ɡy.\allowbreak{}ˈnat.\allowbreak{}t͡si}} `village', \rec{\ipa{ˈtna.\allowbreak{}nel}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈtla.\allowbreak{}nel}} `spear', \rec{\ipa{ˈny.\allowbreak{}nyɸ}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈly.\allowbreak{}nyɸ}} `begin', \rec{\ipa{ˈti.\allowbreak{}ninʃ}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈti.\allowbreak{}linʃ}} `same', \rec{\ipa{ˈna.\allowbreak{}ni}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈla.\allowbreak{}ni}} `hungry', \rec{\ipa{nu.\allowbreak{}my.\allowbreak{}nul.\allowbreak{}ˈʃtɹan.\allowbreak{}da}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{nu.\allowbreak{}my.\allowbreak{}lul.\allowbreak{}ˈʃtɹan.\allowbreak{}da}} `plough' and \rec{\ipa{jyn˥.\allowbreak{}ˈt͡sy˥.\allowbreak{}ɾy˥.\allowbreak{}ny˥}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{jyn˥.\allowbreak{}t͡sy˥.\allowbreak{}ɾy˥.\allowbreak{}ˈly˥} `sea'.
-Two liquids changed places in 
+The liquids were exchanged in 
 \rec{\ipa{ˈɹult}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈluɹt}} `follow', \rec{\ipa{ˈu.\allowbreak{}liɹ}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈu.\allowbreak{}ɹil}} `father's sister', \rec{\ipa{le.\allowbreak{}ˈtɹynt.\allowbreak{}ny}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ɹet.\allowbreak{}ˈlynt.\allowbreak{}ny}} `foot', \rec{\ipa{ɹa.\allowbreak{}ˈle.\allowbreak{}ʃka.\allowbreak{}mi}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{la.\allowbreak{}ˈɹe.\allowbreak{}ʃka.\allowbreak{}mi}} `journey' and \rec{\ipa{ˈly˥.\allowbreak{}ʃtɹe˥}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{ɹyʃt˥.\allowbreak{}ˈle˥} `meat'.
 
 \subsection{Vowel shifts}
@@ -3456,7 +3456,7 @@ Table~\ref{tab:b-deriv} follows some of the words that changed most through ever
 
 \subsection{Overview}
 Some 1700 years separate Proto-Cho from Proto-Ŋas. Over that time, which we divide into four periods of 500 years, nine regular sound laws transformed its sounds.
-Table~\ref{tab:c-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Table~\ref{tab:c-chron} lists them in the order in which they applied, with rough dates in years before the present (BP) and the number of words of the core vocabulary that each changed.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Cho to Proto-Ŋas, in the order they applied}\label{tab:c-chron}\\
@@ -3512,7 +3512,7 @@ In Proto-Ŋas, \ipa{[b]}, \ipa{[d]}, \ipa{[ɖ]} and \ipa{[ɡ]} are still allopho
 \ipa{[+syllabic -long -stress] > Ø / V [+sonorant -syllabic] [-sonorant +consonantal] \_ \#}\\*
 \ipa{[+syllabic -long -stress] > Ø / V [-sonorant +continuant +consonantal] [-sonorant -continuant -delrel +consonantal] \_ \#}\\*
 96 words, for example \rec{\ipa{ˈspɹɛː.\allowbreak{}te}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈspɹɛːt} `they'; \rec{\ipa{ˈsuː.\allowbreak{}ke}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈsuːk} `that'; \rec{\ipa{ˈka.\allowbreak{}ŋu}}\,>\textsubscript{7}\hspace{0.2em plus 0.1em}\ipa{ˈkaŋ} `nine'.
-First identified by \citework{w11}{Vorrimer ({}1975)}.
+We owe the law to \citework{w11}{Vorrimer ({}1975)}.
 \item\label{law:c-8} \textit{Tapping of intervocalic alveolar stops} ({}lenition, 2300–2100 BP).\\*
 \ipa{[place=alveolar manner=stop -spread -constricted -long] > [manner=tap] / V \_ V}\\*
 28 words, for example \rec{\ipa{nɛː.\allowbreak{}ˈpuː.\allowbreak{}teʔ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{[nɛː.\allowbreak{}ˈpuː.\allowbreak{}ɾeʔ]} `other'; \rec{\ipa{e.\allowbreak{}ˈɸiː.\allowbreak{}ti.\allowbreak{}ʈiɲ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{[e.\allowbreak{}ˈɸiː.\allowbreak{}ɾi.\allowbreak{}ʈiɲ]} `hundred'; \rec{\ipa{ˈu.\allowbreak{}tuʔ}}\,>\textsubscript{8}\hspace{0.2em plus 0.1em}\ipa{[ˈu.\allowbreak{}ɾuʔ]} `tooth'.
@@ -3524,10 +3524,10 @@ Eleven words, for example \rec{\ipa{ˈŋum}}\,>\textsubscript{9}\hspace{0.2em pl
 \par}
 
 \subsection{The order of the laws}\label{sec:c-order}
-The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:c-order} gives the arguments that seem to be needed.
-Whatever else single words show about the order follows from these.
+Nothing tells us directly which law came before which. Words that two laws had to do with allow some inferences, and those that the order rests on are set out in Table~\ref{tab:c-order}.
+Other pairs that a word would decide follow from these.
 No word tells which of two neighbours came first among laws 1--6 or among laws 8 and 9.
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+How they stand here is therefore open to doubt, as are their dates.
 
 {\small
 \begin{longtable}{@{}L{0.13\linewidth}L{0.35\linewidth}L{0.45\linewidth}@{}}
@@ -3553,11 +3553,11 @@ There the order given is no more than the likeliest, and the dates should be tak
 
 \subsection{Sporadic changes}
 Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
-Two liquids changed places in 
+Metathesis of two liquids is found in 
 \rec{\ipa{ˈnu.\allowbreak{}ʈɹul}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{ˈnuʈ.\allowbreak{}luɹ} `wood'.
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:c-shifts} shows what the laws did to the vowels of Proto-Cho, law by law. A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
+How the vowels moved on their way from Proto-Cho is drawn in Figure~\ref{fig:c-shifts}, one panel to a law. Dashed arrows are for changes in some surroundings only, which split a vowel or merged part of it with another; solid ones, for changes everywhere.
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
@@ -3608,7 +3608,7 @@ Figure~\ref{fig:c-shifts} shows what the laws did to the vowels of Proto-Cho, la
 \end{figure}
 
 \subsection{Sample derivations}
-Table~\ref{tab:c-deriv} follows some of the words that changed most through every law that affected them.
+Some words were changed by one law after another. Table~\ref{tab:c-deriv} takes a few of them through every step.
 
 \begin{longtable}{@{}L{0.22\linewidth}L{0.74\linewidth}@{}}
 \caption{Sample derivations from Proto-Cho to Proto-Ŋas}\label{tab:c-deriv}\\
@@ -3634,8 +3634,8 @@ Table~\ref{tab:c-deriv} follows some of the words that changed most through ever
 \section{From Proto-Ŋas to Iuŋ}\label{sec:ca-history}
 
 \subsection{Overview}
-Proto-Ŋas was spoken about 2100 years before the present. In the five periods of 500 years between them, the sounds of Proto-Ŋas were reshaped by ten regular sound laws.
-Table~\ref{tab:ca-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Proto-Ŋas was spoken about 2100 years before the present. In the five periods of 500 years since then, the sounds of Proto-Ŋas were reshaped by ten regular sound laws.
+Their probable order is that of Table~\ref{tab:ca-chron}. The dates, in years before the present (BP), are no more than estimates; the last column says how many words of the core vocabulary a law touched.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Ŋas to Iuŋ, in the order they applied}\label{tab:ca-chron}\\
@@ -3661,12 +3661,12 @@ Table~\ref{tab:ca-chron} lists them in the order in which they applied; dates ar
 10 & Loss of h & 100–0 & 18 \\
 \end{longtable}
 
-The laws acted on words as they were pronounced, so the allophones of Proto-Ŋas were part of what they changed.
+What the laws found was the speech of the time, allophones and all.
 In Proto-Ŋas, \ipa{[b]}, \ipa{[d]} and \ipa{[ɖ]} were allophones of \ipa{/p/}, \ipa{/t/} and \ipa{/ʈ/} ({}voicing of stops after nasals), and they still are in Iuŋ. 
 In Proto-Ŋas, \ipa{[ɾ]} was an allophone of \ipa{/t/} ({}tapping of intervocalic alveolar stops), and it still is in Iuŋ. 
 
 \subsection{The sound laws}
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of Iuŋ itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
+Below, each law has its rule and some words that show it. An asterisk stands before a stage on the way; a form without one is that of Iuŋ, in square brackets if the new sound is still an allophone there, and a word that has since been replaced has none. Numbers under the arrows are those of the laws.
 
 {\raggedright
 \begin{enumerate}
@@ -3711,10 +3711,10 @@ Eighteen words, for example \rec{\ipa{ne.\allowbreak{}ˈhinb}}\,>\textsubscript{
 \par}
 
 \subsection{The order of the laws}\label{sec:ca-order}
-The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:ca-order} gives the arguments that seem to be needed.
-Whatever else single words show about the order follows from these.
+The order given above is an inference. Table~\ref{tab:ca-order} has the words on which it rests, as far as it rests on any.
+Arguments that these make unnecessary are left out.
 No word tells which of two neighbours came first among laws 1--7 or among laws 8--10.
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+For these, our order is one of several that the evidence allows, and so are the dates.
 
 {\small
 \begin{longtable}{@{}L{0.13\linewidth}L{0.35\linewidth}L{0.45\linewidth}@{}}
@@ -3739,8 +3739,8 @@ There the order given is no more than the likeliest, and the dates should be tak
 \par}
 
 \subsection{Sporadic changes}
-Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
-One of two like consonants became another in 
+Not every change can be brought under a law. Those that befell single words are marked by an \textit{s} at the arrow.
+Two like consonants were made unlike in 
 \rec{\ipa{ˈnun}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlun}} `gather' and \rec{\ipa{pni.\allowbreak{}ˈnoːʃp}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{pli.\allowbreak{}ˈnoːʃp}} `salt'.
 
 \subsection{Vowel shifts}
@@ -3794,8 +3794,8 @@ Table~\ref{tab:ca-deriv} follows some of the words that changed most through eve
 \section{From Proto-Ŋas to Lumpphut}\label{sec:cb-history}
 
 \subsection{Overview}
-Proto-Ŋas was spoken about 2100 years before the present. In the five periods of 500 years between them, the sounds of Proto-Ŋas were reshaped by ten regular sound laws.
-Table~\ref{tab:cb-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Lumpphut goes back to Proto-Ŋas by ten regular sound laws spread over some 2100 years, from about 2100 BP on. We reckon with five periods of 500 years.
+Table~\ref{tab:cb-chron} lists them in the order in which they applied, with rough dates in years before the present (BP) and the number of words of the core vocabulary that each changed.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Ŋas to Lumpphut, in the order they applied}\label{tab:cb-chron}\\
@@ -3821,7 +3821,7 @@ Table~\ref{tab:cb-chron} lists them in the order in which they applied; dates ar
 10 & Reduction of unstressed final vowels & 100–0 & 205 \\
 \end{longtable}
 
-The laws acted on words as they were pronounced, so the allophones of Proto-Ŋas were part of what they changed.
+Sound laws know nothing of phonemes: they changed the allophones of Proto-Ŋas like any other sound.
 In Proto-Ŋas, \ipa{[b]}, \ipa{[d]}, \ipa{[ɖ]} and \ipa{[ɡ]} were allophones of \ipa{/p/}, \ipa{/t/}, \ipa{/ʈ/} and \ipa{/k/} ({}voicing of stops after nasals). Law 5 ({}regressive voicing assimilation) made them unpredictable, and they are phonemes of Lumpphut. 
 In Proto-Ŋas, \ipa{[ɾ]} was an allophone of \ipa{/t/} ({}tapping of intervocalic alveolar stops). Law 6 ({}breaking of long mid vowels) made it unpredictable, and it is a phoneme of Lumpphut. 
 
@@ -3835,7 +3835,7 @@ Each law is given with its rule and a few of the words it affected. Forms marked
 \ipa{ɡ > d͡ʒ / \_ [+front +syllabic]}\\*
 36 words, for example \rec{\ipa{ˈne.\allowbreak{}kiɹ}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈne.\allowbreak{}t͡ʃiɹ}} `two'; \rec{\ipa{ne.\allowbreak{}kiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɛːʃp}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɛːʃp}} `ten'; \rec{\ipa{ne.\allowbreak{}kiɹ.\allowbreak{}ne.\allowbreak{}kiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɛːʃp}}\,>\textsubscript{1}\hspace{0.2em plus 0.1em}\rec{\ipa{ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɛːʃp}} `twenty'.
 \ipa{[t͡ʃ]} was at first an allophone of \ipa{/k/}; law 4 ({}loss of final high vowels) made it unpredictable, and it is a phoneme of Lumpphut.
-It also changed the affixes \gl{ACC} ({}\rec{\ipa{ke-}} > \ipa{t͡ʃe-}) and \gl{ABL} ({}\rec{\ipa{ki-}} > \ipa{t͡ʃi-}).
+Among the affixes, it touched \gl{ACC} ({}\rec{\ipa{ke-}} > \ipa{t͡ʃe-}) and \gl{ABL} ({}\rec{\ipa{ki-}} > \ipa{t͡ʃi-}).
 \item\label{law:cb-2} \textit{Loss of h and ʔ after vowels, with lengthening} ({}loss, 2100–1600 BP).\\*
 \ipa{[+syllabic -long] > [+long] / \_ [place=glottal] C}\\*
 \ipa{[+syllabic -long] > [+long] / \_ [place=glottal] \#}\\*
@@ -3874,15 +3874,15 @@ Fifteen words, for example \rec{\ipa{ˈtin.\allowbreak{}sju}}\,>\textsubscript{9
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ \#}\\*
 \ipa{[+syllabic -stress -long -nasal] > ə / \_ C \#}\\*
 205 words, for example \rec{\ipa{ˈŋu.\allowbreak{}tji}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈŋu.\allowbreak{}tjə} `I'; \rec{\ipa{ˈka.\allowbreak{}ʃu}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈka.\allowbreak{}ʃə} `there; that (far off)'; \rec{\ipa{ˈne.\allowbreak{}t͡ʃiɹ}}\,>\textsubscript{10}\hspace{0.2em plus 0.1em}\ipa{ˈne.\allowbreak{}t͡ʃəɹ} `two'.
-The law was first recognized by \citework{w14}{Ostravingham ({}1980)}.
+We owe the law to \citework{w14}{Ostravingham ({}1980)}.
 \end{enumerate}
 \par}
 
 \subsection{The order of the laws}\label{sec:cb-order}
 The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:cb-order} gives the arguments that seem to be needed.
-Whatever else single words show about the order follows from these.
+Other pairs that a word would decide follow from these.
 No word tells which of two neighbours came first among laws 1 and 2, 4--6 or among laws 7--9.
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+How they stand here is therefore open to doubt, as are their dates.
 
 {\small
 \begin{longtable}{@{}L{0.13\linewidth}L{0.35\linewidth}L{0.45\linewidth}@{}}
@@ -3909,13 +3909,13 @@ There the order given is no more than the likeliest, and the dates should be tak
 
 \subsection{Sporadic changes}
 Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
-One of two like consonants became another in 
+Dissimilation, by which one of two like consonants gives way, is seen in 
 \rec{\ipa{pna.\allowbreak{}ˈpnɛːn}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{pla.\allowbreak{}ˈpnɛːn}} `leave', \rec{\ipa{ˈlɛːp.\allowbreak{}lal}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈrɛːp.\allowbreak{}lal}} `milk (v.)', \rec{\ipa{ˈta.\allowbreak{}nan}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈta.\allowbreak{}nal}} `gift' and \rec{\ipa{in.\allowbreak{}dɛ.\allowbreak{}ˈɳok.\allowbreak{}ʈɛn}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{il.\allowbreak{}dɛ.\allowbreak{}ˈɳok.\allowbreak{}ʈɛn}} `truth'.
 Two liquids changed places in 
 \rec{\ipa{ˈrøj.\allowbreak{}salʈ͡ʂ}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{ˈløj.\allowbreak{}sarʈ͡ʂ} `fear (n.)' and \rec{\ipa{ˈroɹ}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{ˈɹor} `throw'.
 
 \subsection{Vowel shifts}
-Figure~\ref{fig:cb-shifts} shows what the laws did to the vowels of Proto-Ŋas, law by law. A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.
+How the vowels moved on their way from Proto-Ŋas is drawn in Figure~\ref{fig:cb-shifts}, one panel to a law. Where a vowel changed in all its uses the arrow is solid, and where it changed in some of them, dashed.
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
@@ -3946,7 +3946,7 @@ Figure~\ref{fig:cb-shifts} shows what the laws did to the vowels of Proto-Ŋas, 
 \end{figure}
 
 \subsection{Sample derivations}
-Table~\ref{tab:cb-deriv} follows some of the words that changed most through every law that affected them.
+What the laws amount to together is best seen in single words, such as those in Table~\ref{tab:cb-deriv}, which are among the most changed.
 
 \begin{longtable}{@{}L{0.22\linewidth}L{0.74\linewidth}@{}}
 \caption{Sample derivations from Proto-Ŋas to Lumpphut}\label{tab:cb-deriv}\\
@@ -3972,8 +3972,8 @@ Table~\ref{tab:cb-deriv} follows some of the words that changed most through eve
 \section{From Proto-Ŋas to Cho II}\label{sec:cc-history}
 
 \subsection{Overview}
-Proto-Ŋas was spoken about 2100 years before the present. In the five periods of 500 years between them, the sounds of Proto-Ŋas were reshaped by ten regular sound laws.
-Table~\ref{tab:cc-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+Proto-Ŋas was spoken about 2100 years before the present. In the five periods of 500 years since then, the sounds of Proto-Ŋas were reshaped by ten regular sound laws.
+They stand in Table~\ref{tab:cc-chron} in the order in which they applied. Dates are in years before the present (BP), and the last column counts the words of the core vocabulary that a law changed.
 
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from Proto-Ŋas to Cho II, in the order they applied}\label{tab:cc-chron}\\
@@ -3999,7 +3999,7 @@ Table~\ref{tab:cc-chron} lists them in the order in which they applied; dates ar
 10 & Loss of final i, with fronting & 100–0 & 9 \\
 \end{longtable}
 
-The laws acted on words as they were pronounced, so the allophones of Proto-Ŋas were part of what they changed.
+What the laws found was the speech of the time, allophones and all.
 In Proto-Ŋas, \ipa{[b]}, \ipa{[d]}, \ipa{[ɖ]} and \ipa{[ɡ]} were allophones of \ipa{/p/}, \ipa{/t/}, \ipa{/ʈ/} and \ipa{/k/} ({}voicing of stops after nasals). Law 6 ({}regressive voicing assimilation) made them unpredictable, and they are phonemes of Cho II. 
 In Proto-Ŋas, \ipa{[ɾ]} was an allophone of \ipa{/t/} ({}tapping of intervocalic alveolar stops). Law 10 ({}loss of final i, with fronting) made it unpredictable, and it is a phoneme of Cho II. 
 
@@ -4020,7 +4020,7 @@ The neighbouring Proto-Sír had had the same change not long before.
 \ipa{[-sonorant -continuant -delrel +consonantal -long] > [+long] / V [-sonorant -continuant -delrel -long] \_ V}\\*
 \ipa{[-sonorant -continuant -delrel -long] > Ø / V \_ [-sonorant -continuant -delrel +consonantal +long]}\\*
 Thirteen words, for example \rec{\ipa{ˈpɛːk.\allowbreak{}tiː}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\ipa{ˈpɛː.\allowbreak{}tːiː} `ash'; \rec{\ipa{ˈnuːt.\allowbreak{}tos}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈnuː.\allowbreak{}tːos}} `new; young'; \rec{\ipa{ˈtok.\allowbreak{}pa}}\,>\textsubscript{3}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈto.\allowbreak{}pːa}} `run'.
-The neighbouring Proto-Sír had had the same change not long before.
+Proto-Sír, spoken next door, had made the same change a little earlier, and that is hardly an accident.
 \item\label{law:cc-4} \textit{Debuccalization of s before consonants and word-finally} ({}lenition, 1100–600 BP).\\*
 \ipa{s > h / V \_ C}\\*
 \ipa{s > h / V \_ \#}\\*
@@ -4051,7 +4051,7 @@ Nine words, for example \rec{\ipa{ˈiɲɖ.\allowbreak{}ɹø.\allowbreak{}ɸi}}\,
 The words themselves show in what order some of the laws applied. Table~\ref{tab:cc-order} gives an argument for each pair that needs one.
 Whatever else single words show about the order follows from these.
 No word tells which of two neighbours came first among laws 1--10.
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
+For these, our order is one of several that the evidence allows, and so are the dates.
 
 {\small
 \begin{longtable}{@{}L{0.13\linewidth}L{0.35\linewidth}L{0.45\linewidth}@{}}
@@ -4074,10 +4074,10 @@ There the order given is no more than the likeliest, and the dates should be tak
 \par}
 
 \subsection{Sporadic changes}
-Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
-Two liquids changed places in 
+A few changes were no laws, but happened to one word at a time. Their arrows have an \textit{s}.
+Metathesis of two liquids is found in 
 \rec{\ipa{ˈsoːl.\allowbreak{}ɲuɹʈ}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈsoːɹ.\allowbreak{}ɲulʈ}} `rope'.
-One of two like consonants became another in 
+Two like consonants were made unlike in 
 \rec{\ipa{pnum.\allowbreak{}ˈdoj.\allowbreak{}nɛː}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{pnum.\allowbreak{}ˈdoj.\allowbreak{}lɛː} `full', \rec{\ipa{ˈnun}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\rec{\ipa{ˈlun}} `slave', \rec{\ipa{i.\allowbreak{}ˈløː.\allowbreak{}lyp}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{i.\allowbreak{}ˈrøː.\allowbreak{}lyp} `widow' and \rec{\ipa{ne.\allowbreak{}kiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɛːʃp.\allowbreak{}kan}}\,>\textsubscript{s}\hspace{0.2em plus 0.1em}\ipa{le.\allowbreak{}kiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɛːʃp.\allowbreak{}kan} `nineteen'.
 
 \subsection{Vowel shifts}
@@ -4105,7 +4105,7 @@ Figure~\ref{fig:cc-shifts} shows what the laws did to the vowels of Proto-Ŋas, 
 \end{figure}
 
 \subsection{Sample derivations}
-Table~\ref{tab:cc-deriv} follows some of the words that changed most through every law that affected them.
+Some words were changed by one law after another. Table~\ref{tab:cc-deriv} takes a few of them through every step.
 
 \begin{longtable}{@{}L{0.22\linewidth}L{0.74\linewidth}@{}}
 \caption{Sample derivations from Proto-Ŋas to Cho II}\label{tab:cc-deriv}\\
@@ -4133,7 +4133,7 @@ Table~\ref{tab:cc-deriv} follows some of the words that changed most through eve
 \excnt=1
 \section{Origins}\label{sec:a-origins}
 Proto-Sír, spoken about 1700 BP, is the common ancestor of Páa, Kṇe and Lünpphine. It descends from Proto-Cho (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:a-history}. Its grammar has changed too, as Section~\ref{sec:a-grammar} tells, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:a-history}. The grammar did not stay as it was either (Section~\ref{sec:a-grammar}), and part of its vocabulary has been replaced.
 In the process the language kept every phoneme of Proto-Cho and gained \ipa{/pː/}, \ipa{/ɸʲ/}, \ipa{/tː/}, \ipa{/tʲ/}, \ipa{/t͡ʃ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʈː/}, \ipa{/kː/}, \ipa{/ŋʲ/}, \ipa{/h/} and \ipa{/ə/}.
 Secondary stress is no longer heard.
 The language has become a tone language: law 9 (tones from lost voicing) gave it its tones, high and low.
@@ -4206,10 +4206,10 @@ Compare \gl{IPFV.PRS.3SG.AN.DECL.FIN} \rec{\ipa{suʈn.\allowbreak{}tət}}, later
 
 \end{itemize}
 \subsection{Vocabulary}\label{sec:a-vocabulary}
-In the 2100 years since Proto-Cho, 310 of its concepts came to be expressed by other words:
+The vocabulary of Proto-Cho did not come down whole. Since then 310 concepts have been given another word:
 225 times by a new word of unknown origin, 28 times by a word made of its own words, 21 times by extending the word for a related concept and 36 times by a word borrowed from a neighbour.
 The word for `heart' came to be used for `mind' too, that for `good' for `beautiful', that for `hold' for `have', that for `clay' for `pot', and that for `see' for `understand'.
-236 words of Proto-Cho went out of use altogether.
+236 words of Proto-Cho did not come down to Proto-Sír.
 Not found where Proto-Sír came to be spoken, `cave', `eagle' and `mountain' lost their words.
 Of the 206 concepts of the core vocabulary (the Swadesh list), Proto-Sír still expresses 139 with the word Proto-Cho used for them; Table~\ref{tab:a-vocab} lists the others.
 
@@ -4340,7 +4340,7 @@ The words below were taken from Etmí, a language of another family, about 3800
 
 \section{Phonology}\label{sec:a-phonology}
 
-Tables~\ref{tab:a-cons} and~\ref{tab:a-vow} give the consonants and vowels that can be reconstructed for Proto-Sír: 27 and eleven respectively.
+The phoneme inventory of Proto-Sír comprises 27 consonants and eleven vowels (Tables~\ref{tab:a-cons} and~\ref{tab:a-vow}).
 These counts treat long consonants and long and nasal vowels as separate phonemes.
 
 \begin{table}[htbp]
@@ -4404,7 +4404,7 @@ These counts treat long consonants and long and nasal vowels as separate phoneme
 \caption{The probable qualities of the vowels of Proto-Sír. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:a-vow}
 \end{figure}
 
-Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
+Long vowels, marked as in \ipa{aː}, contrast with short ones.
 Long consonants, or geminates, contrast with short ones: \ipa{/pː/}, \ipa{/tː/}, \ipa{/ʈː/} and \ipa{/kː/}.
 In the words recorded here they stand only between vowels.
 
@@ -4440,8 +4440,8 @@ gloss & phonemic & phonetic \\
 
 \subsection{Frequency and contrast}
 The 571 words of the lexicon hold 2875 phonemes. The commonest consonants among them are \ipa{/t/} ({}6.5\,\%), \ipa{/n/} ({}6.3\,\%), \ipa{/ɹ/} ({}4.9\,\%), \ipa{/ʃ/} ({}4.3\,\%) and \ipa{/ʈ/} ({}4.0\,\%), and the commonest vowels \ipa{/a/} ({}5.4\,\%), \ipa{/i/} ({}5.3\,\%), \ipa{/u/} ({}5.1\,\%), \ipa{/ə/} ({}4.8\,\%) and \ipa{/e/} ({}3.8\,\%).
-None of them begins with \ipa{/pː/}, \ipa{/ɸʲ/}, \ipa{/f/}, \ipa{/tː/}, \ipa{/tʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʈː/}, \ipa{/kː/} or \ipa{/ŋʲ/}.
-No word ends in \ipa{/pː/}, \ipa{/m/}, \ipa{/tː/}, \ipa{/ʈː/} or \ipa{/kː/}.
+No word begins with \ipa{/pː/}, \ipa{/ɸʲ/}, \ipa{/f/}, \ipa{/tː/}, \ipa{/tʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʈː/}, \ipa{/kː/} or \ipa{/ŋʲ/}.
+None ends in \ipa{/pː/}, \ipa{/m/}, \ipa{/tː/}, \ipa{/ʈː/} or \ipa{/kː/}.
 
 Table~\ref{tab:a-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
 
@@ -4470,16 +4470,16 @@ tone & \ipa{˥} : \ipa{˩} & \ipa{/kɲuj˥.təs˥/} `wool' & ≈ & \ipa{/ɲi˥.t
 \end{table}
 
 \section{Phonotactics}\label{sec:a-phonotactics}
-Syllables have the shape \ipa{(C)(C)(C)(C)V(C)(C)(C)}; in WALS terms the syllable structure is complex.
+No syllable is larger than \ipa{(C)(C)(C)(C)V(C)(C)(C)}. The \emph{World Atlas of Language Structures} calls such a structure complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pp}, \ipa{pn}, \ipa{pnt}, \ipa{pnŋ}, \ipa{pɹ}, \ipa{pʈ}, \ipa{pʈn}, \ipa{pʈnt}, \ipa{pʈnŋ}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸp}, \ipa{ɸn}, \ipa{ɸnt}, \ipa{ɸnŋ}, \ipa{ɸʈ}, \ipa{ɸʈn}, \ipa{ɸʈnt}, \ipa{ɸʈnŋ}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{tŋ}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{st͡ʃ}, \ipa{sʈ}, \ipa{sj}, \ipa{sk}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃt͡ʃ}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈj}, \ipa{ʃʈ͡ʂ}, \ipa{ʃk}, \ipa{ʈn}, \ipa{ʈɹ}, \ipa{ʈl}, \ipa{ʈj}, \ipa{ʈŋ}, \ipa{ʈ͡ʂɹ}, \ipa{ɲt}, \ipa{ɲŋ}, \ipa{kɳ}, \ipa{kɲ}.
 The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{ɸʲ}, \ipa{m}, \ipa{mt}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{t}, \ipa{tʲ}, \ipa{s}, \ipa{st}, \ipa{sk}, \ipa{n}, \ipa{np}, \ipa{nɸ}, \ipa{nk}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹɸ}, \ipa{ɹs}, \ipa{ɹʈ}, \ipa{l}, \ipa{ls}, \ipa{ln}, \ipa{t͡ʃ}, \ipa{t͡ʃʲ}, \ipa{ʃ}, \ipa{ʃp}, \ipa{ʃk}, \ipa{ʈ}, \ipa{ʈn}, \ipa{ʈʈn}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳɸ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲʃ}, \ipa{ɲk}, \ipa{j}, \ipa{jt}, \ipa{jʈ͡ʂ}, \ipa{k}, \ipa{ŋ}, \ipa{ŋp}, \ipa{ŋn}, \ipa{ŋʃ}, \ipa{ŋʈn}, \ipa{ŋʈ͡ʂ}, \ipa{ŋʲ}, \ipa{h}.
-Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
+Consonants that no syllable has room for are kept apart by \ipa{i}.
 
 \section{Morphology}\label{sec:a-morphology}
 Proto-Sír is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly prefixing.
-The grammatical categories are listed in Table~\ref{tab:a-cats}, and their exponents in Table~\ref{tab:a-exps}.
+Table~\ref{tab:a-cats} gives the categories that words inflect for, and Table~\ref{tab:a-exps} the forms that express them.
 
 \begin{table}[htbp]
 \centering\small
@@ -4608,7 +4608,7 @@ The personal pronouns take case as nouns do (Table~\ref{tab:a-pronouns}).
 \caption{The personal pronouns}\label{tab:a-pronouns}
 \end{table}
 \subsection{Alternations}\label{sec:a-alternations}
-Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.
+When affixes are added, the sounds where they meet the stem may change. Each word below follows the parts it is made of.
 \begin{itemize}
 \item Where consonants cannot stand together, a vowel is added:
 `child', \gl{NOM}: \ipa{ʃ + hiɹapjop} → \ipa{/ʃi˩.hi˥.ɹa˥.pjop˥/}; `woman', \gl{NOM}: \ipa{ʃ + nehenp} → \ipa{/ʃi˩.ne˥.henp˥/}.
@@ -4863,7 +4863,7 @@ Other forms of `come': \ipa{pe˥.suʈn˥.tat˥} `come.\gl{IPFV.PRS.3SG.AN.Q.FIN}
 \end{table}
 
 \section{Word formation}\label{sec:a-formation}
-New words are made from others with five affixes, to which the lexicon owes 21 of its words.
+Derivation makes use of five affixes, to which the lexicon owes 21 of its words.
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 \item \ipa{-ʈ͡ʂo} makes nouns for one who does it.
@@ -5329,8 +5329,8 @@ Purpose is expressed with a clause of its own, introduced by the word for `give'
 
 
 \section{Lexicon}\label{sec:a-lexicon}
-Of the 571 words of Proto-Sír, only the 239 are listed below that Proto-Cho did not have or used in another meaning. The rest continue words of Proto-Cho unchanged in meaning.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Cho word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+Of the 571 words of Proto-Sír, only the 239 are listed below that Proto-Cho did not have or used in another meaning. All others come from Proto-Cho with the meaning they had.
+An entry has every meaning of its word, with the words derived from it below. If the meaning has changed since Proto-Cho, the old one is added. Square brackets hold the pronunciation where it is not plain from the phonemes. The colour vocabulary is at Berlin and Kay's stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Questions}
@@ -5849,11 +5849,12 @@ Where one word covers several concepts, all are given. A derived word stands und
 \section{Writing system}\label{sec:a-writing}
 Proto-Sír has been written since about 2800 BP, in a script its speakers made for it.
 A few short inscriptions attest it. They show the signs, but too little of the language to do without reconstruction, so the forms in this chapter are given in transcription only.
-It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.Its strokes are of even thickness.
+It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}. 
+Its strokes are of even thickness.
 
 Words are written one after another with nothing between them; {\large{\nativea }} marks the end of a sentence, and {\large{\nativea }} that of a text.
 
-Table~\ref{tab:a-letters} shows the letters, and Table~\ref{tab:a-marks} the marks.
+The letters are in Table~\ref{tab:a-letters}, and the marks in Table~\ref{tab:a-marks}.
 Length is shown by a mark.
 
 \begin{table}[htbp]
@@ -5895,8 +5896,8 @@ Table~\ref{tab:a-numbers} gives the signs; with them, 12 is {\large{\nativea 
 
 \subsection{Spelling}
 The words are spelled as they were said about 2800 BP. Of the 571 in the lexicon, 159 have since come to be pronounced otherwise, but kept their spellings.
-Spelling keeps some words apart that now sound the same: \ipa{/ep˥/} is written {\nativea } for `tree' and {\nativea } for `shadow'.
-Table~\ref{tab:a-spellings} gives words whose spelling is furthest from their pronunciation.
+Words that have come to sound alike may still differ on the page: \ipa{/ep˥/} is written {\nativea } for `tree' and {\nativea } for `shadow'.
+How far apart the two can be is seen in Table~\ref{tab:a-spellings}.
 
 \begin{table}[htbp]
 \centering\small
@@ -5935,9 +5936,9 @@ Five signs have come to look different since the script was invented; Table~\ref
 \excnt=1
 \section{Origins}\label{sec:aa-origins}
 Páa is extinct. It is known from texts of about 1100 BP and left no descendants. It descends from Proto-Sír (Chapter~\ref{ch:a}).
-Its sounds are the outcome of the two sound laws described in Section~\ref{sec:aa-history}. Its grammar has changed too, as Section~\ref{sec:aa-grammar} tells, and part of its vocabulary has been replaced.
+What sets it apart from Proto-Sír is first of all its sounds, the work of two sound laws (Section~\ref{sec:aa-history}). Its grammar has changed too, as Section~\ref{sec:aa-grammar} tells, and part of its vocabulary has been replaced.
 The texts were edited by \citework{w20}{Sorruist ({}2004)}.
-Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:aa-affixes} shows.
+The laws did not stop at the inflectional affixes. Table~\ref{tab:aa-affixes} compares them before and after.
 
 \begin{table}[htbp]
 \centering\small
@@ -5951,7 +5952,7 @@ subject agreement & \gl{1PL} & \ipa{ja˥} & \ipa{ʈo˥} \\
 \end{table}
 
 \subsection{Grammar}\label{sec:aa-grammar}
-The grammar of Proto-Sír did not come down to Páa unchanged. The changes were these, with their approximate dates BP:
+In grammar, Páa parted from Proto-Sír in the points below. Dates are approximate, in years BP:
 \begin{itemize}
 \item[] \textit{1700–1200.} A new category, number, arose: the word for `all', \rec{\ipa{u˥}}, became the marker of \gl{PL}, a particle before the noun.
 Compare `man (adult male); person' \gl{NOM.INDF.PL} \rec{\ipa{ʃʈ͡ʂo˥}}, later \rec{\ipa{u˥ ʃʈ͡ʂo˥}}; `man (adult male); person' \gl{NOM.DEF.PL} \rec{\ipa{ɹe˥.\allowbreak{}ʃʈ͡ʂo˥}}, later \rec{\ipa{u˥ ɹe˥.\allowbreak{}ʃʈ͡ʂo˥}}; `man (adult male); person' \gl{ACC.INDF.PL} \rec{\ipa{t͡ʃe˥.\allowbreak{}ʈ͡ʂo˥}}, later \rec{\ipa{u˥ t͡ʃe˥.\allowbreak{}ʈ͡ʂo˥}}.
@@ -5967,9 +5968,9 @@ The neighbouring Lumpphut had that pattern already.
 Between Proto-Sír and Páa, the word for a concept was replaced 135 times:
 72 times by a new word of unknown origin, 14 times by a word made of its own words, 10 times by extending the word for a related concept and 39 times by a word borrowed from neighbours.
 The word for `king' came to be used for `chief, ruler' too, that for `want' for `love', that for `root' for `medicine', that for `dig' for `bury', and that for `spirit, god' for `ghost'.
-127 words of Proto-Sír went out of use altogether.
+127 words of Proto-Sír died out.
 Not found where Páa came to be spoken, `reed' lost its word.
-Of the 205 concepts of the core vocabulary (the Swadesh list), Páa still expresses 165 with the word Proto-Sír used for them; Table~\ref{tab:aa-vocab} lists the others.
+The core vocabulary (the Swadesh list) is steadier: 165 of its 205 concepts have the word they had in Proto-Sír; Table~\ref{tab:aa-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
@@ -6084,7 +6085,7 @@ They came too late for law~\ref{law:aa-1} ({}lowering of high vowels before a lo
 \section{Phonology}\label{sec:aa-phonology}
 
 Páa has 27 consonant and eleven vowel phonemes, set out in Tables~\ref{tab:aa-cons} and~\ref{tab:aa-vow}.
-These counts treat long consonants and long and nasal vowels as separate phonemes.
+Long consonants, and long and nasal vowels, are counted by themselves.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -6163,7 +6164,7 @@ The following allophonic rules apply, in this order, to derive phonetic forms fr
 \item \textit{Nasal place assimilation:}\\\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}
 \end{enumerate}
 \par}
-Table~\ref{tab:aa-allo} gives examples.
+Some examples follow in Table~\ref{tab:aa-allo}.
 
 \begin{table}[htbp]
 \centering\small
@@ -6182,11 +6183,11 @@ gloss & phonemic & phonetic \\
 \end{table}
 
 \subsection{Frequency and contrast}
-The 565 words of the lexicon hold 2895 phonemes. The commonest consonants among them are \ipa{/t/} ({}6.3\,\%), \ipa{/n/} ({}6.1\,\%), \ipa{/ɹ/} ({}4.9\,\%), \ipa{/ʃ/} ({}4.4\,\%) and \ipa{/ʈ/} ({}4.2\,\%), and the commonest vowels \ipa{/a/} ({}5.8\,\%), \ipa{/u/} ({}5.8\,\%), \ipa{/i/} ({}4.8\,\%), \ipa{/ə/} ({}4.4\,\%) and \ipa{/o/} ({}3.9\,\%).
-None of them begins with \ipa{/pː/}, \ipa{/ɸʲ/}, \ipa{/tː/}, \ipa{/tʲ/}, \ipa{/ʈː/}, \ipa{/kː/} or \ipa{/ŋʲ/}.
-No word ends in \ipa{/pː/}, \ipa{/tː/}, \ipa{/t͡ʃʲ/}, \ipa{/ʈː/} or \ipa{/kː/}.
+Counted over the 565 words of the lexicon, 2895 phonemes in all, the consonants used most are \ipa{/t/} ({}6.3\,\%), \ipa{/n/} ({}6.1\,\%), \ipa{/ɹ/} ({}4.9\,\%), \ipa{/ʃ/} ({}4.4\,\%) and \ipa{/ʈ/} ({}4.2\,\%), and the vowels \ipa{/a/} ({}5.8\,\%), \ipa{/u/} ({}5.8\,\%), \ipa{/i/} ({}4.8\,\%), \ipa{/ə/} ({}4.4\,\%) and \ipa{/o/} ({}3.9\,\%).
+No word begins with \ipa{/pː/}, \ipa{/ɸʲ/}, \ipa{/tː/}, \ipa{/tʲ/}, \ipa{/ʈː/}, \ipa{/kː/} or \ipa{/ŋʲ/}.
+None ends in \ipa{/pː/}, \ipa{/tː/}, \ipa{/t͡ʃʲ/}, \ipa{/ʈː/} or \ipa{/kː/}.
 
-Table~\ref{tab:aa-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+For each of the main contrasts, Table~\ref{tab:aa-pairs} has a minimal pair, or, marked ≈, a near-minimal pair where the lexicon has none better.
 
 \begin{table}[htbp]
 \centering\small
@@ -6214,7 +6215,7 @@ tone & \ipa{˥} : \ipa{˩} & \ipa{/ka˥.ʃuː˥/} `there' & ≈ & \ipa{/t͡ʃiː
 
 \section{Phonotactics}\label{sec:aa-phonotactics}
 Syllables have the shape \ipa{(C)(C)(C)(C)V(C)(C)(C)}; in WALS terms the syllable structure is complex.
-A syllable may begin with a vowel.
+The onset may be missing.
 The permitted onset clusters are \ipa{pp}, \ipa{pn}, \ipa{pnt}, \ipa{pnŋ}, \ipa{pɹ}, \ipa{pʈ}, \ipa{pʈn}, \ipa{pʈnt}, \ipa{pʈnŋ}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸp}, \ipa{ɸn}, \ipa{ɸnt}, \ipa{ɸnŋ}, \ipa{ɸʈ}, \ipa{ɸʈn}, \ipa{ɸʈnt}, \ipa{ɸʈnŋ}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{tŋ}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{st͡ʃ}, \ipa{sʈ}, \ipa{sj}, \ipa{sk}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃt͡ʃ}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈj}, \ipa{ʃʈ͡ʂ}, \ipa{ʃk}, \ipa{ʈn}, \ipa{ʈɹ}, \ipa{ʈj}, \ipa{ʈŋ}, \ipa{ʈ͡ʂɹ}, \ipa{ɲt}, \ipa{ɲŋ}, \ipa{kɳ}, \ipa{kɲ}.
 The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{ɸʲ}, \ipa{m}, \ipa{mt}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{t}, \ipa{tʲ}, \ipa{s}, \ipa{n}, \ipa{np}, \ipa{nɸ}, \ipa{nk}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹɸ}, \ipa{ɹs}, \ipa{ɹʈ}, \ipa{l}, \ipa{ls}, \ipa{ln}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʃp}, \ipa{ʃk}, \ipa{ʈ}, \ipa{ʈn}, \ipa{ʈʈn}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳɸ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲʃ}, \ipa{ɲk}, \ipa{j}, \ipa{jt}, \ipa{jʈ͡ʂ}, \ipa{k}, \ipa{ŋ}, \ipa{ŋp}, \ipa{ŋn}, \ipa{ŋʃ}, \ipa{ŋʈn}, \ipa{ŋʲ}, \ipa{h}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
@@ -6222,7 +6223,7 @@ Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
 \section{Morphology}\label{sec:aa-morphology}
 Páa is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly prefixing.
-The grammatical categories are listed in Table~\ref{tab:aa-cats}, and their exponents in Table~\ref{tab:aa-exps}.
+What is marked, and on which words, is set out in Table~\ref{tab:aa-cats}; the markers themselves are in Table~\ref{tab:aa-exps}.
 
 \begin{table}[htbp]
 \centering\small
@@ -6354,7 +6355,7 @@ The personal pronouns take case as nouns do (Table~\ref{tab:aa-pronouns}).
 \caption{The personal pronouns}\label{tab:aa-pronouns}
 \end{table}
 \subsection{Alternations}\label{sec:aa-alternations}
-Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.
+A word is not always the sum of its parts, which are given below before the word they make.
 \begin{itemize}
 \item Where consonants cannot stand together, a vowel is added:
 `wife; woman', \gl{NOM}: \ipa{ʃ + mu} → \ipa{/ʃi˩.mu˥/}; `husband', \gl{NOM}: \ipa{ʃ + naʃiː} → \ipa{/ʃi˩.na˥.ʃiː˥/}.
@@ -6365,7 +6366,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-Sample paradigms follow, in phonemic transcription.
+The paradigms below stand for the regular ones. They are given in phonemic transcription.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -6651,7 +6652,7 @@ Other forms of `come': \ipa{pe˥.suʈn˥.tat˥} `come.\gl{IPFV.PRS.3SG.AN.Q.FIN}
 \end{table}
 
 \section{Word formation}\label{sec:aa-formation}
-New words are made from others with four affixes, to which the lexicon owes 20 of its words.
+To make words out of words, Páa has four affixes, to which the lexicon owes 20 of its words.
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 \item \ipa{-ʈ͡ʂo} makes nouns for one who does it.
@@ -6664,14 +6665,14 @@ Proto-Sír's \ipa{-səɳ}, which made nouns for a small or young one, makes no 
 The lexicon has 55 compounds. New ones put the head last: \ipa{/ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ʈa˥.\allowbreak{}ɹaːʃp˥/} `ten' is made of \ipa{/ne˥.\allowbreak{}t͡ʃəɹ˥/} `two' and \ipa{/ʈa˥.\allowbreak{}ɹaːʃp˥/} `hand'; \ipa{/ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ʈa˥.\allowbreak{}ɹaːʃp˥/} `twenty' is made of \ipa{/ne˥.\allowbreak{}t͡ʃəɹ˥/} `two' and \ipa{/ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ʈa˥.\allowbreak{}ɹaːʃp˥/} `ten'; \ipa{/ʃtjaː˥.\allowbreak{}ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ʈa˥.\allowbreak{}ɹaːʃp˥/} `thirty' is made of \ipa{/ʃtjaː˥/} `three' and \ipa{/ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ʈa˥.\allowbreak{}ɹaːʃp˥/} `ten'; \ipa{/ɹu˥.\allowbreak{}ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ʈa˥.\allowbreak{}ɹaːʃp˥/} `forty' is made of \ipa{/ɹu˥/} `four' and \ipa{/ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ʈa˥.\allowbreak{}ɹaːʃp˥/} `ten'.
 34 built words no longer show their making, among them \ipa{/le˥.\allowbreak{}ɸiː˥.\allowbreak{}ti˩.\allowbreak{}ʈiɲ˩/} `thousand', once `big' + `hundred'; \ipa{/lu˥.\allowbreak{}ŋət˥/} `horse', once `big' + `dog'; \ipa{/ʃa˥.\allowbreak{}ŋət˥/} `wolf', once `forest' + `dog'; \ipa{/nu˥.\allowbreak{}ska˥.\allowbreak{}ʈu˩.\allowbreak{}ɳul˥/} `honey', once `bee' + `water'; \ipa{/ɹa˥.\allowbreak{}leʃ˥.\allowbreak{}nol˥.\allowbreak{}ʃtɹaːn˥.\allowbreak{}ʈaː˥/} `spear', once `long' + `stick'; \ipa{/ɳuː˥.\allowbreak{}ku˩.\allowbreak{}ʈ͡ʂo˥/} `family', once `house' + `man (adult male); person'.
 \subsection{Personal names}\label{sec:aa-names}
-Of the names in use, some have been handed down since Proto-Sír, though said with the words of Páa: Rényéetánə́n `wise gift', Péilástélán `good shield', Nyíiŋp `daughter', Sháanphŋúrshíiṭóo `star son' and Nyánpéenúu `gold hunter'. Others are newer: Shtíṭ `light', Ótàṭòṭóo `road, path son' and Sháŋə́t `wolf'.\section{Numerals}\label{sec:aa-numerals}
+Names such as Rényéetánə́n `wise gift', Péilástélán `good shield', Nyíiŋp `daughter', Sháanphŋúrshíiṭóo `star son' and Nyánpéenúu `gold hunter' continue those of Proto-Sír; Shtíṭ `light', Ótàṭòṭóo `road, path son' and Sháŋə́t `wolf' came into fashion later.\section{Numerals}\label{sec:aa-numerals}
 The system is decimal. It reaches 9999.
 Single words exist for 1--10, 100 and 1000.
 The numbers 30--90 were once put together from others, and are now single words too.
 In a sum the larger part comes first: \ipa{ne˥.t͡ʃiɹ˥.ʈa˥.ɹaːʃp˥ ɸij˥} `11'.
 In a multiple the multiplier comes first: \ipa{ne˥.t͡ʃəɹ˥ o˥.ʃi˥.mut˥} `200'.
 \section{Syntax}\label{sec:aa-syntax}
-What this section does not mention is as in Proto-Sír (Section~\ref{sec:a-syntax}), and so are the constructions that it gives no example of.
+Only what sets the syntax apart from that of Proto-Sír (Section~\ref{sec:a-syntax}) is described and illustrated here.
 
 \subsection{The clause}
 
@@ -6752,7 +6753,7 @@ Negation before the verb is also found, chiefly under emphasis.
 
 
 \subsection{The noun phrase}
-Adjectives and genitives both come before the noun they modify.
+Adjectives stand before the noun, and so do genitives.
 
 
 Adjectives after the noun are, however, the rule with a few common adjectives.
@@ -6992,7 +6993,7 @@ The object of a verb of speaking may be a clause, introduced by the word for `th
 
 \section{Lexicon}\label{sec:aa-lexicon}
 Of the 565 words of Páa, only 162 are listed below: those of its text (Section~\ref{sec:comp-text}), and those that Proto-Sír did not have or used in another meaning. The rest continue words of Proto-Sír unchanged in meaning.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Sír word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+Words with several meanings have them all, and derived words are set in under their source. An older meaning stands after the Proto-Sír form. Phonetic forms are given only where they differ from the phonemic ones. In Berlin and Kay's scale of colour terms, the language stands at stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Pronouns}
@@ -7359,7 +7360,8 @@ Where one word covers several concepts, all are given. A derived word stands und
 \end{multicols}
 \section{Writing system}\label{sec:aa-writing}
 Páa inherited its script from Proto-Sír.
-It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.Its strokes are of even thickness.
+It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}. 
+Its strokes are of even thickness.
 
 Words are written one after another with nothing between them; {\large{\nativeaa }} marks the end of a text.
 
@@ -7379,7 +7381,7 @@ Length is shown by a mark.
 \caption{The letters of Páa. Below each sign are its transliteration and the phonemes it writes today, the commonest first. A dash marks letters that are often silent.}\label{tab:aa-letters}
 \end{table}
 
-The letters are called by their sounds. Table~\ref{tab:aa-names} gives them in the order in which they are recited.
+Each letter goes by the sound it has. Table~\ref{tab:aa-names} gives them in the order in which they are recited.
 
 \begin{table}[htbp]
 \centering\small
@@ -7418,8 +7420,8 @@ Table~\ref{tab:aa-numbers} gives the signs; with them, 12 is {\large{\nativeaa �
 \end{table}
 
 \subsection{Spelling}
-The words are spelled as they were said about 2800 BP. Of the 565 in the lexicon, 132 have since come to be pronounced otherwise, but kept their spellings.
-Spelling keeps some words apart that now sound the same: \ipa{/han˥/} is written {\nativeaa } for `cup' and {\nativeaa } for `calf'.
+What is written is the speech of about 2800 BP. Since then, 132 of the 565 words of the lexicon have changed in sound and not on the page.
+Some homophones are told apart in writing: \ipa{/han˥/} is written {\nativeaa } for `cup' and {\nativeaa } for `calf'.
 Table~\ref{tab:aa-spellings} gives words whose spelling is furthest from their pronunciation.
 
 \begin{table}[htbp]
@@ -7504,12 +7506,12 @@ Figure~\ref{fig:aa-inscription} shows a rock face of about 1100 BP with part of 
 \excnt=1
 \section{Origins}\label{sec:ab-origins}
 Kṇe is a living language, descended from Proto-Sír (Chapter~\ref{ch:a}).
-Its sounds are the outcome of the nine sound laws described in Section~\ref{sec:ab-history}. Its grammar has changed too, as Section~\ref{sec:ab-grammar} tells, and part of its vocabulary has been replaced.
+Section~\ref{sec:ab-history} derives its sounds from those of Proto-Sír by nine sound laws. Section~\ref{sec:ab-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
 For a fuller account see \citework{w13}{Quennuist ({}1979)}.
-In the process the language lost the phonemes \ipa{/pː/}, \ipa{/tː/}, \ipa{/ʈː/}, \ipa{/kː/}, \ipa{/i/}, \ipa{/iː/}, \ipa{/u/}, \ipa{/uː/}, \ipa{/eː/} and \ipa{/oː/} of Proto-Sír and gained \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/ʂ/}, \ipa{/x/} and \ipa{/w/}.
+Along the way the language lost the phonemes \ipa{/pː/}, \ipa{/tː/}, \ipa{/ʈː/}, \ipa{/kː/}, \ipa{/i/}, \ipa{/iː/}, \ipa{/u/}, \ipa{/uː/}, \ipa{/eː/} and \ipa{/oː/} of Proto-Sír and gained \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/ʂ/}, \ipa{/x/} and \ipa{/w/}.
 The tones of the parent are gone, by law 3 (loss of tone).
 Without tones, the language has come to stress its words, with initial stress.
-Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:ab-affixes} shows.
+Table~\ref{tab:ab-affixes} shows what became of the inflectional affixes under the same laws.
 Law~\ref{law:ab-5} ({}lowering of short high vowels) had a part in this.
 
 \begin{table}[htbp]
@@ -7580,7 +7582,7 @@ In the 1700 years since Proto-Sír, 310 of its concepts came to be expressed by
 The word for `fingernail' came to be used for `claw' too, that for `say' for `speak', that for `eye' for `spring (of water)', that for `tree' for `wood', and that for `tongue' for `language'.
 242 words of Proto-Sír went out of use altogether.
 The third demonstrative of Proto-Sír, for what was farther off than `that', went out of use.
-Of the 205 concepts of the core vocabulary (the Swadesh list), Kṇe still expresses 144 with the word Proto-Sír used for them; Table~\ref{tab:ab-vocab} lists the others.
+In the core vocabulary (the Swadesh list), 144 concepts of 205 have kept their words since Proto-Sír; Table~\ref{tab:ab-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
@@ -7730,7 +7732,7 @@ Their age shows in `bird', \rec{\ipa{aʃ˩.\allowbreak{}sjel˩.\allowbreak{}ʈi�
 
 \section{Phonology}\label{sec:ab-phonology}
 
-The phoneme inventory of Kṇe comprises 28 consonants and five vowels (Tables~\ref{tab:ab-cons} and~\ref{tab:ab-vow}).
+In Kṇe, 28 consonants and five vowels tell words apart. Tables~\ref{tab:ab-cons} and~\ref{tab:ab-vow} arrange them.
 These counts treat long and nasal vowels as separate phonemes.
 
 \begin{table}[htbp]
@@ -7801,14 +7803,14 @@ vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
 \caption{Mean formants of the vowels of Kṇe}\label{tab:ab-formants}
 \end{table}
 
-Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
+Long vowels, marked as in \ipa{aː}, contrast with short ones.
 
 \subsection{Prosody}
-There is no evidence of lexical tone.
+Tone does not tell words apart.
  Stress falls on the first syllable of the word.
 
 \subsection{Allophony}
-The following allophonic rules apply, in this order, to derive phonetic forms from phonemic ones:
+What is said differs from the phonemes by these rules, each of which applies to what the one before it leaves:
 {\raggedright
 \begin{enumerate}
 \item \textit{Nasal place assimilation:}\\\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}
@@ -7834,10 +7836,10 @@ gloss & phonemic & phonetic \\
 
 \subsection{Frequency and contrast}
 The 567 words of the lexicon hold 2998 phonemes. The commonest consonants among them are \ipa{/n/} ({}5.5\,\%), \ipa{/j/} ({}5.4\,\%), \ipa{/ɹ/} ({}4.5\,\%), \ipa{/t/} ({}4.2\,\%) and \ipa{/ʃ/} ({}4.1\,\%), and the commonest vowels \ipa{/e/} ({}10.8\,\%), \ipa{/o/} ({}10.1\,\%), \ipa{/a/} ({}9.6\,\%), \ipa{/ə/} ({}3.7\,\%) and \ipa{/aː/} ({}2.9\,\%).
-None of them begins with \ipa{/ɸʲ/}, \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʂ/}, \ipa{/j/}, \ipa{/x/} or \ipa{/w/}.
-No word ends in \ipa{/ɸʲ/}, \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/tʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʂ/} or \ipa{/x/}.
+No word begins with \ipa{/ɸʲ/}, \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʂ/}, \ipa{/j/}, \ipa{/x/} or \ipa{/w/}.
+None ends in \ipa{/ɸʲ/}, \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/tʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʂ/} or \ipa{/x/}.
 
-Table~\ref{tab:ab-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+The main contrasts are borne out by the words in Table~\ref{tab:ab-pairs}, a minimal pair for each, or, marked ≈, a near-minimal pair where the lexicon has none better.
 
 \begin{table}[htbp]
 \centering\small
@@ -7858,16 +7860,16 @@ vowel length & \ipa{a} : \ipa{aː} & \ipa{/ˈa/} `find' &  & \ipa{/ˈaː/} `leav
 \end{table}
 
 \section{Phonotactics}\label{sec:ab-phonotactics}
-Syllables have the shape \ipa{(C)(C)(C)(C)V(C)(C)(C)}; in WALS terms the syllable structure is complex.
-A syllable may begin with a vowel.
+No syllable is larger than \ipa{(C)(C)(C)(C)V(C)(C)(C)}. The \emph{World Atlas of Language Structures} calls such a structure complex.
+Syllables without an onset are allowed.
 The permitted onset clusters are \ipa{pp}, \ipa{pn}, \ipa{pnt}, \ipa{pnŋ}, \ipa{pɹ}, \ipa{pʈ}, \ipa{pʈn}, \ipa{pʈnt}, \ipa{pʈnŋ}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸp}, \ipa{ɸn}, \ipa{ɸnt}, \ipa{ɸnŋ}, \ipa{ɸʈ}, \ipa{ɸʈn}, \ipa{ɸʈnt}, \ipa{ɸʈnŋ}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{tŋ}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{st͡ʃ}, \ipa{sʈ}, \ipa{sj}, \ipa{sk}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃt͡ʃ}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈj}, \ipa{ʃʈ͡ʂ}, \ipa{ʃk}, \ipa{ʃŋ}, \ipa{ʈn}, \ipa{ʈɹ}, \ipa{ʈl}, \ipa{ʈj}, \ipa{ʈŋ}, \ipa{ɲt}, \ipa{ɲŋ}, \ipa{kɳ}, \ipa{kɲ}.
 The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{m}, \ipa{mt}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{t}, \ipa{tʲ}, \ipa{n}, \ipa{nɸ}, \ipa{nk}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹɸ}, \ipa{ɹʈ}, \ipa{l}, \ipa{lp}, \ipa{ln}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʃp}, \ipa{ʃk}, \ipa{ʈ}, \ipa{ʈn}, \ipa{ʈʈn}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳɸ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲʃ}, \ipa{ɲk}, \ipa{j}, \ipa{jp}, \ipa{jm}, \ipa{jf}, \ipa{jt}, \ipa{jn}, \ipa{jɹ}, \ipa{jl}, \ipa{jls}, \ipa{jln}, \ipa{jt͡ʃ}, \ipa{jt͡ʃʲ}, \ipa{jʈ}, \ipa{jʈ͡ʂ}, \ipa{jɳ}, \ipa{jɲ}, \ipa{jɲʃ}, \ipa{jj}, \ipa{jk}, \ipa{jŋ}, \ipa{jŋp}, \ipa{jh}, \ipa{k}, \ipa{ŋ}, \ipa{ŋp}, \ipa{ŋn}, \ipa{ŋʃ}, \ipa{ŋʈn}, \ipa{ŋʈ͡ʂ}, \ipa{ŋʲ}, \ipa{w}, \ipa{wm}, \ipa{wmt}, \ipa{wt}, \ipa{wn}, \ipa{wɹ}, \ipa{wɹʈ}, \ipa{wl}, \ipa{wls}, \ipa{wt͡ʃ}, \ipa{wʈ}, \ipa{wʈ͡ʂ}, \ipa{wɳ}, \ipa{wɲ}, \ipa{wɲk}, \ipa{wk}, \ipa{wŋ}, \ipa{wŋp}, \ipa{wŋʈ͡ʂ}, \ipa{wh}, \ipa{h}, \ipa{hk}.
-Unsyllabifiable consonant sequences are repaired by inserting \ipa{ə}.
+Consonants that no syllable has room for are kept apart by \ipa{ə}.
 
 \section{Morphology}\label{sec:ab-morphology}
 Kṇe is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly prefixing.
-The grammatical categories are listed in Table~\ref{tab:ab-cats}, and their exponents in Table~\ref{tab:ab-exps}.
+Table~\ref{tab:ab-cats} gives the categories that words inflect for, and Table~\ref{tab:ab-exps} the forms that express them.
 
 \begin{table}[htbp]
 \centering\small
@@ -8003,7 +8005,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-The following tables give sample paradigms in phonemic transcription.
+Sample paradigms follow, in phonemic transcription.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -8245,7 +8247,7 @@ Other forms of `come': \ipa{ˈpe.soʈn.ta} `come.\gl{IPFV.PRS.3SG.AN.Q.FIN}', \i
 \end{table}
 
 \section{Word formation}\label{sec:ab-formation}
-New words are made from others with six affixes, to which the lexicon owes fifteen of its words.
+Derivation makes use of six affixes, to which the lexicon owes fifteen of its words.
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 \item \ipa{-ʈ͡ʂo} makes nouns for one who does it.
@@ -8260,7 +8262,7 @@ The affix \ipa{-paː} is new: it is what became of the word \ipa{/ˈpaː/} `eart
 The lexicon has 59 compounds. New ones put the head last: \ipa{/ˈne.\allowbreak{}t͡ʃəɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp/} `ten' is made of \ipa{/ˈne.\allowbreak{}t͡ʃəɹ/} `two' and \ipa{/ˈʈa.\allowbreak{}ɹaːʃp/} `hand'; \ipa{/ˈlo.\allowbreak{}o.\allowbreak{}ʃe.\allowbreak{}mo/} `thousand' is made of \ipa{/ˈlo/} `big' and \ipa{/ˈo.\allowbreak{}ʃe.\allowbreak{}mo/} `hundred'; \ipa{/ˈlo.\allowbreak{}ʂo.\allowbreak{}ɳon/} `lake' is made of \ipa{/ˈlo/} `big' and \ipa{/ˈʈo.\allowbreak{}ɳən/} `water'; \ipa{/ˈmawt.\allowbreak{}ʈ͡ʂo/} `chief, ruler' is made of \ipa{/ˈmawt/} `head' and \ipa{/ˈʈ͡ʂo/} `man (adult male); person'.
 47 built words no longer show their making, among them \ipa{/ˈne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp/} `twenty', once `two' + `ten'; \ipa{/ˈʃtjaː.\allowbreak{}ne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp/} `thirty', once `three' + `ten'; \ipa{/ˈɹo.\allowbreak{}ne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp/} `forty', once `four' + `ten'; \ipa{/ˈɲaw.\allowbreak{}ne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp/} `fifty', once `five' + `ten'; \ipa{/ˈʈŋaː.\allowbreak{}ne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp/} `sixty', once `six' + `ten'; \ipa{/ˈek.\allowbreak{}ne.\allowbreak{}t͡ʃeɹ.\allowbreak{}ʈa.\allowbreak{}ɹaːʃp/} `seventy', once `seven' + `ten'.
 \subsection{Personal names}\label{sec:ab-names}
-Names such as Ŋyowthotshenaŋch `good helper', Ŋyowthoatsha `good shield', Nyaiŋp `daughter', Shaanphŋorshaiṭow `star son', Nesheimein `strong friend' and Nyanmokëphe `gold hunter' continue those of Proto-Sír; Shaiain `wolf' and Lomawtchështe `king light' came into fashion later.\section{Numerals}\label{sec:ab-numerals}
+Of the names in use, some have been handed down since Proto-Sír, though said with the words of Kṇe: Ŋyowthotshenaŋch `good helper', Ŋyowthoatsha `good shield', Nyaiŋp `daughter', Shaanphŋorshaiṭow `star son', Nesheimein `strong friend' and Nyanmokëphe `gold hunter'. Others are newer: Shaiain `wolf' and Lomawtchështe `king light'.\section{Numerals}\label{sec:ab-numerals}
 The system is decimal. It reaches 9999.
 Single words exist for 1--10, 100 and 1000.
 The numbers 30--90 were once put together from others, and are now single words too.
@@ -8498,7 +8500,7 @@ Numbers before the noun are also found, chiefly under emphasis.
 
 
 
-A demonstrative comes before the noun, a number after it.
+Demonstratives stand before the noun they point to; numbers go after the noun they count.
 
 The demonstratives tell only near from far.
 
@@ -8712,7 +8714,7 @@ Figure~\ref{fig:ab-tree} shows how the question word is related to the place of 
 \xe
 
 
-Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+The word for `and' joins clauses; in the second, a pronoun stands for a subject common to both.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
@@ -8823,8 +8825,9 @@ for tree={align=center, parent anchor=south, child anchor=north, l sep=4mm, s se
 \end{figure}
 
 \section{Lexicon}\label{sec:ab-lexicon}
-The vocabulary of Kṇe, 567 words, is listed below by semantic field. After each word that Proto-Sír had stands its form there; the others are marked \emph{new} or with the language they were borrowed from.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Sír word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+The vocabulary of Kṇe, 567 words, is listed below by semantic field.
+After each word that Proto-Sír had stands its form there; the others are marked \emph{new} or with the language they were borrowed from.
+Where one word covers several concepts, all are given. A derived word stands under the word it comes from. If the meaning has changed since Proto-Sír, the old one is added. Square brackets hold the pronunciation where it is not plain from the phonemes. The colour vocabulary is at Berlin and Kay's stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Pronouns}
@@ -10004,12 +10007,13 @@ Where one word covers several concepts, all are given. A derived word stands und
 \end{multicols}
 \section{Writing system}\label{sec:ab-writing}
 Kṇe inherited its script from Proto-Sír.
-It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.Its strokes are of even thickness.
+It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}. 
+Its strokes are of even thickness.
 
-Its lines run from right to left.
+A line begins at the right.
 Words are kept apart by a sign, {\large{\nativeab }}; {\large{\nativeab }} marks the end of a sentence, and {\large{\nativeab }} that of a text.
 
-Table~\ref{tab:ab-letters} shows the letters, and Table~\ref{tab:ab-marks} the marks.
+The letters are in Table~\ref{tab:ab-letters}, and the marks in Table~\ref{tab:ab-marks}.
 Length is shown by a mark.
 
 \begin{table}[htbp]
@@ -10025,7 +10029,7 @@ Length is shown by a mark.
 \caption{The letters of Kṇe. Below each sign are its transliteration and the phonemes it writes today, the commonest first. A dash marks letters that are often silent.}\label{tab:ab-letters}
 \end{table}
 
-The letters are called by their sounds. Table~\ref{tab:ab-names} gives them in the order in which they are recited.
+The letters are called by their sounds. Children learn them in the order of Table~\ref{tab:ab-names}.
 
 \begin{table}[htbp]
 \centering\small
@@ -10050,7 +10054,7 @@ The letters are called by their sounds. Table~\ref{tab:ab-names} gives them in t
 \caption{The marks of Kṇe, each on a sign that can bear it}\label{tab:ab-marks}
 \end{table}
 
-There are ten digits, nought among them, and what each is worth depends on its place: from the end of a number, every step multiplies it by ten.
+Numbers are written with ten digits, one of them for nothing: each counts ten times as much as it would one place further on.
 Table~\ref{tab:ab-numbers} gives the signs; with them, 12 is {\large{\nativeab }}, 47 is {\large{\nativeab }}, 365 is {\large{\nativeab }}, 1984 is {\large{\nativeab }} and 20306 is {\large{\nativeab }}.
 
 \begin{table}[htbp]
@@ -10066,7 +10070,7 @@ Table~\ref{tab:ab-numbers} gives the signs; with them, 12 is {\large{\nativeab �
 \subsection{Spelling}
 Spelling follows the pronunciation of about 2800 BP. Sound laws have since changed 456 of the 567 words of the lexicon, which are still written as they were said then.
 Spelling keeps some words apart that now sound the same: \ipa{/ˈaː/} is written {\nativeab } for `leave' and {\nativeab } for `clay'.
-Table~\ref{tab:ab-spellings} gives words whose spelling is furthest from their pronunciation.
+The words that spelling serves worst are in Table~\ref{tab:ab-spellings}.
 
 \begin{table}[htbp]
 \centering\small
@@ -10121,12 +10125,12 @@ Figure~\ref{fig:ab-steps} follows some of the signs that have changed most often
 \excnt=1
 \section{Origins}\label{sec:ac-origins}
 Lünpphine is a living language, descended from Proto-Sír (Chapter~\ref{ch:a}).
-Its sounds are the outcome of the eight sound laws described in Section~\ref{sec:ac-history}. Its grammar has changed too, as Section~\ref{sec:ac-grammar} tells, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the eight sound laws described in Section~\ref{sec:ac-history}. The grammar did not stay as it was either (Section~\ref{sec:ac-grammar}), and part of its vocabulary has been replaced.
 The standard description is that of \citework{w12}{Nethelick ({}1978)}.
 In the process the language lost the phonemes \ipa{/pː/}, \ipa{/tː/}, \ipa{/ʈː/}, \ipa{/kː/}, \ipa{/u/} and \ipa{/uː/} of Proto-Sír and gained \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/ʂ/}, \ipa{/x/}, \ipa{/ɣ/}, \ipa{/y/} and \ipa{/yː/}.
 The tones of the parent are gone, by law 4 (loss of tone).
 Without tones, the language has come to stress its words, with initial stress.
-Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:ac-affixes} shows.
+The laws did not stop at the inflectional affixes. Table~\ref{tab:ac-affixes} compares them before and after.
 Law~\ref{law:ac-8} ({}fronting of u) had a part in this.
 
 \begin{table}[htbp]
@@ -10183,11 +10187,11 @@ Compare \gl{NOM} \rec{\ipa{ʃi.\allowbreak{}spɹaːt}}, later \rec{\ipa{ʃspɹa�
 Between Proto-Sír and Lünpphine, the word for a concept was replaced 274 times:
 169 times by a new word of unknown origin, 47 times by a word made of its own words, 8 times by extending the word for a related concept and 50 times by a word borrowed from a neighbour.
 The word for `clay' came to be used for `pot' too, that for `heart' for `mind', and that for `lord, master' for `chief, ruler'.
-218 words of Proto-Sír went out of use altogether.
+218 words of Proto-Sír did not come down to Lünpphine.
 Nine numbers got a word where there had been none (Section~\ref{sec:ac-numerals}).
 Its speakers came to know things that Proto-Sír had no word for. The word for `sail', \ipa{ˈhiː.\allowbreak{}ɸan.\allowbreak{}to.\allowbreak{}ɸa}, was made of `boat' + `cloth'; that for `sailor', \ipa{ˈhy.\allowbreak{}jo.\allowbreak{}ɸy.\allowbreak{}ʃaːn.\allowbreak{}ʈ͡ʂo}, was made of `row (v.)' + agent; that for `sea', \ipa{ˈly.\allowbreak{}ʂy.\allowbreak{}ɳyn}, is that for `lake'. The words for `harbour', \ipa{ˈtʲe.\allowbreak{}ʈla}, `island', \ipa{ˈti.\allowbreak{}xe}, and `shore', \ipa{ˈpɲit.\allowbreak{}le} are of unknown origin.
 Not found where Lünpphine came to be spoken, `oak' lost its word.
-Of the 205 concepts of the core vocabulary (the Swadesh list), Lünpphine still expresses 145 with the word Proto-Sír used for them; Table~\ref{tab:ac-vocab} lists the others.
+The core vocabulary (the Swadesh list) is steadier: 145 of its 205 concepts have the word they had in Proto-Sír; Table~\ref{tab:ac-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
@@ -10326,7 +10330,7 @@ Their age shows in `tree', \rec{\ipa{e.\allowbreak{}pa}}, which law~\ref{law:ac-
 \section{Phonology}\label{sec:ac-phonology}
 
 Lünpphine has 28 consonant and eleven vowel phonemes, set out in Tables~\ref{tab:ac-cons} and~\ref{tab:ac-vow}.
-These counts treat long and nasal vowels as separate phonemes.
+Long and nasal vowels are counted by themselves.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -10417,7 +10421,7 @@ The following allophonic rules apply, in this order, to derive phonetic forms fr
 \item \textit{Nasal place assimilation:}\\\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}
 \end{enumerate}
 \par}
-Table~\ref{tab:ac-allo} gives examples.
+Words that show them are in Table~\ref{tab:ac-allo}.
 
 \begin{table}[htbp]
 \centering\small
@@ -10436,9 +10440,9 @@ gloss & phonemic & phonetic \\
 \end{table}
 
 \subsection{Frequency and contrast}
-The 590 words of the lexicon hold 3137 phonemes. The commonest consonants among them are \ipa{/n/} ({}6.9\,\%), \ipa{/ɹ/} ({}5.2\,\%), \ipa{/t/} ({}5.0\,\%), \ipa{/ʃ/} ({}4.2\,\%) and \ipa{/p/} ({}3.5\,\%), and the commonest vowels \ipa{/i/} ({}7.0\,\%), \ipa{/a/} ({}6.9\,\%), \ipa{/y/} ({}5.3\,\%), \ipa{/e/} ({}4.3\,\%) and \ipa{/ə/} ({}3.6\,\%).
-None of them begins with \ipa{/ɸʲ/}, \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʂ/}, \ipa{/x/}, \ipa{/ɣ/} or \ipa{/ŋʲ/}.
-No word ends in \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʂ/} or \ipa{/x/}.
+Counted over the 590 words of the lexicon, 3137 phonemes in all, the consonants used most are \ipa{/n/} ({}6.9\,\%), \ipa{/ɹ/} ({}5.2\,\%), \ipa{/t/} ({}5.0\,\%), \ipa{/ʃ/} ({}4.2\,\%) and \ipa{/p/} ({}3.5\,\%), and the vowels \ipa{/i/} ({}7.0\,\%), \ipa{/a/} ({}6.9\,\%), \ipa{/y/} ({}5.3\,\%), \ipa{/e/} ({}4.3\,\%) and \ipa{/ə/} ({}3.6\,\%).
+No word begins with \ipa{/ɸʲ/}, \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʂ/}, \ipa{/x/}, \ipa{/ɣ/} or \ipa{/ŋʲ/}.
+None ends in \ipa{/θ/}, \ipa{/θʲ/}, \ipa{/t͡ʃʲ/}, \ipa{/ʂ/} or \ipa{/x/}.
 
 Table~\ref{tab:ac-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
 
@@ -10465,7 +10469,7 @@ vowel length & \ipa{y} : \ipa{yː} & \ipa{/ˈʈy/} `dirt' &  & \ipa{/ˈʈyː/} `
 
 \section{Phonotactics}\label{sec:ac-phonotactics}
 Syllables have the shape \ipa{(C)(C)(C)(C)V(C)(C)(C)}; in WALS terms the syllable structure is complex.
-A syllable may begin with a vowel.
+The onset may be missing.
 The permitted onset clusters are \ipa{pp}, \ipa{pn}, \ipa{pnt}, \ipa{pnŋ}, \ipa{pɹ}, \ipa{pʈ}, \ipa{pʈn}, \ipa{pʈnt}, \ipa{pʈnŋ}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸp}, \ipa{ɸn}, \ipa{ɸnt}, \ipa{ɸnŋ}, \ipa{ɸʈ}, \ipa{ɸʈn}, \ipa{ɸʈnt}, \ipa{ɸʈnŋ}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{tŋ}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{st͡ʃ}, \ipa{sʈ}, \ipa{sj}, \ipa{sk}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃspɹ}, \ipa{ʃt͡ʃ}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈ͡ʂ}, \ipa{ʃk}, \ipa{ʃŋ}, \ipa{ʈn}, \ipa{ʈɹ}, \ipa{ʈl}, \ipa{ʈj}, \ipa{ʈŋ}, \ipa{ʈ͡ʂɹ}, \ipa{ɲt}, \ipa{ɲŋ}, \ipa{kɳ}, \ipa{kɲ}.
 The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{ɸʲ}, \ipa{m}, \ipa{mt}, \ipa{mʃ}, \ipa{mɣ}, \ipa{f}, \ipa{t}, \ipa{tʲ}, \ipa{s}, \ipa{st}, \ipa{sk}, \ipa{n}, \ipa{np}, \ipa{nɸ}, \ipa{nɣ}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹɸ}, \ipa{ɹs}, \ipa{ɹʈ}, \ipa{l}, \ipa{ls}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʃp}, \ipa{ʃk}, \ipa{ʈ}, \ipa{ʈʈ}, \ipa{ʈʈn}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳɸ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲʃ}, \ipa{ɲɣ}, \ipa{j}, \ipa{jʈ͡ʂ}, \ipa{k}, \ipa{ŋ}, \ipa{ŋp}, \ipa{ŋʃ}, \ipa{ŋʈ}, \ipa{ŋʈ͡ʂ}, \ipa{ŋʲ}, \ipa{h}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
@@ -10602,7 +10606,7 @@ The personal pronouns take case as nouns do (Table~\ref{tab:ac-pronouns}).
 \caption{The personal pronouns}\label{tab:ac-pronouns}
 \end{table}
 \subsection{Alternations}\label{sec:ac-alternations}
-Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.
+A word is not always the sum of its parts, which are given below before the word they make.
 \begin{itemize}
 \item Where consonants cannot stand together, a vowel is added:
 `child', \gl{NOM}: \ipa{ʃ + tʲaŋo} → \ipa{/ˈʃi.tʲa.ŋo/}; `woman', \gl{NOM}: \ipa{ʃ + nehenp} → \ipa{/ˈʃi.ne.henp/}.
@@ -10613,7 +10617,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-Sample paradigms follow, in phonemic transcription.
+The paradigms below stand for the regular ones. They are given in phonemic transcription.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -10927,7 +10931,7 @@ In Proto-Sír eleven to nineteen were still said in two words.
 \item Grandparents, by sex: \ipa{/ˈʈi.ɹiːn/} `grandfather', \ipa{/ˈʈŋe/} `grandmother'.
 \end{itemize}
 \section{Syntax}\label{sec:ac-syntax}
-What this section does not mention is as in Proto-Sír (Section~\ref{sec:a-syntax}), and so are the constructions that it gives no example of.
+Only what sets the syntax apart from that of Proto-Sír (Section~\ref{sec:a-syntax}) is described and illustrated here.
 
 \subsection{The clause}
 
@@ -10989,7 +10993,7 @@ That there is something somewhere is expressed with the copula.
 
 
 \subsection{The noun phrase}
-An adjective comes before the noun it modifies, but a genitive after it.
+Genitives come after the noun, unlike adjectives, which come before it.
 
 
 Genitives before the noun are, however, the rule with pronoun possessors.
@@ -11209,8 +11213,9 @@ Polar questions are marked by a prefix on the verb, \ipa{/pe-/}, and content-que
 
 
 \section{Lexicon}\label{sec:ac-lexicon}
-The vocabulary of Lünpphine, 590 words, is listed below by semantic field. After each word that Proto-Sír had stands its form there; the others are marked \emph{new} or with the language they were borrowed from.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Sír word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+The 590 words of Lünpphine that are known to us follow, by semantic field.
+Each word is traced to its Proto-Sír form, or to the language it was borrowed from; where neither is known, it is marked \emph{new}.
+Words with several meanings have them all, and derived words are set in under their source. Where the Proto-Sír word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. Its colour terms are those of Berlin and Kay's stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Pronouns}
@@ -12436,11 +12441,12 @@ Where one word covers several concepts, all are given. A derived word stands und
 \end{multicols}
 \section{Writing system}\label{sec:ac-writing}
 Lünpphine inherited its script from Proto-Sír.
-It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.Its strokes are of even thickness.
+It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}. 
+Its strokes are of even thickness.
 
 Words are set apart by spaces; {\large{\nativeac }} marks the end of a sentence, and {\large{\nativeac }} that of a text.
 
-Table~\ref{tab:ac-letters} shows the letters, and Table~\ref{tab:ac-marks} the marks.
+For the letters see Table~\ref{tab:ac-letters}, and for the marks that go with them, Table~\ref{tab:ac-marks}.
 Length is shown by a mark.
 
 \begin{table}[htbp]
@@ -12456,7 +12462,7 @@ Length is shown by a mark.
 \caption{The letters of Lünpphine. Below each sign are its transliteration and the phonemes it writes today, the commonest first. A dash marks letters that are often silent.}\label{tab:ac-letters}
 \end{table}
 
-The letters are called by their sounds. Table~\ref{tab:ac-names} gives them in the order in which they are recited.
+The letters have no names but their sounds. Table~\ref{tab:ac-names} gives them in the order in which they are recited.
 
 \begin{table}[htbp]
 \centering\small
@@ -12481,7 +12487,7 @@ The letters are called by their sounds. Table~\ref{tab:ac-names} gives them in t
 \caption{The marks of Lünpphine, each on a sign that can bear it}\label{tab:ac-marks}
 \end{table}
 
-Numbers have signs of their own, each repeated as often as it is needed, the larger before the smaller.
+To write a number, its signs are set down from the largest to the smallest, each as many times as it goes into what is left.
 Table~\ref{tab:ac-numbers} gives the signs; with them, 12 is {\large{\nativeac }}, 47 is {\large{\nativeac }}, 365 is {\large{\nativeac }} and 1984 is {\large{\nativeac }}.
 
 \begin{table}[htbp]
@@ -12496,7 +12502,7 @@ Table~\ref{tab:ac-numbers} gives the signs; with them, 12 is {\large{\nativeac �
 
 \subsection{Spelling}
 The words are spelled as they were said about 2800 BP. Of the 590 in the lexicon, 331 have since come to be pronounced otherwise, but kept their spellings.
-Spelling keeps some words apart that now sound the same: \ipa{/ˈhan/} is written {\nativeac } for `cup' and {\nativeac } for `calf'.
+Words that have come to sound alike may still differ on the page: \ipa{/ˈhan/} is written {\nativeac } for `cup' and {\nativeac } for `calf'.
 Table~\ref{tab:ac-spellings} gives words whose spelling is furthest from their pronunciation.
 
 \begin{table}[htbp]
@@ -12549,9 +12555,9 @@ Figure~\ref{fig:ac-steps} follows some of the signs that have changed most often
 \excnt=1
 \section{Origins}\label{sec:b-origins}
 Lúnpphýré is a living language, descended from Proto-Cho (Chapter~\ref{ch:proto}).
-Its sounds are the outcome of the sixteen sound laws described in Section~\ref{sec:b-history}. Its grammar has changed too, as Section~\ref{sec:b-grammar} tells, and part of its vocabulary has been replaced.
-The standard description is that of \citework{w18}{Yarrerby ({}1999)}.
-In the process the language lost the phonemes \ipa{/ʈ/}, \ipa{/ʈ͡ʂ/}, \ipa{/ɳ/}, \ipa{/ŋ/}, \ipa{/iː/}, \ipa{/uː/}, \ipa{/eː/}, \ipa{/o/}, \ipa{/oː/} and \ipa{/aː/} of Proto-Cho and gained \ipa{/t͡s/}, \ipa{/ɾ/}, \ipa{/h/} and \ipa{/y/}.
+What sets it apart from Proto-Cho is first of all its sounds, the work of sixteen sound laws (Section~\ref{sec:b-history}). Section~\ref{sec:b-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
+We rely throughout on the description by \citework{w18}{Yarrerby ({}1999)}.
+Along the way the language lost the phonemes \ipa{/ʈ/}, \ipa{/ʈ͡ʂ/}, \ipa{/ɳ/}, \ipa{/ŋ/}, \ipa{/iː/}, \ipa{/uː/}, \ipa{/eː/}, \ipa{/o/}, \ipa{/oː/} and \ipa{/aː/} of Proto-Cho and gained \ipa{/t͡s/}, \ipa{/ɾ/}, \ipa{/h/} and \ipa{/y/}.
 The language has become a tone language: law 16 (tones from lost voicing) gave it its tones, high and low.
 Stress moved in every word at once, after the laws: from lexical stress it went over to final stress.
 A tone rule has arisen, the spreading of a high tone.
@@ -12595,7 +12601,7 @@ subject agreement & \gl{2SG} & \ipa{se} & \ipa{p} \\
 \end{table}
 
 \subsection{Grammar}\label{sec:b-grammar}
-The grammar of Proto-Cho did not come down to Lúnpphýré unchanged. The changes were these, with their approximate dates BP:
+In grammar, Lúnpphýré parted from Proto-Cho in the points below. Dates are approximate, in years BP:
 \begin{itemize}
 \item[] \textit{3800–3300.} The category of definiteness fell out of use, and its markers with it.
 
@@ -12641,10 +12647,10 @@ Compare \gl{NOM} \rec{\ipa{ˈʃi.\allowbreak{}ʃiɹ}}, later \rec{\ipa{iʃ.\allo
 
 \end{itemize}
 \subsection{Vocabulary}\label{sec:b-vocabulary}
-Between Proto-Cho and Lúnpphýré, the word for a concept was replaced 507 times:
+The vocabulary of Proto-Cho did not come down whole. Since then 507 concepts have been given another word:
 435 times by a new word of unknown origin, 43 times by a word made of its own words and 29 times by extending the word for a related concept.
 The word for `see' came to be used for `understand' too, that for `carry' for `wear', that for `soul' for `breath', that for `seek' for `ask', and that for `mouth' for `door'.
-324 words of Proto-Cho went out of use altogether.
+324 words of Proto-Cho died out.
 Nine numbers got a word where there had been none (Section~\ref{sec:b-numerals}).
 The new land had things for which Proto-Cho had no word.  The words for `harbour', \ipa{ki˥.\allowbreak{}ʃa˥.\allowbreak{}ˈɹal˥}, `island', \ipa{tje˥.\allowbreak{}ˈni˥}, `sail', \ipa{ˈfe˥}, `sailor', \ipa{ˈty˥}, `sea', \ipa{jyn˥.\allowbreak{}t͡sy˥.\allowbreak{}ɾy˥.\allowbreak{}ˈly˥}, and `shore', \ipa{pɲit˥.\allowbreak{}ˈle˥} are of unknown origin.
 Not found where Lúnpphýré came to be spoken, `cave', `mountain' and `eagle' lost their words.
@@ -12758,7 +12764,7 @@ Of the 206 concepts of the core vocabulary (the Swadesh list), Lúnpphýré s
 
 \section{Phonology}\label{sec:b-phonology}
 
-Lúnpphýré has 16 consonant and five vowel phonemes, set out in Tables~\ref{tab:b-cons} and~\ref{tab:b-vow}.
+The phoneme inventory of Lúnpphýré comprises 16 consonants and five vowels (Tables~\ref{tab:b-cons} and~\ref{tab:b-vow}).
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -12838,13 +12844,13 @@ One rule changes tones in phonetic forms: spreading of a high tone (\textit{low 
 Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on every second syllable, counting from the main stress, as in \ipa{[ˌne˥.kiɹ˥.ˌne˥.kiɹ˥.ˌta˥.ɹa˥.ˈʃpu˥]} `twenty'. Being predictable, it is left out of phonemic ones.
 
 \subsection{Allophony}
-The following allophonic rules apply, in this order, to derive phonetic forms from phonemic ones:
+What is said differs from the phonemes by these rules, each of which applies to what the one before it leaves:
 {\raggedright
 \begin{enumerate}
 \item \textit{Nasal place assimilation:}\\\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}
 \end{enumerate}
 \par}
-Table~\ref{tab:b-allo} gives examples.
+Some examples follow in Table~\ref{tab:b-allo}.
 
 \begin{table}[htbp]
 \centering\small
@@ -12863,11 +12869,11 @@ gloss & phonemic & phonetic \\
 \end{table}
 
 \subsection{Frequency and contrast}
-The 580 words of the lexicon hold 2952 phonemes. The commonest consonants among them are \ipa{/n/} ({}9.2\,\%), \ipa{/t/} ({}7.6\,\%), \ipa{/ʃ/} ({}5.6\,\%), \ipa{/ɹ/} ({}5.0\,\%) and \ipa{/p/} ({}4.8\,\%), and the commonest vowels \ipa{/a/} ({}11.2\,\%), \ipa{/i/} ({}10.3\,\%), \ipa{/y/} ({}8.5\,\%), \ipa{/e/} ({}6.7\,\%) and \ipa{/u/} ({}6.1\,\%).
-None of them begins with \ipa{/ɾ/} or \ipa{/h/}.
-No word ends in \ipa{/m/}, \ipa{/t͡s/}, \ipa{/s/}, \ipa{/n/}, \ipa{/ɾ/} or \ipa{/ɲ/}.
+Of the 2952 phonemes in the 580 words of the lexicon, the most frequent consonants are \ipa{/n/} ({}9.2\,\%), \ipa{/t/} ({}7.6\,\%), \ipa{/ʃ/} ({}5.6\,\%), \ipa{/ɹ/} ({}5.0\,\%) and \ipa{/p/} ({}4.8\,\%); among the vowels \ipa{/a/} ({}11.2\,\%), \ipa{/i/} ({}10.3\,\%), \ipa{/y/} ({}8.5\,\%), \ipa{/e/} ({}6.7\,\%) and \ipa{/u/} ({}6.1\,\%) lead.
+No word begins with \ipa{/ɾ/} or \ipa{/h/}.
+None ends in \ipa{/m/}, \ipa{/t͡s/}, \ipa{/s/}, \ipa{/n/}, \ipa{/ɾ/} or \ipa{/ɲ/}.
 
-Table~\ref{tab:b-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+For each of the main contrasts, Table~\ref{tab:b-pairs} has a minimal pair, or, marked ≈, a near-minimal pair where the lexicon has none better.
 
 \begin{table}[htbp]
 \centering\small
@@ -12888,7 +12894,7 @@ tone & \ipa{˥} : \ipa{˩} & \ipa{/ɲyf˥.ˈti˥/} `lie (down)' & ≈ & \ipa{/ke
 \end{table}
 
 \section{Phonotactics}\label{sec:b-phonotactics}
-Syllables have the shape \ipa{(C)(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
+No syllable is larger than \ipa{(C)(C)(C)V(C)(C)}. The \emph{World Atlas of Language Structures} calls such a structure complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pt}, \ipa{pn}, \ipa{pɾ}, \ipa{pɹ}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸt}, \ipa{ɸɾ}, \ipa{tn}, \ipa{tɹ}, \ipa{tɲ}, \ipa{tj}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{sj}, \ipa{sk}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃk}, \ipa{ɲt}, \ipa{ɲn}, \ipa{kn}, \ipa{kɲ}.
 The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{m}, \ipa{mt}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{t}, \ipa{tn}, \ipa{t͡s}, \ipa{n}, \ipa{np}, \ipa{nɸ}, \ipa{nʃ}, \ipa{nk}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹt}, \ipa{l}, \ipa{lɸ}, \ipa{lt}, \ipa{ʃ}, \ipa{ʃt}, \ipa{ʃn}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲʃ}, \ipa{j}, \ipa{k}, \ipa{h}.
@@ -12897,7 +12903,7 @@ Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} brea
 \section{Morphology}\label{sec:b-morphology}
 Lúnpphýré is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly prefixing.
-The grammatical categories are listed in Table~\ref{tab:b-cats}, and their exponents in Table~\ref{tab:b-exps}.
+Table~\ref{tab:b-cats} gives the categories that words inflect for, and Table~\ref{tab:b-exps} the forms that express them.
 
 \begin{table}[htbp]
 \centering\small
@@ -13002,7 +13008,7 @@ Nouns have no case, but the personal pronouns still do (Table~\ref{tab:b-pronoun
 \caption{The personal pronouns}\label{tab:b-pronouns}
 \end{table}
 \subsection{Alternations}\label{sec:b-alternations}
-Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.
+When affixes are added, the sounds where they meet the stem may change. Each word below follows the parts it is made of.
 \begin{itemize}
 \item Where consonants cannot stand together, a vowel is added:
 `blow', \gl{IMP}: \ipa{ɲ + pni} → \ipa{/ɲi˩.ˈpni˥/}; `breathe', \gl{IMP}: \ipa{ɲ + ʃi} → \ipa{/ɲi˩.ˈʃi˥/}.
@@ -13011,7 +13017,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-Sample paradigms follow, in phonemic transcription.
+Some words are inflected in full below. Forms are phonemic.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -13249,7 +13255,7 @@ Other forms of `come': \ipa{pe˥.ma˥.ɾan˥.ˈta˩} `come.\gl{IPFV.PRS.IND.3SG.
 \end{table}
 
 \section{Word formation}\label{sec:b-formation}
-New words are made from others with seven affixes, to which the lexicon owes thirteen of its words.
+To make words out of words, Lúnpphýré has seven affixes, to which the lexicon owes thirteen of its words.
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 \item \ipa{-t͡su} makes nouns for one who does it.
@@ -13268,7 +13274,7 @@ Proto-Cho's \ipa{-la}, which made nouns for where it is, makes no more words, bu
 The lexicon has 60 compounds. New ones put the head last: \ipa{/ne˥.\allowbreak{}kiɹ˩.\allowbreak{}ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `ten' is made of \ipa{/ne˥.\allowbreak{}ˈkiɹ˩/} `two' and \ipa{/ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `hand'; \ipa{/ne˥.\allowbreak{}kiɹ˩.\allowbreak{}ne˥.\allowbreak{}kiɹ˩.\allowbreak{}ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `twenty' is made of \ipa{/ne˥.\allowbreak{}ˈkiɹ˩/} `two' and \ipa{/ne˥.\allowbreak{}kiɹ˩.\allowbreak{}ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `ten'; \ipa{/i˥.\allowbreak{}ʃtja˥.\allowbreak{}ne˥.\allowbreak{}kiɹ˩.\allowbreak{}ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `thirty' is made of \ipa{/i˥.\allowbreak{}ˈʃtja˥/} `three' and \ipa{/ne˥.\allowbreak{}kiɹ˩.\allowbreak{}ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `ten'; \ipa{/ɹy˥.\allowbreak{}ne˥.\allowbreak{}kiɹ˩.\allowbreak{}ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `forty' is made of \ipa{/ˈɹy˥/} `four' and \ipa{/ne˥.\allowbreak{}kiɹ˩.\allowbreak{}ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `ten'.
 40 built words no longer show their making, among them \ipa{/ti˥.\allowbreak{}me˥.\allowbreak{}tne˥.\allowbreak{}kiɹ˩.\allowbreak{}ta˥.\allowbreak{}ɹa˥.\allowbreak{}ˈʃpu˥/} `eighty', once `eight' + `ten'; \ipa{/tuh˥.\allowbreak{}ta˥.\allowbreak{}ˈɾyh˥/} `feather', once `bird' + `hair'; \ipa{/ʃa˥.\allowbreak{}fu˥.\allowbreak{}ˈɾi˥/} `deer', once `forest' + `cattle'; \ipa{/ky˥.\allowbreak{}t͡saʃ˥.\allowbreak{}ˈɸy˥/} `bread', once `cook' + action; \ipa{/je˥.\allowbreak{}fa˥.\allowbreak{}ˈnu˥/} `pot', once `earth, soil' + `cup'; \ipa{/na˥.\allowbreak{}ˈʃi˥/} `grandchild', once `child' + diminutive.
 \subsection{Personal names}\label{sec:b-names}
-Names such as Nýnphlú `shield' and Kýpàpháíi `brave bird' continue those of Proto-Cho; Sénátcí `horse friend', Úshímshshínátcí `sun friend', Nýkỳshínéfcú `guest', Úshýkýný `gold song', Tnyúrí `stone' and Nínýláú `fire heart' came into fashion later.\section{Numerals}\label{sec:b-numerals}
+Of the names in use, some have been handed down since Proto-Cho, though said with the words of Lúnpphýré: Nýnphlú `shield' and Kýpàpháíi `brave bird'. Others are newer: Sénátcí `horse friend', Úshímshshínátcí `sun friend', Nýkỳshínéfcú `guest', Úshýkýný `gold song', Tnyúrí `stone' and Nínýláú `fire heart'.\section{Numerals}\label{sec:b-numerals}
 The system is decimal. It reaches 9999.
 Single words exist for 1--10, 100 and 1000.
 The numbers 11--19 and 30--90 were once put together from others, and are now single words too.
@@ -13326,7 +13332,7 @@ The terms for grandparents have gone over from the pattern `by sex' of Proto-Cho
 What this section does not mention is as in Proto-Cho (Section~\ref{sec:proto-syntax}), and so are the constructions that it gives no example of.
 
 \subsection{The clause}
-The basic order of the clause is SVO.
+In a basic transitive clause the constituents appear in the order SVO.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Only the personal pronouns show it, as in English; with nouns, word order tells the subject from the object.
 
@@ -13790,8 +13796,9 @@ What someone wants or begins to do is expressed with a second verb that nothing 
 
 
 \section{Lexicon}\label{sec:b-lexicon}
-The vocabulary of Lúnpphýré, 580 words, is listed below by semantic field. After each word that Proto-Cho had stands its form there; the others are marked \emph{new} or with the language they were borrowed from.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Cho word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+The vocabulary of Lúnpphýré, 580 words, is listed below by semantic field.
+After each word that Proto-Cho had stands its form there; the others are marked \emph{new} or with the language they were borrowed from.
+An entry has every meaning of its word, with the words derived from it below. If the meaning has changed since Proto-Cho, the old one is added. Square brackets hold the pronunciation where it is not plain from the phonemes. The colour vocabulary is at Berlin and Kay's stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Pronouns}
@@ -14997,11 +15004,12 @@ Where one word covers several concepts, all are given. A derived word stands und
 \end{multicols}
 \section{Writing system}\label{sec:b-writing}
 Lúnpphýré has been written since about 2300 BP, in a script taken over from Proto-Sír.
-It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.Its strokes are of even thickness.
+It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}. 
+Its strokes are of even thickness.
 
 Words are written one after another with nothing between them; {\large{\nativeb }} marks the end of a sentence, and {\large{\nativeb }} that of a text.
 
-Table~\ref{tab:b-letters} shows the letters, and Table~\ref{tab:b-marks} the marks.
+The letters are in Table~\ref{tab:b-letters}, and the marks in Table~\ref{tab:b-marks}.
 Length and nasality are shown by marks.
 
 \begin{table}[htbp]
@@ -15017,7 +15025,7 @@ Length and nasality are shown by marks.
 \caption{The letters of Lúnpphýré. Below each sign are its transliteration and the phonemes it writes today, the commonest first. A dash marks letters that are often silent.}\label{tab:b-letters}
 \end{table}
 
-The letters are called by their sounds. Table~\ref{tab:b-names} gives them in the order in which they are recited.
+The letters are called by their sounds. Their order in recital is that of Table~\ref{tab:b-names}.
 
 \begin{table}[htbp]
 \centering\small
@@ -15042,7 +15050,7 @@ The letters are called by their sounds. Table~\ref{tab:b-names} gives them in th
 \caption{The marks of Lúnpphýré, each on a sign that can bear it}\label{tab:b-marks}
 \end{table}
 
-To write a number, its signs are set down from the largest to the smallest, each as many times as it goes into what is left.
+Numbers have signs of their own, each repeated as often as it is needed, the larger before the smaller.
 Table~\ref{tab:b-numbers} gives the signs; with them, 12 is {\large{\nativeb }}, 47 is {\large{\nativeb }}, 365 is {\large{\nativeb }} and 1984 is {\large{\nativeb }}.
 
 \begin{table}[htbp]
@@ -15056,9 +15064,9 @@ Table~\ref{tab:b-numbers} gives the signs; with them, 12 is {\large{\nativeb 
 \end{table}
 
 \subsection{Spelling}
-The words are spelled as they were said about 2300 BP. Of the 580 in the lexicon, 344 have since come to be pronounced otherwise, but kept their spellings.
-Spelling keeps some words apart that now sound the same: \ipa{/i˥.ˈny˥/} is written {\nativeb } for `short' and {\nativeb } for `top'.
-Table~\ref{tab:b-spellings} gives words whose spelling is furthest from their pronunciation.
+What is written is the speech of about 2300 BP. Since then, 344 of the 580 words of the lexicon have changed in sound and not on the page.
+Some homophones are told apart in writing: \ipa{/i˥.ˈny˥/} is written {\nativeb } for `short' and {\nativeb } for `top'.
+The words that spelling serves worst are in Table~\ref{tab:b-spellings}.
 
 \begin{table}[htbp]
 \centering\small
@@ -15112,9 +15120,9 @@ Figure~\ref{fig:b-steps} follows the sign that has changed most often, step by s
 \section{Origins}\label{sec:c-origins}
 Proto-Ŋas, spoken about 2100 BP, is the common ancestor of Iuŋ, Lumpphut and Cho II. It descends from Proto-Cho (Chapter~\ref{ch:proto}).
 Its sounds are the outcome of the nine sound laws described in Section~\ref{sec:c-history}. Its grammar has changed too, as Section~\ref{sec:c-grammar} tells, and part of its vocabulary has been replaced.
-In the process the language lost the phoneme \ipa{/aː/} of Proto-Cho and gained \ipa{/r/}, \ipa{/ʔ/}, \ipa{/y/}, \ipa{/ø/}, \ipa{/øː/} and \ipa{/ɛː/}.
+In all the language lost the phoneme \ipa{/aː/} of Proto-Cho and gained \ipa{/r/}, \ipa{/ʔ/}, \ipa{/y/}, \ipa{/ø/}, \ipa{/øː/} and \ipa{/ɛː/}.
 The weight-sensitive stress of Proto-Cho has become lexical stress.
-Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:c-affixes} shows.
+Table~\ref{tab:c-affixes} shows what became of the inflectional affixes under the same laws.
 
 \begin{table}[htbp]
 \centering\small
@@ -15164,7 +15172,7 @@ Between Proto-Cho and Proto-Ŋas, the word for a concept was replaced 251 times:
 207 times by a new word of unknown origin, 26 times by a word made of its own words and 18 times by extending the word for a related concept.
 The word for `animal' came to be used for `deer' too, that for `new' for `young', that for `there' for `that (far off)', that for `earth, soil' for `field', and that for `town' for `village'.
 197 words of Proto-Cho went out of use altogether.
-Of the 206 concepts of the core vocabulary (the Swadesh list), Proto-Ŋas still expresses 150 with the word Proto-Cho used for them; Table~\ref{tab:c-vocab} lists the others.
+In the core vocabulary (the Swadesh list), 150 concepts of 206 have kept their words since Proto-Cho; Table~\ref{tab:c-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
@@ -15240,7 +15248,7 @@ Of the 206 concepts of the core vocabulary (the Swadesh list), Proto-Ŋas still 
 
 \section{Phonology}\label{sec:c-phonology}
 
-The phoneme inventory of Proto-Ŋas comprises 19 consonants and thirteen vowels (Tables~\ref{tab:c-cons} and~\ref{tab:c-vow}).
+Tables~\ref{tab:c-cons} and~\ref{tab:c-vow} give the sounds that can be reconstructed for Proto-Ŋas, 19 consonants and thirteen vowels.
 These counts treat long and nasal vowels as separate phonemes.
 
 \begin{table}[htbp]
@@ -15305,10 +15313,10 @@ These counts treat long and nasal vowels as separate phonemes.
 \caption{The probable qualities of the vowels of Proto-Ŋas. Dots mark each vowel's average quality, unrounded symbols to the left and rounded to the right; vowels that differ only in rounding share a dot. Dashed lines divide the vowel space between the vowels.}\label{fig:c-vow}
 \end{figure}
 
-Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
+Long vowels, marked as in \ipa{aː}, contrast with short ones.
 
 \subsection{Prosody}
-There is no evidence of lexical tone.
+Nothing suggests that words were told apart by tone.
  Stress is lexical: its position must be learnt for each word, and it is marked in the transcriptions.
 Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on every second syllable, counting from the main stress, as in \ipa{[ne.ˌkiɹ.ne.ˌkiɹ.ʈa.ˈɹɛːʃp]} `twenty'. Being predictable, it is left out of phonemic ones.
 
@@ -15321,7 +15329,7 @@ Phonetic forms are derived from phonemic ones by these ordered rules:
 \item \textit{Nasal place assimilation:}\\\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}
 \end{enumerate}
 \par}
-Table~\ref{tab:c-allo} gives examples.
+Words that show them are in Table~\ref{tab:c-allo}.
 
 \begin{table}[htbp]
 \centering\small
@@ -15340,11 +15348,11 @@ gloss & phonemic & phonetic \\
 \end{table}
 
 \subsection{Frequency and contrast}
-The 569 words of the lexicon hold 2945 phonemes. The commonest consonants among them are \ipa{/t/} ({}6.0\,\%), \ipa{/n/} ({}5.4\,\%), \ipa{/ʃ/} ({}4.7\,\%), \ipa{/ɹ/} ({}4.6\,\%) and \ipa{/p/} ({}4.5\,\%), and the commonest vowels \ipa{/u/} ({}7.0\,\%), \ipa{/a/} ({}6.9\,\%), \ipa{/i/} ({}6.6\,\%), \ipa{/ɛː/} ({}3.7\,\%) and \ipa{/o/} ({}3.1\,\%).
-None of them begins with \ipa{/r/} or \ipa{/ʔ/}.
-No word ends in \ipa{/m/}.
+Counted over the 569 words of the lexicon, 2945 phonemes in all, the consonants used most are \ipa{/t/} ({}6.0\,\%), \ipa{/n/} ({}5.4\,\%), \ipa{/ʃ/} ({}4.7\,\%), \ipa{/ɹ/} ({}4.6\,\%) and \ipa{/p/} ({}4.5\,\%), and the vowels \ipa{/u/} ({}7.0\,\%), \ipa{/a/} ({}6.9\,\%), \ipa{/i/} ({}6.6\,\%), \ipa{/ɛː/} ({}3.7\,\%) and \ipa{/o/} ({}3.1\,\%).
+No word begins with \ipa{/r/} or \ipa{/ʔ/}.
+None ends in \ipa{/m/}.
 
-Table~\ref{tab:c-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+The main contrasts are borne out by the words in Table~\ref{tab:c-pairs}, a minimal pair for each, or, marked ≈, a near-minimal pair where the lexicon has none better.
 
 \begin{table}[htbp]
 \centering\small
@@ -15368,7 +15376,7 @@ vowel length & \ipa{u} : \ipa{uː} & \ipa{/ˈu/} `all' &  & \ipa{/ˈuː/} `feath
 
 \section{Phonotactics}\label{sec:c-phonotactics}
 Syllables have the shape \ipa{(C)(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
-A syllable may begin with a vowel.
+The onset may be missing.
 The permitted onset clusters are \ipa{pt}, \ipa{pn}, \ipa{pɹ}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸt}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{tŋ}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{sʈ}, \ipa{sj}, \ipa{sk}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈj}, \ipa{ʃʈ͡ʂ}, \ipa{ʃk}, \ipa{ʈn}, \ipa{ʈɹ}, \ipa{ʈj}, \ipa{ʈŋ}, \ipa{ʈ͡ʂɹ}, \ipa{ɲn}, \ipa{kɳ}, \ipa{kɲ}.
 Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{ɸ}, \ipa{ɸt}, \ipa{ɸk}, \ipa{m}, \ipa{mt}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{ft}, \ipa{t}, \ipa{s}, \ipa{st}, \ipa{sk}, \ipa{n}, \ipa{np}, \ipa{nɸ}, \ipa{nt}, \ipa{nʈ͡ʂ}, \ipa{nk}, \ipa{r}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹs}, \ipa{ɹʈ}, \ipa{l}, \ipa{lp}, \ipa{lʈ}, \ipa{lʈ͡ʂ}, \ipa{ʃ}, \ipa{ʃp}, \ipa{ʈ}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳp}, \ipa{ɳɸ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲʃ}, \ipa{j}, \ipa{jɸ}, \ipa{jʃ}, \ipa{k}, \ipa{ŋ}, \ipa{ŋp}, \ipa{ŋʃ}, \ipa{ʔ}.
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{i}.
@@ -15531,7 +15539,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-Sample paradigms follow, in phonemic transcription.
+The paradigms below stand for the regular ones. They are given in phonemic transcription.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -15781,7 +15789,7 @@ Other forms of `come': \ipa{foː.ɲɛːɸ suʈ.ˈtan.taʔ} `come.\gl{IPFV.PRS.IN
 \end{table}
 
 \section{Word formation}\label{sec:c-formation}
-New words are made from others with six affixes, to which the lexicon owes 20 of its words.
+Derivation makes use of six affixes, to which the lexicon owes 20 of its words.
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 \item \ipa{-tɲøː} makes nouns for what it is done with.
@@ -15803,7 +15811,7 @@ The numbers 30--90 were once put together from others, and are now single words 
 In a sum the larger part comes first: \ipa{ne.kiɹ.ʈa.ˈɹɛːʃp ˈɸij} `11'.
 In a multiple the multiplier comes first: \ipa{ˈne.kiɹ e.ˈɸiː.ti.ʈiɲ} `200'.
 \section{Syntax}\label{sec:c-syntax}
-What this section does not mention is as in Proto-Cho (Section~\ref{sec:proto-syntax}), and so are the constructions that it gives no example of.
+Only what sets the syntax apart from that of Proto-Cho (Section~\ref{sec:proto-syntax}) is described and illustrated here.
 
 \subsection{The clause}
 
@@ -15924,7 +15932,7 @@ Negation after the verb is also in use, and by now commoner than the older patte
 
 
 \subsection{The noun phrase}
-Adjectives and genitives both come before the noun they modify.
+Adjectives stand before the noun, and so do genitives.
 
 
 Adjectives after the noun are, however, the rule with a few common adjectives.
@@ -16237,8 +16245,8 @@ Polar questions are marked by a prefix on the verb, \ipa{/pi-/}, and content-que
 
 
 \section{Lexicon}\label{sec:c-lexicon}
-Of the 569 words of Proto-Ŋas, only the 199 are listed below that Proto-Cho did not have or used in another meaning. The rest continue words of Proto-Cho unchanged in meaning.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Cho word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+Of the 569 words of Proto-Ŋas, only the 199 are listed below that Proto-Cho did not have or used in another meaning. All others come from Proto-Cho with the meaning they had.
+Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Cho word meant something else, its meaning there is given too. A phonetic form is added where the rules of allophony make a difference. Its colour terms are those of Berlin and Kay's stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Deixis}
@@ -16679,10 +16687,10 @@ Where one word covers several concepts, all are given. A derived word stands und
 \excnt=1
 \section{Origins}\label{sec:ca-origins}
 Iuŋ is a living language, descended from Proto-Ŋas (Chapter~\ref{ch:c}).
-Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:ca-history}. Its grammar has changed too, as Section~\ref{sec:ca-grammar} tells, and part of its vocabulary has been replaced.
+Section~\ref{sec:ca-history} derives its sounds from those of Proto-Ŋas by ten sound laws. The grammar did not stay as it was either (Section~\ref{sec:ca-grammar}), and part of its vocabulary has been replaced.
 The standard description is that of \citework{w19}{Ostravingham ({}1999)}.
 In the process the language lost the phonemes \ipa{/iː/}, \ipa{/y/}, \ipa{/uː/}, \ipa{/eː/}, \ipa{/ø/}, \ipa{/øː/}, \ipa{/oː/} and \ipa{/ɛː/} of Proto-Ŋas and gained \ipa{/pʲ/}, \ipa{/ɸʲ/}, \ipa{/ɾʲ/}, \ipa{/ɹʲ/}, \ipa{/ʈʲ/}, \ipa{/ɣ/}, \ipa{/ŋʲ/} and \ipa{/ɛ/}.
-Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:ca-affixes} shows.
+The laws did not stop at the inflectional affixes. Table~\ref{tab:ca-affixes} compares them before and after.
 
 \begin{table}[htbp]
 \centering\small
@@ -16734,7 +16742,7 @@ The neighbouring Proto-Sír had that pattern already.
 In the 2100 years since Proto-Ŋas, 342 of its concepts came to be expressed by other words:
 243 times by a new word of unknown origin, 48 times by a word made of its own words, 20 times by extending the word for a related concept and 31 times by a word borrowed from a neighbour.
 The word for `seek' came to be used for `want' too, that for `cloth' for `clothes', that for `heart' for `middle', that for `child' for `slave', and that for `stranger' for `guest'.
-247 words of Proto-Ŋas went out of use altogether.
+247 words of Proto-Ŋas died out.
 Of the 206 concepts of the core vocabulary (the Swadesh list), Iuŋ still expresses 135 with the word Proto-Ŋas used for them; Table~\ref{tab:ca-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
@@ -16948,12 +16956,12 @@ vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
 
 
 \subsection{Prosody}
-Pitch is not contrastive on the word level.
+There is no evidence of lexical tone.
  Stress is lexical: its position must be learnt for each word, and it is marked in the transcriptions.
 Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on every second syllable, counting from the main stress, as in \ipa{[ˈlu.e.ˌβi.ɾi.ˌʈiɲ]} `thousand'. Being predictable, it is left out of phonemic ones.
 
 \subsection{Allophony}
-Phonetic forms are derived from phonemic ones by these ordered rules:
+What is said differs from the phonemes by these rules, each of which applies to what the one before it leaves:
 {\raggedright
 \begin{enumerate}
 \item \textit{Voicing of stops after nasals:}\\\ipa{[-sonorant -continuant -delrel -voice -spread -constricted] > [+voice] / [+nasal -syllabic] \_}
@@ -16964,7 +16972,7 @@ Phonetic forms are derived from phonemic ones by these ordered rules:
 \item \textit{Nasal place assimilation:}\\\ipa{[+nasal -syllabic] > [place=@next] / \_ [-sonorant]}
 \end{enumerate}
 \par}
-Table~\ref{tab:ca-allo} gives examples.
+Some examples follow in Table~\ref{tab:ca-allo}.
 
 \begin{table}[htbp]
 \centering\small
@@ -16984,9 +16992,9 @@ gloss & phonemic & phonetic \\
 
 \subsection{Frequency and contrast}
 The 566 words of the lexicon hold 2867 phonemes. The commonest consonants among them are \ipa{/t/} ({}6.3\,\%), \ipa{/n/} ({}5.5\,\%), \ipa{/p/} ({}5.1\,\%), \ipa{/ʃ/} ({}4.7\,\%) and \ipa{/ɹ/} ({}4.4\,\%), and the commonest vowels \ipa{/i/} ({}9.0\,\%), \ipa{/u/} ({}8.2\,\%), \ipa{/a/} ({}7.1\,\%), \ipa{/e/} ({}6.1\,\%) and \ipa{/o/} ({}5.4\,\%).
-None of them begins with \ipa{/pʲ/}, \ipa{/ɸʲ/}, \ipa{/ɾʲ/}, \ipa{/ɹʲ/}, \ipa{/ʈʲ/}, \ipa{/ɣ/} or \ipa{/ŋʲ/}.
+No word begins with \ipa{/pʲ/}, \ipa{/ɸʲ/}, \ipa{/ɾʲ/}, \ipa{/ɹʲ/}, \ipa{/ʈʲ/}, \ipa{/ɣ/} or \ipa{/ŋʲ/}.
 
-Table~\ref{tab:ca-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
+For each of the main contrasts, Table~\ref{tab:ca-pairs} has a minimal pair, or, marked ≈, a near-minimal pair where the lexicon has none better.
 
 \begin{table}[htbp]
 \centering\small
@@ -17009,7 +17017,7 @@ vowel backness or rounding & \ipa{e} : \ipa{o} & \ipa{/ˈej/} `wake' &  & \ipa{/
 \end{table}
 
 \section{Phonotactics}\label{sec:ca-phonotactics}
-Syllables have the shape \ipa{(C)(C)(C)V(C)(C)}; in WALS terms the syllable structure is complex.
+No syllable is larger than \ipa{(C)(C)(C)V(C)(C)}. The \emph{World Atlas of Language Structures} calls such a structure complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pt}, \ipa{pn}, \ipa{pɹ}, \ipa{pl}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸt}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{tŋ}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{sʈ}, \ipa{sj}, \ipa{sk}, \ipa{nt}, \ipa{nŋ}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈ͡ʂ}, \ipa{ʃk}, \ipa{ʈn}, \ipa{ʈnt}, \ipa{ʈnŋ}, \ipa{ʈɹ}, \ipa{ʈŋ}, \ipa{ʈ͡ʂɹ}, \ipa{ɲt}, \ipa{ɲn}, \ipa{ɲŋ}, \ipa{kɳ}, \ipa{kɲ}.
 Any consonant may close a syllable. The attested codas are \ipa{p}, \ipa{pʲ}, \ipa{ɸ}, \ipa{ɸk}, \ipa{ɸʲ}, \ipa{m}, \ipa{mt}, \ipa{mɣ}, \ipa{f}, \ipa{ft}, \ipa{t}, \ipa{s}, \ipa{st}, \ipa{sk}, \ipa{n}, \ipa{np}, \ipa{nt}, \ipa{nɣ}, \ipa{r}, \ipa{ɾʲ}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹs}, \ipa{ɹʈ}, \ipa{ɹʲ}, \ipa{l}, \ipa{lp}, \ipa{lʈ}, \ipa{ʃ}, \ipa{ʃp}, \ipa{ʈ}, \ipa{ʈʲ}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳp}, \ipa{ɳɣ}, \ipa{ɲ}, \ipa{j}, \ipa{jɸ}, \ipa{jʃ}, \ipa{k}, \ipa{ŋ}, \ipa{ŋp}, \ipa{ŋʲ}, \ipa{ʔ}.
@@ -17018,7 +17026,7 @@ Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} brea
 \section{Morphology}\label{sec:ca-morphology}
 Iuŋ is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly prefixing.
-The grammatical categories are listed in Table~\ref{tab:ca-cats}, and their exponents in Table~\ref{tab:ca-exps}.
+What is marked, and on which words, is set out in Table~\ref{tab:ca-cats}; the markers themselves are in Table~\ref{tab:ca-exps}.
 
 \begin{table}[htbp]
 \centering\small
@@ -17125,7 +17133,7 @@ The personal pronouns take case as nouns do (Table~\ref{tab:ca-pronouns}).
 \caption{The personal pronouns}\label{tab:ca-pronouns}
 \end{table}
 \subsection{Alternations}\label{sec:ca-alternations}
-Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.
+When affixes are added, the sounds where they meet the stem may change. Each word below follows the parts it is made of.
 \begin{itemize}
 \item Where consonants cannot stand together, a vowel is added:
 `child; slave', \gl{NOM}: \ipa{ʃ + moʔu} → \ipa{/ʃi.ˈmo.ʔu/}; `woman', \gl{NOM}: \ipa{ʃ + neinp} → \ipa{/ʃi.ne.ˈinp/}.
@@ -17140,7 +17148,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-Sample paradigms follow, in phonemic transcription.
+Some words are inflected in full below. Forms are phonemic.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -17270,7 +17278,7 @@ Other forms of `come': \ipa{ˈnta.ʔi} `come.\gl{IPFV.PRS.AN.DECL.FIN.DIR.NEG}',
 \end{table}
 
 \section{Word formation}\label{sec:ca-formation}
-New words are made from others with seven affixes, to which the lexicon owes 24 of its words.
+To make words out of words, Iuŋ has seven affixes, to which the lexicon owes 24 of its words.
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 \item \ipa{-ʈ͡ʂo} makes nouns for one who does it.
@@ -17367,7 +17375,7 @@ What this section does not mention is as in Proto-Ŋas (Section~\ref{sec:c-synta
 \xe
 
 
-Pronominal subjects are usually omitted where the context makes them clear.
+Where it is clear who is meant, the subject pronoun is dropped.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
@@ -17822,8 +17830,9 @@ A chain of actions by one subject is expressed by clauses joined with `and'.
 
 
 \section{Lexicon}\label{sec:ca-lexicon}
-The vocabulary of Iuŋ, 566 words, is listed below by semantic field. After each word that Proto-Ŋas had stands its form there; the others are marked \emph{new} or with the language they were borrowed from.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Ŋas word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+Below is the recorded vocabulary of Iuŋ, 566 words in all, arranged by meaning.
+Each word is traced to its Proto-Ŋas form, or to the language it was borrowed from; where neither is known, it is marked \emph{new}.
+Words with several meanings have them all, and derived words are set in under their source. If the meaning has changed since Proto-Ŋas, the old one is added. Square brackets hold the pronunciation where it is not plain from the phonemes. The colour vocabulary is at Berlin and Kay's stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Pronouns}
@@ -19001,9 +19010,10 @@ Where one word covers several concepts, all are given. A derived word stands und
 \end{multicols}
 \section{Writing system}\label{sec:ca-writing}
 Iuŋ has been written since about 600 BP, in a script taken over from Kṇe, and first made for Proto-Sír.
-It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.Its strokes are of even thickness.
+It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}. 
+Its strokes are of even thickness.
 
-Its lines run from right to left.
+It is written from right to left.
 Words are kept apart by a sign, {\large{\nativeca }}; {\large{\nativeca }} marks the end of a sentence, and {\large{\nativeca }} that of a text.
 
 Table~\ref{tab:ca-letters} shows the letters, and Table~\ref{tab:ca-marks} the marks.
@@ -19022,7 +19032,7 @@ Length is shown by a mark.
 \caption{The letters of Iuŋ. Below each sign are its transliteration and the phonemes it writes today, the commonest first. A dash marks letters that are often silent.}\label{tab:ca-letters}
 \end{table}
 
-The letters are called by their sounds. Table~\ref{tab:ca-names} gives them in the order in which they are recited.
+The letters have no names but their sounds. Children learn them in the order of Table~\ref{tab:ca-names}.
 
 \begin{table}[htbp]
 \centering\small
@@ -19084,7 +19094,7 @@ gloss & written & transliteration & 600 BP & now \\
 \end{table}
 
 \subsection{Changes in the script}
-The script had to be fitted to its new language when it was borrowed.
+Made for other sounds, the script was changed as it was taken over.
 Letters with no sound left to write were given to sounds that had none: that of \ipa{/dʲ/} to \ipa{/r/}, that of \ipa{/ŋʲ/} to \ipa{/ɣ/} and that of \ipa{/ə/} to \ipa{/ɛ/}.
 New letters were made for \ipa{/ʔ/} (from that of \ipa{/p/}) and \ipa{/h/} (from that of \ipa{/ʔ/}).
 The letters for \ipa{/ɸʲ/}, \ipa{/t͡ʃ/} and \ipa{/t͡ʃʲ/} went out of use.
@@ -19103,11 +19113,11 @@ Five signs have come to look different since the script was borrowed; Table~\ref
 \excnt=1
 \section{Origins}\label{sec:cb-origins}
 Lumpphut is a living language, descended from Proto-Ŋas (Chapter~\ref{ch:c}).
-Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:cb-history}. Its grammar has changed too, as Section~\ref{sec:cb-grammar} tells, and part of its vocabulary has been replaced.
+Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:cb-history}. Section~\ref{sec:cb-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
 For a fuller account see \citework{w6}{Ulverard ({}1958)}.
-In the process the language lost the phonemes \ipa{/iː/}, \ipa{/uː/}, \ipa{/eː/}, \ipa{/øː/}, \ipa{/oː/} and \ipa{/ɛː/} of Proto-Ŋas and gained \ipa{/b/}, \ipa{/ɱ/}, \ipa{/d/}, \ipa{/t͡s/}, \ipa{/ɾ/}, \ipa{/t͡ʃ/}, \ipa{/ɖ/}, \ipa{/ɡ/}, \ipa{/w/}, \ipa{/h/}, \ipa{/ə/} and \ipa{/ɛ/}.
+Along the way the language lost the phonemes \ipa{/iː/}, \ipa{/uː/}, \ipa{/eː/}, \ipa{/øː/}, \ipa{/oː/} and \ipa{/ɛː/} of Proto-Ŋas and gained \ipa{/b/}, \ipa{/ɱ/}, \ipa{/d/}, \ipa{/t͡s/}, \ipa{/ɾ/}, \ipa{/t͡ʃ/}, \ipa{/ɖ/}, \ipa{/ɡ/}, \ipa{/w/}, \ipa{/h/}, \ipa{/ə/} and \ipa{/ɛ/}.
 Stress moved in every word at once, after the laws: from lexical stress it went over to penultimate stress.
-Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:cb-affixes} shows.
+Table~\ref{tab:cb-affixes} shows what became of the inflectional affixes under the same laws.
 Law~\ref{law:cb-1} ({}palatalization of velars before front vowels) had a part in this.
 
 \begin{table}[htbp]
@@ -19163,9 +19173,9 @@ Compare `eat' \gl{IPFV.PRS.3SG.AN.DECL.FIN.AFF} \rec{\ipa{man.\allowbreak{}ŋej}
 Between Proto-Ŋas and Lumpphut, the word for a concept was replaced 324 times:
 257 times by a new word of unknown origin, 46 times by a word made of its own words and 21 times by extending the word for a related concept.
 The word for `tree' came to be used for `wood' too, that for `eye' for `face', that for `word' for `story', that for `heart' for `middle', and that for `strong' for `fast'.
-241 words of Proto-Ŋas went out of use altogether.
+241 words of Proto-Ŋas did not come down to Lumpphut.
 Nine numbers got a word where there had been none (Section~\ref{sec:cb-numerals}).
-Of the 206 concepts of the core vocabulary (the Swadesh list), Lumpphut still expresses 144 with the word Proto-Ŋas used for them; Table~\ref{tab:cb-vocab} lists the others.
+The core vocabulary (the Swadesh list) is steadier: 144 of its 206 concepts have the word they had in Proto-Ŋas; Table~\ref{tab:cb-vocab} lists the others.
 
 {\small\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
@@ -19338,7 +19348,7 @@ vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
 
 
 \subsection{Prosody}
-Pitch is not contrastive on the word level.
+We have found no words told apart by tone.
  Stress falls on the penultimate syllable.
 Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on every second syllable, counting from the main stress, as in \ipa{[ˌne.t͡ʃiɹ.ˌne.t͡ʃiɹ.ˈʈa.ɹɛʃp]} `twenty'. Being predictable, it is left out of phonemic ones.
 
@@ -19346,11 +19356,11 @@ Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on every sec
 No allophonic processes need describing: phonemes are realized close to the values their IPA symbols suggest.
 
 \subsection{Frequency and contrast}
-The 578 words of the lexicon hold 3022 phonemes. The commonest consonants among them are \ipa{/n/} ({}5.6\,\%), \ipa{/ɹ/} ({}5.3\,\%), \ipa{/ʃ/} ({}4.9\,\%), \ipa{/p/} ({}4.3\,\%) and \ipa{/j/} ({}4.1\,\%), and the commonest vowels \ipa{/ə/} ({}6.8\,\%), \ipa{/i/} ({}6.6\,\%), \ipa{/u/} ({}6.3\,\%), \ipa{/a/} ({}5.8\,\%) and \ipa{/e/} ({}3.7\,\%).
-None of them begins with \ipa{/b/}, \ipa{/ɱ/}, \ipa{/d/}, \ipa{/ɾ/}, \ipa{/ɖ/}, \ipa{/ɡ/}, \ipa{/w/} or \ipa{/h/}.
-No word ends in \ipa{/ɱ/}, \ipa{/t͡s/}, \ipa{/ɾ/}, \ipa{/ɖ/} or \ipa{/ʔ/}.
+Of the 3022 phonemes in the 578 words of the lexicon, the most frequent consonants are \ipa{/n/} ({}5.6\,\%), \ipa{/ɹ/} ({}5.3\,\%), \ipa{/ʃ/} ({}4.9\,\%), \ipa{/p/} ({}4.3\,\%) and \ipa{/j/} ({}4.1\,\%); among the vowels \ipa{/ə/} ({}6.8\,\%), \ipa{/i/} ({}6.6\,\%), \ipa{/u/} ({}6.3\,\%), \ipa{/a/} ({}5.8\,\%) and \ipa{/e/} ({}3.7\,\%) lead.
+No word begins with \ipa{/b/}, \ipa{/ɱ/}, \ipa{/d/}, \ipa{/ɾ/}, \ipa{/ɖ/}, \ipa{/ɡ/}, \ipa{/w/} or \ipa{/h/}.
+None ends in \ipa{/ɱ/}, \ipa{/t͡s/}, \ipa{/ɾ/}, \ipa{/ɖ/} or \ipa{/ʔ/}.
 
-Table~\ref{tab:cb-pairs} shows the main contrasts with a minimal pair each.
+The main contrasts are borne out by the words in Table~\ref{tab:cb-pairs}, a minimal pair for each.
 
 \begin{table}[htbp]
 \centering\small
@@ -19372,15 +19382,15 @@ vowel backness or rounding & \ipa{y} : \ipa{u} & \ipa{/ˈy/} `day' &  & \ipa{/ˈ
 
 \section{Phonotactics}\label{sec:cb-phonotactics}
 The maximal syllable is \ipa{(C)(C)(C)(C)V(C)(C)(C)}, which makes Lumpphut's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
-A syllable may begin with a vowel.
+Syllables without an onset are allowed.
 The permitted onset clusters are \ipa{pp}, \ipa{pt}, \ipa{pn}, \ipa{pnd}, \ipa{pnŋ}, \ipa{pɹ}, \ipa{pl}, \ipa{pʈ}, \ipa{pʈn}, \ipa{pʈnd}, \ipa{pʈnŋ}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸp}, \ipa{ɸt}, \ipa{ɸn}, \ipa{ɸnd}, \ipa{ɸnŋ}, \ipa{ɸʈ}, \ipa{ɸʈn}, \ipa{ɸʈnd}, \ipa{ɸʈnŋ}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{tŋ}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{sʈ}, \ipa{sj}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃt͡s}, \ipa{ʃt͡ʃ}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈj}, \ipa{ʃʈ͡ʂ}, \ipa{ʃk}, \ipa{ʈn}, \ipa{ʈɹ}, \ipa{ʈj}, \ipa{ʈŋ}, \ipa{ʈ͡ʂɹ}, \ipa{ɲn}, \ipa{ɲŋ}, \ipa{kɳ}, \ipa{kɲ}.
 The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{ɸk}, \ipa{m}, \ipa{mp}, \ipa{mb}, \ipa{mɸ}, \ipa{mʃ}, \ipa{f}, \ipa{ft}, \ipa{ɱ}, \ipa{ɱf}, \ipa{t}, \ipa{s}, \ipa{n}, \ipa{nt}, \ipa{nd}, \ipa{r}, \ipa{rʈ͡ʂ}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹʈ}, \ipa{l}, \ipa{lp}, \ipa{ln}, \ipa{lʈ}, \ipa{t͡ʃ}, \ipa{ʃ}, \ipa{ʃp}, \ipa{ʈ}, \ipa{ʈn}, \ipa{ʈʈn}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳn}, \ipa{ɳʈn}, \ipa{ɳɖ}, \ipa{ɳɖn}, \ipa{ɳʈ͡ʂ}, \ipa{ɲ}, \ipa{ɲʃ}, \ipa{j}, \ipa{jɸ}, \ipa{jm}, \ipa{jmb}, \ipa{jt}, \ipa{jr}, \ipa{jɹ}, \ipa{jʃ}, \ipa{jʈ͡ʂ}, \ipa{jɲ}, \ipa{jh}, \ipa{k}, \ipa{ŋ}, \ipa{ŋn}, \ipa{ŋʃ}, \ipa{ŋk}, \ipa{ŋɡ}, \ipa{w}, \ipa{wp}, \ipa{wɸ}, \ipa{wt}, \ipa{wn}, \ipa{wl}, \ipa{wʈ}, \ipa{wɳ}, \ipa{wk}, \ipa{wŋ}, \ipa{wh}, \ipa{h}, \ipa{ht}, \ipa{hk}.
-Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} breaks it up.
+Consonants that no syllable has room for are kept apart by \ipa{i}.
 
 \section{Morphology}\label{sec:cb-morphology}
 Lumpphut is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly prefixing.
-The grammatical categories are listed in Table~\ref{tab:cb-cats}, and their exponents in Table~\ref{tab:cb-exps}.
+Table~\ref{tab:cb-cats} gives the categories that words inflect for, and Table~\ref{tab:cb-exps} the forms that express them.
 
 \begin{table}[htbp]
 \centering\small
@@ -19514,7 +19524,7 @@ Nouns have no case, but the personal pronouns still do (Table~\ref{tab:cb-pronou
 \caption{The personal pronouns}\label{tab:cb-pronouns}
 \end{table}
 \subsection{Alternations}\label{sec:cb-alternations}
-Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.
+A word is not always the sum of its parts, which are given below before the word they make.
 \begin{itemize}
 \item Where consonants cannot stand together, a vowel is added:
 `bite', \gl{IMP}: \ipa{ɲ + tu} → \ipa{/ˈɲi.tu/}; `spit', \gl{IMP}: \ipa{ɲ + t͡si} → \ipa{/ˈɲi.t͡si/}.
@@ -19523,7 +19533,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-Sample paradigms follow, in phonemic transcription.
+The paradigms below stand for the regular ones. They are given in phonemic transcription.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -19773,7 +19783,7 @@ Other forms of `come': \ipa{i.ˈsuʈn.də} `come.\gl{IPFV.PRS.3SG.AN.DECL.FIN.NE
 \end{table}
 
 \section{Word formation}\label{sec:cb-formation}
-New words are made from others with seven affixes, to which the lexicon owes 24 of its words.
+Derivation makes use of seven affixes, to which the lexicon owes 24 of its words.
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 \item \ipa{-ʈ͡ʂo} makes nouns for one who does it.
@@ -19793,7 +19803,7 @@ Proto-Ŋas's \ipa{-la}, which made nouns for where it is, makes no more words.
 The lexicon has 68 compounds. New ones put the head last: \ipa{/lu.\allowbreak{}ˈʈu.\allowbreak{}ɳun/} `lake' is made of \ipa{/ˈlu/} `big' and \ipa{/ˈʈu.\allowbreak{}ɳən/} `water'; \ipa{/i.\allowbreak{}mɛ.\allowbreak{}pɹu.\allowbreak{}ˈʈu.\allowbreak{}ɳun/} `milk' is made of \ipa{/i.\allowbreak{}ˈmɛ.\allowbreak{}pɹə/} `breast' and \ipa{/ˈʈu.\allowbreak{}ɳən/} `water'; \ipa{/nuhk.\allowbreak{}ˈʈu.\allowbreak{}ɳun/} `honey' is made of \ipa{/ˈnuhk/} `bee' and \ipa{/ˈʈu.\allowbreak{}ɳən/} `water'; \ipa{/ˈah.\allowbreak{}ʈ͡ʂə/} `stranger' is made of \ipa{/ˈah/} `far' and \ipa{/ˈʈ͡ʂo/} `man (adult male); person'.
 62 built words no longer show their making, among them \ipa{/ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˈʈa.\allowbreak{}ɹɛʃp/} `twenty', once `two' + `ten'; \ipa{/ʃtjɛ.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˈʈa.\allowbreak{}ɹɛʃp/} `thirty', once `three' + `ten'; \ipa{/ɹu.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˈʈa.\allowbreak{}ɹɛʃp/} `forty', once `four' + `ten'; \ipa{/ɲu.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˈʈa.\allowbreak{}ɹɛʃp/} `fifty', once `five' + `ten'; \ipa{/ʈŋɛ.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˈʈa.\allowbreak{}ɹɛʃp/} `sixty', once `six' + `ten'; \ipa{/ik.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˈʈa.\allowbreak{}ɹɛʃp/} `seventy', once `seven' + `ten'.
 \subsection{Personal names}\label{sec:cb-names}
-Of the names in use, some have been handed down since Proto-Ŋas, though said with the words of Lumpphut: Shèmphŋurshëphekmë `star guest', Phowtshinaṇcho `good helper', Shkurashsielṭsaphtrën `brave bird' and Tnyöirëṭnèṇël `stone spear'. Others are newer: Sitnyöirë `king stone', Shkurtshinaṇcho `brave helper', Teichṇèpëhtnyöirë `dawn stone' and Cilshpowŋnyëny `road, path shield'.\section{Numerals}\label{sec:cb-numerals}
+Names such as Shèmphŋurshëphekmë `star guest', Phowtshinaṇcho `good helper', Shkurashsielṭsaphtrën `brave bird' and Tnyöirëṭnèṇël `stone spear' continue those of Proto-Ŋas; Sitnyöirë `king stone', Shkurtshinaṇcho `brave helper', Teichṇèpëhtnyöirë `dawn stone' and Cilshpowŋnyëny `road, path shield' came into fashion later.\section{Numerals}\label{sec:cb-numerals}
 The system is decimal. It reaches 9999.
 Single words exist for 1--10, 100 and 1000.
 The numbers 11--19 and 30--90 were once put together from others, and are now single words too.
@@ -19846,10 +19856,10 @@ In Proto-Ŋas eleven to nineteen were still said in two words.
 \item Grandparents, by sex: \ipa{/ˈpin.dɛɲʃ/} `grandfather', \ipa{/ˈsy/} `grandmother'.
 \end{itemize}
 \section{Syntax}\label{sec:cb-syntax}
-What this section does not mention is as in Proto-Ŋas (Section~\ref{sec:c-syntax}), and so are the constructions that it gives no example of.
+Only what sets the syntax apart from that of Proto-Ŋas (Section~\ref{sec:c-syntax}) is described and illustrated here.
 
 \subsection{The clause}
-In a basic transitive clause the constituents appear in the order SVO.
+The basic order of the clause is SVO.
 Alignment is accusative: the single argument of an intransitive verb takes the same case, the nominative, as the subject of a transitive one.
 Only the personal pronouns show it, as in English; with nouns, word order tells the subject from the object.
 
@@ -19998,7 +20008,7 @@ What answers a question, or corrects a mistake, is singled out by moving the phr
 \subsection{The noun phrase}
 
 The possessor is known by its position alone.
-The noun possessed also has an affix for the person of its possessor, which makes a possessive pronoun unnecessary.
+An affix on the noun possessed shows the person of the possessor, and takes the place of a possessive pronoun.
 
 Genitives after the noun are also in use, and by now commoner than the older pattern.
 
@@ -20135,7 +20145,7 @@ Genitives after the noun are also in use, and by now commoner than the older pat
 
 
 \subsection{Negation and questions}
-Negation is marked on the verb by a prefix.
+For `not' there is a prefix on the verb.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
@@ -20284,7 +20294,7 @@ Clauses are joined by the word for `and', and the second takes up a shared subje
 \xe
 
 
-A clause of time comes first, with the word for `day'.
+Clauses of time precede the main one, and are marked by the word for `day'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
@@ -20337,8 +20347,9 @@ Purpose is expressed with a clause of its own, introduced by the word for `say'.
 
 
 \section{Lexicon}\label{sec:cb-lexicon}
-The vocabulary of Lumpphut, 578 words, is listed below by semantic field. After each word that Proto-Ŋas had stands its form there; the others are marked \emph{new} or with the language they were borrowed from.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Ŋas word meant something else, its meaning there is given too. The colour vocabulary is at Berlin and Kay's stage V+.
+The 578 words of Lumpphut that are known to us follow, by semantic field.
+Inherited words are followed by the Proto-Ŋas form, and the rest by \emph{new} or the language that lent them.
+Where one word covers several concepts, all are given. A derived word stands under the word it comes from. An older meaning stands after the Proto-Ŋas form. In Berlin and Kay's scale of colour terms, the language stands at stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Pronouns}
@@ -21540,12 +21551,13 @@ Where one word covers several concepts, all are given. A derived word stands und
 \end{multicols}
 \section{Writing system}\label{sec:cb-writing}
 Lumpphut has been written since about 100 BP, in a script taken over from Iuŋ, and first made for Proto-Sír.
-It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.Its strokes are of even thickness.
+It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}. 
+Its strokes are of even thickness.
 
-Its lines run from right to left.
+A line begins at the right.
 Words are kept apart by a sign, {\large{\nativecb }}; {\large{\nativecb }} marks the end of a sentence, and {\large{\nativecb }} that of a text.
 
-Table~\ref{tab:cb-letters} shows the letters, and Table~\ref{tab:cb-marks} the marks.
+The letters are in Table~\ref{tab:cb-letters}, and the marks in Table~\ref{tab:cb-marks}.
 Length is shown by a mark.
 
 \begin{table}[htbp]
@@ -21562,7 +21574,7 @@ Length is shown by a mark.
 \caption{The letters of Lumpphut. Below each sign are its transliteration and the phonemes it writes today, the commonest first. A dash marks letters that are often silent.}\label{tab:cb-letters}
 \end{table}
 
-The letters are called by their sounds. Table~\ref{tab:cb-names} gives them in the order in which they are recited.
+Each letter goes by the sound it has. Their order in recital is that of Table~\ref{tab:cb-names}.
 
 \begin{table}[htbp]
 \centering\small
@@ -21589,7 +21601,7 @@ The letters are called by their sounds. Table~\ref{tab:cb-names} gives them in t
 \caption{The marks of Lumpphut, each on a sign that can bear it}\label{tab:cb-marks}
 \end{table}
 
-There are ten digits, nought among them, and what each is worth depends on its place: from the end of a number, every step multiplies it by ten.
+Numbers are written with ten digits, one of them for nothing: each counts ten times as much as it would one place further on.
 Table~\ref{tab:cb-numbers} gives the signs; with them, 12 is {\large{\nativecb }}, 47 is {\large{\nativecb }}, 365 is {\large{\nativecb }}, 1984 is {\large{\nativecb }} and 20306 is {\large{\nativecb }}.
 
 \begin{table}[htbp]
@@ -21604,8 +21616,8 @@ Table~\ref{tab:cb-numbers} gives the signs; with them, 12 is {\large{\nativecb �
 
 \subsection{Spelling}
 Spelling follows the pronunciation of about 100 BP. Sound laws have since changed 215 of the 578 words of the lexicon, which are still written as they were said then.
-Spelling keeps some words apart that now sound the same: \ipa{/ˈər/} is written {\nativecb } for `drink' and {\nativecb } for `needle'.
-Table~\ref{tab:cb-spellings} gives words whose spelling is furthest from their pronunciation.
+Words that have come to sound alike may still differ on the page: \ipa{/ˈər/} is written {\nativecb } for `drink' and {\nativecb } for `needle'.
+How far apart the two can be is seen in Table~\ref{tab:cb-spellings}.
 
 \begin{table}[htbp]
 \centering\small
@@ -21626,16 +21638,16 @@ gloss & written & transliteration & 100 BP & now \\
 \end{table}
 
 \subsection{Changes in the script}
-The script had to be fitted to its new language when it was borrowed.
+Those who borrowed the script made it fit their own sounds.
 Letters with no sound left to write were given to sounds that had none: that of \ipa{/ɣ/} to \ipa{/ɡ/}.
 New letters were made for \ipa{/b/} (from that of \ipa{/p/}), \ipa{/ɱ/} (from that of \ipa{/m/}), \ipa{/d/} (from that of \ipa{/t/}), \ipa{/ɾ/} (from that of \ipa{/d/}), \ipa{/t͡ʃ/} (from that of \ipa{/ʈ͡ʂ/}), \ipa{/ɖ/} (from that of \ipa{/ʈ/}), \ipa{/w/} (from that of \ipa{/j/}), \ipa{/y/} and \ipa{/ø/}.
 \chapter{Cho II}\label{ch:cc}
 \excnt=1
 \section{Origins}\label{sec:cc-origins}
 Cho II is a living language, descended from Proto-Ŋas (Chapter~\ref{ch:c}).
-Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:cc-history}. Its grammar has changed too, as Section~\ref{sec:cc-grammar} tells, and part of its vocabulary has been replaced.
+It took ten sound laws to give it the sounds it has (Section~\ref{sec:cc-history}). Its grammar has changed too, as Section~\ref{sec:cc-grammar} tells, and part of its vocabulary has been replaced.
 The standard description is that of \citework{w10}{Ulverovar and Gaumingham ({}1974)}.
-In the process the language lost the phoneme \ipa{/ŋ/} of Proto-Ŋas and gained \ipa{/b/}, \ipa{/tː/}, \ipa{/d/}, \ipa{/ɾ/}, \ipa{/ʈː/}, \ipa{/ɖ/}, \ipa{/kː/}, \ipa{/ɡ/}, \ipa{/h/}, \ipa{/yː/}, \ipa{/œː/} and \ipa{/ɔː/}.
+In all the language lost the phoneme \ipa{/ŋ/} of Proto-Ŋas and gained \ipa{/b/}, \ipa{/tː/}, \ipa{/d/}, \ipa{/ɾ/}, \ipa{/ʈː/}, \ipa{/ɖ/}, \ipa{/kː/}, \ipa{/ɡ/}, \ipa{/h/}, \ipa{/yː/}, \ipa{/œː/} and \ipa{/ɔː/}.
 Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:cc-affixes} shows.
 
 \begin{table}[htbp]
@@ -21684,7 +21696,7 @@ Compare `man (adult male); person' \gl{SG.NOM.1SG.POSS} \rec{\ipa{ˈʃʈ͡ʂo}},
 In the 2100 years since Proto-Ŋas, 312 of its concepts came to be expressed by other words:
 230 times by a new word of unknown origin, 43 times by a word made of its own words, 15 times by extending the word for a related concept and 24 times by a word borrowed from a neighbour.
 The word for `heart' came to be used for `middle' too, that for `see' for `understand', that for `eye' for `spring (of water)', that for `day' for `time', and that for `chief, ruler' for `lord, master'.
-238 words of Proto-Ŋas went out of use altogether.
+238 words of Proto-Ŋas died out.
 Nine numbers got a word where there had been none (Section~\ref{sec:cc-numerals}).
 Not found where Cho II came to be spoken, `cave', `eagle', `mountain', `otter' and `marsh' lost their words.
 Of the 206 concepts of the core vocabulary (the Swadesh list), Cho II still expresses 142 with the word Proto-Ŋas used for them; Table~\ref{tab:cc-vocab} lists the others.
@@ -21802,8 +21814,8 @@ Their age shows in `bark', \rec{\ipa{ˈtŋa.\allowbreak{}lem}}, which law~\ref{l
 
 \section{Phonology}\label{sec:cc-phonology}
 
-Cho II has 27 consonant and sixteen vowel phonemes, set out in Tables~\ref{tab:cc-cons} and~\ref{tab:cc-vow}.
-These counts treat long consonants and long and nasal vowels as separate phonemes.
+The phoneme inventory of Cho II comprises 27 consonants and sixteen vowels (Tables~\ref{tab:cc-cons} and~\ref{tab:cc-vow}).
+Long consonants, and long and nasal vowels, are counted by themselves.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -21892,12 +21904,12 @@ vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
 \caption{Mean formants of the vowels of Cho II}\label{tab:cc-formants}
 \end{table}
 
-Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
+Vowels are long or short, and the difference tells words apart; the mark in \ipa{aː} stands for length.
 Long consonants, or geminates, contrast with short ones: \ipa{/tː/}, \ipa{/ʈː/} and \ipa{/kː/}.
 In the words recorded here they stand only between vowels.
 
 \subsection{Prosody}
-Pitch is not contrastive on the word level.
+There is no evidence of lexical tone.
  Stress is lexical: its position must be learnt for each word, and it is marked in the transcriptions.
 Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on every second syllable, counting from the main stress, as in \ipa{[ne.ˌkiɹ.ne.ˌkiɹ.ʈa.ˈɹɛːʃp]} `twenty'. Being predictable, it is left out of phonemic ones.
 
@@ -21927,9 +21939,9 @@ gloss & phonemic & phonetic \\
 \end{table}
 
 \subsection{Frequency and contrast}
-The 574 words of the lexicon hold 3042 phonemes. The commonest consonants among them are \ipa{/n/} ({}7.9\,\%), \ipa{/ɹ/} ({}5.3\,\%), \ipa{/ʃ/} ({}5.0\,\%), \ipa{/p/} ({}4.5\,\%) and \ipa{/t/} ({}4.2\,\%), and the commonest vowels \ipa{/a/} ({}6.6\,\%), \ipa{/i/} ({}6.2\,\%), \ipa{/u/} ({}5.6\,\%), \ipa{/e/} ({}3.5\,\%) and \ipa{/ɛː/} ({}3.1\,\%).
-None of them begins with \ipa{/b/}, \ipa{/f/}, \ipa{/tː/}, \ipa{/d/}, \ipa{/ɾ/}, \ipa{/ʈː/}, \ipa{/ɖ/}, \ipa{/kː/} or \ipa{/ɡ/}.
-No word ends in \ipa{/tː/}, \ipa{/ʈː/}, \ipa{/ɖ/} or \ipa{/kː/}.
+Counted over the 574 words of the lexicon, 3042 phonemes in all, the consonants used most are \ipa{/n/} ({}7.9\,\%), \ipa{/ɹ/} ({}5.3\,\%), \ipa{/ʃ/} ({}5.0\,\%), \ipa{/p/} ({}4.5\,\%) and \ipa{/t/} ({}4.2\,\%), and the vowels \ipa{/a/} ({}6.6\,\%), \ipa{/i/} ({}6.2\,\%), \ipa{/u/} ({}5.6\,\%), \ipa{/e/} ({}3.5\,\%) and \ipa{/ɛː/} ({}3.1\,\%).
+No word begins with \ipa{/b/}, \ipa{/f/}, \ipa{/tː/}, \ipa{/d/}, \ipa{/ɾ/}, \ipa{/ʈː/}, \ipa{/ɖ/}, \ipa{/kː/} or \ipa{/ɡ/}.
+None ends in \ipa{/tː/}, \ipa{/ʈː/}, \ipa{/ɖ/} or \ipa{/kː/}.
 
 Table~\ref{tab:cc-pairs} shows the main contrasts with a minimal pair each, or, marked ≈, a near-minimal pair where the lexicon has none better.
 
@@ -21954,7 +21966,7 @@ vowel length & \ipa{u} : \ipa{uː} & \ipa{/ˈun/} `above' &  & \ipa{/ˈuːn/} `f
 \end{table}
 
 \section{Phonotactics}\label{sec:cc-phonotactics}
-The maximal syllable is \ipa{(C)(C)(C)V(C)(C)}, which makes Cho II's syllable structure complex by the measure of the \emph{World Atlas of Language Structures}.
+No syllable is larger than \ipa{(C)(C)(C)V(C)(C)}. The \emph{World Atlas of Language Structures} calls such a structure complex.
 A syllable may begin with a vowel.
 The permitted onset clusters are \ipa{pt}, \ipa{pn}, \ipa{pɹ}, \ipa{pɲ}, \ipa{pj}, \ipa{ɸt}, \ipa{tn}, \ipa{tɹ}, \ipa{tɳ}, \ipa{tɲ}, \ipa{tj}, \ipa{sp}, \ipa{spɹ}, \ipa{st}, \ipa{sʈ}, \ipa{sj}, \ipa{sk}, \ipa{nd}, \ipa{nn}, \ipa{ʃp}, \ipa{ʃpɹ}, \ipa{ʃpj}, \ipa{ʃt}, \ipa{ʃtɹ}, \ipa{ʃtj}, \ipa{ʃʈ}, \ipa{ʃʈɹ}, \ipa{ʃʈj}, \ipa{ʃʈ͡ʂ}, \ipa{ʃk}, \ipa{ʈn}, \ipa{ʈɹ}, \ipa{ʈj}, \ipa{ʈ͡ʂɹ}, \ipa{ɲn}, \ipa{kɳ}, \ipa{kɲ}.
 The permitted codas are \ipa{p}, \ipa{ɸ}, \ipa{ɸk}, \ipa{m}, \ipa{md}, \ipa{mʃ}, \ipa{mk}, \ipa{f}, \ipa{ft}, \ipa{t}, \ipa{n}, \ipa{np}, \ipa{nb}, \ipa{nɸ}, \ipa{nd}, \ipa{nʃ}, \ipa{nʈ͡ʂ}, \ipa{nk}, \ipa{nɡ}, \ipa{r}, \ipa{ɾ}, \ipa{ɹ}, \ipa{ɹp}, \ipa{ɹs}, \ipa{ɹʈ}, \ipa{l}, \ipa{lp}, \ipa{lʈ}, \ipa{ʃ}, \ipa{ʃp}, \ipa{ʈ}, \ipa{ʈ͡ʂ}, \ipa{ɳ}, \ipa{ɳb}, \ipa{ɳɸ}, \ipa{ɳɡ}, \ipa{ɲ}, \ipa{ɲf}, \ipa{ɲʃ}, \ipa{ɲɖ}, \ipa{j}, \ipa{jɸ}, \ipa{jʃ}, \ipa{k}, \ipa{ʔ}, \ipa{h}, \ipa{hk}.
@@ -21963,7 +21975,7 @@ Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{i} brea
 \section{Morphology}\label{sec:cc-morphology}
 Cho II is agglutinating: a word consists of a stem and a string of affixes, each expressing a single meaning.
 Inflection is predominantly prefixing.
-The grammatical categories are listed in Table~\ref{tab:cc-cats}, and their exponents in Table~\ref{tab:cc-exps}.
+What is marked, and on which words, is set out in Table~\ref{tab:cc-cats}; the markers themselves are in Table~\ref{tab:cc-exps}.
 
 \begin{table}[htbp]
 \centering\small
@@ -22080,7 +22092,7 @@ Morphemes do not always keep their shape where they meet. The words below show t
 \end{itemize}
 
 \subsection{Paradigms}
-The following tables give sample paradigms in phonemic transcription.
+Sample paradigms follow, in phonemic transcription.
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -22250,7 +22262,7 @@ Other forms of `come': \ipa{hoː.ɲɛːɸ ˈndaʔ} `come.\gl{IPFV.AN.DECL.FIN.RE
 \end{table}
 
 \section{Word formation}\label{sec:cc-formation}
-New words are made from others with six affixes, to which the lexicon owes 24 of its words.
+To make words out of words, Cho II has six affixes, to which the lexicon owes 24 of its words.
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 \item \ipa{-ʈ͡ʂo} makes nouns for one who does it.
@@ -22349,7 +22361,7 @@ What this section does not mention is as in Proto-Ŋas (Section~\ref{sec:c-synta
 \xe
 
 
-Pronominal subjects are usually omitted where the context makes them clear.
+A subject that the hearer can supply is usually left out.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
@@ -22806,8 +22818,9 @@ A chain of actions by one subject is expressed by clauses joined with `and'.
 
 
 \section{Lexicon}\label{sec:cc-lexicon}
-The vocabulary of Cho II, 574 words, is listed below by semantic field. After each word that Proto-Ŋas had stands its form there; the others are marked \emph{new} or with the language they were borrowed from.
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from. Where the Proto-Ŋas word meant something else, its meaning there is given too. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
+Below is the recorded vocabulary of Cho II, 574 words in all, arranged by meaning.
+Each word is traced to its Proto-Ŋas form, or to the language it was borrowed from; where neither is known, it is marked \emph{new}.
+An entry has every meaning of its word, with the words derived from it below. If the meaning has changed since Proto-Ŋas, the old one is added. Phonetic forms are given only where they differ from the phonemic ones. The colour vocabulary is at Berlin and Kay's stage V+.
 
 \begin{multicols}{2}\footnotesize\raggedright
 \lexfield{Pronouns}
@@ -24001,12 +24014,13 @@ Where one word covers several concepts, all are given. A derived word stands und
 \end{multicols}
 \section{Writing system}\label{sec:cc-writing}
 Cho II has been written since about 600 BP, in a script taken over from Iuŋ, and first made for Proto-Sír.
-It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.Its strokes are of even thickness.
+It is an abugida: a consonant letter by itself is read with the vowel \ipa{/a/}, and marks on the letter replace that vowel or silence it. A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}. 
+Its strokes are of even thickness.
 
-Its lines run from right to left.
+It is written from right to left.
 Words are kept apart by a sign, {\large{\nativecc }}.
 
-Table~\ref{tab:cc-letters} shows the letters, and Table~\ref{tab:cc-marks} the marks.
+For the letters see Table~\ref{tab:cc-letters}, and for the marks that go with them, Table~\ref{tab:cc-marks}.
 Length is shown by a mark.
 
 \begin{table}[htbp]
@@ -24022,7 +24036,7 @@ Length is shown by a mark.
 \caption{The letters of Cho II. Below each sign are its transliteration and the phonemes it writes today, the commonest first. A dash marks letters that are often silent.}\label{tab:cc-letters}
 \end{table}
 
-The letters are called by their sounds. Table~\ref{tab:cc-names} gives them in the order in which they are recited.
+The letters have no names but their sounds. Table~\ref{tab:cc-names} gives them in the order in which they are recited.
 
 \begin{table}[htbp]
 \centering\small
@@ -24063,7 +24077,7 @@ Table~\ref{tab:cc-numbers} gives the signs; with them, 12 is {\large{\nativecc �
 
 \subsection{Spelling}
 The words are spelled as they were said about 600 BP. Of the 574 in the lexicon, 94 have since come to be pronounced otherwise, but kept their spellings.
-Spelling keeps some words apart that now sound the same: \ipa{/ˈniːn/} is written {\nativecc } for `kidney' and {\nativecc } for `beautiful'.
+Some homophones are told apart in writing: \ipa{/ˈniːn/} is written {\nativecc } for `kidney' and {\nativecc } for `beautiful'.
 Table~\ref{tab:cc-spellings} gives words whose spelling is furthest from their pronunciation.
 
 \begin{table}[htbp]
@@ -24108,7 +24122,7 @@ Three signs have come to look different since the script was borrowed; Table~\re
 These tables set the seven attested languages of the family side by side, the extinct ones as their texts record them. The ancestors of the branches are reconstructions, and are left out. Forms are phonemic.
 
 \section{Core vocabulary}\label{sec:comp-core}
-Table~\ref{tab:comp-shared} gives, for each pair of languages, the share of the core vocabulary (the Swadesh list) that they express with cognate words, and for each language the share of the Proto-Cho words for those concepts that it keeps.
+How much of the core vocabulary (the Swadesh list) two languages express with cognate words is given, pair by pair, in Table~\ref{tab:comp-shared}, together with the share of the Proto-Cho core words each language keeps.
 
 \begin{table}[htbp]
 \centering\small
@@ -24787,7 +24801,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \subsection*{Kṇe}
 \excnt=1
-\noindent Told by Nyaiŋp (`daughter') of \textit{Ṇétnúṭrə́l}.
+\noindent Told by Ŋyowthoatsha (`good shield') of \textit{Ṇétnúṭrə́l}.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
@@ -25037,7 +25051,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \subsection*{Lúnpphýré}
 \excnt=1
-\noindent Told by Nýkỳshínéfcú (`guest') of \textit{Íshpiýnáshíný}.
+\noindent Told by Úshímshshínátcí (`sun friend') of \textit{Íshpiýnáshíný}.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
@@ -25287,7 +25301,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \subsection*{Lumpphut}
 \excnt=1
-\noindent Told by Teichṇèpëhtnyöirë (`dawn stone') of \textit{Oshtrë}.
+\noindent Told by Shkurtshinaṇcho (`brave helper') of \textit{Oshtrë}.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]

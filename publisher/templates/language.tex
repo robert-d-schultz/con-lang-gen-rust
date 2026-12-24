@@ -11,22 +11,25 @@
 ((* elif k == 1 *))
 The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
 ((* else *))
-Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} give the consonants and vowels that can be reconstructed for ((( lname ))): ((( l.consonant_count ))) and ((( l.vowel_count|words ))) respectively.
+Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} give the sounds that can be reconstructed for ((( lname ))), ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels.
 ((* endif *))
 ((* else *))
-((* if variant(key ~ "/phon-intro", 2) == 0 *))
+((* set k = variant(key ~ "/phon-intro", 3) *))
+((* if k == 0 *))
 ((( lname ))) has ((( l.consonant_count ))) consonant and ((( l.vowel_count|words ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
+((* elif k == 2 *))
+In ((( lname ))), ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels tell words apart. Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} arrange them.
 ((* else *))
 The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
 ((* endif *))
 ((* endif *))
 ((* set long_nasal = l.long_vowels or l.nasal_vowels *))
 ((* if long_nasal and l.geminates.sounds *))
-These counts treat long consonants and long and nasal vowels as separate phonemes.
+((( say(key ~ "/counts", plain=["These counts treat long consonants and long and nasal vowels as separate phonemes.", "Long consonants, and long and nasal vowels, are counted by themselves."]) )))
 ((* elif long_nasal *))
-These counts treat long and nasal vowels as separate phonemes.
+((( say(key ~ "/counts", plain=["These counts treat long and nasal vowels as separate phonemes.", "Long and nasal vowels are counted by themselves."]) )))
 ((* elif l.geminates.sounds *))
-These counts treat long consonants as separate phonemes.
+((( say(key ~ "/counts", plain=["These counts treat long consonants as separate phonemes.", "Long consonants are counted by themselves."]) )))
 ((* endif *))
 
 ((* call chart(l.consonants, "tab:" ~ key ~ "-cons") *))Consonant phonemes of ((( lname )))((* endcall *))
@@ -55,7 +58,11 @@ vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
 ((* endif *))
 
 ((* if l.long_vowels *))
-Vowel length is contrastive, and long vowels are written with a following length mark, as in \ipa{aː}.
+((( say(key ~ "/length", plain=[
+  "Vowel length is contrastive, and long vowels are written with a following length mark, as in \\ipa{aː}.",
+  "Vowels are long or short, and the difference tells words apart; the mark in \\ipa{aː} stands for length.",
+  "Long vowels, marked as in \\ipa{aː}, contrast with short ones.",
+]) )))
 ((* endif *))
 ((* if l.geminates.sounds *))
 ((* set g = l.geminates *))
@@ -98,11 +105,10 @@ Affixes agree with the stem and so have two shapes, as ((* for a in v.affixes *)
 ((* for r in l.tone_rules *))
 ((* if loop.first *))((* if l.tone_rules|length == 1 *))One rule changes tones((* else *))Two rules change tones, in this order,((* endif *)) in phonetic forms: ((* endif *))((( r.name ))) (\textit{((( r.rule )))})((* if r.example *)), as in \ipa{/((( r.example[1] )))/}, said \ipa{[((( r.example[2] )))]}, `((( r.example[0] )))'((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))
 ((* else *))
-((* if variant(key ~ "/notone", 2) == 0 *))
-There is no evidence of lexical tone.
-((* else *))
-Pitch is not contrastive on the word level.
-((* endif *))
+((( say(key ~ "/notone", plain=[
+  "Pitch is not contrastive on the word level.",
+  "Tone does not tell words apart.",
+], cautious=["There is no evidence of lexical tone.", "Nothing suggests that words were told apart by tone." if l.reconstructed else "We have found no words told apart by tone."], brisk=["There is no lexical tone.", "The language has no tones."]) )))
 ((* endif *))
  ((( l.stress )))
 ((* if l.rhythm *))
@@ -111,8 +117,11 @@ Secondary stress, marked \ipa{ˌ} in phonetic transcriptions, falls on ((( l.rhy
 
 \subsection{Allophony}
 ((* if l.allophony *))
-((* if variant(key ~ "/allo-intro", 2) == 0 *))
+((* set k = variant(key ~ "/allo-intro", 3) *))
+((* if k == 0 *))
 The following allophonic rules apply, in this order, to derive phonetic forms from phonemic ones:
+((* elif k == 1 *))
+What is said differs from the phonemes by these rules, each of which applies to what the one before it leaves:
 ((* else *))
 Phonetic forms are derived from phonemic ones by these ordered rules:
 ((* endif *))
@@ -124,12 +133,12 @@ Phonetic forms are derived from phonemic ones by these ordered rules:
 \end{enumerate}
 \par}
 ((* if l.vowel_charts.panels *))
-Figure~\ref{fig:((( key )))-allo} shows how the rules move vowels.
+((( say(key ~ "/allo-figure", plain=["Figure~\\ref{fig:" ~ key ~ "-allo} shows how the rules move vowels.", "The vowels among these changes are drawn in Figure~\\ref{fig:" ~ key ~ "-allo}.", "For the vowels, see Figure~\\ref{fig:" ~ key ~ "-allo}."]) )))
 
 ((* call shiftcharts(l.vowel_charts.panels, "fig:" ~ key ~ "-allo", "Rule") *))Vowel allophones in ((( lname ))), rule by rule. Arrows lead from a phoneme to its allophone, shown in brackets. Vowels stand at their places on the IPA chart, rounded ones to the right of unrounded ones; those a rule leaves alone are grey.((* endcall *))
 ((* endif *))
 ((* if l.allophony_examples *))
-Table~\ref{tab:((( key )))-allo} gives examples.
+((( say(key ~ "/allo-table", plain=["Table~\\ref{tab:" ~ key ~ "-allo} gives examples.", "Words that show them are in Table~\\ref{tab:" ~ key ~ "-allo}.", "Some examples follow in Table~\\ref{tab:" ~ key ~ "-allo}."]) )))
 
 \begin{table}[htbp]
 \centering\small
@@ -152,14 +161,21 @@ No allophonic processes need describing: phonemes are realized close to the valu
 
 \subsection{Frequency and contrast}
 ((* set s = l.statistics *))
+((* set k = variant(key ~ "/frequency", 3) *))
+((* if k == 0 *))
 The ((( l.lexeme_count ))) words of the lexicon hold ((( s.total ))) phonemes. The commonest consonants among them are ((( shares(s.consonants) ))), and the commonest vowels ((( shares(s.vowels) ))).
+((* elif k == 1 *))
+Counted over the ((( l.lexeme_count ))) words of the lexicon, ((( s.total ))) phonemes in all, the consonants used most are ((( shares(s.consonants) ))), and the vowels ((( shares(s.vowels) ))).
+((* else *))
+Of the ((( s.total ))) phonemes in the ((( l.lexeme_count ))) words of the lexicon, the most frequent consonants are ((( shares(s.consonants) ))); among the vowels ((( shares(s.vowels) ))) lead.
+((* endif *))
 ((* if s.never_initial *))
-None of them begins with ((( phonemes(s.never_initial, "or") ))).
+No word begins with ((( phonemes(s.never_initial, "or") ))).
 ((* endif *))
 ((* if s.only_final *))
 The only consonants that end a word are ((( phonemes(s.only_final) ))).
 ((* elif s.never_final *))
-No word ends in ((( phonemes(s.never_final, "or") ))).
+((* if s.never_initial *))None((* else *))No word((* endif *)) ends in ((( phonemes(s.never_final, "or") ))).
 ((* endif *))
 ((* if l.root *))
 Table~\ref{tab:((( key )))-freq} counts every phoneme.
@@ -175,7 +191,11 @@ Table~\ref{tab:((( key )))-freq} counts every phoneme.
 ((* endif *))
 ((* if s.pairs *))
 
-Table~\ref{tab:((( key )))-pairs} shows the main contrasts with a minimal pair each((* if s.near_pairs *)), or, marked ≈, a near-minimal pair where the lexicon has none better((* endif *)).
+((( say(key ~ "/pairs", plain=[
+  "Table~\\ref{tab:" ~ key ~ "-pairs} shows the main contrasts with a minimal pair each",
+  "For each of the main contrasts, Table~\\ref{tab:" ~ key ~ "-pairs} has a minimal pair",
+  "The main contrasts are borne out by the words in Table~\\ref{tab:" ~ key ~ "-pairs}, a minimal pair for each",
+]) )))((* if s.near_pairs *)), or, marked ≈, a near-minimal pair where the lexicon has none better((* endif *)).
 
 \begin{table}[htbp]
 \centering\small
@@ -192,16 +212,18 @@ contrast & sounds & & & \\
 ((* endif *))
 
 \section{Phonotactics}\label{sec:((( key )))-phonotactics}
-((* set k = variant(key ~ "/template", 2) *))
+((* set k = variant(key ~ "/template", 3) *))
 ((* if k == 0 *))
 The maximal syllable is \ipa{((( l.template )))}, which makes ((( lname )))'s syllable structure ((( l.complexity ))) by the measure of the \emph{World Atlas of Language Structures}.
+((* elif k == 1 *))
+No syllable is larger than \ipa{((( l.template )))}. The \emph{World Atlas of Language Structures} calls such a structure ((( l.complexity ))).
 ((* else *))
 Syllables have the shape \ipa{((( l.template )))}; in WALS terms the syllable structure is ((( l.complexity ))).
 ((* endif *))
 ((* if l.onset_required *))
-Every syllable begins with a consonant.
+((( say(key ~ "/onset", plain=["Every syllable begins with a consonant.", "The onset is obligatory.", "No syllable begins with a vowel."]) )))
 ((* else *))
-A syllable may begin with a vowel.
+((( say(key ~ "/no-onset", plain=["A syllable may begin with a vowel.", "The onset may be missing.", "Syllables without an onset are allowed."]) )))
 ((* endif *))
 ((* if l.onset_clusters *))
 The permitted onset clusters are ((( ipalist(l.onset_clusters) ))).
@@ -219,13 +241,16 @@ Only nasals may close a syllable: ((( ipalist(l.codas) ))).
 Codas are restricted to plain voiceless obstruents and nasals: ((( ipalist(l.codas) ))).
 ((* endif *))
 ((* else *))
-All syllables are open.
+((( say(key ~ "/open-syllables", plain=["All syllables are open.", "No consonant closes a syllable.", "Every syllable ends in its vowel."]) )))
 ((* endif *))
 ((* if not l.hiatus *))
-Vowels do not stand in hiatus; where two would meet, the first is elided.
+((( say(key ~ "/hiatus", plain=["Vowels do not stand in hiatus; where two would meet, the first is elided.", "Two vowels never meet: the first of them is dropped.", "Hiatus is avoided by dropping the first of two vowels."]) )))
 ((* endif *))
-((* if variant(key ~ "/epenthesis", 2) == 0 *))
+((* set k = variant(key ~ "/epenthesis", 3) *))
+((* if k == 0 *))
 Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{((( l.epenthetic_vowel )))} breaks it up.
+((* elif k == 1 *))
+Consonants that no syllable has room for are kept apart by \ipa{((( l.epenthetic_vowel )))}.
 ((* else *))
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{((( l.epenthetic_vowel )))}.
 ((* endif *))
@@ -244,7 +269,11 @@ Unsyllabifiable consonant sequences are repaired by inserting \ipa{((( l.epenthe
 ((* if l.morph_type != "isolating" *))
 Inflection is predominantly ((( "suffixing" if l.suffixing else "prefixing" ))).
 ((* endif *))
-The grammatical categories are listed in Table~\ref{tab:((( key )))-cats}, and their exponents in Table~\ref{tab:((( key )))-exps}.
+((( say(key ~ "/categories", plain=[
+  "The grammatical categories are listed in Table~\\ref{tab:" ~ key ~ "-cats}, and their exponents in Table~\\ref{tab:" ~ key ~ "-exps}.",
+  "Table~\\ref{tab:" ~ key ~ "-cats} gives the categories that words inflect for, and Table~\\ref{tab:" ~ key ~ "-exps} the forms that express them.",
+  "What is marked, and on which words, is set out in Table~\\ref{tab:" ~ key ~ "-cats}; the markers themselves are in Table~\\ref{tab:" ~ key ~ "-exps}.",
+]) )))
 
 \begin{table}[htbp]
 \centering\small
@@ -283,7 +312,11 @@ Some affixes have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ip
 ((* include "inflection.tex" *))
 ((* if l.alternations *))
 \subsection{Alternations}\label{sec:((( key )))-alternations}
-Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.
+((( say(key ~ "/alternations", plain=[
+  "Morphemes do not always keep their shape where they meet. The words below show the changes, each after the parts it is made of.",
+  "When affixes are added, the sounds where they meet the stem may change. Each word below follows the parts it is made of.",
+  "A word is not always the sum of its parts, which are given below before the word they make.",
+]) )))
 \begin{itemize}
 ((* for a in l.alternations *))
 \item ((* if a.kind == "elision" *))
@@ -301,11 +334,12 @@ Some words have a stem in their paradigm that is not their citation form, and th
 ((* endif *))
 ((* if l.paradigms *))
 \subsection{Paradigms}
-((* if variant(key ~ "/paradigms", 2) == 0 *))
-The following tables give sample paradigms in phonemic transcription.
-((* else *))
-Sample paradigms follow, in phonemic transcription.
-((* endif *))
+((( say(key ~ "/paradigms", plain=[
+  "The following tables give sample paradigms in phonemic transcription.",
+  "Sample paradigms follow, in phonemic transcription.",
+  "Some words are inflected in full below. Forms are phonemic.",
+  "The paradigms below stand for the regular ones. They are given in phonemic transcription.",
+]) )))
 ((* for p in l.paradigms *))
 ((* set outer = loop.index *))
 ((* for pt in p.tables *))
@@ -356,16 +390,45 @@ The vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below b
 The ((( l.lexeme_count ))) words below, grouped by semantic field, make up the known vocabulary of ((( lname ))).
 ((* endif *))
 ((* elif l.listing == "full" *))
-The vocabulary of ((( lname ))), ((( l.lexeme_count ))) words, is listed below by semantic field. After each word that ((( pname ))) had stands its form there((* if l.new_words *)); the others are marked \emph{new} or with the language they were borrowed from((* endif *)).
+((( say(key ~ "/full-lexicon", plain=[
+  "The vocabulary of " ~ lname ~ ", " ~ l.lexeme_count ~ " words, is listed below by semantic field.",
+  "The " ~ l.lexeme_count ~ " words of " ~ lname ~ " that are known to us follow, by semantic field.",
+  "Below is the recorded vocabulary of " ~ lname ~ ", " ~ l.lexeme_count ~ " words in all, arranged by meaning.",
+]) )))
+((* if l.new_words *))
+((( say(key ~ "/sources", plain=[
+  "After each word that " ~ pname ~ " had stands its form there; the others are marked \\emph{new} or with the language they were borrowed from.",
+  "Inherited words are followed by the " ~ pname ~ " form, and the rest by \\emph{new} or the language that lent them.",
+  "Each word is traced to its " ~ pname ~ " form, or to the language it was borrowed from; where neither is known, it is marked \\emph{new}.",
+]) )))
+((* else *))
+After each word stands its form in ((( pname ))).
+((* endif *))
 ((* elif l.listed == 0 *))
 Of ((( l.lexeme_count ))) words of ((( lname ))), all continue words of ((( pname ))) (Section~\ref{sec:((( d.parent_key )))-lexicon}) in the same meaning.
 ((* elif l.listing == "texts" *))
-Of the ((( l.lexeme_count ))) words of ((( lname ))), only ((( l.listed ))) are listed below: those of its text (Section~\ref{sec:comp-text}), and those that ((( pname ))) did not have or used in another meaning. The rest continue words of ((( pname ))) unchanged in meaning.
+Of the ((( l.lexeme_count ))) words of ((( lname ))), only ((( l.listed ))) are listed below: those of its text (Section~\ref{sec:comp-text}), and those that ((( pname ))) did not have or used in another meaning. ((( say(key ~ "/rest", plain=["The rest continue words of " ~ pname ~ " unchanged in meaning.", "All others come from " ~ pname ~ " with the meaning they had.", "What is missing here was inherited from " ~ pname ~ ", meaning and all."]) )))
 ((* else *))
-Of the ((( l.lexeme_count ))) words of ((( lname ))), only the ((( l.listed ))) are listed below that ((( pname ))) did not have or used in another meaning. The rest continue words of ((( pname ))) unchanged in meaning.
+Of the ((( l.lexeme_count ))) words of ((( lname ))), only the ((( l.listed ))) are listed below that ((( pname ))) did not have or used in another meaning. ((( say(key ~ "/rest", plain=["The rest continue words of " ~ pname ~ " unchanged in meaning.", "All others come from " ~ pname ~ " with the meaning they had.", "What is missing here was inherited from " ~ pname ~ ", meaning and all."]) )))
 ((* endif *))
 ((* if l.fields *))
-Where one word covers several concepts, all are given. A derived word stands under the word it comes from.((* if not l.root *)) Where the ((( pname ))) word meant something else, its meaning there is given too.((* endif *))((* if l.allophony *)) Phonetic forms are given only where they differ from the phonemic ones.((* endif *)) ((* endif *))The colour vocabulary is at Berlin and Kay's stage ((( l.colour_stage ))).
+((( say(key ~ "/entries", plain=[
+  "Where one word covers several concepts, all are given. A derived word stands under the word it comes from.",
+  "Words with several meanings have them all, and derived words are set in under their source.",
+  "An entry has every meaning of its word, with the words derived from it below.",
+]) )))((* if not l.root *)) ((( say(key ~ "/old-meaning", plain=[
+  "Where the " ~ pname ~ " word meant something else, its meaning there is given too.",
+  "If the meaning has changed since " ~ pname ~ ", the old one is added.",
+  "An older meaning stands after the " ~ pname ~ " form.",
+]) )))((* endif *))((* if l.allophony *)) ((( say(key ~ "/phonetic", plain=[
+  "Phonetic forms are given only where they differ from the phonemic ones.",
+  "Square brackets hold the pronunciation where it is not plain from the phonemes.",
+  "A phonetic form is added where the rules of allophony make a difference.",
+]) )))((* endif *)) ((* endif *))((( say(key ~ "/colours", plain=[
+  "The colour vocabulary is at Berlin and Kay's stage " ~ l.colour_stage ~ ".",
+  "In Berlin and Kay's scale of colour terms, the language stands at stage " ~ l.colour_stage ~ ".",
+  "Its colour terms are those of Berlin and Kay's stage " ~ l.colour_stage ~ ".",
+]) )))
 ((* if l.fields *))
 
 \begin{multicols}{2}\footnotesize\raggedright

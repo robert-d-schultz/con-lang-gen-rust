@@ -148,7 +148,7 @@ The ((( v.family ))) family comprises ((( attested|words ))) known languages, ((
 ((* for s in i.splits *))
 ((* if loop.first *))
 About ((( s.date_bp ))) BP, ((( s.name ))) split into ((( names(s.daughters) ))).
-((* elif variant("intro/split-" ~ s.key, 2) == 0 *))
+((* elif variant(s.key ~ "/split", 2) == 0 *))
 ((( s.name ))) in turn divided about ((( s.date_bp ))) BP into ((( names(s.daughters) ))).
 ((* else *))
 About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) ))).
@@ -216,23 +216,40 @@ The sound systems of the ((( v.family ))) languages are the outcome of the regul
 ((* else *))
 ((( d.name ))) is a living language, descended from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* endif *))
-Its sounds are the outcome of the ((( h.laws|length|words ))) sound laws described in Section~\ref{sec:((( d.key )))-history}. ((* if h.grammar *))Its grammar has changed too, as Section~\ref{sec:((( d.key )))-grammar} tells((* else *))Its grammar is inherited unchanged in structure, though sound change has reshaped its forms((* endif *))((* if voc.changes *)), and part of its vocabulary has been replaced((* endif *)).
+((* set laws = h.laws|length|words ~ (" sound law" if h.laws|length == 1 else " sound laws") *))
+((( say(d.key ~ "/opening", plain=[
+  "Its sounds are the outcome of the " ~ laws ~ " described in Section~\\ref{sec:" ~ d.key ~ "-history}.",
+  "What sets it apart from " ~ d.parent ~ " is first of all its sounds, the work of " ~ laws ~ " (Section~\\ref{sec:" ~ d.key ~ "-history}).",
+  "Section~\\ref{sec:" ~ d.key ~ "-history} derives its sounds from those of " ~ d.parent ~ " by " ~ laws ~ ".",
+], brisk=[
+  "It took " ~ laws ~ " to give it the sounds it has (Section~\\ref{sec:" ~ d.key ~ "-history}).",
+]) ))) ((* if h.grammar *))((( say(d.key ~ "/opening-grammar", plain=[
+  "Its grammar has changed too, as Section~\\ref{sec:" ~ d.key ~ "-grammar} tells",
+  "Section~\\ref{sec:" ~ d.key ~ "-grammar} is about what changed in its grammar",
+  "The grammar did not stay as it was either (Section~\\ref{sec:" ~ d.key ~ "-grammar})",
+]) )))((* else *))Its grammar is inherited unchanged in structure, though sound change has reshaped its forms((* endif *))((* if voc.changes *)), and part of its vocabulary has been replaced((* endif *)).
 ((* if d.notes.description *))
 ((* if d.status == "extinct" *))
 The texts were edited by ((( citet(d.notes.description) ))).
-((* elif variant(d.key ~ "/described", 2) == 0 *))
+((* else *))
+((* set pick = variant(d.key ~ "/described", 3) *))
+((* if pick == 0 *))
 The standard description is that of ((( citet(d.notes.description) ))).
+((* elif pick == 1 *))
+We rely throughout on the description by ((( citet(d.notes.description) ))).
 ((* else *))
 For a fuller account see ((( citet(d.notes.description) ))).
 ((* endif *))
 ((* endif *))
+((* endif *))
+((* set gone = say(d.key ~ "/process", plain=["In the process", "Along the way", "In all"]) *))
 ((* set lost = "phoneme" if h.phonemes_lost|length == 1 else "phonemes" *))
 ((* if h.phonemes_lost and h.phonemes_gained *))
-In the process the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
+((( gone ))) the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
 ((* elif h.phonemes_lost *))
-In the process the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))), and gained none.
+((( gone ))) the language lost the ((( lost ))) ((( phonemes(h.phonemes_lost) ))) of ((( d.parent ))), and gained none.
 ((* elif h.phonemes_gained *))
-In the process the language kept every phoneme of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
+((( gone ))) the language kept every phoneme of ((( d.parent ))) and gained ((( phonemes(h.phonemes_gained) ))).
 ((* endif *))
 ((* if h.stress_before != h.stress_after and not h.stress_told *))
 The ((( h.stress_before ))) stress of ((( d.parent ))) has become ((( h.stress_after ))) stress.
@@ -244,7 +261,11 @@ The ((( h.stress_before ))) stress of ((( d.parent ))) has become ((( h.stress_a
 Syllable structure, ((( h.complexity_before ))) in ((( d.parent ))), is now ((( h.complexity_after ))).
 ((* endif *))
 ((* if h.affix_changes *))
-Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:((( d.key )))-affixes} shows.
+((( say(d.key ~ "/reshaped", plain=[
+  "Sound change has also reshaped the inflectional affixes, as Table~\\ref{tab:" ~ d.key ~ "-affixes} shows.",
+  "The laws did not stop at the inflectional affixes. Table~\\ref{tab:" ~ d.key ~ "-affixes} compares them before and after.",
+  "Table~\\ref{tab:" ~ d.key ~ "-affixes} shows what became of the inflectional affixes under the same laws.",
+]) )))
 ((* if d.notes.wearing|length == 1 *))
 Law~\ref{((( d.notes.wearing[0].label )))} ({}((( d.notes.wearing[0].name )))) had a part in this.
 ((* elif d.notes.wearing *))
@@ -266,8 +287,11 @@ category & value & ((( d.parent ))) & ((( d.name ))) \\
 ((* include "grammar.tex" *))
 \subsection{Vocabulary}\label{sec:((( d.key )))-vocabulary}
 ((* if voc.changes *))
-((* if variant(d.key ~ "/vocab", 2) == 0 *))
+((* set pick = variant(d.key ~ "/vocab", 3) *))
+((* if pick == 0 *))
 In the ((( h.span_years ))) years since ((( d.parent ))), ((( voc.changes ))) of its concepts came to be expressed by other words:
+((* elif pick == 1 *))
+The vocabulary of ((( d.parent ))) did not come down whole. Since then ((( voc.changes ))) concepts have been given another word:
 ((* else *))
 Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced ((( voc.changes ))) times:
 ((* endif *))
@@ -279,10 +303,11 @@ Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced
 ((( names(sources) ))).
 ((* for m in voc.moved *))((* if loop.first *))The word for `((( m[0] )))' came to be used for `((( m[1] )))' too((* else *))((* if loop.last *)), and that((* else *)), that((* endif *)) for `((( m[0] )))' for `((( m[1] )))'((* endif *))((* if loop.last *)).((* endif *))((* endfor *))
 
+((* set gone_word = say(d.key ~ "/lost-words", plain=["went out of use altogether", "died out", "did not come down to " ~ d.name]) *))
 ((* if voc.lost == 1 *))
-One word of ((( d.parent ))) went out of use altogether.
+One word of ((( d.parent ))) ((( gone_word ))).
 ((* elif voc.lost *))
-((( voc.lost|words|capitalize ))) words of ((( d.parent ))) went out of use altogether.
+((( voc.lost|words|capitalize ))) words of ((( d.parent ))) ((( gone_word ))).
 ((* endif *))
 ((* if voc.gained *))
 ((( voc.gained|words|capitalize ))) number((* if voc.gained > 1 *))s((* endif *)) got a word where there had been none (Section~\ref{sec:((( d.key )))-numerals}).
@@ -299,7 +324,11 @@ A third demonstrative arose, for what is farther off than `that' (Section~\ref{s
 ((* elif voc.distance == "lost" *))
 The third demonstrative of ((( d.parent ))), for what was farther off than `that', went out of use.
 ((* endif *))
-Of the ((( voc.core_of ))) concepts of the core vocabulary (the Swadesh list), ((( d.name ))) still expresses ((( voc.core_kept ))) with the word ((( d.parent ))) used for them((* if voc.core *)); Table~\ref{tab:((( d.key )))-vocab} lists the others((* endif *)).
+((( say(d.key ~ "/core", plain=[
+  "Of the " ~ voc.core_of ~ " concepts of the core vocabulary (the Swadesh list), " ~ d.name ~ " still expresses " ~ voc.core_kept ~ " with the word " ~ d.parent ~ " used for them",
+  "The core vocabulary (the Swadesh list) is steadier: " ~ voc.core_kept ~ " of its " ~ voc.core_of ~ " concepts have the word they had in " ~ d.parent,
+  "In the core vocabulary (the Swadesh list), " ~ voc.core_kept ~ " concepts of " ~ voc.core_of ~ " have kept their words since " ~ d.parent,
+]) )))((* if voc.core *)); Table~\ref{tab:((( d.key )))-vocab} lists the others((* endif *)).
 ((* if voc.core *))
 
 {\small\setlength{\tabcolsep}{4pt}

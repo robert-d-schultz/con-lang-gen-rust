@@ -55,8 +55,11 @@ Compare ((* for e in c.examples *))((* if c.kind != "levelled" *))`((( e.gloss )
 ((* endmacro *))
 ((* if h.grammar *))
 \subsection{Grammar}\label{sec:((( d.key )))-grammar}
-((* if variant(d.key ~ "/grammar-intro", 2) == 0 *))
+((* set pick = variant(d.key ~ "/grammar-intro", 3) *))
+((* if pick == 0 *))
 The grammar of ((( d.parent ))) did not come down to ((( d.name ))) unchanged. The changes were these, with their approximate dates BP:
+((* elif pick == 1 *))
+In grammar, ((( d.name ))) parted from ((( d.parent ))) in the points below. Dates are approximate, in years BP:
 ((* else *))
 Between ((( d.parent ))) and ((( d.name ))) the grammar changed as follows (dates are approximate, in years BP):
 ((* endif *))

@@ -3,7 +3,11 @@
 \section{Word formation}\label{sec:((( key )))-formation}
 ((* set f = l.formation *))
 ((* if f.affixes *))
-New words are made from others with ((( f.affixes|length|words ))) ((* if f.affixes|length == 1 *))affix((* else *))affixes((* endif *))((* if f.derived *)), to which the lexicon owes ((( f.derived|words ))) of its words((* endif *)).
+((* set n = f.affixes|length|words ~ (" affix" if f.affixes|length == 1 else " affixes") *))((( say(key ~ "/derives", plain=[
+  "New words are made from others with " ~ n,
+  "To make words out of words, " ~ lname ~ " has " ~ n,
+  "Derivation makes use of " ~ n,
+]) )))((* if f.derived *)), to which the lexicon owes ((( f.derived|words ))) of its words((* endif *)).
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 ((* for a in f.affixes *))

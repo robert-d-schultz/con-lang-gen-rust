@@ -6,12 +6,22 @@
 
 \subsection{The order of the laws}\label{sec:((( key )))-order}
 ((* if n.arguments *))
-((* if toned(key ~ "/order", ["cautious", "brisk"]) == 0 *))
-The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\ref{tab:((( key )))-order} gives the arguments that seem to be needed.
-((* else *))
-The words themselves show in what order some of the laws applied. Table~\ref{tab:((( key )))-order} gives an argument for each pair that needs one.
-((* endif *))
-Whatever else single words show about the order follows from these.
+((( say(key ~ "/order", plain=[
+  "In what order the laws applied can be read off words that two of them had a bearing on. Table~\\ref{tab:" ~ key ~ "-order} gives one such word for each argument that is needed.",
+], cautious=[
+  "The order of the laws is not handed down. It has to be argued from words that two laws had a bearing on, and Table~\\ref{tab:" ~ key ~ "-order} gives the arguments that seem to be needed.",
+  "Nothing tells us directly which law came before which. Words that two laws had to do with allow some inferences, and those that the order rests on are set out in Table~\\ref{tab:" ~ key ~ "-order}.",
+  "The order given above is an inference. Table~\\ref{tab:" ~ key ~ "-order} has the words on which it rests, as far as it rests on any.",
+], brisk=[
+  "The words themselves show in what order some of the laws applied. Table~\\ref{tab:" ~ key ~ "-order} gives an argument for each pair that needs one.",
+  "Which law came first? Table~\\ref{tab:" ~ key ~ "-order} has the pairs that a word decides.",
+  "The proof of the order is in the words of Table~\\ref{tab:" ~ key ~ "-order}, one for each pair of laws that matters.",
+]) )))
+((( say(key ~ "/follows", plain=[
+  "Whatever else single words show about the order follows from these.",
+  "Other pairs that a word would decide follow from these.",
+  "Arguments that these make unnecessary are left out.",
+]) )))
 ((* else *))
 No word of the core vocabulary shows which of two laws came first.
 ((* endif *))
@@ -19,11 +29,15 @@ No word of the core vocabulary shows which of two laws came first.
 ((* if n.arguments *))
 No word tells which of two neighbours came first among laws ((* for r in n.open *))((( span(r) )))((* if loop.revindex == 2 *)) or among laws ((* elif not loop.last *)), ((* endif *))((* endfor *)).
 ((* endif *))
-((* if toned(key ~ "/open", ["cautious", "brisk"]) == 0 *))
-There the order given is no more than the likeliest, and the dates should be taken with the same caution.
-((* else *))
-There the order given is a guess.
-((* endif *))
+((( say(key ~ "/open", cautious=[
+  "There the order given is no more than the likeliest, and the dates should be taken with the same caution.",
+  "For these, our order is one of several that the evidence allows, and so are the dates.",
+  "How they stand here is therefore open to doubt, as are their dates.",
+], brisk=[
+  "There the order given is a guess.",
+  "Their order here is arbitrary.",
+  "We have had to guess at their order, and so at their dates.",
+]) )))
 ((* endif *))
 ((* if n.arguments *))
 

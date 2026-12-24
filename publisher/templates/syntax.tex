@@ -9,8 +9,11 @@
 ((* set m = f.marking *))
 ((* set c = f.constructions *))
 ((* if id == "order" *))
-((* if variant(key ~ "/order", 2) == 0 *))
+((* set pick = variant(key ~ "/word-order", 3) *))
+((* if pick == 0 *))
 The basic order of the clause is ((( s.order ))).
+((* elif pick == 1 *))
+Left to itself, a clause has the order ((( s.order ))).
 ((* else *))
 In a basic transitive clause the constituents appear in the order ((( s.order ))).
 ((* endif *))
@@ -37,7 +40,11 @@ In the sample paradigms, though, the two cases have the same form throughout.
 ((* endif *))
 ((* elif id == "pro_drop" *))
 ((* if s.pro_drop == "by_agreement" *))
-Pronominal subjects are usually omitted, since the verb's agreement identifies them.
+((( say(key ~ "/pro-drop", plain=[
+  "Pronominal subjects are usually omitted, since the verb's agreement identifies them.",
+  "The verb shows the person of its subject, and a pronoun is usually not used as well.",
+  "A pronoun is seldom used as subject, for the verb's agreement does its work."
+]) )))
 ((* elif s.pro_drop == "by_worn_agreement" *))
 Pronominal subjects are usually omitted. The verb's agreement does not always identify them:
 ((* if f.merged_persons|length > 3 *))
@@ -46,9 +53,17 @@ many of the persons share a form somewhere in the sample paradigms.
 in the sample paradigms ((* for set in f.merged_persons *))((* for g in set *))\gl{((( g )))}((* if loop.revindex > 2 *)), ((* elif not loop.last *)) and ((* endif *))((* endfor *))((* if loop.revindex > 2 *)), ((* elif not loop.last *)), and ((* endif *))((* endfor *)) share a form in places.
 ((* endif *))
 ((* elif s.pro_drop == "by_context" *))
-Pronominal subjects are usually omitted where the context makes them clear.
+((( say(key ~ "/context-drop", plain=[
+  "Pronominal subjects are usually omitted where the context makes them clear.",
+  "A subject that the hearer can supply is usually left out.",
+  "Where it is clear who is meant, the subject pronoun is dropped."
+]) )))
 ((* else *))
-Pronominal subjects are normally expressed.
+((( say(key ~ "/no-drop", plain=[
+  "Pronominal subjects are normally expressed.",
+  "A clause without another subject needs a pronoun.",
+  "Subject pronouns are not left out."
+]) )))
 ((* endif *))
 ((* elif id == "clause_variation" *))
 ((* for x in f.variation if x.in_clause *))
@@ -82,7 +97,10 @@ The recipient of a gift is in the ((( m.recipient_case ))) case.
 The recipient of a gift has no marking of its own, and stands before the thing given.
 ((* endif *))
 ((* elif id == "copula" *))
-Qualities are predicated with a copula, which is a verb like any other.
+((( say(key ~ "/copula", plain=[
+  "Qualities are predicated with a copula, which is a verb like any other.",
+  "To say what something is like takes a copula, which behaves as any verb does."
+]) )))
 ((* elif id == "possession" *))
 ((* if c.possession *))
 Possession is expressed ((( c.possession ))).
@@ -101,14 +119,26 @@ What answers a question, or corrects a mistake, is singled out ((( c.focus ))).
 ((* endif *))
 ((* elif id == "modifiers" *))
 ((* if s.adjective == s.genitive *))
-Adjectives and genitives both come ((( s.adjective ))) the noun they modify.
+((( say(key ~ "/modifiers", plain=[
+  "Adjectives and genitives both come " ~ s.adjective ~ " the noun they modify.",
+  "The noun has its adjectives and genitives " ~ s.adjective ~ " it.",
+  "Adjectives stand " ~ s.adjective ~ " the noun, and so do genitives.",
+]) )))
 ((* else *))
-An adjective comes ((( s.adjective ))) the noun it modifies, but a genitive ((( s.genitive ))) it.
+((( say(key ~ "/modifiers-apart", plain=[
+  "An adjective comes " ~ s.adjective ~ " the noun it modifies, but a genitive " ~ s.genitive ~ " it.",
+  "Adjectives stand " ~ s.adjective ~ " the noun, and genitives " ~ s.genitive ~ " it.",
+  "Genitives come " ~ s.genitive ~ " the noun, unlike adjectives, which come " ~ s.adjective ~ " it.",
+]) )))
 ((* endif *))
 ((* elif id == "possessor" *))
 The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* else *))known by its position alone((* endif *)).
 ((* if s.possessor_marked is defined *))
-The noun possessed also has an affix for the person of its possessor, which makes a possessive pronoun unnecessary.
+((( say(key ~ "/possessed", plain=[
+  "The noun possessed also has an affix for the person of its possessor, which makes a possessive pronoun unnecessary.",
+  "An affix on the noun possessed shows the person of the possessor, and takes the place of a possessive pronoun.",
+  "Instead of a possessive pronoun, the noun takes an affix for the person who has it.",
+]) )))
 ((* endif *))
 ((* elif id == "phrase_variation" *))
 ((* for x in f.variation if x.in_phrase *))
@@ -129,9 +159,17 @@ The demonstratives tell only near from far.
 ((* endif *))
 ((* elif id == "demonstratives" *))
 ((* if s.demonstrative == s.numeral *))
-Demonstratives and numbers come ((( s.numeral ))) the noun.
+((( say(key ~ "/determiners", plain=[
+  "Demonstratives and numbers come " ~ s.numeral ~ " the noun.",
+  "Numbers stand " ~ s.numeral ~ " the noun, as demonstratives do.",
+  "The place of demonstratives and numbers is " ~ s.numeral ~ " the noun.",
+]) )))
 ((* else *))
-A demonstrative comes ((( s.demonstrative ))) the noun, a number ((( s.numeral ))) it.
+((( say(key ~ "/determiners-apart", plain=[
+  "A demonstrative comes " ~ s.demonstrative ~ " the noun, a number " ~ s.numeral ~ " it.",
+  "Numbers stand " ~ s.numeral ~ " the noun, but demonstratives " ~ s.demonstrative ~ " it.",
+  "Demonstratives stand " ~ s.demonstrative ~ " the noun they point to; numbers go " ~ s.numeral ~ " the noun they count.",
+]) )))
 ((* endif *))
 ((* elif id == "counted" *))
 ((* if c.counted_noun *))
@@ -143,9 +181,17 @@ A number is followed by a classifier((* if c.classifiers|length == 1 *)), which 
 ((* endif *))
 ((* elif id == "voice" *))
 ((* if c.passive *))
-The passive makes the object the subject, and leaves unsaid who did it.
+((( say(key ~ "/passive", plain=[
+  "The passive makes the object the subject, and leaves unsaid who did it.",
+  "In the passive the one acted on becomes the subject, and the doer is not named.",
+  "Where the doer does not matter, the passive turns the object into the subject."
+]) )))
 ((* else *))
-There is no passive. Where it does not matter who did something, the subject is an unnamed `they'.
+((( say(key ~ "/no-passive", plain=[
+  "There is no passive. Where it does not matter who did something, the subject is an unnamed `they'.",
+  "Verbs have no passive. An unnamed `they' does instead.",
+  "In place of a passive, the language has `they' without saying who."
+]) )))
 ((* endif *))
 ((* if c.antipassive *))
 The antipassive leaves the object unsaid, and its subject is that of an intransitive verb.
@@ -154,13 +200,24 @@ The antipassive leaves the object unsaid, and its subject is that of an intransi
 ((* if c.causative *))
 To make someone do something is expressed by the causative affix \ipa{((( c.causative )))} on the verb.
 ((* else *))
-To make someone do something is expressed with the verb `make' and a clause.
+((( say(key ~ "/make", plain=[
+  "To make someone do something is expressed with the verb `make' and a clause.",
+  "Causation takes the verb `make', with a clause for what is brought about.",
+  "There is no causative affix: one says `make', and adds a clause."
+]) )))
 ((* endif *))
 ((* elif id == "command" *))
 ((* if c.imperative *))
-A command uses the imperative, and does not name the one it is for.
+((( say(key ~ "/imperative", plain=[
+  "A command uses the imperative, and does not name the one it is for.",
+  "Commands are in the imperative, without a subject."
+]) )))
 ((* else *))
-A command uses the plain verb, without a subject.
+((( say(key ~ "/command", plain=[
+  "A command uses the plain verb, without a subject.",
+  "For a command, the plain verb is enough, and no subject is expressed.",
+  "Commands have neither a form of their own nor a subject."
+]) )))
 ((* endif *))
 ((* elif id == "prohibition" *))
 ((* if c.prohibition *))
@@ -168,22 +225,41 @@ A prohibition is expressed ((( c.prohibition ))).
 ((* endif *))
 ((* elif id == "negation" *))
 ((* if s.negation == "prefix" or s.negation == "suffix" *))
-Negation is marked on the verb by a ((( s.negation ))).
+((( say(key ~ "/negation", plain=[
+  "Negation is marked on the verb by a " ~ s.negation ~ ".",
+  "The verb is negated by a " ~ s.negation ~ ".",
+  "For `not' there is a " ~ s.negation ~ " on the verb.",
+]) )))
 ((* else *))
 The negator((* if s.negator is defined *)), \ipa{/((( s.negator )))/},((* endif *)) stands ((( s.negation ))) the verb.
 ((* endif *))
 ((* elif id == "questions" *))
 Polar questions are marked by ((( s.polar )))((* if s.polar_form is defined *)), \ipa{/((( s.polar_form )))/}((* endif *)), and content-question words stand ((( s.wh ))).
 ((* elif id == "relatives" *))
-A relative clause comes ((( s.relative ))) the noun it modifies, and the noun is not repeated inside it.
+((( say(key ~ "/relatives", plain=[
+  "A relative clause comes " ~ s.relative ~ " the noun it modifies, and the noun is not repeated inside it.",
+  "Relative clauses stand " ~ s.relative ~ " their noun, whose place inside them is left empty.",
+  "The noun has its relative clause " ~ s.relative ~ " it, with nothing in the clause to stand for the noun.",
+]) )))
 ((* if m.relativizer *))
-It is introduced by the word for `((( m.relativizer )))', which stands between the two as a relativizer.
+((( say(key ~ "/relativizer", plain=[
+  "Between the two stands a relativizer, the word for `" ~ m.relativizer ~ "'.",
+  "Clause and noun are linked by the word for `" ~ m.relativizer ~ "', which here serves as a relativizer.",
+  "The word for `" ~ m.relativizer ~ "' stands between them as a relativizer.",
+]) )))
 ((* else *))
-No word introduces it.
+((( say(key ~ "/no-relativizer", plain=[
+  "No word introduces the clause.",
+  "Nothing marks where the clause begins or ends.",
+  "There is no relativizer."
+]) )))
 ((* endif *))
 ((* elif id == "complements" *))
 ((* if m.complementizer == "say" *))
-The object of a verb of speaking may be a clause. It is introduced by a complementizer that is the verb `say' itself, no longer inflected.
+((( say(key ~ "/say", plain=[
+  "The object of a verb of speaking may be a clause. It is introduced by a complementizer that is the verb `say' itself, no longer inflected.",
+  "What is said may be a clause. The complementizer before it was once the verb `say', and still has its form, but not its endings."
+]) )))
 ((* elif m.complementizer *))
 The object of a verb of speaking may be a clause, introduced by the word for `((( m.complementizer )))'.
 ((* else *))
@@ -191,9 +267,15 @@ The object of a verb of speaking may be a clause, which nothing introduces.
 ((* endif *))
 ((* elif id == "joining" *))
 ((* if m.shared_subject_dropped *))
-Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+((( say(key ~ "/joined", plain=[
+  "Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.",
+  "The word for `and' joins clauses; a subject common to both is named once."
+]) )))
 ((* else *))
-Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
+((( say(key ~ "/joined-pronoun", plain=[
+  "Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.",
+  "The word for `and' joins clauses; in the second, a pronoun stands for a subject common to both."
+]) )))
 ((* endif *))
 ((* elif id == "conjunctions" *))
 ((* if m.conjunction_last *))
@@ -203,9 +285,16 @@ Conjunctions such as `because' and `if' begin their clauses. A reason follows th
 ((* endif *))
 ((* elif id == "time" *))
 ((* if c.temporal_word *))
-A clause of time comes first, with the word for `((( c.temporal_word )))'.
+((( say(key ~ "/time", plain=[
+  "A clause of time comes first, with the word for `" ~ c.temporal_word ~ "'.",
+  "The word for `" ~ c.temporal_word ~ "' makes a clause of time, which precedes the main clause.",
+  "Clauses of time precede the main one, and are marked by the word for `" ~ c.temporal_word ~ "'.",
+]) )))
 ((* else *))
-A clause of time comes first, and nothing but its place shows what it is.
+((( say(key ~ "/time-bare", plain=[
+  "A clause of time comes first, and nothing but its place shows what it is.",
+  "Of two clauses the first may give the time of the second, though no word says so."
+]) )))
 ((* endif *))
 ((* elif id == "wanting" *))
 ((* if c.wanting *))
@@ -227,9 +316,16 @@ A chain of actions by one subject is expressed ((( c.chaining ))).
 ((( own )))
 ((* elif not own and l.parent_facts and says(id, l.parent_facts, key)|trim *))
 ((* if id == "classifiers" *))
-Numbers no longer take a classifier.
+((( say(key ~ "/classifiers-lost", plain=[
+  "Numbers no longer take a classifier.",
+  "The classifiers after numbers have gone out of use."
+]) )))
 ((* elif id == "clause_variation" or id == "phrase_variation" *))
-The orders that ((( pname ))) had beside its usual ones are gone.
+((( say(key ~ "/orders" ~ ("-1" if id == "clause_variation" else "-2"), plain=[
+  "The orders that " ~ pname ~ " had beside its usual ones are gone.",
+  "Only the usual orders of " ~ pname ~ " are left.",
+  "The variation in order that " ~ pname ~ " allowed has been given up.",
+]) )))
 ((* endif *))
 ((* endif *))
 ((* endmacro *))
@@ -247,7 +343,11 @@ The orders that ((( pname ))) had beside its usual ones are gone.
 ((* endmacro *))
 \section{Syntax}\label{sec:((( key )))-syntax}
 ((* if l.parent_facts *))
-What this section does not mention is as in ((( pname ))) (Section~\ref{sec:((( pkey )))-syntax}), and so are the constructions that it gives no example of.
+((( say(key ~ "/syntax-rest", plain=[
+  "What this section does not mention is as in " ~ pname ~ " (Section~\\ref{sec:" ~ pkey ~ "-syntax}), and so are the constructions that it gives no example of.",
+  "Only what sets the syntax apart from that of " ~ pname ~ " (Section~\\ref{sec:" ~ pkey ~ "-syntax}) is described and illustrated here.",
+  "The syntax is that of " ~ pname ~ " (Section~\\ref{sec:" ~ pkey ~ "-syntax}) but for what follows.",
+]) )))
 ((* endif *))
 ((* set body *))
 ((( fact("order") )))

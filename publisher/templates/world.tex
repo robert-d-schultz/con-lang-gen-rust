@@ -13,7 +13,11 @@ The speakers of ((( proto ))) were ((( home.livelihood ))) living in ((( home.so
 ((* elif p.motive == "war" *))((* set why = "In a time of war" *))
 ((* elif p.motive == "pasture" *))((* set why = "In search of pasture" *))
 ((* else *))((* set why = "Following trade" *))((* endif *))
-((( why ))), about ((( p.date_bp ))) BP ({}((( p.era )))), part of the ((( p.name ))) people left((* if p.leavers *)): the later speakers of ((* for l in p.leavers *))((( l.name ))) for ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endif *)). Those who stayed became the speakers of ((( p.stayed ))).
+((( why ))), about ((( p.date_bp ))) BP ({}((( p.era )))), part of the ((( p.name ))) people left((* if p.leavers *)): the later speakers of ((* for l in p.leavers *))((( l.name ))) for ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endif *)). ((( say(p.key ~ "/stayed", plain=[
+  "Those who stayed became the speakers of " ~ p.stayed ~ ".",
+  "The rest stayed where they were, and " ~ p.stayed ~ " is their language.",
+  p.stayed ~ " is what was spoken from then on by those who stayed.",
+]) )))
 
 ((* endfor *))
 ((* if o.outsiders *))

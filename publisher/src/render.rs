@@ -4,15 +4,25 @@
 //! values and `((= =))` for comments. Every value is LaTeX-escaped on output
 //! unless a template marks it `|safe`.
 //!
-//! Prose variety comes from `variant(key, n)`, which picks one of `n`
-//! phrasings from a stream named by the seed and the key. The pick depends
-//! only on those two, so adding a variant elsewhere never reshuffles the rest.
-//! `toned(key, tones)` picks among phrasings that differ in tone, and leans
-//! towards those in the author's manner.
+//! Prose variety comes from three functions. `variant(key, n)` picks one of
+//! `n` phrasings from a stream named by the seed and the key. `toned(key,
+//! tones)` picks among phrasings that differ in tone, and leans towards those
+//! in the author's manner. `say(key, plain=[..], cautious=[..], brisk=[..])`
+//! does the same and gives the phrasing itself, which is markup.
+//!
+//! A key is a place and a kind of sentence, such as `ab/lexicon`. A sentence
+//! is never worded as the last one of its kind was, so that neighbouring
+//! chapters differ. For that the picks depend on those before them of the
+//! same kind, and on nothing else: adding a variant elsewhere never reshuffles
+//! the rest.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use conlang_engine::Seed;
 use conlang_engine::rng::Stream;
 use minijinja::syntax::SyntaxConfig;
+use minijinja::value::Kwargs;
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, Output, State, Value};
 
 use crate::tex;
@@ -121,6 +131,75 @@ fn tone_weight(tone: &str, manner: &str) -> u32 {
     }
 }
 
+/// The weight of a phrasing in no manner.
+const PLAIN: u32 = 4;
+
+/// Picks among the phrasings of a sentence. It remembers what it picked, so
+/// that a sentence that recurs is not worded as it was the last time.
+struct Prose {
+    seed: Seed,
+    manner: String,
+    said: Mutex<Said>,
+}
+
+#[derive(Default)]
+struct Said {
+    /// The pick for each key: asked again, it is the same.
+    picks: BTreeMap<String, usize>,
+    /// The latest pick for each kind of sentence.
+    last: BTreeMap<String, usize>,
+}
+
+/// The kind of sentence that a key such as `ab/found-3` is about, whatever
+/// the language and the number: what follows the last slash.
+fn kind_of(key: &str) -> String {
+    let words = key.trim_end_matches(|c: char| c.is_ascii_digit() || c == '-' || c == '/');
+    words.rsplit('/').next().unwrap_or(words).to_owned()
+}
+
+impl Prose {
+    fn new(seed: Seed, manner: &str) -> Self {
+        Self {
+            seed,
+            manner: manner.to_owned(),
+            said: Mutex::default(),
+        }
+    }
+
+    fn weight(&self, tone: &str) -> u32 {
+        tone_weight(tone, &self.manner)
+    }
+
+    /// Draws a phrasing by weight, but not the one that this kind of
+    /// sentence had last, unless every other would be out of character.
+    fn pick(&self, key: &str, weights: &[u32]) -> Result<usize, Error> {
+        // A poisoned lock still holds good picks.
+        let mut said = self.said.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(&k) = said.picks.get(key)
+            && weights.get(k).is_some_and(|w| *w > 0)
+        {
+            return Ok(k);
+        }
+        let kind = kind_of(key);
+        let mut left = weights.to_vec();
+        if let Some(old) = said.last.get(&kind).and_then(|&k| left.get_mut(k)) {
+            *old = 0;
+        }
+        if left.iter().all(|w| *w < PLAIN) {
+            left = weights.to_vec();
+        }
+        let k = Stream::derive(self.seed, "publisher/prose", key)
+            .weighted_index(&left)
+            .ok_or_else(|| {
+                let why = "a sentence needs at least one phrasing";
+                Error::new(ErrorKind::InvalidOperation, why)
+            })?;
+        said.picks.insert(key.to_owned(), k);
+        said.last.insert(kind, k);
+        Ok(k)
+    }
+}
+
 /// Builds the template environment for a record with this seed, whose author
 /// writes in this manner.
 pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Error> {
@@ -151,29 +230,36 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
     env.add_filter("syllables", |s: String| {
         Value::from_safe_string(syllable_breaks(&tex::escape(&s)))
     });
+    let prose = Arc::new(Prose::new(seed, manner));
+    let picker = Arc::clone(&prose);
     env.add_function(
         "variant",
-        move |key: String, n: usize| -> Result<usize, Error> {
-            if n == 0 {
-                return Err(Error::new(
-                    ErrorKind::InvalidOperation,
-                    "variant() needs at least one choice",
-                ));
-            }
-            Ok(Stream::derive(seed, "publisher/prose", &key).index(n))
-        },
+        move |key: String, n: usize| -> Result<usize, Error> { picker.pick(&key, &vec![PLAIN; n]) },
     );
-    let manner = manner.to_owned();
+    let picker = Arc::clone(&prose);
     env.add_function(
         "toned",
         move |key: String, tones: Vec<String>| -> Result<usize, Error> {
-            let weights: Vec<u32> = tones.iter().map(|t| tone_weight(t, &manner)).collect();
-            Stream::derive(seed, "publisher/prose", &key)
-                .weighted_index(&weights)
-                .ok_or_else(|| {
-                    let why = "toned() needs at least one choice";
-                    Error::new(ErrorKind::InvalidOperation, why)
-                })
+            let weights: Vec<u32> = tones.iter().map(|t| picker.weight(t)).collect();
+            picker.pick(&key, &weights)
+        },
+    );
+    env.add_function(
+        "say",
+        move |key: String, phrasings: Kwargs| -> Result<Value, Error> {
+            let mut texts: Vec<String> = Vec::new();
+            let mut weights = Vec::new();
+            for tone in ["plain", "cautious", "brisk"] {
+                let of_tone: Option<Vec<String>> = phrasings.get(tone)?;
+                for text in of_tone.unwrap_or_default() {
+                    texts.push(text);
+                    weights.push(prose.weight(tone));
+                }
+            }
+            phrasings.assert_all_used()?;
+            let k = prose.pick(&key, &weights)?;
+            // The phrasings are written in the templates, as markup.
+            Ok(Value::from_safe_string(texts.swap_remove(k)))
         },
     );
     for (name, source) in TEMPLATES {
@@ -209,6 +295,44 @@ fn syllable_breaks(tex: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn neighbours_are_worded_differently() {
+        let prose = Prose::new(Seed(5), "cautious");
+        let weights = ["plain", "cautious", "cautious", "brisk"].map(|t| prose.weight(t));
+        let mut last = None;
+        let mut seen = std::collections::BTreeSet::new();
+        for chapter in 0..200 {
+            let key = format!("{chapter}/order");
+            let k = prose.pick(&key, &weights).expect("a phrasing");
+            assert_ne!(last, Some(k), "chapter {chapter}");
+            assert_eq!(prose.pick(&key, &weights).ok(), Some(k), "asked again");
+            // Another kind of sentence does not come between them.
+            prose
+                .pick(&format!("{chapter}/laws"), &[PLAIN; 2])
+                .expect("a phrasing");
+            seen.insert(k);
+            last = Some(k);
+        }
+        assert_eq!(seen.len(), 4);
+        // Where the manner leaves no choice, it goes first.
+        let one = [prose.weight("cautious"), prose.weight("brisk")];
+        let picks = (0..50).map(|n| prose.pick(&format!("{n}/open"), &one).expect("one"));
+        assert!(picks.filter(|k| *k == 0).count() > 35);
+        assert!(prose.pick("x/none", &[]).is_err());
+    }
+
+    #[test]
+    fn a_kind_of_sentence_is_what_follows_the_language() {
+        for (key, kind) in [
+            ("ab/lexicon", "lexicon"),
+            ("ab/found-12", "found"),
+            ("dispute/2", "dispute"),
+            ("comp/core", "core"),
+        ] {
+            assert_eq!(kind_of(key), kind);
+        }
+    }
 
     #[test]
     fn phrasings_lean_towards_the_authors_manner() {

@@ -5,12 +5,24 @@
 \section{From ((( pname ))) to ((( lname )))}\label{sec:((( key )))-history}
 
 \subsection{Overview}
-((* if variant(key ~ "/hist-intro", 2) == 0 *))
-((( pname ))) was spoken about ((( h.start_bp ))) years before the present((* if h.end_bp *)), and ((( lname ))) about ((( h.end_bp )))((* endif *)). In the ((( h.epochs|words ))) periods of ((( h.epoch_years ))) years between them, the sounds of ((( pname ))) were reshaped by ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)).
+((* set pick = variant(key ~ "/hist-intro", 3) *))
+((* if pick == 0 *))
+((( pname ))) was spoken about ((( h.start_bp ))) years before the present((* if h.end_bp *)), and ((( lname ))) about ((( h.end_bp )))((* endif *)). ((* if h.epochs == 1 *))Within one period((* else *))In the ((( h.epochs|words ))) periods((* endif *)) of ((( h.epoch_years ))) years ((* if h.end_bp *))between them((* else *))since then((* endif *)), the sounds of ((( pname ))) were reshaped by ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)).
+((* elif pick == 1 *))
+((( lname ))) goes back to ((( pname ))) by ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)) spread over some ((( h.span_years ))) years, from about ((( h.start_bp ))) BP on. We reckon with ((( h.epochs|words ))) ((* if h.epochs == 1 *))period((* else *))periods((* endif *)) of ((( h.epoch_years ))) years.
 ((* else *))
 Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over that time, which we divide into ((( h.epochs|words ))) ((* if h.epochs == 1 *))period((* else *))periods((* endif *)) of ((( h.epoch_years ))) years, ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)) transformed its sounds.
 ((* endif *))
-Table~\ref{tab:((( key )))-chron} lists them in the order in which they applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.
+((( say(key ~ "/chron", plain=[
+  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they applied, with rough dates in years before the present (BP) and the number of words of the core vocabulary that each changed.",
+  "They stand in Table~\\ref{tab:" ~ key ~ "-chron} in the order in which they applied. Dates are in years before the present (BP), and the last column counts the words of the core vocabulary that a law changed.",
+], cautious=[
+  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they seem to have applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.",
+  "Their probable order is that of Table~\\ref{tab:" ~ key ~ "-chron}. The dates, in years before the present (BP), are no more than estimates; the last column says how many words of the core vocabulary a law touched.",
+], brisk=[
+  "Table~\\ref{tab:" ~ key ~ "-chron} has them in order, with dates (BP) and the number of core words each changed.",
+  "For their order, their dates (BP) and how many core words each changed, see Table~\\ref{tab:" ~ key ~ "-chron}.",
+]) )))
 
 ((* set head *)) & \textit{law} & \textit{period (BP)} & \textit{words} \\((* endset *))
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
@@ -31,15 +43,22 @@ Table~\ref{tab:((( key )))-chron} lists them in the order in which they applied;
 \end{longtable}
 
 ((* if h.inherited *))
-The laws acted on words as they were pronounced, so the allophones of ((( pname ))) were part of what they changed.
+((( say(key ~ "/allophones", plain=[
+  "The laws acted on words as they were pronounced, so the allophones of " ~ pname ~ " were part of what they changed.",
+  "What the laws found was the speech of the time, allophones and all.",
+  "Sound laws know nothing of phonemes: they changed the allophones of " ~ pname ~ " like any other sound.",
+]) )))
 ((* for i in h.inherited *))
 In ((( pname ))), ((( phones(i.split.to) ))) ((* if i.split.to|length == 1 *))was an allophone((* else *))were allophones((* endif *)) of ((( phonemes(i.split.from) ))) ({}((( i.name ))))((* if i.split.status == "allophonic" *)), and ((* if i.split.to|length == 1 *))it still is((* else *))they still are((* endif *)) in ((( lname ))).((* elif i.split.status == "phonemic" *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name )))) made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* else *)) Later changes made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* endif *))((( phonemehood(i.split, lname) )))((* else *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name ))))((* else *)) A later change((* endif *)) changed ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) again.((* endif *))((( " " )))
 ((* endfor *))
 
 ((* endif *))
 \subsection{The sound laws}
-((* if variant(key ~ "/laws-intro", 2) == 0 *))
+((* set pick = variant(key ~ "/laws-intro", 3) *))
+((* if pick == 0 *))
 Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of ((( lname ))) itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms. A subscript number on an arrow names the law responsible.
+((* elif pick == 1 *))
+Below, each law has its rule and some words that show it. An asterisk stands before a stage on the way; a form without one is that of ((( lname ))), in square brackets if the new sound is still an allophone there, and a word that has since been replaced has none. Numbers under the arrows are those of the laws.
 ((* else *))
 For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of ((( lname ))) itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
 ((* endif *))
@@ -56,11 +75,19 @@ For each law we give the rule and some of the words it changed. Starred forms ar
 ((* if law.split *))((( fate(law.split, lname) )))
 ((* endif *))
 ((* if note.worn *))
-It also changed the affix((* if note.worn|length > 1 *))es((* endif *)) ((* for w in note.worn *))\gl{((( w.gloss )))} ({}\rec{\ipa{((( w.before )))}} > ((* if w.attested *))\ipa{((( w.after )))}((* else *))\rec{\ipa{((( w.after )))}}((* endif *)))((* if loop.revindex == 2 and not note.worn_more *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if note.worn_more *)) and ((( note.worn_more|words ))) more((* endif *)).
+((* set several = note.worn|length > 1 *))((( say(key ~ "/worn-" ~ law.number, plain=[
+  "It also changed the affix" ~ ("es" if several else ""),
+  "Among the affixes, it touched",
+  "Inflection felt it too, in the affix" ~ ("es" if several else ""),
+  "It did not spare the affix" ~ ("es" if several else ""),
+]) ))) ((* for w in note.worn *))\gl{((( w.gloss )))} ({}\rec{\ipa{((( w.before )))}} > ((* if w.attested *))\ipa{((( w.after )))}((* else *))\rec{\ipa{((( w.after )))}}((* endif *)))((* if loop.revindex == 2 and not note.worn_more *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if note.worn_more *)) and ((( note.worn_more|words ))) more((* endif *)).
 ((* endif *))
 ((* if law.neighbour *))
-((* if variant(key ~ "/spread-" ~ law.number, 2) == 0 *))
+((* set pick = variant(key ~ "/spread-" ~ law.number, 3) *))
+((* if pick == 0 *))
 The neighbouring ((( law.neighbour ))) had had the same change not long before.
+((* elif pick == 1 *))
+((( law.neighbour ))), spoken next door, had made the same change a little earlier, and that is hardly an accident.
 ((* else *))
 It seems to have come from ((( law.neighbour ))), whose speakers were neighbours and had it first.
 ((* endif *))
@@ -68,10 +95,17 @@ It seems to have come from ((( law.neighbour ))), whose speakers were neighbours
 ((* if note.found *))
 ((* if note.eponym *))
 It is known as ((( note.eponym )))'s law, after ((( citet(note.found) ))).
-((* elif variant(key ~ "/found-" ~ law.number, 2) == 0 *))
-First identified by ((( citet(note.found) ))).
 ((* else *))
+((* set pick = variant(key ~ "/found-" ~ law.number, 4) *))
+((* if pick == 0 *))
+First identified by ((( citet(note.found) ))).
+((* elif pick == 1 *))
 The law was first recognized by ((( citet(note.found) ))).
+((* elif pick == 2 *))
+We owe the law to ((( citet(note.found) ))).
+((* else *))
+The first to see it was ((( citet(note.found) ))).
+((* endif *))
 ((* endif *))
 ((* endif *))
 ((* endfor *))
@@ -83,23 +117,57 @@ The law was first recognized by ((( citet(note.found) ))).
 
 ((* if h.sporadic *))
 \subsection{Sporadic changes}
-Here and there a single word changed against the laws, as an arrow with an \textit{s} marks.
+((( say(key ~ "/sporadic", plain=[
+  "Here and there a single word changed against the laws, as an arrow with an \\textit{s} marks.",
+  "A few changes were no laws, but happened to one word at a time. Their arrows have an \\textit{s}.",
+  "Some words went their own way. An \\textit{s} at an arrow marks a change of this kind.",
+], cautious=[
+  "Not every change can be brought under a law. Those that befell single words are marked by an \\textit{s} at the arrow.",
+], brisk=[
+  "Single words also changed outside the laws; an \\textit{s} at the arrow marks them.",
+]) )))
 ((* for s in h.sporadic *))
-((* if s.kind == "dissimilation" *))One of two like consonants became another in((* elif s.kind == "exchange" *))Two liquids changed places in((* else *))One of two like syllables dropped out of((* endif *))((( " " )))
+((* if s.kind == "dissimilation" *))((( say(key ~ "/dissimilation", plain=[
+  "One of two like consonants became another in",
+  "Dissimilation, by which one of two like consonants gives way, is seen in",
+  "Two like consonants were made unlike in",
+]) )))((* elif s.kind == "exchange" *))((( say(key ~ "/exchange", plain=[
+  "Two liquids changed places in",
+  "Metathesis of two liquids is found in",
+  "The liquids were exchanged in",
+]) )))((* else *))((( say(key ~ "/haplology", plain=[
+  "One of two like syllables dropped out of",
+  "Haplology, the loss of one of two like syllables, shortened",
+  "Where two syllables were alike, one was lost in",
+]) )))((* endif *))((( " " )))
 ((* for d in s.words *))((( deriv(d) )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
 ((* endfor *))
 
 ((* endif *))
 ((* if h.shifts *))
 \subsection{Vowel shifts}
-Figure~\ref{fig:((( key )))-shifts} shows what the laws did to the vowels of ((( pname ))), law by law.((* if h.dashed_shifts *)) A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.((* endif *))((* if h.hidden_shifts *)) Changes whose results are still allophones in ((( lname ))) are left out; its own vowel charts show them.((* endif *))
+((( say(key ~ "/shifts", plain=[
+  "Figure~\\ref{fig:" ~ key ~ "-shifts} shows what the laws did to the vowels of " ~ pname ~ ", law by law.",
+  "The vowels of " ~ pname ~ " can be followed through the laws in Figure~\\ref{fig:" ~ key ~ "-shifts}.",
+  "How the vowels moved on their way from " ~ pname ~ " is drawn in Figure~\\ref{fig:" ~ key ~ "-shifts}, one panel to a law.",
+]) )))((* if h.dashed_shifts *)) ((( say(key ~ "/dashed", plain=[
+  "A solid arrow is a change to a vowel wherever it stood; a dashed one, a change in some surroundings only, which split the vowel or merged part of it with another.",
+  "Dashed arrows are for changes in some surroundings only, which split a vowel or merged part of it with another; solid ones, for changes everywhere.",
+  "Where a vowel changed in all its uses the arrow is solid, and where it changed in some of them, dashed.",
+]) )))((* endif *))((* if h.hidden_shifts *)) Changes whose results are still allophones in ((( lname ))) are left out; its own vowel charts show them.((* endif *))
 
 ((* call shiftcharts(h.shifts, "fig:" ~ key ~ "-shifts", "Law") *))Vowel changes from ((( pname ))) to ((( lname ))). Vowels stand at their places on the IPA chart, rounded ones to the right of unrounded ones; vowels of ((( pname ))) that a law left alone are grey.((* endcall *))
 ((* endif *))
 
 ((* if h.derivations *))
 \subsection{Sample derivations}
-Table~\ref{tab:((( key )))-deriv} follows some of the words that changed most through every law that affected them.
+((( say(key ~ "/deriv", plain=[
+  "Table~\\ref{tab:" ~ key ~ "-deriv} follows some of the words that changed most through every law that affected them.",
+  "Some words were changed by one law after another. Table~\\ref{tab:" ~ key ~ "-deriv} takes a few of them through every step.",
+  "What the laws amount to together is best seen in single words, such as those in Table~\\ref{tab:" ~ key ~ "-deriv}, which are among the most changed.",
+], brisk=[
+  "The words in Table~\\ref{tab:" ~ key ~ "-deriv} are among the most changed; each is shown law by law.",
+]) )))
 
 ((* set head *))\textit{gloss} & \textit{derivation} \\((* endset *))
 \begin{longtable}{@{}L{0.22\linewidth}L{0.74\linewidth}@{}}

@@ -383,7 +383,7 @@ Phase one (M0–M8, below) built every part of the program once, most of them in
 | M13 | Syntax (done) | 22 examples of basic clauses, 3 short texts | About 40 examples, more clause types, linkers that change, longer texts |
 | M14 | World and contact (done) | Loans only as a branch begins, only within the family | Outside peoples, contact at any date, spreading features, words for new lands |
 | M15 | Writing (done) | Letters and marks, left to right | Numerals, punctuation, digraphs, ligatures, letter names, direction, inscriptions |
-| M16 | The book | Accurate but anonymous | An author, sources, a bibliography, arguments for the order of changes, an index |
+| M16 | The book (done) | Accurate but anonymous | An author, sources, a bibliography, arguments for the order of changes, an index |
 
 **The order follows the dependencies.** Sounds come first because every form is made of them, and words come before inflection because gender and inflection classes belong to words. Writing waits for numerals (M11) and for outside peoples to borrow from (M14). The book comes last, when there is most to write about. M14 and M15 could swap if foreign scripts were left out.
 
@@ -667,15 +667,32 @@ The catalogue has 111 laws, from 50, and a language can undergo about 47 of them
 
 **Length.** Seed 42 went from 285 pages to 289.
 
+### M16 as built, second part
+
+This is *Better variety*. The sentences that recur in every chapter have three phrasings or more, and neighbours differ.
+
+**Neighbours differ.** A key has the form `<language>/<kind>`, and `kind` is what follows the last slash, without a trailing number. The publisher remembers the last pick for each kind and leaves it out of the next draw, so two languages in a row, or two laws in a row, are not told in the same words. The exception is a kind that has only one fitting phrasing left in the author's manner: a cautious author would rather repeat themself than turn brisk. A key asked for twice gives the same answer both times. The picks depend on the order of the text, which is fixed, so the pamphlet is still a function of the record.
+
+**`say(key, plain=[...], cautious=[...], brisk=[...])`** is the new template function. It holds the phrasings of one sentence by tone and draws one with the weights of `toned`. The chapters on history, order, languages, syntax and writing use it for most of their recurring sentences.
+
+**Only the pamphlet's text changed.** The record, its schema and the fonts are as before.
+
+**Not done, or done simply:**
+
+- The kinds are told apart by key only. Two different kinds of sentence that happen to be worded alike may still meet.
+- Numerals, kinship, the introductions to the inflection tables and some descriptions of scripts have one or two phrasings.
+- Captions, table headings and the glossed examples are the same everywhere, on purpose.
+- With three phrasings a sentence still comes back every few chapters: in seed 42, up to four times, where it was up to eight.
+
 ### M16 as built, first part
 
-The book has an author, a literature, arguments for the order of its laws, disputes, and indexes. **Still to come, as the second part:** *Better variety*, that is, more variants for the sentences that recur in every chapter, picked so that neighbours differ. It waits until the other milestones have added their prose.
+The book has an author, a literature, arguments for the order of its laws, disputes, and indexes. *Better variety* is the second part, below.
 
 **Who decides what.** The engine composes everything that is claimed (`engine/src/scholarship/`) once the family is finished, on random streams of its own (`scholarship/<what>`). It changes nothing in the family: the languages of existing seeds are the same as before. People, dates and titles are drawn. What is said about the languages is not: `evidence.rs` reads it out of the log and uses no randomness. The publisher only phrases it.
 
 **All of it is invented,** and the book says so on the back of its title page, above the bibliography and in the colophon. Surnames are put together from parts in `data/scholarship.toml`, and so are places, journals and publishers. A test keeps the names of some well-known linguists out. No number in that file has a source, and it says so.
 
-**The author** has a name, an affiliation, a preface and a manner, cautious or brisk. The templates' `toned(key, tones)` picks among phrasings by tone: the author's own manner is likeliest, a plain phrasing is possible, and the other manner is rare. So far it governs the new prose; the older sentences follow with the second part.
+**The author** has a name, an affiliation, a preface and a manner, cautious or brisk. The templates' `toned(key, tones)` picks among phrasings by tone: the author's own manner is likeliest, a plain phrasing is possible, and the other manner is rare. The second part brought the older sentences under it.
 
 **The literature** has 10 to 25 works: one that founded the study of the family, a reconstruction, a word list, a description of each attested language, and works on scripts, loans, single sound laws and disputes. Dates agree with one another: scholars have careers, a reply comes after its claim, and nobody answers themselves. Citations are links to a bibliography that the publisher sorts and writes into the LaTeX.
 
@@ -953,7 +970,7 @@ M0 and M1 are in place. Where the code departs from the plan above, or settles s
 - **Record encoding.** Segments, words, morphs and rules are serialized as IPA strings and rule notation (`ˈka˥.tu˩`, `[+nasal -syllabic] > [place=@next] / _ [-sonorant]`), not as feature bundles. They parse back losslessly, and the record stays readable in a diff. The code's names for the feature types are `FeatureSpec` and `NaturalClass`. A segment's romanization lives in the language's orthography, not in the segment.
 - **Random helpers.** The engine uses `rand_chacha` (ChaCha12) streams but its own samplers (bounded integers, weighted choice, shuffling, sampling without replacement, Zipf, triangular), not `rand`'s distributions, so a `rand` upgrade cannot change any output. Stream ids are FNV-1a hashes of the subsystem name.
 - **Command lines.** The engine crate also has a small binary: `conlang-engine generate --seed N [--out FILE]` and `conlang-engine schema`. The publisher runs as `conlang-publisher --record FILE [--out DIR] [--pdf]`.
-- **Publisher.** Templates are compiled into the binary. Output is LaTeX-escaped by default through a custom minijinja formatter, and templates mark trusted markup explicitly. Prose variants are picked by `variant(key, n)` from a stream named by the seed and the key, so adding a variant in one place never reshuffles another. The skeleton pamphlet has front matter (abbreviations and conventions), the proto-language chapter and a colophon. Oral vowels are also drawn on the IPA vowel trapezoid (TikZ, integer coordinates computed in the view model). The introduction came with M3, and the fictional apparatus and the bibliography with M16. Golden `.tex` files live in `golden/tex/`.
+- **Publisher.** Templates are compiled into the binary. Output is LaTeX-escaped by default through a custom minijinja formatter, and templates mark trusted markup explicitly. Prose variants are picked by `variant(key, n)` from a stream named by the seed and the key, and differ from the last pick of the same kind of sentence (see *M16 as built, second part*). Adding a variant to one kind of sentence never reshuffles another kind. The skeleton pamphlet has front matter (abbreviations and conventions), the proto-language chapter and a colophon. Oral vowels are also drawn on the IPA vowel trapezoid (TikZ, integer coordinates computed in the view model). The introduction came with M3, and the fictional apparatus and the bibliography with M16. Golden `.tex` files live in `golden/tex/`.
 - **TeX engine: Tectonic first.** `--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), a single self-contained executable, packaged with Rust and built on XeTeX, that fetches only the LaTeX packages it needs and caches them. It falls back to LuaLaTeX when Tectonic is not installed. The templates use only `fontspec`-level features, so both engines build them. Charis SIL, which ships with both, is loaded by file name. All ten golden pamphlets compile with no errors, overfull boxes or missing glyphs. Biber is not bundled with Tectonic, so the bibliography (M16) does without it. The publisher's tests check the `.tex` only structurally (balanced braces and environments), so that `cargo test` needs no TeX install.
 - **Viewer.** `viewer/index.html` is a single static page. It shows inventories as lists rather than charts, because the record holds IPA strings rather than features, and the viewer contains no engine logic.
 - **Vowel space.** The engine gives each oral vowel quality a mean place on the IPA trapezoid (height and backness in thousandths), F1 and F2 in Hz, and the token spread of each (`vowel_space` in the record). Places start at the cardinal positions and repel one another, after dispersion theory (Liljencrants and Lindblom 1972), so the /e/ of a five-vowel system settles lower than cardinal [e]. Seeded jitter follows. Everything is integer arithmetic, and the tunables are in `data/phonology.toml` `[vowel_space]`. The pamphlet draws each vowel's dot at its mean, with dashed boundaries between the Voronoi cells of the means, clipped to the trapezoid. The vowels of a rounding pair share one dot, at the mean of the two. With equal spread these are the best classification boundaries, and they are always convex. A rounding pair shares one region, since the chart has no rounding axis. The formant table waits for attested languages: nobody can record a proto-language.
