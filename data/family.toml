@@ -54,6 +54,9 @@ concepts = [
 # shorter than that. Accents do not count. Cognate names such as Piémpun and
 # Piémpyn are hard to tell apart in running text.
 min_distance = 3
+# A word with fewer letters names a language, a land or a realm only if no
+# other word will do: "Ò" is lost in running text.
+min_letters = 3
 
 # Peoples name their lands by what is found there, some of them with a word
 # for what it is like, as in Greenland or the Black Forest. All shares here

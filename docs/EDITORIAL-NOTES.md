@@ -61,6 +61,9 @@ should have done.
 11. **Paradigm tables that repeat the last one.** Where the future is a
     particle, its table is the non-future table with *ɲɛːn˥* after every form.
     A sentence would do.
+    On a second reading: many of the tables are mostly blank. A noun gets one
+    table for each number and definiteness, with seven columns for possessors
+    of which six are empty. Of all cells in these tables, 60% are blank.
 12. **Three examples of one point.** A new particle is shown with 1SG, 2SG and
     3SG of the same verb, though the particle is the same in all.
 13. **States.** "It ruled the X people … It ruled the Y people …", sentence
@@ -77,12 +80,32 @@ should have done.
     'fifteen' stand side by side since long words undergo the most laws. A reader
     learns more from words of the core list.
 
+## What came of it
+
+All fifteen points were acted on; DESIGN.md, "Editorial revision, as built",
+says how. Over the same 40 seeds:
+
+| | before | after |
+|---|---|---|
+| families with languages hard to tell apart by name | 38 | 0 |
+| languages named with a numeral | 20 | 0 |
+| replaced words of unknown origin | 66% | 57% |
+| paradigm tables | 2,646 | 2,074 |
+| blank cells in them | 60% | 33% |
+
+(The first row counts names that differ by no more than two letters once accents
+are left aside, a stricter count than that in point 6.)
+
 ## Noted, and left for another round
 
 - All chapters use the same set of example sentences. It makes them comparable, and by the
   fifth chapter tedious.
 - The accounts of migrations follow one form: a land, a date, the earlier
   inhabitants, their fate.
+- Even now, 57% of the replaced words have no known source. About half of
+  those are for the 256 of 606 concepts that the data give no source for.
+- Where two cases have fallen together, the tables show it and the text says
+  nothing.
 - The book runs to well over 300 pages, about a third of it lexicon, against
   the 40–120 that the design had in mind.
 

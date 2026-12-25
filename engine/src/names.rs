@@ -42,11 +42,11 @@ fn unlike(a: &str, b: &str, min: usize) -> bool {
 }
 
 /// A name unlike every name in `taken`, with its meaning: a language's own
-/// word for the first of `concepts` that gives one, or failing that the first
-/// such word with a numeral.
+/// word for the first of `concepts` that gives one of enough letters, or else
+/// a shorter one, or failing that the first such word with a numeral.
 fn name_for<'a>(
     concepts: impl Iterator<Item = &'a ConceptId>,
-    min_distance: usize,
+    naming: &NamingData,
     (lexicon, orthography): (&Lexicon, &Orthography),
     taken: &BTreeSet<String>,
 ) -> (String, Vec<ConceptId>) {
@@ -54,8 +54,11 @@ fn name_for<'a>(
         .filter_map(|c| Some((c, lexicon.for_concept(&c.0)?)))
         .map(|(c, l)| (orthography.spell_name(&l.form), vec![c.clone()]))
         .collect();
-    let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min_distance));
-    if let Some(n) = names.iter().find(|(n, _)| unlike(n)) {
+    let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, naming.min_distance));
+    let long = |n: &String| letters(n).len() >= naming.min_letters;
+    let mut free = names.iter().filter(|(n, _)| unlike(n)).peekable();
+    let first = free.peek().copied();
+    if let Some(n) = free.find(|(n, _)| long(n)).or(first) {
         return n.clone();
     }
     let first = names.first().cloned();
@@ -70,7 +73,7 @@ fn name_for<'a>(
 /// are alike.
 fn name_languages(naming: &NamingData, node: &mut LanguageNode, taken: &mut BTreeSet<String>) {
     let own = (&node.language.lexicon, &node.language.orthography);
-    let (name, _) = name_for(naming.concepts.iter(), naming.min_distance, own, taken);
+    let (name, _) = name_for(naming.concepts.iter(), naming, own, taken);
     taken.insert(name.clone());
     node.language.name = name;
     for c in &mut node.children {
@@ -151,7 +154,12 @@ fn name_regions(
         });
         let (name, meaning) = found.next().unwrap_or_else(|| {
             let concepts = land.names.iter();
-            name_for(concepts, min, (&lang.lexicon, &lang.orthography), taken)
+            name_for(
+                concepts,
+                &cat.family.naming,
+                (&lang.lexicon, &lang.orthography),
+                taken,
+            )
         });
         taken.insert(name.clone());
         region.name = Some(name);
@@ -199,7 +207,7 @@ fn name_other_regions(
             .find(|(n, _)| unlike(n))
             .unwrap_or_else(|| {
                 let own = (&lang.lexicon, &lang.orthography);
-                name_for(land.names.iter(), min, own, taken)
+                name_for(land.names.iter(), &cat.family.naming, own, taken)
             });
         taken.insert(name.clone());
         let region = &mut world.regions[i];
@@ -292,8 +300,8 @@ fn name_realms(
                 unlike(&name).then(|| (name, vec![m.clone(), h.clone()]))
             })
         });
-        let (name, meaning) =
-            compounded.unwrap_or_else(|| name_for(heads.into_iter(), min, own, taken));
+        let (name, meaning) = compounded
+            .unwrap_or_else(|| name_for(heads.into_iter(), &cat.family.naming, own, taken));
         taken.insert(name.clone());
         realm.name = Some(name);
         realm.meaning = meaning;
@@ -315,7 +323,7 @@ pub(crate) fn name_all(
     name_languages(naming, root, &mut taken);
     for l in outsiders.iter_mut() {
         let own = (&l.lexicon, &l.orthography);
-        l.name = name_for(naming.concepts.iter(), naming.min_distance, own, &taken).0;
+        l.name = name_for(naming.concepts.iter(), naming, own, &taken).0;
         taken.insert(l.name.clone());
     }
     name_regions(seed, cat, world, root, &mut taken);
@@ -327,7 +335,7 @@ pub(crate) fn name_all(
         let land = cat.world.terrains.get(&region.terrain);
         let concepts = land.into_iter().flat_map(|t| &t.names);
         let own = (&l.lexicon, &l.orthography);
-        let (name, meaning) = name_for(concepts, naming.min_distance, own, &taken);
+        let (name, meaning) = name_for(concepts, naming, own, &taken);
         taken.insert(name.clone());
         region.name = Some(name);
         region.meaning = meaning;

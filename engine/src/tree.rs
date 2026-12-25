@@ -57,6 +57,8 @@ pub struct NamingData {
     pub concepts: Vec<ConceptId>,
     /// The fewest edits that must separate two names.
     pub min_distance: usize,
+    /// The fewest letters of a name, if there is a choice.
+    pub min_letters: usize,
 }
 
 /// `[place_names]`: how lands are named.
