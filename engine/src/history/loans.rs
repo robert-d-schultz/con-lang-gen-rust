@@ -37,6 +37,8 @@ pub struct Exposure {
     pub lender: String,
     /// How much is borrowed, in percent of the usual.
     pub percent: u32,
+    /// The fields of which more is borrowed than that, in percent of it.
+    pub fields: BTreeMap<String, u32>,
     /// What the lender's people knows best.
     pub specialties: BTreeSet<ConceptId>,
     /// The lender's word for each concept.
@@ -72,8 +74,10 @@ fn chance(cat: &Catalogue, field: &str, concept: &ConceptId, exposure: &Exposure
     } else {
         1
     };
+    let more = exposure.fields.get(field).copied().unwrap_or(100);
+    let percent = u64::from(exposure.percent) * u64::from(more);
     base.unwrap_or(Probability::NEVER)
-        .scaled(u64::from(factor) * u64::from(exposure.percent), 100)
+        .scaled(u64::from(factor) * percent, 10_000)
 }
 
 /// A foreign word as a language says it: each sound is replaced by the
@@ -256,6 +260,7 @@ mod tests {
         let mut exposure = Exposure {
             lender: "x".to_owned(),
             percent: 250,
+            fields: BTreeMap::from([("society".to_owned(), 150)]),
             specialties: BTreeSet::new(),
             words: BTreeMap::new(),
             epoch: 1,

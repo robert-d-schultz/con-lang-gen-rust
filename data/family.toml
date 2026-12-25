@@ -55,6 +55,13 @@ min_distance = 3
 described = 0.6
 modifiers = ["white", "black", "big", "long", "high", "red", "cold", "dry", "deep", "dark", "far", "green", "new", "old"]
 
+# What the rulers of a realm called it: a word for a kind of land, people or
+# power, with one that praises it. A guess, after names like Tawantinsuyu
+# 'the four parts together' and Zhongguo 'middle state'.
+[realm_names]
+heads = ["people", "king", "law", "power", "town", "house", "peace"]
+modifiers = ["big", "high", "strong", "sun", "gold", "old", "new", "good", "long", "sky", "star"]
+
 # Personal names of two parts were usual in the old Indo-European languages:
 # Greek Philippos 'lover of horses', Old English Eadweard 'rich guard'. The
 # parts are handed down with the custom, each language saying them in its own

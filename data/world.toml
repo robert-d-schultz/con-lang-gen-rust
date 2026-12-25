@@ -163,6 +163,72 @@ holds = 0.35
 settled = { absorbed = 1, subjected = 5, fled = 4, destroyed = 2 }
 family = { absorbed = 4, subjected = 4, fled = 0, destroyed = 1 }
 
+# States that take the lands around them, rule them for some generations and
+# lose them again. The histories they are meant to resemble are those of Rome,
+# the Turkic khaganates and the smaller kingdoms of medieval Europe. All
+# numbers are guesses.
+[realms]
+step_years = 50
+# At most this many at one time.
+most = 2
+# None is founded so shortly before its rulers' language ends or splits.
+shortest_years = 150
+years_min = 200
+years_max = 900
+# The chance that a realm lasts until its language splits, if that comes
+# within `years_max` of its founding: its fall is then what parts the
+# language, as that of Rome parted Latin.
+lasts_to_split = 0.75
+# How many lands a realm takes beside its own, if it has the time.
+reach = [
+    { provinces = 1, weight = 2 },
+    { provinces = 2, weight = 2 },
+    { provinces = 3, weight = 1 },
+    { provinces = 5, weight = 3 },
+    { provinces = 7, weight = 2 },
+]
+# It grows in the first part of its time and shrinks in the last, with these
+# chances per step.
+rises_percent = 60
+grows = 0.6
+wanes_percent = 80
+wanes = 0.3
+# How much likelier it is to take a land where a daughter of its language is
+# spoken later, as the Romance languages are spoken in the lands of Rome.
+heirs = 4
+# With this many lands, its own among them, it is an empire.
+empire_lands = 5
+# How realms fall that neither break up with their language nor are conquered.
+revolt = 1
+strife = 1
+# The chance that a people outside the family, ruled for so many years, gives
+# up its language for that of its rulers.
+assimilates = 0.3
+assimilation_years = 200
+# Peoples learn their rulers' words from the start of the epoch of their
+# language that falls in the time of the conquest. It may lie this many years
+# before: influence comes before armies.
+lead_years = 250
+# How much is borrowed from rulers, in percent of the usual, and how much of
+# that by field, where it is more: the words of government, war and religion,
+# as with French in English.
+ruled_percent = 250
+# So much only after as many years of rule, and less in proportion under a
+# shorter one.
+ruled_years = 300
+# The chance per step that a people founds one, by the size of its society: as
+# great for a chiefdom, since the first states grew out of chiefdoms, and a
+# state in name is most often one among several of its size.
+[realms.founding]
+chiefdom = 0.015
+state = 0.013
+[realms.fields]
+society = 150
+"law and custom" = 170
+war = 150
+belief = 140
+"trade and travel" = 130
+
 [spread]
 # Neighbours share more than words. A sound law that a neighbour has had in
 # the last `law_years` is this many times likelier, and so is a setting of
@@ -178,6 +244,9 @@ setting_factor = 3
 # figures are guesses.
 isolated = 60
 dominated = 160
+# Under a people's own empire, when many learn its language as adults
+# (Trudgill 2011; McWhorter 2007).
+ruling = 140
 
 # Things that only those have a word for who live near them, by the kinds of
 # land they are found in. A people knows its own land and the regions that

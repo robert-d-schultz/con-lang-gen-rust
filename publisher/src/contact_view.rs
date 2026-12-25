@@ -20,6 +20,8 @@ pub struct ContactView {
     /// Whether the lender's language is of another family.
     pub outside: bool,
     pub dominant: bool,
+    /// Whether the lender's people ruled the borrowers.
+    pub ruled: bool,
     pub words: usize,
     /// The sound laws the borrower had after the lender.
     pub laws: usize,
@@ -75,6 +77,7 @@ pub fn contacts(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<
                 lender: name_of(m.lender),
                 outside: record.world.is_outside(m.lender),
                 dominant: m.relation == Relation::Dominance,
+                ruled: m.relation == Relation::Rule,
                 words: count_loans(history, m.lender),
                 laws: laws
                     .filter(|c| c.trigger.neighbour() == Some(m.lender))

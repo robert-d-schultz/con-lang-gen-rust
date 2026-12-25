@@ -1,0 +1,416 @@
+//! States that came to rule other lands, and empires (DESIGN.md "States and
+//! empires, as built").
+//!
+//! A people founds a state, which takes the lands around it one by one,
+//! holds them for some generations, and loses them again. This is played
+//! over the finished tree and its migrations, before the rest of the land
+//! changes hands, and before anybody borrows a word: whom a people is ruled
+//! by decides whose words it learns.
+
+use std::cmp::Reverse;
+use std::collections::BTreeSet;
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use super::catalogue::WorldData;
+use super::{Livelihood, People, RegionId, Society, Span, World};
+use crate::lexicon::catalogue::ConceptId;
+use crate::rng::{Probability, Seed, Stream};
+
+/// Lifetimes of realms are known roughly.
+const ROUND: u32 = 10;
+
+/// The end of a province that is still held, while the realms are played.
+const OPEN: u32 = u32::MAX;
+
+/// A land under the rule of another people.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Province {
+    pub region: RegionId,
+    pub from_bp: u32,
+    /// When it was lost; 0 if it never was.
+    pub to_bp: u32,
+}
+
+/// How a realm came to its end.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Downfall {
+    /// It broke up together with the language of its rulers.
+    Divided,
+    /// Another realm took its capital.
+    Conquered {
+        /// The language of the conquerors, by node id.
+        by: String,
+    },
+    /// Its provinces rose against it.
+    Revolt,
+    /// Its rulers fought each other.
+    Strife,
+    /// It is not heard of after the last texts in its rulers' language.
+    Vanished,
+}
+
+/// A state that ruled lands beyond its own.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Realm {
+    /// The language of its rulers, by node id.
+    pub ruler: String,
+    /// What they called it, in their own words.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub meaning: Vec<ConceptId>,
+    pub capital: RegionId,
+    pub from_bp: u32,
+    /// When it ended; 0 if it still stands.
+    pub to_bp: u32,
+    /// How it ended; `None` if it still stands.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub downfall: Option<Downfall>,
+    /// The lands it ruled beside its rulers' own, in the order they were
+    /// taken. A land lost and taken again is there twice.
+    pub provinces: Vec<Province>,
+    /// The date at which it first ruled the most lands, and how many, its
+    /// own among them.
+    pub height_bp: u32,
+    pub lands: u32,
+    /// Whether it was large enough to be called an empire.
+    pub empire: bool,
+}
+
+/// Whether a time from one date to another has a date in it, counting the
+/// first and, unless it lasts to the present, not the last.
+const fn within(from_bp: u32, to_bp: u32, date_bp: u32) -> bool {
+    date_bp <= from_bp && (date_bp > to_bp || to_bp == 0)
+}
+
+impl Realm {
+    /// Whether it stood just after the events of a date.
+    #[must_use]
+    pub const fn stood(&self, date_bp: u32) -> bool {
+        within(self.from_bp, self.to_bp, date_bp)
+    }
+
+    /// Whether it ruled a land, not its rulers' own, just after the events
+    /// of a date.
+    #[must_use]
+    pub fn ruled(&self, region: RegionId, date_bp: u32) -> bool {
+        let mut those = self.provinces.iter().filter(|p| p.region == region);
+        those.any(|p| within(p.from_bp, p.to_bp, date_bp))
+    }
+}
+
+/// A realm while it is being played.
+struct Live {
+    realm: Realm,
+    /// The branch of its rulers.
+    at: usize,
+    /// When it is to fall, if nothing comes before; 0 for never.
+    falls_bp: u32,
+    /// How many provinces it will take at most.
+    reach: usize,
+}
+
+impl Live {
+    fn open(&self) -> impl Iterator<Item = &Province> {
+        self.realm.provinces.iter().filter(|p| p.to_bp == OPEN)
+    }
+
+    fn holds(&self, r: RegionId) -> bool {
+        self.realm.capital == r || self.open().any(|p| p.region == r)
+    }
+
+    /// How much of its time has passed, in percent.
+    fn age(&self, date_bp: u32) -> u32 {
+        let life = (self.realm.from_bp - self.falls_bp).max(1);
+        self.realm.from_bp.saturating_sub(date_bp) * 100 / life
+    }
+
+    fn lose(&mut self, date_bp: u32, r: RegionId) {
+        for p in &mut self.realm.provinces {
+            if p.region == r && p.to_bp == OPEN {
+                p.to_bp = date_bp;
+            }
+        }
+    }
+
+    fn close(&mut self, date_bp: u32, downfall: Option<Downfall>) {
+        for p in &mut self.realm.provinces {
+            if p.to_bp == OPEN {
+                p.to_bp = date_bp;
+            }
+        }
+        self.realm.to_bp = date_bp;
+        self.realm.downfall = downfall;
+    }
+}
+
+/// The game, as it stands at a date.
+struct Play<'a> {
+    data: &'a WorldData,
+    world: &'a World,
+    all: &'a [Span<'a>],
+    live: Vec<Live>,
+    over: Vec<Realm>,
+    /// The languages whose speakers have had a realm.
+    had: BTreeSet<String>,
+}
+
+impl Play<'_> {
+    /// Ends a realm. One that never ruled another's land is forgotten.
+    fn finish(&mut self, i: usize, date_bp: u32, downfall: Option<Downfall>) {
+        let mut l = self.live.remove(i);
+        l.close(date_bp, downfall);
+        if !l.realm.provinces.is_empty() {
+            self.over.push(l.realm);
+        }
+    }
+
+    /// The date a people's branch ends: 0 if it lives on, or is not of the
+    /// family.
+    fn end_of(&self, at: usize) -> u32 {
+        self.all.get(at).map_or(0, |s| s.shape.date_bp)
+    }
+
+    /// What has come to an end since the last step.
+    fn ends(&mut self, date_bp: u32, rng: &mut Stream) {
+        let mut i = 0;
+        while i < self.live.len() {
+            let l = &self.live[i];
+            let branch = self.end_of(l.at);
+            let falls = l.falls_bp;
+            if falls.max(branch) < date_bp || falls.max(branch) == 0 {
+                i += 1;
+                continue;
+            }
+            let downfall = if branch >= falls {
+                let split = self.all.get(l.at);
+                if split.is_some_and(|s| !s.shape.children.is_empty()) {
+                    Downfall::Divided
+                } else {
+                    Downfall::Vanished
+                }
+            } else {
+                let d = &self.data.realms;
+                match rng.weighted_index(&[d.revolt, d.strife]) {
+                    Some(1) => Downfall::Strife,
+                    _ => Downfall::Revolt,
+                }
+            };
+            self.finish(i, falls.max(branch), Some(downfall));
+        }
+    }
+
+    /// Peoples that came to a province since the last step are nobody's
+    /// subjects. Those who stayed when their language split still are.
+    fn settlers(&mut self, date_bp: u32, before_bp: u32) {
+        for (s, p) in self.all.iter().zip(&self.world.peoples) {
+            let Some(start) = s.start_bp.filter(|b| *b >= date_bp && *b < before_bp) else {
+                continue;
+            };
+            let from = s.parent.and_then(|k| self.world.peoples.get(k));
+            if from.is_some_and(|x| x.home == p.home) {
+                continue;
+            }
+            for l in &mut self.live {
+                l.lose(start, p.home);
+            }
+        }
+    }
+
+    /// The peoples that could found a realm now, each with its branch and
+    /// its chance.
+    fn founders(&self, date_bp: u32) -> Vec<(usize, &People, Probability)> {
+        let d = &self.data.realms;
+        let taken = |p: &People| {
+            self.had.contains(&p.language) || self.live.iter().any(|l| l.holds(p.home))
+        };
+        let family = self.all.iter().zip(&self.world.peoples).enumerate();
+        // The first people is known from no more than its words.
+        let family = family.filter(|(_, (s, _))| {
+            s.start_bp.is_some_and(|b| b > date_bp)
+                && s.shape.date_bp.saturating_add(d.shortest_years) <= date_bp
+        });
+        let chance = |s: Society| d.founding.get(&s).copied().unwrap_or(Probability::NEVER);
+        let family = family.map(|(k, (_, p))| (k, p, chance(p.society)));
+        // The others are described as the family first knew them; how large
+        // their societies were later is a matter of the era.
+        let era = self.data.eras.iter().rev().find(|e| e.from_bp >= date_bp);
+        let states = era.map_or(0, |e| e.sizes.get(&Society::State).copied().unwrap_or(0));
+        let sizes = era.map_or(1, |e| e.sizes.values().sum::<u32>().max(1));
+        let outside = chance(Society::State).scaled(u64::from(states), u64::from(sizes));
+        let outside = self
+            .world
+            .outsiders
+            .iter()
+            .map(|p| (usize::MAX, p, outside));
+        family
+            .chain(outside)
+            .filter(|(_, p, _)| p.livelihood != Livelihood::Forager && !taken(p))
+            .collect()
+    }
+
+    fn found(&mut self, date_bp: u32, rng: &mut Stream) {
+        let d = &self.data.realms;
+        let mut new = Vec::new();
+        for (at, p, chance) in self.founders(date_bp) {
+            if !rng.chance(chance) || self.live.len() + new.len() >= d.most {
+                continue;
+            }
+            let years = rng.range_inclusive(d.years_min, d.years_max) / ROUND * ROUND;
+            let split = self.all.get(at).filter(|s| !s.shape.children.is_empty());
+            let split = split.map(|s| s.shape.date_bp);
+            let split = split.filter(|s| date_bp - s <= d.years_max);
+            let falls_bp = split
+                .filter(|_| rng.chance(d.lasts_to_split))
+                .unwrap_or(date_bp.saturating_sub(years));
+            let reach = rng.choose_weighted(&d.reach, |r| r.weight);
+            new.push(Live {
+                realm: Realm {
+                    ruler: p.language.clone(),
+                    name: None,
+                    meaning: Vec::new(),
+                    capital: p.home,
+                    from_bp: date_bp,
+                    to_bp: 0,
+                    downfall: None,
+                    provinces: Vec::new(),
+                    height_bp: date_bp,
+                    lands: 1,
+                    empire: false,
+                },
+                at,
+                falls_bp,
+                reach: reach.map_or(0, |r| r.provinces),
+            });
+        }
+        self.had.extend(new.iter().map(|l| l.realm.ruler.clone()));
+        self.live.extend(new);
+    }
+
+    /// The lands next to a realm, and how likely each is to be the next it
+    /// takes. Where its rulers' descendants would live one day, they had
+    /// often ruled before.
+    fn frontier(&self, i: usize) -> Vec<(RegionId, u32)> {
+        let l = &self.live[i];
+        let d = &self.data.realms;
+        let all = (0..self.world.regions.len()).map(RegionId);
+        let own: Vec<RegionId> = all.clone().filter(|r| l.holds(*r)).collect();
+        let daughters = self.all.iter().zip(&self.world.peoples);
+        let heirs: BTreeSet<RegionId> = daughters
+            .filter(|(s, _)| s.parent == Some(l.at))
+            .map(|(_, p)| p.home)
+            .collect();
+        let weight = |r: RegionId| {
+            let ways = self.world.borders.iter().filter(|b| match b.between {
+                [a, b] => (a == r && own.contains(&b)) || (b == r && own.contains(&a)),
+            });
+            let easiest = ways.map(|b| if b.hard { 1 } else { 3 }).max().unwrap_or(0);
+            let ruled = (self.live.iter().enumerate()).any(|(j, x)| j != i && x.holds(r));
+            let factor = if heirs.contains(&r) { d.heirs } else { 1 };
+            easiest * factor * if ruled { 1 } else { 3 }
+        };
+        all.filter(|r| !own.contains(r))
+            .map(|r| (r, weight(r)))
+            .collect()
+    }
+
+    /// Realms grow while they are young and shrink when they are old.
+    fn change(&mut self, date_bp: u32, rng: &mut Stream) {
+        let d = &self.data.realms;
+        let mut i = 0;
+        while i < self.live.len() {
+            let l = &self.live[i];
+            let (age, held) = (l.age(date_bp), l.open().count());
+            let safe = self.end_of(l.at) + ROUND <= date_bp;
+            if age < d.rises_percent && held < l.reach && safe && rng.chance(d.grows) {
+                let frontier = self.frontier(i);
+                if let Some(&(r, _)) = rng.choose_weighted(&frontier, |(_, w)| *w) {
+                    i = self.annex(date_bp, i, r);
+                }
+            } else if age >= d.wanes_percent && held > 0 && l.falls_bp > 0 && rng.chance(d.wanes) {
+                // The farthest is lost first.
+                let ways = self.world.ways(self.data, l.realm.capital);
+                let far = l.open().map(|p| p.region);
+                let far = far.max_by_key(|r| (ways.get(r).map(|w| w.0), Reverse(*r)));
+                if let Some(r) = far {
+                    self.live[i].lose(date_bp, r);
+                }
+            }
+            i += 1;
+        }
+    }
+
+    /// Gives a realm a land, and says where the realm is in the list then: if
+    /// the land was another's capital, that realm is over.
+    fn annex(&mut self, date_bp: u32, mut i: usize, r: RegionId) -> usize {
+        let by = self.live[i].realm.ruler.clone();
+        if let Some(j) = self.live.iter().position(|l| l.realm.capital == r) {
+            // One founded or enlarged at this very step is left alone.
+            let other = &self.live[j].realm;
+            if other.from_bp == date_bp || other.provinces.iter().any(|p| p.from_bp == date_bp) {
+                return i;
+            }
+            self.finish(j, date_bp, Some(Downfall::Conquered { by }));
+            i -= usize::from(j < i);
+        }
+        for l in &mut self.live {
+            // One that took it at this very step keeps it.
+            if (l.realm.provinces.iter()).any(|p| p.region == r && p.from_bp == date_bp) {
+                return i;
+            }
+            l.lose(date_bp, r);
+        }
+        let l = &mut self.live[i];
+        l.realm.provinces.push(Province {
+            region: r,
+            from_bp: date_bp,
+            to_bp: OPEN,
+        });
+        let lands = 1 + u32::try_from(l.open().count()).unwrap_or(0);
+        if lands > l.realm.lands {
+            l.realm.lands = lands;
+            l.realm.height_bp = date_bp;
+        }
+        i
+    }
+}
+
+/// Plays the rise and fall of the realms of a world. Returns them in the
+/// order they were founded.
+pub(super) fn play(seed: Seed, data: &WorldData, world: &World, all: &[Span<'_>]) -> Vec<Realm> {
+    let Some(start_bp) = all.first().map(|s| s.shape.date_bp) else {
+        return Vec::new();
+    };
+    let mut play = Play {
+        data,
+        world,
+        all,
+        live: Vec::new(),
+        over: Vec::new(),
+        had: BTreeSet::new(),
+    };
+    let mut rng = Stream::new(seed, "world/realms");
+    let step = data.realms.step_years;
+    let mut before = start_bp;
+    for date in (0..start_bp.div_ceil(step)).rev().map(|k| k * step) {
+        play.ends(date, &mut rng);
+        play.settlers(date, before);
+        if date > 0 {
+            play.found(date, &mut rng);
+            play.change(date, &mut rng);
+        }
+        before = date;
+    }
+    while !play.live.is_empty() {
+        play.finish(0, 0, None);
+    }
+    let mut out = play.over;
+    for r in &mut out {
+        r.empire = r.lands >= data.realms.empire_lands;
+    }
+    out.sort_by(|a, b| (Reverse(a.from_bp), &a.ruler).cmp(&(Reverse(b.from_bp), &b.ruler)));
+    out
+}

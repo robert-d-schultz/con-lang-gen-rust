@@ -6,13 +6,14 @@
 //! split one daughter's people stays where the parent's was, and the others
 //! move to land nearby that no other people of the family has. All of it is
 //! somebody's already: `settlement` tells whose, and what became of them.
-//! Peoples of other families have land that this one never takes. A people then has neighbours, and may borrow words
-//! from them, as its branch begins or later on it. A lender's branch always
-//! began earlier, or was drawn to come first of those that began at once, so
-//! there is an order in which every lender's language is known before it is
-//! borrowed from.
+//! Peoples of other families have land that this one never takes. Some
+//! peoples found states and rule others (`realms`). A people has neighbours,
+//! and may borrow words from them, as its branch begins or later on it, and
+//! more from its rulers. There is an order in which every lender's language
+//! is known before it is borrowed from.
 
 pub mod catalogue;
+mod realms;
 mod settlement;
 
 use std::cmp::Reverse;
@@ -25,6 +26,7 @@ use crate::lexicon::catalogue::ConceptId;
 use crate::rng::{Probability, Seed, Stream};
 use crate::tree::Shape;
 use catalogue::WorldData;
+pub use realms::{Downfall, Province, Realm};
 
 /// The width and height of a cell of the map, in map units.
 pub const CELL: u32 = 200;
@@ -102,6 +104,8 @@ pub enum Motive {
     War,
     Pasture,
     Trade,
+    /// The realm they ruled broke up.
+    Partition,
 }
 
 /// A side of the map.
@@ -237,6 +241,8 @@ pub enum Fate {
     Fled { to: RegionId },
     /// It was destroyed.
     Destroyed,
+    /// It lived on, and took over the language of the realm that ruled it.
+    Assimilated,
 }
 
 /// A people's move to a new land.
@@ -256,6 +262,8 @@ pub enum Relation {
     Neighbours,
     /// The lender was the dominant people.
     Dominance,
+    /// The lender's realm ruled the borrowers.
+    Rule,
 }
 
 /// Something that happened in the world.
@@ -281,7 +289,8 @@ pub enum Event {
     Taking {
         region: RegionId,
         by: Folk,
-        /// The land they came from; `None` if it is beyond the map.
+        /// The land they came from; `None` if it is beyond the map. It is
+        /// next to the one taken, unless that was ruled from there.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         came_from: Option<RegionId>,
         /// Whose land it was.
@@ -338,6 +347,9 @@ pub struct World {
     /// its land that it held all along.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub outsiders: Vec<People>,
+    /// The states that ruled other peoples, in the order they were founded.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub realms: Vec<Realm>,
     /// In order of date.
     pub events: Vec<WorldEvent>,
     /// The eras the family lived through, the oldest first.
@@ -369,6 +381,40 @@ impl World {
         let mut latest_first = self.holdings.iter().rev();
         let h = latest_first.find(|h| h.region == id && h.from_bp >= date_bp)?;
         Some(&h.folk)
+    }
+
+    /// The realm that a region is a province of just after the events of a
+    /// date.
+    #[must_use]
+    pub fn realm_over(&self, id: RegionId, date_bp: u32) -> Option<&Realm> {
+        self.realms.iter().find(|r| r.ruled(id, date_bp))
+    }
+
+    /// The realm that the speakers of a language founded, if they did.
+    #[must_use]
+    pub fn realm_of(&self, language: &str) -> Option<&Realm> {
+        self.realms.iter().find(|r| r.ruler == language)
+    }
+
+    /// The times in which others ruled the speakers of a language, whose
+    /// branch lasted from one date to another: each realm with the first and
+    /// last date of its rule over them.
+    #[must_use]
+    pub fn rules_over(&self, language: &str, (start, end): (u32, u32)) -> Vec<(&Realm, u32, u32)> {
+        let Some(home) = self.people(language).map(|p| p.home) else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for r in self.realms.iter().filter(|r| r.ruler != language) {
+            for p in r.provinces.iter().filter(|p| p.region == home) {
+                let (from, to) = (p.from_bp.min(start), p.to_bp.max(end));
+                if from > to {
+                    out.push((r, from, to));
+                }
+            }
+        }
+        out.sort_by_key(|(_, from, _)| Reverse(*from));
+        out
     }
 
     /// The regions that border on one.
@@ -585,6 +631,7 @@ fn draw_map(data: &WorldData, rng: &mut Stream) -> World {
         peoples: Vec::new(),
         holdings: Vec::new(),
         outsiders: Vec::new(),
+        realms: Vec::new(),
         events: Vec::new(),
         eras: Vec::new(),
     }
@@ -853,8 +900,9 @@ fn meet_all(
     data: &WorldData,
     world: &World,
     all: &[Span<'_>],
-    (at, places): (usize, &[(Reverse<u32>, u32)]),
+    (at, places): (usize, &[usize]),
     epoch_years: u32,
+    ruled: Vec<WorldEvent>,
 ) -> Vec<WorldEvent> {
     let Some(start) = all[at].start_bp else {
         return Vec::new();
@@ -862,10 +910,15 @@ fn meet_all(
     let id = &all[at].shape.id;
     let years = start.saturating_sub(all[at].shape.date_bp);
     let first = |k: usize| places[k] < places[at];
-    let mut out: Vec<WorldEvent> = Vec::new();
+    let mut out = ruled;
     for epoch in 0..years.div_ceil(epoch_years.max(1)) {
         if out.len() >= data.contact.most {
             break;
+        }
+        // One people at a time.
+        let date_bp = start - epoch * epoch_years;
+        if out.iter().any(|e| e.date_bp == date_bp) {
+            continue;
         }
         let (name, chance) = if epoch == 0 {
             (format!("world/contact/{id}"), data.contact.chance)
@@ -873,10 +926,99 @@ fn meet_all(
             (format!("world/contact/{id}/{epoch}"), data.contact.later)
         };
         let mut rng = Stream::new(seed, &name);
-        let when = (start - epoch * epoch_years, chance);
+        let when = (date_bp, chance);
         out.extend(meet(data, world, all, at, when, (&first, &out), &mut rng));
     }
     out
+}
+
+/// The contacts of the family's peoples with those who ruled them, by
+/// branch: from the epoch of the conquest on, if the language was still
+/// spoken.
+fn meet_rulers(
+    data: &WorldData,
+    world: &World,
+    all: &[Span<'_>],
+    epoch_years: u32,
+) -> Vec<Vec<WorldEvent>> {
+    let mut out: Vec<Vec<WorldEvent>> = vec![Vec::new(); all.len()];
+    for (s, met) in all.iter().zip(&mut out) {
+        let (id, end) = (&s.shape.id, s.shape.date_bp);
+        let Some(start) = s.start_bp else { continue };
+        for (realm, from, to) in world.rules_over(id, (start, end)) {
+            let epochs = 0..(start - end).div_ceil(epoch_years.max(1));
+            let mut dates = epochs.map(|e| start - e * epoch_years);
+            let date = dates.find(|d| *d <= from + data.realms.lead_years);
+            let Some(date_bp) = date.filter(|d| *d > to) else {
+                continue;
+            };
+            let ruler = all.iter().find(|x| x.shape.id == realm.ruler);
+            let spoken = ruler.is_none_or(|x| {
+                x.start_bp.is_some_and(|b| b > date_bp) && x.shape.date_bp <= date_bp
+            });
+            let known = |e: &WorldEvent| {
+                e.date_bp == date_bp
+                    || matches!(&e.event, Event::Contact { lender, .. } if *lender == realm.ruler)
+            };
+            if spoken && !met.iter().any(known) {
+                met.push(WorldEvent {
+                    date_bp,
+                    event: Event::Contact {
+                        borrower: id.clone(),
+                        lender: realm.ruler.clone(),
+                        relation: Relation::Rule,
+                    },
+                });
+            }
+        }
+    }
+    out
+}
+
+/// The place of each branch in the order in which the languages can be
+/// known: after its parent and after its rulers, and otherwise the older
+/// first, and of two that begin at once the one drawn to. A contact with
+/// rulers whose own language cannot be known before is left out.
+fn know_order(seed: Seed, all: &[Span<'_>], ruled: &mut [Vec<WorldEvent>]) -> Vec<usize> {
+    let mut before: Vec<BTreeSet<usize>> =
+        all.iter().map(|s| s.parent.into_iter().collect()).collect();
+    for (k, met) in ruled.iter_mut().enumerate() {
+        met.retain(|e| {
+            let Event::Contact { lender, .. } = &e.event else {
+                return false;
+            };
+            let Some(l) = all.iter().position(|s| s.shape.id == *lender) else {
+                return true;
+            };
+            // Whether the lender waits for the borrower.
+            let (mut open, mut seen) = (vec![l], BTreeSet::new());
+            while let Some(x) = open.pop() {
+                if seen.insert(x) {
+                    open.extend(&before[x]);
+                }
+            }
+            let fits = !seen.contains(&k);
+            if fits {
+                before[k].insert(l);
+            }
+            fits
+        });
+    }
+    let key = |k: usize| {
+        let mut rng = Stream::derive(seed, "world/contact/order", &all[k].shape.id);
+        let start = all[k].start_bp.unwrap_or(u32::MAX);
+        (Reverse(start), rng.range_inclusive(0, u32::MAX - 1), k)
+    };
+    let mut waiting: BTreeSet<_> = (0..all.len()).map(key).collect();
+    let mut places = vec![0; all.len()];
+    let mut done = BTreeSet::new();
+    while let Some(next) = (waiting.iter().copied()).find(|(.., k)| before[*k].is_subset(&done)) {
+        waiting.remove(&next);
+        places[next.2] = done.len();
+        done.insert(next.2);
+    }
+    debug_assert!(waiting.is_empty(), "a language waits for itself");
+    places
 }
 
 /// Draws the world of a family whose tree is `shape`, and whose history runs
@@ -914,20 +1056,25 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
 
     let mut rng = Stream::new(seed, "world/outsiders");
     settle_outsiders(data, &mut world, shape.date_bp, &mut rng);
+    world.realms = realms::play(seed, data, &world, &all);
+    for e in &mut world.events {
+        if let Event::Split {
+            language, motive, ..
+        } = &mut e.event
+        {
+            let realm = world.realms.iter().find(|r| r.ruler == *language);
+            if realm.is_some_and(|r| r.downfall == Some(Downfall::Divided)) {
+                *motive = Motive::Partition;
+            }
+        }
+    }
     (world.holdings, world.events) = settlement::play(seed, data, &world, &all);
 
-    // Which of two branches comes first, for one to borrow from the other:
-    // the older, and of two that begin at once the one drawn to.
-    let places: Vec<(Reverse<u32>, u32)> = all
-        .iter()
-        .map(|s| {
-            let mut rng = Stream::derive(seed, "world/contact/order", &s.shape.id);
-            let start = s.start_bp.unwrap_or(u32::MAX);
-            (Reverse(start), rng.range_inclusive(0, u32::MAX - 1))
-        })
-        .collect();
-    let contacts: Vec<WorldEvent> = (0..all.len())
-        .flat_map(|at| meet_all(seed, data, &world, &all, (at, &places), epoch_years))
+    // Which of two branches comes first, for one to borrow from the other.
+    let mut ruled = meet_rulers(data, &world, &all, epoch_years);
+    let places = know_order(seed, &all, &mut ruled);
+    let contacts: Vec<WorldEvent> = (ruled.into_iter().enumerate())
+        .flat_map(|(at, met)| meet_all(seed, data, &world, &all, (at, &places), epoch_years, met))
         .collect();
     world.events.extend(contacts);
     // At one date the splits stay before the contacts they led to, and what
@@ -1038,6 +1185,18 @@ mod tests {
             let mut all = Vec::new();
             spans(shape, None, &mut all);
             let find = |id: &str| all.iter().find(|s| s.shape.id == id).expect("a node");
+            // Languages can be known in an order that has lenders first.
+            let mut known: BTreeSet<&str> = w.outsiders.iter().map(|p| &*p.language).collect();
+            for _ in &all {
+                let ready = all.iter().filter(|s| {
+                    let id = &s.shape.id;
+                    let parent = s.parent.is_none_or(|p| known.contains(&*all[p].shape.id));
+                    parent && w.meetings(id).iter().all(|m| known.contains(m.lender))
+                });
+                let ready: Vec<&str> = ready.map(|s| &*s.shape.id).collect();
+                known.extend(ready);
+            }
+            assert_eq!(known.len(), all.len() + w.outsiders.len(), "seed {seed}");
             for e in &w.events {
                 if let Event::Contact {
                     borrower, lender, ..
@@ -1051,7 +1210,6 @@ mod tests {
                         outside += 1;
                         continue;
                     }
-                    assert!(find(lender).start_bp >= b.start_bp, "seed {seed}");
                     assert!(find(lender).start_bp > Some(e.date_bp), "seed {seed}");
                     assert!(find(lender).shape.date_bp <= e.date_bp, "seed {seed}");
                 }
@@ -1128,11 +1286,59 @@ mod tests {
         }
     }
 
+    /// A land has one ruler at a time, no capital is ruled from elsewhere, and
+    /// a province is held within its realm's time.
+    #[test]
+    fn realms_rule_the_lands_of_others() {
+        let (mut empires, mut with, mut ruled, mut parted) = (0, 0, 0, 0);
+        for (seed, (shape, w)) in worlds(300).iter().enumerate() {
+            let mut all = Vec::new();
+            spans(shape, None, &mut all);
+            with += usize::from(!w.realms.is_empty());
+            for (i, r) in w.realms.iter().enumerate() {
+                let at = format!("seed {seed} {}", r.ruler);
+                empires += usize::from(r.empire);
+                parted += usize::from(r.downfall == Some(Downfall::Divided));
+                assert_eq!(r.downfall.is_none(), r.to_bp == 0, "{at}");
+                let p = w.people(&r.ruler).expect("a people");
+                assert_eq!(p.home, r.capital, "{at}");
+                assert_ne!(p.livelihood, Livelihood::Forager, "{at}");
+                if let Some(s) = all.iter().find(|s| s.shape.id == r.ruler) {
+                    assert!(s.start_bp.expect("not the first") > r.from_bp, "{at}");
+                    assert!(s.shape.date_bp <= r.to_bp, "{at}");
+                }
+                assert!(!r.provinces.is_empty(), "{at}");
+                for p in &r.provinces {
+                    assert!(p.from_bp > p.to_bp, "{at}: {p:?}");
+                    assert!(p.from_bp <= r.from_bp && p.to_bp >= r.to_bp, "{at}: {p:?}");
+                    for (j, q) in w.realms.iter().enumerate() {
+                        let both = |a: u32, b: u32| p.from_bp.min(a) > p.to_bp.max(b);
+                        let own = q.capital == p.region;
+                        assert!(!own || !both(q.from_bp, q.to_bp), "{at}: {p:?}");
+                        for x in q.provinces.iter().filter(|x| x.region == p.region) {
+                            let same = i == j && x == p;
+                            assert!(same || !both(x.from_bp, x.to_bp), "{at}: {p:?}");
+                        }
+                    }
+                }
+            }
+            for s in &all {
+                let met = w.meetings(&s.shape.id);
+                ruled += met.iter().filter(|m| m.relation == Relation::Rule).count();
+            }
+        }
+        assert!((150..=270).contains(&with), "{with} of 300 with realms");
+        assert!(empires > 80, "{empires} empires");
+        assert!(ruled > 100, "{ruled} languages learned from their rulers");
+        assert!(parted > 30, "{parted} realms broke up with their language");
+    }
+
     /// Whoever moves takes somebody's land; peoples on the move give way and
     /// settled ones fight; and one who moved on is the next to take land.
     #[test]
     fn land_is_taken_from_somebody() {
         let (mut chains, mut fights, mut raids, mut takings) = (0, 0, 0, 0);
+        let mut converts = 0;
         for (seed, (_, w)) in worlds(300).iter().enumerate() {
             for (i, e) in w.events.iter().enumerate() {
                 let (region, by, came_from, from, fate) = match &e.event {
@@ -1171,6 +1377,12 @@ mod tests {
                 };
                 takings += 1;
                 assert_ne!(by.who, from.who, "seed {seed}");
+                if *fate == Fate::Assimilated {
+                    let realm = w.realm_over(*region, e.date_bp + 1);
+                    assert_eq!(realm.map(|r| r.capital), *came_from, "seed {seed}");
+                    converts += 1;
+                    continue;
+                }
                 if let Some(c) = came_from {
                     assert!(w.neighbours(*c).contains(region), "seed {seed}");
                 }
@@ -1194,6 +1406,7 @@ mod tests {
                 }
             }
         }
+        assert!(converts > 50, "{converts} took over their rulers' language");
         assert!(takings > 3000, "{takings} takings");
         assert!(
             chains > 300 && fights > 600 && raids > 100,

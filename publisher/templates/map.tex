@@ -24,6 +24,17 @@
 ((* endfor *))
 \end{tikzpicture}
 ((* endmacro *))
+((= A state at its greatest: its capital's land dark, its provinces grey. =))
+((* macro extent(g, e) *))
+\begin{tikzpicture}[x=0.08mm, y=0.08mm]
+((* set shades = namespace(all=[]) *))
+((* for r in e.ranks *))((* set shades.all = shades.all + ["gray!50" if r == "capital" else "gray!22" if r == "province" else "white"] *))((* endfor *))
+((( ground(g, e.plots|map(attribute="square")|list, shades.all) )))
+((* for p in e.plots *))
+\node[font=\scriptsize, inner sep=0pt] at ( ((( p.square.at.x ))), ((( p.square.at.y ))) ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}((* if p.kind == "family" *))\textbf{((( p.people )))}((* elif p.kind == "outside" *))((( p.people|upper )))((* else *))((( p.people )))((* endif *))\\\textit{((( p.region )))}\end{tabular}}};
+((* endfor *))
+\end{tikzpicture}
+((* endmacro *))
 ((= One map of the series: who held which land at the end of its time, and
    the moves that led there. =))
 ((* macro frame(g, f) *))

@@ -8,6 +8,7 @@ use serde::Serialize;
 
 use crate::contact_view::{self, AreaView, ContactView};
 use crate::map_view::{self, Ground, Square};
+use crate::realm_view::{self, RealmView};
 use crate::settlement_view::{self, Frame, Story, Turnover, region_name, terrain, way_of_life};
 use crate::shared::meaning;
 use crate::writing_view;
@@ -68,6 +69,8 @@ pub struct WorldView {
     pub stories: Vec<Story>,
     /// What those changes came to, if there were any.
     pub turnover: Option<Turnover>,
+    /// The states that ruled other peoples, in the order they were founded.
+    pub realms: Vec<RealmView>,
     /// The maps of who lived where, the earliest first.
     pub frames: Vec<Frame>,
     pub contacts: Vec<ContactView>,
@@ -135,7 +138,12 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                 region_means: named.map_or_else(String::new, |r| meaning(record, &r.meaning)),
                 terrain,
                 livelihood: way_of_life(p.livelihood, p.mobility),
-                society: society(p.society).to_owned(),
+                society: match world.realm_of(&p.language) {
+                    Some(_) if p.society != Society::State => {
+                        format!("{}, later a state", society(p.society))
+                    }
+                    _ => society(p.society).to_owned(),
+                },
             }
         };
         peoples.iter().map(row).collect()
@@ -146,6 +154,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
         peoples: rows(&world.peoples),
         stories: settlement_view::stories(world, name_of),
         turnover: settlement_view::turnover(world, name_of),
+        realms: realm_view::realms(record, name_of),
         frames: settlement_view::frames(world, name_of),
         contacts: contact_view::contacts(record, name_of),
         outsiders: rows(&world.outsiders),

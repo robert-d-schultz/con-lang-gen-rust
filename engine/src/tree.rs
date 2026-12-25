@@ -82,6 +82,14 @@ pub struct PersonalNameData {
     pub heads: Vec<ConceptId>,
 }
 
+/// `[realm_names]`: what states that rule others are called.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RealmNameData {
+    pub heads: Vec<ConceptId>,
+    pub modifiers: Vec<ConceptId>,
+}
+
 /// `data/family.toml`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -89,6 +97,7 @@ pub struct FamilyData {
     pub tree: TreeData,
     pub naming: NamingData,
     pub place_names: PlaceNameData,
+    pub realm_names: RealmNameData,
     pub personal_names: PersonalNameData,
 }
 
@@ -117,7 +126,9 @@ impl FamilyData {
         }
         let (places, people) = (&self.place_names, &self.personal_names);
         let named = self.naming.concepts.iter().chain(&places.modifiers);
-        let mut named = named.chain(&people.modifiers).chain(&people.heads);
+        let named = named.chain(&people.modifiers).chain(&people.heads);
+        let realms = &self.realm_names;
+        let mut named = named.chain(&realms.heads).chain(&realms.modifiers);
         if let Some(c) = named.find(|c| lexicon.concept(c).is_none()) {
             return Err(format!("names use the unknown concept {}", c.0));
         }

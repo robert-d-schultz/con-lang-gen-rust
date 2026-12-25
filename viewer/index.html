@@ -386,7 +386,7 @@ function mapSvg(date, span) {
     for (const m of e.event.migrations || []) m.path.slice(1).forEach((to, i) => hops.add(`${m.path[i]} ${to}`));
     if (e.event.kind !== "taking") continue;
     const { region, came_from, fate } = e.event;
-    if (came_from !== undefined) hops.add(`${came_from} ${region}`);
+    if (came_from !== undefined && fate.kind !== "assimilated") hops.add(`${came_from} ${region}`);
     const to = fate.to ?? fate.at;
     if (to !== undefined) hops.add(`${region} ${to}`);
   }
@@ -451,7 +451,7 @@ function worldPart() {
   const folk = (f) => f.who.kind === "speakers" ? name(f.who.language)
     : (f.who.kind === "outside" ? `${name(f.who.family)} ` : "") + `${label(f.livelihood)} (${label(f.society)})`;
   const tell = ({ event: e }) => e.kind === "taking"
-    ? `${region(e.region)}: taken by ${folk(e.by)}${e.came_from === undefined ? " from beyond the map" : ` from ${region(e.came_from)}`}; ${folk(e.from)}: ${label(e.fate.kind)}` +
+    ? e.fate.kind === "assimilated" ? `${region(e.region)}: ${folk(e.from)} took over the language of their rulers, ${folk(e.by)}` : `${region(e.region)}: taken by ${folk(e.by)}${e.came_from === undefined ? " from beyond the map" : ` from ${region(e.came_from)}`}; ${folk(e.from)}: ${label(e.fate.kind)}` +
       ((e.fate.to ?? e.fate.at) === undefined ? "" : ` ${region(e.fate.to ?? e.fate.at)}`)
     : e.kind === "raid"
     ? `${folk(e.by)} from ${region(e.from)} raided ${folk(e.on)}`
@@ -464,6 +464,11 @@ function worldPart() {
     mapThroughTime(),
     el("p", { class: "muted" }, "Lands of the family are shaded; the hatched land is settled too, but outside this history. Thick lines are borders that are hard to cross; arrows show the moves of the last 500 years. Capitals name other language families, and where the language is unknown the map says how people live."),
     table(["people", "home", "livelihood", "society"], w.peoples.concat(w.outsiders || []).map((p) => [name(p.language) + (p.language.startsWith("x") ? " (another language family)" : ""), region(p.home), label(p.livelihood), label(p.society)])),
+    ...((w.realms || []).length ? [el("h3", {}, "States and empires"),
+      table(["name", "rulers", "capital", "dates (BP)", "end", "provinces"], w.realms.map((r) => [
+        `${r.name || "?"}${r.meaning ? ` ‘${nameMeans(r.meaning)}’` : ""}${r.empire ? ", an empire" : ""}`, name(r.ruler), region(r.capital),
+        `${r.from_bp}–${r.to_bp || "present"}`, r.downfall ? label(r.downfall.kind) + (r.downfall.by ? ` by ${name(r.downfall.by)}` : "") : "still stands",
+        r.provinces.map((p) => `${w.regions[p.region].name || "?"} ${p.from_bp}–${p.to_bp || "present"}`).join("; ")]))] : []),
     el("h3", {}, "Events"),
     table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])),
     ...(record.outsiders || []).flatMap((l) => [

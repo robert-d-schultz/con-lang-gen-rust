@@ -99,6 +99,7 @@ The world is a small event timeline over a region graph. Its only job is to tell
 - **Regions.** 6–20 nodes, each with a terrain (coast, steppe, forest, mountain, river valley, island) and adjacency edges marked as easy or hard to cross.
 - **Peoples.** One people speaks each language node. Each has a home region, a size class (band, tribe, chiefdom, state) and a subsistence mode (forager, herder, farmer, trader).
 - **Events.** A dated list: migration, split, land taken, raid, contact, conquest or prestige shift, isolation, literacy adopted. All land is settled at every date.
+- **Realms.** States that take the lands around them, rule them for some generations and lose them; the larger ones are empires.
 - **Eras.** Absolute dates in years before the present, used to space the family tree and to set how many change steps each branch gets. The default is 3–4 generations, loosely Bronze Age, Iron Age, medieval and modern, ending in about 5 living languages. Some branches die out along the way, and the pamphlet describes them as extinct languages known from old texts.
 
 **How events drive the language simulation**
@@ -109,10 +110,12 @@ The world is a small event timeline over a region graph. Its only job is to tell
 | Long isolation (island, mountain valley) | Higher rate of internal change; archaisms more likely to survive |
 | Contact between neighbours | Loanwords in culturally weighted semantic fields; areal features may spread (for example tone or a word order) |
 | Conquest or prestige | Heavy borrowing from the prestige language; possible simplification of the dominated language's morphology |
+| Foreign rule | Still heavier borrowing, most of all of the words of government, war and religion, the longer the more; the rulers' script; some of the ruled give up their language |
+| An empire of one's own | Writing; faster simplification of the inflection, as many learn the language as adults; when the empire breaks up, so does its language |
 | Literacy | A writing system is created or borrowed; its spelling then freezes while pronunciation keeps changing |
 | New terrain or subsistence | Vocabulary gains and losses, such as words for sea and boats, or herding terms |
 
-**Culture, lightly.** Subsistence mode and terrain weight the lexicon: herders get rich livestock terms, coastal peoples get fish and boat words. Culture also supplies flavour for example sentences and the parallel text. Nothing deeper is planned. The pamphlet treats culture as background, the way a real historical grammar does.
+**Culture, lightly.** Subsistence mode and terrain weight the lexicon: herders get rich livestock terms, coastal peoples get fish and boat words. Culture also supplies flavour for example sentences and the parallel text. States and empires are the one part of culture that goes deeper, since they decide so much about languages (see "States and empires, as built"). The pamphlet treats culture as background, the way a real historical grammar does.
 
 ## Proto-language generation
 
@@ -726,6 +729,22 @@ Only spellings, and the names made of them, changed in existing seeds. The recor
 
 **Where it comes from.** The romanization has an invented history (`scholarship.romanization`), one of three, by the weights in `data/scholarship.toml`: it is a scholar's and the only one there is; it is a modern one that took the place of an old one, as Pinyin did of Wade–Giles, and the book uses it; or the author proposes it in place of the old one. The old one is about 200 years old, older than the study of the family. It is drawn from `[earlier]` in `data/romanization.toml`, which spells by the habits of English, French or German, gives one letter to several sounds and never writes tone. As with the disputes, the faults are real: the engine looks for words of the attested languages that differ and that the old system writes alike, and if it finds none, the family has only the one system. The guide shows those words, and the old spellings beside the new. The record is at schema version 19.
 
+### States and empires, as built
+
+A people used to have a size of society that did little: a larger neighbour was sometimes "dominant". Now peoples found states that rule others (`World::realms`), played by `engine/src/world/realms.rs`.
+
+- **Rise and fall.** A chiefdom or a state that does not live by foraging may found a realm, once in its language's branch; so may the known other families, by the era. It takes neighbouring lands one by one while it is young, may take them from another realm, or that realm's capital and so end it, and loses the farthest when it is old. With five lands it is called an empire. It ends with its language's split (`Divided`), by conquest, revolt or strife, or with the last texts of its language. The first people founds none: it is known only from reconstruction.
+- **Before everything else.** Realms are drawn over the finished tree and its migrations, before the settlement of the rest of the land. A family people that moves into a province frees it; nobody else takes ruled land. Realms do not move the splits. But one founded near enough to the split of its language mostly lasts until then, and is more likely to take the lands where the daughters are spoken later, so that daughters live on in its provinces as the Romance languages do in those of Rome.
+- **Words.** Rule is a contact (`Relation::Rule`) from the epoch of the conquest on. Borrowing grows with the years of rule, and is heaviest in the fields of `[realms.fields]`. This is why a borrower's branch may now be older than its lender's: the languages are grown in an order in which rulers come before their subjects (`know_order`). Rule that would make that impossible stands in the record, but leaves no words.
+- **Grammar.** The inflection of a language that rules an empire is simplified faster (`[pace] ruling`), and under foreign rule as under any dominant neighbour.
+- **Writing.** Rulers nearly always come to write, their subjects more often than others, and mostly in the rulers' script.
+- **Language death.** The land of a language that ends under foreign rule goes over to its rulers' language, and unrecorded peoples in the provinces may take it over (`Fate::Assimilated`).
+- **Names.** The rulers' own words for people, king, law and the like, with one that praises them (`[realm_names]`).
+- **Pamphlet:** a section with a table, maps at the greatest extent, and an account of each realm and its subjects; in each chapter who ruled its speakers or whom they ruled, and which words came of it. The viewer has a table.
+- **Guesses:** all numbers of `[realms]`. About four families in five have a realm, and four in ten an empire.
+
+The record is at schema version 21. *Left open:* a standard language kept alive after its empire, like Latin; words that rulers take from their subjects; religions; realms in the parallel text.
+
 ### All land is settled, as built
 
 There used to be empty land for a people to move to, and one to three neighbours that sat in one place for thousands of years. Now every region has a holder at every date (`World::holdings`), and `engine/src/world/settlement.rs` plays how land changes hands.
@@ -738,7 +757,7 @@ There used to be empty land for a people to move to, and one to three neighbours
 - **Pamphlet:** a sketch of the lands, a summary in figures (`Turnover`: how often land changed hands, what became of settled and of mobile peoples, who took up another livelihood), a story for each migration, and up to six maps in time, two to a page, with the dates grouped so that no map covers too long a span. All regions have names, those outside the family's reach from its nearest neighbours. The viewer's map has a slider for the date.
 - **Guesses:** all numbers of `[settlement]`.
 
-The record is at schema version 20. *Left open:* more realistic maps.
+This brought the record to schema version 20. *Left open:* more realistic maps.
 
 ### The book goes back in time, as built
 

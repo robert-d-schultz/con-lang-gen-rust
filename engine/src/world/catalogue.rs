@@ -131,6 +131,75 @@ pub struct SettlementData {
     pub family: FallData,
 }
 
+/// How many lands a realm takes beside its own at most, and how often.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReachData {
+    pub provinces: usize,
+    pub weight: u32,
+}
+
+/// `[realms]`: states that rule other peoples.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RealmData {
+    pub step_years: u32,
+    /// The chance per step that a people founds a realm, by the size of its
+    /// society.
+    pub founding: BTreeMap<Society, Probability>,
+    /// How many realms there are at once at most.
+    pub most: usize,
+    /// No realm is founded with less than this left of its rulers' branch.
+    pub shortest_years: u32,
+    pub years_min: u32,
+    pub years_max: u32,
+    /// The chance that a realm lasts until its rulers' language splits, if
+    /// that is within its longest life.
+    pub lasts_to_split: Probability,
+    pub reach: Vec<ReachData>,
+    /// Until when a realm grows and from when it shrinks, in percent of its
+    /// time, with the chances per step.
+    pub rises_percent: u32,
+    pub grows: Probability,
+    pub wanes_percent: u32,
+    pub wanes: Probability,
+    /// How many times likelier a realm is to take a land where a daughter of
+    /// its language is spoken later.
+    pub heirs: u32,
+    /// From how many lands on a realm is an empire.
+    pub empire_lands: u32,
+    /// The weights of the ways in which realms fall.
+    pub revolt: u32,
+    pub strife: u32,
+    /// The chance that a people outside the family that was ruled for so
+    /// many years takes over its rulers' language.
+    pub assimilates: Probability,
+    pub assimilation_years: u32,
+    /// How long before a conquest the influence of the later rulers may
+    /// begin.
+    pub lead_years: u32,
+    /// How much is borrowed from rulers, in percent of the usual, and the
+    /// fields of which more is, in percent of that.
+    pub ruled_percent: u32,
+    /// After how many years of rule it is as much as that.
+    pub ruled_years: u32,
+    pub fields: BTreeMap<String, u32>,
+}
+
+impl RealmData {
+    fn validate(&self) -> bool {
+        self.step_years >= 10
+            && self.years_min >= 2 * self.step_years
+            && self.years_min <= self.years_max
+            && self.reach.iter().any(|r| r.weight > 0)
+            && self.reach.iter().all(|r| r.provinces > 0)
+            && self.rises_percent <= self.wanes_percent
+            && self.heirs > 0
+            && self.ruled_years > 0
+            && self.revolt + self.strife > 0
+    }
+}
+
 /// `[spread]`: what neighbours take over from each other beside words.
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -151,6 +220,8 @@ pub struct SpreadData {
 pub struct PaceData {
     pub isolated: u32,
     pub dominated: u32,
+    /// Where the people rules an empire.
+    pub ruling: u32,
 }
 
 /// `[[lands]]`: things that only those know who live near them.
@@ -195,6 +266,7 @@ pub struct WorldData {
     pub contact: ContactData,
     pub outsiders: OutsiderData,
     pub settlement: SettlementData,
+    pub realms: RealmData,
     pub spread: SpreadData,
     pub pace: PaceData,
     pub lands: Vec<LandData>,
@@ -252,6 +324,9 @@ impl WorldData {
         {
             return Err("bad [outsiders] or [spread] numbers".to_owned());
         }
+        if !self.realms.validate() {
+            return Err("bad [realms] numbers".to_owned());
+        }
         let s = &self.specialties;
         let mut named = self
             .terrains
@@ -264,8 +339,11 @@ impl WorldData {
             return Err(format!("unknown concept {c}"));
         }
         let known = |f: &String| lexicon.concepts.iter().any(|c| c.field == *f);
-        if let Some(f) = self.loans.keys().find(|f| !known(f)) {
-            return Err(format!("[loans] names an unknown field {f:?}"));
+        let named = self.loans.keys().chain(self.realms.fields.keys());
+        if let Some(f) = named.into_iter().find(|f| !known(f)) {
+            return Err(format!(
+                "[loans] or [realms.fields] names an unknown field {f:?}"
+            ));
         }
         Ok(())
     }

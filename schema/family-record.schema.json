@@ -1530,6 +1530,81 @@
         }
       ]
     },
+    "Downfall": {
+      "description": "How a realm came to its end.",
+      "oneOf": [
+        {
+          "description": "It broke up together with the language of its rulers.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "divided"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Another realm took its capital.",
+          "type": "object",
+          "properties": {
+            "by": {
+              "description": "The language of the conquerors, by node id.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "conquered"
+            }
+          },
+          "required": [
+            "kind",
+            "by"
+          ]
+        },
+        {
+          "description": "Its provinces rose against it.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "revolt"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Its rulers fought each other.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "strife"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "It is not heard of after the last texts in its rulers' language.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "vanished"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
     "EarlierRomanization": {
       "description": "A romanization that was found wanting.",
       "type": "object",
@@ -1669,7 +1744,7 @@
               "$ref": "#/$defs/Folk"
             },
             "came_from": {
-              "description": "The land they came from; `None` if it is beyond the map.",
+              "description": "The land they came from; `None` if it is beyond the map. It is\nnext to the one taken, unless that was ruled from there.",
               "anyOf": [
                 {
                   "$ref": "#/$defs/RegionId"
@@ -1974,6 +2049,19 @@
             "kind": {
               "type": "string",
               "const": "destroyed"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "It lived on, and took over the language of the realm that ruled it.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "assimilated"
             }
           },
           "required": [
@@ -4321,13 +4409,22 @@
     },
     "Motive": {
       "description": "Why part of a people left.",
-      "type": "string",
-      "enum": [
-        "crowding",
-        "drought",
-        "war",
-        "pasture",
-        "trade"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "crowding",
+            "drought",
+            "war",
+            "pasture",
+            "trade"
+          ]
+        },
+        {
+          "description": "The realm they ruled broke up.",
+          "type": "string",
+          "const": "partition"
+        }
       ]
     },
     "NamedLetter": {
@@ -5756,6 +5853,31 @@
         }
       ]
     },
+    "Province": {
+      "description": "A land under the rule of another people.",
+      "type": "object",
+      "properties": {
+        "from_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "region": {
+          "$ref": "#/$defs/RegionId"
+        },
+        "to_bp": {
+          "description": "When it was lost; 0 if it never was.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "region",
+        "from_bp",
+        "to_bp"
+      ]
+    },
     "Publication": {
       "description": "Where a work appeared.",
       "oneOf": [
@@ -5813,6 +5935,86 @@
             "last_page"
           ]
         }
+      ]
+    },
+    "Realm": {
+      "description": "A state that ruled lands beyond its own.",
+      "type": "object",
+      "properties": {
+        "capital": {
+          "$ref": "#/$defs/RegionId"
+        },
+        "downfall": {
+          "description": "How it ended; `None` if it still stands.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Downfall"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "empire": {
+          "description": "Whether it was large enough to be called an empire.",
+          "type": "boolean"
+        },
+        "from_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "height_bp": {
+          "description": "The date at which it first ruled the most lands, and how many, its\nown among them.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "lands": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "meaning": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
+        "name": {
+          "description": "What they called it, in their own words.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provinces": {
+          "description": "The lands it ruled beside its rulers' own, in the order they were\ntaken. A land lost and taken again is there twice.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Province"
+          }
+        },
+        "ruler": {
+          "description": "The language of its rulers, by node id.",
+          "type": "string"
+        },
+        "to_bp": {
+          "description": "When it ended; 0 if it still stands.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "ruler",
+        "capital",
+        "from_bp",
+        "to_bp",
+        "provinces",
+        "height_bp",
+        "lands",
+        "empire"
       ]
     },
     "ReconstructedWord": {
@@ -6051,6 +6253,11 @@
           "description": "The lender was the dominant people.",
           "type": "string",
           "const": "dominance"
+        },
+        {
+          "description": "The lender's realm ruled the borrowers.",
+          "type": "string",
+          "const": "rule"
         }
       ]
     },
@@ -8503,6 +8710,13 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/People"
+          }
+        },
+        "realms": {
+          "description": "The states that ruled other peoples, in the order they were founded.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Realm"
           }
         },
         "regions": {

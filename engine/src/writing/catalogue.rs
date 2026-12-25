@@ -27,6 +27,12 @@ pub struct Literacy {
     /// The chance that a borrowed word keeps the lender's spelling, where
     /// the two scripts allow it.
     pub foreign_spelling: Probability,
+    /// The chances that a people comes to write when it rules others and
+    /// when others rule it.
+    pub rulers: Probability,
+    pub subjects: Probability,
+    /// The weight of a lender that rules or ruled the borrowers.
+    pub ruling_script: u32,
 }
 
 /// `[kinds]`: which kind of script suits a language.

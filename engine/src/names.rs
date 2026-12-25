@@ -245,6 +245,50 @@ fn name_people(seed: Seed, cat: &Catalogue, node: &mut LanguageNode, parent: &[V
     }
 }
 
+/// Names each realm in the words of its rulers: two of them where it is a
+/// compound that their language would make, and one where it is not or where
+/// how the language makes compounds is unknown.
+fn name_realms(
+    seed: Seed,
+    cat: &Catalogue,
+    world: &mut World,
+    root: &LanguageNode,
+    outsiders: &[OutsideLanguage],
+    taken: &mut BTreeSet<String>,
+) {
+    let data = &cat.family.realm_names;
+    let min = cat.family.naming.min_distance;
+    for realm in &mut world.realms {
+        let mut rng = Stream::derive(seed, "names/realms", &realm.ruler);
+        let mut heads: Vec<&ConceptId> = data.heads.iter().collect();
+        rng.shuffle(&mut heads);
+        let node = root.find(&realm.ruler);
+        let outsider = outsiders.iter().find(|l| l.id == realm.ruler);
+        let family = node.map(|n| (&n.language.lexicon, &n.language.orthography));
+        let Some(own) = family.or(outsider.map(|l| (&l.lexicon, &l.orthography))) else {
+            continue;
+        };
+        let unlike = |n: &String| taken.iter().all(|t| distance(n, t) >= min);
+        let compounded = node.and_then(|n| {
+            let modifiers = data.modifiers.iter();
+            let mut pairs: Vec<(&ConceptId, &ConceptId)> = modifiers
+                .flat_map(|m| heads.iter().map(move |h| (m, *h)))
+                .collect();
+            rng.shuffle(&mut pairs);
+            pairs.into_iter().find_map(|(m, h)| {
+                let word = compound(cat, &n.language, m, h)?;
+                let name = n.language.orthography.spell_name(&word);
+                unlike(&name).then(|| (name, vec![m.clone(), h.clone()]))
+            })
+        });
+        let (name, meaning) =
+            compounded.unwrap_or_else(|| name_for(heads.into_iter(), min, own, taken));
+        taken.insert(name.clone());
+        realm.name = Some(name);
+        realm.meaning = meaning;
+    }
+}
+
 /// Names the languages, those of the family first, then the regions they
 /// lived in, and last their speakers. The land of another people has its own
 /// name for it.
@@ -279,6 +323,7 @@ pub(crate) fn name_all(
         region.named_in = Some(l.id.clone());
     }
     name_other_regions(cat, world, root, &mut taken);
+    name_realms(seed, cat, world, root, outsiders, &mut taken);
     name_people(seed, cat, root, &[]);
 }
 

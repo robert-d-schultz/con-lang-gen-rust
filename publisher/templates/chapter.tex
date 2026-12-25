@@ -39,6 +39,26 @@ For a fuller account see ((( citet(d.notes.description) ))).
 ((* endif *))
 ((* endif *))
 
+((* set own = d.rules.own *))
+((* if own or d.rules.others *))
+((* if own *))
+((* set kind = "empire" if own.empire else "state" *))
+((* set years = "from about " ~ own.from_bp ~ " BP to " ~ ("about " ~ own.to_bp ~ " BP" if own.to_bp else "the present") *))
+((( say(d.key ~ "/own-realm", plain=[
+  d.name ~ " was the language of the rulers of " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " of " ~ (own.lands|words) ~ " lands " ~ years ~ " (Section~\\ref{sec:realms}).",
+  "Its speakers founded " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " that ruled up to " ~ (own.lands|words) ~ " lands " ~ years ~ " (Section~\\ref{sec:realms}).",
+]) )))((* if own.divided *)) The language split when that ((( kind ))) broke up.((* endif *))((( " " )))
+((* endif *))
+((* for r in d.rules.others *))
+((* set years = "from about " ~ r.from_bp ~ " BP to " ~ ("about " ~ r.to_bp ~ " BP" if r.to_bp else "the present") *))
+((* set l = r.learned *))
+((( say(d.key ~ "-" ~ loop.index ~ "/ruled", plain=[
+  "Its speakers were under the rule of " ~ r.name ~ ", whose rulers spoke " ~ r.ruler ~ ", " ~ years,
+  "From about " ~ r.from_bp ~ " BP to " ~ ("about " ~ r.to_bp ~ " BP" if r.to_bp else "the present") ~ " its speakers were subjects of " ~ r.name ~ ", " ~ ("an empire" if r.empire else "a state") ~ " of " ~ r.ruler ~ " speakers",
+]) )))((* if l.words *)), and it took over ((( l.words|words ))) ((( "word" if l.words == 1 else "words" ))) from their language((* if l.officials *)), ((( l.officials|words ))) of them to do with government, war or religion: ((* if l.officials > l.official|length *))among others ((* endif *))((* if l.officials == 1 *))the word((* else *))those((* endif *)) for ((( quoted(l.official) )))((* endif *))((* else *)). None of its words can be traced to their language((* endif *))((* if loop.first and not own *)) (Section~\ref{sec:realms})((* endif *)).((( " " )))
+((* endfor *))
+((* endif *))
+
 ((= Each part has a scope of its own, since they set names as they need them. =))
 ((* with l = d.language, lname = d.name, key = d.key, pname = d.parent, pkey = d.parent_key, first = d.key == v.parts[0].nodes[0].key *))
 ((* include "language.tex" *))

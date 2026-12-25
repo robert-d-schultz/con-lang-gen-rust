@@ -50,6 +50,7 @@ use crate::record::{Language, LanguageNode, OutsideLanguage};
 use crate::rng::{Probability, Seed, Stream};
 use crate::sentence::{GlossedMorph, Token};
 use crate::world::World;
+use catalogue::Literacy;
 use making::{Maker, Speech};
 use script::{Cluster, Letter};
 
@@ -241,9 +242,37 @@ fn flatten<'a>(
     }
 }
 
+/// When a language comes to be written because its speakers rule others or
+/// are ruled, if it does: at the first of its dates in that time.
+fn ruled_to_write(
+    seed: Seed,
+    d: &Literacy,
+    world: &World,
+    b: &Branch<'_>,
+    moments: usize,
+) -> Option<usize> {
+    let start = *b.dates.first()?;
+    let own = world.realm_of(&b.id);
+    let own = own.map(|r| (r.from_bp, r.to_bp, d.rulers));
+    let others = world.rules_over(&b.id, (start, b.end_bp));
+    let others = others
+        .into_iter()
+        .map(|(_, from, to)| (from, to, d.subjects));
+    let mut rng = Stream::new(seed, &format!("{}/writing/rule", b.id));
+    let times = own
+        .into_iter()
+        .chain(others)
+        .filter(|(.., p)| rng.chance(*p));
+    let first = times.filter_map(|(from, to, _)| {
+        let from = from.min(d.earliest_bp);
+        (0..moments).find(|&e| b.dates[e] <= from && b.dates[e] >= to)
+    });
+    first.min()
+}
+
 /// Decides which languages come to be written on their own branch, and
 /// when, parents first.
-fn plan(seed: Seed, cat: &Catalogue, branches: &[Branch<'_>]) -> Vec<Plan> {
+fn plan(seed: Seed, cat: &Catalogue, world: &World, branches: &[Branch<'_>]) -> Vec<Plan> {
     let d = &cat.writing.literacy;
     let mut plans: Vec<Plan> = vec![Plan::default(); branches.len()];
     let mut literate = vec![false; branches.len()];
@@ -270,6 +299,9 @@ fn plan(seed: Seed, cat: &Catalogue, branches: &[Branch<'_>]) -> Vec<Plan> {
             let years = b.dates.get(e + 1).map_or(0, |next| b.dates[e] - next);
             b.dates[e] <= d.earliest_bp && rng.chance(over(d.adoption, years))
         });
+        // A state needs writing, and may bring it to its subjects.
+        let by_rule = ruled_to_write(seed, d, world, b, moments);
+        adopts = adopts.into_iter().chain(by_rule).min();
         // Those that must be written, and have not come to it.
         if adopts.is_none() && b.leaf && (!living || rng.chance(d.living)) {
             let late: Vec<usize> = (0..moments)
@@ -358,7 +390,11 @@ impl Scribe<'_> {
         let mut pairs = self.stream(k, e, "digraphs");
         let near = |&j: &usize| {
             let (a, b) = (&self.branches[k].id, &self.branches[j].id);
-            if self.world.in_reach(&self.cat.world, a, b) {
+            let start = self.branches[k].dates.first().copied().unwrap_or(date_bp);
+            let rules = self.world.rules_over(a, (start, date_bp));
+            if rules.iter().any(|(r, ..)| r.ruler == *b) {
+                self.cat.writing.literacy.ruling_script
+            } else if self.world.in_reach(&self.cat.world, a, b) {
                 self.cat.writing.literacy.near
             } else {
                 1
@@ -890,7 +926,7 @@ pub fn write_family(
 ) {
     let mut branches = Vec::new();
     flatten(root, None, stages, &mut branches);
-    let mut plans = plan(seed, cat, &branches);
+    let mut plans = plan(seed, cat, world, &branches);
     let family = branches.len();
     let unchanging: Vec<Stage> = whole.iter().map(as_ever).collect();
     for ((l, language), stage) in outsiders.iter().zip(whole).zip(&unchanging) {

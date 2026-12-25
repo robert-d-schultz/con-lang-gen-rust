@@ -31,6 +31,12 @@ outsiders_bp = [2000, 4000]
 # spelling it had there, as French words do in English, where both write
 # with letters of one descent. A guess.
 foreign_spelling = 0.5
+# The chance that a people that rules others comes to write, and that one that
+# others rule does, if they had not before; and how much likelier a language
+# is to take its script from its rulers than from a language far away. Guesses.
+rulers = 0.85
+subjects = 0.35
+ruling_script = 30
 
 [kinds]
 # Weights before the language is looked at.

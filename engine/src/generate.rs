@@ -40,17 +40,31 @@ fn exposures(
     outside: &[OutsideLanguage],
     grown: &BTreeMap<String, Grown>,
     parents: &BTreeMap<&str, &str>,
-    (borrower, start_bp): (&str, u32),
+    (borrower, start_bp, end_bp): (&str, u32, u32),
 ) -> Vec<Exposure> {
     let epoch_years = cat.sound_changes.timing.epoch_years;
+    // Short rule leaves little behind.
+    let realms = &cat.world.realms;
+    let under = |lender: &str| {
+        let times = world.rules_over(borrower, (start_bp, end_bp));
+        let theirs = times.iter().filter(|(r, ..)| r.ruler == lender);
+        let years: u32 = theirs.map(|(_, from, to)| from - to).sum();
+        realms.ruled_percent * years.min(realms.ruled_years) / realms.ruled_years
+    };
     let one = |m: Meeting<'_>| {
-        let dominant = m.relation == Relation::Dominance;
+        let ruled = m.relation == Relation::Rule;
+        let dominant = m.relation != Relation::Neighbours;
         let blank = Exposure {
             lender: m.lender.to_owned(),
-            percent: if dominant {
-                cat.world.contact.dominant_percent
+            percent: match m.relation {
+                Relation::Neighbours => 100,
+                Relation::Dominance => cat.world.contact.dominant_percent,
+                Relation::Rule => under(m.lender),
+            },
+            fields: if ruled {
+                realms.fields.clone()
             } else {
-                100
+                BTreeMap::new()
             },
             specialties: world.specialties(&cat.world, m.lender),
             words: BTreeMap::new(),
@@ -222,8 +236,8 @@ fn grow(
         grown.contains_key(&parent.id) && lenders.iter().all(|m| known(m.lender))
     }) {
         let (parent, c) = waiting.remove(at);
-        let start = (c.id.as_str(), parent.date_bp);
-        let contacts = exposures(cat, world, outside, &grown, &parents, start);
+        let span = (c.id.as_str(), parent.date_bp, c.date_bp);
+        let contacts = exposures(cat, world, outside, &grown, &parents, span);
         let Some(from) = grown.get(&parent.id) else {
             break;
         };
@@ -257,6 +271,9 @@ fn grow(
             earlier: from.history.as_ref().map_or(&[], |h| &h.sound_changes),
             first_lexeme_id: next_lexeme_id.unwrap_or(0),
             contacts: &contacts,
+            empire: (world.realm_of(&c.id))
+                .filter(|r| r.empire)
+                .map(|r| (r.from_bp, r.to_bp)),
             met: &met,
             left: &left,
         };

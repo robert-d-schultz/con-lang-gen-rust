@@ -20,6 +20,7 @@ pub mod numerals_view;
 pub mod paradigm_view;
 pub mod phonology_view;
 pub mod polish;
+pub mod realm_view;
 pub mod render;
 pub mod romanization_view;
 pub mod sentence_view;

@@ -1706,6 +1706,54 @@ fn loans_come_from_the_neighbours_met() {
     assert!(outside > 100, "{outside} of them from outside");
 }
 
+/// Long rule leaves more words than living side by side, and most of all
+/// those of government, war and belief; and those who rule come to write.
+#[test]
+fn empires_leave_their_mark() {
+    use conlang_engine::history::Successor;
+    use conlang_engine::world::Relation;
+    // Contacts, words, and words of the rulers' fields.
+    let (mut ruled, mut beside) = ([0usize; 3], [0usize; 3]);
+    let (mut rulers, mut writing) = (0, 0);
+    let fields = &catalogue().world.realms.fields;
+    for record in records() {
+        for node in nodes(&record.root) {
+            let Some(history) = &node.history else {
+                continue;
+            };
+            if record.world.realm_of(&node.id).is_some() {
+                rulers += 1;
+                writing += usize::from(node.language.writing.is_some());
+            }
+            let times = record
+                .world
+                .rules_over(&node.id, (history.start_bp, history.end_bp));
+            for m in record.world.meetings(&node.id) {
+                let years = times.iter().filter(|(r, ..)| r.ruler == m.lender);
+                let years: u32 = years.map(|(_, from, to)| from - to).sum();
+                let tally = match m.relation {
+                    Relation::Rule if years >= 300 => &mut ruled,
+                    Relation::Neighbours => &mut beside,
+                    _ => continue,
+                };
+                tally[0] += 1;
+                for c in &history.lexical_changes {
+                    if !matches!(&c.successor, Successor::Loan { from, .. } if from == m.lender) {
+                        continue;
+                    }
+                    tally[1] += 1;
+                    let field = &record.concepts[&c.concept].field;
+                    tally[2] += usize::from(fields.contains_key(field));
+                }
+            }
+        }
+    }
+    assert!(ruled[0] > 10, "{ruled:?}");
+    assert!(ruled[1] * beside[0] > beside[1] * ruled[0] * 3 / 2);
+    assert!(ruled[2] * beside[1] > beside[2] * ruled[1]);
+    assert!(writing * 10 > rulers * 8, "{writing} of {rulers}");
+}
+
 /// Peoples who never meet anybody borrow nothing, and nothing is laid to a
 /// neighbour.
 #[test]
@@ -1715,6 +1763,7 @@ fn without_contact_nothing_is_borrowed() {
     let mut cat = catalogue().clone();
     cat.world.contact.chance = Probability::NEVER;
     cat.world.contact.later = Probability::NEVER;
+    cat.world.realms.founding.clear();
     for seed in 0..10 {
         let record = generate(Seed(seed), &cat);
         for history in nodes(&record.root)

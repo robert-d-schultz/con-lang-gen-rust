@@ -10,6 +10,7 @@ use crate::comparative::{self, ComparativeView};
 use crate::history_view::{self, HistoryView, VocabularyView};
 use crate::index_view::{self, IndexView, Section};
 use crate::language_view::{self, LanguageView, PersonalNameView, native_script};
+use crate::realm_view::{self, Rules};
 use crate::romanization_view::{self, RomanizationView};
 use crate::sentence_view::{self, SentenceView};
 use crate::settlement_view::era_at;
@@ -38,6 +39,8 @@ pub struct NodeView {
     pub daughters: Vec<String>,
     pub language: LanguageView,
     pub history: HistoryView,
+    /// The states that its speakers founded or were ruled by.
+    pub rules: Rules,
     pub vocabulary: VocabularyView,
     /// The works on it and the arguments about it.
     pub notes: BranchNotes,
@@ -267,6 +270,7 @@ pub fn build(record: &FamilyRecord) -> View {
                     history,
                     &name_of,
                 ),
+                rules: realm_view::rules(record, node, &name_of),
                 vocabulary: history_view::vocabulary(record, parent, node, history, &name_of),
                 notes: apparatus_view::branch(record, parent, node),
             })

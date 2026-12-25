@@ -8,8 +8,11 @@
 //! fight for their fields. Now and then peoples outside the family set each
 //! other moving too, and fall on the family's lands.
 //!
-//! This is played over the finished tree and its migrations and changes
-//! neither: the languages do not depend on it.
+//! What a realm rules nobody takes from it but peoples of the family that
+//! come to live there; and its subjects may take over its rulers' language.
+//!
+//! This is played over the finished tree, its migrations and the realms, and
+//! changes none of them: the languages do not depend on it.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
@@ -36,6 +39,9 @@ enum Moment {
     Split(usize),
     /// The end of a language that left no daughters.
     End(String),
+    /// A people takes over the language of its rulers: the place of the realm
+    /// and that of the province in their lists.
+    Assimilation(usize, usize),
 }
 
 /// The land as it is at one date, and how it came to be so.
@@ -82,7 +88,12 @@ impl Board<'_> {
     }
 
     /// Whether a people from outside the family could take a region.
-    fn is_open(&self, region: RegionId) -> bool {
+    fn is_open(&self, region: RegionId, date_bp: u32) -> bool {
+        self.is_open_to_change(region) && self.world.realm_over(region, date_bp).is_none()
+    }
+
+    /// Whether the people of a region may give up its language.
+    fn is_open_to_change(&self, region: RegionId) -> bool {
         !self.is_familys(region) && !self.cores.contains(&region)
     }
 
@@ -90,7 +101,7 @@ impl Board<'_> {
     fn give_way(
         &self,
         region: RegionId,
-        folk: &Folk,
+        (folk, date_bp): (&Folk, u32),
         touched: &BTreeSet<RegionId>,
         rng: &mut Stream,
     ) -> Fate {
@@ -102,7 +113,7 @@ impl Board<'_> {
         let mut ways: Vec<(Option<RegionId>, u32)> = Vec::new();
         if touched.len() <= self.data.settlement.chain {
             let open = around.iter().filter(|r| !touched.contains(r));
-            for &r in open.filter(|r| self.is_open(**r)) {
+            for &r in open.filter(|r| self.is_open(**r, date_bp)) {
                 let settled = self.held[r.0].mobility == Mobility::Settled;
                 // Those who are on the move themselves are the easier to push.
                 ways.push((Some(r), if settled { 1 } else { 3 }));
@@ -163,7 +174,7 @@ impl Board<'_> {
             let fate = match (&loser.who, loser.mobility) {
                 (Holder::Speakers { .. }, _) => self.fall(&odds.family, region, &touched, rng),
                 (_, Mobility::Settled) => self.fall(&odds.settled, region, &touched, rng),
-                _ => self.give_way(region, &loser, &touched, rng),
+                _ => self.give_way(region, (&loser, date_bp), &touched, rng),
             };
             let taking = Event::Taking {
                 region,
@@ -243,7 +254,7 @@ impl Board<'_> {
         let all = (0..self.held.len()).map(RegionId);
         if rng.chance(self.data.settlement.beyond) {
             let mut rim: Vec<RegionId> = all.collect();
-            rim.retain(|r| self.is_open(*r) && self.world.beyond(*r).is_some());
+            rim.retain(|r| self.is_open(*r, date_bp) && self.world.beyond(*r).is_some());
             let Some(&region) = rng.choose(&rim) else {
                 return;
             };
@@ -255,7 +266,7 @@ impl Board<'_> {
         let pairs: Vec<(RegionId, RegionId)> = pairs
             .filter(|(a, b)| {
                 !self.is_familys(*a)
-                    && !self.cores.contains(b)
+                    && (self.is_familys(*b) || self.is_open(*b, date_bp))
                     && !self.holder(*a).is_kin(self.holder(*b))
             })
             .collect();
@@ -292,6 +303,15 @@ impl Board<'_> {
             language: language.to_owned(),
         };
         for region in self.lands(&gone) {
+            // Whoever ruled them last may be why they gave it up. The rule
+            // may end with the language, so what counts is just before.
+            let realm = self.world.realm_over(region, date_bp + 1);
+            if let Some(ruler) = realm.map(|r| r.capital)
+                && *self.holder(ruler) != gone
+                && self.assimilate(date_bp, region, ruler, later)
+            {
+                continue;
+            }
             let mut heirs = self.world.neighbours(region);
             heirs.retain(|r| {
                 *self.holder(*r) != gone && !(self.is_familys(*r) && later.contains(&region))
@@ -308,6 +328,35 @@ impl Board<'_> {
                 }
             }
         }
+    }
+
+    /// The people of a province takes over the language of the realm's
+    /// capital, and counts as one with its rulers from then on. Says whether
+    /// it could.
+    fn assimilate(
+        &mut self,
+        date_bp: u32,
+        region: RegionId,
+        capital: RegionId,
+        later: &BTreeSet<RegionId>,
+    ) -> bool {
+        if self.is_familys(capital) && later.contains(&region) {
+            return false;
+        }
+        let (by, from) = (self.held[capital.0].clone(), self.held[region.0].clone());
+        if by.who.is_kin(&from.who) {
+            return false;
+        }
+        let taking = Event::Taking {
+            region,
+            by: by.clone(),
+            came_from: Some(capital),
+            from,
+            fate: Fate::Assimilated,
+        };
+        self.tell(date_bp, taking);
+        self.place(date_bp, region, by);
+        true
     }
 
     /// Peoples outside the family live otherwise in a new era. Those whom the
@@ -445,8 +494,24 @@ pub(super) fn play(
     let ends = all.iter().map(|s| s.shape);
     let ends = ends.filter(|s| s.children.is_empty() && s.date_bp > 0);
     moments.extend(ends.map(|s| (Reverse(s.date_bp), Moment::End(s.id.clone()))));
+    for (i, realm) in world.realms.iter().enumerate() {
+        for (k, p) in realm.provinces.iter().enumerate() {
+            let place = format!("{}/{k}", realm.ruler);
+            let mut rng = Stream::derive(seed, "world/settlement/assimilation", &place);
+            let years = p.from_bp - p.to_bp;
+            if years >= data.realms.assimilation_years && rng.chance(data.realms.assimilates) {
+                let date = (p.from_bp - years * 2 / 3).div_ceil(ROUND) * ROUND;
+                moments.push((Reverse(date), Moment::Assimilation(i, k)));
+            }
+        }
+    }
     moments.sort();
 
+    let homes_after = |date: u32| -> BTreeSet<RegionId> {
+        let homes = all.iter().zip(&world.peoples);
+        let later = homes.filter(|(s, _)| s.start_bp.is_some_and(|b| b < date));
+        later.map(|(_, p)| p.home).collect()
+    };
     for (Reverse(date), moment) in moments {
         match moment {
             Moment::Era => {
@@ -459,11 +524,18 @@ pub(super) fn play(
             }
             Moment::Split(i) => board.split(seed, date, &world.events[i].event, &world.peoples),
             Moment::End(id) => {
-                let homes = all.iter().zip(&world.peoples);
-                let later = homes.filter(|(s, _)| s.start_bp.is_some_and(|b| b < date));
-                let later = later.map(|(_, p)| p.home).collect();
+                let later = homes_after(date);
                 let mut rng = Stream::derive(seed, "world/settlement/end", &id);
                 board.end(date, &id, &later, &mut rng);
+            }
+            Moment::Assimilation(i, k) => {
+                let realm = &world.realms[i];
+                let region = realm.provinces[k].region;
+                // A people of the family keeps its language while its branch
+                // lasts, and the other known families keep one land.
+                if board.is_open_to_change(region) {
+                    board.assimilate(date, region, realm.capital, &homes_after(date));
+                }
             }
         }
     }

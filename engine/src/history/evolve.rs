@@ -51,6 +51,8 @@ pub struct Branch<'a> {
     pub first_lexeme_id: u32,
     /// The neighbours the people met, as the branch began and later on it.
     pub contacts: &'a [Exposure],
+    /// When its speakers ruled an empire: the first and the last date.
+    pub empire: Option<(u32, u32)>,
     /// What its speakers got to know as the branch began, where the parent
     /// had no word for it, and what they left behind.
     pub met: &'a BTreeSet<ConceptId>,
@@ -254,6 +256,28 @@ struct Epoch<'a> {
     alive: &'a [bool],
     /// The peoples in contact with this one by then.
     neighbours: &'a [&'a Exposure],
+}
+
+/// How fast inflection is simplified in an epoch, in percent of the usual.
+fn pace(
+    cat: &Catalogue,
+    branch: &Branch<'_>,
+    (epoch, date_bp): (u32, u32),
+    neighbours: &[&Exposure],
+) -> u32 {
+    let p = &cat.world.pace;
+    let years = branch.epoch_length(epoch, cat.sound_changes.timing.epoch_years);
+    let end = date_bp.saturating_sub(years);
+    let rules = (branch.empire).is_some_and(|(from, to)| from > end && to < date_bp);
+    if neighbours.iter().any(|n| n.dominant) {
+        p.dominated
+    } else if rules {
+        p.ruling
+    } else if neighbours.is_empty() {
+        p.isolated
+    } else {
+        100
+    }
 }
 
 /// Draws and applies the laws of one epoch.
@@ -732,11 +756,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
                 epoch,
             ),
             survivors: &survivors,
-            pace: match neighbours.as_slice() {
-                [] => cat.world.pace.isolated,
-                all if all.iter().any(|n| n.dominant) => cat.world.pace.dominated,
-                _ => 100,
-            },
+            pace: pace(cat, branch, (epoch, date_bp), &neighbours),
             neighbours,
         };
         grammatical::run_epoch(
@@ -1036,6 +1056,7 @@ mod tests {
                 earlier: &[],
                 first_lexeme_id: 0,
                 contacts: &[],
+                empire: None,
                 met: &none,
                 left: &BTreeMap::new(),
             };

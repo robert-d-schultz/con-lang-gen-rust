@@ -118,8 +118,9 @@ The languages of the remaining peoples are unrecorded and their affiliation is u
 ((* elif p.motive == "drought" *))((* set why = "After a prolonged drought" *))
 ((* elif p.motive == "war" *))((* set why = "In a period of warfare" *))
 ((* elif p.motive == "pasture" *))((* set why = "In search of pasture" *))
+((* elif p.motive == "partition" *))((* set why = "With the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})" *))
 ((* else *))((* set why = "In pursuit of trade" *))((* endif *))
-((( why )))((* if not s.raid *)), about ((( s.date_bp ))) BP ({}((( p.era ))))((* endif *)), part of the ((( p.name ))) people left((* if p.leavers *)): the later speakers of ((* for l in p.leavers *))((( l.name ))) for ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endif *)). ((( say(p.key ~ "/stayed", plain=[
+((( why|safe )))((* if not s.raid *)), about ((( s.date_bp ))) BP ({}((( p.era ))))((* endif *)), part of the ((( p.name ))) people left((* if p.leavers *)): the later speakers of ((* for l in p.leavers *))((( l.name ))) for ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endif *)). ((( say(p.key ~ "/stayed", plain=[
   "The language of those who stayed developed into " ~ p.stayed ~ ".",
   p.stayed ~ " continues the language of those who stayed.",
   "Those who stayed are the later speakers of " ~ p.stayed ~ ".",
@@ -149,6 +150,88 @@ The languages of the remaining peoples are unrecorded and their affiliation is u
 ((( framefigure(loop.index0) )))
 ((* endif *))((* endfor *))
 
+\subsection{States and empires}\label{sec:realms}
+((* if o.realms *))
+((* set n = o.realms|length *))
+((* set empires = o.realms|selectattr("empire")|list|length *))
+((( n|words|capitalize ))) ((( "state" if n == 1 else "states" ))) of the area ((( "is" if n == 1 else "are" ))) known to have ruled peoples other than ((( "its" if n == 1 else "their" ))) own((* if empires and n == 1 *)), and at its height it was large enough to be called an empire((* elif empires == n *)), all of them large enough at their height to be called empires((* elif empires *)), of which ((( empires|words ))) ((( "was" if empires == 1 else "were" ))) large enough to be called ((( "an empire" if empires == 1 else "empires" )))((* endif *)). Table~\ref{tab:realms} lists ((( "it" if n == 1 else "them" ))), and Figure~\ref{fig:realms} shows ((* if n == 1 *))it at its((* elif n <= 4 *))each at its((* else *))the four largest at their((* endif *)) greatest extent.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={llllrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+name & meaning & rulers' language & rulers' land & date BP & lands \\
+((* for r in o.realms *))
+((( r.name ))) & `((( r.means )))' & ((( r.ruler )))((* if r.outside *)) family((* endif *)) & \textit{((( r.capital )))} & ((( r.from_bp )))--((( r.to_bp if r.to_bp else "present" ))) & ((( r.provinces|length + 1 ))) \\
+((* endfor *))
+\end{tblr}
+\end{adjustbox}
+\caption{States that ruled other peoples, with the number of lands at their greatest extent, the rulers' own included}\label{tab:realms}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+((* set at = namespace(n=0) *))
+((* for r in o.realms if r.extent *))
+\begin{minipage}[t]{0.49\linewidth}\centering
+{\small ((( r.name ))), about ((( r.height_bp ))) BP}\par\smallskip
+\adjustbox{max width=\linewidth}{((( map.extent(o.ground, r.extent) )))}
+\end{minipage}((* if loop.index is odd and not loop.last *))\hfill((* elif not loop.last *))\par\bigskip((* endif *))
+
+((* endfor *))
+\caption{((* if n == 1 *))The state((* else *))States((* endif *)) at ((( "its" if n == 1 else "their" ))) greatest extent. The land of the rulers is dark, and the lands they ruled are grey. Languages of the family are in bold((* if o.outsiders *)), and other known families in capitals((* endif *))}\label{fig:realms}
+\end{figure}
+
+((* for r in o.realms *))
+((* set key = "realm-" ~ loop.index *))
+((* set kind = "empire" if r.empire else "state" *))
+((* set people = "speakers of a " ~ r.ruler ~ " language" if r.outside else r.ruler ~ " people" *))
+((( say(key ~ "/founded", plain=[
+  r.name ~ ", the " ~ kind ~ " of the " ~ people ~ ", arose in " ~ r.capital ~ " about " ~ r.from_bp ~ " BP.",
+  "About " ~ r.from_bp ~ " BP the " ~ people ~ " of " ~ r.capital ~ " founded the " ~ kind ~ " that they called " ~ r.name ~ ".",
+  "The " ~ kind ~ " called " ~ r.name ~ " was founded by the " ~ people ~ " of " ~ r.capital ~ " about " ~ r.from_bp ~ " BP.",
+]) ))) ((* if r.height_bp == r.from_bp *))From the time of its foundation it ruled ((* else *))((( say(key ~ "/height", plain=[
+  "At its greatest extent, about " ~ r.height_bp ~ " BP, it ruled ",
+  "By about " ~ r.height_bp ~ " BP it had come to rule ",
+  "It was at its largest about " ~ r.height_bp ~ " BP, when it ruled ",
+]) )))((* endif *))((( names(r.provinces) ))).
+((* for s in r.subjects *))
+((* set skey = key ~ "-" ~ loop.index *))
+((* set until = "about " ~ s.to_bp ~ " BP" if s.to_bp else "the present" *))
+((( say(skey ~ "/subject", plain=[
+  "The " ~ s.name ~ " people were its subjects from about " ~ s.from_bp ~ " BP to " ~ until,
+  "It ruled the " ~ s.name ~ " people from about " ~ s.from_bp ~ " BP to " ~ until,
+]) )))((* if s.learned.words *)), and their language took over ((( s.learned.words|words ))) ((( "word" if s.learned.words == 1 else "words" ))) from that of the rulers((* else *)), but their language has no words that can be traced to that of the rulers((* endif *)).((* if s.script *)) The ((( s.name ))) script was taken over from the rulers in this period.((* endif *))((( " " )))
+((* endfor *))
+((* for c in r.converts *))
+((* if c.language *))The last texts in ((( c.language ))) date from about ((( c.date_bp ))) BP, after which its speakers in ((( c.region ))) used the language of the rulers.((* else *))The inhabitants of ((( c.region ))), whose own language was ((* if c.family *))one of the ((( c.family ))) family((* else *))never recorded((* endif *)), had adopted the language of the rulers by about ((( c.date_bp ))) BP.((* endif *))((( " " )))
+((* endfor *))
+((* if r.downfall == "stands" *))((( say(key ~ "/stands", plain=[
+  "The state still exists.",
+  "It has lasted to the present.",
+]) )))((* elif r.downfall == "divided" *))((( say(key ~ "/divided", plain=[
+  "It broke up about " ~ r.to_bp ~ " BP, and the split of " ~ r.ruler ~ " into its daughter languages is dated by that event.",
+  "Its break-up about " ~ r.to_bp ~ " BP separated the varieties of " ~ r.ruler ~ " from which the daughter languages descend.",
+]) )))((* elif r.downfall == "conquered" *))((( say(key ~ "/conquered", plain=[
+  "It ended about " ~ r.to_bp ~ " BP, when " ~ r.capital ~ " was conquered by a state whose rulers spoke " ~ r.conqueror ~ ".",
+  "About " ~ r.to_bp ~ " BP " ~ r.capital ~ " itself fell to a state whose rulers spoke " ~ r.conqueror ~ ".",
+]) )))((* elif r.downfall == "revolt" *))((( say(key ~ "/revolt", plain=[
+  "It ended about " ~ r.to_bp ~ " BP with a revolt of its provinces.",
+  "The provinces that were left to it revolted about " ~ r.to_bp ~ " BP, and it did not recover.",
+]) )))((* elif r.downfall == "strife" *))((( say(key ~ "/strife", plain=[
+  "It fell apart about " ~ r.to_bp ~ " BP in a war among its rulers.",
+  "A war of succession ended it about " ~ r.to_bp ~ " BP.",
+]) )))((* else *))((( say(key ~ "/vanished", plain=[
+  "Nothing is known of it after about " ~ r.to_bp ~ " BP, the date of the last texts in " ~ r.ruler ~ ".",
+  "It is last mentioned in the latest " ~ r.ruler ~ " texts, of about " ~ r.to_bp ~ " BP.",
+]) )))((* endif *))
+
+
+((* endfor *))
+((* else *))
+No state of the area is known to have ruled peoples other than its own.
+
+((* endif *))
 \subsection{The peoples and their contacts}
 ((* if o.contacts *))
 ((* set words = o.contacts|map(attribute="words")|sum *))
@@ -178,10 +261,10 @@ speakers of & region & meaning & land & livelihood & society \\
 \begin{tblr}{colspec={rllrrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 {}date BP & speakers of & learned from & words & sound laws & word order \\
 ((* for c in o.contacts *))
-((( c.date_bp ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* endif *)) & ((( c.words ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
+((( c.date_bp ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* elif c.ruled *))**((* endif *)) & ((( c.words ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
 ((* endfor *))
 \end{tblr}
 \end{adjustbox}
-\caption{Contacts between the peoples, with the number of words borrowed, of sound laws that followed the same law in the neighbour's language, and of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other}\label{tab:contacts}
+\caption{Contacts between the peoples, with the number of words borrowed, of sound laws that followed the same law in the neighbour's language, and of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other((* if o.contacts|selectattr("ruled")|list *)), and two asterisks one whose state ruled it (Section~\ref{sec:realms})((* endif *))}\label{tab:contacts}
 \end{table}
 ((* endif *))

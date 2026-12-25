@@ -8,7 +8,7 @@ use conlang_engine::world::{
 };
 use serde::Serialize;
 
-use crate::map_view::{self, LineView, Square};
+use crate::map_view::{self, LineView, Point, Square};
 
 /// The most maps in the series, the first of them of the time before any
 /// migration.
@@ -29,6 +29,8 @@ pub struct Parting {
     pub era: String,
     pub name: String,
     pub motive: &'static str,
+    /// The state that its speakers had ruled, if they parted as it fell.
+    pub realm: Option<String>,
     pub stayed: String,
     pub leavers: Vec<Leaver>,
 }
@@ -174,6 +176,7 @@ const fn motive(m: Motive) -> &'static str {
         Motive::War => "war",
         Motive::Pasture => "pasture",
         Motive::Trade => "trade",
+        Motive::Partition => "partition",
     }
 }
 
@@ -236,6 +239,7 @@ const fn fate_of(fate: Fate) -> (&'static str, Option<RegionId>) {
         Fate::Subjected => ("subjected", None),
         Fate::Fled { to } => ("fled", Some(to)),
         Fate::Destroyed => ("destroyed", None),
+        Fate::Assimilated => ("assimilated", None),
     }
 }
 
@@ -283,7 +287,10 @@ fn livelihood_changes(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Li
 pub fn turnover(world: &World, name_of: &dyn Fn(&str) -> String) -> Option<Turnover> {
     let takings: Vec<(u32, &Folk, &Folk, Fate)> = (world.events.iter())
         .filter_map(|e| match &e.event {
-            Event::Taking { by, from, fate, .. } => Some((e.date_bp, by, from, *fate)),
+            // Who gave up a language under foreign rule lost no land.
+            Event::Taking { by, from, fate, .. } if *fate != Fate::Assimilated => {
+                Some((e.date_bp, by, from, *fate))
+            }
             _ => None,
         })
         .collect();
@@ -397,6 +404,9 @@ pub fn stories(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Story> {
                     era: era_at(world, e.date_bp),
                     name: name_of(language),
                     motive: motive(*why),
+                    realm: (world.realm_of(language))
+                        .filter(|_| *why == Motive::Partition)
+                        .and_then(|r| r.name.clone()),
                     stayed: name_of(stayed),
                     leavers: migrations.iter().map(leaver).collect(),
                 };
@@ -418,6 +428,11 @@ pub fn stories(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Story> {
                 });
                 leavers = who.collect();
             }
+            // That is told of the states.
+            Event::Taking {
+                fate: Fate::Assimilated,
+                ..
+            } => {}
             Event::Taking { by, from, fate, .. } => {
                 let Some(told) = arrival(world, &e.event, name_of) else {
                     continue;
@@ -479,6 +494,10 @@ fn moves(world: &World, (from_bp, to_bp): (u32, u32)) -> (Crossings, Vec<RegionI
                 }
             }
             Event::Taking {
+                fate: Fate::Assimilated,
+                ..
+            } => {}
+            Event::Taking {
                 region,
                 by,
                 came_from,
@@ -500,7 +519,8 @@ fn moves(world: &World, (from_bp, to_bp): (u32, u32)) -> (Crossings, Vec<RegionI
                         fought.push(*region);
                     }
                     Fate::Subjected | Fate::Destroyed => fought.push(*region),
-                    Fate::MovedOn { .. } | Fate::Scattered | Fate::Absorbed => {}
+                    Fate::MovedOn { .. } | Fate::Scattered | Fate::Absorbed | Fate::Assimilated => {
+                    }
                 }
             }
         }
@@ -511,31 +531,46 @@ fn moves(world: &World, (from_bp, to_bp): (u32, u32)) -> (Crossings, Vec<RegionI
 /// Borders by the cells on either side, in the direction of the crossing.
 type Crossings = BTreeMap<((u32, u32), (u32, u32)), bool>;
 
+/// A region on a map with those who live there.
+#[must_use]
+pub fn plot(
+    world: &World,
+    start: Point,
+    region: RegionId,
+    folk: Option<&Folk>,
+    fought: bool,
+    name_of: &dyn Fn(&str) -> String,
+) -> Plot {
+    let (kind, people) = match folk.map(|f| (&f.who, f)) {
+        Some((Holder::Speakers { language }, _)) => ("family", name_of(language)),
+        Some((Holder::Outside { family, .. }, _)) => ("outside", name_of(family)),
+        Some((Holder::Unknown { .. }, f)) => ("unknown", livelihood(f.livelihood).to_owned()),
+        None => ("unknown", String::new()),
+    };
+    Plot {
+        square: map_view::square(start, world.cell(region)),
+        region: region_name(world, region).0,
+        people,
+        kind,
+        fought,
+    }
+}
+
 /// The maps of who lived where: before the first migration, and after those
 /// of each period.
 #[must_use]
 pub fn frames(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Frame> {
     let start = map_view::origin(world.sea);
-    let moved = |e: &&conlang_engine::world::WorldEvent| {
-        matches!(e.event, Event::Split { .. } | Event::Taking { .. })
+    let moved = |e: &&conlang_engine::world::WorldEvent| match &e.event {
+        Event::Split { .. } => true,
+        Event::Taking { fate, .. } => *fate != Fate::Assimilated,
+        _ => false,
     };
     let dates: Vec<u32> = (world.events.iter().filter(moved))
         .map(|e| e.date_bp)
         .collect();
     let plot = |i: usize, folk: Option<&Folk>, fought: bool| {
-        let (kind, people) = match folk.map(|f| (&f.who, f)) {
-            Some((Holder::Speakers { language }, _)) => ("family", name_of(language)),
-            Some((Holder::Outside { family, .. }, _)) => ("outside", name_of(family)),
-            Some((Holder::Unknown { .. }, f)) => ("unknown", livelihood(f.livelihood).to_owned()),
-            None => ("unknown", String::new()),
-        };
-        Plot {
-            square: map_view::square(start, world.cell(RegionId(i))),
-            region: region_name(world, RegionId(i)).0,
-            people,
-            kind,
-            fought,
-        }
+        plot(world, start, RegionId(i), folk, fought, name_of)
     };
     let regions = 0..world.regions.len();
     let at_first = |i: usize| {
@@ -612,7 +647,7 @@ pub fn strangers(
             from,
             fate,
             ..
-        } if own(&by.who) && !of_family(&from.who) => {
+        } if own(&by.who) && !of_family(&from.who) && *fate != Fate::Assimilated => {
             let stayed = matches!(fate, Fate::Absorbed | Fate::Subjected);
             Some(describe(
                 from,
