@@ -778,6 +778,77 @@ The Lumpp̄ut people were attacked in Ośtřë about 1010 BP by the Ṙićpa her
 
 
 
+\subsection{States and empires}\label{sec:realms}
+One state of the area is known to have ruled peoples other than its own. Table~\ref{tab:realms} lists it, and Figure~\ref{fig:realms} shows it at its greatest extent.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tblr}{colspec={llllrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+name & meaning & rulers' language & rulers' land & date BP & lands \\
+Úśímśśínǘkǜ & `sun house' & Lúnpp̄ǘṙé & \textit{Íśpyǘnáśínǘ} & 2650--2280 & 2 \\
+\end{tblr}
+\end{adjustbox}
+\caption{States that ruled other peoples, with the number of lands at their greatest extent, the rulers' own included}\label{tab:realms}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.49\linewidth}\centering
+{\small Úśímśśínǘkǜ, about 2500 BP}\par\smallskip
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[x=0.08mm, y=0.08mm]
+\fill[gray!20] ( 0, 0 ) rectangle ( 70, 944 );
+\node[gray, font=\itshape, rotate=90] at ( 35, 472 ) {sea};
+\fill[pattern=north east lines, pattern color=gray!40] ( 70, 0 ) rectangle ( 1250, 944 );
+\draw[gray!50, fill=gray!22] ( 70, 0 ) rectangle ( 306, 236 );
+\draw[gray!50, fill=white] ( 70, 236 ) rectangle ( 306, 472 );
+\draw[gray!50, fill=white] ( 70, 472 ) rectangle ( 306, 708 );
+\draw[gray!50, fill=white] ( 70, 708 ) rectangle ( 306, 944 );
+\draw[gray!50, fill=gray!50] ( 306, 0 ) rectangle ( 542, 236 );
+\draw[gray!50, fill=white] ( 306, 236 ) rectangle ( 542, 472 );
+\draw[gray!50, fill=white] ( 306, 708 ) rectangle ( 542, 944 );
+\draw[gray!50, fill=white] ( 542, 0 ) rectangle ( 778, 236 );
+\draw[gray!50, fill=white] ( 542, 236 ) rectangle ( 778, 472 );
+\draw[gray!50, fill=white] ( 542, 472 ) rectangle ( 778, 708 );
+\draw[gray!50, fill=white] ( 542, 708 ) rectangle ( 778, 944 );
+\draw[gray!50, fill=white] ( 778, 0 ) rectangle ( 1014, 236 );
+\draw[gray!50, fill=white] ( 778, 236 ) rectangle ( 1014, 472 );
+\draw[gray!50, fill=white] ( 778, 472 ) rectangle ( 1014, 708 );
+\draw[gray!50, fill=white] ( 778, 708 ) rectangle ( 1014, 944 );
+\draw[gray!50, fill=white] ( 1014, 236 ) rectangle ( 1250, 472 );
+\draw[gray!50, fill=white] ( 1014, 708 ) rectangle ( 1250, 944 );
+\draw[gray, line width=0.7mm] ( 70, 708 ) -- ( 306, 708 );
+\draw[gray, line width=0.7mm] ( 306, 708 ) -- ( 306, 944 );
+\draw[gray, line width=0.7mm] ( 542, 708 ) -- ( 542, 944 );
+\draw[gray, line width=0.7mm] ( 542, 472 ) -- ( 778, 472 );
+\draw[gray, line width=0.7mm] ( 1014, 708 ) -- ( 1014, 944 );
+
+\node[font=\scriptsize, inner sep=0pt] at ( 188, 118 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}farmers\\\textit{Yǘncǘṙǘlǘ}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 188, 354 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}traders\\\textit{Lüṣüṇün}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 188, 590 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}herders\\\textit{Seřćiyomṅüṅʲ}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 188, 826 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}traders\\\textit{Ṭostā}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 424, 118 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}\textbf{Lúnpp̄ǘṙé}\\\textit{Íśpyǘnáśínǘ}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 424, 354 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}foragers\\\textit{Népà}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 424, 826 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}foragers\\\textit{Ṭeńna}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 660, 118 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}herders\\\textit{Yúśú}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 660, 354 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}foragers\\\textit{Ép}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 660, 590 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}\textbf{Proto-Síř}\\\textit{Ṇétnúṭřë́l}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 660, 826 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}\textbf{Proto-Ṅas}\\\textit{Siṇefṭuṇun}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 896, 118 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}farmers\\\textit{Ańsēẹ̄rūř}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 896, 354 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}ṘIĆPA\\\textit{Kṇóhóṅṇë́}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 896, 590 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}farmers\\\textit{Nóśfísyáṭī́mřë́ṭ}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 896, 826 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}ṘIĆPA\\\textit{Ośtřë}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 1132, 354 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}ETMÍ\\\textit{T̪óṙéftìl}\end{tabular}}};
+\node[font=\scriptsize, inner sep=0pt] at ( 1132, 826 ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}ṘIĆPA\\\textit{Kata}\end{tabular}}};
+\end{tikzpicture}
+}
+\end{minipage}
+\caption{The state at its greatest extent. The land of the rulers is dark, and the lands they ruled are grey. Languages of the family are in bold, and other known families in capitals}\label{fig:realms}
+\end{figure}
+
+The state called Úśímśśínǘkǜ was founded by the Lúnpp̄ǘṙé people of Íśpyǘnáśínǘ about 2650 BP. It was at its largest about 2500 BP, when it ruled Yǘncǘṙǘlǘ.
+It fell apart about 2280 BP in a war among its rulers.
+
 \subsection{The peoples and their contacts}
 Table~\ref{tab:contacts} lists the seven contacts that are reflected in the languages of the family, with 241 loanwords in all.
 
@@ -791,7 +862,7 @@ Proto-Síř & \textit{Ṇétnúṭřë́l} & `dry wood' & forest & nomadic fo
 Pā́ & \textit{Nóśfísyáṭī́mřë́ṭ} & `black sky' & steppe & semi-nomadic herders & tribes \\
 Kṇe & \textit{Ṇétnúṭřë́l} & `dry wood' & forest & nomadic foragers & tribes \\
 Lünpp̄ine & \textit{Seřćiyomṅüṅʲ} & `old salt' & coast & farmers & chiefdoms \\
-Lúnpp̄ǘṙé & \textit{Íśpyǘnáśínǘ} & `dark wood' & forest & farmers & chiefdoms \\
+Lúnpp̄ǘṙé & \textit{Íśpyǘnáśínǘ} & `dark wood' & forest & farmers & chiefdoms, later a state \\
 Proto-Ṅas & \textit{Siṇefṭuṇun} & `far water' & river valley & farmers & bands \\
 Yuṅ & \textit{Siṇefṭuṇun} & `far water' & river valley & farmers & a state \\
 Lumpp̄ut & \textit{Ośtřë} & `grass' & steppe & semi-nomadic herders & chiefdoms \\
@@ -858,6 +929,7 @@ The chapter on a language first describes it as it is or was. A section on its h
 Kṇe is a living language, descended from Proto-Síř (Chapter~\ref{ch:a}).
 What sets it apart from Proto-Síř is first of all its sounds, the work of nine sound laws (Section~\ref{sec:ab-history}). Section~\ref{sec:ab-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
 For a fuller account see \citework{w14}{Istolt ({}1979)}.
+
 
 \section{Phonology}\label{sec:ab-phonology}
 
@@ -3670,6 +3742,7 @@ Lünpp̄ine is a living language, descended from Proto-Síř (Chapter~\ref{ch:a
 Its sounds are the outcome of the eight sound laws described in Section~\ref{sec:ac-history}. There are changes in the grammar as well (Section~\ref{sec:ac-grammar}), and part of its vocabulary has been replaced.
 The standard description is that of \citework{w13}{Ulveresk ({}1978)}.
 
+
 \section{Phonology}\label{sec:ac-phonology}
 
 Lünpp̄ine has 28 consonant and eleven vowel phonemes, set out in Tables~\ref{tab:ac-cons} and~\ref{tab:ac-vow}.
@@ -6474,6 +6547,8 @@ Lúnpp̄ǘṙé is a living language, descended from Proto-C̣o (Chapter~\re
 What sets it apart from Proto-C̣o is first of all its sounds, the work of sixteen sound laws (Section~\ref{sec:b-history}). Section~\ref{sec:b-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
 We rely throughout on the description by \citework{w19}{Istesk ({}1999)}.
 
+Its speakers founded Úśímśśínǘkǜ, a state that ruled up to two lands from about 2650 BP to about 2280 BP (Section~\ref{sec:realms}). 
+
 \section{Phonology}\label{sec:b-phonology}
 
 The phoneme inventory of Lúnpp̄ǘṙé comprises 16 consonants and five vowels (Tables~\ref{tab:b-cons} and~\ref{tab:b-vow}).
@@ -9262,6 +9337,7 @@ Yuṅ is a living language, descended from Proto-Ṅas (Chapter~\ref{ch:c}).
 Section~\ref{sec:ca-history} derives its sounds from those of Proto-Ṅas by ten sound laws. There are changes in the grammar as well (Section~\ref{sec:ca-grammar}), and part of its vocabulary has been replaced.
 The standard description is that of \citework{w20}{Yarrerby ({}1999)}.
 
+
 \section{Phonology}\label{sec:ca-phonology}
 
 In Yuṅ, 26 consonants and six vowels tell words apart. Tables~\ref{tab:ca-cons} and~\ref{tab:ca-vow} arrange them.
@@ -11881,6 +11957,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 Lumpp̄ut is a living language, descended from Proto-Ṅas (Chapter~\ref{ch:c}).
 Its sounds are the outcome of the ten sound laws described in Section~\ref{sec:cb-history}. Section~\ref{sec:cb-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
 For a fuller account see \citework{w7}{Abreningham ({}1958)}.
+
 
 \section{Phonology}\label{sec:cb-phonology}
 
@@ -14619,6 +14696,7 @@ C̣o II is a living language, descended from Proto-Ṅas (Chapter~\ref{ch:c}).
 It took ten sound laws to give it the sounds it has (Section~\ref{sec:cc-history}). Its grammar has changed too, as Section~\ref{sec:cc-grammar} tells, and part of its vocabulary has been replaced.
 The standard description is that of \citework{w11}{Ulverard ({}1974)}.
 
+
 \section{Phonology}\label{sec:cc-phonology}
 
 The phoneme inventory of C̣o II comprises 27 consonants and sixteen vowels (Tables~\ref{tab:cc-cons} and~\ref{tab:cc-vow}).
@@ -17298,6 +17376,7 @@ Pā́ is extinct. It is known from texts of about 1100 BP and left no descendan
 Its sounds are the outcome of the two sound laws described in Section~\ref{sec:aa-history}. Section~\ref{sec:aa-grammar} is about what changed in its grammar, and part of its vocabulary has been replaced.
 The texts were edited by \citework{w21}{Jorresk ({}2004)}.
 
+
 \section{Phonology}\label{sec:aa-phonology}
 
 Pā́ has 27 consonant and eleven vowel phonemes, set out in Tables~\ref{tab:aa-cons} and~\ref{tab:aa-vow}.
@@ -19158,6 +19237,7 @@ Words with several meanings have them all, and derived words are set in under th
 \excnt=1
 Proto-Síř, spoken about 1700 BP, is the common ancestor of Pā́, Kṇe and Lünpp̄ine. It descends from Proto-C̣o (Chapter~\ref{ch:proto}).
 What sets it apart from Proto-C̣o is first of all its sounds, the work of ten sound laws (Section~\ref{sec:a-history}). There are changes in the grammar as well (Section~\ref{sec:a-grammar}), and part of its vocabulary has been replaced.
+
 
 \section{Phonology}\label{sec:a-phonology}
 
@@ -21402,6 +21482,7 @@ for tree={align=left, font=\small, grow'=east, parent anchor=east, child anchor=
 \excnt=1
 Proto-Ṅas, spoken about 2100 BP, is the common ancestor of Yuṅ, Lumpp̄ut and C̣o II. It descends from Proto-C̣o (Chapter~\ref{ch:proto}).
 Its sounds are the outcome of the nine sound laws described in Section~\ref{sec:c-history}. Its grammar has changed too, as Section~\ref{sec:c-grammar} tells, and part of its vocabulary has been replaced.
+
 
 \section{Phonology}\label{sec:c-phonology}
 
@@ -26935,7 +27016,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{Yuṅ}{ch:ca,sec:ca-history}
 \end{multicols}
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 16, with data files of fingerprint \texttt{75ffe58948807706}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 16, with data files of fingerprint \texttt{629b8328724007b4}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 20,
+  "schema_version": 21,
   "engine_version": "0.1.0",
   "seed": 16,
-  "data_fingerprint": "75ffe58948807706",
+  "data_fingerprint": "629b8328724007b4",
   "family_name": "C̣o",
   "romanization": {
     "letters": {
@@ -1210,6 +1210,32 @@ expression: json
         "livelihood": "farmer",
         "society": "tribe",
         "mobility": "settled"
+      }
+    ],
+    "realms": [
+      {
+        "ruler": "b",
+        "name": "Úśímśśínǘkǜ",
+        "meaning": [
+          "sun",
+          "house"
+        ],
+        "capital": 4,
+        "from_bp": 2650,
+        "to_bp": 2280,
+        "downfall": {
+          "kind": "strife"
+        },
+        "provinces": [
+          {
+            "region": 0,
+            "from_bp": 2500,
+            "to_bp": 2280
+          }
+        ],
+        "height_bp": 2500,
+        "lands": 2,
+        "empire": false
       }
     ],
     "events": [
