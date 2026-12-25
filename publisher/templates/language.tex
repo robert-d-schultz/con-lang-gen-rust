@@ -357,7 +357,7 @@ The forms for ((( grams(pt.fixed) ))) are those of Table~\ref{tab:((( key )))-pa
 ((* endfor *))
 ((* if p.others *))
 
-Other forms of `((( p.gloss )))': ((* for o in p.others *))\ipa{((( o.form )))} `((( p.gloss ))).\gl{((( o.grams|join(".") )))}'((* if not loop.last *)), ((* endif *))((* endfor *)).
+Other forms of `((( p.gloss )))': ((* for o in p.others *))\gl{((( o.grams|join(".") )))} \ipa{((( o.form|syllables )))}((* if not loop.last *)), ((* endif *))((* endfor *)).
 ((* endif *))
 ((* endfor *))
 ((* endif *))

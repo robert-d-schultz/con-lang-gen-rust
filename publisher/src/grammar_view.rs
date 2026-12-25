@@ -421,7 +421,8 @@ pub fn build(
                 }
                 let mut item = plain("grammaticalized");
                 // A particle is the same with every form of the word.
-                if placement.is_particle() && innovations.len() == 1 {
+                let new = innovations.iter().filter(|i| i.source.is_some()).count();
+                if placement.is_particle() && new == 1 {
                     item.examples.truncate(1);
                 }
                 out.push(GrammarItem {
