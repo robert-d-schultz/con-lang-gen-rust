@@ -94,6 +94,10 @@ pub struct CatalogueLaw {
     /// Whether the language must have tone, or must not have it.
     #[serde(default)]
     pub tonal: Option<bool>,
+    /// Whether the law may take from a language the last sound of a class in
+    /// [`SoundChangeData::keep`].
+    #[serde(default)]
+    pub drastic: bool,
     /// Languages showing the change, for the data file's readers.
     #[serde(default)]
     pub example: String,
@@ -120,11 +124,24 @@ pub struct SoundChangeData {
     pub max_interaction_examples: usize,
     pub timing: Timing,
     pub stress_shift: StressShiftData,
+    /// Classes of sounds that next to no language is without. A law that
+    /// would leave none of one that the language has is not drawn, unless it
+    /// is drastic.
+    #[serde(default)]
+    pub keep: Vec<Pattern>,
     pub sporadic: SporadicData,
     pub laws: Vec<CatalogueLaw>,
 }
 
 impl SoundChangeData {
+    /// Whether a language with the sounds `before` could come to have only
+    /// those `after`: it still has some of every class to keep.
+    #[must_use]
+    pub fn believable(&self, before: &BTreeSet<Segment>, after: &BTreeSet<Segment>) -> bool {
+        let some = |p: &Pattern, of: &BTreeSet<Segment>| of.iter().any(|s| p.matches(*s));
+        self.keep.iter().all(|p| some(p, after) || !some(p, before))
+    }
+
     /// Checks what the types cannot: every law has rules and a weight,
     /// names are unique (a law is never drawn twice on one branch, by name),
     /// and only losses mention `σ`. Any other change may leave allophones,
@@ -258,6 +275,9 @@ pub struct Drift {
     pub rival_per_millennium: Probability,
     pub harmony_percent: u32,
     pub clause_percent: u32,
+    /// A setting that at least this share of languages of the same order
+    /// have the opposite of is given up without delay.
+    pub untenable: Probability,
     /// Weights of what a rival does in an epoch.
     pub advance: u32,
     pub fade: u32,

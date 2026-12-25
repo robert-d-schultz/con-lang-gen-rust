@@ -32,18 +32,22 @@ particle_shapes = [
 ]
 # The unmarked value of a category (the first in each system) has no overt
 # exponent with this probability (Greenberg 1966; Croft 2003 on markedness).
+# A category may have its own figure: hardly any language has an affix that
+# says only that a clause is affirmative or a statement plainly witnessed.
 zero_unmarked = 0.75
 
 # Grammatical categories. `p` is the chance the category is grammatically
 # expressed at all; `rank` orders affixes outwards from the stem (Bybee
 # 1985's relevance hierarchy; Greenberg's Universal 39 puts number inside
-# case). Systems list their values with the unmarked value first.
+# case, and definiteness stands inside case too, as in Basque
+# etxe-a-n 'house-DEF-LOC'). Systems list their values with the unmarked value first.
 
 [[categories]]
 name = "number"
 pos = "noun"
 p = 0.85                       # WALS 33A: ~90% mark nominal plural somehow
 rank = 1
+zero_unmarked = 0.92
 systems = [
     { values = ["SG", "PL"], weight = 75 },
     { values = ["SG", "DU", "PL"], weight = 18 },
@@ -55,7 +59,8 @@ systems = [
 name = "case"
 pos = "noun"
 p = 0.62                       # WALS 49A: ~62% have morphological case
-rank = 3
+rank = 4
+zero_unmarked = 0.85
 # `alignment` restricts a system to languages of that alignment.
 systems = [
     { values = ["NOM", "ACC"], weight = 10, alignment = "accusative" },
@@ -75,7 +80,8 @@ systems = [
 name = "definiteness"
 pos = "noun"
 p = 0.15                       # WALS 37A: definite affixes in ~15%
-rank = 4
+rank = 3
+zero_unmarked = 0.85
 systems = [{ values = ["INDF", "DEF"], weight = 1 }]
 
 [[categories]]
@@ -106,6 +112,7 @@ name = "mood"
 pos = "verb"
 p = 0.35
 rank = 3
+zero_unmarked = 0.95
 systems = [
     { values = ["IND", "SBJV"], weight = 40 },
     { values = ["IND", "IRR"], weight = 30 },
@@ -118,6 +125,7 @@ name = "evidentiality"
 pos = "verb"
 p = 0.2                        # WALS 77A: grammatical evidentials in ~57%, few as inflection
 rank = 4
+zero_unmarked = 0.9
 systems = [
     { values = ["DIR", "REP"], weight = 50 },
     { values = ["DIR", "INFR", "REP"], weight = 30 },
@@ -139,6 +147,7 @@ name = "negation"
 pos = "verb"
 p = 0.34                       # WALS 112A: negative affixes in ~34%
 rank = 6
+zero_unmarked = 1.0
 systems = [{ values = ["AFF", "NEG"], weight = 1 }]
 
 # ------------------------------------------------------------- inflections

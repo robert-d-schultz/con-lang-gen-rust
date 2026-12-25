@@ -819,6 +819,14 @@ fn step_vowel(seg: Segment, edit: Edit) -> Option<Segment> {
 fn copy_attribute(seg: Segment, attribute: Attribute, from: Segment) -> Option<Segment> {
     use FeatureSpec as F;
     let spec = match (attribute, from) {
+        // A nasal before f or v is a labial like them, and written m: ɱ is
+        // hardly ever a sound that speakers tell from it (Ladefoged and
+        // Maddieson 1996, ch. 2).
+        (Attribute::Place, Segment::Consonant(n))
+            if n.place == Place::Labiodental && seg.binary(Binary::Nasal) =>
+        {
+            F::Place(Place::Bilabial)
+        }
         (Attribute::Place, Segment::Consonant(n)) => F::Place(n.place),
         (Attribute::Voice, n) => F::Binary(Binary::Voice, n.binary(Binary::Voice)),
         (Attribute::Round, n) => F::Binary(Binary::Round, n.binary(Binary::Round)),
@@ -1510,6 +1518,7 @@ mod tests {
         );
         // Nasal place assimilation.
         assert_eq!(run("[+nasal] > [place=@next] / _ C", "anka"), "aŋka");
+        assert_eq!(run("[+nasal] > [place=@next] / _ C", "anfa"), "amfa");
         // Apocope.
         assert_eq!(run("V > Ø / _ #", "kata"), "kat");
         // Epenthesis.

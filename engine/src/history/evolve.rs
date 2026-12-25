@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::CatalogueLaw;
-use super::form::{self, Unit, finish, law_applied, loose_word};
+use super::form::{self, Unit, apply_law, finish, law_applied, loose_word, sounds_of};
 use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
 use super::{
@@ -314,7 +314,7 @@ fn run_laws(
         let tonal = !state.tones().is_empty();
         let trials = &mut laws.trials;
         trials.update(&state.lexemes);
-        let pool: Vec<&CatalogueLaw> = candidates(cat, parent, &laws.used, &phonemes, tonal)
+        let mut pool: Vec<&CatalogueLaw> = candidates(cat, parent, &laws.used, &phonemes, tonal)
             .filter(|(at, l)| {
                 trials.changes_enough(*at, &l.rules, alive, least)
                     && trials.keeps_tones_apart(*at, &l.rules, alive, least)
@@ -325,7 +325,22 @@ fn run_laws(
             let factor = model(l).map_or(1, |_| spread.law_factor);
             l.weight * factor
         };
-        let Some(&law) = rng.choose_weighted(&pool, weight) else {
+        // A law that would leave an inventory no language has is drawn again.
+        let word = state.frame();
+        let law = loop {
+            let Some(&law) = rng.choose_weighted(&pool, weight) else {
+                break None;
+            };
+            let words = state.lexemes.iter().zip(alive).filter(|(_, a)| **a);
+            let after: Vec<Vec<Unit>> = words
+                .map(|(l, _)| apply_law(&law.rules, l, word, true))
+                .collect();
+            if law.drastic || d.believable(&phonemes, &sounds_of(after.iter().flatten())) {
+                break Some(law);
+            }
+            pool.retain(|l| l.name != law.name);
+        };
+        let Some(law) = law else {
             break;
         };
         let before = state.lexemes.clone();

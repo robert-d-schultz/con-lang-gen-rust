@@ -30,6 +30,24 @@ min_affected_words = 4
 # Example words kept per interaction between two laws.
 max_interaction_examples = 3
 
+# Classes of sounds that next to no language is without. A law that would take
+# the last sound of one is not drawn, unless it says `drastic = true`, as the
+# Hawaiian chain that leaves no t does. Every class here is missing from at
+# most a few percent of the inventories in PHOIBLE (Moran & McCloy 2019) and
+# Maddieson 1984: together they keep a language from ending up with, say, the
+# stops /c k ʔ/ or the vowels /a i y/.
+keep = [
+  "[manner=stop +coronal]",
+  "[manner=stop +coronal -voice]",
+  "[manner=stop +labial]",
+  "[manner=stop +dorsal -voice]",
+  "[+nasal +labial -syllabic]",
+  "[+nasal +coronal -syllabic]",
+  "[+syllabic +low]",
+  "[+syllabic +high +front -round]",
+  "[+syllabic +back +round]",
+]
+
 [timing]
 # A branch is cut into epochs, and each epoch draws a few laws. The tree's
 # dates are in family.toml.
@@ -1008,9 +1026,10 @@ rules = [
   "k > ʔ",
   "t > k",
 ]
-weight = 4
+weight = 1
 requires = ["k", "t"]
 forbids = ["ʔ"]
+drastic = true
 example = "Hawaiian (*tapu > kapu, *ika > iʔa)"
 
 # ---------------------------------------------------------------------- tone

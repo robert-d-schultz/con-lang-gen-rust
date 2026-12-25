@@ -32,6 +32,10 @@ pub struct CategoryData {
     pub pos: Host,
     pub p: Probability,
     pub rank: u8,
+    /// The chance that the unmarked value has no overt exponent, where it is
+    /// not that of [`MorphologyData::zero_unmarked`].
+    #[serde(default)]
+    pub zero_unmarked: Option<Probability>,
     pub systems: Vec<ValueSystem>,
 }
 

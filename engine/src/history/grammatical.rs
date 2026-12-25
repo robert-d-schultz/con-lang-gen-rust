@@ -991,6 +991,22 @@ impl<'a> Draw<'a, '_, '_> {
         Some((Probability::from_ppm(here), cause))
     }
 
+    /// Whether the order of verb and object is changing to one under which
+    /// hardly any language has `lever` set so.
+    fn untenable_soon(&self, lever: Lever, on: bool) -> bool {
+        let syntax = &self.state.syntax;
+        let contested = (syntax.levers().get(&Lever::VerbFinal)).is_some_and(|s| s.rival.is_some());
+        let agreement = self.state.system(Category::Agreement).is_some();
+        let ov = !syntax.order().is_ov();
+        let share = (self.cat.grammar.syntax).share_on(lever, ov, agreement);
+        let without = if on {
+            Probability::from_ppm(Probability::SCALE - share.ppm())
+        } else {
+            share
+        };
+        contested && without >= self.data.drift.untenable
+    }
+
     fn drift(&mut self) {
         let d = &self.data.drift;
         let levers: Vec<Lever> = self.state.syntax.levers().keys().copied().collect();
@@ -1009,8 +1025,10 @@ impl<'a> Draw<'a, '_, '_> {
             let Some((share, cause)) = self.pull(lever) else {
                 continue;
             };
+            let untenable = !lever.is_clausal() && share >= d.untenable;
             if let Some(rival) = setting.rival {
-                self.rival(lever, cause, rival.niche, rival.share, &places.survives);
+                let now = (rival.niche, rival.share);
+                self.rival(lever, cause, now, untenable, &places.survives);
                 continue;
             }
             // One change of the clause's order at a time.
@@ -1035,8 +1053,12 @@ impl<'a> Draw<'a, '_, '_> {
             let factor = model.map_or(1, |_| self.cat.world.spread.setting_factor);
             let rate = rate.and(share).scaled(u64::from(factor), 1);
             let model = model.map(|n| n.lender.clone());
+            // While the order of verb and object is itself changing, nothing
+            // moves to what the coming order does not tolerate.
+            let ill_timed = !lever.is_clausal() && self.untenable_soon(lever, !set);
             if !busy
-                && self.happens(rate)
+                && !ill_timed
+                && (untenable || self.happens(rate))
                 && let Some(&niche) = self.rng.choose(&places.arises)
                 && let Some(&share) = d.shares.first()
             {
@@ -1051,25 +1073,35 @@ impl<'a> Draw<'a, '_, '_> {
                 if let Some(last) = self.log.last_mut() {
                     last.neighbour = model;
                 }
+                if untenable {
+                    self.rival(lever, cause, (niche, share), true, &places.survives);
+                }
             }
         }
     }
 
     /// What a rival does in the epoch. In an epoch cut short it may do
-    /// nothing yet.
-    fn rival(&mut self, lever: Lever, cause: Cause, niche: Niche, share: u8, survives: &[Niche]) {
+    /// nothing yet. Against a setting that is `untenable` it wins at once.
+    fn rival(
+        &mut self,
+        lever: Lever,
+        cause: Cause,
+        (niche, share): (Niche, u8),
+        untenable: bool,
+        survives: &[Niche],
+    ) {
         let d = &self.data.drift;
         let full = u64::from(self.cat.sound_changes.timing.epoch_years);
         let years = u64::from(self.now.years);
         if !self.rng.chance(Probability::ALWAYS.scaled(years, full)) {
             return;
         }
-        let early = u32::from(share < 50);
+        let early = u32::from(share < 50 && !untenable);
         let weights = [d.advance, d.fade * early, d.settle * early];
         let event = match self.rng.weighted_index(&weights) {
             Some(1) => GrammarEvent::RivalFaded { lever },
             Some(2) => GrammarEvent::RivalSettled { lever },
-            _ => match d.shares.iter().find(|&&s| s > share) {
+            _ => match d.shares.iter().find(|&&s| s > share && !untenable) {
                 Some(&share) => GrammarEvent::RivalSpread { lever, share },
                 None => {
                     // The niche the rival came from is the last place to

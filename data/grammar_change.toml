@@ -19,6 +19,13 @@ rival_per_millennium = 0.35
 # centuries, so that few languages are caught in between.
 harmony_percent = 500
 clause_percent = 75
+# A setting that at least this share of the languages with the same order of
+# verb and object do without gets its rival in the first epoch, and the rival
+# wins at the first chance; nor does one arise while that order is changing to
+# such a one. In effect: a relative clause before the noun does not
+# outlast a change to verb-object order (WALS 96A: VO with RelN is all but
+# confined to Chinese).
+untenable = 0.98
 # What a rival does in an epoch: gain ground, fade away, or settle as a
 # permanent exception in the niche it arose in. Only a rival with less than
 # half of use can fade or settle.

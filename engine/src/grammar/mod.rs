@@ -419,6 +419,12 @@ fn exponents(
         Placement::ParticleBefore
     };
 
+    let zero_unmarked = |category: Category| {
+        let mut all = data.categories.iter().chain(&data.inflections);
+        let own = all.find(|c| c.name == category);
+        own.and_then(|c| c.zero_unmarked).unwrap_or(d.zero_unmarked)
+    };
+
     for &host in hosts {
         let mut systems: Vec<&CategorySystem> =
             morph.categories.iter().filter(|c| c.host == host).collect();
@@ -445,7 +451,7 @@ fn exponents(
                 Expression::Particle => (&d.particle_shapes, particle_placement),
             };
             for (i, value) in sys.values.iter().enumerate() {
-                let zero = i == 0 && rng.chance(d.zero_unmarked);
+                let zero = i == 0 && rng.chance(zero_unmarked(sys.category));
                 let form = if zero {
                     Morph(Vec::new())
                 } else {
@@ -457,7 +463,8 @@ fn exponents(
         }
         if !fused.is_empty() {
             let lists: Vec<&[Gram]> = fused.iter().map(|c| c.values.as_slice()).collect();
-            let zero_all = rng.chance(d.zero_unmarked);
+            let all = fused.iter().map(|c| zero_unmarked(c.category));
+            let zero_all = rng.chance(all.min().unwrap_or(d.zero_unmarked));
             for (i, grams) in product(&lists).into_iter().enumerate() {
                 let form = if i == 0 && zero_all {
                     Morph(Vec::new())
