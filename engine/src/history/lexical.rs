@@ -16,7 +16,7 @@ use super::events::{Epoch, LexicalChange, Span, Successor, WordLoss};
 use super::loans::{self, Exposure};
 use crate::data::Catalogue;
 use crate::lexicon::catalogue::ConceptId;
-use crate::lexicon::formation::Workshop;
+use crate::lexicon::formation::{Parts, Workshop};
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::word::Word;
@@ -139,6 +139,12 @@ fn concepts_of(
     owner.iter().filter(move |(_, o)| **o == id).map(|(c, _)| c)
 }
 
+/// Whether a word was made of `part`, or of a word that was.
+fn made_from(made: &BTreeMap<LexemeId, Parts>, word: LexemeId, part: LexemeId) -> bool {
+    let mut parts = made.get(&word).into_iter().flat_map(|p| p.words());
+    parts.any(|p| p == part || made_from(made, p, part))
+}
+
 /// Draws the replacements of a branch, epoch by epoch, in concept-list
 /// order, each with the chance its length gives. The words of sample
 /// paradigms and of protected fields are kept, and so is the word for 'not'
@@ -178,6 +184,16 @@ pub fn draw(
             owner.insert(c.clone(), l.id);
         }
     }
+    // Whether a word has all the meanings that one can have.
+    let full = |owner: &BTreeMap<ConceptId, LexemeId>, id: LexemeId| {
+        let counted = concepts_of(owner, id).filter(|c| !kin.contains(*c));
+        counted.count() >= data.most_meanings
+    };
+    // What each built word was made of.
+    let mut made_of: BTreeMap<LexemeId, Parts> = BTreeMap::new();
+    for l in &parent.lexicon.lexemes {
+        made_of.extend(l.built.iter().map(|b| (l.id, b.parts)));
+    }
     let mut loss_rng = Stream::new(seed, &format!("{}/lexicon/losses", span.id));
     let mut next = span.first_id;
     let mut changes: Vec<LexicalChange> = Vec::new();
@@ -213,7 +229,7 @@ pub fn draw(
                     .lexicon
                     .related(&concept.id)
                     .chain(data.shifts_to(&concept.id))
-                    .filter(|c| owner.contains_key(*c))
+                    .filter(|c| owner.get(*c).is_some_and(|&id| !full(&owner, id)))
                     .collect();
                 let weigh = |possible: bool, weight| if possible { weight } else { 0 };
                 let weights = [
@@ -230,6 +246,7 @@ pub fn draw(
                     (Some(2), _, Some((built, source))) => {
                         let (built, source) = (built.clone(), source.clone());
                         next += 1;
+                        made_of.insert(LexemeId(next - 1), built.parts);
                         (Successor::Coined { source, built }, LexemeId(next - 1))
                     }
                     _ => {
@@ -277,7 +294,9 @@ pub fn draw(
                 continue;
             }
             // Partners with a word of their own, in data order, then those
-            // whose words shift to this meaning.
+            // whose words shift to this meaning. A word does not give way to
+            // one that was made of it: 'cloud' to a 'fog' that is 'earth
+            // cloud'.
             let partners: Vec<&ConceptId> = cat
                 .lexicon
                 .related(&concept.id)
@@ -285,12 +304,16 @@ pub fn draw(
                 .filter(|p| {
                     let new = owner.get(*p).filter(|o| **o != old);
                     let taken = |id| concepts_of(&owner, id).any(|c| kin.contains(c));
-                    new.is_some_and(|&id| !is_kin || !taken(id))
+                    new.is_some_and(|&id| {
+                        (!is_kin || !taken(id))
+                            && !full(&owner, id)
+                            && !made_from(&made_of, id, old)
+                    })
                 })
                 .collect();
             let part = |c: &ConceptId| {
                 let l = parent.lexicon.for_concept(&c.0)?;
-                (l.id != old).then_some(l.id)
+                (l.id != old && !made_from(&made_of, l.id, old)).then_some(l.id)
             };
             let made = shop.options(concept, &part, &used);
             let weigh = |possible: bool, weight| if possible { weight } else { 0 };
@@ -311,6 +334,7 @@ pub fn draw(
                         continue;
                     };
                     used.insert(source.phonemes());
+                    made_of.insert(LexemeId(next), built.parts);
                     Successor::Coined { source, built }
                 }
                 _ => {

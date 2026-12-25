@@ -138,10 +138,7 @@ pub(super) fn wear(branch: &str, parent: &Language, daughter: &Language, h: &His
     let mut out: Vec<Wear> = Vec::new();
     for old in &parent.grammar.morphology.exponents {
         let mut now = daughter.grammar.morphology.exponents.iter();
-        let Some(new) = now.find(|e| {
-            (&e.categories, &e.grams, e.placement, &e.source)
-                == (&old.categories, &old.grams, old.placement, &old.source)
-        }) else {
+        let Some(new) = now.find(|e| e.continues(old)) else {
             continue;
         };
         let (left, right) = match old.placement {

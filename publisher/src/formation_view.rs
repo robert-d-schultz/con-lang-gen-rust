@@ -96,18 +96,18 @@ pub struct ArisenView {
     pub shown_by: Option<WordView>,
 }
 
-/// What an affix makes.
+/// What an affix makes, as linguists call it.
 const fn makes(by: AffixUse) -> &'static str {
     match by {
-        AffixUse::Agent => "nouns for one who does it",
-        AffixUse::Instrument => "nouns for what it is done with",
-        AffixUse::Place => "nouns for where it is",
-        AffixUse::Action => "nouns for the doing and what comes of it",
-        AffixUse::Quality => "nouns for a quality",
-        AffixUse::Diminutive => "nouns for a small or young one",
-        AffixUse::Causative => "verbs for bringing it about",
-        AffixUse::Having => "adjectives for having it",
-        AffixUse::Lacking => "adjectives for lacking it",
+        AffixUse::Agent => "agent nouns",
+        AffixUse::Instrument => "names of instruments",
+        AffixUse::Place => "names of places",
+        AffixUse::Action => "action nouns, which may also name the result",
+        AffixUse::Quality => "abstract nouns of quality",
+        AffixUse::Diminutive => "diminutives",
+        AffixUse::Causative => "causative verbs",
+        AffixUse::Having => "adjectives meaning `having'",
+        AffixUse::Lacking => "adjectives meaning `without'",
     }
 }
 

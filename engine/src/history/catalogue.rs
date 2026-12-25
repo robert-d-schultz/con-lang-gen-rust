@@ -167,6 +167,8 @@ pub struct LexicalChangeData {
     pub new_word: u32,
     pub extension: u32,
     pub coined: u32,
+    /// The most meanings a word can come to have by extension.
+    pub most_meanings: usize,
     /// Semantic fields whose words are never replaced.
     pub protected_fields: Vec<String>,
     /// Shifts of meaning that go one way.

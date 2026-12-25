@@ -195,13 +195,20 @@ name & meaning & rulers' language & rulers' land & date BP & lands \\
   "By about " ~ r.height_bp ~ " BP it had come to rule ",
   "It was at its largest about " ~ r.height_bp ~ " BP, when it ruled ",
 ]) )))((* endif *))((( names(r.provinces) ))).
-((* for s in r.subjects *))
-((* set skey = key ~ "-" ~ loop.index *))
-((* set until = "about " ~ s.to_bp ~ " BP" if s.to_bp else "the present" *))
-((( say(skey ~ "/subject", plain=[
-  "The " ~ s.name ~ " people were its subjects from about " ~ s.from_bp ~ " BP to " ~ until,
-  "It ruled the " ~ s.name ~ " people from about " ~ s.from_bp ~ " BP to " ~ until,
-]) )))((* if s.learned.words *)), and their language took over ((( s.learned.words|words ))) ((( "word" if s.learned.words == 1 else "words" ))) from that of the rulers((* else *)), but their language has no words that can be traced to that of the rulers((* endif *)).((* if s.script *)) The ((( s.name ))) script was taken over from the rulers in this period.((* endif *))((( " " )))
+((* macro until(bp) *))((* if bp *))((( bp ))) BP((* else *))the present((* endif *))((* endmacro *))
+((* set lent = r.subjects|selectattr("learned.words")|list *))
+((* set unlent = r.subjects|rejectattr("learned.words")|list *))
+((* if lent *))
+((( say(key ~ "/lent", plain=[
+  "The languages of its subjects have words from that of the rulers:",
+  "Loanwords from the rulers' language are found among its subjects:",
+]) ))) ((* for s in lent *))((( s.name ))) ((( s.learned.words|words ))) (under its rule from about ((( s.from_bp ))) BP to ((( until(s.to_bp) ))))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* endif *))
+((* if unlent *))
+((* for s in unlent *))((( s.name )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)), whose speakers it ruled ((* for s in unlent *))from about ((( s.from_bp ))) BP to ((( until(s.to_bp) )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* if unlent|length > 1 *)) respectively((* endif *)), ((( "has" if unlent|length == 1 else "have" ))) no words that can be traced to it.
+((* endif *))
+((* for s in r.subjects if s.script *))
+The ((( s.name ))) script was taken over from the rulers in this period.
 ((* endfor *))
 ((* for c in r.converts *))
 ((* if c.language *))The last texts in ((( c.language ))) date from about ((( c.date_bp ))) BP, after which its speakers in ((( c.region ))) used the language of the rulers.((* else *))The inhabitants of ((( c.region ))), whose own language was ((* if c.family *))one of the ((( c.family ))) family((* else *))never recorded((* endif *)), had adopted the language of the rulers by about ((( c.date_bp ))) BP.((* endif *))((( " " )))

@@ -18,9 +18,14 @@ replacement_per_millennium = [0.04, 0.09, 0.17, 0.27, 0.40]
 # shift that leads to it (below), has a word of its own. A `coined` word is
 # made of the language's own words in one of the usual ways (`made` in
 # concepts.toml), if there is one that gives a new form.
-new_word = 3
-extension = 2
-coined = 3
+new_word = 2
+extension = 4
+coined = 4
+
+# The most meanings a word can come to have by extension (a guess), so that
+# chains of shifts do not pile up in one word. Kin terms follow their own
+# patterns and are not counted.
+most_meanings = 3
 
 # Fields whose words are never replaced: the colour terms keep to the
 # Berlin–Kay stage drawn for the family.
@@ -114,4 +119,75 @@ shifts = [
     { from = "new", to = "young" },  # a guess
     { from = "hard", to = "strong" },  # a guess
     { from = "sharp", to = "bitter" },  # a guess
+    # Pronouns, question words and other words of the grammar have sources of
+    # a few well known kinds.
+    { from = "that", to = "he" },  # Latin ille 'that' > French il 'he'
+    { from = "this", to = "he" },  # Hindi yah, both
+    { from = "that", to = "they" },  # Latin illi 'those' > French ils 'they'
+    { from = "person", to = "they" },  # a guess
+    { from = "people", to = "we" },  # Portuguese a gente 'the people', now 'we'
+    { from = "person", to = "we" },  # French on 'we', from Latin homo 'person'
+    { from = "you_pl", to = "you_sg" },  # English you, French vous
+    { from = "lord", to = "you_sg" },  # Portuguese o senhor 'the lord', a polite 'you'
+    { from = "person", to = "who" },  # a guess
+    { from = "thing", to = "what" },  # Italian cosa, both
+    { from = "place", to = "where" },  # a guess, after 'what place'
+    { from = "time", to = "when" },  # a guess, after 'what time'
+    { from = "when", to = "if" },  # German wenn, both
+    { from = "what", to = "how" },  # a guess
+    { from = "what", to = "because" },  # a guess, after French parce que
+    { from = "with", to = "and" },  # Swahili na, both
+    { from = "near", to = "at" },  # a guess; English by was once 'near'
+    { from = "middle", to = "in" },  # a guess, after English amid
+    { from = "here", to = "this" },  # French ce, from Latin ecce hoc 'here is this'
+    { from = "there", to = "that" },  # a guess, after English that there
+    { from = "this", to = "here" },  # a guess
+    { from = "that", to = "there" },  # a guess
+    { from = "far", to = "yonder" },  # a guess
+    { from = "one", to = "some" },  # Spanish unos 'some', from uno 'one'
+    { from = "full", to = "all" },  # a guess
+    { from = "big", to = "many" },  # English much, once 'big'
+    { from = "small", to = "few" },  # a guess, after English a little
+    { from = "side", to = "half" },  # Old English healf, both
+    { from = "front", to = "first" },  # a guess, after English foremost
+    { from = "today", to = "now" },  # a guess, after English nowadays
+    { from = "all", to = "always" },  # English always, once 'all the way'
+    { from = "door", to = "outside" },  # Latin foras 'outside', from the word for 'door'
+    { from = "face", to = "front" },  # Latin frons 'forehead, front'
+    { from = "back", to = "outside" },  # a guess
+    { from = "side", to = "near" },  # English beside
+    { from = "high", to = "above" },  # a guess
+    { from = "ear", to = "hear" },  # a guess
+    { from = "ask", to = "seek" },  # a guess
+    { from = "go", to = "walk" },  # a guess
+    { from = "go", to = "leave" },  # a guess, after English to be gone
+    { from = "come", to = "return" },  # a guess
+    { from = "return", to = "turn" },  # a guess
+    { from = "lie", to = "sleep" },  # a guess
+    { from = "stand", to = "wait" },  # a guess, after English stay
+    { from = "speak", to = "call" },  # a guess
+    { from = "call", to = "shout" },  # a guess
+    { from = "shout", to = "weep" },  # English cry, both
+    { from = "see", to = "find" },  # a guess
+    { from = "show", to = "teach" },  # English teach, once 'show'
+    { from = "take", to = "hold" },  # a guess
+    { from = "bring", to = "carry" },  # a guess
+    { from = "split", to = "open" },  # a guess
+    { from = "break", to = "split" },  # a guess
+    { from = "cut", to = "split" },  # a guess
+    { from = "close", to = "cover" },  # a guess
+    { from = "cover", to = "hide" },  # Latin celare 'hide' and English hull are one root
+    { from = "wash", to = "rub" },  # a guess
+    { from = "meat", to = "body" },  # a guess, after English flesh and blood
+    { from = "guts", to = "belly" },  # a guess
+    { from = "bone", to = "leg" },  # English leg is from a word for 'bone' or 'limb'; German Bein, both
+    { from = "back", to = "side" },  # a guess
+    { from = "stick", to = "tree" },  # a guess, after English beam, German Baum 'tree'
+    { from = "dirty", to = "bad" },  # a guess
+    { from = "rotten", to = "bad" },  # a guess
+    { from = "sick", to = "bad" },  # a guess
+    { from = "thin", to = "narrow" },  # a guess
+    { from = "holy", to = "good" },  # a guess
+    { from = "correct", to = "good" },  # a guess
+    { from = "correct", to = "true" },  # a guess
 ]

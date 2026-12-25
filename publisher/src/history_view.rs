@@ -18,10 +18,12 @@ use serde::Serialize;
 
 use crate::formation_view::made_of;
 use crate::grammar_view::{self, GrammarItem};
+use crate::inflection_view;
+use crate::outcome_view::{Outcomes, outcomes, telling};
 use crate::phonology_view::rhythm_text;
 use crate::settlement_view::{self, Strangers};
 use crate::shared::law_label;
-use crate::shared::{category_labels, complexity_label, exponent_form, gloss_of};
+use crate::shared::{complexity_label, exponent_form, gloss_of};
 use crate::vowel_chart::{self, Panel};
 
 /// How many examples a law shows.
@@ -65,6 +67,8 @@ pub struct LawView {
     pub neighbour: Option<String>,
     /// How many words of the lexicon it changed.
     pub count: usize,
+    /// The sounds it changed, and into what.
+    pub outcomes: Outcomes,
     pub examples: Vec<Derivation>,
     /// For a law that made new sounds only in some surroundings, what
     /// became of them.
@@ -448,12 +452,14 @@ pub fn build(
                 dates: format!("{}–{}", c.date_bp, end),
                 neighbour: c.trigger.neighbour().map(name_of),
                 count: c.affected.len(),
-                examples: c
-                    .affected
-                    .iter()
-                    .take(LAW_EXAMPLES)
-                    .map(|a| tracer.derive(a.lexeme, &[k]))
-                    .collect(),
+                outcomes: outcomes(c.affected.iter().map(|a| (&a.before, &a.after))),
+                examples: telling(
+                    c.affected.iter().map(|a| (&a.before, &a.after)),
+                    LAW_EXAMPLES,
+                )
+                .into_iter()
+                .map(|i| tracer.derive(c.affected[i].lexeme, &[k]))
+                .collect(),
                 split: c.split.as_ref().map(|s| split_view(s, history)),
             }
         })
@@ -477,6 +483,8 @@ pub fn build(
     }
 
     // The words that went through the most laws, in lexicon order on ties.
+    // A built word or a number put together from others is long, and shows
+    // the laws less plainly than its parts do: such words come last.
     let mut count: BTreeMap<LexemeId, usize> = BTreeMap::new();
     for c in changes {
         for a in &c.affected {
@@ -491,7 +499,15 @@ pub fn build(
         .filter(|(_, l)| count.get(&l.id).copied().unwrap_or(0) >= 2)
         .map(|(i, l)| (i, l.id))
         .collect();
-    order.sort_by_key(|(i, id)| (std::cmp::Reverse(count.get(id).copied().unwrap_or(0)), *i));
+    let numerals = &parent.numerals;
+    let long = |id: LexemeId| {
+        let built = parent.lexicon.get(id).is_some_and(|l| l.built.is_some());
+        built || (numerals.fused.iter()).any(|n| numerals.words.get(n) == Some(&id))
+    };
+    order.sort_by_key(|(i, id)| {
+        let laws = count.get(id).copied().unwrap_or(0);
+        (long(*id), std::cmp::Reverse(laws), *i)
+    });
     let derivations = order
         .iter()
         .take(DERIVATIONS)
@@ -527,15 +543,12 @@ pub fn build(
         // The same marker in the daughter, if it is still in use as it was.
         .filter_map(|a| {
             let mut now = daughter.grammar.morphology.exponents.iter();
-            let same = now.find(|b| {
-                (&a.categories, &a.grams, a.placement, &a.source)
-                    == (&b.categories, &b.grams, b.placement, &b.source)
-            });
+            let same = now.find(|b| b.continues(a));
             same.map(|b| (a, b))
         })
         .filter(|(a, b)| exponent_form(a) != exponent_form(b))
         .map(|(a, b)| AffixChange {
-            category: category_labels(a),
+            category: inflection_view::label(parent, a),
             value: a.gloss(),
             before: exponent_form(a),
             after: exponent_form(b),

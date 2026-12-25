@@ -1,6 +1,7 @@
 ((= The grammatical history of one branch, within its section on history.
    Expects `d` (a node view) and `h` (its history view). Forms are those of
    the time, so they are starred. =))
+((* from "macros.tex" import quoted *))
 ((* macro item(c, pname) *))
 ((* set v = "were" if c.plural else "was" *))
 ((* if c.kind == "won" *))
@@ -22,7 +23,7 @@ The category of ((( c.category ))) ((* if c.cause == "erosion" *))was lost after
 ((* elif c.kind == "bound" *))
 The particles of ((( c.category ))) became affixes.
 ((* elif c.kind == "levelled" *))
-The irregular forms of `((( c.gloss )))' were remade by analogy with the regular pattern.
+The irregular forms of ((( quoted(c.glosses) ))) were remade by analogy with the regular pattern.
 ((* elif c.kind == "stem_changed" *))
 The affix of \gl{((( c.grams[0] )))} wore away, but it had changed the ((( c.placement ))) beside it, and that change now marks the value alone.
 ((* elif c.kind == "suppletion" *))
@@ -36,7 +37,7 @@ Vowel harmony ceased to be a rule: ((* if c.law *))after law ((( c.law ))) the v
 ((* elif c.kind == "affixes_levelled" *))
 The vowels of a stem no longer always showed which shape of an affix it took, and affixes kept only the shape that had belonged to stems of the ((( c.kept ))) set.
 ((* elif c.kind == "pattern" *))
-((* if not c.new *))With the forms it needed, the language lost its way of marking ((( c.category ))) ((( c.old ))).((* elif not c.old *))The language now had the forms to mark ((( c.category ))) ((( c.new ))).((* elif c.cause == "forms" *))The forms had gone that were needed to express ((( c.category ))) ((( c.old ))). It came to be expressed ((( c.new ))).((* else *))((( c.category|upfirst ))), until then expressed ((( c.old ))), came to be expressed ((( c.new ))).((* endif *))
+((* if not c.new *))The language ceased to mark ((( c.category ))) ((( c.old ))) when it lost the forms for it.((* elif not c.old *))The language began to mark ((( c.category ))) ((( c.new ))), once it had the forms for it.((* elif c.cause == "forms" *))The forms had gone that were needed to express ((( c.category ))) ((( c.old ))). It came to be expressed ((( c.new ))).((* else *))((( c.category|upfirst ))), until then expressed ((( c.old ))), came to be expressed ((( c.new ))).((* endif *))
 ((* elif c.kind == "linker" *))
 ((* if c.old *))The word for `((( c.new )))' took the place of the word for `((( c.old )))' at the head of ((( c.category ))).((* else *))The word for `((( c.new )))' came to introduce ((( c.category ))), which had had nothing to introduce them.((* endif *))
 ((* elif c.kind == "classifier" *))
@@ -50,7 +51,7 @@ The word for `((( c.gloss )))' became a particle marking polar questions, at the
 ((* if c.kind == "won" *)) It was the pattern of the neighbouring ((( c.neighbour ))) already.((* elif c.kind != "faded" *))The neighbouring ((( c.neighbour ))) had that pattern already.((* endif *))
 ((* endif *))
 ((* if c.examples *))
-Compare ((* for e in c.examples *))((* if c.kind != "levelled" *))`((( e.gloss )))' ((* endif *))\gl{((( e.grams )))} \rec{\ipa{((( e.before|syllables )))}}, later \rec{\ipa{((( e.after|syllables )))}}((* if not loop.last *)); ((* endif *))((* endfor *)).
+Compare ((* for e in c.examples *))((* if c.kind != "levelled" or c.glosses|length > 1 *))`((( e.gloss )))' ((* endif *))\gl{((( e.grams )))} \rec{\ipa{((( e.before|syllables )))}}, later \rec{\ipa{((( e.after|syllables )))}}((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* endif *))
 ((* endmacro *))
 ((* if h.grammar *))

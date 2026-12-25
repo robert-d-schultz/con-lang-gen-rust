@@ -1141,6 +1141,73 @@ fn lexical_change_keeps_every_concept_expressed() {
     }
 }
 
+/// A word is not replaced by one that was made of it, nor by one that has all
+/// the meanings a word can have already.
+#[test]
+fn extensions_are_not_circular() {
+    use conlang_engine::history::Successor;
+    use conlang_engine::lexicon::formation::Parts;
+    use std::collections::BTreeMap;
+    let cat = catalogue();
+    let kin = cat.lexicon.kin();
+    let mut seen = 0;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let Some(parent) = nodes(&record.root)
+                .into_iter()
+                .find(|n| n.children.iter().any(|c| c.id == node.id))
+            else {
+                continue;
+            };
+            let history = node.history.as_ref().expect("history");
+            let mut made: BTreeMap<LexemeId, Parts> = BTreeMap::new();
+            for l in &parent.language.lexicon.lexemes {
+                made.extend(l.built.iter().map(|b| (l.id, b.parts)));
+            }
+            for c in &history.lexical_changes {
+                match &c.successor {
+                    Successor::Coined { built, .. } => {
+                        made.insert(c.new, built.parts);
+                    }
+                    Successor::Extension { .. } if !kin.contains(&c.concept) => {
+                        let Some(old) = c.old else { continue };
+                        let mut parts = vec![c.new];
+                        while let Some(id) = parts.pop() {
+                            assert_ne!(id, old, "seed {seed} {}: {}", node.id, c.concept);
+                            parts.extend(made.get(&id).into_iter().flat_map(|p| p.words()));
+                        }
+                        seen += 1;
+                    }
+                    _ => {}
+                }
+            }
+            for l in &node.language.lexicon.lexemes {
+                let before = parent.language.lexicon.get(l.id);
+                let before = before.map_or(0, |b| b.concepts.len());
+                let now = l.concepts.iter().filter(|c| !kin.contains(*c)).count();
+                let most = cat.lexical_change.most_meanings.max(before);
+                assert!(now <= most, "seed {seed} {}: {:?}", node.id, l.concepts);
+            }
+        }
+    }
+    assert!(seen > 1000, "only {seen} extensions");
+}
+
+/// No two languages of a family have names that differ only in accents.
+#[test]
+fn languages_are_told_apart_by_name() {
+    use unicode_normalization::UnicodeNormalization;
+    use unicode_normalization::char::is_combining_mark;
+    for (seed, record) in records().iter().enumerate() {
+        let mut names = BTreeSet::new();
+        for node in nodes(&record.root) {
+            let name = &node.language.name;
+            let bare: String = name.nfd().filter(|c| !is_combining_mark(*c)).collect();
+            assert!(names.insert(bare.to_lowercase()), "seed {seed}: {name}");
+        }
+    }
+}
+
 /// A built word of the proto-language is what its parts give, and its parts
 /// are roots. A word made on a branch is what its parts gave in the parent. A
 /// daughter keeps the making of every word it inherits, and how

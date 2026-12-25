@@ -345,9 +345,15 @@ Some words have a stem in their paradigm that is not their citation form, and th
 ]) )))
 ((* for p in l.paradigms *))
 ((* set outer = loop.index *))
-((* for pt in p.tables *))
+((* for pt in p.tables if not pt.added *))
 
-((* call chart(pt.table, "tab:" ~ key ~ "-par-" ~ outer ~ "-" ~ loop.index, "", true, "H") *))The ((( p.host ))) `((( p.gloss )))'((* if pt.fixed *)), ((( grams(pt.fixed) )))((* endif *))((* endcall *))
+((* call chart(pt.table, "tab:" ~ key ~ "-par-" ~ outer ~ "-" ~ pt.number, "", true, "H") *))The ((( p.host ))) `((( p.gloss )))'((* if pt.fixed *)), ((( grams(pt.fixed) )))((* endif *))((* endcall *))
+((* endfor *))
+((* for pt in p.tables if pt.added *))
+((* if loop.first *))
+
+((* endif *))
+The forms for ((( grams(pt.fixed) ))) are those of Table~\ref{tab:((( key )))-par-((( outer )))-((( pt.added.to )))} with \ipa{((( pt.added.word )))} ((( "before" if pt.added.before else "after" ))) them.
 ((* endfor *))
 ((* if p.others *))
 

@@ -42,10 +42,17 @@ min_branch_years = 500
 # gives a name unlike those of the languages named before it (parents
 # before daughters). A people's name for itself very often means "people"
 # or "person".
-concepts = ["person", "man", "we", "earth", "tongue", "name"]
+concepts = [
+    "person", "man", "we", "earth", "tongue", "name",
+    # as the Slavs are perhaps 'those who speak', and the Franks 'the free'
+    "speak", "free", "friend", "family", "ancestor", "brother",
+    # after where they live
+    "village", "house", "river", "mountain", "forest", "sea",
+]
 # Unlike means at least this many letters must be added, removed or
-# changed to turn one name into the other. Cognate names such as Piémpun
-# and Piémpyn are hard to tell apart in running text.
+# changed to turn one name into the other, or all the letters of names
+# shorter than that. Accents do not count. Cognate names such as Piémpun and
+# Piémpyn are hard to tell apart in running text.
 min_distance = 3
 
 # Peoples name their lands by what is found there, some of them with a word

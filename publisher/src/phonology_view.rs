@@ -317,6 +317,8 @@ pub fn consonant_chart(lang: &Language) -> Table {
     }
 }
 
+/// The vowels by height and backness, the long and the nasal ones too: some
+/// have no short oral partner that could stand for them.
 pub fn vowel_chart(lang: &Language) -> Table {
     let qualities: Vec<_> = lang
         .phonology
@@ -324,7 +326,6 @@ pub fn vowel_chart(lang: &Language) -> Table {
         .vowels
         .iter()
         .filter_map(|s| s.vowel())
-        .filter(|v| !v.long && !v.nasal)
         .collect();
     let rows = Height::ALL
         .iter()
@@ -338,7 +339,7 @@ pub fn vowel_chart(lang: &Language) -> Table {
                         .iter()
                         .filter(|v| v.height == *h && v.backness == *b)
                         .collect();
-                    vs.sort_by_key(|v| v.rounded);
+                    vs.sort_by_key(|v| (v.rounded, v.nasal, v.long));
                     vs.iter()
                         .map(|v| Segment::Vowel(**v).to_string())
                         .collect::<Vec<_>>()

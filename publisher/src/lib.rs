@@ -17,6 +17,7 @@ pub mod kinship_view;
 pub mod language_view;
 pub mod map_view;
 pub mod numerals_view;
+pub mod outcome_view;
 pub mod paradigm_view;
 pub mod phonology_view;
 pub mod polish;

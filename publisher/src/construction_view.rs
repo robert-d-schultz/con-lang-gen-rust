@@ -10,14 +10,14 @@ use serde::Serialize;
 #[must_use]
 pub const fn name(c: Construction) -> &'static str {
     match c {
-        Construction::Comparison => "the comparison of two things",
+        Construction::Comparison => "comparison",
         Construction::Possession => "possession",
         Construction::Existence => "existence",
         Construction::Chaining => "a chain of actions by one subject",
         Construction::ObjectMarking => "the object",
         Construction::Focus => "focus",
         Construction::Prohibition => "a prohibition",
-        Construction::Wanting => "what someone wants or begins to do",
+        Construction::Wanting => "the complement of `want' or `begin'",
         Construction::Purpose => "purpose",
         Construction::CountedNoun => "a counted noun",
     }
@@ -58,7 +58,7 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::NegatedStatement) => "with a negated statement: `you do not eat'",
         (_, Pattern::VerbalNoun) => "with a verbal noun",
         (_, Pattern::Clause) => "with a clause of its own",
-        (_, Pattern::BareVerb) => "with a second verb that nothing introduces",
+        (_, Pattern::BareVerb) => "by a bare verb, which nothing introduces",
         (_, Pattern::Plural) => "in the plural",
         (_, Pattern::Singular) => "in the singular, since the number says enough",
     }

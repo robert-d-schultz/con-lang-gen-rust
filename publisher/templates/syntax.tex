@@ -14,7 +14,7 @@
 ((* if pick == 0 *))
 The basic order of the clause is ((( s.order ))).
 ((* elif pick == 1 *))
-Left to itself, a clause has the order ((( s.order ))).
+The unmarked order of the clause is ((( s.order ))).
 ((* else *))
 In a basic transitive clause the constituents appear in the order ((( s.order ))).
 ((* endif *))
@@ -299,7 +299,7 @@ Conjunctions such as `because' and `if' begin their clauses. A reason follows th
 ((* endif *))
 ((* elif id == "wanting" *))
 ((* if c.wanting *))
-What someone wants or begins to do is expressed ((( c.wanting ))).
+The complement of `want' or `begin' is expressed ((( c.wanting ))).
 ((* endif *))
 ((* elif id == "purpose" *))
 ((* if c.purpose *))

@@ -38,6 +38,17 @@ pub enum Parts {
     },
 }
 
+impl Parts {
+    /// The words it was made of.
+    pub fn words(self) -> impl Iterator<Item = LexemeId> {
+        let (first, second) = match self {
+            Self::Derived { base, .. } => (base, None),
+            Self::Compound { first, second, .. } => (first, Some(second)),
+        };
+        std::iter::once(first).chain(second)
+    }
+}
+
 /// How a word was made, for good: its parts may since have changed or died
 /// out. Written `12.agent@proto`, or `12+45*@a` with a star at the head.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

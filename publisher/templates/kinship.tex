@@ -2,7 +2,7 @@
    language.tex does. A language whose lexicon is not listed in full gets the
    section only if its system changed. =))
 ((* set k = l.kinship *))
-((* if l.listing == "full" or k.changes *))
+((* if l.listing in ["full", "kept"] or k.changes *))
 \section{Kin terms}\label{sec:((( key )))-kinship}
 ((* for c in k.changes *))
 The terms for ((( c[0] ))) have gone over from the pattern `((( c[1] )))' of ((( pname ))) to `((( c[2] )))'.

@@ -50,6 +50,9 @@ pub struct LexEntry {
     pub new_word: bool,
     /// The lender's name, if the word was borrowed on that branch.
     pub borrowed_from: Option<String>,
+    /// For the proto-language, whether the attested languages of only one
+    /// branch have it.
+    pub one_branch: bool,
     /// What the language, or its parent as the branch began, made it of.
     pub made_of: Option<String>,
     /// The words derived from this one, when they are listed under it: they
@@ -199,7 +202,8 @@ pub struct LanguageView {
     pub numerals: NumeralsView,
     pub kinship: KinshipView,
     pub fields: Vec<Field>,
-    /// Which words `fields` holds: `full` for all of them, `texts` for those
+    /// Which words `fields` holds: `full` for all of them, `kept` for those
+    /// with a descendant in an attested language, `texts` for those
     /// that are new, changed in meaning or found in the texts, and `changed`
     /// for the first two only.
     pub listing: &'static str,
@@ -225,12 +229,37 @@ pub fn native_script(node: &LanguageNode) -> Option<(&str, &Script)> {
     Some((native_font(node)?, &node.language.writing.as_ref()?.script))
 }
 
-/// Which words a language's lexicon lists. The proto-language's and the
-/// living languages' are complete; an extinct language adds to the new and
+/// In how many branches of the family some attested language still has each
+/// word of the proto-language, by itself or as part of a word made of it. A
+/// word that none has is not in the map.
+fn branches_with(record: &FamilyRecord) -> BTreeMap<LexemeId, usize> {
+    let mut out = BTreeMap::new();
+    for branch in &record.root.children {
+        let mut kept: BTreeSet<LexemeId> = BTreeSet::new();
+        for n in branch.nodes() {
+            if !n.children.is_empty() {
+                continue;
+            }
+            for l in &n.language.lexicon.lexemes {
+                kept.insert(l.id);
+                kept.extend(l.built.iter().flat_map(|b| b.parts.words()));
+            }
+        }
+        for id in kept {
+            *out.entry(id).or_insert(0) += 1;
+        }
+    }
+    out
+}
+
+/// Which words a language's lexicon lists. The proto-language's has those
+/// that an attested language gives evidence of, and the living languages'
+/// are complete; an extinct language adds to the new and
 /// changed words those of its texts, and an ancestor has only the former.
 const fn listing(status: Status) -> &'static str {
     match status {
-        Status::Proto | Status::Living => "full",
+        Status::Proto => "kept",
+        Status::Living => "full",
         Status::Extinct => "texts",
         Status::Ancestor => "changed",
     }
@@ -255,6 +284,11 @@ fn lexicon(
     let mut entries: Vec<(LexemeId, String, Option<LexemeId>, LexEntry)> = Vec::new();
     let mut allophony_examples = Vec::new();
     let made_here = |l: &Lexeme| l.built.clone().filter(|_| l.origin == Origin::Coined);
+    let branches = if listing == "kept" {
+        branches_with(record)
+    } else {
+        BTreeMap::new()
+    };
     for l in &lang.lexicon.lexemes {
         let Some(first) = l.concepts.first().and_then(|c| record.concepts.get(c)) else {
             continue;
@@ -276,6 +310,9 @@ fn lexicon(
         let surface = surface.map(ToString::to_string);
         let parent_word = parent.and_then(|p| p.lexicon.get(l.id));
         let same = parent_word.is_some_and(|p| p.concepts == l.concepts);
+        if listing == "kept" && !branches.contains_key(&l.id) {
+            continue;
+        }
         if same && listing != "full" && !(listing == "texts" && in_texts.contains(&l.id)) {
             continue;
         }
@@ -291,6 +328,7 @@ fn lexicon(
             second_shape: lang.grammar.morphology.second_shape.contains(&l.id),
             gender: l.gender.as_ref().map(|g| g.0.clone()),
             class: inflection_view::class_number(lang, l),
+            one_branch: branches.get(&l.id) == Some(&1),
             new_word: l.origin == Origin::NewWord,
             made_of: made_here(l).map(|b| {
                 let maker = maker_of(record, &b).unwrap_or(lang);

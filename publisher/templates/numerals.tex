@@ -34,7 +34,7 @@ In ((( pname ))) the ((( "smaller" if c.to == "larger" else "larger" ))) part of
 ((( pname ))) had a linking word between the parts.
 ((* endif *))
 ((* endfor *))
-((* if l.listing == "full" *))
+((* if l.listing in ["full", "kept"] *))
 
 \begin{multicols}{3}\footnotesize\raggedright
 ((* for x in n.examples *))

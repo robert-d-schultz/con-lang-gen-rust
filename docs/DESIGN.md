@@ -613,6 +613,19 @@ flowchart LR
 
 M1–M3 build the core claim of the project: a proto-language, mechanical change, and a family whose history can be read back out of its data. M4 completes it: the grammar answers when sound change wears its endings down, and shifts of its own accord. M5–M8 add depth and polish, and can be reordered, but M4 comes before M5, so that example sentences show grammars that have changed.
 
+### Editorial revision, as built
+
+The generated books were read as an editor would read a manuscript; the report is in [EDITORIAL-NOTES.md](EDITORIAL-NOTES.md). What came of it:
+
+- **Names are told apart without their accents.** The distance between two names counts letters only, since Pjẹ́npū̀ñ and Pjẹ́npų̈̄̀ look the same in running text. Names shorter than `min_distance` must differ in every letter. `[naming]` has more concepts to draw on, so that a numeral (*Ma II*) is hardly ever needed. The engine uses the `unicode-normalization` crate for this.
+- **Fewer words come from nowhere.** A new root now has a weight of 2 against 4 each for an extension and a coinage, and the shifts of meaning cover the words of the grammar ('that' > 'he', 'thing' > 'what', 'when' > 'if'). Over 40 families 57% of the replaced words are of unknown origin, where it was 66%. The rest of that share are concepts that have no source in the data at all.
+- **No circles, no pile-ups.** A word is not replaced by one that was made of it, and a word takes on no further meaning by extension once it has `most_meanings`.
+- **The proto-language has the words there is evidence for.** Its lexicon leaves out the words that no attested language continues, says how many there are, and marks those that only one branch has. The example sentences still use them, and the chapter says so.
+- **A law says which sounds it changed.** Under its rules stand the outcomes, read off the words it changed (`outcome_view`), and its examples are chosen to show as many of them as they can. Sample derivations prefer words that are not compounds.
+- **Affixes are compared within their class.** An affix's counterpart in the daughter must be of the same inflection class (`Exponent::continues`).
+- **Vowel tables have all the vowels,** the long and the nasal ones too.
+- **Less is said twice.** Paradigms levelled in one period are told together, and a paradigm table that only adds a particle to another is given as a sentence.
+
 ### M14 as built
 
 - **Contact at any date.** A people may meet a neighbour as its branch begins and at the start of every later epoch, up to three on one branch (`[contact]` in `data/world.toml`). A word that comes in the middle of a branch has no form until then. When it enters (`welcome` in `history/evolve.rs`), it is fitted to the sounds, syllables and stress the language has at that moment, allophones included, so the analysis of allophones sees a word like any other. It is left out of the evidence for how laws bear on each other, since laws before it never touched it.

@@ -116,6 +116,26 @@ pub struct Exponent {
 }
 
 impl Exponent {
+    /// Whether this is the marker that `other` was, or became, in a parent
+    /// or daughter language: of the same values, in the same place, of the
+    /// same origin, and for words of the same class. Its form may differ.
+    #[must_use]
+    pub fn continues(&self, other: &Self) -> bool {
+        (
+            &self.categories,
+            &self.grams,
+            self.placement,
+            &self.source,
+            self.class,
+        ) == (
+            &other.categories,
+            &other.grams,
+            other.placement,
+            &other.source,
+            other.class,
+        )
+    }
+
     /// An affix or particle that expresses one value.
     pub(crate) const fn new(
         categories: Vec<Category>,

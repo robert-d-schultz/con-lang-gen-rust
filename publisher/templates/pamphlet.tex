@@ -171,7 +171,12 @@ About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) )
 ((* endif *))
 ((* endfor *))
 ((* if i.ancestors *))
+((* set w = i.written_ancestors *))
+((* if not w *))
 Each branch descends from an ancestor of its own, reconstructed like ((( proto ))) and named, like it, with the prefix \emph{Proto-}.
+((* else *))
+Each branch descends from an ancestor of its own, named, like ((( proto ))), with the prefix \emph{Proto-}. ((* if w|length == i.ancestors *))((( "This ancestor is" if w|length == 1 else "These ancestors are" )))((* else *))Most of what is known of them is reconstructed, but ((( names(w) ))) ((( "is" if w|length == 1 else "are" )))((* endif *)) known from writing as well.
+((* endif *))
 ((* endif *))
 Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists the languages with their dates.
 

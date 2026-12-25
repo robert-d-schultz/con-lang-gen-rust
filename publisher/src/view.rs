@@ -107,7 +107,10 @@ pub struct IntroView {
     pub proto_date: u32,
     pub living: Vec<String>,
     pub extinct: Vec<String>,
+    /// The ancestors of the branches, and those of them that are known from
+    /// writing.
     pub ancestors: usize,
+    pub written_ancestors: Vec<String>,
     pub splits: Vec<SplitView>,
     pub languages: Vec<LanguageRow>,
     pub figure: TreeFigure,
@@ -288,6 +291,13 @@ pub fn build(record: &FamilyRecord) -> View {
         living: leaves(Status::Living),
         extinct: leaves(Status::Extinct),
         ancestors: leaves(Status::Ancestor).len(),
+        written_ancestors: all
+            .iter()
+            .filter(|(n, _, _)| {
+                Status::of(n) == Status::Ancestor && Evidence::of(n) == Evidence::Writing
+            })
+            .map(|(n, _, _)| display_name(n))
+            .collect(),
         splits: all
             .iter()
             .filter(|(n, _, _)| !n.children.is_empty())

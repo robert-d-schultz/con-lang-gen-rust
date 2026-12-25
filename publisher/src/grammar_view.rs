@@ -16,6 +16,9 @@ use serde::Serialize;
 use crate::construction_view;
 use crate::shared::{glosses, host_name};
 
+/// The most examples of words levelled together.
+const MAX_LEVELLED: usize = 3;
+
 /// A word that became a marker.
 #[derive(Debug, Serialize)]
 pub struct MarkerView {
@@ -67,8 +70,9 @@ pub struct GrammarItem {
     pub placement: String,
     /// Whether the category is new, rather than a value of an old one.
     pub new_category: bool,
-    /// The gloss of a levelled paradigm.
     pub gloss: String,
+    /// The words whose paradigms were levelled in one period.
+    pub glosses: Vec<String>,
     pub examples: Vec<FormView>,
 }
 
@@ -415,6 +419,11 @@ pub fn build(
                 if new_category {
                     categories.push(*category);
                 }
+                let mut item = plain("grammaticalized");
+                // A particle is the same with every form of the word.
+                if placement.is_particle() && innovations.len() == 1 {
+                    item.examples.truncate(1);
+                }
                 out.push(GrammarItem {
                     category: category.label().to_owned(),
                     new_category,
@@ -429,17 +438,34 @@ pub fn build(
                             })
                         })
                         .collect(),
-                    ..plain("grammaticalized")
+                    ..item
                 });
             }
             GrammarEvent::Bound { category } => out.push(GrammarItem {
                 category: category.label().to_owned(),
                 ..plain("bound")
             }),
-            GrammarEvent::Levelled { lexeme } => out.push(GrammarItem {
-                gloss: word_gloss(record, parent, history, *lexeme),
-                ..plain("levelled")
-            }),
+            GrammarEvent::Levelled { lexeme } => {
+                let gloss = word_gloss(record, parent, history, *lexeme);
+                let new = plain("levelled");
+                let same = |i: &&mut GrammarItem| i.kind == new.kind && i.dates == new.dates;
+                match out.iter_mut().find(same) {
+                    Some(item) => {
+                        // One example of each word does for several.
+                        if item.glosses.len() == 1 {
+                            item.examples.truncate(1);
+                        }
+                        if item.examples.len() < MAX_LEVELLED {
+                            item.examples.extend(new.examples.into_iter().next());
+                        }
+                        item.glosses.push(gloss);
+                    }
+                    None => out.push(GrammarItem {
+                        glosses: vec![gloss],
+                        ..new
+                    }),
+                }
+            }
             GrammarEvent::StemChanged { gram, place, .. } => out.push(GrammarItem {
                 grams: vec![gram.0.clone()],
                 placement: match place {

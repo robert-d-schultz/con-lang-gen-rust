@@ -3,6 +3,9 @@
 
 use std::collections::BTreeSet;
 
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
+
 use crate::data::Catalogue;
 use crate::edit::edit_distance;
 use crate::lexicon::Lexicon;
@@ -24,10 +27,18 @@ fn roman(n: usize) -> String {
         .map_or_else(|| n.to_string(), |s| (*s).to_owned())
 }
 
-/// How unlike two names are, by letter. Capitals make no difference.
-fn distance(a: &str, b: &str) -> usize {
-    let letters = |s: &str| -> Vec<char> { s.chars().flat_map(char::to_lowercase).collect() };
-    edit_distance(&letters(a), &letters(b))
+/// The letters of a name without capitals and accents: a reader who sees
+/// Pjẹ́npū̀ñ and Pjẹ́npų̈̄̀ in running text reads Pjenpun and Pjenpu.
+fn letters(name: &str) -> Vec<char> {
+    let bare = name.nfd().filter(|c| !is_combining_mark(*c));
+    bare.flat_map(char::to_lowercase).collect()
+}
+
+/// Whether two names can be told apart: at least `min` letters must change to
+/// turn one into the other, or all of them where the names are shorter.
+fn unlike(a: &str, b: &str, min: usize) -> bool {
+    let (a, b) = (letters(a), letters(b));
+    edit_distance(&a, &b) >= min.min(a.len().max(b.len())).max(1)
 }
 
 /// A name unlike every name in `taken`, with its meaning: a language's own
@@ -43,7 +54,7 @@ fn name_for<'a>(
         .filter_map(|c| Some((c, lexicon.for_concept(&c.0)?)))
         .map(|(c, l)| (orthography.spell_name(&l.form), vec![c.clone()]))
         .collect();
-    let unlike = |n: &String| taken.iter().all(|t| distance(n, t) >= min_distance);
+    let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min_distance));
     if let Some(n) = names.iter().find(|(n, _)| unlike(n)) {
         return n.clone();
     }
@@ -133,7 +144,7 @@ fn name_regions(
             described.extend(modifiers.flat_map(|m| land.names.iter().map(move |h| [m, h])));
             rng.shuffle(&mut described);
         }
-        let unlike = |n: &String| taken.iter().all(|t| distance(n, t) >= min);
+        let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
         let mut found = described.into_iter().filter_map(|[m, h]| {
             let name = lang.orthography.spell_name(&compound(cat, lang, m, h)?);
             unlike(&name).then(|| (name, vec![m.clone(), h.clone()]))
@@ -172,7 +183,7 @@ fn name_other_regions(
             continue;
         };
         let lang = &node.language;
-        let unlike = |n: &String| taken.iter().all(|t| distance(n, t) >= min);
+        let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
         let plain = land.names.iter().filter_map(|c| {
             let word = &lang.lexicon.for_concept(&c.0)?.form;
             Some((lang.orthography.spell_name(word), vec![c.clone()]))
@@ -268,7 +279,7 @@ fn name_realms(
         let Some(own) = family.or(outsider.map(|l| (&l.lexicon, &l.orthography))) else {
             continue;
         };
-        let unlike = |n: &String| taken.iter().all(|t| distance(n, t) >= min);
+        let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
         let compounded = node.and_then(|n| {
             let modifiers = data.modifiers.iter();
             let mut pairs: Vec<(&ConceptId, &ConceptId)> = modifiers
@@ -329,11 +340,19 @@ pub(crate) fn name_all(
 
 #[cfg(test)]
 mod tests {
-    use super::distance;
+    use super::unlike;
 
     #[test]
-    fn names_differ_by_letters_but_not_by_capitals() {
-        assert_eq!(distance("Piémp", "piémp"), 0);
-        assert_eq!(distance("Piémpun", "Piémpyn"), 1);
+    fn names_differ_by_letters_but_not_by_capitals_or_accents() {
+        assert!(!unlike("Piémp", "piémp", 1));
+        assert!(!unlike("Rumjak̓im", "Rúmjákím", 1));
+        assert!(!unlike("Piémpun", "Piémpyn", 2));
+        assert!(unlike("Piémpun", "Piémpyn", 1));
+    }
+
+    #[test]
+    fn short_names_differ_in_every_letter() {
+        assert!(unlike("Ma", "Bi", 3));
+        assert!(!unlike("Ma", "Bá", 3));
     }
 }
