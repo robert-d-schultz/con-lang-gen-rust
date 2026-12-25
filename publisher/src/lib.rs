@@ -27,6 +27,7 @@ pub mod romanization_view;
 pub mod sentence_view;
 pub mod settlement_view;
 pub mod shared;
+pub mod syncretism_view;
 pub mod syntax_view;
 pub mod tex;
 pub mod tree_view;

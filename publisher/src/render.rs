@@ -53,6 +53,10 @@ const TEMPLATES: &[(&str, &str)] = &[
         include_str!("../templates/inflection.tex"),
     ),
     ("formation.tex", include_str!("../templates/formation.tex")),
+    (
+        "syncretism.tex",
+        include_str!("../templates/syncretism.tex"),
+    ),
     ("numerals.tex", include_str!("../templates/numerals.tex")),
     ("kinship.tex", include_str!("../templates/kinship.tex")),
     ("syntax.tex", include_str!("../templates/syntax.tex")),

@@ -132,7 +132,7 @@ impl Catalogue {
             family: family.parse()?,
             lexical_change: lexical_change.parse()?,
             grammar_change: grammar_change.parse()?,
-            sentences: sentences.parse()?,
+            sentences: sentences.check(sentences.parse::<SentenceData>()?.expand())?,
             writing: writing.parse()?,
             world: world.parse()?,
             scholarship: scholarship.parse()?,

@@ -64,88 +64,105 @@ The languages of the remaining peoples are unrecorded and their affiliation is u
 \caption{((* if at == 0 *))The peoples and their moves. Each map shows who held the land at the end of its time. Dark squares are lands of the family, with the language in bold((* if o.outsiders *)); light grey ones belong to other known families, in capitals((* endif *)); in white ones the language is unknown. Solid arrows are moves of the family, and dashed ones those of others, also of peoples driven out. A cross marks fighting((* else *))The peoples and their moves, continued. The signs are those of Figure~\ref{fig:migrations-1}((* endif *))}\label{fig:migrations-((( at // 2 + 1 )))}
 \end{figure}
 ((* endmacro *))
-((= What became of those whose land was taken. =))
-((* macro fate(a, key) *))
-((* set homes = "towns" if a.towns else "villages" *))
-((* if a.fate == "moved_on" *))((( say(key ~ "/moved_on", plain=[
-  "They moved on and occupied " ~ a.to ~ ".",
-  "Displaced from there, they in turn displaced the inhabitants of " ~ a.to ~ ".",
-  "As often happens when a mobile people loses its land, they took that of a neighbour, " ~ a.to ~ ".",
-]) )))((* elif a.fate == "withdrew" *))((( say(key ~ "/withdrew", plain=[
-  "They withdrew to related groups in " ~ a.to ~ ".",
-  "They gave the land up and joined their kin in " ~ a.to ~ ".",
-]) )))((* elif a.fate == "left" *))((( say(key ~ "/left", plain=[
-  "They left the area, and their later history is unknown.",
-  "They moved out of the area covered by this book.",
-  "They are not found in the area after this date.",
-]) )))((* elif a.fate == "broken" *))((( say(key ~ "/broken", plain=[
-  "They tried to settle in " ~ a.to ~ ", were repelled, and cannot be traced as a people after that.",
-  "An attempt to take " ~ a.to ~ " failed, and they did not survive it as a distinct people.",
-]) )))((* elif a.fate == "scattered" *))((( say(key ~ "/scattered", plain=[
-  "They dispersed among the neighbouring peoples.",
-  "They did not survive as a distinct people, and were probably absorbed by their neighbours.",
-]) )))((* elif a.fate == "absorbed" *))((( say(key ~ "/absorbed", plain=[
-  "They were gradually assimilated by the newcomers, apparently without a major conflict.",
-  "There is little sign of conflict, and the two populations seem to have merged within a few generations.",
-]) )))((* elif a.fate == "subjected" *))((( say(key ~ "/subjected", plain=[
-  "They were conquered, and remained in the land as a subject population.",
-  "They were defeated, and lived on under the rule of the newcomers.",
-  "The conquest did not displace them, but left them subject to the newcomers.",
-]) )))((* elif a.fate == "fled" *))((( say(key ~ "/fled", plain=[
-  "They were defeated, and the survivors resettled in " ~ a.to ~ ".",
-  "After their " ~ homes ~ " had been taken, the survivors took refuge in " ~ a.to ~ ".",
-  "They were driven out by force, and fled to " ~ a.to ~ ".",
-]) )))((* else *))((( say(key ~ "/destroyed", plain=[
-  "Their " ~ homes ~ " were destroyed, and the population does not seem to have survived.",
-  "They were destroyed in the conflict, and no later trace of them is known.",
-]) )))((* endif *))((* endmacro *))
-((* set shown = namespace(maps=0) *))
+((= The accounts of the migrations go round their phrasings, so that no two
+   that follow each other are told alike. =))
+((* set start = variant("migrations", 12) *))
+((* macro turn(texts, i) *))((( texts[(start + i) % (texts|length)]|safe )))((* endmacro *))
+((= What became of those whose land was taken, after "they" or "who". =))
+((* macro fate(a, i) *))((* set homes = "towns" if a.towns else "villages" *))((* if a.fate == "moved_on" *))((( turn([
+  "moved on and occupied " ~ a.to,
+  "in turn took " ~ a.to ~ " from its inhabitants",
+  "made up for the loss at the expense of their neighbours in " ~ a.to,
+], i) )))((* elif a.fate == "withdrew" *))((( turn([
+  "withdrew to related groups in " ~ a.to,
+  "joined their kin in " ~ a.to,
+], i) )))((* elif a.fate == "left" *))((( turn([
+  "left the area",
+  "moved out of the area covered by this book",
+  "are not found in the area after this date",
+], i) )))((* elif a.fate == "broken" *))((( turn([
+  "tried to settle in " ~ a.to ~ ", were repelled, and cannot be traced as a people after that",
+  "broke up as a people after a failed attempt to take " ~ a.to,
+], i) )))((* elif a.fate == "scattered" *))((( turn([
+  "dispersed among the neighbouring peoples",
+  "did not survive as a distinct people, and were probably absorbed by their neighbours",
+], i) )))((* elif a.fate == "absorbed" *))((( turn([
+  "were gradually assimilated by the newcomers, apparently without a major conflict",
+  "seem to have merged with the newcomers within a few generations",
+], i) )))((* elif a.fate == "subjected" *))((( turn([
+  "were conquered, and remained in the land as a subject population",
+  "lived on under the rule of the newcomers",
+  "were not displaced, but became subject to the newcomers",
+], i) )))((* elif a.fate == "fled" *))((( turn([
+  "were driven out by force and fled to " ~ a.to,
+  "took refuge in " ~ a.to ~ " after their " ~ homes ~ " had been taken",
+  "were defeated and resettled in " ~ a.to,
+], i) )))((* else *))((( turn([
+  "did not survive the destruction of their " ~ homes,
+  "were destroyed in the conflict, and left no later trace",
+], i) )))((* endif *))((* endmacro *))
+((= A taking told in one breath: who came, whose land it was, and what became
+   of them. =))
+((* macro taken(a, date, i) *))((* set by = a.by ~ (" from outside the area" if a.from_beyond else "") *))((* set lot = fate(a, i) *))((( turn([
+  "About " ~ date ~ " BP " ~ by ~ " took " ~ a.region ~ " from " ~ a.loser ~ ", who " ~ lot ~ ".",
+  a.region ~ " was held by " ~ a.loser ~ " until about " ~ date ~ " BP, when " ~ by ~ " took it. The previous inhabitants " ~ lot ~ ".",
+  a.region ~ " was occupied by " ~ by ~ " about " ~ date ~ " BP. Its earlier inhabitants, " ~ a.loser ~ ", " ~ lot ~ ".",
+], i) )))((* endmacro *))
+((= The land that those who left a people, or were driven from their own, came to. =))
+((* macro reached(a, i) *))((* set lot = fate(a, i) *))((( turn([
+  a.region ~ " had until then been held by " ~ a.loser ~ ", who " ~ lot ~ ".",
+  a.region ~ " was then the land of " ~ a.loser ~ ". These " ~ lot ~ ".",
+  "The earlier inhabitants of " ~ a.region ~ ", " ~ a.loser ~ ", " ~ lot ~ ".",
+], i) )))((* if a.named and (start + i) % 2 == 0 *)) The newcomers called the land ((( a.region ))), `((( a.named )))'.((* endif *))((* endmacro *))
+((* macro ended(a, i) *))((* if a.ended *)) ((( turn([
+  "Their language is not attested after this date, from which the last texts in " ~ a.ended ~ " come.",
+  "The last texts in " ~ a.ended ~ " date from this time.",
+], i) )))((* endif *))((* endmacro *))
+((* macro settled(p) *))((* for l in p.leavers *))((( l.name ))) in ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endmacro *))
+((= Why part of a people left: as the start of a sentence, and as its cause. =))
+((* set causes = {
+  "crowding": ["Under population pressure", "population pressure"],
+  "drought": ["After a prolonged drought", "a prolonged drought"],
+  "war": ["In a period of warfare", "warfare"],
+  "pasture": ["In search of pasture", "the search for new pasture"],
+  "trade": ["In pursuit of trade", "trade"],
+} *))
+((* set shown = namespace(maps=0, aside=false) *))
 ((* for s in o.stories *))
+((* set i = loop.index0 *))
 ((* for f in o.frames *))((* if loop.index0 is even and loop.index0 == shown.maps and s.date_bp <= f.from_bp *))
+
 ((( framefigure(shown.maps) )))
 ((* set shown.maps = shown.maps + 2 *))
+((* set shown.aside = false *))
 ((* endif *))((* endfor *))
+((= Moves that the family had no part in are told together. =))
+((* if not (s.aside and shown.aside) *))((( "\n\n" )))((* endif *))
+((* set shown.aside = s.aside *))
 ((* set key = "story-" ~ loop.index *))
 ((* set p = s.parting *))
-((* if s.raid *))((* set homes = "towns" if s.raid.towns else "villages" *))((( say(key ~ "/raid", plain=[
+((* if s.raid *))((* set homes = "towns" if s.raid.towns else "villages" *))((( turn([
   "About " ~ s.date_bp ~ " BP " ~ s.raid.by ~ " raided " ~ s.raid.region ~ ", the land of the " ~ s.raid.on ~ " people, but did not occupy it.",
   "The " ~ s.raid.on ~ " people were attacked in " ~ s.raid.region ~ " about " ~ s.date_bp ~ " BP by " ~ s.raid.by ~ ", who destroyed several " ~ homes ~ " before they were repelled.",
   "About " ~ s.date_bp ~ " BP " ~ s.raid.region ~ " was attacked by " ~ s.raid.by ~ ". The " ~ s.raid.on ~ " people kept the land, but lost several " ~ homes ~ ".",
-]) ))) ((* endif *))
+], i) ))) ((* endif *))
 ((* if p *))
-((* if s.raid *))((* set why = "After this attack" *))
-((* elif p.motive == "crowding" *))((* set why = "Under population pressure" *))
-((* elif p.motive == "drought" *))((* set why = "After a prolonged drought" *))
-((* elif p.motive == "war" *))((* set why = "In a period of warfare" *))
-((* elif p.motive == "pasture" *))((* set why = "In search of pasture" *))
-((* elif p.motive == "partition" *))((* set why = "With the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})" *))
-((* else *))((* set why = "In pursuit of trade" *))((* endif *))
-((( why|safe )))((* if not s.raid *)), about ((( s.date_bp ))) BP ({}((( p.era ))))((* endif *)), part of the ((( p.name ))) people left((* if p.leavers *)): the later speakers of ((* for l in p.leavers *))((( l.name ))) for ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endif *)). ((( say(p.key ~ "/stayed", plain=[
-  "The language of those who stayed developed into " ~ p.stayed ~ ".",
-  p.stayed ~ " continues the language of those who stayed.",
-  "Those who stayed are the later speakers of " ~ p.stayed ~ ".",
-]) )))
+((* if s.raid *))((* set why = ["After this attack", "this attack"] *))
+((* elif p.motive == "partition" *))((* set why = ["With the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})", "the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})"] *))
+((* else *))((* set why = causes[p.motive] *))((* endif *))
+((* set when = "" if s.raid else ", about " ~ s.date_bp ~ " BP (" ~ p.era ~ ")" *))
+((* set where = settled(p) *))
+((* if p.leavers *))((( turn([
+  why[0] ~ when ~ ", part of the " ~ p.name ~ " people left. They became the speakers of " ~ where ~ ", while " ~ p.stayed ~ " continues the language of those who stayed.",
+  "The split of " ~ p.name ~ when ~ (" " if s.raid else ", ") ~ "is put down to " ~ why[1] ~ ". Those who stayed are the later speakers of " ~ p.stayed ~ ", and those who left the speakers of " ~ where ~ ".",
+  p.stayed ~ " and its sister" ~ ("s" if p.leavers|length > 1 else "") ~ " parted" ~ (when|replace(", about", " about") if when else " after this attack") ~ ((", because of " ~ why[1]) if when else "") ~ ". " ~ p.stayed ~ " is the language of those who stayed in the old land of the " ~ p.name ~ " people; those who left it became the speakers of " ~ where ~ ".",
+], i) )))((* else *))((( why[0]|safe )))((( when|safe ))), part of the ((( p.name ))) people left. The language of those who stayed developed into ((( p.stayed ))).((* endif *))((( " " )))
 ((* endif *))
 ((* for a in s.arrivals *))
-((* set akey = key ~ "-" ~ loop.index *))
-((* if loop.first and not p *))((* if a.from_beyond *))((( say(akey ~ "/beyond", plain=[
-  "About " ~ s.date_bp ~ " BP " ~ a.by ~ " from outside the area occupied " ~ a.region ~ ".",
-  a.region ~ " was occupied about " ~ s.date_bp ~ " BP by " ~ a.by ~ " from outside the area.",
-]) )))((* else *))((( say(akey ~ "/stirred", plain=[
-  "About " ~ s.date_bp ~ " BP " ~ a.by ~ " expanded into " ~ a.region ~ ".",
-  a.region ~ " was taken by " ~ a.by ~ " about " ~ s.date_bp ~ " BP.",
-]) )))((* endif *)) ((* endif *))((* if loop.first and not p *))((( say(akey ~ "/owners-until-then", plain=[
-  "Until then it had been held by " ~ a.loser ~ ".",
-  "It had previously been inhabited by " ~ a.loser ~ ".",
-  "Its earlier inhabitants were " ~ a.loser ~ ".",
-]) )))((* else *))((( say(akey ~ "/owners", plain=[
-  a.region ~ " had until then been held by " ~ a.loser ~ ".",
-  a.region ~ " was at that time inhabited by " ~ a.loser ~ ".",
-  "The earlier inhabitants of " ~ a.region ~ " were " ~ a.loser ~ ".",
-]) )))((* endif *)) ((( fate(a, akey) )))((* if a.ended *)) Their language is not attested after this date, from which the last texts in ((( a.ended ))) come.((* endif *))((( "\n" )))
+((* if loop.first and not p *))((( taken(a, s.date_bp, i) )))((* else *))((( reached(a, i + loop.index0) )))((* endif *))((( ended(a, i) )))((( " " )))
+((* endfor *))
 ((* endfor *))
 
-((* endfor *))
 ((* for f in o.frames *))((* if loop.index0 is even and loop.index0 >= shown.maps *))
 ((( framefigure(loop.index0) )))
 ((* endif *))((* endfor *))

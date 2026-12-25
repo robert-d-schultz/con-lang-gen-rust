@@ -22,7 +22,7 @@ con-lang-gen turns one seed into a fictional language family and a typeset PDF d
 
 ## The pamphlet
 
-The deliverable is a LaTeX monograph of roughly 40–120 pages (more for large families: see "M5 as built"), titled something like *The Varn Languages: A Comparative and Historical Sketch*. Its structure is fixed and its contents are generated. Language names and section titles here are placeholders.
+The deliverable is a LaTeX monograph of any length its contents need, about 330 pages for seed 42 (40–120 was the first aim), titled something like *The Varn Languages: A Comparative and Historical Sketch*. Its structure is fixed and its contents are generated. Language names and section titles here are placeholders.
 
 1. **Front matter.** Title page, fictional author and affiliation, preface, abbreviations list (Leipzig glossing abbreviations), conventions (IPA, the asterisk for reconstructed forms), and a guide to the romanization, which is one for the whole family.
 2. **Introduction.**
@@ -443,7 +443,7 @@ Phase one (M0–M8, below) built every part of the program once, most of them in
 - **Frequencies come from a source** (a WALS chapter, or a named handbook), and are marked as guesses where there is none. `examples/survey.rs` gains a line for each new parameter, for the living languages as well as the proto-language.
 - **Engine, record, pamphlet and viewer move together.** A milestone ends when the feature shows in all four, seed 42 has been rebuilt and read through, and an "as built" section is written here.
 - **Say it only when it is so.** A language without harmony gets no sentence about harmony. Rare features should make languages differ, not make every chapter longer.
-- **Watch the length.** Seed 42 is at 244 pages. The target is to stay under about 320, mostly by setting lexicons more tightly (M11), and by describing a daughter's feature in full only where it differs from the parent's.
+- **Length** is no longer a target. A daughter's feature is still described in full only where it differs from the parent's, since repetition tires the reader.
 
 ### M9 Phonology
 
@@ -625,6 +625,13 @@ The generated books were read as an editor would read a manuscript; the report i
 - **Affixes are compared within their class.** An affix's counterpart in the daughter must be of the same inflection class (`Exponent::continues`).
 - **Vowel tables have all the vowels,** the long and the nasal ones too.
 - **Less is said twice.** Paradigms levelled in one period are told together, and a paradigm table that only adds a particle to another is given as a sentence. The columns of a paradigm are the category that takes the least room, and columns with no form are left out.
+
+### Editorial revision, second round, as built
+
+- **Example sentences.** A slot of a choice in `data/sentences.toml` may list several concepts or name a group, and `SentenceData::expand` writes out every combination. A language takes a choice that no other of its family has, whose concepts are told apart by its words. Of those it takes the one with the least against it: words already used in its own examples and the family's count against a choice, and words its speakers know best count for it (`[variety]`). The examples are thus chosen in order, and a new one may change those after it. Comparable sentences are what the parallel text is for.
+- **Migrations.** `world.tex` has several frames for a split, a taking and the land that was reached, and goes round them in turn. The fate of the losers is a predicate that fits into each. Stories in which the family has no part (`Story::aside`) run on in one paragraph, and the meaning of a name that the newcomers gave the land is told now and then.
+- **Syncretism.** `syncretism_view` finds the values of case, number and tense that share a form in the sample paradigms, whether throughout, with certain values of another category or only in places, and whether the parent had them apart. The persons of the verb stay with the omission of pronouns.
+- **Sources of words.** About 270 more shifts of meaning and 70 more ways of making a word. Most of the shifts are guesses, marked so. Those left without a source are the numerals (which have ways of their own above ten), 'not', the inclusive 'we', 'fish' and the verb 'sacrifice'. The new ways of making words are open to the proto-language too, so some of its roots are now built words.
 
 ### M14 as built
 

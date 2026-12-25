@@ -55,6 +55,10 @@ pub struct Arrival {
     /// beyond the map.
     pub by: String,
     pub from_beyond: bool,
+    /// The language of the family that the newcomers spoke, if they did, and
+    /// what the name that they gave the land means.
+    pub settlers: Option<String>,
+    pub named: Option<String>,
     /// Whose land it was, as "semi-nomadic herders".
     pub loser: String,
     /// The language of the family that they spoke, if they did: the last of
@@ -77,6 +81,17 @@ pub struct Story {
     /// otherwise the first by whoever stirred. Whoever moved on took the
     /// next.
     pub arrivals: Vec<Arrival>,
+    /// Whether no people of the family had a part in it.
+    pub aside: bool,
+}
+
+/// How the languages and the names of the lands are cited.
+#[derive(Clone, Copy)]
+pub struct Citing<'a> {
+    /// A language's printed name, by node id.
+    pub name_of: &'a dyn Fn(&str) -> String,
+    /// What a region's name means.
+    pub meaning_of: &'a dyn Fn(RegionId) -> Option<String>,
 }
 
 /// How many of the peoples who lost their land met with one kind of `Fate`.
@@ -312,7 +327,8 @@ pub fn turnover(world: &World, name_of: &dyn Fn(&str) -> String) -> Option<Turno
     })
 }
 
-fn arrival(world: &World, event: &Event, name_of: &dyn Fn(&str) -> String) -> Option<Arrival> {
+fn arrival(world: &World, event: &Event, cite: Citing<'_>) -> Option<Arrival> {
+    let name_of = cite.name_of;
     let Event::Taking {
         region,
         by,
@@ -340,6 +356,16 @@ fn arrival(world: &World, event: &Event, name_of: &dyn Fn(&str) -> String) -> Op
             |home| people_of(world, by, home, name_of),
         ),
         from_beyond: came_from.is_none(),
+        named: match &by.who {
+            Holder::Speakers { language } => (world.region(*region))
+                .filter(|r| r.named_in.as_ref() == Some(language))
+                .and_then(|_| (cite.meaning_of)(*region)),
+            _ => None,
+        },
+        settlers: match &by.who {
+            Holder::Speakers { language } => Some(name_of(language)),
+            _ => None,
+        },
         loser,
         ended,
         towns: has_towns(from.society),
@@ -350,7 +376,8 @@ fn arrival(world: &World, event: &Event, name_of: &dyn Fn(&str) -> String) -> Op
 
 /// Tells the events in order, those that belong together as one story.
 #[must_use]
-pub fn stories(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Story> {
+pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
+    let name_of = cite.name_of;
     let mut out: Vec<Story> = Vec::new();
     // Who may take land next in the story that is being told.
     let mut moving: Vec<&Holder> = Vec::new();
@@ -361,6 +388,7 @@ pub fn stories(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Story> {
             raid: None,
             parting: None,
             arrivals: Vec::new(),
+            aside: false,
         };
         match &e.event {
             Event::Contact { .. } => {}
@@ -434,7 +462,7 @@ pub fn stories(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Story> {
                 ..
             } => {}
             Event::Taking { by, from, fate, .. } => {
-                let Some(told) = arrival(world, &e.event, name_of) else {
+                let Some(told) = arrival(world, &e.event, cite) else {
                     continue;
                 };
                 if !leavers.contains(&by.who) && !moving.contains(&&by.who) {
@@ -450,6 +478,11 @@ pub fn stories(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Story> {
                 };
             }
         }
+    }
+    for s in &mut out {
+        let mut lands = s.arrivals.iter();
+        let foreign = lands.all(|a| a.settlers.is_none() && a.ended.is_none());
+        s.aside = foreign && s.parting.is_none() && s.raid.is_none();
     }
     out
 }

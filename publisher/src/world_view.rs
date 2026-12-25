@@ -9,7 +9,9 @@ use serde::Serialize;
 use crate::contact_view::{self, AreaView, ContactView};
 use crate::map_view::{self, Ground, Square};
 use crate::realm_view::{self, RealmView};
-use crate::settlement_view::{self, Frame, Story, Turnover, region_name, terrain, way_of_life};
+use crate::settlement_view::{
+    self, Citing, Frame, Story, Turnover, region_name, terrain, way_of_life,
+};
 use crate::shared::meaning;
 use crate::writing_view;
 
@@ -152,7 +154,16 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
         ground: map_view::ground(world),
         regions,
         peoples: rows(&world.peoples),
-        stories: settlement_view::stories(world, name_of),
+        stories: settlement_view::stories(
+            world,
+            Citing {
+                name_of,
+                meaning_of: &|r| {
+                    let named = world.region(r).filter(|r| !r.meaning.is_empty())?;
+                    Some(meaning(record, &named.meaning))
+                },
+            },
+        ),
         turnover: settlement_view::turnover(world, name_of),
         realms: realm_view::realms(record, name_of),
         frames: settlement_view::frames(world, name_of),

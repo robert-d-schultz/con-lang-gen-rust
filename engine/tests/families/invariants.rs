@@ -1439,6 +1439,20 @@ fn sentences_are_whole() {
     }
 }
 
+/// No two languages of a family are illustrated with the same sentence.
+#[test]
+fn examples_are_not_repeated_in_a_family() {
+    for (seed, record) in records().iter().enumerate() {
+        let mut said = BTreeSet::new();
+        for node in nodes(&record.root) {
+            for s in &node.language.sentences.examples {
+                let new = said.insert(&s.translation);
+                assert!(new, "seed {seed} {}: {}", node.id, s.translation);
+            }
+        }
+    }
+}
+
 /// The examples show what the grammar says: the orders of the clause and the
 /// noun phrase, question words, negation, dropped subjects, and markers of
 /// questions and clauses.
@@ -1465,7 +1479,7 @@ fn sentences_follow_the_grammar() {
             let slot = |s: &Sentence, x: &str| {
                 let mut all = cat.sentences.examples.iter();
                 let template = all.find(|t| t.id == s.id).expect("a template");
-                let choice = template.choices.iter().find(|c| {
+                let choice = template.fillings.iter().find(|c| {
                     let english = cat.sentences.translate(&cat.lexicon, &template.english, c);
                     english.is_ok_and(|e| e == s.translation)
                 });

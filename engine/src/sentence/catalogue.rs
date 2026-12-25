@@ -455,7 +455,70 @@ pub struct Template {
     pub emphatic: bool,
     pub english: String,
     pub clause: Clause,
-    pub choices: Vec<Choice>,
+    pub choices: Vec<Fillings>,
+    /// The choices written out, each slot with one concept. Filled in by
+    /// [`SentenceData::expand`].
+    #[serde(skip)]
+    pub fillings: Vec<Choice>,
+}
+
+/// What may fill each slot of a template: one concept, or any of a list.
+type Fillings = BTreeMap<String, OneOrAny>;
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(untagged)]
+pub enum OneOrAny {
+    One(String),
+    Any(Vec<String>),
+}
+
+/// What speaks against a choice of words for an example, and for it.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Variety {
+    /// For each earlier use of a concept in the language's examples.
+    pub chapter: i64,
+    /// For each use in another language's.
+    pub family: i64,
+    /// Taken off for each concept that the speakers know best.
+    pub specialty: i64,
+}
+
+/// Every way to take one concept for each slot, none of them twice.
+fn written_out(
+    fillings: &Fillings,
+    groups: &BTreeMap<String, Vec<ConceptId>>,
+) -> Result<Vec<Choice>, String> {
+    let mut out = vec![Choice::new()];
+    for (slot, words) in fillings {
+        let words = match words {
+            OneOrAny::One(word) => std::slice::from_ref(word),
+            OneOrAny::Any(words) => words,
+        };
+        let mut concepts = Vec::new();
+        for word in words {
+            match word.strip_prefix('#') {
+                Some(name) => {
+                    let group = groups.get(name);
+                    concepts.extend(group.ok_or_else(|| format!("no group {name:?}"))?.clone());
+                }
+                None => concepts.push(ConceptId(word.clone())),
+            }
+        }
+        let with = |choice: &Choice| -> Vec<Choice> {
+            let free = concepts
+                .iter()
+                .filter(|c| !choice.values().any(|x| x == *c));
+            let more = free.map(|c| {
+                let mut choice = choice.clone();
+                choice.insert(slot.clone(), c.clone());
+                choice
+            });
+            more.collect()
+        };
+        out = out.iter().flat_map(with).collect();
+    }
+    Ok(out)
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -519,6 +582,9 @@ pub struct SentenceData {
     pub common_adjectives: Vec<ConceptId>,
     /// The adpositions that count as old ones, not newly made.
     pub old_adpositions: Vec<ConceptId>,
+    /// Concepts that a choice may name together.
+    pub groups: BTreeMap<String, Vec<ConceptId>>,
+    pub variety: Variety,
     pub locals: Vec<Local>,
     pub english: English,
     pub examples: Vec<Template>,
@@ -530,6 +596,13 @@ pub fn is_sayable(clause: &Clause, choice: &Choice, known: &dyn Fn(&str) -> bool
     let mut all = Vec::new();
     terms(clause, &mut all);
     all.iter().all(|t| t.concept(choice).is_none_or(known))
+}
+
+/// The concepts that a clause names, each once.
+pub fn named<'a>(clause: &'a Clause, choice: &'a Choice) -> BTreeSet<&'a str> {
+    let mut all = Vec::new();
+    terms(clause, &mut all);
+    all.iter().filter_map(|t| t.concept(choice)).collect()
 }
 
 /// Every concept a clause names, slots included.
@@ -588,6 +661,17 @@ fn with_s(word: &str) -> String {
 }
 
 impl SentenceData {
+    /// Writes out the choices of every example.
+    pub fn expand(mut self) -> Result<Self, String> {
+        for t in &mut self.examples {
+            for c in &t.choices {
+                let all = written_out(c, &self.groups).map_err(|e| format!("{}: {e}", t.id))?;
+                t.fillings.extend(all);
+            }
+        }
+        Ok(self)
+    }
+
     /// Fills the slots of an English sentence: `{a}`, or with a form,
     /// `{a:past}`.
     pub fn translate(
@@ -685,10 +769,10 @@ impl SentenceData {
             if !ids.insert(&t.id) {
                 return Err(format!("two examples called {:?}", t.id));
             }
-            if t.choices.is_empty() {
+            if t.fillings.is_empty() {
                 return Err(format!("example {:?} has no choices", t.id));
             }
-            for c in &t.choices {
+            for c in &t.fillings {
                 check(&t.clause, c, &t.english)?;
             }
         }
@@ -714,5 +798,25 @@ impl SentenceData {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn choices_are_written_out_without_repeats() {
+        let id = |c: &str| ConceptId(c.to_owned());
+        let groups = BTreeMap::from([("beast".to_owned(), vec![id("dog"), id("wolf")])]);
+        let any = |words: &[&str]| OneOrAny::Any(words.iter().map(|w| (*w).to_owned()).collect());
+        let fillings = Fillings::from([
+            ("a".to_owned(), any(&["man", "#beast"])),
+            ("p".to_owned(), OneOrAny::One("dog".to_owned())),
+        ]);
+        let all = written_out(&fillings, &groups).expect("the group is there");
+        let pairs: Vec<_> = all.iter().map(|c| [&c["a"].0[..], &c["p"].0]).collect();
+        assert_eq!(pairs, [["man", "dog"], ["wolf", "dog"]]);
+        assert!(written_out(&fillings, &BTreeMap::new()).is_err());
     }
 }

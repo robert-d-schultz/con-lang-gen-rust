@@ -190,4 +190,302 @@ shifts = [
     { from = "holy", to = "good" },  # a guess
     { from = "correct", to = "good" },  # a guess
     { from = "correct", to = "true" },  # a guess
+    # People and kin.
+    { from = "slave", to = "i" },  # Malay saya 'I', once 'servant'
+    { from = "people", to = "you_pl" },  # a guess, after English you people
+    { from = "follow", to = "with" },  # Chinese gen, both
+    { from = "friend", to = "with" },  # a guess; words for 'with' often come from 'companion'
+    { from = "far", to = "other" },  # a guess
+    { from = "stranger", to = "other" },  # a guess
+    { from = "baby", to = "child" },  # a guess
+    { from = "son", to = "child" },  # a guess
+    { from = "woman", to = "mother" },  # a guess
+    { from = "man", to = "father" },  # a guess
+    { from = "friend", to = "brother" },  # a guess, after English brother of a fellow member
+    { from = "boy", to = "brother" },  # a guess
+    { from = "girl", to = "sister" },  # a guess
+    { from = "helper", to = "friend" },  # a guess
+    { from = "neighbour", to = "friend" },  # a guess
+    # Dimensions and qualities.
+    { from = "thick", to = "big" },  # a guess
+    { from = "strong", to = "big" },  # a guess
+    { from = "far", to = "long" },  # a guess
+    { from = "high", to = "long" },  # a guess
+    { from = "big", to = "wide" },  # a guess
+    { from = "big", to = "thick" },  # a guess, after French gros, both
+    { from = "hard", to = "heavy" },  # a guess
+    { from = "thin", to = "small" },  # English small, once 'slender'
+    { from = "young", to = "small" },  # a guess
+    { from = "small", to = "short" },  # a guess
+    { from = "long", to = "high" },  # a guess
+    { from = "big", to = "high" },  # a guess
+    { from = "wet", to = "cold" },  # a guess
+    { from = "heavy", to = "full" },  # a guess
+    { from = "young", to = "new" },  # a guess
+    { from = "big", to = "old" },  # a guess
+    { from = "bad", to = "rotten" },  # a guess
+    { from = "old", to = "rotten" },  # a guess
+    { from = "black", to = "dirty" },  # a guess
+    { from = "correct", to = "straight" },  # a guess
+    { from = "full", to = "round" },  # a guess
+    { from = "thin", to = "sharp" },  # a guess
+    { from = "thick", to = "dull" },  # a guess
+    { from = "soft", to = "smooth" },  # a guess
+    { from = "clean", to = "smooth" },  # a guess
+    { from = "strong", to = "hard" },  # a guess
+    { from = "dry", to = "hard" },  # a guess
+    { from = "weak", to = "soft" },  # a guess
+    { from = "wet", to = "soft" },  # a guess
+    { from = "free", to = "empty" },  # a guess, after English a free seat
+    { from = "empty", to = "hungry" },  # a guess
+    { from = "empty", to = "naked" },  # a guess
+    { from = "dry", to = "dead" },  # a guess, after English dead wood
+    { from = "old", to = "wise" },  # a guess
+    { from = "bitter", to = "sour" },  # a guess
+    { from = "sweet", to = "ripe" },  # a guess
+    { from = "soft", to = "ripe" },  # a guess
+    { from = "long", to = "far" },  # a guess
+    { from = "weak", to = "left" },  # English left, once 'weak'
+    { from = "one", to = "same" },  # a guess
+    { from = "word", to = "thing" },  # Hebrew davar, both
+    { from = "earth", to = "place" },  # a guess
+    { from = "earth", to = "below" },  # a guess
+    { from = "foot", to = "below" },  # a guess
+    # Animals and plants.
+    { from = "meat", to = "animal" },  # Swahili nyama, both
+    { from = "wolf", to = "dog" },  # a guess
+    { from = "wing", to = "bird" },  # a guess
+    { from = "seed", to = "egg" },  # a guess
+    { from = "bone", to = "horn" },  # a guess
+    { from = "end", to = "tail" },  # a guess
+    { from = "feather", to = "tail" },  # a guess
+    { from = "goat", to = "sheep" },  # a guess
+    { from = "sheep", to = "goat" },  # a guess
+    { from = "wool", to = "sheep" },  # a guess
+    { from = "tail", to = "fox" },  # a guess, after names such as 'the tailed one'
+    { from = "thief", to = "mouse" },  # a guess; Latin mus resembles a Sanskrit verb for 'steal'
+    { from = "bird", to = "eagle" },  # a guess
+    { from = "duck", to = "goose" },  # a guess
+    { from = "worm", to = "ant" },  # a guess
+    { from = "branch", to = "stick" },  # a guess
+    { from = "wood", to = "stick" },  # a guess
+    { from = "feather", to = "leaf" },  # a guess
+    { from = "foot", to = "root" },  # a guess
+    { from = "leaf", to = "flower" },  # a guess
+    { from = "leaf", to = "grass" },  # a guess
+    { from = "needle", to = "thorn" },  # a guess
+    { from = "fruit", to = "nut" },  # a guess
+    { from = "seed", to = "nut" },  # a guess
+    { from = "tree", to = "oak" },  # Greek drys 'oak', from a word for 'tree'
+    { from = "seed", to = "bean" },  # a guess
+    { from = "grain", to = "bean" },  # a guess
+    { from = "dirt", to = "dung" },  # a guess
+    # The body.
+    { from = "wound", to = "blood" },  # a guess
+    { from = "oil", to = "fat" },  # a guess
+    { from = "butter", to = "fat" },  # a guess
+    { from = "fur", to = "hair" },  # a guess
+    { from = "feather", to = "hair" },  # a guess
+    { from = "wool", to = "hair" },  # a guess
+    { from = "leaf", to = "ear" },  # a guess
+    { from = "face", to = "eye" },  # a guess
+    { from = "face", to = "nose" },  # a guess
+    { from = "lip", to = "mouth" },  # a guess
+    { from = "bone", to = "tooth" },  # a guess
+    { from = "leg", to = "knee" },  # a guess
+    { from = "back", to = "neck" },  # a guess
+    { from = "shoulder", to = "back" },  # a guess
+    { from = "rib", to = "back" },  # a guess
+    { from = "milk", to = "breast" },  # a guess
+    { from = "heart", to = "breast" },  # a guess
+    { from = "middle", to = "heart" },  # a guess
+    { from = "liver", to = "heart" },  # a guess
+    { from = "heart", to = "liver" },  # a guess
+    { from = "arm", to = "shoulder" },  # a guess
+    { from = "back", to = "shoulder" },  # a guess
+    { from = "middle", to = "navel" },  # a guess
+    { from = "liver", to = "lung" },  # a guess
+    { from = "egg", to = "kidney" },  # a guess; the second part of English kidney may be 'egg'
+    { from = "wound", to = "pain" },  # a guess
+    { from = "sickness", to = "pain" },  # a guess
+    { from = "breath", to = "voice" },  # a guess
+    { from = "word", to = "voice" },  # a guess
+    { from = "hunger", to = "thirst" },  # a guess
+    # Eating, senses and thought.
+    { from = "swallow", to = "drink" },  # a guess
+    { from = "suck", to = "drink" },  # a guess
+    { from = "bite", to = "eat" },  # a guess
+    { from = "swallow", to = "eat" },  # a guess
+    { from = "split", to = "bite" },  # English bite has the root of Latin findere 'split'
+    { from = "cut", to = "bite" },  # a guess
+    { from = "drink", to = "suck" },  # a guess
+    { from = "throw", to = "spit" },  # a guess
+    { from = "throw", to = "vomit" },  # English throw up
+    { from = "spit", to = "vomit" },  # a guess
+    { from = "breathe", to = "blow" },  # a guess
+    { from = "blow", to = "breathe" },  # a guess
+    { from = "play", to = "laugh" },  # a guess
+    { from = "grow", to = "swell" },  # a guess
+    { from = "blow", to = "swell" },  # a guess
+    { from = "eat", to = "swallow" },  # a guess
+    { from = "drink", to = "swallow" },  # a guess
+    { from = "suck", to = "lick" },  # a guess
+    { from = "find", to = "see" },  # a guess
+    { from = "follow", to = "see" },  # English see may have the root of Latin sequi 'follow'
+    { from = "flee", to = "fear" },  # a guess
+    { from = "teach", to = "learn" },  # Dutch leren, both
+    { from = "hear", to = "learn" },  # a guess
+    { from = "think", to = "remember" },  # a guess
+    { from = "leave", to = "forget" },  # a guess
+    { from = "hold", to = "believe" },  # a guess, after English to hold a belief
+    { from = "love", to = "believe" },  # English believe has the root of lief 'dear'
+    { from = "fear", to = "hate" },  # a guess
+    # Actions.
+    { from = "follow", to = "hunt" },  # a guess
+    { from = "seek", to = "hunt" },  # a guess
+    { from = "push", to = "hit" },  # a guess
+    { from = "fight", to = "hit" },  # a guess
+    { from = "split", to = "cut" },  # a guess
+    { from = "break", to = "cut" },  # a guess
+    { from = "push", to = "stab" },  # a guess
+    { from = "cut", to = "stab" },  # a guess
+    { from = "rub", to = "scratch" },  # a guess
+    { from = "cut", to = "scratch" },  # a guess
+    { from = "scratch", to = "dig" },  # a guess
+    { from = "bring", to = "give" },  # a guess
+    { from = "send", to = "give" },  # a guess
+    { from = "hold", to = "squeeze" },  # a guess
+    { from = "push", to = "squeeze" },  # a guess
+    { from = "rub", to = "wash" },  # a guess
+    { from = "wipe", to = "wash" },  # a guess
+    { from = "rub", to = "wipe" },  # a guess
+    { from = "lead", to = "pull" },  # a guess
+    { from = "take", to = "pull" },  # a guess
+    { from = "hit", to = "push" },  # French pousser, from Latin pulsare 'beat'
+    { from = "weave", to = "tie" },  # a guess
+    { from = "tie", to = "sew" },  # a guess
+    { from = "stab", to = "sew" },  # a guess
+    { from = "put", to = "make" },  # English do, from a root for 'put'
+    { from = "build", to = "make" },  # a guess
+    { from = "hold", to = "take" },  # a guess
+    { from = "carry", to = "take" },  # a guess
+    { from = "live", to = "build" },  # English build, from a root for 'dwell'
+    { from = "make", to = "build" },  # a guess
+    { from = "split", to = "break" },  # a guess
+    { from = "hit", to = "break" },  # a guess
+    { from = "cover", to = "close" },  # a guess
+    { from = "tie", to = "close" },  # a guess
+    { from = "send", to = "put" },  # Latin mittere 'send' > French mettre 'put'
+    { from = "throw", to = "put" },  # a guess
+    { from = "tie", to = "weave" },  # a guess
+    { from = "turn", to = "spin" },  # English spin, for both by now
+    { from = "rub", to = "grind" },  # a guess
+    { from = "throw", to = "pour" },  # a guess
+    { from = "make", to = "work" },  # a guess
+    { from = "hold", to = "help" },  # a guess
+    { from = "take", to = "begin" },  # Latin incipere 'begin', from capere 'take'
+    { from = "open", to = "begin" },  # a guess
+    { from = "close", to = "finish" },  # English to close a meeting
+    { from = "bring", to = "gather" },  # a guess
+    { from = "hit", to = "forge" },  # a guess
+    { from = "make", to = "forge" },  # a guess
+    { from = "hide", to = "steal" },  # a guess
+    { from = "take", to = "steal" },  # a guess
+    { from = "take", to = "marry" },  # a guess
+    { from = "lead", to = "marry" },  # Latin ducere 'lead', also 'marry'
+    { from = "tie", to = "marry" },  # a guess, after English to tie the knot
+    # Motion.
+    { from = "float", to = "swim" },  # a guess
+    { from = "swim", to = "float" },  # a guess
+    { from = "run", to = "fly" },  # a guess
+    { from = "return", to = "come" },  # a guess
+    { from = "walk", to = "come" },  # a guess
+    { from = "sleep", to = "lie" },  # a guess
+    { from = "fall", to = "lie" },  # a guess
+    { from = "live", to = "sit" },  # a guess
+    { from = "wait", to = "stand" },  # a guess
+    { from = "sink", to = "fall" },  # a guess
+    { from = "fall", to = "sink" },  # a guess
+    { from = "run", to = "flow" },  # English a river runs
+    { from = "flee", to = "run" },  # a guess
+    { from = "walk", to = "run" },  # a guess
+    { from = "go_out", to = "climb" },  # a guess
+    { from = "go", to = "enter" },  # a guess
+    { from = "leave", to = "go_out" },  # a guess
+    { from = "hunt", to = "follow" },  # French chasser, both 'hunt' and 'chase'
+    { from = "pull", to = "lead" },  # Latin ducere, both
+    { from = "cut", to = "cross" },  # English to cut across
+    { from = "go", to = "cross" },  # a guess
+    { from = "swim", to = "row" },  # a guess
+    { from = "pull", to = "row" },  # a guess
+    { from = "push", to = "drive" },  # a guess
+    { from = "lead", to = "drive" },  # a guess
+    # Speech and play.
+    { from = "say", to = "count" },  # English tell, once also 'count'
+    { from = "speak", to = "sing" },  # a guess
+    { from = "shout", to = "sing" },  # a guess
+    { from = "laugh", to = "play" },  # a guess
+    { from = "dance", to = "play" },  # a guess
+    { from = "say", to = "answer" },  # a guess
+    { from = "return", to = "answer" },  # a guess
+    { from = "play", to = "dance" },  # a guess
+    { from = "turn", to = "dance" },  # a guess
+    # Land, sky and time.
+    { from = "burn", to = "freeze" },  # English freeze may have the root of Latin prurire 'burn, itch'
+    { from = "water", to = "rain" },  # a guess
+    { from = "breath", to = "wind" },  # a guess
+    { from = "storm", to = "wind" },  # a guess
+    { from = "ice", to = "snow" },  # a guess
+    { from = "sun", to = "light" },  # a guess
+    { from = "fire", to = "light" },  # a guess
+    { from = "rain", to = "water" },  # a guess
+    { from = "river", to = "water" },  # a guess
+    { from = "sea", to = "salt" },  # a guess
+    { from = "hill", to = "stone" },  # a guess
+    { from = "dust", to = "sand" },  # a guess
+    { from = "journey", to = "road" },  # a guess
+    { from = "dust", to = "ash" },  # a guess
+    { from = "cook", to = "burn" },  # a guess
+    { from = "darkness", to = "night" },  # a guess
+    { from = "evening", to = "night" },  # a guess
+    { from = "dawn", to = "morning" },  # a guess
+    { from = "night", to = "evening" },  # a guess
+    { from = "evening", to = "yesterday" },  # Russian vchera 'yesterday', from vecher 'evening'
+    { from = "morning", to = "tomorrow" },  # Spanish manana, both
+    # Dwelling, crafts, farming, war and belief.
+    { from = "roof", to = "house" },  # a guess, after Latin tectum 'roof', also 'house'
+    { from = "tent", to = "house" },  # a guess
+    { from = "fence", to = "wall" },  # a guess
+    { from = "wall", to = "fence" },  # a guess
+    { from = "strength", to = "power" },  # a guess
+    { from = "hand", to = "power" },  # a guess, after English in good hands
+    { from = "wood", to = "bow" },  # a guess
+    { from = "rope", to = "thread" },  # a guess
+    { from = "hair", to = "thread" },  # a guess
+    { from = "basket", to = "net" },  # a guess
+    { from = "pot", to = "basket" },  # a guess
+    { from = "burn", to = "cook" },  # a guess
+    { from = "sit", to = "be" },  # Latin sedere 'sit' > Spanish ser 'be'
+    { from = "stand", to = "be" },  # Latin stare 'stand' > Spanish estar 'be'
+    { from = "live", to = "be" },  # a guess
+    { from = "help", to = "heal" },  # a guess
+    { from = "swell", to = "grow" },  # a guess
+    { from = "stand", to = "wake" },  # a guess
+    { from = "word", to = "law" },  # a guess
+    { from = "road", to = "law" },  # a guess
+    { from = "throw", to = "sow" },  # a guess
+    { from = "eat", to = "graze" },  # a guess
+    { from = "squeeze", to = "milk_v" },  # a guess
+    { from = "pull", to = "milk_v" },  # a guess
+    { from = "neck", to = "yoke" },  # a guess
+    { from = "door", to = "shield" },  # Greek thyreos 'shield', from thyra 'door'
+    { from = "fight", to = "win" },  # English win, once 'fight'
+    { from = "hold", to = "guard" },  # a guess
+    { from = "ask", to = "pray" },  # English to pray, once 'ask'
+    { from = "speak", to = "pray" },  # a guess
+    { from = "medicine", to = "magic" },  # a guess
+    { from = "power", to = "magic" },  # a guess
+    { from = "boat", to = "cart" },  # a guess
+    { from = "gift", to = "debt" },  # a guess
+    { from = "gift", to = "trade" },  # a guess
 ]

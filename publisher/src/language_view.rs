@@ -24,6 +24,7 @@ use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
     Row, Status, Table, complexity_label, exponent_form, gloss_of, glosses, host_name, meaning,
 };
+use crate::syncretism_view::{self, Syncretism};
 use crate::vowel_chart::{self, VowelCharts};
 use crate::writing_view::{self, WritingView};
 use crate::{phonology_view, syntax_view};
@@ -183,6 +184,8 @@ pub struct LanguageView {
     pub exponents: Table,
     pub alternations: Vec<AlternationView>,
     pub paradigms: Vec<ParadigmView>,
+    /// Values that share a form somewhere in the sample paradigms.
+    pub syncretisms: Vec<Syncretism>,
     pub inflection: InflectionView,
     pub facts: SyntaxFacts,
     /// For an ancestor of a branch, one of its daughters: the reader has met
@@ -632,6 +635,7 @@ pub fn build(
             .filter(|p| paradigm_view::in_full(lang, p))
             .filter_map(|p| paradigm_view::build(record, lang, p))
             .collect(),
+        syncretisms: syncretism_view::build(record, lang, parent),
         inflection: inflection_view::build(record, lang, parent),
         facts: syntax_facts(record, lang),
         personal_names: personal_names(record, lang),

@@ -12,12 +12,15 @@ mod build;
 pub mod catalogue;
 mod reword;
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
 use crate::grammar::Niche;
 use crate::lexicon::LexemeId;
+use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::word::{Morph, Word};
 use crate::record::{Language, LanguageNode};
 use crate::rng::{Seed, Stream};
@@ -167,8 +170,32 @@ pub fn is_called_for(lang: &Language, t: &catalogue::Template) -> bool {
 /// lack those for what its speakers have never seen.
 fn choices<'a>(lang: &'a Language, t: &'a catalogue::Template) -> impl Iterator<Item = &'a Choice> {
     let known = |c: &str| lang.lexicon.for_concept(c).is_some();
-    let all = t.choices.iter();
+    let all = t.fillings.iter();
     all.filter(move |c| catalogue::is_sayable(&t.clause, c, &known))
+}
+
+/// What the examples of a family have said so far.
+#[derive(Default)]
+struct Said {
+    /// The sentences, by their translations.
+    sentences: BTreeSet<String>,
+    /// How often each concept has filled a slot.
+    concepts: BTreeMap<ConceptId, i64>,
+}
+
+/// Drops what does not pass, unless nothing does.
+fn prefer<T>(all: &mut Vec<T>, pass: impl Fn(&T) -> bool) {
+    if all.iter().any(&pass) {
+        all.retain(pass);
+    }
+}
+
+/// Whether the concepts of a clause each have a word of their own.
+fn told_apart(lang: &Language, clause: &catalogue::Clause, choice: &Choice) -> bool {
+    let named = catalogue::named(clause, choice);
+    let words = named.into_iter().map(|c| lang.lexicon.for_concept(c));
+    let words: Vec<LexemeId> = words.flatten().map(|l| l.id).collect();
+    words.iter().collect::<BTreeSet<_>>().len() == words.len()
 }
 
 fn compose(
@@ -177,32 +204,54 @@ fn compose(
     id: &str,
     lang: &Language,
     (text, locals): (Option<&catalogue::Text>, &Choice),
+    (said, specialties): (&mut Said, &BTreeSet<ConceptId>),
 ) -> Sentences {
     let data = &cat.sentences;
     let translate = |english: &str, choice: &Choice| {
         data.translate(&cat.lexicon, english, choice)
             .unwrap_or_else(|_| english.to_owned())
     };
+    // How often each concept has filled a slot in this language.
+    let mut own: BTreeMap<ConceptId, i64> = BTreeMap::new();
     let examples = data
         .examples
         .iter()
         .filter(|t| is_called_for(lang, t))
         .filter_map(|t| {
-            // A stream each, so a new example changes no other.
             let mut rng = Stream::derive(seed, &format!("{id}/sentences"), &t.id);
-            let choices: Vec<&Choice> = choices(lang, t).collect();
-            let choice = *rng.choose(&choices)?;
+            let all = choices(lang, t).map(|c| (c, translate(&t.english, c)));
+            let mut all: Vec<(&Choice, String)> = all.collect();
+            prefer(&mut all, |(c, _)| told_apart(lang, &t.clause, c));
+            prefer(&mut all, |(_, english)| !said.sentences.contains(english));
+            let against = |c: &Choice| -> i64 {
+                let one = |c: &ConceptId| {
+                    let uses = |of: &BTreeMap<ConceptId, i64>| of.get(c).copied().unwrap_or(0);
+                    data.variety.chapter * uses(&own) + data.variety.family * uses(&said.concepts)
+                        - data.variety.specialty * i64::from(specialties.contains(c))
+                };
+                c.values().map(one).sum()
+            };
+            let least = all.iter().map(|(c, _)| against(c)).min()?;
+            all.retain(|(c, _)| against(c) == least);
+            let (choice, english) = rng.choose(&all)?.clone();
             let (tree, words) = Speaker::new(cat, lang, choice, false)
                 .emphatic(t.emphatic)
                 .say(&t.clause)?;
+            for c in choice.values() {
+                *own.entry(c.clone()).or_default() += 1;
+            }
+            said.sentences.insert(english.clone());
             Some(Sentence {
                 id: t.id.clone(),
-                translation: translate(&t.english, choice),
+                translation: english,
                 words,
                 tree,
             })
         })
         .collect();
+    for (c, n) in own {
+        *said.concepts.entry(c).or_default() += n;
+    }
     let text = text
         .iter()
         .flat_map(|t| &t.sentences)
@@ -251,9 +300,19 @@ pub fn compose_family(
     let texts: Vec<&catalogue::Text> = data.texts.iter().filter(sayable).collect();
     let text = Stream::new(seed, "text").choose_weighted(&texts, |t| suits(t));
     let text = text.copied();
+    let mut said = Said::default();
     let mut stack = vec![root];
     while let Some(node) = stack.pop() {
-        node.language.sentences = compose(seed, cat, &node.id, &node.language, (text, &locals));
+        let known = world.specialties(&cat.world, &node.id);
+        let lang = &node.language;
+        node.language.sentences = compose(
+            seed,
+            cat,
+            &node.id,
+            lang,
+            (text, &locals),
+            (&mut said, &known),
+        );
         stack.extend(node.children.iter_mut());
     }
     let title = text.map(|t| t.title.as_str()).unwrap_or_default();

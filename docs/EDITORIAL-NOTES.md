@@ -96,18 +96,25 @@ says how. Over the same 40 seeds:
 (The first row counts names that differ by no more than two letters once accents
 are left aside, a stricter count than that in point 6.)
 
-## Noted, and left for another round
+## Second round
 
-- All chapters use the same set of example sentences. It makes them comparable, and by the
-  fifth chapter tedious.
-- The accounts of migrations follow one form: a land, a date, the earlier
-  inhabitants, their fate.
-- Even now, 57% of the replaced words have no known source. About half of
-  those are for the 256 of 606 concepts that the data give no source for.
-- Where two cases have fallen together, the tables show it and the text says
-  nothing.
-- The book runs to well over 300 pages, about a third of it lexicon, against
-  the 40–120 that the design had in mind.
+The first round left four more points open. They have since been acted on
+(DESIGN.md, "Editorial revision, second round"), and measured over the same 40 seeds.
+
+- **All chapters used the same set of example sentences.** Of 14,650 examples,
+  48% repeated a sentence from another chapter of the same book. Now none does.
+- **The accounts of migrations followed one form**: a land, a date, the earlier
+  inhabitants, their fate, each in a sentence of its own. A taking is now told
+  in one or two sentences, and no two neighbouring ones are phrased alike.
+  Moves that the family had no part in share a paragraph.
+- **Where two cases had fallen together, the text said nothing.** 85 chapters now
+  have a section on syncretism, with the forms that the parent still told apart.
+- **Replaced words of unknown origin** went from 57% to 40%. The data now give
+  a source for all but 30 of the 606 concepts, 26 of them numerals. More
+  words have a second meaning in return: 12% in the living and extinct
+  languages, against 3% before either round.
+
+The length of the book, over 300 pages, is no longer held against it.
 
 One suspicion that did not hold: Pèmò replaced 'we', 'you', 'what' and 'where'
 in 2,000 years, which looked like a fault in the rates. Over 354 branches the most

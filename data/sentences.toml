@@ -40,7 +40,9 @@
 # with that value. `emphatic` says the whole sentence with emphasis.
 #
 # "$x" is filled from one of the template's `choices`, each a set of concepts
-# that make sense together. In `english`, {x} is the English word for a slot
+# that make sense together. A slot may have a list, from which any will do,
+# and "#name" in a list stands for the concepts of that group (below); no
+# concept is used twice in a sentence. In `english`, {x} is the English word for a slot
 # or a concept, and {x:past}, {x:s}, {x:pl} and {x:a} its past tense, third
 # person singular, plural, and the word with its indefinite article.
 
@@ -51,6 +53,21 @@ common_adjectives = ["good", "bad", "big", "small", "new", "old"]
 # The adpositions that count as old ones (the old_adposition niche); any other
 # is a new one.
 old_adpositions = ["in", "at"]
+
+[groups]
+person = ["man", "woman", "boy", "girl", "hunter", "chief", "stranger", "guest", "neighbour", "smith", "singer", "priest", "warrior", "farmer"]
+kin = ["mother", "father", "brother", "sister", "son", "daughter"]
+
+# Which of the choices a language gets. One that no other language of the
+# family has goes before one that is taken, and of those left the one with the
+# least against it: `chapter` for each time that a concept has stood in an
+# earlier example of the language, and `family` for each time in another
+# language's, less `specialty` for each concept that its speakers know best
+# (`specialties` in world.toml). The numbers are guesses.
+[variety]
+chapter = 10
+family = 1
+specialty = 8
 
 # What the way the first people lived, or else their land, puts in the slots
 # that every text may use.
@@ -72,10 +89,10 @@ livelihoods = { forager = "hunt", herder = "milk_v", farmer = "reap", trader = "
 
 # English forms that the regular rules do not give.
 [english]
-past = { be = "was", have = "had", see = "saw", hear = "heard", know = "knew", sleep = "slept", bite = "bit", cut = "cut", hit = "hit", eat = "ate", drink = "drank", give = "gave", say = "said", sing = "sang", fall = "fell", come = "came", go = "went", run = "ran", swim = "swam", fly = "flew", stand = "stood", sit = "sat", build = "built", make = "made", take = "took", throw = "threw", hold = "held", carry = "carried", tie = "tied", die = "died", love = "loved", stab = "stabbed", find = "found", weep = "wept", buy = "bought", break = "broke", swell = "swelled", flee = "fled", wake = "woke", begin = "began", steal = "stole", send = "sent", bring = "brought", win = "won", weave = "wove", hide = "hid", lead = "led", speak = "spoke", leave = "left", forget = "forgot", teach = "taught", dig = "dug", put = "put", learn = "learnt", think = "thought", bury = "buried", freeze = "froze" }
+past = { be = "was", have = "had", see = "saw", hear = "heard", know = "knew", sleep = "slept", bite = "bit", cut = "cut", hit = "hit", eat = "ate", drink = "drank", give = "gave", say = "said", sing = "sang", fall = "fell", come = "came", go = "went", run = "ran", swim = "swam", fly = "flew", sell = "sold", split = "split", marry = "married", bury = "buried", stand = "stood", sit = "sat", build = "built", make = "made", take = "took", throw = "threw", hold = "held", carry = "carried", tie = "tied", die = "died", love = "loved", stab = "stabbed", find = "found", weep = "wept", buy = "bought", break = "broke", swell = "swelled", flee = "fled", wake = "woke", begin = "began", steal = "stole", send = "sent", bring = "brought", win = "won", weave = "wove", hide = "hid", lead = "led", speak = "spoke", leave = "left", forget = "forgot", teach = "taught", dig = "dug", put = "put", learn = "learnt", think = "thought", freeze = "froze" }
 present = { be = "is", have = "has", go = "goes", fly = "flies", carry = "carries", wash = "washes", push = "pushes" }
 plural = { man = "men", woman = "women", child = "children", person = "people", wolf = "wolves", wife = "wives", fish = "fish", deer = "deer", sheep = "sheep", foot = "feet", tooth = "teeth", leaf = "leaves", enemy = "enemies", berry = "berries", thief = "thieves", knife = "knives", goose = "geese", mouse = "mice" }
-participle = { steal = "stolen", see = "seen", eat = "eaten", take = "taken", give = "given", break = "broken" }
+participle = { sew = "sewn", weave = "woven", hide = "hidden", bite = "bitten", steal = "stolen", see = "seen", eat = "eaten", take = "taken", give = "given", break = "broken" }
 comparative = { big = "bigger" }
 
 # ---------------------------------------------------------------- examples
@@ -85,9 +102,11 @@ id = "intransitive"
 english = "The {a} {v:past}."
 clause = { subject = { noun = "$a" }, verb = "$v" }
 choices = [
-    { a = "woman", v = "sleep" }, { a = "child", v = "laugh" }, { a = "man", v = "sing" },
-    { a = "dog", v = "run" }, { a = "horse", v = "fall" }, { a = "chief", v = "die" },
-    { a = "bird", v = "fly" }, { a = "wolf", v = "come" },
+    { a = ["#person", "#kin"], v = ["sleep", "laugh", "sing", "return", "shout", "dance", "weep"] },
+    { a = ["dog", "horse", "wolf", "bear", "fox", "deer"], v = ["run", "sleep", "flee", "drink"] },
+    { a = ["bird", "crow", "owl", "eagle", "duck"], v = ["fly", "sing"] },
+    { a = ["house", "village", "forest", "boat"], v = "burn" },
+    { a = ["chief", "king", "priest", "warrior"], v = ["die", "speak", "sit"] },
 ]
 
 [[examples]]
@@ -95,17 +114,22 @@ id = "transitive"
 english = "The {a} {v:past} the {p}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" } }
 choices = [
-    { a = "woman", v = "see", p = "dog" }, { a = "man", v = "kill", p = "wolf" },
-    { a = "dog", v = "bite", p = "child" }, { a = "chief", v = "hunt", p = "bear" },
-    { a = "wolf", v = "eat", p = "sheep" }, { a = "child", v = "wash", p = "horse" },
-    { a = "bear", v = "fear", p = "fire" }, { a = "man", v = "build", p = "house" },
+    { a = ["#person", "#kin"], v = ["see", "find", "follow", "hear"], p = ["dog", "horse", "child", "stranger", "wolf", "messenger", "singer"] },
+    { a = ["man", "brother", "smith", "father", "neighbour"], v = ["build", "burn"], p = ["house", "boat", "bridge", "wall", "fence"] },
+    { a = ["woman", "mother", "daughter", "sister"], v = ["weave", "wash", "sew"], p = ["cloth", "cloak"] },
+    { a = ["hunter", "man", "warrior", "son"], v = ["kill", "follow"], p = ["wolf", "bear", "deer", "fox", "hare"] },
+    { a = ["wolf", "dog", "bear", "fox"], v = ["eat", "kill", "bite"], p = ["sheep", "goat", "goose", "hare"] },
+    { a = ["sailor", "trader"], v = ["fill", "pull"], p = "boat" },
+    { a = ["farmer", "herder"], v = ["sell", "buy", "lead"], p = ["cow", "horse", "goat"] },
 ]
 
 [[examples]]
 id = "pronouns"
 english = "I {v:past} them."
 clause = { subject = { pronoun = "1sg" }, verb = "$v", object = { pronoun = "3pl" } }
-choices = [{ v = "see" }, { v = "hear" }, { v = "call" }, { v = "wash" }, { v = "hit" }, { v = "carry" }]
+choices = [
+    { v = ["see", "hear", "call", "wash", "hit", "carry", "follow", "know", "help", "find", "teach", "send", "forget", "fear", "love"] },
+]
 
 [[examples]]
 id = "topic"
@@ -113,8 +137,11 @@ niche = "topic"
 english = "As for the {p}, the {a} {v:past} it."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, topic = true }
 choices = [
-    { a = "child", v = "eat", p = "honey" }, { a = "woman", v = "wash", p = "cloth" },
-    { a = "man", v = "carry", p = "wood" }, { a = "sister", v = "cook", p = "fish" },
+    { a = ["child", "son", "girl"], v = ["eat", "steal"], p = ["honey", "bread", "egg", "cheese"] },
+    { a = ["woman", "mother", "daughter"], v = ["wash", "weave"], p = ["cloth", "cloak"] },
+    { a = ["man", "brother", "neighbour"], v = ["carry", "split"], p = ["wood", "branch"] },
+    { a = ["sister", "friend"], v = ["cook", "eat"], p = ["fish", "duck", "mushroom"] },
+    { a = ["trader", "farmer"], v = ["sell", "buy"], p = ["horse", "cow", "wool", "salt"] },
 ]
 
 [[examples]]
@@ -122,9 +149,11 @@ id = "place"
 english = "The {a} {v:past} in the {n}."
 clause = { subject = { noun = "$a" }, verb = "$v", obliques = [{ role = "place", word = "in", np = { noun = "$n" } }] }
 choices = [
-    { a = "child", v = "sleep", n = "house" }, { a = "bear", v = "sleep", n = "forest" },
-    { a = "woman", v = "sit", n = "boat" }, { a = "fish", v = "swim", n = "lake" },
-    { a = "chief", v = "stand", n = "river" }, { a = "dog", v = "play", n = "snow" },
+    { a = ["#person", "#kin"], v = ["sleep", "wait", "sit", "work"], n = ["house", "boat", "tent", "village"] },
+    { a = ["bear", "wolf", "fox", "owl"], v = "sleep", n = ["forest", "cave"] },
+    { a = ["fish", "duck", "otter"], v = "swim", n = ["lake", "river", "stream"] },
+    { a = ["horse", "cow", "goat", "deer"], v = "graze", n = ["field", "valley", "pasture"] },
+    { a = ["boy", "girl", "child", "dog"], v = "play", n = ["snow", "sand", "field", "river"] },
 ]
 
 [[examples]]
@@ -132,9 +161,12 @@ id = "instrument"
 english = "The {a} {v:past} the {p} with {t:a}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, obliques = [{ role = "instrument", word = "with", np = { noun = "$t", indefinite = true } }] }
 choices = [
-    { a = "man", v = "kill", p = "deer", t = "spear" }, { a = "woman", v = "cut", p = "rope", t = "axe" },
-    { a = "child", v = "hit", p = "snake", t = "stick" }, { a = "father", v = "split", p = "wood", t = "axe" },
-    { a = "sister", v = "tie", p = "boat", t = "rope" }, { a = "brother", v = "stab", p = "bear", t = "spear" },
+    { a = ["hunter", "man", "warrior"], v = ["kill", "stab"], p = ["deer", "bear", "wolf"], t = ["spear", "arrow", "sword"] },
+    { a = ["woman", "brother", "farmer"], v = "cut", p = ["rope", "branch", "reed", "meat"], t = ["axe", "knife"] },
+    { a = ["child", "boy", "girl"], v = "hit", p = ["snake", "dog", "tree"], t = ["stick", "stone"] },
+    { a = ["father", "neighbour", "smith"], v = "split", p = ["wood", "bone", "stone"], t = ["axe", "hammer"] },
+    { a = ["sister", "sailor", "herder"], v = "tie", p = ["boat", "goat", "horse"], t = "rope" },
+    { a = ["man", "girl", "farmer"], v = "dig", p = ["hole", "well", "grave"], t = ["stick", "bone"] },
 ]
 
 [[examples]]
@@ -142,9 +174,10 @@ id = "recipient"
 english = "The {a} gave the {r} {t:a}."
 clause = { subject = { noun = "$a" }, verb = "give", object = { noun = "$t", indefinite = true }, obliques = [{ role = "recipient", np = { noun = "$r" } }] }
 choices = [
-    { a = "woman", r = "child", t = "egg" }, { a = "chief", r = "man", t = "horse" },
-    { a = "mother", r = "daughter", t = "pot" }, { a = "man", r = "dog", t = "bone" },
-    { a = "father", r = "son", t = "bow" }, { a = "friend", r = "chief", t = "boat" },
+    { a = ["woman", "mother", "neighbour", "friend"], r = ["child", "guest", "stranger", "girl"], t = ["egg", "cup", "cloak", "fish"] },
+    { a = ["chief", "king", "lord"], r = ["warrior", "messenger", "priest", "smith"], t = ["horse", "ring", "sword"] },
+    { a = ["father", "brother"], r = ["son", "boy", "friend"], t = ["bow", "knife", "boat", "dog"] },
+    { a = ["farmer", "herder", "trader"], r = ["neighbour", "king", "sister"], t = ["goat", "cow", "pot", "basket"] },
 ]
 
 [[examples]]
@@ -152,8 +185,15 @@ id = "copula"
 english = "The {a} is {q}."
 clause = { subject = { noun = "$a" }, verb = "be", adjective = "$q", tense = "present", aspect = "ongoing" }
 choices = [
-    { a = "water", q = "cold" }, { a = "road", q = "long" }, { a = "snow", q = "white" },
-    { a = "house", q = "old" }, { a = "cloth", q = "wet" }, { a = "stone", q = "heavy" },
+    { a = ["water", "wind", "night", "stone"], q = "cold" },
+    { a = ["road", "river", "winter", "rope"], q = "long" },
+    { a = ["house", "king", "oak", "bridge"], q = "old" },
+    { a = ["cloth", "grass", "wood"], q = ["wet", "dry"] },
+    { a = ["chief", "priest", "grandmother"], q = ["wise", "old", "angry"] },
+    { a = ["stone", "axe", "boat"], q = "heavy" },
+    { a = ["soup", "milk", "bread"], q = ["good", "warm"] },
+    { a = ["well", "lake", "sea"], q = "deep" },
+    { a = ["dog", "horse", "child"], q = ["hungry", "sick"] },
 ]
 
 [[examples]]
@@ -161,9 +201,12 @@ id = "adjective"
 english = "The {a} {v:past} the {q} {p}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", adjective = "$q" } }
 choices = [
-    { a = "woman", v = "wash", q = "dirty", p = "cloth" }, { a = "man", v = "carry", q = "heavy", p = "stone" },
-    { a = "child", v = "throw", q = "round", p = "stone" }, { a = "chief", v = "see", q = "black", p = "horse" },
-    { a = "sister", v = "burn", q = "dry", p = "grass" }, { a = "dog", v = "eat", q = "rotten", p = "meat" },
+    { a = ["woman", "sister", "girl"], v = "wash", q = ["dirty", "wet"], p = ["cloth", "pot", "cloak"] },
+    { a = ["man", "smith", "farmer"], v = ["carry", "pull"], q = ["heavy", "round"], p = ["stone", "basket", "millstone"] },
+    { a = ["chief", "boy", "trader"], v = ["see", "buy", "steal"], q = ["black", "white", "strong", "young"], p = ["horse", "dog", "goat"] },
+    { a = ["neighbour", "daughter"], v = ["burn", "gather"], q = "dry", p = ["grass", "leaf", "wood"] },
+    { a = ["dog", "crow", "bear"], v = "eat", q = ["rotten", "raw"], p = ["meat", "fish"] },
+    { a = ["child", "guest"], v = ["drink", "love"], q = ["warm", "sweet"], p = ["milk", "beer"] },
 ]
 
 [[examples]]
@@ -172,8 +215,10 @@ niche = "common_adjective"
 english = "The {a} {v:past} the {q} {p}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", adjective = "$q" } }
 choices = [
-    { a = "man", v = "build", q = "big", p = "house" }, { a = "woman", v = "love", q = "old", p = "dog" },
-    { a = "child", v = "hold", q = "small", p = "bird" }, { a = "brother", v = "make", q = "good", p = "bow" },
+    { a = ["man", "neighbour", "brother"], v = ["build", "leave"], q = ["big", "new", "old"], p = ["house", "boat"] },
+    { a = ["woman", "girl", "son"], v = ["love", "hear"], q = ["old", "small"], p = ["dog", "bird"] },
+    { a = ["smith", "father"], v = ["make", "find"], q = ["good", "bad", "new"], p = ["bow", "knife", "axe"] },
+    { a = ["king", "stranger"], v = ["see", "forget"], q = ["big", "old"], p = ["temple", "bridge"] },
 ]
 
 [[examples]]
@@ -181,9 +226,11 @@ id = "genitive"
 english = "The {a} {v:past} the {o}'s {p}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", of = { noun = "$o" } } }
 choices = [
-    { a = "dog", v = "bite", o = "chief", p = "hand" }, { a = "man", v = "see", o = "woman", p = "house" },
-    { a = "child", v = "hold", o = "father", p = "axe" }, { a = "enemy", v = "burn", o = "friend", p = "boat" },
-    { a = "wolf", v = "kill", o = "man", p = "sheep" }, { a = "woman", v = "wash", o = "child", p = "foot" },
+    { a = ["dog", "snake", "goose"], v = "bite", o = ["chief", "priest", "boy", "thief"], p = ["hand", "foot", "leg"] },
+    { a = ["man", "girl", "trader", "guest"], v = ["see", "find", "sell"], o = ["woman", "smith", "king", "neighbour"], p = ["house", "axe", "horse"] },
+    { a = ["enemy", "thief", "stranger"], v = ["burn", "steal"], o = ["friend", "farmer", "sailor"], p = ["boat", "cart"] },
+    { a = ["wolf", "fox", "bear"], v = ["kill", "eat"], o = ["herder", "man", "sister"], p = ["sheep", "goat"] },
+    { a = ["mother", "healer"], v = "wash", o = ["child", "warrior", "brother"], p = ["foot", "hand", "face"] },
 ]
 
 [[examples]]
@@ -191,8 +238,8 @@ id = "possessive_pronoun"
 english = "My {k} {v:past}."
 clause = { subject = { noun = "$k", of = { pronoun = "1sg" } }, verb = "$v" }
 choices = [
-    { k = "mother", v = "laugh" }, { k = "brother", v = "come" }, { k = "friend", v = "sleep" },
-    { k = "horse", v = "fall" }, { k = "daughter", v = "sing" }, { k = "dog", v = "run" },
+    { k = ["mother", "brother", "friend", "daughter", "son", "father", "sister", "neighbour"], v = ["laugh", "come", "sleep", "sing", "return", "weep"] },
+    { k = ["horse", "dog", "cow", "goat"], v = ["fall", "run", "die", "return"] },
 ]
 
 [[examples]]
@@ -200,9 +247,11 @@ id = "negation"
 english = "The {a} did not {v} the {p}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, negative = true }
 choices = [
-    { a = "child", v = "eat", p = "meat" }, { a = "man", v = "see", p = "snake" },
-    { a = "dog", v = "hear", p = "wolf" }, { a = "woman", v = "take", p = "horse" },
-    { a = "chief", v = "drink", p = "milk" }, { a = "brother", v = "build", p = "boat" },
+    { a = ["#person", "#kin"], v = ["see", "find", "hear"], p = ["snake", "horse", "road", "wolf", "thief"] },
+    { a = ["child", "dog", "guest"], v = "eat", p = ["meat", "cheese", "egg", "mushroom"] },
+    { a = ["chief", "priest", "boy"], v = "drink", p = ["milk", "beer", "water"] },
+    { a = ["brother", "neighbour", "king"], v = "build", p = ["boat", "bridge", "wall"] },
+    { a = ["trader", "farmer"], v = ["sell", "buy"], p = ["horse", "salt", "field"] },
 ]
 
 [[examples]]
@@ -210,9 +259,11 @@ id = "polar_question"
 english = "Did the {a} {v} the {p}?"
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, question = "polar" }
 choices = [
-    { a = "man", v = "kill", p = "deer" }, { a = "child", v = "drink", p = "milk" },
-    { a = "wolf", v = "eat", p = "bird" }, { a = "woman", v = "cook", p = "fish" },
-    { a = "chief", v = "hear", p = "horse" }, { a = "son", v = "make", p = "spear" },
+    { a = ["hunter", "man", "wolf"], v = "kill", p = ["deer", "bear", "sheep"] },
+    { a = ["child", "guest", "king"], v = "drink", p = ["milk", "beer", "water"] },
+    { a = ["woman", "sister", "daughter"], v = ["cook", "find"], p = ["fish", "mushroom", "egg"] },
+    { a = ["smith", "father", "son"], v = ["make", "sell"], p = ["spear", "ring", "knife"] },
+    { a = ["thief", "trader", "stranger"], v = ["steal", "see"], p = ["horse", "gold", "cart"] },
 ]
 
 [[examples]]
@@ -220,8 +271,9 @@ id = "object_question"
 english = "What did the {a} {v}?"
 clause = { subject = { noun = "$a" }, verb = "$v", object = { question = "what" } }
 choices = [
-    { a = "woman", v = "see" }, { a = "child", v = "eat" }, { a = "man", v = "build" },
-    { a = "dog", v = "bite" }, { a = "chief", v = "want" }, { a = "daughter", v = "carry" },
+    { a = ["#person", "#kin"], v = ["see", "find", "buy", "want", "carry", "hear"] },
+    { a = ["dog", "bear", "wolf"], v = ["eat", "bite", "hunt"] },
+    { a = ["smith", "neighbour", "king"], v = ["build", "make"] },
 ]
 
 [[examples]]
@@ -229,8 +281,11 @@ id = "subject_question"
 english = "Who {v:past} the {p}?"
 clause = { subject = { question = "who" }, verb = "$v", object = { noun = "$p" } }
 choices = [
-    { v = "kill", p = "bear" }, { v = "take", p = "axe" }, { v = "eat", p = "bread" },
-    { v = "see", p = "spirit" }, { v = "build", p = "house" }, { v = "burn", p = "village" },
+    { v = ["kill", "see", "hunt"], p = ["bear", "wolf", "deer"] },
+    { v = ["take", "steal", "find", "make"], p = ["axe", "ring", "drum", "knife"] },
+    { v = ["eat", "cook"], p = ["bread", "fish", "cheese"] },
+    { v = ["build", "burn", "leave"], p = ["house", "village", "temple", "bridge"] },
+    { v = ["fear", "know", "help"], p = ["king", "stranger", "priest"] },
 ]
 
 [[examples]]
@@ -238,9 +293,10 @@ id = "relative_subject"
 english = "I know the {h} who {v:past} the {p}."
 clause = { subject = { pronoun = "1sg" }, verb = "know", tense = "present", aspect = "ongoing", object = { noun = "$h", relative = { subject = { gap = true }, verb = "$v", object = { noun = "$p" } } } }
 choices = [
-    { h = "man", v = "kill", p = "wolf" }, { h = "woman", v = "build", p = "boat" },
-    { h = "child", v = "take", p = "honey" }, { h = "chief", v = "burn", p = "forest" },
-    { h = "man", v = "carry", p = "stone" }, { h = "woman", v = "cook", p = "bird" },
+    { h = ["#person"], v = "kill", p = ["wolf", "bear", "snake"] },
+    { h = ["man", "woman", "smith", "king", "trader", "chief"], v = ["build", "buy", "burn"], p = ["boat", "house", "temple"] },
+    { h = ["child", "girl", "boy", "thief", "guest"], v = ["take", "steal", "find"], p = ["honey", "gold", "ring", "sword"] },
+    { h = ["farmer", "herder", "neighbour", "stranger"], v = ["find", "sell", "follow"], p = ["horse", "cow", "goat"] },
 ]
 
 [[examples]]
@@ -248,9 +304,11 @@ id = "relative_object"
 english = "The {h} that the {a} {v:past} {w:past}."
 clause = { subject = { noun = "$h", relative = { subject = { noun = "$a" }, verb = "$v", object = { gap = true } } }, verb = "$w" }
 choices = [
-    { h = "deer", a = "man", v = "hunt", w = "fall" }, { h = "sheep", a = "wolf", v = "bite", w = "die" },
-    { h = "dog", a = "child", v = "love", w = "come" }, { h = "bird", a = "woman", v = "hear", w = "fly" },
-    { h = "bear", a = "brother", v = "see", w = "sleep" }, { h = "house", a = "chief", v = "build", w = "burn" },
+    { h = ["deer", "bear", "wolf", "hare"], a = ["man", "warrior", "boy"], v = ["hunt", "see", "follow"], w = ["fall", "flee", "sleep"] },
+    { h = ["sheep", "goat", "horse"], a = ["wolf", "snake", "dog"], v = "bite", w = ["die", "fall"] },
+    { h = ["dog", "horse", "bird"], a = ["child", "sister", "king"], v = ["love", "hear", "call"], w = ["come", "return", "sleep"] },
+    { h = ["house", "boat", "bridge"], a = ["chief", "smith", "father"], v = "build", w = ["burn", "fall"] },
+    { h = ["guest", "messenger", "singer"], a = ["king", "neighbour", "mother"], v = ["know", "help", "call"], w = ["sleep", "laugh", "return"] },
 ]
 
 [[examples]]
@@ -258,9 +316,10 @@ id = "complement"
 english = "The {a} said that the {b} {v:past}."
 clause = { subject = { noun = "$a" }, verb = "say", that = { subject = { noun = "$b" }, verb = "$v" } }
 choices = [
-    { a = "woman", b = "wolf", v = "come" }, { a = "chief", b = "enemy", v = "sleep" },
-    { a = "child", b = "bird", v = "sing" }, { a = "man", b = "horse", v = "die" },
-    { a = "mother", b = "tree", v = "fall" }, { a = "son", b = "house", v = "burn" },
+    { a = ["#person", "#kin"], b = ["enemy", "guest", "chief", "messenger"], v = ["come", "sleep", "flee", "return", "die"] },
+    { a = ["herder", "child", "father"], b = ["wolf", "horse", "snake"], v = ["come", "die", "sleep"] },
+    { a = ["neighbour", "boy", "woman"], b = ["tree", "wall", "bridge"], v = "fall" },
+    { a = ["sister", "stranger", "priest"], b = ["house", "forest", "temple"], v = "burn" },
 ]
 
 [[examples]]
@@ -268,9 +327,12 @@ id = "coordination"
 english = "The {a} {v:past} and {w:past} the {p}."
 clause = { subject = { noun = "$a" }, verb = "$v", and = { subject = { pronoun = "3sg", same = true }, verb = "$w", object = { noun = "$p" } } }
 choices = [
-    { a = "man", v = "come", w = "see", p = "fire" }, { a = "child", v = "sit", w = "eat", p = "fruit" },
-    { a = "wolf", v = "run", w = "bite", p = "dog" }, { a = "woman", v = "return", w = "wash", p = "pot" },
-    { a = "bird", v = "fly", w = "see", p = "sea" }, { a = "chief", v = "stand", w = "call", p = "son" },
+    { a = ["man", "hunter", "boy"], v = ["come", "wake"], w = ["see", "smell"], p = ["fire", "smoke", "wolf"] },
+    { a = ["child", "guest", "daughter"], v = "sit", w = "eat", p = ["fruit", "bread", "fish"] },
+    { a = ["wolf", "fox", "dog"], v = ["run", "return"], w = ["bite", "kill"], p = ["goose", "sheep", "hare"] },
+    { a = ["woman", "sister", "neighbour"], v = ["return", "sit"], w = ["wash", "fill"], p = ["pot", "cup", "basket"] },
+    { a = ["chief", "king", "priest"], v = "stand", w = ["call", "see"], p = ["son", "messenger", "warrior"] },
+    { a = ["sailor", "trader"], v = "wake", w = ["hear", "see"], p = ["sea", "storm", "wind"] },
 ]
 
 [[examples]]
@@ -278,9 +340,12 @@ id = "cause"
 english = "The {a} {v:past} because the {b} {w:past}."
 clause = { subject = { noun = "$a" }, verb = "$v", because = { subject = { noun = "$b" }, verb = "$w" } }
 choices = [
-    { a = "child", v = "laugh", b = "dog", w = "fall" }, { a = "horse", v = "run", b = "wolf", w = "come" },
-    { a = "woman", v = "return", b = "child", w = "sleep" }, { a = "bird", v = "fly", b = "tree", w = "fall" },
-    { a = "man", v = "sing", b = "sun", w = "return" }, { a = "sheep", v = "die", b = "grass", w = "burn" },
+    { a = ["child", "girl", "neighbour"], v = "laugh", b = ["dog", "priest", "king"], w = ["fall", "dance"] },
+    { a = ["horse", "sheep", "deer"], v = ["run", "flee"], b = ["wolf", "hunter", "fire"], w = ["come", "return"] },
+    { a = ["woman", "brother", "herder"], v = ["return", "wait"], b = ["child", "mother", "guest"], w = ["sleep", "weep"] },
+    { a = ["sheep", "cow", "goat"], v = "die", b = ["grass", "field", "house"], w = "burn" },
+    { a = ["man", "farmer", "singer"], v = ["sing", "dance"], b = ["sun", "son", "summer"], w = "return" },
+    { a = ["sailor", "trader"], v = "wait", b = ["sea", "river"], w = ["freeze", "swell"] },
 ]
 
 [[examples]]
@@ -288,9 +353,11 @@ id = "condition"
 english = "If the {b} {w:s}, the {a} will {v}."
 clause = { subject = { noun = "$a" }, verb = "$v", tense = "future", if = { subject = { noun = "$b" }, verb = "$w", tense = "present" } }
 choices = [
-    { b = "wolf", w = "come", a = "dog", v = "run" }, { b = "house", w = "burn", a = "chief", v = "return" },
-    { b = "mother", w = "sing", a = "child", v = "sleep" }, { b = "tree", w = "fall", a = "bird", v = "fly" },
-    { b = "snow", w = "fall", a = "sheep", v = "die" }, { b = "father", w = "laugh", a = "son", v = "play" },
+    { b = ["wolf", "bear", "enemy"], w = "come", a = ["dog", "child", "guest"], v = ["run", "wake", "weep"] },
+    { b = ["house", "forest", "village"], w = "burn", a = ["chief", "friend", "neighbour"], v = ["return", "flee"] },
+    { b = ["mother", "brother", "sister"], w = "sing", a = ["child", "baby", "king"], v = ["sleep", "laugh"] },
+    { b = ["wall", "tree", "bridge"], w = "fall", a = ["horse", "thief", "bird"], v = "flee" },
+    { b = ["snow", "rain"], w = "fall", a = ["sheep", "guest", "trader"], v = ["die", "wait", "sleep"] },
 ]
 
 [[examples]]
@@ -298,9 +365,12 @@ id = "demonstrative"
 english = "This {a} {v:past} that {p}."
 clause = { subject = { noun = "$a", demonstrative = "this" }, verb = "$v", object = { noun = "$p", demonstrative = "that" } }
 choices = [
-    { a = "man", v = "build", p = "house" }, { a = "dog", v = "bite", p = "child" },
-    { a = "woman", v = "find", p = "ring" }, { a = "wolf", v = "kill", p = "sheep" },
-    { a = "boy", v = "climb", p = "tree" }, { a = "girl", v = "hear", p = "song" },
+    { a = ["man", "smith", "king"], v = ["build", "burn"], p = ["house", "bridge", "wall"] },
+    { a = ["dog", "snake", "horse"], v = "bite", p = ["child", "stranger", "boy"] },
+    { a = ["woman", "girl", "sailor"], v = ["find", "sell"], p = ["ring", "cloak", "needle"] },
+    { a = ["wolf", "hunter"], v = "kill", p = ["sheep", "deer", "goose"] },
+    { a = ["boy", "thief", "brother"], v = "climb", p = ["tree", "wall", "hill"] },
+    { a = ["guest", "neighbour", "priest"], v = "hear", p = ["song", "story", "prayer"] },
 ]
 
 [[examples]]
@@ -308,9 +378,11 @@ id = "numeral"
 english = "The {a} {v:past} {n} {p:pl}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", number = 3, indefinite = true } }
 choices = [
-    { a = "man", v = "see", n = "three", p = "dog" }, { a = "woman", v = "buy", n = "three", p = "goat" },
-    { a = "hunter", v = "kill", n = "three", p = "bird" }, { a = "child", v = "eat", n = "three", p = "egg" },
-    { a = "girl", v = "break", n = "three", p = "pot" }, { a = "chief", v = "call", n = "three", p = "warrior" },
+    { a = ["man", "girl", "herder"], v = ["see", "count"], n = "three", p = ["dog", "star", "horse"] },
+    { a = ["woman", "trader", "neighbour"], v = ["buy", "sell"], n = "three", p = ["goat", "pot", "cloak"] },
+    { a = ["hunter", "son", "wolf"], v = "kill", n = "three", p = ["bird", "deer", "goose"] },
+    { a = ["child", "guest", "bear"], v = "eat", n = "three", p = ["egg", "fish", "berry"] },
+    { a = ["chief", "king"], v = ["call", "send"], n = "three", p = ["warrior", "messenger"] },
 ]
 
 [[examples]]
@@ -319,8 +391,10 @@ niche = "low_number"
 english = "The {a} {v:past} two {p:pl}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", number = 2, indefinite = true } }
 choices = [
-    { a = "man", v = "carry", p = "stone" }, { a = "woman", v = "find", p = "berry" },
-    { a = "wolf", v = "follow", p = "horse" }, { a = "boy", v = "throw", p = "stick" },
+    { a = ["man", "smith"], v = ["carry", "find"], p = ["stone", "basket", "hammer"] },
+    { a = ["woman", "girl"], v = ["find", "eat"], p = ["berry", "egg", "nut"] },
+    { a = ["wolf", "herder"], v = "follow", p = ["horse", "goat", "cow"] },
+    { a = ["boy", "brother"], v = ["throw", "break"], p = ["stick", "spear", "pot"] },
 ]
 
 [[examples]]
@@ -328,8 +402,11 @@ id = "quantifier"
 english = "Many {a:pl} {v:past}."
 clause = { subject = { noun = "$a", quantifier = "many", plural = true, indefinite = true }, verb = "$v" }
 choices = [
-    { a = "warrior", v = "die" }, { a = "bird", v = "fly" }, { a = "house", v = "burn" },
-    { a = "guest", v = "come" }, { a = "tree", v = "fall" }, { a = "dog", v = "run" },
+    { a = ["warrior", "sailor", "child", "king"], v = "die" },
+    { a = ["bird", "duck", "crow"], v = "fly" },
+    { a = ["house", "village", "boat", "tree"], v = "burn" },
+    { a = ["guest", "trader", "friend", "stranger"], v = ["come", "sleep", "laugh"] },
+    { a = ["dog", "horse", "deer"], v = ["run", "flee"] },
 ]
 
 [[examples]]
@@ -339,7 +416,11 @@ lever = "demonstrative_first"
 emphatic = true
 english = "It was this {p} that the {a} {v:past}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", demonstrative = "this" } }
-choices = [{ a = "man", v = "take", p = "axe" }, { a = "woman", v = "make", p = "pot" }, { a = "dog", v = "eat", p = "bone" }]
+choices = [
+    { a = ["man", "thief", "sister"], v = ["take", "sell"], p = ["axe", "cloak", "horse"] },
+    { a = ["woman", "smith"], v = "make", p = ["pot", "needle", "ring"] },
+    { a = ["dog", "guest"], v = "eat", p = ["bone", "fish"] },
+]
 
 [[examples]]
 id = "emphatic_numeral"
@@ -348,7 +429,12 @@ lever = "numeral_first"
 emphatic = true
 english = "The {a} {v:past} no fewer than three {p:pl}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", number = 3, indefinite = true } }
-choices = [{ a = "hunter", v = "kill", p = "bear" }, { a = "woman", v = "weave", p = "cloak" }, { a = "chief", v = "build", p = "house" }]
+choices = [
+    { a = ["hunter", "wolf"], v = "kill", p = ["bear", "deer"] },
+    { a = ["woman", "daughter"], v = "weave", p = "cloak" },
+    { a = ["chief", "brother"], v = ["build", "burn"], p = ["house", "boat"] },
+    { a = ["trader", "king"], v = ["buy", "steal"], p = ["horse", "ring"] },
+]
 
 [[examples]]
 id = "emphatic_adjective"
@@ -357,7 +443,11 @@ lever = "adjective_first"
 emphatic = true
 english = "The {a} {v:past} the {q} {p}, not any other."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", adjective = "$q" } }
-choices = [{ a = "man", v = "take", q = "black", p = "horse" }, { a = "woman", v = "wash", q = "red", p = "cloth" }, { a = "child", v = "eat", q = "sweet", p = "berry" }]
+choices = [
+    { a = ["man", "king"], v = ["take", "buy"], q = ["black", "white"], p = ["horse", "dog"] },
+    { a = ["woman", "sister"], v = "wash", q = ["red", "yellow"], p = ["cloth", "cloak"] },
+    { a = ["child", "guest"], v = "eat", q = ["sweet", "ripe"], p = ["berry", "fruit"] },
+]
 
 [[examples]]
 id = "emphatic_genitive"
@@ -366,7 +456,11 @@ lever = "genitive_first"
 emphatic = true
 english = "It was the {o}'s {p} that the {a} {v:past}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", of = { noun = "$o" } } }
-choices = [{ a = "thief", v = "take", o = "king", p = "ring" }, { a = "dog", v = "bite", o = "priest", p = "leg" }, { a = "boy", v = "break", o = "mother", p = "pot" }]
+choices = [
+    { a = ["thief", "brother"], v = ["take", "sell"], o = ["king", "trader"], p = ["ring", "horse"] },
+    { a = ["dog", "snake"], v = "bite", o = ["priest", "guest"], p = ["leg", "hand"] },
+    { a = ["boy", "guest"], v = "break", o = ["mother", "sister"], p = ["pot", "cup"] },
+]
 
 [[examples]]
 id = "emphatic_negation"
@@ -375,7 +469,11 @@ lever = "negation_before_verb"
 emphatic = true
 english = "The {a} certainly did not {v} the {p}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, negative = true }
-choices = [{ a = "slave", v = "kill", p = "king" }, { a = "child", v = "break", p = "cup" }, { a = "woman", v = "see", p = "thief" }]
+choices = [
+    { a = ["slave", "son", "stranger"], v = "kill", p = ["king", "priest"] },
+    { a = ["child", "guest"], v = "break", p = ["cup", "door"] },
+    { a = ["woman", "brother"], v = ["see", "help"], p = ["thief", "enemy"] },
+]
 
 [[examples]]
 id = "emphatic_question"
@@ -384,7 +482,11 @@ lever = "wh_initial"
 emphatic = true
 english = "Whatever did the {a} {v}?"
 clause = { subject = { noun = "$a" }, verb = "$v", object = { question = "what" } }
-choices = [{ a = "man", v = "find" }, { a = "dog", v = "eat" }, { a = "chief", v = "steal" }]
+choices = [
+    { a = ["man", "girl"], v = ["find", "buy"] },
+    { a = ["dog", "guest"], v = "eat" },
+    { a = ["chief", "neighbour"], v = ["steal", "see"] },
+]
 
 [[examples]]
 id = "emphatic_polar_question"
@@ -393,7 +495,11 @@ lever = "question_particle_final"
 emphatic = true
 english = "Did the {a} really {v} the {p}?"
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, question = "polar" }
-choices = [{ a = "boy", v = "kill", p = "wolf" }, { a = "guest", v = "steal", p = "cloak" }, { a = "horse", v = "break", p = "fence" }]
+choices = [
+    { a = ["boy", "sister"], v = ["kill", "see"], p = ["wolf", "ghost"] },
+    { a = ["guest", "priest"], v = "steal", p = ["cloak", "gold"] },
+    { a = ["horse", "king"], v = "break", p = ["fence", "sword"] },
+]
 
 [[examples]]
 id = "embedded_question"
@@ -401,22 +507,35 @@ niche = "subordinate"
 lever = "wh_initial"
 english = "The {b} knows what the {a} {v:past}."
 clause = { subject = { noun = "$b" }, verb = "know", tense = "present", aspect = "ongoing", that = { subject = { noun = "$a" }, verb = "$v", object = { question = "what" } } }
-choices = [{ b = "mother", a = "child", v = "eat" }, { b = "chief", a = "thief", v = "take" }, { b = "man", a = "woman", v = "hear" }]
+choices = [
+    { b = ["mother", "father", "sister"], a = ["child", "dog", "guest"], v = ["eat", "steal"] },
+    { b = ["chief", "king"], a = ["thief", "enemy", "messenger"], v = ["take", "want"] },
+    { b = ["man", "priest"], a = ["woman", "stranger"], v = ["hear", "see"] },
+]
 
 [[examples]]
 id = "long_relative"
 niche = "long_modifier"
 english = "I know the {h} who {v:past} the {o}'s {p} in the {n}."
 clause = { subject = { pronoun = "1sg" }, verb = "know", tense = "present", aspect = "ongoing", object = { noun = "$h", long = true, relative = { subject = { gap = true }, verb = "$v", object = { noun = "$p", of = { noun = "$o" } }, obliques = [{ role = "place", word = "in", np = { noun = "$n" } }] } } }
-choices = [{ h = "man", v = "kill", o = "chief", p = "horse", n = "forest" }, { h = "woman", v = "find", o = "king", p = "ring", n = "river" }, { h = "boy", v = "hide", o = "brother", p = "spear", n = "cave" }]
+choices = [
+    { h = ["man", "hunter", "thief"], v = ["kill", "steal"], o = ["chief", "farmer"], p = ["horse", "cow"], n = ["forest", "valley"] },
+    { h = ["woman", "girl"], v = ["find", "hide"], o = ["king", "sister"], p = ["ring", "cloak"], n = ["river", "cave"] },
+    { h = ["boy", "smith"], v = ["hide", "break"], o = ["brother", "warrior"], p = ["spear", "sword"], n = ["cave", "temple"] },
+]
 
 [[examples]]
 id = "command"
 english = "{v:upper} the {p}!"
 clause = { subject = { pronoun = "2sg" }, verb = "$v", object = { noun = "$p" }, command = true }
 choices = [
-    { v = "open", p = "door" }, { v = "bring", p = "water" }, { v = "wash", p = "pot" },
-    { v = "tie", p = "horse" }, { v = "cook", p = "meat" }, { v = "carry", p = "wood" },
+    { v = ["open", "close"], p = "door" },
+    { v = ["bring", "pour"], p = ["water", "milk", "beer"] },
+    { v = ["wash", "fill"], p = ["pot", "cup"] },
+    { v = ["tie", "sell", "follow"], p = ["horse", "goat"] },
+    { v = ["cook", "cut"], p = ["meat", "fish"] },
+    { v = ["carry", "burn", "split"], p = "wood" },
+    { v = ["call", "help", "wake"], p = ["priest", "healer", "guest"] },
 ]
 
 [[examples]]
@@ -424,8 +543,12 @@ id = "prohibition"
 english = "Do not {v} the {p}!"
 clause = { subject = { pronoun = "2sg" }, verb = "$v", object = { noun = "$p" }, command = true, negative = true }
 choices = [
-    { v = "eat", p = "mushroom" }, { v = "wake", p = "child" }, { v = "open", p = "door" },
-    { v = "burn", p = "field" }, { v = "hit", p = "dog" }, { v = "drink", p = "milk" },
+    { v = ["eat", "cook"], p = ["mushroom", "fish"] },
+    { v = ["wake", "hit", "forget"], p = ["child", "dog", "guest"] },
+    { v = ["open", "break"], p = "door" },
+    { v = ["burn", "sell"], p = ["field", "house", "cart"] },
+    { v = "drink", p = ["milk", "water", "beer"] },
+    { v = ["follow", "call"], p = ["stranger", "wolf"] },
 ]
 
 [[examples]]
@@ -433,8 +556,12 @@ id = "passive"
 english = "The {p} was {v:part}."
 clause = { subject = { pronoun = "3pl" }, verb = "$v", object = { noun = "$p" }, voice = "passive" }
 choices = [
-    { v = "kill", p = "wolf" }, { v = "burn", p = "village" }, { v = "build", p = "bridge" },
-    { v = "find", p = "sword" }, { v = "wash", p = "cloth" }, { v = "steal", p = "horse" },
+    { v = ["kill", "see"], p = ["wolf", "bear", "king", "messenger"] },
+    { v = ["burn", "build"], p = ["village", "bridge", "temple", "wall"] },
+    { v = ["find", "break"], p = ["sword", "drum", "ring", "pot"] },
+    { v = ["wash", "sew", "weave"], p = ["cloth", "cloak"] },
+    { v = ["steal", "sell"], p = ["horse", "gold", "cow"] },
+    { v = "eat", p = ["bread", "fish"] },
 ]
 
 [[examples]]
@@ -443,8 +570,10 @@ needs = ["voice", "ANTIP"]
 english = "The {a} was {v:ing}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, voice = "antipassive", aspect = "ongoing" }
 choices = [
-    { a = "man", v = "hunt", p = "deer" }, { a = "woman", v = "cook", p = "meat" },
-    { a = "dog", v = "eat", p = "bone" }, { a = "farmer", v = "reap", p = "grain" },
+    { a = ["man", "warrior", "boy"], v = "hunt", p = ["deer", "hare"] },
+    { a = ["woman", "sister"], v = "cook", p = ["meat", "fish"] },
+    { a = ["dog", "guest"], v = ["eat", "drink"], p = "milk" },
+    { a = ["farmer", "neighbour"], v = ["reap", "sow"], p = ["grain", "barley"] },
 ]
 
 [[examples]]
@@ -452,9 +581,11 @@ id = "causative"
 english = "The {c} made the {a} {v}."
 clause = { subject = { noun = "$a" }, verb = "$v", causer = { noun = "$c" } }
 choices = [
-    { c = "singer", a = "child", v = "laugh" }, { c = "wind", a = "tree", v = "fall" },
-    { c = "wolf", a = "sheep", v = "run" }, { c = "mother", a = "girl", v = "sing" },
-    { c = "chief", a = "slave", v = "work" }, { c = "smoke", a = "woman", v = "weep" },
+    { c = ["singer", "brother", "story"], a = ["child", "king", "guest"], v = ["laugh", "weep", "sing"] },
+    { c = ["wind", "storm"], a = ["tree", "wall", "house"], v = "fall" },
+    { c = ["wolf", "dog", "thunder"], a = ["sheep", "horse", "goat"], v = ["run", "flee"] },
+    { c = ["chief", "king", "farmer"], a = ["slave", "son", "warrior"], v = ["work", "return"] },
+    { c = ["smoke", "song", "wind"], a = ["woman", "priest", "sailor"], v = "weep" },
 ]
 
 [[examples]]
@@ -462,9 +593,14 @@ id = "comparison"
 english = "The {a} is {q:er} than the {b}."
 clause = { subject = { noun = "$a" }, verb = "be", adjective = "$q", than = { noun = "$b" }, tense = "present", aspect = "ongoing" }
 choices = [
-    { a = "bear", q = "strong", b = "wolf" }, { a = "horse", q = "fast", b = "dog" },
-    { a = "mountain", q = "high", b = "hill" }, { a = "sea", q = "deep", b = "lake" },
-    { a = "gold", q = "heavy", b = "stone" }, { a = "daughter", q = "wise", b = "king" },
+    { a = ["bear", "horse", "smith"], q = "strong", b = ["wolf", "dog", "boy"] },
+    { a = ["horse", "eagle", "fox"], q = "fast", b = ["dog", "goose", "cow"] },
+    { a = ["mountain", "oak", "temple"], q = "high", b = ["hill", "house", "wall"] },
+    { a = ["sea", "river", "well"], q = "deep", b = ["lake", "stream"] },
+    { a = ["gold", "stone", "salt"], q = "heavy", b = ["wood", "bone"] },
+    { a = ["daughter", "priest", "grandmother"], q = ["wise", "old"], b = ["king", "brother", "smith"] },
+    { a = ["winter", "night", "snow"], q = "cold", b = ["summer", "day", "rain"] },
+    { a = ["sword", "needle"], q = "sharp", b = ["knife", "thorn"] },
 ]
 
 [[examples]]
@@ -472,8 +608,12 @@ id = "existence"
 english = "There is {p:a} in the {n}."
 clause = { subject = { noun = "$p", indefinite = true }, verb = "be", exists = true, tense = "present", aspect = "ongoing", obliques = [{ role = "place", word = "in", np = { noun = "$n" } }] }
 choices = [
-    { p = "wolf", n = "forest" }, { p = "snake", n = "house" }, { p = "boat", n = "river" },
-    { p = "spirit", n = "well" }, { p = "stranger", n = "village" }, { p = "fire", n = "cave" },
+    { p = ["wolf", "bear", "owl", "deer"], n = ["forest", "valley"] },
+    { p = ["snake", "mouse", "stranger"], n = ["house", "tent", "temple"] },
+    { p = ["boat", "duck", "otter"], n = ["river", "lake", "harbour"] },
+    { p = ["spirit", "frog"], n = ["well", "marsh", "lake"] },
+    { p = ["smith", "healer", "feast", "thief"], n = ["village", "town"] },
+    { p = ["fire", "bear", "ghost"], n = "cave" },
 ]
 
 [[examples]]
@@ -481,8 +621,11 @@ id = "possession"
 english = "The {a} has {p:a}."
 clause = { subject = { noun = "$a" }, verb = "have", object = { noun = "$p", indefinite = true }, tense = "present", aspect = "ongoing" }
 choices = [
-    { a = "man", p = "dog" }, { a = "woman", p = "house" }, { a = "chief", p = "sword" },
-    { a = "king", p = "daughter" }, { a = "boy", p = "drum" }, { a = "farmer", p = "cow" },
+    { a = ["#person", "#kin"], p = ["dog", "house", "knife", "horse", "cloak"] },
+    { a = ["king", "chief", "lord"], p = ["sword", "daughter", "slave", "ring"] },
+    { a = ["boy", "girl", "singer"], p = ["drum", "bird", "friend"] },
+    { a = ["farmer", "herder"], p = ["cow", "cart", "plough", "goat"] },
+    { a = ["sailor", "trader"], p = ["boat", "brother"] },
 ]
 
 [[examples]]
@@ -490,9 +633,12 @@ id = "wanting"
 english = "The {a} wants to {v} the {p}."
 clause = { subject = { noun = "$a" }, verb = "want", tense = "present", aspect = "ongoing", to = { subject = { pronoun = "3sg", same = true }, verb = "$v", object = { noun = "$p" }, tense = "present" } }
 choices = [
-    { a = "child", v = "eat", p = "bread" }, { a = "man", v = "buy", p = "horse" },
-    { a = "woman", v = "see", p = "sea" }, { a = "dog", v = "follow", p = "wolf" },
-    { a = "chief", v = "build", p = "temple" }, { a = "girl", v = "hear", p = "story" },
+    { a = ["child", "guest", "brother"], v = ["eat", "cook"], p = ["bread", "fish", "honey"] },
+    { a = ["man", "farmer", "trader"], v = ["buy", "sell"], p = ["horse", "field", "boat"] },
+    { a = ["woman", "sailor", "sister"], v = ["see", "cross"], p = ["sea", "river"] },
+    { a = ["dog", "hunter"], v = ["follow", "find"], p = ["wolf", "deer", "hare"] },
+    { a = ["chief", "king", "priest"], v = ["build", "burn"], p = ["temple", "bridge", "village"] },
+    { a = ["girl", "son", "stranger"], v = ["hear", "learn"], p = ["story", "song"] },
 ]
 
 [[examples]]
@@ -500,8 +646,11 @@ id = "beginning"
 english = "The {a} began to {v}."
 clause = { subject = { noun = "$a" }, verb = "begin", to = { subject = { pronoun = "3sg", same = true }, verb = "$v" } }
 choices = [
-    { a = "child", v = "weep" }, { a = "woman", v = "sing" }, { a = "wolf", v = "run" },
-    { a = "slave", v = "work" }, { a = "house", v = "burn" }, { a = "girl", v = "dance" },
+    { a = ["child", "guest", "woman", "mother"], v = ["weep", "laugh", "sing"] },
+    { a = ["wolf", "horse", "thief", "enemy"], v = ["run", "flee"] },
+    { a = ["slave", "smith", "farmer", "neighbour"], v = ["work", "shout"] },
+    { a = ["house", "forest", "cart"], v = "burn" },
+    { a = ["girl", "priest", "king"], v = ["dance", "pray", "speak"] },
 ]
 
 [[examples]]
@@ -509,9 +658,12 @@ id = "chain"
 english = "The {a} {v:past} the {p} and {w:past} the {q}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, then = { subject = { pronoun = "3sg", same = true }, verb = "$w", object = { noun = "$q" } } }
 choices = [
-    { a = "man", v = "take", p = "spear", w = "kill", q = "bear" }, { a = "woman", v = "open", p = "door", w = "call", q = "dog" },
-    { a = "boy", v = "climb", p = "tree", w = "eat", q = "fruit" }, { a = "thief", v = "break", p = "wall", w = "steal", q = "gold" },
-    { a = "girl", v = "gather", p = "wood", w = "burn", q = "leaf" },
+    { a = ["man", "hunter"], v = "take", p = ["spear", "bow"], w = "kill", q = ["bear", "deer"] },
+    { a = ["woman", "neighbour"], v = "open", p = "door", w = ["call", "see"], q = ["dog", "guest"] },
+    { a = ["boy", "sister"], v = "climb", p = ["tree", "hill"], w = ["eat", "gather"], q = ["fruit", "berry"] },
+    { a = ["thief", "enemy"], v = "break", p = ["wall", "door"], w = "steal", q = ["gold", "horse"] },
+    { a = ["girl", "farmer"], v = "gather", p = ["wood", "branch"], w = ["burn", "bury"], q = ["leaf", "bone"] },
+    { a = ["trader", "sailor"], v = "sell", p = ["boat", "salt"], w = "buy", q = ["house", "cow"] },
 ]
 
 [[examples]]
@@ -519,9 +671,12 @@ id = "purpose"
 english = "The {a} came to {v} the {p}."
 clause = { subject = { noun = "$a" }, verb = "come", purpose = { subject = { pronoun = "3sg", same = true }, verb = "$v", object = { noun = "$p" }, tense = "present" } }
 choices = [
-    { a = "man", v = "buy", p = "horse" }, { a = "healer", v = "help", p = "child" },
-    { a = "enemy", v = "burn", p = "village" }, { a = "woman", v = "wash", p = "cloth" },
-    { a = "wolf", v = "eat", p = "sheep" }, { a = "guest", v = "hear", p = "song" },
+    { a = ["man", "trader", "king"], v = ["buy", "see"], p = ["horse", "field", "boat"] },
+    { a = ["healer", "priest", "friend"], v = ["help", "heal"], p = ["child", "warrior", "king"] },
+    { a = ["enemy", "warrior"], v = ["burn", "take"], p = ["village", "bridge", "town"] },
+    { a = ["woman", "sister"], v = ["wash", "sell"], p = ["cloth", "wool"] },
+    { a = ["wolf", "fox"], v = ["eat", "steal"], p = ["sheep", "goose"] },
+    { a = ["guest", "neighbour", "child"], v = "hear", p = ["song", "story"] },
 ]
 
 [[examples]]
@@ -529,9 +684,11 @@ id = "time_clause"
 english = "When the {b} {w:past}, the {a} {v:past}."
 clause = { subject = { noun = "$a" }, verb = "$v", when = { subject = { noun = "$b" }, verb = "$w" } }
 choices = [
-    { b = "sun", w = "return", a = "bird", v = "sing" }, { b = "chief", w = "die", a = "woman", v = "weep" },
-    { b = "tree", w = "fall", a = "horse", v = "flee" }, { b = "guest", w = "come", a = "dog", v = "run" },
-    { b = "child", w = "wake", a = "mother", v = "laugh" }, { b = "rain", w = "fall", a = "river", v = "swell" },
+    { b = ["sun", "summer"], w = "return", a = ["bird", "singer", "child"], v = ["sing", "dance"] },
+    { b = ["chief", "king", "father"], w = "die", a = ["woman", "warrior", "priest"], v = "weep" },
+    { b = ["tree", "wall", "rain"], w = "fall", a = ["horse", "thief", "deer"], v = "flee" },
+    { b = ["guest", "messenger", "enemy"], w = "come", a = ["dog", "neighbour", "child"], v = ["run", "wake"] },
+    { b = ["child", "baby", "brother"], w = ["wake", "laugh"], a = ["mother", "sister"], v = ["laugh", "sing"] },
 ]
 
 [[examples]]
@@ -539,9 +696,11 @@ id = "focus"
 english = "It was the {p} that the {a} {v:past}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, focus = "object" }
 choices = [
-    { a = "man", v = "kill", p = "wolf" }, { a = "child", v = "break", p = "pot" },
-    { a = "woman", v = "love", p = "smith" }, { a = "thief", v = "steal", p = "horse" },
-    { a = "dog", v = "bite", p = "priest" }, { a = "king", v = "send", p = "messenger" },
+    { a = ["man", "warrior", "son"], v = ["kill", "hunt"], p = ["wolf", "bear", "deer"] },
+    { a = ["child", "guest", "thief"], v = ["break", "steal"], p = ["pot", "cup", "drum"] },
+    { a = ["woman", "king", "daughter"], v = ["love", "marry"], p = ["smith", "singer", "stranger"] },
+    { a = ["dog", "snake"], v = "bite", p = ["priest", "trader", "boy"] },
+    { a = ["chief", "king"], v = ["send", "call"], p = ["messenger", "healer", "warrior"] },
 ]
 
 # ---------------------------------------------------------- parallel texts
