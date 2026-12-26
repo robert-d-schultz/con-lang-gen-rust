@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use conlang_engine::grammar::construction::Pattern;
 use conlang_engine::grammar::terms::Host;
-use conlang_engine::grammar::{self, Lever, Niche, Placement, Rival, StemPlace, Syntax};
+use conlang_engine::grammar::{Lever, Niche, Placement, Rival, StemPlace, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
 use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::Side;
@@ -14,6 +14,7 @@ use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::construction_view;
+use crate::paradigm_view::telling_of_a_stage;
 use crate::shared::{glosses, host_name};
 
 /// The most examples of words levelled together.
@@ -240,6 +241,7 @@ fn joined(words: &[Word]) -> String {
 fn examples(
     record: &FamilyRecord,
     parent: &Language,
+    child: &Language,
     history: &History,
     c: &GrammarChange,
 ) -> Vec<FormView> {
@@ -247,7 +249,7 @@ fn examples(
         .iter()
         .map(|e| FormView {
             gloss: word_gloss(record, parent, history, e.lexeme),
-            grams: grammar::joined(&e.grams),
+            grams: telling_of_a_stage(&[parent, child], &e.grams).join("."),
             before: joined(&e.before),
             after: joined(&e.after),
         })
@@ -279,6 +281,7 @@ struct Open {
 pub fn build(
     record: &FamilyRecord,
     parent: &Language,
+    child: &Language,
     history: &History,
     name_of: &dyn Fn(&str) -> String,
 ) -> Vec<GrammarItem> {
@@ -333,7 +336,7 @@ pub fn build(
             kind,
             dates: span(c.date_bp, c.date_bp),
             cause: cause_key(c.cause),
-            examples: examples(record, parent, history, c),
+            examples: examples(record, parent, child, history, c),
             ..GrammarItem::default()
         };
         match &c.event {

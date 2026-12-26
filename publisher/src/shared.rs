@@ -4,7 +4,7 @@
 use conlang_engine::grammar::Exponent;
 use conlang_engine::grammar::terms::Host;
 use conlang_engine::lexicon::LexemeId;
-use conlang_engine::lexicon::catalogue::ConceptId;
+use conlang_engine::lexicon::catalogue::{ConceptId, Gram};
 use conlang_engine::phonology::catalogue::Complexity;
 use conlang_engine::phonology::word::{Morph, Tone};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
@@ -141,6 +141,27 @@ fn toned_form(m: &Morph, tones: &[Tone]) -> String {
     out + last
 }
 
+/// Where a person stands in a paradigm: first, second and third of the
+/// singular, then of the other numbers. What is not a person comes first.
+/// The engine lists the unmarked value, the third person, before the others.
+#[must_use]
+pub fn person_order(gram: &Gram) -> (usize, char) {
+    let Some(person @ '1'..='3') = gram.0.chars().next() else {
+        return (0, '0');
+    };
+    let number = ["SG", "DU", "TRI", "PAUC", "PL"];
+    let at = number.iter().position(|n| gram.0[1..].starts_with(n));
+    (at.map_or(number.len(), |i| i + 1), person)
+}
+
+/// The values of a category in the order in which a grammar lists them.
+#[must_use]
+pub fn in_order(values: &[Gram]) -> Vec<&Gram> {
+    let mut out: Vec<&Gram> = values.iter().collect();
+    out.sort_by_key(|g| person_order(g));
+    out
+}
+
 /// The categories an exponent expresses, as "number + case".
 #[must_use]
 pub fn category_labels(e: &Exponent) -> String {
@@ -173,7 +194,11 @@ pub const fn complexity_label(c: Complexity) -> &'static str {
 #[must_use]
 pub fn meaning(record: &FamilyRecord, concepts: &[ConceptId]) -> String {
     let gloss = |c: &ConceptId| record.concepts.get(c).map(|i| i.gloss.clone());
-    let bare = |g: String| g.split(" (").next().unwrap_or_default().to_owned();
+    // Of a gloss such as `road, path (n.)`, the first word.
+    let bare = |g: String| {
+        let first = g.split([',', ';', '(']).next().unwrap_or_default();
+        first.trim_end().to_owned()
+    };
     let words: Vec<String> = concepts.iter().filter_map(gloss).map(bare).collect();
     words.join(" ")
 }
@@ -193,6 +218,27 @@ pub fn percent(n: u32, of: u32) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
+    use super::in_order;
+    use conlang_engine::lexicon::catalogue::Gram;
+
+    #[test]
+    fn persons_are_listed_from_the_first_to_the_third() {
+        let grams =
+            |list: &[&str]| -> Vec<Gram> { list.iter().map(|g| Gram((*g).to_owned())).collect() };
+        let said = |list: &[&str]| -> Vec<String> {
+            let values = grams(list);
+            in_order(&values).into_iter().map(|g| g.0.clone()).collect()
+        };
+        assert_eq!(
+            said(&["3SG", "1SG", "2SG", "1PL.INCL", "1PL.EXCL", "2PL", "3PL"]),
+            ["1SG", "2SG", "3SG", "1PL.INCL", "1PL.EXCL", "2PL", "3PL"]
+        );
+        assert_eq!(
+            said(&["UNPOSS", "3SG.POSS", "1SG.POSS"]),
+            ["UNPOSS", "1SG.POSS", "3SG.POSS"]
+        );
+        assert_eq!(said(&["PRS", "PST"]), ["PRS", "PST"]);
+    }
     use super::percent;
 
     #[test]

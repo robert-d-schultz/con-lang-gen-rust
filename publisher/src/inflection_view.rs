@@ -13,7 +13,9 @@ use conlang_engine::lexicon::catalogue::PartOfSpeech;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
-use crate::shared::{Row, Table, category_labels, exponent_form, gloss_of, host_name};
+use crate::shared::{
+    Row, Table, category_labels, exponent_form, gloss_of, host_name, person_order,
+};
 
 /// How many nouns are given as examples of a gender.
 const EXAMPLES: usize = 4;
@@ -55,13 +57,86 @@ pub struct GendersView {
 }
 
 /// An affix with a hyphen on the side of the stem.
-fn affix(e: &Exponent) -> String {
+pub fn affix(e: &Exponent) -> String {
     let form = exponent_form(e);
-    match e.placement {
-        Placement::Prefix => format!("{form}-"),
-        Placement::Suffix => format!("-{form}"),
-        _ => form,
+    let shapes = form.split(" / ").map(|shape| match e.placement {
+        _ if shape == "∅" => shape.to_owned(),
+        Placement::Prefix => format!("{shape}-"),
+        Placement::Suffix => format!("-{shape}"),
+        _ => shape.to_owned(),
+    });
+    shapes.collect::<Vec<_>>().join(" / ")
+}
+
+/// Whether an exponent of the pronouns' case is the one that nouns have too.
+pub fn as_on_nouns(lang: &Language, e: &Exponent) -> bool {
+    let of_nouns = |x: &&Exponent| x.categories == [Category::Case] && x.class.is_none();
+    let mut nouns = lang.grammar.morphology.exponents.iter().filter(of_nouns);
+    e.categories == [Category::PronounCase]
+        && nouns.any(|x| x.grams == e.grams && affix(x) == affix(e) && x.placement == e.placement)
+}
+
+/// The exponents for the table of them: persons from the first to the
+/// third, and of the pronouns' cases those that nouns do not have alike.
+pub fn listed(lang: &Language) -> Vec<&Exponent> {
+    let m = &lang.grammar.morphology;
+    let place = |c: Category, g: &Gram| {
+        let values = m.system(c).map_or(&[][..], |s| &s.values);
+        let at = values.iter().position(|v| v == g);
+        let person = person_order(g);
+        (person, if person.0 == 0 { at } else { None })
+    };
+    let key = |e: &Exponent| -> Vec<_> {
+        let pairs = e.categories.iter().zip(&e.grams);
+        pairs.map(|(c, g)| place(*c, g)).collect()
+    };
+    let mut out: Vec<&Exponent> = m.exponents.iter().collect();
+    for run in out.chunk_by_mut(|a, b| (&a.categories, a.class) == (&b.categories, b.class)) {
+        run.sort_by_key(|e| key(e));
     }
+    out.retain(|e| !as_on_nouns(lang, e));
+    out
+}
+
+/// The affixes of a word class in the order in which they stand.
+#[derive(Debug, Serialize)]
+pub struct TemplateView {
+    pub host: &'static str,
+    /// The categories marked before the stem, the outermost first, and those
+    /// after it, the innermost first.
+    pub before: Vec<String>,
+    pub after: Vec<String>,
+}
+
+/// The order of the affixes of each word class that has more than one kind.
+fn templates(lang: &Language) -> Vec<TemplateView> {
+    let m = &lang.grammar.morphology;
+    let side = |host: Host, placement: Placement| -> Vec<String> {
+        let mut slots: BTreeMap<u8, Vec<String>> = BTreeMap::new();
+        let mut exponents: Vec<&Exponent> = m.exponents.iter().collect();
+        exponents.sort_by_key(|e| e.rank);
+        for e in exponents {
+            let hosted = e.categories.first().and_then(|c| m.system(*c));
+            let ours = hosted.is_some_and(|s| s.host == host);
+            let overt = e.process.is_none() && !e.form.0.is_empty();
+            if ours && overt && e.placement == placement {
+                // A younger marker may stand further out than the others of
+                // its category, but a word has only one of them.
+                let label = category_labels(e);
+                if !slots.values().flatten().any(|l| *l == label) {
+                    slots.entry(e.rank).or_default().push(label);
+                }
+            }
+        }
+        slots.into_values().map(|s| s.join(" or ")).collect()
+    };
+    let hosts = [Host::Noun, Host::Verb].into_iter();
+    let all = hosts.map(|host| TemplateView {
+        host: host_name(host),
+        before: side(host, Placement::Prefix).into_iter().rev().collect(),
+        after: side(host, Placement::Suffix),
+    });
+    all.filter(|t| t.before.len() + t.after.len() > 1).collect()
 }
 
 /// The endings of the words of a class.
@@ -126,6 +201,10 @@ pub struct InflectionView {
     pub reduplication: Vec<ReduplicationView>,
     /// The forms of the pronouns: rows are pronouns, columns cases.
     pub pronouns: Option<Table>,
+    /// Whether the table of exponents leaves out case affixes of pronouns
+    /// that are those of the nouns.
+    pub shared_case: bool,
+    pub templates: Vec<TemplateView>,
     /// Whether nouns have a case that pronouns lack, or the reverse.
     pub pronoun_case: &'static str,
 }
@@ -517,6 +596,8 @@ pub fn build(record: &FamilyRecord, lang: &Language, parent: Option<&Language>) 
         irregular: irregular(record, lang),
         stem_changes: changes.collect(),
         reduplication: copies.collect(),
+        shared_case: m.exponents.iter().any(|e| as_on_nouns(lang, e)),
+        templates: templates(lang),
         pronouns: pronouns(record, lang),
         pronoun_case: match (nouns, own) {
             (Some(a), Some(b)) if a == b => "same",

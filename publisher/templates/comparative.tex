@@ -27,6 +27,46 @@ How much of the core vocabulary (the Swadesh list) two languages express with co
 \caption{Shared core vocabulary, in percent: below the diagonal, between two languages; in the last column, with ((( proto )))}\label{tab:comp-shared}
 \end{table}
 
+((= A table of the proto-language and the attested languages. `forms` says
+   whether the cells are forms or words of English. =))
+((* macro beside(rows, label, caption, forms, first, second) *))
+((* set headed = rows|selectattr("heading")|list|length > 0 *))
+\begin{landscape}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+((* set head *))((* if headed *))\textit{((( first )))} & ((* endif *))\textit{((( second )))} & \textit{((( proto )))} ((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
+\begin{longtable}{@{}((* if headed *))L{0.11\linewidth}((* endif *))L{0.1\linewidth}*{((( n + 1 )))}{L{((( c.widths.profile|safe )))}}@{}}
+\caption{((( caption )))}\label{((( label )))}\\
+\toprule
+((( head|safe )))
+\midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+((* for r in rows *))
+((* if headed *))((( r.heading ))) & ((* endif *))((* if forms == "markers" *))\gl{((( r.label )))}((* elif forms == "words" *))`((( r.label )))'((* else *))((( r.label )))((* endif *)) ((* for x in r.cells *))& ((* if forms and x *))((* if loop.first and x != "∅" *))\rec{\ipa{((( x|syllables )))}}((* else *))\ipa{((( x|syllables )))}((* endif *))((* elif r.grams and x != "none" *))\gl{((( x )))}((* else *))\hspace{0pt}((( x )))((* endif *)) ((* endfor *))\\
+((* endfor *))
+\end{longtable}
+\par}
+\end{landscape}
+((* endmacro *))
+\section{Grammatical profile}\label{sec:comp-grammar}
+((( say("comp/profile", plain=[
+  "Table~\\ref{tab:comp-profile} sets the main traits of the languages beside those reconstructed for " ~ proto ~ ".",
+  "The languages are compared by type with each other and with " ~ proto ~ " in Table~\\ref{tab:comp-profile}.",
+  "How far the languages have grown apart in type can be read from Table~\\ref{tab:comp-profile}.",
+]) ))) `Before' and `after' are said of the place beside the noun.((* if c.profile.markers *)) Table~\ref{tab:comp-markers} has the ((( c.profile.markers|length ))) markers whose value is overtly marked by the same category in at least two of the languages compared, ((( proto ))) included. Those of one row need not be cognate; a blank stands where a language does not mark the value, or marks it together with another.((* endif *)) Tables~\ref{tab:comp-pronouns} and~\ref{tab:comp-numerals} give the personal pronouns and the numbers up to ten.
+
+((( beside(c.profile.traits, "tab:comp-profile", "The languages by type", "", "domain", "trait") )))
+((* if c.profile.markers *))
+((( beside(c.profile.markers, "tab:comp-markers", "Inflectional markers", "markers", "category", "value") )))
+((* endif *))
+((( beside(c.profile.pronouns, "tab:comp-pronouns", "Personal pronouns", "words", "", "gloss") )))
+((( beside(c.profile.numerals, "tab:comp-numerals", "Numbers from one to ten", "words", "", "gloss") )))
+
 \section{Sound correspondences}\label{sec:comp-corr}
 ((* if variant("comp/corr", 2) == 0 *))
 Table~\ref{tab:comp-corr} gives the reflexes of each ((( proto ))) phoneme in the words each language inherited, the commonest first.

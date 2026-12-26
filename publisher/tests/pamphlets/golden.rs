@@ -310,13 +310,14 @@ fn the_book_goes_back_in_time() {
 }
 
 /// Unstarred forms in a history are forms of the daughter: its own phonemic
-/// ones, or bracketed pronunciations.
+/// ones, or bracketed pronunciations. An ancestor of a branch is reconstructed,
+/// and has none.
 #[test]
 fn unstarred_forms_are_the_daughters() {
     fn check(seed: usize, r: &FamilyRecord, parent: &LanguageNode, seen: &mut [usize; 2]) {
         for node in &parent.children {
             let history = node.history.as_ref().expect("history");
-            let view = build(r, &parent.language, &node.language, history, &str::to_owned);
+            let view = build(r, &parent.language, node, history, &str::to_owned);
             let lexemes = &node.language.lexicon.lexemes;
             let forms: BTreeSet<String> = lexemes.iter().map(|l| l.form.to_string()).collect();
             let steps = view.laws.iter().flat_map(|l| &l.examples);
@@ -330,8 +331,13 @@ fn unstarred_forms_are_the_daughters() {
                         s.form
                     );
                 }
+                let reconstructed = !node.children.is_empty();
                 assert!(
-                    s.attested || !bracketed,
+                    if reconstructed {
+                        !s.attested
+                    } else {
+                        s.attested || !bracketed
+                    },
                     "seed {seed} {}: {}",
                     node.id,
                     s.form
@@ -372,4 +378,50 @@ fn arguments_show_what_they_say() {
         }
     }
     assert_eq!(seen.len(), 4, "every kind occurs: {seen:?}");
+}
+
+/// The tables that set the grammars side by side have a cell for every
+/// language, and list a marker only if two of them have one.
+#[test]
+fn grammars_are_compared_in_full() {
+    for (seed, r) in records(20).iter().enumerate() {
+        let c = view::build(r).comparative;
+        let width = c.languages.len() + 1;
+        let p = &c.profile;
+        let tables = [&p.traits, &p.pronouns, &p.numerals, &p.markers];
+        for row in tables.into_iter().flatten() {
+            assert_eq!(row.cells.len(), width, "seed {seed}: {}", row.label);
+        }
+        assert!(
+            p.traits
+                .iter()
+                .all(|t| t.cells.iter().all(|c| !c.is_empty()))
+        );
+        assert!(
+            !p.pronouns.is_empty() && p.numerals.len() == 10,
+            "seed {seed}"
+        );
+        for row in &p.markers {
+            let overt = row.cells.iter().filter(|c| !c.is_empty() && *c != "∅");
+            assert!(overt.count() >= 2, "seed {seed}: {}", row.label);
+        }
+    }
+}
+
+/// The template of a word class has each category that affixes mark once.
+#[test]
+fn affix_templates_name_a_category_once() {
+    let mut seen = 0;
+    for (seed, r) in records(20).iter().enumerate() {
+        for node in view::build(r).nodes() {
+            for t in &node.language.inflection.templates {
+                let all: Vec<&String> = t.before.iter().chain(&t.after).collect();
+                let distinct: BTreeSet<_> = t.after.iter().collect();
+                assert!(all.len() >= 2, "seed {seed} {}: {}", node.key, t.host);
+                assert_eq!(distinct.len(), t.after.len(), "seed {seed} {}", node.key);
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen > 0);
 }

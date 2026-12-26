@@ -56,7 +56,7 @@ No word tells which of two neighbours came first among laws ((* for r in n.open 
 \bottomrule
 \endlastfoot
 ((* for x in n.arguments *))
-\label{((( x.label )))}((( x.earlier ))) before ((( x.later ))) & ((* if x.kind == "feeds" *))law ((( x.earlier ))) made what law ((( x.later ))) applied to((* elif x.kind == "bleeds" *))law ((( x.earlier ))) took away what law ((( x.later ))) would have changed((* elif x.kind == "counterfeeds" *))law ((( x.later ))) made what law ((( x.earlier ))) would have changed, but too late((* else *))law ((( x.later ))) destroyed the conditions in which law ((( x.earlier ))) had applied((* endif *)) & ((* if x.word *))`((( x.word.gloss )))' ((( steps(x.word) )))((* endif *)) \\
+\label{((( x.label )))}((( x.earlier ))) before ((( x.later ))) & ((* if x.kind == "feeds" *))feeding: law ((( x.earlier ))) made what law ((( x.later ))) applied to((* elif x.kind == "bleeds" *))bleeding: law ((( x.earlier ))) took away what law ((( x.later ))) would have changed((* elif x.kind == "counterfeeds" *))counterfeeding: law ((( x.later ))) made what law ((( x.earlier ))) would have changed, but too late((* else *))counterbleeding: law ((( x.later ))) destroyed the conditions in which law ((( x.earlier ))) had applied((* endif *)) & ((* if x.word *))`((( x.word.gloss )))' ((( steps(x.word) )))((* endif *)) \\
 ((* endfor *))
 \end{longtable}
 \par}

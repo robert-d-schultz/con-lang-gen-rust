@@ -21,7 +21,7 @@
 \usepackage{float}
 \usepackage{adjustbox}
 \usepackage{tikz}
-\usetikzlibrary{patterns}
+\usetikzlibrary{patterns,shapes.geometric}
 \usepackage{pdflscape}
 \usepackage{expex}
 \lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
@@ -138,13 +138,13 @@ No grammatical abbreviations are needed: the languages described here have no in
 \chapter*{Conventions}
 \addcontentsline{toc}{chapter}{Conventions}
 \markboth{CONVENTIONS}{CONVENTIONS}
-Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics; the next chapter tells how to read them. Reconstructed forms of a proto-language carry an asterisk (\rec{ta}) in running text; in tables devoted to a proto-language the asterisk is left out. Glosses are given in single quotation marks.
+Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics; the next chapter tells how to read them. A form that no text or speaker attests carries an asterisk (\rec{ta}): the words of a proto-language cited in the chapters on its descendants, and the stages of a word between two languages. In the chapters on a proto-language itself, where every form is reconstructed, the asterisk is left out, except where forms of another language or stage stand beside them. Glosses are given in single quotation marks. The lexicons abbreviate the word classes: \emph{n.} (noun), \emph{v.} (verb), \emph{adj.} (adjective), \emph{adv.} (adverb), \emph{pron.} (pronoun), \emph{num.} (numeral), \emph{det.} (determiner), \emph{interr.} (interrogative), \emph{adp.} (adposition), \emph{conj.} (conjunction) and \emph{part.} (particle).
 
-Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed. The asterisk is left out of the examples of a proto-language.((* if v.scripts.written *)) Above the examples of a written language stands the sentence in its own script. Its words follow the order of the transcription, each with the sign that stands after it; where a script runs from right to left, each of them is to be read from its right end.
+Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed.((* if v.scripts.written *)) Above the examples of a written language stands the sentence in its own script. Its words follow the order of the transcription, each with the sign that stands after it; where a script runs from right to left, each of them is to be read from its right end.
 
 Written signs are given in the shapes they have today. They are transliterated by the sounds they were made for or given to, in the same romanization, so that a transliteration may differ from the romanized form, which follows the pronunciation.((* endif *))
 
-Sound rules are written \ipa{A > B / X \_ Y}: \ipa{A} becomes \ipa{B} after \ipa{X} and before \ipa{Y}. Classes of sounds are written in square brackets as sets of distinctive features, such as \ipa{[+nasal]}.
+\par A sound law is written \ipa{A > B / X \_ Y}: \ipa{A} became \ipa{B} after \ipa{X} and before \ipa{Y}. A rule by which the speakers of a language say its phonemes has an arrow instead, \ipa{A → B / X \_ Y}. The mark \ipa{\#} stands for the edge of a word, a dot for that of a syllable, \ipa{Ø} for no sound, \ipa{C} for any consonant and \ipa{V} for any vowel. Other classes of sounds are given in square brackets by their distinctive features, or by their place and manner where these are what counts, as in \ipa{[alveolar, stop]}. The features are abbreviated \ipa{syll} (syllabic), \ipa{cons} (consonantal), \ipa{son} (sonorant), \ipa{cont} (continuant), \ipa{del. rel.} (delayed release, which sets affricates apart from stops), \ipa{s.g.} (spread glottis: aspirated or breathy sounds) and \ipa{c.g.} (constricted glottis: ejectives, implosives and \ipa{ʔ}). A Greek letter stands for a value that two sounds share: a nasal that becomes \ipa{[αplace]} before a sound that is \ipa{[αplace]} takes the place of that sound. Two sounds that change places are numbered, and \ipa{2 1} is their new order.
 
 ((* with r = v.romanization *))
 ((* include "romanization.tex" *))

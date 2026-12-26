@@ -10,20 +10,20 @@
 ((* if l.reconstructed *))
 ((* set k = variant(key ~ "/phon-intro", 3) *))
 ((* if k == 0 *))
-((( lname ))) is reconstructed with ((( l.consonant_count ))) consonant and ((( l.vowel_count|words ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
+((( lname ))) is reconstructed with ((( l.consonant_count|words ))) consonant and ((( l.vowel_count|words if l.consonant_count < 20 else l.vowel_count ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
 ((* elif k == 1 *))
-The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
+The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count|words ))) consonants and ((( l.vowel_count|words if l.consonant_count < 20 else l.vowel_count ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
 ((* else *))
-Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} give the sounds that can be reconstructed for ((( lname ))), ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels.
+Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} give the sounds that can be reconstructed for ((( lname ))), ((( l.consonant_count|words ))) consonants and ((( l.vowel_count|words if l.consonant_count < 20 else l.vowel_count ))) vowels.
 ((* endif *))
 ((* else *))
 ((* set k = variant(key ~ "/phon-intro", 3) *))
 ((* if k == 0 *))
-((( lname ))) has ((( l.consonant_count ))) consonant and ((( l.vowel_count|words ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
+((( lname ))) has ((( l.consonant_count|words ))) consonant and ((( l.vowel_count|words if l.consonant_count < 20 else l.vowel_count ))) vowel phonemes, set out in Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}.
 ((* elif k == 2 *))
-In ((( lname ))), ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels tell words apart. Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} arrange them.
+In ((( lname ))), ((( l.consonant_count|words ))) consonants and ((( l.vowel_count|words if l.consonant_count < 20 else l.vowel_count ))) vowels tell words apart. Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow} arrange them.
 ((* else *))
-The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count ))) consonants and ((( l.vowel_count|words ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
+The phoneme inventory of ((( lname ))) comprises ((( l.consonant_count|words ))) consonants and ((( l.vowel_count|words if l.consonant_count < 20 else l.vowel_count ))) vowels (Tables~\ref{tab:((( key )))-cons} and~\ref{tab:((( key )))-vow}).
 ((* endif *))
 ((* endif *))
 ((* set long_nasal = l.long_vowels or l.nasal_vowels *))
@@ -104,9 +104,9 @@ Affixes agree with the stem and so have two shapes, as ((* for a in v.affixes *)
 \subsection{Prosody}
 ((* if l.tones *))
 ((( lname ))) is a tone language with ((( l.tone ))). Each syllable carries one tone, marked in transcriptions with Chao tone letters after the syllable:
-((* for t in l.tones *))((( t )))((* if not loop.last *)), ((* endif *))((* endfor *)).
+((* for t in l.tones *))((( t )))((* if not loop.last *)), ((* endif *))((* endfor *)).((* if l.affix_tone *)) The vowels of an affix that is listed without a tone have the ((( l.affix_tone ))) tone.((* endif *))
 ((* for r in l.tone_rules *))
-((* if loop.first *))((* if l.tone_rules|length == 1 *))One rule changes tones((* else *))Two rules change tones, in this order,((* endif *)) in phonetic forms: ((* endif *))((( r.name ))) (\textit{((( r.rule )))})((* if r.example *)), as in \ipa{/((( r.example[1] )))/}, said \ipa{[((( r.example[2] )))]}, `((( r.example[0] )))'((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))
+((* if loop.first *)) ((* if l.tone_rules|length == 1 *))One rule changes tones((* else *))((( l.tone_rules|length|words|capitalize ))) rules change tones, in this order,((* endif *)) in phonetic forms: ((* endif *))((( r.name ))) (\textit{((( r.rule )))})((* if r.example *)), as in \ipa{/((( r.example[1] )))/}, said \ipa{[((( r.example[2] )))]}, `((( r.example[0] )))'((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))
 ((* else *))
 ((( say(key ~ "/notone", plain=[
   "Pitch is not contrastive on the word level.",
@@ -278,7 +278,7 @@ Inflection is predominantly ((( "suffixing" if l.suffixing else "prefixing" ))).
   "What is marked, and on which words, is set out in Table~\\ref{tab:" ~ key ~ "-cats}; the markers themselves are in Table~\\ref{tab:" ~ key ~ "-exps}.",
 ]) )))
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
@@ -291,7 +291,7 @@ category & host & values & expression \\
 
 ((* set head *))((* for h in l.exponents.header *))\textit{((( h )))}((* if not loop.last *)) & ((* endif *))((* endfor *)) \\((* endset *))
 \begin{longtable}{llll}
-\caption{Exponents of the grammatical categories of ((( lname ))). Zero exponents are written \ipa{∅}.}\label{tab:((( key )))-exps}\\
+\caption{Exponents of the grammatical categories of ((( lname ))). Zero exponents are written \ipa{∅}((* if l.inflection.shared_case *)); the cases of the pronouns are listed only where their affixes are not those of the nouns((* endif *)).}\label{tab:((( key )))-exps}\\
 \toprule
 ((( head|safe )))
 \midrule
@@ -307,6 +307,21 @@ category & host & values & expression \\
 ((* endfor *))
 \end{longtable}
 
+((* for t in l.inflection.templates *))
+((* if loop.first *))
+((( say(key ~ "/template-intro", plain=[
+  "A word that takes more than one affix has them in a fixed order" ~ (":" if loop.length == 1 else ", for each word class as follows:"),
+  "The affixes of a word do not change places. Their order is this" ~ (":" if loop.length == 1 else ", by word class:"),
+  "Where several affixes meet in a word, they stand in this order" ~ (":" if loop.length == 1 else ", by word class:"),
+]) )))
+\begin{itemize}
+((* endif *))
+\item ((( t.host ))): ((* for c in t.before *))((( c ))) – ((* endfor *))\textsc{stem}((* for c in t.after *)) – ((( c )))((* endfor *))
+((* if loop.last *))
+\end{itemize}
+
+((* endif *))
+((* endfor *))
 ((* if l.harmony and not l.harmony.alive *))
 ((* set v = l.harmony *))
 Some affixes have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ipa{((( a[1] )))} or \ipa{((( a[2] )))}((* if not loop.last *)), ((* endif *))((* endfor *)). They are what is left of a vowel harmony. Not every stem shows by its sound any more which one it takes, so the choice has to be learnt with the word: ((( v.second_words ))) of the ((( v.words ))) words of the lexicon take the second shape, and are marked \textsuperscript{2} in Section~\ref{sec:((( key )))-lexicon}.

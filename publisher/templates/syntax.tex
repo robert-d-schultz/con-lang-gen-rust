@@ -42,7 +42,7 @@ In the sample paradigms, though, the two cases have the same form throughout.
 ((* elif id == "pro_drop" *))
 ((* if s.pro_drop == "by_agreement" *))
 ((( say(key ~ "/pro-drop", plain=[
-  "Pronominal subjects are usually omitted, since the verb's agreement identifies them.",
+  "The language is pro-drop: pronominal subjects are usually omitted, since the verb's agreement identifies them.",
   "The verb shows the person of its subject, and a pronoun is usually not used as well.",
   "A pronoun is seldom used as subject, for the verb's agreement does its work."
 ]) )))
@@ -56,7 +56,7 @@ in the sample paradigms ((* for set in f.merged_persons *))((* for g in set *))\
 ((* elif s.pro_drop == "by_context" *))
 ((( say(key ~ "/context-drop", plain=[
   "Pronominal subjects are usually omitted where the context makes them clear.",
-  "A subject that the hearer can supply is usually left out.",
+  "The language is pro-drop: a subject that the hearer can supply is usually left out.",
   "Where it is clear who is meant, the subject pronoun is dropped."
 ]) )))
 ((* else *))
@@ -79,7 +79,13 @@ in the sample paradigms ((* for set in f.merged_persons *))((* for g in set *))\
 ((* endfor *))
 ((* elif id == "objects" *))
 ((* if c.object_marking *))
-The object is marked ((( c.object_marking ))).
+The object is marked ((( c.object_marking )))((* if s.differential is defined *)): object marking is differential((* endif *)).
+((* endif *))
+((* elif id == "adpositions" *))
+((* if s.adpositions == "postpositions" *))
+((( say(key ~ "/adpositions", plain=["Adpositions follow their noun phrase: they are postpositions.", "The language has postpositions.", "Adpositions are postposed to the noun phrase."]) )))
+((* else *))
+((( say(key ~ "/adpositions", plain=["Adpositions precede their noun phrase: they are prepositions.", "The language has prepositions.", "Adpositions stand before the noun phrase."]) )))
 ((* endif *))
 ((* elif id == "places" *))
 ((* if m.place_by_case and m.instrument_by_case *))
@@ -116,7 +122,7 @@ Two things are compared ((( c.comparison ))).
 ((* endif *))
 ((* elif id == "focus" *))
 ((* if c.focus *))
-What answers a question, or corrects a mistake, is singled out ((( c.focus ))).
+The focus of a sentence, what answers a question or corrects a mistake, is singled out ((( c.focus ))).
 ((* endif *))
 ((* elif id == "modifiers" *))
 ((* if s.adjective == s.genitive *))
@@ -154,9 +160,9 @@ The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* el
 ((* endfor *))
 ((* elif id == "distance" *))
 ((* if s.distance == "three" *))
-The demonstratives tell three degrees of distance apart: near, far, and farther off.
+The demonstratives distinguish three degrees of distance: proximal (`this'), distal (`that') and remote, for what is farther off still.
 ((* else *))
-The demonstratives tell only near from far.
+The demonstratives distinguish two degrees of distance, proximal (`this') and distal (`that').
 ((* endif *))
 ((* elif id == "demonstratives" *))
 ((* if s.demonstrative == s.numeral *))
@@ -365,6 +371,7 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( fact("clause_variation") )))
 ((( ex("topic") )))
 ((( fact("objects") )))
+((( fact("adpositions") )))
 ((( fact("places") )))
 ((( ex("place") )))
 ((( ex("instrument") )))
@@ -384,24 +391,24 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( part("The clause", body) )))
 ((* set body *))
 ((( fact("modifiers") )))
-((( fact("possessor") )))
-((( fact("phrase_variation") )))
 ((( ex("adjective") )))
-((( ex("common_adjective") )))
-((( ex("emphatic_adjective") )))
+((( fact("possessor") )))
 ((( ex("genitive") )))
 ((( ex("possessive_pronoun") )))
-((( ex("emphatic_genitive") )))
 ((( fact("demonstratives") )))
 ((( fact("distance") )))
+((( ex("demonstrative") )))
 ((( fact("counted") )))
 ((( fact("classifiers") )))
-((( ex("demonstrative") )))
-((( ex("emphatic_demonstrative") )))
 ((( ex("numeral") )))
+((( ex("quantifier") )))
+((( fact("phrase_variation") )))
+((( ex("common_adjective") )))
+((( ex("emphatic_adjective") )))
+((( ex("emphatic_genitive") )))
+((( ex("emphatic_demonstrative") )))
 ((( ex("low_numeral") )))
 ((( ex("emphatic_numeral") )))
-((( ex("quantifier") )))
 ((* endset *))
 ((( part("The noun phrase", body) )))
 ((* set body *))

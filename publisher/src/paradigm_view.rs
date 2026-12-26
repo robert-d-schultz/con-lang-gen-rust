@@ -2,14 +2,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::grammar::terms::Host;
-use conlang_engine::grammar::{Cell, PARADIGM_CONCEPTS, Paradigm};
+use conlang_engine::grammar::terms::{Category, Host};
+use conlang_engine::grammar::{CategorySystem, Cell, PARADIGM_CONCEPTS, Paradigm};
 use conlang_engine::lexicon::catalogue::Gram;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::inflection_view::cell_text;
-use crate::shared::{Row, Table, gloss_of, host_name};
+use crate::shared::{Row, Table, gloss_of, host_name, in_order};
 
 /// The lines that a table takes beside its rows: header, caption and space.
 const AROUND_TABLE: usize = 4;
@@ -115,9 +115,71 @@ pub fn in_full(lang: &Language, p: &Paradigm) -> bool {
     p.host != Host::Pronoun && shown.is_some_and(|(.., all)| all.iter().any(of_concept))
 }
 
+/// The values of a form that say something of it, of the categories that
+/// `asked` picks. That a form is active, affirmative or indicative goes
+/// without saying, and a form that is not finite, such as a command or a
+/// verbal noun, has no tense or person either: the engine gives it the
+/// unmarked value of each. A form with no other value has them all.
+fn telling(systems: &[&CategorySystem], cell: &Cell, asked: impl Fn(usize) -> bool) -> Vec<String> {
+    let pairs = systems.iter().zip(&cell.grams);
+    let values: Vec<Value<'_>> = pairs
+        .map(|(s, g)| (Some(s.category), g, s.values.first() == Some(g)))
+        .collect();
+    told(&values, asked)
+}
+
+/// A value of a form, with its category, if that is known, and whether it is
+/// the unmarked one of it.
+type Value<'a> = (Option<Category>, &'a Gram, bool);
+
+fn told(values: &[Value<'_>], asked: impl Fn(usize) -> bool) -> Vec<String> {
+    let mut marked = values.iter().filter(|(.., unmarked)| !unmarked);
+    let nonfinite = marked.any(|(c, ..)| *c == Some(Category::Form));
+    let silent = |c: Category| {
+        use Category as C;
+        let always = [
+            C::Form,
+            C::Voice,
+            C::Negation,
+            C::Interrogative,
+            C::Mood,
+            C::Evidentiality,
+        ];
+        nonfinite || always.contains(&c)
+    };
+    let of = |short: bool| -> Vec<String> {
+        let all = values.iter().enumerate().filter(|(i, _)| asked(*i));
+        let said =
+            all.filter(|(_, (c, _, unmarked))| !(short && *unmarked && c.is_some_and(silent)));
+        said.map(|(_, (_, g, _))| g.0.clone()).collect()
+    };
+    let short = of(true);
+    if short.is_empty() { of(false) } else { short }
+}
+
+/// The values of a form in the history of a language that say something of
+/// it. The form may be of any stage between `languages`, the first of which
+/// that has a value tells what it is a value of.
+#[must_use]
+pub fn telling_of_a_stage(languages: &[&Language], grams: &[Gram]) -> Vec<String> {
+    let values: Vec<Value<'_>> = grams
+        .iter()
+        .map(|g| {
+            let all = languages
+                .iter()
+                .flat_map(|l| &l.grammar.morphology.categories);
+            let system = all.into_iter().find(|s| s.values.contains(g));
+            let unmarked = system.is_some_and(|s| s.values.first() == Some(g));
+            (system.map(|s| s.category), g, unmarked)
+        })
+        .collect();
+    told(&values, |_| true)
+}
+
 /// The view of a paradigm; `None` if its word class has no categories.
 pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<ParadigmView> {
     let systems = lang.grammar.morphology.host_categories(p.host);
+    let values: Vec<Vec<&Gram>> = systems.iter().map(|s| in_order(&s.values)).collect();
     // Rows: the category with most values. Columns: the one that takes the
     // least room, since a paradigm does not show every combination; of
     // several, that with most values.
@@ -146,7 +208,7 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
     let value_index = |sys: usize, cell: &Cell| -> usize {
         cell.grams
             .get(sys)
-            .and_then(|g| systems[sys].values.iter().position(|v| v == g))
+            .and_then(|g| values[sys].iter().position(|v| *v == g))
             .unwrap_or(usize::MAX)
     };
     // One table per combination of the remaining categories, unmarked
@@ -157,7 +219,7 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
         groups.entry(key).or_default().push(cell);
     }
     let col_values: Vec<String> = match col {
-        Some(ci) => systems[ci].values.iter().map(|g| g.0.clone()).collect(),
+        Some(ci) => values[ci].iter().map(|g| g.0.clone()).collect(),
         None => vec![String::new()],
     };
     let mut tables = Vec::new();
@@ -166,13 +228,12 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
         // A combination shown in a single cell is listed, not tabulated.
         if let [cell] = cells.as_slice() {
             others.push(OtherForm {
-                grams: cell.grams.iter().map(|g| g.0.clone()).collect(),
+                grams: telling(&systems, cell, |_| true),
                 form: cell_text(cell),
             });
             continue;
         }
-        let rows: Vec<Row> = systems[ri]
-            .values
+        let rows: Vec<Row> = values[ri]
             .iter()
             .enumerate()
             .filter_map(|(r, rv)| {
@@ -214,10 +275,7 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
         tables.push(ParadigmTable {
             number: tables.len() + 1,
             added,
-            fixed: fixed
-                .iter()
-                .filter_map(|&i| first.grams.get(i).map(|g| g.0.clone()))
-                .collect(),
+            fixed: telling(&systems, first, |i| fixed.contains(&i)),
             table,
         });
     }
@@ -245,6 +303,37 @@ mod tests {
             header: vec!["SG".to_owned(), "PL".to_owned()],
             rows: vec![row("1", cells[0]), row("2", cells[1])],
         }
+    }
+
+    #[test]
+    fn a_command_has_no_tense_or_person() {
+        let gram = |s: &str| Gram(s.to_owned());
+        let system = |category, values: &[&str]| CategorySystem {
+            category,
+            host: Host::Verb,
+            values: values.iter().map(|v| gram(v)).collect(),
+            expression: conlang_engine::grammar::Expression::Affix,
+            rank: 1,
+        };
+        let systems = [
+            system(Category::Tense, &["PRS", "PST"]),
+            system(Category::Agreement, &["3SG", "1SG"]),
+            system(Category::Form, &["FIN", "IMP"]),
+            system(Category::Negation, &["AFF", "NEG"]),
+        ];
+        let systems: Vec<&CategorySystem> = systems.iter().collect();
+        let told = |grams: [&str; 4]| {
+            let cell = Cell {
+                grams: grams.map(gram).to_vec(),
+                words: Vec::new(),
+                morphemes: Vec::new(),
+            };
+            telling(&systems, &cell, |_| true).join(".")
+        };
+        assert_eq!(told(["PRS", "3SG", "IMP", "AFF"]), "IMP");
+        assert_eq!(told(["PRS", "3SG", "IMP", "NEG"]), "IMP.NEG");
+        assert_eq!(told(["PRS", "3SG", "FIN", "AFF"]), "PRS.3SG");
+        assert_eq!(told(["PST", "1SG", "FIN", "NEG"]), "PST.1SG.NEG");
     }
 
     #[test]

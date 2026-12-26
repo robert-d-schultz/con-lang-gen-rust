@@ -19,6 +19,7 @@ use serde::Serialize;
 use crate::formation_view::made_of;
 use crate::grammar_view::{self, GrammarItem};
 use crate::inflection_view;
+use crate::notation::{self, Tense};
 use crate::outcome_view::{Outcomes, outcomes, telling};
 use crate::phonology_view::rhythm_text;
 use crate::settlement_view::{self, Strangers};
@@ -316,6 +317,8 @@ pub struct Tracer<'a> {
     record: &'a FamilyRecord,
     parent: &'a Language,
     daughter: &'a Language,
+    /// Whether the daughter is attested, and not the ancestor of a branch.
+    known: bool,
     history: &'a History,
     /// Every change, in order, with the forms it found and left.
     steps: Vec<(Place, LexemeId, &'a Word, &'a Word)>,
@@ -329,7 +332,7 @@ impl<'a> Tracer<'a> {
     pub fn new(
         record: &'a FamilyRecord,
         parent: &'a Language,
-        daughter: &'a Language,
+        node: &'a LanguageNode,
         history: &'a History,
     ) -> Self {
         let mut steps: Vec<(Place, LexemeId, &Word, &Word)> = Vec::new();
@@ -355,7 +358,8 @@ impl<'a> Tracer<'a> {
         Self {
             record,
             parent,
-            daughter,
+            daughter: &node.language,
+            known: node.children.is_empty(),
             history,
             steps,
             last,
@@ -393,7 +397,7 @@ impl<'a> Tracer<'a> {
             }
             let own = self.own(id, *at, after);
             steps.push(Step {
-                attested: own.is_some(),
+                attested: self.known && own.is_some(),
                 form: own.unwrap_or_else(|| after.to_string()),
                 law: (!at.sporadic).then_some(at.index + 1),
                 sporadic: at.sporadic,
@@ -430,12 +434,13 @@ impl<'a> Tracer<'a> {
 pub fn build(
     record: &FamilyRecord,
     parent: &Language,
-    daughter: &Language,
+    node: &LanguageNode,
     history: &History,
     name_of: &dyn Fn(&str) -> String,
 ) -> HistoryView {
     let changes = &history.sound_changes;
-    let tracer = Tracer::new(record, parent, daughter, history);
+    let tracer = Tracer::new(record, parent, node, history);
+    let daughter = &node.language;
 
     let epoch_years = history.epoch_years;
     let laws = changes
@@ -447,7 +452,9 @@ pub fn build(
                 number: k + 1,
                 name: c.name.clone(),
                 kind: c.kind.label().to_owned(),
-                rules: c.rules.iter().map(ToString::to_string).collect(),
+                rules: (c.rules.iter())
+                    .map(|r| notation::rule(r, Tense::Past))
+                    .collect(),
                 epoch: c.epoch,
                 dates: format!("{}–{}", c.date_bp, end),
                 neighbour: c.trigger.neighbour().map(name_of),
@@ -602,7 +609,7 @@ pub fn build(
             .collect(),
         complexity_before: complexity_label(parent.phonology.phonotactics.complexity).to_owned(),
         complexity_after: complexity_label(daughter.phonology.phonotactics.complexity).to_owned(),
-        grammar: grammar_view::build(record, parent, history, name_of),
+        grammar: grammar_view::build(record, parent, &node.language, history, name_of),
         affix_changes,
     }
 }

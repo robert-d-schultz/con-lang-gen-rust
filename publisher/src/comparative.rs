@@ -9,6 +9,7 @@ use conlang_engine::record::{FamilyRecord, LanguageNode};
 use serde::Serialize;
 
 use crate::environment;
+use crate::profile::{self, ProfileView};
 use crate::shared::{display_name, glosses, percent};
 use crate::tex;
 
@@ -55,6 +56,8 @@ pub struct ComparativeView {
     /// The attested languages' printed names, in tree order.
     pub languages: Vec<String>,
     pub extinct: Vec<bool>,
+    /// Their grammars beside that of the proto-language.
+    pub profile: ProfileView,
     /// Percentages of the proto-language's core vocabulary each keeps.
     pub retention: Vec<String>,
     /// Shared core vocabulary, as a lower triangle of percentages.
@@ -93,6 +96,8 @@ pub struct BranchCognates {
 pub struct Widths {
     pub reflex: String,
     pub cognate: String,
+    /// In the tables that have a column for the proto-language too.
+    pub profile: String,
 }
 
 /// `share` thousandths of the line split among `n` columns, in LaTeX.
@@ -263,6 +268,7 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
 
     ComparativeView {
         languages: leaves.iter().map(|l| display_name(l)).collect(),
+        profile: profile::build(record, &leaves),
         extinct: leaves.iter().map(|l| l.date_bp > 0).collect(),
         retention,
         shared,
@@ -274,6 +280,7 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
         widths: Widths {
             reflex: width(780, leaves.len()),
             cognate: width(620, leaves.len()),
+            profile: width(640, leaves.len() + 1),
         },
     }
 }

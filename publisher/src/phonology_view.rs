@@ -13,6 +13,7 @@ use conlang_engine::record::{FamilyRecord, Language};
 use conlang_engine::statistics::{Contrast, PhonemeCount};
 use serde::Serialize;
 
+use crate::notation;
 use crate::shared::{Row, Table, affix_form, gloss_of, glosses};
 
 /// How many minimal pairs are shown for one kind of contrast.
@@ -407,7 +408,7 @@ pub fn tone_rules(record: &FamilyRecord, lang: &Language) -> Vec<ToneRuleView> {
     };
     let view = |r: &NamedToneRule| ToneRuleView {
         name: r.name.clone(),
-        rule: r.rule.to_string(),
+        rule: notation::tone_rule(r.rule),
         example: example(&r.rule),
     };
     rules.iter().map(view).collect()

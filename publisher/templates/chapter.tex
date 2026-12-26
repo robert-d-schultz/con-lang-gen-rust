@@ -12,6 +12,14 @@
 ((* else *))
 ((( d.name ))) is a living language, descended from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* endif *))
+((* set home = v.world.peoples|selectattr("name", "equalto", d.name)|first *))
+((* if home and home.region *))
+((* set was = "are" if d.status == "living" else "were" *))
+((( say(d.key ~ "/home", plain=[
+  "Its speakers " ~ was ~ " " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ home.society ~ ".",
+  "It " ~ ("is" if d.status == "living" else "was") ~ " spoken in " ~ home.region ~ " (" ~ home.terrain ~ ") by " ~ home.livelihood ~ " who " ~ ("live" if d.status == "living" else "lived") ~ " in " ~ home.society ~ ".",
+]) )))
+((* endif *))
 ((* set laws = h.laws|length|words ~ (" sound law" if h.laws|length == 1 else " sound laws") *))
 ((( say(d.key ~ "/opening", plain=[
   "Its sounds are the outcome of the " ~ laws ~ " described in Section~\\ref{sec:" ~ d.key ~ "-history}.",
@@ -202,7 +210,7 @@ The third demonstrative of ((( d.parent ))), for what was farther off than `that
 \bottomrule
 \endlastfoot
 ((* for r in voc.core *))
-`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & \ipa{((( r.after|syllables )))} & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
+`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & ((* if d.status == "ancestor" *))\rec{\ipa{((( r.after|syllables )))}}((* else *))\ipa{((( r.after|syllables )))}((* endif *)) & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
 ((* endfor *))
 \end{longtable}
 \par}

@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use conlang_engine::grammar::construction::{Construction, Pattern};
 use conlang_engine::grammar::terms::{Alignment, Category, PolarQuestion};
 use conlang_engine::grammar::{CategorySystem, Exponent, Expression, Grammar, Lever, Placement};
 use conlang_engine::lexicon::catalogue::Gram;
@@ -42,6 +43,10 @@ pub fn facts(lang: &Language) -> BTreeMap<String, String> {
     let third = lang.lexicon.for_concept(THIRD_DEGREE).is_some();
     let degrees = if third { "three" } else { "two" };
     syntax.insert("distance".to_owned(), degrees.to_owned());
+    let objects = syn.pattern(Construction::ObjectMarking);
+    if matches!(objects, Some(Pattern::Definite | Pattern::Animate)) {
+        syntax.insert("differential".to_owned(), "yes".to_owned());
+    }
     marking_view(&lang.grammar, &mut syntax);
     negation_view(lang, &mut syntax);
     syntax

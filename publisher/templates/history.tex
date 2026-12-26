@@ -56,11 +56,11 @@ In ((( pname ))), ((( phones(i.split.to) ))) ((* if i.split.to|length == 1 *))wa
 \subsection{The sound laws}
 ((* set pick = variant(key ~ "/laws-intro", 3) *))
 ((* if pick == 0 *))
-Each law is given with its rule and a few of the words it affected. Forms marked with an asterisk are earlier stages; unstarred forms are those of ((( lname ))) itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms. A subscript number on an arrow names the law responsible.
+Each law is given with its rule and a few of the words it affected. ((* if d.status == "ancestor" *))The last form of each word is that of ((( lname ))) itself, in square brackets where the new sound is still an allophone, unless the word was later replaced.((* else *))Forms marked with an asterisk are earlier stages; unstarred forms are those of ((( lname ))) itself, in square brackets where the new sound is still an allophone. A word that was later replaced has only starred forms.((* endif *)) A subscript number on an arrow names the law responsible.
 ((* elif pick == 1 *))
-Below, each law has its rule and some words that show it. An asterisk stands before a stage on the way; a form without one is that of ((( lname ))), in square brackets if the new sound is still an allophone there, and a word that has since been replaced has none. Numbers under the arrows are those of the laws.
+Below, each law has its rule and some words that show it. ((* if d.status == "ancestor" *))Each word ends in the form of ((( lname ))), in square brackets if the new sound is still an allophone there, unless it has since been replaced.((* else *))An asterisk stands before a stage on the way; a form without one is that of ((( lname ))), in square brackets if the new sound is still an allophone there, and a word that has since been replaced has none.((* endif *)) Numbers under the arrows are those of the laws.
 ((* else *))
-For each law we give the rule and some of the words it changed. Starred forms are intermediate stages, unstarred ones the forms of ((( lname ))) itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form. The number under each arrow is that of the law.
+For each law we give the rule and some of the words it changed. ((* if d.status == "ancestor" *))The last stage is the form of ((( lname ))) itself, bracketed where it shows an allophone, except in a word that was later replaced.((* else *))Starred forms are intermediate stages, unstarred ones the forms of ((( lname ))) itself, bracketed where they show an allophone; a word that was later replaced has no unstarred form.((* endif *)) The number under each arrow is that of the law.
 ((* endif *))
 
 {\raggedright

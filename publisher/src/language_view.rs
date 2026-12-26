@@ -3,7 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::alternation::{Alternation, AlternationExample, AlternationKind};
-use conlang_engine::grammar::{Expression, Placement};
+use conlang_engine::grammar::{Exponent, Expression, Placement};
+use conlang_engine::lexicon::catalogue::PartOfSpeech;
 use conlang_engine::lexicon::formation::Parts;
 use conlang_engine::lexicon::{Lexeme, LexemeId, Origin};
 use conlang_engine::phonology::catalogue::CodaClass;
@@ -17,12 +18,13 @@ use crate::formation_view::{self, FormationView, made_of, maker_of};
 use crate::grammar_view::{self, VariationView};
 use crate::inflection_view::{self, InflectionView};
 use crate::kinship_view::{self, KinshipView};
+use crate::notation::{self, Tense};
 use crate::numerals_view::{self, NumeralsView};
 use crate::paradigm_view::{self, ParadigmView};
 use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
-    Row, Status, Table, complexity_label, exponent_form, gloss_of, glosses, host_name, meaning,
+    Row, Status, Table, complexity_label, gloss_of, glosses, host_name, in_order, meaning,
 };
 use crate::syncretism_view::{self, Syncretism};
 use crate::vowel_chart::{self, VowelCharts};
@@ -43,6 +45,8 @@ pub struct LexEntry {
     pub etymon_gloss: Option<String>,
     /// Whether it must be learnt that it takes the second shapes of affixes.
     pub second_shape: bool,
+    /// Its word class, abbreviated.
+    pub word_class: &'static str,
     /// Its gender, if it is a noun that has one.
     pub gender: Option<String>,
     /// The number of its inflection class, if not the first.
@@ -172,6 +176,9 @@ pub struct LanguageView {
     pub epenthetic_vowel: String,
     pub tone: String,
     pub tones: Vec<String>,
+    /// The tone of the syllables of affixes that are listed without one,
+    /// where there are such.
+    pub affix_tone: Option<&'static str>,
     pub tone_rules: Vec<ToneRuleView>,
     pub stress: String,
     pub rhythm: Option<RhythmView>,
@@ -255,6 +262,23 @@ fn branches_with(record: &FamilyRecord) -> BTreeMap<LexemeId, usize> {
     out
 }
 
+/// A word class as dictionaries abbreviate it.
+const fn class_label(pos: PartOfSpeech) -> &'static str {
+    match pos {
+        PartOfSpeech::Noun => "n.",
+        PartOfSpeech::Verb => "v.",
+        PartOfSpeech::Adjective => "adj.",
+        PartOfSpeech::Pronoun => "pron.",
+        PartOfSpeech::Numeral => "num.",
+        PartOfSpeech::Adverb => "adv.",
+        PartOfSpeech::Adposition => "adp.",
+        PartOfSpeech::Conjunction => "conj.",
+        PartOfSpeech::Particle => "part.",
+        PartOfSpeech::Determiner => "det.",
+        PartOfSpeech::Question => "interr.",
+    }
+}
+
 /// Which words a language's lexicon lists. The proto-language's has those
 /// that an attested language gives evidence of, and the living languages'
 /// are complete; an extinct language adds to the new and
@@ -329,6 +353,7 @@ fn lexicon(
                 .filter(|p| p.concepts != l.concepts)
                 .map(|p| glosses(record, &p.concepts)),
             second_shape: lang.grammar.morphology.second_shape.contains(&l.id),
+            word_class: class_label(l.pos),
             gender: l.gender.as_ref().map(|g| g.0.clone()),
             class: inflection_view::class_number(lang, l),
             one_branch: branches.get(&l.id) == Some(&1),
@@ -517,7 +542,7 @@ pub fn build(
         .map(|c| CategoryView {
             name: c.category.label().to_owned(),
             host: host_name(c.host).to_owned(),
-            values: c.values.iter().map(|g| g.0.clone()).collect(),
+            values: in_order(&c.values).iter().map(|g| g.0.clone()).collect(),
             expression: match c.expression {
                 Expression::Affix => "affix",
                 Expression::Particle => "particle",
@@ -533,14 +558,13 @@ pub fn build(
             "form".into(),
             "position".into(),
         ],
-        rows: morph
-            .exponents
-            .iter()
+        rows: inflection_view::listed(lang)
+            .into_iter()
             .map(|e| Row {
                 label: inflection_view::label(lang, e),
                 cells: vec![
                     e.gloss(),
-                    exponent_form(e),
+                    inflection_view::affix(e),
                     match e.placement {
                         _ if e.process.is_some() => {
                             inflection_view::process_text(e).unwrap_or_default()
@@ -610,6 +634,15 @@ pub fn build(
             .iter()
             .map(|t| format!("{} {}", t.label(), t.chao()))
             .collect(),
+        affix_tone: ph
+            .prosody
+            .default_tone()
+            .filter(|_| {
+                let unmarked =
+                    |e: &Exponent| e.tones.is_empty() && e.form.0.iter().any(|s| s.is_vowel());
+                morph.exponents.iter().any(unmarked)
+            })
+            .map(Tone::label),
         tone_rules: phonology_view::tone_rules(record, lang),
         stress: phonology_view::stress_text(ph.prosody.stress),
         rhythm: phonology_view::rhythm(record, lang),
@@ -618,7 +651,7 @@ pub fn build(
             .iter()
             .map(|r| RuleView {
                 name: r.name.clone(),
-                rule: r.rule.to_string(),
+                rule: notation::rule(&r.rule, Tense::Present),
             })
             .collect(),
         allophony_examples,

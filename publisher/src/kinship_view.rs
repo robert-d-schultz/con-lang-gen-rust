@@ -1,6 +1,6 @@
 //! The view of the kin terms: which relatives share a word.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::history::History;
 use conlang_engine::lexicon::LexemeId;
@@ -22,6 +22,9 @@ pub struct KinPartView {
 #[derive(Debug, Serialize)]
 pub struct KinshipView {
     pub parts: Vec<KinPartView>,
+    /// The word for each relative in the diagram, by concept; none if some
+    /// relative has no word.
+    pub diagram: Option<BTreeMap<&'static str, String>>,
     /// What changed since the parent: the part, and its patterns before and
     /// after.
     pub changes: Vec<(&'static str, String, String)>,
@@ -70,7 +73,11 @@ pub fn build(record: &FamilyRecord, lang: &Language, history: Option<&History>) 
     };
     let changes = history.iter().flat_map(|h| &h.kinship_changes);
     let change = |c: &KinshipChange| (name(c.part), c.from.clone(), c.to.clone());
+    let parts = [KinPart::Grandparents, KinPart::Parents, KinPart::Siblings];
+    let all = parts.iter().flat_map(|p| relatives(*p));
+    let called = |c: &&'static str| Some((*c, lang.lexicon.for_concept(c)?.form.to_string()));
     KinshipView {
+        diagram: all.map(called).collect(),
         parts: lang.lexicon.kinship.iter().map(part).collect(),
         changes: changes.map(change).collect(),
     }

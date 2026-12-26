@@ -471,37 +471,49 @@ pub fn branch(record: &FamilyRecord, parent: &LanguageNode, node: &LanguageNode)
     let own: Vec<_> = s.wear.iter().filter(|w| w.law.branch == node.id).collect();
     let worn = |law: usize| -> Vec<WornView> {
         let of_law = own.iter().enumerate().filter(|(_, w)| w.law.law == law);
-        of_law
-            .map(|(i, w)| {
-                let later = own[i + 1..].iter();
-                let last = !later
-                    .into_iter()
-                    .any(|x| (&x.gloss, x.placement) == (&w.gloss, w.placement));
-                let hyphened = |form: &conlang_engine::phonology::word::Morph| {
-                    if form.0.is_empty() {
-                        return "∅".to_owned();
-                    }
-                    match w.placement {
-                        conlang_engine::grammar::Placement::Prefix => format!("{form}-"),
-                        _ => format!("-{form}"),
-                    }
-                };
-                let after = hyphened(&w.after);
-                // The daughter's own form is in brackets where the law made
-                // an allophone, as in the examples of whole words.
-                let phonemic = history.phonemic(&w.after.0) == w.after.0;
-                WornView {
-                    gloss: w.gloss.clone(),
-                    before: hyphened(&w.before),
-                    after: if last && !phonemic {
-                        format!("[{after}]")
-                    } else {
-                        after
-                    },
-                    attested: last,
+        let views = of_law.map(|(i, w)| {
+            let later = own[i + 1..].iter();
+            let last = !later
+                .into_iter()
+                .any(|x| (&x.gloss, x.placement) == (&w.gloss, w.placement));
+            let hyphened = |form: &conlang_engine::phonology::word::Morph| {
+                if form.0.is_empty() {
+                    return "∅".to_owned();
                 }
-            })
-            .collect()
+                match w.placement {
+                    conlang_engine::grammar::Placement::Prefix => format!("{form}-"),
+                    _ => format!("-{form}"),
+                }
+            };
+            let after = hyphened(&w.after);
+            // The daughter's own form is in brackets where the law made
+            // an allophone, as in the examples of whole words.
+            let phonemic = history.phonemic(&w.after.0) == w.after.0;
+            WornView {
+                gloss: w.gloss.clone(),
+                before: hyphened(&w.before),
+                after: if last && !phonemic {
+                    format!("[{after}]")
+                } else {
+                    after
+                },
+                attested: last && node.children.is_empty(),
+            }
+        });
+        // Nouns and pronouns may share an affix, which is then told once.
+        let mut out: Vec<WornView> = Vec::new();
+        for v in views {
+            let bare = |s: &str| s.trim_matches(['[', ']']).to_owned();
+            let same = |x: &&mut WornView| {
+                (&x.gloss, &x.before, bare(&x.after)) == (&v.gloss, &v.before, bare(&v.after))
+            };
+            match out.iter_mut().find(same) {
+                Some(x) if v.attested => *x = v,
+                Some(_) => {}
+                None => out.push(v),
+            }
+        }
+        out
     };
     let laws: Vec<LawNotes> = (1..=history.sound_changes.len())
         .map(|law| {
@@ -531,7 +543,7 @@ pub fn branch(record: &FamilyRecord, parent: &LanguageNode, node: &LanguageNode)
         })
         .collect();
     let chronology = s.chronologies.iter().find(|c| c.branch == node.id);
-    let tracer = Tracer::new(record, &parent.language, &node.language, history);
+    let tracer = Tracer::new(record, &parent.language, node, history);
     let arguments = chronology
         .iter()
         .flat_map(|c| &c.arguments)
