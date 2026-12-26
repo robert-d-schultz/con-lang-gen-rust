@@ -477,6 +477,24 @@ mod tests {
     }
 
     #[test]
+    fn a_language_keeps_the_sounds_that_nearly_all_have() {
+        let data = Catalogue::load_default().expect("data loads").sound_changes;
+        let set = |s: &str| {
+            let parsed = crate::phonology::ipa::parse_segments(s).expect("parses");
+            parsed
+                .into_iter()
+                .collect::<std::collections::BTreeSet<_>>()
+        };
+        let full = set("ptkmnaiu");
+        assert!(data.believable(&full, &full));
+        for poorer in ["pkʔmnaiu", "tkmnaiu", "ptkmnaiy", "ptkmneiu", "ptkmnayu"] {
+            assert!(!data.believable(&full, &set(poorer)), "{poorer}");
+        }
+        // What was never there cannot be lost.
+        assert!(data.believable(&set("tkmnaiu"), &set("tkmnaeiu")));
+    }
+
+    #[test]
     fn stress_laws_need_stress() {
         let cat = Catalogue::load_default().expect("data loads");
         let apocope = cat

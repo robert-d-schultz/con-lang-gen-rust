@@ -623,15 +623,19 @@ impl<'a> Speaker<'a> {
 
     /// The cases of an object, by which of them the language marks.
     fn object_cases(&self, np: &Np) -> &'static [&'static str] {
-        let Head::Noun(t) = &np.head else {
-            return Self::OBJECT;
+        let pattern = (self.lang.grammar.syntax).pattern(Construction::ObjectMarking);
+        let t = match &np.head {
+            Head::Noun(t) => t,
+            // 'What' asks for a thing not yet known, 'who' for a person.
+            Head::Question(t)
+                if matches!(pattern, Some(Pattern::Definite | Pattern::Animate))
+                    && t.concept(self.choice) == Some("what") =>
+            {
+                return &[];
+            }
+            _ => return Self::OBJECT,
         };
-        let marked = match self
-            .lang
-            .grammar
-            .syntax
-            .pattern(Construction::ObjectMarking)
-        {
+        let marked = match pattern {
             Some(Pattern::Definite) => !np.indefinite,
             Some(Pattern::Animate) => {
                 let info = t.concept(self.choice).map(|c| ConceptId(c.to_owned()));

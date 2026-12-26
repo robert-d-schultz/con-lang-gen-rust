@@ -59,6 +59,10 @@ pub struct NamingData {
     pub min_distance: usize,
     /// The fewest letters of a name, if there is a choice.
     pub min_letters: usize,
+    /// Names of real languages and peoples, which none of the book's may be
+    /// taken for.
+    #[serde(default)]
+    pub real: Vec<String>,
 }
 
 /// `[place_names]`: how lands are named.

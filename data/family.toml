@@ -57,6 +57,40 @@ min_distance = 3
 # A word with fewer letters names a language, a land or a realm only if no
 # other word will do: "Ò" is lost in running text.
 min_letters = 3
+# No name is that of a real language or people, or a letter away from one: a
+# reader who meets a language called Tàmíl thinks of southern India.
+real = [
+    "Abkhaz", "Afrikaans", "Ainu", "Akan", "Akkadian", "Albanian", "Aleut",
+    "Amharic", "Apache", "Arabic", "Aramaic", "Armenian", "Assamese", "Avar",
+    "Aymara", "Azeri", "Bambara", "Bantu", "Bashkir", "Basque", "Bemba",
+    "Bengali", "Berber", "Breton", "Burmese", "Catalan", "Cham", "Chechen",
+    "Cherokee", "Chewa", "Chinese", "Choctaw", "Chukchi", "Coptic", "Cornish",
+    "Cree", "Creek", "Crow", "Czech", "Dakota", "Danish", "Dinka", "Dogon",
+    "Dutch", "Dyirbal", "English", "Estonian", "Ewe", "Faroese", "Farsi",
+    "Fijian", "Finnish", "French", "Frisian", "Fula", "Gaelic", "Galician",
+    "Ganda", "Georgian", "German", "Gothic", "Greek", "Guarani", "Gujarati",
+    "Haida", "Hausa", "Hawaiian", "Hebrew", "Hindi", "Hittite", "Hmong",
+    "Hopi", "Hungarian", "Icelandic", "Igbo", "Ilocano", "Ingush", "Inuit",
+    "Irish", "Italian", "Japanese", "Javanese", "Kabyle", "Kannada", "Kanuri",
+    "Karelian", "Karen", "Kashmiri", "Kazakh", "Ket", "Khmer", "Khoisan",
+    "Kikuyu", "Komi", "Kongo", "Korean", "Kurdish", "Kyrgyz", "Lakota", "Lao",
+    "Latin", "Latvian", "Lezgian", "Lingala", "Lithuanian", "Luo", "Luganda",
+    "Maasai", "Malagasy", "Malay", "Malayalam", "Maltese", "Manchu",
+    "Mandarin", "Mande", "Manx", "Maori", "Mapudungun", "Marathi", "Mari",
+    "Maya", "Mixtec", "Mohawk", "Mongolian", "Mundari", "Nahuatl", "Navajo",
+    "Nenets", "Nepali", "Norse", "Norwegian", "Nuer", "Occitan", "Ojibwe",
+    "Oriya", "Oromo", "Ossetian", "Pali", "Pashto", "Persian", "Pirahã",
+    "Polish", "Portuguese", "Punjabi", "Quechua", "Romani", "Romanian",
+    "Russian", "Saami", "Samoan", "Sango", "Sanskrit", "Sardinian", "Scots",
+    "Serbian", "Shona", "Sindhi", "Sinhala", "Slovak", "Slovene", "Somali",
+    "Sorbian", "Sotho", "Spanish", "Sumerian", "Sundanese", "Swahili",
+    "Swati", "Swedish", "Tagalog", "Tahitian", "Tajik", "Tamil", "Tatar",
+    "Telugu", "Thai", "Tibetan", "Tigrinya", "Tlingit", "Tocharian", "Tongan",
+    "Tswana", "Tuareg", "Tupi", "Turkish", "Turkmen", "Tuvan", "Twi",
+    "Udmurt", "Uighur", "Ukrainian", "Urdu", "Uzbek", "Vietnamese", "Votic",
+    "Welsh", "Wolof", "Xhosa", "Yakut", "Yiddish", "Yoruba", "Yucatec",
+    "Yupik", "Zapotec", "Zulu",
+]
 
 # Peoples name their lands by what is found there, some of them with a word
 # for what it is like, as in Greenland or the Black Forest. All shares here

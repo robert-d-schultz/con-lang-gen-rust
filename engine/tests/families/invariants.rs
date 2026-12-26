@@ -44,6 +44,29 @@ fn different_seeds_give_different_records() {
     assert_ne!(a, b);
 }
 
+/// No language loses the last of a class of sounds that next to none is
+/// without, except by a law that is meant to do it.
+#[test]
+fn inventories_stay_believable() {
+    let data = &catalogue().sound_changes;
+    let drastic = |name: &str| data.laws.iter().any(|l| l.drastic && l.name == name);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let sounds = |n: &LanguageNode| -> BTreeSet<Segment> {
+                n.language.phonology.inventory.all().collect()
+            };
+            let before = sounds(node);
+            for child in &node.children {
+                let mut laws = child.history.iter().flat_map(|h| &h.sound_changes);
+                let excused = laws.any(|c| drastic(&c.name));
+                let after = sounds(child);
+                let at = format!("seed {seed} {}: {after:?}", child.id);
+                assert!(excused || data.believable(&before, &after), "{at}");
+            }
+        }
+    }
+}
+
 /// Every alternation is shown by words that have it: their parts, joined,
 /// differ from the word as the kind says, or their two pronunciations do.
 #[test]

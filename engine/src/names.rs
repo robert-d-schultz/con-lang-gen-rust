@@ -41,6 +41,13 @@ fn unlike(a: &str, b: &str, min: usize) -> bool {
     edit_distance(&a, &b) >= min.min(a.len().max(b.len())).max(1)
 }
 
+/// Whether a reader would take a name for that of a real language: Tàmíl for
+/// Tamil. One letter's difference is enough only in a short name.
+fn is_real(name: &str, naming: &NamingData) -> bool {
+    let min = |real: &str| if real.chars().count() < 5 { 1 } else { 2 };
+    naming.real.iter().any(|r| !unlike(name, r, min(r)))
+}
+
 /// A name unlike every name in `taken`, with its meaning: a language's own
 /// word for the first of `concepts` that gives one of enough letters, or else
 /// a shorter one, or failing that the first such word with a numeral.
@@ -53,6 +60,7 @@ fn name_for<'a>(
     let names: Vec<(String, Vec<ConceptId>)> = concepts
         .filter_map(|c| Some((c, lexicon.for_concept(&c.0)?)))
         .map(|(c, l)| (orthography.spell_name(&l.form), vec![c.clone()]))
+        .filter(|(n, _)| !is_real(n, naming))
         .collect();
     let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, naming.min_distance));
     let long = |n: &String| letters(n).len() >= naming.min_letters;
@@ -348,7 +356,7 @@ pub(crate) fn name_all(
 
 #[cfg(test)]
 mod tests {
-    use super::unlike;
+    use super::{NamingData, is_real, unlike};
 
     #[test]
     fn names_differ_by_letters_but_not_by_capitals_or_accents() {
@@ -356,6 +364,19 @@ mod tests {
         assert!(!unlike("Rumjak̓im", "Rúmjákím", 1));
         assert!(!unlike("Piémpun", "Piémpyn", 2));
         assert!(unlike("Piémpun", "Piémpyn", 1));
+    }
+
+    #[test]
+    fn no_name_is_that_of_a_real_language() {
+        let naming = NamingData {
+            concepts: Vec::new(),
+            min_distance: 3,
+            min_letters: 3,
+            real: ["Tamil", "Thai"].map(str::to_owned).to_vec(),
+        };
+        assert!(is_real("Tàmíl", &naming) && is_real("Tamily", &naming));
+        assert!(is_real("Tháì", &naming));
+        assert!(!is_real("Thaki", &naming) && !is_real("Tomul", &naming));
     }
 
     #[test]
