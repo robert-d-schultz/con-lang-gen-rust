@@ -318,7 +318,7 @@ mod tests {
         for s in [
             "ˈka.tu",
             "a",
-            "ˈstran.kʰʷe",
+            "ˈstran.kʷʰe",
             "ma˥.ˈma˩",
             "ˈŋaː˩˥",
             "ɓi.ˈʔu\u{303}.t͡ɬa",

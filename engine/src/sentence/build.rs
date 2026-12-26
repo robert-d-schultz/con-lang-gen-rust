@@ -140,7 +140,7 @@ struct Parts {
 pub(super) struct Speaker<'a> {
     pub(super) cat: &'a Catalogue,
     pub(super) lang: &'a Language,
-    choice: &'a Choice,
+    pub(super) choice: &'a Choice,
     /// Whether the speaker tells what they have only heard.
     reported: bool,
     /// Whether all of it is said with emphasis.
@@ -668,6 +668,17 @@ impl<'a> Speaker<'a> {
     /// adposition is used where the language has no case for the role, or
     /// sound change has made it the same as the object's.
     fn oblique(&self, o: &Oblique) -> Option<(Draft, bool)> {
+        let (phrase, marked, _) = self.marked(o)?;
+        Some((phrase, marked))
+    }
+
+    /// The case that marks an oblique phrase, if one does.
+    pub(super) fn marked_by(&self, o: &Oblique) -> Option<&'static str> {
+        self.marked(o)?.2
+    }
+
+    /// The phrase, whether anything marks it, and the case if one does.
+    fn marked(&self, o: &Oblique) -> Option<(Draft, bool, Option<&'static str>)> {
         let bare = self.noun_phrase(&o.np, Self::OBJECT)?;
         let words =
             |d: &Draft| -> Vec<Word> { d.tokens().iter().map(|t| t.word.clone()).collect() };
@@ -684,11 +695,11 @@ impl<'a> Speaker<'a> {
                 .flat_map(|t| &t.morphs)
                 .any(|m| m.grammatical && m.gloss.split('.').any(|g| g == *case));
             if overt && words(&marked) != words(&bare) {
-                return Some((marked, true));
+                return Some((marked, true, Some(*case)));
             }
         }
         let Some(word) = &o.word else {
-            return Some((bare, false));
+            return Some((bare, false, None));
         };
         let concept = word.concept(self.choice)?;
         let old = &self.cat.sentences.old_adpositions;
@@ -705,7 +716,7 @@ impl<'a> Speaker<'a> {
         }
         let after = self.set(Lever::Postpositions, &[niche]);
         let children = ordered(!after, word, bare);
-        Some((Draft::Phrase(PhraseLabel::Adposition, children), true))
+        Some((Draft::Phrase(PhraseLabel::Adposition, children), true, None))
     }
 
     /// The verb with its particles and negator.

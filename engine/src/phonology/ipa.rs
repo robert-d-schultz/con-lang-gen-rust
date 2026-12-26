@@ -3,7 +3,7 @@
 //! Rendering is injective over valid segments, so the record can store
 //! segments (and whole words) as IPA strings and read them back exactly.
 //! Symbol order within a segment is fixed: base letter(s), then one of
-//! `ʼ ʰ ʱ`, then one of `ʷ ʲ`, then `ː` for length. Vowels: base, then the
+//! `ʷ ʲ`, then one of `ʼ ʰ ʱ`, then `ː` for length. Vowels: base, then the
 //! nasal tilde, then `ː`.
 
 use std::collections::BTreeMap;
@@ -171,16 +171,16 @@ pub fn render(seg: Segment) -> Option<String> {
                 consonant_base(c.place, c.manner, c.lateral, c.phonation.is_voiced())?
             };
             let mut s = String::from(base);
+            match c.secondary {
+                Secondary::None => {}
+                Secondary::Labialized => s.push('ʷ'),
+                Secondary::Palatalized => s.push('ʲ'),
+            }
             match (c.airstream, c.phonation) {
                 (Airstream::Ejective, _) => s.push('ʼ'),
                 (_, Phonation::Aspirated) => s.push('ʰ'),
                 (_, Phonation::Breathy) => s.push('ʱ'),
                 _ => {}
-            }
-            match c.secondary {
-                Secondary::None => {}
-                Secondary::Labialized => s.push('ʷ'),
-                Secondary::Palatalized => s.push('ʲ'),
             }
             if c.long {
                 s.push(LONG);
@@ -443,7 +443,7 @@ impl JsonSchema for Segment {
     fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
         schemars::json_schema!({
             "type": "string",
-            "description": "One segment in IPA: base letter(s), then one of ʼ ʰ ʱ, then ʷ or ʲ, then ː (consonants); base, then a combining tilde, then ː (vowels)."
+            "description": "One segment in IPA: base letter(s), then ʷ or ʲ, then one of ʼ ʰ ʱ, then ː (consonants); base, then a combining tilde, then ː (vowels)."
         })
     }
 }
@@ -474,10 +474,10 @@ mod tests {
 
     #[test]
     fn tokenizes_words_greedily() {
-        let segs = parse_segments("t͡ʃaːkʰʷe").unwrap();
+        let segs = parse_segments("t͡ʃaːkʷʰe").unwrap();
         let rendered: Vec<String> = segs.iter().map(ToString::to_string).collect();
         // Note the canonical order: aspiration before labialization.
-        assert_eq!(rendered, ["t͡ʃ", "aː", "kʰʷ", "e"]);
+        assert_eq!(rendered, ["t͡ʃ", "aː", "kʷʰ", "e"]);
         assert!(parse_segments("tX").is_err());
     }
 }

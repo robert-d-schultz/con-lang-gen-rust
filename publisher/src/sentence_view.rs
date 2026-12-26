@@ -34,6 +34,8 @@ pub struct SentenceView {
     pub font: Option<String>,
     pub words: Vec<WordView>,
     pub translation: String,
+    /// The literal translation, where it says something else.
+    pub literal: Option<String>,
 }
 
 /// A syntax tree, chosen because the order of its words hides its structure.
@@ -105,6 +107,7 @@ pub fn sentence(s: &Sentence, native: Option<(&str, &Script)>, closes: bool) -> 
         font: native.map(|(font, _)| font.to_owned()),
         words: words.collect(),
         translation: s.translation.clone(),
+        literal: s.literal.clone(),
     }
 }
 

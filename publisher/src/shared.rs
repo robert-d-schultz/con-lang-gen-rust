@@ -59,14 +59,10 @@ impl Status {
     }
 }
 
-/// A language's name as the pamphlet prints it: an ancestor of a branch,
-/// like the proto-language, is "Proto-" and its own name.
+/// A language's name as the pamphlet prints it.
 #[must_use]
 pub fn display_name(node: &LanguageNode) -> String {
-    match Status::of(node) {
-        Status::Proto | Status::Ancestor => format!("Proto-{}", node.language.name),
-        Status::Living | Status::Extinct => node.language.name.clone(),
-    }
+    node.printed_name()
 }
 
 /// The glosses of a lexeme's concepts, joined. Concepts that English has one

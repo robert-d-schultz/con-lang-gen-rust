@@ -11,7 +11,7 @@ use crate::lexicon::catalogue::AffixUse;
 use crate::lexicon::catalogue::Gram;
 
 impl Speaker<'_> {
-    fn pattern(&self, c: Construction) -> Option<Pattern> {
+    pub(super) fn pattern(&self, c: Construction) -> Option<Pattern> {
         self.lang.grammar.syntax.pattern(c)
     }
 

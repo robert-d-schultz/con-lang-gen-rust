@@ -229,17 +229,23 @@ All were acted on (DESIGN.md, "Editorial revision, third round, as built").
   no language loses its last labial stop by a sound law any more.
 - Overt present tense and overt imperfective were left alone. Both are common.
 
-One criticism was withdrawn. Ancestors known from inscriptions are called *Proto-X*
-and count as reconstructed, which looked like a mistake until the introduction was read
-again: their texts are short, and the language is mostly known by comparison, as with
-Proto-Norse.
+### What was left over, done afterwards
 
-Left undone:
+- **Ancestors with inscriptions were called *Proto-X*,** the prefix of a language that
+  nobody ever saw. The criticism was first withdrawn, since their texts are short, but a
+  reader stumbles over it all the same. They are now *Old X*. The ancestors were also
+  named by their own words for 'person' and the like, which nobody could know before the
+  language was reconstructed; they are now named after the land where they were spoken.
+  Only the family keeps a name of that kind, as Bantu does.
+- **Literal translations** follow the free one wherever the language puts the matter
+  in another way than English: 'The man has a dog' (lit. 'The man's dog exists').
+- **The order of diacritics** is now *kʲʰ*, *kʷʼ*.
+- **Rarer holes in the inventories.** A law that takes from a voiced fricative its voiceless
+  partner, or from a long vowel its short one, is now mostly drawn again. They are attested,
+  so some remain.
 
-- Literal translations under examples whose English departs from the original.
-- The order of diacritics on a sound that is both aspirated and palatalized (*kʰʲ*;
-  most would write *kʲʰ*).
-- Some rarer holes in the inventories: voiced fricatives without their voiceless
-  partner (/ɣ/ without /x/ in 61 languages, 40 before, and /ð/ without /θ/ in 58, 44 before)
-  and long vowels without the short one (77, 81 before). Each is attested, but the
-  counts are high.
+| of 394 languages | before the round | after it | now |
+|---|---|---|---|
+| /ɣ/ without /x/ | 40 | 61 | 22 |
+| /ð/ without /θ/ | 44 | 58 | 23 |
+| a long vowel without the short one | 81 | 77 | 33 |

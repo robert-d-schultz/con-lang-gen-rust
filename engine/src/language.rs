@@ -175,6 +175,7 @@ impl Draft {
             sentences: Sentences::default(),
             personal_names: Vec::new(),
             writing: None,
+            named_after: None,
         };
         language.alternations = alternation::find(&language, cat);
         language

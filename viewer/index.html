@@ -217,10 +217,12 @@ function status(node) {
   return node.date_bp > 0 ? "extinct" : "living";
 }
 
-// As the pamphlet prints it: an ancestor of a branch is "Proto-" and its name.
+// As the pamphlet prints it: an ancestor of a branch is "Proto-" and its name, or
+// "Old" and its name if something written in it is left.
 function displayName(node) {
   const s = status(node);
-  return s === "proto" || s === "ancestor" ? `Proto-${node.language.name}` : node.language.name;
+  return s !== "proto" && s !== "ancestor" ? node.language.name
+    : node.language.writing ? `Old ${node.language.name}` : `Proto-${node.language.name}`;
 }
 
 // The name of a language by node id, those of other families included.
@@ -869,7 +871,7 @@ function sentence(s, writing) {
       el("em", {}, w.spelling),
       el("span", {}, morphs(w, (m) => ipa(m.form))),
       el("span", {}, morphs(w, (m) => (m.grammatical ? gram(m.gloss) : m.gloss)))))),
-    el("div", {}, `‘${s.translation}’`),
+    el("div", {}, `‘${s.translation}’${s.literal ? ` (lit. ‘${s.literal}’)` : ""}`),
     el("details", {}, el("summary", {}, "structure"), el("span", { class: "ipa" }, brackets(s.tree, s.words))));
 }
 

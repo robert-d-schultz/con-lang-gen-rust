@@ -14,7 +14,7 @@ use crate::lexicon::formation::{self, Parts};
 use crate::lexicon::forms::FormMaker;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::word::Word;
-use crate::record::{Language, LanguageNode, OutsideLanguage, PersonalName};
+use crate::record::{Language, LanguageNode, NameSource, OutsideLanguage, PersonalName};
 use crate::rng::{Seed, Stream};
 use crate::tree::NamingData;
 use crate::world::{RegionId, World};
@@ -77,15 +77,49 @@ fn name_for<'a>(
     (numbered.unwrap_or(base), meaning)
 }
 
-/// Names every language, parent before children, so that no two names
-/// are alike.
-fn name_languages(naming: &NamingData, node: &mut LanguageNode, taken: &mut BTreeSet<String>) {
-    let own = (&node.language.lexicon, &node.language.orthography);
-    let (name, _) = name_for(naming.concepts.iter(), naming, own, taken);
+/// Names a language by its own word.
+fn name_by_word(naming: &NamingData, language: &mut Language, taken: &mut BTreeSet<String>) {
+    let own = (&language.lexicon, &language.orthography);
+    let (name, meaning) = name_for(naming.concepts.iter(), naming, own, taken);
     taken.insert(name.clone());
-    node.language.name = name;
+    language.name = name;
+    language.named_after = meaning.into_iter().next().map(NameSource::Word);
+}
+
+/// Names the proto-language, whose word names the family, and the attested
+/// languages, so that no two names are alike.
+fn name_languages(naming: &NamingData, node: &mut LanguageNode, taken: &mut BTreeSet<String>) {
+    if node.history.is_none() || node.children.is_empty() {
+        name_by_word(naming, &mut node.language, taken);
+    }
     for c in &mut node.children {
         name_languages(naming, c, taken);
+    }
+}
+
+/// Names the ancestors of the branches. Nobody knows what their speakers
+/// called them, so each has the name of the land where it was spoken. Where
+/// an older language has that name already, it is named by its own word.
+fn name_ancestors(
+    naming: &NamingData,
+    world: &World,
+    node: &mut LanguageNode,
+    (lands, taken): (&mut BTreeSet<RegionId>, &mut BTreeSet<String>),
+) {
+    if node.history.is_some() && !node.children.is_empty() {
+        let home = world.people(&node.id).map(|p| p.home);
+        let free = home.filter(|h| !lands.contains(h));
+        let land = free.and_then(|h| Some((h, world.region(h)?.name.clone()?)));
+        if let Some((home, name)) = land {
+            lands.insert(home);
+            node.language.name = name;
+            node.language.named_after = Some(NameSource::Land(home));
+        } else {
+            name_by_word(naming, &mut node.language, taken);
+        }
+    }
+    for c in &mut node.children {
+        name_ancestors(naming, world, c, (&mut *lands, &mut *taken));
     }
 }
 
@@ -317,8 +351,8 @@ fn name_realms(
 }
 
 /// Names the languages, those of the family first, then the regions they
-/// lived in, and last their speakers. The land of another people has its own
-/// name for it.
+/// lived in, the ancestors of the branches after those, and last their
+/// speakers. The land of another people has its own name for it.
 pub(crate) fn name_all(
     seed: Seed,
     cat: &Catalogue,
@@ -349,6 +383,7 @@ pub(crate) fn name_all(
         region.meaning = meaning;
         region.named_in = Some(l.id.clone());
     }
+    name_ancestors(naming, world, root, (&mut BTreeSet::new(), &mut taken));
     name_other_regions(cat, world, root, &mut taken);
     name_realms(seed, cat, world, root, outsiders, &mut taken);
     name_people(seed, cat, root, &[]);

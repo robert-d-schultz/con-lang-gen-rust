@@ -3712,8 +3712,18 @@
           "$ref": "#/$defs/Lexicon"
         },
         "name": {
-          "description": "The language's name for itself, romanized.",
+          "description": "The language's name, romanized: what its speakers call it, or for one\nthat others are descended from, what its students do. How it is\nprinted is up to [`LanguageNode::printed_name`].",
           "type": "string"
+        },
+        "named_after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NameSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "numerals": {
           "$ref": "#/$defs/Numerals"
@@ -4424,6 +4434,37 @@
           "description": "The realm they ruled broke up.",
           "type": "string",
           "const": "partition"
+        }
+      ]
+    },
+    "NameSource": {
+      "description": "What a language is named after.",
+      "oneOf": [
+        {
+          "description": "Its own word for this.",
+          "type": "object",
+          "properties": {
+            "word": {
+              "$ref": "#/$defs/ConceptId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "word"
+          ]
+        },
+        {
+          "description": "The land where it was spoken: a name its students gave it.",
+          "type": "object",
+          "properties": {
+            "land": {
+              "$ref": "#/$defs/RegionId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "land"
+          ]
         }
       ]
     },
@@ -7037,7 +7078,7 @@
       "minimum": 0
     },
     "Segment": {
-      "description": "One segment in IPA: base letter(s), then one of ʼ ʰ ʱ, then ʷ or ʲ, then ː (consonants); base, then a combining tilde, then ː (vowels).",
+      "description": "One segment in IPA: base letter(s), then ʷ or ʲ, then one of ʼ ʰ ʱ, then ː (consonants); base, then a combining tilde, then ː (vowels).",
       "type": "string"
     },
     "Sentence": {
@@ -7047,6 +7088,13 @@
         "id": {
           "description": "What it exemplifies, as named in the data; a text's sentences are\nnumbered.",
           "type": "string"
+        },
+        "literal": {
+          "description": "What it says word for word, where the language puts the matter in\nanother way than English.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "translation": {
           "type": "string"

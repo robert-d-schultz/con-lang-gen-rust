@@ -13,7 +13,7 @@ use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::phonology::rule::{Output, Pattern, Rule};
-use crate::phonology::segment::Segment;
+use crate::phonology::segment::{Consonant, Phonation, Segment, Vowel};
 use crate::rng::Probability;
 
 /// What sort of change a law is, for the history chapter's prose.
@@ -129,11 +129,81 @@ pub struct SoundChangeData {
     /// is drastic.
     #[serde(default)]
     pub keep: Vec<Pattern>,
+    /// Sounds that seldom come without another.
+    #[serde(default)]
+    pub partners: Vec<Partner>,
     pub sporadic: SporadicData,
     pub laws: Vec<CatalogueLaw>,
 }
 
+/// How the sound that another seldom lacks differs from it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Plainer {
+    /// Voiceless, where the other is voiced.
+    Voiceless,
+    /// Short, where the other is long.
+    Short,
+}
+
+/// Sounds that seldom come without a plainer one.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Partner {
+    pub sound: Pattern,
+    pub plainer: Plainer,
+    /// How likely a law is to be let through that leaves a sound without its
+    /// partner.
+    pub tolerated: Probability,
+}
+
+impl Partner {
+    /// The plainer partner of a sound, if the sound is of this kind and
+    /// there is such a one.
+    fn of(&self, sound: Segment) -> Option<Segment> {
+        if !self.sound.matches(sound) {
+            return None;
+        }
+        let plainer = match (self.plainer, sound) {
+            (Plainer::Voiceless, Segment::Consonant(c)) => Segment::Consonant(Consonant {
+                phonation: Phonation::Voiceless,
+                ..c
+            }),
+            (Plainer::Short, Segment::Vowel(v)) => Segment::Vowel(Vowel { long: false, ..v }),
+            (Plainer::Short, Segment::Consonant(c)) => {
+                Segment::Consonant(Consonant { long: false, ..c })
+            }
+            (Plainer::Voiceless, Segment::Vowel(_)) => return None,
+        };
+        (plainer != sound && plainer.is_valid()).then_some(plainer)
+    }
+
+    /// Whether a language with the sounds `before` that comes to have those
+    /// `after` has a sound without its partner that it did not have so.
+    fn newly_missing(&self, before: &BTreeSet<Segment>, after: &BTreeSet<Segment>) -> bool {
+        let alone = |s: &Segment, of: &BTreeSet<Segment>| {
+            of.contains(s) && self.of(*s).is_some_and(|p| !of.contains(&p))
+        };
+        after.iter().any(|s| alone(s, after) && !alone(s, before))
+    }
+}
+
 impl SoundChangeData {
+    /// How likely a change of the sounds in use from `before` to `after` is
+    /// to be let through, if it leaves a sound without its partner.
+    #[must_use]
+    pub fn tolerance(
+        &self,
+        before: &BTreeSet<Segment>,
+        after: &BTreeSet<Segment>,
+    ) -> Option<Probability> {
+        let missing = self
+            .partners
+            .iter()
+            .filter(|p| p.newly_missing(before, after));
+        missing.map(|p| p.tolerated).min()
+    }
+
     /// Whether a language with the sounds `before` could come to have only
     /// those `after`: it still has some of every class to keep.
     #[must_use]
@@ -492,6 +562,24 @@ mod tests {
         }
         // What was never there cannot be lost.
         assert!(data.believable(&set("tkmnaiu"), &set("tkmnaeiu")));
+    }
+
+    #[test]
+    fn a_sound_seldom_comes_to_lack_its_partner() {
+        let data = Catalogue::load_default().expect("data loads").sound_changes;
+        let set = |s: &str| {
+            let parsed = crate::phonology::ipa::parse_segments(s).expect("parses");
+            parsed
+                .into_iter()
+                .collect::<std::collections::BTreeSet<_>>()
+        };
+        let tolerance = |a: &str, b: &str| data.tolerance(&set(a), &set(b));
+        assert!(tolerance("ɡxa", "ɣxa").is_none());
+        assert!(tolerance("ɡa", "ɣa").is_some());
+        assert!(tolerance("ɣxa", "ɣha").is_some());
+        assert!(tolerance("aiaːiː", "aeaːiː").is_some());
+        // It lacked it before.
+        assert!(tolerance("ɣpa", "ɣfa").is_none());
     }
 
     #[test]

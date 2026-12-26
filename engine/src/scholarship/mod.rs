@@ -283,15 +283,6 @@ fn count(n: usize) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
 
-/// A language's name in print: that of an ancestor has a prefix.
-fn printed(node: &LanguageNode) -> String {
-    if node.children.is_empty() {
-        node.language.name.clone()
-    } else {
-        format!("Proto-{}", node.language.name)
-    }
-}
-
 /// A law's name without what is in parentheses.
 fn short(law: &str) -> &str {
     law.split(" (").next().unwrap_or(law)
@@ -391,7 +382,9 @@ impl Family<'_> {
     }
 
     fn print(&self, id: &str) -> String {
-        self.node(id).map(printed).unwrap_or_default()
+        self.node(id)
+            .map(LanguageNode::printed_name)
+            .unwrap_or_default()
     }
 
     /// The language that `borrower` took the most words from.

@@ -2077,3 +2077,63 @@ fn a_family_has_one_romanization() {
     }
     assert!(common.len() * 20 < records().len(), "{common:?}");
 }
+
+/// An ancestor of a branch has the name of the land where it was spoken, or
+/// its own word if that name is taken, and never the bare name of the land in
+/// print. The prefix says how it is known.
+#[test]
+fn ancestors_are_named_after_their_lands() {
+    use conlang_engine::record::NameSource;
+    let (mut by_land, mut old) = (0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let at = format!("seed {seed} {}", node.id);
+            let name = &node.language.name;
+            let source = node.language.named_after.as_ref().expect("a source");
+            let ancestor = node.history.is_some() && !node.children.is_empty();
+            if let NameSource::Land(land) = source {
+                assert!(ancestor, "{at}");
+                let home = record.world.people(&node.id).map(|p| p.home);
+                assert_eq!(home, Some(*land), "{at}");
+                let region = record.world.region(*land).expect("a region");
+                assert_eq!(region.name.as_ref(), Some(name), "{at}");
+                by_land += 1;
+            }
+            let printed = node.printed_name();
+            let prefix = printed.strip_suffix(name.as_str());
+            let written = node.language.writing.is_some();
+            old += usize::from(ancestor && written);
+            let expected = match (node.children.is_empty(), written) {
+                (true, _) => "",
+                (false, true) => "Old ",
+                (false, false) => "Proto-",
+            };
+            assert_eq!(prefix, Some(expected), "{at}");
+        }
+    }
+    assert!(by_land > 20 && old > 10, "{by_land} {old}");
+}
+
+/// A literal translation is there only where it says something else than the
+/// free one.
+#[test]
+fn literal_translations_differ_from_the_free_ones() {
+    let mut seen = 0;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let s = &node.language.sentences;
+            for s in s.examples.iter().chain(&s.text) {
+                let Some(literal) = &s.literal else { continue };
+                let bare = |t: &str| t.trim_matches(['“', '”']).to_owned();
+                assert_ne!(
+                    bare(literal),
+                    bare(&s.translation),
+                    "seed {seed} {}",
+                    node.id
+                );
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen > 100, "only {seen} literal translations");
+}

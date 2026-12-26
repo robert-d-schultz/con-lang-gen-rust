@@ -276,6 +276,7 @@ pub fn names(record: &FamilyRecord) -> BTreeSet<String> {
     let mut full = BTreeSet::from([record.family_name.clone()]);
     let nodes = record.root.nodes();
     full.extend(nodes.iter().map(|n| n.language.name.clone()));
+    full.extend(nodes.iter().map(|n| n.printed_name()));
     full.extend(record.world.regions.iter().filter_map(|r| r.name.clone()));
     let scholars = record.scholarship.scholars.iter();
     full.extend(scholars.map(|s| s.surname.clone()));

@@ -30,7 +30,7 @@ use crate::rng::Seed;
 use crate::scholarship::Scholarship;
 use crate::sentence::Sentences;
 use crate::statistics::Statistics;
-use crate::world::World;
+use crate::world::{RegionId, World};
 use crate::writing::Writing;
 
 /// A language's sound system.
@@ -83,11 +83,25 @@ pub struct PersonalName {
     pub inherited: bool,
 }
 
+/// What a language is named after.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum NameSource {
+    /// Its own word for this.
+    Word(ConceptId),
+    /// The land where it was spoken: a name its students gave it.
+    Land(RegionId),
+}
+
 /// One language.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Language {
-    /// The language's name for itself, romanized.
+    /// The language's name, romanized: what its speakers call it, or for one
+    /// that others are descended from, what its students do. How it is
+    /// printed is up to [`LanguageNode::printed_name`].
     pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub named_after: Option<NameSource>,
     pub phonology: Phonology,
     pub orthography: Orthography,
     pub lexicon: Lexicon,
@@ -128,6 +142,21 @@ pub struct LanguageNode {
 }
 
 impl LanguageNode {
+    /// The language's name in print. One that others are descended from is
+    /// "Proto-" and its name if it is only reconstructed, and "Old" and its
+    /// name if something written in it is left.
+    #[must_use]
+    pub fn printed_name(&self) -> String {
+        let name = &self.language.name;
+        if self.children.is_empty() {
+            name.clone()
+        } else if self.language.writing.is_some() {
+            format!("Old {name}")
+        } else {
+            format!("Proto-{name}")
+        }
+    }
+
     /// This node and all below it, in tree order: a parent comes right
     /// before its first child, and each child before the next one's branch.
     #[must_use]

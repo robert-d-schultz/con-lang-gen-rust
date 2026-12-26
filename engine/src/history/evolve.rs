@@ -325,7 +325,8 @@ fn run_laws(
             let factor = model(l).map_or(1, |_| spread.law_factor);
             l.weight * factor
         };
-        // A law that would leave an inventory no language has is drawn again.
+        // A law that would leave an inventory no language has is drawn again,
+        // and so, mostly, is one that leaves a sound without its partner.
         let word = state.frame();
         let law = loop {
             let Some(&law) = rng.choose_weighted(&pool, weight) else {
@@ -335,7 +336,13 @@ fn run_laws(
             let after: Vec<Vec<Unit>> = words
                 .map(|(l, _)| apply_law(&law.rules, l, word, true))
                 .collect();
-            if law.drastic || d.believable(&phonemes, &sounds_of(after.iter().flatten())) {
+            let after = sounds_of(after.iter().flatten());
+            let words = state.lexemes.iter().zip(alive).filter(|(_, a)| **a);
+            let before = sounds_of(words.flat_map(|(l, _)| l));
+            let tolerated = d.tolerance(&before, &after);
+            if (law.drastic || d.believable(&phonemes, &after))
+                && tolerated.is_none_or(|t| rng.chance(t))
+            {
                 break Some(law);
             }
             pool.retain(|l| l.name != law.name);

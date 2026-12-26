@@ -48,6 +48,21 @@ keep = [
   "[+syllabic +back +round]",
 ]
 
+# Sounds that languages seldom have without a plainer partner. A law that
+# leaves one without it is let through with the chance `tolerated`, and else
+# another is drawn. Voiced fricatives without the voiceless ones do occur, most
+# often where they come from stops (Maddieson 1984, ch. 3), and so do long mid
+# vowels beside only /a i u/, from old diphthongs, as in Sanskrit; the shares
+# are guesses.
+[[partners]]
+sound = "[manner=fricative +voice]"
+plainer = "voiceless"
+tolerated = 0.25
+[[partners]]
+sound = "[+syllabic +long]"
+plainer = "short"
+tolerated = 0.35
+
 [timing]
 # A branch is cut into epochs, and each epoch draws a few laws. The tree's
 # dates are in family.toml.

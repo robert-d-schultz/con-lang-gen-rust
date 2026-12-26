@@ -2,7 +2,7 @@
 //! the whole pamphlet; its parts have modules of their own. Arrangement
 //! only; every linguistic fact comes from the record.
 
-use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode, NameSource};
 use serde::Serialize;
 
 use crate::apparatus_view::{self, ApparatusView, BranchNotes};
@@ -14,7 +14,7 @@ use crate::realm_view::{self, Rules};
 use crate::romanization_view::{self, RomanizationView};
 use crate::sentence_view::{self, SentenceView};
 use crate::settlement_view::era_at;
-use crate::shared::{Status, display_name};
+use crate::shared::{Status, display_name, glosses};
 use crate::tree_view::{self, TreeFigure};
 use crate::world_view::{self, WorldView};
 use crate::writing_view::{self, ScriptsView};
@@ -102,6 +102,40 @@ pub struct LanguageRow {
     pub depth: usize,
 }
 
+/// What the languages that others are descended from are named after.
+#[derive(Debug, Serialize)]
+pub struct NamingView {
+    /// The meaning of the proto-language's word that names the family.
+    pub family: Option<String>,
+    /// How many ancestors of branches have the name of the land where they
+    /// were spoken.
+    pub by_land: usize,
+    /// Those named by a word of their own, with its meaning.
+    pub by_word: Vec<(String, String)>,
+}
+
+impl NamingView {
+    fn of(record: &FamilyRecord) -> Self {
+        let meaning = |n: &LanguageNode| match &n.language.named_after {
+            Some(NameSource::Word(c)) => Some(glosses(record, std::slice::from_ref(c))),
+            Some(NameSource::Land(_)) | None => None,
+        };
+        let nodes = record.root.nodes();
+        let ancestors = || {
+            let all = nodes.iter().copied();
+            all.filter(|n| Status::of(n) == Status::Ancestor)
+        };
+        let by_word = ancestors().filter_map(|n| Some((display_name(n), meaning(n)?)));
+        Self {
+            family: meaning(&record.root),
+            by_land: ancestors()
+                .filter(|n| matches!(n.language.named_after, Some(NameSource::Land(_))))
+                .count(),
+            by_word: by_word.collect(),
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 pub struct IntroView {
     pub proto_date: u32,
@@ -111,6 +145,8 @@ pub struct IntroView {
     /// writing.
     pub ancestors: usize,
     pub written_ancestors: Vec<String>,
+    /// Where the names come from.
+    pub naming: NamingView,
     pub splits: Vec<SplitView>,
     pub languages: Vec<LanguageRow>,
     pub figure: TreeFigure,
@@ -292,6 +328,7 @@ pub fn build(record: &FamilyRecord) -> View {
             })
             .map(|(n, _, _)| display_name(n))
             .collect(),
+        naming: NamingView::of(record),
         splits: all
             .iter()
             .filter(|(n, _, _)| !n.children.is_empty())

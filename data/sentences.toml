@@ -93,7 +93,12 @@ past = { be = "was", have = "had", see = "saw", hear = "heard", know = "knew", s
 present = { be = "is", have = "has", go = "goes", fly = "flies", carry = "carries", wash = "washes", push = "pushes" }
 plural = { man = "men", woman = "women", child = "children", person = "people", wolf = "wolves", wife = "wives", fish = "fish", deer = "deer", sheep = "sheep", foot = "feet", tooth = "teeth", leaf = "leaves", enemy = "enemies", berry = "berries", thief = "thieves", knife = "knives", goose = "geese", mouse = "mice" }
 participle = { sew = "sewn", weave = "woven", hide = "hidden", bite = "bitten", steal = "stolen", see = "seen", eat = "eaten", take = "taken", give = "given", break = "broken" }
+present_participle = { be = "being", see = "seeing", flee = "fleeing", run = "running", cut = "cutting", hit = "hitting", put = "putting", win = "winning", dig = "digging", sit = "sitting", swim = "swimming", stab = "stabbing", split = "splitting", begin = "beginning", forget = "forgetting", die = "dying", lie = "lying", tie = "tying" }
 comparative = { big = "bigger" }
+# Whom "he" and "she" stand for in a literal translation; "it" stands for any
+# other noun.
+he = ["man", "boy", "hunter", "chief", "stranger", "guest", "neighbour", "smith", "singer", "priest", "warrior", "farmer", "father", "brother", "son", "husband", "grandfather", "child", "person", "king", "lord", "trader", "sailor", "herder", "messenger", "healer", "friend", "enemy", "thief", "slave", "ghost"]
+she = ["woman", "girl", "mother", "sister", "daughter", "wife", "grandmother"]
 
 # ---------------------------------------------------------------- examples
 
@@ -767,7 +772,7 @@ sentences = [
 title = "The Boy Who Would Not {work:upper}"
 suits = { livelihoods = ["forager", "farmer", "herder"], terrains = ["forest", "river_valley"] }
 sentences = [
-    { english = "There was a boy in a village at the {place}.", clause = { subject = { noun = "boy", indefinite = true }, verb = "be", tense = "remote", exists = true, obliques = [{ role = "place", word = "in", np = { noun = "village", indefinite = true } }], aspect = "ongoing" } },
+    { english = "There was a boy in a village.", clause = { subject = { noun = "boy", indefinite = true }, verb = "be", tense = "remote", exists = true, obliques = [{ role = "place", word = "in", np = { noun = "village", indefinite = true } }], aspect = "ongoing" } },
     { english = "His father wanted to {work}, and the boy wanted to sleep.", clause = { subject = { noun = "father", of = { pronoun = "3sg" } }, verb = "want", tense = "remote", to = { subject = { pronoun = "3sg", same = true }, verb = "$work", tense = "present" }, and = { subject = { noun = "boy" }, verb = "want", tense = "remote", to = { subject = { pronoun = "3sg", same = true }, verb = "sleep", tense = "present" }, aspect = "ongoing" }, aspect = "ongoing" } },
     { english = "“Take the {tool} and follow me!”", clause = { subject = { pronoun = "2sg" }, verb = "take", object = { noun = "$tool" }, tense = "present", command = true, and = { subject = { pronoun = "2sg" }, verb = "follow", object = { pronoun = "1sg" }, tense = "present", command = true } } },
     { english = "The boy did not hear him.", clause = { subject = { noun = "boy" }, verb = "hear", object = { pronoun = "3sg" }, tense = "remote", negative = true } },
@@ -840,7 +845,7 @@ title = "The King's Messenger"
 suits = { livelihoods = ["trader", "farmer", "herder"], terrains = ["coast", "steppe", "mountain"] }
 sentences = [
     { english = "A king had many warriors.", clause = { subject = { noun = "king", indefinite = true }, verb = "have", object = { noun = "warrior", indefinite = true, quantifier = "many", plural = true }, tense = "remote", aspect = "ongoing" } },
-    { english = "He sent a messenger to bring gold.", clause = { subject = { pronoun = "3sg" }, verb = "send", object = { noun = "messenger", indefinite = true }, tense = "remote", purpose = { subject = { pronoun = "3pl" }, verb = "bring", object = { noun = "gold", indefinite = true }, tense = "present" } } },
+    { english = "He sent a messenger to bring gold.", clause = { subject = { pronoun = "3sg" }, verb = "send", object = { noun = "messenger", indefinite = true }, tense = "remote", purpose = { subject = { pronoun = "3sg" }, verb = "bring", object = { noun = "gold", indefinite = true }, tense = "present" } } },
     { english = "The messenger was wiser than the king.", clause = { subject = { noun = "messenger" }, verb = "be", tense = "remote", adjective = "wise", than = { noun = "king" }, aspect = "ongoing" } },
     { english = "He crossed the {place} and found an old healer.", clause = { subject = { pronoun = "3sg" }, verb = "cross", object = { noun = "$place" }, tense = "remote", then = { subject = { pronoun = "3sg", same = true }, verb = "find", object = { noun = "healer", indefinite = true, adjective = "old" }, tense = "remote" } } },
     { english = "“What does your king want?”", clause = { subject = { noun = "king", of = { pronoun = "2sg" } }, verb = "want", object = { question = "what" }, tense = "present", aspect = "ongoing" } },

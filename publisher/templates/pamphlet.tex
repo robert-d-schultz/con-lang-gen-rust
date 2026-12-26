@@ -140,7 +140,7 @@ No grammatical abbreviations are needed: the languages described here have no in
 \markboth{CONVENTIONS}{CONVENTIONS}
 Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics; the next chapter tells how to read them. A form that no text or speaker attests carries an asterisk (\rec{ta}): the words of a proto-language cited in the chapters on its descendants, and the stages of a word between two languages. In the chapters on a proto-language itself, where every form is reconstructed, the asterisk is left out, except where forms of another language or stage stand beside them. Glosses are given in single quotation marks. The lexicons abbreviate the word classes: \emph{n.} (noun), \emph{v.} (verb), \emph{adj.} (adjective), \emph{adv.} (adverb), \emph{pron.} (pronoun), \emph{num.} (numeral), \emph{det.} (determiner), \emph{interr.} (interrogative), \emph{adp.} (adposition), \emph{conj.} (conjunction) and \emph{part.} (particle).
 
-Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed.((* if v.scripts.written *)) Above the examples of a written language stands the sentence in its own script. Its words follow the order of the transcription, each with the sign that stands after it; where a script runs from right to left, each of them is to be read from its right end.
+Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Where the language puts the matter in another way than English, a literal translation follows, marked \emph{lit.} Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed.((* if v.scripts.written *)) Above the examples of a written language stands the sentence in its own script. Its words follow the order of the transcription, each with the sign that stands after it; where a script runs from right to left, each of them is to be read from its right end.
 
 Written signs are given in the shapes they have today. They are transliterated by the sounds they were made for or given to, in the same romanization, so that a transliteration may differ from the romanized form, which follows the pronunciation.((* endif *))
 
@@ -172,11 +172,20 @@ About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) )
 ((* endfor *))
 ((* if i.ancestors *))
 ((* set w = i.written_ancestors *))
-((* if not w *))
-Each branch descends from an ancestor of its own, reconstructed like ((( proto ))) and named, like it, with the prefix \emph{Proto-}.
-((* else *))
-Each branch descends from an ancestor of its own, named, like ((( proto ))), with the prefix \emph{Proto-}. ((* if w|length == i.ancestors *))((( "This ancestor is" if w|length == 1 else "These ancestors are" )))((* else *))Most of what is known of them is reconstructed, but ((( names(w) ))) ((( "is" if w|length == 1 else "are" )))((* endif *)) known from writing as well.
+((* set reconstructed = i.ancestors - w|length *))
+((* set n = i.naming *))
+((* if i.ancestors == 1 *))One branch split again, and so has an ancestor of its own. ((* else *))Each branch descends from an ancestor of its own. ((* endif *))((* if reconstructed == i.ancestors *))((( "It is" if i.ancestors == 1 else "These ancestors are" ))) only reconstructed, like ((( proto ))), and ((( "has" if i.ancestors == 1 else "have" ))) the same prefix, \emph{Proto-}.((* elif reconstructed == 0 *))((( "It is" if i.ancestors == 1 else "These ancestors are" ))) known from inscriptions, though mostly by comparison, and ((( "is" if i.ancestors == 1 else "are" ))) called \emph{Old} for that, not \emph{Proto-}.((* else *))The prefix \emph{Proto-} marks those that are only reconstructed, like ((( proto ))). \emph{Old} marks ((( names(w) ))), of which there are inscriptions.((* endif *))
+((* if n.by_land *))
+ Nobody knows what ((( "its" if i.ancestors == 1 else "their" ))) speakers called ((( "it" if i.ancestors == 1 else "them" ))), and ((* if i.ancestors == 1 *))the name is that of the land((* elif not n.by_word *))the names are those of the lands((* elif n.by_land == 1 *))the name of one of them is that of the land((* else *))most of the names are those of the lands((* endif *)) where ((( "it was" if n.by_land == 1 else "they were" ))) spoken.
 ((* endif *))
+((* for x in n.by_word *))
+ The land of ((( x[0] ))) gave its name to an older language, so it is called by its own word for `((( x[1] )))', as reconstructed.
+((* endfor *))
+
+((* endif *))
+((* if i.naming.family *))
+The family itself is named by the word for `((( i.naming.family )))' that is reconstructed for ((( proto ))).
+
 ((* endif *))
 Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists the languages with their dates.
 

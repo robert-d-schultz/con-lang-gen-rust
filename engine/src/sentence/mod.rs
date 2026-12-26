@@ -10,6 +10,7 @@
 
 mod build;
 pub mod catalogue;
+mod literal;
 mod reword;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -136,6 +137,10 @@ pub struct Sentence {
     /// numbered.
     pub id: String,
     pub translation: String,
+    /// What it says word for word, where the language puts the matter in
+    /// another way than English.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub literal: Option<String>,
     pub words: Vec<Token>,
     pub tree: Tree,
 }
@@ -234,9 +239,9 @@ fn compose(
             let least = all.iter().map(|(c, _)| against(c)).min()?;
             all.retain(|(c, _)| against(c) == least);
             let (choice, english) = rng.choose(&all)?.clone();
-            let (tree, words) = Speaker::new(cat, lang, choice, false)
-                .emphatic(t.emphatic)
-                .say(&t.clause)?;
+            let speaker = Speaker::new(cat, lang, choice, false).emphatic(t.emphatic);
+            let (tree, words) = speaker.say(&t.clause)?;
+            let literal = speaker.literal(&t.clause, &english);
             for c in choice.values() {
                 *own.entry(c.clone()).or_default() += 1;
             }
@@ -244,6 +249,7 @@ fn compose(
             Some(Sentence {
                 id: t.id.clone(),
                 translation: english,
+                literal,
                 words,
                 tree,
             })
@@ -257,10 +263,13 @@ fn compose(
         .flat_map(|t| &t.sentences)
         .enumerate()
         .filter_map(|(i, s)| {
-            let (tree, words) = Speaker::new(cat, lang, locals, true).say(&s.clause)?;
+            let speaker = Speaker::new(cat, lang, locals, true);
+            let (tree, words) = speaker.say(&s.clause)?;
+            let translation = translate(&s.english, locals);
             Some(Sentence {
                 id: (i + 1).to_string(),
-                translation: translate(&s.english, locals),
+                literal: speaker.literal(&s.clause, &translation),
+                translation,
                 words,
                 tree,
             })

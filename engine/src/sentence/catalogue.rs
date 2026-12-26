@@ -572,7 +572,13 @@ pub struct English {
     pub plural: BTreeMap<ConceptId, String>,
     /// Participles that are not the past.
     pub participle: BTreeMap<ConceptId, String>,
+    /// Those in *-ing*.
+    pub present_participle: BTreeMap<ConceptId, String>,
     pub comparative: BTreeMap<ConceptId, String>,
+    /// The nouns that *he* and *she* stand for in a literal translation; *it*
+    /// stands for any other.
+    pub he: Vec<ConceptId>,
+    pub she: Vec<ConceptId>,
 }
 
 /// `data/sentences.toml`.
@@ -672,6 +678,49 @@ impl SentenceData {
         Ok(self)
     }
 
+    /// The English word for a concept, in a form such as `past`.
+    pub fn english_form(
+        &self,
+        lexicon: &LexiconData,
+        id: &ConceptId,
+        form: &str,
+    ) -> Result<String, String> {
+        let concept = lexicon
+            .concept(id)
+            .ok_or_else(|| format!("unknown concept {id}"))?;
+        let word = concept.short_gloss();
+        let e = &self.english;
+        let irregular = |m: &BTreeMap<ConceptId, String>| m.get(id).cloned();
+        let regular_past = || {
+            let ending = if word.ends_with('e') { "d" } else { "ed" };
+            format!("{word}{ending}")
+        };
+        Ok(match form {
+            "" => word.to_owned(),
+            "past" => irregular(&e.past).unwrap_or_else(regular_past),
+            "s" => irregular(&e.present).unwrap_or_else(|| with_s(word)),
+            "pl" => irregular(&e.plural).unwrap_or_else(|| with_s(word)),
+            "part" => irregular(&e.participle)
+                .or_else(|| irregular(&e.past))
+                .unwrap_or_else(regular_past),
+            "ing" => irregular(&e.present_participle)
+                .unwrap_or_else(|| format!("{}ing", word.strip_suffix('e').unwrap_or(word))),
+            "er" => match word.strip_suffix('y') {
+                Some(stem) => format!("{stem}ier"),
+                None if word.ends_with('e') => format!("{word}r"),
+                None => irregular(&e.comparative).unwrap_or_else(|| format!("{word}er")),
+            },
+            "upper" => {
+                let mut letters = word.chars();
+                let first = letters.next().map(|c| c.to_uppercase().to_string());
+                first.unwrap_or_default() + letters.as_str()
+            }
+            "a" if word.starts_with(['a', 'e', 'i', 'o', 'u']) => format!("an {word}"),
+            "a" => format!("a {word}"),
+            other => return Err(format!("unknown form {other:?}")),
+        })
+    }
+
     /// Fills the slots of an English sentence: `{a}`, or with a form,
     /// `{a:past}`.
     pub fn translate(
@@ -690,42 +739,9 @@ impl SentenceData {
             let id = choice
                 .get(name)
                 .ok_or_else(|| format!("no {name:?} for {english:?}"))?;
-            let concept = lexicon
-                .concept(id)
-                .ok_or_else(|| format!("unknown concept {id}"))?;
-            let word = concept.short_gloss();
-            let e = &self.english;
-            let irregular = |m: &BTreeMap<ConceptId, String>| m.get(id).cloned();
             out.push_str(before);
-            out.push_str(&match form {
-                "" => word.to_owned(),
-                "past" => irregular(&e.past).unwrap_or_else(|| {
-                    let ending = if word.ends_with('e') { "d" } else { "ed" };
-                    format!("{word}{ending}")
-                }),
-                "s" => irregular(&e.present).unwrap_or_else(|| with_s(word)),
-                "pl" => irregular(&e.plural).unwrap_or_else(|| with_s(word)),
-                "part" => irregular(&e.participle)
-                    .or_else(|| irregular(&e.past))
-                    .unwrap_or_else(|| {
-                        let ending = if word.ends_with('e') { "d" } else { "ed" };
-                        format!("{word}{ending}")
-                    }),
-                "ing" => format!("{}ing", word.strip_suffix('e').unwrap_or(word)),
-                "er" => match word.strip_suffix('y') {
-                    Some(stem) => format!("{stem}ier"),
-                    None if word.ends_with('e') => format!("{word}r"),
-                    None => irregular(&e.comparative).unwrap_or_else(|| format!("{word}er")),
-                },
-                "upper" => {
-                    let mut letters = word.chars();
-                    let first = letters.next().map(|c| c.to_uppercase().to_string());
-                    first.unwrap_or_default() + letters.as_str()
-                }
-                "a" if word.starts_with(['a', 'e', 'i', 'o', 'u']) => format!("an {word}"),
-                "a" => format!("a {word}"),
-                other => return Err(format!("unknown form {other:?} in {english:?}")),
-            });
+            let word = self.english_form(lexicon, id, form);
+            out.push_str(&word.map_err(|e| format!("{e} in {english:?}"))?);
             rest = tail;
         }
         out.push_str(rest);
@@ -788,10 +804,10 @@ impl SentenceData {
             }
         }
         let e = &self.english;
-        let further = [&e.participle, &e.comparative];
+        let further = [&e.participle, &e.present_participle, &e.comparative];
         let forms = [&e.past, &e.present, &e.plural].into_iter().chain(further);
         let ids = forms.flat_map(|m| m.keys()).chain(&self.common_adjectives);
-        let ids = ids.chain(&self.old_adpositions);
+        let ids = ids.chain(&self.old_adpositions).chain(&e.he).chain(&e.she);
         for id in ids {
             if lexicon.concept(id).is_none() {
                 return Err(format!("unknown concept {id}"));

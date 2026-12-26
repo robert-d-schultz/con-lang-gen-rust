@@ -157,7 +157,8 @@
 ((* macro native(key, text) *)){\native((( key ))) ((( text )))}((* endmacro *))
 
 ((= A glossed sentence: its native text if the language is attested in
-   writing, its spelling, its morphemes, their glosses, and a translation.
+   writing, its spelling, its morphemes, their glosses, and a translation,
+   with a literal one where that differs.
    Each word is braced, so that expex aligns it as one. =))
 ((* macro glossed(x) *))
 ((* set lines = ["b", "c", "d"] if x.font else ["a", "b", "c"] *))
@@ -171,7 +172,7 @@
 \gl((( lines[0] ))) ((* for w in x.words *)){((( w.spelling )))} ((* endfor *))//
 \gl((( lines[1] ))) ((* for w in x.words *)){((* for g in w.morphs *))\ipa{((( g.form )))}((* if not loop.last *))-((* endif *))((* endfor *))} ((* endfor *))//
 \gl((( lines[2] ))) ((* for w in x.words *)){((* for g in w.morphs *))((* if g.grammatical *))\gl{((( g.gloss )))}((* else *))((( g.gloss )))((* endif *))((* if not loop.last *))-((* endif *))((* endfor *))} ((* endfor *))//
-\glft `((( x.translation )))'//
+\glft `((( x.translation )))'((* if x.literal *)) (lit.\ `((( x.literal )))')((* endif *))//
 \endgl
 \xe
 ((* endmacro *))
