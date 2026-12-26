@@ -15,6 +15,7 @@
 
 pub mod boundaries;
 pub mod catalogue;
+pub mod culture;
 mod expansion;
 pub mod land;
 mod realms;
@@ -31,6 +32,7 @@ use crate::rng::{Probability, Seed, Stream};
 use crate::tree::Shape;
 pub use boundaries::Territory;
 use catalogue::WorldData;
+pub use culture::Culture;
 use expansion::Lands;
 pub use land::{CellId, Cover, Land};
 pub use realms::{Downfall, Province, Realm};
@@ -58,6 +60,20 @@ impl Terrain {
         Self::Mountain,
         Self::RiverValley,
     ];
+}
+
+/// Where on the map something lies.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Side {
+    Centre,
+    North,
+    NorthEast,
+    East,
+    SouthEast,
+    South,
+    SouthWest,
+    West,
+    NorthWest,
 }
 
 /// How a people lives.
@@ -378,6 +394,9 @@ pub struct World {
     pub events: Vec<WorldEvent>,
     /// The eras the family lived through, the oldest first.
     pub eras: Vec<Era>,
+    /// The archaeological culture that the first people is put down to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub culture: Option<Culture>,
 }
 
 impl World {
@@ -456,6 +475,37 @@ impl World {
     #[must_use]
     pub fn reaches_beyond(&self, id: RegionId) -> bool {
         (self.region(id)).is_some_and(|r| self.land.reaches_edge(&r.cells))
+    }
+
+    /// Where on the map a group of cells lies: in the middle quarter of it
+    /// each way, or to a side of that.
+    #[must_use]
+    pub fn side(&self, cells: &[CellId]) -> Side {
+        let [left, low, right, high] = self.land.frame;
+        let count = u32::try_from(cells.len()).unwrap_or(u32::MAX).max(1);
+        let place = |axis: usize, from: u32, to: u32| {
+            let middles = cells.iter().map(|c| self.land.middle(*c)[axis]);
+            let mean = middles.sum::<u32>() / count;
+            let (eighth, middle) = ((to - from) / 8, u32::midpoint(from, to));
+            if mean > middle + eighth {
+                1
+            } else if mean + eighth < middle {
+                -1
+            } else {
+                0
+            }
+        };
+        match (place(0, left, right), place(1, low, high)) {
+            (0, 1) => Side::North,
+            (1, 1) => Side::NorthEast,
+            (1, 0) => Side::East,
+            (1, -1) => Side::SouthEast,
+            (0, -1) => Side::South,
+            (-1, -1) => Side::SouthWest,
+            (-1, 0) => Side::West,
+            (-1, 1) => Side::NorthWest,
+            _ => Side::Centre,
+        }
     }
 
     /// Who had each cell of the land just after the events of a date; `None`
@@ -623,6 +673,7 @@ fn draw_map(data: &WorldData, rng: &mut Stream) -> World {
         realms: Vec::new(),
         events: Vec::new(),
         eras: Vec::new(),
+        culture: None,
     }
 }
 
@@ -992,6 +1043,7 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
             from_bp: e.from_bp.min(shape.date_bp),
         })
         .collect();
+    world.culture = culture::draw(seed, data, &world, shape.date_bp);
     world
 }
 
@@ -1231,6 +1283,34 @@ mod tests {
         // Boundaries follow the regions for the most part, but not always.
         let share = own * 100 / all;
         assert!((65..=95).contains(&share), "{share}% with the region");
+    }
+
+    /// The sites of the first people's culture lie on land, apart from each
+    /// other and mostly in the homeland, and it was there before the split.
+    #[test]
+    fn the_first_people_left_sites() {
+        let (mut own, mut all, mut many) = (0, 0, 0);
+        for (seed, (shape, w)) in worlds(300).iter().enumerate() {
+            let c = w.culture.as_ref().expect("a culture");
+            assert!(
+                c.from_bp > shape.date_bp && c.to_bp < c.from_bp,
+                "seed {seed}"
+            );
+            many += usize::from(c.sites.len() >= 10);
+            assert!(c.sites.len() >= 4, "seed {seed}: {}", c.sites.len());
+            let owners = w.owners(shape.date_bp + 1);
+            for (i, s) in c.sites.iter().enumerate() {
+                assert!(!w.land.is_sea(s.cell), "seed {seed}");
+                let clear = |t: &culture::Site| w.land.apart(s.cell, t.cell) > 1;
+                assert!(c.sites[..i].iter().all(clear), "seed {seed}");
+                all += 1;
+                own += usize::from(owners[s.cell.0].is_some_and(|o| o.speaks(&shape.id)));
+            }
+        }
+        let share = own * 100 / all;
+        assert!((75..=95).contains(&share), "{share}% in the homeland");
+        // Small homelands have fewer.
+        assert!(many >= 270, "{many} of 300 have ten sites or more");
     }
 
     /// Peoples of the family spread, lose land again, and part both where

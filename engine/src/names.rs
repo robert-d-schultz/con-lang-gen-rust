@@ -17,6 +17,7 @@ use crate::phonology::word::Word;
 use crate::record::{Language, LanguageNode, NameSource, OutsideLanguage, PersonalName};
 use crate::rng::{Seed, Stream};
 use crate::tree::NamingData;
+use crate::world::culture::{Culture, TypeSite};
 use crate::world::{Holder, RegionId, World};
 
 /// Roman numerals for telling apart languages that would share a name.
@@ -365,6 +366,44 @@ fn name_realms(
     }
 }
 
+/// Names the culture of the first people after its first site, by a word of
+/// whoever lives there today. Where nothing is known of their language it
+/// keeps the name it has.
+fn name_culture(
+    cat: &Catalogue,
+    world: &mut World,
+    root: &LanguageNode,
+    outsiders: &[OutsideLanguage],
+    taken: &mut BTreeSet<String>,
+) {
+    let Some(site) = (world.culture.as_ref()).and_then(|c| c.sites.first()) else {
+        return;
+    };
+    let here = match world.owners(0).get(site.cell.0).copied().flatten() {
+        Some(Holder::Speakers { language }) => language.clone(),
+        Some(Holder::Outside { family, .. }) => family.clone(),
+        _ => return,
+    };
+    let family = root.find(&here);
+    let family = family.map(|n| (&n.language.lexicon, &n.language.orthography));
+    let outsider = outsiders.iter().find(|l| l.id == here);
+    let Some(own) = family.or(outsider.map(|l| (&l.lexicon, &l.orthography))) else {
+        return;
+    };
+    let concepts = cat.world.culture.site_names.iter();
+    let (name, meaning) = name_for(concepts, &cat.family.naming, own, taken);
+    // Without a word for any of them there is nothing to name it by.
+    if let Some(culture) = world.culture.as_mut().filter(|_| !meaning.is_empty()) {
+        taken.insert(name.clone());
+        culture.name = format!("{name} culture");
+        culture.type_site = Some(TypeSite {
+            name,
+            meaning,
+            named_in: here,
+        });
+    }
+}
+
 /// Names the languages, those of the family first, then the regions they
 /// lived in, the ancestors of the branches after those, and last their
 /// speakers. The land of another people has its own name for it.
@@ -401,6 +440,10 @@ pub(crate) fn name_all(
     name_ancestors(naming, world, root, (&mut BTreeSet::new(), &mut taken));
     name_other_regions(cat, world, root, &mut taken);
     name_realms(seed, cat, world, root, outsiders, &mut taken);
+    let by_site = |c: &mut Culture| std::mem::take(&mut c.by_site);
+    if world.culture.as_mut().is_some_and(by_site) {
+        name_culture(cat, world, root, outsiders, &mut taken);
+    }
     name_people(seed, cat, root, &[]);
 }
 

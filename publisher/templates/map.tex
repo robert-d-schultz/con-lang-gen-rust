@@ -1,7 +1,9 @@
-((= The maps. Each shows one thing: the lands, who lived where at a date, the
-   area of a language, the lands of a state, or who has a feature. Areas run
-   on under the sea and are cut off at the coast, `\coastline`, which the
-   chapter on the world defines. =))
+((= The maps. Each shows the coast and one more thing: the homeland, the sites
+   of a culture, how far the family had come by which date, its languages at
+   a date, the area of one language, the lands of a state, or who has a
+   feature. Lands have no boundaries of their own here. Areas run on under the
+   sea and are cut off at the coast, `\coastline`, which the chapter on the
+   world defines; only the line about the homeland goes on over the water. The hatchings and lines are defined in the skeleton. =))
 ((* macro point(p) *))( ((( p.x ))), ((( p.y ))) )((* endmacro *))
 ((= What a map begins and ends with. `unit` is the size of a map unit. The sea
    is there first, then the land with whatever is on it, then the coast. =))
@@ -21,99 +23,115 @@
 \draw[black!70, line width=0.3mm] ((( point(g.from) ))) rectangle ((( point(g.to) )));
 \end{tikzpicture}
 ((* endmacro *))
-((* macro rivers(g) *))
+((= The large rivers and the mountains. =))
+((* macro relief(g) *))
 ((* for r in g.rivers *))
 \draw[mapriver, line width=0.35mm, rounded corners=0.6mm] ((( r )));
 ((* endfor *))
-((* endmacro *))
-((= A name, on a light ground so that it can be read over a line. `style` is
-   `land`, `ours` or `theirs`. =))
-((* macro name(l, style) *))
-\node[map ((( style )))] at ((( point(l.at) ))) {((( l.text )))};
-((* endmacro *))
-((= The lands with their names, the coast, the rivers and the mountains. =))
-((* macro lands(g, l) *))
-((( begin(g, g.wide) )))
-((* for r in l.homelands *))
-\fill[black!13] ((( r )));
-((* endfor *))
-((( rivers(g) )))
-((* for r in l.regions *))
-\draw[black!45, line width=0.15mm, densely dashed] ((( r )));
-((* endfor *))
 ((* for p in g.peaks *))
-\draw[black!60, line width=0.25mm] ((( point(p) ))) ++(-0.9mm,-0.6mm) -- ++(0.9mm,1.3mm) -- ++(0.9mm,-1.3mm);
+\draw[black!40, line width=0.2mm] ((( point(p) ))) ++(-0.8mm,-0.5mm) -- ++(0.8mm,1.1mm) -- ++(0.8mm,-1.1mm);
 ((* endfor *))
+((* endmacro *))
+((= A hatched area with its limit, as two paths: the dots of the limit would
+   go into the hatching of the same one. =))
+((* macro area(style, path) *))
+\path[map ((( style )))] ((( path )));
+\path[map limit] ((( path )));
+((* endmacro *))
+((* macro dates(all) *))
+((* for l in all *))
+\node[map date] at ((( point(l.at) ))) {((( l.text )))};
+((* endfor *))
+((* endmacro *))
+((= The key under a map: `caller` gives the entries, each a `\mapkey`. =))
+((* macro key() *))
+\par\smallskip{\footnotesize\setlength{\baselineskip}{4.2mm}((( caller() )))\par}
+((* endmacro *))
+((= About where the proto-language was spoken. =))
+((* macro homeland(g, a) *))
+((( begin(g, g.middle) )))
+((( relief(g) )))
+\path[map one] ((( a.homeland )));
 ((( shore(g) )))
-((* if g.sea *))
-\node[mapcoast, font=\small\itshape] at ((( point(g.sea) ))) {sea};
-((* endif *))
-((* for n in l.names *))
-((( name(n, "land") )))
-((* endfor *))
+\path[map limit] ((( a.homeland )));
 ((( end(g) )))
 ((* endmacro *))
-((* set tones = ["black!22", "black!38", "black!30", "black!46", "black!16"] *))
-((= One map of the series: who lived where at its date, how far the family
-   reached on the map before, and who had moved since. =))
+((= The sites of the culture, on the ground of the homeland. =))
+((* macro sites(g, a, c) *))
+((( begin(g, g.middle) )))
+((( relief(g) )))
+((( shore(g) )))
+\path[map limit] ((( a.homeland )));
+((* for s in c.sites|reverse *))
+\node[map ((( s.kind )))] at ((( point(s.at) ))) {};
+((* endfor *))
+((* if c.type_site *))
+\draw[line width=0.25mm] ((( point(c.sites[0].at) ))) circle[radius=1.7mm];
+((* endif *))
+((( end(g) )))
+((* endmacro *))
+((= How far the family had come by which date, and the moves to new lands. =))
+((* macro advance(g, a) *))
+((( begin(g, g.middle) )))
+((( relief(g) )))
+\path[map one] ((( a.homeland )));
+((* for l in a.limits *))
+\path[map limit] ((( l )));
+((* endfor *))
+((( shore(g) )))
+\path[map limit] ((( a.homeland )));
+((* for m in a.arrows *))
+\draw[map move] ((( point(m.from) ))) to[bend left=16] node[map number, midway] {((( m.number )))} ((( point(m.to) )));
+((* endfor *))
+((( dates(a.dates) )))
+((( end(g) )))
+((* endmacro *))
+((= The languages at a date, with a key. =))
 ((* macro frame(g, f) *))
 ((( begin(g, g.middle) )))
-((* for a in f.areas *))((* if a.kind == "outside" *))
-\path[pattern=north east lines, pattern color=black!25, draw=black!40, line width=0.15mm] ((( a.path )));
-((* endif *))((* endfor *))
-((* for a in f.areas *))((* if a.kind == "family" *))
-\filldraw[fill=((( tones[a.branch % 5] ))), draw=black, line width=0.3mm] ((( a.path )));
-((* endif *))((* endfor *))
-((* if f.before *))
-\draw[black, line width=0.4mm, dash pattern=on 1.4mm off 0.8mm] ((( f.before )));
-((* endif *))
+((* for a in f.areas *))
+((( area(a.style, a.path) )))
+((* endfor *))
 ((( shore(g) )))
-((* for m in f.moves *))
-\draw[line width=0.6mm, ->, >=stealth, shorten >=2mm] ((( point(m.from) ))) to[bend left=16] ((( point(m.to) )));
-((* endfor *))
-((* for n in f.outside *))
-((( name(n, "theirs") )))
-((* endfor *))
-((* for n in f.family *))
-((( name(n, "ours") )))
-((* endfor *))
 ((( end(g) )))
+((* call key() *))
+((* for a in f.areas *))((* if not a.outside *))\mapkey{map ((( a.style )))}{((( a.name )))} ((* endif *))((* endfor *))
+((* for a in f.areas *))((* if a.outside *))\mapkey{map ((( a.style )))}{((( a.name ))) family} ((* endif *))((* endfor *))
+((* endcall *))
 ((* endmacro *))
 ((= The area of one language, at its date and when its branch began. =))
 ((* macro range(g, r) *))
 ((( begin(g, g.half) )))
-((* if r.others *))
-\fill[black!15] ((( r.others )));
+\path[map one] ((( r.now )));
+((* if r.first *))
+\path[map limit] ((( r.first )));
 ((* endif *))
-\fill[black!50] ((( r.now )));
-\draw[black, line width=0.35mm, dash pattern=on 1.2mm off 0.7mm] ((( r.first )));
 ((( shore(g) )))
+((( dates(r.dates) )))
 ((( end(g) )))
 ((* endmacro *))
-((= A state at its greatest: the lands of its rulers' people dark, those it
-   ruled grey. =))
+((= A state at its greatest: the lands of its rulers' people, and all that it
+   ruled. =))
 ((* macro extent(g, e) *))
 ((( begin(g, g.half) )))
-\filldraw[fill=black!18, draw=black!70, line width=0.25mm] ((( e.ruled )));
-\fill[black!45] ((( e.own )));
+((( area("family 3", e.all) )))
+\path[fill=white] ((( e.own )));
+\path[map family 5] ((( e.own )));
 ((( shore(g) )))
-((* for n in e.labels *))
-((( name(n, "ours") )))
-((* endfor *))
 ((( end(g) )))
 ((* endmacro *))
-((= The attested languages, dark where they have some feature. =))
-((* macro spread(g, s) *))
+((= The attested languages by number, hatched where they have some feature. =))
+((* macro spread(g, areas) *))
 ((( begin(g, g.middle) )))
-((* for a in s.without *))
-\filldraw[fill=white, draw=black, line width=0.3mm] ((( a )));
-((* endfor *))
-((* for a in s.with *))
-\filldraw[fill=black!38, draw=black, line width=0.3mm] ((( a )));
+((* for a in areas *))
+((* if a.has *))((( area("one", a.path) )))((* else *))\path[map limit] ((( a.path )));((* endif *))
 ((* endfor *))
 ((( shore(g) )))
-((* for n in s.labels *))
-((( name(n, "ours") )))
+((* for a in areas if a.at *))
+\node[map number] at ((( point(a.at) ))) {((( a.number )))};
 ((* endfor *))
 ((( end(g) )))
+((* call key() *))
+((* for a in areas *))\mbox{((( a.number )))~((( a.name )))}\hspace{1.2em plus 1em} ((* endfor *))
+((* endcall *))
 ((* endmacro *))

@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 23,
+  "schema_version": 24,
   "engine_version": "0.1.0",
   "seed": 16,
-  "data_fingerprint": "959b2e1693d0e756",
+  "data_fingerprint": "9096715f501dd7cd",
   "family_name": "Siř",
   "romanization": {
     "letters": {
@@ -21803,7 +21803,102 @@ expression: json
         "name": "modern period",
         "from_bp": 500
       }
-    ]
+    ],
+    "culture": {
+      "name": "Ṭińnasiṇ culture",
+      "finds": "dark burnished pottery",
+      "things": [
+        "pot",
+        "beer"
+      ],
+      "from_bp": 4400,
+      "to_bp": 3550,
+      "sites": [
+        {
+          "cell": 842,
+          "kind": "settlement"
+        },
+        {
+          "cell": 893,
+          "kind": "settlement"
+        },
+        {
+          "cell": 931,
+          "kind": "hoard"
+        },
+        {
+          "cell": 1114,
+          "kind": "settlement"
+        },
+        {
+          "cell": 979,
+          "kind": "settlement"
+        },
+        {
+          "cell": 806,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 1068,
+          "kind": "settlement"
+        },
+        {
+          "cell": 759,
+          "kind": "settlement"
+        },
+        {
+          "cell": 1066,
+          "kind": "settlement"
+        },
+        {
+          "cell": 672,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 847,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 754,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 800,
+          "kind": "hoard"
+        },
+        {
+          "cell": 1026,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 538,
+          "kind": "settlement"
+        },
+        {
+          "cell": 939,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 583,
+          "kind": "hoard"
+        },
+        {
+          "cell": 763,
+          "kind": "settlement"
+        },
+        {
+          "cell": 585,
+          "kind": "settlement"
+        }
+      ],
+      "type_site": {
+        "name": "Ṭińnasiṇ",
+        "meaning": [
+          "hill"
+        ],
+        "named_in": "cb"
+      }
+    }
   },
   "root": {
     "id": "proto",

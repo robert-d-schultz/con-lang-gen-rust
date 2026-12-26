@@ -1,19 +1,20 @@
-//! The geometry of the maps: outlines of groups of cells, smoothed, and
-//! where their names fit.
+//! The geometry of the maps: the coast, soft outlines of the areas of
+//! peoples, and where their dates fit.
 //!
-//! Two areas that touch share the same line, since a line depends on the
-//! corners of the cells alone. Areas run on a little under the sea and are
-//! cut off at the coast, which is one and the same on every map.
+//! The coast follows the cells of the land. The area of a people does not:
+//! nobody knows such boundaries to a day's walk. A line round an attested
+//! language is smoothed over a few cells, and a reconstructed one has only an
+//! ellipse about where it was. Areas run on under the sea and are cut off at
+//! the coast. All of it is integer arithmetic.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
-use conlang_engine::world::land::{CELL_WIDTH, heart};
+use conlang_engine::world::land::heart;
 use conlang_engine::world::{CellId, Cover, Land, RegionId, World};
 use serde::Serialize;
 
 /// How wide the maps are, in millimetres.
-pub const WIDE: u32 = 120;
 pub const MIDDLE: u32 = 104;
 pub const HALF: u32 = 64;
 
@@ -25,11 +26,13 @@ pub struct Point {
 }
 
 impl Point {
-    const fn of([x, y]: [u32; 2]) -> Self {
+    #[must_use]
+    pub const fn of([x, y]: [u32; 2]) -> Self {
         Self { x, y }
     }
 
-    const fn between(self, other: Self) -> Self {
+    #[must_use]
+    pub const fn between(self, other: Self) -> Self {
         Self {
             x: u32::midpoint(self.x, other.x),
             y: u32::midpoint(self.y, other.y),
@@ -37,7 +40,7 @@ impl Point {
     }
 }
 
-/// A name on a map.
+/// A date or a number on a map.
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct Label {
     pub at: Point,
@@ -49,6 +52,99 @@ pub struct Label {
 pub struct Arrow {
     pub from: Point,
     pub to: Point,
+    /// Its number in the key.
+    pub number: usize,
+}
+
+impl Arrow {
+    /// Where its number stands. The arrow bends to the left by 16 degrees
+    /// (`map.tex`), which puts its middle off the straight line by a twelfth
+    /// of its length.
+    #[must_use]
+    pub fn number_at(&self) -> Point {
+        let [from, to] = [self.from, self.to].map(|p| [p.x, p.y].map(i64::from));
+        let [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+        point([
+            i64::midpoint(from[0], to[0]) - dy / 12,
+            i64::midpoint(from[1], to[1]) + dx / 12,
+        ])
+    }
+}
+
+/// The outline of an area, which may be in several pieces.
+#[derive(Debug, Default)]
+pub struct Outline {
+    /// As a `TikZ` path.
+    pub path: String,
+    /// Points along each line of it.
+    loops: Vec<Vec<Point>>,
+}
+
+/// How near two lines run that are one on the map, in map units.
+const TOUCHING: u32 = 110;
+
+impl Outline {
+    /// Whether a point lies inside a closed line of it.
+    #[must_use]
+    pub fn holds(&self, at: Point) -> bool {
+        let [x, y] = [at.x, at.y].map(i64::from);
+        // How often a line from the point to the east crosses the outline.
+        let crossed = |line: &Vec<Point>| {
+            let ends = line.iter().zip(line.iter().cycle().skip(1));
+            let over = ends.filter(|(a, b)| {
+                let ([ax, ay], [bx, by]) = ([a.x, a.y].map(i64::from), [b.x, b.y].map(i64::from));
+                let side = (bx - ax) * (y - ay) - (x - ax) * (by - ay);
+                (ay > y) != (by > y) && (side > 0) == (by > ay)
+            });
+            over.count()
+        };
+        !self
+            .loops
+            .iter()
+            .map(crossed)
+            .sum::<usize>()
+            .is_multiple_of(2)
+    }
+
+    /// What there is of this line where it does not run along one of
+    /// `others`: open lines, which end where they meet one of those.
+    #[must_use]
+    pub fn apart_from(&self, others: &[&Self]) -> Self {
+        let there: Vec<Point> = (others.iter())
+            .flat_map(|o| o.loops.iter().flatten().copied())
+            .collect();
+        let free = |p: &Point| {
+            let square = |a: u32, b: u32| u64::from(a.abs_diff(b)).pow(2);
+            let near = u64::from(TOUCHING).pow(2);
+            (there.iter()).all(|q| square(p.x, q.x) + square(p.y, q.y) > near)
+        };
+        let mut out = Self::default();
+        let mut paths = Vec::new();
+        for line in &self.loops {
+            let free: Vec<bool> = line.iter().map(free).collect();
+            // From a point that is not free, so that no stretch is cut in two.
+            let Some(start) = free.iter().position(|f| !f) else {
+                paths.push(path(line) + "--cycle");
+                out.loops.push(line.clone());
+                continue;
+            };
+            let n = line.len();
+            let mut run: Vec<Point> = Vec::new();
+            for i in (start..=start + n).map(|i| i % n) {
+                run.push(line[i]);
+                if !free[i] {
+                    // Shorter ones are no gain worth showing.
+                    if run.len() > 10 {
+                        paths.push(path(&run));
+                        out.loops.push(std::mem::take(&mut run));
+                    }
+                    run = vec![line[i]];
+                }
+            }
+        }
+        out.path = paths.join(" ");
+        out
+    }
 }
 
 /// What every map of a world has.
@@ -65,7 +161,6 @@ pub struct Ground {
     /// Where the sea is widest.
     pub sea: Option<Point>,
     /// The size of a map unit on maps of each width.
-    pub wide: String,
     pub middle: String,
     pub half: String,
 }
@@ -99,7 +194,6 @@ pub fn ground(world: &World) -> Ground {
             .filter(shown)
             .collect(),
         sea: heart(land, &waters).map(|c| Point::of(land.middle(c))),
-        wide: unit(WIDE),
         middle: unit(MIDDLE),
         half: unit(HALF),
     }
@@ -120,29 +214,6 @@ fn path(points: &[Point]) -> String {
     for (i, p) in points.iter().enumerate() {
         let dash = if i == 0 { "" } else { "--" };
         write!(out, "{dash}({},{})", p.x, p.y).expect("a string takes all that is written");
-    }
-    out
-}
-
-/// Lets each group run on under the sea by two cells, to be cut off at the
-/// coast.
-fn spill(land: &Land, groups: &[Option<usize>]) -> Vec<Option<usize>> {
-    let mut out = groups.to_vec();
-    for _ in 0..2 {
-        let before = out.clone();
-        for c in land.cells().filter(|c| before[c.0].is_none()) {
-            let mut near: BTreeMap<usize, usize> = BTreeMap::new();
-            for g in land
-                .around(c)
-                .into_iter()
-                .flatten()
-                .filter_map(|n| before[n.0])
-            {
-                *near.entry(g).or_default() += 1;
-            }
-            let most = near.into_iter().max_by_key(|(g, n)| (*n, usize::MAX - g));
-            out[c.0] = most.map(|(g, _)| g);
-        }
     }
     out
 }
@@ -190,10 +261,338 @@ fn outlines(land: &Land, groups: &[Option<usize>]) -> BTreeMap<usize, String> {
     out
 }
 
-/// The outlines of groups of land cells, by their numbers.
+/// How often the edge of an area is smoothed, and how far areas run on under
+/// the sea, in cells.
+const BLUR: usize = 3;
+const SPILL: usize = 4;
+/// What a cell counts inside an area, before its edge is smoothed.
+const FULL: i64 = 1 << 12;
+
+/// How much each cell belongs to an area: `FULL` well inside it, nothing well
+/// outside, and half at its edge.
+fn field(land: &Land, inside: &dyn Fn(CellId) -> bool) -> Vec<i64> {
+    let mut side: Vec<Option<bool>> = (land.cells())
+        .map(|c| (!land.is_sea(c)).then(|| inside(c)))
+        .collect();
+    for _ in 0..SPILL {
+        let before = side.clone();
+        for c in land.cells().filter(|c| before[c.0].is_none()) {
+            let near = land.around(c).into_iter().flatten();
+            let near: Vec<bool> = near.filter_map(|n| before[n.0]).collect();
+            let within = near.iter().filter(|x| **x).count();
+            if !near.is_empty() {
+                side[c.0] = Some(2 * within > near.len());
+            }
+        }
+    }
+    let mut out: Vec<i64> = (side.iter())
+        .map(|x| if *x == Some(true) { FULL } else { 0 })
+        .collect();
+    for _ in 0..BLUR {
+        let before = out.clone();
+        for c in land.cells() {
+            let near = land.around(c).into_iter();
+            let near: i64 = near.map(|n| before[n.unwrap_or(c).0]).sum();
+            out[c.0] = (2 * before[c.0] + near) / 8;
+        }
+    }
+    // Every line closes before the grid ends, which is beyond the map.
+    for c in land.cells() {
+        if land.around(c).contains(&None) {
+            out[c.0] = 0;
+        }
+    }
+    out
+}
+
+/// A point while it is reckoned with.
+type Place = [i64; 2];
+
+fn place(land: &Land, c: CellId) -> Place {
+    land.middle(c).map(i64::from)
+}
+
+fn point([x, y]: Place) -> Point {
+    let kept = |v: i64| u32::try_from(v.max(0)).unwrap_or(u32::MAX);
+    Point {
+        x: kept(x),
+        y: kept(y),
+    }
+}
+
+/// The closed lines along which a field has the value `level`, with the
+/// higher side on the left. They run through the triangles between the
+/// middles of three cells that meet.
+fn contours(land: &Land, field: &[i64], level: i64) -> Vec<Vec<Place>> {
+    let within = |c: CellId| field[c.0] >= level;
+    let key = |a: CellId, b: CellId| (a.min(b), a.max(b));
+    let mut next: BTreeMap<(CellId, CellId), (CellId, CellId)> = BTreeMap::new();
+    for c in land.cells() {
+        let around = land.around(c);
+        for k in 0..2 {
+            let (Some(a), Some(b)) = (around[k], around[k + 1]) else {
+                continue;
+            };
+            let sides = [(c, a), (a, b), (b, c)];
+            let leaving = sides.iter().find(|(x, y)| within(*x) && !within(*y));
+            let entering = sides.iter().find(|(x, y)| !within(*x) && within(*y));
+            if let (Some(l), Some(e)) = (leaving, entering) {
+                next.insert(key(l.0, l.1), key(e.0, e.1));
+            }
+        }
+    }
+    let cross = |(a, b): (CellId, CellId)| {
+        let (p, q) = (place(land, a), place(land, b));
+        let (from, to) = (field[a.0], field[b.0]);
+        [0, 1].map(|i| p[i] + (q[i] - p[i]) * (level - from) / (to - from))
+    };
+    let mut out = Vec::new();
+    while let Some((start, mut to)) = next.pop_first() {
+        let mut points = vec![cross(start)];
+        while let Some(on) = next.remove(&to) {
+            points.push(cross(to));
+            to = on;
+        }
+        out.push(points);
+    }
+    out
+}
+
+/// Rounds off a closed line.
+fn rounded(line: &[Place]) -> Vec<Place> {
+    let n = line.len();
+    let mut out = line.to_vec();
+    for _ in 0..3 {
+        let before = out.clone();
+        for (i, p) in out.iter_mut().enumerate() {
+            let (a, b, c) = (before[(i + n - 1) % n], before[i], before[(i + 1) % n]);
+            *p = [0, 1].map(|k| (a[k] + 2 * b[k] + c[k]) / 4);
+        }
+    }
+    // Every other point is enough, with the corners cut.
+    let kept: Vec<Place> = out.into_iter().step_by(2).collect();
+    let ends = kept.iter().zip(kept.iter().cycle().skip(1));
+    let cut = |a: &Place, b: &Place, part: i64| [0, 1].map(|k| a[k] + (b[k] - a[k]) * part / 4);
+    ends.flat_map(|(a, b)| [cut(a, b, 1), cut(a, b, 3)])
+        .collect()
+}
+
+/// The soft outline of the cells that `inside` is true of. `level` says how
+/// wide it is drawn, in percent: at 50 the areas of two neighbours touch, and
+/// at less they overlap.
 #[must_use]
-pub fn areas(land: &Land, groups: &[Option<usize>]) -> BTreeMap<usize, String> {
-    outlines(land, &spill(land, groups))
+pub fn soft(land: &Land, inside: &dyn Fn(CellId) -> bool, level: u32) -> Outline {
+    let field = field(land, inside);
+    let level = FULL * i64::from(level) / 100;
+    let mut loops: Vec<Vec<Point>> = contours(land, &field, level)
+        .into_iter()
+        // Smaller ones are specks.
+        .filter(|l| l.len() > 7)
+        .map(|l| rounded(&l).into_iter().map(point).collect())
+        .collect();
+    if loops.is_empty() {
+        // An area too small for a line of its own.
+        let cells: Vec<CellId> = land
+            .cells()
+            .filter(|c| !land.is_sea(*c) && inside(*c))
+            .collect();
+        return ellipses(land, &cells);
+    }
+    loops.sort_by_key(|l| std::cmp::Reverse(l.len()));
+    let paths = loops.iter().map(|l| path(l) + "--cycle");
+    Outline {
+        path: paths.collect::<Vec<_>>().join(" "),
+        loops,
+    }
+}
+
+/// The cosines of a quarter turn in steps of 15 degrees, in thousandths.
+const COSINES: [i64; 7] = [1000, 966, 866, 707, 500, 259, 0];
+
+/// The cosine and sine of so many steps of 15 degrees.
+fn turn(steps: usize) -> (i64, i64) {
+    let cosine = |k: usize| match k % 24 {
+        k @ 0..=6 => COSINES[k],
+        k @ 7..=12 => -COSINES[12 - k],
+        k @ 13..=18 => -COSINES[k - 12],
+        k => COSINES[24 - k],
+    };
+    (cosine(steps), cosine(steps + 18))
+}
+
+/// The groups of cells that hang together, the largest first.
+fn pieces(land: &Land, cells: &[CellId]) -> Vec<Vec<CellId>> {
+    let mut left: BTreeSet<CellId> = cells.iter().copied().collect();
+    let mut out: Vec<Vec<CellId>> = Vec::new();
+    while let Some(start) = left.pop_first() {
+        let mut piece = vec![start];
+        let mut at = 0;
+        while let Some(&c) = piece.get(at) {
+            at += 1;
+            let near = land.around(c).into_iter().flatten();
+            piece.extend(near.filter(|n| left.remove(n)));
+        }
+        out.push(piece);
+    }
+    out.sort_by_key(|p| std::cmp::Reverse(p.len()));
+    out
+}
+
+/// An ellipse about where a group of cells lies: as long and as wide as they
+/// are spread.
+fn ellipse(land: &Land, cells: &[CellId]) -> Option<(String, Vec<Point>)> {
+    let count = i64::try_from(cells.len()).ok().filter(|n| *n > 0)?;
+    let places: Vec<Place> = cells.iter().map(|c| place(land, *c)).collect();
+    let mean = [0, 1].map(|k| places.iter().map(|p| p[k]).sum::<i64>() / count);
+    // How far they are spread in one direction, on average, squared.
+    let spread = |steps: usize| {
+        let (cos, sin) = turn(steps);
+        let off = |p: &Place| ((p[0] - mean[0]) * cos + (p[1] - mean[1]) * sin) / 1000;
+        places.iter().map(|p| off(p) * off(p)).sum::<i64>() / count
+    };
+    let steps = (0..12).max_by_key(|k| (spread(*k), std::cmp::Reverse(*k)))?;
+    // Of an ellipse filled evenly, the spread is half the radius.
+    let radius = |spread: i64| (2 * spread.max(0).isqrt() * 21 / 20).max(150);
+    let (long, short) = (radius(spread(steps)), radius(spread(steps + 6)));
+    let around = (0..24).map(|k| {
+        let ((c, s), (cos, sin)) = (turn(k), turn(steps));
+        let (along, across) = (long * c / 1000, short * s / 1000);
+        point([
+            mean[0] + (along * cos - across * sin) / 1000,
+            mean[1] + (along * sin + across * cos) / 1000,
+        ])
+    });
+    let path = format!(
+        "({},{}) ellipse [x radius={long}, y radius={short}, rotate={}]",
+        mean[0],
+        mean[1],
+        steps * 15
+    );
+    Some((path, around.collect()))
+}
+
+/// Where a reconstructed language was spoken, as far as that can be said: an
+/// ellipse for each large piece of its area.
+#[must_use]
+pub fn ellipses(land: &Land, cells: &[CellId]) -> Outline {
+    let large = |p: &Vec<CellId>| p.len() * 5 >= cells.len();
+    let all = pieces(land, cells).into_iter().filter(large);
+    let (paths, loops): (Vec<String>, _) = all.filter_map(|p| ellipse(land, &p)).unzip();
+    Outline {
+        path: paths.join(" "),
+        loops,
+    }
+}
+
+/// How much room a date takes up on a map, in millimetres each way from its
+/// middle.
+const DATE_ROOM: [u32; 2] = [7, 2];
+
+/// The places above, below and beside an area that is too small to have its
+/// date on its line; none if it is not.
+fn beside(loops: &[Vec<Point>], half: u32, up: u32) -> Vec<Point> {
+    let all = || loops.iter().flatten().copied();
+    let across = || all().map(|p| p.x);
+    let (Some(west), Some(east)) = (across().min(), across().max()) else {
+        return Vec::new();
+    };
+    if east - west > 6 * half {
+        return Vec::new();
+    }
+    let gap = up / 2;
+    let top = all().max_by_key(|p| p.y).map(|p| Point {
+        y: p.y + up + gap,
+        ..p
+    });
+    let bottom = all().min_by_key(|p| p.y).map(|p| Point {
+        y: p.y.saturating_sub(up + gap),
+        ..p
+    });
+    let left = all().min_by_key(|p| p.x).map(|p| Point {
+        x: p.x.saturating_sub(half + gap),
+        ..p
+    });
+    let right = all().max_by_key(|p| p.x).map(|p| Point {
+        x: p.x + half + gap,
+        ..p
+    });
+    [top, bottom, right, left].into_iter().flatten().collect()
+}
+
+/// Finds a place on each line for its date: on land, clear of the dates
+/// before it and of the points in `taken`, and as far as can be from the other
+/// lines. The date of a small area stands beside it. `width` is that of the
+/// map in millimetres.
+#[must_use]
+pub fn dates(land: &Land, lines: &[(&Outline, String)], taken: &[Point], width: u32) -> Vec<Label> {
+    let [left, low, right, high] = land.frame;
+    let [half, up] = DATE_ROOM.map(|mm| mm * (right - left) / width);
+    let dry = |p: &Point| {
+        let off = |c: &CellId| {
+            let [x, y] = land.middle(*c).map(u64::from);
+            u64::from(p.x).abs_diff(x).pow(2) + u64::from(p.y).abs_diff(y).pow(2)
+        };
+        land.cells()
+            .min_by_key(off)
+            .is_some_and(|c| !land.is_sea(c))
+    };
+    let shown =
+        |p: &Point| p.x > left + half && p.x + half < right && p.y > low + up && p.y + up < high;
+    let mut out: Vec<Label> = Vec::new();
+    for (i, (line, text)) in lines.iter().enumerate() {
+        let others = (lines.iter().enumerate()).filter(|(j, _)| *j != i);
+        let others: Vec<Point> = others
+            .flat_map(|(_, (l, _))| l.loops.iter().flatten().copied())
+            .collect();
+        let room = |p: &Point| {
+            let off = |q: &Point| p.x.abs_diff(q.x).max(3 * p.y.abs_diff(q.y));
+            // More than this is as good.
+            others
+                .iter()
+                .map(off)
+                .min()
+                .unwrap_or(u32::MAX)
+                .min(3 * half)
+        };
+        let clear = |p: &Point| {
+            let mut marks = out.iter().map(|l| &l.at).chain(taken);
+            marks.all(|q| p.x.abs_diff(q.x) > 2 * half || p.y.abs_diff(q.y) > 2 * up)
+        };
+        // An open line is not the outline of a small area.
+        let closed = line.path.ends_with("cycle") || line.path.ends_with(']');
+        let small = if closed {
+            beside(&line.loops, half, up)
+        } else {
+            Vec::new()
+        };
+        let good: Vec<Point> = if small.is_empty() {
+            let all = line.loops.iter().flatten().copied();
+            all.filter(|p| shown(p) && clear(p) && dry(p)).collect()
+        } else {
+            let all = small.into_iter();
+            all.filter(|p| shown(p) && clear(p)).collect()
+        };
+        if let Some(at) = (good.into_iter()).max_by_key(|p| (room(p), std::cmp::Reverse(*p))) {
+            out.push(Label {
+                at,
+                text: text.clone(),
+            });
+        }
+    }
+    out
+}
+
+/// The middle of the largest piece of an area, as far as the map shows it.
+#[must_use]
+pub fn middle(land: &Land, cells: &[CellId]) -> Option<Point> {
+    let [left, low, right, high] = land.frame;
+    let shown = |c: &CellId| {
+        let [x, y] = land.middle(*c);
+        x > left + 100 && x + 100 < right && y > low + 100 && y + 100 < high
+    };
+    let cells: Vec<CellId> = cells.iter().copied().filter(shown).collect();
+    let largest = pieces(land, &cells).into_iter().next()?;
+    Some(Point::of(land.middle(heart(land, &largest)?)))
 }
 
 /// The region that each cell belongs to.
@@ -213,70 +612,6 @@ pub fn regions(world: &World) -> Vec<Option<usize>> {
 pub fn seat(world: &World, r: RegionId) -> Option<Point> {
     let seat = world.region(r)?.seat;
     Some(Point::of(world.land.middle(seat)))
-}
-
-/// How many letters a name takes up; marks above and below take no room.
-fn letters(text: &str) -> u32 {
-    let marks = |c: &char| matches!(c, '\u{0300}'..='\u{036F}' | '\u{1AB0}'..='\u{1AFF}');
-    u32::try_from(text.chars().filter(|c| !marks(c)).count()).unwrap_or(0)
-}
-
-/// Finds a place for the name of each area: inside it as far as it fits, near
-/// its middle, and clear of the names before it. `width` is that of the map
-/// in millimetres.
-#[must_use]
-pub fn labels(land: &Land, names: Vec<(Vec<CellId>, String)>, width: u32) -> Vec<Label> {
-    let [left, low, right, high] = land.frame;
-    // A letter is up to 1.8 mm wide and a line 3 mm high.
-    let mm = (right - left) / width;
-    let (half_letter, half_line) = (mm * 9 / 10, mm * 3 / 2);
-    let mut names = names;
-    // The smallest areas have the least choice.
-    names.sort_by_key(|(cells, _)| cells.len());
-    let mut boxes: Vec<(Point, u32)> = Vec::new();
-    let mut out = Vec::new();
-    for (cells, text) in names {
-        let half = letters(&text) * half_letter + mm / 2;
-        let inside: BTreeSet<CellId> = cells.iter().copied().collect();
-        let shown = |c: &&CellId| {
-            let [x, y] = land.middle(**c);
-            x > left && x < right && y > low && y < high
-        };
-        // At the edge of the map a name is moved in until all of it shows.
-        let within = |at: u32, from: u32, to: u32, room: u32| at.min(to - room).max(from + room);
-        let at = |c: &CellId| {
-            let [x, y] = land.middle(*c);
-            Point {
-                x: within(x, left, right, half.min((right - left) / 2)),
-                y: within(y, low, high, half_line * 2),
-            }
-        };
-        let clear = |p: &Point| {
-            boxes.iter().all(|(q, other)| {
-                p.x.abs_diff(q.x) > half + other || p.y.abs_diff(q.y) > 2 * half_line
-            })
-        };
-        // How many cells on either side of a cell the name would cover.
-        let reach = usize::try_from(half / CELL_WIDTH).unwrap_or(0);
-        let covered = |c: CellId| {
-            let own = |x: usize| usize::from(inside.contains(&CellId(x)));
-            (0..=reach)
-                .map(|d| own(c.0 + d) + c.0.checked_sub(d).map_or(0, own))
-                .sum::<usize>()
-        };
-        let Some(middle) = heart(land, &cells) else {
-            continue;
-        };
-        let good = cells.iter().filter(shown).filter(|c| clear(&at(c)));
-        let best = good.max_by_key(|c| (covered(**c), usize::MAX - land.apart(**c, middle)));
-        let visible = cells.iter().filter(shown);
-        let near = || visible.min_by_key(|c| land.apart(**c, middle));
-        if let Some(c) = best.or_else(near) {
-            boxes.push((at(c), half));
-            out.push(Label { at: at(c), text });
-        }
-    }
-    out
 }
 
 #[cfg(test)]
@@ -304,58 +639,106 @@ mod tests {
         }
     }
 
-    fn points(path: &str) -> BTreeSet<&str> {
-        let ends = |c| matches!(c, '(' | ')');
-        path.split(ends).filter(|p| p.contains(',')).collect()
+    fn west(c: CellId) -> bool {
+        c.0 % 12 < 6
     }
 
     #[test]
-    fn neighbours_share_their_boundary() {
+    fn neighbours_meet_at_a_soft_line() {
         let land = sheet();
-        let groups: Vec<Option<usize>> = land
-            .cells()
-            .map(|c| Some(usize::from(c.0 % 12 > 5)))
-            .collect();
-        let lines = areas(&land, &groups);
-        let shared = points(&lines[&0]).intersection(&points(&lines[&1])).count();
-        // Two sides to a row, but for the ends.
-        assert!(shared >= 22, "{shared}");
-        assert_eq!(lines[&0].matches("cycle").count(), 1);
+        let line = soft(&land, &west, 50);
+        assert_eq!(line.path.matches("cycle").count(), 1);
+        // The boundary is a straight one in the middle of the sheet.
+        let on = |p: &&Point| p.x.abs_diff(600) < 90 && (300..800).contains(&p.y);
+        let along = line.loops[0].iter().filter(on).count();
+        assert!(along >= 6, "{along} points along the boundary");
+        assert!(line.loops[0].iter().all(|p| p.x < 700));
+    }
+
+    #[test]
+    fn a_lower_level_draws_a_wider_line() {
+        let land = sheet();
+        let reach = |level| {
+            let line = soft(&land, &west, level);
+            line.loops[0].iter().map(|p| p.x).max()
+        };
+        assert!(reach(30) > reach(50) && reach(50) > reach(70));
     }
 
     #[test]
     fn a_hole_is_a_line_of_its_own() {
         let land = sheet();
-        let groups: Vec<Option<usize>> =
-            land.cells().map(|c| Some(usize::from(c.0 == 66))).collect();
-        let lines = areas(&land, &groups);
-        assert_eq!(lines[&0].matches("cycle").count(), 2);
-        assert_eq!(points(&lines[&1]).len(), 6);
+        let hole = |c: CellId| (4..8).contains(&(c.0 % 12)) && (4..8).contains(&(c.0 / 12));
+        let line = soft(&land, &|c| !hole(c), 50);
+        assert_eq!(line.path.matches("cycle").count(), 2);
     }
 
     #[test]
-    fn names_at_the_edge_are_moved_in() {
+    fn nothing_is_too_small_to_be_drawn() {
         let land = sheet();
-        let edge: Vec<CellId> = land.cells().filter(|c| c.0 % 12 < 2).collect();
-        let placed = labels(&land, vec![(edge, "Abcdefgh".to_owned())], 50);
-        // Eight letters of 1.8 mm, at 20 map units to a millimetre.
-        assert!(placed[0].at.x >= 100 + 144, "{:?}", placed[0]);
+        let line = soft(&land, &|c| c.0 == 66, 50);
+        assert!(line.path.contains("ellipse"), "{}", line.path);
     }
 
     #[test]
-    fn names_keep_clear_of_each_other() {
+    fn an_ellipse_lies_along_its_cells() {
         let land = sheet();
-        let half = |low: bool| {
-            land.cells()
-                .filter(|c| (c.0 < 72) == low)
-                .collect::<Vec<_>>()
+        let row: Vec<CellId> = (62..70).map(CellId).collect();
+        let line = ellipses(&land, &row);
+        assert!(line.path.ends_with("rotate=0]"), "{}", line.path);
+        let far = [CellId(0), CellId(1), CellId(142), CellId(143)];
+        assert_eq!(ellipses(&land, &far).loops.len(), 2);
+        assert!(ellipses(&land, &[]).path.is_empty());
+    }
+
+    /// The side of an edge that a point is on tells whether it is inside.
+    #[test]
+    fn an_outline_holds_what_is_inside_it() {
+        let square = [[100, 100], [300, 100], [300, 300], [100, 300]].map(Point::of);
+        let mut line = Outline {
+            path: String::new(),
+            loops: vec![square.to_vec()],
         };
-        let names = vec![
-            (half(true), "Aa".to_owned()),
-            (half(false), "Bé\u{301}".to_owned()),
-        ];
-        let placed = labels(&land, names, 50);
+        for _ in 0..2 {
+            assert!(line.holds(Point { x: 200, y: 200 }));
+            for (x, y) in [(50, 200), (350, 200), (200, 50), (200, 350)] {
+                assert!(!line.holds(Point { x, y }), "{x} {y}");
+            }
+            line.loops[0].reverse();
+        }
+    }
+
+    #[test]
+    fn a_quarter_turn_goes_from_east_to_north() {
+        assert_eq!(turn(0), (1000, 0));
+        assert_eq!(turn(6), (0, 1000));
+        assert_eq!(turn(12), (-1000, 0));
+        assert_eq!(turn(2), (866, 500));
+    }
+
+    #[test]
+    fn a_line_is_drawn_only_where_it_leaves_another() {
+        let land = sheet();
+        let small = soft(&land, &|c| c.0 % 12 < 5 && c.0 < 84, 50);
+        let large = soft(&land, &|c| c.0 % 12 < 9 && c.0 < 84, 50);
+        assert!(small.apart_from(&[&small]).path.is_empty());
+        let gained = large.apart_from(&[&small]);
+        assert!(!gained.path.contains("cycle"), "{}", gained.path);
+        // It starts and ends where it meets the other, and goes round the rest.
+        assert_eq!(gained.loops.len(), 1);
+        assert!(gained.loops[0].iter().all(|p| p.x > 300));
+        assert!(gained.loops[0].iter().any(|p| p.x > 800));
+        assert_eq!(large.apart_from(&[]).path, large.path);
+    }
+
+    #[test]
+    fn dates_keep_clear_of_each_other() {
+        let land = sheet();
+        let lines = [30, 50].map(|level| soft(&land, &west, level));
+        let lines = [(&lines[0], "a".to_owned()), (&lines[1], "b".to_owned())];
+        let placed = dates(&land, &lines, &[], 104);
         assert_eq!(placed.len(), 2);
-        assert!(placed[0].at.y.abs_diff(placed[1].at.y) > 60);
+        let [a, b] = [placed[0].at, placed[1].at];
+        assert!(a.x.abs_diff(b.x) > 100 || a.y.abs_diff(b.y) > 30);
     }
 }

@@ -1489,6 +1489,63 @@
         "gloss"
       ]
     },
+    "Culture": {
+      "description": "An archaeological culture.",
+      "type": "object",
+      "properties": {
+        "finds": {
+          "description": "The kind of finds that defines it.",
+          "type": "string"
+        },
+        "from_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "name": {
+          "description": "Such as \"Southwestern Incised Ware Tradition\".",
+          "type": "string"
+        },
+        "sites": {
+          "description": "The first is the one that was described first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Site"
+          }
+        },
+        "things": {
+          "description": "The things among the finds that languages have words for.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
+        "to_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "type_site": {
+          "description": "Set if the culture has its name from its first site.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TypeSite"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "finds",
+        "things",
+        "from_bp",
+        "to_bp",
+        "sites"
+      ]
+    },
     "Direction": {
       "description": "Which way a line of text runs.",
       "type": "string",
@@ -7418,6 +7475,31 @@
       "format": "uint32",
       "minimum": 0
     },
+    "Site": {
+      "type": "object",
+      "properties": {
+        "cell": {
+          "$ref": "#/$defs/CellId"
+        },
+        "kind": {
+          "$ref": "#/$defs/SiteKind"
+        }
+      },
+      "required": [
+        "cell",
+        "kind"
+      ]
+    },
+    "SiteKind": {
+      "description": "What was found at a site.",
+      "type": "string",
+      "enum": [
+        "settlement",
+        "camp",
+        "cemetery",
+        "hoard"
+      ]
+    },
     "Society": {
       "description": "How large a society a people forms, smallest first.",
       "type": "string",
@@ -8530,6 +8612,30 @@
         }
       ]
     },
+    "TypeSite": {
+      "description": "The site that a culture is named after, as those who live there now call\nit.",
+      "type": "object",
+      "properties": {
+        "meaning": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "named_in": {
+          "description": "The language the name is from, by node id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "meaning",
+        "named_in"
+      ]
+    },
     "VowelAllophone": {
       "description": "An allophone of a vowel phoneme that moves it on the chart.",
       "type": "object",
@@ -8858,6 +8964,17 @@
           "items": {
             "$ref": "#/$defs/Border"
           }
+        },
+        "culture": {
+          "description": "The archaeological culture that the first people is put down to.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Culture"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "eras": {
           "description": "The eras the family lived through, the oldest first.",

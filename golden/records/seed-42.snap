@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 23,
+  "schema_version": 24,
   "engine_version": "0.1.0",
   "seed": 42,
-  "data_fingerprint": "959b2e1693d0e756",
+  "data_fingerprint": "9096715f501dd7cd",
   "family_name": "Pjẹ́npū̀ñ",
   "romanization": {
     "letters": {
@@ -23959,7 +23959,122 @@ expression: json
         "name": "modern period",
         "from_bp": 500
       }
-    ]
+    ],
+    "culture": {
+      "name": "Míñlàn culture",
+      "finds": "dark burnished pottery",
+      "things": [
+        "pot",
+        "beer"
+      ],
+      "from_bp": 4850,
+      "to_bp": 4100,
+      "sites": [
+        {
+          "cell": 852,
+          "kind": "settlement"
+        },
+        {
+          "cell": 1032,
+          "kind": "settlement"
+        },
+        {
+          "cell": 810,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 944,
+          "kind": "hoard"
+        },
+        {
+          "cell": 759,
+          "kind": "settlement"
+        },
+        {
+          "cell": 987,
+          "kind": "settlement"
+        },
+        {
+          "cell": 629,
+          "kind": "settlement"
+        },
+        {
+          "cell": 849,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 761,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 984,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 1118,
+          "kind": "hoard"
+        },
+        {
+          "cell": 800,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 582,
+          "kind": "settlement"
+        },
+        {
+          "cell": 812,
+          "kind": "settlement"
+        },
+        {
+          "cell": 721,
+          "kind": "settlement"
+        },
+        {
+          "cell": 675,
+          "kind": "settlement"
+        },
+        {
+          "cell": 1204,
+          "kind": "settlement"
+        },
+        {
+          "cell": 807,
+          "kind": "hoard"
+        },
+        {
+          "cell": 671,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 895,
+          "kind": "settlement"
+        },
+        {
+          "cell": 1029,
+          "kind": "settlement"
+        },
+        {
+          "cell": 586,
+          "kind": "settlement"
+        },
+        {
+          "cell": 899,
+          "kind": "settlement"
+        },
+        {
+          "cell": 990,
+          "kind": "settlement"
+        }
+      ],
+      "type_site": {
+        "name": "Míñlàn",
+        "meaning": [
+          "bridge"
+        ],
+        "named_in": "bb"
+      }
+    }
   },
   "root": {
     "id": "proto",

@@ -773,6 +773,21 @@ Only spellings, and the names made of them, changed in existing seeds. The recor
 
 **Where it comes from.** The romanization has an invented history (`scholarship.romanization`), one of three, by the weights in `data/scholarship.toml`: it is a scholar's and the only one there is; it is a modern one that took the place of an old one, as Pinyin did of Wade–Giles, and the book uses it; or the author proposes it in place of the old one. The old one is about 200 years old, older than the study of the family. It is drawn from `[earlier]` in `data/romanization.toml`, which spells by the habits of English, French or German, gives one letter to several sounds and never writes tone. As with the disputes, the faults are real: the engine looks for words of the attested languages that differ and that the old system writes alike, and if it finds none, the family has only the one system. The guide shows those words, and the old spellings beside the new. The record is at schema version 19.
 
+### Maps of peoples, as built
+
+The pamphlet's maps used to show the regions with their names, and the areas of peoples with the exact boundaries of the cells, in two greys. Now they show coasts, lakes, large rivers and mountains, and on these only the extent of the peoples in question. The regions still drive the simulation and are still named in the prose, but no map draws them.
+
+- **Soft lines** (`publisher/src/map_view.rs`). The area of an attested language has a dotted line that is smoothed over a few cells; that of a reconstructed one is an ellipse, one for each large piece. All of it is integer arithmetic.
+- **The homeland** has a section of its own, with a map that calls it reconstructed.
+- **An archaeological culture** (`engine/src/world/culture.rs`, `[culture]`) is the evidence for it: some two dozen sites, most of them in the homeland, dated from before the first split to about its time. Its name is mechanical: after the first site, in the language spoken there today ("Hamburg culture"), after its place and finds ("Western Stemmed Tradition"), or after its finds. The finds suit the livelihood of the first people, and the book cites the reconstructed words for them. It is drawn last, on a random stream of its own, so nothing else in a record depends on it.
+- **The spread of the family** is one map: a dotted line with a date for the limit that its languages had reached by then, and a numbered arrow for each migration. The limits count lands that were lost again, so they never cross, and each is drawn only where it goes beyond the ones before.
+- **The languages at four dates**, each with a hatching and a key under the map. A daughter spoken where its parent was keeps the parent's hatching. Other known families are filled with dots.
+- **Other maps:** the area of one language at its date, with the dated limit it had at first if that was different; a state, with its rulers' language and its other lands hatched; and a feature that spread, with numbered languages.
+- **Where a land is:** the table of peoples says in which part of the area each lived, since the maps do not name the lands.
+- **Guesses:** all numbers of `[culture]`.
+
+The record is at schema version 24: `World.culture`.
+
 ### Lands and territories, as built
 
 A people used to be a name in a square: it had one region for as long as its language lived, and the map was a grid of 5 by 4 squares. Now the land has a shape, a people holds several lands and gains and loses them, and its territory has boundaries that move over time.
@@ -782,7 +797,7 @@ A people used to be a name in a square: it had one region for as long as its lan
 - **Lands over time** (`expansion.rs`, `[expansion]`). The first people has a homeland of several lands in the middle of the map. A people takes lands beside its own, by the size of its society, and may lose all but its home. When a language splits, most daughters arise in lands that its speakers held already (`Event::Split.parted`), and only the others migrate. If all arose in place the motive is `Distance`: the language was spoken too widely to stay one.
 - **Boundaries** (`boundaries.rs`, `[boundaries]`). Who holds a region is who holds its seat. Every other cell but those nearest the seat goes to the neighbour with the best claim, by strength, livelihood, distance and what it holds around it. So boundaries creep between the dated events and rest in mountains. `World::territories` lists the cells that came to each people at each date.
 - **What the languages depend on.** The lands held at the date, those of other known families too, decide who is in reach for contact, and all the lands a people ever held decide which things it has words for. So the settlement of the land now bears on the loans. The boundaries within regions change no language.
-- **Maps** (`publisher/src/map_view.rs`, `territory_view.rs`). Each shows one thing: the lands and their names; the area of the family at up to six dates, with a dashed line for its limit on the map before and an arrow for a move; the area of one language, now and at first, in its chapter; a state at its greatest extent; or a feature that spread. Outlines run through the middles of the cells' sides, and two areas that touch share one line. Only the first map has relief. The viewer draws the same cells, with a slider for the date.
+- **Maps:** see "Maps of peoples, as built". The viewer draws the cells themselves, with a slider for the date.
 - **Realms** count all the lands of their own people now, so an empire needs six lands, not five, and more realms last until their language splits (0.85, not 0.75). Over 1500 families that leaves 558 empires where there were 560, and 151 realms that broke up with their language where there were 153.
 - **Guesses:** all numbers of `[expansion]` and `[boundaries]`. Those of `[map]` were tuned by eye.
 
@@ -816,7 +831,7 @@ There used to be empty land for a people to move to, and one to three neighbours
 - **Pamphlet:** a sketch of the lands, a summary in figures (`Turnover`: how often land changed hands, what became of settled and of mobile peoples, who took up another livelihood), a story for each migration, and up to six maps in time, two to a page, with the dates grouped so that no map covers too long a span. All regions have names, those outside the family's reach from its nearest neighbours. The viewer's map has a slider for the date.
 - **Guesses:** all numbers of `[settlement]`.
 
-This brought the record to schema version 20. The maps have been redone since (see "Lands and territories, as built").
+This brought the record to schema version 20. The maps have been redone since (see "Maps of peoples, as built").
 
 ### The book goes back in time, as built
 

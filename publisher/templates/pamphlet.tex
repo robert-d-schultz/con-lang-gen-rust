@@ -21,15 +21,42 @@
 \usepackage{float}
 \usepackage{adjustbox}
 \usepackage{tikz}
-\usetikzlibrary{patterns,shapes.geometric}
+\usetikzlibrary{patterns,patterns.meta,shapes.geometric}
 % The maps: pale enough to print in grey.
 \definecolor{mapsea}{RGB}{226,234,240}
 \definecolor{mapcoast}{RGB}{88,106,120}
 \definecolor{mapriver}{RGB}{120,150,172}
-\tikzset{map name/.style={inner sep=0.3mm, fill=white, fill opacity=0.6, text opacity=1, rounded corners=0.6mm},
-  map land/.style={map name, font=\scriptsize\itshape},
-  map ours/.style={map name, font=\scriptsize\bfseries},
-  map theirs/.style={map name, font=\scriptsize, text=black!70}}
+% One hatching to a language, told apart by the direction, weight and crossing
+% of the lines; other families are dotted.
+\tikzset{
+  map lines/.style 2 args={pattern={Lines[angle=#1, distance=1.1mm, line width=#2]}, pattern color=black!75},
+  map family 1/.style={map lines={45}{0.18mm}},
+  map family 2/.style={map lines={-45}{0.5mm}},
+  map family 3/.style={map lines={0}{0.18mm}},
+  map family 4/.style={map lines={90}{0.5mm}},
+  map family 5/.style={pattern={Hatch[angle=45, distance=1.1mm, line width=0.18mm]}, pattern color=black!75},
+  map family 6/.style={pattern={Hatch[angle=0, distance=1.1mm, line width=0.18mm]}, pattern color=black!75},
+  map family 7/.style={map lines={-45}{0.18mm}},
+  map family 8/.style={map lines={0}{0.5mm}},
+  map family 9/.style={map lines={45}{0.5mm}},
+  map family 10/.style={map lines={90}{0.18mm}},
+  map outside 1/.style={pattern={Dots[angle=45, distance=1.1mm, radius=0.16mm]}, pattern color=black!60},
+  map outside 2/.style={pattern={Dots[angle=0, distance=1.6mm, radius=0.38mm]}, pattern color=black!50},
+  map outside 3/.style={pattern={Dots[angle=0, distance=0.7mm, radius=0.14mm]}, pattern color=black!50},
+  map peak/.style={regular polygon, regular polygon sides=3, draw=black!40, line width=0.2mm, inner sep=0mm, minimum size=2mm},
+  map one/.style={map lines={45}{0.18mm}},
+  map limit/.style={draw=black, line width=0.45mm, line cap=round, dash pattern=on 0mm off 0.95mm},
+  map move/.style={line width=0.5mm, ->, >=stealth},
+  map number/.style={circle, draw=black, line width=0.2mm, fill=white, inner sep=0.3mm, minimum size=3.2mm, font=\tiny},
+  map date/.style={inner sep=0.4mm, fill=white, rounded corners=0.5mm, font=\scriptsize},
+  map settlement/.style={circle, fill=black, inner sep=0mm, minimum size=1.7mm},
+  map camp/.style={circle, draw=black, fill=white, line width=0.3mm, inner sep=0mm, minimum size=1.6mm},
+  map cemetery/.style={regular polygon, regular polygon sides=3, fill=black, inner sep=0mm, minimum size=2.3mm},
+  map hoard/.style={rectangle, draw=black, fill=white, line width=0.3mm, inner sep=0mm, minimum size=1.5mm}}
+% An entry in the key of a map: a hatching, the limit of an area, or a symbol.
+\newcommand{\mapkey}[2]{\mbox{\tikz[baseline=0.4mm]{\path[#1] (0,0) rectangle (6mm,2.8mm);\draw[black!50, line width=0.15mm] (0,0) rectangle (6mm,2.8mm);}~#2}\hspace{1.2em plus 1em}}
+\newcommand{\maplimit}[1]{\mbox{\tikz[baseline=-0.8mm]{\path[map limit] (0,0) -- (6mm,0);}~#1}\hspace{1.2em plus 1em}}
+\newcommand{\mapsign}[2]{\mbox{\tikz[baseline=-0.8mm]{\node[#1] {};}~#2}\hspace{1.2em plus 1em}}
 \usepackage{pdflscape}
 \usepackage{expex}
 \lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}

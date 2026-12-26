@@ -45,7 +45,7 @@
 \begin{figure}[htbp]
 \centering
 ((( map.range(v.world.ground, area) )))
-\caption{The area of ((( d.name ))), ((* if d.status == "living" *))today((* else *))about ((( d.date_bp ))) BP((* endif *)) (dark) and about ((( once ))) (dashed)((* if area.others *)). The areas of the other languages of the family ((* if d.status == "living" *))today((* else *))at the later date((* endif *)) are light grey((* endif *)).}\label{fig:((( d.key )))-area}
+\caption{The ((( "approximate " if d.status == "ancestor" else "" )))area of ((( d.name ))) ((* if d.status == "living" *))today((* else *))about ((( d.date_bp ))) BP((* endif *))((* if area.first *)). The dotted line is its limit about ((( once )))((* else *)), much the same as about ((( once )))((* endif *))}\label{fig:((( d.key )))-area}
 \end{figure}
 
 ((* endif *))

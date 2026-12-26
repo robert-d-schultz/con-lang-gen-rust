@@ -298,6 +298,84 @@ war = 150
 belief = 140
 "trade and travel" = 130
 
+# The archaeological culture that the first people is put down to, as the
+# Yamnaya culture is with Proto-Indo-European. All numbers are guesses.
+[culture]
+sites_min = 16
+sites_max = 28
+# The chance that a site lies outside the homeland, and how many cells away
+# from it at most. Things travel, and so do people.
+beyond = 0.15
+beyond_steps = 4
+# How many cells one site is from the next at least. A small homeland has no
+# room for all its sites then, and gets fewer.
+apart = 2
+# How long before the first split it began, and how long after it ended.
+before_min = 200
+before_max = 900
+after_max = 300
+# What it is named after: its first site ("Hamburg culture"), its place and
+# finds ("Western Stemmed Tradition") or its finds ("Corded Ware culture").
+names = { site = 2, place = 2, finds = 1 }
+nouns = ["Tradition", "Complex", "Horizon"]
+# The words that may name a site, in the language spoken there today.
+site_names = ["hill", "stone", "bridge", "field", "well", "cave", "village", "sand", "tree"]
+
+# What is found, by how a people is tied to its land.
+[culture.sites]
+settled = { settlement = 6, camp = 0, cemetery = 3, hoard = 1 }
+semi_nomadic = { settlement = 1, camp = 4, cemetery = 4, hoard = 1 }
+nomadic = { settlement = 0, camp = 8, cemetery = 2, hoard = 1 }
+
+# The finds that define a culture: as they stand in its name and in a
+# sentence, who left them (an empty list is anyone), and the things among them
+# that a language has words for.
+[[culture.traits]]
+name = "Incised Ware"
+finds = "pottery with incised bands"
+livelihoods = ["farmer", "trader"]
+things = ["pot", "grain"]
+[[culture.traits]]
+name = "Burnished Ware"
+finds = "dark burnished pottery"
+livelihoods = ["farmer", "trader"]
+things = ["pot", "beer"]
+[[culture.traits]]
+name = "Posthouse"
+finds = "long houses on rows of posts"
+livelihoods = ["farmer"]
+things = ["house", "door"]
+[[culture.traits]]
+name = "Ribbed Axe"
+finds = "cast copper axes with a raised rib"
+livelihoods = ["farmer", "trader", "herder"]
+things = ["axe", "copper"]
+[[culture.traits]]
+name = "Stone Circle"
+finds = "graves within circles of upright stones"
+livelihoods = ["herder"]
+things = ["grave", "stone"]
+[[culture.traits]]
+name = "Horse Burial"
+finds = "graves in which horses were buried with the dead"
+livelihoods = ["herder"]
+things = ["horse", "grave"]
+[[culture.traits]]
+name = "Notched Point"
+finds = "arrowheads notched at the base"
+livelihoods = ["forager", "herder"]
+things = ["bow", "arrow"]
+[[culture.traits]]
+name = "Bone Harpoon"
+finds = "barbed harpoons of bone"
+livelihoods = ["forager"]
+things = ["bone", "fish"]
+[[culture.traits]]
+name = "Red Ochre"
+finds = "burials strewn with red ochre"
+livelihoods = ["forager"]
+things = ["grave", "red"]
+
 [spread]
 # Neighbours share more than words. A sound law that a neighbour has had in
 # the last `law_years` is this many times likelier, and so is a setting of

@@ -56,7 +56,8 @@ laws, grammatical changes and word replacements on every branch. Its peoples
 live on a map with coasts, mountains and rivers, where all land is settled:
 their territories spread and shrink, and they migrate at the cost of
 others, and neighbours borrow words from each other. The pamphlet has an
-introduction with a circular family tree and a series of maps, and then goes back in time:
+introduction with a circular family tree, the reconstructed homeland with the
+archaeological sites that speak for it, and maps of the family's spread, and then goes back in time:
 from the living languages, through those known from writing, to the ancestors
 and the proto-language, which are reconstructed. Every language has a chapter
 with a grammar sketch, glossed example sentences, its writing system, the sound

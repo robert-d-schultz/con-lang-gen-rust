@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
+use super::culture::SiteKind;
 use super::{Livelihood, Mobility, Motive, Society, Terrain};
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::rng::Probability;
@@ -324,6 +325,79 @@ pub struct SpecialtyData {
     pub terrains: BTreeMap<Terrain, Vec<ConceptId>>,
 }
 
+/// What an archaeological culture is named after.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CultureName {
+    /// The site where it was described first.
+    Site,
+    /// Where it is on the map, and its finds.
+    Place,
+    Finds,
+}
+
+/// `[[culture.traits]]`: finds by which a culture is known.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TraitData {
+    /// As it stands in a name: "Incised Ware".
+    pub name: String,
+    /// As it stands in a sentence: "pottery with incised bands".
+    pub finds: String,
+    /// Who left such things; empty for anyone.
+    pub livelihoods: Vec<Livelihood>,
+    /// What the finds are, by the concepts a language has words for.
+    pub things: Vec<ConceptId>,
+}
+
+/// `[culture]`: the archaeological culture of the first people.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CultureData {
+    pub sites_min: u32,
+    pub sites_max: u32,
+    /// The chance that a site lies outside the homeland, and how many cells
+    /// away from it at most.
+    pub beyond: Probability,
+    pub beyond_steps: usize,
+    /// How many cells one site is from the next at least.
+    pub apart: usize,
+    /// How long before the first split it began, and how long after it it
+    /// ended at most.
+    pub before_min: u32,
+    pub before_max: u32,
+    pub after_max: u32,
+    pub names: BTreeMap<CultureName, u32>,
+    pub nouns: Vec<String>,
+    /// Concepts whose word may name a site.
+    pub site_names: Vec<ConceptId>,
+    /// What is found, by how a people is tied to its land.
+    pub sites: BTreeMap<Mobility, BTreeMap<SiteKind, u32>>,
+    pub traits: Vec<TraitData>,
+}
+
+impl CultureData {
+    fn validate(&self) -> bool {
+        let kinds = |m: &Mobility| {
+            self.sites
+                .get(m)
+                .is_some_and(|k| k.values().any(|w| *w > 0))
+        };
+        self.sites_min >= 3
+            && self.sites_min <= self.sites_max
+            && self.before_min <= self.before_max
+            && self.names.values().any(|w| *w > 0)
+            && !self.nouns.is_empty()
+            && [Mobility::Nomadic, Mobility::SemiNomadic, Mobility::Settled]
+                .iter()
+                .all(kinds)
+            && Livelihood::ALL.iter().all(|l| {
+                let mut all = self.traits.iter();
+                all.any(|t| t.livelihoods.is_empty() || t.livelihoods.contains(l))
+            })
+    }
+}
+
 /// `data/world.toml`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -347,6 +421,7 @@ pub struct WorldData {
     /// The chance that a word is borrowed, by semantic field.
     pub loans: BTreeMap<String, Probability>,
     pub specialties: SpecialtyData,
+    pub culture: CultureData,
 }
 
 impl WorldData {
@@ -400,6 +475,9 @@ impl WorldData {
         if !self.realms.validate() {
             return Err("bad [realms] numbers".to_owned());
         }
+        if !self.culture.validate() {
+            return Err("bad [culture] numbers".to_owned());
+        }
         let s = &self.specialties;
         let mut named = self
             .terrains
@@ -407,7 +485,9 @@ impl WorldData {
             .flat_map(|t| &t.names)
             .chain(s.livelihoods.values().flatten())
             .chain(s.terrains.values().flatten())
-            .chain(self.lands.iter().flat_map(|l| &l.concepts));
+            .chain(self.lands.iter().flat_map(|l| &l.concepts))
+            .chain(&self.culture.site_names)
+            .chain(self.culture.traits.iter().flat_map(|t| &t.things));
         if let Some(c) = named.find(|c| lexicon.concept(c).is_none()) {
             return Err(format!("unknown concept {c}"));
         }

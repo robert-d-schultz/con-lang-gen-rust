@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 23,
+  "schema_version": 24,
   "engine_version": "0.1.0",
   "seed": 21,
-  "data_fingerprint": "959b2e1693d0e756",
+  "data_fingerprint": "9096715f501dd7cd",
   "family_name": "Ĺamë",
   "romanization": {
     "letters": {
@@ -25017,7 +25017,51 @@ expression: json
         "name": "modern period",
         "from_bp": 500
       }
-    ]
+    ],
+    "culture": {
+      "name": "Burnished Ware culture",
+      "finds": "dark burnished pottery",
+      "things": [
+        "pot",
+        "beer"
+      ],
+      "from_bp": 5000,
+      "to_bp": 4350,
+      "sites": [
+        {
+          "cell": 157,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 111,
+          "kind": "hoard"
+        },
+        {
+          "cell": 461,
+          "kind": "settlement"
+        },
+        {
+          "cell": 242,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 244,
+          "kind": "settlement"
+        },
+        {
+          "cell": 153,
+          "kind": "settlement"
+        },
+        {
+          "cell": 290,
+          "kind": "settlement"
+        },
+        {
+          "cell": 420,
+          "kind": "settlement"
+        }
+      ]
+    }
   },
   "root": {
     "id": "proto",

@@ -273,7 +273,7 @@ pub fn realms(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<Re
             provinces: held.iter().map(|x| region_name(world, *x).0).collect(),
             subjects: subjects(record, r, name_of),
             converts: converts(record, r, name_of),
-            extent: mapped.contains(&i).then(|| extent(record, r, name_of)),
+            extent: mapped.contains(&i).then(|| extent(world, r)),
         }
     };
     world.realms.iter().enumerate().map(view).collect()

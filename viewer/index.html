@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 23;
+const SUPPORTED_SCHEMA = 24;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -477,6 +477,7 @@ function worldPart() {
     el("h3", {}, "World"),
     mapThroughTime(),
     el("p", { class: "muted" }, "The areas of the family are shaded, with a line between languages; arrows show the moves of the last 500 years. Capitals name other language families. Where no language is named, it is unknown. Lands are named in italics."),
+    ...(w.culture ? [el("p", {}, `The first people is put down to the ${w.culture.name} (${w.culture.from_bp}–${w.culture.to_bp || "present"} BP), known from ${w.culture.sites.length} sites with ${w.culture.finds}.`)] : []),
     table(["people", "home", "livelihood", "society"], w.peoples.concat(w.outsiders || []).map((p) => [name(p.language) + (p.language.startsWith("x") ? " (another language family)" : ""), region(p.home), label(p.livelihood), label(p.society)])),
     ...((w.realms || []).length ? [el("h3", {}, "States and empires"),
       table(["name", "rulers", "capital", "dates (BP)", "end", "provinces"], w.realms.map((r) => [

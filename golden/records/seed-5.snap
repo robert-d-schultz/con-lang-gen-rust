@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 23,
+  "schema_version": 24,
   "engine_version": "0.1.0",
   "seed": 5,
-  "data_fingerprint": "959b2e1693d0e756",
+  "data_fingerprint": "9096715f501dd7cd",
   "family_name": "Smil",
   "romanization": {
     "letters": {
@@ -21915,7 +21915,126 @@ expression: json
         "name": "modern period",
         "from_bp": 500
       }
-    ]
+    ],
+    "culture": {
+      "name": "P̄lip̄ūsp̄ë culture",
+      "finds": "pottery with incised bands",
+      "things": [
+        "pot",
+        "grain"
+      ],
+      "from_bp": 4550,
+      "to_bp": 4100,
+      "sites": [
+        {
+          "cell": 152,
+          "kind": "settlement"
+        },
+        {
+          "cell": 770,
+          "kind": "settlement"
+        },
+        {
+          "cell": 188,
+          "kind": "settlement"
+        },
+        {
+          "cell": 371,
+          "kind": "settlement"
+        },
+        {
+          "cell": 106,
+          "kind": "settlement"
+        },
+        {
+          "cell": 546,
+          "kind": "settlement"
+        },
+        {
+          "cell": 288,
+          "kind": "settlement"
+        },
+        {
+          "cell": 905,
+          "kind": "settlement"
+        },
+        {
+          "cell": 494,
+          "kind": "settlement"
+        },
+        {
+          "cell": 237,
+          "kind": "settlement"
+        },
+        {
+          "cell": 454,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 322,
+          "kind": "settlement"
+        },
+        {
+          "cell": 686,
+          "kind": "hoard"
+        },
+        {
+          "cell": 723,
+          "kind": "settlement"
+        },
+        {
+          "cell": 503,
+          "kind": "settlement"
+        },
+        {
+          "cell": 1218,
+          "kind": "settlement"
+        },
+        {
+          "cell": 684,
+          "kind": "settlement"
+        },
+        {
+          "cell": 507,
+          "kind": "settlement"
+        },
+        {
+          "cell": 154,
+          "kind": "settlement"
+        },
+        {
+          "cell": 907,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 633,
+          "kind": "settlement"
+        },
+        {
+          "cell": 601,
+          "kind": "settlement"
+        },
+        {
+          "cell": 1083,
+          "kind": "settlement"
+        },
+        {
+          "cell": 1122,
+          "kind": "settlement"
+        },
+        {
+          "cell": 591,
+          "kind": "settlement"
+        }
+      ],
+      "type_site": {
+        "name": "P̄lip̄ūsp̄ë",
+        "meaning": [
+          "stone"
+        ],
+        "named_in": "bc"
+      }
+    }
   },
   "root": {
     "id": "proto",

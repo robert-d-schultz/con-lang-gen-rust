@@ -3,10 +3,10 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 23,
+  "schema_version": 24,
   "engine_version": "0.1.0",
   "seed": 8,
-  "data_fingerprint": "959b2e1693d0e756",
+  "data_fingerprint": "9096715f501dd7cd",
   "family_name": "Kunim",
   "romanization": {
     "letters": {
@@ -22745,7 +22745,63 @@ expression: json
         "name": "modern period",
         "from_bp": 500
       }
-    ]
+    ],
+    "culture": {
+      "name": "Incised Ware culture",
+      "finds": "pottery with incised bands",
+      "things": [
+        "pot",
+        "grain"
+      ],
+      "from_bp": 3800,
+      "to_bp": 3500,
+      "sites": [
+        {
+          "cell": 515,
+          "kind": "settlement"
+        },
+        {
+          "cell": 555,
+          "kind": "settlement"
+        },
+        {
+          "cell": 603,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 512,
+          "kind": "settlement"
+        },
+        {
+          "cell": 735,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 606,
+          "kind": "settlement"
+        },
+        {
+          "cell": 649,
+          "kind": "cemetery"
+        },
+        {
+          "cell": 645,
+          "kind": "settlement"
+        },
+        {
+          "cell": 684,
+          "kind": "settlement"
+        },
+        {
+          "cell": 558,
+          "kind": "settlement"
+        },
+        {
+          "cell": 561,
+          "kind": "hoard"
+        }
+      ]
+    }
   },
   "root": {
     "id": "proto",
