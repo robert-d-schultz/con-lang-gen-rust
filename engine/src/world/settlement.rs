@@ -11,13 +11,15 @@
 //! What a realm rules nobody takes from it but peoples of the family that
 //! come to live there; and its subjects may take over its rulers' language.
 //!
-//! This is played over the finished tree, its migrations and the realms, and
-//! changes none of them: the languages do not depend on it.
+//! This is played over the finished tree, the lands of the family and the
+//! realms, and changes none of them. Whom a people can borrow from depends on
+//! it, since that is decided by who held which land.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::{FallData, WorldData};
+use super::expansion::Lands;
 use super::{
     Event, Fate, Folk, Holder, Holding, Mobility, Motive, People, RegionId, Span, World,
     WorldEvent, draw_livelihood, draw_society,
@@ -42,6 +44,10 @@ enum Moment {
     /// A people takes over the language of its rulers: the place of the realm
     /// and that of the province in their lists.
     Assimilation(usize, usize),
+    /// A people of the family takes one more land, or loses one: the place of
+    /// it in the list of its lands.
+    Gain(usize),
+    Loss(usize),
 }
 
 /// The land as it is at one date, and how it came to be so.
@@ -56,6 +62,8 @@ struct Board<'a> {
     cores: BTreeSet<RegionId>,
     /// How many unnamed peoples there have been.
     unknown: u32,
+    /// The people of the family whose language is ending just now.
+    ending: Option<Holder>,
 }
 
 impl Board<'_> {
@@ -119,7 +127,7 @@ impl Board<'_> {
                 ways.push((Some(r), if settled { 1 } else { 3 }));
             }
         }
-        if self.world.beyond(region).is_some() {
+        if self.world.reaches_beyond(region) {
             ways.push((None, 1));
         }
         match rng.choose_weighted(&ways, |(_, w)| *w) {
@@ -172,8 +180,12 @@ impl Board<'_> {
             let loser = self.held[region.0].clone();
             let odds = &self.data.settlement;
             let fate = match (&loser.who, loser.mobility) {
-                (Holder::Speakers { .. }, _) => self.fall(&odds.family, region, &touched, rng),
-                (_, Mobility::Settled) => self.fall(&odds.settled, region, &touched, rng),
+                (who, _) if self.ending.as_ref() == Some(who) => {
+                    self.fall(&odds.family, region, &touched, rng)
+                }
+                (Holder::Speakers { .. }, _) | (_, Mobility::Settled) => {
+                    self.fall(&odds.settled, region, &touched, rng)
+                }
                 _ => self.give_way(region, (&loser, date_bp), &touched, rng),
             };
             let taking = Event::Taking {
@@ -191,26 +203,34 @@ impl Board<'_> {
         }
     }
 
-    /// A people of the family parts: those who stayed keep its land, and
+    /// A people of the family parts: those who stayed divide its lands, and
     /// those who left take theirs.
-    fn split(&mut self, seed: Seed, date_bp: u32, event: &Event, peoples: &[People]) {
+    fn split(&mut self, seed: Seed, date_bp: u32, event: &Event, lands: &Lands) {
         let Event::Split {
             language,
             motive,
             stayed,
             migrations,
+            parted,
         } = event
         else {
             return;
         };
-        let folk = |id: &str| peoples.iter().find(|p| p.language == id).map(Folk::of);
+        let world = self.world;
+        let folk = |id: &str| {
+            world
+                .peoples
+                .iter()
+                .find(|p| p.language == id)
+                .map(Folk::of)
+        };
         let old = Holder::Speakers {
             language: language.clone(),
         };
-        let lands: Vec<RegionId> = self.lands(&old);
+        let held: Vec<RegionId> = self.lands(&old);
         if *motive == Motive::War {
             let mut rng = Stream::derive(seed, "world/settlement/war", language);
-            let foes = (lands.iter())
+            let foes = (held.iter())
                 .flat_map(|&on| self.world.neighbours(on).into_iter().map(move |r| (r, on)));
             let foes: Vec<(RegionId, RegionId)> =
                 foes.filter(|(r, _)| !self.is_familys(*r)).collect();
@@ -219,9 +239,21 @@ impl Board<'_> {
             }
         }
         self.tell(date_bp, event.clone());
-        if let Some(heirs) = folk(stayed) {
-            for r in lands {
-                self.place(date_bp, r, heirs.clone());
+        let heirs: Vec<(&str, BTreeSet<RegionId>)> = [stayed]
+            .into_iter()
+            .chain(parted.iter().map(|p| &p.language))
+            .map(|id| (id.as_str(), lands.of(id, date_bp)))
+            .collect();
+        for r in held {
+            // Land that came to them by another way goes to the nearest.
+            let ways = world.ways(self.data, r);
+            let far = |own: &BTreeSet<RegionId>| {
+                let ways = own.iter().filter_map(|h| ways.get(h));
+                ways.map(|w| w.0).min().unwrap_or(u32::MAX)
+            };
+            let heir = heirs.iter().min_by_key(|(_, own)| far(own));
+            if let Some(folk) = heir.and_then(|(id, _)| folk(id)) {
+                self.place(date_bp, r, folk);
             }
         }
         for m in migrations {
@@ -229,6 +261,43 @@ impl Board<'_> {
             if let (Some(by), [.., from, to]) = (folk(&m.language), m.path.as_slice()) {
                 self.arrive(date_bp, *to, by, Some(*from), &mut rng);
             }
+        }
+    }
+
+    /// A people of the family takes the land next to one of its own, unless it
+    /// came to it by another way before.
+    fn gain(
+        &mut self,
+        date_bp: u32,
+        language: &str,
+        (from, to): (RegionId, RegionId),
+        rng: &mut Stream,
+    ) {
+        let people = self.world.peoples.iter().find(|p| p.language == language);
+        let Some(by) = people.map(Folk::of) else {
+            return;
+        };
+        if *self.holder(to) != by.who {
+            self.arrive(date_bp, to, by, Some(from), rng);
+        }
+    }
+
+    /// A people of the family loses a land that is not its home to a
+    /// neighbour or to newcomers. One that a state rules is safe.
+    fn loss(&mut self, date_bp: u32, language: &str, region: RegionId, rng: &mut Stream) {
+        if !self.holder(region).speaks(language) || self.world.realm_over(region, date_bp).is_some()
+        {
+            return;
+        }
+        let mut foes = self.world.neighbours(region);
+        foes.retain(|r| !self.is_familys(*r));
+        let strength = |r: &RegionId| 1 + self.held[r.0].society as u32;
+        if let Some(&from) = rng.choose_weighted(&foes, strength) {
+            let by = self.held[from.0].clone();
+            self.arrive(date_bp, region, by, Some(from), rng);
+        } else if self.world.reaches_beyond(region) {
+            let by = self.newcomers(date_bp, rng);
+            self.arrive(date_bp, region, by, None, rng);
         }
     }
 
@@ -254,7 +323,7 @@ impl Board<'_> {
         let all = (0..self.held.len()).map(RegionId);
         if rng.chance(self.data.settlement.beyond) {
             let mut rim: Vec<RegionId> = all.collect();
-            rim.retain(|r| self.is_open(*r, date_bp) && self.world.beyond(*r).is_some());
+            rim.retain(|r| self.is_open(*r, date_bp) && self.world.reaches_beyond(*r));
             let Some(&region) = rng.choose(&rim) else {
                 return;
             };
@@ -302,6 +371,7 @@ impl Board<'_> {
         let gone = Holder::Speakers {
             language: language.to_owned(),
         };
+        self.ending = Some(gone.clone());
         for region in self.lands(&gone) {
             // Whoever ruled them last may be why they gave it up. The rule
             // may end with the language, so what counts is just before.
@@ -328,6 +398,7 @@ impl Board<'_> {
                 }
             }
         }
+        self.ending = None;
     }
 
     /// The people of a province takes over the language of the realm's
@@ -398,12 +469,16 @@ fn first_peoples<'a>(
     seed: Seed,
     data: &'a WorldData,
     world: &'a World,
+    lands: &Lands,
     start_bp: u32,
 ) -> Board<'a> {
     let mut rng = Stream::new(seed, "world/settlement/start");
     let mut first: BTreeMap<RegionId, Folk> = BTreeMap::new();
     if let Some(p) = world.peoples.first() {
-        first.insert(p.home, Folk::of(p));
+        // The language may split at the first date, which ends these at once.
+        let own = |s: &&super::expansion::Stretch| s.language == p.language;
+        let own = lands.0.iter().filter(own).filter(|s| s.from_bp == start_bp);
+        first.extend(own.map(|s| (s.region, Folk::of(p))));
     }
     let core = |p: &People| {
         let who = Holder::Outside {
@@ -459,6 +534,7 @@ fn first_peoples<'a>(
         events: Vec::new(),
         cores,
         unknown,
+        ending: None,
     }
 }
 
@@ -469,11 +545,12 @@ pub(super) fn play(
     data: &WorldData,
     world: &World,
     all: &[Span<'_>],
+    lands: &Lands,
 ) -> (Vec<Holding>, Vec<WorldEvent>) {
     let Some(start_bp) = all.first().map(|s| s.shape.date_bp) else {
         return (Vec::new(), Vec::new());
     };
-    let mut board = first_peoples(seed, data, world, start_bp);
+    let mut board = first_peoples(seed, data, world, lands, start_bp);
 
     let mut moments: Vec<(Reverse<u32>, Moment)> = Vec::new();
     let eras = data.eras.iter().map(|e| e.from_bp);
@@ -505,6 +582,16 @@ pub(super) fn play(
             }
         }
     }
+    for (i, s) in lands.0.iter().enumerate() {
+        if s.taken_from.is_some() {
+            moments.push((Reverse(s.from_bp), Moment::Gain(i)));
+        }
+        // Lost to relatives, it is told as their gain.
+        let taken = |x: &super::expansion::Stretch| x.region == s.region && x.from_bp == s.to_bp;
+        if s.lost && !lands.0.iter().any(taken) {
+            moments.push((Reverse(s.to_bp), Moment::Loss(i)));
+        }
+    }
     moments.sort();
 
     let homes_after = |date: u32| -> BTreeSet<RegionId> {
@@ -522,11 +609,25 @@ pub(super) fn play(
                 let mut rng = Stream::derive(seed, "world/settlement/stir/what", &k.to_string());
                 board.stir(date, &mut rng);
             }
-            Moment::Split(i) => board.split(seed, date, &world.events[i].event, &world.peoples),
+            Moment::Split(i) => board.split(seed, date, &world.events[i].event, lands),
             Moment::End(id) => {
                 let later = homes_after(date);
                 let mut rng = Stream::derive(seed, "world/settlement/end", &id);
                 board.end(date, &id, &later, &mut rng);
+            }
+            Moment::Gain(i) => {
+                let s = &lands.0[i];
+                let place = format!("{}/{date}", s.language);
+                let mut rng = Stream::derive(seed, "world/settlement/gain", &place);
+                if let Some(from) = s.taken_from {
+                    board.gain(date, &s.language, (from, s.region), &mut rng);
+                }
+            }
+            Moment::Loss(i) => {
+                let s = &lands.0[i];
+                let place = format!("{}/{date}", s.language);
+                let mut rng = Stream::derive(seed, "world/settlement/loss", &place);
+                board.loss(date, &s.language, s.region, &mut rng);
             }
             Moment::Assimilation(i, k) => {
                 let realm = &world.realms[i];

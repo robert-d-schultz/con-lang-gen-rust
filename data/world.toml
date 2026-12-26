@@ -4,61 +4,83 @@
 # not measured, except where a source is named.
 
 [map]
-# The map is a grid of cells, some of which are regions; the sea lies along
-# one side. A region sits in the middle of its cell, moved by up to `jitter`
-# units each way. A cell is 200 units wide and high.
-columns = 5
-rows = 4
-jitter = 30
+# The land is a grid of small cells with a coast, mountains and rivers, and
+# falls into regions. The numbers are tuned by eye, to give maps like those of
+# a corner of a continent some 1500 km across.
+columns = 44
+rows = 32
+# How much of the map is sea, in percent, along one side of it. The chance
+# that there is sea along a second side too.
+sea_min = 36
+sea_max = 48
+second_sea = 0.6
+# Islands and lakes of fewer cells than this are left out, and an island of
+# `island_region` cells is a region of its own. Smaller ones belong to the
+# nearest shore.
+smallest_island = 3
+smallest_lake = 6
+island_region = 12
+# Up to so many islands off the coast, beside those that the shape of the land
+# leaves, and how many cells each has.
+islands_max = 3
+island_min = 5
+island_max = 26
+# Mountain ranges: how many, how long in cells, how often one sways or bends,
+# and how likely each cell beside its crest is to be mountain too.
+ranges_min = 2
+ranges_max = 4
+range_length_min = 12
+range_length_max = 30
+range_turns = 0.35
+range_bends = 0.3
+range_width = 0.3
+# From how many cells water must come together for a river, and for one with a
+# wide plain. A cell beside such a river is part of the plain with the chance
+# `wide_valley`. Shorter rivers are left out.
+river = 38
+large_river = 75
+wide_valley = 0.6
+shortest_river = 5
+# How much of the open land is forest, in percent.
+forest = 50
 # How many regions there are. There must be more than there are ever peoples
-# at one time, so that each has a land of its own.
-regions_min = 12
-regions_max = 18
-# The chance that a border is hard to cross though neither side is a
-# mountain or an island.
-hard_border = 0.15
+# of the family at one time, so that each has a land of its own.
+regions_min = 21
+regions_max = 26
+# How much the foot of the mountains holds back a region's growth, beside 10
+# for each cell.
+foothills = 40
+# From how large a share of its cells on, in percent, a region counts as
+# mountains, coast or river valley, tried in this order. Otherwise it is
+# forest or steppe, whichever it has more of.
+mountain_share = 40
+coast_share = 27
+valley_share = 30
+# The chance that a border is hard to cross though it is not in the mountains.
+hard_border = 0.1
 # What it costs to cross a border.
 easy_cost = 1
 hard_cost = 3
 
-# The kinds of land. `sea` and `inland` weigh how often a region on the sea
-# or away from it is one. `rugged` land is hard to get into. `livelihoods`
-# weighs how people live there: foragers, herders, farmers, traders.
+# The kinds of land. `livelihoods` weighs how people live there: foragers,
+# herders, farmers, traders. It also says how well each holds such land.
 # `names` are the concepts whose word may name a region, in order.
 [terrains.coast]
-sea = 4
-inland = 0
-rugged = false
 livelihoods = { forager = 2, herder = 1, farmer = 3, trader = 4 }
 names = ["sea", "sand", "salt", "fish"]
 [terrains.island]
-sea = 1
-inland = 0
-rugged = true
 livelihoods = { forager = 4, herder = 1, farmer = 3, trader = 3 }
 names = ["bird", "stone", "sea", "wind"]
 [terrains.steppe]
-sea = 0
-inland = 3
-rugged = false
 livelihoods = { forager = 1, herder = 7, farmer = 2, trader = 1 }
 names = ["grass", "wind", "sky", "horse"]
 [terrains.forest]
-sea = 0
-inland = 4
-rugged = false
 livelihoods = { forager = 5, herder = 1, farmer = 4, trader = 1 }
 names = ["forest", "tree", "deer", "wood"]
 [terrains.mountain]
-sea = 0
-inland = 2
-rugged = true
 livelihoods = { forager = 2, herder = 6, farmer = 2, trader = 1 }
 names = ["mountain", "snow", "stone", "cloud"]
 [terrains.river_valley]
-sea = 0
-inland = 3
-rugged = false
 livelihoods = { forager = 1, herder = 1, farmer = 8, trader = 3 }
 names = ["river", "water", "earth", "grain"]
 
@@ -119,8 +141,9 @@ livelihoods = ["trader"]
 [contact]
 # Peoples meet when a language's branch begins: those who left find new
 # neighbours, and those who stayed turn to the ones they have. `reach` is how
-# much border can lie between two homes; where one side trades, it is larger.
-reach = 3
+# much border can lie between the lands that two peoples hold at the time;
+# where one side trades, it is larger.
+reach = 2
 trader_reach = 4
 # The chance that a people with neighbours borrows from one of them.
 chance = 0.8
@@ -142,6 +165,49 @@ max = 3
 # they keep to the present.
 lands_min = 1
 lands_max = 4
+
+# How the peoples of the family spread. A people holds one land or more, may
+# take the one next to it and may lose any but its home. All numbers are
+# guesses.
+[expansion]
+step_years = 100
+# How many lands the first people has when the family is first known.
+first_min = 2
+first_max = 4
+# The chance per step that a people takes one more land, and the most it
+# holds, by the size of its society.
+chance = { band = 0.03, tribe = 0.06, chiefdom = 0.09, state = 0.12 }
+most = { band = 2, tribe = 3, chiefdom = 4, state = 5 }
+# How much less likely it is to take a land from its own relatives.
+from_kin_percent = 20
+# The chance per step that a people with more than one land loses one.
+loses = 0.02
+# The chance that a daughter of a split language is spoken in a land that its
+# parent's speakers held already, if there is one left. The others move away.
+stays = 0.7
+
+# How the boundaries of the peoples shift between those events, cell by cell.
+# A cell goes to the neighbour whose claim to it is the best: claims are the
+# stronger the larger the society, the better its livelihood suits the land,
+# the nearer its seats and the more of the cell's neighbours it holds. All
+# numbers are guesses.
+[boundaries]
+step_years = 50
+# How many times per step every cell on a boundary is looked at, and how
+# likely it is to change hands if somebody else's claim is better by
+# `advantage_percent`.
+passes = 2
+yields = 0.35
+advantage_percent = 115
+# A people's strength goes up and down between these, in percent, and changes
+# after so many years.
+vigour_min = 60
+vigour_max = 150
+vigour_years = 300
+# The cells within so many steps of a region's seat go with the region.
+core = 2
+# How many passes are made before the first date.
+settle = 20
 
 # All land is settled, at every date. This is how it changes hands. The
 # languages do not depend on it. The numbers are guesses, meant to give a

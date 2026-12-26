@@ -14,7 +14,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::WorldData;
-use super::{Livelihood, People, RegionId, Society, Span, World};
+use super::{Lands, Livelihood, People, RegionId, Society, Span, World};
 use crate::lexicon::catalogue::ConceptId;
 use crate::rng::{Probability, Seed, Stream};
 
@@ -152,6 +152,8 @@ struct Play<'a> {
     data: &'a WorldData,
     world: &'a World,
     all: &'a [Span<'a>],
+    /// The lands of the peoples of the family.
+    lands: &'a Lands,
     live: Vec<Live>,
     over: Vec<Realm>,
     /// The languages whose speakers have had a realm.
@@ -203,19 +205,21 @@ impl Play<'_> {
         }
     }
 
-    /// Peoples that came to a province since the last step are nobody's
-    /// subjects. Those who stayed when their language split still are.
+    /// Peoples of the family that came to a province since the last step are
+    /// nobody's subjects. Those whose language split where they lived still
+    /// are.
     fn settlers(&mut self, date_bp: u32, before_bp: u32) {
-        for (s, p) in self.all.iter().zip(&self.world.peoples) {
-            let Some(start) = s.start_bp.filter(|b| *b >= date_bp && *b < before_bp) else {
-                continue;
-            };
-            let from = s.parent.and_then(|k| self.world.peoples.get(k));
-            if from.is_some_and(|x| x.home == p.home) {
-                continue;
-            }
-            for l in &mut self.live {
-                l.lose(start, p.home);
+        let new = (self.lands.0.iter()).filter(|s| s.from_bp >= date_bp && s.from_bp < before_bp);
+        for s in new {
+            let span = self.all.iter().find(|x| x.shape.id == s.language);
+            let parent = span.and_then(|x| x.parent).map(|k| &self.all[k].shape.id);
+            let stayed = self.lands.0.iter().any(|x| {
+                Some(&x.language) == parent && x.region == s.region && x.to_bp == s.from_bp
+            });
+            if !stayed {
+                for l in &mut self.live {
+                    l.lose(s.from_bp, s.region);
+                }
             }
         }
     }
@@ -293,11 +297,13 @@ impl Play<'_> {
     /// The lands next to a realm, and how likely each is to be the next it
     /// takes. Where its rulers' descendants would live one day, they had
     /// often ruled before.
-    fn frontier(&self, i: usize) -> Vec<(RegionId, u32)> {
+    fn frontier(&self, i: usize, date_bp: u32) -> Vec<(RegionId, u32)> {
         let l = &self.live[i];
         let d = &self.data.realms;
         let all = (0..self.world.regions.len()).map(RegionId);
-        let own: Vec<RegionId> = all.clone().filter(|r| l.holds(*r)).collect();
+        let peoples = self.lands.of(&l.realm.ruler, date_bp);
+        let own = all.clone();
+        let own: Vec<RegionId> = own.filter(|r| l.holds(*r) || peoples.contains(r)).collect();
         let daughters = self.all.iter().zip(&self.world.peoples);
         let heirs: BTreeSet<RegionId> = daughters
             .filter(|(s, _)| s.parent == Some(l.at))
@@ -326,7 +332,7 @@ impl Play<'_> {
             let (age, held) = (l.age(date_bp), l.open().count());
             let safe = self.end_of(l.at) + ROUND <= date_bp;
             if age < d.rises_percent && held < l.reach && safe && rng.chance(d.grows) {
-                let frontier = self.frontier(i);
+                let frontier = self.frontier(i, date_bp);
                 if let Some(&(r, _)) = rng.choose_weighted(&frontier, |(_, w)| *w) {
                     i = self.annex(date_bp, i, r);
                 }
@@ -363,13 +369,14 @@ impl Play<'_> {
             }
             l.lose(date_bp, r);
         }
+        let own = self.lands.of(&self.live[i].realm.ruler, date_bp).len();
         let l = &mut self.live[i];
         l.realm.provinces.push(Province {
             region: r,
             from_bp: date_bp,
             to_bp: OPEN,
         });
-        let lands = 1 + u32::try_from(l.open().count()).unwrap_or(0);
+        let lands = u32::try_from(own.max(1) + l.open().count()).unwrap_or(1);
         if lands > l.realm.lands {
             l.realm.lands = lands;
             l.realm.height_bp = date_bp;
@@ -380,7 +387,13 @@ impl Play<'_> {
 
 /// Plays the rise and fall of the realms of a world. Returns them in the
 /// order they were founded.
-pub(super) fn play(seed: Seed, data: &WorldData, world: &World, all: &[Span<'_>]) -> Vec<Realm> {
+pub(super) fn play(
+    seed: Seed,
+    data: &WorldData,
+    world: &World,
+    all: &[Span<'_>],
+    lands: &Lands,
+) -> Vec<Realm> {
     let Some(start_bp) = all.first().map(|s| s.shape.date_bp) else {
         return Vec::new();
     };
@@ -388,6 +401,7 @@ pub(super) fn play(seed: Seed, data: &WorldData, world: &World, all: &[Span<'_>]
         data,
         world,
         all,
+        lands,
         live: Vec::new(),
         over: Vec::new(),
         had: BTreeSet::new(),

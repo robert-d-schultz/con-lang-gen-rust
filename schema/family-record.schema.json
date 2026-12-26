@@ -469,6 +469,10 @@
           "maxItems": 2,
           "minItems": 2
         },
+        "by_sea": {
+          "description": "Whether there is only a way by sea.",
+          "type": "boolean"
+        },
         "hard": {
           "description": "Whether it is hard to cross.",
           "type": "boolean"
@@ -644,6 +648,12 @@
         "words",
         "morphemes"
       ]
+    },
+    "CellId": {
+      "description": "A cell of the grid, by its place in `Land::cover`.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
     },
     "Change": {
       "description": "One thing that happened to a script.",
@@ -1440,6 +1450,25 @@
         "reflexes"
       ]
     },
+    "Cover": {
+      "description": "What covers a cell.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "sea",
+            "grass",
+            "forest",
+            "mountain"
+          ]
+        },
+        {
+          "description": "The plain of a large river.",
+          "type": "string",
+          "const": "valley"
+        }
+      ]
+    },
     "Covering": {
       "description": "`[[covering]]`: the gloss of a word that covers these concepts, and\nperhaps more.",
       "type": "object",
@@ -1690,6 +1719,7 @@
               "type": "string"
             },
             "migrations": {
+              "description": "Those of the people who moved to new lands.",
               "type": "array",
               "items": {
                 "$ref": "#/$defs/Migration"
@@ -1698,8 +1728,15 @@
             "motive": {
               "$ref": "#/$defs/Motive"
             },
+            "parted": {
+              "description": "Those who stayed in other lands of the people.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Parted"
+              }
+            },
             "stayed": {
-              "description": "The daughter whose people stayed.",
+              "description": "The daughter spoken in the old home.",
               "type": "string"
             }
           },
@@ -2819,7 +2856,7 @@
           "type": "object",
           "properties": {
             "kept": {
-              "$ref": "#/$defs/Side2"
+              "$ref": "#/$defs/Side"
             },
             "kind": {
               "type": "string",
@@ -3108,7 +3145,7 @@
       "properties": {
         "default": {
           "description": "The set whose affixes a stem of neutral vowels takes.",
-          "$ref": "#/$defs/Side2"
+          "$ref": "#/$defs/Side"
         },
         "feature": {
           "description": "The feature it began with. Sound change may since have moved the\nvowels.",
@@ -3688,6 +3725,72 @@
         "part",
         "from",
         "to"
+      ]
+    },
+    "Land": {
+      "description": "The land and the sea.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "corners": {
+          "description": "The corners of the cells, along each line between two rows from the\nsouth, `2 * columns + 2` to a line.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "cover": {
+          "description": "Row by row from the south, and in a row from the west. Odd rows lie\nhalf a cell further east.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Cover"
+          }
+        },
+        "frame": {
+          "description": "The part of the grid that maps show, as the coordinates of its left,\nlower, right and upper edges. The land goes on beyond it.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 4,
+          "minItems": 4
+        },
+        "rivers": {
+          "description": "The large rivers, each from its source to the sea or to the cell where\nit meets another.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CellId"
+            }
+          }
+        },
+        "rows": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "frame",
+        "cover",
+        "corners",
+        "rivers"
       ]
     },
     "Language": {
@@ -4434,6 +4537,11 @@
           "description": "The realm they ruled broke up.",
           "type": "string",
           "const": "partition"
+        },
+        {
+          "description": "Nobody left: they had spread so far that the speech of one land grew\naway from that of another.",
+          "type": "string",
+          "const": "distance"
         }
       ]
     },
@@ -5148,6 +5256,23 @@
         "particle",
         "determiner",
         "question"
+      ]
+    },
+    "Parted": {
+      "description": "Part of a people whose language became another in a land they held\nalready.",
+      "type": "object",
+      "properties": {
+        "home": {
+          "$ref": "#/$defs/RegionId"
+        },
+        "language": {
+          "description": "The node id of the language they came to speak.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "home"
       ]
     },
     "Pattern": {
@@ -6234,6 +6359,12 @@
     "Region": {
       "type": "object",
       "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CellId"
+          }
+        },
         "meaning": {
           "description": "What that means: a word for the land, or one for what it is like and\none for the land.",
           "type": "array",
@@ -6255,25 +6386,18 @@
             "null"
           ]
         },
+        "seat": {
+          "description": "The cell in the middle of it, which stands for the whole in deciding\nwho holds it.",
+          "$ref": "#/$defs/CellId"
+        },
         "terrain": {
           "$ref": "#/$defs/Terrain"
-        },
-        "x": {
-          "description": "Its place on the map, in units from the south-western corner.",
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "y": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
         }
       },
       "required": [
         "terrain",
-        "x",
-        "y"
+        "seat",
+        "cells"
       ]
     },
     "RegionId": {
@@ -7217,16 +7341,6 @@
       ]
     },
     "Side": {
-      "description": "A side of the map.",
-      "type": "string",
-      "enum": [
-        "north",
-        "east",
-        "south",
-        "west"
-      ]
-    },
-    "Side2": {
       "description": "One of the two sets of vowels.",
       "type": "string",
       "enum": [
@@ -8140,6 +8254,31 @@
         "river_valley"
       ]
     },
+    "Territory": {
+      "description": "Cells that came to a people at a date, and are its own until they come to\nanother.",
+      "type": "object",
+      "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CellId"
+          }
+        },
+        "from_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "who": {
+          "$ref": "#/$defs/Holder"
+        }
+      },
+      "required": [
+        "from_bp",
+        "who",
+        "cells"
+      ]
+    },
     "Token": {
       "description": "One word of a sentence.",
       "type": "object",
@@ -8734,17 +8873,15 @@
             "$ref": "#/$defs/WorldEvent"
           }
         },
-        "height": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
         "holdings": {
           "description": "Who held which land from when, in order of date: every region has a\nholder from the first date on.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Holding"
           }
+        },
+        "land": {
+          "$ref": "#/$defs/Land"
         },
         "outsiders": {
           "description": "The peoples of other families that the family met, each in the part of\nits land that it held all along.",
@@ -8773,25 +8910,21 @@
             "$ref": "#/$defs/Region"
           }
         },
-        "sea": {
-          "description": "The side the sea is on.",
-          "$ref": "#/$defs/Side"
-        },
-        "width": {
-          "description": "The size of the map, in units.",
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
+        "territories": {
+          "description": "The cells that each people gained, in order of date. The first entries\nare of the year before the first date, when nobody had parted yet.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Territory"
+          }
         }
       },
       "required": [
-        "width",
-        "height",
-        "sea",
+        "land",
         "regions",
         "borders",
         "peoples",
         "holdings",
+        "territories",
         "events",
         "eras"
       ]

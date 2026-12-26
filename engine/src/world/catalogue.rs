@@ -8,15 +8,49 @@ use super::{Livelihood, Mobility, Motive, Society, Terrain};
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::rng::Probability;
 
-/// `[map]`: how the regions are laid out.
+/// `[map]`: how the land is made and divided into regions.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MapData {
     pub columns: u32,
     pub rows: u32,
-    pub jitter: u32,
+    /// How much of the map is sea, in percent, and the chance of a second
+    /// side with sea.
+    pub sea_min: u32,
+    pub sea_max: u32,
+    pub second_sea: Probability,
+    /// The fewest cells of an island, of a lake, and of an island that is a
+    /// region of its own.
+    pub smallest_island: usize,
+    pub smallest_lake: usize,
+    pub island_region: usize,
+    /// How many islands lie off the coast at most, and how large they are.
+    pub islands_max: u32,
+    pub island_min: u32,
+    pub island_max: u32,
+    pub ranges_min: u32,
+    pub ranges_max: u32,
+    pub range_length_min: u32,
+    pub range_length_max: u32,
+    pub range_turns: Probability,
+    pub range_bends: Probability,
+    pub range_width: Probability,
+    /// From how many cells the water of a river comes, and that of a large
+    /// one.
+    pub river: u32,
+    pub large_river: u32,
+    pub wide_valley: Probability,
+    pub shortest_river: usize,
+    /// How much of the open land is forest, in percent.
+    pub forest: u32,
     pub regions_min: u32,
     pub regions_max: u32,
+    pub foothills: u32,
+    /// How large a share of its cells makes a region one of a kind, in
+    /// percent.
+    pub mountain_share: usize,
+    pub coast_share: usize,
+    pub valley_share: usize,
     pub hard_border: Probability,
     pub easy_cost: u32,
     pub hard_cost: u32,
@@ -26,10 +60,6 @@ pub struct MapData {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TerrainData {
-    pub sea: u32,
-    pub inland: u32,
-    /// Whether its borders are hard to cross.
-    pub rugged: bool,
     pub livelihoods: BTreeMap<Livelihood, u32>,
     /// Concepts whose word may name such a region, in order of preference.
     pub names: Vec<ConceptId>,
@@ -96,6 +126,45 @@ pub struct OutsiderData {
     /// How many regions the peoples of one family have at first.
     pub lands_min: u32,
     pub lands_max: u32,
+}
+
+/// `[expansion]`: how the peoples of the family spread.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExpansionData {
+    pub step_years: u32,
+    /// How many lands the first people has at first.
+    pub first_min: u32,
+    pub first_max: u32,
+    /// The chance per step that a people takes one more land, and the most
+    /// lands it holds, by the size of its society.
+    pub chance: BTreeMap<Society, Probability>,
+    pub most: BTreeMap<Society, usize>,
+    pub from_kin_percent: u32,
+    /// The chance per step that it loses one, if it has more than its home.
+    pub loses: Probability,
+    /// The chance that a daughter language stays in its parent's lands, if
+    /// there is one left for it.
+    pub stays: Probability,
+}
+
+/// `[boundaries]`: how the boundaries of the peoples shift.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BoundaryData {
+    pub step_years: u32,
+    pub passes: u32,
+    pub yields: Probability,
+    pub advantage_percent: u64,
+    /// The bounds of a people's strength, in percent, and how long it keeps
+    /// one.
+    pub vigour_min: u32,
+    pub vigour_max: u32,
+    pub vigour_years: u32,
+    /// How far from a region's seat its cells never go to anybody else.
+    pub core: usize,
+    /// How many passes come before the first date.
+    pub settle: u32,
 }
 
 /// `[settlement.*]`: what becomes of those who fight for their land, by
@@ -265,6 +334,8 @@ pub struct WorldData {
     pub motives: Vec<MotiveData>,
     pub contact: ContactData,
     pub outsiders: OutsiderData,
+    pub expansion: ExpansionData,
+    pub boundaries: BoundaryData,
     pub settlement: SettlementData,
     pub realms: RealmData,
     pub spread: SpreadData,
@@ -280,23 +351,11 @@ impl WorldData {
     /// Checks the numbers are usable and that the concepts and fields named
     /// exist.
     pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
-        let m = &self.map;
-        if m.regions_min < 2
-            || m.regions_min > m.regions_max
-            || m.regions_max > m.columns.saturating_mul(m.rows)
-            || m.jitter >= super::CELL / 2
-            || m.easy_cost == 0
-            || m.hard_cost < m.easy_cost
-        {
+        if !super::land::is_usable(&self.map) {
             return Err("bad [map] numbers".to_owned());
         }
         if let Some(t) = Terrain::ALL.iter().find(|t| !self.terrains.contains_key(t)) {
             return Err(format!("[terrains] has no {t:?}"));
-        }
-        if self.terrains.values().all(|t| t.sea == 0)
-            || self.terrains.values().all(|t| t.inland == 0)
-        {
-            return Err("[terrains] needs land both on and off the sea".to_owned());
         }
         if self.eras.is_empty() || !self.eras.is_sorted_by(|a, b| a.from_bp > b.from_bp) {
             return Err("[[eras]] must run from the oldest to the latest".to_owned());
@@ -310,6 +369,18 @@ impl WorldData {
         }
         if let Some(l) = (Livelihood::ALL.iter()).find(|l| !self.peoples.mobility.contains_key(l)) {
             return Err(format!("[peoples.mobility] has no {l:?}"));
+        }
+        let (x, b) = (&self.expansion, &self.boundaries);
+        if x.step_years == 0
+            || x.first_min == 0
+            || x.first_min > x.first_max
+            || b.step_years < 10
+            || b.vigour_min == 0
+            || b.vigour_min > b.vigour_max
+            || b.vigour_years == 0
+            || b.advantage_percent < 100
+        {
+            return Err("bad [expansion] or [boundaries] numbers".to_owned());
         }
         let s = &self.settlement;
         let falls = [&s.settled, &s.family].map(|f| f.absorbed + f.subjected + f.destroyed);

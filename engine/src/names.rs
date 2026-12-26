@@ -17,7 +17,7 @@ use crate::phonology::word::Word;
 use crate::record::{Language, LanguageNode, NameSource, OutsideLanguage, PersonalName};
 use crate::rng::{Seed, Stream};
 use crate::tree::NamingData;
-use crate::world::{RegionId, World};
+use crate::world::{Holder, RegionId, World};
 
 /// Roman numerals for telling apart languages that would share a name.
 fn roman(n: usize) -> String {
@@ -151,8 +151,9 @@ fn compound(
     (word.len() <= cat.formation.longest).then_some(word)
 }
 
-/// Names each region that was ever a home by the words of the first people to
-/// live there, unlike every name in `taken`.
+/// Names each region that the family ever held by the words of the first of
+/// its peoples to live there, unlike every name in `taken`. Homes are named
+/// before other lands.
 fn name_regions(
     seed: Seed,
     cat: &Catalogue,
@@ -162,16 +163,30 @@ fn name_regions(
 ) {
     let data = &cat.family.place_names;
     let min = cat.family.naming.min_distance;
-    // A people came when its branch began, the first of them always there.
-    // Of those that came at once, the ones higher in the tree go first: an id
-    // has a letter for each branch above it.
-    let came = |n: &LanguageNode| n.history.as_ref().map_or(u32::MAX, |h| h.start_bp);
+    // Of peoples that came at once, the ones higher in the tree go first: an
+    // id has a letter for each branch above it.
     let mut nodes = root.nodes();
+    let came = |n: &LanguageNode| n.history.as_ref().map_or(u32::MAX, |h| h.start_bp);
     nodes.sort_by_key(|n| (std::cmp::Reverse(came(n)), n.id.len()));
-    for n in nodes {
-        let Some(home) = world.people(&n.id).map(|p| p.home) else {
-            continue;
-        };
+    let homes = nodes
+        .iter()
+        .filter_map(|n| Some((*n, world.people(&n.id)?.home)));
+    let others = world.holdings.iter().filter_map(|h| match &h.folk.who {
+        Holder::Speakers { language } => Some((root.find(language)?, h.region)),
+        _ => None,
+    });
+    let first = |r: RegionId| {
+        let mut all = world.holdings.iter().filter(|h| h.region == r);
+        all.find_map(|h| match &h.folk.who {
+            Holder::Speakers { language } => Some(language.as_str()),
+            _ => None,
+        })
+    };
+    let settled: Vec<(&LanguageNode, RegionId)> = homes
+        .chain(others)
+        .filter(|(n, r)| first(*r) == Some(&n.id))
+        .collect();
+    for (n, home) in settled {
         let Some(region) = world.regions.get_mut(home.0) else {
             continue;
         };
@@ -182,7 +197,7 @@ fn name_regions(
             continue;
         };
         let lang = &n.language;
-        let mut rng = Stream::derive(seed, "names/places", &n.id);
+        let mut rng = Stream::derive(seed, "names/places", &format!("{}/{}", n.id, home.0));
         let mut described: Vec<[&ConceptId; 2]> = Vec::new();
         if rng.chance(data.described) {
             let modifiers = data.modifiers.iter();

@@ -639,15 +639,25 @@ impl Maker<'_> {
     ) -> Vec<SignId> {
         if script.kind == ScriptKind::Abugida && sound.is_vowel() {
             // A vowel mark: `add_marks` would make the same.
-            let taken: Vec<Raster> = script
-                .signs
-                .iter()
-                .filter(|s| s.mark == Some(MarkPlace::Above))
-                .map(Sign::raster)
-                .collect();
-            let glyph = Artist::new(self.data, &script.hand).mark(true, &taken, rng);
+            let mut draw = |place: MarkPlace| {
+                let same = script.signs.iter().filter(|s| s.mark == Some(place));
+                let taken: Vec<Raster> = same.map(Sign::raster).collect();
+                let above = place == MarkPlace::Above;
+                let glyph = Artist::new(self.data, &script.hand).mark(above, &taken, rng);
+                let raster = glyph.mark_raster();
+                let apart = taken.iter().map(|t| t.distance(&raster)).min();
+                (apart.unwrap_or(u32::MAX), glyph)
+            };
+            // Below the letters only when the marks above are used up.
+            let (mut place, (apart, mut glyph)) = (MarkPlace::Above, draw(MarkPlace::Above));
+            if apart < self.data.shapes.min_mark_distance {
+                let (below, other) = draw(MarkPlace::Below);
+                if below > apart {
+                    (place, glyph) = (MarkPlace::Below, other);
+                }
+            }
             let role = Role::VowelMark { vowel: sound };
-            let sign = self.sign(role, Some(MarkPlace::Above), glyph);
+            let sign = self.sign(role, Some(place), glyph);
             let id = sign.id;
             script.signs.push(sign);
             return vec![id];

@@ -1,18 +1,22 @@
-//! The world: a small map, a people for every language, and the events that
-//! part them and bring them together (DESIGN.md "World seed", "M7 as
-//! built").
+//! The world: the land, a people for every language, and the events that
+//! part them and bring them together (DESIGN.md "World seed", "Lands and
+//! territories, as built").
 //!
-//! The world is laid over the family tree once the tree is drawn. At each
-//! split one daughter's people stays where the parent's was, and the others
-//! move to land nearby that no other people of the family has. All of it is
-//! somebody's already: `settlement` tells whose, and what became of them.
-//! Peoples of other families have land that this one never takes. Some
-//! peoples found states and rule others (`realms`). A people has neighbours,
-//! and may borrow words from them, as its branch begins or later on it, and
-//! more from its rulers. There is an order in which every lender's language
-//! is known before it is borrowed from.
+//! The world is laid over the family tree once the tree is drawn. `land`
+//! makes a coast with mountains and rivers and divides it into regions.
+//! `expansion` gives the peoples of the family their homes and the lands
+//! they spread to, and parts them where a language splits. Some peoples
+//! found states and rule others (`realms`). All land is somebody's at all
+//! times: `settlement` tells whose, and what became of them, and
+//! `boundaries` where one people's territory ended and the next began. A
+//! people has neighbours, and may borrow words from them, as its branch
+//! begins or later on it, and more from its rulers. There is an order in
+//! which every lender's language is known before it is borrowed from.
 
+pub mod boundaries;
 pub mod catalogue;
+mod expansion;
+pub mod land;
 mod realms;
 mod settlement;
 
@@ -25,11 +29,11 @@ use serde::{Deserialize, Serialize};
 use crate::lexicon::catalogue::ConceptId;
 use crate::rng::{Probability, Seed, Stream};
 use crate::tree::Shape;
+pub use boundaries::Territory;
 use catalogue::WorldData;
+use expansion::Lands;
+pub use land::{CellId, Cover, Land};
 pub use realms::{Downfall, Province, Realm};
-
-/// The width and height of a cell of the map, in map units.
-pub const CELL: u32 = 200;
 
 /// A kind of land.
 #[derive(
@@ -106,16 +110,9 @@ pub enum Motive {
     Trade,
     /// The realm they ruled broke up.
     Partition,
-}
-
-/// A side of the map.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum Side {
-    North,
-    East,
-    South,
-    West,
+    /// Nobody left: they had spread so far that the speech of one land grew
+    /// away from that of another.
+    Distance,
 }
 
 /// A region, by its place in `World::regions`.
@@ -139,9 +136,10 @@ pub struct Region {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub named_in: Option<String>,
     pub terrain: Terrain,
-    /// Its place on the map, in units from the south-western corner.
-    pub x: u32,
-    pub y: u32,
+    /// The cell in the middle of it, which stands for the whole in deciding
+    /// who holds it.
+    pub seat: CellId,
+    pub cells: Vec<CellId>,
 }
 
 /// Two regions that touch.
@@ -150,6 +148,9 @@ pub struct Border {
     pub between: [RegionId; 2],
     /// Whether it is hard to cross.
     pub hard: bool,
+    /// Whether there is only a way by sea.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_sea: bool,
 }
 
 /// The speakers of one language, from the start of its branch to its date.
@@ -177,6 +178,17 @@ pub enum Holder {
 }
 
 impl Holder {
+    /// Whether these are the speakers of a language, or of one of another
+    /// family by its id.
+    #[must_use]
+    pub fn speaks(&self, id: &str) -> bool {
+        match self {
+            Self::Speakers { language } => language == id,
+            Self::Outside { family, .. } => family == id,
+            Self::Unknown { .. } => false,
+        }
+    }
+
     /// Whether two peoples are one, or of one other family.
     #[must_use]
     pub fn is_kin(&self, other: &Self) -> bool {
@@ -254,6 +266,15 @@ pub struct Migration {
     pub path: Vec<RegionId>,
 }
 
+/// Part of a people whose language became another in a land they held
+/// already.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Parted {
+    /// The node id of the language they came to speak.
+    pub language: String,
+    pub home: RegionId,
+}
+
 /// What two peoples in contact were to each other.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -275,9 +296,13 @@ pub enum Event {
         /// The language that split, by node id.
         language: String,
         motive: Motive,
-        /// The daughter whose people stayed.
+        /// The daughter spoken in the old home.
         stayed: String,
+        /// Those of the people who moved to new lands.
         migrations: Vec<Migration>,
+        /// Those who stayed in other lands of the people.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        parted: Vec<Parted>,
     },
     /// One people began to borrow words from another.
     Contact {
@@ -331,11 +356,7 @@ pub struct Era {
 /// The world of a family.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct World {
-    /// The size of the map, in units.
-    pub width: u32,
-    pub height: u32,
-    /// The side the sea is on.
-    pub sea: Side,
+    pub land: Land,
     pub regions: Vec<Region>,
     pub borders: Vec<Border>,
     /// One for each language, parents before daughters.
@@ -343,6 +364,9 @@ pub struct World {
     /// Who held which land from when, in order of date: every region has a
     /// holder from the first date on.
     pub holdings: Vec<Holding>,
+    /// The cells that each people gained, in order of date. The first entries
+    /// are of the year before the first date, when nobody had parted yet.
+    pub territories: Vec<Territory>,
     /// The peoples of other families that the family met, each in the part of
     /// its land that it held all along.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -428,29 +452,44 @@ impl World {
         beside.collect()
     }
 
-    /// The column and row of a region on the grid, from the bottom left.
+    /// Whether a region's land goes on beyond the map: a way in and out.
     #[must_use]
-    pub fn cell(&self, id: RegionId) -> (u32, u32) {
-        self.region(id).map_or((0, 0), |r| (r.x / CELL, r.y / CELL))
+    pub fn reaches_beyond(&self, id: RegionId) -> bool {
+        (self.region(id)).is_some_and(|r| self.land.reaches_edge(&r.cells))
     }
 
-    /// The cell next to a region whose land is not on the map, if there is
-    /// one: the way in and out.
+    /// Who had each cell of the land just after the events of a date; `None`
+    /// for the sea.
     #[must_use]
-    pub fn beyond(&self, id: RegionId) -> Option<(u32, u32)> {
-        let (c, r) = self.cell(id);
-        let (columns, rows) = (self.width / CELL, self.height / CELL);
-        let known: BTreeSet<(u32, u32)> = (0..self.regions.len())
-            .map(|i| self.cell(RegionId(i)))
-            .collect();
-        let around = [
-            (c.checked_sub(1), Some(r)),
-            (Some(c), r.checked_add(1)),
-            (c.checked_add(1), Some(r)),
-            (Some(c), r.checked_sub(1)),
-        ];
-        let mut cells = around.into_iter().filter_map(|(c, r)| Some((c?, r?)));
-        cells.find(|x| x.0 < columns && x.1 < rows && !known.contains(x))
+    pub fn owners(&self, date_bp: u32) -> Vec<Option<&Holder>> {
+        let mut out = vec![None; self.land.cover.len()];
+        for t in self.territories.iter().filter(|t| t.from_bp >= date_bp) {
+            for c in &t.cells {
+                out[c.0] = Some(&t.who);
+            }
+        }
+        out
+    }
+
+    /// The regions that the speakers of a language, or the peoples of another
+    /// family, held just after the events of a date.
+    #[must_use]
+    pub fn lands(&self, language: &str, date_bp: u32) -> Vec<RegionId> {
+        let all = (0..self.regions.len()).map(RegionId);
+        all.filter(|r| (self.holder(*r, date_bp)).is_some_and(|f| f.who.speaks(language)))
+            .collect()
+    }
+
+    /// Every region that they ever held, in the order they came to it.
+    #[must_use]
+    pub fn lands_ever(&self, language: &str) -> Vec<RegionId> {
+        let mut out = Vec::new();
+        for h in &self.holdings {
+            if h.folk.who.speaks(language) && !out.contains(&h.region) {
+                out.push(h.region);
+            }
+        }
+        out
     }
 
     /// Whom a language borrowed words from on its branch, in order.
@@ -472,14 +511,15 @@ impl World {
     }
 
     /// The things of the land that a people does not know, since they are
-    /// found neither where it lives nor next to it.
+    /// found neither where it ever lived nor next to it.
     #[must_use]
     pub fn unknown(&self, data: &WorldData, language: &str) -> BTreeSet<ConceptId> {
-        let Some(home) = self.people(language).map(|p| p.home) else {
+        let lands = self.lands_ever(language);
+        if lands.is_empty() {
             return BTreeSet::new();
-        };
-        let near: BTreeSet<Terrain> = (self.neighbours(home).into_iter())
-            .chain([home])
+        }
+        let near: BTreeSet<Terrain> = (lands.iter())
+            .flat_map(|r| self.neighbours(*r).into_iter().chain([*r]))
             .filter_map(|r| Some(self.region(r)?.terrain))
             .collect();
         let absent = (data.lands.iter()).filter(|l| !l.terrains.iter().any(|t| near.contains(t)));
@@ -520,14 +560,21 @@ impl World {
         found
     }
 
-    /// Whether two peoples live near enough to have dealings.
+    /// Whether two peoples ever had lands near enough to have dealings.
     #[must_use]
     pub fn in_reach(&self, data: &WorldData, a: &str, b: &str) -> bool {
-        self.distance(data, a, b).is_some()
+        let lands = (self.lands_ever(a), self.lands_ever(b));
+        self.distance(data, (a, b), &lands).is_some()
     }
 
-    /// How far apart two peoples live, if they are in reach of each other.
-    fn distance(&self, data: &WorldData, a: &str, b: &str) -> Option<u32> {
+    /// How far apart the lands of two peoples lie, if they are in reach of
+    /// each other.
+    fn distance(
+        &self,
+        data: &WorldData,
+        (a, b): (&str, &str),
+        lands: &(Vec<RegionId>, Vec<RegionId>),
+    ) -> Option<u32> {
         let (a, b) = (self.people(a)?, self.people(b)?);
         let trades = [a, b].iter().any(|p| p.livelihood == Livelihood::Trader);
         let reach = if trades {
@@ -535,8 +582,12 @@ impl World {
         } else {
             data.contact.reach
         };
-        let &(cost, _) = self.ways(data, a.home).get(&b.home)?;
-        (cost <= reach).then_some(cost)
+        let ways = lands.0.iter().map(|r| self.ways(data, *r));
+        let costs = ways.filter_map(|w| {
+            let there = lands.1.iter().filter_map(|r| w.get(r));
+            there.map(|(cost, _)| *cost).min()
+        });
+        costs.min().filter(|cost| *cost <= reach)
     }
 
     /// The concepts a people knows best, by its livelihood and its land.
@@ -557,79 +608,17 @@ impl World {
     }
 }
 
-/// Draws the regions and their borders.
+/// Draws the land and its regions.
 fn draw_map(data: &WorldData, rng: &mut Stream) -> World {
-    let m = &data.map;
-    let sea = *rng
-        .choose(&[Side::North, Side::East, Side::South, Side::West])
-        .unwrap_or(&Side::West);
-    let on_sea = |(c, r): (u32, u32)| match sea {
-        Side::North => r + 1 == m.rows,
-        Side::East => c + 1 == m.columns,
-        Side::South => r == 0,
-        Side::West => c == 0,
-    };
-    let all = (0..m.rows).flat_map(|r| (0..m.columns).map(move |c| (c, r)));
-    let touch = |a: (u32, u32), b: (u32, u32)| a.0.abs_diff(b.0) + a.1.abs_diff(b.1) == 1;
-    // The land grows cell by cell from the sea, so it is in one piece.
-    let shore: Vec<(u32, u32)> = all.clone().filter(|&c| on_sea(c)).collect();
-    let mut cells: BTreeSet<(u32, u32)> = rng.choose(&shore).copied().into_iter().collect();
-    let n = rng.range_inclusive(m.regions_min, m.regions_max);
-    for _ in 1..n {
-        let free: Vec<(u32, u32)> = all
-            .clone()
-            .filter(|c| !cells.contains(c) && cells.iter().any(|d| touch(*c, *d)))
-            .collect();
-        cells.extend(rng.choose(&free));
-    }
-    let cells: Vec<(u32, u32)> = cells.into_iter().collect();
-    let regions: Vec<Region> = cells
-        .iter()
-        .map(|&cell| {
-            let terrain = rng
-                .choose_weighted(&Terrain::ALL, |t| {
-                    data.terrains
-                        .get(t)
-                        .map_or(0, |d| if on_sea(cell) { d.sea } else { d.inland })
-                })
-                .copied()
-                .unwrap_or(Terrain::Forest);
-            let mut place =
-                |at: u32| at * CELL + CELL / 2 - m.jitter + rng.range_inclusive(0, 2 * m.jitter);
-            Region {
-                name: None,
-                meaning: Vec::new(),
-                named_in: None,
-                terrain,
-                x: place(cell.0),
-                y: place(cell.1),
-            }
-        })
-        .collect();
-    let rugged = |i: usize| {
-        data.terrains
-            .get(&regions[i].terrain)
-            .is_some_and(|t| t.rugged)
-    };
-    let mut borders = Vec::new();
-    for a in 0..cells.len() {
-        for b in a + 1..cells.len() {
-            if touch(cells[a], cells[b]) {
-                borders.push(Border {
-                    between: [RegionId(a), RegionId(b)],
-                    hard: rng.chance(m.hard_border) || rugged(a) || rugged(b),
-                });
-            }
-        }
-    }
+    let land = land::draw_land(&data.map, rng);
+    let (regions, borders) = land::draw_regions(data, &land, rng);
     World {
-        width: m.columns * CELL,
-        height: m.rows * CELL,
-        sea,
+        land,
         regions,
         borders,
         peoples: Vec::new(),
         holdings: Vec::new(),
+        territories: Vec::new(),
         outsiders: Vec::new(),
         realms: Vec::new(),
         events: Vec::new(),
@@ -712,115 +701,24 @@ fn spans<'a>(shape: &'a Shape, parent: Option<(usize, u32)>, out: &mut Vec<Span<
     }
 }
 
-/// Moves the daughters of a split language to their lands.
-fn split(
+/// Settles peoples of other families in lands that nobody of this one ever
+/// takes, those near its homeland the likeliest.
+fn settle_outsiders(
     data: &WorldData,
     world: &mut World,
-    all: &[Span<'_>],
-    at: usize,
-    placed: &mut BTreeMap<usize, People>,
+    homeland: RegionId,
+    date_bp: u32,
     rng: &mut Stream,
 ) {
-    let shape = all[at].shape;
-    let date_bp = shape.date_bp;
-    let Some(before) = placed.get(&at).cloned() else {
-        return;
-    };
-    let daughters: Vec<usize> = (0..all.len())
-        .filter(|&k| all[k].parent == Some(at))
-        .collect();
-    let motive = rng
-        .choose_weighted(&data.motives, |m| {
-            let fits = m.livelihoods.is_empty() || m.livelihoods.contains(&before.livelihood);
-            if fits { m.weight } else { 0 }
-        })
-        .map_or(Motive::Crowding, |m| m.motive);
-    let stayed = daughters[rng.index(daughters.len())];
-    let ways = world.ways(data, before.home);
-    let mut migrations = Vec::new();
-    for &k in &daughters {
-        let language = all[k].shape.id.clone();
-        let mut home = before.home;
-        if k != stayed {
-            // Land where nobody lives after the split. A people that
-            // parts on the same date still leaves some of its own behind.
-            let taken: BTreeSet<RegionId> = placed
-                .iter()
-                .filter(|(j, _)| {
-                    let s = all[**j].shape;
-                    s.date_bp < date_bp || (s.date_bp == date_bp && !s.children.is_empty())
-                })
-                .map(|(_, p)| p.home)
-                .chain([before.home])
-                .collect();
-            let free: Vec<(RegionId, u32)> = ways
-                .iter()
-                .filter(|(r, _)| !taken.contains(r))
-                .map(|(r, (cost, _))| (*r, *cost))
-                .collect();
-            let weight = |&(r, cost): &(RegionId, u32)| {
-                let near = 3600 / (cost * cost).max(1);
-                near * (1 + suits(data, world.regions[r.0].terrain, before.livelihood))
-            };
-            if let Some(&(r, _)) = rng.choose_weighted(&free, weight) {
-                home = r;
-                let mut path = vec![r];
-                let mut here = r;
-                while let Some(&(_, via)) = ways.get(&here).filter(|(_, via)| *via != here) {
-                    path.push(via);
-                    here = via;
-                }
-                path.reverse();
-                migrations.push(Migration {
-                    language: language.clone(),
-                    path,
-                });
-            }
-        }
-        let terrain = world.regions[home.0].terrain;
-        let settled = home == before.home && rng.chance(data.peoples.keep_livelihood);
-        let livelihood = if settled {
-            before.livelihood
-        } else {
-            draw_livelihood(data, terrain, Some(before.livelihood), rng)
-        };
-        let people = People {
-            language,
-            home,
-            livelihood,
-            society: draw_society(data, date_bp, livelihood, rng),
-            mobility: data.peoples.mobility_of(livelihood),
-        };
-        placed.insert(k, people);
-    }
-    world.events.push(WorldEvent {
-        date_bp,
-        event: Event::Split {
-            language: shape.id.clone(),
-            motive,
-            stayed: all[stayed].shape.id.clone(),
-            migrations,
-        },
-    });
-}
-
-/// Settles peoples of other families in land where nobody of this one ever
-/// lives, the nearest the likeliest.
-fn settle_outsiders(data: &WorldData, world: &mut World, date_bp: u32, rng: &mut Stream) {
+    let ways = world.ways(data, homeland);
     let n = rng.range_inclusive(data.outsiders.min, data.outsiders.max);
     for k in 1..=n {
-        let taken: BTreeSet<RegionId> = (world.peoples.iter().chain(&world.outsiders))
-            .map(|p| p.home)
+        let taken: BTreeSet<RegionId> = (world.outsiders.iter().map(|p| p.home))
+            .chain([homeland])
             .collect();
-        let beside = |r: RegionId| {
-            let mut borders = world.borders.iter().map(|b| b.between);
-            let inside = |x: RegionId| world.peoples.iter().any(|p| p.home == x);
-            borders.any(|[a, b]| (a == r && inside(b)) || (b == r && inside(a)))
-        };
-        let free: Vec<(RegionId, u32)> = (0..world.regions.len())
-            .map(RegionId)
-            .filter(|r| !taken.contains(r))
-            .map(|r| (r, if beside(r) { 4 } else { 1 }))
+        let free: Vec<(RegionId, u32)> = (ways.iter())
+            .filter(|(r, _)| !taken.contains(r))
+            .map(|(r, (cost, _))| (*r, 60 / (cost * cost).max(1)))
             .collect();
         let Some(&(home, _)) = rng.choose_weighted(&free, |(_, w)| *w) else {
             return;
@@ -867,10 +765,15 @@ fn meet(
         })
         .map(|(_, s)| s.shape.id.as_str());
     let outside = world.outsiders.iter().map(|p| p.language.as_str());
+    let own = world.lands(borrower, date_bp);
+    let near = |id: &str| {
+        let lands = (own.clone(), world.lands(id, date_bp));
+        world.distance(data, (borrower, id), &lands)
+    };
     let met: Vec<(&People, u32)> = family
         .chain(outside)
         .filter(|id| !known(id))
-        .filter_map(|id| Some((world.people(id)?, world.distance(data, borrower, id)?)))
+        .filter_map(|id| Some((world.people(id)?, near(id)?)))
         .filter(|(_, near)| *near > 0)
         .collect();
     if met.is_empty() || !rng.chance(chance) {
@@ -1040,23 +943,10 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
         society: draw_society(data, shape.date_bp, livelihood, &mut rng),
         mobility: data.peoples.mobility_of(livelihood),
     };
-    let mut placed = BTreeMap::from([(0, first)]);
-
-    // The splits, the earliest first, so that every people alive at the time
-    // has its land.
-    let mut order: Vec<usize> = (0..all.len())
-        .filter(|&k| !all[k].shape.children.is_empty())
-        .collect();
-    order.sort_by_key(|&k| (Reverse(all[k].shape.date_bp), k));
-    for at in order {
-        let mut rng = Stream::new(seed, &format!("world/split/{}", all[at].shape.id));
-        split(data, &mut world, &all, at, &mut placed, &mut rng);
-    }
-    world.peoples = placed.into_values().collect();
-
     let mut rng = Stream::new(seed, "world/outsiders");
-    settle_outsiders(data, &mut world, shape.date_bp, &mut rng);
-    world.realms = realms::play(seed, data, &world, &all);
+    settle_outsiders(data, &mut world, home, shape.date_bp, &mut rng);
+    let lands = expansion::play(seed, data, &mut world, &all, first);
+    world.realms = realms::play(seed, data, &world, &all, &lands);
     for e in &mut world.events {
         if let Event::Split {
             language, motive, ..
@@ -1068,7 +958,8 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
             }
         }
     }
-    (world.holdings, world.events) = settlement::play(seed, data, &world, &all);
+    (world.holdings, world.events) = settlement::play(seed, data, &world, &all, &lands);
+    world.territories = boundaries::play(seed, data, &world);
 
     // Which of two branches comes first, for one to borrow from the other.
     let mut ruled = meet_rulers(data, &world, &all, epoch_years);
@@ -1097,28 +988,37 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
 
 #[cfg(test)]
 mod tests {
+    use std::sync::LazyLock;
+
     use super::*;
     use crate::data::Catalogue;
     use crate::tree;
 
-    fn worlds(n: u64) -> Vec<(Shape, World)> {
-        let cat = Catalogue::load_default().expect("data loads");
-        (0..n)
-            .map(|s| {
+    /// The first `n` worlds, which the tests share.
+    fn worlds(n: usize) -> &'static [(Shape, World)] {
+        static ALL: LazyLock<Vec<(Shape, World)>> = LazyLock::new(|| {
+            let cat = Catalogue::load_default().expect("data loads");
+            let years = cat.sound_changes.timing.epoch_years;
+            let one = |s| {
                 let shape = tree::draw(&cat.family.tree, &mut Stream::new(Seed(s), "tree"));
-                let years = cat.sound_changes.timing.epoch_years;
                 let world = draw(Seed(s), &cat.world, &shape, years);
                 (shape, world)
-            })
-            .collect()
+            };
+            (0..500).map(one).collect()
+        });
+        &ALL[..n]
     }
 
     #[test]
-    fn the_land_is_in_one_piece_and_on_the_sea() {
+    fn all_land_can_be_reached_and_is_on_the_sea() {
         let cat = Catalogue::load_default().expect("data loads");
         for (seed, (_, w)) in worlds(300).iter().enumerate() {
             let reached = w.ways(&cat.world, RegionId(0));
             assert_eq!(reached.len(), w.regions.len(), "seed {seed}");
+            let mut cells: Vec<CellId> = w.regions.iter().flat_map(|r| r.cells.clone()).collect();
+            cells.sort_unstable();
+            let dry: Vec<CellId> = w.land.cells().filter(|c| !w.land.is_sea(*c)).collect();
+            assert_eq!(cells, dry, "seed {seed}: every cell of land in one region");
             let wet = |r: &Region| matches!(r.terrain, Terrain::Coast | Terrain::Island);
             assert!(w.regions.iter().any(wet), "seed {seed}");
         }
@@ -1155,6 +1055,7 @@ mod tests {
                     language,
                     stayed,
                     migrations,
+                    parted,
                     ..
                 } = &e.event
                 else {
@@ -1162,6 +1063,9 @@ mod tests {
                 };
                 let home = |id: &str| w.people(id).expect("a people").home;
                 assert_eq!(home(language), home(stayed), "seed {seed}");
+                for p in parted {
+                    assert_eq!(p.home, home(&p.language), "seed {seed}");
+                }
                 for m in migrations {
                     assert_eq!(m.path.first(), Some(&home(language)), "seed {seed}");
                     assert_eq!(m.path.last(), Some(&home(&m.language)), "seed {seed}");
@@ -1284,6 +1188,85 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Every cell of the land is somebody's at every date; whoever holds a
+    /// region has its seat; and nobody has land without holding a region.
+    #[test]
+    fn every_cell_has_an_owner() {
+        let (mut own, mut all) = (0, 0);
+        for (seed, (shape, w)) in worlds(100).iter().enumerate() {
+            for date in (0..=shape.date_bp).step_by(370) {
+                let owners = w.owners(date);
+                let holds = |i: usize| w.holder(RegionId(i), date).map(|f| &f.who);
+                let holders: Vec<&Holder> = (0..w.regions.len()).filter_map(holds).collect();
+                for c in w.land.cells() {
+                    let owner = owners[c.0];
+                    assert_eq!(
+                        owner.is_none(),
+                        w.land.is_sea(c),
+                        "seed {seed} {date}: {c:?}"
+                    );
+                    assert!(
+                        owner.is_none_or(|o| holders.contains(&o)),
+                        "seed {seed} {date}"
+                    );
+                }
+                for (i, r) in w.regions.iter().enumerate() {
+                    assert_eq!(owners[r.seat.0], holds(i), "seed {seed} {date}");
+                    all += r.cells.len();
+                    own += (r.cells.iter()).filter(|c| owners[c.0] == holds(i)).count();
+                }
+            }
+        }
+        // Boundaries follow the regions for the most part, but not always.
+        let share = own * 100 / all;
+        assert!((65..=95).contains(&share), "{share}% with the region");
+    }
+
+    /// Peoples of the family spread, lose land again, and part both where
+    /// they are and by moving away.
+    #[test]
+    fn peoples_spread_and_shrink() {
+        let (mut wide, mut peoples, mut shrunk, mut parted, mut moved) = (0, 0, 0, 0, 0);
+        let mut islands = 0;
+        for (shape, w) in worlds(300) {
+            let mut all = Vec::new();
+            spans(shape, None, &mut all);
+            for (s, p) in all.iter().zip(&w.peoples) {
+                let last = if s.shape.date_bp == 0 {
+                    0
+                } else {
+                    s.shape.date_bp + 1
+                };
+                let (ever, end) = (w.lands_ever(&p.language), w.lands(&p.language, last));
+                peoples += 1;
+                wide += usize::from(ever.len() > 1);
+                shrunk += usize::from(s.parent.is_some() && end.len() < ever.len());
+            }
+            for e in &w.events {
+                if let Event::Split {
+                    parted: p,
+                    migrations: m,
+                    motive,
+                    ..
+                } = &e.event
+                {
+                    parted += p.len();
+                    moved += m.len();
+                    assert!(*motive != Motive::Distance || (m.is_empty() && !p.is_empty()));
+                }
+            }
+            let island = |r: &&Region| r.terrain == Terrain::Island;
+            islands += usize::from(w.regions.iter().any(|r| island(&r)));
+        }
+        assert!(wide * 2 > peoples, "{wide} of {peoples} spread");
+        assert!(shrunk * 20 > peoples, "{shrunk} of {peoples} shrank");
+        assert!(
+            parted > 300 && moved > 300,
+            "{parted} parted, {moved} moved"
+        );
+        assert!(islands > 60, "{islands} of 300 have islands");
     }
 
     /// A land has one ruler at a time, no capital is ruled from elsewhere, and
