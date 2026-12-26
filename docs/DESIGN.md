@@ -41,7 +41,7 @@ The deliverable is a LaTeX monograph of any length its contents need, about 330 
    4. Lexicon by semantic field.
 4. **Parts: the written languages**, one for each era, the latest first. Extinct languages and ancestors with writing, in chapters of the same form.
 5. **Part: the reconstructed languages.**
-   1. The languages compared, which is the evidence for what follows: a Swadesh-list comparison, sound correspondences, cognate sets, the descent of the scripts.
+   1. The languages compared, which is the evidence for what follows: a Swadesh-list comparison, a grammatical profile (types, pronouns, low numerals, markers), sound correspondences, cognate sets, the descent of the scripts.
    2. The ancestors that were never written, the latest first.
    3. **Proto-Varn**, last: how much of it can be recovered, then a sketch and a lexicon like the others.
 6. **Appendix.** One parallel text, in every attested language and the proto-language.
@@ -56,6 +56,7 @@ The deliverable is a LaTeX monograph of any length its contents need, about 330 
 | Glossed examples | Three-line interlinear gloss with translation | `expex` |
 | Syntax trees | Rare, one to three per pamphlet: an ambiguity, a displaced verb or question word, a reanalysis. Descriptive grammars rely on glossed examples | `forest` |
 | Family tree | A circular tree: the proto-language at the centre, time running outwards, an arc at each split | TikZ |
+| Kin terms | Triangles and circles, *ego* in the middle of the youngest generation | TikZ |
 | Sound laws | \*p > f / V\_V, with examples | Custom macro; `tabularray` for the chronology |
 | Chain shifts | Arrows across the vowel space | TikZ over the vowel chart |
 | Charts | Inventory sizes, lexical retention by branch | `pgfplots` |
@@ -364,7 +365,10 @@ flowchart TD
   paradigm_view --> inflection_view
   kinship_view --> formation_view
   font --> writing_view --> sentence_view
-  comparative --> environment
+  comparative --> environment & profile
+  profile --> syntax_view & inflection_view
+  phonology_view & history_view & language_view --> notation
+  grammar_view --> paradigm_view
   render & polish & sentence_view & comparative --> tex
 ```
 
@@ -632,6 +636,21 @@ The generated books were read as an editor would read a manuscript; the report i
 - **Migrations.** `world.tex` has several frames for a split, a taking and the land that was reached, and goes round them in turn. The fate of the losers is a predicate that fits into each. Stories in which the family has no part (`Story::aside`) run on in one paragraph, and the meaning of a name that the newcomers gave the land is told now and then.
 - **Syncretism.** `syncretism_view` finds the values of case, number and tense that share a form in the sample paradigms, whether throughout, with certain values of another category or only in places, and whether the parent had them apart. The persons of the verb stay with the omission of pronouns.
 - **Sources of words.** About 290 more shifts of meaning and 70 more ways of making a word. Most of the shifts are guesses, marked so. Those left without a source are the numerals (which have ways of their own above ten), 'not', the inclusive 'we', 'fish' and the verb 'sacrifice'. The new ways of making words are open to the proto-language too, so some of its roots are now built words.
+
+### Editorial revision, third round, as built
+
+The books were read once more, as a linguist would read them.
+
+- **A sound law may not leave an unbelievable inventory.** `keep` in `data/sound_changes.toml` lists the classes that nearly every language has: a coronal, a voiceless coronal, a labial and a voiceless dorsal stop, /m/ and /n/, a low vowel, /i/ and a rounded back vowel. `run_laws` draws again if a law would empty one of them (`SoundChangeData::believable`). A class that the language lacked beforehand is no obstacle. Laws marked `drastic`, such as Hawaiian *t* > *k*, are exempt and rare. A nasal that takes over a labiodental's place becomes bilabial.
+- **Unmarked values have no ending,** nearly always. The chance of a zero is given by category (`zero_unmarked` in `data/grammar.toml`), since an overt present is common and an overt singular is not. Definiteness is marked closer to the noun than case.
+- **Word orders that hardly occur do not last** (`untenable` in `data/grammar_change.toml`); see "How a lever shifts" below.
+- **'What' is neither definite nor animate** and gets no object case where only such objects do.
+- **No language is called by the name of a real one** (`real` under `[naming]` in `data/family.toml`).
+- **Rules are in the notation of the textbooks.** `notation` writes a `Rule` with abbreviated features, commas, minus signs and αplace, with `>` for a law and `→` for a living rule. The record keeps the plain form. The conventions explain it.
+- **Forms are labelled by what they are.** `telling` in `paradigm_view` drops values that go without saying, and the tense and person of forms that are not finite. The persons stand in the order 1, 2, 3; affixes have hyphens; the order of affixes is given as a template; the case endings of the pronouns are listed only if they differ from the nouns'.
+- **The grammars are compared.** `profile` sets the attested languages beside the proto-language in four tables.
+- **A chart of kin** stands beside the list of kin terms, the lexicon gives word classes, and a chapter opens with where and by whom the language is spoken.
+- **The recovery section speaks as its author could.** It says how far a mechanical comparison agrees with "our reconstruction", not how much of it is right.
 
 ### M14 as built
 
@@ -1059,7 +1078,7 @@ After M3, every daughter had exactly the proto-language's syntax and categories,
 - A lever has a setting, and may have *niches* where it is set the other way: subordinate clauses, questions, pronoun objects, topics.
 - A *rival* setting arises in one niche. Epoch by epoch it spreads along an S-curve, fades, or settles as a permanent exception in its niche. When it wins, the old setting may survive as a relic in a conservative niche, and relics are lost in time.
 - A rival still competing when a language splits is inherited by every daughter, and each settles it in its own way.
-- A rival arises at a rate proportional to how common the target setting is among the world's languages, given the order of verb and object (`data/grammar.toml`), so drift by itself keeps to the typological frequencies. A lever at odds with that order attracts rivals several times faster, and the order itself shifts more slowly. Loss of core case adds pressure from SOV towards SVO.
+- A rival arises at a rate proportional to how common the target setting is among the world's languages, given the order of verb and object (`data/grammar.toml`), so drift by itself keeps to the typological frequencies. A lever at odds with that order attracts rivals several times faster, and the order itself shifts more slowly. Loss of core case adds pressure from SOV towards SVO. A setting outside the clause whose share, given that order, is below `1 - untenable` (a relative clause before the noun in a VO language) is not kept: a rival wins over it at once.
 - Only one lever of the clause has a rival at a time, and only shifts that lead straight to another basic order are open.
 
 **How forms change.** Grammatical events run in the epochs, after the sound laws of each, and act on the forms as they are then (`engine/src/history/grammatical.rs` draws them, `state.rs` applies them):

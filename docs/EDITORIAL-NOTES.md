@@ -120,3 +120,126 @@ One suspicion that did not hold: Pèmò replaced 'we', 'you', 'what' and 'where'
 in 2,000 years, which looked like a fault in the rates. Over 354 branches the most
 stable class loses 5% of its words in a thousand years, as intended. It was
 chance.
+
+## Third round
+
+A second referee, a linguist this time and not an editor, read from seed 42
+(*The Pjẹ́npū̀ñ Languages*), seed 7 (*The Ọya Languages*), seed 101 (*The Kélhet
+Languages*, 473 pages) and seed 2024 (*The Sagdïb Languages*). The question was
+whether a colleague would believe the languages, and whether a publisher in the
+field would take the book as it is set. Counts are over the 394 languages of
+seeds 1–40.
+
+**Verdict.** The histories are better than the languages they end in. Each law is
+possible, but nobody looks at the inventory that a dozen of them leave behind. And
+the book speaks partly the language of its program and not that of its field.
+
+### A. Not to be believed
+
+Rare things are welcome. These are things that no language, or hardly any, is
+known to do, and that turned up again and again.
+
+1. **Inventories with holes where no language has them.** 22 languages have no
+   voiceless coronal stop, 7 no coronal stop at all, 4 neither /t/ nor /p/, 4 no
+   /i/, 14 no back vowel, 13 front rounded vowels without back rounded ones, and
+   one only two vowels. Hawaiian lacks /t/, but it is famous for it.
+2. **/ɱ/ as a phoneme** in 52 languages, against one or two claimed in the world.
+   A nasal that takes the place of a following *f* leaves it behind when the *f*
+   is lost.
+3. **The unmarked value has the ending.** An overt singular in 70 of 228 systems of
+   number, an overt direct evidential in 18 of 84, an overt affirmative in 11 of 75,
+   an overt first case in 33 of 154. Each occurs somewhere; a third of all
+   languages with a singular ending do not.
+4. **Definiteness outside case** in 31 of the 35 languages with both. The
+   other order, as in Swedish *hus-et-s* 'of the house', is the usual one: case
+   says how the whole phrase fits into its clause and stands outermost.
+5. **Relative clauses before the noun in VO languages**, 28 of them. In the world
+   the combination is all but confined to Chinese and its neighbours.
+6. **'What' in the accusative** in languages said to mark only definite or animate
+   objects. It is neither.
+7. **A language called Tàmíl.** The name was made by chance, and the reader will
+   not believe that.
+
+### B. Conventions misused
+
+8. **Rules are written as the program writes them**: `[-sonorant -continuant
+   -delrel -voice -spread -constricted -long] > [+voice] / V _ V`. No journal
+   would print it. Hyphens stand for minus signs, features run together without
+   commas, assimilation has no α, and a living rule has the same arrow as a law.
+9. **Verb forms are labelled with values they do not have.** 'Other forms of
+   *see*: ACT.IPFV.PRS.IND.3SG.IMP'. An imperative is not present indicative; the
+   labels are the program's address of the cell.
+10. **Persons in the order 3, 1, 2**, or by chance.
+11. **Affixes without hyphens**, so that the reader cannot tell a suffix from a
+    word; and in tone languages, affixes without a tone and without a word on it.
+12. **The case endings twice**, once for nouns and once for pronouns, though they
+    are the same.
+13. **Asterisks on some forms of an ancestor and not on others** of the same
+    status, in its own chapter.
+14. **Standard terms avoided.** The order of laws is argued in paraphrase, when
+    feeding, bleeding, counterfeeding and counterbleeding say it. The same goes
+    for pro-drop, focus and differential object marking.
+15. **The section on what can be recovered knows the truth.** It tells how many forms the
+    comparative method "gets right". The author could only say how far a mechanical
+    comparison agrees with their own reconstruction.
+16. **An example stands under the wrong statement**, or its statement is missing: the place of
+    adpositions was never given.
+17. **Glosses are run together**: 'road, path daughter' for a personal name.
+
+### C. Missing
+
+18. **A comparison of the grammars.** The comparative chapter has words and sounds
+    only. A typological profile of the languages side by side is expected, with the
+    pronouns, the low numerals and the inflectional markers.
+19. **A kinship diagram.** The section on kin terms is a list. The chart with
+    triangles and circles is what everybody in the field reads first.
+20. **The order of affixes.** A language with six suffixes on its verb needs a
+    template.
+21. **Word classes in the lexicon.**
+22. **Where a language is spoken, and by whom**, at the head of its chapter.
+23. **An explanation of the rule notation** in the conventions.
+
+### What came of it
+
+All were acted on (DESIGN.md, "Editorial revision, third round, as built").
+
+| of 394 languages | before | after |
+|---|---|---|
+| /ɱ/ as a phoneme | 52 | 0 |
+| no voiceless coronal stop | 22 | 4 |
+| no coronal stop at all | 7 | 3 |
+| neither /t/ nor /p/ | 4 | 0 |
+| no /i/ | 4 | 0 |
+| no back vowel | 14 | 0 |
+| front rounded vowels, no back rounded | 13 | 0 |
+| no labial stop | 37 | 23 |
+| overt singular | 70 of 228 | 22 of 243 |
+| overt first case, of nouns | 33 of 154 | 1 of 147 |
+| overt first case, of pronouns | 66 of 247 | 21 of 237 |
+| overt direct evidential | 18 of 84 | 0 of 92 |
+| overt affirmative | 11 of 75 | 3 of 83 |
+| overt indicative | 16 of 96 | 11 of 98 |
+| definiteness outside case | 31 of 35 | 4 of 35 |
+| VO with relative clause first | 28 | 3 |
+
+- The four languages without a voiceless coronal stop had the law of Hawaiian, *t* to *k*,
+  on purpose. It is now drawn four times less often.
+- The 23 without a labial stop belong to two families whose proto-languages lack /p/ and have
+  no voiced stops. That gap is in the data (WALS 5A) and known from Aleut, so it was left;
+  no language loses its last labial stop by a sound law any more.
+- Overt present tense and overt imperfective were left alone. Both are common.
+
+One criticism was withdrawn. Ancestors known from inscriptions are called *Proto-X*
+and count as reconstructed, which looked like a mistake until the introduction was read
+again: their texts are short, and the language is mostly known by comparison, as with
+Proto-Norse.
+
+Left undone:
+
+- Literal translations under examples whose English departs from the original.
+- The order of diacritics on a sound that is both aspirated and palatalized (*kʰʲ*;
+  most would write *kʲʰ*).
+- Some rarer holes in the inventories: voiced fricatives without their voiceless
+  partner (/ɣ/ without /x/ in 61 languages, 40 before, and /ð/ without /θ/ in 58, 44 before)
+  and long vowels without the short one (77, 81 before). Each is attested, but the
+  counts are high.
