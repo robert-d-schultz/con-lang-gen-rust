@@ -204,14 +204,17 @@ advantage_percent = 115
 vigour_min = 60
 vigour_max = 150
 vigour_years = 300
-# The cells within so many steps of a region's seat go with the region.
+# The cells within so many steps of a region's seat go with the region, but
+# for this share of the outermost ones.
 core = 2
+core_gaps = 0.6
 # How many passes are made before the first date.
 settle = 20
 
-# All land is settled, at every date. This is how it changes hands. The
-# languages do not depend on it. The numbers are guesses, meant to give a
-# time of migrations like that of late antique Europe.
+# All land is settled, at every date. This is how it changes hands. It
+# decides which peoples of other families are near enough to borrow from. The
+# numbers are guesses, meant to give a time of migrations like that of late
+# antique Europe.
 [settlement]
 # Once in so many years there is a chance that peoples outside the family
 # stir: they come from beyond the map, or fall on a neighbour.
@@ -244,7 +247,7 @@ years_max = 900
 # The chance that a realm lasts until its language splits, if that comes
 # within `years_max` of its founding: its fall is then what parts the
 # language, as that of Rome parted Latin.
-lasts_to_split = 0.75
+lasts_to_split = 0.85
 # How many lands a realm takes beside its own, if it has the time.
 reach = [
     { provinces = 1, weight = 2 },
@@ -263,7 +266,7 @@ wanes = 0.3
 # spoken later, as the Romance languages are spoken in the lands of Rome.
 heirs = 4
 # With this many lands, its own among them, it is an empire.
-empire_lands = 5
+empire_lands = 6
 # How realms fall that neither break up with their language nor are conquered.
 revolt = 1
 strife = 1

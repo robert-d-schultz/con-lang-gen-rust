@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 19;
+const SUPPORTED_SCHEMA = 23;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -335,12 +335,30 @@ function treeSvg() {
   return g;
 }
 
-// The map, laid out as in the pamphlet (publisher/src/world_view.rs): each
-// region is a square of the grid, borders that are hard to cross are thick,
-// and a short arrow crosses each border that a migration did, there and back
-// on opposite sides of the text.
-// The map just after the events of a date, with the migrations of the
-// `span` years before it.
+// The land is a grid of hexagons with moved corners (engine/src/world/land.rs).
+// The corners of a cell against the clock from the south-east, and the cells
+// to its east, north-east and north-west: side k runs from corner k to k + 1.
+function cellCorners(land, c) {
+  const col = c % land.columns, row = Math.floor(c / land.columns);
+  const line = 2 * land.columns + 2, west = 2 * col + row % 2;
+  const low = row * line + west, high = (row + 1) * line + west;
+  return [low + 2, high + 2, high + 1, high, low, low + 1];
+}
+function cellsBeyond(land, c) {
+  const col = c % land.columns, row = Math.floor(c / land.columns), odd = row % 2;
+  return [[col + 1, row], [col + odd, row + 1], [col + odd - 1, row + 1]]
+    .map(([x, y]) => x >= 0 && x < land.columns && y < land.rows ? y * land.columns + x : null);
+}
+
+// Who has each cell just after the events of a date.
+function ownersAt(date) {
+  const out = [];
+  for (const t of record.world.territories) if (t.from_bp >= date) for (const c of t.cells) out[c] = t.who;
+  return out;
+}
+
+// The map just after the events of a date, with the migrations of the `span`
+// years before it.
 function mapSvg(date, span) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = (tag, attrs, ...kids) => {
@@ -351,81 +369,74 @@ function mapSvg(date, span) {
     for (const c of kids) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
     return e;
   };
-  const w = record.world;
-  // The width of a cell (CELL in engine/src/world/mod.rs) and of the sea.
-  const C = 200, SEA = 50;
-  const cell = (i) => [Math.floor(w.regions[i].x / C), Math.floor(w.regions[i].y / C)];
-  // The top left corner of a cell; rows count from the bottom.
-  const corner = ([col, row]) => [col * C, w.height - (row + 1) * C];
-  const [left, top, right, bottom] = ["west", "north", "east", "south"].map((s) => w.sea === s ? SEA : 0);
-  const g = svg("svg", { viewBox: `${-left - 2} ${-top - 2} ${w.width + left + right + 4} ${w.height + top + bottom + 4}`, style: "max-width: 50rem; width: 100%; display: block" },
+  const w = record.world, land = w.land, [x0, y0, x1, y1] = land.frame;
+  const point = (k) => [land.corners[k][0], y0 + y1 - land.corners[k][1]];
+  const middle = (c) => {
+    const p = cellCorners(land, c).map(point);
+    return [0, 1].map((a) => p.reduce((sum, q) => sum + q[a], 0) / 6);
+  };
+  const owners = ownersAt(date);
+  // The peoples of one other family are one here; those nobody knows are none.
+  const key = (c) => land.cover[c] === "sea" ? "sea" : !owners[c] ? "" : owners[c].language || owners[c].family || "";
+  const g = svg("svg", { viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, style: "max-width: 50rem; width: 100%; display: block; border: 1px solid var(--line)" },
     svg("defs", {},
       svg("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" },
-        svg("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--accent)" })),
-      svg("pattern", { id: "unknown", width: 9, height: 9, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
-        svg("line", { x1: 0, y1: 0, x2: 0, y2: 9, stroke: "var(--line)", "stroke-width": 2 }))),
-    svg("rect", { x: 0, y: 0, width: w.width, height: w.height, fill: "url(#unknown)" }));
-  const upright = w.sea === "west" || w.sea === "east";
-  const sea = {
-    x: { west: -SEA, east: w.width }[w.sea] ?? 0, y: { north: -SEA, south: w.height }[w.sea] ?? 0,
-    width: upright ? SEA : w.width, height: upright ? w.height : SEA,
-  };
-  const [sx, sy] = [sea.x + sea.width / 2, sea.y + sea.height / 2];
-  g.append(svg("rect", { ...sea, fill: "var(--line)" }),
-    svg("text", { x: sx, y: sy + 6, "text-anchor": "middle", "font-size": 18, "font-style": "italic", fill: "var(--muted)", ...(upright ? { transform: `rotate(-90 ${sx} ${sy})` } : {}) }, "sea"));
-  w.regions.forEach((_, i) => {
-    const [x, y] = corner(cell(i));
-    g.append(svg("rect", { x, y, width: C, height: C, fill: ((holderAt(i, date) || {}).who || {}).kind === "speakers" ? "var(--hl)" : "var(--bg)", stroke: "var(--line)", "stroke-width": 2 }));
+        svg("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--accent)" }))));
+  const fills = {}, lines = { coast: [], border: [] }, cells = {};
+  land.cover.forEach((cover, c) => {
+    const corners = cellCorners(land, c), k = key(c);
+    const fill = k === "sea" ? "var(--line)" : owners[c] && owners[c].kind === "speakers" ? "var(--hl)"
+      : k ? "color-mix(in srgb, var(--muted) 25%, var(--bg))" : "var(--bg)";
+    (fills[fill] = fills[fill] || []).push(`M${corners.map((i) => point(i).join(",")).join("L")}Z`);
+    if (k && k !== "sea") (cells[k] = cells[k] || []).push(c);
+    cellsBeyond(land, c).forEach((n, side) => {
+      if (n === null || key(n) === k) return;
+      const kind = k === "sea" || key(n) === "sea" ? "coast" : "border";
+      lines[kind].push(`M${point(corners[side]).join(",")}L${point(corners[side + 1]).join(",")}`);
+    });
   });
-  for (const b of w.borders.filter((b) => b.hard)) {
-    const [p, q] = b.between.map((i) => corner(cell(i)));
-    const x = Math.max(p[0], q[0]), y = Math.max(p[1], q[1]);
-    const [x2, y2] = p[1] === q[1] ? [x, y + C] : [x + C, y];
-    g.append(svg("line", { x1: x, y1: y, x2, y2, stroke: "var(--muted)", "stroke-width": 6 }));
+  // The stroke hides the seams between cells.
+  for (const [fill, d] of Object.entries(fills)) g.append(svg("path", { d: d.join(""), fill, stroke: fill, "stroke-width": 2 }));
+  for (const r of land.rivers) {
+    g.append(svg("polyline", { points: r.map((c) => middle(c).join(",")).join(" "), fill: "none", stroke: "var(--line)", "stroke-width": 14, "stroke-linejoin": "round" }));
   }
-  const hops = new Set();
+  g.append(svg("path", { d: lines.border.join(""), stroke: "var(--fg)", "stroke-width": 9, "stroke-linecap": "round" }),
+    svg("path", { d: lines.coast.join(""), stroke: "var(--muted)", "stroke-width": 9, "stroke-linecap": "round" }));
   for (const e of w.events.filter((e) => e.date_bp >= date && e.date_bp < date + span)) {
-    for (const m of e.event.migrations || []) m.path.slice(1).forEach((to, i) => hops.add(`${m.path[i]} ${to}`));
-    if (e.event.kind !== "taking") continue;
-    const { region, came_from, fate } = e.event;
-    if (came_from !== undefined && fate.kind !== "assimilated") hops.add(`${came_from} ${region}`);
-    const to = fate.to ?? fate.at;
-    if (to !== undefined) hops.add(`${region} ${to}`);
-  }
-  for (const hop of hops) {
-    const [[x1, y1], [x2, y2]] = hop.split(" ").map((i) => corner(cell(Number(i))).map((v) => v + C / 2));
-    const [dx, dy] = [Math.sign(x2 - x1), Math.sign(y2 - y1)];
-    // Over the middle of the border, moved to the arrow's left.
-    const aside = dx ? 80 : 34, reach = 20;
-    const mx = (x1 + x2) / 2 + dy * aside, my = (y1 + y2) / 2 - dx * aside;
-    g.append(svg("line", { x1: mx - dx * reach, y1: my - dy * reach, x2: mx + dx * reach, y2: my + dy * reach, stroke: "var(--accent)", "stroke-width": 3, "marker-end": "url(#arrow)" }));
-  }
-  const all = nodes(record.root);
-  w.regions.forEach((r, i) => {
-    const [x, y] = corner(cell(i)).map((v) => v + C / 2);
-    const lines = [], folk = holderAt(i, date);
-    if (folk && folk.who.kind === "speakers") {
-      const n = all.find((n) => n.id === folk.who.language);
-      lines.push({ text: displayName(n) + (status(n) === "extinct" ? " †" : ""), node: n });
-    } else if (folk) {
-      lines.push({ text: folk.who.kind === "outside" ? nameOf(folk.who.family).toUpperCase() : label(folk.livelihood) });
+    for (const m of e.event.migrations || []) {
+      const [[ax, ay], [bx, by]] = [m.path[0], m.path[m.path.length - 1]].map((r) => middle(w.regions[r].seat));
+      g.append(svg("line", { x1: ax, y1: ay, x2: bx, y2: by, stroke: "var(--accent)", "stroke-width": 16, "marker-end": "url(#arrow)" }));
     }
-    if (r.name) lines.push({ text: r.name, italic: true });
-    lines.push({ text: label(r.terrain), muted: true });
-    lines.forEach((l, k) => g.append(svg("text", {
-      x, y: y + 5 + 17 * (k - (lines.length - 1) / 2), "text-anchor": "middle", "font-size": 15,
-      "font-style": l.italic ? "italic" : "normal", "font-weight": l.node && !(l.node.children || []).length ? "bold" : "normal",
-      fill: l.muted ? "var(--muted)" : "var(--fg)",
-      ...(l.node ? { style: "cursor: pointer", onclick: () => select(l.node) } : {}),
-    }, l.text)));
-  });
+  }
+  // Names are kept on the map, and a land's name gives way to a people's.
+  const placed = [];
+  const name = (text, [x, y], size, attrs, ...kids) => {
+    const half = [...text.normalize("NFD").replace(/\p{M}/gu, "")].length * size * 0.3 + 20;
+    const at = [Math.max(x0 + half, Math.min(x1 - half, x)), Math.max(y0 + size, Math.min(y1 - size / 3, y))];
+    if (!attrs["font-weight"] && placed.some((p) => Math.abs(p.at[0] - at[0]) < p.half + half && Math.abs(p.at[1] - at[1]) < size)) return;
+    placed.push({ at, half });
+    g.append(svg("text", { x: at[0], y: at[1], "text-anchor": "middle", "font-size": size, ...attrs }, text, ...kids));
+  };
+  const shown = ([x, y]) => x > x0 && x < x1 && y > y0 && y < y1;
+  const all = nodes(record.root);
+  for (const [k, own] of Object.entries(cells)) {
+    // At the cell of it that is nearest its middle.
+    const at = own.map(middle).filter(shown);
+    if (!at.length) continue;
+    const mean = [0, 1].map((a) => at.reduce((s, p) => s + p[a], 0) / at.length);
+    const off = (p) => (p[0] - mean[0]) ** 2 + (p[1] - mean[1]) ** 2;
+    const node = all.find((n) => n.id === k);
+    name(node ? displayName(node) + (status(node) === "extinct" ? " †" : "") : nameOf(k).toUpperCase(),
+      at.reduce((a, b) => off(b) < off(a) ? b : a), 84, {
+        "font-weight": node ? "bold" : "normal", fill: "var(--fg)",
+        ...(node ? { style: "cursor: pointer", onclick: () => select(node) } : {}),
+      });
+  }
+  for (const r of w.regions) {
+    const at = middle(r.seat);
+    if (r.name && shown(at)) name(r.name, at, 62, { "font-style": "italic", fill: "var(--muted)" }, svg("title", {}, label(r.terrain)));
+  }
   return g;
-}
-
-// Who holds a region just after the events of a date.
-function holderAt(region, date) {
-  const h = record.world.holdings.filter((h) => h.region === region && h.from_bp >= date);
-  return h.length ? h[h.length - 1].folk : null;
 }
 
 // The map with a slider for its date.
@@ -459,12 +470,13 @@ function worldPart() {
     ? `${folk(e.by)} from ${region(e.from)} raided ${folk(e.on)}`
     : e.kind === "split"
     ? `${name(e.language)} split (${label(e.motive)}): ${name(e.stayed)} stayed` +
-      e.migrations.map((m) => `; ${name(m.language)} went to ${region(m.path[m.path.length - 1])}`).join("")
+      e.migrations.map((m) => `; ${name(m.language)} went to ${region(m.path[m.path.length - 1])}`).join("") +
+      (e.parted || []).map((p) => `; ${name(p.language)} arose in ${region(p.home)}`).join("")
     : `${name(e.borrower)} borrowed from ${name(e.lender)} (${label(e.relation)})`;
   return el("div", {},
     el("h3", {}, "World"),
     mapThroughTime(),
-    el("p", { class: "muted" }, "Lands of the family are shaded; the hatched land is settled too, but outside this history. Thick lines are borders that are hard to cross; arrows show the moves of the last 500 years. Capitals name other language families, and where the language is unknown the map says how people live."),
+    el("p", { class: "muted" }, "The areas of the family are shaded, with a line between languages; arrows show the moves of the last 500 years. Capitals name other language families. Where no language is named, it is unknown. Lands are named in italics."),
     table(["people", "home", "livelihood", "society"], w.peoples.concat(w.outsiders || []).map((p) => [name(p.language) + (p.language.startsWith("x") ? " (another language family)" : ""), region(p.home), label(p.livelihood), label(p.society)])),
     ...((w.realms || []).length ? [el("h3", {}, "States and empires"),
       table(["name", "rulers", "capital", "dates (BP)", "end", "provinces"], w.realms.map((r) => [

@@ -20,6 +20,35 @@
   "It " ~ ("is" if d.status == "living" else "was") ~ " spoken in " ~ home.region ~ " (" ~ home.terrain ~ ") by " ~ home.livelihood ~ " who " ~ ("live" if d.status == "living" else "lived") ~ " in " ~ home.society ~ ".",
 ]) )))
 ((* endif *))
+((* set area = v.world.ranges|selectattr("key", "equalto", d.key)|first *))
+((* if area *))
+((* set at = names(area.home) *))((* set to = names(area.gained) *))((* set out = names(area.lost) *))
+((* set once = area.start_bp ~ " BP" *))
+((* if area.gained and area.gained == area.lost *))((( say(d.key ~ "/area", plain=[
+  "It has always been the language of " ~ at ~ ", and was for a time also spoken in " ~ to ~ "." if d.status == "living" else "It was the language of " ~ at ~ ", and for a time also of " ~ to ~ ".",
+  "Beside " ~ at ~ ", where it was spoken from about " ~ once ~ " on, it was used for a time in " ~ to ~ ".",
+]) )))((* elif area.gained and area.lost *))((( say(d.key ~ "/area", plain=[
+  "About " ~ once ~ " it was the language of " ~ at ~ ". It later spread to " ~ to ~ ", but was given up in " ~ out ~ ".",
+  "From " ~ at ~ ", where it was spoken about " ~ once ~ ", it spread to " ~ to ~ "; it went out of use again in " ~ out ~ ".",
+]) )))((* elif area.gained *))((( say(d.key ~ "/area", plain=[
+  "From " ~ at ~ ", where it was spoken about " ~ once ~ ", it spread to " ~ to ~ ".",
+  "About " ~ once ~ " it was the language of " ~ at ~ " only; " ~ to ~ " came later.",
+]) )))((* elif area.lost *))((( say(d.key ~ "/area", plain=[
+  "Its area had been larger: about " ~ once ~ " it took in " ~ at ~ ", but the language was given up in " ~ out ~ ".",
+  "It lost ground in the course of its history, and was given up in " ~ out ~ ". About " ~ once ~ " it had been spoken in " ~ at ~ ".",
+]) )))((* else *))((( say(d.key ~ "/area", plain=[
+  "It has been the language of " ~ at ~ " since about " ~ once ~ ", and spread to no other land." if d.status == "living" else "From about " ~ once ~ " on it was the language of " ~ at ~ ", and it spread to no other land.",
+  "Its area " ~ ("has always been " if d.status == "living" else "was always ") ~ at ~ ", where its history as a separate language begins about " ~ once ~ ".",
+]) )))((* endif *)) Figure~\ref{fig:((( d.key )))-area} shows its area((* if d.status != "living" *)) in its last years((* endif *)).
+
+((* import "map.tex" as map *))
+\begin{figure}[htbp]
+\centering
+((( map.range(v.world.ground, area) )))
+\caption{The area of ((( d.name ))), ((* if d.status == "living" *))today((* else *))about ((( d.date_bp ))) BP((* endif *)) (dark) and about ((( once ))) (dashed)((* if area.others *)). The areas of the other languages of the family ((* if d.status == "living" *))today((* else *))at the later date((* endif *)) are light grey((* endif *)).}\label{fig:((( d.key )))-area}
+\end{figure}
+
+((* endif *))
 ((* set laws = h.laws|length|words ~ (" sound law" if h.laws|length == 1 else " sound laws") *))
 ((( say(d.key ~ "/opening", plain=[
   "Its sounds are the outcome of the " ~ laws ~ " described in Section~\\ref{sec:" ~ d.key ~ "-history}.",

@@ -25,7 +25,8 @@
 ((* endif *))
 ((* endmacro *))
 \section{The speakers and their world}\label{sec:world}
-The speakers of ((( proto ))) were ((( home.livelihood ))) organized in ((( home.society ))). Their homeland was ((( home.region ))), ((( land(home.terrain) ))). The surrounding lands were already inhabited, so that every expansion of the family was at the expense of an earlier population (Section~\ref{sec:migrations}). Figure~\ref{fig:map} is a sketch of the area, and Table~\ref{tab:peoples} lists the peoples whose languages are known. Lands are cited by the name given to them by the first people of the family to live there or, failing that, by the name used by its nearest neighbours.
+((* set lands = o.homelands *))
+The speakers of ((( proto ))) were ((( home.livelihood ))) organized in ((( home.society ))). Their ((* if lands|length > 1 *))homeland extended over ((( names(lands) ))), with its centre probably in ((( home.region ))), ((( land(home.terrain) )))((* else *))homeland was ((( home.region ))), ((( land(home.terrain) )))((* endif *)). The surrounding lands were already inhabited, so that every expansion of the family was at the expense of an earlier population (Section~\ref{sec:migrations}). Figure~\ref{fig:map} is a map of the area, and Table~\ref{tab:peoples} lists the peoples whose languages are known. Lands are cited by the name given to them by the first people of the family to live there or, failing that, by the name used by its nearest neighbours.
 
 ((* if o.outsiders *))
 ((* set one = o.outsiders|length == 1 *))
@@ -35,10 +36,11 @@ The speakers of ((( proto ))) were ((( home.livelihood ))) organized in ((( home
 The languages of the remaining peoples are unrecorded and their affiliation is unknown, so that these peoples are identified here by territory and livelihood. Some of the words left without an etymology in this book may derive from their languages.
 
 ((* import "map.tex" as map *))
+\newcommand{\coastline}{((( o.ground.coast )))}
 \begin{figure}[htbp]
 \centering
-((( map.land(o, "homeland", false) )))
-\caption{The lands around the ((( v.family ))) languages. Each square is a region, and the homeland is shaded. The hatched land was settled as well, but lies outside this history. Thick lines are borders that are hard to cross. The map is a sketch and has no scale.}\label{fig:map}
+((( map.lands(o.ground, o.lands) )))
+\caption{The lands around the ((( v.family ))) languages. The homeland is shaded, as reconstructed for the time before the first split. Dashed lines separate the lands, and peaks mark mountains.}\label{fig:map}
 \end{figure}
 
 \subsection{Migrations and wars}\label{sec:migrations}
@@ -50,18 +52,18 @@ The languages of the remaining peoples are unrecorded and their affiliation is u
 ((( n|words|capitalize ))) ((( "people" if n == 1 else "peoples" ))) outside the family changed ((( "its" if n == 1 else "their" ))) livelihood in the same period((* if n > 3 *)), among them((* else *)):((* endif *)) ((* for c in t.livelihoods[:3] *))((( c.who ))), who had become ((( c.now ))) by about ((( c.date_bp ))) BP((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
 ((* endif *))
 ((* endif *))
-((* if o.frames|length > 2 *))Figures~\ref{fig:migrations-1} to~\ref{fig:migrations-((( (o.frames|length + 1) // 2 )))} show((* else *))Figure~\ref{fig:migrations-1} shows((* endif *)) the distribution of peoples at successive dates.
+Figures~\ref{fig:migrations-1} to~\ref{fig:migrations-((( (o.frames|length + 1) // 2 )))} show how far the family had spread at ((( o.frames|length|words ))) dates.
 
 ((* macro framefigure(at) *))
 ((* set pair = o.frames[at:at + 2] *))
 \begin{figure}[htbp]
 \centering
 ((* for f in pair *))
-{\small\textit{((* if f.first *))before about ((( f.from_bp ))) BP((* elif f.last and f.from_bp == f.to_bp *))from about ((( f.from_bp ))) BP to the present((* elif f.last *))from about ((( f.from_bp ))) BP to the present((* elif f.from_bp == f.to_bp *))about ((( f.from_bp ))) BP((* else *))about ((( f.from_bp ))) to ((( f.to_bp ))) BP((* endif *))}}\par\smallskip
+{\small\textit{((* if f.first *))before the first split, about ((( f.date_bp - 1 ))) BP((* elif f.date_bp *))about ((( f.date_bp ))) BP((* else *))the present((* endif *))}}\par\smallskip
 ((( map.frame(o.ground, f) )))((* if not loop.last *))\par\bigskip((* endif *))
 
 ((* endfor *))
-\caption{((* if at == 0 *))The peoples and their moves. Each map shows who held the land at the end of its time. Dark squares are lands of the family, with the language in bold((* if o.outsiders *)); light grey ones belong to other known families, in capitals((* endif *)); in white ones the language is unknown. Solid arrows are moves of the family, and dashed ones those of others, also of peoples driven out. A cross marks fighting.((* else *))The peoples and their moves, continued. The signs are those of Figure~\ref{fig:migrations-1}.((* endif *))}\label{fig:migrations-((( at // 2 + 1 )))}
+\caption{((* if at == 0 *))The spread of the family. Areas where its languages were spoken are grey, with one shade to a branch and a line between languages. The dashed line is the limit of the family on the map before, and an arrow a move to a new land since then.((* if o.outsiders *)) Hatched areas belonged to other known families.((* endif *)) In the white areas the languages are unknown.((* else *))The spread of the family, continued. The signs are those of Figure~\ref{fig:migrations-1}.((* endif *))}\label{fig:migrations-((( at // 2 + 1 )))}
 \end{figure}
 ((* endmacro *))
 ((= The accounts of the migrations go round their phrasings, so that no two
@@ -119,6 +121,8 @@ The languages of the remaining peoples are unrecorded and their affiliation is u
   "The last texts in " ~ a.ended ~ " date from this time.",
 ], i) )))((* endif *))((* endmacro *))
 ((* macro settled(p) *))((* for l in p.leavers *))((( l.name ))) in ((( l.region ))) ({}((( l.terrain ))))((* if loop.revindex == 2 *)) and those of ((* elif not loop.last *)), those of ((* endif *))((* endfor *))((* endmacro *))
+((= Where those live whose language grew apart in the old lands. =))
+((* macro divided(p) *))((* for l in p.parted *))((( l.name ))) in ((( l.region )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 ((= Why part of a people left: as the start of a sentence, and as its cause. =))
 ((* set causes = {
   "crowding": ["Under population pressure", "population pressure"],
@@ -130,7 +134,7 @@ The languages of the remaining peoples are unrecorded and their affiliation is u
 ((* set shown = namespace(maps=0, aside=false) *))
 ((* for s in o.stories *))
 ((* set i = loop.index0 *))
-((* for f in o.frames *))((* if loop.index0 is even and loop.index0 == shown.maps and s.date_bp <= f.from_bp *))
+((* for f in o.frames *))((* if loop.index0 is even and loop.index0 == shown.maps and s.date_bp <= f.date_bp *))
 
 ((( framefigure(shown.maps) )))
 ((* set shown.maps = shown.maps + 2 *))
@@ -149,14 +153,21 @@ The languages of the remaining peoples are unrecorded and their affiliation is u
 ((* if p *))
 ((* if s.raid *))((* set why = ["After this attack", "this attack"] *))
 ((* elif p.motive == "partition" *))((* set why = ["With the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})", "the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})"] *))
+((* elif p.motive == "distance" *))((* set why = ["", "distance"] *))
 ((* else *))((* set why = causes[p.motive] *))((* endif *))
 ((* set when = "" if s.raid else ", about " ~ s.date_bp ~ " BP (" ~ p.era ~ ")" *))
 ((* set where = settled(p) *))
-((* if p.leavers *))((( turn([
+((* set apart = divided(p) *))
+((* if p.motive in ["distance", "partition"] and not p.leavers and p.parted *))((( turn([
+  "About " ~ s.date_bp ~ " BP (" ~ p.era ~ ") the speech of the " ~ p.name ~ " people, who held several lands by then, divided where it was spoken: into " ~ p.stayed ~ " in " ~ p.home ~ ", and " ~ apart ~ ".",
+  "No migration accounts for the split of " ~ p.name ~ ", about " ~ s.date_bp ~ " BP (" ~ p.era ~ "). " ~ p.stayed ~ " developed in " ~ p.home ~ ", the centre of its area, and " ~ apart ~ ".",
+  p.name ~ " had come to be spoken over so wide an area by about " ~ s.date_bp ~ " BP (" ~ p.era ~ ") that its dialects drifted apart. That of " ~ p.home ~ " became " ~ p.stayed ~ "; the others are the sources of " ~ apart ~ ".",
+], i) )))((* if p.motive == "partition" *)) The split followed ((( why[1]|safe ))).((* endif *))
+((* elif p.leavers *))((( turn([
   why[0] ~ when ~ ", part of the " ~ p.name ~ " people left. They became the speakers of " ~ where ~ ", while " ~ p.stayed ~ " continues the language of those who stayed.",
   "The split of " ~ p.name ~ when ~ (" " if s.raid else ", ") ~ "is put down to " ~ why[1] ~ ". Those who stayed are the later speakers of " ~ p.stayed ~ ", and those who left the speakers of " ~ where ~ ".",
   p.stayed ~ " and its sister" ~ ("s" if p.leavers|length > 1 else "") ~ " parted" ~ (when|replace(", about", " about") if when else " after this attack") ~ ((", because of " ~ why[1]) if when else "") ~ ". " ~ p.stayed ~ " is the language of those who stayed in the old land of the " ~ p.name ~ " people; those who left it became the speakers of " ~ where ~ ".",
-], i) )))((* else *))((( why[0]|safe )))((( when|safe ))), part of the ((( p.name ))) people left. The language of those who stayed developed into ((( p.stayed ))).((* endif *))((( " " )))
+], i) )))((* if apart *)) In the lands that the ((( p.name ))) people kept, its speech divided as well, giving rise to ((( apart ))).((* endif *))((* else *))((( why[0]|safe )))((( when|safe ))), part of the ((( p.name ))) people left. The language of those who stayed developed into ((( p.stayed ))).((* endif *))((( " " )))
 ((* endif *))
 ((* for a in s.arrivals *))
 ((* if loop.first and not p *))((( taken(a, s.date_bp, i) )))((* else *))((( reached(a, i + loop.index0) )))((* endif *))((( ended(a, i) )))((( " " )))
@@ -179,7 +190,7 @@ The languages of the remaining peoples are unrecorded and their affiliation is u
 \begin{tblr}{colspec={llllrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 name & meaning & rulers' language & rulers' land & date BP & lands \\
 ((* for r in o.realms *))
-((( r.name ))) & `((( r.means )))' & ((( r.ruler )))((* if r.outside *)) family((* endif *)) & \textit{((( r.capital )))} & ((( r.from_bp )))--((( r.to_bp if r.to_bp else "present" ))) & ((( r.provinces|length + 1 ))) \\
+((( r.name ))) & `((( r.means )))' & ((( r.ruler )))((* if r.outside *)) family((* endif *)) & \textit{((( r.capital )))} & ((( r.from_bp )))--((( r.to_bp if r.to_bp else "present" ))) & ((( r.lands ))) \\
 ((* endfor *))
 \end{tblr}
 \end{adjustbox}
@@ -190,13 +201,13 @@ name & meaning & rulers' language & rulers' land & date BP & lands \\
 \centering
 ((* set at = namespace(n=0) *))
 ((* for r in o.realms if r.extent *))
-\begin{minipage}[t]{0.49\linewidth}\centering
+\begin{minipage}[t]{0.47\linewidth}\centering
 {\small ((( r.name ))), about ((( r.height_bp ))) BP}\par\smallskip
 \adjustbox{max width=\linewidth}{((( map.extent(o.ground, r.extent) )))}
 \end{minipage}((* if loop.index is odd and not loop.last *))\hfill((* elif not loop.last *))\par\bigskip((* endif *))
 
 ((* endfor *))
-\caption{((* if n == 1 *))The state((* else *))States((* endif *)) at ((( "its" if n == 1 else "their" ))) greatest extent. The land of the rulers is dark, and the lands they ruled are grey. Languages of the family are in bold((* if o.outsiders *)), and other known families in capitals((* endif *)).}\label{fig:realms}
+\caption{((* if n == 1 *))The state((* else *))States((* endif *)) at ((( "its" if n == 1 else "their" ))) greatest extent. The area of the rulers' language is dark, and the lands of others that they ruled are light grey.}\label{fig:realms}
 \end{figure}
 
 ((* for r in o.realms *))
@@ -269,14 +280,14 @@ No contact with a known people is reflected in the languages of the family.
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={llllll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-speakers of & region & meaning & land & livelihood & society \\
+\begin{tblr}{colspec={llllllr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+speakers of & home & meaning & land & livelihood & society & lands \\
 ((* for p in o.peoples + o.outsiders *))
-((( p.name )))((* if loop.index > o.peoples|length *)) languages((* endif *)) & \textit{((( p.region )))} & `((( p.region_means )))' & ((( p.terrain ))) & ((( p.livelihood ))) & ((( p.society ))) \\
+((( p.name )))((* if loop.index > o.peoples|length *)) languages((* endif *)) & \textit{((( p.region )))} & `((( p.region_means )))' & ((( p.terrain ))) & ((( p.livelihood ))) & ((( p.society ))) & ((( p.lands ))) \\
 ((* endfor *))
 \end{tblr}
 \end{adjustbox}
-\caption{The peoples of the family((* if o.outsiders *)), and those of other families((* endif *)), in the lands where each language arose or came to be spoken((* if o.outsiders *)). A people of another family stands for all its relatives; only the land that it held throughout is given.((* endif *))}\label{tab:peoples}
+\caption{The peoples of the family((* if o.outsiders *)), and those of other families((* endif *)), with the land where each language arose or came to be spoken first, and the most lands in which it was spoken at one time((* if o.outsiders *)). A people of another family stands for all its relatives; its home is the land that the family held throughout.((* endif *))}\label{tab:peoples}
 \end{table}
 ((* if o.contacts *))
 

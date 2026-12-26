@@ -303,9 +303,12 @@ pub(super) fn play(seed: Seed, data: &WorldData, world: &World) -> Vec<Territory
         }
         // What can be reached from the seat within the region.
         let mut open = vec![r.seat];
+        let mut rng = Stream::derive(seed, "world/boundaries/core", &i.to_string());
         for step in 0..=data.boundaries.core {
             for c in std::mem::take(&mut open) {
-                if core[c.0].is_none() {
+                // The outermost ring has gaps, or it would show as a hexagon.
+                let gap = step > 1 && rng.chance(data.boundaries.core_gaps);
+                if core[c.0].is_none() && !gap {
                     core[c.0] = Some(RegionId(i));
                     if step < data.boundaries.core {
                         let near = land.beside(c);

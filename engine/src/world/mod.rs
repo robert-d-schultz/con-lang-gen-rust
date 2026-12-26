@@ -934,7 +934,16 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
 
     // The proto-language's homeland.
     let mut rng = Stream::new(seed, "world/homeland");
-    let home = RegionId(rng.index(world.regions.len()));
+    // One in the middle of the map, so that there is room on all sides: as
+    // few as can be of it and its neighbours run on beyond the map.
+    let cut = |r: &RegionId| {
+        let near = world.neighbours(*r).into_iter().chain([*r]);
+        near.filter(|n| world.reaches_beyond(*n)).count()
+    };
+    let mut central: Vec<RegionId> = (0..world.regions.len()).map(RegionId).collect();
+    let fewest = central.iter().map(cut).min();
+    central.retain(|r| Some(cut(r)) == fewest);
+    let home = rng.choose(&central).copied().unwrap_or(RegionId(0));
     let livelihood = draw_livelihood(data, world.regions[home.0].terrain, None, &mut rng);
     let first = People {
         language: shape.id.clone(),

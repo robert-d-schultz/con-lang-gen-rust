@@ -1,5 +1,5 @@
 //! How the land changed hands: a story for each migration and what it set
-//! off, and a series of maps of who lived where.
+//! off.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -7,12 +7,6 @@ use conlang_engine::world::{
     Event, Fate, Folk, Holder, Livelihood, Mobility, Motive, RegionId, Society, Terrain, World,
 };
 use serde::Serialize;
-
-use crate::map_view::{self, LineView, Point, Square};
-
-/// The most maps in the series, the first of them of the time before any
-/// migration.
-const MAX_FRAMES: usize = 6;
 
 /// A people that left when its language split.
 #[derive(Debug, Serialize)]
@@ -32,7 +26,11 @@ pub struct Parting {
     /// The state that its speakers had ruled, if they parted as it fell.
     pub realm: Option<String>,
     pub stayed: String,
+    /// Those who moved away, and those who parted in the lands they had.
     pub leavers: Vec<Leaver>,
+    pub parted: Vec<Leaver>,
+    /// The old home of the people, where the first of them stayed.
+    pub home: String,
 }
 
 /// An attack that took no land.
@@ -124,34 +122,6 @@ pub struct Turnover {
     pub livelihoods: Vec<LivelihoodChange>,
 }
 
-/// A region on a map of the series.
-#[derive(Debug, Serialize)]
-pub struct Plot {
-    pub square: Square,
-    pub region: String,
-    pub people: String,
-    /// `family`, `outside` or `unknown`.
-    pub kind: &'static str,
-    /// Whether there was fighting in the time of the map.
-    pub fought: bool,
-}
-
-/// One map of the series.
-#[derive(Debug, Serialize)]
-pub struct Frame {
-    /// The dates of the first and last migration on it.
-    pub from_bp: u32,
-    pub to_bp: u32,
-    /// Whether it shows the time before any of them, or the state of today.
-    pub first: bool,
-    pub last: bool,
-    pub plots: Vec<Plot>,
-    /// Arrows over the borders that peoples of the family crossed, and over
-    /// those that others did.
-    pub family: Vec<LineView>,
-    pub others: Vec<LineView>,
-}
-
 /// Those whom the speakers of a language found in their land, or beside it.
 #[derive(Debug, Serialize)]
 pub struct Strangers {
@@ -192,6 +162,7 @@ const fn motive(m: Motive) -> &'static str {
         Motive::Pasture => "pasture",
         Motive::Trade => "trade",
         Motive::Partition => "partition",
+        Motive::Distance => "distance",
     }
 }
 
@@ -327,7 +298,7 @@ pub fn turnover(world: &World, name_of: &dyn Fn(&str) -> String) -> Option<Turno
     })
 }
 
-fn arrival(world: &World, event: &Event, cite: Citing<'_>) -> Option<Arrival> {
+fn arrival(world: &World, date_bp: u32, event: &Event, cite: Citing<'_>) -> Option<Arrival> {
     let name_of = cite.name_of;
     let Event::Taking {
         region,
@@ -344,7 +315,11 @@ fn arrival(world: &World, event: &Event, cite: Citing<'_>) -> Option<Arrival> {
     let (loser, ended) = match &from.who {
         Holder::Speakers { language } => {
             let name = name_of(language);
-            (format!("the {name} people"), Some(name))
+            if world.lands(language, date_bp).is_empty() {
+                (format!("the {name} people"), Some(name))
+            } else {
+                (format!("a group of {name} speakers"), None)
+            }
         }
         Holder::Outside { family, .. } => (format!("{} {lived}", name_of(family)), None),
         Holder::Unknown { .. } => (lived, None),
@@ -417,12 +392,12 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
                 motive: why,
                 stayed,
                 migrations,
+                parted,
             } => {
-                let leaver = |m: &conlang_engine::world::Migration| {
-                    let home = m.path.last().copied().unwrap_or(RegionId(0));
+                let leaver = |(language, home): (&str, RegionId)| {
                     let land = world.region(home);
                     Leaver {
-                        name: name_of(&m.language),
+                        name: name_of(language),
                         region: region_name(world, home).0,
                         terrain: land.map_or("", |r| terrain(r.terrain)),
                     }
@@ -436,7 +411,16 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
                         .filter(|_| *why == Motive::Partition)
                         .and_then(|r| r.name.clone()),
                     stayed: name_of(stayed),
-                    leavers: migrations.iter().map(leaver).collect(),
+                    leavers: (migrations.iter())
+                        .filter_map(|m| Some((m.language.as_str(), *m.path.last()?)))
+                        .map(leaver)
+                        .collect(),
+                    parted: (parted.iter())
+                        .map(|p| leaver((&p.language, p.home)))
+                        .collect(),
+                    home: (world.people(language))
+                        .map(|p| region_name(world, p.home).0)
+                        .unwrap_or_default(),
                 };
                 // The attack that made them leave, if one did.
                 let raided = |s: &&mut Story| {
@@ -462,7 +446,7 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
                 ..
             } => {}
             Event::Taking { by, from, fate, .. } => {
-                let Some(told) = arrival(world, &e.event, cite) else {
+                let Some(told) = arrival(world, e.date_bp, &e.event, cite) else {
                     continue;
                 };
                 if !leavers.contains(&by.who) && !moving.contains(&&by.who) {
@@ -483,171 +467,6 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
         let mut lands = s.arrivals.iter();
         let foreign = lands.all(|a| a.settlers.is_none() && a.ended.is_none());
         s.aside = foreign && s.parting.is_none() && s.raid.is_none();
-    }
-    out
-}
-
-/// Puts the dates of the migrations in at most `most` groups, joining those
-/// that are nearest in time. The dates run from the earliest.
-fn periods(dates: &[u32], most: usize) -> Vec<(u32, u32)> {
-    let mut out: Vec<(u32, u32)> = dates.iter().map(|&d| (d, d)).collect();
-    out.dedup();
-    while out.len() > most.max(1) {
-        // The shortest span that two neighbours would make together, so that
-        // no one map has to show too long a time.
-        let spans = out.windows(2).map(|w| w[0].0 - w[1].1).enumerate();
-        let Some((i, _)) = spans.min_by_key(|(_, span)| *span) else {
-            break;
-        };
-        out[i].1 = out[i + 1].1;
-        out.remove(i + 1);
-    }
-    out
-}
-
-/// The borders that peoples crossed in a period, each with the direction and
-/// whether one of them was of the family; and where there was fighting.
-fn moves(world: &World, (from_bp, to_bp): (u32, u32)) -> (Crossings, Vec<RegionId>) {
-    let mut hops: Crossings = BTreeMap::new();
-    let mut fought = Vec::new();
-    let mut cross = |a: Option<(u32, u32)>, b: Option<(u32, u32)>, family: bool| {
-        if let (Some(a), Some(b)) = (a, b) {
-            *hops.entry((a, b)).or_default() |= family;
-        }
-    };
-    let cell = |r: RegionId| Some(world.cell(r));
-    let within = |date: u32| (to_bp..=from_bp).contains(&date);
-    for e in world.events.iter().filter(|e| within(e.date_bp)) {
-        match &e.event {
-            Event::Contact { .. } => {}
-            Event::Raid { region, .. } => fought.push(*region),
-            Event::Split { migrations, .. } => {
-                for hop in migrations.iter().flat_map(|m| m.path.windows(2)) {
-                    cross(cell(hop[0]), cell(hop[1]), true);
-                }
-            }
-            Event::Taking {
-                fate: Fate::Assimilated,
-                ..
-            } => {}
-            Event::Taking {
-                region,
-                by,
-                came_from,
-                fate,
-                ..
-            } => {
-                let family = matches!(by.who, Holder::Speakers { .. });
-                let start = came_from.map_or_else(|| world.beyond(*region), cell);
-                cross(start, cell(*region), family);
-                match *fate {
-                    Fate::Withdrew { to } => cross(cell(*region), cell(to), false),
-                    Fate::Left => cross(cell(*region), world.beyond(*region), false),
-                    Fate::Broken { at } => {
-                        cross(cell(*region), cell(at), false);
-                        fought.push(at);
-                    }
-                    Fate::Fled { to } => {
-                        cross(cell(*region), cell(to), false);
-                        fought.push(*region);
-                    }
-                    Fate::Subjected | Fate::Destroyed => fought.push(*region),
-                    Fate::MovedOn { .. } | Fate::Scattered | Fate::Absorbed | Fate::Assimilated => {
-                    }
-                }
-            }
-        }
-    }
-    (hops, fought)
-}
-
-/// Borders by the cells on either side, in the direction of the crossing.
-type Crossings = BTreeMap<((u32, u32), (u32, u32)), bool>;
-
-/// A region on a map with those who live there.
-#[must_use]
-pub fn plot(
-    world: &World,
-    start: Point,
-    region: RegionId,
-    folk: Option<&Folk>,
-    fought: bool,
-    name_of: &dyn Fn(&str) -> String,
-) -> Plot {
-    let (kind, people) = match folk.map(|f| (&f.who, f)) {
-        Some((Holder::Speakers { language }, _)) => ("family", name_of(language)),
-        Some((Holder::Outside { family, .. }, _)) => ("outside", name_of(family)),
-        Some((Holder::Unknown { .. }, f)) => ("unknown", livelihood(f.livelihood).to_owned()),
-        None => ("unknown", String::new()),
-    };
-    Plot {
-        square: map_view::square(start, world.cell(region)),
-        region: region_name(world, region).0,
-        people,
-        kind,
-        fought,
-    }
-}
-
-/// The maps of who lived where: before the first migration, and after those
-/// of each period.
-#[must_use]
-pub fn frames(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Frame> {
-    let start = map_view::origin(world.sea);
-    let moved = |e: &&conlang_engine::world::WorldEvent| match &e.event {
-        Event::Split { .. } => true,
-        Event::Taking { fate, .. } => *fate != Fate::Assimilated,
-        _ => false,
-    };
-    let dates: Vec<u32> = (world.events.iter().filter(moved))
-        .map(|e| e.date_bp)
-        .collect();
-    let plot = |i: usize, folk: Option<&Folk>, fought: bool| {
-        plot(world, start, RegionId(i), folk, fought, name_of)
-    };
-    let regions = 0..world.regions.len();
-    let at_first = |i: usize| {
-        let mut all = world.holdings.iter();
-        all.find(|h| h.region == RegionId(i)).map(|h| &h.folk)
-    };
-    let before = dates.first().copied().unwrap_or(0);
-    let mut out = vec![Frame {
-        from_bp: before,
-        to_bp: before,
-        first: true,
-        last: dates.is_empty(),
-        plots: (regions.clone())
-            .map(|i| plot(i, at_first(i), false))
-            .collect(),
-        family: Vec::new(),
-        others: Vec::new(),
-    }];
-    let periods = periods(&dates, MAX_FRAMES - 1);
-    let count = periods.len();
-    for (k, (from_bp, to_bp)) in periods.into_iter().enumerate() {
-        let (hops, fought) = moves(world, (from_bp, to_bp));
-        let arrows = |family: bool| {
-            let those = hops.iter().filter(move |(_, f)| **f == family);
-            those
-                .map(|(&(a, b), _)| map_view::crossing(start, a, b))
-                .collect()
-        };
-        let last = k + 1 == count;
-        let date = if last { 0 } else { to_bp };
-        out.push(Frame {
-            from_bp,
-            to_bp,
-            first: false,
-            last,
-            plots: (regions.clone())
-                .map(|i| {
-                    let r = RegionId(i);
-                    plot(i, world.holder(r, date), fought.contains(&r))
-                })
-                .collect(),
-            family: arrows(true),
-            others: arrows(false),
-        });
     }
     out
 }
@@ -701,20 +520,7 @@ pub fn strangers(
 
 #[cfg(test)]
 mod tests {
-    use super::{FateCount, count_fates, periods};
-
-    #[test]
-    fn periods_cover_every_date_in_order() {
-        let dates = [4300, 4300, 3980, 3620, 3230, 2400, 2000, 1930, 1570, 860];
-        let p = periods(&dates, 5);
-        assert_eq!(p.len(), 5);
-        assert!(p.windows(2).all(|w| w[0].1 > w[1].0));
-        for d in dates {
-            assert_eq!(p.iter().filter(|(a, b)| (*b..=*a).contains(&d)).count(), 1);
-        }
-        assert_eq!(periods(&[900], 5), [(900, 900)]);
-        assert!(periods(&[], 5).is_empty());
-    }
+    use super::{FateCount, count_fates};
 
     #[test]
     fn fates_are_counted_the_commonest_first() {

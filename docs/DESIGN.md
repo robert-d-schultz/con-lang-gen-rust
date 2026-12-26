@@ -60,7 +60,7 @@ The deliverable is a LaTeX monograph of any length its contents need, about 330 
 | Sound laws | \*p > f / V\_V, with examples | Custom macro; `tabularray` for the chronology |
 | Chain shifts | Arrows across the vowel space | TikZ over the vowel chart |
 | Charts | Inventory sizes, lexical retention by branch | `pgfplots` |
-| Map | Regions and migration routes | TikZ from world-seed coordinates |
+| Maps | The land; the spread of the family at several dates; the area of each language; the extent of each state. One subject to a map | TikZ from world-seed coordinates |
 | Native script | Running text and glyph charts | Generated OTF fonts through `fontspec` |
 
 It is built with a `fontspec` engine (Tectonic, or LuaLaTeX), because it needs Unicode IPA and generated fonts.
@@ -97,8 +97,9 @@ The world is a small event timeline over a region graph. Its only job is to tell
 
 **What is generated**
 
-- **Regions.** 6–20 nodes, each with a terrain (coast, steppe, forest, mountain, river valley, island) and adjacency edges marked as easy or hard to cross.
-- **Peoples.** One people speaks each language node. Each has a home region, a size class (band, tribe, chiefdom, state) and a subsistence mode (forager, herder, farmer, trader).
+- **Land.** A fine grid with coasts, mountains and rivers, which falls into regions.
+- **Regions.** 21–26 nodes, each with a terrain (coast, steppe, forest, mountain, river valley, island) and adjacency edges marked as easy or hard to cross.
+- **Peoples.** One people speaks each language node. Each has a home region, other lands that it gains and loses, a territory whose boundaries move, a size class (band, tribe, chiefdom, state) and a subsistence mode (forager, herder, farmer, trader).
 - **Events.** A dated list: migration, split, land taken, raid, contact, conquest or prestige shift, isolation, literacy adopted. All land is settled at every date.
 - **Realms.** States that take the lands around them, rule them for some generations and lose them; the larger ones are empires.
 - **Eras.** Absolute dates in years before the present, used to space the family tree and to set how many change steps each branch gets. The default is 3–4 generations, loosely Bronze Age, Iron Age, medieval and modern, ending in about 5 living languages. Some branches die out along the way, and the pamphlet describes them as extinct languages known from old texts.
@@ -772,11 +773,26 @@ Only spellings, and the names made of them, changed in existing seeds. The recor
 
 **Where it comes from.** The romanization has an invented history (`scholarship.romanization`), one of three, by the weights in `data/scholarship.toml`: it is a scholar's and the only one there is; it is a modern one that took the place of an old one, as Pinyin did of Wade–Giles, and the book uses it; or the author proposes it in place of the old one. The old one is about 200 years old, older than the study of the family. It is drawn from `[earlier]` in `data/romanization.toml`, which spells by the habits of English, French or German, gives one letter to several sounds and never writes tone. As with the disputes, the faults are real: the engine looks for words of the attested languages that differ and that the old system writes alike, and if it finds none, the family has only the one system. The guide shows those words, and the old spellings beside the new. The record is at schema version 19.
 
+### Lands and territories, as built
+
+A people used to be a name in a square: it had one region for as long as its language lived, and the map was a grid of 5 by 4 squares. Now the land has a shape, a people holds several lands and gains and loses them, and its territory has boundaries that move over time.
+
+- **The land** (`engine/src/world/land.rs`, `[map]`). A grid of 44 by 32 hexagons whose shared corners are moved about a little, so that any line along the sides of cells looks drawn by hand. Land is raised from noise that slopes to the sea on one side or two; mountain ranges are folded into it, water runs down to make rivers with plains, and forest grows. All of it is integer arithmetic. The grid is larger than what the maps show (`Land::frame`), so that land runs on beyond their edges.
+- **Regions** are 21 to 26 groups of cells about a `seat`. They grow over the cheapest ground first, so their borders come to lie in the mountains. The terrain of a region is that of its cells. There are always more regions than peoples of the family at one time.
+- **Lands over time** (`expansion.rs`, `[expansion]`). The first people has a homeland of several lands in the middle of the map. A people takes lands beside its own, by the size of its society, and may lose all but its home. When a language splits, most daughters arise in lands that its speakers held already (`Event::Split.parted`), and only the others migrate. If all arose in place the motive is `Distance`: the language was spoken too widely to stay one.
+- **Boundaries** (`boundaries.rs`, `[boundaries]`). Who holds a region is who holds its seat. Every other cell but those nearest the seat goes to the neighbour with the best claim, by strength, livelihood, distance and what it holds around it. So boundaries creep between the dated events and rest in mountains. `World::territories` lists the cells that came to each people at each date.
+- **What the languages depend on.** The lands held at the date, those of other known families too, decide who is in reach for contact, and all the lands a people ever held decide which things it has words for. So the settlement of the land now bears on the loans. The boundaries within regions change no language.
+- **Maps** (`publisher/src/map_view.rs`, `territory_view.rs`). Each shows one thing: the lands and their names; the area of the family at up to six dates, with a dashed line for its limit on the map before and an arrow for a move; the area of one language, now and at first, in its chapter; a state at its greatest extent; or a feature that spread. Outlines run through the middles of the cells' sides, and two areas that touch share one line. Only the first map has relief. The viewer draws the same cells, with a slider for the date.
+- **Realms** count all the lands of their own people now, so an empire needs six lands, not five, and more realms last until their language splits (0.85, not 0.75). Over 1500 families that leaves 558 empires where there were 560, and 151 realms that broke up with their language where there were 153.
+- **Guesses:** all numbers of `[expansion]` and `[boundaries]`. Those of `[map]` were tuned by eye.
+
+The record is at schema version 23: `land`, `territories`, `Region.seat` and `cells`, `parted`. `width`, `height`, `sea` and the coordinates of regions are gone. *Left open:* minorities and areas of mixed settlement, since a cell has one owner; empty land; climate.
+
 ### States and empires, as built
 
 A people used to have a size of society that did little: a larger neighbour was sometimes "dominant". Now peoples found states that rule others (`World::realms`), played by `engine/src/world/realms.rs`.
 
-- **Rise and fall.** A chiefdom or a state that does not live by foraging may found a realm, once in its language's branch; so may the known other families, by the era. It takes neighbouring lands one by one while it is young, may take them from another realm, or that realm's capital and so end it, and loses the farthest when it is old. With five lands it is called an empire. It ends with its language's split (`Divided`), by conquest, revolt or strife, or with the last texts of its language. The first people founds none: it is known only from reconstruction.
+- **Rise and fall.** A chiefdom or a state that does not live by foraging may found a realm, once in its language's branch; so may the known other families, by the era. It takes neighbouring lands one by one while it is young, may take them from another realm, or that realm's capital and so end it, and loses the farthest when it is old. With six lands, those of its own people among them, it is called an empire. It ends with its language's split (`Divided`), by conquest, revolt or strife, or with the last texts of its language. The first people founds none: it is known only from reconstruction.
 - **Before everything else.** Realms are drawn over the finished tree and its migrations, before the settlement of the rest of the land. A family people that moves into a province frees it; nobody else takes ruled land. Realms do not move the splits. But one founded near enough to the split of its language mostly lasts until then, and is more likely to take the lands where the daughters are spoken later, so that daughters live on in its provinces as the Romance languages do in those of Rome.
 - **Words.** Rule is a contact (`Relation::Rule`) from the epoch of the conquest on. Borrowing grows with the years of rule, and is heaviest in the fields of `[realms.fields]`. This is why a borrower's branch may now be older than its lender's: the languages are grown in an order in which rulers come before their subjects (`know_order`). Rule that would make that impossible stands in the record, but leaves no words.
 - **Grammar.** The inflection of a language that rules an empire is simplified faster (`[pace] ruling`), and under foreign rule as under any dominant neighbour.
@@ -795,12 +811,12 @@ There used to be empty land for a people to move to, and one to three neighbours
 - **Who.** A `Folk` is a people of the family, one of a known other family, or one whose language is unknown. An outside language now stands for a whole family with one to four regions at first. Its words do not change over time: the book says that they are cited in one conventional form, since it is unclear which language of the family lent them and when. Each such family keeps the one region that contact is reckoned from.
 - **Giving way and fighting.** Livelihood decides how a people is tied to its land (`[peoples] mobility`). Foragers and herders give way, and may push the next people out in turn, or go beyond the map, or break on settled neighbours. Farmers and traders fight: they are conquered, flee, are destroyed or, seldom, merge with the newcomers (`Fate`).
 - **What sets it off.** Splits of the family, the end of a language that died out, and stirs among the others: a people from beyond the map, or one that falls on its neighbour. On a people of the family that is a raid, which takes no land. A split for war follows a raid if there is anyone to make one.
-- **The languages do not depend on it.** It is played over the finished tree with random streams of its own, so it changes no sounds, grammars or words. A people of the family is never driven from its home while its language lives, since the home stands for a whole branch. Doing so would need homes that change within a branch.
+- **The tree does not depend on it.** It is played over the finished tree with random streams of its own. It used to change no words either; now it decides which other families are near enough to borrow from. A people of the family is never driven from its home while its language lives. The other lands it holds come and go before the settlement is played (see "Lands and territories, as built"), and do bear on its language.
 - **Unknown languages** are only hinted at: where a branch has words of unknown origin, its chapter names the people that had the land before, or an unknown neighbour, as a possible source. No word is marked as theirs in the record.
 - **Pamphlet:** a sketch of the lands, a summary in figures (`Turnover`: how often land changed hands, what became of settled and of mobile peoples, who took up another livelihood), a story for each migration, and up to six maps in time, two to a page, with the dates grouped so that no map covers too long a span. All regions have names, those outside the family's reach from its nearest neighbours. The viewer's map has a slider for the date.
 - **Guesses:** all numbers of `[settlement]`.
 
-This brought the record to schema version 20. *Left open:* more realistic maps.
+This brought the record to schema version 20. The maps have been redone since (see "Lands and territories, as built").
 
 ### The book goes back in time, as built
 
@@ -983,7 +999,7 @@ The family now lives somewhere. A small world gives its languages speakers, land
 
 **The world is laid over the tree.** This departs from "events drive splits" above. `engine/src/tree.rs` still draws the shape and dates of the tree, whose numbers are tuned, and `engine/src/world/` then gives each split a reason and a place. The order is that way round so that the tree's distributions stay as they were. With contact switched off, the ten golden seeds gave the same languages and histories as under M6.
 
-**The map** (`data/world.toml` has all the numbers). 12 to 18 regions on a grid of 5 by 4 cells, grown cell by cell from the side the sea is on, so the land is in one piece. Each has a terrain, and borders are easy or hard to cross. A region is named by a word of the first people of the family to live there.
+**The map,** since replaced (see "Lands and territories, as built"). 12 to 18 regions on a grid of 5 by 4 cells, grown cell by cell from the side the sea is on, so the land is in one piece. Each has a terrain, and borders are easy or hard to cross. A region is named by a word of the first people of the family to live there.
 
 **Peoples.** Each language has one, with a home, a livelihood that suits the land, and a society whose size depends on the era. When a language splits, one daughter's people stays and the others move to free land, near and suitable land being likelier. Peoples of one time never share a region. The motive of a split (crowding, drought, war, pasture, trade) is told in the pamphlet and has no other effect.
 
@@ -996,7 +1012,7 @@ The family now lives somewhere. A small world gives its languages speakers, land
 
 **Culture elsewhere.** Scripts are borrowed from peoples in reach more often than from others. The parallel text is likelier to be one that suits the first people's livelihood and land.
 
-**The pamphlet** has a section *The speakers and their world*, with an account of each split and contact, a map (TikZ, integer coordinates) and a table of peoples. The map draws the grid itself: regions are adjoining squares, borders that are hard to cross are thick, and a short arrow crosses each border that a migration did, one for each direction. A language that borrowed has a table of its loans, from the lender's form to the present one. Lexicons name the lender of a borrowed word.
+**The pamphlet** has a section *The speakers and their world*, with an account of each split and contact, a map (TikZ, integer coordinates) and a table of peoples. A language that borrowed has a table of its loans, from the lender's form to the present one. Lexicons name the lender of a borrowed word.
 
 **The record** is at schema version 8: `world`, the `loan` successor and the `loan` origin. The viewer's family page has the map, the peoples and the events.
 

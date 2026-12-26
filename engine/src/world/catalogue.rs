@@ -163,6 +163,8 @@ pub struct BoundaryData {
     pub vigour_years: u32,
     /// How far from a region's seat its cells never go to anybody else.
     pub core: usize,
+    /// The chance that one of those farthest from the seat may.
+    pub core_gaps: Probability,
     /// How many passes come before the first date.
     pub settle: u32,
 }

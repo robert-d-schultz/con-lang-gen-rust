@@ -31,6 +31,7 @@ pub mod settlement_view;
 pub mod shared;
 pub mod syncretism_view;
 pub mod syntax_view;
+pub mod territory_view;
 pub mod tex;
 pub mod tree_view;
 pub mod view;

@@ -1,18 +1,19 @@
 //! The speakers and their world: the map, who lived where, and the events
 //! that parted them and brought them together, from the record's `world`.
 
+use std::collections::BTreeSet;
+
 use conlang_engine::record::FamilyRecord;
 use conlang_engine::world::{People, Region, RegionId, Society};
 use conlang_engine::writing::ScriptOrigin;
 use serde::Serialize;
 
 use crate::contact_view::{self, AreaView, ContactView};
-use crate::map_view::{self, Ground, Square};
+use crate::map_view::{self, Ground, Label, WIDE};
 use crate::realm_view::{self, RealmView};
-use crate::settlement_view::{
-    self, Citing, Frame, Story, Turnover, region_name, terrain, way_of_life,
-};
+use crate::settlement_view::{self, Citing, Story, Turnover, region_name, way_of_life};
 use crate::shared::meaning;
+use crate::territory_view::{self, Frame, Range, Spread};
 use crate::writing_view;
 
 const fn society(s: Society) -> &'static str {
@@ -24,19 +25,14 @@ const fn society(s: Society) -> &'static str {
     }
 }
 
+/// The map of the lands and their names.
 #[derive(Debug, Serialize)]
-pub struct RegionView {
-    pub square: Square,
-    pub name: Option<String>,
-    pub terrain: String,
-    /// The attested languages at home there, and whether each is extinct.
-    pub languages: Vec<(String, bool)>,
-    /// Whether the proto-language was spoken there.
-    pub homeland: bool,
-    /// Whether an attested language there has the feature that spread.
-    pub areal: bool,
-    /// The people of another family that lives there.
-    pub outsiders: Option<String>,
+pub struct LandsView {
+    /// The outline of each region.
+    pub regions: Vec<String>,
+    /// Those that were the first people's.
+    pub homelands: Vec<String>,
+    pub names: Vec<Label>,
 }
 
 /// A people of another family that wrote.
@@ -58,12 +54,16 @@ pub struct PeopleRow {
     pub terrain: String,
     pub livelihood: String,
     pub society: String,
+    /// The most lands it held at one time.
+    pub lands: usize,
 }
 
 #[derive(Debug, Serialize)]
 pub struct WorldView {
     pub ground: Ground,
-    pub regions: Vec<RegionView>,
+    pub lands: LandsView,
+    /// The first people's lands, its home first.
+    pub homelands: Vec<String>,
     /// Every people, parents before daughters; the first is the
     /// proto-language's.
     pub peoples: Vec<PeopleRow>,
@@ -82,6 +82,9 @@ pub struct WorldView {
     pub literate: Vec<Literate>,
     /// A feature that contact spread.
     pub area: Option<AreaView>,
+    pub area_map: Option<Spread>,
+    /// The area of each language below the proto-language.
+    pub ranges: Vec<Range>,
 }
 
 fn literate(record: &FamilyRecord) -> Vec<Literate> {
@@ -109,27 +112,40 @@ fn literate(record: &FamilyRecord) -> Vec<Literate> {
 #[must_use]
 pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldView {
     let world = &record.world;
-    let start = map_view::origin(world.sea);
     let area = contact_view::area(record, name_of);
-    let region = |(i, r): (usize, &Region)| {
-        let at_home = || world.peoples.iter().filter(move |p| p.home == RegionId(i));
-        RegionView {
-            square: map_view::square(start, world.cell(RegionId(i))),
-            name: r.name.clone(),
-            terrain: terrain(r.terrain).to_owned(),
-            languages: at_home()
-                .filter_map(|p| record.root.find(&p.language))
-                .filter(|n| n.children.is_empty())
-                .map(|n| (name_of(&n.id), n.date_bp > 0))
-                .collect(),
-            areal: (area.as_ref()).is_some_and(|a| at_home().any(|p| a.ids.contains(&p.language))),
-            outsiders: (world.outsiders.iter())
-                .find(|p| p.home == RegionId(i))
-                .map(|p| name_of(&p.language)),
-            homeland: world.peoples.first().is_some_and(|p| p.home.0 == i),
+    // The first people's lands, before its language split.
+    let mut homelands: Vec<RegionId> = Vec::new();
+    for h in world.holdings.iter().take(world.regions.len()) {
+        if h.folk.who.speaks(&record.root.id) {
+            homelands.push(h.region);
         }
+    }
+    let home = world.peoples.first().map(|p| p.home);
+    homelands.sort_by_key(|r| (Some(*r) != home, *r));
+    let mut outlines = map_view::areas(&world.land, &map_view::regions(world));
+    let named = |r: &Region| Some((r.cells.clone(), r.name.clone()?));
+    let names = world.regions.iter().filter_map(named).collect();
+    let lands = LandsView {
+        homelands: (homelands.iter())
+            .filter_map(|r| outlines.get(&r.0).cloned())
+            .collect(),
+        regions: (0..world.regions.len())
+            .filter_map(|r| outlines.remove(&r))
+            .collect(),
+        names: map_view::labels(&world.land, names, WIDE),
     };
-    let regions = world.regions.iter().enumerate().map(region).collect();
+    // How many lands a people held at the most, at any of the dates at which
+    // one changed hands.
+    let dates: BTreeSet<u32> = world.holdings.iter().map(|h| h.from_bp).collect();
+    let most = |language: &str| {
+        let held = dates.iter().map(|d| world.lands(language, *d).len());
+        let at_first = if language == record.root.id {
+            homelands.len()
+        } else {
+            0
+        };
+        held.max().unwrap_or(0).max(at_first)
+    };
     let rows = |peoples: &[People]| -> Vec<PeopleRow> {
         let row = |p: &People| {
             let (region, terrain) = region_name(world, p.home);
@@ -139,6 +155,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                 region,
                 region_means: named.map_or_else(String::new, |r| meaning(record, &r.meaning)),
                 terrain,
+                lands: most(&p.language),
                 livelihood: way_of_life(p.livelihood, p.mobility),
                 society: match world.realm_of(&p.language) {
                     Some(_) if p.society != Society::State => {
@@ -152,7 +169,10 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
     };
     WorldView {
         ground: map_view::ground(world),
-        regions,
+        lands,
+        homelands: (homelands.iter())
+            .map(|r| region_name(world, *r).0)
+            .collect(),
         peoples: rows(&world.peoples),
         stories: settlement_view::stories(
             world,
@@ -166,10 +186,14 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
         ),
         turnover: settlement_view::turnover(world, name_of),
         realms: realm_view::realms(record, name_of),
-        frames: settlement_view::frames(world, name_of),
+        frames: territory_view::frames(record, name_of),
         contacts: contact_view::contacts(record, name_of),
         outsiders: rows(&world.outsiders),
         literate: literate(record),
+        area_map: (area.as_ref()).map(|a| territory_view::spread(record, &a.ids, name_of)),
         area,
+        ranges: (record.root.nodes().into_iter())
+            .filter_map(|n| territory_view::range(record, n))
+            .collect(),
     }
 }

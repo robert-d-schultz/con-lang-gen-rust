@@ -9,9 +9,9 @@ use conlang_engine::world::{Downfall, Event, Fate, Holder, Realm, RegionId};
 use conlang_engine::writing::ScriptOrigin;
 use serde::Serialize;
 
-use crate::map_view;
-use crate::settlement_view::{Plot, plot, region_name};
+use crate::settlement_view::region_name;
 use crate::shared::meaning;
+use crate::territory_view::{Extent, extent};
 
 /// The most states that get a map.
 const MAX_MAPS: usize = 4;
@@ -53,14 +53,6 @@ pub struct Convert {
     pub family: Option<String>,
 }
 
-/// A map of a state at its greatest.
-#[derive(Debug, Serialize)]
-pub struct Extent {
-    pub plots: Vec<Plot>,
-    /// `capital`, `province` or `other` for each plot.
-    pub ranks: Vec<&'static str>,
-}
-
 #[derive(Debug, Serialize)]
 pub struct RealmView {
     pub name: String,
@@ -79,6 +71,8 @@ pub struct RealmView {
     /// The rulers' language of whoever conquered it.
     pub conqueror: Option<String>,
     pub height_bp: u32,
+    /// How many lands it had then, those of its rulers' own people included.
+    pub lands: u32,
     /// The lands it ruled then, without its rulers' own.
     pub provinces: Vec<String>,
     pub subjects: Vec<Subject>,
@@ -242,29 +236,6 @@ fn converts(
     events.collect()
 }
 
-fn extent(record: &FamilyRecord, realm: &Realm, name_of: &dyn Fn(&str) -> String) -> Extent {
-    let world = &record.world;
-    let start = map_view::origin(world.sea);
-    let all = || (0..world.regions.len()).map(RegionId);
-    let date = realm.height_bp;
-    Extent {
-        plots: all()
-            .map(|r| plot(world, start, r, world.holder(r, date), false, name_of))
-            .collect(),
-        ranks: all()
-            .map(|r| {
-                if r == realm.capital {
-                    "capital"
-                } else if realm.ruled(r, date) {
-                    "province"
-                } else {
-                    "other"
-                }
-            })
-            .collect(),
-    }
-}
-
 /// Every state that ruled others, in the order they were founded.
 #[must_use]
 pub fn realms(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<RealmView> {
@@ -298,6 +269,7 @@ pub fn realms(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<Re
                 _ => None,
             },
             height_bp: r.height_bp,
+            lands: r.lands,
             provinces: held.iter().map(|x| region_name(world, *x).0).collect(),
             subjects: subjects(record, r, name_of),
             converts: converts(record, r, name_of),

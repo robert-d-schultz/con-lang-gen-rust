@@ -1,55 +1,119 @@
-((= The maps of the family's lands: regions are squares on a grid. =))
-((= The sea, the land that is not on the map, and the squares. `shade` gives
-   each region's fill, in order. =))
-((* macro ground(g, squares, shades) *))
-\fill[gray!20] ( ((( g.sea.from.x ))), ((( g.sea.from.y ))) ) rectangle ( ((( g.sea.to.x ))), ((( g.sea.to.y ))) );
-\node[gray, font=\itshape, rotate=((( g.sea.rotate )))] at ( ((( g.sea.at.x ))), ((( g.sea.at.y ))) ) {sea};
-\fill[pattern=north east lines, pattern color=gray!40] ( ((( g.land[0].x ))), ((( g.land[0].y ))) ) rectangle ( ((( g.land[1].x ))), ((( g.land[1].y ))) );
-((* for q in squares *))
-\draw[gray!50, fill=((( shades[loop.index0] )))] ( ((( q.from.x ))), ((( q.from.y ))) ) rectangle ( ((( q.to.x ))), ((( q.to.y ))) );
-((* endfor *))
-((* for b in g.hard_borders *))
-\draw[gray, line width=0.7mm] ( ((( b.from.x ))), ((( b.from.y ))) ) -- ( ((( b.to.x ))), ((( b.to.y ))) );
-((* endfor *))
+((= The maps. Each shows one thing: the lands, who lived where at a date, the
+   area of a language, the lands of a state, or who has a feature. Areas run
+   on under the sea and are cut off at the coast, `\coastline`, which the
+   chapter on the world defines. =))
+((* macro point(p) *))( ((( p.x ))), ((( p.y ))) )((* endmacro *))
+((= What a map begins and ends with. `unit` is the size of a map unit. The sea
+   is there first, then the land with whatever is on it, then the coast. =))
+((* macro begin(g, unit) *))
+\begin{tikzpicture}[x=((( unit ))), y=((( unit ))), line join=round, line cap=round]
+\clip ((( point(g.from) ))) rectangle ((( point(g.to) )));
+\fill[mapsea] ((( point(g.from) ))) rectangle ((( point(g.to) )));
+\fill[white] \coastline;
+\begin{scope}
+\clip \coastline;
 ((* endmacro *))
-((= The lands with their names. `field` names what shades a region:
-   `homeland` or `areal`; `people` says whether to show who is known from it. =))
-((* macro land(o, field, people=true) *))
-\begin{tikzpicture}[x=0.1mm, y=0.1mm]
-((* set shades = namespace(all=[]) *))
-((* for r in o.regions *))((* set shades.all = shades.all + ["gray!12" if r[field] else "white"] *))((* endfor *))
-((( ground(o.ground, o.regions|map(attribute="square")|list, shades.all) )))
-((* for r in o.regions *))
-\node[font=\scriptsize, inner sep=0pt] at ( ((( r.square.at.x ))), ((( r.square.at.y ))) ) {\adjustbox{max width=22mm}{\begin{tabular}{@{}c@{}}((* if people *))((* for l in r.languages *))\textbf{((( l[0] )))((* if l[1] *))\,†((* endif *))}\\((* endfor *))((* if r.outsiders *))((( r.outsiders|upper )))\\((* endif *))((* endif *))((* if r.name *))\textit{((( r.name )))}\\((* endif *))\textcolor{gray}{((( r.terrain )))}\end{tabular}}};
-((* endfor *))
+((* macro shore(g) *))
+\end{scope}
+\draw[mapcoast, line width=0.25mm] \coastline;
+((* endmacro *))
+((* macro end(g) *))
+\draw[black!70, line width=0.3mm] ((( point(g.from) ))) rectangle ((( point(g.to) )));
 \end{tikzpicture}
 ((* endmacro *))
-((= A state at its greatest: its capital's land dark, its provinces grey. =))
-((* macro extent(g, e) *))
-\begin{tikzpicture}[x=0.08mm, y=0.08mm]
-((* set shades = namespace(all=[]) *))
-((* for r in e.ranks *))((* set shades.all = shades.all + ["gray!50" if r == "capital" else "gray!22" if r == "province" else "white"] *))((* endfor *))
-((( ground(g, e.plots|map(attribute="square")|list, shades.all) )))
-((* for p in e.plots *))
-\node[font=\scriptsize, inner sep=0pt] at ( ((( p.square.at.x ))), ((( p.square.at.y ))) ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}((* if p.kind == "family" *))\textbf{((( p.people )))}((* elif p.kind == "outside" *))((( p.people|upper )))((* else *))((( p.people )))((* endif *))\\\textit{((( p.region )))}\end{tabular}}};
+((* macro rivers(g) *))
+((* for r in g.rivers *))
+\draw[mapriver, line width=0.35mm, rounded corners=0.6mm] ((( r )));
 ((* endfor *))
-\end{tikzpicture}
 ((* endmacro *))
-((= One map of the series: who held which land at the end of its time, and
-   the moves that led there. =))
+((= A name, on a light ground so that it can be read over a line. `style` is
+   `land`, `ours` or `theirs`. =))
+((* macro name(l, style) *))
+\node[map ((( style )))] at ((( point(l.at) ))) {((( l.text )))};
+((* endmacro *))
+((= The lands with their names, the coast, the rivers and the mountains. =))
+((* macro lands(g, l) *))
+((( begin(g, g.wide) )))
+((* for r in l.homelands *))
+\fill[black!13] ((( r )));
+((* endfor *))
+((( rivers(g) )))
+((* for r in l.regions *))
+\draw[black!45, line width=0.15mm, densely dashed] ((( r )));
+((* endfor *))
+((* for p in g.peaks *))
+\draw[black!60, line width=0.25mm] ((( point(p) ))) ++(-0.9mm,-0.6mm) -- ++(0.9mm,1.3mm) -- ++(0.9mm,-1.3mm);
+((* endfor *))
+((( shore(g) )))
+((* if g.sea *))
+\node[mapcoast, font=\small\itshape] at ((( point(g.sea) ))) {sea};
+((* endif *))
+((* for n in l.names *))
+((( name(n, "land") )))
+((* endfor *))
+((( end(g) )))
+((* endmacro *))
+((* set tones = ["black!22", "black!38", "black!30", "black!46", "black!16"] *))
+((= One map of the series: who lived where at its date, how far the family
+   reached on the map before, and who had moved since. =))
 ((* macro frame(g, f) *))
-\begin{tikzpicture}[x=0.08mm, y=0.08mm]
-((* set shades = namespace(all=[]) *))
-((* for p in f.plots *))((* set shades.all = shades.all + ["gray!35" if p.kind == "family" else "gray!12" if p.kind == "outside" else "white"] *))((* endfor *))
-((( ground(g, f.plots|map(attribute="square")|list, shades.all) )))
-((* for p in f.plots *))
-\node[font=\scriptsize, inner sep=0pt] at ( ((( p.square.at.x ))), ((( p.square.at.y ))) ) {\adjustbox{max width=17.5mm}{\begin{tabular}{@{}c@{}}((* if p.kind == "family" *))\textbf{((( p.people )))}((* elif p.kind == "outside" *))((( p.people|upper )))((* else *))((( p.people )))((* endif *))\\\textit{((( p.region )))}((* if p.fought *))\,$\times$((* endif *))\end{tabular}}};
+((( begin(g, g.middle) )))
+((* for a in f.areas *))((* if a.kind == "outside" *))
+\path[pattern=north east lines, pattern color=black!25, draw=black!40, line width=0.15mm] ((( a.path )));
+((* endif *))((* endfor *))
+((* for a in f.areas *))((* if a.kind == "family" *))
+\filldraw[fill=((( tones[a.branch % 5] ))), draw=black, line width=0.3mm] ((( a.path )));
+((* endif *))((* endfor *))
+((* if f.before *))
+\draw[black, line width=0.4mm, dash pattern=on 1.4mm off 0.8mm] ((( f.before )));
+((* endif *))
+((( shore(g) )))
+((* for m in f.moves *))
+\draw[line width=0.6mm, ->, >=stealth, shorten >=2mm] ((( point(m.from) ))) to[bend left=16] ((( point(m.to) )));
 ((* endfor *))
-((* for c in f.others *))
-\draw[thick, densely dashed, ->, >=stealth] ( ((( c.from.x ))), ((( c.from.y ))) ) -- ( ((( c.to.x ))), ((( c.to.y ))) );
+((* for n in f.outside *))
+((( name(n, "theirs") )))
 ((* endfor *))
-((* for c in f.family *))
-\draw[very thick, ->, >=stealth] ( ((( c.from.x ))), ((( c.from.y ))) ) -- ( ((( c.to.x ))), ((( c.to.y ))) );
+((* for n in f.family *))
+((( name(n, "ours") )))
 ((* endfor *))
-\end{tikzpicture}
+((( end(g) )))
+((* endmacro *))
+((= The area of one language, at its date and when its branch began. =))
+((* macro range(g, r) *))
+((( begin(g, g.half) )))
+((* if r.others *))
+\fill[black!15] ((( r.others )));
+((* endif *))
+\fill[black!50] ((( r.now )));
+\draw[black, line width=0.35mm, dash pattern=on 1.2mm off 0.7mm] ((( r.first )));
+((( shore(g) )))
+((( end(g) )))
+((* endmacro *))
+((= A state at its greatest: the lands of its rulers' people dark, those it
+   ruled grey. =))
+((* macro extent(g, e) *))
+((( begin(g, g.half) )))
+\filldraw[fill=black!18, draw=black!70, line width=0.25mm] ((( e.ruled )));
+\fill[black!45] ((( e.own )));
+((( shore(g) )))
+((* for n in e.labels *))
+((( name(n, "ours") )))
+((* endfor *))
+((( end(g) )))
+((* endmacro *))
+((= The attested languages, dark where they have some feature. =))
+((* macro spread(g, s) *))
+((( begin(g, g.middle) )))
+((* for a in s.without *))
+\filldraw[fill=white, draw=black, line width=0.3mm] ((( a )));
+((* endfor *))
+((* for a in s.with *))
+\filldraw[fill=black!38, draw=black, line width=0.3mm] ((( a )));
+((* endfor *))
+((( shore(g) )))
+((* for n in s.labels *))
+((( name(n, "ours") )))
+((* endfor *))
+((( end(g) )))
 ((* endmacro *))

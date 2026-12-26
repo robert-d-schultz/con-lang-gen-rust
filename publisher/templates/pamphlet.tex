@@ -22,6 +22,14 @@
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usetikzlibrary{patterns,shapes.geometric}
+% The maps: pale enough to print in grey.
+\definecolor{mapsea}{RGB}{226,234,240}
+\definecolor{mapcoast}{RGB}{88,106,120}
+\definecolor{mapriver}{RGB}{120,150,172}
+\tikzset{map name/.style={inner sep=0.3mm, fill=white, fill opacity=0.6, text opacity=1, rounded corners=0.6mm},
+  map land/.style={map name, font=\scriptsize\itshape},
+  map ours/.style={map name, font=\scriptsize\bfseries},
+  map theirs/.style={map name, font=\scriptsize, text=black!70}}
 \usepackage{pdflscape}
 \usepackage{expex}
 \lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
