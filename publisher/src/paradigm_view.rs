@@ -183,12 +183,20 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
     // Rows: the category with most values. Columns: the one that takes the
     // least room, since a paradigm does not show every combination; of
     // several, that with most values.
-    let mut by_size: Vec<usize> = (0..systems.len()).collect();
+    // Forms that are not finite have no place among the tenses and persons
+    // and are listed after the tables.
+    let form = systems.iter().position(|s| s.category == Category::Form);
+    let form = form.filter(|_| systems.len() > 1);
+    let (finite, nonfinite): (Vec<&Cell>, Vec<&Cell>) = p
+        .cells
+        .iter()
+        .partition(|cell| form.is_none_or(|i| cell.grams.get(i) == systems[i].values.first()));
+    let mut by_size: Vec<usize> = (0..systems.len()).filter(|i| Some(*i) != form).collect();
     by_size.sort_by_key(|&i| std::cmp::Reverse(systems[i].values.len()));
     let ri = *by_size.first()?;
     let length_with = |col: usize| -> usize {
         let mut tables: BTreeMap<Vec<&Gram>, (usize, BTreeSet<&Gram>)> = BTreeMap::new();
-        for cell in &p.cells {
+        for cell in &finite {
             let grams = cell.grams.iter().enumerate();
             let fixed = grams.filter(|(i, _)| *i != ri && *i != col);
             let table = tables.entry(fixed.map(|(_, g)| g).collect()).or_default();
@@ -203,7 +211,7 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
     };
     let col = (by_size.iter().skip(1).copied()).min_by_key(|&i| length_with(i));
     let fixed: Vec<usize> = (0..systems.len())
-        .filter(|i| *i != ri && Some(*i) != col)
+        .filter(|i| *i != ri && Some(*i) != col && Some(*i) != form)
         .collect();
     let value_index = |sys: usize, cell: &Cell| -> usize {
         cell.grams
@@ -214,7 +222,7 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
     // One table per combination of the remaining categories, unmarked
     // values first.
     let mut groups: BTreeMap<Vec<usize>, Vec<&Cell>> = BTreeMap::new();
-    for cell in &p.cells {
+    for cell in finite {
         let key = fixed.iter().map(|&i| value_index(i, cell)).collect();
         groups.entry(key).or_default().push(cell);
     }
@@ -279,6 +287,10 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
             table,
         });
     }
+    others.extend(nonfinite.into_iter().map(|cell| OtherForm {
+        grams: telling(&systems, cell, |_| true),
+        form: cell_text(cell),
+    }));
     for t in &mut tables {
         drop_empty_columns(&mut t.table);
     }

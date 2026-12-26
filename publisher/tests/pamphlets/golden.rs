@@ -408,6 +408,30 @@ fn grammars_are_compared_in_full() {
     }
 }
 
+/// A command or a verbal noun is not a form of a person or a tense, and
+/// stands beside the tables of those and not in them.
+#[test]
+fn forms_that_are_not_finite_stand_outside_the_tables() {
+    let mut listed = 0;
+    for (seed, r) in records(20).iter().enumerate() {
+        for node in view::build(r).nodes() {
+            for p in &node.language.paradigms {
+                for t in &p.tables {
+                    let header = &t.table.header;
+                    assert!(
+                        !header.iter().any(|h| h == "IMP" || h == "VN"),
+                        "seed {seed} {}: {header:?}",
+                        node.key
+                    );
+                }
+                let commands = p.others.iter().filter(|o| o.grams == ["IMP"]);
+                listed += commands.count();
+            }
+        }
+    }
+    assert!(listed > 0);
+}
+
 /// The template of a word class has each category that affixes mark once.
 #[test]
 fn affix_templates_name_a_category_once() {

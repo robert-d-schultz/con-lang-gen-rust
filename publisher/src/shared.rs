@@ -142,14 +142,16 @@ fn toned_form(m: &Morph, tones: &[Tone]) -> String {
 }
 
 /// Where a person stands in a paradigm: first, second and third of the
-/// singular, then of the other numbers. What is not a person comes first.
+/// singular, then of the other numbers. The numbers by themselves have the
+/// same order, and anything else comes first.
 /// The engine lists the unmarked value, the third person, before the others.
 #[must_use]
 pub fn person_order(gram: &Gram) -> (usize, char) {
-    let Some(person @ '1'..='3') = gram.0.chars().next() else {
-        return (0, '0');
-    };
     let number = ["SG", "DU", "TRI", "PAUC", "PL"];
+    let Some(person @ '1'..='3') = gram.0.chars().next() else {
+        let at = number.iter().position(|n| gram.0 == *n);
+        return (at.map_or(0, |i| i + 1), '0');
+    };
     let at = number.iter().position(|n| gram.0[1..].starts_with(n));
     (at.map_or(number.len(), |i| i + 1), person)
 }
@@ -238,6 +240,7 @@ mod tests {
             ["UNPOSS", "1SG.POSS", "3SG.POSS"]
         );
         assert_eq!(said(&["PRS", "PST"]), ["PRS", "PST"]);
+        assert_eq!(said(&["SG", "PL", "DU"]), ["SG", "DU", "PL"]);
     }
     use super::percent;
 

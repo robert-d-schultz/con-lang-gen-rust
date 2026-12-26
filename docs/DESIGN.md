@@ -647,7 +647,7 @@ The books were read once more, as a linguist would read them.
 - **'What' is neither definite nor animate** and gets no object case where only such objects do.
 - **No language is called by the name of a real one** (`real` under `[naming]` in `data/family.toml`).
 - **Rules are in the notation of the textbooks.** `notation` writes a `Rule` with abbreviated features, commas, minus signs and αplace, with `>` for a law and `→` for a living rule. The record keeps the plain form. The conventions explain it.
-- **Forms are labelled by what they are.** `telling` in `paradigm_view` drops values that go without saying, and the tense and person of forms that are not finite. The persons stand in the order 1, 2, 3; affixes have hyphens; the order of affixes is given as a template; the case endings of the pronouns are listed only if they differ from the nouns'.
+- **Forms are labelled by what they are.** `telling` in `paradigm_view` drops values that go without saying, and the tense and person of forms that are not finite, which are listed after the tables of the finite ones. The persons stand in the order 1, 2, 3; affixes have hyphens; the order of affixes is given as a template; the case endings of the pronouns are listed only if they differ from the nouns'.
 - **The grammars are compared.** `profile` sets the attested languages beside the proto-language in four tables.
 - **A chart of kin** stands beside the list of kin terms, the lexicon gives word classes, and a chapter opens with where and by whom the language is spoken.
 - **The recovery section speaks as its author could.** It says how far a mechanical comparison agrees with "our reconstruction", not how much of it is right.
