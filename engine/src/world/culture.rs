@@ -1,5 +1,5 @@
 //! The archaeological culture that the first people is put down to
-//! (DESIGN.md "Maps of peoples, as built").
+//! (docs/parts/world.md).
 //!
 //! Nobody wrote down where the proto-language was spoken. What there is to
 //! see are sites with the same kinds of finds, spread over the homeland and

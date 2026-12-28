@@ -1,0 +1,72 @@
+# The book
+
+The publisher turns a record into `pamphlet.tex` and builds the PDF. It decides nothing about the languages. `publisher/src/*_view.rs` arrange the facts, and the templates in `publisher/templates/` phrase them.
+
+## Plan
+
+1. **Front matter:** author, preface, abbreviations, conventions, guide to the romanization.
+2. **Introduction:** the speakers and their world, the family tree, earlier scholarship, the plan of the book.
+3. **The living languages,** a chapter each.
+4. **The written languages,** a part for each era, the latest first.
+5. **The reconstructed languages:** first the comparison, which is the evidence for the rest; then the ancestors, the latest first; last the proto-language.
+6. **Appendix:** one text in every attested language and the proto-language.
+7. **Bibliography, indexes, colophon.**
+
+A chapter has phonology, morphology, syntax with glossed examples, writing, the history since the parent, and a lexicon. `view.rs` sorts the languages by how they are known and then by date, so each comes before the one it descends from.
+
+**Nothing leans on a chapter to come.** Attested languages and the proto-language are described in full. An ancestor is compared with the daughter most like it, which the reader has met.
+
+**Some things are hidden.** The proto-language's lexicon leaves out the words that no attested language continues, and marks those that only one branch has. The living languages have their whole lexicon printed; an extinct language the words of its texts and those that are new; an ancestor only the new ones.
+
+## Prose
+
+- **Every sentence reports something about this family.** Common knowledge ("neighbours grow alike") never stands as a statement of its own. It may support a finding in the same sentence: "As often happens when a mobile people loses its land, they took that of a neighbour, X".
+- **The register is a monograph's:** no scenes, no rhetorical questions, no detail that the record doesn't have, and the terms of the field instead of paraphrase.
+- **Hedge what is reconstructed.** Such forms have an asterisk, in the ancestor's own chapter too.
+- **Vary the recurring sentences.** `say(key, plain=[...], cautious=[...], brisk=[...])` draws a phrasing by the author's manner; `toned` and `variant` are its simpler forms. A key is `<language>/<kind>`. The last pick of a kind is left out of the next draw, so neighbours differ, and a phrasing added to one kind doesn't reshuffle another. Captions, headings and examples are the same everywhere on purpose.
+
+Text is escaped for LaTeX by default, and templates mark what is markup. The delimiters are `((* *))` and `((( )))`.
+
+## Scholarship
+
+`engine/src/scholarship/`, `data/scholarship.toml`. The engine makes the author, the literature and the arguments once the family is finished. People, dates and titles are drawn. What is said about the languages is not: `evidence.rs` reads it out of the log.
+
+- The author has a manner, cautious or brisk.
+- The 10 to 25 works agree in their dates: scholars have careers, replies come after claims, nobody answers themselves.
+- An article names a law or two on a branch and may give the first its finder's name.
+- A dispute needs facts on both sides: two branches that share laws by accident, and something that speaks against grouping them.
+- Everything is invented, and the book says so in three places. A test keeps out the names of well-known linguists.
+
+## Notation
+
+- `notation.rs` prints rules as textbooks do: abbreviated features, αplace, `>` for a law and `→` for a living rule. The record keeps the plain form.
+- `outcome_view.rs` puts under a law's rule which sounds it changed, read off the words.
+- Forms are labelled only with values they have and that don't go without saying. Persons stand in the order 1, 2, 3, affixes have hyphens, and the order of affixes is given as a template.
+- A paradigm table that would only repeat another with a particle added is a sentence instead.
+
+## Maps
+
+`map_view.rs`, `territory_view.rs`. A map shows coasts, lakes, large rivers and mountains, and on these only the extent of the peoples it is about.
+
+- Limits are soft, dotted and dated. A reconstructed language gets an ellipse, since nobody could know more. Solid lines are for the borders of modern states.
+- Areas are told apart by hatchings with a key, not by names or greys on the map.
+- The spread of the family is one map of nested, dated fronts, each a whole line, with a numbered arrow for each migration.
+- Regions are never drawn.
+
+## Other figures
+
+- **The family tree** is a circle: the proto-language in the centre, time running outwards, an arc at each split.
+- **Vowel charts** come with sound laws and allophonic rules, one small chart each. All laws on one chart were a tangle.
+- **Syntax trees** are rare, one or two in a book, where word order hides the structure.
+- **Kin terms** have the usual chart of triangles and circles around *ego*.
+- **Descent of a script** shows the same signs in each language that uses it.
+
+Figures are TikZ with integer coordinates, so that TeX does the trigonometry and no float in the publisher depends on the platform.
+
+## Typesetting
+
+`--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), one executable that fetches the packages it needs, or with LuaLaTeX if that is missing. The templates keep to what both can do.
+
+- Long tables use `longtable`. `tabularray`, used for the small ones, measures each row several times, and hundreds of long tables took half an hour.
+- The bibliography and the indexes are written straight into the LaTeX, so no Biber or index program is needed.
+- Glosses use `expex`, trees `forest`. The text font is Charis SIL, loaded by file name.

@@ -2,7 +2,7 @@
 //!
 //! Given a seed, it generates a world, a proto-language and its descendants,
 //! and writes everything it decides into one JSON family record.
-//! See `docs/DESIGN.md`.
+//! See `docs/ARCHITECTURE.md`.
 
 /// Generating a family makes and drops a great many short lists, which the
 /// allocator of Windows is slow at. Every program and test that uses the

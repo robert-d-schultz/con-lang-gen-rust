@@ -1,4 +1,4 @@
-//! Grammatical change on a branch (DESIGN.md "M4 as built"): rival settings of
+//! Grammatical change on a branch (docs/parts/grammar.md): rival settings of
 //! the syntactic levers, the grammar's answers to erosion, new markers made
 //! from words, and analogical levelling.
 //!

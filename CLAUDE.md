@@ -1,6 +1,6 @@
 # con-lang-gen-rust
 
-Generates a fictional language family from one seed and typesets it as a LaTeX pamphlet. Rust rewrite of the Haskell `con-lang-gen`. The design is in [docs/DESIGN.md](docs/DESIGN.md): read the relevant section before starting a milestone or a new module, and keep the code in line with it. If the code needs to depart from the design, say so and update DESIGN.md in the same change.
+Generates a fictional language family from one seed and typesets it as a LaTeX pamphlet. Rust rewrite of the Haskell `con-lang-gen`. The documentation starts at [docs/README.md](docs/README.md): principles in `docs/DESIGN.md`, structure in `docs/ARCHITECTURE.md`, and a page for each part in `docs/parts/`. Read the page of a part before working on it, and keep the two in line: if the code departs from it, say so and rewrite the passage in the same change. Pages describe the program as it is, so add no "as built" sections. Open bugs and gaps go in `docs/ISSUES.md`, and are deleted there when done.
 
 ## Layout
 
@@ -17,7 +17,7 @@ cargo build
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
-cargo insta review          # once insta is in use: review snapshot changes
+cargo insta review          # review snapshot changes; without cargo-insta see docs/TESTING.md
 ```
 
 Platform: Windows 10. Shell commands run in Git Bash or PowerShell. Toolchain: stable, edition 2024 (`rust-toolchain.toml`).
@@ -43,7 +43,7 @@ Platform: Windows 10. Shell commands run in Git Bash or PowerShell. Toolchain: s
 - The `publisher` binary may use `anyhow`-style errors at the top level.
 
 **Dependencies.**
-- Prefer the crates DESIGN.md names: serde, rand_chacha, proptest, insta, minijinja, fontations.
+- Prefer the crates already in use: serde, rand_chacha, proptest, insta, minijinja, fontations.
 - Tell the user when you add a dependency.
 - Look up the real API of the version in `Cargo.lock` on docs.rs instead of writing it from memory. Crate APIs change between versions.
 
@@ -54,4 +54,4 @@ Platform: Windows 10. Shell commands run in Git Bash or PowerShell. Toolchain: s
 
 **Testing.**
 - A new random helper gets a distribution test.
-- A new transformation (sound law, analogy, and so on) gets property tests. DESIGN.md "Testing and validation" lists the invariants.
+- A new transformation (sound law, analogy, and so on) gets property tests. `docs/TESTING.md` lists the invariants.

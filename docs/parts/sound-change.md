@@ -1,0 +1,40 @@
+# Sound change
+
+`engine/src/history/`, `data/sound_changes.toml`.
+
+## Laws
+
+A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has 111, each with a kind, a weight, the phonemes it requires and those it forbids. The head of the data file explains the notation.
+
+- A law is drawn only if it changes at least four words. Laws are drawn one at a time, so each is checked against the language that the last one left.
+- A chain shift lists its steps so that no step merges into a sound that has yet to move.
+- Rules act on all places of a word at once, but losses run from left to right, each seeing the last. Syncope therefore takes every other vowel, as in Old Irish.
+- A law never takes a word's last vowel. Laws that would leave unpronounceable words prevent it by their own conditions, not by a repair afterwards.
+- Laws act on whole inflected words, so they make irregular paradigms across the boundaries of morphemes.
+- In metathesis a sound takes over the morpheme of the place it moves to, so that an affix stays an affix.
+
+**Losses that leave a trace.** Compensatory lengthening, tonogenesis and umlaut need no mechanism of their own. The law first marks the neighbour and then loses the sound beside the mark. A law that makes tones gives every syllable one and removes the condition in the same step, so no tones are left that could be predicted from the consonants.
+
+**Believable inventories.** `keep` lists the classes that nearly every language has, such as a voiceless coronal stop or /i/. A law that would empty one is drawn again, unless it is marked `drastic`, like Hawaiian *t* > *k*. `partners` pairs sounds that seldom occur alone, such as /ɣ/ with /x/; a law that parts them only passes sometimes.
+
+## Phoneme or allophone
+
+`split.rs`. The laws act on pronunciation, the parent's allophones included. Whether a new sound is a phoneme is settled as an analyst would settle it:
+
+- It is an **allophone** as long as it can be predicted: mapped back to its source and run through the change again, it gives exactly the forms there are. The change is then a rule of the daughter.
+- It becomes a **phoneme** when a later law removes its condition or makes new sources in the same surroundings. This is secondary split (Hock 1991, ch. 4; Campbell 2013, ch. 2). The log says which law did it.
+- If a new sound could come from several sources, as when every final vowel becomes ə, it is a phoneme with a restricted distribution.
+
+There are therefore no laws of phonologization. The basic variant is always the historical one.
+
+## Order
+
+`interactions.rs` records for each pair of laws the words that show feeding or bleeding, or that would have shown it in the other order (Kiparsky 1968). The book argues the order from these words. It also names the runs of laws where nothing decides, in which the order given is only the engine's.
+
+`causes.rs` keeps track of which rule changed each sound of each word. The conditions in the tables of correspondences come from it. It is not in the record.
+
+## Changes that are no laws
+
+- **Sporadic changes** (`sporadic.rs`): dissimilation, the exchange of two liquids, and haplology strike single words after an epoch's laws. They are the honest exceptions in a table of correspondences. They have a list of their own, and such a word is no evidence for the order of laws or for phonemes. A word with a sample paradigm is never struck.
+- **Stress** may come to fall by another rule at the end of a branch, so that a law conditioned by the old stress loses its reason, as with Verner's law.
+- **Rhythm and tone rules** are lost, move, arise or freeze once per branch, without an epoch (`prosody_changes`).

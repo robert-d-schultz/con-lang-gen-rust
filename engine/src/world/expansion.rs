@@ -1,5 +1,4 @@
-//! Which lands the peoples of the family held (DESIGN.md "Lands and
-//! territories, as built").
+//! Which lands the peoples of the family held (docs/parts/world.md).
 //!
 //! A people starts from its home, takes lands next to its own, and may lose
 //! them again. When its language splits, most daughters are spoken in lands

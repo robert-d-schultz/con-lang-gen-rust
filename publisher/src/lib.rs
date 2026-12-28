@@ -1,6 +1,6 @@
 //! The publisher: reads a family record and builds the pamphlet. It makes no
 //! linguistic decisions: it arranges and phrases the record's facts. See
-//! `docs/DESIGN.md`, "Publisher".
+//! `docs/parts/book.md`.
 
 pub mod apparatus_view;
 pub mod comparative;

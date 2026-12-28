@@ -1,5 +1,5 @@
 //! The diachronic engine: turning a parent language into a daughter through
-//! ordered, logged sound laws (DESIGN.md "Diachronic engine").
+//! ordered, logged sound laws (docs/parts/sound-change.md).
 //!
 //! A branch is a run of epochs. Each epoch draws a few laws from the
 //! catalogue, one at a time, among those the language is eligible for and

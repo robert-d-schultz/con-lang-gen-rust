@@ -1,4 +1,4 @@
-//! Kinship systems (DESIGN.md "M11 as built"): which relatives share a
+//! Kinship systems (docs/parts/words.md): which relatives share a
 //! term. The patterns are drawn for the family like the stage of its colour
 //! terms, and may give way to others on the branches.
 

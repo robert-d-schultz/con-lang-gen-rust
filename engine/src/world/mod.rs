@@ -1,6 +1,5 @@
 //! The world: the land, a people for every language, and the events that
-//! part them and bring them together (DESIGN.md "World seed", "Lands and
-//! territories, as built").
+//! part them and bring them together (docs/parts/world.md).
 //!
 //! The world is laid over the family tree once the tree is drawn. `land`
 //! makes a coast with mountains and rivers and divides it into regions.

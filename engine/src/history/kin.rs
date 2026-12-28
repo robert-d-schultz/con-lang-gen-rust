@@ -1,4 +1,4 @@
-//! Kin terms on a branch (DESIGN.md "M11 as built"): relatives come to
+//! Kin terms on a branch (docs/parts/words.md): relatives come to
 //! share a term, or get terms of their own, when one pattern gives way to
 //! another. A change comes at the end of the branch, after the replacements
 //! of single terms.

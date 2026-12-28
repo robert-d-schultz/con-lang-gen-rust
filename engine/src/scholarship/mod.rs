@@ -1,5 +1,5 @@
-//! The book's author and the scholars before them (DESIGN.md "M16 as
-//! built"): who wrote what and when, who found which sound law, what was
+//! The book's author and the scholars before them (docs/parts/book.md):
+//! who wrote what and when, who found which sound law, what was
 //! disputed, and what the evidence for the order of the laws is.
 //!
 //! It is composed when the family is finished, on random streams of its

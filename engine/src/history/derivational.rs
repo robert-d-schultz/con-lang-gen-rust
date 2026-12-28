@@ -1,4 +1,4 @@
-//! Word formation on a branch (DESIGN.md "M11 as built"). A derivational
+//! Word formation on a branch (docs/parts/words.md). A derivational
 //! affix goes through the branch's laws like any affix. It may cease to make
 //! words, and a word that has been the head of compounds may become a new
 //! one, as `person` in "hunt person" comes to be heard as an ending for

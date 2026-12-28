@@ -1,0 +1,90 @@
+# Reviewing the books
+
+The tests see that a book agrees with its record. They don't see that it reads badly, or that a colleague would not believe it. For that somebody has to read it, as a referee reads a manuscript. Three such readings have been done, and most of the checks below come from what they found.
+
+## How
+
+1. **Build two or three books,** seed 42 and others that nobody has looked at. Read at least one chapter of each kind closely: a living language, a written one, an ancestor, the comparison.
+2. **Take a side.** An *editor* asks whether the text is clear, needed and said once. A *linguist* asks whether the languages can be believed and whether the conventions of the field are kept. They find different things.
+3. **Count before you blame.** One book shows that something happened, not that it is a habit. Count it over the living and extinct languages of seeds 1–40, and compare the result with the world: a rare thing is welcome at its true frequency.
+4. **Find the cause.** A sentence that is wrong once mostly comes from a template or a weight that is wrong everywhere.
+5. **Fix it, count again,** and note the figures below. Whatever is left goes in [ISSUES.md](ISSUES.md). If the finding is a rule, add it to the checks, and to the tests if a program can check it.
+
+## Checks
+
+### Is it true?
+
+- Text and tables agree: if there are eleven vowels, the tables show eleven.
+- A list has only what its heading says, and affixes are compared within one inflection class.
+- The introduction and the chapters tell the same story.
+- Nobody knows what they could not know: words without descendants, the name an unwritten people gave itself, how much of a reconstruction is "right".
+- A translation says what the sentence says.
+
+### Would a linguist believe it?
+
+- No inventory lacks what nearly all languages have. No phoneme is one that hardly any has, such as /ɱ/.
+- The unmarked value (singular, present, affirmative, the first case) seldom has the ending.
+- Case stands outside definiteness. Combinations that hardly occur, such as VO with the relative clause first, stay rare.
+- Restricted marking is restricted: "what" is neither definite nor animate.
+- Replaced words have sources, most of all pronouns and question words.
+- No name is that of a real language.
+
+### Are the conventions kept?
+
+- Rules, abbreviations and the order of diacritics are those of the journals, not of the program.
+- Labels have only values that the form has. Persons go 1, 2, 3. Affixes have hyphens and tones.
+- Asterisks are on all forms of a reconstructed language or on none.
+- The standard term is used where there is one: feeding, pro-drop, action noun.
+- Every example is under the statement it shows.
+
+### Can the reader follow?
+
+- Languages are told apart by name, without their accents.
+- A law says which sounds it changed, not only which features.
+- What is described has an example, or a remark that there is none.
+
+### Is it said once?
+
+- No run of sentences in the same frame. Things of one kind are told together.
+- No table that repeats another with one addition, and few blank cells.
+- One example for one point.
+- Every sentence says something about this family (see [the book](parts/book.md)).
+
+Length is not a fault.
+
+## Suspicions that did not hold
+
+- *Pronouns replaced too fast.* One language replaced four in 2,000 years. Over 354 branches the most stable class loses 5% in a thousand years, as intended. It was chance.
+- *Languages without a labial stop.* The 23 found belong to two families whose proto-languages lack /p/, as in Aleut and in WALS 5A.
+- *Overt present and imperfective.* Both are common in the world.
+
+## Past readings
+
+All were in December 2026. Counts are over seeds 1–40.
+
+**First, an editor.** Seeds 42 and 7. The order of the laws and the dating of loans were found convincing. The faults were false statements, languages with almost the same name, laws nobody could read, and repetition.
+
+| | before | after |
+| --- | --- | --- |
+| families with languages hard to tell apart by name | 38 | 0 |
+| replaced words of unknown origin | 66% | 57% |
+| paradigm tables | 2,646 | 2,074 |
+| blank cells in them | 60% | 33% |
+
+**Second,** what the first had left over. Examples repeated from another chapter of the same book went from 48% to none, and replaced words of unknown origin from 57% to 40%. Sections on syncretism were added, and the accounts of migrations varied.
+
+**Third, a linguist.** Seeds 42, 7, 101 and 2024. The histories were found better than the languages they end in, since nothing looked at the inventory that a dozen laws leave behind.
+
+| of 394 languages | before | after |
+| --- | --- | --- |
+| /ɱ/ as a phoneme | 52 | 0 |
+| no voiceless coronal stop | 22 | 4 |
+| no back vowel | 14 | 0 |
+| overt singular | 70 of 228 | 22 of 243 |
+| overt first case, of nouns | 33 of 154 | 1 of 147 |
+| definiteness outside case | 31 of 35 | 4 of 35 |
+| VO with relative clause first | 28 | 3 |
+| /ɣ/ without /x/ | 40 | 22 |
+| a long vowel without the short one | 81 | 33 |
+
+It also brought textbook notation for rules, the comparison of the grammars, kin charts, literal translations, and *Old X* for ancestors with inscriptions.

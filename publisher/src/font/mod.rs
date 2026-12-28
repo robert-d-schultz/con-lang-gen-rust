@@ -1,5 +1,5 @@
 //! Fonts for the scripts of a record, one for each written language
-//! (DESIGN.md "Fonts").
+//! (docs/parts/writing.md).
 //!
 //! The signs are at the private-use code points the record gives them, so
 //! the record's native text can be set as it stands. OpenType features do

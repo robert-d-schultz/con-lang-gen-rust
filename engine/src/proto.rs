@@ -22,7 +22,7 @@ use crate::record::Language;
 use crate::rng::{Seed, Stream};
 
 /// Restricts the inventory and phonotactics to the segments in use, so the
-/// inventory is exactly the set of occurring segments (DESIGN.md
+/// inventory is exactly the set of occurring segments (an
 /// invariant).
 fn prune(
     cat: &Catalogue,

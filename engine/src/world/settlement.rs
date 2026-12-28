@@ -1,5 +1,4 @@
-//! Who held which land, and how it changed hands (DESIGN.md "All land is
-//! settled, as built").
+//! Who held which land, and how it changed hands (docs/parts/world.md).
 //!
 //! Every region has a people from the first date to the present. Most are
 //! not of the family, and of most nothing is known but how they lived. A

@@ -1,5 +1,5 @@
 //! Constructions: the ways a language has of saying what no single word or
-//! ending says (DESIGN.md "M13 as built"). Each follows one of a few
+//! ending says (docs/parts/grammar.md). Each follows one of a few
 //! patterns, some of which need forms that not every language has.
 
 use std::collections::BTreeMap;

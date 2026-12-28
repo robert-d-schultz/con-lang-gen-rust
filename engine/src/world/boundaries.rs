@@ -1,5 +1,4 @@
-//! Where the boundaries of the peoples ran, cell by cell (DESIGN.md "Lands
-//! and territories, as built").
+//! Where the boundaries of the peoples ran, cell by cell (docs/parts/world.md).
 //!
 //! `settlement` says who holds the seat of each region. The rest of a region
 //! is anybody's: peoples press on each other all the time, and their

@@ -1,4 +1,4 @@
-//! Word formation (DESIGN.md "M11 as built"): words made of a language's
+//! Word formation (docs/parts/words.md): words made of a language's
 //! own words, by an affix or as compounds.
 //!
 //! Such a word is one lexeme. Its form follows from its parts by the rules

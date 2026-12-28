@@ -1,4 +1,4 @@
-//! Writing systems (DESIGN.md "Writing systems and fonts", "M6 as built").
+//! Writing systems (docs/parts/writing.md).
 //!
 //! Scripts are added once the whole family exists, on random streams of
 //! their own, so they change nothing else. Languages come to be written at

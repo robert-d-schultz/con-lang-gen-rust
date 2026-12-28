@@ -1,4 +1,4 @@
-//! Counting (DESIGN.md "M11 as built"): which numbers have a word, and the
+//! Counting (docs/parts/words.md): which numbers have a word, and the
 //! rules that put the others together from them.
 //!
 //! The number words are lexemes like any other, found by the `value` of

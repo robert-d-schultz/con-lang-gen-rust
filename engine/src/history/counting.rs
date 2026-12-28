@@ -1,4 +1,4 @@
-//! Counting on a branch (DESIGN.md "M11 as built"): numbers grow together
+//! Counting on a branch (docs/parts/words.md): numbers grow together
 //! into words, higher ones get words, and one way of counting gives way to
 //! another. The rules' changes are drawn here, and with them the words that
 //! they bring, which enter like any new word.

@@ -1,5 +1,5 @@
 //! The shape of the land: coasts, mountains and rivers on a fine grid, and
-//! the regions it falls into (DESIGN.md "Lands and territories, as built").
+//! the regions it falls into (docs/parts/world.md).
 //!
 //! The grid is one of hexagons whose corners are moved about a little, so
 //! that any line along the sides of cells looks drawn by hand. All of it is

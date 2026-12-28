@@ -1,4 +1,4 @@
-//! Syntax: a small generative core (DESIGN.md "M4 as built"). A clause is a
+//! Syntax: a small generative core (docs/parts/grammar.md). A clause is a
 //! phrase-structure tree, and a few two-way levers decide how it is spelled
 //! out. The basic order is read off the tree, never stored.
 

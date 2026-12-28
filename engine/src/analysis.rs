@@ -1,6 +1,5 @@
-//! Comparing the attested languages (DESIGN.md "System overview",
-//! "Analysis"): which words are cognate, what each proto-language sound
-//! became in each language, and how much of the core vocabulary each keeps.
+//! Comparing the attested languages (docs/parts/family.md): which
+//! words are cognate, what each proto-language sound became in each language, and how much of the core vocabulary each keeps.
 //!
 //! The attested languages are the leaves of the tree, living or extinct;
 //! the ancestors between them and the proto-language are reconstructions.

@@ -1,5 +1,4 @@
-//! States that came to rule other lands, and empires (DESIGN.md "States and
-//! empires, as built").
+//! States that came to rule other lands, and empires (docs/parts/world.md).
 //!
 //! A people founds a state, which takes the lands around it one by one,
 //! holds them for some generations, and loses them again. This is played

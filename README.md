@@ -7,7 +7,7 @@ as if by an English-speaking linguist, with tables, syntax trees, glossed
 examples, and generated fonts for each language's script.
 
 This is the Rust rewrite of [con-lang-gen](https://github.com/robert-d-schultz/con-lang-gen).
-The design is in [docs/DESIGN.md](docs/DESIGN.md).
+The documentation starts at [docs/README.md](docs/README.md).
 
 ## Layout
 
@@ -19,7 +19,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 | `data/` | Catalogues, concept lists, grammatical categories |
 | `schema/` | The family-record JSON Schema |
 | `golden/` | Golden seeds and expected outputs |
-| `docs/` | Design document |
+| `docs/` | [Design, architecture, how each part works, open issues](docs/README.md) |
 
 ## Building
 
@@ -50,7 +50,7 @@ the likely cost without sending anything. The model never handles the forms,
 numbers and names, a rewrite that breaks a rule is thrown away, and polished
 paragraphs are cached so that none is paid for twice.
 
-At milestone M8 the family is a dated tree of a proto-language, its
+The family is a dated tree of a proto-language, its
 descendants over three or four generations (some extinct), and the sound
 laws, grammatical changes and word replacements on every branch. Its peoples
 live on a map with coasts, mountains and rivers, where all land is settled:
@@ -65,8 +65,8 @@ laws and other changes that made it, and its words. Before the reconstructions
 stands their evidence: cognate sets, sound correspondences and the descent of
 the scripts. An appendix has one short text in the proto-language and every
 attested language. Each script is set in a font
-generated for it, written to `build/fonts/`. See the roadmap in the
-design document.
+generated for it, written to `build/fonts/`. What is missing is listed in
+[docs/ISSUES.md](docs/ISSUES.md).
 
 ## Licence
 

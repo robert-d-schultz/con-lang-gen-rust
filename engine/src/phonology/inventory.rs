@@ -417,7 +417,7 @@ mod tests {
 
     /// Generates inventories for many seeds and reports their sizes. The
     /// bounds are loose sanity limits; the target means are reported, not
-    /// asserted (DESIGN.md: "Linguistic sanity checks ... reported, not failed").
+    /// asserted (docs/TESTING.md).
     #[test]
     fn inventory_sizes_are_typologically_plausible() {
         let cat = Catalogue::load_default().expect("data loads");

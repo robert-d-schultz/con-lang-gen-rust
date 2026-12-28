@@ -1,4 +1,4 @@
-//! Lexical change on a branch (DESIGN.md "Lexical change"): a concept's
+//! Lexical change on a branch (docs/parts/words.md): a concept's
 //! word gives way to a new word of unknown origin, to one made of other
 //! words, or to the word for a related concept, at a rate set by the
 //! concept's stability.

@@ -1,0 +1,56 @@
+# Grammar
+
+`engine/src/grammar/` for what a grammar is, `engine/src/sentence/` for its sentences, `engine/src/history/grammatical.rs` for change. The data are in `data/grammar.toml`, `data/grammar_change.toml` and `data/sentences.toml`.
+
+One rule runs through all of it: **the grammar states only what it has forms for.** Alignment, morphological type and negation are derived from the forms there are, not stored as drawn. A language without inflectional affixes is isolating, whatever type was drawn first.
+
+## Inflection
+
+Four hosts inflect: nouns, verbs, adjectives with demonstratives, and personal pronouns. An exponent is an affix, a particle, reduplication or a change of the stem.
+
+- **Unmarked values** nearly always have no ending; the chance is set for each category (`zero_unmarked`). Definiteness is marked closer to the noun than case.
+- **Gender** goes by groups of meanings, then by the ending of the stem, with a few exceptions. Some languages without gender have numeral classifiers.
+- **Inflection classes** share part of their affixes with the main class. An ending tells the class only if each class then gets enough words.
+- **Suppletion** affects a few very frequent words.
+- **Stem change comes only from history.** When a law has worn an ending off and only its effect on the stem still marks the value, as in *foot* and *feet*, that change becomes the exponent. It is rare, since most laws leave no such trace.
+- A form that is not finite shows no tense, mood or person.
+
+Two nouns, two verbs, two adjectives, the pronouns, a word of each class and every suppletive word have a **sample paradigm**, whose forms the laws act on. Any other word is inflected regularly from its citation form, so irregular forms show only in the sample words.
+
+## Syntax
+
+`syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
+
+`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has.
+
+## Sentences
+
+`data/sentences.toml` writes each sentence once, as a meaning: who does what to whom, with slots filled from sets of concepts that make sense together. It says nothing about order, case, agreement or what is left out. `reword.rs` turns the meaning into the clause that the language's pattern asks for, so a new pattern needs no new sentences.
+
+- The tree, the words, the gloss and the translation come from one structure.
+- A role such as place is marked by a case where there is one that is still distinct, and otherwise by an adposition. An adposition thus takes over when a case is lost.
+- `literal.rs` puts the meaning in English twice, as it is and as the language builds it. If they differ, the second is printed as *lit.*
+- No two languages of a family use the same example. The parallel text is there to be compared, so all of them tell the same one.
+- An example for an exception or a special form is given only by a language that has it (`is_called_for`).
+
+## Change
+
+All of it happens in the epochs, on the forms as they are by then.
+
+**Levers shift by competition** (after Kroch). A lever may have niches, such as questions or subordinate clauses, where it is set the other way. A rival setting arises in one niche, spreads along an S-curve, and wins, fades or settles there as an exception. When it wins, the old setting may live on as a relic. If a language splits meanwhile, each daughter settles the matter for itself.
+
+- A rival arises in proportion to how common its setting is in the world, given the order of verb and object. Drift therefore keeps to the frequencies.
+- A lever at odds with that order attracts rivals faster. Loss of case pushes SOV towards SVO.
+- A combination that hardly occurs, such as VO with the relative clause first, does not last (`untenable`).
+
+**Forms** change in answer to one another:
+
+- *Erosion.* When two values have come to sound alike, a branch renews one from a word of its own, merges them, or waits. A category with one value left is lost.
+- *Disuse.* Categories and values such as the dual also go while they still have forms. Rates of gain and loss balance at the typological frequencies.
+- *Grammaticalization.* New markers come from the language's own words, along attested clines. A word becomes a particle and later an affix, and keeps the word as its etymology. Words that introduce clauses arise and are renewed the same way.
+- *Levelling.* An irregular paradigm is remade from its citation form, rare words sooner than frequent ones. A predictable alternation is allophony, not irregularity.
+- Genders merge, small inflection classes empty into the largest, and suppletion arises and is lost.
+
+A people that has met nobody simplifies its inflection more slowly; one under a dominant neighbour, or that rules an empire, faster (`[pace]` in `data/world.toml`).
+
+The rates are tuned with `grammar_report`, not measured.

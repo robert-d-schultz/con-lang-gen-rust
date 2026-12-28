@@ -1,4 +1,4 @@
-//! Loanwords (DESIGN.md "Lexical change", "M7 as built"): words a people
+//! Loanwords (docs/parts/words.md): words a people
 //! takes from its neighbours when its branch begins.
 //!
 //! A word is borrowed as its lender said it at the time. The borrowers say

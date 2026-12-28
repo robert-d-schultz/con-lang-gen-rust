@@ -1,4 +1,4 @@
-//! Example sentences (DESIGN.md "M5 as built"): a meaning from
+//! Example sentences (docs/parts/grammar.md): a meaning from
 //! `data/sentences.toml`, put into words by a language's own grammar.
 //!
 //! The order of the clause is that of [`Syntax::clause_among`]: this module

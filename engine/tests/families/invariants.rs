@@ -1,5 +1,4 @@
-//! Invariants from DESIGN.md "Testing and validation", checked over many
-//! seeds.
+//! The invariants of docs/TESTING.md, checked over many seeds.
 
 use std::collections::BTreeSet;
 

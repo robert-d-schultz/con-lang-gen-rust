@@ -1,5 +1,4 @@
-//! Invariants of writing systems, from DESIGN.md "Writing systems and
-//! fonts" and "M6 as built".
+//! Invariants of writing systems, from docs/parts/writing.md.
 
 use std::collections::{BTreeMap, BTreeSet};
 

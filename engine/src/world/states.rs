@@ -1,5 +1,4 @@
-//! The states of the last centuries (DESIGN.md "The modern states, as
-//! built").
+//! The states of the last centuries (docs/parts/world.md).
 //!
 //! Before that, realms come and go and most land is under none (`realms`).
 //! Then states divide the land among them until none of it is left: some are

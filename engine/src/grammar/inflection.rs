@@ -1,4 +1,4 @@
-//! What words bring to their own inflection (DESIGN.md "M12 as built"): the
+//! What words bring to their own inflection (docs/parts/grammar.md): the
 //! gender of nouns, inflection classes, stems of other origin, and exponents
 //! that are something done to the stem.
 

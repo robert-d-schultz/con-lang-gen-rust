@@ -1,6 +1,5 @@
 //! The optional polish pass: a language model rewrites the templates' prose
-//! for flow, and may not touch a fact. See `docs/DESIGN.md`, "The optional
-//! LLM polish pass".
+//! for flow, and may not touch a fact. See docs/parts/polish.md.
 //!
 //! It works on the finished LaTeX, so the templates know nothing of it and a
 //! pamphlet without it is the same as ever. [`prose`] finds the paragraphs

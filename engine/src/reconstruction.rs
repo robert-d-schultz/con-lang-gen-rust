@@ -1,4 +1,4 @@
-//! A simple comparative reconstruction (DESIGN.md "M16 as built"): how much
+//! A simple comparative reconstruction (docs/parts/family.md): how much
 //! of the proto-language could be recovered from its attested descendants?
 //!
 //! [`reconstruct`] sees the words of the attested languages, which of them
