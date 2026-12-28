@@ -6,7 +6,7 @@
 
 use conlang_engine::writing::stroke::{Glyph, Piece, Point, Stroke};
 
-use crate::component::{Kind, Mark, Taste};
+use crate::component::{Kind, Mark, OddTaste, Taste};
 
 /// A part of the space of a sign, in font units.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -29,6 +29,7 @@ pub enum Tool {
     Reed,
 }
 
+#[derive(Clone)]
 pub struct Hand {
     pub tool: Tool,
     pub name: &'static str,
@@ -41,6 +42,10 @@ pub struct Hand {
     /// How often the part for the meaning is to the left, on top, to the
     /// right and at the foot.
     pub homes: [u32; 4],
+    pub odd: OddTaste,
+    /// Whether parts keep something of their proportions, or are stretched to
+    /// fill the space they are given.
+    pub in_shape: bool,
 }
 
 // Box Cross Bars Roof Comb Gate Ring Rows Saltire Bows Tree Flag Bend
@@ -53,6 +58,8 @@ pub const HANDS: [Hand; 4] = [
         rise: 5,
         taste: [10, 9, 9, 8, 6, 8, 0, 6, 6, 0, 8, 7, 7],
         homes: [10, 6, 2, 2],
+        odd: [8, 7, 7, 8, 5, 6, 6, 7, 6, 7, 7, 4, 7, 2, 1],
+        in_shape: false,
     },
     Hand {
         tool: Tool::Wedge,
@@ -62,6 +69,8 @@ pub const HANDS: [Hand; 4] = [
         rise: 0,
         taste: [10, 9, 9, 5, 9, 7, 0, 8, 7, 0, 3, 4, 3],
         homes: [6, 6, 3, 3],
+        odd: [4, 4, 2, 2, 2, 4, 4, 6, 6, 2, 2, 5, 1, 9, 8],
+        in_shape: false,
     },
     Hand {
         tool: Tool::Knife,
@@ -71,6 +80,8 @@ pub const HANDS: [Hand; 4] = [
         rise: 30,
         taste: [5, 7, 6, 9, 9, 5, 5, 4, 10, 8, 8, 8, 9],
         homes: [2, 8, 2, 8],
+        odd: [6, 7, 5, 4, 4, 5, 5, 6, 6, 5, 3, 5, 3, 9, 8],
+        in_shape: false,
     },
     Hand {
         tool: Tool::Reed,
@@ -80,6 +91,8 @@ pub const HANDS: [Hand; 4] = [
         rise: 0,
         taste: [2, 5, 4, 5, 3, 7, 14, 4, 5, 14, 4, 6, 5],
         homes: [6, 8, 2, 4],
+        odd: [8, 7, 8, 8, 6, 6, 6, 7, 6, 9, 7, 4, 8, 1, 1],
+        in_shape: false,
     },
 ];
 
@@ -89,6 +102,48 @@ pub struct Drawn {
     pub stroke: Stroke,
 }
 
+impl Drawn {
+    /// Its lines as strokes of their own.
+    fn apart(self) -> Vec<Self> {
+        if self.stroke.pieces.len() < 2 {
+            return vec![self];
+        }
+        let mut at = self.stroke.start;
+        let pieces = self.stroke.pieces.iter();
+        pieces
+            .map(|p| {
+                let start = std::mem::replace(&mut at, p.end());
+                // Wedges are pressed from the top or from the left.
+                let (a, b) = if (at.y, -at.x) > (start.y, -start.x) {
+                    (at, start)
+                } else {
+                    (start, at)
+                };
+                Self {
+                    kind: self.kind,
+                    stroke: Stroke {
+                        start: a,
+                        pieces: vec![Piece::Line(b)],
+                    },
+                }
+            })
+            .collect()
+    }
+}
+
+impl Slot {
+    /// The middle of it, no more than twice as long one way as the other.
+    fn in_shape(self) -> Self {
+        let (w, h) = (self.w.min(self.h * 2), self.h.min(self.w * 2));
+        Self {
+            x: self.x + (self.w - w) / 2,
+            y: self.y + (self.h - h) / 2,
+            w,
+            h,
+        }
+    }
+}
+
 const fn pt(x: i32, y: i32) -> Point {
     Point::new(x, y)
 }
@@ -96,14 +151,16 @@ const fn pt(x: i32, y: i32) -> Point {
 impl Hand {
     /// A component drawn in a part of a sign.
     pub fn draw(&self, marks: &[Mark], slot: Slot) -> Vec<Drawn> {
+        let slot = if self.in_shape { slot.in_shape() } else { slot };
         // Strokes that rise need room for it.
         let climb = (slot.w * self.rise / 100).min(slot.h / 3);
         let h = slot.h - climb;
+        // In twenty-fourths of a twelfth, for the places within a shape.
         let at = |(x, y): (i32, i32)| {
-            let dx = x * slot.w / 12;
+            let dx = x * slot.w / 288;
             pt(
                 slot.x + dx,
-                slot.y + y * h / 12 + climb * dx / slot.w.max(1),
+                slot.y + y * h / 288 + climb * dx / slot.w.max(1),
             )
         };
         let mut out = Vec::new();
@@ -122,6 +179,10 @@ impl Hand {
                 out.push(self.stroke(m.kind, m.a, m.b, at));
             }
         }
+        if self.tool == Tool::Wedge {
+            // Each line is a wedge of its own.
+            out = out.into_iter().flat_map(Drawn::apart).collect();
+        }
         out
     }
 
@@ -130,8 +191,9 @@ impl Hand {
         kind: Kind,
         from: (i32, i32),
         to: (i32, i32),
-        at: impl Fn((i32, i32)) -> Point,
+        fine: impl Fn((i32, i32)) -> Point,
     ) -> Drawn {
+        let at = |(x, y): (i32, i32)| fine((x * 24, y * 24));
         let (a, b) = (at(from), at(to));
         let (dx, dy) = (b.x - a.x, b.y - a.y);
         let soft = matches!(self.tool, Tool::Brush | Tool::Reed);
@@ -197,6 +259,26 @@ impl Hand {
                         vec![line(pt(a.x + d, a.y - d))]
                     }
                 }
+            }
+            Kind::Shape(shape) => {
+                let path = shape.path();
+                let on = |(u, v): (i32, i32)| {
+                    fine((
+                        from.0 * 24 + u * (to.0 - from.0),
+                        from.1 * 24 + v * (to.1 - from.1),
+                    ))
+                };
+                start = on(path.start);
+                let curves = path.curves.iter();
+                curves
+                    .map(|&(c, end)| {
+                        if soft && !shape.angular() {
+                            Piece::Curve(on(c), on(end))
+                        } else {
+                            line(on(end))
+                        }
+                    })
+                    .collect()
             }
             Kind::Turn | Kind::Corner => {
                 let bend = if kind == Kind::Turn {
@@ -332,6 +414,8 @@ impl Hand {
             (Kind::FallRight, _) if t > 0.8 => 1.7 - (t - 0.8) * 7.0,
             (Kind::FallRight, _) => 0.5 + t * 1.5,
             (Kind::Dot, _) => between(0.4, 1.5, 1.4),
+            (Kind::Ring, _) => between(1.15, 0.8, 1.15),
+            (Kind::Shape(_), _) => between(1.25, 1.05, 0.7),
             _ => 1.0,
         }
     }

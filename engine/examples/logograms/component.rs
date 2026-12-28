@@ -7,6 +7,8 @@
 
 use conlang_engine::rng::{Probability, Stream};
 
+use crate::shape::Shape;
+
 /// Across and up, in twelfths of the component.
 pub type Place = (i32, i32);
 
@@ -28,6 +30,8 @@ pub enum Kind {
     /// Across, then down without lifting the pen; and down, then across.
     Turn,
     Corner,
+    /// One of the shapes that are more than a line.
+    Shape(Shape),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -375,8 +379,302 @@ impl Pen<'_> {
     }
 }
 
-/// How fond a script is of each motif.
+/// Motifs with loops, curls and points, which are rare in scripts written
+/// in square blocks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Odd {
+    /// A circle with something in it.
+    Disc,
+    /// A circle on a stem, or hung from one.
+    Pin,
+    Spiral,
+    Crook,
+    /// Two loops, joined.
+    Chain,
+    Eye,
+    Waves,
+    /// A cup, with something in it or through it.
+    Cup,
+    /// An arch, or one in another.
+    Arch,
+    /// A line that crosses itself.
+    Loop,
+    Drop,
+    /// A circle with rays.
+    Sun,
+    Snake,
+    Triangle,
+    Zigzag,
+}
+
+pub const ODD: [Odd; 15] = [
+    Odd::Disc,
+    Odd::Pin,
+    Odd::Spiral,
+    Odd::Crook,
+    Odd::Chain,
+    Odd::Eye,
+    Odd::Waves,
+    Odd::Cup,
+    Odd::Arch,
+    Odd::Loop,
+    Odd::Drop,
+    Odd::Sun,
+    Odd::Snake,
+    Odd::Triangle,
+    Odd::Zigzag,
+];
+
+impl Pen<'_> {
+    /// A shape, one way round or the other.
+    fn shape(&mut self, shape: Shape, a: Place, b: Place) {
+        let kind = Kind::Shape(shape);
+        if self.one_in(3) {
+            self.draw(kind, (b.0, a.1), (a.0, b.1));
+        } else {
+            self.draw(kind, a, b);
+        }
+    }
+
+    fn odd(&mut self, m: Odd) {
+        use Kind::{Across, Dot, Down, Ring};
+        match m {
+            Odd::Disc => {
+                self.draw(Ring, (0, 12), (12, 0));
+                match self.rng.below(6) {
+                    0 => self.draw(Dot, (6, 6), (6, 6)),
+                    1 => self.draw(Across, (0, 6), (12, 6)),
+                    2 => self.draw(Down, (6, 12), (6, 0)),
+                    3 => {
+                        self.draw(Across, (0, 6), (12, 6));
+                        self.draw(Down, (6, 12), (6, 0));
+                    }
+                    4 => self.draw(Ring, (4, 8), (8, 4)),
+                    _ => {}
+                }
+            }
+            Odd::Pin => {
+                let up = self.one_in(2);
+                let (ring, from, to, bar) = if up { (12, 5, 0, 2) } else { (7, 12, 7, 10) };
+                self.draw(Ring, (2, ring), (10, ring - 7));
+                self.draw(Down, (6, from), (6, to));
+                match self.rng.below(3) {
+                    0 => self.draw(Across, (1, bar), (11, bar)),
+                    1 => self.draw(Dot, (6, ring - 3), (6, ring - 3)),
+                    _ => {}
+                }
+            }
+            Odd::Spiral => {
+                let foot = self.pick(&[0, 0, 4]);
+                self.shape(Shape::Spiral, (0, 12), (12, foot));
+                if foot > 0 {
+                    let level = self.one_in(2);
+                    if level {
+                        self.draw(Across, (0, 0), (12, 0));
+                    } else {
+                        self.draw(Down, (6, foot), (6, 0));
+                    }
+                }
+            }
+            Odd::Crook => {
+                self.shape(Shape::Crook, (1, 12), (11, 0));
+                match self.rng.below(4) {
+                    0 => self.draw(Across, (0, 3), (8, 3)),
+                    1 => self.draw(Dot, (7, 2), (7, 2)),
+                    _ => {}
+                }
+            }
+            Odd::Chain => match self.rng.below(3) {
+                0 => self.shape(Shape::Eight, (1, 12), (11, 0)),
+                1 => {
+                    self.draw(Ring, (0, 9), (5, 3));
+                    self.draw(Across, (5, 6), (7, 6));
+                    self.draw(Ring, (7, 9), (12, 3));
+                }
+                _ => {
+                    self.draw(Ring, (3, 12), (9, 7));
+                    self.draw(Down, (6, 7), (6, 5));
+                    self.draw(Ring, (3, 5), (9, 0));
+                }
+            },
+            Odd::Eye => {
+                self.draw(Kind::Shape(Shape::Eye), (0, 10), (12, 2));
+                match self.rng.below(4) {
+                    0 => self.draw(Dot, (6, 6), (6, 6)),
+                    1 => self.draw(Down, (6, 10), (6, 2)),
+                    2 => self.draw(Down, (6, 2), (6, -1)),
+                    _ => self.draw(Ring, (4, 8), (8, 4)),
+                }
+            }
+            Odd::Waves => {
+                let levels: &[i32] = match self.rng.below(3) {
+                    0 => &[8],
+                    1 => &[11, 4],
+                    _ => &[12, 7, 2],
+                };
+                for &y in levels {
+                    self.draw(Kind::Shape(Shape::Wave), (0, y), (12, y - 2));
+                }
+                match (levels.len(), self.rng.below(3)) {
+                    (1, 0) => self.draw(Down, (6, 12), (6, 0)),
+                    (1, 1) => self.draw(Ring, (3, 5), (9, 0)),
+                    (1, _) => self.draw(Across, (1, 1), (11, 1)),
+                    _ => {}
+                }
+            }
+            Odd::Cup => {
+                let top = self.pick(&[12, 9]);
+                self.draw(Kind::Shape(Shape::Arch), (0, 3), (12, top));
+                match self.rng.below(5) {
+                    0 | 1 => self.draw(Down, (6, 12), (6, 0)),
+                    2 => self.draw(Dot, (6, 9), (6, 9)),
+                    3 => self.draw(Ring, (4, 12), (8, 7)),
+                    _ => self.draw(Down, (6, 3), (6, 0)),
+                }
+            }
+            Odd::Arch => {
+                self.draw(Kind::Shape(Shape::Arch), (0, 12), (12, 0));
+                match self.rng.below(5) {
+                    0 | 1 => self.draw(Kind::Shape(Shape::Arch), (4, 7), (8, 0)),
+                    2 => self.draw(Dot, (6, 4), (6, 4)),
+                    3 => self.draw(Down, (6, 12), (6, 0)),
+                    _ => self.draw(Ring, (4, 7), (8, 2)),
+                }
+            }
+            Odd::Loop => {
+                let shape = self.pick(&[Shape::Fish, Shape::Ribbon]);
+                let turned = self.one_in(2);
+                if turned {
+                    self.shape(shape, (0, 0), (12, 12));
+                } else {
+                    self.shape(shape, (0, 12), (12, 0));
+                }
+                if self.one_in(3) {
+                    self.draw(Dot, (6, 6), (6, 6));
+                }
+            }
+            Odd::Drop => {
+                let (top, foot) = self.pick(&[(12, 0), (0, 12)]);
+                self.draw(Kind::Shape(Shape::Drop), (2, top), (10, foot));
+                match self.rng.below(4) {
+                    0 => self.draw(Dot, (6, 6), (6, 6)),
+                    1 => self.draw(Across, (0, 6), (12, 6)),
+                    2 => self.draw(Down, (6, 12), (6, 0)),
+                    _ => {}
+                }
+            }
+            Odd::Sun => {
+                self.draw(Ring, (3, 9), (9, 3));
+                let four = self.one_in(2);
+                if four {
+                    self.draw(Down, (6, 12), (6, 9));
+                    self.draw(Down, (6, 3), (6, 0));
+                }
+                self.draw(Across, (0, 6), (3, 6));
+                self.draw(Across, (9, 6), (12, 6));
+            }
+            Odd::Snake => {
+                self.shape(Shape::Snake, (1, 12), (11, 0));
+                match self.rng.below(4) {
+                    // Not a line down through it: that is a dollar sign.
+                    0 => self.draw(Dot, (3, 3), (3, 3)),
+                    1 => self.draw(Dot, (9, 9), (9, 9)),
+                    _ => {}
+                }
+            }
+            Odd::Triangle => {
+                let (top, foot) = self.pick(&[(12, 0), (12, 0), (0, 12)]);
+                self.draw(Kind::Shape(Shape::Triangle), (0, top), (12, foot));
+                match self.rng.below(4) {
+                    0 => self.draw(Dot, (6, 5), (6, 5)),
+                    1 => self.draw(Down, (6, 12), (6, 0)),
+                    2 => self.draw(Across, (1, 6), (11, 6)),
+                    _ => {}
+                }
+            }
+            Odd::Zigzag => {
+                let (top, foot) = self.pick(&[(12, 4), (8, 0)]);
+                self.draw(Kind::Shape(Shape::Zigzag), (0, top), (12, foot));
+                let y = if foot == 0 { 12 } else { 0 };
+                match self.rng.below(3) {
+                    0 => self.draw(Across, (0, y), (12, y)),
+                    1 => self.draw(Dot, (6, (y + 6) / 2), (6, (y + 6) / 2)),
+                    _ => {}
+                }
+            }
+        }
+    }
+}
+
+/// A new component built around an odd motif: alone, under or over
+/// something small, or with another motif, plain or odd.
+pub fn grow_odd(taste: &Taste, odd: &OddTaste, rng: &mut Stream) -> Vec<Mark> {
+    let full = Area {
+        left: 0,
+        bottom: 0,
+        right: 12,
+        top: 12,
+    };
+    let mut pen = Pen {
+        area: full,
+        rng,
+        out: Vec::new(),
+    };
+    let motif = |pen: &mut Pen| {
+        let k = pen.rng.weighted_index(odd).unwrap_or(0);
+        pen.odd(ODD[k]);
+    };
+    match pen.rng.below(100) {
+        0..45 => motif(&mut pen),
+        45..60 => {
+            pen.area.top = 8;
+            motif(&mut pen);
+            pen.area = full;
+            match pen.rng.below(3) {
+                0 => pen.draw(Kind::Dot, (6, 11), (6, 11)),
+                1 => pen.draw(Kind::Across, (2, 12), (10, 12)),
+                _ => {
+                    pen.draw(Kind::Dot, (3, 11), (3, 11));
+                    pen.draw(Kind::Dot, (9, 11), (9, 11));
+                }
+            }
+        }
+        _ => {
+            // Boxes and gates would make a block of it.
+            let mut plain = *taste;
+            for (w, m) in plain.iter_mut().zip(MOTIFS) {
+                if matches!(m, Motif::Box | Motif::Gate | Motif::Flag | Motif::Comb) {
+                    *w = 0;
+                }
+            }
+            let high = pen.one_in(2);
+            let line = pen.pick(&[6, 7]);
+            let gap = pen.pick(&[0, 0, 2]);
+            let (upper, lower) = ((line, 12), (0, line - gap));
+            let (first, second) = if high { (upper, lower) } else { (lower, upper) };
+            for (k, (bottom, top)) in [first, second].into_iter().enumerate() {
+                let inset = pen.pick(&[0, 2, 3]);
+                pen.area = Area {
+                    left: inset,
+                    bottom,
+                    right: 12 - inset,
+                    top,
+                };
+                if k == 0 || pen.one_in(3) {
+                    motif(&mut pen);
+                } else {
+                    let k = pen.rng.weighted_index(&plain).unwrap_or(0);
+                    pen.motif(MOTIFS[k]);
+                }
+            }
+        }
+    }
+    pen.out
+}
+
+/// How fond a script is of each motif, and of each odd one.
 pub type Taste = [u32; MOTIFS.len()];
+pub type OddTaste = [u32; ODD.len()];
 
 /// A new component: a motif, or one above another, and often something
 /// small added.
@@ -501,7 +799,8 @@ fn seen(marks: &[Mark]) -> Vec<Seen> {
 
 /// How many movements the eye takes a component for.
 pub fn strokes(marks: &[Mark]) -> usize {
-    seen(marks).len()
+    let shapes = marks.iter().filter(|m| matches!(m.kind, Kind::Shape(_)));
+    seen(marks).len() + shapes.count()
 }
 
 /// The most that are compared.
@@ -511,16 +810,18 @@ pub const MOST: usize = 9;
 fn weight(s: Seen) -> u32 {
     let span = s.a.0.abs_diff(s.b.0).max(s.a.1.abs_diff(s.b.1));
     match s.kind {
-        Kind::Ring => 5 + span / 2,
+        Kind::Ring | Kind::Shape(_) => 5 + span / 2,
         _ => 3 + span / 3,
     }
 }
 
 /// How unlike two movements are, by kind and by place.
 fn unlike(p: Seen, q: Seen) -> u32 {
-    use Kind::{BowLeft, BowRight, Down, FallLeft, FallRight, Hook};
+    use Kind::{BowLeft, BowRight, Down, FallLeft, FallRight, Hook, Ring};
     let kinds = match (p.kind, q.kind) {
         (a, b) if a == b => 0,
+        (Ring, Kind::Shape(Shape::Eye | Shape::Drop))
+        | (Kind::Shape(Shape::Eye | Shape::Drop), Ring) => 3,
         (Down, Hook) | (Hook, Down) => 1,
         (Down | Hook | FallLeft, BowLeft | FallLeft | Down | Hook)
         | (BowLeft, Down | Hook | FallLeft)
@@ -588,7 +889,8 @@ pub fn altered(marks: &[Mark], rng: &mut Stream) -> Vec<Mark> {
         return out;
     }
     let y = *rng.choose(&[0, 3, 6, 9, 12]).unwrap_or(&6);
-    let extra = match rng.below(4) {
+    let snake = marks.iter().any(|m| m.kind == Kind::Shape(Shape::Snake));
+    let extra = match rng.below(if snake { 3 } else { 4 }) {
         0 | 1 => Mark {
             kind: Kind::Across,
             a: (1, y),

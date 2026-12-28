@@ -4,11 +4,16 @@
 //!
 //! Writes a page with the signs of four hands, and prints how long each
 //! took and how alike the most alike signs are.
-//! `cargo run --release -p conlang-engine --example logograms -- 42 1000 out.html`
+//! `cargo run --release -p conlang-engine --example logograms -- 42 1000 out.html 100`
+//!
+//! The last number is the percentage of components that must be built around
+//! an odd shape, such as a loop, a spiral or a wave. With none, scripts come
+//! out in square blocks.
 
 mod component;
 mod hand;
 mod likeness;
+mod shape;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -19,8 +24,9 @@ use conlang_engine::Catalogue;
 use conlang_engine::rng::{Probability, Seed, Stream};
 use conlang_engine::writing::ink::Legible;
 
-use hand::{Drawn, HANDS, Hand, Slot};
+use hand::{Drawn, HANDS, Hand, Slot, Tool};
 use likeness::Look;
+use shape::Shape;
 
 /// The side of the space of a sign, in font units, and its parts.
 const SIDE: i32 = 900;
@@ -51,10 +57,14 @@ enum Frame {
     Gate,
     Cliff,
     Boat,
+    /// A circle, and an arch: for hands that can draw them.
+    Halo,
+    Vault,
 }
 
 impl Frame {
-    const ALL: [Self; 4] = [Self::Wall, Self::Gate, Self::Cliff, Self::Boat];
+    const SQUARE: [Self; 4] = [Self::Wall, Self::Gate, Self::Cliff, Self::Boat];
+    const ROUND: [Self; 2] = [Self::Halo, Self::Vault];
 
     fn marks(self) -> Vec<Mark> {
         let m = |kind, a, b| Mark { kind, a, b };
@@ -72,6 +82,8 @@ impl Frame {
             ],
             Self::Cliff => vec![m(Kind::Across, (1, 12), ne), m(Kind::FallLeft, (1, 12), sw)],
             Self::Boat => vec![m(Kind::Corner, nw, se)],
+            Self::Halo => vec![m(Kind::Ring, nw, se)],
+            Self::Vault => vec![m(Kind::Shape(Shape::Arch), nw, se)],
         }
     }
 
@@ -82,8 +94,15 @@ impl Frame {
             Self::Gate => (MARGIN, 0, MARGIN),
             Self::Cliff => (MARGIN + 40, 0, 0),
             Self::Boat => (MARGIN, MARGIN, 0),
+            Self::Halo => (200, 200, 200),
+            Self::Vault => (170, 0, 170),
         };
-        let head = if self == Self::Boat { 0 } else { MARGIN };
+        let head = match self {
+            Self::Boat => 0,
+            Self::Halo => 200,
+            Self::Vault => 230,
+            _ => MARGIN,
+        };
         let climb = |w: i32| w * hand.rise / 100;
         let w = SIDE - left - right;
         Slot {
@@ -179,6 +198,8 @@ struct Tally {
 struct Script<'a> {
     hand: &'a Hand,
     legible: &'a Legible,
+    /// The percentage of components built around an odd motif.
+    odd: u32,
     components: Vec<Vec<Mark>>,
     /// What each looks like alone.
     looks: Vec<Look>,
@@ -203,8 +224,9 @@ fn taste(hand: &Hand, rng: &mut Stream) -> Taste {
 }
 
 impl<'a> Script<'a> {
-    fn new(hand: &'a Hand, legible: &'a Legible) -> Self {
+    fn new(hand: &'a Hand, legible: &'a Legible, odd: u32) -> Self {
         Self {
+            odd,
             hand,
             legible,
             components: Vec::new(),
@@ -247,9 +269,19 @@ impl<'a> Script<'a> {
 
     fn grow_components(&mut self, rng: &mut Stream) {
         let taste = taste(self.hand, rng);
+        // A few favourites, so that not all scripts have every shape.
+        let odd_taste = if self.odd > 0 {
+            self.hand.odd.map(|w| w * [0, 1, 1, 2, 5][rng.index(5)])
+        } else {
+            self.hand.odd
+        };
         while self.components.len() < COMPONENTS && self.tally.grown < 20_000 {
             self.tally.grown += 1;
-            let mut marks = component::grow(&taste, rng);
+            let mut marks = if self.odd > 0 && rng.chance(Probability::percent(self.odd)) {
+                component::grow_odd(&taste, &odd_taste, rng)
+            } else {
+                component::grow(&taste, rng)
+            };
             if !self.usable(&marks) {
                 continue;
             }
@@ -287,15 +319,21 @@ impl<'a> Script<'a> {
             .or_insert_with(|| clear(hand, legible, &hand.draw(&components[k], s)))
     }
 
-    /// Adds a sign, if it is clear and like no other.
-    fn add(&mut self, drawn: &[Drawn]) -> bool {
+    /// Adds a sign of so many parts, if it is clear and like no other.
+    fn add(&mut self, drawn: &[Drawn], parts: u32) -> bool {
         let glyph = self.hand.glyph(drawn);
         let look = Look::of(drawn);
         if self.signs.iter().any(|s| s.look.distance(&look) < APART) {
             self.tally.sign_alike += 1;
             return false;
         }
-        if !self.legible.clear(&glyph, self.hand.pen) {
+        // Small blots are allowed to each part, as they were to it alone.
+        let legible = Legible {
+            filled: self.legible.filled * parts,
+            blotted: self.legible.blotted * parts,
+            ..self.legible.clone()
+        };
+        if !legible.clear(&glyph, self.hand.pen) {
             self.tally.sign_unclear += 1;
             return false;
         }
@@ -350,12 +388,21 @@ impl<'a> Script<'a> {
             // A difference that shows in a whole sign may not in a part of it.
             let look = Look::of(&self.hand.draw(&self.components[k], slot));
             let alike = |(h, l): &(Home, Look)| *h == home && l.distance(&look) < APART;
-            if out.len() < 32 && self.fits(k, slot) && !looks.iter().any(alike) {
+            // Round parts need more room than half-empty ones, and may take it.
+            let fits = self.fits(k, slot)
+                || self.hand.in_shape && self.fits(k, home.slots(self.hand, HALF).0);
+            if out.len() < 32 && fits && !looks.iter().any(alike) {
                 looks.push((home, look));
                 out.push((home, Key::Component(k)));
             }
         }
-        for f in Frame::ALL {
+        let soft = matches!(self.hand.tool, Tool::Brush | Tool::Reed);
+        let frames: &[Frame] = match (self.hand.in_shape, soft) {
+            (false, _) => &Frame::SQUARE,
+            (true, true) => &Frame::ROUND,
+            (true, false) => &[],
+        };
+        for &f in frames {
             let at = rng.index(out.len() + 1);
             out.insert(at, (Home::Around(f), Key::Frame(f)));
         }
@@ -365,7 +412,7 @@ impl<'a> Script<'a> {
     fn compose(&mut self, number: usize, rng: &mut Stream) {
         for k in 0..self.components.len().min(number) {
             let drawn = self.hand.draw(&self.components[k], FULL);
-            self.add(&drawn);
+            self.add(&drawn, 1);
         }
         let keys = self.keys(rng);
         // Not Zipf's law outright, or the first would be a quarter of all.
@@ -396,7 +443,7 @@ impl<'a> Script<'a> {
                 self.tally.no_room += 1;
                 continue;
             };
-            if self.add(&drawn) {
+            if self.add(&drawn, 1 + parts as u32) {
                 rest.iter().for_each(|&r| uses[r] += 1);
                 done.insert(make);
             }
@@ -506,6 +553,7 @@ fn main() {
         .writing
         .shapes
         .legible;
+    let odd = u32::try_from(number(3).unwrap_or(0)).expect("a percentage");
     let mut page = String::from(
         "<!DOCTYPE html><meta charset='utf-8'><title>Logograms</title><style>\
          body{font:15px/1.5 Georgia,serif;margin:24px auto;width:1440px;background:#fff;color:#111}\
@@ -516,13 +564,17 @@ fn main() {
     );
     let _ = write!(
         page,
-        "<h1>{many} logograms in four hands, seed {}</h1>",
+        "<h1>{many} logograms in four hands, seed {}, {odd}% odd shapes</h1>",
         seed.0
     );
     let mut first: Vec<Vec<Mark>> = Vec::new();
-    for hand in &HANDS {
+    let hands = HANDS.map(|h| Hand {
+        in_shape: odd >= 50,
+        ..h
+    });
+    for hand in &hands {
         let mut rng = Stream::derive(seed, "logograms", hand.name);
-        let mut s = Script::new(hand, &legible);
+        let mut s = Script::new(hand, &legible, odd);
         let start = Instant::now();
         s.grow_components(&mut rng);
         s.times[0] = start.elapsed();
@@ -534,7 +586,7 @@ fn main() {
         }
     }
     page += "<h2>The same components in each hand</h2><p>A component is a list of movements, so another tool can draw it.</p>";
-    for hand in &HANDS {
+    for hand in &hands {
         page += "<div class='all'>";
         for marks in first.iter().take(24) {
             page += &image(&hand.ink(&hand.draw(marks, FULL)), 50);
