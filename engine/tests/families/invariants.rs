@@ -1039,6 +1039,16 @@ fn schema_file_is_current() {
     );
 }
 
+/// The viewer warns of records of any schema version but its own.
+#[test]
+fn the_viewer_reads_this_schema() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../viewer/index.html");
+    let page = std::fs::read_to_string(&path).unwrap();
+    let version = conlang_engine::RECORD_SCHEMA_VERSION;
+    let line = format!("const SUPPORTED_SCHEMA = {version};");
+    assert!(page.contains(&line), "viewer/index.html lacks {line:?}");
+}
+
 /// The analysis agrees with the lexicons: each cognate set's languages have
 /// the lexeme and no other attested language does, and the reflex counts
 /// account for every segment of every inherited proto-language word in
