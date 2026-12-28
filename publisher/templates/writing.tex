@@ -43,7 +43,7 @@ A few short inscriptions attest it. They show the signs, but too little of the l
   "Consonants and vowels each have their letters, which makes it an alphabet.",
 ]) )))
 ((* elif w.kind == "abjad" *))
-It is an abjad: its letters are consonants, and short vowels are not written((* if w.carrier *)), except that a sign transliterated \textit{ʾ} stands for one that begins a word((* endif *)).
+It is an abjad: its letters are consonants, and short vowels are left out of ordinary text((* if w.carrier *)), except that a sign transliterated \textit{ʾ} stands for one that begins a word((* endif *)).((* if w.pointed *))((* set p = w.pointed *)) Marks on the letters can supply them: `((( p.gloss )))', \ipa{/((( p.sound )))/}, is {\large((( native(w.key, p.plain) )))}, and in full {\large((( native(w.key, p.full) )))}. The dictionary gives words in full, the sentences do not.((* endif *))((( " " )))
 ((* elif w.kind == "abugida" *))
 It is an abugida: a consonant letter by itself is read with the vowel \ipa{/((( w.inherent )))/}, and marks on the letter replace that vowel or silence it.((* if w.carrier *)) A vowel with no consonant before it is written on a carrier, transliterated \textit{ʾ}.((* endif *))((( " " )))
 ((* else *))
@@ -54,8 +54,10 @@ Beside these there are ((( w.word_signs ))) signs for whole words. Endings, and 
 ((* endif *))
 ((* if w.nib == "broad" *))
 It is written with a broad pen held at a slant, so that strokes rising to the right are thin((* elif w.nib == "brush" *))
-It is written with a brush, with heavy downstrokes and light strokes across((* else *))
-Its strokes are of even thickness((* endif *))((* if w.headline *)), and a line along the top joins the signs of a word((* endif *)).
+It is written with a brush, with heavy downstrokes and light strokes across((* elif w.nib == "knife" *))
+Its strokes are straight and come to a point at the ends, as a knife leaves them((* elif w.nib == "wedge" *))
+It is pressed into clay with the corner of a reed, so that each line is a wedge with a broad head((* else *))
+Its strokes are of even thickness((* endif *))((* if w.headline *)), and a line along the top joins the signs of a word((* endif *))((* if w.cursive *)), and the letters of a word are joined along the line((* if w.untied *)), all but ((* for t in w.untied *)){\large((( native(w.key, t) )))}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)), which ((* if w.untied|length == 1 *))is((* else *))are((* endif *)) not joined to the next((* endif *))((* endif *)).
 
 ((* if w.right_to_left *))
 ((( say(key ~ "/leftwards", plain=[
@@ -230,7 +232,7 @@ Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)); with t
 ((* endif *))
 ((* if w.elements *))
 
-In the script of ((( lname ))), signs for words of related meaning often share an element, as Table~\ref{tab:((( key )))-words} shows.
+In the script of ((( lname ))), signs for words of related meaning often share an element, as Table~\ref{tab:((( key )))-words} shows.((* if w.sound_part *))((* set p = w.sound_part *)) The rest of a sign may be that of the syllable its word began with when it was made: {\large((( native(w.key, p.text) )))} \textit{((( p.sound )))} is part of ((* for x in p.words *)){\large((( native(w.key, x.text) )))} `((( x.gloss )))'((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).((* endif *))
 
 \begin{table}[htbp]
 \centering\small
@@ -325,6 +327,10 @@ The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropp
   "round_pen": "a pen with a round point came into use, which gives even strokes",
   "broad_pen": "a broad pen came into use",
   "brush": "the brush came into use",
+  "knife": "the signs came to be cut with a knife, which gives strokes with pointed ends",
+  "wedge": "the signs came to be pressed into clay",
+  "cursive": "the letters of a word came to be joined to each other",
+  "no_cursive": "the letters of a word came to stand apart",
   "headline": "the signs of a word came to be joined by a line along the top",
   "no_headline": "the line along the top of words was given up",
   "turned_left": "the lines came to run from right to left, and the signs were turned round with them",

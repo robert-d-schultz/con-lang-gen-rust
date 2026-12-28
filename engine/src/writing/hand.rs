@@ -1,25 +1,33 @@
-//! The stroke grammar: how a hand builds the signs of a script.
+//! Hands: how a tool draws the movements of a component, and the signs one
+//! hand makes.
 //!
-//! A sign is a frame, a main stroke through a few places of a grid, with up
-//! to three smaller strokes added where the frame passes. All the signs of
-//! a script are drawn by one hand, which decides how they are proportioned,
-//! which frames it favours, and whether it rounds corners off, so that they
-//! look like one script. A sign too like one already drawn is drawn again.
+//! A sign is a few movements of the pen (`component.rs`), put together from
+//! the motifs a script is fond of. The tool decides what becomes of them: a
+//! wedge pressed into clay cannot turn, a knife on wood does not follow the
+//! grain, a pen on leaf bends every line a little. All the signs of a script
+//! go through one hand, so that they look like one script. A sign too like
+//! one already made is changed a little, as writers do, or made anew.
 
-use super::catalogue::{Frame, GridPath, HandData, WritingData};
-use super::script::Hand;
-use super::stroke::{Bounds, Glyph, MARK_HEIGHT, Point, Raster, Stroke};
-use crate::rng::Stream;
+use super::catalogue::{HandData, WritingData};
+use super::component::{self, Build, Kind, Move, Taste};
+use super::ink::Legible;
+use super::joining::Links;
+use super::likeness::Look;
+use super::script::{Hand, Nib, Script, ScriptKind, Sign};
+use super::stroke::{Bounds, Glyph, MARK_HEIGHT, Piece, Point, Stroke};
+use crate::rng::{Probability, Stream};
 
-/// The height of a letter, and of a row of its grid.
+/// The height of a letter.
 pub const LETTER_HEIGHT: i32 = 700;
-const ROW: i32 = LETTER_HEIGHT / 4;
-/// The columns and rows of the grid of a mark.
-const MARK_COLUMN: i32 = 75;
-const MARK_ROW: i32 = MARK_HEIGHT / 2;
+/// The side of the space of a sign in a script with signs for words, and how
+/// far that goes below the line.
+pub const SIDE: i32 = 900;
+pub const SUNK: i32 = 100;
 /// How often to try for a sign unlike all others before taking the most
 /// unlike of those tried.
-const ATTEMPTS: u32 = 240;
+const ATTEMPTS: u32 = 400;
+/// How often one that came out like another is changed.
+const CHANGES: u32 = 3;
 
 /// A way to make a new letter of an old one with a small addition, as G was
 /// made from C.
@@ -31,16 +39,25 @@ pub enum Addition {
     Bar,
     TwoDots,
     Tail,
+    /// Dots over it or under it, which leave room for its neighbours.
+    DotOver,
+    TwoOver,
+    DotUnder,
 }
 
 impl Addition {
-    pub const ALL: [Self; 6] = [
+    /// Those that do for letters that are joined to each other.
+    pub const JOINED: [Self; 4] = [Self::DotOver, Self::TwoOver, Self::DotUnder, Self::Bar];
+    pub const ALL: [Self; 9] = [
         Self::Tick,
         Self::Dot,
         Self::Underline,
         Self::Bar,
         Self::TwoDots,
         Self::Tail,
+        Self::DotOver,
+        Self::TwoOver,
+        Self::DotUnder,
     ];
 
     /// The glyph with the addition, far enough from it for a pen
@@ -61,7 +78,16 @@ impl Addition {
         let under = b.bottom - (thickness + 60).max(130);
         let out = 70.max(thickness / 2 + 60);
         let foot = glyph.foot().unwrap_or(p(b.right, b.bottom));
+        let centre = i32::midpoint(b.left, b.right);
+        let away = thickness * 6 / 5 + 50;
+        let half = away * 3 / 5;
         let extra = match self {
+            Self::DotOver => vec![Stroke::dot(p(centre, b.top + away))],
+            Self::TwoOver => vec![
+                Stroke::dot(p(centre - half, b.top + away)),
+                Stroke::dot(p(centre + half, b.top + away)),
+            ],
+            Self::DotUnder => vec![Stroke::dot(p(centre, b.bottom - away))],
             Self::Tick => vec![line(p(beside, b.top - 170), p(beside + 80, b.top))],
             Self::Dot => vec![Stroke::dot(p(dot, middle))],
             Self::Underline => vec![line(p(b.left, under), p(b.right.max(b.left + 200), under))],
@@ -76,367 +102,470 @@ impl Addition {
     }
 }
 
-/// Fits a glyph into a box, centring it where it has no extent to stretch.
-fn fit(glyph: &Glyph, to: Bounds) -> Vec<Stroke> {
-    let Some(from) = glyph.bounds() else {
-        return Vec::new();
-    };
-    let axis = |v: i32, (lo, hi): (i32, i32), (a, b): (i32, i32)| {
-        if hi - lo < 40 {
-            i32::midpoint(a, b) + v - lo
-        } else {
-            a + (v - lo) * (b - a) / (hi - lo)
-        }
-    };
-    glyph
-        .map(|p| Point {
-            x: axis(p.x, (from.left, from.right), (to.left, to.right)),
-            y: axis(p.y, (from.bottom, from.top), (to.bottom, to.top)),
-        })
-        .0
+/// A part of the space of a sign, in font units.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Slot {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
 }
 
-/// A sign being drawn.
-struct Sketch {
-    strokes: Vec<Stroke>,
-    /// The places of the grid its strokes pass through.
-    places: Vec<(u8, u8)>,
-    /// Where its strokes end.
-    ends: Vec<(u8, u8)>,
+impl Slot {
+    /// The middle of it, no more than twice as long one way as the other.
+    fn in_shape(self) -> Self {
+        let (w, h) = (self.w.min(self.h * 2), self.h.min(self.w * 2));
+        Self {
+            x: self.x + (self.w - w) / 2,
+            y: self.y + (self.h - h) / 2,
+            w,
+            h,
+        }
+    }
+}
+
+/// Each line of a stroke as a stroke of its own, pressed from the top or
+/// from the left.
+fn apart(s: Stroke) -> Vec<Stroke> {
+    let mut at = s.start;
+    if s.pieces.is_empty() {
+        return vec![s];
+    }
+    let pieces = s.pieces.iter();
+    pieces
+        .map(|p| {
+            let start = std::mem::replace(&mut at, p.end());
+            let (a, b) = if (at.y, -at.x) > (start.y, -start.x) {
+                (at, start)
+            } else {
+                (start, at)
+            };
+            Stroke {
+                start: a,
+                pieces: vec![Piece::Line(b)],
+            }
+        })
+        .collect()
+}
+
+impl Hand {
+    /// The width of the pen that adds marks to letters, which is finer.
+    #[must_use]
+    pub const fn mark_pen(&self) -> u16 {
+        self.thickness * 3 / 4
+    }
+
+    /// What is seen of a glyph beside its strokes: the heads of wedges.
+    #[must_use]
+    pub fn inked(&self, glyph: &Glyph) -> Glyph {
+        let mut out = glyph.clone();
+        if self.nib == Nib::Wedge {
+            for s in glyph.0.iter().filter(|s| !s.pieces.is_empty()) {
+                let (a, b) = (s.start, s.pieces[0].end());
+                let long = (b.x - a.x).abs().max((b.y - a.y).abs()).max(1);
+                let half = i32::from(self.thickness) * 3 / 5;
+                let (x, y) = ((a.y - b.y) * half / long, (b.x - a.x) * half / long);
+                out.0.push(Stroke {
+                    start: Point::new(a.x + x, a.y + y),
+                    pieces: vec![Piece::Line(Point::new(a.x - x, a.y - y))],
+                });
+            }
+        }
+        out
+    }
+
+    /// Whether a glyph is clear in this hand, joined to others if letters
+    /// are.
+    #[must_use]
+    pub fn clear(&self, legible: &Legible, glyph: &Glyph) -> bool {
+        let pen = i32::from(self.thickness);
+        legible.clear(&self.inked(glyph), pen)
+            && (!self.cursive || legible.clear(&Links::of(glyph).tied(glyph, pen), pen))
+    }
+}
+
+impl Hand {
+    /// Whether a sign of a script is clear in this hand.
+    #[must_use]
+    pub fn reads(&self, legible: &Legible, sign: &Sign) -> bool {
+        if sign.mark.is_some() {
+            let pen = i32::from(self.mark_pen());
+            return legible.clear_mark(&self.inked(&sign.glyph), pen);
+        }
+        let pen = i32::from(self.thickness);
+        let legible = legible.of_parts(sign.role.parts());
+        legible.clear(&self.inked(&sign.glyph), pen)
+    }
+
+    /// Whether a sign may be drawn in another shape: it stays clear, if it
+    /// was, and does not come apart.
+    #[must_use]
+    pub fn keeps(&self, legible: &Legible, sign: &Sign, after: &Glyph) -> bool {
+        let pen = if sign.mark.is_some() {
+            self.mark_pen()
+        } else {
+            self.thickness
+        };
+        let pen = i32::from(pen);
+        let (before, after) = (self.inked(&sign.glyph), self.inked(after));
+        let legible = legible.of_parts(sign.role.parts());
+        legible.keeps((&before, pen), (&after, pen))
+    }
+}
+
+/// The signs that a new one must be unlike.
+#[derive(Default)]
+pub struct Taken {
+    /// Each by itself, and joined to others if letters are.
+    looks: Vec<(Look, Option<Look>)>,
+    /// What those made in the same go were made of.
+    made: Vec<Vec<Move>>,
+}
+
+impl Taken {
+    /// The signs of a script but its marks.
+    #[must_use]
+    pub fn of(script: &Script) -> Self {
+        let mut out = Self::default();
+        for s in script.signs.iter().filter(|s| s.mark.is_none()) {
+            out.add(&script.hand, &s.glyph);
+        }
+        out
+    }
+
+    fn pair(hand: &Hand, glyph: &Glyph) -> (Look, Option<Look>) {
+        let tied = || Links::of(glyph).tied(glyph, i32::from(hand.thickness));
+        (
+            Look::of(glyph),
+            hand.cursive.then(tied).map(|g| Look::of(&g)),
+        )
+    }
+
+    pub fn add(&mut self, hand: &Hand, glyph: &Glyph) {
+        self.looks.push(Self::pair(hand, glyph));
+    }
+
+    /// The components of the signs made since it was empty, in order.
+    pub(super) fn made(&self) -> &[Vec<Move>] {
+        &self.made
+    }
+
+    /// Whether a glyph is at least so unlike every sign.
+    #[must_use]
+    pub fn is_apart(&self, hand: &Hand, glyph: &Glyph, least: u32) -> bool {
+        let (bare, tied) = Self::pair(hand, glyph);
+        self.looks.iter().all(|(b, t)| {
+            let far = |a: &Look, b: &Look| a.distance(b) >= least;
+            far(b, &bare) && t.as_ref().zip(tied.as_ref()).is_none_or(|(a, b)| far(a, b))
+        })
+    }
+
+    /// How unlike the sign most like it a glyph is.
+    #[must_use]
+    pub fn apart(&self, hand: &Hand, glyph: &Glyph) -> u32 {
+        let (bare, tied) = Self::pair(hand, glyph);
+        let each = self.looks.iter().map(|(b, t)| {
+            let tied = t.as_ref().zip(tied.as_ref());
+            let tied = tied.map_or(u32::MAX, |(a, b)| a.distance(b));
+            b.distance(&bare).min(tied)
+        });
+        each.min().unwrap_or(u32::MAX)
+    }
+}
+
+/// What the signs of a script are like as wholes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Form {
+    Letters(Build),
+    /// There are more of these, so that they have more strokes.
+    Syllables,
+    /// Square, to hold many strokes.
+    Squares,
 }
 
 /// Draws signs in one hand.
 pub struct Artist<'a> {
-    data: &'a WritingData,
-    style: &'a HandData,
-    hand: &'a Hand,
+    pub(super) data: &'a WritingData,
+    pub(super) style: &'a HandData,
+    pub(super) hand: &'a Hand,
+    form: Form,
 }
+
+/// A try at a sign: what it is made of, and drawn.
+type Try = (Vec<Move>, Glyph);
 
 impl<'a> Artist<'a> {
     #[must_use]
-    pub fn new(data: &'a WritingData, hand: &'a Hand) -> Self {
+    pub fn new(data: &'a WritingData, script: &'a Script) -> Self {
+        let hand = &script.hand;
         let style = data.hands.iter().find(|h| h.name == hand.name);
         Self {
             data,
             // The data has at least one hand; a record's names come from it.
             style: style.unwrap_or(&data.hands[0]),
             hand,
+            form: match script.kind {
+                _ if script.logograms => Form::Squares,
+                ScriptKind::Syllabary => Form::Syllables,
+                _ if hand.cursive => Form::Letters(Build::Varied),
+                _ => Form::Letters(Build::Even),
+            },
         }
     }
 
-    fn width(&self) -> i32 {
-        i32::from(self.hand.width)
-    }
-
-    fn pen(&self) -> i32 {
+    pub(super) fn pen(&self) -> i32 {
         i32::from(self.hand.thickness)
     }
 
     /// From the middle of one stroke to that of the next, with white between
     /// them that can be seen.
-    fn apart(&self) -> i32 {
-        self.pen() + self.data.shapes.legible.opening(self.pen())
+    fn between(&self, pen: i32) -> i32 {
+        pen + self.data.shapes.legible.opening(pen)
     }
 
     /// Whether a glyph is clear in this hand.
     #[must_use]
     pub fn clear(&self, glyph: &Glyph) -> bool {
-        self.data.shapes.legible.clear(glyph, self.pen())
+        self.hand.clear(&self.data.shapes.legible, glyph)
     }
 
-    fn at(&self, (column, row): (u8, u8)) -> Point {
-        Point::new(i32::from(column) * self.width() / 2, i32::from(row) * ROW)
-    }
-
-    fn stroke(&self, corners: &[Point], closed: bool) -> Stroke {
-        let s = Stroke::through(corners, closed, LETTER_HEIGHT);
-        if self.hand.round { s.rounded() } else { s }
-    }
-
-    /// Adds a stroke through places of the grid to a sketch.
-    fn add(&self, sketch: &mut Sketch, corners: &[(u8, u8)], closed: bool) {
-        let points: Vec<Point> = corners.iter().map(|&c| self.at(c)).collect();
-        sketch.strokes.push(self.stroke(&points, closed));
-        let mut note = |p: (u8, u8)| {
-            if !sketch.places.contains(&p) {
-                sketch.places.push(p);
-            }
-        };
-        let after = corners.iter().skip(1).chain(closed.then(|| &corners[0]));
-        for (k, (&a, &b)) in corners.iter().zip(after).enumerate() {
-            // A curve leaves out the corners it rounds off.
-            let bent = self.hand.round && (closed || corners.len() > 2);
-            for step in 0..=4u8 {
-                let between = |a: u8, b: u8| {
-                    let v = i16::from(a) * 4 + (i16::from(b) - i16::from(a)) * i16::from(step);
-                    (v % 4 == 0).then(|| u8::try_from(v / 4).unwrap_or(0))
-                };
-                let end = (step == 0 && k == 0) || (step == 4 && k + 2 == corners.len());
-                if (!bent || step == 2 || (end && !closed))
-                    && let (Some(c), Some(r)) = (between(a.0, b.0), between(a.1, b.1))
-                {
-                    note((c, r));
-                }
-            }
-        }
-        if !closed && let (Some(&a), Some(&b)) = (corners.first(), corners.last()) {
-            sketch.ends.extend([a, b]);
-        }
-        if corners.len() == 1 {
-            sketch.places.extend(corners);
-        }
-    }
-
-    fn frame(&self, rng: &mut Stream) -> Sketch {
-        let weight = |f: &Frame| if self.hand.round { f.round } else { f.angular };
-        let mut sketch = Sketch {
-            strokes: Vec::new(),
-            places: Vec::new(),
-            ends: Vec::new(),
-        };
-        if let Some(f) = rng.choose_weighted(&self.data.frames, weight) {
-            for (corners, closed) in &f.path.0 {
-                self.add(&mut sketch, corners, *closed);
-            }
-        }
-        sketch
-    }
-
-    /// Adds one stroke of a random kind. `None` if that kind has no place on
-    /// this sketch.
-    fn attach(&self, sketch: &mut Sketch, rng: &mut Stream) -> Option<()> {
-        let a = &self.data.attachments;
-        let weights = [
-            a.branch, a.elbow, a.bowl, a.bar, a.strap, a.hook, a.ring, a.dot,
-        ];
-        let kind = rng.weighted_index(&weights)?;
-        let grid = (0..3u8).flat_map(|c| (0..5u8).map(move |r| (c, r)));
-        let free: Vec<(u8, u8)> = grid.filter(|p| !sketch.places.contains(p)).collect();
-        let near = |a: (u8, u8), b: (u8, u8)| a.1.abs_diff(b.1) <= 2;
-        let side = if rng.index(2) == 0 { -1 } else { 1 };
-        match kind {
-            0 | 1 => {
-                let from = *rng.choose(&sketch.places)?;
-                let to: Vec<_> = free.into_iter().filter(|&p| near(from, p)).collect();
-                let to = *rng.choose(&to)?;
-                if kind == 0 {
-                    self.add(sketch, &[from, to], false);
-                } else {
-                    let corner = if rng.index(2) == 0 {
-                        (to.0, from.1)
-                    } else {
-                        (from.0, to.1)
-                    };
-                    if corner == from || corner == to {
-                        return None;
-                    }
-                    self.add(sketch, &[from, corner, to], false);
-                }
-            }
-            2 => {
-                let (c, r) = *rng.choose(&sketch.places)?;
-                let others = sketch.places.iter().copied();
-                let others: Vec<_> = others
-                    .filter(|p| p.0 == c && (2..=3).contains(&p.1.abs_diff(r)))
-                    .collect();
-                let other = *rng.choose(&others)?;
-                let columns: Vec<u8> = (0..3).filter(|&x| x != c).collect();
-                let out = *rng.choose(&columns)?;
-                self.add(sketch, &[(c, r), (out, r), (out, other.1), other], false);
-            }
-            3 => {
-                let p = self.at(*rng.choose(&sketch.places)?);
-                let half = (self.width() / 4).max(self.pen() / 2 + 60);
-                let ends = [Point::new(p.x - half, p.y), Point::new(p.x + half, p.y)];
-                sketch.strokes.push(self.stroke(&ends, false));
-            }
-            4 => {
-                let from = *rng.choose(&sketch.places)?;
-                let across = |p: &(u8, u8)| p.0 != from.0 && near(from, *p);
-                let to = sketch.places.iter().copied().filter(across);
-                let to = *rng.choose(&to.collect::<Vec<_>>())?;
-                self.add(sketch, &[from, to], false);
-            }
-            5 => {
-                let end = *rng.choose(&sketch.ends)?;
-                let p = self.at(end);
-                let up = if end.1 >= 2 { -1 } else { 1 };
-                // Wide enough that it does not close up.
-                let out = p.x + side * (self.width() / 4).max(self.apart());
-                let tip = p.y + up * (ROW * 2 / 3).max(self.apart());
-                let hook = [p, Point::new(out, p.y), Point::new(out, tip)];
-                sketch.strokes.push(self.stroke(&hook, false));
-            }
-            6 => {
-                // Beside the end of the stroke and within the line, and large
-                // enough to see into.
-                let end = *rng.choose(&sketch.ends)?;
-                let p = self.at(end);
-                let up = if end.1 >= 2 { -1 } else { 1 };
-                let opening = self.data.shapes.legible.opening(self.pen());
-                let r = 90.max(self.pen() / 2 + opening * 3 / 4);
-                let c = Point::new(p.x + side * r, p.y + up * r);
-                let ring = [
-                    Point::new(c.x - r, c.y - r),
-                    Point::new(c.x + r, c.y - r),
-                    Point::new(c.x + r, c.y + r),
-                    Point::new(c.x - r, c.y + r),
-                ];
-                sketch.strokes.push(self.stroke(&ring, true));
-            }
-            _ => {
-                let apart = |p: &(u8, u8)| {
-                    let mut near = sketch.places.iter();
-                    near.all(|q| p.0.abs_diff(q.0).max(p.1.abs_diff(q.1)) >= 1)
-                };
-                let open: Vec<_> = free.into_iter().filter(apart).collect();
-                let p = self.at(*rng.choose(&open)?);
-                sketch.strokes.push(Stroke::dot(p));
-            }
-        }
-        Some(())
-    }
-
-    /// One try at a sign. `None` if a stroke came to lie on the others, or if
-    /// there is too much of it.
-    fn sketch(&self, extra: usize, rng: &mut Stream) -> Option<Glyph> {
-        let mut sketch = self.frame(rng);
-        let n = rng.weighted_index(&self.style.attachments).unwrap_or(1) + extra;
-        for _ in 0..n {
-            let before = Glyph(sketch.strokes.clone()).raster();
-            self.attach(&mut sketch, rng)?;
-            let added = Glyph(sketch.strokes.last().cloned().into_iter().collect());
-            // Compared where it stands, not moved to the left edge.
-            let whole = Glyph(sketch.strokes.clone()).raster();
-            if added.0.is_empty() || whole.distance(&before) < 2 {
-                return None;
-            }
-        }
-        let length: i32 = sketch.strokes.iter().map(Stroke::length).sum();
-        (n == 0 || length <= self.data.shapes.longest).then_some(Glyph(sketch.strokes))
-    }
-
-    /// Draws until a sign is unlike every one in `taken` and clear. Failing
-    /// that, takes one that is only unlike them, or else the most unlike of
-    /// those it drew.
-    fn unlike(
-        taken: &[Raster],
-        least: u32,
-        picture: impl Fn(&Glyph) -> Raster,
-        clear: impl Fn(&Glyph) -> bool,
-        mut draw: impl FnMut(u32) -> Option<Glyph>,
-    ) -> Glyph {
-        let mut best: Option<(u32, Glyph)> = None;
-        let mut unclear: Option<Glyph> = None;
-        for attempt in 0..ATTEMPTS {
-            let Some(glyph) = draw(attempt) else {
-                continue;
-            };
-            let raster = picture(&glyph);
-            // Once it is too like one sign, and no more unlike than the best
-            // so far, the rest of the signs cannot save it.
-            let hopeless = |a: u32| a < least && best.as_ref().is_some_and(|(b, _)| a <= *b);
-            let apart = taken.iter().try_fold(u32::MAX, |apart, t| {
-                let apart = apart.min(t.distance(&raster));
-                (!hopeless(apart)).then_some(apart)
-            });
-            let Some(apart) = apart else {
-                continue;
-            };
-            if apart >= least {
-                if clear(&glyph) {
-                    return glyph;
-                }
-                unclear.get_or_insert(glyph);
-                continue;
-            }
-            if best.as_ref().is_none_or(|(b, _)| apart > *b) {
-                best = Some((apart, glyph));
-            }
-        }
-        unclear.or(best.map(|(_, g)| g)).unwrap_or_default()
-    }
-
-    /// A new sign, unlike those in `taken`.
+    /// Some movements drawn in a part of a sign.
     #[must_use]
-    pub fn sign(&self, taken: &[Raster], rng: &mut Stream) -> Glyph {
-        Self::unlike(
-            taken,
-            self.data.shapes.min_distance,
-            Glyph::raster,
-            |g| self.clear(g),
-            |attempt| {
-                // When simple signs are used up, add strokes.
-                let extra = usize::try_from(attempt / 80).unwrap_or(0);
-                self.sketch(extra, rng)
-            },
-        )
-    }
-
-    /// A simple sign, to be one element of a sign for a word. It is clear at
-    /// the size it has there.
-    #[must_use]
-    pub fn element(&self, taken: &[Raster], rng: &mut Stream) -> Glyph {
-        Self::unlike(
-            taken,
-            self.data.shapes.min_distance,
-            Glyph::raster,
-            |g| {
-                let fits = |to| self.clear(&Glyph(fit(g, to)));
-                self.boxes(false).into_iter().all(fits) && self.boxes(true).into_iter().all(fits)
-            },
-            |attempt| {
-                let sketch = self.frame(rng);
-                if attempt < 60 {
-                    Some(Glyph(sketch.strokes))
-                } else {
-                    self.sketch(0, rng)
-                }
-            },
-        )
-    }
-
-    /// The places of two elements in one sign.
-    fn boxes(&self, stacked: bool) -> [Bounds; 2] {
-        let w = self.width() * 3 / 2;
-        let whole = Bounds {
-            left: 0,
-            right: w,
-            bottom: 0,
-            top: LETTER_HEIGHT,
-        };
-        if stacked {
-            [
-                Bounds {
-                    bottom: LETTER_HEIGHT * 3 / 5,
-                    ..whole
-                },
-                Bounds {
-                    top: LETTER_HEIGHT * 2 / 5,
-                    ..whole
-                },
-            ]
+    pub fn draw(&self, moves: &[Move], slot: Slot) -> Glyph {
+        // Round shapes are not stretched to fill a space.
+        let slot = if self.form == Form::Squares && self.hand.odd >= 50 {
+            slot.in_shape()
         } else {
-            [
-                Bounds {
-                    right: w * 9 / 25,
-                    ..whole
-                },
-                Bounds {
-                    left: w * 14 / 25,
-                    ..whole
-                },
-            ]
+            slot
+        };
+        // Strokes that rise need room for it.
+        let rise = i32::from(self.style.rise);
+        let climb = (slot.w * rise / 100).min(slot.h / 3);
+        let h = slot.h - climb;
+        // In twenty-fourths of a twelfth, for the places within a shape.
+        let at = |(x, y): (i32, i32)| {
+            let dx = x * slot.w / 288;
+            Point::new(
+                slot.x + dx,
+                slot.y + y * h / 288 + climb * dx / slot.w.max(1),
+            )
+        };
+        let strokes = moves.iter().map(|m| self.stroke(*m, at));
+        Glyph(if self.hand.nib == Nib::Wedge {
+            strokes.flat_map(apart).collect()
+        } else {
+            strokes.collect()
+        })
+    }
+
+    /// The stroke of a movement. `fine` finds a place given in
+    /// twenty-fourths of a twelfth of the space.
+    fn stroke(&self, m: Move, fine: impl Fn((i32, i32)) -> Point) -> Stroke {
+        let (from, to) = (m.a, m.b);
+        let at = |(x, y): (i32, i32)| fine((x * 24, y * 24));
+        let (a, b) = (at(from), at(to));
+        let (dx, dy) = (b.x - a.x, b.y - a.y);
+        // A brush bends its slanting strokes, but not those down and across.
+        let round = self.hand.round;
+        let soft = round || self.hand.nib == Nib::Brush;
+        let pt = Point::new;
+        let line = Piece::Line;
+        let mut start = a;
+        let pieces = match m.kind {
+            Kind::Across if round => vec![Piece::Curve(pt(a.x + dx / 2, a.y + dx / 12), b)],
+            Kind::Down if round => vec![Piece::Curve(pt(a.x + dy / 14, a.y + dy / 2), b)],
+            Kind::Across | Kind::Down => vec![line(b)],
+            Kind::Hook => {
+                let flick = (self.pen() * 9 / 5).min(-dy / 3);
+                if round {
+                    vec![
+                        line(pt(b.x, b.y + flick)),
+                        Piece::Curve(b, pt(b.x - flick * 5 / 4, b.y + flick / 6)),
+                    ]
+                } else if soft {
+                    vec![line(b), line(pt(b.x - flick, b.y + flick * 3 / 4))]
+                } else {
+                    vec![line(b)]
+                }
+            }
+            Kind::FallLeft if soft => {
+                vec![Piece::Curve(pt(a.x + dx / 6, a.y + dy * 13 / 20), b)]
+            }
+            Kind::FallRight if soft => {
+                vec![Piece::Curve(pt(a.x + dx * 3 / 10, a.y + dy * 7 / 10), b)]
+            }
+            Kind::FallLeft | Kind::FallRight => vec![line(b)],
+            Kind::BowLeft | Kind::BowRight => {
+                let middle = i32::midpoint(from.1, to.1);
+                let (far, foot) = (at((to.0, middle)), at((from.0, to.1)));
+                if soft {
+                    vec![Piece::Curve(at((to.0, from.1)), far), Piece::Curve(b, foot)]
+                } else {
+                    vec![line(far), line(foot)]
+                }
+            }
+            Kind::Ring => {
+                let half = |a: i32, b: i32| (a + b) * 12;
+                let (mx, my) = (half(from.0, to.0), half(from.1, to.1));
+                let (top, left) = (fine((mx, from.1 * 24)), fine((from.0 * 24, my)));
+                let (foot, right) = (fine((mx, to.1 * 24)), fine((to.0 * 24, my)));
+                start = top;
+                if soft {
+                    vec![
+                        Piece::Curve(a, left),
+                        Piece::Curve(at((from.0, to.1)), foot),
+                        Piece::Curve(b, right),
+                        Piece::Curve(at((to.0, from.1)), top),
+                    ]
+                } else {
+                    vec![line(left), line(foot), line(right), line(top)]
+                }
+            }
+            Kind::Dot => vec![],
+            Kind::Shape(shape) => {
+                let path = shape.path();
+                let on = |(u, v): (i32, i32)| {
+                    fine((
+                        from.0 * 24 + u * (to.0 - from.0),
+                        from.1 * 24 + v * (to.1 - from.1),
+                    ))
+                };
+                start = on(path.start);
+                let curves = path.curves.iter();
+                curves
+                    .map(|&(c, end)| {
+                        if soft && !shape.angular() {
+                            Piece::Curve(on(c), on(end))
+                        } else {
+                            line(on(end))
+                        }
+                    })
+                    .collect()
+            }
+            Kind::Turn | Kind::Corner => {
+                let bend = if m.kind == Kind::Turn {
+                    at((to.0, from.1))
+                } else {
+                    at((from.0, to.1))
+                };
+                if round {
+                    let near = |p: Point| {
+                        let span = (p.x - bend.x).abs().max((p.y - bend.y).abs()).max(1);
+                        bend.towards(p, (span * 3 / 5).min(260), span)
+                    };
+                    vec![line(near(a)), Piece::Curve(bend, near(b)), line(b)]
+                } else {
+                    vec![line(bend), line(b)]
+                }
+            }
+        };
+        Stroke { start, pieces }
+    }
+
+    fn taste(&self) -> Taste<'_> {
+        Taste {
+            motifs: &self.hand.motifs,
+            odd: Probability::percent(u32::from(self.hand.odd)),
         }
     }
 
-    /// Sets two elements side by side, or one above the other.
+    const fn build(&self) -> Build {
+        match self.form {
+            Form::Letters(b) => b,
+            _ => Build::Even,
+        }
+    }
+
+    /// The whole space of a sign.
+    pub(super) const fn full(&self) -> Slot {
+        match self.form {
+            Form::Squares => Slot {
+                x: 0,
+                y: -SUNK,
+                w: SIDE,
+                h: SIDE,
+            },
+            _ => Slot {
+                x: 0,
+                y: 0,
+                w: self.hand.width as i32,
+                h: LETTER_HEIGHT,
+            },
+        }
+    }
+
+    /// What a sign may be made of.
+    fn grow(&self, rng: &mut Stream) -> Vec<Move> {
+        let long = match self.form {
+            Form::Letters(_) => false,
+            Form::Syllables => rng.index(2) == 0,
+            Form::Squares => true,
+        };
+        if long {
+            component::grow(&self.taste(), rng)
+        } else {
+            component::letter(&self.taste(), self.build(), rng)
+        }
+    }
+
+    /// How many movements a sign may have; `attempt` counts those tried, as
+    /// simple signs are used up.
+    const fn strokes(&self, attempt: u32) -> std::ops::RangeInclusive<usize> {
+        let more = (attempt / 100) as usize;
+        match self.form {
+            Form::Letters(_) => 1..=4 + more,
+            Form::Syllables => 1..=5 + more,
+            Form::Squares => 2..=component::MOST,
+        }
+    }
+
+    /// Makes signs until one is clear and unlike all in `taken`, to which it
+    /// is added. Failing that, takes one that is only unlike them, or else
+    /// the most unlike of those it made.
     #[must_use]
-    pub fn compose(&self, stacked: bool, first: &Glyph, second: &Glyph) -> Glyph {
-        let [a, b] = self.boxes(stacked);
-        let mut strokes = fit(first, a);
-        strokes.extend(fit(second, b));
-        Glyph(strokes)
+    pub fn sign(&self, taken: &mut Taken, rng: &mut Stream) -> Glyph {
+        let least = self.data.shapes.min_distance;
+        let (mut unclear, mut best): (Option<Try>, Option<(u32, Try)>) = (None, None);
+        let mut found = None;
+        'tries: for attempt in 0..ATTEMPTS {
+            let mut moves = self.grow(rng);
+            let mut slot = self.full();
+            if self.form != Form::Squares {
+                slot.w =
+                    slot.w * rng.choose(&[70, 85, 100, 100, 115]).copied().unwrap_or(100) / 100;
+            }
+            for change in 0..=CHANGES {
+                if change > 0 {
+                    moves = component::altered(&moves, self.build(), rng);
+                }
+                if !self.strokes(attempt).contains(&component::strokes(&moves)) {
+                    continue 'tries;
+                }
+                let glyph = self.draw(&moves, slot).settled();
+                let apart = taken.apart(self.hand, &glyph);
+                let far = |m: &Vec<Move>| {
+                    component::strokes(m) > component::MOST
+                        || component::distance(m, &moves) >= self.data.shapes.min_moves
+                };
+                let unlike = apart >= least && taken.made.iter().all(far);
+                if unlike && self.clear(&glyph) {
+                    found = Some((moves, glyph));
+                    break 'tries;
+                }
+                if apart >= least {
+                    unclear.get_or_insert_with(|| (moves.clone(), glyph));
+                } else if best.as_ref().is_none_or(|(b, _)| apart > *b) {
+                    best = Some((apart, (moves.clone(), glyph)));
+                }
+            }
+        }
+        let (moves, glyph) = found
+            .or(unclear)
+            .or(best.map(|(_, t)| t))
+            .unwrap_or_default();
+        taken.add(self.hand, &glyph);
+        taken.made.push(moves);
+        glyph
     }
 
     /// How unlike each other two simple signs must be.
@@ -450,13 +579,13 @@ impl<'a> Artist<'a> {
     #[must_use]
     pub fn tally(&self, ones: u32, fives: u32, lying: bool) -> Glyph {
         // Between one stroke and the next.
-        let gap = self.apart().max(150);
+        let gap = self.between(self.pen()).max(150);
         let count = |n: u32| 0..i32::try_from(n).unwrap_or(0);
         let foot = if fives > 0 { LETTER_HEIGHT - 250 } else { 0 };
         let one = |k: i32| {
             if lying {
-                let y = LETTER_HEIGHT / 2 + k * gap;
-                [Point::new(0, y), Point::new(self.width(), y)]
+                let y = LETTER_HEIGHT / 2 - k * gap;
+                [Point::new(0, y), Point::new(i32::from(self.hand.width), y)]
             } else {
                 let x = k * gap;
                 [Point::new(x, LETTER_HEIGHT), Point::new(x, foot)]
@@ -472,46 +601,69 @@ impl<'a> Artist<'a> {
         Glyph(lines.map(|l| Stroke::through(&l, false, 0)).collect())
     }
 
-    /// A sign that divides text, such as a dot or a bar. These are the same
-    /// in every hand but for their corners.
-    #[must_use]
-    pub fn point(&self, taken: &[Raster], rng: &mut Stream) -> Glyph {
-        let least = self.data.shapes.min_mark_distance;
-        let column = self.apart().max(90);
-        let clear = |g: &Glyph| self.clear(g);
-        Self::unlike(taken, least, Glyph::raster, clear, |_| {
-            let shape = rng.choose(&self.data.points)?;
-            let strokes = shape.path.0.iter().map(|(places, closed)| {
-                let at = |&(c, r): &(u8, u8)| Point::new(i32::from(c) * column, i32::from(r) * ROW);
-                let points: Vec<Point> = places.iter().map(at).collect();
-                self.stroke(&points, *closed)
-            });
-            Some(Glyph(strokes.collect()))
-        })
+    /// Makes small signs until one is clear and unlike all others, or else
+    /// takes the most unlike.
+    fn small(
+        &self,
+        apart: impl Fn(&Glyph) -> u32,
+        clear: impl Fn(&Glyph) -> bool,
+        mut draw: impl FnMut() -> Glyph,
+    ) -> Glyph {
+        let mut best: Option<((bool, u32), Glyph)> = None;
+        for _ in 0..ATTEMPTS {
+            let glyph = draw();
+            let (far, clear) = (apart(&glyph).min(self.least()), clear(&glyph));
+            // One unlike the others is wanted more than a clear one.
+            let rank = (far > 0 && clear, far);
+            if clear && far == self.least() {
+                return glyph;
+            }
+            if best.as_ref().is_none_or(|(b, _)| rank > *b) {
+                best = Some((rank, glyph));
+            }
+        }
+        best.map(|b| b.1).unwrap_or_default()
     }
 
-    /// A mark to set above or below letters, unlike those in `taken`.
+    /// A sign that divides text, such as a dot or a bar.
     #[must_use]
-    pub fn mark(&self, above: bool, taken: &[Raster], rng: &mut Stream) -> Glyph {
-        // Two strokes at its sides stay apart.
-        let column = MARK_COLUMN.max(self.apart() / 2);
-        let draw = |path: &GridPath| {
-            let strokes = path.0.iter().map(|(places, closed)| {
-                let points: Vec<Point> = places
-                    .iter()
-                    .map(|&(c, r)| {
-                        let floor = if above { 0 } else { -MARK_HEIGHT };
-                        Point::new((i32::from(c) - 1) * column, floor + i32::from(r) * MARK_ROW)
-                    })
-                    .collect();
-                self.stroke(&points, *closed)
-            });
-            Glyph(strokes.collect())
+    pub fn point(&self, taken: &Taken, rng: &mut Stream) -> Glyph {
+        let slot = Slot {
+            x: 0,
+            y: 0,
+            w: 3 * self.between(self.pen()).max(100),
+            h: LETTER_HEIGHT,
         };
-        let least = self.data.shapes.min_mark_distance;
-        let clear = |g: &Glyph| self.data.shapes.legible.clear_mark(g, self.pen());
-        Self::unlike(taken, least, Glyph::mark_raster, clear, |_| {
-            rng.choose(&self.data.marks).map(|m| draw(&m.path))
-        })
+        self.small(
+            |g| taken.apart(self.hand, g),
+            |g| self.clear(g),
+            || self.draw(&component::point(rng), slot).settled(),
+        )
+    }
+
+    /// A mark to set above or below letters, unlike those in `taken`. It is
+    /// drawn around the place where it is attached.
+    #[must_use]
+    pub fn mark(&self, above: bool, taken: &[Look], rng: &mut Stream) -> Glyph {
+        let pen = i32::from(self.hand.mark_pen());
+        let (w, h) = (150.max(pen + 90), MARK_HEIGHT.max(pen + 70));
+        let slot = Slot {
+            x: -w / 2,
+            y: if above { 0 } else { -h },
+            w,
+            h,
+        };
+        let apart = |g: &Glyph| {
+            let look = Look::of_mark(g);
+            let each = taken.iter().map(|t| t.distance(&look));
+            each.min().unwrap_or(u32::MAX)
+        };
+        let clear = |g: &Glyph| {
+            self.data
+                .shapes
+                .legible
+                .clear_mark(&self.hand.inked(g), pen)
+        };
+        self.small(apart, clear, || self.draw(&component::mark(rng), slot))
     }
 }

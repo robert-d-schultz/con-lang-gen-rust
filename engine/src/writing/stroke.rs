@@ -59,9 +59,12 @@ pub struct Stroke {
     pub pieces: Vec<Piece>,
 }
 
-/// Whether the path turns at `b` on its way from `a` to `c`.
+/// Whether the path turns at `b` on its way from `a` to `c` by more than a
+/// pen that bends its lines would.
 const fn turns(a: Point, b: Point, c: Point) -> bool {
-    (b.x - a.x) * (c.y - b.y) != (b.y - a.y) * (c.x - b.x)
+    let across = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    let (dx, dy) = (c.x - a.x, c.y - a.y);
+    across.abs() * 4 > dx * dx + dy * dy
 }
 
 impl Stroke {
@@ -168,12 +171,17 @@ impl Stroke {
         }
     }
 
-    /// The stroke with every curve made a corner.
+    /// The stroke with every curve made a corner, or a straight line if it
+    /// hardly bends.
     #[must_use]
     pub fn straightened(&self) -> Self {
-        let pieces = self.pieces.iter().flat_map(|p| match *p {
-            Piece::Line(_) => vec![*p],
-            Piece::Curve(v, q) => vec![Piece::Line(v), Piece::Line(q)],
+        let mut at = self.start;
+        let pieces = self.pieces.iter().flat_map(|p| {
+            let from = std::mem::replace(&mut at, p.end());
+            match *p {
+                Piece::Curve(v, q) if turns(from, v, q) => vec![Piece::Line(v), Piece::Line(q)],
+                Piece::Line(q) | Piece::Curve(_, q) => vec![Piece::Line(q)],
+            }
         });
         Self {
             start: self.start,
@@ -306,84 +314,16 @@ impl Glyph {
         Self(self.0.iter().map(Stroke::straightened).collect())
     }
 
-    /// The cells its strokes pass through.
+    /// It moved so that its left edge is at 0.
     #[must_use]
-    pub fn raster(&self) -> Raster {
-        let mut cells = [0; Raster::ROWS];
+    pub fn settled(&self) -> Self {
         let left = self.bounds().map_or(0, |b| b.left);
-        for s in &self.0 {
-            s.trace(Raster::STEPS, |p| Raster::mark(&mut cells, p.x - left, p.y));
-        }
-        Raster::of(cells)
+        self.map(|p| Point::new(p.x - left, p.y))
     }
 }
 
-impl Glyph {
-    /// The raster of a mark, which is too small for that of a letter: three
-    /// times as large, and lifted onto the line if it hangs below.
-    #[must_use]
-    pub fn mark_raster(&self) -> Raster {
-        const SCALE: i32 = 3;
-        let hangs = self.bounds().is_some_and(|b| b.bottom < 0);
-        let lift = if hangs { MARK_HEIGHT } else { 0 };
-        let large = self.map(|p| Point::new(p.x * SCALE, (p.y + lift) * SCALE));
-        large.raster()
-    }
-}
-
-/// The height of the grid of a mark.
+/// The least height of a mark.
 pub const MARK_HEIGHT: i32 = 120;
-
-/// A coarse picture of a glyph, moved to the left edge, for telling whether
-/// two look alike.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Raster {
-    cells: [u32; Self::ROWS],
-    /// The cells marked or next to one that is. Kept, since each raster is
-    /// compared with many.
-    near: [u32; Self::ROWS],
-}
-
-impl Raster {
-    const ROWS: usize = 26;
-    /// The side of a cell, in font units.
-    const CELL: i32 = 50;
-    /// The bottom of the lowest row.
-    const FLOOR: i32 = -300;
-    /// How finely strokes are followed, so that no cell is skipped.
-    const STEPS: i32 = 24;
-
-    fn mark(cells: &mut [u32; Self::ROWS], x: i32, y: i32) {
-        let column = (x / Self::CELL).clamp(0, 31);
-        let row = ((y - Self::FLOOR) / Self::CELL).max(0);
-        let row = usize::try_from(row).unwrap_or(0).min(Self::ROWS - 1);
-        cells[row] |= 1 << column;
-    }
-
-    fn of(cells: [u32; Self::ROWS]) -> Self {
-        let wide = cells.map(|r| r | r << 1 | r >> 1);
-        let mut near = wide;
-        for (k, r) in near.iter_mut().enumerate() {
-            if k > 0 {
-                *r |= wide[k - 1];
-            }
-            *r |= wide.get(k + 1).copied().unwrap_or(0);
-        }
-        Self { cells, near }
-    }
-
-    /// How many cells of either picture are not matched by a cell of the
-    /// other in the same place or next to it.
-    #[must_use]
-    pub fn distance(&self, other: &Self) -> u32 {
-        (0..Self::ROWS)
-            .map(|k| {
-                (self.cells[k] & !other.near[k]).count_ones()
-                    + (other.cells[k] & !self.near[k]).count_ones()
-            })
-            .sum()
-    }
-}
 
 impl std::fmt::Display for Glyph {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -492,13 +432,6 @@ mod tests {
             for s in g.rounded().0 {
                 prop_assert_eq!(s.reversed().reversed(), s);
             }
-        }
-
-        #[test]
-        fn distance_is_a_symmetric_unlikeness(a in glyph(), b in glyph()) {
-            let (ra, rb) = (a.raster(), b.raster());
-            prop_assert_eq!(ra.distance(&rb), rb.distance(&ra));
-            prop_assert_eq!(ra.distance(&ra), 0);
         }
     }
 

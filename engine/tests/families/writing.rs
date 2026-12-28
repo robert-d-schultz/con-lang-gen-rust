@@ -138,9 +138,9 @@ fn signs_are_told_apart() {
                 continue;
             };
             let signs = &w.script.signs;
-            let rasters: Vec<_> = signs
+            let looks: Vec<_> = signs
                 .iter()
-                .map(conlang_engine::writing::Sign::raster)
+                .map(conlang_engine::writing::Sign::look)
                 .collect();
             let ids: BTreeSet<SignId> = signs.iter().map(|s| s.id).collect();
             assert_eq!(ids.len(), signs.len());
@@ -151,7 +151,7 @@ fn signs_are_told_apart() {
                 chars += 1;
                 for (j, b) in signs.iter().enumerate().skip(i + 1) {
                     assert!(
-                        a.mark != b.mark || rasters[i].distance(&rasters[j]) > 0,
+                        a.mark != b.mark || looks[i].distance(&looks[j]) > 0,
                         "seed {} {}: {:?} and {:?} look alike: {} | {}",
                         r.seed.0,
                         n.id,
@@ -380,6 +380,7 @@ fn older_spellings_are_common_but_not_everywhere() {
 #[test]
 fn word_signs_share_an_element_by_field() {
     let mut found = false;
+    let (mut sounds, mut all) = (0, 0);
     each(|at, node, _| {
         let Some(w) = node
             .language
@@ -391,15 +392,25 @@ fn word_signs_share_an_element_by_field() {
         };
         found = true;
         for s in &w.script.signs {
-            if let Role::Word { concept, element } = &s.role {
+            if let Role::Word {
+                concept,
+                element,
+                sound,
+            } = &s.role
+            {
                 assert!(
                     element.is_none() || s.glyph.0.len() > 1 || w.changes.len() > 1,
                     "{at} {concept}"
                 );
+                assert!(sound.is_none() || element.is_some(), "{at} {concept}");
+                sounds += u32::from(sound.is_some());
+                all += 1;
             }
         }
     });
     assert!(found, "no seed has word signs");
+    // Most also hold the sign of the syllable their word began with.
+    assert!(sounds * 2 > all, "{sounds} of {all}");
 }
 
 /// How a script is used: its direction, what divides its text, and whether
@@ -860,11 +871,111 @@ fn signs_are_not_scribbles() {
         let Some(w) = &node.language.writing else {
             return;
         };
-        let pen = i32::from(w.script.hand.thickness);
-        for s in w.script.signs.iter().filter(|s| s.mark.is_none()) {
+        for s in &w.script.signs {
             all += 1;
-            crowded += u32::from(!legible.clear(&s.glyph, pen));
+            crowded += u32::from(!w.script.hand.reads(legible, s));
         }
     });
     assert!(crowded * 50 < all, "{crowded} of {all}");
+}
+
+/// Ordinary text in an abjad has no short vowels. In full, a word has one
+/// mark more for each, on the letter before it or on a carrier, and is
+/// otherwise the same.
+#[test]
+fn abjads_can_show_their_short_vowels() {
+    let (mut words, mut scripts) = (0, 0);
+    each(|at, node, _| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let s = &w.script;
+        let vowels: BTreeMap<char, Segment> = s
+            .signs
+            .iter()
+            .filter_map(|x| match x.role {
+                Role::VowelMark { vowel } => Some((x.char, vowel)),
+                _ => None,
+            })
+            .collect();
+        if s.kind != ScriptKind::Abjad {
+            assert!(w.words.values().all(|x| x.pointed.is_none()), "{at}");
+            return;
+        }
+        scripts += 1;
+        assert!(!vowels.is_empty(), "{at}: no marks for vowels");
+        let carrier = s.sign(&Role::Carrier).map(|c| c.char);
+        for (id, x) in &w.words {
+            assert!(!x.text.contains(|c| vowels.contains_key(&c)), "{at}");
+            let Some(full) = &x.pointed else {
+                continue;
+            };
+            let l = node
+                .language
+                .lexicon
+                .get(conlang_engine::lexicon::LexemeId(*id));
+            let l = l.expect("a word");
+            let own = x.foreign.is_none() && x.once.is_none();
+            let short = l
+                .form
+                .segments()
+                .into_iter()
+                .filter(|v| !s.needs_letter(*v));
+            let marks = full.chars().filter(|c| vowels.contains_key(c)).count();
+            assert!(!own || marks == short.count(), "{at}: {}", l.form);
+            // Without them, and the carriers they brought, it is the plain word.
+            let bare = |t: &str| -> String {
+                let kept = |c: &char| !vowels.contains_key(c) && Some(*c) != carrier;
+                t.chars().filter(kept).collect()
+            };
+            assert_eq!(bare(full), bare(&x.text), "{at}: {}", l.form);
+            assert!(!full.starts_with(|c| vowels.contains_key(&c)), "{at}");
+            words += 1;
+        }
+    });
+    assert!(words > 500 && scripts > 3, "{words} {scripts}");
+}
+
+/// The letters of a cursive hand can mostly be tied to their neighbours, and
+/// something shows where a word ends. Other hands have no ties.
+#[test]
+fn cursive_letters_are_tied() {
+    let (mut tied, mut letters, mut scripts) = (0, 0, 0);
+    each(|at, node, _| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let s = &w.script;
+        let linked = s.signs.iter().filter(|x| x.links.is_some());
+        if !s.hand.cursive {
+            assert_eq!(linked.count(), 0, "{at}");
+            return;
+        }
+        scripts += 1;
+        assert!(!s.hand.headline && !s.hand.nib.is_straight(), "{at}");
+        assert!(matches!(s.kind, ScriptKind::Alphabet | ScriptKind::Abjad));
+        assert_ne!(s.division, Division::None, "{at}");
+        assert!(linked.clone().all(|x| x.role.is_letter()), "{at}");
+        tied += linked.count();
+        letters += s.signs.iter().filter(|x| x.role.is_letter()).count();
+    });
+    assert!(scripts > 10, "{scripts}");
+    assert!(tied * 10 > letters * 8, "{tied} of {letters}");
+}
+
+/// Scripts are not all of one sort: some come out in square blocks and some
+/// full of loops, and each tool is used somewhere.
+#[test]
+fn scripts_differ_in_their_shapes() {
+    let mut nibs = BTreeSet::new();
+    let (mut plain, mut odd) = (0, 0);
+    each(|_, node, _| {
+        if let Some(w) = &node.language.writing {
+            nibs.insert(format!("{:?}", w.script.hand.nib));
+            plain += u32::from(w.script.hand.odd < 25);
+            odd += u32::from(w.script.hand.odd > 60);
+        }
+    });
+    assert_eq!(nibs.len(), 5, "{nibs:?}");
+    assert!(plain > 20 && odd > 20, "{plain} {odd}");
 }

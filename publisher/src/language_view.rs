@@ -344,7 +344,11 @@ fn lexicon(
             continue;
         }
         let entry = LexEntry {
-            native: written.and_then(|w| Some(w.script.as_set(&w.words.get(&l.id.0)?.text))),
+            native: written.and_then(|w| {
+                // A dictionary shows the vowels where a script can.
+                let word = w.words.get(&l.id.0)?;
+                Some(w.script.as_set(word.pointed.as_ref().unwrap_or(&word.text)))
+            }),
             spelling: rendering.map(|r| r.spelling.clone()).unwrap_or_default(),
             phonemic: l.form.to_string(),
             surface,

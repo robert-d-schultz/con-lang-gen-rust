@@ -141,12 +141,13 @@ function drawGlyphs(placed, hand, width, size) {
   svg.setAttribute("viewBox", `0 ${-top} ${Math.max(width, 1)} ${top - bottom}`);
   svg.setAttribute("height", `${size}em`);
   svg.setAttribute("width", `${size * Math.max(width, 1) / (top - bottom)}em`);
-  for (const { path, x, y } of placed) {
+  for (const { path, x, y, thin } of placed) {
     const p = document.createElementNS(SVG, "path");
     // A stroke with nothing after its M is a dot, which needs some length.
     p.setAttribute("d", path.replace(/M(-?\d+ -?\d+)(?=M|$)/g, "M$1h1"));
     p.setAttribute("transform", `translate(${x},${-y}) scale(1,-1) skewX(${Math.atan(hand.slant / 1000) * 180 / Math.PI})`);
-    p.setAttribute("stroke-width", hand.thickness);
+    // Marks are added with a finer pen.
+    p.setAttribute("stroke-width", thin ? hand.thickness * 3 / 4 : hand.thickness);
     svg.append(p);
   }
   return svg;
@@ -157,7 +158,7 @@ function native(text, writing, size = 1.6) {
   const list = [...text].map((c) => signs.find((s) => s.char === c)).filter(Boolean);
   for (let i = 0; i + 1 < list.length; i++) {
     const joined = ligatures.find((l) => l.signs[0] === list[i].id && l.signs[1] === list[i + 1].id);
-    if (joined) list.splice(i, 2, { glyph: joined.glyph, role: { kind: "ligature" } });
+    if (joined) list.splice(i, 2, { glyph: joined.glyph, links: joined.links, role: { kind: "ligature" } });
   }
   const last = list.findLastIndex((s) => !s.mark && !punctuation.includes(s.role.kind));
   const placed = [];
@@ -166,7 +167,7 @@ function native(text, writing, size = 1.6) {
     if (s.mark && base) {
       const box = extent(s.glyph), gap = 45 + hand.thickness;
       const y = s.mark === "above" ? base.top + gap : base.bottom - gap;
-      placed.push({ path: s.glyph, x: base.middle, y, base });
+      placed.push({ path: s.glyph, x: base.middle, y, base, thin: true });
       if (s.mark === "above") base.top = y + box.top; else base.bottom = y + box.bottom;
       return;
     }
@@ -174,12 +175,27 @@ function native(text, writing, size = 1.6) {
     const box = extent(path), side = 55 + hand.thickness / 2;
     const width = box.right - box.left + 2 * side;
     base = { top: box.top, bottom: box.bottom, middle: x + width / 2, left: x, width };
-    placed.push({ path, x: x + side - box.left, y: 0, base });
+    // Where the letter begins and ends, as seen from its strokes.
+    const edges = [box.left - side, box.left - side + width];
+    placed.push({ path, x: x + side - box.left, y: 0, base, links: s.links || {}, edges });
     x += width;
   });
   // Lines that run to the left begin at the other end.
   if (writing.script.direction === "right_to_left")
     for (const p of placed) p.x += x - 2 * p.base.left - p.base.width;
+  // Letters that can both be tied to each other are.
+  if (hand.cursive) {
+    const leftwards = writing.script.direction === "right_to_left";
+    const letters = placed.filter((p) => p.links);
+    const tie = (p, [px, py], edge) =>
+      placed.push({ path: `M${px} ${py}Q${Math.round(px + (edge - px) / 4)} 0 ${Math.round(edge)} 0`, x: p.x, y: 0 });
+    for (let i = 0; i + 1 < letters.length; i++) {
+      const [a, b] = leftwards ? [letters[i + 1], letters[i]] : [letters[i], letters[i + 1]];
+      if (!a.links.right || !b.links.left) continue;
+      tie(a, a.links.right, a.edges[1]);
+      tie(b, b.links.left, b.edges[0]);
+    }
+  }
   if (hand.headline) placed.push({ path: `M0 700L${x} 700`, x: 0, y: 0 });
   return drawGlyphs(placed, hand, x, size);
 }
@@ -975,7 +991,7 @@ function lexicon(L) {
         const infos = l.concepts.map((c) => record.concepts[c] || { gloss: c });
         const r = L.renderings[l.id] || {};
         return [infos.map((i) => i.gloss).join("; "), [...new Set(infos.map((i) => i.field))].join(", "), l.pos,
-          ...(L.writing ? [(L.writing.words[l.id] ? native(L.writing.words[l.id].text, L.writing) : "")] : []),
+          ...(L.writing ? [(L.writing.words[l.id] ? native(L.writing.words[l.id].pointed || L.writing.words[l.id].text, L.writing) : "")] : []),
           ...(inflects ? [[l.gender, l.class ? `class ${l.class}` : null].filter(Boolean).join(", ")] : []),
           el("em", {}, r.spelling || ""), ipa(`/${l.form}/`), r.surface ? ipa(`[${r.surface}]`) : "", label(l.origin.kind) + (l.origin.from ? ` (${nameOf(l.origin.from)})` : "") + (l.built ? `: ${madeOf(l.built)}` : "")];
       })));
@@ -1083,7 +1099,7 @@ function script(L) {
       ["kind", s.logograms ? `${s.kind} with word signs` : s.kind],
       ["origin", made[o.kind]],
       ["first made for", name(w.maker)],
-      ["hand", `${label(s.hand.name)}, ${s.hand.nib} nib${s.hand.headline ? ", headline" : ""}`],
+      ["hand", `${label(s.hand.name)}, ${s.hand.nib} nib${s.hand.headline ? ", headline" : ""}${s.hand.cursive ? ", cursive" : ""}, ${s.hand.odd}% unusual shapes`],
       ["direction", label(s.direction)],
       ["between words", s.division === "none" ? "nothing" : `a ${s.division}`],
       ["digraphs", s.digraphs ? Object.entries(s.digraphs).map(([k, v]) => `/${k}/: ${v.map((x) => `/${x}/`).join(" + ")}`).join(", ") : null],

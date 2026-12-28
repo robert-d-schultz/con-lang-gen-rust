@@ -1,9 +1,11 @@
 //! Gives pen strokes their width: from the centre lines in the record to
 //! filled outlines.
 //!
-//! A nib is an ellipse, and a stroke is everything the nib passes over. The
-//! centre lines are taken to a space where the nib is a unit circle, given
-//! an outline there, and brought back. Every stretch and every joint gets a
+//! The nib of a pen is an ellipse, and a stroke is everything the nib passes
+//! over. The centre lines are taken to a space where the nib is a unit
+//! circle, given an outline there, and brought back. A brush, a knife and a
+//! wedge leave lines whose width changes along the way: that depends on
+//! where a line runs, and on whether the tool is lifted at its end. Every stretch and every joint gets a
 //! contour of its own, all wound the same way, so they may overlap freely:
 //! what is inside any of them is ink.
 //!
@@ -67,6 +69,7 @@ pub type Contour = Vec<Node>;
 
 /// A nib of some size, on a hand of some slant.
 pub struct Pen {
+    nib: Nib,
     /// The nib's longer axis, as a unit vector; the other is to its left.
     axis: Vec2,
     /// Half the nib's extent along its axis and across it.
@@ -79,15 +82,25 @@ pub struct Pen {
 impl Pen {
     #[must_use]
     pub fn new(hand: &Hand) -> Self {
-        let radius = f64::from(hand.thickness) / 2.0;
+        Self::sized(hand, hand.thickness)
+    }
+
+    /// The finer pen that adds marks to the letters.
+    #[must_use]
+    pub fn for_marks(hand: &Hand) -> Self {
+        Self::sized(hand, hand.mark_pen())
+    }
+
+    fn sized(hand: &Hand, thickness: u16) -> Self {
+        let radius = f64::from(thickness) / 2.0;
         // Three, four and five make a right angle, so that this is exact.
         let slanted = Vec2::new(0.8, 0.6);
         let (axis, along, across) = match hand.nib {
-            Nib::Round => (Vec2::new(1.0, 0.0), 1.0, 1.0),
+            Nib::Round | Nib::Brush | Nib::Knife | Nib::Wedge => (Vec2::new(1.0, 0.0), 1.0, 1.0),
             Nib::Broad => (slanted, 1.3, 0.4),
-            Nib::Brush => (Vec2::new(1.0, 0.0), 1.2, 0.5),
         };
         Self {
+            nib: hand.nib,
             axis,
             along: along * radius,
             across: across * radius,
@@ -278,9 +291,201 @@ impl Pen {
     pub fn draw(&self, glyph: &Glyph) -> Vec<Contour> {
         let mut out = Vec::new();
         for s in &glyph.0 {
+            match self.nib {
+                Nib::Round | Nib::Broad => self.stroke(s, &mut out),
+                Nib::Wedge => self.wedges(s, &mut out),
+                Nib::Brush | Nib::Knife => self.swelling(s, &mut out),
+            }
+        }
+        out
+    }
+
+    /// The ink of a line that ties two letters together, which runs on from
+    /// one to the other and so has no ends.
+    #[must_use]
+    pub fn tie(&self, s: &Stroke) -> Vec<Contour> {
+        let mut out = Vec::new();
+        if self.nib == Nib::Brush {
+            for run in self.runs(s) {
+                self.swept(&run, |_| 0.7, &mut out);
+            }
+        } else {
             self.stroke(s, &mut out);
         }
         out
+    }
+
+    /// Each line of a stroke as a wedge: a broad head and a thin tail.
+    fn wedges(&self, s: &Stroke, out: &mut Vec<Contour>) {
+        let mut a = self.enter(s.start);
+        if s.pieces.is_empty() {
+            let corners = [(-2.1, 0.0), (1.7, 2.1), (0.7, 0.0), (1.7, -2.1)];
+            let corners = corners.map(|(x, y)| (a.add(Vec2::new(x, y)), true));
+            self.close(&corners, out);
+            return;
+        }
+        for p in &s.pieces {
+            let b = self.enter(p.end());
+            if let Some(side) = b.sub(a).normal() {
+                let on = Vec2::new(side.y, -side.x);
+                let long = b.sub(a).dot(on);
+                let at = |x: f64, y: f64| (a.add(on.times(x)).add(side.times(y)), true);
+                let neck = f64::min(2.5, long / 2.0);
+                let corners = [
+                    at(-0.7, -2.1),
+                    at(-0.7, 2.1),
+                    at(neck, 1.0),
+                    at(long, 0.7),
+                    at(long, -0.7),
+                    at(neck, -1.0),
+                ];
+                self.close(&corners, out);
+            }
+            a = b;
+        }
+    }
+
+    /// The stretches of a stroke between its sharp turns, as points along
+    /// them.
+    fn runs(&self, s: &Stroke) -> Vec<Vec<Vec2>> {
+        /// How many lines stand for a curve, and for a line whose width
+        /// changes.
+        const CURVE: usize = 8;
+        const LINE: usize = 5;
+        let mut out: Vec<Vec<Vec2>> = Vec::new();
+        let mut at = self.enter(s.start);
+        let mut curved = false;
+        for p in &s.pieces {
+            let (is_curve, end) = (matches!(p, Piece::Curve(..)), self.enter(p.end()));
+            let mut run = match out.pop() {
+                Some(run) if is_curve && curved => run,
+                last => {
+                    out.extend(last);
+                    vec![at]
+                }
+            };
+            let steps = if is_curve { CURVE } else { LINE };
+            for k in 1..=steps {
+                let t = k as f64 / steps as f64;
+                let to = |a: Vec2, b: Vec2| a.add(b.sub(a).times(t));
+                run.push(match *p {
+                    Piece::Line(_) => to(at, end),
+                    Piece::Curve(c, _) => {
+                        let c = self.enter(c);
+                        to(to(at, c), to(c, end))
+                    }
+                });
+            }
+            out.push(run);
+            curved = is_curve;
+            at = end;
+        }
+        out
+    }
+
+    /// A line along some points, `half` as wide to each side at each part of
+    /// the way.
+    fn swept(&self, run: &[Vec2], half: impl Fn(f64) -> f64, out: &mut Vec<Contour>) {
+        let last = run.len() - 1;
+        let sides: Vec<(Vec2, Vec2)> = (0..=last)
+            .map(|k| {
+                let (a, b) = (run[k.saturating_sub(1)], run[(k + 1).min(last)]);
+                let side = b.sub(a).normal().unwrap_or(Vec2::new(0.0, 0.0));
+                let side = side.times(half(k as f64 / last as f64));
+                (run[k].add(side), run[k].sub(side))
+            })
+            .collect();
+        for w in sides.windows(2) {
+            let corners = [w[0].0, w[1].0, w[1].1, w[0].1];
+            self.close(&corners.map(|p| (p, true)), out);
+        }
+        for (at, t) in [(run[0], 0.0), (run[last], 1.0)] {
+            let size = half(t);
+            if size > 0.3 {
+                self.spot(at, size, out);
+            }
+        }
+    }
+
+    /// The line of a brush, which swells and tapers, or of a knife, which
+    /// comes to a point where it is lifted.
+    fn swelling(&self, s: &Stroke, out: &mut Vec<Contour>) {
+        if s.pieces.is_empty() {
+            self.spot(self.enter(s.start), 1.35, out);
+            return;
+        }
+        let runs = self.runs(s);
+        let last = runs.len() - 1;
+        for (k, run) in runs.iter().enumerate() {
+            let (starts, ends) = (k == 0 && !s.closed(), k == last && !s.closed());
+            if self.nib == Nib::Knife {
+                let taper = |t: f64, lifted: bool| if lifted { t * 6.0 + 0.3 } else { 1.0 };
+                let half = |t| taper(t, starts).min(taper(1.0 - t, ends)).min(1.0);
+                self.swept(run, half, out);
+            } else {
+                let how = Swell::of(run, k > 0, ends);
+                self.swept(run, |t| how.at(t), out);
+            }
+        }
+    }
+}
+
+/// How the width of a line drawn with a brush changes from its start over
+/// its middle to its end, as a share of the usual width.
+struct Swell {
+    widths: [f64; 3],
+    /// Whether it is drawn as seen, or was recorded from its other end.
+    turned: bool,
+}
+
+impl Swell {
+    /// `on` says whether the brush was down before this stretch, and `ends`
+    /// whether it is lifted after it.
+    fn of(run: &[Vec2], on: bool, ends: bool) -> Self {
+        let (a, b) = (run[0], run[run.len() - 1]);
+        let turned = b.y > a.y + 1.0;
+        let (dx, dy) = if turned {
+            (a.x - b.x, b.y - a.y)
+        } else {
+            (b.x - a.x, a.y - b.y)
+        };
+        let chord = b.sub(a);
+        let long = chord.dot(chord);
+        let off = |p: &Vec2| {
+            let d = p.sub(a);
+            (d.x * chord.y - d.y * chord.x).abs()
+        };
+        let bowed = run.iter().any(|p| off(p) * 4.0 > long);
+        // The least that the brush leaves where it is lifted.
+        let tip = if ends { 0.15 } else { 0.8 };
+        let widths = if bowed {
+            [1.15, 0.95, if ends { 0.6 } else { 1.0 }]
+        } else if on && ends && turned && long < 40.0 {
+            // A flick at the foot of a stroke.
+            return Self {
+                widths: [1.1, 0.6, 0.1],
+                turned: false,
+            };
+        } else if dy * 3.0 <= dx.abs() {
+            [0.85, 0.6, 0.95]
+        } else if dx.abs() * 5.0 <= dy {
+            [1.35, 1.1, 1.2]
+        } else if dx < 0.0 {
+            [1.35, 1.05, tip]
+        } else {
+            [0.5, 1.2, if ends { 1.6 } else { 1.2 }]
+        };
+        Self { widths, turned }
+    }
+
+    fn at(&self, t: f64) -> f64 {
+        let t = if self.turned { 1.0 - t } else { t };
+        let [a, b, c] = self.widths;
+        if t < 0.5 {
+            a + (b - a) * t * 2.0
+        } else {
+            b + (c - b) * (t - 0.5) * 2.0
+        }
     }
 }
 
@@ -319,6 +524,9 @@ mod tests {
             slant,
             round: true,
             headline: false,
+            cursive: false,
+            odd: 0,
+            motifs: std::collections::BTreeMap::new(),
         }
     }
 
@@ -348,7 +556,17 @@ mod tests {
     fn a_brush_is_thick_downwards_and_thin_across() {
         let (l, r, ..) = extent(&draw(Nib::Brush, 0, "M0 0L0 700"));
         let (.., b, t) = extent(&draw(Nib::Brush, 0, "M0 0L700 0"));
-        assert_eq!((r - l, t - b), (96, 40));
+        assert!(r - l > 100 && t - b < 80, "{} {}", r - l, t - b);
+    }
+
+    #[test]
+    fn a_wedge_has_a_head_and_a_tail() {
+        let ink = draw(Nib::Wedge, 0, "M0 700L0 0");
+        let wide = |at: i16| {
+            let near = ink.iter().flatten().filter(|n| (n.y - at).abs() < 40);
+            near.map(|n| n.x).max().expect("ink")
+        };
+        assert!(wide(700) > 2 * wide(0) && wide(0) > 0, "{ink:?}");
     }
 
     #[test]
@@ -372,7 +590,7 @@ mod tests {
             "M0 0Q20 60 40 0",
             "M0 0Q300 0 10 0",
         ];
-        for nib in [Nib::Round, Nib::Broad, Nib::Brush] {
+        for nib in [Nib::Round, Nib::Broad, Nib::Brush, Nib::Knife, Nib::Wedge] {
             for path in paths {
                 for c in draw(nib, 150, path) {
                     assert!(area(&c) < 0, "{nib:?} {path}: {c:?}");

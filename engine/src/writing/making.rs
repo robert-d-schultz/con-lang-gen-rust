@@ -4,12 +4,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::WritingData;
 use super::change::{Change, final_form};
-use super::hand::{Addition, Artist};
+use super::compound::Composer;
+use super::hand::{Addition, Artist, Taken};
+use super::likeness::Look;
 use super::script::{
     Convention, Direction, Division, Feature, Hand, Letter, MarkPlace, Role, Script, ScriptKind,
     Sign, SignId,
 };
-use super::stroke::{Glyph, Raster};
+use super::stroke::Glyph;
 use crate::grammar::terms::MorphType;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
@@ -18,7 +20,7 @@ use crate::phonology::orthography::base;
 use crate::phonology::segment::{Manner, Place, Segment, distance};
 use crate::phonology::word::Tone;
 use crate::record::Language;
-use crate::rng::Stream;
+use crate::rng::{Probability, Stream};
 
 /// How a language sounds when its script is made or fitted.
 pub struct Speech {
@@ -29,9 +31,11 @@ pub struct Speech {
 /// The furthest a letter goes from the sound it had.
 const NEAR: u32 = 4;
 
-/// Whether a sign belongs to the letter of `sound`.
-fn writes(role: &Role, sound: Segment) -> bool {
+/// Whether a sign of a script belongs to the letter of `sound`. The marks of
+/// an abjad belong to none.
+fn writes(kind: ScriptKind, role: &Role, sound: Segment) -> bool {
     match *role {
+        Role::VowelMark { .. } if kind == ScriptKind::Abjad => false,
         Role::Letter { sound: s } | Role::VowelMark { vowel: s } => s == sound,
         Role::Syllable { consonant, vowel } => consonant == Some(sound) || vowel == sound,
         _ => false,
@@ -59,9 +63,10 @@ pub fn drop_unused(script: &mut Script, used: &BTreeSet<Segment>) -> Vec<Change>
         .into_iter()
         .filter(|s| !used.contains(s) && script.inherent != Some(*s))
         .collect();
+    let kind = script.kind;
     script
         .signs
-        .retain(|s| !unused.iter().any(|&u| writes(&s.role, u)));
+        .retain(|s| !unused.iter().any(|&u| writes(kind, &s.role, u)));
     script.digraphs.retain(|s, _| used.contains(s));
     let dropped = unused.into_iter();
     dropped.map(|sound| Change::Dropped { sound }).collect()
@@ -88,6 +93,7 @@ impl Maker<'_> {
             transliteration: String::new(),
             glyph,
             final_form: None,
+            links: None,
             first: None,
         }
     }
@@ -189,23 +195,42 @@ impl Maker<'_> {
             .map_or((ScriptKind::Alphabet, false), |o| o.0)
     }
 
-    fn draw_hand(&self, logograms: bool, rng: &mut Stream) -> Option<Hand> {
+    /// Draws a hand, and what those who write it are fond of.
+    fn draw_hand(&self, kind: ScriptKind, logograms: bool, rng: &mut Stream) -> Option<Hand> {
         let h = rng.choose_weighted(&self.data.hands, |h| h.weight)?;
         let mut draw = |[lo, hi]: [u32; 2]| u16::try_from(rng.range_inclusive(lo, hi)).ok();
-        let (thickness, width, slant) = (draw(h.thickness)?, draw(h.width)?, draw(h.slant)?);
+        // Signs of many strokes need a finer pen.
+        let pen = if logograms { h.fine } else { h.thickness };
+        let (thickness, width, slant) = (draw(pen)?, draw(h.width)?, draw(h.slant)?);
+        let odd = draw(h.odd)?;
+        let joining = match kind {
+            ScriptKind::Alphabet => self.data.joining.alphabet,
+            ScriptKind::Abjad => self.data.joining.abjad,
+            _ => Probability::NEVER,
+        };
+        let cursive = !h.nib.is_straight() && rng.chance(joining);
+        // Two scripts written with one tool differ in what they like, and in
+        // which of the odder shapes they have at all.
+        let motifs = h.motifs.iter().map(|(&m, &w)| {
+            let liking = if m.is_odd() {
+                [0, 1, 1, 2, 5][rng.index(5)]
+            } else {
+                rng.range_inclusive(1, 5)
+            };
+            (m, w * liking)
+        });
+        let motifs = motifs.filter(|m| m.1 > 0).collect();
         Some(Hand {
             name: h.name.clone(),
             nib: h.nib,
-            // Signs built from two elements need a finer pen.
-            thickness: if logograms {
-                thickness * 3 / 4
-            } else {
-                thickness
-            },
+            thickness,
             width,
             slant,
             round: h.round,
-            headline: !logograms && rng.chance(h.headline),
+            headline: !logograms && !cursive && rng.chance(h.headline),
+            cursive,
+            odd,
+            motifs,
         })
     }
 
@@ -235,6 +260,12 @@ impl Maker<'_> {
             let needed = Self::needed(script, speech).into_iter();
             let vowels = needed.filter(|v| v.is_vowel() && Some(*v) != script.inherent);
             roles.extend(vowels.map(|vowel| Role::VowelMark { vowel }));
+        }
+        if script.kind == ScriptKind::Abjad {
+            // They are not part of the spelling, but help those who learn it.
+            let short = speech.phonemes.iter().filter(|&&s| !script.needs_letter(s));
+            let short: BTreeSet<Segment> = short.map(|&s| script.key(s)).collect();
+            roles.extend(short.into_iter().map(|vowel| Role::VowelMark { vowel }));
         }
         for (&feature, &c) in &script.conventions {
             if c != Convention::Mark {
@@ -269,13 +300,8 @@ impl Maker<'_> {
             } else {
                 MarkPlace::Below
             };
-            let taken: Vec<Raster> = script
-                .signs
-                .iter()
-                .filter(|s| s.mark == Some(place))
-                .map(Sign::raster)
-                .collect();
-            let glyph = Artist::new(self.data, &script.hand).mark(above, &taken, rng);
+            let taken = script.marks(place);
+            let glyph = Artist::new(self.data, script).mark(above, &taken, rng);
             let sign = self.sign(role, Some(place), glyph);
             script.signs.push(sign);
         }
@@ -284,7 +310,7 @@ impl Maker<'_> {
     /// Makes a script for a language from nothing.
     pub fn invent(&mut self, speech: &Speech, language: &Language, rng: &mut Stream) -> Script {
         let (kind, logograms) = self.choose_kind(speech, language, rng);
-        let hand = self.draw_hand(logograms, rng).unwrap_or(Hand {
+        let hand = self.draw_hand(kind, logograms, rng).unwrap_or(Hand {
             name: String::new(),
             nib: super::script::Nib::Round,
             thickness: 70,
@@ -292,6 +318,9 @@ impl Maker<'_> {
             slant: 0,
             round: false,
             headline: false,
+            cursive: false,
+            odd: 0,
+            motifs: BTreeMap::new(),
         });
         let mut script = Script {
             kind,
@@ -332,75 +361,62 @@ impl Maker<'_> {
                 })
                 .collect(),
         };
-        let mut taken = Vec::new();
+        let mut taken = Taken::default();
         for role in roles {
-            let glyph = Artist::new(self.data, &script.hand).sign(&taken, rng);
-            taken.push(glyph.raster());
+            let glyph = Artist::new(self.data, &script).sign(&mut taken, rng);
             let sign = self.sign(role, None, glyph);
             script.signs.push(sign);
         }
         self.add_marks(&mut script, speech, rng);
         if logograms {
-            self.add_word_signs(&mut script, language, &mut taken, rng);
+            self.add_word_signs(&mut script, speech, language, &mut taken, rng);
         }
         self.add_final_forms(&mut script, speech, rng);
         script
     }
 
-    /// Signs for the words of a language. Those of a semantic field share an
-    /// element, beside another of their own; a few are drawn whole.
+    /// Signs for the words of a language. Those of a semantic field share a
+    /// part, beside the sign of the syllable they begin with or another; a
+    /// few are drawn whole.
     fn add_word_signs(
         &mut self,
         script: &mut Script,
+        speech: &Speech,
         language: &Language,
-        taken: &mut Vec<Raster>,
+        taken: &mut Taken,
         rng: &mut Stream,
     ) {
-        /// How many elements there are to choose from beside the shared one.
-        const ELEMENTS: usize = 32;
-        let hand = script.hand.clone();
         let data = self.data;
-        let artist = Artist::new(data, &hand);
-        let mut elements: Vec<Glyph> = Vec::new();
-        let mut rasters: Vec<Raster> = Vec::new();
-        let mut element = |rng: &mut Stream| {
-            let g = artist.element(&rasters, rng);
-            rasters.push(g.raster());
-            g
-        };
-        for _ in 0..ELEMENTS {
-            elements.push(element(rng));
-        }
-        let mut fields: BTreeMap<String, (bool, Glyph)> = BTreeMap::new();
+        let plain = script.clone();
+        // The letters were made first, in this order.
+        let letters = plain.signs.iter().filter(|s| s.mark.is_none());
+        let syllables = letters.map(|s| s.id).zip(taken.made().iter().cloned());
+        let mut composer = Composer::new(Artist::new(data, &plain), syllables.collect(), rng);
         for l in &language.lexicon.lexemes {
             let concept = l.concepts.first().and_then(|c| self.lexicon.concept(c));
             let Some(concept) = concept else {
                 continue;
             };
+            let said = speech.words.get(&l.id);
+            let said: Vec<SignId> = said
+                .map(|w| plain.clusters(w))
+                .into_iter()
+                .flatten()
+                .filter_map(|c| Some(plain.sign(c.roles.first()?)?.id))
+                .collect();
             let simple = rng.chance(data.shapes.simple_logograms);
-            let mut found = None;
-            if !simple {
-                let (stacked, shared) = fields
-                    .entry(concept.field.clone())
-                    .or_insert_with(|| (rng.index(3) == 0, element(rng)));
-                let order = rng.sample_indices(ELEMENTS, ELEMENTS);
-                // As its field is written, or else the other way.
-                let ways = [*stacked, !*stacked].into_iter();
-                let mut pairs = ways.flat_map(|way| order.iter().map(move |&k| (way, k)));
-                found = pairs.find_map(|(way, k)| {
-                    let g = artist.compose(way, shared, &elements[k]);
-                    let r = g.raster();
-                    let least = data.shapes.min_distance / 2;
-                    let distinct = taken.iter().all(|t| t.distance(&r) >= least);
-                    (distinct && artist.clear(&g)).then_some(g)
-                });
-            }
-            let shares = found.is_some().then(|| concept.field.clone());
-            let glyph = found.unwrap_or_else(|| artist.sign(taken, rng));
-            taken.push(glyph.raster());
+            let made = if simple {
+                None
+            } else {
+                composer.compose(&concept.field, &said, taken, rng)
+            };
+            let element = made.is_some().then(|| concept.field.clone());
+            let sound = made.as_ref().and_then(|m| m.sound);
+            let glyph = made.map_or_else(|| composer.whole(taken, rng), |m| m.glyph);
             let role = Role::Word {
                 concept: ConceptId(concept.id.0.clone()),
-                element: shares,
+                element,
+                sound,
             };
             let sign = self.sign(role, None, glyph);
             script.signs.push(sign);
@@ -446,6 +462,9 @@ impl Maker<'_> {
         let mut script = from.clone();
         if script.kind == ScriptKind::Abjad && rng.chance(self.data.kinds.abjad_to_alphabet) {
             script.kind = ScriptKind::Alphabet;
+            // With letters for vowels, the marks for them are not needed.
+            let is_vowel = |s: &Sign| matches!(s.role, Role::VowelMark { .. });
+            script.signs.retain(|s| !is_vowel(s));
             // The letter for a vowel at the start becomes one for the
             // openest vowel everywhere, as aleph became alpha.
             let open = speech
@@ -483,6 +502,13 @@ impl Maker<'_> {
             return None;
         }
         let mut script = from.clone();
+        if script.kind == ScriptKind::Abjad {
+            // Marks for vowels the language does not have are not learned.
+            let short = speech.phonemes.iter().filter(|s| s.is_vowel());
+            let short: BTreeSet<Segment> = short.map(|&s| script.key(s)).collect();
+            let lost = |r: &Role| matches!(r, Role::VowelMark { vowel } if !short.contains(vowel));
+            script.signs.retain(|s| !lost(&s.role));
+        }
         let mut changes = Vec::new();
         self.draw_conventions(&mut script, speech, rng);
         let mut needed = Self::needed(&script, speech);
@@ -521,7 +547,12 @@ impl Maker<'_> {
             if let Some(old) = near {
                 spare.remove(&old);
                 let mut signs = Vec::new();
-                for s in script.signs.iter_mut().filter(|s| writes(&s.role, old)) {
+                let kind = script.kind;
+                for s in script
+                    .signs
+                    .iter_mut()
+                    .filter(|s| writes(kind, &s.role, old))
+                {
                     s.role = given_to(&s.role, old, sound);
                     signs.push(s.id);
                 }
@@ -618,9 +649,14 @@ impl Maker<'_> {
             script.inherent = Some(to);
             return;
         }
-        script.signs.retain(|s| !writes(&s.role, to));
+        let kind = script.kind;
+        script.signs.retain(|s| !writes(kind, &s.role, to));
         let mut signs = Vec::new();
-        for s in script.signs.iter_mut().filter(|s| writes(&s.role, old)) {
+        for s in script
+            .signs
+            .iter_mut()
+            .filter(|s| writes(kind, &s.role, old))
+        {
             s.role = given_to(&s.role, old, to);
             signs.push(s.id);
         }
@@ -644,12 +680,11 @@ impl Maker<'_> {
         if script.kind == ScriptKind::Abugida && sound.is_vowel() {
             // A vowel mark: `add_marks` would make the same.
             let mut draw = |place: MarkPlace| {
-                let same = script.signs.iter().filter(|s| s.mark == Some(place));
-                let taken: Vec<Raster> = same.map(Sign::raster).collect();
+                let taken = script.marks(place);
                 let above = place == MarkPlace::Above;
-                let glyph = Artist::new(self.data, &script.hand).mark(above, &taken, rng);
-                let raster = glyph.mark_raster();
-                let apart = taken.iter().map(|t| t.distance(&raster)).min();
+                let glyph = Artist::new(self.data, script).mark(above, &taken, rng);
+                let look = Look::of_mark(&glyph);
+                let apart = taken.iter().map(|t| t.distance(&look)).min();
                 (apart.unwrap_or(u32::MAX), glyph)
             };
             // Below the letters only when the marks above are used up.
@@ -670,20 +705,25 @@ impl Maker<'_> {
             Some(m) => script
                 .signs
                 .iter()
-                .filter(|s| writes(&s.role, m))
+                .filter(|s| writes(script.kind, &s.role, m))
                 .map(|s| (given_to(&s.role, m, sound), s.glyph.clone()))
                 .collect(),
             None => Vec::new(),
         };
-        let taken = script.rasters();
+        let mut taken = Taken::of(script);
         let pen = i32::from(script.hand.thickness);
         // One addition serves a whole row of syllables.
-        let mut ways = Addition::ALL.to_vec();
+        let mut ways = if script.hand.cursive {
+            Addition::JOINED.to_vec()
+        } else {
+            Addition::ALL.to_vec()
+        };
         rng.shuffle(&mut ways);
         let made = ways.into_iter().find_map(|way| {
             let glyphs: Vec<Glyph> = models.iter().map(|(_, g)| way.apply(g, pen)).collect();
-            let distinct = |g: &Glyph| taken.iter().all(|t| t.distance(&g.raster()) >= 2);
-            let clear = |g: &Glyph| self.data.shapes.legible.clear(g, pen);
+            let least = self.data.shapes.min_mark_distance;
+            let distinct = |g: &Glyph| taken.apart(&script.hand, g) >= least;
+            let clear = |g: &Glyph| script.hand.clear(&self.data.shapes.legible, g);
             (!glyphs.is_empty() && glyphs.iter().all(distinct) && glyphs.iter().all(clear))
                 .then_some(glyphs)
         });
@@ -694,18 +734,16 @@ impl Maker<'_> {
                 .zip(glyphs)
                 .collect(),
             None => {
-                let mut taken = taken;
                 let roles = if models.is_empty() {
                     vec![Role::Letter { sound }]
                 } else {
                     models.into_iter().map(|(role, _)| role).collect()
                 };
-                let artist = Artist::new(self.data, &script.hand);
+                let artist = Artist::new(self.data, script);
                 roles
                     .into_iter()
                     .map(|role| {
-                        let glyph = artist.sign(&taken, rng);
-                        taken.push(glyph.raster());
+                        let glyph = artist.sign(&mut taken, rng);
                         (role, glyph)
                     })
                     .collect()

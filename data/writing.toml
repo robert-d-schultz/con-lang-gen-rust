@@ -1,5 +1,5 @@
 # Writing systems: when languages come to be written, what kinds of script
-# there are, how their glyphs are built from strokes, and how scripts change.
+# there are, what their signs are made of, and how scripts change.
 # The rates and weights are tuned by eye, not measured. Kinds of script follow
 # Daniels and Bright, "The World's Writing Systems" (1996).
 
@@ -109,273 +109,244 @@ feature = "tone"
 mark = 30
 unwritten = 70
 
-# Hands: the pen, and the shapes it favours. `thickness` is that of the pen
-# in font units, 1,000 to the em; `width` is that of a typical letter;
-# `slant` is in units of sideways shift per 1,000 of height. `attachments`
-# are the weights of adding 0, 1, 2 or 3 strokes to a frame.
+# Hands: the tool, and the shapes it favours. `thickness` is that of its line
+# in font units, 1,000 to the em, and `fine` the same where signs have many
+# strokes; `width` is that of a typical letter; `slant` is in units of
+# sideways shift per 1,000 of height; `rise` is how far strokes across climb,
+# in percent. `odd` is the span from which each script draws how many of its
+# signs are made around an unusual shape, in percent: with few, they come out
+# in square blocks, like Chinese ones, and with many, like hieroglyphs.
+# `homes` are weights of where the part for the meaning goes in a sign for a
+# word. The motifs are described in engine/src/writing/component.rs; the odd
+# ones are those from `disc` on. All these weights are tuned by eye.
+
+# Cut in wood or stone: nothing level, since that would follow the grain.
 [[hand]]
 name = "carved"
-weight = 25
-nib = "round"
+weight = 22
+nib = "knife"
 round = false
-thickness = [62, 84]
-width = [320, 430]
+thickness = [58, 78]
+fine = [44, 52]
+width = [340, 440]
 slant = [0, 0]
 headline = 0.0
-attachments = [2, 6, 3, 0]
+rise = 12
+odd = [5, 60]
+homes = { left = 2, top = 8, right = 2, foot = 8 }
+[hand.motifs]
+line = 9
+box = 5
+cross = 7
+bars = 6
+roof = 9
+comb = 9
+gate = 5
+ring = 5
+rows = 4
+saltire = 10
+bows = 8
+tree = 8
+flag = 8
+bend = 9
+disc = 6
+pin = 7
+spiral = 5
+crook = 4
+chain = 4
+eye = 5
+waves = 5
+cup = 6
+arch = 6
+loop = 5
+drop = 3
+sun = 5
+snake = 3
+triangle = 9
+zigzag = 8
 
+# The corner of a reed pressed into clay: straight, with a head to each line.
+[[hand]]
+name = "wedge"
+weight = 10
+nib = "wedge"
+round = false
+thickness = [56, 72]
+fine = [42, 50]
+width = [400, 500]
+slant = [0, 0]
+headline = 0.0
+rise = 0
+odd = [0, 60]
+homes = { left = 6, top = 6, right = 3, foot = 3 }
+[hand.motifs]
+line = 6
+box = 10
+cross = 9
+bars = 9
+roof = 5
+comb = 9
+gate = 7
+rows = 8
+saltire = 7
+tree = 3
+flag = 4
+bend = 3
+disc = 4
+pin = 4
+spiral = 2
+crook = 2
+chain = 2
+eye = 4
+waves = 4
+cup = 6
+arch = 6
+loop = 2
+drop = 2
+sun = 5
+snake = 1
+triangle = 9
+zigzag = 8
+
+# A broad pen on leaf or paper: round, and thick one way.
 [[hand]]
 name = "reed"
-weight = 30
+weight = 26
 nib = "broad"
 round = true
-thickness = [96, 124]
-width = [400, 500]
+thickness = [78, 104]
+fine = [48, 56]
+width = [380, 480]
 slant = [0, 90]
 headline = 0.25
-attachments = [3, 6, 2, 0]
+rise = 0
+odd = [10, 100]
+homes = { left = 6, top = 8, right = 2, foot = 4 }
+[hand.motifs]
+line = 8
+box = 2
+cross = 5
+bars = 4
+roof = 5
+comb = 3
+gate = 7
+ring = 14
+rows = 4
+saltire = 5
+bows = 14
+tree = 4
+flag = 6
+bend = 5
+disc = 8
+pin = 7
+spiral = 8
+crook = 8
+chain = 6
+eye = 6
+waves = 6
+cup = 7
+arch = 6
+loop = 9
+drop = 7
+sun = 4
+snake = 8
+triangle = 1
+zigzag = 1
 
+# A brush: strokes swell, taper and flick.
 [[hand]]
 name = "brush"
-weight = 15
+weight = 18
 nib = "brush"
 round = false
-thickness = [92, 116]
-width = [440, 540]
+thickness = [74, 96]
+fine = [46, 54]
+width = [420, 520]
 slant = [0, 0]
 headline = 0.1
-attachments = [1, 5, 4, 1]
+rise = 5
+odd = [0, 80]
+homes = { left = 10, top = 6, right = 2, foot = 2 }
+[hand.motifs]
+line = 6
+box = 10
+cross = 9
+bars = 9
+roof = 8
+comb = 6
+gate = 8
+rows = 6
+saltire = 6
+tree = 8
+flag = 7
+bend = 7
+disc = 8
+pin = 7
+spiral = 7
+crook = 8
+chain = 5
+eye = 6
+waves = 6
+cup = 7
+arch = 6
+loop = 7
+drop = 7
+sun = 4
+snake = 7
+triangle = 2
+zigzag = 1
 
+# A point that leaves an even line, on wax, leaf or paper.
 [[hand]]
 name = "stylus"
-weight = 30
+weight = 24
 nib = "round"
 round = true
-thickness = [48, 66]
-width = [420, 540]
+thickness = [48, 64]
+fine = [42, 50]
+width = [380, 500]
 slant = [0, 120]
 headline = 0.1
-attachments = [3, 6, 3, 0]
+rise = 0
+odd = [10, 100]
+homes = { left = 6, top = 6, right = 4, foot = 4 }
+[hand.motifs]
+line = 8
+box = 3
+cross = 6
+bars = 4
+roof = 5
+comb = 5
+gate = 6
+ring = 10
+rows = 4
+saltire = 5
+bows = 12
+tree = 4
+flag = 6
+bend = 6
+disc = 8
+pin = 7
+spiral = 8
+crook = 8
+chain = 6
+eye = 6
+waves = 7
+cup = 7
+arch = 8
+loop = 9
+drop = 7
+sun = 5
+snake = 8
+triangle = 2
+zigzag = 2
 
-# Frames: the main stroke of a glyph, as places on a grid of three columns
-# (0 to 2) and five rows (0, on the baseline, to 4), such as "04" for the
-# top of the left column. A path that ends in z closes on itself, and a
-# semicolon begins another stroke. The weights are for hands with corners
-# and for round ones.
-[[frame]]
-path = "04 00"
-angular = 10
-round = 6
-[[frame]]
-path = "14 10"
-angular = 10
-round = 6
-[[frame]]
-path = "24 20"
-angular = 8
-round = 5
-[[frame]]
-path = "04 00 20"
-angular = 6
-round = 6
-[[frame]]
-path = "04 24 20"
-angular = 6
-round = 6
-[[frame]]
-path = "24 04 00"
-angular = 6
-round = 6
-[[frame]]
-path = "24 20 00"
-angular = 5
-round = 6
-[[frame]]
-path = "24 04 00 20"
-angular = 3
-round = 9
-[[frame]]
-path = "04 24 20 00"
-angular = 3
-round = 8
-[[frame]]
-path = "04 00 20 24"
-angular = 4
-round = 9
-[[frame]]
-path = "00 04 24 20"
-angular = 4
-round = 8
-[[frame]]
-path = "00 14 20"
-angular = 9
-round = 2
-[[frame]]
-path = "04 10 24"
-angular = 9
-round = 3
-[[frame]]
-path = "24 02 20"
-angular = 8
-round = 4
-[[frame]]
-path = "04 22 00"
-angular = 8
-round = 4
-[[frame]]
-path = "04 20; 24 00"
-angular = 7
-round = 3
-[[frame]]
-path = "04 24 00 20"
-angular = 6
-round = 5
-[[frame]]
-path = "24 04 02 22 20 00"
-angular = 2
-round = 7
-[[frame]]
-path = "04 24 22 02 00 20"
-angular = 2
-round = 5
-[[frame]]
-path = "00 04 24 20z"
-angular = 3
-round = 7
-[[frame]]
-path = "00 02 22 20z"
-angular = 3
-round = 8
-[[frame]]
-path = "02 04 24 22z"
-angular = 3
-round = 6
-[[frame]]
-path = "02 14 22 10z"
-angular = 7
-round = 3
-[[frame]]
-path = "14 11 21"
-angular = 3
-round = 4
-[[frame]]
-path = "04 02 22; 24 20"
-angular = 6
-round = 5
-[[frame]]
-path = "00 04 20 24"
-angular = 5
-round = 2
-[[frame]]
-path = "02 00 20 22"
-angular = 2
-round = 7
-[[frame]]
-path = "00 03 23 20"
-angular = 2
-round = 7
-[[frame]]
-path = "24 04 02 22 20 00 01"
-angular = 0
-round = 4
-[[frame]]
-path = "23 24 04 00 20 22 12"
-angular = 1
-round = 5
-[[frame]]
-path = "01 21; 03 23"
-angular = 3
-round = 2
-
-# What may be added to a frame, starting from a place it passes through.
-[attachments]
-# A straight stroke to another place.
-branch = 30
-# A stroke with one corner, or a curve.
-elbow = 22
-# A loop between two places of one column.
-bowl = 18
-# A short stroke across.
-bar = 16
-# A straight stroke between two places the sign passes through, which closes
-# a loop.
-strap = 14
-# A curl at the end of a stroke.
-hook = 8
-# A small ring at the end of a stroke.
-ring = 8
-# A dot in an empty place.
-dot = 9
-
-# Marks set above or below a letter, on a grid of three columns and three
-# rows of their own.
-[[mark]]
-path = "01 21"
-[[mark]]
-path = "00 22"
-[[mark]]
-path = "02 20"
-[[mark]]
-path = "11"
-[[mark]]
-path = "01; 21"
-[[mark]]
-path = "00 12 20"
-[[mark]]
-path = "02 10 22"
-[[mark]]
-path = "12 10"
-[[mark]]
-path = "00 02 22 20z"
-[[mark]]
-path = "02 00 20 22"
-[[mark]]
-path = "00 02 22 20"
-[[mark]]
-path = "22 02 00 20"
-[[mark]]
-path = "02 22 20 00"
-[[mark]]
-path = "00; 20; 12"
-[[mark]]
-path = "12 10; 01 21"
-[[mark]]
-path = "00 20; 02 22"
-[[mark]]
-path = "02 22 20"
-[[mark]]
-path = "00 02 11 22 20"
-
-# Signs that divide text, on the grid of the letters but with its columns
-# closer together.
-[[point]]
-path = "02"
-[[point]]
-path = "00"
-[[point]]
-path = "01; 03"
-[[point]]
-path = "00; 02; 04"
-[[point]]
-path = "03 01"
-[[point]]
-path = "04 00; 14 10"
-[[point]]
-path = "01; 03; 12"
-[[point]]
-path = "02 22"
-[[point]]
-path = "02; 12; 22"
-[[point]]
-path = "01 23"
-[[point]]
-path = "01 03 23 21z"
-[[point]]
-path = "02 22; 11 13"
-[[point]]
-path = "01; 03; 21; 23; 12"
-[[point]]
-path = "04 00; 14 10; 24 20"
+# The chances that the letters of a new script are joined to each other, as in
+# Arabic and Syriac, if they are written with ink. A guess: abjads are, more
+# often than not.
+[joining]
+alphabet = 0.5
+abjad = 0.8
 
 # What follows, down to [shapes], is guesswork informed by the history of
 # real scripts, not measured: no survey counts these things.
@@ -514,20 +485,20 @@ place_invented = 0.06
 place_since_bp = 2500
 
 [shapes]
-# The least unlikeness of two signs, in cells of a coarse raster (50 units
-# to a side) that the other sign has nothing near.
-min_distance = 8
+# The least unlikeness of two signs: in cells of a coarse raster (50 units to
+# a side) with a stroke that nothing in the other sign matches, in place and
+# in direction, and in the movements they are made of, where a stroke more or
+# less counts about 5.
+min_distance = 9
+min_moves = 5
 min_mark_distance = 4
 # How many of the consonant letters take another form at the end of a word,
 # in scripts that do this, and the chance that a script does.
 final_forms = [2, 5]
 final_form_chance = 0.3
-# Of the signs for words, how many are drawn whole and not built from two
-# elements.
+# Of the signs for words, how many are drawn whole and not put together from
+# simpler ones.
 simple_logograms = 0.2
-# The most a hand draws for one sign: the length of its strokes together, in
-# font units. A letter is 700 high.
-longest = 2700
 
 # How clear a sign must stay under the pen that draws it, so that its loops
 # are open and its strokes apart. The numbers are tuned by eye; see
@@ -565,3 +536,4 @@ straightened = 10
 slant = 20
 pen = 20
 headline = 12
+cursive = 20

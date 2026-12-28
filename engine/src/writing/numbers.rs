@@ -11,10 +11,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::change::Change;
-use super::hand::Artist;
+use super::hand::{Artist, Taken};
+use super::likeness::Look;
 use super::script::{NumberSigns, NumberSystem};
 use super::script::{Role, Script, ScriptKind, Sign, SignId};
-use super::stroke::{Glyph, Raster};
+use super::stroke::Glyph;
 use super::{Practice, Scribe, over};
 use crate::lexicon::numerals::SystemKind;
 use crate::record::Language;
@@ -49,9 +50,9 @@ impl Script {
                 continue;
             }
             let kept = old.iter().find(|s| s.id == id);
-            let raster = kept.map(Sign::raster);
+            let look = kept.map(Sign::look);
             let clash = |s: &Sign| {
-                s.mark.is_none() && raster.is_some_and(|r| s.glyph.raster().distance(&r) == 0)
+                s.mark.is_none() && look.is_some_and(|l| Look::of(&s.glyph).distance(&l) == 0)
             };
             let (Some(sign), false) = (kept, self.signs.iter().any(clash)) else {
                 self.drop_numbers();
@@ -60,6 +61,7 @@ impl Script {
             self.signs.push(Sign {
                 role: Role::Number { value },
                 final_form: None,
+                links: None,
                 ..sign.clone()
             });
         }
@@ -118,10 +120,10 @@ impl Scribe<'_> {
             let word = word.flatten().filter(|id| !signs.values().any(|s| s == id));
             let id = word.unwrap_or_else(|| {
                 let glyph = {
-                    let artist = Artist::new(&self.cat.writing, &p.script.hand);
-                    let taken = p.script.rasters();
+                    let artist = Artist::new(&self.cat.writing, &p.script);
+                    let mut taken = Taken::of(&p.script);
                     let strokes = (value == 1).then(|| artist.tally(1, 0, false));
-                    own_or_drawn(&artist, strokes, &taken, rng)
+                    own_or_drawn(&artist, strokes, &mut taken, rng)
                 };
                 let id = self.add_sign(p, Role::Number { value }, glyph);
                 new.push(id);
@@ -165,11 +167,11 @@ impl Scribe<'_> {
         let lying = rng.index(2) == 0;
         let mut signs = BTreeMap::new();
         for value in 0..base {
-            let taken = p.script.rasters();
+            let mut taken = Taken::of(&p.script);
             let role = Role::Number { value };
             let theirs = foreign.get(&value).filter(|s| {
-                let (raster, known) = (s.raster(), |x: &Sign| x.id == s.id);
-                taken.iter().all(|t| t.distance(&raster) > 0) && !p.script.signs.iter().any(known)
+                let known = |x: &Sign| x.id == s.id;
+                taken.apart(&p.script.hand, &s.glyph) > 0 && !p.script.signs.iter().any(known)
             });
             let id = if let Some(s) = theirs {
                 p.script.signs.push(Sign {
@@ -179,7 +181,7 @@ impl Scribe<'_> {
                 s.id
             } else {
                 let glyph = {
-                    let artist = Artist::new(&self.cat.writing, &p.script.hand);
+                    let artist = Artist::new(&self.cat.writing, &p.script);
                     let strokes = match (value, base) {
                         (0, _) => None,
                         (1..=3, _) if base == 10 => Some(artist.tally(value, 0, lying)),
@@ -187,7 +189,7 @@ impl Scribe<'_> {
                         _ => None,
                     };
                     let known = own.get(&value).cloned().or(strokes);
-                    own_or_drawn(&artist, known, &taken, rng)
+                    own_or_drawn(&artist, known, &mut taken, rng)
                 };
                 self.add_sign(p, role, glyph)
             };
@@ -282,14 +284,11 @@ impl Scribe<'_> {
 fn own_or_drawn(
     artist: &Artist<'_>,
     shape: Option<Glyph>,
-    taken: &[Raster],
+    taken: &mut Taken,
     rng: &mut Stream,
 ) -> Glyph {
     shape
-        .filter(|g| {
-            let raster = g.raster();
-            taken.iter().all(|t| t.distance(&raster) >= artist.least()) && artist.clear(g)
-        })
+        .filter(|g| taken.apart(artist.hand, g) >= artist.least() && artist.clear(g))
         .unwrap_or_else(|| artist.sign(taken, rng))
 }
 

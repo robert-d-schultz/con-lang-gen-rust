@@ -1,10 +1,11 @@
-//! `data/writing.toml`: literacy, the kinds of script, and the stroke
-//! grammar.
+//! `data/writing.toml`: literacy, the kinds of script, and the hands that
+//! draw them.
 
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
+use super::component::Motifs;
 use super::ink::Legible;
 use super::script::{Convention, Feature, Nib};
 use crate::rng::Probability;
@@ -94,64 +95,34 @@ pub struct HandData {
     pub width: [u32; 2],
     pub slant: [u32; 2],
     pub headline: Probability,
-    /// Weights of adding 0, 1, 2 and 3 strokes to a frame.
-    pub attachments: [u32; 4],
+    /// The width of its line where signs have many strokes.
+    pub fine: [u32; 2],
+    /// How far its strokes across rise, in percent.
+    pub rise: u16,
+    /// How many signs of a script are made around an unusual shape, in
+    /// percent.
+    pub odd: [u32; 2],
+    pub motifs: Motifs,
+    pub homes: Homes,
 }
 
-/// Strokes through the places of a grid, each a column and a row. The flag
-/// says whether the stroke closes on itself.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-#[serde(try_from = "String")]
-pub struct GridPath(pub Vec<(Vec<(u8, u8)>, bool)>);
-
-impl TryFrom<String> for GridPath {
-    type Error = String;
-
-    fn try_from(s: String) -> Result<Self, String> {
-        let stroke = |part: &str| -> Result<(Vec<(u8, u8)>, bool), String> {
-            let part = part.trim();
-            let open = part.trim_end_matches('z');
-            let places = open.split_whitespace().map(|p| match p.as_bytes() {
-                &[c @ b'0'..=b'2', r @ b'0'..=b'4'] => Ok((c - b'0', r - b'0')),
-                _ => Err(format!("bad place {p:?} in path {s:?}")),
-            });
-            let places: Vec<_> = places.collect::<Result<_, _>>()?;
-            if places.is_empty() {
-                return Err(format!("empty stroke in path {s:?}"));
-            }
-            Ok((places, open.len() < part.len()))
-        };
-        s.split(';').map(stroke).collect::<Result<_, _>>().map(Self)
-    }
-}
-
+/// Weights of where the part for the meaning goes in a sign for a word.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Frame {
-    pub path: GridPath,
-    /// Its weight in a hand with corners, and in a round one.
-    pub angular: u32,
-    pub round: u32,
+pub struct Homes {
+    pub left: u32,
+    pub top: u32,
+    pub right: u32,
+    pub foot: u32,
 }
 
+/// `[joining]`: the chances that the letters of a new script are joined, if
+/// they are written with something that can.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct MarkShape {
-    pub path: GridPath,
-}
-
-/// `[attachments]`: weights of what may be added to a frame.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Attachments {
-    pub branch: u32,
-    pub elbow: u32,
-    pub bowl: u32,
-    pub bar: u32,
-    pub strap: u32,
-    pub hook: u32,
-    pub ring: u32,
-    pub dot: u32,
+pub struct Joining {
+    pub alphabet: Probability,
+    pub abjad: Probability,
 }
 
 /// `[shapes]`: what a set of glyphs must be like.
@@ -159,12 +130,11 @@ pub struct Attachments {
 #[serde(deny_unknown_fields)]
 pub struct Shapes {
     pub min_distance: u32,
+    pub min_moves: u32,
     pub min_mark_distance: u32,
     pub final_forms: [u32; 2],
     pub final_form_chance: Probability,
     pub simple_logograms: Probability,
-    /// The greatest length of the strokes of a sign, in font units.
-    pub longest: i32,
     pub legible: Legible,
 }
 
@@ -337,6 +307,7 @@ pub struct Change {
     pub slant: u32,
     pub pen: u32,
     pub headline: u32,
+    pub cursive: u32,
 }
 
 /// `data/writing.toml`.
@@ -349,13 +320,7 @@ pub struct WritingData {
     pub conventions: Vec<ConventionWeights>,
     #[serde(rename = "hand")]
     pub hands: Vec<HandData>,
-    #[serde(rename = "frame")]
-    pub frames: Vec<Frame>,
-    pub attachments: Attachments,
-    #[serde(rename = "mark")]
-    pub marks: Vec<MarkShape>,
-    #[serde(rename = "point")]
-    pub points: Vec<MarkShape>,
+    pub joining: Joining,
     pub digraphs: Digraphs,
     pub ligatures: Ligatures,
     pub names: Names,
@@ -375,14 +340,15 @@ impl WritingData {
             return Err("no [[hand]] has a weight".to_owned());
         }
         for h in &self.hands {
-            if h.attachments.iter().all(|&w| w == 0) || h.width[0] < 100 || h.thickness[0] == 0 {
+            // Something plain and something odd to make signs of.
+            let some = |odd: bool| h.motifs.iter().any(|(m, &w)| m.is_odd() == odd && w > 0);
+            let homes = h.homes.left + h.homes.top + h.homes.right + h.homes.foot;
+            let pens = [h.thickness, h.fine, h.width];
+            if !some(true) || !some(false) || homes == 0 || pens.iter().any(|p| p[0] == 0) {
                 return Err(format!("hand {:?} cannot draw", h.name));
             }
-        }
-        for round in [false, true] {
-            let weight = |f: &Frame| if round { f.round } else { f.angular };
-            if self.frames.iter().all(|f| weight(f) == 0) {
-                return Err("no [[frame]] has a weight".to_owned());
+            if h.odd[1] > 100 || h.nib.is_straight() && h.round {
+                return Err(format!("hand {:?} contradicts itself", h.name));
             }
         }
         let [from, to] = self.literacy.outsiders_bp;
@@ -392,24 +358,9 @@ impl WritingData {
         if self.kinds.alphabet == 0 {
             return Err("[kinds] alphabet needs a weight: it suits every language".to_owned());
         }
-        // Each vowel, feature and tone may need a mark, above or below.
-        if self.marks.len() < 12 {
-            return Err("at least 12 [[mark]] shapes are needed".to_owned());
-        }
-        if let Some(m) = self
-            .marks
-            .iter()
-            .find(|m| m.path.0.iter().flat_map(|s| &s.0).any(|p| p.1 > 2))
-        {
-            return Err(format!("mark {:?} leaves its grid", m.path));
-        }
         let l = &self.shapes.legible;
         if !(10..=200).contains(&l.opening) || !(0..=100).contains(&l.opening_share) {
             return Err("[shapes.legible] the opening is out of range".to_owned());
-        }
-        // A divider and two stops, all different.
-        if self.points.len() < 3 {
-            return Err("at least 3 [[point]] shapes are needed".to_owned());
         }
         let i = &self.inscriptions;
         if i.supports.iter().all(|s| s.weight == 0) || i.gaps[0] == 0 || i.gap_signs[0] == 0 {
@@ -431,25 +382,5 @@ impl WritingData {
             return Err("every feature needs a [[convention]]".to_owned());
         }
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn grid_paths_parse() {
-        let g = GridPath::try_from("04 00z; 21".to_owned());
-        assert_eq!(
-            g,
-            Ok(GridPath(vec![
-                (vec![(0, 4), (0, 0)], true),
-                (vec![(2, 1)], false)
-            ]))
-        );
-        for bad in ["", "35", "0", "04;"] {
-            assert!(GridPath::try_from(bad.to_owned()).is_err(), "{bad:?}");
-        }
     }
 }

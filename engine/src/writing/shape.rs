@@ -4,7 +4,7 @@
 /// Right and down, in twenty-fourths of the space of the shape.
 type Spot = (i32, i32);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Shape {
     Spiral,
     /// A stem that ends in a curl.
@@ -32,11 +32,11 @@ pub struct Path {
 
 impl Shape {
     /// Whether it has corners in any hand.
-    pub const fn angular(self) -> bool {
+    pub(super) const fn angular(self) -> bool {
         matches!(self, Self::Triangle | Self::Zigzag)
     }
 
-    pub const fn path(self) -> Path {
+    pub(super) const fn path(self) -> Path {
         let (start, curves): (Spot, &'static [(Spot, Spot)]) = match self {
             Self::Spiral => (
                 (24, 12),

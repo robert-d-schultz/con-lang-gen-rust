@@ -1,26 +1,25 @@
 //! Whether two signs look alike, going by where their strokes run and which
 //! way.
 //!
-//! The engine compares letters by the cells their strokes pass through. In a
-//! sign of many strokes nearly every cell is near a stroke, so that any two
-//! would seem alike; a stroke here only matches one that runs the same way.
+//! In a sign of many strokes nearly every place is near a stroke, so that any
+//! two would seem alike if only places were compared; a stroke here only
+//! matches one that runs the same way.
 
-use conlang_engine::writing::stroke::{Piece, Point, Stroke};
-
-use crate::component::Kind;
-use crate::hand::Drawn;
+use super::stroke::{Glyph, MARK_HEIGHT, Point};
 
 const CELL: i32 = 50;
-const ROWS: usize = 22;
-/// What the lowest row and the first column stand for.
-const FLOOR: i32 = -100;
+const ROWS: usize = 26;
+/// The bottom of the lowest row, and the left of the first column.
+const FLOOR: i32 = -300;
+const MARGIN: i32 = -50;
 /// Directions told apart, and dots, which have none.
 const WAYS: usize = 8;
 const LAYERS: usize = WAYS + 1;
 
 type Layer = [u32; ROWS];
 
-#[derive(Clone)]
+/// A coarse picture of a glyph, moved to the left edge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Look {
     cells: [Layer; LAYERS],
     /// Where a stroke of another sign is taken for one of this.
@@ -40,45 +39,29 @@ fn way(dx: i32, dy: i32) -> usize {
     }
 }
 
-/// Calls `see` on points along a stroke.
-fn trace(s: &Stroke, mut see: impl FnMut(Point)) {
-    const STEPS: i32 = 40;
-    see(s.start);
-    let mut at = s.start;
-    for p in &s.pieces {
-        for k in 1..=STEPS {
-            see(match *p {
-                Piece::Line(b) => at.towards(b, k, STEPS),
-                Piece::Curve(c, b) => {
-                    let (p, q) = (at.towards(c, k, STEPS), c.towards(b, k, STEPS));
-                    p.towards(q, k, STEPS)
-                }
-            });
-        }
-        at = p.end();
-    }
-}
-
 impl Look {
-    pub fn of(drawn: &[Drawn]) -> Self {
+    #[must_use]
+    pub fn of(glyph: &Glyph) -> Self {
+        const STEPS: i32 = 40;
+        let left = glyph.bounds().map_or(0, |b| b.left);
         let mut cells = [[0; ROWS]; LAYERS];
-        for d in drawn {
+        for s in &glyph.0 {
             // The points behind, since two next to each other are too close
             // to tell the direction from.
             let mut behind: Vec<Point> = Vec::new();
-            trace(&d.stroke, |p| {
+            s.trace(STEPS, |p| {
                 let from = behind.len().saturating_sub(4);
-                let layer = if d.kind == Kind::Dot {
+                let layer = if s.pieces.is_empty() {
                     Some(WAYS)
                 } else {
-                    let a = behind.get(from);
+                    let a = behind.get(from).filter(|a| **a != p);
                     a.map(|a| way(p.x - a.x, p.y - a.y))
                 };
                 behind.push(p);
                 if let Some(layer) = layer {
                     let row = ((p.y - FLOOR) / CELL).max(0);
                     let row = usize::try_from(row).unwrap_or(0).min(ROWS - 1);
-                    let column = ((p.x - FLOOR) / CELL).clamp(0, 31);
+                    let column = ((p.x - left - MARGIN) / CELL).clamp(0, 31);
                     cells[layer][row] |= 1 << column;
                 }
             });
@@ -99,8 +82,19 @@ impl Look {
         Self { cells, near }
     }
 
+    /// That of a mark, which is too small for the cells of a letter: three
+    /// times as large, and lifted onto the line if it hangs below.
+    #[must_use]
+    pub fn of_mark(glyph: &Glyph) -> Self {
+        const SCALE: i32 = 3;
+        let hangs = glyph.bounds().is_some_and(|b| b.bottom < 0);
+        let lift = if hangs { MARK_HEIGHT } else { 0 };
+        Self::of(&glyph.map(|p| Point::new(p.x * SCALE, (p.y + lift) * SCALE)))
+    }
+
     /// How many cells of stroke in either sign have none that matches in the
     /// other. A dot is small, but noticed: its cells count twice.
+    #[must_use]
     pub fn distance(&self, other: &Self) -> u32 {
         let mut sum = 0;
         for w in 0..LAYERS {
@@ -112,5 +106,32 @@ impl Look {
             }
         }
         sum
+    }
+
+    /// Whether a reader who sees both would call them the same drawing.
+    #[must_use]
+    pub fn passes_for(&self, other: &Self) -> bool {
+        self.distance(other) <= 1
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn look(path: &str) -> Look {
+        Look::of(&path.parse().expect("a path"))
+    }
+
+    #[test]
+    fn strokes_match_those_that_run_the_same_way() {
+        let cross = look("M0 350L500 350M250 700L250 0");
+        assert_eq!(cross.distance(&cross), 0);
+        // Drawn from the other ends, and a little to the side.
+        assert_eq!(cross.distance(&look("M500 350L0 350M260 0L260 700")), 0);
+        let saltire = look("M0 700L500 0M500 700L0 0");
+        assert!(cross.distance(&saltire) > 30);
+        let dotted = look("M0 350L500 350M250 700L250 0M450 650");
+        assert!(cross.distance(&dotted) > 0);
     }
 }

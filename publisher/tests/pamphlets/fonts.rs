@@ -64,6 +64,7 @@ fn check(record: &FamilyRecord, w: &Writing, node: Option<&LanguageNode>, file: 
     let tokens = tokens.flat_map(|s| &s.words);
     let text = tokens.filter_map(|t| t.written.as_deref());
     let text = text.chain(w.words.values().map(|x| x.text.as_str()));
+    let text = text.chain(w.words.values().filter_map(|x| x.pointed.as_deref()));
     let signs = w.script.signs.iter().map(|s| s.char);
     for c in text.flat_map(str::chars).chain(signs) {
         let glyph = cmap.map_codepoint(c).unwrap_or(GlyphId::NOTDEF);
@@ -128,6 +129,25 @@ fn check(record: &FamilyRecord, w: &Writing, node: Option<&LanguageNode>, file: 
         signs.iter().any(|s| s.mark.is_some()),
         "{id}"
     );
+    assert_eq!(
+        has(&gsub, "rclt"),
+        letters().any(|s| s.links.is_some()),
+        "{id}"
+    );
+    // Two marked letters side by side do not run into each other's marks.
+    let glyph = |c| cmap.map_codepoint(c).unwrap_or(GlyphId::NOTDEF);
+    let bearers = letters().filter(|s| s.role.is_letter());
+    let narrowest = bearers.filter_map(|s| hmtx.advance(glyph(s.char))).min();
+    for mark in signs.iter().filter(|s| s.mark.is_some()) {
+        let ink = loca.get_glyf(glyph(mark.char), &glyf).expect("an outline");
+        let ink = ink.expect("ink");
+        let wide = i32::from(ink.x_max()) - i32::from(ink.x_min());
+        assert!(
+            narrowest.is_none_or(|n| wide <= i32::from(n)),
+            "{id}: the mark {} is {wide} wide, a letter {narrowest:?}",
+            mark.transliteration
+        );
+    }
 }
 
 #[test]

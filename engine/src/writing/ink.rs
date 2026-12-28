@@ -177,6 +177,17 @@ impl Legible {
         self.opening.max(thickness * self.opening_share / 100)
     }
 
+    /// The same for a sign put together from so many parts: each may have the
+    /// small blots that it might have alone.
+    #[must_use]
+    pub fn of_parts(&self, parts: u32) -> Self {
+        Self {
+            filled: self.filled * parts,
+            blotted: self.blotted * parts,
+            ..self.clone()
+        }
+    }
+
     fn passes(&self, c: Clutter, thickness: i32) -> bool {
         let opening = self.opening(thickness).unsigned_abs() / CELL.unsigned_abs();
         c.filled <= self.filled

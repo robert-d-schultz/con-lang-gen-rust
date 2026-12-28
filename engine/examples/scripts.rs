@@ -27,19 +27,38 @@ fn sheet(root: &LanguageNode, legible: &Legible) {
         };
         let s = &w.script;
         y += 60;
+        // Signs for words are larger.
+        let row = if s.logograms { 18 } else { 24 };
         let title = format!(
-            "{} {:?} words:{} {:?} {:?}",
-            n.id, s.kind, s.logograms, s.hand, w.origin
+            "{} {:?} words:{} {} cursive:{} headline:{} odd:{} pen:{} {:?}",
+            n.id,
+            s.kind,
+            s.logograms,
+            s.hand.name,
+            s.hand.cursive,
+            s.hand.headline,
+            s.hand.odd,
+            s.hand.thickness,
+            w.origin
         );
         body += &format!(
             "<text x='10' y='{y}' font-size='16'>{}</text>",
             title.replace('<', "")
         );
         for (k, sign) in s.signs.iter().take(360).enumerate() {
-            let (cx, cy) = (20 + (k % 24) * 62, y + 70 + (k / 24) * 80);
+            let (cx, cy) = (20 + (k % row) * (1480 / row), y + 70 + (k / row) * 80);
             let left = sign.glyph.bounds().map_or(0, |b| b.left);
+            let pen = if sign.mark.is_some() {
+                s.hand.mark_pen()
+            } else {
+                s.hand.thickness
+            };
+            let shown = s.hand.inked(&sign.glyph);
+            let shown = sign
+                .links
+                .map_or(shown, |l| l.tied(&sign.glyph, i32::from(pen)));
             // A dot needs some length to be drawn.
-            let d = sign.glyph.to_string().replace('M', " M");
+            let d = shown.to_string().replace('M', " M");
             let d: String = d
                 .split(" M")
                 .filter(|p| !p.is_empty())
@@ -51,17 +70,17 @@ fn sheet(root: &LanguageNode, legible: &Legible) {
                     }
                 })
                 .collect();
-            let clear = legible.clear(&sign.glyph, i32::from(s.hand.thickness));
+            let clear = s.hand.reads(legible, sign);
             let colour = if clear { "black" } else { "red" };
             body += &format!(
                 "<g transform='translate({cx},{cy}) scale(0.07,-0.07) translate({},0)'><path d='{d}' stroke='{colour}' stroke-width='{}'/></g><text x='{cx}' y='{}' font-size='10' fill='gray'>{}</text>",
                 -left,
-                s.hand.thickness,
+                pen,
                 cy + 22,
                 sign.transliteration
             );
         }
-        y += 70 + s.signs.len().min(360).div_ceil(24) * 80;
+        y += 70 + s.signs.len().min(360).div_ceil(row) * 80;
     }
     println!(
         "<svg xmlns='http://www.w3.org/2000/svg' width='1520' height='{}'><rect width='100%' height='100%' fill='white'/><style>path{{fill:none;stroke-linecap:round;stroke-linejoin:round}}</style>{body}</svg>",

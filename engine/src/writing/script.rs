@@ -5,11 +5,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::stroke::{Glyph, Raster};
+use super::component::Motifs;
+use super::joining::Links;
+use super::likeness::Look;
+use super::stroke::Glyph;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::orthography::Orthography;
-use crate::phonology::segment::{Airstream, Phonation, Secondary, Segment};
+use crate::phonology::segment::{Airstream, Phonation, Secondary, Segment, distance};
 use crate::phonology::word::{Tone, Word};
 
 /// The point of a pen, which gives strokes their contrast.
@@ -20,8 +23,22 @@ pub enum Nib {
     Round,
     /// A flat pen held at a slant: strokes rising to the right are thin.
     Broad,
-    /// A brush or an upright pen: thick downstrokes, thin crosswise ones.
+    /// A brush, whose strokes swell and taper: heavy down the page, light
+    /// across it.
     Brush,
+    /// A blade that cuts into wood or stone: strokes of one thickness with
+    /// pointed ends.
+    Knife,
+    /// The corner of a reed pressed into clay: each line a wedge.
+    Wedge,
+}
+
+impl Nib {
+    /// Whether it makes straight strokes only.
+    #[must_use]
+    pub const fn is_straight(self) -> bool {
+        matches!(self, Self::Knife | Self::Wedge)
+    }
 }
 
 /// How a script is drawn as a whole. Lengths are in font units, 1,000 to
@@ -40,6 +57,14 @@ pub struct Hand {
     pub round: bool,
     /// Whether a line along the top joins the letters of a word.
     pub headline: bool,
+    /// Whether the letters of a word are joined to each other at the foot.
+    /// Those that can be have [`Links`].
+    pub cursive: bool,
+    /// How many of its signs are made around an unusual shape, such as a
+    /// loop or a spiral, in percent.
+    pub odd: u16,
+    /// How fond its first writers were of each shape.
+    pub motifs: Motifs,
 }
 
 /// Which way a line of text runs.
@@ -88,7 +113,8 @@ pub enum ScriptKind {
     /// A letter for every consonant and vowel.
     Alphabet,
     /// Letters for consonants, and for long vowels. Short vowels are left
-    /// out, except that a carrier stands for one that begins a word.
+    /// out, except that a carrier stands for one that begins a word; there
+    /// are marks for them, for text that must not be misread.
     Abjad,
     /// Letters for consonants with a vowel of their own, which a mark
     /// replaces with another or silences.
@@ -240,7 +266,8 @@ pub enum Role {
     },
     /// The letter that carries a vowel no consonant precedes.
     Carrier,
-    /// A mark for a vowel other than the inherent one.
+    /// A mark for a vowel other than the inherent one, or in an abjad for a
+    /// short vowel.
     VowelMark {
         vowel: Segment,
     },
@@ -259,6 +286,9 @@ pub enum Role {
         /// The semantic field whose shared element it contains.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         element: Option<String>,
+        /// The sign it contains for the syllable that the word began with.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sound: Option<SignId>,
     },
     /// A silent sign that tells the kind of a word's meaning, by its
     /// semantic field.
@@ -282,6 +312,23 @@ impl Role {
     #[must_use]
     pub const fn is_punctuation(&self) -> bool {
         matches!(self, Self::Divider | Self::SentenceEnd | Self::TextEnd)
+    }
+
+    /// Whether it is a letter of an alphabet, an abjad or an abugida.
+    #[must_use]
+    pub const fn is_letter(&self) -> bool {
+        matches!(self, Self::Letter { .. } | Self::Carrier)
+    }
+
+    /// The most simpler signs that its sign may be put together from.
+    #[must_use]
+    pub const fn parts(&self) -> u32 {
+        match self {
+            Self::Word {
+                element: Some(_), ..
+            } => 3,
+            _ => 1,
+        }
     }
 }
 
@@ -308,6 +355,9 @@ pub struct Sign {
     /// Its shape at the end of a word, if it has another there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub final_form: Option<Glyph>,
+    /// Where it is joined to its neighbours, in a cursive hand.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     /// Its shape when it was made or borrowed, if that happened on this
     /// branch and it has been redrawn since.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -318,11 +368,11 @@ impl Sign {
     /// A picture of it to compare with others of its sort: marks in one
     /// place with each other, and all the rest.
     #[must_use]
-    pub fn raster(&self) -> Raster {
+    pub fn look(&self) -> Look {
         if self.mark.is_some() {
-            self.glyph.mark_raster()
+            Look::of_mark(&self.glyph)
         } else {
-            self.glyph.raster()
+            Look::of(&self.glyph)
         }
     }
 }
@@ -334,6 +384,9 @@ pub struct Ligature {
     pub signs: [SignId; 2],
     /// Follows from the shapes of the two.
     pub glyph: Glyph,
+    /// Where they are joined to their neighbours, in a cursive hand.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
 }
 
 /// A script as one language writes it.
@@ -425,10 +478,10 @@ impl Cluster {
 }
 
 impl Script {
-    /// The pictures of the signs that are no marks.
-    pub(super) fn rasters(&self) -> Vec<Raster> {
-        let signs = self.signs.iter().filter(|s| s.mark.is_none());
-        signs.map(Sign::raster).collect()
+    /// The pictures of the marks in one place.
+    pub(super) fn marks(&self, place: MarkPlace) -> Vec<Look> {
+        let same = self.signs.iter().filter(|s| s.mark == Some(place));
+        same.map(Sign::look).collect()
     }
 
     #[must_use]
@@ -462,7 +515,8 @@ impl Script {
         out
     }
 
-    /// The sounds that have letters, or rows and columns of syllables.
+    /// The sounds that have letters, or rows and columns of syllables. The
+    /// marks of an abjad are no part of its spelling, and do not count.
     #[must_use]
     pub fn own_letters(&self) -> BTreeSet<Segment> {
         let mut out: BTreeSet<Segment> = self.inherent.into_iter().collect();
@@ -471,7 +525,7 @@ impl Script {
                 Role::Letter { sound } => {
                     out.insert(sound);
                 }
-                Role::VowelMark { vowel } => {
+                Role::VowelMark { vowel } if self.kind != ScriptKind::Abjad => {
                     out.insert(vowel);
                 }
                 Role::Syllable { consonant, vowel } => {
@@ -577,6 +631,29 @@ impl Script {
     /// shows.
     #[must_use]
     pub fn clusters(&self, letters: &[Letter]) -> Vec<Cluster> {
+        self.clusters_with(letters, false)
+    }
+
+    /// Some sounds spelled with everything the script can show: an abjad's
+    /// marks for short vowels too. `None` if there is nothing to add.
+    #[must_use]
+    pub fn pointed(&self, letters: &[Letter]) -> Option<String> {
+        let plain = self.spell(letters);
+        let full = self.text(&self.clusters_with(letters, true));
+        (self.kind == ScriptKind::Abjad && full != plain).then_some(full)
+    }
+
+    /// The mark an abjad has for a short vowel, or for the likest.
+    fn vowel_mark(&self, vowel: Segment) -> Option<Role> {
+        let marks = self.signs.iter().filter_map(|s| match s.role {
+            Role::VowelMark { vowel } => Some(vowel),
+            _ => None,
+        });
+        let likest = marks.min_by_key(|&v| (distance(v, vowel), v));
+        likest.map(|vowel| Role::VowelMark { vowel })
+    }
+
+    fn clusters_with(&self, letters: &[Letter], pointed: bool) -> Vec<Cluster> {
         let items = self.items(letters);
         let mut out = Vec::new();
         // Signs without a place on the page are left out: the tones that go
@@ -599,6 +676,8 @@ impl Script {
         };
         let mut rest = items.into_iter().peekable();
         let mut first = true;
+        // Whether the last sign is a consonant that has no vowel yet.
+        let mut open = false;
         while let Some(item) = rest.next() {
             let vowel_next =
                 rest.next_if(|i| !item.key.is_vowel() && self.joins() && i.key.is_vowel());
@@ -612,15 +691,29 @@ impl Script {
                     vec![item.shown],
                 ),
                 ScriptKind::Abjad => {
+                    let mark = (pointed && !self.needs_letter(item.seg))
+                        .then_some(item.key)
+                        .and_then(|v| self.vowel_mark(v));
                     if self.needs_letter(item.seg) {
+                        open = !item.key.is_vowel();
                         put(
                             &mut out,
                             Role::Letter { sound: item.key },
                             item.marks,
                             vec![item.shown],
                         );
-                    } else if first {
-                        put(&mut out, Role::Carrier, Vec::new(), Vec::new());
+                    } else if let (Some(mark), true) = (&mark, open) {
+                        // On the consonant before it, with what that has.
+                        if let Some(mut last) = out.pop() {
+                            let base = last.roles.remove(0);
+                            last.roles.push(mark.clone());
+                            put(&mut out, base, last.roles, last.shown);
+                        }
+                        open = false;
+                    } else if first || mark.is_some() {
+                        let marks = mark.into_iter().collect();
+                        put(&mut out, Role::Carrier, marks, Vec::new());
+                        open = false;
                     }
                 }
                 ScriptKind::Abugida => {

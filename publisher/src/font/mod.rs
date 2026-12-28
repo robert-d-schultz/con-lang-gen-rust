@@ -4,9 +4,11 @@
 //! The signs are at the private-use code points the record gives them, so
 //! the record's native text can be set as it stands. OpenType features do
 //! the rest. A script that runs from right to left is set in reverse, since
-//! private-use characters have no direction of their own. `mark` and `mkmk` put marks on letters and on each other, and
-//! `liga` joins letters, and `calt` chooses the shapes letters have at the end of a word. `hist` gives
-//! the shapes signs had when they came into the language.
+//! private-use characters have no direction of their own. `mark` and `mkmk`
+//! put marks on letters and on each other, `liga` joins letters, and `calt`
+//! chooses the shapes letters have at the end of a word. In a cursive hand,
+//! `rclt` then ties each letter to those of its neighbours that can be tied
+//! to it. `hist` gives the shapes signs had when they came into the language.
 //!
 //! The same record always gives the same bytes: the dates in a font are
 //! fixed, and its outlines do not depend on the platform.
@@ -20,6 +22,7 @@ use std::sync::Arc;
 use anyhow::{Context, anyhow};
 use conlang_engine::FamilyRecord;
 use conlang_engine::writing::hand::LETTER_HEIGHT;
+use conlang_engine::writing::joining::{BEARING, Links, tie};
 use conlang_engine::writing::{Direction, Glyph, Ligature, MarkPlace, Script, Sign, SignId};
 use fea_rs::compile::{Compilation, Compiler};
 use fea_rs::parse::SourceLoadError;
@@ -43,8 +46,6 @@ use crate::writing_view;
 use pen::{Contour, Node, Pen};
 
 const UNITS_PER_EM: u16 = 1000;
-/// The room beside a letter's ink.
-const BEARING: i32 = 55;
 /// The room between a letter and its mark, or two marks.
 const MARK_GAP: i32 = 45;
 const SPACE: u16 = 280;
@@ -108,6 +109,8 @@ enum Class {
     Mark(MarkPlace),
     /// A letter's shape at the end of a word.
     Final,
+    /// A letter tied to one or both of its neighbours.
+    Tied,
     /// A sign's shape when it was made or borrowed.
     Historical,
     /// A sign between words, which is no part of them, or one shown alone.
@@ -123,6 +126,8 @@ struct Drawn {
     anchors: Option<Anchors>,
     /// The glyphs a ligature takes the place of, in the order they are set.
     parts: Option<[String; 2]>,
+    /// The sides on which it can be tied to a neighbour, left and right.
+    ties: [bool; 2],
 }
 
 fn narrow(x: i32) -> i16 {
@@ -151,6 +156,17 @@ fn slab(left: i32, right: i32, bottom: i32, top: i32) -> Contour {
         .to_vec()
 }
 
+/// The least that letters take up in the line: marks may be wider than the
+/// letters they go with, and must not run into each other.
+fn least_advance(s: &Script) -> i32 {
+    /// Between two marks.
+    const GAP: i32 = 30;
+    let pen = Pen::for_marks(&s.hand);
+    let marks = s.signs.iter().filter(|x| x.mark.is_some());
+    let wide = marks.filter_map(|x| Box2::of(&pen.draw(&x.glyph)));
+    wide.map(|b| b.right - b.left + GAP).max().unwrap_or(0)
+}
+
 /// A letter with room on both sides, and the headline if there is one.
 fn letter(name: String, char: Option<char>, class: Class, glyph: &Glyph, s: &Script) -> Drawn {
     let pen = Pen::new(&s.hand);
@@ -161,9 +177,14 @@ fn letter(name: String, char: Option<char>, class: Class, glyph: &Glyph, s: &Scr
         bottom: 0,
         top: LETTER_HEIGHT,
     });
-    let by = BEARING - b.left;
+    let bearing = if class == Class::Point {
+        BEARING
+    } else {
+        BEARING.max((least_advance(s) - (b.right - b.left) + 1) / 2)
+    };
+    let by = bearing - b.left;
     let mut contours = moved(ink, by);
-    let advance = b.right - b.left + 2 * BEARING;
+    let advance = b.right - b.left + 2 * bearing;
     let mut top = b.top;
     if s.hand.headline && class != Class::Point {
         // It runs a little past the letter, to meet that of the next.
@@ -191,12 +212,43 @@ fn letter(name: String, char: Option<char>, class: Class, glyph: &Glyph, s: &Scr
             bottom: at(b.bottom - gap),
         }),
         parts: None,
+        ties: [false; 2],
     }
+}
+
+/// The shapes a letter has where it is tied to its neighbours: on the left,
+/// on the right, and on both sides. It notes on the letter which there are.
+fn tied(drawn: &mut Drawn, glyph: &Glyph, links: Links, s: &Script) -> Vec<Drawn> {
+    /// How far a tie runs past the edge, to meet that of the neighbour.
+    const PAST: i32 = 3;
+    let pen = Pen::new(&s.hand);
+    let left = Box2::of(&pen.draw(glyph)).map_or(0, |b| b.left);
+    let by = Box2::of(&drawn.contours).map_or(0, |b| b.left) - left;
+    let edges = [-PAST, i32::from(drawn.advance) + PAST];
+    let places = [links.left, links.right];
+    drawn.ties = places.map(|p| p.is_some());
+    let ink = |k: usize| places[k].map(|p| moved(pen.tie(&tie(p, edges[k] - by)), by));
+    let ways: [(&str, &[usize]); 3] = [("l", &[0]), ("r", &[1]), ("lr", &[0, 1])];
+    let ways = ways.into_iter().filter_map(|(suffix, sides)| {
+        let ties: Option<Vec<_>> = sides.iter().map(|&k| ink(k)).collect();
+        let ties = ties?.into_iter().flatten();
+        Some(Drawn {
+            name: format!("{}.{suffix}", drawn.name),
+            char: None,
+            class: Some(Class::Tied),
+            contours: drawn.contours.iter().cloned().chain(ties).collect(),
+            advance: drawn.advance,
+            anchors: drawn.anchors,
+            parts: None,
+            ties: [false; 2],
+        })
+    });
+    ways.collect()
 }
 
 /// A mark, drawn around the point where it is attached.
 fn mark(name: String, sign: &Sign, place: MarkPlace, s: &Script) -> Drawn {
-    let pen = Pen::new(&s.hand);
+    let pen = Pen::for_marks(&s.hand);
     let contours = pen.draw(&sign.glyph);
     let b = Box2::of(&contours);
     let gap = MARK_GAP + pen.rise();
@@ -212,6 +264,7 @@ fn mark(name: String, sign: &Sign, place: MarkPlace, s: &Script) -> Drawn {
             bottom: at(b.map_or(0, |b| b.bottom) - gap),
         }),
         parts: None,
+        ties: [false; 2],
     }
 }
 
@@ -252,6 +305,7 @@ fn glyphs(script: &Script, older: &[(char, Glyph)]) -> Vec<Drawn> {
         advance,
         anchors: None,
         parts: None,
+        ties: [false; 2],
     };
     // The missing glyph is an empty box, whose inside runs the other way.
     let mut inside = slab(110, 440, 50, 650);
@@ -269,7 +323,15 @@ fn glyphs(script: &Script, older: &[(char, Glyph)]) -> Vec<Drawn> {
         }
         if let Some(glyph) = &sign.final_form {
             let name = format!("{name}.fina");
-            out.push(letter(name, None, Class::Final, glyph, script));
+            let mut last = letter(name, None, Class::Final, glyph, script);
+            // Nothing follows it.
+            let links = sign.links.map(|l| match script.direction {
+                Direction::LeftToRight => Links { right: None, ..l },
+                Direction::RightToLeft => Links { left: None, ..l },
+            });
+            let more = links.map(|l| tied(&mut last, glyph, l, script));
+            out.push(last);
+            out.extend(more.into_iter().flatten());
         }
         if let Some(glyph) = &sign.first {
             let name = format!("{name}.hist");
@@ -280,10 +342,18 @@ fn glyphs(script: &Script, older: &[(char, Glyph)]) -> Vec<Drawn> {
         } else {
             Class::Letter
         };
-        out.push(letter(name, Some(sign.char), class, &sign.glyph, script));
+        let mut plain = letter(name, Some(sign.char), class, &sign.glyph, script);
+        let more = (sign.links).map(|l| tied(&mut plain, &sign.glyph, l, script));
+        out.push(plain);
+        out.extend(more.into_iter().flatten());
     }
-    let ligatures = script.ligatures.iter();
-    out.extend(ligatures.filter_map(|l| ligature(l, script)));
+    for l in &script.ligatures {
+        if let Some(mut drawn) = ligature(l, script) {
+            let more = l.links.map(|x| tied(&mut drawn, &l.glyph, x, script));
+            out.push(drawn);
+            out.extend(more.into_iter().flatten());
+        }
+    }
     out.extend(
         older.iter().map(|(char, glyph)| {
             letter(glyph_name(*char), Some(*char), Class::Point, glyph, script)
@@ -303,10 +373,13 @@ fn features(glyphs: &[Drawn], direction: Direction) -> Result<String, std::fmt::
     letters.extend(&finals);
     let first = names(Class::Historical);
     letters.extend(&first);
+    let mut bases = letters.clone();
+    bases.extend(names(Class::Tied));
     let above = names(Class::Mark(MarkPlace::Above));
     let below = names(Class::Mark(MarkPlace::Below));
     let mut f = "languagesystem DFLT dflt;\n".to_owned();
     writeln!(f, "@LETTER = [{}];", letters.join(" "))?;
+    writeln!(f, "@BASE = [{}];", bases.join(" "))?;
     for (names, class) in [(&above, "TOP"), (&below, "BOTTOM")] {
         for n in names {
             writeln!(f, "markClass {n} <anchor 0 0> @{class};")?;
@@ -338,6 +411,33 @@ fn features(glyphs: &[Drawn], direction: Direction) -> Result<String, std::fmt::
         });
         f.push_str("  sub @PLAIN' lookup ENDING;\n} calt;\n");
     }
+    // A tie needs two ends: first each letter is tied to the one on its left,
+    // if that can be tied to it, and then those to the ones on their right.
+    let ties = |side: usize| -> Vec<&str> {
+        let some = glyphs.iter().filter(|g| g.ties[side]);
+        some.map(|g| g.name.as_str()).collect()
+    };
+    let (left, right) = (ties(0), ties(1));
+    if !left.is_empty() && !right.is_empty() {
+        let both = right.iter().filter(|n| left.contains(n));
+        let both: Vec<String> = both.map(|n| format!("{n}.l")).collect();
+        writeln!(f, "@LEFT = [{}];", left.join(" "))?;
+        writeln!(f, "@LEFT_TIED = [{}.l];", left.join(".l "))?;
+        writeln!(f, "@RIGHT = [{} {}];", right.join(" "), both.join(" "))?;
+        f.push_str("lookup TO_LEFT { sub @LEFT by @LEFT_TIED; } TO_LEFT;\n");
+        f.push_str("lookup TO_RIGHT {\n");
+        for n in &right {
+            writeln!(f, "  sub {n} by {n}.r;")?;
+        }
+        for n in &both {
+            writeln!(f, "  sub {n} by {n}r;")?;
+        }
+        f.push_str("} TO_RIGHT;\nfeature rclt {\n");
+        f.push_str("  lookup FROM_LEFT {\n    lookupflag IgnoreMarks;\n");
+        f.push_str("    sub @RIGHT @LEFT' lookup TO_LEFT;\n  } FROM_LEFT;\n");
+        f.push_str("  lookup FROM_RIGHT {\n    lookupflag IgnoreMarks;\n");
+        f.push_str("    sub @RIGHT' lookup TO_RIGHT @LEFT_TIED;\n  } FROM_RIGHT;\n} rclt;\n");
+    }
     if !first.is_empty() {
         f.push_str("feature hist {\n");
         for n in &first {
@@ -360,7 +460,7 @@ fn features(glyphs: &[Drawn], direction: Direction) -> Result<String, std::fmt::
     if !(above.is_empty() && below.is_empty()) {
         f.push_str("feature mark {\n");
         for g in glyphs {
-            if let (Some(Class::Letter | Class::Final | Class::Historical), Some(a)) =
+            if let (Some(Class::Letter | Class::Final | Class::Tied | Class::Historical), Some(a)) =
                 (g.class, g.anchors)
             {
                 writeln!(f, "  pos base {}{};", g.name, points(a, None))?;
@@ -382,7 +482,7 @@ fn features(glyphs: &[Drawn], direction: Direction) -> Result<String, std::fmt::
     };
     writeln!(
         f,
-        "table GDEF {{ GlyphClassDef @LETTER, , {marks}, ; }} GDEF;"
+        "table GDEF {{ GlyphClassDef @BASE, , {marks}, ; }} GDEF;"
     )?;
     Ok(f)
 }

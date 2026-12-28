@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::Divisions;
 use super::change::{Change, joined, turn_round};
-use super::hand::Artist;
+use super::hand::{Artist, Taken};
 use super::ink::Legible;
 use super::making::Maker;
 use super::script::{
@@ -29,6 +29,16 @@ fn draw_division(weights: Divisions, rng: &mut Stream) -> Division {
     ];
     let drawn = rng.choose_weighted(&options, |o| o.1);
     drawn.map_or(Division::Space, |o| o.0)
+}
+
+/// Words of joined letters are apart if anything is: a space parts them where
+/// nothing else would.
+fn fitting(division: Division, script: &Script) -> Division {
+    if script.hand.cursive && division == Division::None {
+        Division::Space
+    } else {
+        division
+    }
 }
 
 impl Scribe<'_> {
@@ -55,8 +65,8 @@ impl Scribe<'_> {
     }
 
     fn add_point(&mut self, p: &mut Practice, role: Role, rng: &mut Stream) -> SignId {
-        let artist = Artist::new(&self.cat.writing, &p.script.hand);
-        let glyph = artist.point(&p.script.rasters(), rng);
+        let artist = Artist::new(&self.cat.writing, &p.script);
+        let glyph = artist.point(&Taken::of(&p.script), rng);
         self.add_sign(p, role, glyph)
     }
 
@@ -80,7 +90,7 @@ impl Scribe<'_> {
             }
             let mut rng = self.stream(k, e, "punctuation");
             let points = &self.cat.writing.punctuation;
-            p.script.division = draw_division(points.division, &mut rng);
+            p.script.division = fitting(draw_division(points.division, &mut rng), &p.script);
             if p.script.division == Division::Sign {
                 self.add_point(&mut p, Role::Divider, &mut rng);
             }
@@ -133,7 +143,7 @@ impl Scribe<'_> {
         let points = &self.cat.writing.punctuation;
         if rng.chance(over(points.division_changes, years)) {
             let from = p.script.division;
-            let to = draw_division(points.new_division, &mut rng);
+            let to = fitting(draw_division(points.new_division, &mut rng), &p.script);
             if to != from {
                 p.script.signs.retain(|s| s.role != Role::Divider);
                 p.script.division = to;
@@ -220,8 +230,8 @@ impl Scribe<'_> {
         let fields = chosen.into_iter().map(|i| d.fields[i].clone());
         fields
             .map(|field| {
-                let artist = Artist::new(&self.cat.writing, &p.script.hand);
-                let glyph = artist.sign(&p.script.rasters(), rng);
+                let artist = Artist::new(&self.cat.writing, &p.script);
+                let glyph = artist.sign(&mut Taken::of(&p.script), rng);
                 self.add_sign(p, Role::Determinative { field }, glyph)
             })
             .collect()
@@ -255,7 +265,7 @@ fn add_ligature(p: &mut Practice, least: u32, legible: &Legible) -> Option<[Sign
     let mut often: Vec<([SignId; 2], u32)> = meetings.into_iter().collect();
     often.sort_by_key(|&(pair, n)| (Reverse(n), pair));
     let known = |id: SignId| script.signs.iter().find(|s| s.id == id);
-    let taken = script.rasters();
+    let taken = Taken::of(script);
     let found = often
         .into_iter()
         .take_while(|(_, n)| *n >= least)
@@ -263,10 +273,13 @@ fn add_ligature(p: &mut Practice, least: u32, legible: &Legible) -> Option<[Sign
             let old = script.ligatures.iter().any(|l| l.signs == signs);
             let (a, b) = (known(signs[0])?, known(signs[1])?);
             let glyph = joined(&a.glyph, &b.glyph, script.direction, script.hand.thickness);
-            let raster = glyph.raster();
-            let distinct = taken.iter().all(|t| t.distance(&raster) >= 2);
-            let clear = || legible.clear(&glyph, i32::from(script.hand.thickness));
-            (!old && distinct && clear()).then_some(Ligature { signs, glyph })
+            let distinct = taken.apart(&script.hand, &glyph) >= 2;
+            let clear = || script.hand.clear(&legible.of_parts(2), &glyph);
+            (!old && distinct && clear()).then_some(Ligature {
+                signs,
+                glyph,
+                links: None,
+            })
         })?;
     let signs = found.signs;
     p.script.ligatures.push(found);

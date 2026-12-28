@@ -3061,9 +3061,22 @@
       "description": "How a script is drawn as a whole. Lengths are in font units, 1,000 to\nthe em.",
       "type": "object",
       "properties": {
+        "cursive": {
+          "description": "Whether the letters of a word are joined to each other at the foot.\nThose that can be have [`Links`].",
+          "type": "boolean"
+        },
         "headline": {
           "description": "Whether a line along the top joins the letters of a word.",
           "type": "boolean"
+        },
+        "motifs": {
+          "description": "How fond its first writers were of each shape.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
         },
         "name": {
           "description": "The kind of hand its shapes come from, as named in the data.",
@@ -3071,6 +3084,13 @@
         },
         "nib": {
           "$ref": "#/$defs/Nib"
+        },
+        "odd": {
+          "description": "How many of its signs are made around an unusual shape, such as a\nloop or a spiral, in percent.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
         },
         "round": {
           "description": "Whether corners are rounded off.",
@@ -3104,7 +3124,10 @@
         "width",
         "slant",
         "round",
-        "headline"
+        "headline",
+        "cursive",
+        "odd",
+        "motifs"
       ]
     },
     "HandChange": {
@@ -3184,6 +3207,23 @@
             "kind": {
               "type": "string",
               "const": "headline"
+            },
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "on"
+          ]
+        },
+        {
+          "description": "The letters of a word came to be joined, or to stand apart.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cursive"
             },
             "on": {
               "type": "boolean"
@@ -4234,6 +4274,17 @@
           "description": "Follows from the shapes of the two.",
           "$ref": "#/$defs/Glyph"
         },
+        "links": {
+          "description": "Where they are joined to their neighbours, in a cursive hand.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Links"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "signs": {
           "description": "In the order they are read.",
           "type": "array",
@@ -4270,6 +4321,36 @@
           "const": "temporal"
         }
       ]
+    },
+    "Links": {
+      "description": "The places on a letter's strokes that ties to its neighbours start from,\nas they stand on the page. Each is its x and y.",
+      "type": "object",
+      "properties": {
+        "left": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "right": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      }
     },
     "Livelihood": {
       "description": "How a people lives.",
@@ -4733,9 +4814,19 @@
           "const": "broad"
         },
         {
-          "description": "A brush or an upright pen: thick downstrokes, thin crosswise ones.",
+          "description": "A brush, whose strokes swell and taper: heavy down the page, light\nacross it.",
           "type": "string",
           "const": "brush"
+        },
+        {
+          "description": "A blade that cuts into wood or stone: strokes of one thickness with\npointed ends.",
+          "type": "string",
+          "const": "knife"
+        },
+        {
+          "description": "The corner of a reed pressed into clay: each line a wedge.",
+          "type": "string",
+          "const": "wedge"
         }
       ]
     },
@@ -6650,7 +6741,7 @@
           ]
         },
         {
-          "description": "A mark for a vowel other than the inherent one.",
+          "description": "A mark for a vowel other than the inherent one, or in an abjad for a\nshort vowel.",
           "type": "object",
           "properties": {
             "kind": {
@@ -6729,6 +6820,17 @@
             "kind": {
               "type": "string",
               "const": "word"
+            },
+            "sound": {
+              "description": "The sign it contains for the syllable that the word began with.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SignId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -7172,7 +7274,7 @@
           "const": "alphabet"
         },
         {
-          "description": "Letters for consonants, and for long vowels. Short vowels are left\nout, except that a carrier stands for one that begins a word.",
+          "description": "Letters for consonants, and for long vowels. Short vowels are left\nout, except that a carrier stands for one that begins a word; there\nare marks for them, for text that must not be misread.",
           "type": "string",
           "const": "abjad"
         },
@@ -7442,6 +7544,17 @@
         },
         "id": {
           "$ref": "#/$defs/SignId"
+        },
+        "links": {
+          "description": "Where it is joined to its neighbours, in a cursive hand.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Links"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "mark": {
           "description": "For a mark, where it sits.",
@@ -9217,6 +9330,13 @@
             {
               "type": "null"
             }
+          ]
+        },
+        "pointed": {
+          "description": "The same with a mark for each short vowel, in an abjad: how the word\nis written where nobody should have to guess at it.",
+          "type": [
+            "string",
+            "null"
           ]
         },
         "text": {

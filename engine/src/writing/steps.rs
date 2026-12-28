@@ -2,6 +2,7 @@
 //! the present, as the logs of the branches tell it.
 
 use super::change::{Change, HandChange, Redrawing, mirrored, restyled};
+use super::likeness::Look;
 use super::script::SignId;
 use super::stroke::Glyph;
 use super::{ScriptOrigin, Writing};
@@ -99,6 +100,7 @@ pub fn steps(line: &[&Writing], id: SignId) -> Vec<Step> {
                 Change::Hand { how, spared } if !spared.contains(&id) => {
                     let kind = match how {
                         HandChange::Rounded => StepKind::Rounded,
+                        // No other change of the hand redraws a sign.
                         _ => StepKind::Straightened,
                     };
                     (kind, restyled(*how, &before))
@@ -109,7 +111,7 @@ pub fn steps(line: &[&Writing], id: SignId) -> Vec<Step> {
                 _ => continue,
             };
             // A sign with two like halves looks the same turned round.
-            if glyph.raster() == before.raster() {
+            if Look::of(&glyph).passes_for(&Look::of(&before)) {
                 if let Some(last) = out.last_mut() {
                     last.glyph = glyph;
                 }

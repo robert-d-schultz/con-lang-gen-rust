@@ -9,6 +9,7 @@ use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode, OutsideLanguage};
 use conlang_engine::sentence::Sentence;
+use conlang_engine::writing::likeness::Look;
 use conlang_engine::writing::steps::{self, Step, StepKind};
 use conlang_engine::writing::{
     Change, Convention, Direction, Division, Feature, Glyph, HandChange, InscribedWord, Naming,
@@ -131,6 +132,23 @@ pub struct Pair {
 pub struct NewLetter {
     pub sound: String,
     pub model: Option<String>,
+}
+
+/// A word without and with the marks an abjad has for short vowels.
+#[derive(Debug, Serialize)]
+pub struct Pointed {
+    pub gloss: String,
+    pub plain: String,
+    pub full: String,
+    pub sound: String,
+}
+
+/// The sign of a syllable, and some signs for words that hold it.
+#[derive(Debug, Serialize)]
+pub struct SoundPart {
+    pub text: String,
+    pub sound: String,
+    pub words: Vec<WordSign>,
 }
 
 /// What was done at one date to fit the script to the language.
@@ -315,6 +333,12 @@ pub struct WritingView {
     pub sign_count: usize,
     pub nib: &'static str,
     pub headline: bool,
+    /// Whether the letters of a word are tied together, and some that are
+    /// not tied to the next one.
+    pub cursive: bool,
+    pub untied: Vec<String>,
+    pub pointed: Option<Pointed>,
+    pub sound_part: Option<SoundPart>,
     pub right_to_left: bool,
     /// What stands between words: `none`, `sign` or `space`.
     pub division: &'static str,
@@ -591,6 +615,19 @@ impl Builder<'_> {
                 silent: false,
             };
             let cell = match &s.role {
+                // An abjad's marks are for the short vowels, and what it
+                // spells with letters says nothing of them.
+                Role::VowelMark { vowel } if self.script().kind == ScriptKind::Abjad => {
+                    let script = self.script();
+                    let of = |v: &Segment| !script.needs_letter(*v) && script.key(*v) == *vowel;
+                    let sounds = self.lang.phonology.inventory.all().filter(of);
+                    SignCell {
+                        text: String::new(),
+                        name: s.transliteration.clone(),
+                        sounds: sounds.map(|v| v.to_string()).collect(),
+                        silent: false,
+                    }
+                }
                 Role::VowelMark { vowel } => self.cell(s, *vowel, String::new()),
                 Role::Mute => named("no vowel"),
                 Role::FeatureMark { feature } => named(feature_name(*feature)),
@@ -643,6 +680,7 @@ impl Builder<'_> {
             if let Role::Word {
                 concept,
                 element: Some(e),
+                ..
             } = &s.role
             {
                 by.entry(e).or_default().push(WordSign {
@@ -665,6 +703,78 @@ impl Builder<'_> {
             r.signs.truncate(WORDS_PER_ELEMENT);
         }
         rows
+    }
+
+    /// The syllable whose sign is a part of the most signs for words, these
+    /// taken from as many fields as there are.
+    fn sound_part(&self) -> Option<SoundPart> {
+        /// How many words are shown, and how few would show nothing.
+        const SHOWN: usize = 4;
+        const FEW: usize = 2;
+        let signs = &self.script().signs;
+        let mut by: BTreeMap<SignId, BTreeMap<&str, WordSign>> = BTreeMap::new();
+        for s in signs {
+            if let Role::Word {
+                concept,
+                element: Some(e),
+                sound: Some(id),
+            } = &s.role
+            {
+                let word = || WordSign {
+                    text: s.char.to_string(),
+                    gloss: glosses(self.record, std::slice::from_ref(concept)),
+                };
+                by.entry(*id).or_default().entry(e).or_insert_with(word);
+            }
+        }
+        let of = |id: SignId| signs.iter().find(|s| s.id == id);
+        let known = by.into_iter().filter(|(id, _)| of(*id).is_some());
+        let (id, words) = known.max_by_key(|(id, w)| (w.len(), std::cmp::Reverse(*id)))?;
+        let sign = of(id)?;
+        (words.len() >= FEW).then(|| SoundPart {
+            text: sign.char.to_string(),
+            sound: sign.transliteration.clone(),
+            words: words.into_values().take(SHOWN).collect(),
+        })
+    }
+
+    /// The word that has the most to gain from marks for its vowels.
+    fn pointed(&self) -> Option<Pointed> {
+        let words = self.w.words.iter().filter_map(|(id, w)| {
+            let l = self.lang.lexicon.get(LexemeId(*id))?;
+            // As it is said today, so that the marks can be followed.
+            let full = w.pointed.as_ref()?;
+            (w.once.is_none() && w.foreign.is_none()).then_some((id, w, full, l))
+        });
+        let more = |w: &str, full: &str| full.chars().count().saturating_sub(w.chars().count());
+        let best = words.max_by_key(|(id, w, full, _)| {
+            // Three marks are enough to show it.
+            (more(&w.text, full).min(3), std::cmp::Reverse(**id))
+        });
+        best.map(|(_, w, full, l)| Pointed {
+            gloss: glosses(self.record, &l.concepts),
+            plain: self.script().as_set(&w.text),
+            full: self.script().as_set(full),
+            sound: l.form.to_string(),
+        })
+    }
+
+    /// The letters that nothing after them is tied to, if only a few are not.
+    fn untied(&self) -> Vec<String> {
+        const MOST: usize = 8;
+        let script = self.script();
+        let letters = script.signs.iter().filter(|s| s.role.is_letter());
+        let next = |s: &&Sign| match (s.links, script.direction) {
+            (Some(l), Direction::LeftToRight) => l.right.is_none(),
+            (Some(l), Direction::RightToLeft) => l.left.is_none(),
+            (None, _) => true,
+        };
+        let some: Vec<String> = letters.filter(next).map(|s| s.char.to_string()).collect();
+        if script.hand.cursive && some.len() <= MOST {
+            some
+        } else {
+            Vec::new()
+        }
     }
 
     /// The words whose spelling is furthest from how they are said.
@@ -834,7 +944,11 @@ impl Builder<'_> {
                         Nib::Round => "round_pen",
                         Nib::Broad => "broad_pen",
                         Nib::Brush => "brush",
+                        Nib::Knife => "knife",
+                        Nib::Wedge => "wedge",
                     },
+                    HandChange::Cursive { on: true } => "cursive",
+                    HandChange::Cursive { on: false } => "no_cursive",
                     HandChange::Headline { on: true } => "headline",
                     HandChange::Headline { on: false } => "no_headline",
                 },
@@ -1008,8 +1122,8 @@ impl Builder<'_> {
                 (None, None) => continue,
             };
             // As in the figure of the steps, any change that shows counts.
-            let (then, now) = (old.raster(), s.glyph.raster());
-            if then == now {
+            let (then, now) = (Look::of(old), Look::of(&s.glyph));
+            if then.passes_for(&now) {
                 continue;
             }
             let far = then.distance(&now);
@@ -1074,8 +1188,14 @@ pub fn build(
             Nib::Round => "round",
             Nib::Broad => "broad",
             Nib::Brush => "brush",
+            Nib::Knife => "knife",
+            Nib::Wedge => "wedge",
         },
         headline: script.hand.headline,
+        cursive: script.hand.cursive,
+        untied: b.untied(),
+        pointed: b.pointed(),
+        sound_part: b.sound_part(),
         right_to_left: script.direction == Direction::RightToLeft,
         division: match script.division {
             Division::None => "none",

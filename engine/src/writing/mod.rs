@@ -13,13 +13,18 @@
 
 pub mod catalogue;
 pub mod change;
+pub mod component;
+mod compound;
 pub mod hand;
 pub mod ink;
 pub mod inscription;
+pub mod joining;
+pub mod likeness;
 mod making;
 pub mod names;
 pub mod numbers;
 pub mod script;
+pub mod shape;
 pub mod steps;
 pub mod stroke;
 mod usage;
@@ -31,6 +36,8 @@ use serde::{Deserialize, Serialize};
 
 pub use change::{Change, HandChange, Redrawing, ScriptChange};
 pub use inscription::{InscribedSign, InscribedWord, Inscription};
+use joining::Links;
+use likeness::Look;
 pub use script::{Abecedary, NamedLetter, Naming};
 pub use script::{
     Convention, Direction, Division, Feature, Hand, Ligature, MarkPlace, Nib, Placement, Role,
@@ -103,6 +110,10 @@ pub struct Spelling {
 pub struct Written {
     /// In the script's own characters.
     pub text: String,
+    /// The same with a mark for each short vowel, in an abjad: how the word
+    /// is written where nobody should have to guess at it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pointed: Option<String>,
     /// What the signs show of its sounds, romanized.
     pub transliteration: String,
     /// The pronunciation the spelling follows, where the word is no longer
@@ -601,13 +612,13 @@ impl Scribe<'_> {
         let mut changes = Vec::new();
         let script = &mut p.script;
         if rng.chance(over(d.change.hand, years))
-            && let Some(how) = change::hand_change(&d.change, &d.hands, &script.hand, rng)
+            && let Some(how) = change::hand_change(&d.change, &d.hands, script, rng)
             && let Some(how) = change::fitting(how, &script.hand, &script.signs, legible)
         {
             let spared = change::change_hand(&mut script.hand, &mut script.signs, how, legible);
             changes.push(Change::Hand { how, spared });
         }
-        let mut rasters: Vec<_> = script.signs.iter().map(|s| s.glyph.raster()).collect();
+        let mut looks: Vec<Look> = script.signs.iter().map(|s| Look::of(&s.glyph)).collect();
         for i in 0..script.signs.len() {
             let sign = &script.signs[i];
             // Marks are too small to change, and there are many signs for
@@ -621,19 +632,18 @@ impl Scribe<'_> {
             if !rng.chance(rate) {
                 continue;
             }
-            let others: Vec<_> = (0..script.signs.len())
+            let others: Vec<&Look> = (0..script.signs.len())
                 .filter(|&j| j != i && script.signs[j].mark.is_none())
-                .map(|j| rasters[j])
+                .map(|j| &looks[j])
                 .collect();
             let least = d.shapes.min_distance / 2;
             let hand = &script.hand;
-            let pen = i32::from(hand.thickness);
-            let keeps = |after: &Glyph| legible.keeps((&sign.glyph, pen), (after, pen));
+            let keeps = |after: &Glyph| hand.keeps(legible, sign, after);
             if let Some((how, after)) =
                 change::redrawn(&d.change, &sign.glyph, &others, least, hand.round, rng)
                     .filter(|(_, after)| keeps(after))
             {
-                rasters[i] = after.raster();
+                looks[i] = Look::of(&after);
                 let sign = &mut script.signs[i];
                 changes.push(Change::Redrawn {
                     sign: sign.id,
@@ -821,7 +831,11 @@ impl Scribe<'_> {
 /// signs that are gone go too.
 fn refresh(script: &mut Script) {
     let (round, direction) = (script.hand.round, script.direction);
-    let thickness = script.hand.thickness;
+    let (thickness, cursive) = (script.hand.thickness, script.hand.cursive);
+    let links = |g: &Glyph| {
+        let links = cursive.then(|| Links::of(g))?;
+        (!links.is_empty()).then_some(links)
+    };
     let shapes: BTreeMap<SignId, Glyph> = script
         .signs
         .iter()
@@ -832,9 +846,11 @@ fn refresh(script: &mut Script) {
             return false;
         };
         l.glyph = change::joined(a, b, direction, thickness);
+        l.links = links(&l.glyph);
         true
     });
     for s in &mut script.signs {
+        s.links = links(&s.glyph).filter(|_| s.role.is_letter());
         if s.final_form.is_some() {
             s.final_form = Some(change::final_form(&s.glyph, round, direction));
         }
@@ -1077,6 +1093,7 @@ impl Scribe<'_> {
                         |s| s.transliteration.clone(),
                     );
                     let written = Written {
+                        pointed: p.script.pointed(&w.letters),
                         text: beside(&p.script, kind.map(|s| s.char.into()), text),
                         transliteration: beside(
                             &p.script,

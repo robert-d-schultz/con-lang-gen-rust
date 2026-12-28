@@ -200,8 +200,8 @@ Each literate language gets a generated script, built into a real OpenType font,
 **Script design**
 
 - Script type is chosen to fit the phonology and morphology. Examples: an abjad for a templatic (root-and-pattern) language, a syllabary for a language with few syllable types, an abugida, an alphabet, or a logographic system for an isolating language with few affixes. Mixed systems are allowed too, as in Japanese: logograms for roots and a syllabary for inflections and loanwords.
-- Glyphs come from a stroke grammar. A script has a "hand": a small set of stroke primitives (lines, arcs, hooks, dots), a stroke weight and a typical structure. Glyphs combine primitives under that hand's rules, so the set looks like one script. This continues the radical-based idea in `src/Gen/Grapheme.hs`, which composes characters from a few shared radicals.
-- Distinctiveness checks reject glyphs too similar to an existing one, using a raster distance.
+- Glyphs come from the movements of a pen. A script has a "hand": a tool, a weight, and what those who write it like to draw. A sign is grown from a few motifs, such as a box, a comb, a ring or a loop, each a few movements in the order a writer makes them, so the set looks like one script. Signs for words are put together from simpler ones.
+- Two signs are compared by where their strokes run and which way, and by the movements they are made of. One too like another is told apart from it by a small addition or change, as a writer would.
 - Spelling rules map phonemes to graphemes, including digraphs, diacritics for features like length or tone, and abugida vowel marks.
 
 **Font build**
@@ -345,7 +345,10 @@ flowchart TD
   usage --> making
   making --> change
   names & numbers & steps --> change
+  making --> compound --> hand
   change --> hand --> catalogue --> ink --> stroke
+  hand --> likeness & joining --> stroke
+  catalogue --> component --> shape
   catalogue --> script["script<br/>what a script is"] --> stroke
   inscription --> catalogue
 ```
@@ -971,6 +974,29 @@ All of it lives in `engine/src/writing/`, on random streams of its own (`<langua
 - Texts carved in alternate directions, columns, and quotation marks and the like.
 - Only leaves of the tree have letter names, steps and inscriptions in print; the names of an ancestor's letters are in the record.
 
+### Signs from pen movements
+
+This replaces the stroke grammar of M6 (a frame with strokes attached, drawn again until nothing was too like it) for every kind of script. The record is at schema version 26. The writing of all existing seeds changed, and nothing else in them did.
+
+**Components** (`component.rs`). A component is a list of pen movements on a grid of 12 by 12: across, down, falling left or right, hooked, turning, bowed, round, a dot. It is grown from *motifs*, one to three of them set on, in or beside each other. Of 29 motifs, some are the plain stock of most scripts (box, cross, comb, roof), and others are odd (ring, spiral, loop, wave, eye). Every script draws its own share of odd shapes, within the bounds of its tool, and its own likings among the motifs, so that two scripts written with one tool still differ. The weights are in `[[hand]]` in `data/writing.toml`.
+
+**The hand** (`hand.rs`) draws a component into a space, with the corners, curves and rise of its tool. There are five: a knife on wood or stone, a reed pressed into clay, a broad pen, a brush and a stylus. The first two only make straight lines.
+
+**Telling signs apart** (`likeness.rs`). A coarse picture of each sign says which places its strokes run through and in which of eight directions. Strokes match only those that run the same way nearby. Components are also compared movement by movement. A sign too like another first gets an addition, a dot or a short stroke, or has a movement changed, and only then is another drawn. So a script of a thousand signs takes few attempts.
+
+**Signs for words** (`compound.rs`) are drawn whole or put together in a frame, such as side by side or one above the other. One part stands for the field of meaning. The other may be the sign of the syllable the word began with when the sign was made; the record names it in `sound`, and it stays when the word's sound moves on.
+
+**Joined letters** (`joining.rs`). Alphabets and abjads written with ink may be cursive: half of the new alphabets and four in five new abjads. A letter has a place on either side where a stroke along the line reaches it. One without such a place on one side is not joined there, like Arabic *alif*. The font has forms of each letter for its place in the word. A hand may become cursive or cease to be. Words of a cursive script are always divided, and it has no line along the top.
+
+**Marks.** They are drawn small, with a finer pen, compared at three times their size, and are never wider than the narrowest letter, so those of neighbouring letters do not meet. The short vowels of an abjad have marks on the consonants, as in Arabic and Hebrew. Ordinary text leaves them out. The record has the full spelling of a word in `pointed`, and the dictionary prints it. An alphabet made from an abjad does not take them over.
+
+**Changes along a branch** work on the drawn strokes as before. One that no reader would see is not made.
+
+**Not done, or done simply:**
+
+- Strokes are not simplified by speed of writing; a script turns cursive in one step.
+- Letters of a cursive script take a joining stroke but do not otherwise change shape by their place, beyond the forms at the end of a word.
+
 ### M9 as built
 
 A language's sounds now act on one another, and what they do can change. The record is at schema version 10.
@@ -1065,9 +1091,9 @@ Languages now come to be written, and every script has a font.
 - Length, nasality, tone and the like are each written by letters of their own, by a mark, by doubling, or not at all.
 - An abjad may become an alphabet when it is borrowed, as the Greeks did with the Phoenician one.
 
-**Glyphs.** A sign is a list of pen strokes on a grid: a frame from the script's hand, with strokes attached. It is stored as an SVG path of centre lines, in whole font units. Word signs of one semantic field share an element. Two signs of a script must differ by a minimum distance on a coarse raster, and this holds after every change.
+**Glyphs** are made as in [Signs from pen movements](#signs-from-pen-movements) above. A sign is stored as an SVG path of centre lines, in whole font units.
 
-A sign must also be clear under the pen that draws it (`ink.rs`): the strokes are swept with a round pen of the hand's thickness on a fine grid, and loops filled with ink, gaps too narrow to see and blots much thicker than the pen are measured. A shape with too much of any is drawn again, and there is a limit to the length of the strokes of one sign. Hooks, rings, marks and dividers are sized by the pen, and a stroke may be added between two places of a sign to close a loop. The limits are under `[shapes.legible]` in `data/writing.toml`. They hold after changes too: a redrawing that would make a clear sign unclear, or let it come apart, does not happen, a change to curves or corners spares such signs, and a new pen is no thicker than the signs can bear. A sign that cannot be both clear and unlike the others is rather unlike them.
+A sign must be clear under the pen that draws it (`ink.rs`): the strokes are swept with a round pen of the hand's thickness on a fine grid, and loops filled with ink, gaps too narrow to see and blots much thicker than the pen are measured. A shape with too much of any is drawn again. The limits are under `[shapes.legible]` in `data/writing.toml`. They hold after changes too: a redrawing that would make a clear sign unclear, or let it come apart, does not happen, a change to curves or corners spares such signs, and a new pen is no thicker than the signs can bear. A sign that cannot be both clear and unlike the others is rather unlike them.
 
 **Change along a branch.** Signs are redrawn one at a time (a stroke dropped, joined, bent, moved, lengthened or shortened, or the sign turned round), and now and then the whole hand changes: the pen, the slant, corners or curves, a line along the top. A script is fitted to its language when it is borrowed and when spelling is reformed: idle letters go to new sounds, new letters are made from similar ones, and unused ones are dropped. Every change is in the record with its date. A test replays the log and gets the present signs.
 
@@ -1076,8 +1102,8 @@ A sign must also be clear under the pen that draws it (`ink.rs`): the strokes ar
 **Fonts** (`publisher/src/font/`):
 
 - One per written language, not per script, since each language draws the signs its own way. The outlines are TrueType (`.ttf`), which is as much OpenType as `.otf` is.
-- The pen is an ellipse swept along the strokes: round, broad and slanted, or a brush. Every stretch and joint is a contour of its own, and the contours overlap. Only arithmetic and square roots are used, and the dates in the file are fixed, so a font is the same to the byte everywhere.
-- Features are written as a feature file and compiled with `fea-rs`: `mark` and `mkmk` place marks, `calt` gives the shapes at the end of a word, and `hist` the shapes signs had when they came into the language.
+- The pen is swept along the strokes: round, broad and slanted, a brush that swells downwards, a knife whose lines come to a point, or a reed that presses wedges into clay. Every stretch and joint is a contour of its own, and the contours overlap. Marks are drawn with a finer pen. Only arithmetic and square roots are used, and the dates in the file are fixed, so a font is the same to the byte everywhere.
+- Features are written as a feature file and compiled with `fea-rs`: `mark` and `mkmk` place marks, `calt` gives the shapes at the end of a word, `hist` the shapes signs had when they came into the language, and `rclt` joins the letters of a cursive script.
 - Code points are in the Private Use Area from U+E000, in one block per language's script, and in plane 15 when that is full.
 - `golden/fonts/` snapshots each font's size and hash.
 
