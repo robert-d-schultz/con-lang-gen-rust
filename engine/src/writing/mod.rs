@@ -253,19 +253,24 @@ fn ruled_to_write(
 ) -> Option<usize> {
     let start = *b.dates.first()?;
     let own = world.realm_of(&b.id);
-    let own = own.map(|r| (r.from_bp, r.to_bp, d.rulers));
+    let own = own.map(|r| (r.from_bp, r.to_bp, false, d.rulers));
+    let state = world.state_of(&b.id).filter(|s| s.realm.is_none());
+    let state = state.map(|s| (s.from_bp, 0, true, d.rulers));
     let others = world.rules_over(&b.id, (start, b.end_bp));
     let others = others
         .into_iter()
-        .map(|(_, from, to)| (from, to, d.subjects));
+        .map(|r| (r.from_bp, r.to_bp, r.modern, d.subjects));
     let mut rng = Stream::new(seed, &format!("{}/writing/rule", b.id));
     let times = own
         .into_iter()
+        .chain(state)
         .chain(others)
         .filter(|(.., p)| rng.chance(*p));
-    let first = times.filter_map(|(from, to, _)| {
+    let first = times.filter_map(|(from, to, modern, _)| {
         let from = from.min(d.earliest_bp);
-        (0..moments).find(|&e| b.dates[e] <= from && b.dates[e] >= to)
+        let then = (0..moments).find(|&e| b.dates[e] <= from && b.dates[e] >= to);
+        // The states of today are younger than the last of the dates.
+        then.or_else(|| moments.checked_sub(1).filter(|_| modern))
     });
     first.min()
 }
@@ -392,7 +397,7 @@ impl Scribe<'_> {
             let (a, b) = (&self.branches[k].id, &self.branches[j].id);
             let start = self.branches[k].dates.first().copied().unwrap_or(date_bp);
             let rules = self.world.rules_over(a, (start, date_bp));
-            if rules.iter().any(|(r, ..)| r.ruler == *b) {
+            if rules.iter().any(|r| r.ruler == *b) {
                 self.cat.writing.literacy.ruling_script
             } else if self.world.in_reach(&self.cat.world, a, b) {
                 self.cat.writing.literacy.near

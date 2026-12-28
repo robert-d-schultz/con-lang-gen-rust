@@ -30,6 +30,7 @@ pub mod romanization_view;
 pub mod sentence_view;
 pub mod settlement_view;
 pub mod shared;
+pub mod state_view;
 pub mod syncretism_view;
 pub mod syntax_view;
 pub mod territory_view;

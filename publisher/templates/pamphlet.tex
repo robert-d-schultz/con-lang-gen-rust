@@ -43,6 +43,11 @@
   map outside 1/.style={pattern={Dots[angle=45, distance=1.1mm, radius=0.16mm]}, pattern color=black!60},
   map outside 2/.style={pattern={Dots[angle=0, distance=1.6mm, radius=0.38mm]}, pattern color=black!50},
   map outside 3/.style={pattern={Dots[angle=0, distance=0.7mm, radius=0.14mm]}, pattern color=black!50},
+  map front 1/.style={fill=black!7},
+  map front 2/.style={fill=black!15},
+  map front 3/.style={fill=black!24},
+  map front 4/.style={fill=black!34},
+  map border/.style={draw=black, line width=0.4mm},
   map peak/.style={regular polygon, regular polygon sides=3, draw=black!40, line width=0.2mm, inner sep=0mm, minimum size=2mm},
   map one/.style={map lines={45}{0.18mm}},
   map limit/.style={draw=black, line width=0.45mm, line cap=round, dash pattern=on 0mm off 0.95mm},
@@ -56,6 +61,7 @@
 % An entry in the key of a map: a hatching, the limit of an area, or a symbol.
 \newcommand{\mapkey}[2]{\mbox{\tikz[baseline=0.4mm]{\path[#1] (0,0) rectangle (6mm,2.8mm);\draw[black!50, line width=0.15mm] (0,0) rectangle (6mm,2.8mm);}~#2}\hspace{1.2em plus 1em}}
 \newcommand{\maplimit}[1]{\mbox{\tikz[baseline=-0.8mm]{\path[map limit] (0,0) -- (6mm,0);}~#1}\hspace{1.2em plus 1em}}
+\newcommand{\mapborder}[1]{\mbox{\tikz[baseline=-0.8mm]{\path[map border] (0,0) -- (6mm,0);}~#1}\hspace{1.2em plus 1em}}
 \newcommand{\mapsign}[2]{\mbox{\tikz[baseline=-0.8mm]{\node[#1] {};}~#2}\hspace{1.2em plus 1em}}
 \usepackage{pdflscape}
 \usepackage{expex}

@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 24;
+const SUPPORTED_SCHEMA = 25;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -484,6 +484,12 @@ function worldPart() {
         `${r.name || "?"}${r.meaning ? ` ‘${nameMeans(r.meaning)}’` : ""}${r.empire ? ", an empire" : ""}`, name(r.ruler), region(r.capital),
         `${r.from_bp}–${r.to_bp || "present"}`, r.downfall ? label(r.downfall.kind) + (r.downfall.by ? ` by ${name(r.downfall.by)}` : "") : "still stands",
         r.provinces.map((p) => `${w.regions[p.region].name || "?"} ${p.from_bp}–${p.to_bp || "present"}`).join("; ")]))] : []),
+    ...((w.states || []).length ? [el("h3", {}, "The states of today"),
+      table(["name", "language", "capital", "since (BP)", "lands"], w.states.map((s) => [
+        `${s.name || "?"}${s.meaning ? ` ‘${nameMeans(s.meaning)}’` : ""}`,
+        !s.people ? "beyond the map" : s.people.kind === "unknown" ? "unknown" : name(s.people.language || s.people.family),
+        s.capital === undefined ? "beyond the map" : region(s.capital), String(s.from_bp),
+        s.lands.map((p) => `${w.regions[p.region].name || "?"} ${p.from_bp}–${p.to_bp || "present"}`).join("; ")]))] : []),
     el("h3", {}, "Events"),
     table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])),
     ...(record.outsiders || []).flatMap((l) => [

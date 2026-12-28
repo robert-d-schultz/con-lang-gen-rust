@@ -561,8 +561,10 @@ pub(super) fn play(
     let every = data.settlement.every_years;
     for k in 1..start_bp.div_ceil(every) {
         let mut rng = Stream::derive(seed, "world/settlement/stir", &k.to_string());
-        if rng.chance(data.settlement.stir) {
-            let date = start_bp - k * every + rng.range_inclusive(0, every / 2);
+        let stirs = rng.chance(data.settlement.stir);
+        let date = start_bp - k * every + rng.range_inclusive(0, every / 2);
+        // Later on, states see to it that everybody stays.
+        if stirs && date > data.states.from_bp {
             moments.push((Reverse(date / ROUND * ROUND), Moment::Stir(k)));
         }
     }
@@ -588,7 +590,8 @@ pub(super) fn play(
         }
         // Lost to relatives, it is told as their gain.
         let taken = |x: &super::expansion::Stretch| x.region == s.region && x.from_bp == s.to_bp;
-        if s.lost && !lands.0.iter().any(taken) {
+        let early = s.to_bp > data.states.from_bp;
+        if s.lost && early && !lands.0.iter().any(taken) {
             moments.push((Reverse(s.to_bp), Moment::Loss(i)));
         }
     }

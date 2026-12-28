@@ -103,6 +103,11 @@ pub struct Rule {
     pub from_bp: u32,
     pub to_bp: u32,
     pub learned: Learned,
+    /// Whether it is a state of the last centuries.
+    pub modern: bool,
+    /// Whether another state of these rulers was named before, with all the
+    /// words that were learned from them.
+    pub again: bool,
 }
 
 /// The states in the history of one language.
@@ -150,23 +155,26 @@ pub fn rules(
         lands: r.lands,
         divided: r.downfall == Some(Downfall::Divided),
     });
-    let mut others: Vec<(&str, Rule)> = Vec::new();
+    let mut others: Vec<((&str, bool), Rule)> = Vec::new();
     let times = branch(node).map(|b| world.rules_over(&node.id, b));
-    for (r, from_bp, to_bp) in times.into_iter().flatten() {
+    for r in times.into_iter().flatten() {
         // Lands lost and taken again make one time of rule here.
-        if let Some((_, rule)) = others.iter_mut().find(|(ruler, _)| *ruler == r.ruler) {
-            rule.to_bp = to_bp;
+        let key = (r.ruler, r.modern);
+        if let Some((_, rule)) = others.iter_mut().find(|(k, _)| *k == key) {
+            rule.to_bp = r.to_bp;
             continue;
         }
         let rule = Rule {
-            name: r.name.clone().unwrap_or_default(),
+            name: r.name.unwrap_or_default().to_owned(),
             empire: r.empire,
-            ruler: name_of(&r.ruler),
-            from_bp,
-            to_bp,
-            learned: learned(record, node, &r.ruler),
+            ruler: name_of(r.ruler),
+            from_bp: r.from_bp,
+            to_bp: r.to_bp,
+            learned: learned(record, node, r.ruler),
+            modern: r.modern,
+            again: others.iter().any(|((ruler, _), _)| *ruler == r.ruler),
         };
-        others.push((&r.ruler, rule));
+        others.push((key, rule));
     }
     Rules {
         own,
@@ -183,11 +191,12 @@ fn subjects(
     for node in record.root.nodes() {
         let Some(times) = branch(node) else { continue };
         let ruled = record.world.rules_over(&node.id, times);
-        let mut ruled = ruled.iter().filter(|(r, ..)| r.ruler == realm.ruler);
-        let Some(&(_, from_bp, first_to)) = ruled.next() else {
+        let mut ruled = ruled.iter().filter(|r| r.ruler == realm.ruler && !r.modern);
+        let Some(first) = ruled.next() else {
             continue;
         };
-        let to_bp = ruled.map(|r| r.2).fold(first_to, u32::min);
+        let from_bp = first.from_bp;
+        let to_bp = ruled.map(|r| r.to_bp).fold(first.to_bp, u32::min);
         let origin = node.language.writing.as_ref().map(|w| &w.origin);
         let script = matches!(origin, Some(ScriptOrigin::Borrowed { from, date_bp })
             if *from == realm.ruler && (to_bp..=from_bp).contains(date_bp));

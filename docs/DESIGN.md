@@ -780,7 +780,7 @@ The pamphlet's maps used to show the regions with their names, and the areas of 
 - **Soft lines** (`publisher/src/map_view.rs`). The area of an attested language has a dotted line that is smoothed over a few cells; that of a reconstructed one is an ellipse, one for each large piece. All of it is integer arithmetic.
 - **The homeland** has a section of its own, with a map that calls it reconstructed.
 - **An archaeological culture** (`engine/src/world/culture.rs`, `[culture]`) is the evidence for it: some two dozen sites, most of them in the homeland, dated from before the first split to about its time. Its name is mechanical: after the first site, in the language spoken there today ("Hamburg culture"), after its place and finds ("Western Stemmed Tradition"), or after its finds. The finds suit the livelihood of the first people, and the book cites the reconstructed words for them. It is drawn last, on a random stream of its own, so nothing else in a record depends on it.
-- **The spread of the family** is one map: a dotted line with a date for the limit that its languages had reached by then, and a numbered arrow for each migration. The limits count lands that were lost again, so they never cross, and each is drawn only where it goes beyond the ones before.
+- **The spread of the family** is one map: the front that its languages had reached at each of up to four dates, as a dotted line with the date and a shade for what lies within it, and a numbered arrow for each migration (`map_view::fronts`). The fronts count lands that were lost again, so each lies within the next. They are smoothed much more than the areas of languages, and each later one is drawn a little wider, so that every front is a whole line: where one did not move, the lines run side by side. Gaps that the family left behind it are not shown.
 - **The languages at four dates**, each with a hatching and a key under the map. A daughter spoken where its parent was keeps the parent's hatching. Other known families are filled with dots.
 - **Other maps:** the area of one language at its date, with the dated limit it had at first if that was different; a state, with its rulers' language and its other lands hatched; and a feature that spread, with numbered languages.
 - **Where a land is:** the table of peoples says in which part of the area each lived, since the maps do not name the lands.
@@ -818,6 +818,21 @@ A people used to have a size of society that did little: a larger neighbour was 
 - **Guesses:** all numbers of `[realms]`. About four families in five have a realm, and four in ten an empire.
 
 The record is at schema version 21. *Left open:* a standard language kept alive after its empire, like Latin; words that rulers take from their subjects; religions; realms in the parallel text.
+
+### The modern states, as built
+
+Realms are few and pass, so most land was under no state at any time, today included. Now all land comes under a state in the last 500 years (`World::states`, `engine/src/world/states.rs`, `[states]`). The model is the Caucasus: states of one people, states with minorities, and powers whose centre is far away.
+
+- **Before 500 BP** realms rise and fall as before. No realm is founded later. One that still stands is one of the states of today.
+- **Who has a state.** Each people of today may have one, the likelier the larger its society has become. Up to two or so states have their capital beyond the map. They then divide the rest of the land, over easy ground first, so that a people without a state comes to live in one or more of the others'. A land of a people that has a state may also lie outside it.
+- **Old and young.** About half the states were founded in the last 200 years. Most of their land belonged to one of the older states before, so a language with a state of its own today may have words from its former rulers.
+- **What the languages depend on.** Rule by a state whose language is known counts as rule by a realm does (`World::rules_over`): for loans, for the pace of inflection, and for writing. The language of a state nearly always comes to be written. States whose language is unknown leave no trace.
+- **Settlement.** Peoples outside the family no longer stir in this time, and the family loses no land to them.
+- **Names.** In the language of the state; if that is unknown, after the land of its capital; if the capital is beyond the map, in the language of the nearest known people.
+- **Pamphlet:** a section with a map of the borders over the languages, a table with the minorities, and what state each living language belongs to; the same in its chapter. The viewer has a table.
+- **Guesses:** all numbers of `[states]`. They give about nine states to a map.
+
+The record is at schema version 25: `World.states`. *Left open:* wars and changes of borders between modern states; what the language of a state does to those of its minorities beyond loans; states in the parallel text.
 
 ### All land is settled, as built
 

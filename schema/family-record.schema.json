@@ -7826,6 +7826,75 @@
         "after"
       ]
     },
+    "State": {
+      "description": "A state of today.",
+      "type": "object",
+      "properties": {
+        "capital": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegionId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "lands": {
+          "description": "The lands it had and has, its capital's among them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Province"
+          }
+        },
+        "meaning": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "named_in": {
+          "description": "The language the name is from, by node id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "people": {
+          "description": "The people whose language is that of the state; `None` if they live\nbeyond the map, as its capital does.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Holder"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "realm": {
+          "description": "The ruler of the realm that it has been from the start, if it is\nolder than the rest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "from_bp",
+        "lands"
+      ]
+    },
     "Statistics": {
       "description": "What the lexicon shows of the phonemes.",
       "type": "object",
@@ -9025,6 +9094,13 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/Region"
+          }
+        },
+        "states": {
+          "description": "The states that all land belongs to today, the oldest first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/State"
           }
         },
         "territories": {

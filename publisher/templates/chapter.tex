@@ -12,15 +12,25 @@
 ((* else *))
 ((( d.name ))) is a living language, descended from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* endif *))
+((* set area = v.world.ranges|selectattr("key", "equalto", d.key)|first *))
 ((* set home = v.world.peoples|selectattr("name", "equalto", d.name)|first *))
 ((* if home and home.region *))
-((* set was = "are" if d.status == "living" else "were" *))
+((* if d.status == "living" and area *))
 ((( say(d.key ~ "/home", plain=[
-  "Its speakers " ~ was ~ " " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ home.society ~ ".",
-  "It " ~ ("is" if d.status == "living" else "was") ~ " spoken in " ~ home.region ~ " (" ~ home.terrain ~ ") by " ~ home.livelihood ~ " who " ~ ("live" if d.status == "living" else "lived") ~ " in " ~ home.society ~ ".",
+  "Its first speakers, about " ~ area.start_bp ~ " BP, were " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ home.society ~ ".",
+  "It arose about " ~ area.start_bp ~ " BP in " ~ home.region ~ " (" ~ home.terrain ~ ") among " ~ home.livelihood ~ " who lived in " ~ home.society ~ ".",
+]) )))
+((* else *))
+((( say(d.key ~ "/home", plain=[
+  "Its speakers were " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ home.society ~ ".",
+  "It was spoken in " ~ home.region ~ " (" ~ home.terrain ~ ") by " ~ home.livelihood ~ " who lived in " ~ home.society ~ ".",
 ]) )))
 ((* endif *))
-((* set area = v.world.ranges|selectattr("key", "equalto", d.key)|first *))
+((* endif *))
+((* set today = v.world.citizens|selectattr("key", "equalto", d.key)|list *))
+((* if today|length *))
+((* set today = today[0] *))((* if today.own *))Today it is the language of the state in ((( today.own ))), founded about ((( today.since_bp ))) BP((* if today.others *)), and of minorities in ((( names(today.others) )))((* endif *)) (Section~\ref{sec:states}).((* else *))Today its speakers are a minority in ((( names(today.others) ))) and have no state of their own (Section~\ref{sec:states}).((* endif *))((( " " )))
+((* endif *))
 ((* if area *))
 ((* set at = names(area.home) *))((* set to = names(area.gained) *))((* set out = names(area.lost) *))
 ((* set once = area.start_bp ~ " BP" *))
@@ -92,7 +102,7 @@ For a fuller account see ((( citet(d.notes.description) ))).
 ((( say(d.key ~ "-" ~ loop.index ~ "/ruled", plain=[
   "Its speakers were under the rule of " ~ r.name ~ ", whose rulers spoke " ~ r.ruler ~ ", " ~ years,
   "From about " ~ r.from_bp ~ " BP to " ~ ("about " ~ r.to_bp ~ " BP" if r.to_bp else "the present") ~ " its speakers were subjects of " ~ r.name ~ ", " ~ ("an empire" if r.empire else "a state") ~ " of " ~ r.ruler ~ " speakers",
-]) )))((* if l.words *)), and it took over ((( l.words|words ))) ((( "word" if l.words == 1 else "words" ))) from their language((* if l.officials *)), ((( l.officials|words ))) of them to do with government, war or religion: ((* if l.officials > l.official|length *))among others ((* endif *))((* if l.officials == 1 *))the word((* else *))those((* endif *)) for ((( quoted(l.official) )))((* endif *))((* else *)). None of its words can be traced to their language((* endif *))((* if loop.first and not own *)) (Section~\ref{sec:realms})((* endif *)).((( " " )))
+]) )))((* if r.again *)).((* elif l.words *)), and it took over ((( l.words|words ))) ((( "word" if l.words == 1 else "words" ))) from their language((* if l.officials *)), ((( l.officials|words ))) of them to do with government, war or religion: ((* if l.officials > l.official|length *))among others ((* endif *))((* if l.officials == 1 *))the word((* else *))those((* endif *)) for ((( quoted(l.official) )))((* endif *))((* else *)). None of its words can be traced to their language((* endif *))((* if not r.again *))((* if r.modern *)) (Section~\ref{sec:states})((* elif loop.first and not own *)) (Section~\ref{sec:realms})((* endif *)).((* endif *))((( " " )))
 ((* endfor *))
 ((* endif *))
 

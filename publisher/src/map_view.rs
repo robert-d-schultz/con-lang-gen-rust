@@ -80,9 +80,6 @@ pub struct Outline {
     loops: Vec<Vec<Point>>,
 }
 
-/// How near two lines run that are one on the map, in map units.
-const TOUCHING: u32 = 110;
-
 impl Outline {
     /// Whether a point lies inside a closed line of it.
     #[must_use]
@@ -104,46 +101,6 @@ impl Outline {
             .map(crossed)
             .sum::<usize>()
             .is_multiple_of(2)
-    }
-
-    /// What there is of this line where it does not run along one of
-    /// `others`: open lines, which end where they meet one of those.
-    #[must_use]
-    pub fn apart_from(&self, others: &[&Self]) -> Self {
-        let there: Vec<Point> = (others.iter())
-            .flat_map(|o| o.loops.iter().flatten().copied())
-            .collect();
-        let free = |p: &Point| {
-            let square = |a: u32, b: u32| u64::from(a.abs_diff(b)).pow(2);
-            let near = u64::from(TOUCHING).pow(2);
-            (there.iter()).all(|q| square(p.x, q.x) + square(p.y, q.y) > near)
-        };
-        let mut out = Self::default();
-        let mut paths = Vec::new();
-        for line in &self.loops {
-            let free: Vec<bool> = line.iter().map(free).collect();
-            // From a point that is not free, so that no stretch is cut in two.
-            let Some(start) = free.iter().position(|f| !f) else {
-                paths.push(path(line) + "--cycle");
-                out.loops.push(line.clone());
-                continue;
-            };
-            let n = line.len();
-            let mut run: Vec<Point> = Vec::new();
-            for i in (start..=start + n).map(|i| i % n) {
-                run.push(line[i]);
-                if !free[i] {
-                    // Shorter ones are no gain worth showing.
-                    if run.len() > 10 {
-                        paths.push(path(&run));
-                        out.loops.push(std::mem::take(&mut run));
-                    }
-                    run = vec![line[i]];
-                }
-            }
-        }
-        out.path = paths.join(" ");
-        out
     }
 }
 
@@ -197,6 +154,16 @@ pub fn ground(world: &World) -> Ground {
         middle: unit(MIDDLE),
         half: unit(HALF),
     }
+}
+
+/// The exact outline of a group of cells, as borders between states are.
+#[must_use]
+pub fn border(land: &Land, cells: &[CellId]) -> String {
+    let mut groups = vec![None; land.cover.len()];
+    for c in cells {
+        groups[c.0] = Some(0);
+    }
+    outlines(land, &groups).remove(&0).unwrap_or_default()
 }
 
 /// A river as a line through the sides between its cells.
@@ -265,16 +232,23 @@ fn outlines(land: &Land, groups: &[Option<usize>]) -> BTreeMap<usize, String> {
 /// the sea, in cells.
 const BLUR: usize = 3;
 const SPILL: usize = 4;
+/// The same for a front, which stands for a movement and not for a boundary.
+const FRONT_BLUR: usize = 10;
+const FRONT_SPILL: usize = 8;
+/// The levels of the first front and the last, in percent. Each later one is
+/// drawn a little wider, so that fronts lie side by side where one hardly
+/// moved.
+const FRONT_LEVELS: [u32; 2] = [58, 32];
 /// What a cell counts inside an area, before its edge is smoothed.
 const FULL: i64 = 1 << 12;
 
 /// How much each cell belongs to an area: `FULL` well inside it, nothing well
 /// outside, and half at its edge.
-fn field(land: &Land, inside: &dyn Fn(CellId) -> bool) -> Vec<i64> {
+fn field(land: &Land, inside: &dyn Fn(CellId) -> bool, (blur, spill): (usize, usize)) -> Vec<i64> {
     let mut side: Vec<Option<bool>> = (land.cells())
         .map(|c| (!land.is_sea(c)).then(|| inside(c)))
         .collect();
-    for _ in 0..SPILL {
+    for _ in 0..spill {
         let before = side.clone();
         for c in land.cells().filter(|c| before[c.0].is_none()) {
             let near = land.around(c).into_iter().flatten();
@@ -288,7 +262,7 @@ fn field(land: &Land, inside: &dyn Fn(CellId) -> bool) -> Vec<i64> {
     let mut out: Vec<i64> = (side.iter())
         .map(|x| if *x == Some(true) { FULL } else { 0 })
         .collect();
-    for _ in 0..BLUR {
+    for _ in 0..blur {
         let before = out.clone();
         for c in land.cells() {
             let near = land.around(c).into_iter();
@@ -382,7 +356,7 @@ fn rounded(line: &[Place]) -> Vec<Place> {
 /// at less they overlap.
 #[must_use]
 pub fn soft(land: &Land, inside: &dyn Fn(CellId) -> bool, level: u32) -> Outline {
-    let field = field(land, inside);
+    let field = field(land, inside, (BLUR, SPILL));
     let level = FULL * i64::from(level) / 100;
     let mut loops: Vec<Vec<Point>> = contours(land, &field, level)
         .into_iter()
@@ -404,6 +378,37 @@ pub fn soft(land: &Land, inside: &dyn Fn(CellId) -> bool, level: u32) -> Outline
         path: paths.collect::<Vec<_>>().join(" "),
         loops,
     }
+}
+
+/// The fronts of something that spread: `reached` has where it had come by
+/// each date, every one within the next. A front is made of closed lines, all
+/// of it, and no two fronts meet or cross. Gaps that it left behind are not
+/// shown.
+#[must_use]
+pub fn fronts(land: &Land, reached: &[BTreeSet<CellId>]) -> Vec<Outline> {
+    let [first, last] = FRONT_LEVELS.map(i64::from);
+    let steps = i64::try_from(reached.len()).unwrap_or(1) - 1;
+    let one = |(k, cells): (i64, &BTreeSet<CellId>)| {
+        let field = field(land, &|c| cells.contains(&c), (FRONT_BLUR, FRONT_SPILL));
+        let level = FULL * (first - (first - last) * k / steps.max(1)) / 100;
+        let loops: Vec<Vec<Point>> = (contours(land, &field, level).iter())
+            // The inside is on the left, so a gap is gone round clockwise.
+            .filter(|l| l.len() > 7 && turns_left(l))
+            .map(|l| rounded(l).into_iter().map(point).collect())
+            .collect();
+        let paths = loops.iter().map(|l| path(l) + "--cycle");
+        Outline {
+            path: paths.collect::<Vec<_>>().join(" "),
+            loops,
+        }
+    };
+    (0..).zip(reached).map(one).collect()
+}
+
+/// Whether a closed line runs counterclockwise.
+fn turns_left(line: &[Place]) -> bool {
+    let ends = line.iter().zip(line.iter().cycle().skip(1));
+    ends.map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum::<i64>() > 0
 }
 
 /// The cosines of a quarter turn in steps of 15 degrees, in thousandths.
@@ -521,8 +526,9 @@ fn beside(loops: &[Vec<Point>], half: u32, up: u32) -> Vec<Point> {
 
 /// Finds a place on each line for its date: on land, clear of the dates
 /// before it and of the points in `taken`, and as far as can be from the other
-/// lines. The date of a small area stands beside it. `width` is that of the
-/// map in millimetres.
+/// lines. The date of a small area stands beside it. If the map shows a line
+/// in several pieces, as where the sea cuts it, every long one has the date.
+/// `width` is that of the map in millimetres.
 #[must_use]
 pub fn dates(land: &Land, lines: &[(&Outline, String)], taken: &[Point], width: u32) -> Vec<Label> {
     let [left, low, right, high] = land.frame;
@@ -554,32 +560,60 @@ pub fn dates(land: &Land, lines: &[(&Outline, String)], taken: &[Point], width: 
                 .unwrap_or(u32::MAX)
                 .min(3 * half)
         };
-        let clear = |p: &Point| {
-            let mut marks = out.iter().map(|l| &l.at).chain(taken);
-            marks.all(|q| p.x.abs_diff(q.x) > 2 * half || p.y.abs_diff(q.y) > 2 * up)
-        };
-        // An open line is not the outline of a small area.
-        let closed = line.path.ends_with("cycle") || line.path.ends_with(']');
-        let small = if closed {
-            beside(&line.loops, half, up)
+        let small = beside(&line.loops, half, up);
+        let pieces: Vec<Vec<Point>> = if small.is_empty() {
+            let seen = |p: &Point| shown(p) && dry(p);
+            let mut all: Vec<Vec<Point>> = (line.loops.iter())
+                .flat_map(|l| stretches(l, &seen))
+                .collect();
+            all.sort_by_key(|s| std::cmp::Reverse(length(s)));
+            let long = all.iter().filter(|s| length(s) > 5 * half).count();
+            all.truncate(long.max(1));
+            all
         } else {
-            Vec::new()
+            vec![small.into_iter().filter(shown).collect()]
         };
-        let good: Vec<Point> = if small.is_empty() {
-            let all = line.loops.iter().flatten().copied();
-            all.filter(|p| shown(p) && clear(p) && dry(p)).collect()
-        } else {
-            let all = small.into_iter();
-            all.filter(|p| shown(p) && clear(p)).collect()
-        };
-        if let Some(at) = (good.into_iter()).max_by_key(|p| (room(p), std::cmp::Reverse(*p))) {
-            out.push(Label {
-                at,
-                text: text.clone(),
-            });
+        for piece in pieces {
+            let mut marks: Vec<Point> = out.iter().map(|l| l.at).collect();
+            marks.extend(taken);
+            let clear = |p: &Point| {
+                (marks.iter()).all(|q| p.x.abs_diff(q.x) > 2 * half || p.y.abs_diff(q.y) > 2 * up)
+            };
+            let good = piece.into_iter().filter(clear);
+            if let Some(at) = good.max_by_key(|p| (room(p), std::cmp::Reverse(*p))) {
+                out.push(Label {
+                    at,
+                    text: text.clone(),
+                });
+            }
         }
     }
     out
+}
+
+/// The stretches of a closed line whose points are all seen.
+fn stretches(line: &[Point], seen: &dyn Fn(&Point) -> bool) -> Vec<Vec<Point>> {
+    // From a point that is not, so that no stretch is cut in two.
+    let start = line.iter().position(|p| !seen(p)).unwrap_or(0);
+    let round = line[start..].iter().chain(&line[..start]);
+    let mut out = vec![Vec::new()];
+    for p in round {
+        if seen(p) {
+            out.last_mut().expect("starts with one").push(*p);
+        } else if out.last().is_some_and(|s| !s.is_empty()) {
+            out.push(Vec::new());
+        }
+    }
+    out.retain(|s| !s.is_empty());
+    out
+}
+
+/// About how long a line is.
+fn length(line: &[Point]) -> u32 {
+    let steps = line.windows(2);
+    steps
+        .map(|w| w[0].x.abs_diff(w[1].x).max(w[0].y.abs_diff(w[1].y)))
+        .sum()
 }
 
 /// The middle of the largest piece of an area, as far as the map shows it.
@@ -716,19 +750,41 @@ mod tests {
         assert_eq!(turn(2), (866, 500));
     }
 
+    /// Every front is whole, and lies within the next with room between
+    /// them, also where nothing was gained.
     #[test]
-    fn a_line_is_drawn_only_where_it_leaves_another() {
+    fn fronts_lie_within_each_other() {
         let land = sheet();
-        let small = soft(&land, &|c| c.0 % 12 < 5 && c.0 < 84, 50);
-        let large = soft(&land, &|c| c.0 % 12 < 9 && c.0 < 84, 50);
-        assert!(small.apart_from(&[&small]).path.is_empty());
-        let gained = large.apart_from(&[&small]);
-        assert!(!gained.path.contains("cycle"), "{}", gained.path);
-        // It starts and ends where it meets the other, and goes round the rest.
-        assert_eq!(gained.loops.len(), 1);
-        assert!(gained.loops[0].iter().all(|p| p.x > 300));
-        assert!(gained.loops[0].iter().any(|p| p.x > 800));
-        assert_eq!(large.apart_from(&[]).path, large.path);
+        let reached = [4, 4, 7].map(|k| {
+            let cells = land.cells().filter(|c| c.0 % 12 < k && c.0 < 96);
+            cells.collect::<BTreeSet<_>>()
+        });
+        let all = fronts(&land, &reached);
+        assert_eq!(all.len(), 3);
+        for w in all.windows(2) {
+            assert_eq!(w[0].path.matches("cycle").count(), 1);
+            assert!(w[0].loops.iter().flatten().all(|p| w[1].holds(*p)));
+        }
+    }
+
+    #[test]
+    fn a_front_has_no_gaps() {
+        let land = sheet();
+        let ring = |c: &CellId| !((4..8).contains(&(c.0 % 12)) && (4..8).contains(&(c.0 / 12)));
+        let all = fronts(&land, &[land.cells().filter(ring).collect()]);
+        assert_eq!(all[0].path.matches("cycle").count(), 1);
+    }
+
+    /// A line that is cut in two on the map has its date on both parts.
+    #[test]
+    fn stretches_are_what_is_seen_of_a_line() {
+        let line: Vec<Point> = (0..10).map(|x| Point { x, y: 0 }).collect();
+        let seen = |p: &Point| ![2, 6].contains(&p.x);
+        let parts = stretches(&line, &seen);
+        let sizes: Vec<usize> = parts.iter().map(Vec::len).collect();
+        assert_eq!(sizes, [3, 5]);
+        assert_eq!(stretches(&line, &|_| true), std::slice::from_ref(&line));
+        assert!(stretches(&line, &|_| false).is_empty());
     }
 
     #[test]

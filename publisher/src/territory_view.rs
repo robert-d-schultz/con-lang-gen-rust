@@ -14,7 +14,9 @@ use crate::settlement_view::region_name;
 /// How many maps show the languages of the family.
 const FRAMES: u32 = 4;
 /// Into how many steps the spread of the family is divided.
-const STEPS: u32 = 5;
+const STEPS: u32 = 4;
+/// How many cells round the homeland the first front goes at least.
+const ROOM: usize = 2;
 /// How many hatchings there are for the languages of the family, and for
 /// other families (`pamphlet.tex`).
 const HATCHES: usize = 10;
@@ -54,14 +56,23 @@ pub struct Move {
     pub date_bp: u32,
 }
 
+/// How far the languages of the family had come by a date.
+#[derive(Debug, Serialize)]
+pub struct Front {
+    pub path: String,
+    pub date_bp: u32,
+    /// The shade of what lies within it: 1 for the latest.
+    pub shade: usize,
+}
+
 /// How far the family had come by which date.
 #[derive(Debug, Serialize)]
 pub struct Advance {
     /// Where the proto-language was spoken.
     pub homeland: String,
-    /// What the languages of the family had reached, the earliest first: each
-    /// line only where it goes beyond those before it.
-    pub limits: Vec<String>,
+    /// The front of the family at each date, the latest first, as each lies
+    /// within the one after it.
+    pub fronts: Vec<Front>,
     /// The dates of the homeland and of the limits.
     pub dates: Vec<Label>,
     pub arrows: Vec<Arrow>,
@@ -186,6 +197,12 @@ fn frame(
     }
 }
 
+/// The languages of today.
+#[must_use]
+pub fn today(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<Area> {
+    frame(record, 0, &hatches(record), name_of).areas
+}
+
 /// The languages of the family at even intervals from the first split to the
 /// present.
 #[must_use]
@@ -220,7 +237,7 @@ fn dated(date_bp: u32) -> String {
 
 /// How far the family had come by which date. Lands count from when its
 /// languages first came there, also those that it lost again, so that every
-/// limit lies within the next.
+/// front lies within the next.
 #[must_use]
 pub fn advance(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Advance {
     let world = &record.world;
@@ -234,28 +251,37 @@ pub fn advance(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Advan
             .flat_map(|t| t.cells.iter().copied())
             .collect()
     };
-    let mut before = home.len();
-    let mut limits: Vec<(Outline, String)> = Vec::new();
+    let near: BTreeSet<CellId> = (land.cells())
+        .filter(|c| {
+            let within = |c: CellId| homeland.holds(Point::of(land.middle(c)));
+            land.cells().any(|h| within(h) && land.apart(*c, h) <= ROOM)
+        })
+        .collect();
+    let mut before = near.len();
+    let mut dated_sets: Vec<(u32, BTreeSet<CellId>)> = Vec::new();
     for k in (0..STEPS).rev() {
         let date = (start * k / STEPS).next_multiple_of(50);
-        let cells = reached(date);
-        // A limit that hardly moved would run into the one before.
-        if cells.len() * 100 < before * 112 {
+        let mut cells = reached(date);
+        cells.extend(&near);
+        // A front that hardly moved is not worth a line; the last tells how
+        // far the family came in the end.
+        if cells.len() * 100 < before * 112 && date > 0 {
             continue;
         }
         before = cells.len();
-        // Where nothing was gained it is one with those before it.
-        let inside = |c| cells.contains(&c) || homeland.holds(Point::of(land.middle(c)));
-        let line = map_view::soft(land, &inside, 50);
-        let drawn: Vec<&Outline> = limits.iter().map(|(l, _)| l).chain([&homeland]).collect();
-        let line = line.apart_from(&drawn);
-        if !line.path.is_empty() {
-            limits.push((line, dated(date)));
-        }
+        dated_sets.push((date, cells));
     }
+    let (dates_bp, sets): (Vec<u32>, Vec<_>) = dated_sets.into_iter().unzip();
+    let outlines = map_view::fronts(land, &sets);
     let lines: Vec<(&Outline, String)> = std::iter::once((&homeland, dated(start)))
-        .chain(limits.iter().map(|(l, d)| (l, d.clone())))
+        .chain(outlines.iter().zip(&dates_bp).map(|(l, d)| (l, dated(*d))))
         .collect();
+    let fronts = (outlines.iter().zip(&dates_bp).rev().zip(1..)).map(|((l, d), shade)| Front {
+        path: l.path.clone(),
+        date_bp: *d,
+        shade,
+    });
+    let fronts: Vec<Front> = fronts.filter(|f| !f.path.is_empty()).collect();
     let (mut arrows, mut moves) = (Vec::new(), Vec::new());
     for e in &world.events {
         let Event::Split { migrations, .. } = &e.event else {
@@ -281,7 +307,7 @@ pub fn advance(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Advan
     let dates = map_view::dates(land, &lines, &taken, MIDDLE);
     Advance {
         homeland: homeland.path.clone(),
-        limits: limits.iter().map(|(l, _)| l.path.clone()).collect(),
+        fronts,
         dates,
         arrows,
         moves,

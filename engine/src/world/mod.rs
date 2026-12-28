@@ -6,7 +6,8 @@
 //! makes a coast with mountains and rivers and divides it into regions.
 //! `expansion` gives the peoples of the family their homes and the lands
 //! they spread to, and parts them where a language splits. Some peoples
-//! found states and rule others (`realms`). All land is somebody's at all
+//! found states and rule others (`realms`), and in the last centuries all
+//! land comes under one (`states`). All land is somebody's at all
 //! times: `settlement` tells whose, and what became of them, and
 //! `boundaries` where one people's territory ended and the next began. A
 //! people has neighbours, and may borrow words from them, as its branch
@@ -20,6 +21,7 @@ mod expansion;
 pub mod land;
 mod realms;
 mod settlement;
+mod states;
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
@@ -36,6 +38,7 @@ pub use culture::Culture;
 use expansion::Lands;
 pub use land::{CellId, Cover, Land};
 pub use realms::{Downfall, Province, Realm};
+pub use states::State;
 
 /// A kind of land.
 #[derive(
@@ -361,6 +364,20 @@ pub struct Meeting<'a> {
     pub relation: Relation,
 }
 
+/// A time in which the state of one people ruled the home of another.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Rule<'a> {
+    /// The language of the rulers, by node id.
+    pub ruler: &'a str,
+    pub name: Option<&'a str>,
+    pub empire: bool,
+    /// Whether it is a state of the last centuries, not a realm.
+    pub modern: bool,
+    pub from_bp: u32,
+    /// 0 if it lasts.
+    pub to_bp: u32,
+}
+
 /// A named stretch of time.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Era {
@@ -390,6 +407,9 @@ pub struct World {
     /// The states that ruled other peoples, in the order they were founded.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub realms: Vec<Realm>,
+    /// The states that all land belongs to today, the oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub states: Vec<State>,
     /// In order of date.
     pub events: Vec<WorldEvent>,
     /// The eras the family lived through, the oldest first.
@@ -439,24 +459,56 @@ impl World {
         self.realms.iter().find(|r| r.ruler == language)
     }
 
-    /// The times in which others ruled the speakers of a language, whose
-    /// branch lasted from one date to another: each realm with the first and
-    /// last date of its rule over them.
+    /// The state that the people of a language has today, if it has one.
     #[must_use]
-    pub fn rules_over(&self, language: &str, (start, end): (u32, u32)) -> Vec<(&Realm, u32, u32)> {
+    pub fn state_of(&self, language: &str) -> Option<&State> {
+        (self.states.iter()).find(|s| s.language() == Some(language))
+    }
+
+    /// The state that a land belongs to today.
+    #[must_use]
+    pub fn state_over(&self, id: RegionId) -> Option<&State> {
+        (self.states.iter()).find(|s| s.today().any(|r| r == id))
+    }
+
+    /// The times in which others whose language is known ruled the speakers
+    /// of a language, whose branch lasted from one date to another.
+    #[must_use]
+    pub fn rules_over(&self, language: &str, (start, end): (u32, u32)) -> Vec<Rule<'_>> {
         let Some(home) = self.people(language).map(|p| p.home) else {
             return Vec::new();
         };
         let mut out = Vec::new();
         for r in self.realms.iter().filter(|r| r.ruler != language) {
             for p in r.provinces.iter().filter(|p| p.region == home) {
-                let (from, to) = (p.from_bp.min(start), p.to_bp.max(end));
-                if from > to {
-                    out.push((r, from, to));
-                }
+                out.push(Rule {
+                    ruler: &r.ruler,
+                    name: r.name.as_deref(),
+                    empire: r.empire,
+                    modern: false,
+                    from_bp: p.from_bp.min(start),
+                    to_bp: p.to_bp.max(end),
+                });
             }
         }
-        out.sort_by_key(|(_, from, _)| Reverse(*from));
+        // One that goes on from a realm has been counted.
+        for s in self.states.iter().filter(|s| s.realm.is_none()) {
+            let Some(ruler) = s.language().filter(|l| *l != language) else {
+                continue;
+            };
+            for p in s.lands.iter().filter(|p| p.region == home) {
+                out.push(Rule {
+                    ruler,
+                    name: s.name.as_deref(),
+                    empire: false,
+                    modern: true,
+                    from_bp: p.from_bp.min(start),
+                    to_bp: p.to_bp.max(end),
+                });
+            }
+        }
+        out.retain(|r| r.from_bp > r.to_bp);
+        out.sort_by_key(|r| Reverse(r.from_bp));
         out
     }
 
@@ -671,6 +723,7 @@ fn draw_map(data: &WorldData, rng: &mut Stream) -> World {
         territories: Vec::new(),
         outsiders: Vec::new(),
         realms: Vec::new(),
+        states: Vec::new(),
         events: Vec::new(),
         eras: Vec::new(),
         culture: None,
@@ -899,27 +952,27 @@ fn meet_rulers(
     for (s, met) in all.iter().zip(&mut out) {
         let (id, end) = (&s.shape.id, s.shape.date_bp);
         let Some(start) = s.start_bp else { continue };
-        for (realm, from, to) in world.rules_over(id, (start, end)) {
+        for rule in world.rules_over(id, (start, end)) {
             let epochs = 0..(start - end).div_ceil(epoch_years.max(1));
             let mut dates = epochs.map(|e| start - e * epoch_years);
-            let date = dates.find(|d| *d <= from + data.realms.lead_years);
-            let Some(date_bp) = date.filter(|d| *d > to) else {
+            let date = dates.find(|d| *d <= rule.from_bp + data.realms.lead_years);
+            let Some(date_bp) = date.filter(|d| *d > rule.to_bp) else {
                 continue;
             };
-            let ruler = all.iter().find(|x| x.shape.id == realm.ruler);
+            let ruler = all.iter().find(|x| x.shape.id == rule.ruler);
             let spoken = ruler.is_none_or(|x| {
                 x.start_bp.is_some_and(|b| b > date_bp) && x.shape.date_bp <= date_bp
             });
             let known = |e: &WorldEvent| {
                 e.date_bp == date_bp
-                    || matches!(&e.event, Event::Contact { lender, .. } if *lender == realm.ruler)
+                    || matches!(&e.event, Event::Contact { lender, .. } if *lender == rule.ruler)
             };
             if spoken && !met.iter().any(known) {
                 met.push(WorldEvent {
                     date_bp,
                     event: Event::Contact {
                         borrower: id.clone(),
-                        lender: realm.ruler.clone(),
+                        lender: rule.ruler.to_owned(),
                         relation: Relation::Rule,
                     },
                 });
@@ -1020,6 +1073,7 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
     }
     (world.holdings, world.events) = settlement::play(seed, data, &world, &all, &lands);
     world.territories = boundaries::play(seed, data, &world);
+    world.states = states::play(seed, data, &world);
 
     // Which of two branches comes first, for one to borrow from the other.
     let mut ruled = meet_rulers(data, &world, &all, epoch_years);
@@ -1403,6 +1457,77 @@ mod tests {
         assert!(empires > 80, "{empires} empires");
         assert!(ruled > 100, "{ruled} languages learned from their rulers");
         assert!(parted > 30, "{parted} realms broke up with their language");
+    }
+
+    /// Today every land is in one state. Some states are of one people and
+    /// some of several; some peoples have none; and no land was under two
+    /// rulers at a time.
+    #[test]
+    fn states_divide_the_land_of_today() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let modern = cat.world.states.from_bp;
+        let (mut single, mut mixed, mut beyond, mut young) = (0, 0, 0, 0);
+        let (mut living, mut sovereign, mut split) = (0, 0, 0);
+        for (seed, (shape, w)) in worlds(300).iter().enumerate() {
+            for r in (0..w.regions.len()).map(RegionId) {
+                let of = w.states.iter().flat_map(State::today);
+                assert_eq!(of.filter(|x| *x == r).count(), 1, "seed {seed}: {r:?}");
+                let mut times: Vec<(u32, u32)> = (w.states.iter())
+                    .filter(|s| s.realm.is_none())
+                    .flat_map(|s| &s.lands)
+                    .chain(w.realms.iter().flat_map(|x| &x.provinces))
+                    .filter(|p| p.region == r)
+                    .map(|p| (p.from_bp, p.to_bp))
+                    .collect();
+                times.sort_unstable_by_key(|t| Reverse(*t));
+                let apart = |t: &[(u32, u32)]| t[0].1 >= t[1].0;
+                assert!(times.windows(2).all(apart), "seed {seed}: {r:?} {times:?}");
+            }
+            assert!(w.states.is_sorted_by_key(|s| Reverse(s.from_bp)));
+            assert!(w.realms.iter().all(|r| r.from_bp > modern), "seed {seed}");
+            for s in &w.states {
+                assert_eq!(s.people.is_none(), s.capital.is_none(), "seed {seed}");
+                assert!(s.realm.is_some() || s.from_bp <= modern, "seed {seed}");
+                for p in &s.lands {
+                    assert!(p.from_bp > p.to_bp && p.from_bp <= s.from_bp, "seed {seed}");
+                }
+                let peoples: BTreeSet<&Holder> = (s.today())
+                    .filter_map(|r| w.holder(r, 0).map(|f| &f.who))
+                    .collect();
+                if let (Some(own), Some(capital)) = (&s.people, s.capital) {
+                    let there = w.holder(capital, 0).map(|f| &f.who);
+                    assert_eq!(there, Some(own), "seed {seed}");
+                    single += usize::from(peoples.len() == 1);
+                    mixed += usize::from(peoples.len() > 1);
+                } else {
+                    beyond += 1;
+                }
+                young += usize::from(s.from_bp <= cat.world.states.young_max);
+            }
+            let mut all = Vec::new();
+            spans(shape, None, &mut all);
+            for l in all.iter().filter(|s| s.shape.date_bp == 0) {
+                let id = &l.shape.id;
+                living += 1;
+                sovereign += usize::from(w.state_of(id).is_some());
+                let of = w.lands(id, 0).into_iter();
+                let of: BTreeSet<_> = of.filter_map(|r| Some(w.state_over(r)?.from_bp)).collect();
+                split += usize::from(of.len() > 1);
+            }
+        }
+        assert!(single > 200 && mixed > 600, "{single} {mixed}");
+        assert!((200..=600).contains(&beyond), "{beyond} from beyond");
+        assert!(young > 300, "{young} young ones");
+        let share = sovereign * 100 / living;
+        assert!((35..=75).contains(&share), "{share}% have a state");
+        assert!(split * 8 > living, "{split} of {living} live in several");
+        eprintln!(
+            "{single} {mixed} {beyond} {young} {sovereign}/{living} {split} {}",
+            worlds(300)
+                .iter()
+                .map(|(_, w)| w.states.len())
+                .sum::<usize>()
+        );
     }
 
     /// Whoever moves takes somebody's land; peoples on the move give way and

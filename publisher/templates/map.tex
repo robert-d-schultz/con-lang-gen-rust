@@ -73,10 +73,14 @@
 ((= How far the family had come by which date, and the moves to new lands. =))
 ((* macro advance(g, a) *))
 ((( begin(g, g.middle) )))
+((* for f in a.fronts *))
+\path[map front ((( f.shade )))] ((( f.path )));
+((* endfor *))
 ((( relief(g) )))
+\path[fill=white] ((( a.homeland )));
 \path[map one] ((( a.homeland )));
-((* for l in a.limits *))
-\path[map limit] ((( l )));
+((* for f in a.fronts *))
+\path[map limit] ((( f.path )));
 ((* endfor *))
 ((( shore(g) )))
 \path[map limit] ((( a.homeland )));
@@ -119,6 +123,26 @@
 \path[map family 5] ((( e.own )));
 ((( shore(g) )))
 ((( end(g) )))
+((* endmacro *))
+((= The states of today by number, over the languages of the family. The
+   languages have no limits of their own here, so that every line is a
+   border. =))
+((* macro states(g, m) *))
+((( begin(g, g.middle) )))
+((* for a in m.areas *))
+\path[map ((( a.style )))] ((( a.path )));
+((* endfor *))
+((* for s in m.states *))
+\path[map border] ((( s.path )));
+((* endfor *))
+((( shore(g) )))
+((* for s in m.states if s.at *))
+\node[map number] at ((( point(s.at) ))) {((( s.number )))};
+((* endfor *))
+((( end(g) )))
+((* call key() *))
+((* for a in m.areas *))\mapkey{map ((( a.style )))}{((( a.name )))} ((* endfor *))\mapborder{border of a state}
+((* endcall *))
 ((* endmacro *))
 ((= The attested languages by number, hatched where they have some feature. =))
 ((* macro spread(g, areas) *))

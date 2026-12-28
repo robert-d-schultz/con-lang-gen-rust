@@ -298,6 +298,33 @@ war = 150
 belief = 140
 "trade and travel" = 130
 
+# The states of the last centuries. Until then most land is under no state at
+# a given time; today all of it is, as in the Caucasus: states of one people
+# (Armenia), states with minorities (Azeris in Iran), and powers whose centre
+# is far away (Russia). All numbers are guesses.
+[states]
+# No realm is founded from this date on, and nobody conquers new homes.
+from_bp = 500
+# The chance that a people has a state of its own today, by the size of its
+# society.
+sovereign = { band = 0.05, tribe = 0.2, chiefdom = 0.65, state = 0.9 }
+# The chance that it is a young one, and when those were founded. Before that
+# they mostly belonged to one of the old ones, which are older than `old_min`.
+young = 0.55
+young_min = 20
+young_max = 200
+old_min = 280
+# The chance that a land of a people with a state lies beyond its borders.
+astray = 0.2
+# How many states with a capital beyond the map have land on it, and how
+# strongly they draw land to them, where others have 2.
+beyond = [
+    { powers = 0, weight = 1 },
+    { powers = 1, weight = 4 },
+    { powers = 2, weight = 3 },
+]
+beyond_pull = 4
+
 # The archaeological culture that the first people is put down to, as the
 # Yamnaya culture is with Proto-Indo-European. All numbers are guesses.
 [culture]

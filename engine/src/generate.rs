@@ -47,8 +47,8 @@ fn exposures(
     let realms = &cat.world.realms;
     let under = |lender: &str| {
         let times = world.rules_over(borrower, (start_bp, end_bp));
-        let theirs = times.iter().filter(|(r, ..)| r.ruler == lender);
-        let years: u32 = theirs.map(|(_, from, to)| from - to).sum();
+        let theirs = times.iter().filter(|r| r.ruler == lender);
+        let years: u32 = theirs.map(|r| r.from_bp - r.to_bp).sum();
         realms.ruled_percent * years.min(realms.ruled_years) / realms.ruled_years
     };
     let one = |m: Meeting<'_>| {

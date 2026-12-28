@@ -1833,8 +1833,8 @@ fn empires_leave_their_mark() {
                 .world
                 .rules_over(&node.id, (history.start_bp, history.end_bp));
             for m in record.world.meetings(&node.id) {
-                let years = times.iter().filter(|(r, ..)| r.ruler == m.lender);
-                let years: u32 = years.map(|(_, from, to)| from - to).sum();
+                let years = times.iter().filter(|r| r.ruler == m.lender);
+                let years: u32 = years.map(|r| r.from_bp - r.to_bp).sum();
                 let tally = match m.relation {
                     Relation::Rule if years >= 300 => &mut ruled,
                     Relation::Neighbours => &mut beside,
@@ -1868,6 +1868,7 @@ fn without_contact_nothing_is_borrowed() {
     cat.world.contact.chance = Probability::NEVER;
     cat.world.contact.later = Probability::NEVER;
     cat.world.realms.founding.clear();
+    cat.world.states.sovereign.clear();
     for seed in 0..10 {
         let record = generate(Seed(seed), &cat);
         for history in nodes(&record.root)

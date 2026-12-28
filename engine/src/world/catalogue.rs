@@ -272,6 +272,49 @@ impl RealmData {
     }
 }
 
+/// How many powers from beyond the map have land on it.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BeyondData {
+    pub powers: usize,
+    pub weight: u32,
+}
+
+/// `[states]`: how the land is divided today.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StateData {
+    /// When the time of the modern states began.
+    pub from_bp: u32,
+    /// The chance that a people has a state of its own today, by the size of
+    /// its society.
+    pub sovereign: BTreeMap<Society, Probability>,
+    /// The chance that such a state is a young one.
+    pub young: Probability,
+    /// Between which dates the young ones came to be, and since when the
+    /// old ones are there at least.
+    pub young_min: u32,
+    pub young_max: u32,
+    pub old_min: u32,
+    /// The chance that a land of a people with a state is not in that state.
+    pub astray: Probability,
+    pub beyond: Vec<BeyondData>,
+    /// How strongly the powers beyond the map draw land to them, where a
+    /// state of another people has 2 and one of the land's own people 1.
+    pub beyond_pull: u32,
+}
+
+impl StateData {
+    fn validate(&self) -> bool {
+        0 < self.young_min
+            && self.young_min <= self.young_max
+            && self.young_max < self.old_min
+            && self.old_min <= self.from_bp
+            && self.beyond_pull > 0
+            && self.beyond.iter().any(|b| b.weight > 0)
+    }
+}
+
 /// `[spread]`: what neighbours take over from each other beside words.
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -414,6 +457,7 @@ pub struct WorldData {
     pub boundaries: BoundaryData,
     pub settlement: SettlementData,
     pub realms: RealmData,
+    pub states: StateData,
     pub spread: SpreadData,
     pub pace: PaceData,
     pub lands: Vec<LandData>,
@@ -474,6 +518,9 @@ impl WorldData {
         }
         if !self.realms.validate() {
             return Err("bad [realms] numbers".to_owned());
+        }
+        if !self.states.validate() {
+            return Err("bad [states] numbers".to_owned());
         }
         if !self.culture.validate() {
             return Err("bad [culture] numbers".to_owned());

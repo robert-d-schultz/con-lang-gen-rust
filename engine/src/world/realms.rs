@@ -413,7 +413,10 @@ pub(super) fn play(
         play.ends(date, &mut rng);
         play.settlers(date, before);
         if date > 0 {
-            play.found(date, &mut rng);
+            // Later ones are states of today, or were part of them (`states`).
+            if date > data.states.from_bp {
+                play.found(date, &mut rng);
+            }
             play.change(date, &mut rng);
         }
         before = date;

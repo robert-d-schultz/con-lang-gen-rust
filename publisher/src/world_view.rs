@@ -14,6 +14,7 @@ use crate::map_view::{self, Ground};
 use crate::realm_view::{self, RealmView};
 use crate::settlement_view::{self, Citing, Story, Turnover, region_name, way_of_life};
 use crate::shared::meaning;
+use crate::state_view::{self, Citizens, StateView, StatesMap};
 use crate::territory_view::{self, Advance, Frame, Numbered, Range};
 use crate::writing_view;
 
@@ -83,6 +84,11 @@ pub struct WorldView {
     pub turnover: Option<Turnover>,
     /// The states that ruled other peoples, in the order they were founded.
     pub realms: Vec<RealmView>,
+    /// The states of today, the oldest first, with a map and with the living
+    /// languages by where they are spoken.
+    pub states: Vec<StateView>,
+    pub states_map: StatesMap,
+    pub citizens: Vec<Citizens>,
     /// How far the family had come by which date.
     pub advance: Advance,
     /// The maps of the languages, the earliest first.
@@ -188,6 +194,9 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
         ),
         turnover: settlement_view::turnover(world, name_of),
         realms: realm_view::realms(record, name_of),
+        states: state_view::states(record, name_of),
+        states_map: state_view::map(record, name_of),
+        citizens: state_view::citizens(record, name_of),
         advance: territory_view::advance(record, name_of),
         frames: territory_view::frames(record, name_of),
         contacts: contact_view::contacts(record, name_of),
