@@ -659,7 +659,11 @@ fn ligatures_follow_their_letters() {
         for l in &w.script.ligatures {
             found += 1;
             let [a, b] = l.signs.map(|id| glyph(id).expect("a sign of the script"));
-            assert_eq!(l.glyph, joined(a, b, w.script.direction), "{at}");
+            assert_eq!(
+                l.glyph,
+                joined(a, b, w.script.direction, w.script.hand.thickness),
+                "{at}"
+            );
         }
         let old = parent.and_then(|p| p.language.writing.as_ref());
         let Some(old) = old.filter(|_| matches!(w.origin, ScriptOrigin::Inherited { .. })) else {
@@ -842,4 +846,25 @@ fn inscriptions_are_the_text_with_gaps() {
             .count();
     });
     assert!(found > 30 && broken > found, "{found} {broken}");
+}
+
+/// Loops stay open and strokes apart, for the pen of the hand as it is now.
+/// A few signs may be crowded: those of large scripts, and those that later
+/// pens and redrawings brought to the limit.
+#[test]
+fn signs_are_not_scribbles() {
+    let data = conlang_engine::Catalogue::load_default().expect("data loads");
+    let legible = &data.writing.shapes.legible;
+    let (mut all, mut crowded) = (0u32, 0u32);
+    each(|_, node, _| {
+        let Some(w) = &node.language.writing else {
+            return;
+        };
+        let pen = i32::from(w.script.hand.thickness);
+        for s in w.script.signs.iter().filter(|s| s.mark.is_none()) {
+            all += 1;
+            crowded += u32::from(!legible.clear(&s.glyph, pen));
+        }
+    });
+    assert!(crowded * 50 < all, "{crowded} of {all}");
 }

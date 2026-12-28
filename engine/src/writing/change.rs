@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::Change as Rates;
 use super::hand::LETTER_HEIGHT;
+use super::ink::Legible;
 use super::script::Naming;
 use super::script::NumberSystem;
 use super::script::{Direction, Division, Hand, Nib, Placement, Role, Sign, SignId};
@@ -65,7 +66,7 @@ pub enum Change {
     Hand {
         how: HandChange,
         /// Signs left as they were, since the change would have made them
-        /// like another.
+        /// like another, or hard to read.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         spared: Vec<SignId>,
     },
@@ -376,8 +377,13 @@ pub fn restyled(how: HandChange, g: &Glyph) -> Glyph {
 }
 
 /// Changes every sign by `redraw`, sparing those that would become too like
-/// another. Returns the spared ones.
-fn change_all(signs: &mut [Sign], redraw: impl Fn(&Sign) -> Glyph) -> Vec<SignId> {
+/// another, and those `keeps` rejects, given the shapes before and after.
+/// Returns the spared ones.
+fn change_all(
+    signs: &mut [Sign],
+    redraw: impl Fn(&Sign) -> Glyph,
+    keeps: impl Fn(&Glyph, &Glyph) -> bool,
+) -> Vec<SignId> {
     let mut rasters: Vec<Raster> = signs.iter().map(Sign::raster).collect();
     let mut spared = Vec::new();
     for k in 0..signs.len() {
@@ -394,7 +400,7 @@ fn change_all(signs: &mut [Sign], redraw: impl Fn(&Sign) -> Glyph) -> Vec<SignId
             .iter()
             .enumerate()
             .any(|(j, r)| j != k && signs[j].mark == signs[k].mark && r.distance(&raster) < 2);
-        if clash {
+        if clash || !keeps(&signs[k].glyph, &after) {
             spared.push(signs[k].id);
         } else {
             signs[k].glyph = after;
@@ -405,10 +411,46 @@ fn change_all(signs: &mut [Sign], redraw: impl Fn(&Sign) -> Glyph) -> Vec<SignId
 }
 
 /// Changes the hand and every sign it draws, sparing those that would
-/// become too like another. Returns the spared ones.
-pub fn change_hand(hand: &mut Hand, signs: &mut [Sign], how: HandChange) -> Vec<SignId> {
+/// become too like another or hard to read. Returns the spared ones.
+pub fn change_hand(
+    hand: &mut Hand,
+    signs: &mut [Sign],
+    how: HandChange,
+    legible: &Legible,
+) -> Vec<SignId> {
     turn(hand, how);
-    change_all(signs, |s| restyled(how, &s.glyph))
+    let pen = i32::from(hand.thickness);
+    let keeps = |before: &Glyph, after: &Glyph| legible.keeps((before, pen), (after, pen));
+    change_all(signs, |s| restyled(how, &s.glyph), keeps)
+}
+
+/// A change of the hand as the signs allow it: a new pen is no thicker than
+/// they can bear without running together. `None` if nothing is left of it.
+#[must_use]
+pub fn fitting(
+    how: HandChange,
+    hand: &Hand,
+    signs: &[Sign],
+    legible: &Legible,
+) -> Option<HandChange> {
+    /// How much finer a pen is tried next.
+    const FINER: usize = 6;
+    let HandChange::Pen { nib, thickness } = how else {
+        return Some(how);
+    };
+    let old = i32::from(hand.thickness);
+    let clear: Vec<&Glyph> = signs
+        .iter()
+        .map(|s| &s.glyph)
+        .filter(|g| legible.clear(g, old))
+        .collect();
+    let bears = |t: u16| clear.iter().all(|g| legible.clear(g, i32::from(t)));
+    let thickness = (hand.thickness + 1..=thickness)
+        .rev()
+        .step_by(FINER)
+        .find(|&t| bears(t))
+        .unwrap_or(thickness.min(hand.thickness));
+    ((nib, thickness) != (hand.nib, hand.thickness)).then_some(HandChange::Pen { nib, thickness })
 }
 
 /// A sign's shape turned round.
@@ -420,29 +462,32 @@ pub fn mirrored(g: &Glyph) -> Glyph {
 /// Turns every sign round but the marks, as when lines come to run the
 /// other way. Returns those spared.
 pub fn turn_round(signs: &mut [Sign]) -> Vec<SignId> {
-    change_all(signs, |s| {
+    let turned = |s: &Sign| {
         if s.mark.is_some() {
             s.glyph.clone()
         } else {
             mirrored(&s.glyph)
         }
-    })
+    };
+    // A sign is as clear turned round.
+    change_all(signs, turned, |_, _| true)
 }
 
 /// Two letters drawn as one, the first before the second in the direction of
-/// the line: close together, and joined where they come nearest.
+/// the line: close together, with white between them, and joined where they
+/// come nearest.
 #[must_use]
-pub fn joined(first: &Glyph, second: &Glyph, direction: Direction) -> Glyph {
-    /// The room between the two, and how far from its edge a letter may be
-    /// joined.
+pub fn joined(first: &Glyph, second: &Glyph, direction: Direction, thickness: u16) -> Glyph {
+    /// The white between the two.
     const GAP: i32 = 60;
+    let gap = GAP + i32::from(thickness);
     let (left, right) = match direction {
         Direction::LeftToRight => (first, second),
         Direction::RightToLeft => (second, first),
     };
     let left = settled(left.clone());
     let edge = left.bounds().map_or(0, |b| b.right);
-    let right = settled(right.clone()).map(|p| Point::new(p.x + edge + GAP, p.y));
+    let right = settled(right.clone()).map(|p| Point::new(p.x + edge + gap, p.y));
     // The places the strokes pass through, not the corners of their curves.
     let places = |g: &Glyph| -> Vec<Point> {
         let of = |s: &Stroke| -> Vec<Point> {
@@ -467,11 +512,7 @@ pub fn final_form(g: &Glyph, round: bool, direction: Direction) -> Glyph {
     if direction == Direction::RightToLeft {
         return mirrored(&final_form(&mirrored(g), round, Direction::LeftToRight));
     }
-    let from =
-        g.0.iter()
-            .flat_map(Stroke::points)
-            .min_by_key(|p| (p.y, -p.x));
-    let from = from.unwrap_or(Point::new(0, 0));
+    let from = g.foot().unwrap_or(Point::new(0, 0));
     let sweep = [
         from,
         Point::new(from.x, from.y.min(0) - 190),

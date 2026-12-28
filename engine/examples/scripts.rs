@@ -1,11 +1,13 @@
 //! What scripts come out like. With one number, counts kinds and origins
 //! over that many seeds; with `--sheet SEED`, prints every script of a
-//! family as an SVG specimen sheet, its strokes drawn with a round pen.
+//! family as an SVG specimen sheet, its strokes drawn with a round pen, and
+//! those that run together in red.
 //! `cargo run --release -p conlang-engine --example scripts -- 300`
 
 use std::collections::BTreeMap;
 
 use conlang_engine::record::LanguageNode;
+use conlang_engine::writing::ink::Legible;
 use conlang_engine::writing::{Change, Role, ScriptChange, ScriptOrigin, Writing};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
@@ -14,7 +16,7 @@ fn nodes<'a>(n: &'a LanguageNode, out: &mut Vec<&'a LanguageNode>) {
     n.children.iter().for_each(|c| nodes(c, out));
 }
 
-fn sheet(root: &LanguageNode) {
+fn sheet(root: &LanguageNode, legible: &Legible) {
     let mut all = Vec::new();
     nodes(root, &mut all);
     let mut body = String::new();
@@ -33,7 +35,7 @@ fn sheet(root: &LanguageNode) {
             "<text x='10' y='{y}' font-size='16'>{}</text>",
             title.replace('<', "")
         );
-        for (k, sign) in s.signs.iter().take(120).enumerate() {
+        for (k, sign) in s.signs.iter().take(360).enumerate() {
             let (cx, cy) = (20 + (k % 24) * 62, y + 70 + (k / 24) * 80);
             let left = sign.glyph.bounds().map_or(0, |b| b.left);
             // A dot needs some length to be drawn.
@@ -49,18 +51,20 @@ fn sheet(root: &LanguageNode) {
                     }
                 })
                 .collect();
+            let clear = legible.clear(&sign.glyph, i32::from(s.hand.thickness));
+            let colour = if clear { "black" } else { "red" };
             body += &format!(
-                "<g transform='translate({cx},{cy}) scale(0.07,-0.07) translate({},0)'><path d='{d}' stroke-width='{}'/></g><text x='{cx}' y='{}' font-size='10' fill='gray'>{}</text>",
+                "<g transform='translate({cx},{cy}) scale(0.07,-0.07) translate({},0)'><path d='{d}' stroke='{colour}' stroke-width='{}'/></g><text x='{cx}' y='{}' font-size='10' fill='gray'>{}</text>",
                 -left,
                 s.hand.thickness,
                 cy + 22,
                 sign.transliteration
             );
         }
-        y += 70 + s.signs.len().min(120).div_ceil(24) * 80;
+        y += 70 + s.signs.len().min(360).div_ceil(24) * 80;
     }
     println!(
-        "<svg xmlns='http://www.w3.org/2000/svg' width='1520' height='{}'><rect width='100%' height='100%' fill='white'/><style>path{{fill:none;stroke:black;stroke-linecap:round;stroke-linejoin:round}}</style>{body}</svg>",
+        "<svg xmlns='http://www.w3.org/2000/svg' width='1520' height='{}'><rect width='100%' height='100%' fill='white'/><style>path{{fill:none;stroke-linecap:round;stroke-linejoin:round}}</style>{body}</svg>",
         y + 40
     );
 }
@@ -105,7 +109,8 @@ fn main() {
     let cat = Catalogue::load_default().expect("data loads");
     let number = |k: usize| args.get(k).and_then(|s| s.parse::<u64>().ok());
     if args.first().is_some_and(|a| a == "--sheet") {
-        sheet(&generate(Seed(number(1).unwrap_or(42)), &cat).root);
+        let family = generate(Seed(number(1).unwrap_or(42)), &cat);
+        sheet(&family.root, &cat.writing.shapes.legible);
         return;
     }
     if args.first().is_some_and(|a| a == "--list") {

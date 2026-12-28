@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::catalogue::Divisions;
 use super::change::{Change, joined, turn_round};
 use super::hand::Artist;
+use super::ink::Legible;
 use super::making::Maker;
 use super::script::{
     Direction, Division, Ligature, Placement, Role, Script, ScriptKind, Sign, SignId,
@@ -93,7 +94,7 @@ impl Scribe<'_> {
             if rng.chance(d.chance) {
                 let n = rng.range_inclusive(d.count[0], d.count[1]);
                 for _ in 0..n {
-                    add_ligature(&mut p, d.least_meetings);
+                    add_ligature(&mut p, d.least_meetings, &self.cat.writing.shapes.legible);
                 }
             }
             let mut rng = self.stream(k, e, "determinatives");
@@ -172,7 +173,10 @@ impl Scribe<'_> {
             let n = p.script.ligatures.len();
             let signs = p.script.ligatures.remove(rng.index(n)).signs;
             changes.push(Change::Ligature { signs, used: false });
-        } else if gained && let Some(signs) = add_ligature(&mut p, d.least_meetings) {
+        } else if gained
+            && let Some(signs) =
+                add_ligature(&mut p, d.least_meetings, &self.cat.writing.shapes.legible)
+        {
             changes.push(Change::Ligature { signs, used: true });
         }
         let mut rng = self.stream(k, e, "determinatives/change");
@@ -226,7 +230,7 @@ impl Scribe<'_> {
 
 /// Joins the two letters that meet in the most words and are not joined yet.
 /// `None` if none meet often enough, or the shapes would not do.
-fn add_ligature(p: &mut Practice, least: u32) -> Option<[SignId; 2]> {
+fn add_ligature(p: &mut Practice, least: u32, legible: &Legible) -> Option<[SignId; 2]> {
     let script = &p.script;
     if !matches!(script.kind, ScriptKind::Alphabet | ScriptKind::Abjad) {
         return None;
@@ -258,10 +262,11 @@ fn add_ligature(p: &mut Practice, least: u32) -> Option<[SignId; 2]> {
         .find_map(|(signs, _)| {
             let old = script.ligatures.iter().any(|l| l.signs == signs);
             let (a, b) = (known(signs[0])?, known(signs[1])?);
-            let glyph = joined(&a.glyph, &b.glyph, script.direction);
+            let glyph = joined(&a.glyph, &b.glyph, script.direction, script.hand.thickness);
             let raster = glyph.raster();
             let distinct = taken.iter().all(|t| t.distance(&raster) >= 2);
-            (!old && distinct).then_some(Ligature { signs, glyph })
+            let clear = || legible.clear(&glyph, i32::from(script.hand.thickness));
+            (!old && distinct && clear()).then_some(Ligature { signs, glyph })
         })?;
     let signs = found.signs;
     p.script.ligatures.push(found);

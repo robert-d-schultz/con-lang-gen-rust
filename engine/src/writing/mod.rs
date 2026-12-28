@@ -14,6 +14,7 @@
 pub mod catalogue;
 pub mod change;
 pub mod hand;
+pub mod ink;
 pub mod inscription;
 mod making;
 pub mod names;
@@ -593,6 +594,7 @@ impl Scribe<'_> {
         let date_bp = b.dates[e];
         let years = date_bp - b.dates[e + 1];
         let d = &self.cat.writing;
+        let legible = &d.shapes.legible;
         let Some(p) = &mut self.practices[k] else {
             return;
         };
@@ -600,8 +602,9 @@ impl Scribe<'_> {
         let script = &mut p.script;
         if rng.chance(over(d.change.hand, years))
             && let Some(how) = change::hand_change(&d.change, &d.hands, &script.hand, rng)
+            && let Some(how) = change::fitting(how, &script.hand, &script.signs, legible)
         {
-            let spared = change::change_hand(&mut script.hand, &mut script.signs, how);
+            let spared = change::change_hand(&mut script.hand, &mut script.signs, how, legible);
             changes.push(Change::Hand { how, spared });
         }
         let mut rasters: Vec<_> = script.signs.iter().map(|s| s.glyph.raster()).collect();
@@ -623,9 +626,12 @@ impl Scribe<'_> {
                 .map(|j| rasters[j])
                 .collect();
             let least = d.shapes.min_distance / 2;
-            let round = script.hand.round;
+            let hand = &script.hand;
+            let pen = i32::from(hand.thickness);
+            let keeps = |after: &Glyph| legible.keeps((&sign.glyph, pen), (after, pen));
             if let Some((how, after)) =
-                change::redrawn(&d.change, &sign.glyph, &others, least, round, rng)
+                change::redrawn(&d.change, &sign.glyph, &others, least, hand.round, rng)
+                    .filter(|(_, after)| keeps(after))
             {
                 rasters[i] = after.raster();
                 let sign = &mut script.signs[i];
@@ -815,6 +821,7 @@ impl Scribe<'_> {
 /// signs that are gone go too.
 fn refresh(script: &mut Script) {
     let (round, direction) = (script.hand.round, script.direction);
+    let thickness = script.hand.thickness;
     let shapes: BTreeMap<SignId, Glyph> = script
         .signs
         .iter()
@@ -824,7 +831,7 @@ fn refresh(script: &mut Script) {
         let [Some(a), Some(b)] = l.signs.map(|id| shapes.get(&id)) else {
             return false;
         };
-        l.glyph = change::joined(a, b, direction);
+        l.glyph = change::joined(a, b, direction, thickness);
         true
     });
     for s in &mut script.signs {

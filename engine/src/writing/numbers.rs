@@ -288,7 +288,7 @@ fn own_or_drawn(
     shape
         .filter(|g| {
             let raster = g.raster();
-            taken.iter().all(|t| t.distance(&raster) >= artist.least())
+            taken.iter().all(|t| t.distance(&raster) >= artist.least()) && artist.clear(g)
         })
         .unwrap_or_else(|| artist.sign(taken, rng))
 }

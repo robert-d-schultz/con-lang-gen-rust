@@ -384,11 +384,15 @@ impl Maker<'_> {
                     .entry(concept.field.clone())
                     .or_insert_with(|| (rng.index(3) == 0, element(rng)));
                 let order = rng.sample_indices(ELEMENTS, ELEMENTS);
-                found = order.into_iter().find_map(|k| {
-                    let g = artist.compose(*stacked, shared, &elements[k]);
+                // As its field is written, or else the other way.
+                let ways = [*stacked, !*stacked].into_iter();
+                let mut pairs = ways.flat_map(|way| order.iter().map(move |&k| (way, k)));
+                found = pairs.find_map(|(way, k)| {
+                    let g = artist.compose(way, shared, &elements[k]);
                     let r = g.raster();
                     let least = data.shapes.min_distance / 2;
-                    taken.iter().all(|t| t.distance(&r) >= least).then_some(g)
+                    let distinct = taken.iter().all(|t| t.distance(&r) >= least);
+                    (distinct && artist.clear(&g)).then_some(g)
                 });
             }
             let shares = found.is_some().then(|| concept.field.clone());
@@ -672,13 +676,16 @@ impl Maker<'_> {
             None => Vec::new(),
         };
         let taken = script.rasters();
+        let pen = i32::from(script.hand.thickness);
         // One addition serves a whole row of syllables.
         let mut ways = Addition::ALL.to_vec();
         rng.shuffle(&mut ways);
         let made = ways.into_iter().find_map(|way| {
-            let glyphs: Vec<Glyph> = models.iter().map(|(_, g)| way.apply(g)).collect();
+            let glyphs: Vec<Glyph> = models.iter().map(|(_, g)| way.apply(g, pen)).collect();
             let distinct = |g: &Glyph| taken.iter().all(|t| t.distance(&g.raster()) >= 2);
-            (!glyphs.is_empty() && glyphs.iter().all(distinct)).then_some(glyphs)
+            let clear = |g: &Glyph| self.data.shapes.legible.clear(g, pen);
+            (!glyphs.is_empty() && glyphs.iter().all(distinct) && glyphs.iter().all(clear))
+                .then_some(glyphs)
         });
         let new: Vec<(Role, Glyph)> = match made {
             Some(glyphs) => models

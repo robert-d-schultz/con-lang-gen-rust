@@ -216,19 +216,17 @@ impl Stroke {
         }
     }
 
-    /// Calls `see` on points along the path, close enough together that no
-    /// raster cell is skipped.
-    fn trace(&self, mut see: impl FnMut(Point)) {
-        const STEPS: i32 = 24;
+    /// Calls `see` on points along the path, `steps` to each piece.
+    pub(super) fn trace(&self, steps: i32, mut see: impl FnMut(Point)) {
         see(self.start);
         let mut at = self.start;
         for p in &self.pieces {
-            for k in 1..=STEPS {
+            for k in 1..=steps {
                 see(match *p {
-                    Piece::Line(b) => at.towards(b, k, STEPS),
+                    Piece::Line(b) => at.towards(b, k, steps),
                     Piece::Curve(c, b) => {
-                        at.towards(c, k, STEPS)
-                            .towards(c.towards(b, k, STEPS), k, STEPS)
+                        at.towards(c, k, steps)
+                            .towards(c.towards(b, k, steps), k, steps)
                     }
                 });
             }
@@ -281,6 +279,18 @@ impl Glyph {
         }))
     }
 
+    /// The rightmost of the lowest places its strokes pass through. The
+    /// corners that curves round off are not among them.
+    #[must_use]
+    pub fn foot(&self) -> Option<Point> {
+        let ends = |s: &Stroke| -> Vec<Point> {
+            let ends = s.pieces.iter().map(|p| p.end());
+            std::iter::once(s.start).chain(ends).collect()
+        };
+        let places = self.0.iter().flat_map(ends);
+        places.min_by_key(|p| (p.y, -p.x))
+    }
+
     #[must_use]
     pub fn map(&self, f: impl Fn(Point) -> Point) -> Self {
         Self(self.0.iter().map(|s| s.map(&f)).collect())
@@ -302,7 +312,7 @@ impl Glyph {
         let mut cells = [0; Raster::ROWS];
         let left = self.bounds().map_or(0, |b| b.left);
         for s in &self.0 {
-            s.trace(|p| Raster::mark(&mut cells, p.x - left, p.y));
+            s.trace(Raster::STEPS, |p| Raster::mark(&mut cells, p.x - left, p.y));
         }
         Raster::of(cells)
     }
@@ -340,6 +350,8 @@ impl Raster {
     const CELL: i32 = 50;
     /// The bottom of the lowest row.
     const FLOOR: i32 = -300;
+    /// How finely strokes are followed, so that no cell is skipped.
+    const STEPS: i32 = 24;
 
     fn mark(cells: &mut [u32; Self::ROWS], x: i32, y: i32) {
         let column = (x / Self::CELL).clamp(0, 31);

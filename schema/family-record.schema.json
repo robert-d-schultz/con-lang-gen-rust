@@ -669,7 +669,7 @@
               "const": "hand"
             },
             "spared": {
-              "description": "Signs left as they were, since the change would have made them\nlike another.",
+              "description": "Signs left as they were, since the change would have made them\nlike another, or hard to read.",
               "type": "array",
               "items": {
                 "$ref": "#/$defs/SignId"

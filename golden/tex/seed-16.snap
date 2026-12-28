@@ -139,6 +139,7 @@ expression: tex
 \newfontfamily\nativeb{b}[Path=fonts/, Extension=.ttf, Scale=1.0]
 \newfontfamily\oldb{b}[Path=fonts/, Extension=.ttf, Scale=1.0, RawFeature={+hist,-calt}]
 \newfontfamily\nativeca{ca}[Path=fonts/, Extension=.ttf, Scale=1.0]
+\newfontfamily\oldca{ca}[Path=fonts/, Extension=.ttf, Scale=1.0, RawFeature={+hist,-calt}]
 \newfontfamily\nativecb{cb}[Path=fonts/, Extension=.ttf, Scale=1.0]
 \newfontfamily\oldcb{cb}[Path=fonts/, Extension=.ttf, Scale=1.0, RawFeature={+hist,-calt}]
 \newfontfamily\nativecc{cc}[Path=fonts/, Extension=.ttf, Scale=1.0]
@@ -1662,7 +1663,7 @@ Place and instrument are expressed by case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {ćetunulṅot} {pańuńu} {śesćećüṅō} //
 \glc {\ipa{t͡ʃe}-\ipa{tunulŋot}} {\ipa{pa}-\ipa{ɲu}-\ipa{ɲu}} {\ipa{ʃes}-\ipa{t͡ʃe}-\ipa{t͡ʃyŋoː}} //
 \gld {\gl{DEF}-otter} {\gl{PST}-\gl{PFV}-swim} {\gl{LOC}-\gl{DEF}-lake} //
@@ -1725,7 +1726,7 @@ That there is something somewhere is expressed with the verb `have' and no subje
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {tüm} {śimuaw} {śesćeśiyē} //
 \glc {\ipa{tym}} {\ipa{ʃ}-\ipa{muaw}} {\ipa{ʃes}-\ipa{t͡ʃe}-\ipa{ʃijeː}} //
 \gld {have} {\gl{INDF}-spirit} {\gl{LOC}-\gl{DEF}-marsh} //
@@ -1768,7 +1769,7 @@ Adjectives stand after the noun, and genitives before it.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {ćecāp̄} {paṅēṅē} {ćesuń} {ńākřot} //
 \glc {\ipa{t͡ʃe}-\ipa{t͡saːɸ}} {\ipa{pa}-\ipa{ŋeː}-\ipa{ŋeː}} {\ipa{t͡ʃe}-\ipa{suɲ}} {\ipa{ɲaːkɹot}} //
 \gld {\gl{DEF}-crow} {\gl{PST}-\gl{PFV}-eat} {\gl{DEF}-meat} {rotten} //
@@ -1807,7 +1808,7 @@ The demonstratives distinguish two degrees of distance, proximal (`this') and di
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {ul} {ćeća} {patututṅařno} {lihawć} {ćenowśtřāwtāńē} //
 \glc {\ipa{ul}} {\ipa{t͡ʃe}-\ipa{t͡ʃa}} {\ipa{pa}-\ipa{tu}-\ipa{tutŋaɹno}} {\ipa{li}-\ipa{hawt͡ʃ}} {\ipa{t͡ʃe}-\ipa{nowʃtɹaːwtaːɲeː}} //
 \gld {this} {\gl{DEF}-thief} {\gl{PST}-\gl{PFV}-climb} {\gl{INAN}-that} {\gl{DEF}-wall} //
@@ -1934,7 +1935,7 @@ The negator, \ipa{/ˈemɸ/}, stands after the verb.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {ćećayco} {patitimot} {emp̄} {ćesattńōṯok} //
 \glc {\ipa{t͡ʃe}-\ipa{t͡ʃajt͡so}} {\ipa{pa}-\ipa{ti}-\ipa{timot}} {\ipa{emɸ}} {\ipa{t͡ʃe}-\ipa{sattɲoːθok}} //
 \gld {\gl{DEF}-farmer} {\gl{PST}-\gl{PFV}-buy} {\gl{NEG}} {\gl{DEF}-salt} //
@@ -2029,7 +2030,7 @@ The word for `and' joins clauses; a subject common to both is named once.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {ćenehemp} {palili} {miśē} {pasüsünttöć} {ćeśtiśpyiśpaoh} //
 \glc {\ipa{t͡ʃe}-\ipa{nehemp}} {\ipa{pa}-\ipa{li}-\ipa{li}} {\ipa{miʃeː}} {\ipa{pa}-\ipa{sy}-\ipa{synttøt͡ʃ}} {\ipa{t͡ʃe}-\ipa{ʃtiʃpjiʃpaoh}} //
 \gld {\gl{DEF}-woman} {\gl{PST}-\gl{PFV}-sit} {and} {\gl{PST}-\gl{PFV}-fill} {\gl{DEF}-cup} //
@@ -2055,7 +2056,7 @@ Conjunctions such as `because' and `if' begin their clauses. A reason follows th
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {ćeeṯānc} {pamimin} {sok} {ćeluṯunun} {paśtiśtihōp} //
 \glc {\ipa{t͡ʃe}-\ipa{eθaːnt͡s}} {\ipa{pa}-\ipa{mi}-\ipa{min}} {\ipa{sok}} {\ipa{t͡ʃe}-\ipa{luθunun}} {\ipa{pa}-\ipa{ʃti}-\ipa{ʃtihoːp}} //
 \gld {\gl{DEF}-sailor} {\gl{PST}-\gl{PFV}-wait} {because} {\gl{DEF}-river} {\gl{PST}-\gl{PFV}-swell} //
@@ -2219,14 +2220,14 @@ About 1700 BP, digits that count by their place, with one for nothing, came into
 About 1200 BP, the lines came to run from right to left, and the signs were turned round with them.
 About 1200 BP, a sign came to be set between words.
 About 700 BP, curves gave way to straight strokes and corners.
-20 signs have come to look different since the script was that of Old Lúnép; Table~\ref{tab:ab-redrawn} compares some of them.
+Nineteen signs have come to look different since the script was that of Old Lúnép; Table~\ref{tab:ab-redrawn} compares some of them.
 
 \begin{table}[htbp]
 \centering\small
 \begin{tblr}{colspec={l*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
-& \textit{ʾ} & \textit{b} & \textit{f} & \textit{l} & \textit{ć} & \textit{ṭ} & \textit{c̣} & \textit{ṇ} \\
-\textit{then} & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } \\
-\textit{now} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} \\
+& \textit{b} & \textit{ř} & \textit{l} & \textit{ṭ} & \textit{ḍ} & \textit{y} & \textit{k} & \textit{g} \\
+\textit{then} & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } \\
+\textit{now} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} & {\Large{\nativeab }} \\
 \end{tblr}
 \caption{Signs of Śaynöṅā redrawn since the script was that of Old Lúnép}\label{tab:ab-redrawn}
 \end{table}
@@ -2237,10 +2238,10 @@ Figure~\ref{fig:ab-steps} follows some of the signs that have changed most often
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tblr}{colspec={l*{5}{c}}, colsep=5pt, rowsep=4pt}
-\textit{p} & {{\LARGE\nativeab 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 1700}} & {{\LARGE\nativeab 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 700}} \\
-\textit{ʾ} & {{\LARGE\nativeab 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 2300}} & {{\LARGE\nativeab 􀀇}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀈}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 700}} \\
-\textit{m} & {{\LARGE\nativeab 􀀉}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀊}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize stroke lost}\\{\scriptsize 1700}} & {{\LARGE\nativeab 􀀋}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀌}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 700}} \\
-\textit{ć} & {{\LARGE\nativeab 􀀍}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀎}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀏}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 700}} & {{\LARGE\nativeab 􀀐}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize stroke lost}\\{\scriptsize 700}} \\
+\textit{y} & {{\LARGE\nativeab 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize stroke lost}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1700}} & {{\LARGE\nativeab 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize cut short}\\{\scriptsize 700}} \\
+\textit{ṭ} & {{\LARGE\nativeab 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀇}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 700}} & {{\LARGE\nativeab 􀀈}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 700}} \\
+\textit{ḍ} & {{\LARGE\nativeab 􀀉}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀊}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize strokes joined}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀋}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀌}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 700}} \\
+\textit{c̣} & {{\LARGE\nativeab 􀀍}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeab 􀀎}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize drawn out}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀏}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize turned round}\\{\scriptsize 1200}} & {{\LARGE\nativeab 􀀐}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize squared}\\{\scriptsize 700}} \\
 \end{tblr}
 \end{adjustbox}
 \caption{Signs of Śaynöṅā step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:ab-steps}
@@ -2703,11 +2704,11 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{emp̄} {\nativeab } \ipa{/ˈemɸ/} {\itshape part.} `not' \from\rec{\ipa{emɸ˥}}}
 
-\lexentry{\textit{mēřōt} {\nativeab } \ipa{/ˈmeː.\allowbreak{}ɹoːt/} {\itshape adp.} `at' \from\rec{\ipa{meː˥.\allowbreak{}ɹoːt˥}}}
+\lexentry{\textit{mēřōt} {\nativeab } \ipa{/ˈmeː.\allowbreak{}ɹoːt/} {\itshape adp.} `at' \from\rec{\ipa{meː˥.\allowbreak{}ɹoːt˥}}}
 
 \lexentry{\textit{śu} {\nativeab } \ipa{/ˈʃu/} {\itshape adp.} `with' \from\rec{\ipa{ʃu˥}} `with; and'}
 
-\lexentry{\textit{miśē} {\nativeab } \ipa{/ˈmi.\allowbreak{}ʃeː/} {\itshape conj.} `and' \emph{new}}
+\lexentry{\textit{miśē} {\nativeab } \ipa{/ˈmi.\allowbreak{}ʃeː/} {\itshape conj.} `and' \emph{new}}
 
 \lexfield{Quantity}
 \lexentry{\textit{u} {\nativeab } \ipa{/ˈu/} {\itshape det.} `all' \from\rec{\ipa{u˥}}}
@@ -2739,7 +2740,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{ik} {\nativeab } \ipa{/ˈik/} {\itshape num.} `seven' \from\rec{\ipa{ik˥}}}
 
-\lexentry{\textit{timēt} {\nativeab } \ipa{/ˈti.\allowbreak{}meːt/} {\itshape num.} `eight' \from\rec{\ipa{ti˥.\allowbreak{}meːt˥}}}
+\lexentry{\textit{timēt} {\nativeab } \ipa{/ˈti.\allowbreak{}meːt/} {\itshape num.} `eight' \from\rec{\ipa{ti˥.\allowbreak{}meːt˥}}}
 
 \lexentry{\textit{tep} {\nativeab } \ipa{/ˈtep/} {\itshape num.} `nine' \emph{new}}
 
@@ -2761,7 +2762,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{iknećiřtařāśp} {\nativeab } \ipa{/ˈi.\allowbreak{}kne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ta.\allowbreak{}ɹaːʃp/} {\itshape num.} `seventy' \from\rec{\ipa{i˥.\allowbreak{}kne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ta˥.\allowbreak{}ɹaːʃp˥}}}
 
-\lexentry{\textit{timētnećiřtařāśp} {\nativeab } \ipa{/ˈti.\allowbreak{}meː.\allowbreak{}tne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ta.\allowbreak{}ɹaːʃp/} {\itshape num.} `eighty' \from\rec{\ipa{ti˥.\allowbreak{}meː˥.\allowbreak{}tne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ta˥.\allowbreak{}ɹaːʃp˥}}}
+\lexentry{\textit{timētnećiřtařāśp} {\nativeab } \ipa{/ˈti.\allowbreak{}meː.\allowbreak{}tne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ta.\allowbreak{}ɹaːʃp/} {\itshape num.} `eighty' \from\rec{\ipa{ti˥.\allowbreak{}meː˥.\allowbreak{}tne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ta˥.\allowbreak{}ɹaːʃp˥}}}
 
 \lexentry{\textit{kaṅunećiřtařāśp} {\nativeab } \ipa{/ˈka.\allowbreak{}ŋu.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ta.\allowbreak{}ɹaːʃp/} {\itshape num.} `ninety' \from\rec{\ipa{ka˥.\allowbreak{}ŋu˥.\allowbreak{}ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ta˥.\allowbreak{}ɹaːʃp˥}}}
 
@@ -2770,11 +2771,11 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{toř} {\nativeab } \ipa{/ˈtoɹ/} {\itshape adj.} `wide' \from\rec{\ipa{toɹ˥}}}
 
-\lexentry{\textit{sēy} {\nativeab } \ipa{/ˈseːj/} {\itshape adj.} `thick' \emph{new}}
+\lexentry{\textit{sēy} {\nativeab } \ipa{/ˈseːj/} {\itshape adj.} `thick' \emph{new}}
 
 \lexentry{\textit{ōtmo} {\nativeab } \ipa{/ˈoːt.\allowbreak{}mo/} {\itshape adj.} `narrow; small; short' \from\rec{\ipa{oːt˥.\allowbreak{}mə˥}} `narrow; thin; small'}
 
-\lexentry{\textit{üp̄ćē} {\nativeab } \ipa{/ˈyɸ.\allowbreak{}t͡ʃeː/} {\itshape adj.} `thin' \emph{new}}
+\lexentry{\textit{üp̄ćē} {\nativeab } \ipa{/ˈyɸ.\allowbreak{}t͡ʃeː/} {\itshape adj.} `thin' \emph{new}}
 
 \lexentry{\textit{ći} {\nativeab } \ipa{/ˈt͡ʃi/} {\itshape adj.} `deep' \from\rec{\ipa{t͡ʃi˥}}}
 
@@ -2804,7 +2805,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexfield{Kinship}
 \lexentry{\textit{tu} {\nativeab } \ipa{/ˈtu/} {\itshape n.} \gl{AN} `wife' \from\rec{\ipa{tu˥}}}
 
-\lexentry{\textit{sēlā} {\nativeab } \ipa{/ˈseː.\allowbreak{}laː/} {\itshape n.} \gl{AN} `mother' \from\rec{\ipa{seː˥.\allowbreak{}laː˥}}}
+\lexentry{\textit{sēlā} {\nativeab } \ipa{/ˈseː.\allowbreak{}laː/} {\itshape n.} \gl{AN} `mother' \from\rec{\ipa{seː˥.\allowbreak{}laː˥}}}
 
 \lexentry{\textit{cofiřapyop} {\nativeab } \ipa{/ˈt͡so.\allowbreak{}fi.\allowbreak{}ɹa.\allowbreak{}pjop/} {\itshape n.} \gl{AN} `son' = `man (adult male); person; father; husband' + `child'}
 
@@ -2820,7 +2821,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{luoc} {\nativeab } \ipa{/ˈlu.\allowbreak{}ot͡s/} {\itshape n.} \gl{AN} `ancestor' = `big; old' + `man (adult male); person; father; husband'}
 
-\lexentry{\textit{sōhup} {\nativeab } \ipa{/ˈsoː.\allowbreak{}hup/} {\itshape n.} \gl{AN} `orphan' \emph{new}}
+\lexentry{\textit{sōhup} {\nativeab } \ipa{/ˈsoː.\allowbreak{}hup/} {\itshape n.} \gl{AN} `orphan' \emph{new}}
 
 \lexentry{\textit{řas} {\nativeab } \ipa{/ˈɹas/} {\itshape n.} \gl{AN} `widow' \from\rec{\ipa{ɹas˥}}}
 
@@ -2832,7 +2833,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{olayř} {\nativeab } \ipa{/ˈo.\allowbreak{}lajɹ/} {\itshape n.} \gl{AN} `father's sister' \from\rec{\ipa{o˥.\allowbreak{}liːɹ˥}}}
 
-\lexentry{\textit{sēlāfić} {\nativeab } \ipa{/ˈseː.\allowbreak{}laː.\allowbreak{}fit͡ʃ/} {\itshape n.} \gl{AN} `mother's sister' = `mother' + `elder sister'}
+\lexentry{\textit{sēlāfić} {\nativeab } \ipa{/ˈseː.\allowbreak{}laː.\allowbreak{}fit͡ʃ/} {\itshape n.} \gl{AN} `mother's sister' = `mother' + `elder sister'}
 
 \lexentry{\textit{uś} {\nativeab } \ipa{/ˈuʃ/} {\itshape n.} \gl{AN} `grandparent' \emph{new}}
 
@@ -2857,11 +2858,11 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{lohon} {\nativeab } \ipa{/ˈlo.\allowbreak{}hon/} {\itshape n.} \gl{AN} `egg' \from\rec{\ipa{lo˥.\allowbreak{}kən˩}}}
 
-\lexentry{\textit{pāhōkmē} {\nativeab } \ipa{/ˈpaː.\allowbreak{}hoːk.\allowbreak{}meː/} {\itshape n.} \gl{AN} `tail' \from\rec{\ipa{paː˥.\allowbreak{}koːk˩.\allowbreak{}meː˥}}}
+\lexentry{\textit{pāhōkmē} {\nativeab } \ipa{/ˈpaː.\allowbreak{}hoːk.\allowbreak{}meː/} {\itshape n.} \gl{AN} `tail' \from\rec{\ipa{paː˥.\allowbreak{}koːk˩.\allowbreak{}meː˥}}}
 
 \lexentry{\textit{ćiřal} {\nativeab } \ipa{/ˈt͡ʃi.\allowbreak{}ɹal/} {\itshape n.} \gl{AN} `feather' \emph{new}}
 
-\lexentry{\textit{tōysp̄ö} {\nativeab } \ipa{/ˈtoːjs.\allowbreak{}ɸø/} {\itshape n.} \gl{AN} `wing' \emph{new}}
+\lexentry{\textit{tōysp̄ö} {\nativeab } \ipa{/ˈtoːjs.\allowbreak{}ɸø/} {\itshape n.} \gl{AN} `wing' \emph{new}}
 
 \lexentry{\textit{řoř} {\nativeab } \ipa{/ˈɹoɹ/} {\itshape n.} \gl{AN} `claw' \from\rec{\ipa{ɹoɹ˥}}}
 
@@ -2883,7 +2884,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{tunulṅot} {\nativeab } \ipa{/ˈtu.\allowbreak{}nul.\allowbreak{}ŋot/} {\itshape n.} \gl{AN} `otter' \from\rec{\ipa{tu˥.\allowbreak{}nu˥.\allowbreak{}nŋət˥}}}
 
-\lexentry{\textit{siyē} {\nativeab } \ipa{/ˈsi.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `frog' \emph{new}}
+\lexentry{\textit{siyē} {\nativeab } \ipa{/ˈsi.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `frog' \emph{new}}
 
 \lexentry{\textit{piyiśos} {\nativeab } \ipa{/ˈpi.\allowbreak{}ji.\allowbreak{}ʃos/} {\itshape n.} \gl{AN} `owl' \from\rec{\ipa{pi˥.\allowbreak{}ji˥.\allowbreak{}ʃos˥}}}
 
@@ -2939,7 +2940,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexfield{Artefacts}
 \lexentry{\textit{puniś} {\nativeab } \ipa{/ˈpu.\allowbreak{}niʃ/} {\itshape n.} \gl{AN} `leather' from Ṙićpa}
 
-\lexentry{\textit{sōwńuřt} {\nativeab } \ipa{/ˈsoːw.\allowbreak{}ɲuɹt/} {\itshape n.} \gl{AN} `rope' \from\rec{\ipa{soːl˥.\allowbreak{}ɲuɹt˥}}}
+\lexentry{\textit{sōwńuřt} {\nativeab } \ipa{/ˈsoːw.\allowbreak{}ɲuɹt/} {\itshape n.} \gl{AN} `rope' \from\rec{\ipa{soːl˥.\allowbreak{}ɲuɹt˥}}}
 
 \lexentry{\textit{p̄ićnanoy} {\nativeab } \ipa{/ˈɸit͡ʃ.\allowbreak{}na.\allowbreak{}noj/} {\itshape n.} \gl{AN} `thread' from Ṙićpa}
 
@@ -2953,7 +2954,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{śpyiśpaoh} {\nativeab } \ipa{/ˈʃpji.\allowbreak{}ʃpa.\allowbreak{}oh/} {\itshape n.} \gl{INAN} `pot' \from\rec{\ipa{ʃpji˥.\allowbreak{}ʃpa˥.\allowbreak{}ko˩}} `pot; head'}
 
-\lexentry{\textit{nālē} {\nativeab } \ipa{/ˈnaː.\allowbreak{}leː/} {\itshape n.} \gl{AN} `basket' \from\rec{\ipa{naː˥.\allowbreak{}leː˥}}}
+\lexentry{\textit{nālē} {\nativeab } \ipa{/ˈnaː.\allowbreak{}leː/} {\itshape n.} \gl{AN} `basket' \from\rec{\ipa{naː˥.\allowbreak{}leː˥}}}
 
 \lexentry{\textit{miṯawmawnco} {\nativeab } \ipa{/ˈmi.\allowbreak{}θaw.\allowbreak{}mawn.\allowbreak{}t͡so/} {\itshape n.} \gl{AN} `smith' = `forge' + agent}
 
@@ -2961,7 +2962,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{cayp̄enayn} {\nativeab } \ipa{/ˈt͡saj.\allowbreak{}ɸe.\allowbreak{}najn/} {\itshape n.} \gl{AN} `hammer' \from\rec{\ipa{t͡siː˥.\allowbreak{}pe˩.\allowbreak{}niːn˥}}}
 
-\lexentry{\textit{ćiloytńō} {\nativeab } \ipa{/ˈt͡ʃi.\allowbreak{}loj.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `needle' = `sew' + instrument}
+\lexentry{\textit{ćiloytńō} {\nativeab } \ipa{/ˈt͡ʃi.\allowbreak{}loj.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `needle' = `sew' + instrument}
 
 \lexentry{\textit{řoheṅkkuṯompsyo} {\nativeab } \ipa{/ˈɹo.\allowbreak{}heŋk.\allowbreak{}ku.\allowbreak{}θomp.\allowbreak{}sjo/} {\itshape n.} \gl{INAN} `net' \from\rec{\ipa{ɹo˥.\allowbreak{}seŋk˥.\allowbreak{}ku˥.\allowbreak{}tomp˩.\allowbreak{}sjə˥}}}
 
@@ -2980,7 +2981,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexfield{Body}
 \lexentry{\textit{suń} {\nativeab } \ipa{/ˈsuɲ/} {\itshape n.} \gl{AN} `meat' from Ṙićpa}
 
-\lexentry{\textit{ośtēć} {\nativeab } \ipa{/ˈo.\allowbreak{}ʃteːt͡ʃ/} {\itshape n.} \gl{AN} `body' \from\rec{\ipa{jo˥.\allowbreak{}ʃteːt͡ʃ˥}}}
+\lexentry{\textit{ośtēć} {\nativeab } \ipa{/ˈo.\allowbreak{}ʃteːt͡ʃ/} {\itshape n.} \gl{AN} `body' \from\rec{\ipa{jo˥.\allowbreak{}ʃteːt͡ʃ˥}}}
 
 \lexentry{\textit{inśkol} {\nativeab } \ipa{/ˈin.\allowbreak{}ʃkol/} {\itshape n.} \gl{AN} `blood' \from\rec{\ipa{in˥.\allowbreak{}ʃkəl˥}}}
 
@@ -3000,11 +3001,11 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{ay} {\nativeab } \ipa{/ˈaj/} {\itshape n.} \gl{AN} `fingernail' \from\rec{\ipa{aj˥}}}
 
-\lexentry{\textit{ńāřlō} {\nativeab } \ipa{/ˈɲaːɹ.\allowbreak{}loː/} {\itshape n.} \gl{INAN} `foot' \from\rec{\ipa{ɲaːɹ˥.\allowbreak{}loː˥}} `leg; foot'}
+\lexentry{\textit{ńāřlō} {\nativeab } \ipa{/ˈɲaːɹ.\allowbreak{}loː/} {\itshape n.} \gl{INAN} `foot' \from\rec{\ipa{ɲaːɹ˥.\allowbreak{}loː˥}} `leg; foot'}
 
 \lexentry{\textit{ńom} {\nativeab } \ipa{/ˈɲom/} {\itshape n.} \gl{AN} `leg' \emph{new}}
 
-\lexentry{\textit{maylēt} {\nativeab } \ipa{/ˈmaj.\allowbreak{}leːt/} {\itshape n.} \gl{AN} `knee' \from\rec{\ipa{miː˥.\allowbreak{}leːt˥}}}
+\lexentry{\textit{maylēt} {\nativeab } \ipa{/ˈmaj.\allowbreak{}leːt/} {\itshape n.} \gl{AN} `knee' \from\rec{\ipa{miː˥.\allowbreak{}leːt˥}}}
 
 \lexentry{\textit{piṅeol} {\nativeab } \ipa{/ˈpi.\allowbreak{}ŋe.\allowbreak{}ol/} {\itshape n.} \gl{INAN} `belly' \from\rec{\ipa{pi˥.\allowbreak{}ŋe˥.\allowbreak{}lo˥}}}
 
@@ -3046,13 +3047,13 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{mawtfac} {\nativeab } \ipa{/ˈmawt.\allowbreak{}fat͡s/} {\itshape n.} \gl{INAN} `brain' \from\rec{\ipa{muːt˥.\allowbreak{}fa˥.\allowbreak{}t͡su˥}}}
 
-\lexentry{\textit{p̄ōf} {\nativeab } \ipa{/ˈɸoːf/} {\itshape n.} \gl{AN} `eyebrow' \from\rec{\ipa{ɸoːf˥}}}
+\lexentry{\textit{p̄ōf} {\nativeab } \ipa{/ˈɸoːf/} {\itshape n.} \gl{AN} `eyebrow' \from\rec{\ipa{ɸoːf˥}}}
 
 \lexentry{\textit{ćint} {\nativeab } \ipa{/ˈt͡ʃint/} {\itshape n.} \gl{AN} `tear' \from\rec{\ipa{t͡ʃint˥}}}
 
 \lexentry{\textit{śten} {\nativeab } \ipa{/ˈʃten/} {\itshape n.} \gl{AN} `saliva' \from\rec{\ipa{ʃten˥}}}
 
-\lexentry{\textit{śō} {\nativeab } \ipa{/ˈʃoː/} {\itshape n.} \gl{INAN} `sweat' \emph{new}}
+\lexentry{\textit{śō} {\nativeab } \ipa{/ˈʃoː/} {\itshape n.} \gl{INAN} `sweat' \emph{new}}
 
 \lexentry{\textit{pańol} {\nativeab } \ipa{/ˈpa.\allowbreak{}ɲol/} {\itshape adj.} `bald' from Ṙićpa}
 
@@ -3069,7 +3070,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{nip̄ik} {\nativeab } \ipa{/ˈni.\allowbreak{}ɸik/} {\itshape n.} \gl{AN} `temple' \emph{new}}
 
-\lexentry{\textit{tep̄ēs} {\nativeab } \ipa{/ˈte.\allowbreak{}ɸeːs/} {\itshape adj.} `holy; good' \from\rec{\ipa{te˥.\allowbreak{}peːs˩}} `holy'}
+\lexentry{\textit{tep̄ēs} {\nativeab } \ipa{/ˈte.\allowbreak{}ɸeːs/} {\itshape adj.} `holy; good' \from\rec{\ipa{te˥.\allowbreak{}peːs˩}} `holy'}
 
 \lexentry{\textit{řařńās} {\nativeab } \ipa{/ˈɹaɹ.\allowbreak{}ɲaːs/} {\itshape n.} \gl{AN} `feast' \from\rec{\ipa{ɹaɹ˥.\allowbreak{}ɲaːs˥}}}
 
@@ -3095,10 +3096,10 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexentry{\textit{ćinoṅ} {\nativeab } \ipa{/ˈt͡ʃi.\allowbreak{}noŋ/} {\itshape v.} `heal' \from\rec{\ipa{t͡ʃi˥.\allowbreak{}nəŋ˥}} `help'}
 
 \lexfield{Eating and the body}
-\lexentry{\textit{ṅē} {\nativeab } \ipa{/ˈŋeː/} {\itshape v.} `eat' \from\rec{\ipa{ŋeː˥}}}
+\lexentry{\textit{ṅē} {\nativeab } \ipa{/ˈŋeː/} {\itshape v.} `eat' \from\rec{\ipa{ŋeː˥}}}
 
 \lexentry{\textit{řawm} {\nativeab } \ipa{/ˈɹawm/} {\itshape v.} `bite' \from\rec{\ipa{ɹuːm˥}}}
-\sublexentry{\textit{řawmtńō} {\nativeab } \ipa{/ˈɹawm.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `tooth' = `bite' + instrument}
+\sublexentry{\textit{řawmtńō} {\nativeab } \ipa{/ˈɹawm.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `tooth' = `bite' + instrument}
 
 
 \lexentry{\textit{řül} {\nativeab } \ipa{/ˈɹyl/} {\itshape v.} `suck; lick' \emph{new}}
@@ -3113,19 +3114,19 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{sa} {\nativeab } \ipa{/ˈsa/} {\itshape v.} `laugh' \emph{new}}
 
-\lexentry{\textit{śtihōp} {\nativeab } \ipa{/ˈʃti.\allowbreak{}hoːp/} {\itshape v.} `swell; grow' \from\rec{\ipa{ʃti˥.\allowbreak{}soːp˥}} `swell'}
+\lexentry{\textit{śtihōp} {\nativeab } \ipa{/ˈʃti.\allowbreak{}hoːp/} {\itshape v.} `swell; grow' \from\rec{\ipa{ʃti˥.\allowbreak{}soːp˥}} `swell'}
 
 \lexentry{\textit{ṅayś} {\nativeab } \ipa{/ˈŋajʃ/} {\itshape n.} \gl{INAN} `breath; soul' \from\rec{\ipa{ŋiːʃ˥}} `breath'}
 \sublexentry{\textit{teṅayś} {\nativeab } \ipa{/ˈte.\allowbreak{}ŋajʃ/} {\itshape adj.} `dead' \from\rec{\ipa{te˥.\allowbreak{}ŋiːʃ˥}}}
 
 
-\lexentry{\textit{lēńś} {\nativeab } \ipa{/ˈleːɲʃ/} {\itshape v.} `swallow; drink' \from\rec{\ipa{leːɲʃ˥}} `swallow'}
+\lexentry{\textit{lēńś} {\nativeab } \ipa{/ˈleːɲʃ/} {\itshape v.} `swallow; drink' \from\rec{\ipa{leːɲʃ˥}} `swallow'}
 
 \lexentry{\textit{tehaṯayklon} {\nativeab } \ipa{/ˈte.\allowbreak{}ha.\allowbreak{}θajk.\allowbreak{}lon/} {\itshape adj.} `hungry' \from\rec{\ipa{te˥.\allowbreak{}ka˩.\allowbreak{}tiːk˩.\allowbreak{}lən˥}}}
 
 \lexentry{\textit{timptiřp} {\nativeab } \ipa{/ˈtimp.\allowbreak{}tiɹp/} {\itshape n.} \gl{AN} `hunger' \from\rec{\ipa{timp˥.\allowbreak{}tiɹp˥}}}
 
-\lexentry{\textit{tununinřeṯō} {\nativeab } \ipa{/ˈtu.\allowbreak{}nu.\allowbreak{}nin.\allowbreak{}ɹe.\allowbreak{}θoː/} {\itshape n.} \gl{INAN} `thirst' \from\rec{\ipa{tu˥.\allowbreak{}nu˥.\allowbreak{}nin˥.\allowbreak{}ɹe˥.\allowbreak{}toː˩}}}
+\lexentry{\textit{tununinřeṯō} {\nativeab } \ipa{/ˈtu.\allowbreak{}nu.\allowbreak{}nin.\allowbreak{}ɹe.\allowbreak{}θoː/} {\itshape n.} \gl{INAN} `thirst' \from\rec{\ipa{tu˥.\allowbreak{}nu˥.\allowbreak{}nin˥.\allowbreak{}ɹe˥.\allowbreak{}toː˩}}}
 
 \lexentry{\textit{nooń} {\nativeab } \ipa{/ˈno.\allowbreak{}oɲ/} {\itshape v.} `weep' from Ṙićpa}
 
@@ -3133,7 +3134,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexentry{\textit{ō} {\nativeab } \ipa{/ˈoː/} {\itshape v.} `see; understand; know' \from\rec{\ipa{oː˥}} `see; understand'}
 
 \lexentry{\textit{leśtaṅ} {\nativeab } \ipa{/ˈle.\allowbreak{}ʃtaŋ/} {\itshape v.} `smell' \from\rec{\ipa{le˥.\allowbreak{}ʃta˥.\allowbreak{}ŋi˥}} `smell; hear'}
-\sublexentry{\textit{leśtaṅitńō} {\nativeab } \ipa{/ˈle.\allowbreak{}ʃta.\allowbreak{}ŋi.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `ear' = `smell; hear' + instrument}
+\sublexentry{\textit{leśtaṅitńō} {\nativeab } \ipa{/ˈle.\allowbreak{}ʃta.\allowbreak{}ŋi.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `ear' = `smell; hear' + instrument}
 
 
 \lexentry{\textit{ukńań} {\nativeab } \ipa{/ˈu.\allowbreak{}kɲaɲ/} {\itshape v.} `hear' \emph{new}}
@@ -3172,7 +3173,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{inluleń} {\nativeab } \ipa{/ˈin.\allowbreak{}lu.\allowbreak{}leɲ/} {\itshape n.} \gl{AN} `anger' \from\rec{\ipa{in˥.\allowbreak{}lu˥.\allowbreak{}leɲ˥}}}
 
-\lexentry{\textit{ṅēmtö} {\nativeab } \ipa{/ˈŋeːm.\allowbreak{}tø/} {\itshape adj.} `angry' \emph{new}}
+\lexentry{\textit{ṅēmtö} {\nativeab } \ipa{/ˈŋeːm.\allowbreak{}tø/} {\itshape adj.} `angry' \emph{new}}
 
 \lexentry{\textit{tnunśmoćut} {\nativeab } \ipa{/ˈtnunʃ.\allowbreak{}mo.\allowbreak{}t͡ʃut/} {\itshape n.} \gl{AN} `shame' from Ṙićpa}
 
@@ -3183,7 +3184,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexentry{\textit{na} {\nativeab } \ipa{/ˈna/} {\itshape v.} `seek' \from\rec{\ipa{na˥}}}
 
 \lexfield{Life and death}
-\lexentry{\textit{fap̄tē} {\nativeab } \ipa{/ˈfaɸ.\allowbreak{}teː/} {\itshape v.} `sleep' \from\rec{\ipa{faɸ˥.\allowbreak{}teː˥}}}
+\lexentry{\textit{fap̄tē} {\nativeab } \ipa{/ˈfaɸ.\allowbreak{}teː/} {\itshape v.} `sleep' \from\rec{\ipa{faɸ˥.\allowbreak{}teː˥}}}
 
 \lexentry{\textit{li} {\nativeab } \ipa{/ˈli/} {\itshape v.} `live; sit; build' \from\rec{\ipa{li˥}}}
 
@@ -3199,7 +3200,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{somay} {\nativeab } \ipa{/ˈso.\allowbreak{}maj/} {\itshape n.} \gl{AN} `grave' \emph{new}}
 
-\lexentry{\textit{tēcřusśo} {\nativeab } \ipa{/ˈteː.\allowbreak{}t͡sɹus.\allowbreak{}ʃo/} {\itshape n.} \gl{INAN} `dream' \emph{new}}
+\lexentry{\textit{tēcřusśo} {\nativeab } \ipa{/ˈteː.\allowbreak{}t͡sɹus.\allowbreak{}ʃo/} {\itshape n.} \gl{INAN} `dream' \emph{new}}
 
 \lexentry{\textit{ṅařoń} {\nativeab } \ipa{/ˈŋa.\allowbreak{}ɹoɲ/} {\itshape adj.} `young; new' \from\rec{\ipa{ŋa˥.\allowbreak{}ɹəɲ˥}} `young'}
 
@@ -3273,7 +3274,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexfield{Herding}
 \lexentry{\textit{en} {\nativeab } \ipa{/ˈen/} {\itshape v.} `drive (animals)' \from\rec{\ipa{en˥}} `push; drive (animals)'}
 
-\lexentry{\textit{ćimaśeyssēlā} {\nativeab } \ipa{/ˈt͡ʃi.\allowbreak{}ma.\allowbreak{}ʃejs.\allowbreak{}seː.\allowbreak{}laː/} {\itshape n.} \gl{AN} `cow' = `cattle; cow' + `mother'}
+\lexentry{\textit{ćimaśeyssēlā} {\nativeab } \ipa{/ˈt͡ʃi.\allowbreak{}ma.\allowbreak{}ʃejs.\allowbreak{}seː.\allowbreak{}laː/} {\itshape n.} \gl{AN} `cow' = `cattle; cow' + `mother'}
 
 \lexentry{\textit{ṅo} {\nativeab } \ipa{/ˈŋo/} {\itshape v.} `milk (v.)' from Ṙićpa}
 
@@ -3336,9 +3337,9 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{ńe} {\nativeab } \ipa{/ˈɲe/} {\itshape v.} `bring; gather' \from\rec{\ipa{ɲe˥}} `bring'}
 
-\lexentry{\textit{sēp̄awt} {\nativeab } \ipa{/ˈseː.\allowbreak{}ɸawt/} {\itshape v.} `cross' \from\rec{\ipa{seː˥.\allowbreak{}ɸuːt˥}}}
+\lexentry{\textit{sēp̄awt} {\nativeab } \ipa{/ˈseː.\allowbreak{}ɸawt/} {\itshape v.} `cross' \from\rec{\ipa{seː˥.\allowbreak{}ɸuːt˥}}}
 
-\lexentry{\textit{řēs} {\nativeab } \ipa{/ˈɹeːs/} {\itshape v.} `sink' \from\rec{\ipa{ɹeːs˥}}}
+\lexentry{\textit{řēs} {\nativeab } \ipa{/ˈɹeːs/} {\itshape v.} `sink' \from\rec{\ipa{ɹeːs˥}}}
 
 \lexfield{Speech and play}
 \lexentry{\textit{im} {\nativeab } \ipa{/ˈim/} {\itshape v.} `count' \from\rec{\ipa{im˥}}}
@@ -3349,7 +3350,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \sublexentry{\textit{kun} {\nativeab } \ipa{/ˈkun/} {\itshape n.} \gl{AN} `song' = `sing' + action}
 
 
-\lexentry{\textit{cē} {\nativeab } \ipa{/ˈt͡seː/} {\itshape v.} `play' \emph{new}}
+\lexentry{\textit{cē} {\nativeab } \ipa{/ˈt͡seː/} {\itshape v.} `play' \emph{new}}
 
 \lexentry{\textit{śaynöṅā} {\nativeab } \ipa{/ˈʃaj.\allowbreak{}nø.\allowbreak{}ŋaː/} {\itshape n.} \gl{INAN} `name' \emph{new}}
 
@@ -3426,7 +3427,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{ulohimśśoń} {\nativeab } \ipa{/ˈu.\allowbreak{}lo.\allowbreak{}himʃ.\allowbreak{}ʃoɲ/} {\itshape adv.} `today' = `this' + `sun; day'}
 
-\lexentry{\textit{ńō} {\nativeab } \ipa{/ˈɲoː/} {\itshape adv.} `now' \from\rec{\ipa{ɲoː˥}}}
+\lexentry{\textit{ńō} {\nativeab } \ipa{/ˈɲoː/} {\itshape adv.} `now' \from\rec{\ipa{ɲoː˥}}}
 
 \lexentry{\textit{uohimśśoń} {\nativeab } \ipa{/ˈu.\allowbreak{}o.\allowbreak{}himʃ.\allowbreak{}ʃoɲ/} {\itshape adv.} `always' = `all' + `sun; day'}
 
@@ -3439,11 +3440,11 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{sat} {\nativeab } \ipa{/ˈsat/} {\itshape n.} \gl{AN} `sea' \from\rec{\ipa{sat˥}} `lake; sea'}
 
-\lexentry{\textit{ćüṅō} {\nativeab } \ipa{/ˈt͡ʃy.\allowbreak{}ŋoː/} {\itshape n.} \gl{INAN} `lake' \emph{new}}
+\lexentry{\textit{ćüṅō} {\nativeab } \ipa{/ˈt͡ʃy.\allowbreak{}ŋoː/} {\itshape n.} \gl{INAN} `lake' \emph{new}}
 
-\lexentry{\textit{sattńōṯok} {\nativeab } \ipa{/ˈsat.\allowbreak{}tɲoː.\allowbreak{}θok/} {\itshape n.} \gl{AN} `salt' = `lake; sea' + `stone'}
+\lexentry{\textit{sattńōṯok} {\nativeab } \ipa{/ˈsat.\allowbreak{}tɲoː.\allowbreak{}θok/} {\itshape n.} \gl{AN} `salt' = `lake; sea' + `stone'}
 
-\lexentry{\textit{śtřē} {\nativeab } \ipa{/ˈʃtɹeː/} {\itshape n.} \gl{AN} `dust; sand' \emph{new}}
+\lexentry{\textit{śtřē} {\nativeab } \ipa{/ˈʃtɹeː/} {\itshape n.} \gl{AN} `dust; sand' \emph{new}}
 
 \lexentry{\textit{ta} {\nativeab } \ipa{/ˈta/} {\itshape n.} \gl{INAN} `earth, soil' \emph{new}}
 
@@ -3459,10 +3460,10 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{tippo} {\nativeab } \ipa{/ˈtip.\allowbreak{}po/} {\itshape n.} \gl{AN} `spring (of water)' \from\rec{\ipa{tip˥.\allowbreak{}pə˥}}}
 
-\lexentry{\textit{śiyē} {\nativeab } \ipa{/ˈʃi.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `marsh' = `wet' + `earth, soil; below'}
+\lexentry{\textit{śiyē} {\nativeab } \ipa{/ˈʃi.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `marsh' = `wet' + `earth, soil; below'}
 
 \lexfield{Space}
-\lexentry{\textit{ē} {\nativeab } \ipa{/ˈeː/} {\itshape n.} \gl{AN} `below' \from\rec{\ipa{jeː˥}} `earth, soil; below'}
+\lexentry{\textit{ē} {\nativeab } \ipa{/ˈeː/} {\itshape n.} \gl{AN} `below' \from\rec{\ipa{jeː˥}} `earth, soil; below'}
 
 \lexentry{\textit{tyo} {\nativeab } \ipa{/ˈtjo/} {\itshape adv.} `near' \from\rec{\ipa{tjo˥}}}
 
@@ -3474,13 +3475,13 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{tńeṯeoṯ} {\nativeab } \ipa{/ˈtɲe.\allowbreak{}θe.\allowbreak{}oθ/} {\itshape n.} \gl{AN} `end' \emph{new}}
 
-\lexentry{\textit{řalilō} {\nativeab } \ipa{/ˈɹa.\allowbreak{}li.\allowbreak{}loː/} {\itshape n.} \gl{INAN} `beginning' \emph{new}}
+\lexentry{\textit{řalilō} {\nativeab } \ipa{/ˈɹa.\allowbreak{}li.\allowbreak{}loː/} {\itshape n.} \gl{INAN} `beginning' \emph{new}}
 
 \lexentry{\textit{ā} {\nativeab } \ipa{/ˈaː/} {\itshape n.} \gl{INAN} `top' \from\rec{\ipa{jaː˥}}}
 
 \lexentry{\textit{foleoc} {\nativeab } \ipa{/ˈfo.\allowbreak{}le.\allowbreak{}ot͡s/} {\itshape n.} \gl{INAN} `place' \from\rec{\ipa{fo˥.\allowbreak{}le˥.\allowbreak{}t͡so˥}}}
 
-\lexentry{\textit{fařō} {\nativeab } \ipa{/ˈfa.\allowbreak{}ɹoː/} {\itshape n.} \gl{INAN} `east' \from\rec{\ipa{fa˥.\allowbreak{}ɹoː˥}}}
+\lexentry{\textit{fařō} {\nativeab } \ipa{/ˈfa.\allowbreak{}ɹoː/} {\itshape n.} \gl{INAN} `east' \from\rec{\ipa{fa˥.\allowbreak{}ɹoː˥}}}
 
 \lexentry{\textit{niṅśṅo} {\nativeab } \ipa{/ˈniŋʃ.\allowbreak{}ŋo/} {\itshape n.} \gl{INAN} `west' \from\rec{\ipa{niŋʃ˥.\allowbreak{}ŋə˥}}}
 
@@ -3499,7 +3500,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{nośuwtoptońśmenpi} {\nativeab } \ipa{/ˈno.\allowbreak{}ʃuw.\allowbreak{}top.\allowbreak{}toɲʃ.\allowbreak{}me.\allowbreak{}npi/} {\itshape n.} \gl{AN} `plough' from Ṙićpa}
 
-\lexentry{\textit{p̄uśńeśtyitńōṯok} {\nativeab } \ipa{/ˈɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}tɲoː.\allowbreak{}θok/} {\itshape n.} \gl{AN} `millstone' \from\rec{\ipa{ɸuʃ˥.\allowbreak{}ɲe˥.\allowbreak{}ʃtji˥.\allowbreak{}tɲoː˥.\allowbreak{}tək˩}}}
+\lexentry{\textit{p̄uśńeśtyitńōṯok} {\nativeab } \ipa{/ˈɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}tɲoː.\allowbreak{}θok/} {\itshape n.} \gl{AN} `millstone' \from\rec{\ipa{ɸuʃ˥.\allowbreak{}ɲe˥.\allowbreak{}ʃtji˥.\allowbreak{}tɲoː˥.\allowbreak{}tək˩}}}
 
 \lexentry{\textit{ćayco} {\nativeab } \ipa{/ˈt͡ʃaj.\allowbreak{}t͡so/} {\itshape n.} \gl{AN} `farmer' = `sow' + agent}
 
@@ -3516,7 +3517,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{ö} {\nativeab } \ipa{/ˈø/} {\itshape n.} \gl{AN} `flame' \emph{new}}
 
-\lexentry{\textit{p̄itńōṯok} {\nativeab } \ipa{/ˈɸi.\allowbreak{}tɲoː.\allowbreak{}θok/} {\itshape n.} \gl{AN} `ember' = `fire' + `stone'}
+\lexentry{\textit{p̄itńōṯok} {\nativeab } \ipa{/ˈɸi.\allowbreak{}tɲoː.\allowbreak{}θok/} {\itshape n.} \gl{AN} `ember' = `fire' + `stone'}
 
 \lexfield{Dwelling}
 \lexentry{\textit{enso} {\nativeab } \ipa{/ˈen.\allowbreak{}so/} {\itshape n.} \gl{INAN} `hearth' from Ṙićpa}
@@ -3527,7 +3528,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{toṯaholiṯil} {\nativeab } \ipa{/ˈto.\allowbreak{}θa.\allowbreak{}ho.\allowbreak{}li.\allowbreak{}θil/} {\itshape n.} \gl{AN} `bed' \from\rec{\ipa{to˥.\allowbreak{}ta˥.\allowbreak{}kə˥.\allowbreak{}li˥.\allowbreak{}til˩}}}
 
-\lexentry{\textit{nowśtřāwtāńē} {\nativeab } \ipa{/ˈnow.\allowbreak{}ʃtɹaːw.\allowbreak{}taː.\allowbreak{}ɲeː/} {\itshape n.} \gl{INAN} `fence; wall' \from\rec{\ipa{nol˥.\allowbreak{}ʃtɹaːl˥.\allowbreak{}taː˥.\allowbreak{}ɲeː˥}} `fence'}
+\lexentry{\textit{nowśtřāwtāńē} {\nativeab } \ipa{/ˈnow.\allowbreak{}ʃtɹaːw.\allowbreak{}taː.\allowbreak{}ɲeː/} {\itshape n.} \gl{INAN} `fence; wall' \from\rec{\ipa{nol˥.\allowbreak{}ʃtɹaːl˥.\allowbreak{}taː˥.\allowbreak{}ɲeː˥}} `fence'}
 
 \lexentry{\textit{śpřuṯaw} {\nativeab } \ipa{/ˈʃpɹu.\allowbreak{}θaw/} {\itshape n.} \gl{AN} `town' \emph{new}}
 
@@ -3549,7 +3550,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexentry{\textit{nośfisya} {\nativeab } \ipa{/ˈnoʃ.\allowbreak{}fi.\allowbreak{}sja/} {\itshape adj.} `black' \from\rec{\ipa{noʃ˥.\allowbreak{}fi˥.\allowbreak{}sja˥}}}
 
 \lexfield{Qualities}
-\lexentry{\textit{tnē} {\nativeab } \ipa{/ˈtneː/} {\itshape adj.} `warm' \from\rec{\ipa{tneː˥}}}
+\lexentry{\textit{tnē} {\nativeab } \ipa{/ˈtneː/} {\itshape adj.} `warm' \from\rec{\ipa{tneː˥}}}
 
 \lexentry{\textit{ṅomeṯint} {\nativeab } \ipa{/ˈŋo.\allowbreak{}me.\allowbreak{}θint/} {\itshape adj.} `cold' \from\rec{\ipa{ŋo˥.\allowbreak{}me˥.\allowbreak{}tint˩}}}
 
@@ -3579,7 +3580,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{üst} {\nativeab } \ipa{/ˈyst/} {\itshape n.} \gl{AN} `thing' \emph{new}}
 
-\lexentry{\textit{neśē} {\nativeab } \ipa{/ˈne.\allowbreak{}ʃeː/} {\itshape adj.} `strong; fast' \from\rec{\ipa{ne˥.\allowbreak{}ʃeː˥}}}
+\lexentry{\textit{neśē} {\nativeab } \ipa{/ˈne.\allowbreak{}ʃeː/} {\itshape adj.} `strong; fast' \from\rec{\ipa{ne˥.\allowbreak{}ʃeː˥}}}
 
 \lexentry{\textit{anuytaṅke} {\nativeab } \ipa{/ˈa.\allowbreak{}nuj.\allowbreak{}taŋ.\allowbreak{}ke/} {\itshape n.} \gl{AN} `strength; power' from Ṙićpa}
 
@@ -3629,7 +3630,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexfield{Food}
 \lexentry{\textit{nit} {\nativeab } \ipa{/ˈnit/} {\itshape n.} \gl{AN} `grain' \from\rec{\ipa{nit˥}}}
 
-\lexentry{\textit{kińō} {\nativeab } \ipa{/ˈki.\allowbreak{}ɲoː/} {\itshape n.} \gl{INAN} `bread; food' \emph{new}}
+\lexentry{\textit{kińō} {\nativeab } \ipa{/ˈki.\allowbreak{}ɲoː/} {\itshape n.} \gl{INAN} `bread; food' \emph{new}}
 
 \lexentry{\textit{telop} {\nativeab } \ipa{/ˈte.\allowbreak{}lop/} {\itshape n.} \gl{AN} `milk' from Ṙićpa}
 
@@ -3667,7 +3668,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 \lexfield{Clothing}
 \lexentry{\textit{utyan} {\nativeab } \ipa{/ˈu.\allowbreak{}tjan/} {\itshape adj.} `naked' from Ṙićpa}
 
-\lexentry{\textit{ahōwńuřt} {\nativeab } \ipa{/ˈa.\allowbreak{}hoːw.\allowbreak{}ɲuɹt/} {\itshape n.} \gl{AN} `ring' \from\rec{\ipa{a˥.\allowbreak{}soːl˥.\allowbreak{}ɲuɹt˥}}}
+\lexentry{\textit{ahōwńuřt} {\nativeab } \ipa{/ˈa.\allowbreak{}hoːw.\allowbreak{}ɲuɹt/} {\itshape n.} \gl{AN} `ring' \from\rec{\ipa{a˥.\allowbreak{}soːl˥.\allowbreak{}ɲuɹt˥}}}
 
 \lexentry{\textit{sump} {\nativeab } \ipa{/ˈsump/} {\itshape n.} \gl{AN} `clothes' \emph{new}}
 
@@ -3700,7 +3701,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{p̄atyo} {\nativeab } \ipa{/ˈɸa.\allowbreak{}tjo/} {\itshape n.} \gl{AN} `wheel' \from\rec{\ipa{ɸa˥.\allowbreak{}tjə˥}}}
 
-\lexentry{\textit{kēp} {\nativeab } \ipa{/ˈkeːp/} {\itshape n.} \gl{AN} `cart' \emph{new}}
+\lexentry{\textit{kēp} {\nativeab } \ipa{/ˈkeːp/} {\itshape n.} \gl{AN} `cart' \emph{new}}
 
 \lexfield{Law and custom}
 \lexentry{\textit{tintnitśtřok} {\nativeab } \ipa{/ˈtin.\allowbreak{}tnit.\allowbreak{}ʃtɹok/} {\itshape v.} `steal' \from\rec{\ipa{tin˥.\allowbreak{}tnit˥.\allowbreak{}ʃtɹək˥}}}
@@ -3712,7 +3713,7 @@ Where one word covers several concepts, all are given. A derived word stands und
 
 \lexentry{\textit{řānco} {\nativeab } \ipa{/ˈɹaːn.\allowbreak{}t͡so/} {\itshape n.} \gl{AN} `warrior' = `fight' + agent}
 
-\lexentry{\textit{skahō} {\nativeab } \ipa{/ˈska.\allowbreak{}hoː/} {\itshape n.} \gl{INAN} `sword' \from\rec{\ipa{ska˥.\allowbreak{}koː˩}}}
+\lexentry{\textit{skahō} {\nativeab } \ipa{/ˈska.\allowbreak{}hoː/} {\itshape n.} \gl{INAN} `sword' \from\rec{\ipa{ska˥.\allowbreak{}koː˩}}}
 
 \lexentry{\textit{afla} {\nativeab } \ipa{/ˈaf.\allowbreak{}la/} {\itshape n.} \gl{INAN} `shield' \emph{new}}
 
@@ -4369,7 +4370,7 @@ Place and instrument are expressed by case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćetutliyoṅnilo} {paciciktī} {śēćepeci} //
 \glc {\ipa{t͡ʃe}-\ipa{tutlijoŋnilo}} {\ipa{pa}-\ipa{t͡si}-\ipa{t͡siktiː}} {\ipa{ʃeː}-\ipa{t͡ʃe}-\ipa{pet͡si}} //
 \gld {\gl{DEF}-deer} {\gl{PST}-\gl{PFV}-graze} {\gl{LOC}-\gl{DEF}-valley} //
@@ -4393,7 +4394,7 @@ The recipient of a gift is in the dative case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćestiṯamfifanu} {pasusuśtā} {śińiyens} {ufćetō} //
 \glc {\ipa{t͡ʃe}-\ipa{stiθamfifanu}} {\ipa{pa}-\ipa{su}-\ipa{suʃtaː}} {\ipa{ʃ}-\ipa{ɲijens}} {\ipa{uf}-\ipa{t͡ʃe}-\ipa{toː}} //
 \gld {\gl{DEF}-brother} {\gl{PST}-\gl{PFV}-give} {\gl{INDF}-bow} {\gl{DAT}-\gl{DEF}-son} //
@@ -4406,7 +4407,7 @@ Qualities are predicated with a copula, which is a verb like any other.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćesōwńřut} {ettëś} {fummūn} //
 \glc {\ipa{t͡ʃe}-\ipa{soːwɲɹut}} {\ipa{ettəʃ}} {\ipa{fummuːn}} //
 \gld {\gl{DEF}-rope} {be} {long} //
@@ -4432,7 +4433,7 @@ That there is something somewhere is expressed with the verb `have' and no subje
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {p̄al} {tiśtanëp̄tōtā} {śēćenēṯë̄lëmayut} //
 \glc {\ipa{ɸal}} {\ipa{ti}-\ipa{ʃ}-\ipa{tanəɸtoːtaː}} {\ipa{ʃeː}-\ipa{t͡ʃe}-\ipa{neːθəːləmajut}} //
 \gld {have} {\gl{ACC}-\gl{INDF}-owl} {\gl{LOC}-\gl{DEF}-forest} //
@@ -4458,7 +4459,7 @@ The focus of a sentence, what answers a question or corrects a mistake, is singl
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćesyanëctńō} {ćenaksyü} {pamūmūmpān} //
 \glc {\ipa{t͡ʃe}-\ipa{sjanət͡stɲoː}} {\ipa{t͡ʃe}-\ipa{naksjy}} {\ipa{pa}-\ipa{muː}-\ipa{muːmpaːn}} //
 \gld {\gl{DEF}-pot} {\gl{DEF}-guest} {\gl{PST}-\gl{PFV}-break} //
@@ -4475,7 +4476,7 @@ Genitives come before the noun, unlike adjectives, which come after it.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćetamico} {papřapřapyë} {ćetńōṯëk} {p̄amuṅk} //
 \glc {\ipa{t͡ʃe}-\ipa{tamit͡so}} {\ipa{pa}-\ipa{pɹa}-\ipa{pɹapjə}} {\ipa{t͡ʃe}-\ipa{tɲoːθək}} {\ipa{ɸamuŋk}} //
 \gld {\gl{DEF}-farmer} {\gl{PST}-\gl{PFV}-pull} {\gl{DEF}-stone} {round} //
@@ -4489,7 +4490,7 @@ An affix on the noun possessed shows the person of the possessor, and takes the 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćetap} {tolřūřūm} {lćeketmi} {ćeńřālō} //
 \glc {\ipa{t͡ʃe}-\ipa{tap}} {\ipa{tol}-\ipa{ɹuː}-\ipa{ɹuːm}} {\ipa{l}-\ipa{t͡ʃe}-\ipa{ketmi}} {\ipa{t͡ʃe}-\ipa{ɲɹaːloː}} //
 \gld {\gl{DEF}-snake} {\gl{PST}-\gl{PFV}-bite} {\gl{GEN}-\gl{DEF}-chief} {\gl{DEF}-foot} //
@@ -4528,7 +4529,7 @@ The demonstratives distinguish three degrees of distance: proximal (`this'), dis
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćemaṯaśeco} {paṅēṅē} {cā} {śintřöp̄ihin} //
 \glc {\ipa{t͡ʃe}-\ipa{maθaʃet͡so}} {\ipa{pa}-\ipa{ŋeː}-\ipa{ŋeː}} {\ipa{t͡saː}} {\ipa{ʃ}-\ipa{intɹøɸihin}} //
 \gld {\gl{DEF}-bear} {\gl{PST}-\gl{PFV}-eat} {three} {\gl{INDF}-berry} //
@@ -4539,7 +4540,7 @@ The demonstratives distinguish three degrees of distance: proximal (`this'), dis
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {nē} {śisińok} {śipafafap̄tē} //
 \glc {\ipa{neː}} {\ipa{ʃ}-\ipa{siɲok}} {\ipa{ʃi}-\ipa{pa}-\ipa{fa}-\ipa{faɸteː}} //
 \gld {many} {\gl{INDF}-trader} {\gl{3PL}-\gl{PST}-\gl{PFV}-sleep} //
@@ -4577,7 +4578,7 @@ To make someone do something is expressed with the verb `make' and a clause.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćelōfyi} {tolaal} {ćefīyama} {papupunsīpřë} //
 \glc {\ipa{t͡ʃe}-\ipa{loːfji}} {\ipa{tol}-\ipa{a}-\ipa{al}} {\ipa{t͡ʃe}-\ipa{fiːjama}} {\ipa{pa}-\ipa{pu}-\ipa{punsiːpɹə}} //
 \gld {\gl{DEF}-thunder} {\gl{PST}-\gl{PFV}-make} {\gl{DEF}-goat} {\gl{PST}-\gl{PFV}-flee} //
@@ -4688,7 +4689,7 @@ Clause and noun are linked by the word for `that', which here serves as a relati
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćecřēp̄o} {sūć} {ćesip} {paśiśiṯiřisi} {toltatat} //
 \glc {\ipa{t͡ʃe}-\ipa{t͡sɹeːɸo}} {\ipa{suːt͡ʃ}} {\ipa{t͡ʃe}-\ipa{sip}} {\ipa{pa}-\ipa{ʃi}-\ipa{ʃiθiɹisi}} {\ipa{tol}-\ipa{ta}-\ipa{tat}} //
 \gld {\gl{DEF}-bird} {\gl{REL}} {\gl{DEF}-king} {\gl{PST}-\gl{PFV}-love} {\gl{PST}-\gl{PFV}-come} //
@@ -4702,7 +4703,7 @@ The object of a verb of speaking may be a clause, which nothing introduces.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćenehemp} {tollolowspūp} {ćeep} {tolřēřē} //
 \glc {\ipa{t͡ʃe}-\ipa{nehemp}} {\ipa{tol}-\ipa{lo}-\ipa{lowspuːp}} {\ipa{t͡ʃe}-\ipa{ep}} {\ipa{tol}-\ipa{ɹeː}-\ipa{ɹeː}} //
 \gld {\gl{DEF}-woman} {\gl{PST}-\gl{PFV}-say} {\gl{DEF}-tree} {\gl{PST}-\gl{PFV}-fall} //
@@ -4715,7 +4716,7 @@ Clauses are joined by the word for `and', and the second leaves out a subject it
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćep̄awśip̄iřayśi} {palili} {śu} {toliinśop̄} {ćenālē} //
 \glc {\ipa{t͡ʃe}-\ipa{ɸawʃiɸiɹajʃi}} {\ipa{pa}-\ipa{li}-\ipa{li}} {\ipa{ʃu}} {\ipa{tol}-\ipa{i}-\ipa{inʃoɸ}} {\ipa{t͡ʃe}-\ipa{naːleː}} //
 \gld {\gl{DEF}-neighbour} {\gl{PST}-\gl{PFV}-sit} {and} {\gl{PST}-\gl{PFV}-fill} {\gl{DEF}-basket} //
@@ -4728,7 +4729,7 @@ A chain of actions by one subject is expressed with participles for all verbs bu
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćeńāṯōn} {natutṅřanë} {ćekat} {tolpścūpścūń} {ćeintřöp̄} //
 \glc {\ipa{t͡ʃe}-\ipa{ɲaːθoːn}} {\ipa{na}-\ipa{tutŋɹanə}} {\ipa{t͡ʃe}-\ipa{kat}} {\ipa{tol}-\ipa{pʃt͡suː}-\ipa{pʃt͡suːɲ}} {\ipa{t͡ʃe}-\ipa{intɹøɸ}} //
 \gld {\gl{DEF}-boy} {\gl{PTCP}-climb} {\gl{DEF}-hill} {\gl{PST}-\gl{PFV}-gather} {\gl{DEF}-fruit} //
@@ -4741,7 +4742,7 @@ Conjunctions such as `because' and `if' begin their clauses. A reason follows th
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {ćeṅētnī} {pastasta} {sok} {ćenon} {tolpćipćiay} //
 \glc {\ipa{t͡ʃe}-\ipa{ŋeːtniː}} {\ipa{pa}-\ipa{sta}-\ipa{sta}} {\ipa{sok}} {\ipa{t͡ʃe}-\ipa{non}} {\ipa{tol}-\ipa{pt͡ʃi}-\ipa{pt͡ʃiaj}} //
 \gld {\gl{DEF}-cow} {\gl{PST}-\gl{PFV}-die} {because} {\gl{DEF}-grass} {\gl{PST}-\gl{PFV}-burn} //
@@ -4752,7 +4753,7 @@ Conjunctions such as `because' and `if' begin their clauses. A reason follows th
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {no} {ćesēlā} {nu} {ćemumanṅëf} {tiśpřë} //
 \glc {\ipa{no}} {\ipa{t͡ʃe}-\ipa{seːlaː}} {\ipa{nu}} {\ipa{t͡ʃe}-\ipa{mumanŋəf}} {\ipa{t}-\ipa{ʃpɹə}} //
 \gld {if} {\gl{DEF}-mother} {sing} {\gl{DEF}-baby} {\gl{FUT}-laugh} //
@@ -4765,7 +4766,7 @@ The word for `time' makes a clause of time, which precedes the main clause.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {řëř} {ćeöhimśëń} {palālā} {ćecëp̄ō} {toltotośpyuṅk} //
 \glc {\ipa{ɹəɹ}} {\ipa{t͡ʃe}-\ipa{øhimʃəɲ}} {\ipa{pa}-\ipa{laː}-\ipa{laː}} {\ipa{t͡ʃe}-\ipa{t͡səɸoː}} {\ipa{tol}-\ipa{to}-\ipa{toʃpjuŋk}} //
 \gld {\gl{TEMP}} {\gl{DEF}-sun} {\gl{PST}-\gl{PFV}-return} {\gl{DEF}-child} {\gl{PST}-\gl{PFV}-dance} //
@@ -4888,10 +4889,10 @@ The largest discrepancies between spelling and pronunciation are in Table~\ref{t
 gloss & written & transliteration & 2800 BP & now \\
 `twenty' & {\nativeac } & \textit{nećiřnećiřṭařāśpë} & \rec{\ipa{net͡ʃiɹnet͡ʃiɹʈaɹaːʃpə}} & \ipa{/ˈnet͡ʃ.ɹi.net͡ʃ.ɹi.ta.ɹaːʃp/} \\
 `tent' & {\nativeac } & \textit{ćic̣taṭṇūgë} & \rec{\ipa{t͡ʃiʈ͡ʂtaʈɳuːɡə}} & \ipa{/ˈt͡ʃit͡s.ta.tnuːk/} \\
-`dawn' & {\nativeac } & \textit{tēc̣ṇābës} & \rec{\ipa{teːʈ͡ʂɳaːbəs}} & \ipa{/ˈteːt͡s.naː.ɸəː/} \\
+`dawn' & {\nativeac } & \textit{tēc̣ṇābës} & \rec{\ipa{teːʈ͡ʂɳaːbəs}} & \ipa{/ˈteːt͡s.naː.ɸəː/} \\
 `sixty' & {\nativeac } & \textit{ṭṅānećiřṭařāśpë} & \rec{\ipa{ʈŋaːnet͡ʃiɹʈaɹaːʃpə}} & \ipa{/ˈtŋaː.net͡ʃ.ɹi.ta.ɹaːʃp/} \\
-`eighty' & {\nativeac } & \textit{ṭimētnećiřṭařāśpë} & \rec{\ipa{ʈimeːtnet͡ʃiɹʈaɹaːʃpə}} & \ipa{/ˈti.meː.tnet͡ʃ.ɹi.ta.ɹaːʃp/} \\
-`thirst' & {\nativeac } & \textit{ṭuṇuniṇředō} & \rec{\ipa{ʈuɳuniɳɹedoː}} & \ipa{/ˈtu.ny.nin.ɹe.θoː/} \\
+`eighty' & {\nativeac } & \textit{ṭimētnećiřṭařāśpë} & \rec{\ipa{ʈimeːtnet͡ʃiɹʈaɹaːʃpə}} & \ipa{/ˈti.meː.tnet͡ʃ.ɹi.ta.ɹaːʃp/} \\
+`thirst' & {\nativeac } & \textit{ṭuṇuniṇředō} & \rec{\ipa{ʈuɳuniɳɹedoː}} & \ipa{/ˈtu.ny.nin.ɹe.θoː/} \\
 `crow' & {\nativeac } & \textit{nośfisyaḍostā} & \rec{\ipa{noʃfisjaɖostaː}} & \ipa{/ˈnoʃ.fiː.ja.θoː.taː/} \\
 `hunger' & {\nativeac } & \textit{ṭiṅptiřp} & \rec{\ipa{ʈiŋptiɹp}} & \ipa{/ˈtim.tɹip/} \\
 \end{tblr}
@@ -4902,14 +4903,14 @@ gloss & written & transliteration & 2800 BP & now \\
 \subsection{Changes in the script}
 About 1700 BP, spaces came to be left between words.
 About 1700 BP, digits that count by their place, with one for nothing, came into use, learned from Kní.
-Eleven signs have come to look different since the script was that of Old Lúnép; Table~\ref{tab:ac-redrawn} compares some of them.
+Thirteen signs have come to look different since the script was that of Old Lúnép; Table~\ref{tab:ac-redrawn} compares some of them.
 
 \begin{table}[htbp]
 \centering\small
 \begin{tblr}{colspec={l*{8}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
-& \textit{ʾ} & \textit{t} & \textit{s} & \textit{ć} & \textit{ś} & \textit{ṭ} & \textit{ṇ} & \textit{g} \\
-\textit{then} & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } \\
-\textit{now} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} \\
+& \textit{p̄} & \textit{s} & \textit{n} & \textit{l} & \textit{ś} & \textit{ṇ} & \textit{k} & \textit{ṅ} \\
+\textit{then} & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } & {\Large\nativea } \\
+\textit{now} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} & {\Large{\nativeac }} \\
 \end{tblr}
 \caption{Signs of Yuṅ redrawn since the script was that of Old Lúnép}\label{tab:ac-redrawn}
 \end{table}
@@ -4919,9 +4920,11 @@ Figure~\ref{fig:ac-steps} follows some of the signs that have changed most often
 \begin{figure}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{3}{c}}, colsep=5pt, rowsep=4pt}
-\textit{ʾ} & {{\LARGE\nativeac 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeac 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 2300}} & {{\LARGE\nativeac 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1200}} \\
-\textit{ś} & {{\LARGE\nativeac 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeac 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 1200}} & {{\LARGE\nativeac 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 700}} \\
+\begin{tblr}{colspec={l*{4}{c}}, colsep=5pt, rowsep=4pt}
+\textit{p̄} & {{\LARGE\nativeac 􀀀}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeac 􀀁}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 2800}} & {{\LARGE\nativeac 􀀂}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize cut short}\\{\scriptsize 1700}} & {{\LARGE\nativeac 􀀃}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 200}} \\
+\textit{ʾ} & {{\LARGE\nativeac 􀀄}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeac 􀀅}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize end moved}\\{\scriptsize 2300}} & {{\LARGE\nativeac 􀀆}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1200}} \\
+\textit{ḍ} & {{\LARGE\nativeac 􀀇}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeac 􀀈}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize drawn out}\\{\scriptsize 1700}} & {{\LARGE\nativeac 􀀉}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize bent}\\{\scriptsize 1200}} \\
+\textit{y} & {{\LARGE\nativeac 􀀊}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize first}\\{\scriptsize 2800}} & {{\LARGE\nativeac 􀀋}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize stroke lost}\\{\scriptsize 2800}} & {{\LARGE\nativeac 􀀌}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize cut short}\\{\scriptsize 200}} \\
 \end{tblr}
 \end{adjustbox}
 \caption{Signs of Yuṅ step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:ac-steps}
@@ -5324,7 +5327,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{emp̄} {\nativeac } \ipa{/ˈemɸ/} {\itshape part.} `not' \from\rec{\ipa{emɸ˥}}}
 
-\lexentry{\textit{mēřōt} {\nativeac } \ipa{/ˈmeː.\allowbreak{}ɹoːt/} {\itshape adp.} `at' \from\rec{\ipa{meː˥.\allowbreak{}ɹoːt˥}}}
+\lexentry{\textit{mēřōt} {\nativeac } \ipa{/ˈmeː.\allowbreak{}ɹoːt/} {\itshape adp.} `at' \from\rec{\ipa{meː˥.\allowbreak{}ɹoːt˥}}}
 
 \lexentry{\textit{cat} {\nativeac } \ipa{/ˈt͡sat/} {\itshape adp.} `in' \from\rec{\ipa{t͡sat˥}}}
 
@@ -5333,7 +5336,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexfield{Quantity}
 \lexentry{\textit{u} {\nativeac } \ipa{/ˈu/} {\itshape det.} `all' \from\rec{\ipa{u˥}}}
 
-\lexentry{\textit{nē} {\nativeac } \ipa{/ˈneː/} {\itshape det.} `many' \from\rec{\ipa{neː˥}}}
+\lexentry{\textit{nē} {\nativeac } \ipa{/ˈneː/} {\itshape det.} `many' \from\rec{\ipa{neː˥}}}
 
 \lexentry{\textit{ńöntṅiṅyā} {\nativeac } \ipa{/ˈɲø.\allowbreak{}ntŋiŋ.\allowbreak{}jaː/} {\itshape det.} `few' \emph{new}}
 
@@ -5341,7 +5344,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{p̄iy} {\nativeac } \ipa{/ˈɸij/} {\itshape num.} `some' \from\rec{\ipa{ɸij˥}}}
 
-\lexentry{\textit{řē} {\nativeac } \ipa{/ˈɹeː/} {\itshape n.} \gl{AN} `half' \emph{new}}
+\lexentry{\textit{řē} {\nativeac } \ipa{/ˈɹeː/} {\itshape n.} \gl{AN} `half' \emph{new}}
 
 \lexentry{\textit{śëyćep} {\nativeac } \ipa{/ˈʃəj.\allowbreak{}t͡ʃep/} {\itshape n.} \gl{AN} `part' \emph{new}}
 
@@ -5360,9 +5363,9 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{tṅā} {\nativeac } \ipa{/ˈtŋaː/} {\itshape num.} `six' \from\rec{\ipa{tŋaː˥}}}
 
-\lexentry{\textit{tühōř} {\nativeac } \ipa{/ˈty.\allowbreak{}hoːɹ/} {\itshape num.} `seven' \emph{new}}
+\lexentry{\textit{tühōř} {\nativeac } \ipa{/ˈty.\allowbreak{}hoːɹ/} {\itshape num.} `seven' \emph{new}}
 
-\lexentry{\textit{timēt} {\nativeac } \ipa{/ˈti.\allowbreak{}meːt/} {\itshape num.} `eight' \from\rec{\ipa{ti˥.\allowbreak{}meːt˥}}}
+\lexentry{\textit{timēt} {\nativeac } \ipa{/ˈti.\allowbreak{}meːt/} {\itshape num.} `eight' \from\rec{\ipa{ti˥.\allowbreak{}meːt˥}}}
 
 \lexentry{\textit{kaṅ} {\nativeac } \ipa{/ˈkaŋ/} {\itshape num.} `nine' \from\rec{\ipa{kaŋ˥}}}
 
@@ -5384,7 +5387,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{iknećřitařāśp} {\nativeac } \ipa{/ˈi.\allowbreak{}knet͡ʃ.\allowbreak{}ɹi.\allowbreak{}ta.\allowbreak{}ɹaːʃp/} {\itshape num.} `seventy' \from\rec{\ipa{i˥.\allowbreak{}kne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ta˥.\allowbreak{}ɹaːʃp˥}}}
 
-\lexentry{\textit{timētnećřitařāśp} {\nativeac } \ipa{/ˈti.\allowbreak{}meː.\allowbreak{}tnet͡ʃ.\allowbreak{}ɹi.\allowbreak{}ta.\allowbreak{}ɹaːʃp/} {\itshape num.} `eighty' \from\rec{\ipa{ti˥.\allowbreak{}meː˥.\allowbreak{}tne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ta˥.\allowbreak{}ɹaːʃp˥}}}
+\lexentry{\textit{timētnećřitařāśp} {\nativeac } \ipa{/ˈti.\allowbreak{}meː.\allowbreak{}tnet͡ʃ.\allowbreak{}ɹi.\allowbreak{}ta.\allowbreak{}ɹaːʃp/} {\itshape num.} `eighty' \from\rec{\ipa{ti˥.\allowbreak{}meː˥.\allowbreak{}tne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ta˥.\allowbreak{}ɹaːʃp˥}}}
 
 \lexentry{\textit{kaṅunećřitařāśp} {\nativeac } \ipa{/ˈka.\allowbreak{}ŋu.\allowbreak{}net͡ʃ.\allowbreak{}ɹi.\allowbreak{}ta.\allowbreak{}ɹaːʃp/} {\itshape num.} `ninety' \from\rec{\ipa{ka˥.\allowbreak{}ŋu˥.\allowbreak{}ne˥.\allowbreak{}t͡ʃiɹ˥.\allowbreak{}ta˥.\allowbreak{}ɹaːʃp˥}}}
 
@@ -5402,7 +5405,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{nećřitařāśpik} {\nativeac } \ipa{/ˈnet͡ʃ.\allowbreak{}ɹi.\allowbreak{}ta.\allowbreak{}ɹaː.\allowbreak{}ʃpik/} {\itshape num.} `seventeen' = `ten' + `seven'}
 
-\lexentry{\textit{nećřitařāśtimēt} {\nativeac } \ipa{/ˈnet͡ʃ.\allowbreak{}ɹi.\allowbreak{}ta.\allowbreak{}ɹaː.\allowbreak{}ʃti.\allowbreak{}meːt/} {\itshape num.} `eighteen' = `ten' + `eight'}
+\lexentry{\textit{nećřitařāśtimēt} {\nativeac } \ipa{/ˈnet͡ʃ.\allowbreak{}ɹi.\allowbreak{}ta.\allowbreak{}ɹaː.\allowbreak{}ʃti.\allowbreak{}meːt/} {\itshape num.} `eighteen' = `ten' + `eight'}
 
 \lexentry{\textit{nećřitařāśkaṅ} {\nativeac } \ipa{/ˈnet͡ʃ.\allowbreak{}ɹi.\allowbreak{}ta.\allowbreak{}ɹaː.\allowbreak{}ʃkaŋ/} {\itshape num.} `nineteen' = `ten' + `nine'}
 
@@ -5428,11 +5431,11 @@ Words with several meanings have them all, and derived words are set in under th
 \lexfield{People}
 \lexentry{\textit{co} {\nativeac } \ipa{/ˈt͡so/} {\itshape n.} \gl{AN} `man (adult male); person; father; husband' \from\rec{\ipa{t͡so˥}}}
 
-\lexentry{\textit{cëp̄ō} {\nativeac } \ipa{/ˈt͡sə.\allowbreak{}ɸoː/} {\itshape n.} \gl{AN} `child; slave' \emph{new}}
+\lexentry{\textit{cëp̄ō} {\nativeac } \ipa{/ˈt͡sə.\allowbreak{}ɸoː/} {\itshape n.} \gl{AN} `child; slave' \emph{new}}
 
 \lexentry{\textit{nehemp} {\nativeac } \ipa{/ˈne.\allowbreak{}hemp/} {\itshape n.} \gl{AN} `woman' \from\rec{\ipa{ne˥.\allowbreak{}semp˥}}}
 
-\lexentry{\textit{ńāṯōn} {\nativeac } \ipa{/ˈɲaː.\allowbreak{}θoːn/} {\itshape n.} \gl{AN} `boy' \emph{new}}
+\lexentry{\textit{ńāṯōn} {\nativeac } \ipa{/ˈɲaː.\allowbreak{}θoːn/} {\itshape n.} \gl{AN} `boy' \emph{new}}
 
 \lexentry{\textit{řitnahin} {\nativeac } \ipa{/ˈɹi.\allowbreak{}tna.\allowbreak{}hin/} {\itshape n.} \gl{AN} `girl; elder sister' \from\rec{\ipa{ɹi˥.\allowbreak{}tna˥.\allowbreak{}sin˥}} `girl'}
 
@@ -5441,11 +5444,11 @@ Words with several meanings have them all, and derived words are set in under th
 \lexfield{Kinship}
 \lexentry{\textit{tu} {\nativeac } \ipa{/ˈtu/} {\itshape n.} \gl{AN} `wife' \from\rec{\ipa{tu˥}}}
 
-\lexentry{\textit{sēlā} {\nativeac } \ipa{/ˈseː.\allowbreak{}laː/} {\itshape n.} \gl{AN} `mother' \from\rec{\ipa{seː˥.\allowbreak{}laː˥}}}
+\lexentry{\textit{sēlā} {\nativeac } \ipa{/ˈseː.\allowbreak{}laː/} {\itshape n.} \gl{AN} `mother' \from\rec{\ipa{seː˥.\allowbreak{}laː˥}}}
 
 \lexentry{\textit{këliṯil} {\nativeac } \ipa{/ˈkə.\allowbreak{}li.\allowbreak{}θil/} {\itshape n.} \gl{AN} `family' \from\rec{\ipa{kə˥.\allowbreak{}li˥.\allowbreak{}til˩}} `house'}
 
-\lexentry{\textit{tō} {\nativeac } \ipa{/ˈtoː/} {\itshape n.} \gl{AN} `son' \from\rec{\ipa{toː˥}}}
+\lexentry{\textit{tō} {\nativeac } \ipa{/ˈtoː/} {\itshape n.} \gl{AN} `son' \from\rec{\ipa{toː˥}}}
 
 \lexentry{\textit{īlo} {\nativeac } \ipa{/ˈiː.\allowbreak{}lo/} {\itshape n.} \gl{AN} `daughter' \emph{new}}
 
@@ -5467,7 +5470,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ścīńme} {\nativeac } \ipa{/ˈʃt͡siːɲ.\allowbreak{}me/} {\itshape n.} \gl{AN} `father's sister' \emph{new}}
 
-\lexentry{\textit{tyiyē} {\nativeac } \ipa{/ˈtji.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `mother's sister' \from\rec{\ipa{tji˥.\allowbreak{}jeː˥}}}
+\lexentry{\textit{tyiyē} {\nativeac } \ipa{/ˈtji.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `mother's sister' \from\rec{\ipa{tji˥.\allowbreak{}jeː˥}}}
 
 \lexentry{\textit{luco} {\nativeac } \ipa{/ˈlu.\allowbreak{}t͡so/} {\itshape n.} \gl{AN} `grandfather' = `big; old' + `man (adult male); person; father; husband'}
 
@@ -5480,7 +5483,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{řoheṅk} {\nativeac } \ipa{/ˈɹo.\allowbreak{}heŋk/} {\itshape n.} \gl{AN} `fish' from Śaynöṅā}
 
-\lexentry{\textit{cřēp̄o} {\nativeac } \ipa{/ˈt͡sɹeː.\allowbreak{}ɸo/} {\itshape n.} \gl{AN} `bird' = `wing' + `animal'}
+\lexentry{\textit{cřēp̄o} {\nativeac } \ipa{/ˈt͡sɹeː.\allowbreak{}ɸo/} {\itshape n.} \gl{AN} `bird' = `wing' + `animal'}
 
 \lexentry{\textit{ṅat} {\nativeac } \ipa{/ˈŋat/} {\itshape n.} \gl{AN} `dog' \from\rec{\ipa{ŋat˥}}}
 
@@ -5488,11 +5491,11 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{tap} {\nativeac } \ipa{/ˈtap/} {\itshape n.} \gl{AN} `snake; worm' \from\rec{\ipa{tap˥}}}
 
-\lexentry{\textit{pāhōkmē} {\nativeac } \ipa{/ˈpaː.\allowbreak{}hoːk.\allowbreak{}meː/} {\itshape n.} \gl{AN} `tail' \from\rec{\ipa{paː˥.\allowbreak{}koːk˩.\allowbreak{}meː˥}}}
+\lexentry{\textit{pāhōkmē} {\nativeac } \ipa{/ˈpaː.\allowbreak{}hoːk.\allowbreak{}meː/} {\itshape n.} \gl{AN} `tail' \from\rec{\ipa{paː˥.\allowbreak{}koːk˩.\allowbreak{}meː˥}}}
 
 \lexentry{\textit{ū} {\nativeac } \ipa{/ˈuː/} {\itshape n.} \gl{INAN} `feather' \from\rec{\ipa{uː˥}}}
 
-\lexentry{\textit{tōysp̄ö} {\nativeac } \ipa{/ˈtoːjs.\allowbreak{}ɸø/} {\itshape n.} \gl{AN} `wing' from Śaynöṅā}
+\lexentry{\textit{tōysp̄ö} {\nativeac } \ipa{/ˈtoːjs.\allowbreak{}ɸø/} {\itshape n.} \gl{AN} `wing' from Śaynöṅā}
 
 \lexentry{\textit{řoř} {\nativeac } \ipa{/ˈɹoɹ/} {\itshape n.} \gl{AN} `claw' \from\rec{\ipa{ɹoɹ˥}}}
 
@@ -5543,7 +5546,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ep} {\nativeac } \ipa{/ˈep/} {\itshape n.} \gl{AN} `tree' from Lonp̄awṯ}
 
-\lexentry{\textit{nēṯë̄lëmayut} {\nativeac } \ipa{/ˈneː.\allowbreak{}θəː.\allowbreak{}lə.\allowbreak{}ma.\allowbreak{}jut/} {\itshape n.} \gl{AN} `forest' = `many' + `tree; oak'}
+\lexentry{\textit{nēṯë̄lëmayut} {\nativeac } \ipa{/ˈneː.\allowbreak{}θəː.\allowbreak{}lə.\allowbreak{}ma.\allowbreak{}jut/} {\itshape n.} \gl{AN} `forest' = `many' + `tree; oak'}
 
 \lexentry{\textit{intřöp̄} {\nativeac } \ipa{/ˈin.\allowbreak{}tɹøɸ/} {\itshape n.} \gl{AN} `fruit' \from\rec{\ipa{in˥.\allowbreak{}tɹøɸ˥}}}
 \sublexentry{\textit{intřöp̄ihin} {\nativeac } \ipa{/ˈin.\allowbreak{}tɹø.\allowbreak{}ɸi.\allowbreak{}hin/} {\itshape n.} \gl{AN} `berry' \from\rec{\ipa{in˥.\allowbreak{}tɹo˥.\allowbreak{}ɸi˥.\allowbreak{}sin˥}}}
@@ -5590,14 +5593,14 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ṅomnowśtřāntā} {\nativeac } \ipa{/ˈŋom.\allowbreak{}now.\allowbreak{}ʃtɹaː.\allowbreak{}ntaː/} {\itshape n.} \gl{INAN} `plough' = `dig; bury' + `stick'}
 
-\lexentry{\textit{p̄uśńeśtyitńōṯëk} {\nativeac } \ipa{/ˈɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}tɲoː.\allowbreak{}θək/} {\itshape n.} \gl{AN} `millstone' \from\rec{\ipa{ɸuʃ˥.\allowbreak{}ɲe˥.\allowbreak{}ʃtji˥.\allowbreak{}tɲoː˥.\allowbreak{}tək˩}}}
+\lexentry{\textit{p̄uśńeśtyitńōṯëk} {\nativeac } \ipa{/ˈɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}tɲoː.\allowbreak{}θək/} {\itshape n.} \gl{AN} `millstone' \from\rec{\ipa{ɸuʃ˥.\allowbreak{}ɲe˥.\allowbreak{}ʃtji˥.\allowbreak{}tɲoː˥.\allowbreak{}tək˩}}}
 
 \lexentry{\textit{tamico} {\nativeac } \ipa{/ˈta.\allowbreak{}mi.\allowbreak{}t͡so/} {\itshape n.} \gl{AN} `farmer' = `field' + `man (adult male); person; father; husband'}
 
 \lexentry{\textit{ńā} {\nativeac } \ipa{/ˈɲaː/} {\itshape n.} \gl{INAN} `dung' \from\rec{\ipa{ɲaː˥}}}
 
 \lexfield{Artefacts}
-\lexentry{\textit{sōwńřut} {\nativeac } \ipa{/ˈsoːw.\allowbreak{}ɲɹut/} {\itshape n.} \gl{AN} `rope' \from\rec{\ipa{soːl˥.\allowbreak{}ɲuɹt˥}}}
+\lexentry{\textit{sōwńřut} {\nativeac } \ipa{/ˈsoːw.\allowbreak{}ɲɹut/} {\itshape n.} \gl{AN} `rope' \from\rec{\ipa{soːl˥.\allowbreak{}ɲuɹt˥}}}
 
 \lexentry{\textit{tū} {\nativeac } \ipa{/ˈtuː/} {\itshape n.} \gl{AN} `thread' \from\rec{\ipa{tus˥}} `hair; thread'}
 
@@ -5609,17 +5612,17 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{kasi} {\nativeac } \ipa{/ˈka.\allowbreak{}si/} {\itshape n.} \gl{AN} `axe' from Śaynöṅā}
 
-\lexentry{\textit{nālē} {\nativeac } \ipa{/ˈnaː.\allowbreak{}leː/} {\itshape n.} \gl{AN} `basket' \from\rec{\ipa{naː˥.\allowbreak{}leː˥}}}
+\lexentry{\textit{nālē} {\nativeac } \ipa{/ˈnaː.\allowbreak{}leː/} {\itshape n.} \gl{AN} `basket' \from\rec{\ipa{naː˥.\allowbreak{}leː˥}}}
 
 \lexentry{\textit{nic} {\nativeac } \ipa{/ˈnit͡s/} {\itshape n.} \gl{AN} `smith' \from\rec{\ipa{nit͡s˥}}}
 
-\lexentry{\textit{řotńōṯëk} {\nativeac } \ipa{/ˈɹo.\allowbreak{}tɲoː.\allowbreak{}θək/} {\itshape n.} \gl{AN} `knife' = `cut' + `stone'}
+\lexentry{\textit{řotńōṯëk} {\nativeac } \ipa{/ˈɹo.\allowbreak{}tɲoː.\allowbreak{}θək/} {\itshape n.} \gl{AN} `knife' = `cut' + `stone'}
 
 \lexentry{\textit{cīp̄enīn} {\nativeac } \ipa{/ˈt͡siː.\allowbreak{}ɸe.\allowbreak{}niːn/} {\itshape n.} \gl{AN} `hammer' \from\rec{\ipa{t͡siː˥.\allowbreak{}pe˩.\allowbreak{}niːn˥}}}
 
 \lexentry{\textit{uṅyë} {\nativeac } \ipa{/ˈuŋ.\allowbreak{}jə/} {\itshape n.} \gl{AN} `needle' \from\rec{\ipa{uŋk˥.\allowbreak{}jə˥}}}
 
-\lexentry{\textit{ṅēmün} {\nativeac } \ipa{/ˈŋeː.\allowbreak{}myn/} {\itshape n.} \gl{AN} `cup; head' \from\rec{\ipa{ŋeː˥.\allowbreak{}myn˥}} `cup'}
+\lexentry{\textit{ṅēmün} {\nativeac } \ipa{/ˈŋeː.\allowbreak{}myn/} {\itshape n.} \gl{AN} `cup; head' \from\rec{\ipa{ŋeː˥.\allowbreak{}myn˥}} `cup'}
 
 \lexentry{\textit{yuneho} {\nativeac } \ipa{/ˈju.\allowbreak{}ne.\allowbreak{}ho/} {\itshape n.} \gl{INAN} `gold' \from\rec{\ipa{ju˥.\allowbreak{}ne˥.\allowbreak{}ko˥}}}
 
@@ -5628,7 +5631,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{taṅ} {\nativeac } \ipa{/ˈtaŋ/} {\itshape n.} \gl{AN} `copper, bronze' from Śaynöṅā}
 
 \lexfield{Body}
-\lexentry{\textit{yośtēć} {\nativeac } \ipa{/ˈjo.\allowbreak{}ʃteːt͡ʃ/} {\itshape n.} \gl{AN} `body' \from\rec{\ipa{jo˥.\allowbreak{}ʃteːt͡ʃ˥}}}
+\lexentry{\textit{yośtēć} {\nativeac } \ipa{/ˈjo.\allowbreak{}ʃteːt͡ʃ/} {\itshape n.} \gl{AN} `body' \from\rec{\ipa{jo˥.\allowbreak{}ʃteːt͡ʃ˥}}}
 
 \lexentry{\textit{inśkël} {\nativeac } \ipa{/ˈin.\allowbreak{}ʃkəl/} {\itshape n.} \gl{AN} `blood' \from\rec{\ipa{in˥.\allowbreak{}ʃkəl˥}}}
 
@@ -5652,11 +5655,11 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ay} {\nativeac } \ipa{/ˈaj/} {\itshape n.} \gl{AN} `fingernail' \from\rec{\ipa{aj˥}}}
 
-\lexentry{\textit{ńřālō} {\nativeac } \ipa{/ˈɲɹaː.\allowbreak{}loː/} {\itshape n.} \gl{INAN} `foot; below' \from\rec{\ipa{ɲaːɹ˥.\allowbreak{}loː˥}} `leg; foot'}
+\lexentry{\textit{ńřālō} {\nativeac } \ipa{/ˈɲɹaː.\allowbreak{}loː/} {\itshape n.} \gl{INAN} `foot; below' \from\rec{\ipa{ɲaːɹ˥.\allowbreak{}loː˥}} `leg; foot'}
 
 \lexentry{\textit{nönś} {\nativeac } \ipa{/ˈnønʃ/} {\itshape n.} \gl{AN} `leg' \emph{new}}
 
-\lexentry{\textit{mīlēt} {\nativeac } \ipa{/ˈmiː.\allowbreak{}leːt/} {\itshape n.} \gl{AN} `knee' \from\rec{\ipa{miː˥.\allowbreak{}leːt˥}}}
+\lexentry{\textit{mīlēt} {\nativeac } \ipa{/ˈmiː.\allowbreak{}leːt/} {\itshape n.} \gl{AN} `knee' \from\rec{\ipa{miː˥.\allowbreak{}leːt˥}}}
 
 \lexentry{\textit{piṅelo} {\nativeac } \ipa{/ˈpi.\allowbreak{}ŋe.\allowbreak{}lo/} {\itshape n.} \gl{INAN} `belly' \from\rec{\ipa{pi˥.\allowbreak{}ŋe˥.\allowbreak{}lo˥}}}
 
@@ -5698,7 +5701,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{mūtfacu} {\nativeac } \ipa{/ˈmuːt.\allowbreak{}fa.\allowbreak{}t͡su/} {\itshape n.} \gl{INAN} `brain' \from\rec{\ipa{muːt˥.\allowbreak{}fa˥.\allowbreak{}t͡su˥}}}
 
-\lexentry{\textit{p̄ōf} {\nativeac } \ipa{/ˈɸoːf/} {\itshape n.} \gl{AN} `eyebrow' \from\rec{\ipa{ɸoːf˥}}}
+\lexentry{\textit{p̄ōf} {\nativeac } \ipa{/ˈɸoːf/} {\itshape n.} \gl{AN} `eyebrow' \from\rec{\ipa{ɸoːf˥}}}
 
 \lexentry{\textit{ćint} {\nativeac } \ipa{/ˈt͡ʃint/} {\itshape n.} \gl{AN} `tear' \from\rec{\ipa{t͡ʃint˥}}}
 
@@ -5721,9 +5724,9 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{kanāś} {\nativeac } \ipa{/ˈka.\allowbreak{}naːʃ/} {\itshape n.} \gl{AN} `roof' \from\rec{\ipa{ka˥.\allowbreak{}naːʃ˥}}}
 
-\lexentry{\textit{ńē} {\nativeac } \ipa{/ˈɲeː/} {\itshape n.} \gl{AN} `wall' \from\rec{\ipa{ɲeː˥}}}
+\lexentry{\textit{ńē} {\nativeac } \ipa{/ˈɲeː/} {\itshape n.} \gl{AN} `wall' \from\rec{\ipa{ɲeː˥}}}
 
-\lexentry{\textit{nowśtřāwtāńē} {\nativeac } \ipa{/ˈnow.\allowbreak{}ʃtɹaːw.\allowbreak{}taː.\allowbreak{}ɲeː/} {\itshape n.} \gl{INAN} `fence' \from\rec{\ipa{nol˥.\allowbreak{}ʃtɹaːl˥.\allowbreak{}taː˥.\allowbreak{}ɲeː˥}}}
+\lexentry{\textit{nowśtřāwtāńē} {\nativeac } \ipa{/ˈnow.\allowbreak{}ʃtɹaːw.\allowbreak{}taː.\allowbreak{}ɲeː/} {\itshape n.} \gl{INAN} `fence' \from\rec{\ipa{nol˥.\allowbreak{}ʃtɹaːl˥.\allowbreak{}taː˥.\allowbreak{}ɲeː˥}}}
 
 \lexentry{\textit{lunūhunātcë} {\nativeac } \ipa{/ˈlu.\allowbreak{}nuː.\allowbreak{}hu.\allowbreak{}naːt.\allowbreak{}t͡sə/} {\itshape n.} \gl{INAN} `town' \from\rec{\ipa{lu˥.\allowbreak{}nuː˥.\allowbreak{}ku˩.\allowbreak{}naːt˥.\allowbreak{}t͡sə˥}}}
 
@@ -5744,8 +5747,8 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{tömiślë} {\nativeac } \ipa{/ˈtø.\allowbreak{}miʃ.\allowbreak{}lə/} {\itshape n.} \gl{INAN} `temple' \from\rec{\ipa{to˥.\allowbreak{}miʃ˥.\allowbreak{}lə˥}}}
 
-\lexentry{\textit{ćē} {\nativeac } \ipa{/ˈt͡ʃeː/} {\itshape n.} \gl{AN} `soul' \from\rec{\ipa{t͡ʃeː˥}}}
-\sublexentry{\textit{tećē} {\nativeac } \ipa{/ˈte.\allowbreak{}t͡ʃeː/} {\itshape adj.} `dead' = `soul' + lacking}
+\lexentry{\textit{ćē} {\nativeac } \ipa{/ˈt͡ʃeː/} {\itshape n.} \gl{AN} `soul' \from\rec{\ipa{t͡ʃeː˥}}}
+\sublexentry{\textit{tećē} {\nativeac } \ipa{/ˈte.\allowbreak{}t͡ʃeː/} {\itshape adj.} `dead' = `soul' + lacking}
 
 
 \lexentry{\textit{teṅīśtumët} {\nativeac } \ipa{/ˈte.\allowbreak{}ŋiː.\allowbreak{}ʃtu.\allowbreak{}mət/} {\itshape n.} \gl{AN} `ghost' = `dead' + `spirit, god'}
@@ -5778,7 +5781,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexfield{Eating and the body}
 \lexentry{\textit{śti} {\nativeac } \ipa{/ˈʃti/} {\itshape v.} `drink' \from\rec{\ipa{ʃti˥}}}
 
-\lexentry{\textit{ṅē} {\nativeac } \ipa{/ˈŋeː/} {\itshape v.} `eat' \from\rec{\ipa{ŋeː˥}}}
+\lexentry{\textit{ṅē} {\nativeac } \ipa{/ˈŋeː/} {\itshape v.} `eat' \from\rec{\ipa{ŋeː˥}}}
 
 \lexentry{\textit{řūm} {\nativeac } \ipa{/ˈɹuːm/} {\itshape v.} \textsuperscript{ii} `bite' \from\rec{\ipa{ɹuːm˥}}}
 
@@ -5794,11 +5797,11 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ṅīś} {\nativeac } \ipa{/ˈŋiːʃ/} {\itshape n.} \gl{INAN} `breath' \from\rec{\ipa{ŋiːʃ˥}}}
 
-\lexentry{\textit{lēńś} {\nativeac } \ipa{/ˈleːɲʃ/} {\itshape v.} \textsuperscript{ii} `swallow' \from\rec{\ipa{leːɲʃ˥}}}
+\lexentry{\textit{lēńś} {\nativeac } \ipa{/ˈleːɲʃ/} {\itshape v.} \textsuperscript{ii} `swallow' \from\rec{\ipa{leːɲʃ˥}}}
 
 \lexentry{\textit{timtřip} {\nativeac } \ipa{/ˈtim.\allowbreak{}tɹip/} {\itshape n.} \gl{AN} `hunger' \from\rec{\ipa{timp˥.\allowbreak{}tiɹp˥}}}
 
-\lexentry{\textit{tunüninřeṯō} {\nativeac } \ipa{/ˈtu.\allowbreak{}ny.\allowbreak{}nin.\allowbreak{}ɹe.\allowbreak{}θoː/} {\itshape n.} \gl{INAN} `thirst' \from\rec{\ipa{tu˥.\allowbreak{}nu˥.\allowbreak{}nin˥.\allowbreak{}ɹe˥.\allowbreak{}toː˩}}}
+\lexentry{\textit{tunüninřeṯō} {\nativeac } \ipa{/ˈtu.\allowbreak{}ny.\allowbreak{}nin.\allowbreak{}ɹe.\allowbreak{}θoː/} {\itshape n.} \gl{INAN} `thirst' \from\rec{\ipa{tu˥.\allowbreak{}nu˥.\allowbreak{}nin˥.\allowbreak{}ɹe˥.\allowbreak{}toː˩}}}
 
 \lexentry{\textit{nuyū} {\nativeac } \ipa{/ˈnu.\allowbreak{}juː/} {\itshape v.} `weep' \from\rec{\ipa{nu˥.\allowbreak{}juː˥}}}
 
@@ -5842,8 +5845,8 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{potment} {\nativeac } \ipa{/ˈpot.\allowbreak{}ment/} {\itshape adj.} `brave' from Śaynöṅā}
 
 \lexfield{Life and death}
-\lexentry{\textit{fap̄tē} {\nativeac } \ipa{/ˈfaɸ.\allowbreak{}teː/} {\itshape v.} `sleep' \from\rec{\ipa{faɸ˥.\allowbreak{}teː˥}}}
-\sublexentry{\textit{fap̄tēyē} {\nativeac } \ipa{/ˈfaɸ.\allowbreak{}teː.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `bed' = `sleep' + place}
+\lexentry{\textit{fap̄tē} {\nativeac } \ipa{/ˈfaɸ.\allowbreak{}teː/} {\itshape v.} `sleep' \from\rec{\ipa{faɸ˥.\allowbreak{}teː˥}}}
+\sublexentry{\textit{fap̄tēyē} {\nativeac } \ipa{/ˈfaɸ.\allowbreak{}teː.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `bed' = `sleep' + place}
 
 
 \lexentry{\textit{li} {\nativeac } \ipa{/ˈli/} {\itshape v.} `live; sit' \from\rec{\ipa{li˥}} `live; sit; build'}
@@ -5854,7 +5857,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ṅom} {\nativeac } \ipa{/ˈŋom/} {\itshape v.} `bury' \from\rec{\ipa{ŋom˥}} `dig; bury'}
 
-\lexentry{\textit{śtihōp} {\nativeac } \ipa{/ˈʃti.\allowbreak{}hoːp/} {\itshape v.} \textsuperscript{ii} `grow' \from\rec{\ipa{ʃti˥.\allowbreak{}soːp˥}} `swell'}
+\lexentry{\textit{śtihōp} {\nativeac } \ipa{/ˈʃti.\allowbreak{}hoːp/} {\itshape v.} \textsuperscript{ii} `grow' \from\rec{\ipa{ʃti˥.\allowbreak{}soːp˥}} `swell'}
 
 \lexentry{\textit{kunaś} {\nativeac } \ipa{/ˈku.\allowbreak{}naʃ/} {\itshape n.} \gl{AN} `birth' = `bear (a child)' + action}
 
@@ -5898,7 +5901,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{sā} {\nativeac } \ipa{/ˈsaː/} {\itshape v.} `work' \from\rec{\ipa{saː˥}} `work; make, do'}
 \sublexentry{\textit{kuhā} {\nativeac } \ipa{/ˈku.\allowbreak{}haː/} {\itshape n.} \gl{INAN} `work (n.)' = `work; make, do' + action}
 
-\sublexentry{\textit{sātńō} {\nativeac } \ipa{/ˈsaː.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `tool' = `work; make, do' + instrument}
+\sublexentry{\textit{sātńō} {\nativeac } \ipa{/ˈsaː.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `tool' = `work; make, do' + instrument}
 
 
 \lexentry{\textit{ńeṅk} {\nativeac } \ipa{/ˈɲeŋk/} {\itshape v.} \textsuperscript{ii} `take; hold; believe' \from\rec{\ipa{ɲeŋk˥}} `take'}
@@ -5978,9 +5981,9 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{suśtā} {\nativeac } \ipa{/ˈsu.\allowbreak{}ʃtaː/} {\itshape v.} `bring; give' \emph{new}}
 
-\lexentry{\textit{sēp̄ūt} {\nativeac } \ipa{/ˈseː.\allowbreak{}ɸuːt/} {\itshape v.} \textsuperscript{ii} `cross' \from\rec{\ipa{seː˥.\allowbreak{}ɸuːt˥}}}
+\lexentry{\textit{sēp̄ūt} {\nativeac } \ipa{/ˈseː.\allowbreak{}ɸuːt/} {\itshape v.} \textsuperscript{ii} `cross' \from\rec{\ipa{seː˥.\allowbreak{}ɸuːt˥}}}
 
-\lexentry{\textit{řē} {\nativeac } \ipa{/ˈɹeː/} {\itshape v.} \textsuperscript{ii} `sink; fall' \from\rec{\ipa{ɹeːs˥}} `sink'}
+\lexentry{\textit{řē} {\nativeac } \ipa{/ˈɹeː/} {\itshape v.} \textsuperscript{ii} `sink; fall' \from\rec{\ipa{ɹeːs˥}} `sink'}
 
 \lexentry{\textit{te} {\nativeac } \ipa{/ˈte/} {\itshape adj.} `fast' \emph{new}}
 
@@ -6046,7 +6049,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{inśpyuna} {\nativeac } \ipa{/ˈin.\allowbreak{}ʃpju.\allowbreak{}na/} {\itshape n.} \gl{INAN} `darkness' \from\rec{\ipa{in˥.\allowbreak{}ʃpju˥.\allowbreak{}na˥}}}
 
-\lexentry{\textit{lōfyi} {\nativeac } \ipa{/ˈloːf.\allowbreak{}ji/} {\itshape n.} \gl{AN} `thunder' \emph{new}}
+\lexentry{\textit{lōfyi} {\nativeac } \ipa{/ˈloːf.\allowbreak{}ji/} {\itshape n.} \gl{AN} `thunder' \emph{new}}
 
 \lexentry{\textit{tīmřëtp̄i} {\nativeac } \ipa{/ˈtiː.\allowbreak{}mɹət.\allowbreak{}ɸi/} {\itshape n.} \gl{AN} `lightning' = `sky' + `fire'}
 
@@ -6067,15 +6070,15 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{nap̄} {\nativeac } \ipa{/ˈnaɸ/} {\itshape n.} \gl{AN} `morning; tomorrow' \from\rec{\ipa{naɸ˥}} `morning'}
 
-\lexentry{\textit{tēcnāp̄ë̄} {\nativeac } \ipa{/ˈteːt͡s.\allowbreak{}naː.\allowbreak{}ɸəː/} {\itshape n.} \gl{AN} `dawn' \from\rec{\ipa{teːt͡s˥.\allowbreak{}naː˥.\allowbreak{}pəs˩}}}
+\lexentry{\textit{tēcnāp̄ë̄} {\nativeac } \ipa{/ˈteːt͡s.\allowbreak{}naː.\allowbreak{}ɸəː/} {\itshape n.} \gl{AN} `dawn' \from\rec{\ipa{teːt͡s˥.\allowbreak{}naː˥.\allowbreak{}pəs˩}}}
 
 \lexentry{\textit{luńat} {\nativeac } \ipa{/ˈlu.\allowbreak{}ɲat/} {\itshape n.} \gl{AN} `summer' from Śaynöṅā}
 
 \lexentry{\textit{ṅomeṯintnëp} {\nativeac } \ipa{/ˈŋo.\allowbreak{}me.\allowbreak{}θin.\allowbreak{}tnəp/} {\itshape n.} \gl{AN} `winter' \from\rec{\ipa{ŋo˥.\allowbreak{}me˥.\allowbreak{}tin˩.\allowbreak{}tnəp˥}}}
 
-\lexentry{\textit{uwtēcnā} {\nativeac } \ipa{/ˈuw.\allowbreak{}teːt͡s.\allowbreak{}naː/} {\itshape adv.} `today' \from\rec{\ipa{ul˥.\allowbreak{}teːt͡s˥.\allowbreak{}naː˥}}}
+\lexentry{\textit{uwtēcnā} {\nativeac } \ipa{/ˈuw.\allowbreak{}teːt͡s.\allowbreak{}naː/} {\itshape adv.} `today' \from\rec{\ipa{ul˥.\allowbreak{}teːt͡s˥.\allowbreak{}naː˥}}}
 
-\lexentry{\textit{ńō} {\nativeac } \ipa{/ˈɲoː/} {\itshape adv.} `now' \from\rec{\ipa{ɲoː˥}}}
+\lexentry{\textit{ńō} {\nativeac } \ipa{/ˈɲoː/} {\itshape adv.} `now' \from\rec{\ipa{ɲoː˥}}}
 
 \lexentry{\textit{uöhimśëń} {\nativeac } \ipa{/ˈu.\allowbreak{}ø.\allowbreak{}him.\allowbreak{}ʃəɲ/} {\itshape adv.} `always' = `all' + `sun; day'}
 
@@ -6090,23 +6093,23 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{luṯunun} {\nativeac } \ipa{/ˈlu.\allowbreak{}θu.\allowbreak{}nun/} {\itshape n.} \gl{AN} `river' \from\rec{\ipa{lu˥.\allowbreak{}tu˩.\allowbreak{}nun˥}}}
 
-\lexentry{\textit{ćüṅō} {\nativeac } \ipa{/ˈt͡ʃy.\allowbreak{}ŋoː/} {\itshape n.} \gl{INAN} `lake' from Śaynöṅā}
+\lexentry{\textit{ćüṅō} {\nativeac } \ipa{/ˈt͡ʃy.\allowbreak{}ŋoː/} {\itshape n.} \gl{INAN} `lake' from Śaynöṅā}
 
 \lexentry{\textit{śřořünip̄at} {\nativeac } \ipa{/ˈʃɹo.\allowbreak{}ɹy.\allowbreak{}ni.\allowbreak{}ɸat/} {\itshape n.} \gl{AN} `salt' \from\rec{\ipa{ʃoɹ˥.\allowbreak{}ɹu˥.\allowbreak{}ni˥.\allowbreak{}pat˩}}}
 
-\lexentry{\textit{tńōṯëk} {\nativeac } \ipa{/ˈtɲoː.\allowbreak{}θək/} {\itshape n.} \gl{AN} `stone' \from\rec{\ipa{tɲoː˥.\allowbreak{}tək˩}}}
+\lexentry{\textit{tńōṯëk} {\nativeac } \ipa{/ˈtɲoː.\allowbreak{}θək/} {\itshape n.} \gl{AN} `stone' \from\rec{\ipa{tɲoː˥.\allowbreak{}tək˩}}}
 
 \lexentry{\textit{řünip̄at} {\nativeac } \ipa{/ˈɹy.\allowbreak{}ni.\allowbreak{}ɸat/} {\itshape n.} \gl{AN} `sand' \from\rec{\ipa{ɹu˥.\allowbreak{}ni˥.\allowbreak{}pat˩}}}
 
-\lexentry{\textit{teṯununyē} {\nativeac } \ipa{/ˈte.\allowbreak{}θu.\allowbreak{}nun.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `dust' = `dry' + `earth, soil; below'}
+\lexentry{\textit{teṯununyē} {\nativeac } \ipa{/ˈte.\allowbreak{}θu.\allowbreak{}nun.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `dust' = `dry' + `earth, soil; below'}
 
-\lexentry{\textit{yē} {\nativeac } \ipa{/ˈjeː/} {\itshape n.} \gl{AN} `earth, soil' \from\rec{\ipa{jeː˥}} `earth, soil; below'}
+\lexentry{\textit{yē} {\nativeac } \ipa{/ˈjeː/} {\itshape n.} \gl{AN} `earth, soil' \from\rec{\ipa{jeː˥}} `earth, soil; below'}
 
 \lexentry{\textit{kamī} {\nativeac } \ipa{/ˈka.\allowbreak{}miː/} {\itshape n.} \gl{AN} `road, path' \from\rec{\ipa{ka˥.\allowbreak{}miː˥}}}
 
 \lexentry{\textit{kat} {\nativeac } \ipa{/ˈkat/} {\itshape n.} \gl{AN} `hill' \from\rec{\ipa{kat˥}}}
 
-\lexentry{\textit{śiyē} {\nativeac } \ipa{/ˈʃi.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `clay' = `wet' + `earth, soil; below'}
+\lexentry{\textit{śiyē} {\nativeac } \ipa{/ˈʃi.\allowbreak{}jeː/} {\itshape n.} \gl{AN} `clay' = `wet' + `earth, soil; below'}
 
 \lexentry{\textit{cātṅinśtyë} {\nativeac } \ipa{/ˈt͡saː.\allowbreak{}tŋin.\allowbreak{}ʃtjə/} {\itshape n.} \gl{INAN} `hole' \from\rec{\ipa{t͡saː˥.\allowbreak{}tŋin˥.\allowbreak{}ʃtjə˥}}}
 
@@ -6145,7 +6148,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{nośfīya} {\nativeac } \ipa{/ˈnoʃ.\allowbreak{}fiː.\allowbreak{}ja/} {\itshape adj.} `black' \from\rec{\ipa{noʃ˥.\allowbreak{}fi˥.\allowbreak{}sja˥}}}
 
 \lexfield{Qualities}
-\lexentry{\textit{tnē} {\nativeac } \ipa{/ˈtneː/} {\itshape adj.} `warm' \from\rec{\ipa{tneː˥}}}
+\lexentry{\textit{tnē} {\nativeac } \ipa{/ˈtneː/} {\itshape adj.} `warm' \from\rec{\ipa{tneː˥}}}
 
 \lexentry{\textit{ṅomeṯint} {\nativeac } \ipa{/ˈŋo.\allowbreak{}me.\allowbreak{}θint/} {\itshape adj.} `cold' \from\rec{\ipa{ŋo˥.\allowbreak{}me˥.\allowbreak{}tint˩}}}
 
@@ -6171,7 +6174,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{o} {\nativeac } \ipa{/ˈo/} {\itshape adj.} `correct, right; true; straight' \from\rec{\ipa{o˥}} `correct, right; true'}
 
-\lexentry{\textit{neśē} {\nativeac } \ipa{/ˈne.\allowbreak{}ʃeː/} {\itshape adj.} `strong' \from\rec{\ipa{ne˥.\allowbreak{}ʃeː˥}} `strong; fast'}
+\lexentry{\textit{neśē} {\nativeac } \ipa{/ˈne.\allowbreak{}ʃeː/} {\itshape adj.} `strong' \from\rec{\ipa{ne˥.\allowbreak{}ʃeː˥}} `strong; fast'}
 
 \lexentry{\textit{yamölëy} {\nativeac } \ipa{/ˈja.\allowbreak{}mø.\allowbreak{}ləj/} {\itshape n.} \gl{AN} `strength' \emph{new}}
 
@@ -6202,7 +6205,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{foleco} {\nativeac } \ipa{/ˈfo.\allowbreak{}le.\allowbreak{}t͡so/} {\itshape n.} \gl{INAN} `place' \from\rec{\ipa{fo˥.\allowbreak{}le˥.\allowbreak{}t͡so˥}}}
 
-\lexentry{\textit{fařō} {\nativeac } \ipa{/ˈfa.\allowbreak{}ɹoː/} {\itshape n.} \gl{INAN} `east' \from\rec{\ipa{fa˥.\allowbreak{}ɹoː˥}}}
+\lexentry{\textit{fařō} {\nativeac } \ipa{/ˈfa.\allowbreak{}ɹoː/} {\itshape n.} \gl{INAN} `east' \from\rec{\ipa{fa˥.\allowbreak{}ɹoː˥}}}
 
 \lexentry{\textit{awpū} {\nativeac } \ipa{/ˈaw.\allowbreak{}puː/} {\itshape n.} \gl{INAN} `west' \emph{new}}
 
@@ -6240,7 +6243,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{ṅopśpřeco} {\nativeac } \ipa{/ˈŋop.\allowbreak{}ʃpɹe.\allowbreak{}t͡so/} {\itshape n.} \gl{AN} `messenger' \from\rec{\ipa{ŋop˥.\allowbreak{}ʃpɹe˥.\allowbreak{}t͡so˥}}}
 
 \lexfield{Herding}
-\lexentry{\textit{ṅētnī} {\nativeac } \ipa{/ˈŋeː.\allowbreak{}tniː/} {\itshape n.} \gl{AN} `cow' \emph{new}}
+\lexentry{\textit{ṅētnī} {\nativeac } \ipa{/ˈŋeː.\allowbreak{}tniː/} {\itshape n.} \gl{AN} `cow' \emph{new}}
 
 \lexentry{\textit{ṅo} {\nativeac } \ipa{/ˈŋo/} {\itshape v.} `milk (v.)' from Śaynöṅā}
 
@@ -6272,7 +6275,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{maṯaśe} {\nativeac } \ipa{/ˈma.\allowbreak{}θa.\allowbreak{}ʃe/} {\itshape n.} \gl{AN} `honey' \from\rec{\ipa{ma˥.\allowbreak{}ta˩.\allowbreak{}ʃe˥}}}
 
 \lexentry{\textit{syanëc} {\nativeac } \ipa{/ˈsja.\allowbreak{}nət͡s/} {\itshape v.} \textsuperscript{ii} `cook; freeze' \from\rec{\ipa{sja˥.\allowbreak{}nət͡s˥}} `cook; burn'}
-\sublexentry{\textit{syanëctńō} {\nativeac } \ipa{/ˈsja.\allowbreak{}nət͡s.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `pot' = `cook; burn' + instrument}
+\sublexentry{\textit{syanëctńō} {\nativeac } \ipa{/ˈsja.\allowbreak{}nət͡s.\allowbreak{}tɲoː/} {\itshape n.} \gl{INAN} `pot' = `cook; burn' + instrument}
 
 
 \lexentry{\textit{tāwke} {\nativeac } \ipa{/ˈtaːw.\allowbreak{}ke/} {\itshape n.} \gl{AN} `soup' \emph{new}}
@@ -6307,7 +6310,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{řomā} {\nativeac } \ipa{/ˈɹo.\allowbreak{}maː/} {\itshape n.} \gl{INAN} `sail' \from\rec{\ipa{ɹo˥.\allowbreak{}maː˥}}}
 
-\lexentry{\textit{nantřimē} {\nativeac } \ipa{/ˈnan.\allowbreak{}tɹi.\allowbreak{}meː/} {\itshape n.} \gl{AN} `oar' \from\rec{\ipa{nan˥.\allowbreak{}tɹi˥.\allowbreak{}meː˥}}}
+\lexentry{\textit{nantřimē} {\nativeac } \ipa{/ˈnan.\allowbreak{}tɹi.\allowbreak{}meː/} {\itshape n.} \gl{AN} `oar' \from\rec{\ipa{nan˥.\allowbreak{}tɹi˥.\allowbreak{}meː˥}}}
 
 \lexfield{Trade and travel}
 \lexentry{\textit{toṯanë} {\nativeac } \ipa{/ˈto.\allowbreak{}θa.\allowbreak{}nə/} {\itshape n.} \gl{INAN} `journey' \from\rec{\ipa{to˥.\allowbreak{}ta˥.\allowbreak{}nə˥}}}
@@ -10252,6 +10255,17 @@ Speakers of Lunpp̄ut modified the script when they took it over.
 Letters with no sound left to write were given to sounds that had none: that of \ipa{/d/} to \ipa{/r/}, that of \ipa{/ɖ/} to \ipa{/ʂ/}, that of \ipa{/ɡ/} to \ipa{/x/} and that of \ipa{/ə/} to \ipa{/ɔ/}.
 New letters were made for \ipa{/θ/} (from that of \ipa{/f/}) and \ipa{/h/} (from that of \ipa{/ɸ/}).
 The letters for \ipa{/b/} and \ipa{/ŋ/} went out of use.
+One sign has come to look different since the script was borrowed; Table~\ref{tab:ca-redrawn} compares its shapes.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={l*{1}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+& \textit{h} \\
+\textit{then} & {\Large\oldca } \\
+\textit{now} & {\Large{\nativeca }} \\
+\end{tblr}
+\caption{Signs of Lunpp̄ut redrawn since the script was borrowed}\label{tab:ca-redrawn}
+\end{table}
 
 \section{From Proto-Řunipat to Lunpp̄ut}\label{sec:ca-history}
 
@@ -12318,7 +12332,7 @@ The recipient of a gift is in the dative case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecb }} {{\nativecb }} {{\nativecb }} {{\nativecb }} //
+\gla {{\nativecb }} {{\nativecb }} {{\nativecb }} {{\nativecb }} //
 \glb {tọ̄ś} {p̄anǖnǖmay} {pukninuṭřul} {ufna} //
 \glc {\ipa{tɔːʃ}} {\ipa{ɸa}-\ipa{nyː}-\ipa{nyːmaj}} {\ipa{pukninuʈɹul}} {\ipa{uf}-\ipa{na}} //
 \gld {father} {\gl{PST}-\gl{PFV}-give} {bow} {\gl{DAT}-friend} //
@@ -12840,6 +12854,17 @@ Letters with no sound left to write were given to sounds that had none: that of 
 New letters were made for \ipa{/θ/} (from that of \ipa{/f/}).
 The letter for \ipa{/b/} went out of use.
 About 100 BP, the hand came to lean to the right.
+One sign has come to look different since the script was borrowed; Table~\ref{tab:cb-redrawn} compares its shapes.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tblr}{colspec={l*{1}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+& \textit{l} \\
+\textit{then} & {\Large\oldcb } \\
+\textit{now} & {\Large{\nativecb }} \\
+\end{tblr}
+\caption{Signs of Tekāfořṭ redrawn since the script was borrowed}\label{tab:cb-redrawn}
+\end{table}
 
 \section{From Proto-Řunipat to Tekāfořṭ}\label{sec:cb-history}
 
@@ -13307,7 +13332,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ep̄ayṯiṣiń} {\nativecb } \ipa{/e.\allowbreak{}ɸaj.\allowbreak{}ˈθi.\allowbreak{}ʂiɲ/} \ipa{[ˌe.\allowbreak{}ɸaj.\allowbreak{}ˈθi.\allowbreak{}ʂiɲ]} {\itshape num.} `hundred' \from\rec{\ipa{e.\allowbreak{}ˈɸiː.\allowbreak{}θi.\allowbreak{}ʂiɲ}}}
 
-\lexentry{\textit{lǖtni} {\nativecb } \ipa{/ˈlyː.\allowbreak{}tni/} {\itshape num.} `thousand' \emph{new}}
+\lexentry{\textit{lǖtni} {\nativecb } \ipa{/ˈlyː.\allowbreak{}tni/} {\itshape num.} `thousand' \emph{new}}
 
 \lexentry{\textit{nećiřnećiřṭařọ̄śp} {\nativecb } \ipa{/ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˈʈa.\allowbreak{}ɹɔːʃp/} \ipa{[ˌne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˌne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ˈʈa.\allowbreak{}ɹɔːʃp]} {\itshape num.} `twenty' \from\rec{\ipa{ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp}}}
 
@@ -13579,7 +13604,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ayśkal} {\nativecb } \ipa{/ˈaj.\allowbreak{}ʃkal/} {\itshape n.} \gl{AN} `blood' \from\rec{\ipa{ˈin.\allowbreak{}ʃkal}}}
 
-\lexentry{\textit{luftńǖṯik} {\nativecb } \ipa{/luf.\allowbreak{}ˈtɲyː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `bone' \from\rec{\ipa{luf.\allowbreak{}ˈtɲøː.\allowbreak{}θik}}}
+\lexentry{\textit{luftńǖṯik} {\nativecb } \ipa{/luf.\allowbreak{}ˈtɲyː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `bone' \from\rec{\ipa{luf.\allowbreak{}ˈtɲøː.\allowbreak{}θik}}}
 
 \lexentry{\textit{fac̣} {\nativecb } \ipa{/ˈfaʈ͡ʂ/} {\itshape n.} \gl{INAN} `fat (n.)' \from\rec{\ipa{ˈfaʈ͡ʂ}}}
 
@@ -13744,7 +13769,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{sūc̣o} {\nativecb } \ipa{/ˈsuː.\allowbreak{}ʈ͡ʂo/} {\itshape n.} \gl{AN} `singer' = `song' + `man (adult male); person; husband'}
 
-\lexentry{\textit{tośpyunktńǖ} {\nativecb } \ipa{/to.\allowbreak{}ˈʃpjunk.\allowbreak{}tɲyː/} \ipa{[to.\allowbreak{}ˈʃpjuŋk.\allowbreak{}tɲyː]} {\itshape n.} \gl{AN} `drum' = `dance' + instrument}
+\lexentry{\textit{tośpyunktńǖ} {\nativecb } \ipa{/to.\allowbreak{}ˈʃpjunk.\allowbreak{}tɲyː/} \ipa{[to.\allowbreak{}ˈʃpjuŋk.\allowbreak{}tɲyː]} {\itshape n.} \gl{AN} `drum' = `dance' + instrument}
 
 \lexentry{\textit{küṭṭi} {\nativecb } \ipa{/ˈky.\allowbreak{}ʈːi/} {\itshape n.} \gl{AN} `sign, mark' \emph{new}}
 
@@ -13775,7 +13800,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ko} {\nativecb } \ipa{/ˈko/} {\itshape n.} \gl{INAN} `mind' \emph{new}}
 
-\lexentry{\textit{śǖ} {\nativecb } \ipa{/ˈʃyː/} {\itshape n.} \gl{AN} `knowledge' \emph{new}}
+\lexentry{\textit{śǖ} {\nativecb } \ipa{/ˈʃyː/} {\itshape n.} \gl{AN} `knowledge' \emph{new}}
 
 \lexentry{\textit{śtřay} {\nativecb } \ipa{/ˈʃtɹaj/} {\itshape v.} \textsuperscript{ii} `seek; want' \from\rec{\ipa{ˈʃtɹis}} `seek'}
 
@@ -13802,7 +13827,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{p̄uśtyat} {\nativecb } \ipa{/ˈɸu.\allowbreak{}ʃtjat/} {\itshape v.} \textsuperscript{ii} `bear (a child)' \emph{new}}
 
-\lexentry{\textit{kuśǖřiy} {\nativecb } \ipa{/ku.\allowbreak{}ˈʃyː.\allowbreak{}ɹij/} {\itshape n.} \gl{AN} `birth' = `bear (a child)' + action}
+\lexentry{\textit{kuśǖřiy} {\nativecb } \ipa{/ku.\allowbreak{}ˈʃyː.\allowbreak{}ɹij/} {\itshape n.} \gl{AN} `birth' = `bear (a child)' + action}
 
 \lexentry{\textit{tin} {\nativecb } \ipa{/ˈtin/} {\itshape n.} \gl{AN} `death' \from\rec{\ipa{ˈtin}}}
 
@@ -13871,7 +13896,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{ṯawṇmü} {\nativecb } \ipa{/ˈθawɳ.\allowbreak{}my/} {\itshape v.} `hunt' \emph{new}}
 
 \lexentry{\textit{ṇuś} {\nativecb } \ipa{/ˈɳuʃ/} {\itshape v.} `hit' \from\rec{\ipa{ˈɳuʃ}} `hit; stab'}
-\sublexentry{\textit{ṇuśtńǖ} {\nativecb } \ipa{/ˈɳuʃ.\allowbreak{}tɲyː/} {\itshape n.} \gl{AN} `hammer' = `hit; stab' + instrument}
+\sublexentry{\textit{ṇuśtńǖ} {\nativecb } \ipa{/ˈɳuʃ.\allowbreak{}tɲyː/} {\itshape n.} \gl{AN} `hammer' = `hit; stab' + instrument}
 
 
 \lexentry{\textit{rińṭyokkay} {\nativecb } \ipa{/riɲ.\allowbreak{}ˈʈjo.\allowbreak{}kːaj/} \ipa{[riɳ.\allowbreak{}ˈʈjo.\allowbreak{}kːaj]} {\itshape v.} \textsuperscript{ii} `stab' \emph{new}}
@@ -13913,7 +13938,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{ṭā} {\nativecb } \ipa{/ˈʈaː/} {\itshape v.} \textsuperscript{ii} `cover' \from\rec{\ipa{ˈʈas}}}
 
 \lexentry{\textit{ọ̄ń} {\nativecb } \ipa{/ˈɔːɲ/} {\itshape v.} \textsuperscript{ii} `hide; steal' \from\rec{\ipa{ˈɔːɲ}}}
-\sublexentry{\textit{ọ̄ńtńǖ} {\nativecb } \ipa{/ˈɔːɲ.\allowbreak{}tɲyː/} \ipa{[ˈɔːn.\allowbreak{}tɲyː]} {\itshape n.} \gl{AN} `shield' = `hide; steal' + instrument}
+\sublexentry{\textit{ọ̄ńtńǖ} {\nativecb } \ipa{/ˈɔːɲ.\allowbreak{}tɲyː/} \ipa{[ˈɔːn.\allowbreak{}tɲyː]} {\itshape n.} \gl{AN} `shield' = `hide; steal' + instrument}
 
 
 \lexentry{\textit{ney} {\nativecb } \ipa{/ˈnej/} {\itshape v.} \textsuperscript{ii} `put' \from\rec{\ipa{ˈnej}}}
@@ -13955,7 +13980,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexfield{Sailing}
 \lexentry{\textit{pu} {\nativecb } \ipa{/ˈpu/} {\itshape v.} `row (v.)' \from\rec{\ipa{ˈpu}} `swim; row (v.)'}
-\sublexentry{\textit{putńǖ} {\nativecb } \ipa{/ˈpu.\allowbreak{}tɲyː/} {\itshape n.} \gl{AN} `oar' = `swim; row (v.)' + instrument}
+\sublexentry{\textit{putńǖ} {\nativecb } \ipa{/ˈpu.\allowbreak{}tɲyː/} {\itshape n.} \gl{AN} `oar' = `swim; row (v.)' + instrument}
 
 
 \lexentry{\textit{nayśkuṯuṇpsyo} {\nativecb } \ipa{/naj.\allowbreak{}ʃku.\allowbreak{}ˈθuɳp.\allowbreak{}sjo/} \ipa{[ˌnaj.\allowbreak{}ʃku.\allowbreak{}ˈθump.\allowbreak{}sjo]} {\itshape n.} \gl{INAN} `sail' = `breath; wind' + `cloth'}
@@ -14031,7 +14056,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{aypu} {\nativecb } \ipa{/ˈaj.\allowbreak{}pu/} {\itshape n.} \gl{INAN} `sea' \emph{new}}
 
-\lexentry{\textit{tńǖṯik} {\nativecb } \ipa{/ˈtɲyː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `stone' \from\rec{\ipa{ˈtɲøː.\allowbreak{}θik}}}
+\lexentry{\textit{tńǖṯik} {\nativecb } \ipa{/ˈtɲyː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `stone' \from\rec{\ipa{ˈtɲøː.\allowbreak{}θik}}}
 
 \lexentry{\textit{lunpp̄awt} {\nativecb } \ipa{/ˈlunp.\allowbreak{}ɸawt/} \ipa{[ˈlump.\allowbreak{}ɸawt]} {\itshape n.} \gl{INAN} `dust; sand' \from\rec{\ipa{lunp.\allowbreak{}ˈɸuːt}}}
 
@@ -14142,7 +14167,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ćüśu} {\nativecb } \ipa{/ˈt͡ʃy.\allowbreak{}ʃu/} {\itshape adj.} `rich' \emph{new}}
 
-\lexentry{\textit{śtyǖ} {\nativecb } \ipa{/ˈʃtjyː/} {\itshape adj.} `poor' \emph{new}}
+\lexentry{\textit{śtyǖ} {\nativecb } \ipa{/ˈʃtjyː/} {\itshape adj.} `poor' \emph{new}}
 
 \lexentry{\textit{paṭc̣o} {\nativecb } \ipa{/ˈpaʈ.\allowbreak{}ʈ͡ʂo/} {\itshape n.} \gl{AN} `trader' = `trade (v.)' + `man (adult male); person; husband'}
 
@@ -14229,7 +14254,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{awńepnolśtřọ̄lṭọ̄} {\nativecb } \ipa{/aw.\allowbreak{}ɲe.\allowbreak{}pnol.\allowbreak{}ˈʃtɹɔː.\allowbreak{}lʈɔː/} \ipa{[aw.\allowbreak{}ˌɲe.\allowbreak{}pnol.\allowbreak{}ˈʃtɹɔː.\allowbreak{}lʈɔː]} {\itshape n.} \gl{INAN} `plough' = `scratch; dig' + `stick'}
 
-\lexentry{\textit{p̄uśńeśtyitńǖṯik} {\nativecb } \ipa{/ɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲyː.\allowbreak{}θik/} \ipa{[ɸuʃ.\allowbreak{}ˌɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲyː.\allowbreak{}θik]} {\itshape n.} \gl{AN} `millstone' \from\rec{\ipa{ɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲøː.\allowbreak{}θik}}}
+\lexentry{\textit{p̄uśńeśtyitńǖṯik} {\nativecb } \ipa{/ɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲyː.\allowbreak{}θik/} \ipa{[ɸuʃ.\allowbreak{}ˌɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲyː.\allowbreak{}θik]} {\itshape n.} \gl{AN} `millstone' \from\rec{\ipa{ɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲøː.\allowbreak{}θik}}}
 
 \lexentry{\textit{omćay} {\nativecb } \ipa{/ˈom.\allowbreak{}t͡ʃaj/} {\itshape n.} \gl{AN} `farmer' \emph{new}}
 
@@ -14941,7 +14966,7 @@ Place and instrument are expressed by case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {koṭ} {nēnē} {śehnuṯọ̄} //
 \glc {\ipa{koʈ}} {\ipa{neː}-\ipa{neː}} {\ipa{ʃeh}-\ipa{nuθɔː}} //
 \gld {cow} {\gl{PFV}-graze} {\gl{LOC}-pasture} //
@@ -14952,7 +14977,7 @@ Place and instrument are expressed by case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {suy} {iřekṇī} {śiymē} {pniřūṭmań} //
 \glc {\ipa{suj}} {\ipa{i}-\ipa{iɹekɳiː}} {\ipa{ʃijmeː}} {\ipa{p}-\ipa{nɹuːʈmaɲ}} //
 \gld {brother} {\gl{PFV}-cut} {meat} {\gl{INS}-knife} //
@@ -14991,7 +15016,7 @@ Possession is expressed with a verb `have'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {lṭēfit} {ih} {stap̄ufnřūṭmań} //
 \glc {\ipa{lʈeːfit}} {\ipa{ih}} {\ipa{staɸufnɹuːʈmaɲ}} //
 \gld {lord} {have} {sword} //
@@ -15017,7 +15042,7 @@ Two things are compared with a word for `than', which is also the word for `what
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {numeṯintnip} {ettaś} {lakṇaṇṣi} {sok} {titēc̣ṇọ̄} //
 \glc {\ipa{numeθintnip}} {\ipa{ettaʃ}} {\ipa{lakɳaɳʂi}} {\ipa{sok}} {\ipa{ti}-\ipa{teːʈ͡ʂɳɔː}} //
 \gld {winter} {be} {cold} {than} {\gl{ACC}-day} //
@@ -15100,7 +15125,7 @@ A noun after a number is in the plural.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {panin} {tōtō} {śtyọ̄} {tuśamp̄ńřuśī} //
 \glc {\ipa{panin}} {\ipa{toː}-\ipa{toː}} {\ipa{ʃtjɔː}} {\ipa{tu}-\ipa{ʃamɸɲɹuʃiː}} //
 \gld {herder} {\gl{PFV}-count} {three} {\gl{PL}-star} //
@@ -15111,7 +15136,7 @@ A noun after a number is in the plural.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {nē} {tuṭih} {śīh} //
 \glc {\ipa{neː}} {\ipa{tu}-\ipa{ʈih}} {\ipa{ʃe}-\ipa{iː}-\ipa{iːh}} //
 \gld {many} {\gl{PL}-crow} {\gl{3PL}-\gl{PFV}-fly} //
@@ -15129,7 +15154,7 @@ Numbers after the noun are also in use, and by now commoner than the older patte
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {kexep̄t} {ńińiṅk} {tasōlńřuṭ} {śtyọ̄} //
 \glc {\ipa{kexeɸt}} {\ipa{ɲi}-\ipa{ɲiŋk}} {\ipa{tu}-\ipa{asoːlɲɹuʈ}} {\ipa{ʃtjɔː}} //
 \gld {king} {\gl{PFV}-buy} {\gl{PL}-ring} {three} //
@@ -15186,7 +15211,7 @@ A prohibition is expressed with a negated statement: `you do not eat'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {śṭireřēl} {ṭaśśṭi} {ṭuṇun} //
 \glc {\ipa{ʃʈireɹeːl}} {\ipa{ʈaʃ}-\ipa{ʃʈi}} {\ipa{ʈuɳun}} //
 \gld {\gl{NEG}} {\gl{2SG}-drink} {water} //
@@ -15203,7 +15228,7 @@ The negator, \ipa{/ʃʈi.ˈre.ɹeːl/}, stands before the verb.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {tṇọ̄ć} {śṭireřēl} {nēnē} {ṭọ̄ksyīř} //
 \glc {\ipa{tɳɔːt͡ʃ}} {\ipa{ʃʈireɹeːl}} {\ipa{neː}-\ipa{neː}} {\ipa{ʈɔːksjiːɹ}} //
 \gld {dog} {\gl{NEG}} {\gl{PFV}-eat} {cheese} //
@@ -15214,7 +15239,7 @@ The negator, \ipa{/ʃʈi.ˈre.ɹeːl/}, stands before the verb.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {ṇūksiṇefc̣u} {mūmūmp̄pọ̄n} {śṭireřēl} {tńik} //
 \glc {\ipa{ɳuːksiɳefʈ͡ʂu}} {\ipa{muː}-\ipa{muːmɸpɔːn}} {\ipa{ʃʈireɹeːl}} {\ipa{tɲik}} //
 \gld {guest} {\gl{PFV}-break} {\gl{NEG}} {cup} //
@@ -15238,7 +15263,7 @@ Polar questions are marked by a prefix on the verb, \ipa{/pi-/}, and content-que
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {sok} {ọ̄rřūtńēṯikc̣u} {ńřuńřuṭ} //
 \glc {\ipa{sok}} {\ipa{ɔːrɹuːtɲeːθikʈ͡ʂu}} {\ipa{ɲɹu}-\ipa{ɲɹuʈ}} //
 \gld {what} {smith} {\gl{PFV}-make} //
@@ -15334,7 +15359,7 @@ Conjunctions such as `because' and `if' begin their clauses. A reason follows th
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {ṭuṇunṇūkc̣u} {atnēp̄ōṭ} {ćiṅkńim} {luṣuṇun} {eřa} //
 \glc {\ipa{ʈuɳunɳuːkʈ͡ʂu}} {\ipa{a}-\ipa{atneːɸoːʈ}} {\ipa{t͡ʃiŋkɲim}} {\ipa{luʂuɳun}} {\ipa{e}-\ipa{eɹa}} //
 \gld {sailor} {\gl{PFV}-wait} {because} {river} {\gl{PFV}-freeze} //
@@ -15358,7 +15383,7 @@ A clause of time comes first, with the word for `day'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {tēc̣ṇọ̄} {ṇośan} {taṯat} {ṭohtọ̄} {totośpyuṅk} //
 \glc {\ipa{teːʈ͡ʂɳɔː}} {\ipa{ɳoʃan}} {\ipa{ta}-\ipa{θat}} {\ipa{ʈohtɔː}} {\ipa{to}-\ipa{toʃpjuŋk}} //
 \gld {\gl{TEMP}} {summer} {\gl{PFV}-return} {bird} {\gl{PFV}-dance} //
@@ -15371,7 +15396,7 @@ The complement of `want' or `begin' is expressed with a clause of its own.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {tec̣} {ut} {sūć} {ṭepmēn} {titośpřoy} //
 \glc {\ipa{teʈ͡ʂ}} {\ipa{ut}} {\ipa{suːt͡ʃ}} {\ipa{ʈepmeːn}} {\ipa{ti}-\ipa{toʃpɹoj}} //
 \gld {hunter} {want} {\gl{COMP}} {follow} {\gl{ACC}-hare} //
@@ -15482,9 +15507,9 @@ gloss & written & transliteration & 600 BP & now \\
 `sword' & {\nativecc } & \textit{stap̄ufnūřṭmańi} & \rec{\ipa{staɸufnuːɹʈmaɲi}} & \ipa{/ˈsta.ɸuf.nɹuːʈ.maɲ/} \\
 `poison' & {\nativecc } & \textit{surfaruli} & \rec{\ipa{surfaruli}} & \ipa{/sro.fa.ˈrul/} \\
 `grain; barley' & {\nativecc } & \textit{xop̄ařlūfi} & \rec{\ipa{xoɸaɹluːfi}} & \ipa{/ˈxoɸ.ɹa.luːf/} \\
-`rope' & {\nativecc } & \textit{sōlńuřṭ} & \rec{\ipa{soːlɲuɹʈ}} & \ipa{/ˈsoːl.ɲɹuʈ/} \\
+`rope' & {\nativecc } & \textit{sōlńuřṭ} & \rec{\ipa{soːlɲuɹʈ}} & \ipa{/ˈsoːl.ɲɹuʈ/} \\
 `liver' & {\nativecc } & \textit{tṇọ̄řṇip̄ńi} & \rec{\ipa{tɳɔːɹɳiɸɲi}} & \ipa{/tɳɹɔː.ˈɳiɸ.ɲi/} \\
-`throw; pour' & {\nativecc } & \textit{ṭařśpyinōn} & \rec{\ipa{ʈaɹʃpjinoːn}} & \ipa{/ˈʈɹa.ʃpji.noːn/} \\
+`throw; pour' & {\nativecc } & \textit{ṭařśpyinōn} & \rec{\ipa{ʈaɹʃpjinoːn}} & \ipa{/ˈʈɹa.ʃpji.noːn/} \\
 \end{tblr}
 \end{adjustbox}
 \caption{Historical spellings in Pahluśṭři: the sounds each word was spelled by, and those it has}\label{tab:cc-spellings}
@@ -15933,9 +15958,9 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexentry{\textit{la} {\nativecc } \ipa{/ˈla/} {\itshape interr.} `when; if' \from\rec{\ipa{ˈla}} `when'}
 
 \lexfield{Function words}
-\lexentry{\textit{śṭireřēl} {\nativecc } \ipa{/ʃʈi.\allowbreak{}ˈre.\allowbreak{}ɹeːl/} {\itshape part.} `not' \emph{new}}
+\lexentry{\textit{śṭireřēl} {\nativecc } \ipa{/ʃʈi.\allowbreak{}ˈre.\allowbreak{}ɹeːl/} {\itshape part.} `not' \emph{new}}
 
-\lexentry{\textit{kōn} {\nativecc } \ipa{/ˈkoːn/} {\itshape adp.} `at' \from\rec{\ipa{ˈkoːn}}}
+\lexentry{\textit{kōn} {\nativecc } \ipa{/ˈkoːn/} {\itshape adp.} `at' \from\rec{\ipa{ˈkoːn}}}
 
 \lexentry{\textit{sṭi} {\nativecc } \ipa{/ˈsʈi/} {\itshape conj.} `and' \emph{new}}
 
@@ -15944,7 +15969,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexfield{Quantity}
 \lexentry{\textit{u} {\nativecc } \ipa{/ˈu/} {\itshape det.} `all; always' \from\rec{\ipa{ˈu}}}
 
-\lexentry{\textit{nē} {\nativecc } \ipa{/ˈneː/} {\itshape det.} `many' \from\rec{\ipa{ˈneː}}}
+\lexentry{\textit{nē} {\nativecc } \ipa{/ˈneː/} {\itshape det.} `many' \from\rec{\ipa{ˈneː}}}
 
 \lexentry{\textit{nọ̄p̄ūṯek} {\nativecc } \ipa{/nɔː.\allowbreak{}ˈɸuː.\allowbreak{}θek/} {\itshape det.} `other' \from\rec{\ipa{nɔː.\allowbreak{}ˈɸuː.\allowbreak{}θek}}}
 
@@ -15967,7 +15992,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{nokṇośpyi} {\nativecc } \ipa{/ˈno.\allowbreak{}kɳo.\allowbreak{}ʃpji/} \ipa{[ˈno.\allowbreak{}kɳo.\allowbreak{}ˌʃpji]} {\itshape num.} `seven' \from\rec{\ipa{ˈno.\allowbreak{}kɳo.\allowbreak{}ʃpji}}}
 
-\lexentry{\textit{ṭimēt} {\nativecc } \ipa{/ˈʈi.\allowbreak{}meːt/} {\itshape num.} `eight' \from\rec{\ipa{ˈʈi.\allowbreak{}meːt}}}
+\lexentry{\textit{ṭimēt} {\nativecc } \ipa{/ˈʈi.\allowbreak{}meːt/} {\itshape num.} `eight' \from\rec{\ipa{ˈʈi.\allowbreak{}meːt}}}
 
 \lexentry{\textit{kan} {\nativecc } \ipa{/ˈkan/} {\itshape num.} `nine' \from\rec{\ipa{ˈkan}}}
 
@@ -15989,7 +16014,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{iknećřeṭařọ̄śp} {\nativecc } \ipa{/ik.\allowbreak{}net͡ʃ.\allowbreak{}ɹe.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp/} \ipa{[ˌik.\allowbreak{}net͡ʃ.\allowbreak{}ˌɹe.\allowbreak{}ɖa.\allowbreak{}ˈɹɔːʃp]} {\itshape num.} `seventy' \from\rec{\ipa{ik.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp}}}
 
-\lexentry{\textit{ṭimētnećřeṭařọ̄śp} {\nativecc } \ipa{/ʈi.\allowbreak{}meː.\allowbreak{}tnet͡ʃ.\allowbreak{}ɹe.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp/} \ipa{[ʈi.\allowbreak{}ˌmeː.\allowbreak{}tnet͡ʃ.\allowbreak{}ˌɹe.\allowbreak{}ɖa.\allowbreak{}ˈɹɔːʃp]} {\itshape num.} `eighty' \from\rec{\ipa{ʈi.\allowbreak{}meː.\allowbreak{}tne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp}}}
+\lexentry{\textit{ṭimētnećřeṭařọ̄śp} {\nativecc } \ipa{/ʈi.\allowbreak{}meː.\allowbreak{}tnet͡ʃ.\allowbreak{}ɹe.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp/} \ipa{[ʈi.\allowbreak{}ˌmeː.\allowbreak{}tnet͡ʃ.\allowbreak{}ˌɹe.\allowbreak{}ɖa.\allowbreak{}ˈɹɔːʃp]} {\itshape num.} `eighty' \from\rec{\ipa{ʈi.\allowbreak{}meː.\allowbreak{}tne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp}}}
 
 \lexentry{\textit{kanunećřeṭařọ̄śp} {\nativecc } \ipa{/ka.\allowbreak{}nu.\allowbreak{}net͡ʃ.\allowbreak{}ɹe.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp/} \ipa{[ka.\allowbreak{}ˌnu.\allowbreak{}net͡ʃ.\allowbreak{}ˌɹe.\allowbreak{}ɖa.\allowbreak{}ˈɹɔːʃp]} {\itshape num.} `ninety' \from\rec{\ipa{ka.\allowbreak{}nu.\allowbreak{}ne.\allowbreak{}t͡ʃiɹ.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp}}}
 
@@ -16007,7 +16032,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{nećřeṭařọ̄śpnokṇośpyi} {\nativecc } \ipa{/net͡ʃ.\allowbreak{}ɹe.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃ.\allowbreak{}pno.\allowbreak{}kɳo.\allowbreak{}ʃpji/} \ipa{[net͡ʃ.\allowbreak{}ˌɹe.\allowbreak{}ɖa.\allowbreak{}ˈɹɔːʃ.\allowbreak{}pno.\allowbreak{}ˌkɳo.\allowbreak{}ʃpji]} {\itshape num.} `seventeen' = `ten' + `seven'}
 
-\lexentry{\textit{nećřeṭařọ̄śpṭimēt} {\nativecc } \ipa{/net͡ʃ.\allowbreak{}ɹe.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃ.\allowbreak{}pʈi.\allowbreak{}meːt/} \ipa{[net͡ʃ.\allowbreak{}ˌɹe.\allowbreak{}ɖa.\allowbreak{}ˈɹɔːʃ.\allowbreak{}pʈi.\allowbreak{}ˌmeːt]} {\itshape num.} `eighteen' = `ten' + `eight'}
+\lexentry{\textit{nećřeṭařọ̄śpṭimēt} {\nativecc } \ipa{/net͡ʃ.\allowbreak{}ɹe.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃ.\allowbreak{}pʈi.\allowbreak{}meːt/} \ipa{[net͡ʃ.\allowbreak{}ˌɹe.\allowbreak{}ɖa.\allowbreak{}ˈɹɔːʃ.\allowbreak{}pʈi.\allowbreak{}ˌmeːt]} {\itshape num.} `eighteen' = `ten' + `eight'}
 
 \lexentry{\textit{nećřeṭařọ̄śpkan} {\nativecc } \ipa{/net͡ʃ.\allowbreak{}ɹe.\allowbreak{}ʈa.\allowbreak{}ˈɹɔːʃp.\allowbreak{}kan/} \ipa{[net͡ʃ.\allowbreak{}ˌɹe.\allowbreak{}ɖa.\allowbreak{}ˈɹɔːʃp.\allowbreak{}kan]} {\itshape num.} `nineteen' = `ten' + `nine'}
 
@@ -16022,13 +16047,13 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ōṭma} {\nativecc } \ipa{/ˈoːʈ.\allowbreak{}ma/} {\itshape adj.} `thin' \from\rec{\ipa{ˈoːʈ.\allowbreak{}ma}} `narrow; thin'}
 
-\lexentry{\textit{ṇūkp̄ēć} {\nativecc } \ipa{/ˈɳuːk.\allowbreak{}ɸeːt͡ʃ/} {\itshape adj.} `narrow' \emph{new}}
+\lexentry{\textit{ṇūkp̄ēć} {\nativecc } \ipa{/ˈɳuːk.\allowbreak{}ɸeːt͡ʃ/} {\itshape adj.} `narrow' \emph{new}}
 
 \lexentry{\textit{kṇọ̄} {\nativecc } \ipa{/ˈkɳɔː/} {\itshape adj.} `deep' \from\rec{\ipa{ˈkɳɔː}}}
 
 \lexentry{\textit{fummūn} {\nativecc } \ipa{/ˈfum.\allowbreak{}muːn/} {\itshape adj.} `high; long; far' \from\rec{\ipa{ˈfum.\allowbreak{}muːn}} `high'}
 
-\lexentry{\textit{ṯiśtećtńōc̣} {\nativecc } \ipa{/θi.\allowbreak{}ʃtet͡ʃ.\allowbreak{}ˈtɲoːʈ͡ʂ/} \ipa{[ˌθi.\allowbreak{}ʃtet͡ʃ.\allowbreak{}ˈtɲoːʈ͡ʂ]} {\itshape n.} \gl{AN} `height' \emph{new}}
+\lexentry{\textit{ṯiśtećtńōc̣} {\nativecc } \ipa{/θi.\allowbreak{}ʃtet͡ʃ.\allowbreak{}ˈtɲoːʈ͡ʂ/} \ipa{[ˌθi.\allowbreak{}ʃtet͡ʃ.\allowbreak{}ˈtɲoːʈ͡ʂ]} {\itshape n.} \gl{AN} `height' \emph{new}}
 
 \lexentry{\textit{śṭřećtu} {\nativecc } \ipa{/ˈʃʈɹet͡ʃ.\allowbreak{}tu/} {\itshape n.} \gl{INAN} `length' \emph{new}}
 
@@ -16054,7 +16079,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexfield{Kinship}
 \lexentry{\textit{pīp̄} {\nativecc } \ipa{/ˈpiːɸ/} {\itshape n.} \gl{AN} `wife' \emph{new}}
 
-\lexentry{\textit{sērọ̄} {\nativecc } \ipa{/ˈseː.\allowbreak{}rɔː/} {\itshape n.} \gl{AN} `mother' \from\rec{\ipa{ˈseː.\allowbreak{}rɔː}}}
+\lexentry{\textit{sērọ̄} {\nativecc } \ipa{/ˈseː.\allowbreak{}rɔː/} {\itshape n.} \gl{AN} `mother' \from\rec{\ipa{ˈseː.\allowbreak{}rɔː}}}
 
 \lexentry{\textit{tọ̄ńś} {\nativecc } \ipa{/ˈtɔːɲʃ/} {\itshape n.} \gl{AN} `father' \from\rec{\ipa{ˈtɔːɲʃ}} `father; ancestor'}
 
@@ -16076,11 +16101,11 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{tośpřinma} {\nativecc } \ipa{/to.\allowbreak{}ˈʃpɹin.\allowbreak{}ma/} {\itshape n.} \gl{AN} `father's brother' \from\rec{\ipa{to.\allowbreak{}ˈʃpɹin.\allowbreak{}ma}}}
 
-\lexentry{\textit{sērọ̄suy} {\nativecc } \ipa{/seː.\allowbreak{}ˈrɔː.\allowbreak{}suj/} {\itshape n.} \gl{AN} `mother's brother' \from\rec{\ipa{seː.\allowbreak{}ˈrɔː.\allowbreak{}su.\allowbreak{}jo}}}
+\lexentry{\textit{sērọ̄suy} {\nativecc } \ipa{/seː.\allowbreak{}ˈrɔː.\allowbreak{}suj/} {\itshape n.} \gl{AN} `mother's brother' \from\rec{\ipa{seː.\allowbreak{}ˈrɔː.\allowbreak{}su.\allowbreak{}jo}}}
 
 \lexentry{\textit{tọ̄ńśpiṯīnop} {\nativecc } \ipa{/ˈtɔːɲ.\allowbreak{}ʃpi.\allowbreak{}θiː.\allowbreak{}nop/} \ipa{[ˈtɔːɲ.\allowbreak{}ʃpi.\allowbreak{}ˌθiː.\allowbreak{}nop]} {\itshape n.} \gl{AN} `father's sister' = `father; ancestor' + `girl; elder sister'}
 
-\lexentry{\textit{řōś} {\nativecc } \ipa{/ˈɹoːʃ/} {\itshape n.} \gl{AN} `mother's sister' \emph{new}}
+\lexentry{\textit{řōś} {\nativecc } \ipa{/ˈɹoːʃ/} {\itshape n.} \gl{AN} `mother's sister' \emph{new}}
 
 \lexentry{\textit{ṭiřīm} {\nativecc } \ipa{/ˈʈi.\allowbreak{}ɹiːm/} {\itshape n.} \gl{AN} `grandparent' \from\rec{\ipa{ˈʈi.\allowbreak{}ɹiːm}} `grandfather'}
 
@@ -16099,9 +16124,9 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{loxuṇ} {\nativecc } \ipa{/ˈlo.\allowbreak{}xuɳ/} {\itshape n.} \gl{AN} `egg' \from\rec{\ipa{ˈlo.\allowbreak{}xuɳ}}}
 
-\lexentry{\textit{punōṭ} {\nativecc } \ipa{/pu.\allowbreak{}ˈnoːʈ/} {\itshape n.} \gl{INAN} `horn' \from\rec{\ipa{pu.\allowbreak{}ˈnoːʈ}}}
+\lexentry{\textit{punōṭ} {\nativecc } \ipa{/pu.\allowbreak{}ˈnoːʈ/} {\itshape n.} \gl{INAN} `horn' \from\rec{\ipa{pu.\allowbreak{}ˈnoːʈ}}}
 
-\lexentry{\textit{pọ̄xōkmē} {\nativecc } \ipa{/pɔː.\allowbreak{}ˈxoːk.\allowbreak{}meː/} {\itshape n.} \gl{AN} `tail' \from\rec{\ipa{pɔː.\allowbreak{}ˈxoːk.\allowbreak{}meː}}}
+\lexentry{\textit{pọ̄xōkmē} {\nativecc } \ipa{/pɔː.\allowbreak{}ˈxoːk.\allowbreak{}meː/} {\itshape n.} \gl{AN} `tail' \from\rec{\ipa{pɔː.\allowbreak{}ˈxoːk.\allowbreak{}meː}}}
 
 \lexentry{\textit{ṣoteśtřu} {\nativecc } \ipa{/ʂo.\allowbreak{}te.\allowbreak{}ˈʃtɹu/} \ipa{[ˌʂo.\allowbreak{}de.\allowbreak{}ˈʃtɹu]} {\itshape n.} \gl{INAN} `feather; leaf; hair' \emph{new}}
 
@@ -16156,7 +16181,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ńrūpeńś} {\nativecc } \ipa{/ˈɲruː.\allowbreak{}peɲʃ/} \ipa{[ˈɲruː.\allowbreak{}beɲʃ]} {\itshape n.} \gl{AN} `grass' \emph{new}}
 
-\lexentry{\textit{ṭōt} {\nativecc } \ipa{/ˈʈoːt/} {\itshape n.} \gl{AN} `root' \emph{new}}
+\lexentry{\textit{ṭōt} {\nativecc } \ipa{/ˈʈoːt/} {\itshape n.} \gl{AN} `root' \emph{new}}
 
 \lexentry{\textit{ćic̣teṭ} {\nativecc } \ipa{/ˈt͡ʃiʈ͡ʂ.\allowbreak{}teʈ/} {\itshape n.} \gl{AN} `bark' from Old Lúnép}
 
@@ -16170,7 +16195,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ifiṇṭřep̄} {\nativecc } \ipa{/i.\allowbreak{}ˈfiɳ.\allowbreak{}ʈɹeɸ/} {\itshape n.} \gl{AN} `nut' \from\rec{\ipa{i.\allowbreak{}ˈfiɲ.\allowbreak{}ʈɹø.\allowbreak{}ɸi}}}
 
-\lexentry{\textit{yēluśṭři} {\nativecc } \ipa{/ˈjeː.\allowbreak{}lu.\allowbreak{}ʃʈɹi/} \ipa{[ˈjeː.\allowbreak{}lu.\allowbreak{}ˌʃʈɹi]} {\itshape n.} \gl{AN} `mushroom' = `earth, soil; field' + `meat'}
+\lexentry{\textit{yēluśṭři} {\nativecc } \ipa{/ˈjeː.\allowbreak{}lu.\allowbreak{}ʃʈɹi/} \ipa{[ˈjeː.\allowbreak{}lu.\allowbreak{}ˌʃʈɹi]} {\itshape n.} \gl{AN} `mushroom' = `earth, soil; field' + `meat'}
 
 \lexentry{\textit{tṇuhlam} {\nativecc } \ipa{/ˈtɳuh.\allowbreak{}lam/} {\itshape n.} \gl{AN} `reed' \from\rec{\ipa{ˈtɳus.\allowbreak{}lam}}}
 
@@ -16181,11 +16206,11 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexfield{Body}
 \lexentry{\textit{ćic̣taṭ} {\nativecc } \ipa{/ˈt͡ʃiʈ͡ʂ.\allowbreak{}taʈ/} {\itshape n.} \gl{AN} `skin; leather' \from\rec{\ipa{ˈt͡ʃiʈ͡ʂ.\allowbreak{}taʈ}} `bark; skin; leather'}
 
-\lexentry{\textit{śiymē} {\nativecc } \ipa{/ʃij.\allowbreak{}ˈmeː/} {\itshape n.} \gl{AN} `meat' \emph{new}}
+\lexentry{\textit{śiymē} {\nativecc } \ipa{/ʃij.\allowbreak{}ˈmeː/} {\itshape n.} \gl{AN} `meat' \emph{new}}
 
 \lexentry{\textit{inśkal} {\nativecc } \ipa{/ˈin.\allowbreak{}ʃkal/} {\itshape n.} \gl{AN} `blood' \from\rec{\ipa{ˈin.\allowbreak{}ʃkal}}}
 
-\lexentry{\textit{luftńēṯik} {\nativecc } \ipa{/luf.\allowbreak{}ˈtɲeː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `bone; leg' \from\rec{\ipa{luf.\allowbreak{}ˈtɲøː.\allowbreak{}θik}} `bone'}
+\lexentry{\textit{luftńēṯik} {\nativecc } \ipa{/luf.\allowbreak{}ˈtɲeː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `bone; leg' \from\rec{\ipa{luf.\allowbreak{}ˈtɲøː.\allowbreak{}θik}} `bone'}
 
 \lexentry{\textit{fac̣} {\nativecc } \ipa{/ˈfaʈ͡ʂ/} {\itshape n.} \gl{INAN} `fat (n.)' \from\rec{\ipa{ˈfaʈ͡ʂ}}}
 
@@ -16209,7 +16234,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ṭnūhpři} {\nativecc } \ipa{/ˈʈnuːh.\allowbreak{}pɹi/} {\itshape n.} \gl{AN} `foot' \from\rec{\ipa{ˈʈnuː.\allowbreak{}spɹe}}}
 
-\lexentry{\textit{ńřọ̄lōmūt} {\nativecc } \ipa{/ɲɹɔː.\allowbreak{}ˈloː.\allowbreak{}muːt/} {\itshape n.} \gl{AN} `knee' \from\rec{\ipa{ɲɔːɹ.\allowbreak{}ˈloː.\allowbreak{}muːt}}}
+\lexentry{\textit{ńřọ̄lōmūt} {\nativecc } \ipa{/ɲɹɔː.\allowbreak{}ˈloː.\allowbreak{}muːt/} {\itshape n.} \gl{AN} `knee' \from\rec{\ipa{ɲɔːɹ.\allowbreak{}ˈloː.\allowbreak{}muːt}}}
 
 \lexentry{\textit{ṭařọ̄śp} {\nativecc } \ipa{/ʈa.\allowbreak{}ˈɹɔːʃp/} {\itshape n.} \gl{INAN} `hand; arm; power' \from\rec{\ipa{ʈa.\allowbreak{}ˈɹɔːʃp}} `hand; arm'}
 
@@ -16258,7 +16283,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexentry{\textit{siśiṅkńi} {\nativecc } \ipa{/ˈsi.\allowbreak{}ʃiŋ.\allowbreak{}kɲi/} \ipa{[ˈsi.\allowbreak{}ʃiŋ.\allowbreak{}ˌkɲi]} {\itshape n.} \gl{AN} `navel' = `belly' + `eye'}
 
 \lexfield{Artefacts}
-\lexentry{\textit{sōlńřuṭ} {\nativecc } \ipa{/ˈsoːl.\allowbreak{}ɲɹuʈ/} \ipa{[ˈsoːw.\allowbreak{}ɲɹuʈ]} {\itshape n.} \gl{AN} `rope' \from\rec{\ipa{ˈsoː.\allowbreak{}lɲuɹʈ}} `rope; thread'}
+\lexentry{\textit{sōlńřuṭ} {\nativecc } \ipa{/ˈsoːl.\allowbreak{}ɲɹuʈ/} \ipa{[ˈsoːw.\allowbreak{}ɲɹuʈ]} {\itshape n.} \gl{AN} `rope' \from\rec{\ipa{ˈsoː.\allowbreak{}lɲuɹʈ}} `rope; thread'}
 
 \lexentry{\textit{pukninuṭřul} {\nativecc } \ipa{/ˈpuk.\allowbreak{}ni.\allowbreak{}nu.\allowbreak{}ʈɹul/} \ipa{[ˈpuk.\allowbreak{}ni.\allowbreak{}ˌnu.\allowbreak{}ʈɹul]} {\itshape n.} \gl{AN} `bow' = `arrow' + `wood'}
 
@@ -16270,11 +16295,11 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ṭa} {\nativecc } \ipa{/ˈʈa/} {\itshape n.} \gl{INAN} `axe' \from\rec{\ipa{ˈʈa}}}
 
-\lexentry{\textit{ọ̄rřūtńēṯikc̣u} {\nativecc } \ipa{/ɔːr.\allowbreak{}ɹuː.\allowbreak{}tɲeː.\allowbreak{}ˈθik.\allowbreak{}ʈ͡ʂu/} \ipa{[ɔːr.\allowbreak{}ˌɹuː.\allowbreak{}tɲeː.\allowbreak{}ˈθik.\allowbreak{}ʈ͡ʂu]} {\itshape n.} \gl{AN} `smith' \from\rec{\ipa{ɔː.\allowbreak{}ruːɹ.\allowbreak{}tɲøː.\allowbreak{}ˈθik.\allowbreak{}ʈ͡ʂo}}}
+\lexentry{\textit{ọ̄rřūtńēṯikc̣u} {\nativecc } \ipa{/ɔːr.\allowbreak{}ɹuː.\allowbreak{}tɲeː.\allowbreak{}ˈθik.\allowbreak{}ʈ͡ʂu/} \ipa{[ɔːr.\allowbreak{}ˌɹuː.\allowbreak{}tɲeː.\allowbreak{}ˈθik.\allowbreak{}ʈ͡ʂu]} {\itshape n.} \gl{AN} `smith' \from\rec{\ipa{ɔː.\allowbreak{}ruːɹ.\allowbreak{}tɲøː.\allowbreak{}ˈθik.\allowbreak{}ʈ͡ʂo}}}
 
 \lexentry{\textit{nřūṭmań} {\nativecc } \ipa{/ˈnɹuːʈ.\allowbreak{}maɲ/} {\itshape n.} \gl{AN} `knife' \from\rec{\ipa{ˈnuːɹʈ.\allowbreak{}ma.\allowbreak{}ɲi}}}
 
-\lexentry{\textit{ṇuśtńēṯik} {\nativecc } \ipa{/ˈɳuʃ.\allowbreak{}tɲeː.\allowbreak{}θik/} \ipa{[ˈɳuʃ.\allowbreak{}tɲeː.\allowbreak{}ˌθik]} {\itshape n.} \gl{AN} `hammer' = `hit; stab' + `stone'}
+\lexentry{\textit{ṇuśtńēṯik} {\nativecc } \ipa{/ˈɳuʃ.\allowbreak{}tɲeː.\allowbreak{}θik/} \ipa{[ˈɳuʃ.\allowbreak{}tɲeː.\allowbreak{}ˌθik]} {\itshape n.} \gl{AN} `hammer' = `hit; stab' + `stone'}
 
 \lexentry{\textit{uṅkyi} {\nativecc } \ipa{/ˈuŋk.\allowbreak{}ji/} {\itshape n.} \gl{AN} `needle' \from\rec{\ipa{ˈunk.\allowbreak{}ji}}}
 
@@ -16286,16 +16311,16 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{śtyūr} {\nativecc } \ipa{/ˈʃtjuːr/} {\itshape n.} \gl{AN} `gold' \emph{new}}
 
-\lexentry{\textit{śřotńēṯik} {\nativecc } \ipa{/ʃɹo.\allowbreak{}ˈtɲeː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `silver' \from\rec{\ipa{ʃoɹ.\allowbreak{}ˈtɲøː.\allowbreak{}θik}}}
+\lexentry{\textit{śřotńēṯik} {\nativecc } \ipa{/ʃɹo.\allowbreak{}ˈtɲeː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `silver' \from\rec{\ipa{ʃoɹ.\allowbreak{}ˈtɲøː.\allowbreak{}θik}}}
 
-\lexentry{\textit{fō} {\nativecc } \ipa{/ˈfoː/} {\itshape n.} \gl{INAN} `copper, bronze' \emph{new}}
+\lexentry{\textit{fō} {\nativecc } \ipa{/ˈfoː/} {\itshape n.} \gl{INAN} `copper, bronze' \emph{new}}
 
 \lexentry{\textit{ip̄} {\nativecc } \ipa{/ˈiɸ/} {\itshape n.} \gl{AN} `pot' \emph{new}}
 
 \lexfield{Food}
 \lexentry{\textit{fu} {\nativecc } \ipa{/ˈfu/} {\itshape n.} \gl{INAN} `oil' \from\rec{\ipa{ˈfu}}}
 
-\lexentry{\textit{śikōn} {\nativecc } \ipa{/ʃi.\allowbreak{}ˈkoːn/} \ipa{[ʃi.\allowbreak{}ˈɡoːn]} {\itshape adj.} `bitter' \emph{new}}
+\lexentry{\textit{śikōn} {\nativecc } \ipa{/ʃi.\allowbreak{}ˈkoːn/} \ipa{[ʃi.\allowbreak{}ˈɡoːn]} {\itshape adj.} `bitter' \emph{new}}
 
 \lexentry{\textit{xop̄řalūf} {\nativecc } \ipa{/ˈxoɸ.\allowbreak{}ɹa.\allowbreak{}luːf/} \ipa{[ˈxoɸ.\allowbreak{}ɹa.\allowbreak{}ˌluːf]} {\itshape n.} \gl{AN} `grain; barley' \emph{new}}
 
@@ -16319,7 +16344,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{in} {\nativecc } \ipa{/ˈin/} {\itshape n.} \gl{AN} `mead' \from\rec{\ipa{ˈin}}}
 
-\lexentry{\textit{yēpřinyolumpp̄ūt} {\nativecc } \ipa{/jeː.\allowbreak{}ˈpɹin.\allowbreak{}jo.\allowbreak{}lump.\allowbreak{}ɸuːt/} \ipa{[jeː.\allowbreak{}ˈpɹinː.\allowbreak{}jo.\allowbreak{}ˌlump.\allowbreak{}ɸuːt]} {\itshape n.} \gl{AN} `flour' = `grain' + `dust; sand'}
+\lexentry{\textit{yēpřinyolumpp̄ūt} {\nativecc } \ipa{/jeː.\allowbreak{}ˈpɹin.\allowbreak{}jo.\allowbreak{}lump.\allowbreak{}ɸuːt/} \ipa{[jeː.\allowbreak{}ˈpɹinː.\allowbreak{}jo.\allowbreak{}ˌlump.\allowbreak{}ɸuːt]} {\itshape n.} \gl{AN} `flour' = `grain' + `dust; sand'}
 
 \lexentry{\textit{c̣i} {\nativecc } \ipa{/ˈʈ͡ʂi/} {\itshape adj.} `sweet' \emph{new}}
 
@@ -16330,7 +16355,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexfield{Eating and the body}
 \lexentry{\textit{śṭi} {\nativecc } \ipa{/ˈʃʈi/} {\itshape v.} `drink' \from\rec{\ipa{ˈʃʈi}}}
 
-\lexentry{\textit{nē} {\nativecc } \ipa{/ˈneː/} {\itshape v.} \textsuperscript{iii} `eat; graze' \from\rec{\ipa{ˈneː}}}
+\lexentry{\textit{nē} {\nativecc } \ipa{/ˈneː/} {\itshape v.} \textsuperscript{iii} `eat; graze' \from\rec{\ipa{ˈneː}}}
 
 \lexentry{\textit{sap̄un} {\nativecc } \ipa{/ˈsa.\allowbreak{}ɸun/} {\itshape v.} \textsuperscript{ii} `bite' \from\rec{\ipa{ˈsa.\allowbreak{}ɸun}}}
 
@@ -16344,11 +16369,11 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{soćim} {\nativecc } \ipa{/ˈso.\allowbreak{}t͡ʃim/} {\itshape v.} \textsuperscript{ii} `laugh' \from\rec{\ipa{ˈso.\allowbreak{}t͡ʃim}}}
 
-\lexentry{\textit{śtisōp} {\nativecc } \ipa{/ˈʃti.\allowbreak{}soːp/} {\itshape v.} \textsuperscript{ii} `swell; grow' \from\rec{\ipa{ˈʃti.\allowbreak{}soːp}} `swell'}
+\lexentry{\textit{śtisōp} {\nativecc } \ipa{/ˈʃti.\allowbreak{}soːp/} {\itshape v.} \textsuperscript{ii} `swell; grow' \from\rec{\ipa{ˈʃti.\allowbreak{}soːp}} `swell'}
 
 \lexentry{\textit{nīś} {\nativecc } \ipa{/ˈniːʃ/} {\itshape n.} \gl{INAN} `breath' \from\rec{\ipa{ˈniːʃ}} `breath; wind'}
 
-\lexentry{\textit{lēńś} {\nativecc } \ipa{/ˈleːɲʃ/} {\itshape v.} \textsuperscript{ii} `swallow' \from\rec{\ipa{ˈleːɲʃ}}}
+\lexentry{\textit{lēńś} {\nativecc } \ipa{/ˈleːɲʃ/} {\itshape v.} \textsuperscript{ii} `swallow' \from\rec{\ipa{ˈleːɲʃ}}}
 
 \lexentry{\textit{ńip̄ńu} {\nativecc } \ipa{/ˈɲiɸ.\allowbreak{}ɲu/} {\itshape v.} `lick' \from\rec{\ipa{ˈɲiɸ.\allowbreak{}ɲo}}}
 
@@ -16356,14 +16381,14 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{xen} {\nativecc } \ipa{/ˈxen/} {\itshape adj.} `hungry' \emph{new}}
 
-\lexentry{\textit{ćēńikp̄u} {\nativecc } \ipa{/t͡ʃeː.\allowbreak{}ˈɲik.\allowbreak{}ɸu/} {\itshape n.} \gl{INAN} `hunger' \from\rec{\ipa{t͡ʃeː.\allowbreak{}ˈɲik.\allowbreak{}ɸu}} `hunger; thirst'}
+\lexentry{\textit{ćēńikp̄u} {\nativecc } \ipa{/t͡ʃeː.\allowbreak{}ˈɲik.\allowbreak{}ɸu/} {\itshape n.} \gl{INAN} `hunger' \from\rec{\ipa{t͡ʃeː.\allowbreak{}ˈɲik.\allowbreak{}ɸu}} `hunger; thirst'}
 
 \lexentry{\textit{sotūśp} {\nativecc } \ipa{/so.\allowbreak{}ˈtuːʃp/} \ipa{[so.\allowbreak{}ˈduːʃp]} {\itshape n.} \gl{AN} `thirst' \emph{new}}
 
 \lexfield{Speech and play}
 \lexentry{\textit{elkū} {\nativecc } \ipa{/ˈel.\allowbreak{}kuː/} \ipa{[ˈew.\allowbreak{}kuː]} {\itshape v.} `play' \from\rec{\ipa{ˈel.\allowbreak{}kuː}}}
 
-\lexentry{\textit{tō} {\nativecc } \ipa{/ˈtoː/} {\itshape v.} `count' \from\rec{\ipa{ˈtoː}}}
+\lexentry{\textit{tō} {\nativecc } \ipa{/ˈtoː/} {\itshape v.} `count' \from\rec{\ipa{ˈtoː}}}
 
 \lexentry{\textit{līṭaṣřop} {\nativecc } \ipa{/ˈliː.\allowbreak{}ʈaʂ.\allowbreak{}ɹop/} \ipa{[ˈliː.\allowbreak{}ɖaʂ.\allowbreak{}ˌɹop]} {\itshape v.} \textsuperscript{ii} `say; speak' \emph{new}}
 
@@ -16381,7 +16406,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{nopśpři} {\nativecc } \ipa{/ˈnop.\allowbreak{}ʃpɹi/} {\itshape n.} \gl{AN} `word; language' \from\rec{\ipa{ˈnop.\allowbreak{}ʃpɹe}} `word; thing; language'}
 
-\lexentry{\textit{tēl} {\nativecc } \ipa{/ˈteːl/} {\itshape n.} \gl{AN} `story' \emph{new}}
+\lexentry{\textit{tēl} {\nativecc } \ipa{/ˈteːl/} {\itshape n.} \gl{AN} `story' \emph{new}}
 
 \lexentry{\textit{kuhtu} {\nativecc } \ipa{/kuh.\allowbreak{}ˈtu/} {\itshape n.} \gl{INAN} `song' = `sing' + action}
 
@@ -16428,7 +16453,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{pńi} {\nativecc } \ipa{/ˈpɲi/} {\itshape n.} \gl{AN} `anger' \emph{new}}
 
-\lexentry{\textit{śṭyřořōṇ} {\nativecc } \ipa{/ˈʃʈjɹo.\allowbreak{}ɹoːɳ/} {\itshape adj.} `angry' \emph{new}}
+\lexentry{\textit{śṭyřořōṇ} {\nativecc } \ipa{/ˈʃʈjɹo.\allowbreak{}ɹoːɳ/} {\itshape adj.} `angry' \emph{new}}
 
 \lexentry{\textit{ọ̄rřūspřu} {\nativecc } \ipa{/ɔːr.\allowbreak{}ˈɹuː.\allowbreak{}spɹu/} {\itshape n.} \gl{INAN} `shame' \from\rec{\ipa{ɔː.\allowbreak{}ˈruːɹ.\allowbreak{}spɹu}}}
 
@@ -16443,19 +16468,19 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{it} {\nativecc } \ipa{/ˈit/} {\itshape v.} \textsuperscript{ii} `kill' \from\rec{\ipa{ˈit}}}
 
-\lexentry{\textit{śēřiy} {\nativecc } \ipa{/ˈʃeː.\allowbreak{}ɹij/} {\itshape v.} \textsuperscript{ii} `bear (a child)' \from\rec{\ipa{ˈʃøː.\allowbreak{}ɹij}}}
-\sublexentry{\textit{kuśēřiy} {\nativecc } \ipa{/ku.\allowbreak{}ˈʃeː.\allowbreak{}ɹij/} {\itshape n.} \gl{AN} `birth' = `bear (a child)' + action}
+\lexentry{\textit{śēřiy} {\nativecc } \ipa{/ˈʃeː.\allowbreak{}ɹij/} {\itshape v.} \textsuperscript{ii} `bear (a child)' \from\rec{\ipa{ˈʃøː.\allowbreak{}ɹij}}}
+\sublexentry{\textit{kuśēřiy} {\nativecc } \ipa{/ku.\allowbreak{}ˈʃeː.\allowbreak{}ɹij/} {\itshape n.} \gl{AN} `birth' = `bear (a child)' + action}
 
 
 \lexentry{\textit{yec̣ap̄} {\nativecc } \ipa{/ˈje.\allowbreak{}ʈ͡ʂaɸ/} {\itshape n.} \gl{AN} `death' \emph{new}}
 
-\lexentry{\textit{tećē} {\nativecc } \ipa{/ˈte.\allowbreak{}t͡ʃeː/} {\itshape adj.} `dead' \from\rec{\ipa{ˈte.\allowbreak{}t͡ʃeː}}}
+\lexentry{\textit{tećē} {\nativecc } \ipa{/ˈte.\allowbreak{}t͡ʃeː/} {\itshape adj.} `dead' \from\rec{\ipa{ˈte.\allowbreak{}t͡ʃeː}}}
 
-\lexentry{\textit{tećēṇūk} {\nativecc } \ipa{/ˈte.\allowbreak{}t͡ʃeː.\allowbreak{}ɳuːk/} \ipa{[ˈte.\allowbreak{}t͡ʃeː.\allowbreak{}ˌɳuːk]} {\itshape n.} \gl{AN} `grave' = `dead' + `house'}
+\lexentry{\textit{tećēṇūk} {\nativecc } \ipa{/ˈte.\allowbreak{}t͡ʃeː.\allowbreak{}ɳuːk/} \ipa{[ˈte.\allowbreak{}t͡ʃeː.\allowbreak{}ˌɳuːk]} {\itshape n.} \gl{AN} `grave' = `dead' + `house'}
 
 \lexentry{\textit{ōmś} {\nativecc } \ipa{/ˈoːmʃ/} {\itshape v.} `wake' \from\rec{\ipa{ˈoːmʃ}}}
 
-\lexentry{\textit{fokćō} {\nativecc } \ipa{/ˈfok.\allowbreak{}t͡ʃoː/} {\itshape n.} \gl{INAN} `dream' = `sleep' + `see'}
+\lexentry{\textit{fokćō} {\nativecc } \ipa{/ˈfok.\allowbreak{}t͡ʃoː/} {\itshape n.} \gl{INAN} `dream' = `sleep' + `see'}
 
 \lexentry{\textit{nařiń} {\nativecc } \ipa{/ˈna.\allowbreak{}ɹiɲ/} {\itshape adj.} `young' \from\rec{\ipa{ˈna.\allowbreak{}ɹiɲ}}}
 
@@ -16465,7 +16490,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexentry{\textit{ńu} {\nativecc } \ipa{/ˈɲu/} {\itshape v.} `float; swim' from Old Lúnép}
 
 \lexentry{\textit{īh} {\nativecc } \ipa{/ˈiːh/} {\itshape v.} \textsuperscript{ii} `fly' \from\rec{\ipa{ˈiːs}}}
-\sublexentry{\textit{īhtńē} {\nativecc } \ipa{/ˈiːh.\allowbreak{}tɲeː/} {\itshape n.} \gl{AN} `wing' = `fly' + instrument}
+\sublexentry{\textit{īhtńē} {\nativecc } \ipa{/ˈiːh.\allowbreak{}tɲeː/} {\itshape n.} \gl{AN} `wing' = `fly' + instrument}
 
 
 \lexentry{\textit{śuṭsṭuńśńi} {\nativecc } \ipa{/ʃuʈ.\allowbreak{}ˈsʈuɲʃ.\allowbreak{}ɲi/} {\itshape v.} `run' \from\rec{\ipa{ʃuʈ.\allowbreak{}ˈsʈuɲʃ.\allowbreak{}ɲi}} `walk; run'}
@@ -16488,7 +16513,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \sublexentry{\textit{kupọ̄t} {\nativecc } \ipa{/ku.\allowbreak{}ˈpɔːt/} \ipa{[ku.\allowbreak{}ˈbɔːt]} {\itshape n.} \gl{AN} `journey' = `go' + action}
 
 
-\lexentry{\textit{xō} {\nativecc } \ipa{/ˈxoː/} {\itshape v.} `go' \emph{new}}
+\lexentry{\textit{xō} {\nativecc } \ipa{/ˈxoː/} {\itshape v.} `go' \emph{new}}
 
 \lexentry{\textit{tuṭnřana} {\nativecc } \ipa{/tuʈ.\allowbreak{}ˈnɹa.\allowbreak{}na/} {\itshape v.} `climb' \from\rec{\ipa{tu.\allowbreak{}ˈʈnaɹ.\allowbreak{}na}}}
 
@@ -16500,7 +16525,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{piṭnimf} {\nativecc } \ipa{/ˈpi.\allowbreak{}ʈnimf/} {\itshape v.} \textsuperscript{ii} `leave' \emph{new}}
 
-\lexentry{\textit{ṭepmēn} {\nativecc } \ipa{/ʈep.\allowbreak{}ˈmeːn/} {\itshape v.} \textsuperscript{ii} `follow; with' \emph{new}}
+\lexentry{\textit{ṭepmēn} {\nativecc } \ipa{/ʈep.\allowbreak{}ˈmeːn/} {\itshape v.} \textsuperscript{ii} `follow; with' \emph{new}}
 
 \lexentry{\textit{ńiyńop} {\nativecc } \ipa{/ˈɲij.\allowbreak{}ɲop/} {\itshape v.} \textsuperscript{ii} `flee' \from\rec{\ipa{ˈɲij.\allowbreak{}ɲop}}}
 
@@ -16529,7 +16554,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{kṇinoh} {\nativecc } \ipa{/kɳi.\allowbreak{}ˈnoh/} {\itshape v.} \textsuperscript{ii} `split' \emph{new}}
 
-\lexentry{\textit{řō} {\nativecc } \ipa{/ˈɹoː/} {\itshape v.} `scratch' \emph{new}}
+\lexentry{\textit{řō} {\nativecc } \ipa{/ˈɹoː/} {\itshape v.} `scratch' \emph{new}}
 
 \lexentry{\textit{neṭ} {\nativecc } \ipa{/ˈneʈ/} {\itshape v.} \textsuperscript{ii} `dig; bury' \emph{new}}
 
@@ -16541,7 +16566,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ok} {\nativecc } \ipa{/ˈok/} {\itshape v.} \textsuperscript{ii} `rub; wash' \emph{new}}
 
-\lexentry{\textit{ṭřaśpyinōn} {\nativecc } \ipa{/ˈʈɹa.\allowbreak{}ʃpji.\allowbreak{}noːn/} \ipa{[ˈʈɹa.\allowbreak{}ʃpji.\allowbreak{}ˌnoːn]} {\itshape v.} \textsuperscript{ii} `throw; pour' \from\rec{\ipa{ˈʈaɹ.\allowbreak{}ʃpji.\allowbreak{}noːn}} `throw'}
+\lexentry{\textit{ṭřaśpyinōn} {\nativecc } \ipa{/ˈʈɹa.\allowbreak{}ʃpji.\allowbreak{}noːn/} \ipa{[ˈʈɹa.\allowbreak{}ʃpji.\allowbreak{}ˌnoːn]} {\itshape v.} \textsuperscript{ii} `throw; pour' \from\rec{\ipa{ˈʈaɹ.\allowbreak{}ʃpji.\allowbreak{}noːn}} `throw'}
 
 \lexentry{\textit{lunteh} {\nativecc } \ipa{/ˈlun.\allowbreak{}teh/} {\itshape v.} \textsuperscript{ii} `sew' \from\rec{\ipa{ˈnun.\allowbreak{}tes}}}
 
@@ -16577,11 +16602,11 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{nin} {\nativecc } \ipa{/ˈnin/} {\itshape v.} \textsuperscript{ii} `fill' \emph{new}}
 
-\lexentry{\textit{tṇēńūl} {\nativecc } \ipa{/ˈtɳeː.\allowbreak{}ɲuːl/} {\itshape n.} \gl{AN} `work (n.)' \from\rec{\ipa{ˈtɳeː.\allowbreak{}ɲuːl}}}
+\lexentry{\textit{tṇēńūl} {\nativecc } \ipa{/ˈtɳeː.\allowbreak{}ɲuːl/} {\itshape n.} \gl{AN} `work (n.)' \from\rec{\ipa{ˈtɳeː.\allowbreak{}ɲuːl}}}
 
 \lexentry{\textit{teř} {\nativecc } \ipa{/ˈteɹ/} {\itshape v.} \textsuperscript{ii} `help; heal' \from\rec{\ipa{ˈteɹ}} `help'}
 
-\lexentry{\textit{atnēp̄ōṭ} {\nativecc } \ipa{/a.\allowbreak{}ˈtneː.\allowbreak{}ɸoːʈ/} {\itshape v.} \textsuperscript{ii} `wait' \from\rec{\ipa{a.\allowbreak{}ˈtneː.\allowbreak{}ɸoːʈ}}}
+\lexentry{\textit{atnēp̄ōṭ} {\nativecc } \ipa{/a.\allowbreak{}ˈtneː.\allowbreak{}ɸoːʈ/} {\itshape v.} \textsuperscript{ii} `wait' \from\rec{\ipa{a.\allowbreak{}ˈtneː.\allowbreak{}ɸoːʈ}}}
 
 \lexentry{\textit{lin} {\nativecc } \ipa{/ˈlin/} {\itshape v.} \textsuperscript{ii} `finish' \from\rec{\ipa{ˈlin}}}
 
@@ -16596,7 +16621,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{tiyim} {\nativecc } \ipa{/ˈti.\allowbreak{}jim/} {\itshape n.} \gl{INAN} `plough' \from\rec{\ipa{ˈti.\allowbreak{}ji.\allowbreak{}mu}}}
 
-\lexentry{\textit{p̄uśńeśtyitńēṯik} {\nativecc } \ipa{/ɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲeː.\allowbreak{}θik/} \ipa{[ɸuʃ.\allowbreak{}ˌɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲeː.\allowbreak{}θik]} {\itshape n.} \gl{AN} `millstone' \from\rec{\ipa{ɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲøː.\allowbreak{}θik}}}
+\lexentry{\textit{p̄uśńeśtyitńēṯik} {\nativecc } \ipa{/ɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲeː.\allowbreak{}θik/} \ipa{[ɸuʃ.\allowbreak{}ˌɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲeː.\allowbreak{}θik]} {\itshape n.} \gl{AN} `millstone' \from\rec{\ipa{ɸuʃ.\allowbreak{}ɲe.\allowbreak{}ʃtji.\allowbreak{}ˈtɲøː.\allowbreak{}θik}}}
 
 \lexentry{\textit{ńuśpři} {\nativecc } \ipa{/ˈɲu.\allowbreak{}ʃpɹi/} {\itshape n.} \gl{AN} `farmer' \emph{new}}
 
@@ -16607,7 +16632,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{lańṇamś} {\nativecc } \ipa{/ˈlaɲ.\allowbreak{}ɳamʃ/} {\itshape n.} \gl{AN} `sail' \from\rec{\ipa{ˈlaɲ.\allowbreak{}ɳamʃ}}}
 
-\lexentry{\textit{ṇantřimē} {\nativecc } \ipa{/ˈɳan.\allowbreak{}tɹi.\allowbreak{}meː/} \ipa{[ˈɳan.\allowbreak{}tɹi.\allowbreak{}ˌmeː]} {\itshape n.} \gl{AN} `oar' from Old Lúnép}
+\lexentry{\textit{ṇantřimē} {\nativecc } \ipa{/ˈɳan.\allowbreak{}tɹi.\allowbreak{}meː/} \ipa{[ˈɳan.\allowbreak{}tɹi.\allowbreak{}ˌmeː]} {\itshape n.} \gl{AN} `oar' from Old Lúnép}
 
 \lexentry{\textit{ṭuṇunṇūkc̣u} {\nativecc } \ipa{/ʈu.\allowbreak{}ɳun.\allowbreak{}ˈɳuːk.\allowbreak{}ʈ͡ʂu/} \ipa{[ˌʈu.\allowbreak{}ɳun.\allowbreak{}ˈɳuːk.\allowbreak{}ʈ͡ʂu]} {\itshape n.} \gl{AN} `sailor' = `boat' + `man (adult male); person; husband'}
 
@@ -16616,7 +16641,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{tanap̄} {\nativecc } \ipa{/ˈta.\allowbreak{}naɸ/} {\itshape n.} \gl{AN} `night' \from\rec{\ipa{ˈta.\allowbreak{}naɸ}}}
 
-\lexentry{\textit{tēc̣ṇọ̄} {\nativecc } \ipa{/ˈteːʈ͡ʂ.\allowbreak{}ɳɔː/} {\itshape n.} \gl{INAN} `day' \from\rec{\ipa{ˈteːʈ͡ʂ.\allowbreak{}ɳɔː}} `day; sun'}
+\lexentry{\textit{tēc̣ṇọ̄} {\nativecc } \ipa{/ˈteːʈ͡ʂ.\allowbreak{}ɳɔː/} {\itshape n.} \gl{INAN} `day' \from\rec{\ipa{ˈteːʈ͡ʂ.\allowbreak{}ɳɔː}} `day; sun'}
 
 \lexentry{\textit{nip} {\nativecc } \ipa{/ˈnip/} {\itshape n.} \gl{AN} `year' \from\rec{\ipa{ˈnip}}}
 
@@ -16626,7 +16651,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{tanep̄} {\nativecc } \ipa{/ˈta.\allowbreak{}neɸ/} {\itshape n.} \gl{AN} `evening' from Old Lúnép}
 
-\lexentry{\textit{tēc̣ṇọ̄p̄ah} {\nativecc } \ipa{/teːʈ͡ʂ.\allowbreak{}ˈɳɔː.\allowbreak{}ɸah/} {\itshape n.} \gl{AN} `dawn' \from\rec{\ipa{teːʈ͡ʂ.\allowbreak{}ˈɳɔː.\allowbreak{}ɸas}}}
+\lexentry{\textit{tēc̣ṇọ̄p̄ah} {\nativecc } \ipa{/teːʈ͡ʂ.\allowbreak{}ˈɳɔː.\allowbreak{}ɸah/} {\itshape n.} \gl{AN} `dawn' \from\rec{\ipa{teːʈ͡ʂ.\allowbreak{}ˈɳɔː.\allowbreak{}ɸas}}}
 
 \lexentry{\textit{ṇośan} {\nativecc } \ipa{/ˈɳo.\allowbreak{}ʃan/} {\itshape n.} \gl{AN} `summer' \from\rec{\ipa{ˈɳu.\allowbreak{}ʃan}}}
 
@@ -16647,7 +16672,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{nal} {\nativecc } \ipa{/ˈnal/} {\itshape n.} \gl{AN} `cloud; sky' \from\rec{\ipa{ˈnal}} `cloud'}
 
-\lexentry{\textit{asō} {\nativecc } \ipa{/ˈa.\allowbreak{}soː/} {\itshape n.} \gl{INAN} `fog' \from\rec{\ipa{ˈa.\allowbreak{}soː}}}
+\lexentry{\textit{asō} {\nativecc } \ipa{/ˈa.\allowbreak{}soː/} {\itshape n.} \gl{INAN} `fog' \from\rec{\ipa{ˈa.\allowbreak{}soː}}}
 
 \lexentry{\textit{śřoṭīmřiṭṭuṇun} {\nativecc } \ipa{/ʃɹo.\allowbreak{}ʈiːm.\allowbreak{}ˈɹiʈ.\allowbreak{}ʈu.\allowbreak{}ɳun/} \ipa{[ˌʃɹo.\allowbreak{}ɖiːm.\allowbreak{}ˈɹiʈ.\allowbreak{}ʈu.\allowbreak{}ˌɳun]} {\itshape n.} \gl{AN} `snow' \from\rec{\ipa{ʃoɹ.\allowbreak{}ʈiːm.\allowbreak{}ˈɹiʈ.\allowbreak{}ʈu.\allowbreak{}ɳun}}}
 
@@ -16684,21 +16709,21 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{śtyi} {\nativecc } \ipa{/ˈʃtji/} {\itshape n.} \gl{AN} `salt' \emph{new}}
 
-\lexentry{\textit{tńēṯik} {\nativecc } \ipa{/ˈtɲeː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `stone' \from\rec{\ipa{ˈtɲøː.\allowbreak{}θik}}}
+\lexentry{\textit{tńēṯik} {\nativecc } \ipa{/ˈtɲeː.\allowbreak{}θik/} {\itshape n.} \gl{AN} `stone' \from\rec{\ipa{ˈtɲøː.\allowbreak{}θik}}}
 
 \lexentry{\textit{lumpp̄ūt} {\nativecc } \ipa{/lump.\allowbreak{}ˈɸuːt/} {\itshape n.} \gl{INAN} `dust' \from\rec{\ipa{lunp.\allowbreak{}ˈɸuːt}} `dust; sand'}
 
-\lexentry{\textit{eṣọ̄ṇřīyē} {\nativecc } \ipa{/e.\allowbreak{}ˈʂɔːɳ.\allowbreak{}ɹiː.\allowbreak{}jeː/} \ipa{[e.\allowbreak{}ˈʂɔːɳ.\allowbreak{}ɹiː.\allowbreak{}ˌjeː]} {\itshape n.} \gl{AN} `sand' = `shore' + `earth, soil; field'}
+\lexentry{\textit{eṣọ̄ṇřīyē} {\nativecc } \ipa{/e.\allowbreak{}ˈʂɔːɳ.\allowbreak{}ɹiː.\allowbreak{}jeː/} \ipa{[e.\allowbreak{}ˈʂɔːɳ.\allowbreak{}ɹiː.\allowbreak{}ˌjeː]} {\itshape n.} \gl{AN} `sand' = `shore' + `earth, soil; field'}
 
-\lexentry{\textit{yē} {\nativecc } \ipa{/ˈjeː/} {\itshape n.} \gl{AN} `earth, soil; field; below' \from\rec{\ipa{ˈjeː}} `earth, soil; field'}
+\lexentry{\textit{yē} {\nativecc } \ipa{/ˈjeː/} {\itshape n.} \gl{AN} `earth, soil; field; below' \from\rec{\ipa{ˈjeː}} `earth, soil; field'}
 
 \lexentry{\textit{kamī} {\nativecc } \ipa{/ˈka.\allowbreak{}miː/} {\itshape n.} \gl{AN} `road, path' \from\rec{\ipa{ˈka.\allowbreak{}miː}} `road, path; journey'}
 
 \lexentry{\textit{ṭińna} {\nativecc } \ipa{/ˈʈiɲ.\allowbreak{}na/} {\itshape n.} \gl{INAN} `mountain' \from\rec{\ipa{ˈʈiɲ.\allowbreak{}na}}}
 
-\lexentry{\textit{nọ̄p̄ōynuṇuyē} {\nativecc } \ipa{/nɔː.\allowbreak{}ˈɸoːj.\allowbreak{}nu.\allowbreak{}ɳu.\allowbreak{}jeː/} \ipa{[nɔː.\allowbreak{}ˈɸoːj.\allowbreak{}nu.\allowbreak{}ˌɳu.\allowbreak{}jeː]} {\itshape n.} \gl{AN} `clay' = `wet' + `earth, soil; field'}
+\lexentry{\textit{nọ̄p̄ōynuṇuyē} {\nativecc } \ipa{/nɔː.\allowbreak{}ˈɸoːj.\allowbreak{}nu.\allowbreak{}ɳu.\allowbreak{}jeː/} \ipa{[nɔː.\allowbreak{}ˈɸoːj.\allowbreak{}nu.\allowbreak{}ˌɳu.\allowbreak{}jeː]} {\itshape n.} \gl{AN} `clay' = `wet' + `earth, soil; field'}
 
-\lexentry{\textit{kōńep} {\nativecc } \ipa{/ˈkoː.\allowbreak{}ɲep/} {\itshape n.} \gl{AN} `hole' = `scratch; dig' + action}
+\lexentry{\textit{kōńep} {\nativecc } \ipa{/ˈkoː.\allowbreak{}ɲep/} {\itshape n.} \gl{AN} `hole' = `scratch; dig' + action}
 
 \lexentry{\textit{ṭińnaṇọ̄} {\nativecc } \ipa{/ˈʈiɲ.\allowbreak{}na.\allowbreak{}ɳɔː/} \ipa{[ˈʈiɲ.\allowbreak{}na.\allowbreak{}ˌɳɔː]} {\itshape n.} \gl{INAN} `hill' \from\rec{\ipa{ˈʈiɲ.\allowbreak{}na.\allowbreak{}ɳɔː}}}
 
@@ -16710,7 +16735,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ṭuṇunmūt} {\nativecc } \ipa{/ˈʈu.\allowbreak{}ɳun.\allowbreak{}muːt/} \ipa{[ˈʈu.\allowbreak{}ɳun.\allowbreak{}ˌmuːt]} {\itshape n.} \gl{AN} `spring (of water)' = `water' + `head'}
 
-\lexentry{\textit{řōṯīća} {\nativecc } \ipa{/ˈɹoː.\allowbreak{}θiː.\allowbreak{}t͡ʃa/} \ipa{[ˈɹoː.\allowbreak{}θiː.\allowbreak{}ˌt͡ʃa]} {\itshape n.} \gl{INAN} `marsh' \emph{new}}
+\lexentry{\textit{řōṯīća} {\nativecc } \ipa{/ˈɹoː.\allowbreak{}θiː.\allowbreak{}t͡ʃa/} \ipa{[ˈɹoː.\allowbreak{}θiː.\allowbreak{}ˌt͡ʃa]} {\itshape n.} \gl{INAN} `marsh' \emph{new}}
 
 \lexfield{Fire}
 \lexentry{\textit{nenal} {\nativecc } \ipa{/ˈne.\allowbreak{}nal/} {\itshape n.} \gl{AN} `smoke' = `fire; hearth' + `cloud'}
@@ -16725,7 +16750,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{nikṇi} {\nativecc } \ipa{/ˈni.\allowbreak{}kɳi/} {\itshape n.} \gl{AN} `flame' \from\rec{\ipa{ˈni.\allowbreak{}kɳi}}}
 
-\lexentry{\textit{ṭēṇc̣ṭi} {\nativecc } \ipa{/ˈʈeːɳʈ͡ʂ.\allowbreak{}ʈi/} {\itshape n.} \gl{AN} `ember' \from\rec{\ipa{ˈʈeːɲʈ͡ʂ.\allowbreak{}ʈe}}}
+\lexentry{\textit{ṭēṇc̣ṭi} {\nativecc } \ipa{/ˈʈeːɳʈ͡ʂ.\allowbreak{}ʈi/} {\itshape n.} \gl{AN} `ember' \from\rec{\ipa{ˈʈeːɲʈ͡ʂ.\allowbreak{}ʈe}}}
 
 \lexfield{Dwelling}
 \lexentry{\textit{ṭūćṯīk} {\nativecc } \ipa{/ʈuːt͡ʃ.\allowbreak{}ˈθiːk/} {\itshape n.} \gl{AN} `hearth' \emph{new}}
@@ -16734,7 +16759,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ṇūkmūt} {\nativecc } \ipa{/ˈɳuːk.\allowbreak{}muːt/} {\itshape n.} \gl{AN} `roof' = `house' + `head'}
 
-\lexentry{\textit{ńē} {\nativecc } \ipa{/ˈɲeː/} {\itshape n.} \gl{AN} `fence' \from\rec{\ipa{ˈɲeː}} `wall'}
+\lexentry{\textit{ńē} {\nativecc } \ipa{/ˈɲeː/} {\itshape n.} \gl{AN} `fence' \from\rec{\ipa{ˈɲeː}} `wall'}
 
 \lexentry{\textit{spřen} {\nativecc } \ipa{/ˈspɹen/} {\itshape n.} \gl{AN} `wall' \emph{new}}
 
@@ -16758,7 +16783,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexentry{\textit{nośfihya} {\nativecc } \ipa{/ˈnoʃ.\allowbreak{}fih.\allowbreak{}ja/} \ipa{[ˈnoʃ.\allowbreak{}fih.\allowbreak{}ˌja]} {\itshape adj.} `black; dirty' \from\rec{\ipa{ˈnoʃ.\allowbreak{}fi.\allowbreak{}sja}} `black'}
 
 \lexfield{Qualities}
-\lexentry{\textit{sōf} {\nativecc } \ipa{/ˈsoːf/} {\itshape adj.} `warm' \emph{new}}
+\lexentry{\textit{sōf} {\nativecc } \ipa{/ˈsoːf/} {\itshape adj.} `warm' \emph{new}}
 
 \lexentry{\textit{lakṇaṇṣi} {\nativecc } \ipa{/la.\allowbreak{}ˈkɳaɳ.\allowbreak{}ʂi/} {\itshape adj.} `cold' \emph{new}}
 
@@ -16776,7 +16801,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{kīṇ} {\nativecc } \ipa{/ˈkiːɳ/} {\itshape adj.} `correct, right' \emph{new}}
 
-\lexentry{\textit{śřēpńut} {\nativecc } \ipa{/ˈʃɹeː.\allowbreak{}pɲut/} {\itshape adj.} `round' \from\rec{\ipa{ˈʃeːɹ.\allowbreak{}pɲut}}}
+\lexentry{\textit{śřēpńut} {\nativecc } \ipa{/ˈʃɹeː.\allowbreak{}pɲut/} {\itshape adj.} `round' \from\rec{\ipa{ˈʃeːɹ.\allowbreak{}pɲut}}}
 
 \lexentry{\textit{yip̄} {\nativecc } \ipa{/ˈjiɸ/} {\itshape adj.} `sharp' \from\rec{\ipa{ˈjyɸ}} `sharp; bitter'}
 
@@ -16790,10 +16815,10 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{tna} {\nativecc } \ipa{/ˈtna/} {\itshape adj.} `dry' \emph{new}}
 
-\lexentry{\textit{lēn} {\nativecc } \ipa{/ˈleːn/} {\itshape n.} \gl{AN} `thing' \emph{new}}
+\lexentry{\textit{lēn} {\nativecc } \ipa{/ˈleːn/} {\itshape n.} \gl{AN} `thing' \emph{new}}
 
-\lexentry{\textit{neśē} {\nativecc } \ipa{/ˈne.\allowbreak{}ʃeː/} {\itshape adj.} `strong' \from\rec{\ipa{ˈne.\allowbreak{}ʃeː}}}
-\sublexentry{\textit{iṇneśē} {\nativecc } \ipa{/ˈiɳ.\allowbreak{}ne.\allowbreak{}ʃeː/} \ipa{[ˈiɳ.\allowbreak{}ne.\allowbreak{}ˌʃeː]} {\itshape n.} \gl{AN} `strength' \from\rec{\ipa{ˈiɳ.\allowbreak{}ne.\allowbreak{}ʃeː}}}
+\lexentry{\textit{neśē} {\nativecc } \ipa{/ˈne.\allowbreak{}ʃeː/} {\itshape adj.} `strong' \from\rec{\ipa{ˈne.\allowbreak{}ʃeː}}}
+\sublexentry{\textit{iṇneśē} {\nativecc } \ipa{/ˈiɳ.\allowbreak{}ne.\allowbreak{}ʃeː/} \ipa{[ˈiɳ.\allowbreak{}ne.\allowbreak{}ˌʃeː]} {\itshape n.} \gl{AN} `strength' \from\rec{\ipa{ˈiɳ.\allowbreak{}ne.\allowbreak{}ʃeː}}}
 
 
 \lexentry{\textit{ti} {\nativecc } \ipa{/ˈti/} {\itshape adj.} `weak' \from\rec{\ipa{ˈti}}}
@@ -16829,7 +16854,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ṭrońam} {\nativecc } \ipa{/ʈro.\allowbreak{}ˈɲam/} {\itshape n.} \gl{AN} `east' \emph{new}}
 
-\lexentry{\textit{tēc̣ṇọ̄ṇūk} {\nativecc } \ipa{/ˈteːʈ͡ʂ.\allowbreak{}ɳɔː.\allowbreak{}ɳuːk/} \ipa{[ˈteːʈ͡ʂ.\allowbreak{}ɳɔː.\allowbreak{}ˌɳuːk]} {\itshape n.} \gl{AN} `west' = `day; sun' + `house'}
+\lexentry{\textit{tēc̣ṇọ̄ṇūk} {\nativecc } \ipa{/ˈteːʈ͡ʂ.\allowbreak{}ɳɔː.\allowbreak{}ɳuːk/} \ipa{[ˈteːʈ͡ʂ.\allowbreak{}ɳɔː.\allowbreak{}ˌɳuːk]} {\itshape n.} \gl{AN} `west' = `day; sun' + `house'}
 
 \lexentry{\textit{un} {\nativecc } \ipa{/ˈun/} {\itshape adv.} `above' \from\rec{\ipa{ˈun}}}
 
@@ -16851,7 +16876,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{srofarul} {\nativecc } \ipa{/sro.\allowbreak{}fa.\allowbreak{}ˈrul/} \ipa{[ˌsro.\allowbreak{}fa.\allowbreak{}ˈrul]} {\itshape n.} \gl{AN} `poison' \emph{new}}
 
-\lexentry{\textit{yepspřřọ̄tńē} {\nativecc } \ipa{/ˈjepspɹ.\allowbreak{}ɹɔː.\allowbreak{}tɲeː/} \ipa{[ˈjepspɹ.\allowbreak{}ɹɔː.\allowbreak{}ˌtɲeː]} {\itshape n.} \gl{AN} `medicine' = `heal' + instrument}
+\lexentry{\textit{yepspřřọ̄tńē} {\nativecc } \ipa{/ˈjepspɹ.\allowbreak{}ɹɔː.\allowbreak{}tɲeː/} \ipa{[ˈjepspɹ.\allowbreak{}ɹɔː.\allowbreak{}ˌtɲeː]} {\itshape n.} \gl{AN} `medicine' = `heal' + instrument}
 
 \lexentry{\textit{yepspřřọ̄c̣u} {\nativecc } \ipa{/ˈjepspɹ.\allowbreak{}ɹɔː.\allowbreak{}ʈ͡ʂu/} \ipa{[ˈjepspɹ.\allowbreak{}ɹɔː.\allowbreak{}ˌʈ͡ʂu]} {\itshape n.} \gl{AN} `healer' = `heal' + `man (adult male); person; husband'}
 
@@ -16867,13 +16892,13 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{ṯix} {\nativecc } \ipa{/ˈθix/} {\itshape n.} \gl{AN} `friend' \emph{new}}
 
-\lexentry{\textit{nēc̣} {\nativecc } \ipa{/ˈneːʈ͡ʂ/} {\itshape n.} \gl{AN} `people, tribe' = `many' + `man (adult male); person; husband'}
+\lexentry{\textit{nēc̣} {\nativecc } \ipa{/ˈneːʈ͡ʂ/} {\itshape n.} \gl{AN} `people, tribe' = `many' + `man (adult male); person; husband'}
 
 \lexentry{\textit{kafřoṭ} {\nativecc } \ipa{/ˈkaf.\allowbreak{}ɹoʈ/} {\itshape n.} \gl{AN} `chief, ruler' \from\rec{\ipa{ˈka.\allowbreak{}foɹʈ}} `lord, master'}
 \sublexentry{\textit{texafřoṭ} {\nativecc } \ipa{/ˈte.\allowbreak{}xaf.\allowbreak{}ɹoʈ/} \ipa{[ˈte.\allowbreak{}xaf.\allowbreak{}ˌɹoʈ]} {\itshape adj.} `free' \from\rec{\ipa{ˈte.\allowbreak{}xa.\allowbreak{}foɹʈ}}}
 
 
-\lexentry{\textit{lṭēfit} {\nativecc } \ipa{/ˈlʈeː.\allowbreak{}fit/} {\itshape n.} \gl{AN} `lord, master' \emph{new}}
+\lexentry{\textit{lṭēfit} {\nativecc } \ipa{/ˈlʈeː.\allowbreak{}fit/} {\itshape n.} \gl{AN} `lord, master' \emph{new}}
 
 \lexentry{\textit{kexep̄t} {\nativecc } \ipa{/ˈke.\allowbreak{}xeɸt/} {\itshape n.} \gl{AN} `king' \emph{new}}
 
@@ -16888,7 +16913,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 \lexentry{\textit{nopśpřec̣} {\nativecc } \ipa{/ˈnop.\allowbreak{}ʃpɹeʈ͡ʂ/} {\itshape n.} \gl{AN} `messenger' = `word; thing; language' + `man (adult male); person; husband'}
 
 \lexfield{Clothing}
-\lexentry{\textit{asōlńřuṭ} {\nativecc } \ipa{/ˈa.\allowbreak{}soːl.\allowbreak{}ɲɹuʈ/} \ipa{[ˈa.\allowbreak{}soːw.\allowbreak{}ˌɲɹuʈ]} {\itshape n.} \gl{AN} `ring' = `finger' + `rope; thread'}
+\lexentry{\textit{asōlńřuṭ} {\nativecc } \ipa{/ˈa.\allowbreak{}soːl.\allowbreak{}ɲɹuʈ/} \ipa{[ˈa.\allowbreak{}soːw.\allowbreak{}ˌɲɹuʈ]} {\itshape n.} \gl{AN} `ring' = `finger' + `rope; thread'}
 
 \lexentry{\textit{śṭọ̄ńań} {\nativecc } \ipa{/ˈʃʈɔː.\allowbreak{}ɲaɲ/} {\itshape n.} \gl{AN} `clothes' \from\rec{\ipa{ˈʃʈɔː.\allowbreak{}ɲaɲ}}}
 \sublexentry{\textit{teśṭọ̄ńań} {\nativecc } \ipa{/te.\allowbreak{}ˈʃʈɔː.\allowbreak{}ɲaɲ/} {\itshape adj.} `naked' \from\rec{\ipa{te.\allowbreak{}ˈʃʈɔː.\allowbreak{}ɲaɲ}}}
@@ -16921,11 +16946,11 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{fetsiṇ} {\nativecc } \ipa{/ˈfet.\allowbreak{}siɳ/} {\itshape n.} \gl{AN} `calf' = `cattle' + diminutive}
 
-\lexentry{\textit{ṇọ̄mfsōt} {\nativecc } \ipa{/ˈɳɔːmf.\allowbreak{}soːt/} {\itshape n.} \gl{AN} `lamb' \from\rec{\ipa{ˈɳɔːɲf.\allowbreak{}soːt}}}
+\lexentry{\textit{ṇọ̄mfsōt} {\nativecc } \ipa{/ˈɳɔːmf.\allowbreak{}soːt/} {\itshape n.} \gl{AN} `lamb' \from\rec{\ipa{ˈɳɔːɲf.\allowbreak{}soːt}}}
 
 \lexentry{\textit{ńić} {\nativecc } \ipa{/ˈɲit͡ʃ/} {\itshape n.} \gl{AN} `yoke' \from\rec{\ipa{ˈɲit͡ʃ}}}
 
-\lexentry{\textit{ṇọ̄neṯō} {\nativecc } \ipa{/ˈɳɔː.\allowbreak{}ne.\allowbreak{}θoː/} \ipa{[ˈɳɔː.\allowbreak{}ne.\allowbreak{}ˌθoː]} {\itshape v.} `drive (animals)' \from\rec{\ipa{ˈɳɔː.\allowbreak{}ne.\allowbreak{}θoː}}}
+\lexentry{\textit{ṇọ̄neṯō} {\nativecc } \ipa{/ˈɳɔː.\allowbreak{}ne.\allowbreak{}θoː/} \ipa{[ˈɳɔː.\allowbreak{}ne.\allowbreak{}ˌθoː]} {\itshape v.} `drive (animals)' \from\rec{\ipa{ˈɳɔː.\allowbreak{}ne.\allowbreak{}θoː}}}
 
 \lexfield{Trade and travel}
 \lexentry{\textit{ap̄op} {\nativecc } \ipa{/ˈa.\allowbreak{}ɸop/} {\itshape adj.} `rich' \emph{new}}
@@ -16961,7 +16986,7 @@ An entry has every meaning of its word, with the words derived from it below. If
 
 \lexentry{\textit{yọ̄ṣaṯ} {\nativecc } \ipa{/ˈjɔː.\allowbreak{}ʂaθ/} {\itshape n.} \gl{AN} `ghost; spirit, god' \from\rec{\ipa{ˈjɔː.\allowbreak{}ʂa.\allowbreak{}θu}} `ghost'}
 
-\lexentry{\textit{ṭep̄ēh} {\nativecc } \ipa{/ˈʈe.\allowbreak{}ɸeːh/} {\itshape adj.} `holy; good' \from\rec{\ipa{ˈʈe.\allowbreak{}ɸeːs}} `holy'}
+\lexentry{\textit{ṭep̄ēh} {\nativecc } \ipa{/ˈʈe.\allowbreak{}ɸeːh/} {\itshape adj.} `holy; good' \from\rec{\ipa{ˈʈe.\allowbreak{}ɸeːs}} `holy'}
 
 \lexentry{\textit{lokaṣīklan} {\nativecc } \ipa{/ˈlo.\allowbreak{}ka.\allowbreak{}ʂiːk.\allowbreak{}lan/} \ipa{[ˈlo.\allowbreak{}ɡa.\allowbreak{}ˌʂiːk.\allowbreak{}lan]} {\itshape n.} \gl{AN} `feast' = `big; thick' + `food'}
 
@@ -17504,7 +17529,7 @@ Place and instrument are expressed by case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {ćéřóséṅk} {páńùńú} {śésćépṑtńòttù} //
 \glc {\ipa{t͡ʃe}-\ipa{ɹoseŋk}} {\ipa{pa}-\ipa{ɲu}-\ipa{ɲu}} {\ipa{ʃes}-\ipa{t͡ʃe}-\ipa{poːtɲottu}} //
 \gld {\gl{DEF}-fish} {\gl{PST}-\gl{PFV}-swim} {\gl{LOC}-\gl{DEF}-stream} //
@@ -17515,7 +17540,7 @@ Place and instrument are expressed by case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {ćénóp̄} {pánònónśpřóṅá} {ćétṅò} {pìśìsṓlńúřt} //
 \glc {\ipa{t͡ʃe}-\ipa{noɸ}} {\ipa{pa}-\ipa{no}-\ipa{nonʃpɹoŋa}} {\ipa{t͡ʃe}-\ipa{tŋo}} {\ipa{p}-\ipa{ʃ}-\ipa{soːlɲuɹt}} //
 \gld {\gl{DEF}-herder} {\gl{PST}-\gl{PFV}-tie} {\gl{DEF}-boat} {\gl{INS}-\gl{INDF}-rope} //
@@ -17567,7 +17592,7 @@ That there is something somewhere is expressed with the verb `have' and no subje
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {p̄ál} {cíśkólńíyḗpó} {śésćékólńíyḗ} //
 \glc {\ipa{ɸal}} {\ipa{t͡si}-\ipa{ʃ}-\ipa{kolɲijeːpo}} {\ipa{ʃes}-\ipa{t͡ʃe}-\ipa{kolɲijeː}} //
 \gld {have} {\gl{ACC}-\gl{INDF}-frog} {\gl{LOC}-\gl{DEF}-marsh} //
@@ -17610,7 +17635,7 @@ An adjective comes after the noun it modifies, but a genitive before it.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {ćéc} {pápàpářpyë́} {ćétńṓtë̀k} {cèśp} //
 \glc {\ipa{t͡ʃe}-\ipa{t͡s}} {\ipa{pa}-\ipa{pa}-\ipa{paɹpjə}} {\ipa{t͡ʃe}-\ipa{tɲoːtək}} {\ipa{t͡seʃp}} //
 \gld {\gl{DEF}-man} {\gl{PST}-\gl{PFV}-pull} {\gl{DEF}-stone} {heavy} //
@@ -17634,7 +17659,7 @@ The possessor is marked by the genitive case.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {ćésḗlā́} {líṅútyí} {pánùnúyū́} //
 \glc {\ipa{t͡ʃe}-\ipa{seːlaː}} {\ipa{l}-\ipa{ŋutjə}} {\ipa{pa}-\ipa{nu}-\ipa{nujuː}} //
 \gld {\gl{DEF}-mother} {\gl{GEN}-\gl{1SG}} {\gl{PST}-\gl{PFV}-weep} //
@@ -17724,7 +17749,7 @@ Causation takes the verb `make', with a clause for what is brought about.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {ćénámū́} {śépásā̀sā́} {ćéńḗ} {tólṅèṅétū̀n} //
 \glc {\ipa{t͡ʃe}-\ipa{namuː}} {\ipa{ʃe}-\ipa{pa}-\ipa{saː}-\ipa{saː}} {\ipa{t͡ʃe}-\ipa{ɲeː}} {\ipa{tol}-\ipa{ŋe}-\ipa{ŋetuːn}} //
 \gld {\gl{DEF}-wind} {\gl{INAN}-\gl{PST}-\gl{PFV}-make} {\gl{DEF}-wall} {\gl{PST}-\gl{PFV}-fall} //
@@ -17750,7 +17775,7 @@ A prohibition is expressed with a negated statement: `you do not eat'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {táśṅḗ} {émp̄} {ćéśálúśtřé} //
 \glc {\ipa{taʃ}-\ipa{ŋeː}} {\ipa{emɸ}} {\ipa{t͡ʃe}-\ipa{ʃaluʃtɹe}} //
 \gld {\gl{2SG}-eat} {\gl{NEG}} {\gl{DEF}-mushroom} //
@@ -17835,7 +17860,7 @@ The word for `that' stands between them as a relativizer.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {ćéřáléśkóp} {sū́ć} {ćéřā́ncó} {páṑṓ} {páfàfáp̄tḗ} //
 \glc {\ipa{t͡ʃe}-\ipa{ɹaleʃkop}} {\ipa{suːt͡ʃ}} {\ipa{t͡ʃe}-\ipa{ɹaːnt͡so}} {\ipa{pa}-\ipa{oː}-\ipa{oː}} {\ipa{pa}-\ipa{fa}-\ipa{faɸteː}} //
 \gld {\gl{DEF}-hare} {\gl{REL}} {\gl{DEF}-warrior} {\gl{PST}-\gl{PFV}-see} {\gl{PST}-\gl{PFV}-sleep} //
@@ -17925,7 +17950,7 @@ The complement of `want' or `begin' is expressed with a clause of its own.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {ćétṓ} {śtóṅā́} {má} {ćéṅópśpřë́} //
 \glc {\ipa{t͡ʃe}-\ipa{toː}} {\ipa{ʃtoŋaː}} {\ipa{ma}} {\ipa{t͡ʃe}-\ipa{ŋopʃpɹə}} //
 \gld {\gl{DEF}-son} {want} {learn} {\gl{DEF}-story} //
@@ -18040,7 +18065,7 @@ gloss & written & transliteration & 2800 BP & now \\
 `navel' & {\nativeaa } & \textit{siśemkc̣āṭṅiṇśtyë} & \rec{\ipa{siʃemkʈ͡ʂaːʈŋiɳʃtjə}} & \ipa{/si˥.ʃeŋk˥.t͡saː˥.tŋin˥.ʃtjə˥/} \\
 `sweat' & {\nativeaa } & \textit{ćic̣taṭṭuṇun} & \rec{\ipa{t͡ʃiʈ͡ʂtaʈʈuɳun}} & \ipa{/t͡ʃit͡s˥.tat˥.tu˥.nun˥/} \\
 `town' & {\nativeaa } & \textit{luṇūgunātc̣ë} & \rec{\ipa{luɳuːɡunaːtʈ͡ʂə}} & \ipa{/lu˥.nuː˥.ko˩.naːt˥.t͡sə˥/} \\
-`thirst' & {\nativeaa } & \textit{ṭuṇuniṇředō} & \rec{\ipa{ʈuɳuniɳɹedoː}} & \ipa{/tu˥.lu˥.nin˥.ɹe˥.toː˩/} \\
+`thirst' & {\nativeaa } & \textit{ṭuṇuniṇředō} & \rec{\ipa{ʈuɳuniɳɹedoː}} & \ipa{/tu˥.lu˥.nin˥.ɹe˥.toː˩/} \\
 \end{tblr}
 \end{adjustbox}
 \caption{Historical spellings in Kní: the sounds each word was spelled by, and those it has}\label{tab:aa-spellings}
@@ -18433,7 +18458,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{sànèlp̄ò} {\nativeaa } \ipa{/sa˩.\allowbreak{}nel˩.\allowbreak{}ɸo˩/} \ipa{[sa˩.\allowbreak{}new˩.\allowbreak{}ɸo˩]} {\itshape n.} \gl{INAN} `horn' from Śaynöṅā}
 
-\lexentry{\textit{śép̄tńṑ} {\nativeaa } \ipa{/ʃeɸ˥.\allowbreak{}tɲoː˩/} {\itshape n.} \gl{INAN} `wing' = `fly' + instrument}
+\lexentry{\textit{śép̄tńṑ} {\nativeaa } \ipa{/ʃeɸ˥.\allowbreak{}tɲoː˩/} {\itshape n.} \gl{INAN} `wing' = `fly' + instrument}
 
 \lexentry{\textit{fö̀t} {\nativeaa } \ipa{/føt˩/} {\itshape n.} \gl{AN} `cattle' from Tekāfořṭ}
 
@@ -18443,11 +18468,11 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{tìśòlùt} {\nativeaa } \ipa{/ti˩.\allowbreak{}ʃo˩.\allowbreak{}lut˩/} {\itshape n.} \gl{AN} `fox' from Śaynöṅā}
 
-\lexentry{\textit{kólńíyḗpó} {\nativeaa } \ipa{/kol˥.\allowbreak{}ɲi˥.\allowbreak{}jeː˥.\allowbreak{}po˥/} \ipa{[kow˥.\allowbreak{}ɲi˥.\allowbreak{}jeː˥.\allowbreak{}po˥]} {\itshape n.} \gl{AN} `frog' = `marsh' + `animal'}
+\lexentry{\textit{kólńíyḗpó} {\nativeaa } \ipa{/kol˥.\allowbreak{}ɲi˥.\allowbreak{}jeː˥.\allowbreak{}po˥/} \ipa{[kow˥.\allowbreak{}ɲi˥.\allowbreak{}jeː˥.\allowbreak{}po˥]} {\itshape n.} \gl{AN} `frog' = `marsh' + `animal'}
 
 \lexentry{\textit{màfàśèřè} {\nativeaa } \ipa{/ma˩.\allowbreak{}fa˩.\allowbreak{}ʃe˩.\allowbreak{}ɹe˩/} {\itshape n.} \gl{AN} `bee' from Tekāfořṭ}
 
-\lexentry{\textit{tòstṑńū̀k} {\nativeaa } \ipa{/to˩.\allowbreak{}stoː˩.\allowbreak{}ɲuːk˩/} {\itshape n.} \gl{AN} `nest' from Tekāfořṭ}
+\lexentry{\textit{tòstṑńū̀k} {\nativeaa } \ipa{/to˩.\allowbreak{}stoː˩.\allowbreak{}ɲuːk˩/} {\itshape n.} \gl{AN} `nest' from Tekāfořṭ}
 
 \lexfield{Plants}
 \lexentry{\textit{tàp̄ī̀f} {\nativeaa } \ipa{/ta˩.\allowbreak{}ɸiːf˩/} {\itshape n.} \gl{AN} `leaf' from Tekāfořṭ}
@@ -18469,7 +18494,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{lùśtřè} {\nativeaa } \ipa{/lu˩.\allowbreak{}ʃtɹe˩/} {\itshape n.} \gl{AN} `meat' from Tekāfořṭ}
 
-\lexentry{\textit{yā̀ṅkìcṓ} {\nativeaa } \ipa{/jaːŋ˩.\allowbreak{}ki˩.\allowbreak{}t͡soː˥/} {\itshape n.} \gl{INAN} `body' \emph{new}}
+\lexentry{\textit{yā̀ṅkìcṓ} {\nativeaa } \ipa{/jaːŋ˩.\allowbreak{}ki˩.\allowbreak{}t͡soː˥/} {\itshape n.} \gl{INAN} `body' \emph{new}}
 
 \lexentry{\textit{ná} {\nativeaa } \ipa{/na˥/} {\itshape n.} \gl{INAN} `bone' \from\rec{\ipa{na˥}} `bone; horn'}
 
@@ -18481,7 +18506,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{pínúṅřéyyë́} {\nativeaa } \ipa{/pi˥.\allowbreak{}nuŋ˥.\allowbreak{}ɹej˥.\allowbreak{}jə˥/} {\itshape n.} \gl{INAN} `neck' \from\rec{\ipa{pi˥.\allowbreak{}nuŋ˥.\allowbreak{}ɹej˥.\allowbreak{}jə˥}} `neck; yoke'}
 
-\lexentry{\textit{ìmṑpřù} {\nativeaa } \ipa{/i˩.\allowbreak{}moː˩.\allowbreak{}pɹu˩/} {\itshape n.} \gl{INAN} `breast' from Tekāfořṭ}
+\lexentry{\textit{ìmṑpřù} {\nativeaa } \ipa{/i˩.\allowbreak{}moː˩.\allowbreak{}pɹu˩/} {\itshape n.} \gl{INAN} `breast' from Tekāfořṭ}
 
 \lexentry{\textit{śáńë́n} {\nativeaa } \ipa{/ʃa˥.\allowbreak{}ɲən˥/} {\itshape n.} \gl{AN} `hand' \from\rec{\ipa{ʃa˥.\allowbreak{}ɲən˥}} `arm; hand'}
 
@@ -18511,7 +18536,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{śpyìśpàśò} {\nativeaa } \ipa{/ʃpji˩.\allowbreak{}ʃpa˩.\allowbreak{}ʃo˩/} {\itshape n.} \gl{INAN} `pot' from Śaynöṅā}
 
 \lexfield{Dwelling}
-\lexentry{\textit{nófyḕ} {\nativeaa } \ipa{/nof˥.\allowbreak{}jeː˩/} {\itshape n.} \gl{AN} `door' = `enter' + place}
+\lexentry{\textit{nófyḕ} {\nativeaa } \ipa{/nof˥.\allowbreak{}jeː˩/} {\itshape n.} \gl{AN} `door' = `enter' + place}
 
 \lexentry{\textit{kë́lícìl} {\nativeaa } \ipa{/kə˥.\allowbreak{}li˥.\allowbreak{}t͡sil˩/} {\itshape n.} \gl{AN} `house' \from\rec{\ipa{kə˥.\allowbreak{}li˥.\allowbreak{}til˩}}}
 
@@ -18523,20 +18548,20 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{p̄ùmèśàlmèm} {\nativeaa } \ipa{/ɸu˩.\allowbreak{}me˩.\allowbreak{}ʃal˩.\allowbreak{}mem˩/} \ipa{[ɸu˩.\allowbreak{}me˩.\allowbreak{}ʃaw˩.\allowbreak{}mem˩]} {\itshape n.} \gl{AN} `magic' from Śaynöṅā}
 
 \lexfield{Herding}
-\lexentry{\textit{nónśpřóṅátńṑ} {\nativeaa } \ipa{/non˥.\allowbreak{}ʃpɹo˥.\allowbreak{}ŋa˥.\allowbreak{}tɲoː˩/} {\itshape n.} \gl{INAN} `yoke' = `tie' + instrument}
+\lexentry{\textit{nónśpřóṅátńṑ} {\nativeaa } \ipa{/non˥.\allowbreak{}ʃpɹo˥.\allowbreak{}ŋa˥.\allowbreak{}tɲoː˩/} {\itshape n.} \gl{INAN} `yoke' = `tie' + instrument}
 
 \lexentry{\textit{ćémáśéys} {\nativeaa } \ipa{/t͡ʃe˥.\allowbreak{}ma˥.\allowbreak{}ʃejs˥/} {\itshape n.} \gl{AN} `cow' \from\rec{\ipa{t͡ʃi˥.\allowbreak{}ma˥.\allowbreak{}ʃejs˥}} `cattle; cow'}
 \sublexentry{\textit{ćémáśéyssë̀n} {\nativeaa } \ipa{/t͡ʃe˥.\allowbreak{}ma˥.\allowbreak{}ʃejs˥.\allowbreak{}sən˩/} {\itshape n.} \gl{AN} `calf' = `cattle; cow' + diminutive}
 
 
-\lexentry{\textit{nùfṑ} {\nativeaa } \ipa{/nu˩.\allowbreak{}foː˩/} {\itshape n.} \gl{INAN} `pasture' from Tekāfořṭ}
+\lexentry{\textit{nùfṑ} {\nativeaa } \ipa{/nu˩.\allowbreak{}foː˩/} {\itshape n.} \gl{INAN} `pasture' from Tekāfořṭ}
 
 \lexentry{\textit{sö́n} {\nativeaa } \ipa{/søn˥/} {\itshape n.} \gl{AN} `bull' \emph{new}}
 
 \lexfield{Eating and the body}
 \lexentry{\textit{ścí} {\nativeaa } \ipa{/ʃt͡si˥/} {\itshape v.} `drink; swallow' \from\rec{\ipa{ʃti˥}} `drink'}
 
-\lexentry{\textit{ṅḗ} {\nativeaa } \ipa{/ŋeː˥/} {\itshape v.} `eat' \from\rec{\ipa{ŋeː˥}}}
+\lexentry{\textit{ṅḗ} {\nativeaa } \ipa{/ŋeː˥/} {\itshape v.} `eat' \from\rec{\ipa{ŋeː˥}}}
 
 \lexentry{\textit{é} {\nativeaa } \ipa{/e˥/} {\itshape v.} `spit; vomit' \from\rec{\ipa{e˥}} `spit'}
 
@@ -18545,7 +18570,7 @@ Words with several meanings have them all, and derived words are set in under th
 \lexfield{Perception and thought}
 \lexentry{\textit{śpřó} {\nativeaa } \ipa{/ʃpɹo˥/} {\itshape v.} `know; think' \from\rec{\ipa{ʃpɹo˥}} `know; think; remember'}
 
-\lexentry{\textit{kṑ} {\nativeaa } \ipa{/koː˩/} {\itshape v.} `remember' from Tekāfořṭ}
+\lexentry{\textit{kṑ} {\nativeaa } \ipa{/koː˩/} {\itshape v.} `remember' from Tekāfořṭ}
 
 \lexentry{\textit{śtóṅā́} {\nativeaa } \ipa{/ʃto˥.\allowbreak{}ŋaː˥/} {\itshape v.} `want' \from\rec{\ipa{ʃto˥.\allowbreak{}ŋaː˥}}}
 
@@ -18566,7 +18591,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{mín} {\nativeaa } \ipa{/min˥/} {\itshape v.} `wait' \from\rec{\ipa{min˥}} `stand; wait'}
 
-\lexentry{\textit{tàřśpyìnṑn} {\nativeaa } \ipa{/taɹ˩.\allowbreak{}ʃpji˩.\allowbreak{}noːn˩/} {\itshape v.} \textsuperscript{ii} `throw' from Tekāfořṭ}
+\lexentry{\textit{tàřśpyìnṑn} {\nativeaa } \ipa{/taɹ˩.\allowbreak{}ʃpji˩.\allowbreak{}noːn˩/} {\itshape v.} \textsuperscript{ii} `throw' from Tekāfořṭ}
 
 \lexentry{\textit{sā́} {\nativeaa } \ipa{/saː˥/} {\itshape v.} `work; make, do' \from\rec{\ipa{saː˥}}}
 
@@ -18586,7 +18611,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexfield{Life and death}
 \lexentry{\textit{ṅóm} {\nativeaa } \ipa{/ŋom˥/} {\itshape v.} `bury' \from\rec{\ipa{ŋom˥}} `dig; bury'}
-\sublexentry{\textit{ṅómyḕ} {\nativeaa } \ipa{/ŋom˥.\allowbreak{}jeː˩/} {\itshape n.} \gl{AN} `grave' = `dig; bury' + place}
+\sublexentry{\textit{ṅómyḕ} {\nativeaa } \ipa{/ŋom˥.\allowbreak{}jeː˩/} {\itshape n.} \gl{AN} `grave' = `dig; bury' + place}
 
 \sublexentry{\textit{kùṅóm} {\nativeaa } \ipa{/ku˩.\allowbreak{}ŋom˥/} {\itshape n.} \gl{AN} `hole' = `dig; bury' + action}
 
@@ -18599,14 +18624,14 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{púnsī́spřë́} {\nativeaa } \ipa{/pun˥.\allowbreak{}siː˥.\allowbreak{}spɹə˥/} {\itshape v.} `flee; fear' \from\rec{\ipa{pun˥.\allowbreak{}siː˥.\allowbreak{}spɹə˥}} `flee'}
 
 \lexentry{\textit{sáp̄} {\nativeaa } \ipa{/saɸ˥/} {\itshape v.} \textsuperscript{ii} `return; turn; answer' \from\rec{\ipa{saɸ˥}} `return; turn'}
-\sublexentry{\textit{sáp̄tńṑ} {\nativeaa } \ipa{/saɸ˥.\allowbreak{}tɲoː˩/} {\itshape n.} \gl{INAN} `wheel' = `return; turn' + instrument}
+\sublexentry{\textit{sáp̄tńṑ} {\nativeaa } \ipa{/saɸ˥.\allowbreak{}tɲoː˩/} {\itshape n.} \gl{INAN} `wheel' = `return; turn' + instrument}
 
 
 \lexentry{\textit{tùtnàřnà} {\nativeaa } \ipa{/tu˩.\allowbreak{}tnaɹ˩.\allowbreak{}na˩/} {\itshape v.} `climb' from Tekāfořṭ}
 
 \lexentry{\textit{yā́p} {\nativeaa } \ipa{/jaːp˥/} {\itshape v.} \textsuperscript{ii} `leave' \from\rec{\ipa{jaːp˥}} `leave; go out'}
 
-\lexentry{\textit{fṑ} {\nativeaa } \ipa{/foː˩/} {\itshape v.} `go out' \emph{new}}
+\lexentry{\textit{fṑ} {\nativeaa } \ipa{/foː˩/} {\itshape v.} `go out' \emph{new}}
 
 \lexentry{\textit{řólt} {\nativeaa } \ipa{/ɹolt˥/} \ipa{[ɹowt˥]} {\itshape v.} \textsuperscript{ii} `follow; hunt' \from\rec{\ipa{ɹolt˥}} `follow'}
 
@@ -18616,7 +18641,7 @@ Words with several meanings have them all, and derived words are set in under th
 
 \lexentry{\textit{ńé} {\nativeaa } \ipa{/ɲe˥/} {\itshape v.} `bring; carry' \from\rec{\ipa{ɲe˥}} `bring'}
 
-\lexentry{\textit{sḗp̄ū́t} {\nativeaa } \ipa{/seː˥.\allowbreak{}ɸuːt˥/} {\itshape v.} \textsuperscript{ii} `cross' \from\rec{\ipa{seː˥.\allowbreak{}ɸuːt˥}}}
+\lexentry{\textit{sḗp̄ū́t} {\nativeaa } \ipa{/seː˥.\allowbreak{}ɸuːt˥/} {\itshape v.} \textsuperscript{ii} `cross' \from\rec{\ipa{seː˥.\allowbreak{}ɸuːt˥}}}
 
 \lexfield{Speech and play}
 \lexentry{\textit{śtřímp̄} {\nativeaa } \ipa{/ʃtɹimɸ˥/} {\itshape v.} \textsuperscript{ii} `say' \from\rec{\ipa{ʃtɹimɸ˥}} `say; answer'}
@@ -18641,11 +18666,11 @@ Words with several meanings have them all, and derived words are set in under th
 \lexentry{\textit{ótū̀} {\nativeaa } \ipa{/o˥.\allowbreak{}tuː˩/} {\itshape n.} \gl{AN} `moon; month' \from\rec{\ipa{o˥.\allowbreak{}tuː˩}} `moon'}
 
 \lexfield{Earth and water}
-\lexentry{\textit{pṑtńòttù} {\nativeaa } \ipa{/poː˩.\allowbreak{}tɲot˩.\allowbreak{}tu˩/} {\itshape n.} \gl{INAN} `stream' from Tekāfořṭ}
+\lexentry{\textit{pṑtńòttù} {\nativeaa } \ipa{/poː˩.\allowbreak{}tɲot˩.\allowbreak{}tu˩/} {\itshape n.} \gl{INAN} `stream' from Tekāfořṭ}
 
 \lexentry{\textit{sát} {\nativeaa } \ipa{/sat˥/} {\itshape n.} \gl{AN} `sea' \from\rec{\ipa{sat˥}} `lake; sea'}
 
-\lexentry{\textit{ćùsḕ} {\nativeaa } \ipa{/t͡ʃu˩.\allowbreak{}seː˩/} \ipa{[t͡ʃu˩.\allowbreak{}heː˩]} {\itshape n.} \gl{AN} `lake' \emph{new}}
+\lexentry{\textit{ćùsḕ} {\nativeaa } \ipa{/t͡ʃu˩.\allowbreak{}seː˩/} \ipa{[t͡ʃu˩.\allowbreak{}heː˩]} {\itshape n.} \gl{AN} `lake' \emph{new}}
 
 \lexentry{\textit{lùnpìp̄ū̀t} {\nativeaa } \ipa{/lun˩.\allowbreak{}pi˩.\allowbreak{}ɸuːt˩/} {\itshape n.} \gl{AN} `dust' from Tekāfořṭ}
 
@@ -18710,28 +18735,28 @@ Words with several meanings have them all, and derived words are set in under th
 \lexfield{Sickness and healing}
 \lexentry{\textit{fìfū́} {\nativeaa } \ipa{/fi˩.\allowbreak{}fuː˥/} {\itshape adj.} `sick' \emph{new}}
 
-\lexentry{\textit{śpyṓnnó} {\nativeaa } \ipa{/ʃpjoːn˥.\allowbreak{}no˥/} {\itshape n.} \gl{INAN} `sickness' \emph{new}}
+\lexentry{\textit{śpyṓnnó} {\nativeaa } \ipa{/ʃpjoːn˥.\allowbreak{}no˥/} {\itshape n.} \gl{INAN} `sickness' \emph{new}}
 
 \lexentry{\textit{yépspřā́řc} {\nativeaa } \ipa{/jep˥.\allowbreak{}spɹaːɹt͡s˥/} {\itshape n.} \gl{AN} `healer' \from\rec{\ipa{jep˥.\allowbreak{}spɹaːɹt͡s˥}}}
 
-\lexentry{\textit{śàlṓ} {\nativeaa } \ipa{/ʃa˩.\allowbreak{}loː˥/} {\itshape adj.} `deaf' \emph{new}}
+\lexentry{\textit{śàlṓ} {\nativeaa } \ipa{/ʃa˩.\allowbreak{}loː˥/} {\itshape adj.} `deaf' \emph{new}}
 
 \lexentry{\textit{yíkö̀śpé} {\nativeaa } \ipa{/ji˥.\allowbreak{}kø˩.\allowbreak{}ʃpe˥/} {\itshape v.} `heal' \emph{new}}
 
 \lexfield{Clothing}
 \lexentry{\textit{ùtyàn} {\nativeaa } \ipa{/u˩.\allowbreak{}tjan˩/} {\itshape adj.} `naked' from Śaynöṅā}
 
-\lexentry{\textit{àp̄ṑlńùřt} {\nativeaa } \ipa{/a˩.\allowbreak{}ɸoːl˩.\allowbreak{}ɲuɹt˩/} \ipa{[a˩.\allowbreak{}ɸoːw˩.\allowbreak{}ɲuɹt˩]} {\itshape n.} \gl{AN} `ring' from Śaynöṅā}
+\lexentry{\textit{àp̄ṑlńùřt} {\nativeaa } \ipa{/a˩.\allowbreak{}ɸoːl˩.\allowbreak{}ɲuɹt˩/} \ipa{[a˩.\allowbreak{}ɸoːw˩.\allowbreak{}ɲuɹt˩]} {\itshape n.} \gl{AN} `ring' from Śaynöṅā}
 
 \lexentry{\textit{pńàyřù} {\nativeaa } \ipa{/pɲaj˩.\allowbreak{}ɹu˩/} {\itshape n.} \gl{INAN} `shoe' from Tekāfořṭ}
 
 \lexentry{\textit{kńùytùs} {\nativeaa } \ipa{/kɲuj˩.\allowbreak{}tus˩/} {\itshape n.} \gl{AN} `wool' from Tekāfořṭ}
 
 \lexfield{Farming}
-\lexentry{\textit{śṓmśpřì} {\nativeaa } \ipa{/ʃoːm˥.\allowbreak{}ʃpɹi˩/} {\itshape v.} `sow' \emph{new}}
+\lexentry{\textit{śṓmśpřì} {\nativeaa } \ipa{/ʃoːm˥.\allowbreak{}ʃpɹi˩/} {\itshape v.} `sow' \emph{new}}
 
 \lexfield{Time}
-\lexentry{\textit{últḗcnā́} {\nativeaa } \ipa{/ul˥.\allowbreak{}teːt͡s˥.\allowbreak{}naː˥/} \ipa{[uw˥.\allowbreak{}teːt͡s˥.\allowbreak{}naː˥]} {\itshape adv.} `today; now' \from\rec{\ipa{ul˥.\allowbreak{}teːt͡s˥.\allowbreak{}naː˥}} `today'}
+\lexentry{\textit{últḗcnā́} {\nativeaa } \ipa{/ul˥.\allowbreak{}teːt͡s˥.\allowbreak{}naː˥/} \ipa{[uw˥.\allowbreak{}teːt͡s˥.\allowbreak{}naː˥]} {\itshape adv.} `today; now' \from\rec{\ipa{ul˥.\allowbreak{}teːt͡s˥.\allowbreak{}naː˥}} `today'}
 
 \lexentry{\textit{núttë́} {\nativeaa } \ipa{/nut˥.\allowbreak{}tə˥/} {\itshape n.} \gl{INAN} `time' \from\rec{\ipa{nut˥.\allowbreak{}tə˥}}}
 
@@ -19465,7 +19490,7 @@ gloss & written & transliteration & 2800 BP & now \\
 `navel' & {\nativea } & \textit{siśemkc̣āṭṅiṇśtyë} & \rec{\ipa{siʃemkʈ͡ʂaːʈŋiɳʃtjə}} & \ipa{/si˥.ʃeŋk˥.t͡saː˥.tŋin˥.ʃtjə˥/} \\
 `sweat' & {\nativea } & \textit{ćic̣taṭṭuṇun} & \rec{\ipa{t͡ʃiʈ͡ʂtaʈʈuɳun}} & \ipa{/t͡ʃit͡s˥.tat˥.tu˥.nun˥/} \\
 `nest' & {\nativea } & \textit{ṭostāṇūgë} & \rec{\ipa{ʈostaːɳuːɡə}} & \ipa{/to˥.staː˥.nuːk˥/} \\
-`thirst' & {\nativea } & \textit{ṭuṇuniṇředō} & \rec{\ipa{ʈuɳuniɳɹedoː}} & \ipa{/tu˥.nu˥.nin˥.ɹe˥.toː˩/} \\
+`thirst' & {\nativea } & \textit{ṭuṇuniṇředō} & \rec{\ipa{ʈuɳuniɳɹedoː}} & \ipa{/tu˥.nu˥.nin˥.ɹe˥.toː˩/} \\
 `sailor' & {\nativea } & \textit{eḍāṇc̣ë} & \rec{\ipa{eɖaːɳʈ͡ʂə}} & \ipa{/e˥.taːnt͡s˩/} \\
 \end{tblr}
 \end{adjustbox}
@@ -19475,14 +19500,14 @@ gloss & written & transliteration & 2800 BP & now \\
 \subsection{Changes in the script}
 About 2300 BP, the hand came to lean to the right.
 About 2300 BP, a mark for the end of a sentence came into use.
-Three signs have come to look different since the script was invented; Table~\ref{tab:a-redrawn} compares their shapes.
+Five signs have come to look different since the script was invented; Table~\ref{tab:a-redrawn} compares their shapes.
 
 \begin{table}[htbp]
 \centering\small
-\begin{tblr}{colspec={l*{3}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
-& \textit{ʾ} & \textit{ř} & \textit{c̣} \\
-\textit{then} & {\Large\olda } & {\Large\olda } & {\Large\olda } \\
-\textit{now} & {\Large{\nativea }} & {\Large{\nativea }} & {\Large{\nativea }} \\
+\begin{tblr}{colspec={l*{5}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+& \textit{ʾ} & \textit{p̄} & \textit{ć} & \textit{y} & \textit{g} \\
+\textit{then} & {\Large\olda } & {\Large\olda } & {\Large\olda } & {\Large\olda } & {\Large\olda } \\
+\textit{now} & {\Large{\nativea }} & {\Large{\nativea }} & {\Large{\nativea }} & {\Large{\nativea }} & {\Large{\nativea }} \\
 \end{tblr}
 \caption{Signs of Old Lúnép redrawn since the script was invented}\label{tab:a-redrawn}
 \end{table}
@@ -21006,7 +21031,7 @@ Scripts have spread within the family by inheritance and by borrowing. Eight lan
 \begin{adjustbox}{max width=\linewidth, max totalheight=0.85\textheight}
 \begin{forest}
 for tree={align=left, font=\small, grow'=east, parent anchor=east, child anchor=west, anchor=west, l sep=9mm, s sep=2mm}
-[{Old Lúnép, 2800 BP\\{\large\nativea     }}[{Kní\\{\large\nativeaa     }}][{Śaynöṅā\\{\large\nativeab     }}[{Lonp̄awṯ, 300 BP\\{\large\nativeb     }}, edge=dashed]][{Yuṅ\\{\large\nativeac     }}[{Lunpp̄ut, 100 BP\\{\large\nativeca     }}, edge=dashed][{Tekāfořṭ, 100 BP\\{\large\nativecb     }}, edge=dashed][{Pahluśṭři, 600 BP\\{\large\nativecc     }}, edge=dashed]]]
+[{Old Lúnép, 2800 BP\\{\large\nativea     }}[{Kní\\{\large\nativeaa     }}][{Śaynöṅā\\{\large\nativeab     }}[{Lonp̄awṯ, 300 BP\\{\large\nativeb     }}, edge=dashed]][{Yuṅ\\{\large\nativeac     }}[{Lunpp̄ut, 100 BP\\{\large\nativeca     }}, edge=dashed][{Tekāfořṭ, 100 BP\\{\large\nativecb     }}, edge=dashed][{Pahluśṭři, 600 BP\\{\large\nativecc     }}, edge=dashed]]]
 \end{forest}
 \end{adjustbox}
 \caption{The descent of the abugida of Old Lúnép: the same signs in each language that uses it. Solid lines join a language to the parent it inherited the script from. Dashed lines mark borrowing, at the date beside the borrower's name.}\label{fig:scripts-a}
@@ -24636,7 +24661,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {nasēp̄awt} {ćepiṅelohaaṯ} {paṅaṅawćay} {tiśepspřāřc} {lu} //
 \glc {\ipa{na}-\ipa{seːɸawt}} {\ipa{t͡ʃe}-\ipa{piŋelohaaθ}} {\ipa{pa}-\ipa{ŋa}-\ipa{ŋawt͡ʃaj}} {\ipa{ti}-\ipa{ʃ}-\ipa{epspɹaːɹt͡s}} {\ipa{lu}} //
 \gld {\gl{PTCP}-cross} {\gl{DEF}-valley} {\gl{PST}-\gl{PFV}-find} {\gl{ACC}-\gl{INDF}-healer} {old} //
@@ -24656,7 +24681,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {tüm} {śiřop} {miśē} {tüm} {emp̄} {tiśnüpńa} //
 \glc {\ipa{tym}} {\ipa{ʃ}-\ipa{ɹop}} {\ipa{miʃeː}} {\ipa{tym}} {\ipa{emɸ}} {\ipa{ti}-\ipa{ʃ}-\ipa{nypɲa}} //
 \gld {have} {\gl{INDF}-gold} {and} {have} {\gl{NEG}} {\gl{ACC}-\gl{INDF}-friend} //
@@ -24676,7 +24701,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {ohimśśoń} {ćeṅopśpřeoc} {patatat} {ćesip} {paettoś} {ṅēmtö} //
 \glc {\ipa{ohimʃʃoɲ}} {\ipa{t͡ʃe}-\ipa{ŋopʃpɹeot͡s}} {\ipa{pa}-\ipa{ta}-\ipa{tat}} {\ipa{t͡ʃe}-\ipa{sip}} {\ipa{pa}-\ipa{ettoʃ}} {\ipa{ŋeːmtø}} //
 \gld {\gl{TEMP}} {\gl{DEF}-messenger} {\gl{PST}-\gl{PFV}-return} {\gl{DEF}-king} {\gl{PST}-be} {angry} //
@@ -24716,7 +24741,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {cā} {śinüpńa} {śiṅē} {śkińō} {lćesip} {śesćeṅuyoṯas} //
 \glc {\ipa{t͡saː}} {\ipa{ʃ}-\ipa{nypɲa}} {\ipa{ʃi}-\ipa{ŋeː}} {\ipa{ʃ}-\ipa{kiɲoː}} {\ipa{l}-\ipa{t͡ʃe}-\ipa{sip}} {\ipa{ʃes}-\ipa{t͡ʃe}-\ipa{ŋujoθas}} //
 \gld {three} {\gl{INDF}-friend} {\gl{3PL}-eat} {\gl{INDF}-bread} {\gl{GEN}-\gl{DEF}-king} {\gl{LOC}-\gl{DEF}-house} //
@@ -24731,7 +24756,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {śisip} {pap̄al} {nē} {tiśtū} //
 \glc {\ipa{ʃ}-\ipa{sip}} {\ipa{pa}-\ipa{ɸal}} {\ipa{neː}} {\ipa{ti}-\ipa{ʃ}-\ipa{tuː}} //
 \gld {\gl{INDF}-king} {\gl{PST}-have} {many} {\gl{ACC}-\gl{INDF}-warrior} //
@@ -24761,7 +24786,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {nasēp̄ūt} {ćepeci} {paṅǖṅǖćī} {tiśṅanikmoco} {lu} //
 \glc {\ipa{na}-\ipa{seːɸuːt}} {\ipa{t͡ʃe}-\ipa{pet͡si}} {\ipa{pa}-\ipa{ŋyː}-\ipa{ŋyːt͡ʃiː}} {\ipa{ti}-\ipa{ʃ}-\ipa{ŋanikmot͡so}} {\ipa{lu}} //
 \gld {\gl{PTCP}-cross} {\gl{DEF}-valley} {\gl{PST}-\gl{PFV}-find} {\gl{ACC}-\gl{INDF}-healer} {old} //
@@ -24841,7 +24866,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
+\gla {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} {{\nativeac }} //
 \glb {cā} {śinātcë} {śiṅē} {śimřit} {lćesip} {śēćenawśi} //
 \glc {\ipa{t͡saː}} {\ipa{ʃ}-\ipa{naːtt͡sə}} {\ipa{ʃi}-\ipa{ŋeː}} {\ipa{ʃ}-\ipa{mɹit}} {\ipa{l}-\ipa{t͡ʃe}-\ipa{sip}} {\ipa{ʃeː}-\ipa{t͡ʃe}-\ipa{nawʃi}} //
 \gld {three} {\gl{INDF}-friend} {\gl{3PL}-eat} {\gl{INDF}-bread} {\gl{GEN}-\gl{DEF}-king} {\gl{LOC}-\gl{DEF}-house} //
@@ -25166,7 +25191,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecb }} {{\nativecb }} {{\nativecb }} {{\nativecb }} {{\nativecb }} {{\nativecb }} //
+\gla {{\nativecb }} {{\nativecb }} {{\nativecb }} {{\nativecb }} {{\nativecb }} {{\nativecb }} //
 \glb {o} {kawr} {p̄anǖnǖmay} {liul} {ṭa} {ufńot} //
 \glc {\ipa{o}} {\ipa{kawr}} {\ipa{ɸa}-\ipa{nyː}-\ipa{nyːmaj}} {\ipa{li}-\ipa{ul}} {\ipa{ʈa}} {\ipa{uf}-\ipa{ɲot}} //
 \gld {healer} {\gl{REP}} {\gl{PST}-\gl{PFV}-give} {\gl{INAN}-this} {axe} {\gl{DAT}-\gl{3SG}} //
@@ -25231,7 +25256,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {kexep̄t} {ih} {nē} {titulnec̣aṇ} //
 \glc {\ipa{kexeɸt}} {\ipa{ih}} {\ipa{neː}} {\ipa{ti}-\ipa{tu}-\ipa{lneʈ͡ʂaɳ}} //
 \gld {king} {have} {many} {\gl{ACC}-\gl{PL}-warrior} //
@@ -25281,7 +25306,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {ih} {śtyūr} {sṭi} {śṭireřēl} {ih} {tiṯix} //
 \glc {\ipa{ih}} {\ipa{ʃtjuːr}} {\ipa{sʈi}} {\ipa{ʃʈireɹeːl}} {\ipa{ih}} {\ipa{ti}-\ipa{θix}} //
 \gld {have} {gold} {and} {\gl{NEG}} {have} {\gl{ACC}-friend} //
@@ -25301,7 +25326,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {tēc̣ṇọ̄} {nopśpřec̣} {taṯat} {kexep̄t} {ettaś} {śṭyřořōṇ} //
 \glc {\ipa{teːʈ͡ʂɳɔː}} {\ipa{nopʃpɹeʈ͡ʂ}} {\ipa{ta}-\ipa{θat}} {\ipa{kexeɸt}} {\ipa{ettaʃ}} {\ipa{ʃʈjɹoɹoːɳ}} //
 \gld {\gl{TEMP}} {messenger} {\gl{PFV}-return} {king} {be} {angry} //
@@ -25311,7 +25336,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {ṭa} {lisūć} {śṭireřēl} {śettaś} {śtyūr} //
 \glc {\ipa{ʈa}} {\ipa{li}-\ipa{suːt͡ʃ}} {\ipa{ʃʈireɹeːl}} {\ipa{ʃi}-\ipa{ettaʃ}} {\ipa{ʃtjuːr}} //
 \gld {axe} {\gl{INAN}-that} {\gl{NEG}} {\gl{INAN}-be} {gold} //
@@ -25341,7 +25366,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
+\gla {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} {{\nativecc }} //
 \glb {śtyọ̄} {tuṯix} {unē} {koc̣aśp̄u} {śehṭiknu} {likexep̄t} //
 \glc {\ipa{ʃtjɔː}} {\ipa{tu}-\ipa{θix}} {\ipa{u}-\ipa{neː}} {\ipa{koʈ͡ʂaʃɸu}} {\ipa{ʃeh}-\ipa{ʈiknu}} {\ipa{l}-\ipa{kexeɸt}} //
 \gld {three} {\gl{PL}-friend} {\gl{3PL}-eat} {bread} {\gl{LOC}-house} {\gl{GEN}-king} //
@@ -25386,7 +25411,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {tólsḕsḗp̄ū́t} {ćécřúttáśú} {śú} {páṅū̀ṅū́ćī́} {cíśyépspřā́řc} {lú} //
 \glc {\ipa{tol}-\ipa{seː}-\ipa{seːɸuːt}} {\ipa{t͡ʃe}-\ipa{t͡sɹuttaʃu}} {\ipa{ʃu}} {\ipa{pa}-\ipa{ŋuː}-\ipa{ŋuːt͡ʃiː}} {\ipa{t͡si}-\ipa{ʃ}-\ipa{jepspɹaːɹt͡s}} {\ipa{lu}} //
 \gld {\gl{PST}-\gl{PFV}-cross} {\gl{DEF}-valley} {and} {\gl{PST}-\gl{PFV}-find} {\gl{ACC}-\gl{INDF}-healer} {old} //
@@ -25466,7 +25491,7 @@ A king had many warriors. He sent a messenger to bring gold. The messenger was w
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {cā́} {śìnā́tcë́} {śíṅḗ} {śìmířt} {lćésíp} {śésćékë́lícìl} //
 \glc {\ipa{t͡saː}} {\ipa{ʃ}-\ipa{naːtt͡sə}} {\ipa{ʃi}-\ipa{ŋeː}} {\ipa{ʃ}-\ipa{miɹt}} {\ipa{l}-\ipa{t͡ʃe}-\ipa{sip}} {\ipa{ʃes}-\ipa{t͡ʃe}-\ipa{kəlit͡sil}} //
 \gld {three} {\gl{INDF}-friend} {\gl{3PL}-eat} {\gl{INDF}-bread} {\gl{GEN}-\gl{DEF}-king} {\gl{LOC}-\gl{DEF}-house} //
@@ -26028,7 +26053,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{ʔ from k and k from t}{law:b-16}
 \end{multicols}
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 16, with data files of fingerprint \texttt{26deeddb97a788f3}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 16, with data files of fingerprint \texttt{dae5b9af27aab3e6}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

@@ -345,7 +345,8 @@ flowchart TD
   usage --> making
   making --> change
   names & numbers & steps --> change
-  change --> hand --> catalogue --> script["script<br/>what a script is"] --> stroke
+  change --> hand --> catalogue --> ink --> stroke
+  catalogue --> script["script<br/>what a script is"] --> stroke
   inscription --> catalogue
 ```
 
@@ -1065,6 +1066,8 @@ Languages now come to be written, and every script has a font.
 - An abjad may become an alphabet when it is borrowed, as the Greeks did with the Phoenician one.
 
 **Glyphs.** A sign is a list of pen strokes on a grid: a frame from the script's hand, with strokes attached. It is stored as an SVG path of centre lines, in whole font units. Word signs of one semantic field share an element. Two signs of a script must differ by a minimum distance on a coarse raster, and this holds after every change.
+
+A sign must also be clear under the pen that draws it (`ink.rs`): the strokes are swept with a round pen of the hand's thickness on a fine grid, and loops filled with ink, gaps too narrow to see and blots much thicker than the pen are measured. A shape with too much of any is drawn again, and there is a limit to the length of the strokes of one sign. Hooks, rings, marks and dividers are sized by the pen, and a stroke may be added between two places of a sign to close a loop. The limits are under `[shapes.legible]` in `data/writing.toml`. They hold after changes too: a redrawing that would make a clear sign unclear, or let it come apart, does not happen, a change to curves or corners spares such signs, and a new pen is no thicker than the signs can bear. A sign that cannot be both clear and unlike the others is rather unlike them.
 
 **Change along a branch.** Signs are redrawn one at a time (a stroke dropped, joined, bent, moved, lengthened or shortened, or the sign turned round), and now and then the whole hand changes: the pen, the slant, corners or curves, a line along the top. A script is fitted to its language when it is borrowed and when spelling is reformed: idle letters go to new sounds, new letters are made from similar ones, and unused ones are dropped. Every change is in the record with its date. A test replays the log and gets the present signs.
 

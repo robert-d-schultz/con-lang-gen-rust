@@ -297,10 +297,13 @@ elbow = 22
 bowl = 18
 # A short stroke across.
 bar = 16
+# A straight stroke between two places the sign passes through, which closes
+# a loop.
+strap = 14
 # A curl at the end of a stroke.
-hook = 10
+hook = 8
 # A small ring at the end of a stroke.
-ring = 6
+ring = 8
 # A dot in an empty place.
 dot = 9
 
@@ -522,6 +525,26 @@ final_form_chance = 0.3
 # Of the signs for words, how many are drawn whole and not built from two
 # elements.
 simple_logograms = 0.2
+# The most a hand draws for one sign: the length of its strokes together, in
+# font units. A letter is 700 high.
+longest = 2700
+
+# How clear a sign must stay under the pen that draws it, so that its loops
+# are open and its strokes apart. The numbers are tuned by eye; see
+# engine/src/writing/ink.rs for how they are measured.
+[shapes.legible]
+# The narrowest white that counts, in font units and in percent of the
+# thickness of the pen, whichever is more.
+opening = 50
+opening_share = 65
+# The most there may be of loops too small to see into, of a gap too narrow
+# to see (in percent of a square as wide as the opening; the inside of a
+# sharp corner has some), and of ink much thicker than the pen.
+filled = 2
+pinched = 170
+blotted = 17
+# Marks are small: they may have this percentage of the narrow gaps.
+mark = 20
 
 [change]
 # The chances, per 500 years, that one sign is redrawn, and that the whole

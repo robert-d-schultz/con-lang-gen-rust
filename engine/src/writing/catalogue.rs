@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
+use super::ink::Legible;
 use super::script::{Convention, Feature, Nib};
 use crate::rng::Probability;
 
@@ -147,6 +148,7 @@ pub struct Attachments {
     pub elbow: u32,
     pub bowl: u32,
     pub bar: u32,
+    pub strap: u32,
     pub hook: u32,
     pub ring: u32,
     pub dot: u32,
@@ -161,6 +163,9 @@ pub struct Shapes {
     pub final_forms: [u32; 2],
     pub final_form_chance: Probability,
     pub simple_logograms: Probability,
+    /// The greatest length of the strokes of a sign, in font units.
+    pub longest: i32,
+    pub legible: Legible,
 }
 
 /// `[digraphs]`: writing a new sound with two letters.
@@ -397,6 +402,10 @@ impl WritingData {
             .find(|m| m.path.0.iter().flat_map(|s| &s.0).any(|p| p.1 > 2))
         {
             return Err(format!("mark {:?} leaves its grid", m.path));
+        }
+        let l = &self.shapes.legible;
+        if !(10..=200).contains(&l.opening) || !(0..=100).contains(&l.opening_share) {
+            return Err("[shapes.legible] the opening is out of range".to_owned());
         }
         // A divider and two stops, all different.
         if self.points.len() < 3 {
