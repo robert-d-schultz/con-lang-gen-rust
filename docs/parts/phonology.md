@@ -8,6 +8,7 @@
 - After the words and affixes exist, the inventory is cut to the segments that occur (`proto.rs`). That each segment occurs, and each that occurs is listed, holds by construction.
 - Syllable shapes follow WALS 12A, with a scale of sonority for clusters. Words get their shapes by a Zipf law, so frequent ones are short.
 - A tenth of the proto-languages have geminates, only between vowels. They close the syllable before them.
+- Between vowels the second syllable takes the longest onset the language has, and an obstruent or nasal with a liquid or glide (but not /tl/) even if no word begins so, rather than leave a cluster in the coda (`coda_share`).
 - Clusters that a language doesn't allow are repaired by a vowel or a lost consonant. This is done to made and borrowed words, not after sound laws: a daughter's phonotactics are read off its forms.
 
 ## Stress and tone

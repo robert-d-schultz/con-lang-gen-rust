@@ -6,6 +6,7 @@
 # `kind`: lenition, fortition, assimilation, palatalization, loss,
 #   insertion, metathesis, vowel_change, merger, chain_shift,
 #   tonogenesis, tone_change.
+# `eases`: which of the [[pressures]] the law makes less of.
 # `requires`: the language must have a phoneme matching each pattern.
 # `forbids`: the language must have no phoneme matching any pattern.
 # A law whose rules mention stress only applies to languages with stress.
@@ -47,6 +48,9 @@ keep = [
   "[+syllabic +high +front -round]",
   "[+syllabic +back +round]",
 ]
+# The chance that a law is let through that would end vowel harmony: speakers
+# who still hear the rule mend what breaks it. A guess.
+harmony_broken = 0.15
 
 # Sounds that languages seldom have without a plainer partner. A law that
 # leaves one without it is let through with the chance `tolerated`, and else
@@ -62,6 +66,37 @@ tolerated = 0.25
 sound = "[+syllabic +long]"
 plainer = "short"
 tolerated = 0.35
+
+# Languages do not grow without end: a crowded system resists what would crowd
+# it more and is quicker to give something up (Martinet 1955; on vowels,
+# Liljencrants and Lindblom 1972). A law that takes the load above what is
+# `comfortable` is let through with the chance `tolerated` (percent), less
+# `resisted` for each further unit, but never less than `least`. A law that
+# `eases` the load has its weight raised by `eased` percent for each unit
+# above. Units are sounds or, for clusters, percent of the words that have one
+# beyond stop and liquid. The figures are tuned with the `survey` example, so
+# that living languages come out about as WALS 1A, 2A and 12A have them.
+[[pressures]]
+load = "vowels"
+comfortable = 8
+tolerated = 60
+resisted = 8
+least = 8
+eased = 25
+[[pressures]]
+load = "consonants"
+comfortable = 20
+tolerated = 70
+resisted = 6
+least = 15
+eased = 12
+[[pressures]]
+load = "clusters"
+comfortable = 0
+tolerated = 25
+resisted = 1
+least = 10
+eased = 30
 
 [timing]
 # A branch is cut into epochs, and each epoch draws a few laws. The tree's
@@ -84,6 +119,11 @@ per_millennium = 0.06
 lost_with_tone = 0.1
 # A shift must move the stress of this many words.
 min_moved_words = 20
+# Laws that drop syllables or change their weight leave a rule with exceptions.
+# Where at least this share of the words (percent) still follows one, the rest
+# may be brought in line with it, as learners do. Guesses.
+levelled_from = 75
+levelled_per_millennium = 0.9
 
 # ---------------------------------------------------------------- sporadic
 
@@ -96,6 +136,12 @@ min_moved_words = 20
 per_millennium = 0.05
 # The most words one branch strikes, per thousand of its lexicon.
 most_per_mille = 15
+# Where at most so many words per thousand have a cluster beyond stop and
+# liquid, such words stand out, and the chance is high that each gets a vowel
+# to break it up, as in English *athelete* or *filum*. Inflected words of a
+# language without such clusters always do, as in *buses*. Guesses.
+eased_per_millennium = 0.95
+eased_most_per_mille = 25
 # Latin arbor > Spanish árbol, Late Latin pelegrinus < peregrinus, Latin
 # venenum > Italian veleno.
 dissimilations = [
@@ -154,6 +200,7 @@ example = "Spanish, Danish"
 
 [[laws]]
 name = "degemination"
+eases = "consonants"
 kind = "lenition"
 rules = ["[-syllabic +long] > [-long]"]
 weight = 8
@@ -162,6 +209,7 @@ example = "Western Romance, Greek"
 
 [[laws]]
 name = "deaffrication"
+eases = "consonants"
 kind = "lenition"
 rules = ["[manner=affricate -lateral] > [+continuant]"]
 weight = 5
@@ -487,6 +535,7 @@ example = "Old English settan < *sattjan"
 
 [[laws]]
 name = "simplification of three-consonant clusters"
+eases = "clusters"
 kind = "loss"
 rules = ["C > Ø / C _ σ C"]
 weight = 4
@@ -525,6 +574,7 @@ example = "Ancient Greek"
 
 [[laws]]
 name = "loss of liquids after initial consonants"
+eases = "clusters"
 kind = "loss"
 rules = ["[+sonorant +consonantal -nasal] > Ø / # C _ V"]
 weight = 3
@@ -536,6 +586,33 @@ kind = "loss"
 rules = ["[+syllabic +high -long] > Ø / V C _ #"]
 weight = 5
 example = "Slavic, Old English"
+
+[[laws]]
+name = "simplification of initial clusters"
+eases = "clusters"
+kind = "loss"
+rules = [
+  "C > Ø / # _ [-sonorant +consonantal]",
+  "C > Ø / # _ [+nasal -syllabic]",
+]
+weight = 3
+example = "Pali (thā- < Sanskrit sthā-), English (knee)"
+
+[[laws]]
+name = "simplification of final clusters"
+eases = "clusters"
+kind = "loss"
+rules = ["C > Ø / C _ #"]
+weight = 3
+example = "Catalan (camp > cam), English (lamb)"
+
+[[laws]]
+name = "opening of all syllables"
+eases = "clusters"
+kind = "loss"
+rules = ["C > Ø / _ σ C", "C > Ø / V _ #"]
+weight = 3
+example = "Common Slavic (*supnos > sŭnŭ 'sleep')"
 
 # ------------------------------------------------------- losses with a trace
 
@@ -627,6 +704,7 @@ example = "Romanian (lupi > lupʲ 'wolves')"
 
 [[laws]]
 name = "prothesis before s-clusters"
+eases = "clusters"
 kind = "insertion"
 rules = ["Ø > i / # _ [+strident +continuant] C"]
 weight = 3
@@ -665,11 +743,39 @@ example = "French (chambre), English (thimble)"
 
 [[laws]]
 name = "vowels before final sonorants"
+eases = "clusters"
 kind = "insertion"
 rules = ["Ø > ə / C _ [+sonorant +consonantal] #"]
 weight = 4
 requires = ["ə"]
 example = "Old English (æcer 'field')"
+
+[[laws]]
+name = "vowels in final clusters"
+eases = "clusters"
+kind = "insertion"
+rules = ["Ø > i / C _ C #"]
+weight = 2
+requires = ["i"]
+example = "Levantine Arabic (kalb > kalib 'dog')"
+
+[[laws]]
+name = "ə in final clusters"
+eases = "clusters"
+kind = "insertion"
+rules = ["Ø > ə / C _ C #"]
+weight = 2
+requires = ["ə"]
+example = "Dutch (melk > melək 'milk')"
+
+[[laws]]
+name = "vowels in initial clusters"
+eases = "clusters"
+kind = "insertion"
+rules = ["Ø > i / # C _ C"]
+weight = 2
+requires = ["i"]
+example = "New Persian (griftan > giriftan 'to seize')"
 
 # ---------------------------------------------------------------- metathesis
 
@@ -878,6 +984,7 @@ example = "Japanese (ei > eː, ou > oː)"
 
 [[laws]]
 name = "loss of vowel length"
+eases = "vowels"
 kind = "merger"
 rules = ["[+syllabic +long] > [-long]"]
 weight = 6
@@ -886,6 +993,7 @@ example = "Late Latin, Greek"
 
 [[laws]]
 name = "unrounding of front rounded vowels"
+eases = "vowels"
 kind = "merger"
 rules = ["[+syllabic +front +round] > [-round]"]
 weight = 4
@@ -894,6 +1002,7 @@ example = "Middle English, Yiddish"
 
 [[laws]]
 name = "denasalization of vowels"
+eases = "vowels"
 kind = "merger"
 rules = ["[+syllabic +nasal] > [-nasal]"]
 weight = 4
@@ -902,6 +1011,7 @@ example = "Latin, many Bantu languages"
 
 [[laws]]
 name = "deaspiration"
+eases = "consonants"
 kind = "merger"
 rules = ["[-sonorant +spread +consonantal] > [-spread]"]
 weight = 6
@@ -910,6 +1020,7 @@ example = "Iranian, Greek dialects"
 
 [[laws]]
 name = "loss of glottalization"
+eases = "consonants"
 kind = "merger"
 rules = ["[-sonorant +constricted +consonantal] > [-constricted]"]
 weight = 4
@@ -918,6 +1029,7 @@ example = "Armenian dialects"
 
 [[laws]]
 name = "merger of uvulars with velars"
+eases = "consonants"
 kind = "merger"
 rules = ["[place=uvular] > [place=velar]"]
 weight = 3
@@ -926,6 +1038,7 @@ example = "Turkic, Salishan"
 
 [[laws]]
 name = "merger of retroflexes with alveolars"
+eases = "consonants"
 kind = "merger"
 rules = ["[place=retroflex] > [place=alveolar]"]
 weight = 3
@@ -934,6 +1047,7 @@ example = "Sinhala, Iranian"
 
 [[laws]]
 name = "delabialization"
+eases = "consonants"
 kind = "merger"
 rules = ["[secondary=labialized] > [secondary=none]"]
 weight = 3
@@ -942,6 +1056,7 @@ example = "Germanic, Latin qu > c"
 
 [[laws]]
 name = "depalatalization"
+eases = "consonants"
 kind = "merger"
 rules = ["[secondary=palatalized] > [secondary=none]"]
 weight = 3
@@ -950,6 +1065,7 @@ example = "Ukrainian, Polish dialects"
 
 [[laws]]
 name = "merger of ŋ with n"
+eases = "consonants"
 kind = "merger"
 rules = ["ŋ > n"]
 weight = 3
@@ -974,6 +1090,7 @@ example = "Hawaiian"
 
 [[laws]]
 name = "merger of ʎ with j"
+eases = "consonants"
 kind = "merger"
 rules = ["ʎ > j"]
 weight = 4
@@ -982,6 +1099,7 @@ example = "Spanish, French"
 
 [[laws]]
 name = "merger of ə with a full vowel"
+eases = "vowels"
 kind = "merger"
 rules = ["ə > o"]
 weight = 3
@@ -990,6 +1108,7 @@ example = "Proto-Oceanic, from Proto-Malayo-Polynesian"
 
 [[laws]]
 name = "merger of open-mid with close-mid vowels"
+eases = "vowels"
 kind = "merger"
 rules = ["[+syllabic height=open_mid] > [height=close_mid]"]
 weight = 3
@@ -998,6 +1117,7 @@ example = "Sardinian"
 
 [[laws]]
 name = "devoicing of sibilants"
+eases = "consonants"
 kind = "merger"
 rules = ["[+strident +voice] > [-voice]"]
 weight = 3

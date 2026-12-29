@@ -302,6 +302,10 @@ pub struct Change {
     pub lengthen: u32,
     pub shorten: u32,
     pub mirror: u32,
+    /// The weight of leaving out and joining strokes in a hand that writes
+    /// with ink, and in one that also joins its letters, in percent.
+    pub fluent_ink: u32,
+    pub fluent_cursive: u32,
     pub rounded: u32,
     pub straightened: u32,
     pub slant: u32,

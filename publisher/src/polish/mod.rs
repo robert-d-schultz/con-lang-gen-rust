@@ -27,7 +27,7 @@ use provider::{Provider, Reply};
 
 /// Changing the instructions makes every cached reply out of date: raise
 /// this with them.
-const PROMPT_VERSION: u32 = 1;
+const PROMPT_VERSION: u32 = 2;
 
 const INSTRUCTIONS: &str = "\
 You are the copy-editor of a printed reference grammar. Its prose was put together from sentence \
@@ -48,6 +48,9 @@ are checked by a program, and a paragraph that breaks one is thrown away:
 - No new word for how often, how many or how certain, and as many negatives as the source has.
 - Plain sentences only: no quotation marks, lists or markup.
 - The paragraph ends with the same punctuation mark.
+
+The paragraphs of one request stand near one another in the book, in this order. Rewrite each by \
+itself, but don't let two of them open alike or lean on the same turn of phrase.
 
 Each paragraph comes under a line `=== n`. Answer with the same line and then the rewritten \
 paragraph, for each in turn, and nothing else.";

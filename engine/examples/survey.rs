@@ -100,6 +100,7 @@ fn events(h: &History) -> Vec<&'static str> {
         ProsodyChange::StressShifted { to: None, .. } => Some("stress given up"),
         ProsodyChange::StressShifted { from: None, .. } => Some("stress arose"),
         ProsodyChange::StressShifted { .. } => Some("stress shifted"),
+        ProsodyChange::StressLevelled { .. } => Some("stress levelled"),
         ProsodyChange::TonesArose { .. } => Some("tones arose"),
         ProsodyChange::TonesLost { .. } => Some("tones lost"),
         ProsodyChange::TonesChanged { .. } => Some("tones changed"),

@@ -10,13 +10,13 @@ None recorded.
 
 ## Not believable
 
-Seen in `survey` over 200 families, December 2026. These are drifts between proto-languages, which are drawn to the frequencies of the world, and living languages, which the laws have been at. The causes have not been looked into; those given are guesses.
+Seen in `survey` over 200 families, December 2026, as differences between proto-languages, which are drawn to the frequencies of the world, and living languages, which the laws have been at.
 
-- **Syllables only grow more complex.** 91% of living languages have complex syllables, against 30% of proto-languages and about 31% in WALS 12A. None has simple ones. Vowels may be lost more easily than clusters are.
-- **Vowel systems grow.** 29% of living languages have 15 vowel phonemes or more, long and nasal ones counted, against 3% of proto-languages.
-- **Consonant systems grow** too: 13% have 33 or more, against 3%.
-- **Stress rules decay into lexical stress:** from 14% to 32%. Weight-sensitive stress goes from 11% to 0.1%. A daughter keeps a rule only if it predicts every word (`derive_stress`), so one exception makes stress lexical, and a stress shift never chooses the weight-sensitive rule (`shift_stress`).
-- **Harmony hardly survives:** 14% of proto-languages, 2% of living languages. It can be lost but never arises.
+- **Simple syllables hardly survive:** 12% of proto-languages, 1% of living languages. Complex ones are still somewhat too common, 44% against 30%: a language that has them seldom loses them all.
+- **Weight-sensitive stress** falls from 11% to 5%, since a stress shift never chooses it (`shift_stress`).
+- **Harmony** falls from 14% to 6%, since it never arises on a branch.
+- **Isolating languages** halve, from 16% to 8%.
+- **Changes of the stem** that mark a value by themselves are down to 1% of living languages, since final vowels are lost less often than before December 2026.
 
 ## Missing
 
@@ -60,7 +60,7 @@ Seen in `survey` over 200 families, December 2026. These are drifts between prot
 ### Writing
 
 - Columns, and lines in alternate directions. Kerning.
-- Scripts turn cursive in one step. Signs lose and join strokes over time, but no faster in a cursive hand or one written with ink than in one that is carved.
+- Scripts turn cursive in one step.
 - Systems of numbers that multiply or subtract. Quotation marks.
 - The scripts of other families never change.
 - The gaps of an inscription can always be filled, since the text is known from related languages.
@@ -70,11 +70,10 @@ Seen in `survey` over 200 families, December 2026. These are drifts between prot
 - Works are cited but not discussed, apart from the disputes. A dispute always goes the way of the true tree.
 - The index has no pages for the lexicons, and there is no index of scholars.
 - Some sections (numerals, kinship, the introductions to inflection tables) have only one or two phrasings.
-- The polish pass rewrites each paragraph by itself, up to ten in a request, and no request knows what the others said, so a turn of phrase can recur.
+- The polish pass sends ten paragraphs in a request and asks for no repetition among them, but no request knows what the others said, so a turn of phrase can still recur.
 
 ### Project
 
-- Comments in six files of `data/` (`family`, `grammar_change`, `numerals`, `sentences`, `word_formation`, `world`) still cite sections of the old DESIGN.md. Editing them changes the fingerprint and so every golden snapshot; point them to `docs/parts/` along with the next real change to the data.
 - No CI. Nothing checks by itself that the golden books compile without missing glyphs or undefined references.
 
 ## Guesses

@@ -5982,6 +5982,30 @@
           ]
         },
         {
+          "description": "The laws had left some words with stress elsewhere than the rest have\nit, and these came to follow the rule as well.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "stress_levelled"
+            },
+            "rule": {
+              "$ref": "#/$defs/StressRule"
+            },
+            "words": {
+              "description": "How many words of the lexicon had to change.",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "rule",
+            "words"
+          ]
+        },
+        {
           "type": "object",
           "properties": {
             "kind": {
@@ -7928,6 +7952,23 @@
           },
           "required": [
             "kind"
+          ]
+        },
+        {
+          "description": "A vowel came into the clusters of a word, in a language with hardly\nany such clusters.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "anaptyxis"
+            },
+            "vowel": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "vowel"
           ]
         }
       ],

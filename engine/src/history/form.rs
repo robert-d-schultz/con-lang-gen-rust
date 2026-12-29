@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::rule::{Carrier, Frame, Rule, StressDegree, coda_share};
+use crate::phonology::rule::{Carrier, Frame, Rule, StressDegree, coda_share, is_easy_onset};
 use crate::phonology::segment::Segment;
 use crate::phonology::word::{Syllable, Tone, Word};
 
@@ -305,6 +305,83 @@ pub fn restress(units: &[Unit], rule: StressRule, parent: (&Prosody, &Phonotacti
     out
 }
 
+/// Whether a word has a cluster beyond an obstruent or nasal with a liquid or
+/// glide after it: two consonants at its end, any other two at its start, or
+/// more between vowels than a coda of one and such an onset. It is what makes
+/// syllables complex (WALS 12A).
+#[must_use]
+pub fn has_hard_cluster(units: &[Unit]) -> bool {
+    let easy_onset = |c: &[Unit]| match c {
+        [] | [_] => true,
+        [a, b] => is_easy_onset(a.seg, b.seg),
+        _ => false,
+    };
+    let runs: Vec<&[Unit]> = units.split(|u| u.seg.is_vowel()).collect();
+    let last = runs.len() - 1;
+    runs.iter().enumerate().any(|(i, run)| {
+        if i == 0 {
+            !easy_onset(run)
+        } else if i == last {
+            run.len() > 1
+        } else {
+            !easy_onset(run) && !easy_onset(&run[1..])
+        }
+    })
+}
+
+/// A word with a vowel put into each of its hard clusters: after the first
+/// consonant at its start, before the last one at its end, and between vowels
+/// after what can be a coda. The vowel goes to the morpheme of its neighbour
+/// away from the stem's side, as the *e* of English *buses* goes to the ending.
+#[must_use]
+pub fn eased(units: &[Unit], vowel: Segment) -> Vec<Unit> {
+    let mut out = units.to_vec();
+    if !has_vowel(&out) {
+        return out;
+    }
+    while has_hard_cluster(&out) {
+        let nuclei: Vec<usize> = (0..out.len()).filter(|&i| out[i].seg.is_vowel()).collect();
+        let (first, last) = (nuclei[0], nuclei[nuclei.len() - 1]);
+        // The word with nothing but one of its clusters.
+        let hard = |run: &[Unit], before: bool, after: bool| {
+            let v = out[first];
+            let edge = |yes: bool| yes.then_some(v);
+            let word: Vec<Unit> = edge(before)
+                .into_iter()
+                .chain(run.iter().copied())
+                .chain(edge(after))
+                .collect();
+            has_hard_cluster(&word)
+        };
+        let medial = nuclei
+            .windows(2)
+            .find(|p| hard(&out[p[0] + 1..p[1]], true, true));
+        let at = if hard(&out[..first], false, true) {
+            1
+        } else if hard(&out[last + 1..], true, false) {
+            out.len() - 1
+        } else if let Some(p) = medial {
+            p[0] + 3
+        } else {
+            break;
+        };
+        let near = if at == 1 { out[0] } else { out[at] };
+        out.insert(
+            at,
+            Unit {
+                seg: vowel,
+                stressed: false,
+                secondary: false,
+                tone: None,
+                morph: near.morph,
+                origin: None,
+                source: None,
+            },
+        );
+    }
+    out
+}
+
 /// A unit string as a finished word of the daughter: syllabified by its
 /// phonotactics, with the units' stress and tone. A syllable with no tone
 /// of its own (an inserted vowel) gets the default tone.
@@ -348,6 +425,25 @@ mod tests {
 
     fn word(s: &str) -> Word {
         s.parse().expect("word parses")
+    }
+
+    proptest::proptest! {
+        /// Easing leaves no hard cluster, keeps every sound in its order, and
+        /// changes nothing in a word without one.
+        #[test]
+        fn eased_words_have_no_hard_clusters(word in "[ptkslrmnjwaiu]{1,9}") {
+            let segs = crate::phonology::ipa::parse_segments(&word).expect("parses");
+            let units = units_of_segments(&segs, 0);
+            let i = crate::phonology::ipa::parse_segment("i").expect("parses");
+            let out = eased(&units, i);
+            proptest::prop_assert!(!has_vowel(&units) || !has_hard_cluster(&out));
+            let own: Vec<Segment> = out.iter().filter(|u| u.source.is_some()).map(|u| u.seg).collect();
+            let was: Vec<Segment> = units.iter().filter(|u| u.source.is_some()).map(|u| u.seg).collect();
+            proptest::prop_assert_eq!(own, was);
+            if !has_hard_cluster(&units) {
+                proptest::prop_assert_eq!(out, units);
+            }
+        }
     }
 
     #[test]

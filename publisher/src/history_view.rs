@@ -79,7 +79,7 @@ pub struct LawView {
 /// The words that changed sporadically in one way.
 #[derive(Debug, Serialize)]
 pub struct SporadicView {
-    /// `dissimilation`, `exchange` or `haplology`.
+    /// `dissimilation`, `exchange`, `haplology` or `anaptyxis`.
     pub kind: String,
     pub words: Vec<Derivation>,
 }
@@ -478,6 +478,7 @@ pub fn build(
             SporadicKind::Dissimilation { .. } => "dissimilation",
             SporadicKind::Exchange => "exchange",
             SporadicKind::Haplology => "haplology",
+            SporadicKind::Anaptyxis { .. } => "anaptyxis",
         };
         let word = tracer.follow(c.lexeme, |at| at.sporadic && at.index == k);
         match sporadic.iter_mut().find(|s| s.kind == kind) {
@@ -598,10 +599,10 @@ pub fn build(
         phonemes_gained: in_order(daughter, &|s| !before.contains(s)),
         stress_before: stress_adjective(parent.phonology.prosody.stress).to_owned(),
         stress_after: stress_adjective(daughter.phonology.prosody.stress).to_owned(),
-        stress_told: history
-            .prosody_changes
-            .iter()
-            .any(|c| matches!(c, ProsodyChange::StressShifted { .. })),
+        stress_told: history.prosody_changes.iter().any(|c| {
+            use ProsodyChange::{StressLevelled, StressShifted};
+            matches!(c, StressShifted { .. } | StressLevelled { .. })
+        }),
         prosody_changes: history
             .prosody_changes
             .iter()
@@ -643,6 +644,12 @@ fn prosody_change(c: &ProsodyChange, history: &History) -> String {
         ProsodyChange::StressShifted { to: None, .. } => {
             "Stress has been given up, and the tones alone are left.".to_owned()
         }
+        ProsodyChange::StressLevelled { rule, words } => format!(
+            "The laws left {words} word{} with stress in another place than the rest; {} been brought in line, and stress is {} throughout.",
+            if *words == 1 { "" } else { "s" },
+            if *words == 1 { "it has" } else { "they have" },
+            stress_adjective(Some(*rule))
+        ),
         ProsodyChange::TonesArose { tones, law } => format!(
             "The language has become a tone language: {} gave it its tones, {}.",
             by(*law).unwrap_or_else(|| "the laws".to_owned()),

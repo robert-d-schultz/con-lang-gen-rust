@@ -52,8 +52,8 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use super::ipa;
 use super::prosody::Rhythm;
 use super::segment::{
-    Airstream, Backness, Binary, Consonant, Height, Manner, Phonation, Place, Secondary, Segment,
-    Vowel,
+    Airstream, Articulator, Backness, Binary, Consonant, Height, Manner, Phonation, Place,
+    Secondary, Segment, Sonority, Vowel,
 };
 use super::word::Tone;
 
@@ -377,9 +377,35 @@ pub const WORD_EDGES: Frame<'static> = Frame::word(&[]);
 
 /// How many consonants of a cluster between two vowels close the first
 /// syllable, when the second takes the longest onset there is in `onsets`
-/// (the Maximal Onset Principle).
+/// (the Maximal Onset Principle). Rather than leave a cluster in the coda,
+/// the second takes an obstruent or nasal with a liquid or glide after it,
+/// which begins syllables more easily than any other cluster, even if no
+/// word begins with it.
 #[must_use]
 pub fn coda_share(cluster: &[Segment], onsets: &[Vec<Segment>]) -> usize {
+    let share = longest_onset(cluster, onsets);
+    match cluster {
+        [.., a, b] if share > 1 && is_easy_onset(*a, *b) => cluster.len() - 2,
+        _ => share,
+    }
+}
+
+/// Whether two consonants are an obstruent or nasal and a liquid or glide,
+/// other than a coronal stop and a lateral, as in /tl/, which many languages
+/// that have /tr/ and /kl/ are without.
+#[must_use]
+pub fn is_easy_onset(a: Segment, b: Segment) -> bool {
+    let coronal_stop = a.consonant().is_some_and(|c| {
+        c.place.articulator() == Articulator::Coronal
+            && matches!(c.manner, Manner::Stop | Manner::Affricate)
+    });
+    let lateral = b.consonant().is_some_and(|c| c.lateral);
+    !(coronal_stop && lateral)
+        && a.sonority() <= Sonority::Nasal
+        && matches!(b.sonority(), Sonority::Liquid | Sonority::Glide)
+}
+
+fn longest_onset(cluster: &[Segment], onsets: &[Vec<Segment>]) -> usize {
     (0..cluster.len())
         .find(|&k| {
             let onset = &cluster[k..];
@@ -1641,10 +1667,12 @@ mod tests {
             render_segments(&rule.apply_in(&segs, Frame::word(&onsets)))
         };
         let simplify = "C > Ø / C _ σ C";
-        // Where /kl/ is an onset, /ŋkl/ is ŋ.kl and nothing closes the
-        // syllable after ŋ; where it is not, ŋk.l loses its k.
-        assert_eq!(show(simplify, "soŋkli", &["kl"]), "soŋkli");
-        assert_eq!(show(simplify, "soŋkli", &[]), "soŋli");
+        // Where /ks/ is an onset, /ŋks/ is ŋ.ks and nothing closes the
+        // syllable after ŋ; where it is not, ŋk.s loses its k.
+        assert_eq!(show(simplify, "soŋksi", &["ks"]), "soŋksi");
+        assert_eq!(show(simplify, "soŋksi", &[]), "soŋsi");
+        // Stop and liquid go together even if no word begins with them.
+        assert_eq!(show(simplify, "soŋkli", &[]), "soŋkli");
         // As in English castle, handsome.
         assert_eq!(show(simplify, "kastla", &["st"]), "kasla");
         // σ matches the edges of the word too.

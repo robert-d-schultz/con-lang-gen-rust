@@ -64,5 +64,6 @@ Finished on 24 December 2026.
 | 24 | The archaeological culture |
 | 25 | Modern states |
 | 26 | Signs from pen movements |
+| 27 | Stress levelled, vowels put into rare clusters |
 
 Number 14 was skipped.

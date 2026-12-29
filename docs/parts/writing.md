@@ -41,7 +41,7 @@ A word borrowed between two languages whose scripts are related may keep the len
 
 ## Change
 
-Signs are redrawn one at a time, and now and then the whole hand changes. Every change is in the script's log with its date. `steps.rs` reads the shapes a sign went through out of the logs.
+Signs are redrawn one at a time, and now and then the whole hand changes. Strokes are left out and joined more often where ink runs fast, most of all in a cursive hand. Every change is in the script's log with its date. `steps.rs` reads the shapes a sign went through out of the logs.
 
 ## Fonts
 

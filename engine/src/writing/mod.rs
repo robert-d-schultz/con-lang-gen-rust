@@ -640,7 +640,7 @@ impl Scribe<'_> {
             let hand = &script.hand;
             let keeps = |after: &Glyph| hand.keeps(legible, sign, after);
             if let Some((how, after)) =
-                change::redrawn(&d.change, &sign.glyph, &others, least, hand.round, rng)
+                change::redrawn(&d.change, &sign.glyph, &others, least, hand, rng)
                     .filter(|(_, after)| keeps(after))
             {
                 looks[i] = Look::of(&after);

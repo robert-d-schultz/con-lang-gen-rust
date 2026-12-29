@@ -293,7 +293,9 @@ fn sporadic_changes_strike_few_words() {
             let changes = &history.sporadic_changes;
             let at = format!("seed {seed} {}", node.id);
             let words = node.language.lexicon.lexemes.len() + history.lexical_changes.len();
-            assert!(changes.len() <= words * most / 1000 + 1, "{at}");
+            let eased = |k: SporadicKind| matches!(k, SporadicKind::Anaptyxis { .. });
+            let free = changes.iter().filter(|c| !eased(c.change)).count();
+            assert!(free <= words * most / 1000 + 1, "{at}");
             let struck: BTreeSet<LexemeId> = changes.iter().map(|c| c.lexeme).collect();
             assert_eq!(struck.len(), changes.len(), "{at}: a word struck twice");
             for i in &history.interactions {
@@ -303,6 +305,12 @@ fn sporadic_changes_strike_few_words() {
                 let (before, after) = (c.before.segments(), c.after.segments());
                 match c.change {
                     SporadicKind::Haplology => assert_eq!(before.len(), after.len() + 2, "{at}"),
+                    SporadicKind::Anaptyxis { vowel } => {
+                        assert!(
+                            before.len() < after.len() && phonemes.contains(&vowel),
+                            "{at}"
+                        );
+                    }
                     _ => assert_eq!(before.len(), after.len(), "{at}"),
                 }
                 // An allophone is not free to turn up elsewhere. (The sound
@@ -317,7 +325,7 @@ fn sporadic_changes_strike_few_words() {
             }
         }
     }
-    assert_eq!(kinds.len(), 3, "{kinds:?}");
+    assert_eq!(kinds.len(), 4, "{kinds:?}");
 }
 
 /// Replaying a node's change log from its parent reproduces the node, and
@@ -816,7 +824,7 @@ fn tones_come_and_go_with_the_laws() {
 #[test]
 fn stress_shifts_reach_every_word() {
     use conlang_engine::history::ProsodyChange as Change;
-    let mut shifts = 0;
+    let (mut shifts, mut levelled) = (0, 0);
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root).into_iter().skip(1) {
             let at = format!("seed {seed} {}", node.id);
@@ -828,12 +836,19 @@ fn stress_shifts_reach_every_word() {
             );
             let history = node.history.as_ref().expect("history");
             for c in &history.prosody_changes {
-                let Change::StressShifted { from, to } = c else {
-                    continue;
+                let to = match c {
+                    Change::StressShifted { from, to } => {
+                        shifts += 1;
+                        assert_ne!(from, to, "{at}");
+                        *to
+                    }
+                    Change::StressLevelled { rule, .. } => {
+                        levelled += 1;
+                        Some(*rule)
+                    }
+                    _ => continue,
                 };
-                shifts += 1;
-                assert_ne!(from, to, "{at}");
-                assert_eq!(*to, prosody.stress, "{at}");
+                assert_eq!(to, prosody.stress, "{at}");
                 for l in &lang.lexicon.lexemes {
                     let want = prosody.stress_position(&l.form, None);
                     assert_eq!(l.form.stress, want, "{at}: {}", l.form);
@@ -841,7 +856,7 @@ fn stress_shifts_reach_every_word() {
             }
         }
     }
-    assert!(shifts > 0);
+    assert!(shifts > 0 && levelled > 0);
 }
 
 /// Where a language has vowel harmony, every root and every inflected word

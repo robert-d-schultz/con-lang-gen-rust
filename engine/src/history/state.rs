@@ -11,8 +11,8 @@ use std::collections::BTreeSet;
 use super::events::LexicalChange;
 use super::events::{GrammarEvent, Innovation};
 use super::form::{
-    NO_MORPH, Unit, apply_law_to, finish, has_vowel, loose_syllabify, loose_word, restress,
-    segments, sounds_of, tones, units_of, units_of_segments,
+    NO_MORPH, Unit, apply_law_to, eased, finish, has_hard_cluster, has_vowel, loose_syllabify,
+    loose_word, restress, segments, sounds_of, tones, units_of, units_of_segments,
 };
 use super::loans::adapt;
 use super::{StageUnit, harmonic, split};
@@ -118,6 +118,8 @@ struct Ground {
     stress: Option<StressRule>,
     /// Each exponent's usual form.
     usual: Vec<Shapes>,
+    /// The vowel to break up hard clusters with, if the language has none.
+    easing: Option<Segment>,
 }
 
 /// Forms and how often each occurs, in the order they were met.
@@ -302,6 +304,16 @@ fn trace_cell(grammar: &Grammar, host: Host, class: Option<u8>, cell: &Cell) -> 
     }
 }
 
+/// The rules that say where stress falls, the simplest first.
+const PREDICTABLE: [StressRule; 6] = [
+    StressRule::Initial,
+    StressRule::Penultimate,
+    StressRule::Final,
+    StressRule::Antepenultimate,
+    StressRule::Second,
+    StressRule::WeightSensitive,
+];
+
 /// The stress rule that predicts where stress falls in every word that
 /// kept its stress: the parent's if it still fits, else the first that
 /// does, else lexical stress. A language without stress stays without.
@@ -317,19 +329,11 @@ pub(super) fn derive_stress(parent: &Prosody, words: &[Word]) -> Option<StressRu
             .iter()
             .all(|w| p.stress_position(w, None) == w.stress)
     };
-    [
-        parent_rule,
-        StressRule::Initial,
-        StressRule::Penultimate,
-        StressRule::Final,
-        StressRule::Antepenultimate,
-        StressRule::Second,
-        StressRule::WeightSensitive,
-    ]
-    .into_iter()
-    .filter(|r| *r != StressRule::Lexical)
-    .find(|r| fits(*r))
-    .or(Some(StressRule::Lexical))
+    std::iter::once(parent_rule)
+        .chain(PREDICTABLE)
+        .filter(|r| *r != StressRule::Lexical)
+        .find(|r| fits(*r))
+        .or(Some(StressRule::Lexical))
 }
 
 impl<'a> State<'a> {
@@ -716,6 +720,31 @@ impl<'a> State<'a> {
         derive_stress(&self.parent.prosody, &words)
     }
 
+    /// The rule that most words are stressed by, if at least `share` percent
+    /// of them are.
+    pub fn usual_stress(&self, share: usize) -> Option<StressRule> {
+        let base = &self.parent.phonotactics;
+        let words = self.words().into_iter();
+        let words: Vec<Word> = words
+            .filter_map(|u| loose_word(u, base))
+            .filter(|w| w.stress.is_some())
+            .collect();
+        let following = |rule: &StressRule| {
+            let p = Prosody {
+                stress: Some(*rule),
+                ..self.parent.prosody.clone()
+            };
+            let fits = |w: &&Word| p.stress_position(w, None) == w.stress;
+            words.iter().filter(fits).count()
+        };
+        // The parent's rule wins a tie.
+        let rules = PREDICTABLE.into_iter().chain(self.parent_stress());
+        let best = rules
+            .filter(|r| *r != StressRule::Lexical)
+            .max_by_key(following)?;
+        (following(&best) * 100 >= words.len() * share).then_some(best)
+    }
+
     /// Gives stress back to the words that lost their stressed vowel, by the
     /// stress rule that the other words show. Returns the rule if any word
     /// needed it.
@@ -848,6 +877,7 @@ impl<'a> State<'a> {
             living,
             stress: self.stress_rule(),
             usual: self.usual_forms(),
+            easing: self.easing_vowel().filter(|_| !self.has_clusters()),
         }
     }
 
@@ -864,11 +894,56 @@ impl<'a> State<'a> {
         out
     }
 
+    /// The vowel that breaks up a cluster: the parent's, if it is still there.
+    pub fn easing_vowel(&self) -> Option<Segment> {
+        let vowel = self.parent.phonotactics.epenthetic_vowel;
+        self.phonemes().contains(&vowel).then_some(vowel)
+    }
+
+    /// Whether any word of the lexicon has a cluster that is hard to say.
+    fn has_clusters(&self) -> bool {
+        self.lexemes.iter().any(|l| has_hard_cluster(l))
+    }
+
+    /// The shape of that vowel in a word, which it goes with where there is
+    /// harmony.
+    pub fn easing_vowel_in(&self, units: &[Unit], vowel: Segment) -> Segment {
+        self.harmony().map_or(vowel, |h| {
+            let side = h.class(&segments(units));
+            h.to_side(vowel, side)
+        })
+    }
+
+    /// Breaks up the hard clusters of inflected words in a language that has
+    /// none in its lexicon, where they come from affixes of a consonant.
+    pub fn ease_inflection(&mut self) {
+        let hard = |c: &CellTrace| has_hard_cluster(&c.words[c.main]);
+        let any = self.paradigms.iter().flat_map(|p| &p.cells).any(hard);
+        if !any || self.has_clusters() {
+            return;
+        }
+        let g = self.ground();
+        self.rebuild(|state, _, mut cells| {
+            for c in cells.iter_mut().filter(|c| hard(c)) {
+                c.words[c.main] = state.inflected(&g, &c.words[c.main]);
+            }
+            cells
+        });
+    }
+
     /// A newly built inflected word, stressed by the language's rule. Where
-    /// stress is lexical, the stem keeps its own.
+    /// stress is lexical, the stem keeps its own. A language without hard
+    /// clusters allows none here either.
     fn inflected(&self, g: &Ground, units: &[Unit]) -> Vec<Unit> {
+        let mended = match g.easing {
+            Some(vowel) if has_hard_cluster(units) => {
+                eased(units, self.easing_vowel_in(units, vowel))
+            }
+            _ => units.to_vec(),
+        };
+        let units = &mended;
         let stressed = match g.stress {
-            None | Some(StressRule::Lexical) => units.to_vec(),
+            None | Some(StressRule::Lexical) => units.clone(),
             Some(rule) => restress(
                 &unstressed(units),
                 rule,

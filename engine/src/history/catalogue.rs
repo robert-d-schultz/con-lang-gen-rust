@@ -76,6 +76,60 @@ pub struct StressShiftData {
     /// The chance per thousand years that a tone language gives up stress.
     pub lost_with_tone: Probability,
     pub min_moved_words: usize,
+    /// The least share of words, in percent, that must already follow a rule
+    /// for the others to be brought in line with it.
+    pub levelled_from: u32,
+    pub levelled_per_millennium: Probability,
+}
+
+/// What there can be too much of in a language's sounds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Load {
+    /// The number of vowels.
+    Vowels,
+    /// The number of consonants.
+    Consonants,
+    /// The percentage of words with a cluster that is hard to say.
+    Clusters,
+}
+
+/// How a language is kept from more and more of a [`Load`]: laws that add to
+/// it are let through less often, and laws that ease it are likelier.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pressure {
+    pub load: Load,
+    /// How much of it costs nothing.
+    pub comfortable: u32,
+    /// The chance, in percent, of a law that brings the load just above
+    /// that, how much each further unit takes from it, and where that ends.
+    pub tolerated: u32,
+    pub resisted: u32,
+    pub least: u32,
+    /// How much each unit above adds to the weight of the laws that ease the
+    /// load, in percent.
+    pub eased: u32,
+}
+
+impl Pressure {
+    /// How likely a law is let through that takes the load from `before` to
+    /// `after`, if anything speaks against it.
+    #[must_use]
+    pub fn tolerance(&self, before: u32, after: u32) -> Option<Probability> {
+        if after <= before || after <= self.comfortable {
+            return None;
+        }
+        let further = after - self.comfortable - 1;
+        let percent = self.tolerated.saturating_sub(further * self.resisted);
+        Some(Probability::percent(percent.max(self.least)))
+    }
+
+    /// The weight of a law that eases the load, in percent of its own.
+    #[must_use]
+    pub const fn relief(&self, load: u32) -> u32 {
+        100 + load.saturating_sub(self.comfortable) * self.eased
+    }
 }
 
 /// One law a language may undergo.
@@ -98,6 +152,9 @@ pub struct CatalogueLaw {
     /// [`SoundChangeData::keep`].
     #[serde(default)]
     pub drastic: bool,
+    /// What the law makes less of.
+    #[serde(default)]
+    pub eases: Option<Load>,
     /// Languages showing the change, for the data file's readers.
     #[serde(default)]
     pub example: String,
@@ -132,6 +189,10 @@ pub struct SoundChangeData {
     /// Sounds that seldom come without another.
     #[serde(default)]
     pub partners: Vec<Partner>,
+    /// What keeps the sounds and syllables from growing without end.
+    pub pressures: Vec<Pressure>,
+    /// How likely a law is let through that would end vowel harmony.
+    pub harmony_broken: Probability,
     pub sporadic: SporadicData,
     pub laws: Vec<CatalogueLaw>,
 }
@@ -580,6 +641,26 @@ mod tests {
         assert!(tolerance("aiaːiː", "aeaːiː").is_some());
         // It lacked it before.
         assert!(tolerance("ɣpa", "ɣfa").is_none());
+    }
+
+    #[test]
+    fn pressure_grows_with_the_load() {
+        use super::{Load, Pressure};
+        let p = Pressure {
+            load: Load::Vowels,
+            comfortable: 8,
+            tolerated: 60,
+            resisted: 10,
+            least: 15,
+            eased: 25,
+        };
+        let percent = |before, after| p.tolerance(before, after).map(|t| t.ppm() / 10_000);
+        assert_eq!(percent(5, 8), None);
+        assert_eq!(percent(12, 10), None);
+        assert_eq!(percent(8, 9), Some(60));
+        assert_eq!(percent(8, 11), Some(40));
+        assert_eq!(percent(20, 30), Some(15));
+        assert_eq!((p.relief(8), p.relief(10)), (100, 150));
     }
 
     #[test]

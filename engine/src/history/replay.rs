@@ -56,7 +56,7 @@ pub fn replay(
     let laws = laws.chain(struck);
     let events = history.grammar_changes.iter().map(|c| c.epoch);
     let entries = history.lexical_changes.iter().map(|c| c.epoch);
-    for epoch in 1..=laws.chain(events).chain(entries).max().unwrap_or(0) {
+    for epoch in 1..=laws.chain(events).chain(entries).max().unwrap_or(1) {
         for c in history.lexical_changes.iter().filter(|c| c.epoch == epoch) {
             state.enter(c);
         }
@@ -69,6 +69,7 @@ pub fn replay(
         for c in history.grammar_changes.iter().filter(|c| c.epoch == epoch) {
             state.enact(&c.event);
         }
+        state.ease_inflection();
     }
     let survivors: BTreeSet<LexemeId> = life.survivors().collect();
     let keep: Vec<bool> = state.ids.iter().map(|i| survivors.contains(i)).collect();
@@ -77,8 +78,10 @@ pub fn replay(
         state.restress_by(rule);
     }
     for c in &history.prosody_changes {
-        if let ProsodyChange::StressShifted { to, .. } = c {
-            state.shift_stress(*to);
+        match c {
+            ProsodyChange::StressShifted { to, .. } => state.shift_stress(*to),
+            ProsodyChange::StressLevelled { rule, .. } => state.shift_stress(Some(*rule)),
+            _ => {}
         }
     }
     for back in history.restore_maps() {

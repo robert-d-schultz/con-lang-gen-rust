@@ -17,6 +17,8 @@ A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has 
 
 **Believable inventories.** `keep` lists the classes that nearly every language has, such as a voiceless coronal stop or /i/. A law that would empty one is drawn again, unless it is marked `drastic`, like Hawaiian *t* > *k*. `partners` pairs sounds that seldom occur alone, such as /ɣ/ with /x/; a law that parts them only passes sometimes.
 
+**Pressure.** A crowded system resists what would crowd it more. `[[pressures]]` sets how many vowels, how many consonants and how many words with hard clusters cost nothing. A law that goes beyond is often drawn again, and one that `eases` the load is likelier the higher it is. A law that would end vowel harmony mostly fails too. Without this, living languages had far bigger inventories and more complex syllables than the languages of the world.
+
 ## Phoneme or allophone
 
 `split.rs`. The laws act on pronunciation, the parent's allophones included. Whether a new sound is a phoneme is settled as an analyst would settle it:
@@ -35,6 +37,8 @@ There are therefore no laws of phonologization. The basic variant is always the 
 
 ## Changes that are no laws
 
-- **Sporadic changes** (`sporadic.rs`): dissimilation, the exchange of two liquids, and haplology strike single words after an epoch's laws. They are the honest exceptions in a table of correspondences. They have a list of their own, and such a word is no evidence for the order of laws or for phonemes. A word with a sample paradigm is never struck.
+- **Sporadic changes** (`sporadic.rs`): dissimilation, the exchange of two liquids, haplology and anaptyxis strike single words after an epoch's laws. They are the honest exceptions in a table of correspondences. They have a list of their own, and such a word is no evidence for the order of laws or for phonemes. A word with a sample paradigm is never struck, except by anaptyxis: where only a few words have a hard cluster (more than stop and liquid), nearly all of them get a vowel into it.
 - **Stress** may come to fall by another rule at the end of a branch, so that a law conditioned by the old stress loses its reason, as with Verner's law.
+- **Clusters in inflection.** In a language without hard clusters in its lexicon, inflected words get a vowel wherever an affix would make one, as in *buses*. This follows from the forms and is not logged.
+- **Levelled stress.** Where laws have left some words out of line with a stress rule that most still follow, these are mostly brought back to it. The log says how many.
 - **Rhythm and tone rules** are lost, move, arise or freeze once per branch, without an epoch (`prosody_changes`).

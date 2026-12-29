@@ -25,6 +25,13 @@ pub enum ProsodyChange {
         from: Option<StressRule>,
         to: Option<StressRule>,
     },
+    /// The laws had left some words with stress elsewhere than the rest have
+    /// it, and these came to follow the rule as well.
+    StressLevelled {
+        rule: StressRule,
+        /// How many words of the lexicon had to change.
+        words: usize,
+    },
     SecondaryStressArose {
         rhythm: Rhythm,
     },

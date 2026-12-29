@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::catalogue::CatalogueLaw;
+use super::catalogue::{CatalogueLaw, Load, Pressure, SoundChangeData};
 use super::form::{self, Unit, apply_law, finish, law_applied, loose_word, sounds_of};
 use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
@@ -280,6 +280,41 @@ fn pace(
     }
 }
 
+/// How much of a load the words are under.
+fn load_of(load: Load, sounds: &BTreeSet<Segment>, words: &[&Vec<Unit>]) -> u32 {
+    let vowels = sounds.iter().filter(|s| s.is_vowel()).count();
+    let amount = match load {
+        Load::Vowels => vowels,
+        Load::Consonants => sounds.len() - vowels,
+        // Rounded up, so that a single word counts.
+        Load::Clusters => {
+            let hard = words.iter().filter(|w| form::has_hard_cluster(w)).count();
+            (hard * 100).div_ceil(words.len().max(1))
+        }
+    };
+    u32::try_from(amount).unwrap_or(u32::MAX)
+}
+
+/// How likely a law is let through: less often if it adds to what the
+/// language has much of already, or if it would break its vowel harmony.
+/// `None` if nothing speaks against it.
+fn resistance(
+    d: &SoundChangeData,
+    state: &State<'_>,
+    law: &CatalogueLaw,
+    before: &[(Pressure, u32)],
+) -> Option<Probability> {
+    let mut after = state.clone();
+    after.apply(&law.rules);
+    let words = after.words();
+    let sounds = after.phonemes();
+    let burdens = before
+        .iter()
+        .filter_map(|(p, was)| p.tolerance(*was, load_of(p.load, &sounds, &words)));
+    let broken = state.lasting_harmony().is_some() && after.lasting_harmony().is_none();
+    burdens.chain(broken.then_some(d.harmony_broken)).min()
+}
+
 /// Draws and applies the laws of one epoch.
 fn run_laws(
     cat: &Catalogue,
@@ -321,9 +356,17 @@ fn run_laws(
             })
             .map(|(_, l)| l)
             .collect();
+        // What the language has too much of already.
+        let sounds = state.phonemes();
+        let words = state.words();
+        let loads: Vec<(Pressure, u32)> = (d.pressures.iter())
+            .map(|p| (*p, load_of(p.load, &sounds, &words)))
+            .collect();
         let weight = |l: &&CatalogueLaw| {
             let factor = model(l).map_or(1, |_| spread.law_factor);
-            l.weight * factor
+            let eases = |(p, _): &&(Pressure, u32)| Some(p.load) == l.eases;
+            let relief = loads.iter().find(eases);
+            l.weight * factor * relief.map_or(100, |(p, load)| p.relief(*load))
         };
         // A law that would leave an inventory no language has is drawn again,
         // and so, mostly, is one that leaves a sound without its partner.
@@ -342,6 +385,7 @@ fn run_laws(
             let tolerated = d.tolerance(&before, &after);
             if (law.drastic || d.believable(&phonemes, &after))
                 && tolerated.is_none_or(|t| rng.chance(t))
+                && resistance(d, state, law, &loads).is_none_or(|t| rng.chance(t))
             {
                 break Some(law);
             }
@@ -397,12 +441,13 @@ fn stress_places(words: &[Vec<Unit>]) -> Vec<(usize, usize)> {
 }
 
 /// Moves the stress by a change of rule, if the branch has one that enough
-/// words show. Returns the rule to look for first in the daughter: the new
-/// one, or the parent's.
+/// words show. If it has none, words that the laws have left out of line with
+/// the rule that the others follow may be brought back to it. Returns the rule
+/// to look for first in the daughter: the new one, or the parent's.
 fn shift_stress(
     cat: &Catalogue,
     state: &mut State<'_>,
-    years: u32,
+    (years, by_weight): (u32, bool),
     rng: &mut Stream,
     changes: &mut Vec<ProsodyChange>,
 ) -> Option<StressRule> {
@@ -412,6 +457,20 @@ fn shift_stress(
     let rules = &cat.phonology.prosody.stress;
     let old = state.parent_stress();
     let Some(to) = prosodic::shift_stress(data, rules, (from, tonal), years, rng) else {
+        let share = usize::try_from(data.levelled_from).unwrap_or(100);
+        let levels = rng.chance(data.levelled_per_millennium.scaled(u64::from(years), 1000));
+        if levels
+            && from == Some(StressRule::Lexical)
+            && let Some(rule) = state.usual_stress(share)
+            && (by_weight || rule != StressRule::WeightSensitive)
+        {
+            let before = state.lexemes.clone();
+            state.shift_stress(Some(rule));
+            let pairs = state.lexemes.iter().zip(&before);
+            let words = pairs.filter(|(a, b)| a != b).count();
+            changes.push(ProsodyChange::StressLevelled { rule, words });
+            return Some(rule);
+        }
         return old;
     };
     let mut moved = state.clone();
@@ -658,6 +717,29 @@ fn note_missed(
 /// Evolves `parent` into a daughter along one edge of the tree.
 #[must_use]
 pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Evolved {
+    let by_weight = StressRule::WeightSensitive;
+    let evolved = run(seed, cat, parent, branch, true);
+    let mut changes = evolved.history.prosody_changes.iter();
+    let levelled = changes
+        .any(|c| matches!(c, ProsodyChange::StressLevelled { rule, .. } if *rule == by_weight));
+    // What a syllable weighs is only known when the daughter's own syllables
+    // and phonemes are. If some words turn out not to follow the rule after
+    // all, their stress was not levelled.
+    if levelled && evolved.language.phonology.prosody.stress != Some(by_weight) {
+        return run(seed, cat, parent, branch, false);
+    }
+    evolved
+}
+
+/// One run of a branch. `by_weight` is whether stress may be levelled by the
+/// weight of syllables.
+fn run(
+    seed: Seed,
+    cat: &Catalogue,
+    parent: &Language,
+    branch: &Branch<'_>,
+    by_weight: bool,
+) -> Evolved {
     let id = branch.id;
     let stream = |name: &str| Stream::new(seed, &format!("{id}/{name}"));
     let t = &cat.sound_changes.timing;
@@ -788,6 +870,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
             &mut grammar_rng,
             &mut grammar_changes,
         );
+        state.ease_inflection();
     }
 
     let Laws {
@@ -809,7 +892,7 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     let stressed_by = shift_stress(
         cat,
         &mut state,
-        years,
+        (years, by_weight),
         &mut stream("phonology/stress"),
         &mut stress_changes,
     );

@@ -530,6 +530,11 @@ move_end = 20
 lengthen = 14
 shorten = 10
 mirror = 2
+# How much likelier strokes are to be dropped and joined, in percent, where a
+# pen or brush runs fast, and where it also joins the letters. A knife or a
+# reed in clay lifts after each stroke. Guesses.
+fluent_ink = 140
+fluent_cursive = 250
 # Weights of the changes of a whole hand.
 rounded = 30
 straightened = 10

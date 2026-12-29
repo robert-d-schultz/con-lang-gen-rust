@@ -295,6 +295,18 @@ fn redraw(how: Redrawing, g: &Glyph, round: bool, rng: &mut Stream) -> Option<Gl
     Some(with(g, k, ending(&s, to)).settled())
 }
 
+/// How much a hand saves on strokes, in percent of one that lifts its tool
+/// after each.
+const fn fluency(rates: &Rates, hand: &Hand) -> u32 {
+    if hand.nib.is_straight() {
+        100
+    } else if hand.cursive {
+        rates.fluent_cursive
+    } else {
+        rates.fluent_ink
+    }
+}
+
 /// Draws a way to redraw a glyph, and the result. `others` are the signs it
 /// must stay unlike.
 pub fn redrawn(
@@ -302,12 +314,13 @@ pub fn redrawn(
     g: &Glyph,
     others: &[&Look],
     least: u32,
-    round: bool,
+    hand: &Hand,
     rng: &mut Stream,
 ) -> Option<(Redrawing, Glyph)> {
+    let speed = fluency(rates, hand);
     let ways = [
-        (Redrawing::DropStroke, rates.drop_stroke),
-        (Redrawing::JoinStrokes, rates.join_strokes),
+        (Redrawing::DropStroke, rates.drop_stroke * speed / 100),
+        (Redrawing::JoinStrokes, rates.join_strokes * speed / 100),
         (Redrawing::Bend, rates.bend),
         (Redrawing::MoveEnd, rates.move_end),
         (Redrawing::Lengthen, rates.lengthen),
@@ -315,7 +328,7 @@ pub fn redrawn(
         (Redrawing::Mirror, rates.mirror),
     ];
     let &(how, _) = rng.choose_weighted(&ways, |w| w.1)?;
-    let after = redraw(how, g, round, rng)?;
+    let after = redraw(how, g, hand.round, rng)?;
     let look = Look::of(&after);
     let distinct = others.iter().all(|o| o.distance(&look) >= least);
     let shows = !look.passes_for(&Look::of(g));

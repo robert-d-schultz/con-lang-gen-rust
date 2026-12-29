@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::form::Unit;
+use super::form::{Unit, eased, has_hard_cluster};
 use super::state::State;
 use crate::lexicon::LexemeId;
 use crate::phonology::segment::Segment;
@@ -37,6 +37,9 @@ pub enum SporadicKind {
     Exchange,
     /// One of two like syllables in a row was dropped.
     Haplology,
+    /// A vowel came into the clusters of a word, in a language with hardly
+    /// any such clusters.
+    Anaptyxis { vowel: Segment },
 }
 
 impl SporadicKind {
@@ -47,6 +50,7 @@ impl SporadicKind {
             Self::Dissimilation { .. } => "dissimilation",
             Self::Exchange => "exchange of liquids",
             Self::Haplology => "haplology",
+            Self::Anaptyxis { .. } => "anaptyxis",
         }
     }
 }
@@ -76,6 +80,10 @@ pub struct SporadicData {
     /// The most words one branch may strike, per thousand of its lexicon.
     pub most_per_mille: usize,
     pub dissimilations: Vec<Dissimilation>,
+    /// The chance per thousand years that a word with a hard cluster gets a
+    /// vowel into it, if at most so many words per thousand have one.
+    pub eased_per_millennium: Probability,
+    pub eased_most_per_mille: usize,
 }
 
 /// A sound that keeps away from its like, and what it becomes.
@@ -144,6 +152,7 @@ pub fn strike(kind: SporadicKind, units: &[Unit]) -> Option<Vec<Unit>> {
             out.drain(at..at + 2);
             Some(out)
         }
+        SporadicKind::Anaptyxis { vowel } => has_hard_cluster(units).then(|| eased(units, vowel)),
     }
 }
 
@@ -174,6 +183,7 @@ pub(super) fn run_epoch(
     state: &mut State<'_>,
     rng: &mut Stream,
 ) -> Vec<SporadicChange> {
+    let mut out = ease(data, now, state, rng);
     let most = state.lexemes.len() * data.most_per_mille / 1000;
     let p = data.per_millennium.scaled(u64::from(now.years), 1000);
     let mut sounds = state.phonemes_in_use(now.alive);
@@ -196,16 +206,17 @@ pub(super) fn run_epoch(
         .iter()
         .zip(now.alive)
         .filter(|(id, alive)| **alive && !inflected.contains(id) && !now.struck.contains(id))
+        .filter(|(id, _)| out.iter().all(|c| c.lexeme != **id))
         .map(|(id, _)| *id)
         .collect();
-    let mut out: Vec<SporadicChange> = Vec::new();
     for lexeme in words {
         let possible: Vec<SporadicKind> = state.lexeme(lexeme).map_or_else(Vec::new, |units| {
             let can = |k: &&SporadicKind| {
                 strike(**k, units).is_some_and(|new| {
                     let moved = || new.iter().zip(units).filter(|(a, b)| a.seg != b.seg);
                     let free = || moved().all(|(a, _)| sounds.contains(&a.seg));
-                    new != *units && (**k != SporadicKind::Exchange || free())
+                    let clean = has_hard_cluster(units) || !has_hard_cluster(&new);
+                    new != *units && clean && (**k != SporadicKind::Exchange || free())
                 })
             };
             kinds.iter().filter(can).copied().collect()
@@ -217,6 +228,46 @@ pub(super) fn run_epoch(
         else {
             continue;
         };
+        apply(state, lexeme, change);
+        if let Some(after) = state.loose_word(lexeme) {
+            out.push(SporadicChange {
+                lexeme,
+                change,
+                epoch: now.epoch,
+                date_bp: now.date_bp,
+                before,
+                after,
+            });
+        }
+    }
+    out
+}
+
+/// Breaks up the clusters of a language that has them in a few words only.
+fn ease(
+    data: &SporadicData,
+    now: &Moment<'_>,
+    state: &mut State<'_>,
+    rng: &mut Stream,
+) -> Vec<SporadicChange> {
+    let words = state.ids.iter().zip(&state.lexemes).zip(now.alive);
+    let hard: Vec<LexemeId> = words
+        .filter(|((_, l), alive)| **alive && has_hard_cluster(l))
+        .map(|((id, _), _)| *id)
+        .collect();
+    let few = hard.len() * 1000 <= state.lexemes.len() * data.eased_most_per_mille;
+    let p = (data.eased_per_millennium).scaled(u64::from(now.years), 1000);
+    let mut out = Vec::new();
+    for lexeme in hard {
+        if !few || now.struck.contains(&lexeme) || !rng.chance(p) {
+            continue;
+        }
+        let vowel = (state.easing_vowel()).filter(|v| now.phonemes.contains(v));
+        let (Some(vowel), Some(before)) = (vowel, state.loose_word(lexeme)) else {
+            continue;
+        };
+        let vowel = (state.lexeme(lexeme)).map_or(vowel, |u| state.easing_vowel_in(u, vowel));
+        let change = SporadicKind::Anaptyxis { vowel };
         apply(state, lexeme, change);
         if let Some(after) = state.loose_word(lexeme) {
             out.push(SporadicChange {
@@ -255,6 +306,18 @@ mod tests {
         assert_eq!(struck(kind(true), "pe.re.ɡri").as_deref(), Some("peleɡri"));
         assert_eq!(struck(kind(true), "ar.bo"), None);
         assert_eq!(struck(kind(true), "ar.ra").as_deref(), None);
+    }
+
+    #[test]
+    fn a_vowel_comes_into_hard_clusters_only() {
+        let vowel = parse_segment("i").expect("parses");
+        let ease = |w| struck(SporadicKind::Anaptyxis { vowel }, w);
+        assert_eq!(ease("kalb").as_deref(), Some("kalib"));
+        assert_eq!(ease("tɡu.al").as_deref(), Some("tiɡual"));
+        assert_eq!(ease("lyb.sri").as_deref(), None);
+        assert_eq!(ease("lybs.ta").as_deref(), Some("lybsita"));
+        assert_eq!(ease("a.kra"), None);
+        assert_eq!(ease("al.ta"), None);
     }
 
     #[test]
