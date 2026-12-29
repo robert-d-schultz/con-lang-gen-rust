@@ -1,6 +1,6 @@
 # Grammar
 
-`engine/src/grammar/` for what a grammar is, `engine/src/sentence/` for its sentences, `engine/src/history/grammatical.rs` for change. The data are in `data/grammar.toml`, `data/grammar_change.toml` and `data/sentences.toml`.
+`engine/src/grammar/` for what a grammar is, `engine/src/sentence/` for its sentences, `engine/src/history/grammatical.rs` for change. The data are in `data/grammar.toml`, `data/functions.toml`, `data/grammar_change.toml` and `data/sentences.toml`.
 
 One rule runs through all of it: **the grammar states only what it has forms for.** Alignment, morphological type and negation are derived from the forms there are, not stored as drawn. A language without inflectional affixes is isolating, whatever type was drawn first.
 
@@ -9,7 +9,7 @@ One rule runs through all of it: **the grammar states only what it has forms for
 Four hosts inflect: nouns, verbs, adjectives with demonstratives, and personal pronouns. An exponent is an affix, a particle, reduplication or a change of the stem.
 
 - **Unmarked values** nearly always have no ending; the chance is set for each category (`zero_unmarked`). Definiteness is marked closer to the noun than case.
-- **Gender** goes by groups of meanings, then by the ending of the stem, with a few exceptions. Some languages without gender have numeral classifiers.
+- **Gender** goes by groups of meanings, then by the ending of the stem, with a few exceptions. Some languages without gender have classifiers.
 - **Inflection classes** share part of their affixes with the main class. An ending tells the class only if each class then gets enough words.
 - **Suppletion** affects a few very frequent words.
 - **Stem change comes only from history.** When a law has worn an ending off and only its effect on the stem still marks the value, as in *foot* and *feet*, that change becomes the exponent. It is rare, since most laws leave no such trace.
@@ -22,6 +22,16 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 `syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
 
 `construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has.
+
+## Function words
+
+`functions.rs`. Articles, markers of possibility and necessity, and the uses of classifiers are chosen from **maps of meanings**. A marker covers a region of its map that hangs together, no two markers of a language cover the same meaning, and what none covers goes unmarked. Any such set is a possible language. The engine derives the regions from the maps, and `data/functions.toml` only says how likely each is.
+
+- **Articles** cover a run of five steps: mentioned before, known without mention, new and to be talked of further, new and passing, no certain thing. That makes fifteen kinds, among them the definite, the indefinite, the specific and the anaphoric.
+- **Modality** has two dimensions: force (possible, necessary) and flavour (ability, circumstance, duty, knowledge). A marker covers some forces times some neighbouring flavours. It can leave the flavour open, like English *can*, or the force: `DEON` says that a thing is permitted or required, but not which.
+- **Classifiers** stand with numbers, demonstratives, possessors, or the noun alone, where they do the work of a definite article.
+
+A marker is a word, an affix or, for modality, a verb. Each region has one gloss, and the gloss tells the region, so nothing else about its meaning is stored.
 
 ## Sentences
 
@@ -48,6 +58,7 @@ All of it happens in the epochs, on the forms as they are by then.
 - *Erosion.* When two values have come to sound alike, a branch renews one from a word of its own, merges them, or waits. A category with one value left is lost.
 - *Disuse.* Categories and values such as the dual also go while they still have forms. Rates of gain and loss balance at the typological frequencies.
 - *Grammaticalization.* New markers come from the language's own words, along attested clines. A word becomes a particle and later an affix, and keeps the word as its etymology. Words that introduce clauses arise and are renewed the same way.
+- *Ranges.* An article spreads down its steps, as from definite to specific. A modal takes in a neighbouring flavour, from ability outwards to knowledge, or stops telling its force. Classifiers gain and lose uses one neighbour at a time.
 - *Levelling.* An irregular paradigm is remade from its citation form, rare words sooner than frequent ones. A predictable alternation is allophony, not irregularity.
 - Genders merge, small inflection classes empty into the largest, and suppletion arises and is lost.
 

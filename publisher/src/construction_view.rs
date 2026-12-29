@@ -128,7 +128,9 @@ pub fn classifier(record: &FamilyRecord, lang: &Language, c: &Classifier) -> Cla
     }
 }
 
-fn short(record: &FamilyRecord, concept: &str) -> String {
+/// The gloss of a concept without its explanation.
+#[must_use]
+pub fn short(record: &FamilyRecord, concept: &str) -> String {
     let found = record.concepts.iter().find(|(id, _)| id.0 == concept);
     found.map_or_else(
         || concept.to_owned(),

@@ -15,6 +15,7 @@ use serde::Serialize;
 
 use crate::construction_view::{self, ConstructionsView};
 use crate::formation_view::{self, FormationView, made_of, maker_of};
+use crate::function_view::{self, FunctionsView};
 use crate::grammar_view::{self, VariationView};
 use crate::inflection_view::{self, InflectionView};
 use crate::kinship_view::{self, KinshipView};
@@ -102,6 +103,8 @@ pub struct SyntaxFacts {
     /// sample paradigms.
     pub merged_persons: Vec<Vec<String>>,
     pub constructions: ConstructionsView,
+    /// Articles, modals and the uses of classifiers.
+    pub functions: FunctionsView,
     /// What the examples show of how the language marks things.
     pub marking: MarkingView,
 }
@@ -132,6 +135,7 @@ fn syntax_facts(record: &FamilyRecord, lang: &Language) -> SyntaxFacts {
         variation: grammar_view::variation(&lang.grammar.syntax),
         merged_persons: syntax_view::merged_persons(&lang.grammar),
         constructions: construction_view::build(record, lang),
+        functions: function_view::build(record, lang),
         marking: sentence_view::marking(lang),
     }
 }

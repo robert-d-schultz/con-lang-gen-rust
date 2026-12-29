@@ -1,0 +1,197 @@
+# Function words: articles, words of possibility and necessity, and the uses
+# of classifiers (docs/parts/grammar.md, "Function words").
+#
+# What such a word can mean is a region of a map of meanings, and the maps are
+# in the engine (engine/src/grammar/functions.rs), which names every region.
+# Any set of regions that do not meet is a possible language. This file says
+# only how likely each region is, so a weight of zero is the one way to rule
+# one out.
+
+[articles]
+# How many a proto-language has. WALS 37A and 38A together: neither a definite
+# nor an indefinite one in about a third of languages, one of the two in a
+# quarter, both in the rest. Three are rare; the figure is a guess.
+count = [
+    { value = 0, weight = 34 },
+    { value = 1, weight = 26 },
+    { value = 2, weight = 37 },
+    { value = 3, weight = 3 },
+]
+# WALS 37A: the definite article is an affix in 92 languages and a word in 285;
+# here, among the languages with affixes.
+affix = 0.3
+# Whether the word is the demonstrative 'that' (69 languages of 285) or the
+# word for 'one' (112 of 214).
+as_demonstrative = 0.24
+as_one = 0.52
+# Whether an article is also said beside a demonstrative or a possessor, as in
+# Greek *aftos o anthropos* 'this the man'. A guess.
+stacks = 0.4
+
+# The regions, by their glosses. WALS 37A has a definite article in 377
+# languages and 38A an indefinite one in 238. Dryer (WALS, ch. 37) describes
+# articles only for what was mentioned before; Becker 2021 finds ten kinds of
+# article in 104 languages, among them presentational, exclusive-specific,
+# inclusive-specific and referential ones. The weights of the rarer kinds are
+# guesses.
+[articles.ranges]
+ANA = 18
+UNIQ = 4
+DEF = 100
+PRST = 4
+"INDF.SPEC" = 14
+INDF = 60
+NSPEC = 4
+SPEC = 5
+REF = 3
+"SPEC.NPRST" = 1
+"INDF.NPRST" = 2
+"DEF.PRST" = 1
+"UNIQ.PRST" = 1
+"UNIQ.INDF.SPEC" = 1
+NANA = 1
+
+[modality]
+# How many markers of possibility and necessity a proto-language has. A guess.
+count = [
+    { value = 0, weight = 5 },
+    { value = 1, weight = 15 },
+    { value = 2, weight = 27 },
+    { value = 3, weight = 27 },
+    { value = 4, weight = 17 },
+    { value = 5, weight = 9 },
+]
+# What a marker's force is. English *can* and *must* have one each. A marker of
+# either leaves it open whether something may or must be so, as Nez Perce *o'qa*
+# and St'at'imcets *k'a* do.
+possibility = 40
+necessity = 40
+either = 14
+# Few markers leave both the force and the flavour open (the Single Axis of
+# Variability, Nauze 2008). The weight of one that does, in percent.
+both_open_percent = 15
+# Where the marker stands on the verb. WALS 74A, for what is possible as
+# things are: a verb in 158 languages, an affix in 63, something else in 13.
+# WALS 75A, for what may be true: 65, 84 and 91. A marker that covers both kinds
+# goes by the first.
+situational = { verb = 158, affix = 63, particle = 13 }
+epistemic = { verb = 65, affix = 84, particle = 91 }
+
+# The flavours that a marker has. WALS 76A: a marker with both a situational and
+# an epistemic sense in 102 languages of 207, for possibility, necessity or
+# both. The rest are guesses.
+[modality.flavours]
+ABIL = 14
+CIRC = 6
+DEON = 14
+EPIS = 24
+DYN = 14
+EXT = 12
+"CIRC.EPIS" = 3
+"DEON.EPIS" = 7
+ROOT = 14
+"DYN.EPIS" = 2
+NINT = 6
+ANY = 10
+
+# The words that serve as auxiliaries, and the first sense of each. The paths
+# follow Bybee, Perkins and Pagliuca 1994 and Heine and Kuteva 2002 as far as
+# these concepts allow (*know* > ability, *have* and *stand* > obligation); the
+# weights are guesses.
+[[modality.sources]]
+force = "possibility"
+flavour = "ability"
+concepts = ["know", "hold", "win"]
+weight = 5
+[[modality.sources]]
+force = "possibility"
+flavour = "circumstance"
+concepts = ["find", "come", "be"]
+weight = 3
+[[modality.sources]]
+force = "possibility"
+flavour = "duty"
+concepts = ["leave", "give"]
+weight = 3
+[[modality.sources]]
+force = "possibility"
+flavour = "knowledge"
+concepts = ["think", "see"]
+weight = 2
+[[modality.sources]]
+force = "necessity"
+flavour = "ability"
+concepts = ["want"]
+weight = 2
+[[modality.sources]]
+force = "necessity"
+flavour = "circumstance"
+concepts = ["have", "fall"]
+weight = 3
+[[modality.sources]]
+force = "necessity"
+flavour = "duty"
+concepts = ["have", "stand", "sit", "be"]
+weight = 5
+[[modality.sources]]
+force = "necessity"
+flavour = "knowledge"
+concepts = ["think", "hear"]
+weight = 1
+
+# Where the classifiers of a language are used. That they stand with numbers is
+# the usual case; in Mandarin they also stand with demonstratives, and in
+# Cantonese with possessors and by themselves too, where they do the work of a
+# definite article. The weights are guesses.
+[classifier_uses]
+counted = 45
+pointed = 2
+definite = 2
+possessed = 2
+counted_pointed = 30
+counted_pointed_definite = 8
+counted_pointed_possessed = 4
+counted_pointed_definite_possessed = 6
+pointed_definite = 1
+pointed_possessed = 1
+definite_possessed = 1
+pointed_definite_possessed = 1
+
+# On a branch, per thousand years. Guesses, like the other rates there.
+[change]
+# That a language without an article for a meaning gets one, and that one loses
+# all its articles, or one of several.
+article_arises = 0.1
+article_lost = 0.05
+# Of the times that a demonstrative would become an article for what was
+# mentioned before beside one that says that already, how often it does, and
+# leaves the old one only what is known without mention.
+article_splits = 0.25
+# An article spreads to the next meaning on the map: from what was mentioned to
+# what is known, and from what is new to what is of no account (Greenberg 1978).
+article_spreads = 0.15
+# An article on every noun says nothing, and is soon gone.
+article_of_all_lost = 0.4
+modal_arises = 0.2
+modal_lost = 0.05
+# A modal takes in the next flavour, from what one can do towards what may be
+# true (van der Auwera and Plungian 1998), or becomes indifferent to force.
+modal_spreads = 0.12
+force_blurs = 0.015
+# An auxiliary becomes a particle.
+auxiliary_worn = 0.06
+# That articles or modals which are words become affixes. Slower than for other
+# particles: WALS 37A has a word for the article in three languages of four.
+binds = 0.06
+classifiers_spread = 0.1
+classifiers_retreat = 0.04
+
+# The words articles come from, each with the meaning it has at first.
+[[change.articles]]
+range = "ANA"
+sources = ["that", "this"]
+weight = 4
+[[change.articles]]
+range = "PRST"
+sources = ["one"]
+weight = 3

@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
+use crate::grammar::functions::{ClassifierUse, Modal, Reference};
 use crate::grammar::terms::Category;
 use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::Gram;
@@ -115,6 +116,7 @@ impl Np {
             head,
             plural: false,
             indefinite: false,
+            reference: None,
             same: false,
             unsaid: false,
             adjective: None,
@@ -136,6 +138,8 @@ pub struct Np {
     pub head: Head,
     pub plural: bool,
     pub indefinite: bool,
+    /// What it does in the talk, if the data says or once it is worked out.
+    pub reference: Option<Reference>,
     /// A pronoun for the subject of the clause before.
     pub same: bool,
     /// Never said, whatever the language does with its pronouns.
@@ -165,6 +169,7 @@ struct RawNp {
     plural: bool,
     #[serde(default)]
     indefinite: bool,
+    reference: Option<Reference>,
     #[serde(default)]
     same: bool,
     adjective: Option<Term>,
@@ -202,6 +207,7 @@ impl TryFrom<RawNp> for Np {
             head,
             plural: raw.plural,
             indefinite: raw.indefinite,
+            reference: raw.reference,
             same: raw.same,
             unsaid: false,
             adjective: raw.adjective,
@@ -375,6 +381,12 @@ pub struct Clause {
     pub voice: Option<VoiceKind>,
     #[serde(default)]
     pub focus: Option<FocusPart>,
+    #[serde(default)]
+    pub modal: Option<Modal>,
+    /// The gloss of the verb, where it only marks what is possible or
+    /// necessary.
+    #[serde(skip)]
+    pub auxiliary: Option<Gram>,
     /// The form of the verb where it is not finite, which the grammar
     /// decides.
     #[serde(skip)]
@@ -426,6 +438,8 @@ impl Clause {
             command: false,
             voice: None,
             focus: None,
+            modal: None,
+            auxiliary: None,
             form: None,
             wished: false,
             bare: false,
@@ -450,6 +464,12 @@ pub struct Template {
     /// Only for languages with this value.
     #[serde(default)]
     pub needs: Option<(Category, Gram)>,
+    /// Only for languages with an article for one of these uses.
+    #[serde(default)]
+    pub article: Vec<Reference>,
+    /// Only for languages whose classifiers have this use.
+    #[serde(default)]
+    pub classifier: Option<ClassifierUse>,
     /// Whether it is said with emphasis.
     #[serde(default)]
     pub emphatic: bool,

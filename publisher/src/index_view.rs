@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use conlang_engine::grammar::terms::Category;
 use conlang_engine::history::{GrammarEvent, Successor};
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::word::Word;
@@ -152,9 +153,17 @@ const fn event_term(e: &GrammarEvent) -> Option<&'static str> {
         GrammarEvent::Grammaticalized { .. } => Some("grammaticalization"),
         GrammarEvent::RivalWon { .. } => Some("word order, change of"),
         GrammarEvent::StemChanged { .. } => Some("stem change"),
-        GrammarEvent::ClassifierArose { .. } | GrammarEvent::ClassifierLost { .. } => {
-            Some("classifiers")
-        }
+        GrammarEvent::ClassifierArose { .. }
+        | GrammarEvent::ClassifierLost { .. }
+        | GrammarEvent::ClassifierUseGained { .. }
+        | GrammarEvent::ClassifierUseLost { .. } => Some("classifiers"),
+        GrammarEvent::RangeChanged {
+            category: Category::Definiteness,
+            ..
+        } => Some("articles, shift in the use of"),
+        GrammarEvent::RangeChanged { .. }
+        | GrammarEvent::AuxiliaryArose { .. }
+        | GrammarEvent::AuxiliaryLost { .. } => Some("modality, change in the marking of"),
         GrammarEvent::LinkerChanged { .. } => Some("linking words, renewal of"),
         GrammarEvent::SuppletionArose { .. } => Some("suppletion"),
         GrammarEvent::ClassEmptied { .. } => Some("inflection classes, loss of"),

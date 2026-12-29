@@ -6,6 +6,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::grammar::construction::{Classifier, Construction, Linker, Pattern};
+use crate::grammar::functions::{Auxiliary, ClassifierUse};
 use crate::grammar::terms::{BasicOrder, Category, Host};
 use crate::grammar::{Lever, Niche, Placement, SoundPair, Source, StemPlace};
 use crate::lexicon::LexemeId;
@@ -275,6 +276,21 @@ pub enum GrammarEvent {
     ClassifierArose { classifier: Classifier },
     /// A classifier went out of use, and another counts what it counted.
     ClassifierLost { concept: ConceptId },
+    /// Classifiers came to be used with something else as well.
+    ClassifierUseGained { usage: ClassifierUse },
+    /// They were no longer used with something.
+    ClassifierUseLost { usage: ClassifierUse },
+    /// An article or a modal, a word or an ending, came to cover more
+    /// meanings, or fewer.
+    RangeChanged {
+        category: Category,
+        from: Gram,
+        to: Gram,
+    },
+    /// A verb came to mark possibility or necessity.
+    AuxiliaryArose { auxiliary: Auxiliary },
+    /// Such a verb no longer did.
+    AuxiliaryLost { gram: Gram },
 }
 
 /// Why it happened, as far as the grammar shows.

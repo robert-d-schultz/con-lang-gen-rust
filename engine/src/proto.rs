@@ -99,7 +99,9 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
         &mut grammar.syntax,
         &mut stream("grammar/linkers"),
     );
-    grammar::draw_constructions(&cat.grammar, &mut grammar, &stream);
+    let words = (&cat.grammar, &cat.functions);
+    grammar::draw_function_words(words, &mut grammar, (&lexicon, &maker), &stream);
+    grammar::draw_constructions(words, &mut grammar, &stream);
     if grammar.has_clusivity() {
         lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
     }

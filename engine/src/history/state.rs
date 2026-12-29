@@ -17,6 +17,7 @@ use super::form::{
 use super::loans::adapt;
 use super::{StageUnit, harmonic, split};
 use crate::data::Catalogue;
+use crate::grammar::functions::ClassifierUse;
 use crate::grammar::terms::{Alignment, Category, Host, MorphType, PolarQuestion};
 use crate::grammar::{
     CategorySystem, Cell, Exponent, Expression, Grammar, Lever, Morpheme, Morphology, Paradigm,
@@ -1411,6 +1412,11 @@ impl<'a> State<'a> {
                     cells: Vec::new(),
                 });
                 self.paradigms.extend(new);
+                // An auxiliary worn to a particle is no verb any more.
+                if *category == Category::Modality {
+                    let worn = |g: &Gram| innovations.iter().any(|i| i.gram == *g);
+                    self.syntax.modals.retain(|m| !worn(&m.gram));
+                }
                 self.grammaticalize(*category, *host, innovations, *placement);
             }
             GrammarEvent::Bound { category } => self.bind(*category),
@@ -1544,12 +1550,39 @@ impl<'a> State<'a> {
             }
             GrammarEvent::ClassifierArose { classifier } => {
                 let all = &mut self.syntax.classifiers;
+                if all.is_empty() {
+                    self.syntax.classifier_uses.insert(ClassifierUse::Counted);
+                }
                 let general = all.pop();
                 all.push(classifier.clone());
                 all.extend(general);
             }
             GrammarEvent::ClassifierLost { concept } => {
                 self.syntax.classifiers.retain(|c| c.concept != *concept);
+                if self.syntax.classifiers.is_empty() {
+                    self.syntax.classifier_uses.clear();
+                }
+            }
+            GrammarEvent::ClassifierUseGained { usage } => {
+                self.syntax.classifier_uses.insert(*usage);
+            }
+            GrammarEvent::ClassifierUseLost { usage } => {
+                self.syntax.classifier_uses.remove(usage);
+            }
+            GrammarEvent::RangeChanged { category, from, to } => {
+                // Nothing had the new range before.
+                self.merge_values(*category, from, to, to);
+                if *category == Category::Modality {
+                    for m in self.syntax.modals.iter_mut().filter(|m| m.gram == *from) {
+                        m.gram = to.clone();
+                    }
+                }
+            }
+            GrammarEvent::AuxiliaryArose { auxiliary } => {
+                self.syntax.modals.push(auxiliary.clone());
+            }
+            GrammarEvent::AuxiliaryLost { gram } => {
+                self.syntax.modals.retain(|m| m.gram != *gram);
             }
         }
     }
@@ -1696,6 +1729,9 @@ impl<'a> State<'a> {
             .retain(|p| !morphology.host_categories(p.host).is_empty());
         if category == Category::Interrogative {
             self.syntax.polar_question = PolarQuestion::Intonation;
+        }
+        if category == Category::Definiteness {
+            self.syntax.article_stacks = false;
         }
         if let Some(c) = category.agreeing().filter(|c| self.system(*c).is_some()) {
             self.lose_category(c);
@@ -1888,33 +1924,11 @@ impl<'a> State<'a> {
             .filter(|e| e.live && e.is_overt())
             .map(|e| &e.info)
             .collect();
-        for s in &mut self.morphology.categories {
-            let of = |particle: bool| {
-                overt.iter().any(|e| {
-                    e.categories.contains(&s.category) && e.placement.is_particle() == particle
-                })
-            };
-            s.expression = match (of(false), of(true)) {
-                (true, true) => Expression::Mixed,
-                (true, false) => Expression::Affix,
-                (false, true) => Expression::Particle,
-                (false, false) => s.expression,
-            };
-        }
+        self.morphology.kind = settle(&mut self.morphology.categories, &overt);
         let affixes: Vec<&&Exponent> = overt
             .iter()
             .filter(|e| !e.placement.is_particle())
             .collect();
-        let fused = |e: &&&Exponent| e.categories.len() > 1;
-        let affixal =
-            |s: &CategorySystem| matches!(s.expression, Expression::Affix | Expression::Mixed);
-        self.morphology.kind = if !self.morphology.categories.iter().any(affixal) {
-            MorphType::Isolating
-        } else if affixes.iter().any(fused) {
-            MorphType::Fusional
-        } else {
-            MorphType::Agglutinating
-        };
         let affixes = affixes.iter().filter(|e| e.process.is_none());
         let (suffixes, prefixes): (Vec<&&Exponent>, Vec<&&Exponent>) = affixes
             .copied()
@@ -1989,6 +2003,13 @@ impl<'a> State<'a> {
                 ..e.info.clone()
             })
             .collect();
+        // A paradigm may keep a form of an affix that says nothing on its own.
+        let overt: Vec<&Exponent> = morphology
+            .exponents
+            .iter()
+            .filter(|e| e.is_overt())
+            .collect();
+        morphology.kind = settle(&mut morphology.categories, &overt);
         morphology.suppletive = (self.suppletive.iter())
             .filter_map(|(s, units)| {
                 let stem = finish(units, pt, prosody)?;
@@ -2108,6 +2129,36 @@ impl CellTrace {
         let morph = morph_index(k);
         let units = self.words.iter().flatten();
         units.filter(|u| u.morph == morph).copied().collect()
+    }
+}
+
+/// Says of each category how the exponents that can be heard express it, and
+/// gives the morphological type that they add up to.
+fn settle(categories: &mut [CategorySystem], overt: &[&Exponent]) -> MorphType {
+    for s in &mut *categories {
+        let of = |particle: bool| {
+            let mut all = overt.iter().filter(|e| e.categories.contains(&s.category));
+            all.any(|e| e.placement.is_particle() == particle)
+        };
+        s.expression = match (of(false), of(true)) {
+            (true, true) => Expression::Mixed,
+            (true, false) => Expression::Affix,
+            (false, true) => Expression::Particle,
+            // Worn away altogether, they are of neither kind or both.
+            (false, false) if s.expression == Expression::Mixed => Expression::Affix,
+            (false, false) => s.expression,
+        };
+    }
+    let mut affixes = overt.iter().filter(|e| !e.placement.is_particle());
+    if categories
+        .iter()
+        .all(|s| s.expression == Expression::Particle)
+    {
+        MorphType::Isolating
+    } else if affixes.any(|e| e.categories.len() > 1) {
+        MorphType::Fusional
+    } else {
+        MorphType::Agglutinating
     }
 }
 

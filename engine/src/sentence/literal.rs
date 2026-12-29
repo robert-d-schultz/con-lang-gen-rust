@@ -406,6 +406,7 @@ impl Renderer<'_> {
         let exists = c.verb == Term::of("be")
             && c.adjective.is_none()
             && c.noun.is_none()
+            && c.that.is_none()
             && c.obliques.is_empty();
         let mut verb = if exists && !c.exists {
             self.existing(&c, subject)

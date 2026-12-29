@@ -445,6 +445,24 @@
         "shared"
       ]
     },
+    "Auxiliary": {
+      "description": "A verb that marks possibility or necessity, with the verb of what is\npossible or necessary beside it.",
+      "type": "object",
+      "properties": {
+        "concept": {
+          "description": "The concept whose word it is.",
+          "$ref": "#/$defs/ConceptId"
+        },
+        "gram": {
+          "description": "What it means, by its gloss.",
+          "$ref": "#/$defs/Gram"
+        }
+      },
+      "required": [
+        "gram",
+        "concept"
+      ]
+    },
     "BasicOrder": {
       "description": "Basic order of subject, object and verb.",
       "type": "string",
@@ -495,7 +513,6 @@
           "enum": [
             "number",
             "case",
-            "definiteness",
             "aspect",
             "tense",
             "mood",
@@ -503,6 +520,16 @@
             "negation",
             "voice"
           ]
+        },
+        {
+          "description": "What the noun phrase does in the talk, as articles say it. Its values\nare ranges ([`ArticleRange`](super::functions::ArticleRange)).",
+          "type": "string",
+          "const": "definiteness"
+        },
+        {
+          "description": "Possibility and necessity, where the verb itself or a particle marks\nthem. Its values are ranges\n([`ModalRange`](super::functions::ModalRange)).",
+          "type": "string",
+          "const": "modality"
         },
         {
           "description": "Subject person-number agreement on the verb.",
@@ -1082,7 +1109,7 @@
       ]
     },
     "Classifier": {
-      "description": "A word that stands with a number when things of one kind are counted: 'two\ntail dog'.",
+      "description": "A word that sorts things by kind and stands with a number or another\nword of the noun phrase: 'two\ntail dog'.",
       "type": "object",
       "properties": {
         "concept": {
@@ -1099,6 +1126,31 @@
       },
       "required": [
         "concept"
+      ]
+    },
+    "ClassifierUse": {
+      "description": "What a classifier stands with.",
+      "oneOf": [
+        {
+          "description": "A number.",
+          "type": "string",
+          "const": "counted"
+        },
+        {
+          "description": "A demonstrative.",
+          "type": "string",
+          "const": "pointed"
+        },
+        {
+          "description": "Nothing else, where it does the work of a definite article.",
+          "type": "string",
+          "const": "definite"
+        },
+        {
+          "description": "A possessor.",
+          "type": "string",
+          "const": "possessed"
+        }
       ]
     },
     "CodaClass": {
@@ -3053,6 +3105,99 @@
           "required": [
             "kind",
             "concept"
+          ]
+        },
+        {
+          "description": "Classifiers came to be used with something else as well.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "classifier_use_gained"
+            },
+            "usage": {
+              "$ref": "#/$defs/ClassifierUse"
+            }
+          },
+          "required": [
+            "kind",
+            "usage"
+          ]
+        },
+        {
+          "description": "They were no longer used with something.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "classifier_use_lost"
+            },
+            "usage": {
+              "$ref": "#/$defs/ClassifierUse"
+            }
+          },
+          "required": [
+            "kind",
+            "usage"
+          ]
+        },
+        {
+          "description": "An article or a modal, a word or an ending, came to cover more\nmeanings, or fewer.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/Category"
+            },
+            "from": {
+              "$ref": "#/$defs/Gram"
+            },
+            "kind": {
+              "type": "string",
+              "const": "range_changed"
+            },
+            "to": {
+              "$ref": "#/$defs/Gram"
+            }
+          },
+          "required": [
+            "kind",
+            "category",
+            "from",
+            "to"
+          ]
+        },
+        {
+          "description": "A verb came to mark possibility or necessity.",
+          "type": "object",
+          "properties": {
+            "auxiliary": {
+              "$ref": "#/$defs/Auxiliary"
+            },
+            "kind": {
+              "type": "string",
+              "const": "auxiliary_arose"
+            }
+          },
+          "required": [
+            "kind",
+            "auxiliary"
+          ]
+        },
+        {
+          "description": "Such a verb no longer did.",
+          "type": "object",
+          "properties": {
+            "gram": {
+              "$ref": "#/$defs/Gram"
+            },
+            "kind": {
+              "type": "string",
+              "const": "auxiliary_lost"
+            }
+          },
+          "required": [
+            "kind",
+            "gram"
           ]
         }
       ]
@@ -8427,8 +8572,20 @@
         "alignment": {
           "$ref": "#/$defs/Alignment"
         },
+        "article_stacks": {
+          "description": "Whether an article is also said beside a demonstrative or a possessor.",
+          "type": "boolean"
+        },
+        "classifier_uses": {
+          "description": "What they stand with; empty where there are none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClassifierUse"
+          },
+          "uniqueItems": true
+        },
         "classifiers": {
-          "description": "The classifiers that numbers stand with, the one for all the rest\nlast. None where nouns are counted without.",
+          "description": "The classifiers, the one for all the rest last.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Classifier"
@@ -8456,6 +8613,13 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/Setting"
+          }
+        },
+        "modals": {
+          "description": "The verbs that mark possibility and necessity. Particles and affixes\nthat do are values of the verb's modality.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Auxiliary"
           }
         },
         "order": {

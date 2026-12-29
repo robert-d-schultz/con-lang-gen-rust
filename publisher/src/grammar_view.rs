@@ -4,7 +4,8 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::grammar::construction::Pattern;
-use conlang_engine::grammar::terms::Host;
+use conlang_engine::grammar::functions::Range;
+use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::grammar::{Lever, Niche, Placement, Rival, StemPlace, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
 use conlang_engine::lexicon::catalogue::ConceptId;
@@ -13,9 +14,9 @@ use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
-use crate::construction_view;
 use crate::paradigm_view::telling_of_a_stage;
 use crate::shared::{glosses, host_name};
+use crate::{construction_view, function_view};
 
 /// The most examples of words levelled together.
 const MAX_LEVELLED: usize = 3;
@@ -266,6 +267,14 @@ fn placement_phrase(p: Placement, host: Host) -> String {
     format!("{place} the {}", host_name(host))
 }
 
+/// What a marker of a category with ranges is called.
+const fn range_name(c: Category) -> &'static str {
+    match c {
+        Category::Definiteness => "article",
+        _ => "modal marker",
+    }
+}
+
 /// A competing setting whose outcome is not known yet.
 struct Open {
     /// The epoch it arose in; `None` if before the branch.
@@ -393,6 +402,17 @@ pub fn build(
                     ..plain("relic_lost")
                 });
             }
+            GrammarEvent::ValuesMerged {
+                category,
+                kept,
+                lost,
+                into,
+            } if Range::unmarked(*category) == Some(kept.0.as_str()) => out.push(GrammarItem {
+                category: range_name(*category).to_owned(),
+                grams: vec![lost.0.clone()],
+                old: function_view::covers(*category, lost).unwrap_or_default(),
+                ..plain("marker_lost")
+            }),
             GrammarEvent::ValuesMerged {
                 category,
                 kept,
@@ -579,6 +599,33 @@ pub fn build(
             GrammarEvent::ClassifierLost { concept } => out.push(GrammarItem {
                 gloss: gloss(concept).unwrap_or_default(),
                 ..plain("classifier_lost")
+            }),
+            GrammarEvent::ClassifierUseGained { usage } => out.push(GrammarItem {
+                new: function_view::usage(*usage).to_owned(),
+                ..plain("classifier_use")
+            }),
+            GrammarEvent::ClassifierUseLost { usage } => out.push(GrammarItem {
+                old: function_view::usage(*usage).to_owned(),
+                ..plain("classifier_use_lost")
+            }),
+            GrammarEvent::RangeChanged { category, from, to } => out.push(GrammarItem {
+                category: range_name(*category).to_owned(),
+                grams: vec![from.0.clone(), to.0.clone()],
+                old: function_view::covers(*category, from).unwrap_or_default(),
+                new: function_view::covers(*category, to).unwrap_or_default(),
+                ..plain("range")
+            }),
+            GrammarEvent::AuxiliaryArose { auxiliary } => out.push(GrammarItem {
+                gloss: gloss(&auxiliary.concept).unwrap_or_default(),
+                grams: vec![auxiliary.gram.0.clone()],
+                new: function_view::covers(Category::Modality, &auxiliary.gram).unwrap_or_default(),
+                ..plain("auxiliary")
+            }),
+            GrammarEvent::AuxiliaryLost { gram } => out.push(GrammarItem {
+                category: range_name(Category::Modality).to_owned(),
+                grams: vec![gram.0.clone()],
+                old: function_view::covers(Category::Modality, gram).unwrap_or_default(),
+                ..plain("marker_lost")
             }),
         }
     }

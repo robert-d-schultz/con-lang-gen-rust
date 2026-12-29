@@ -144,6 +144,8 @@ fn told(values: &[Value<'_>], asked: impl Fn(usize) -> bool) -> Vec<String> {
             C::Interrogative,
             C::Mood,
             C::Evidentiality,
+            C::Definiteness,
+            C::Modality,
         ];
         nonfinite || always.contains(&c)
     };

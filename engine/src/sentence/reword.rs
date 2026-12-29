@@ -28,6 +28,7 @@ impl Speaker<'_> {
         self.existence(&mut c);
         self.causation(&mut c);
         self.command(&mut c);
+        self.modality(&mut c);
         self.wanting(&mut c);
         self.chain(&mut c);
         self.cleft(&mut c);
@@ -180,6 +181,40 @@ impl Speaker<'_> {
         let Some(inner) = c.to.take() else { return };
         let pattern = self.pattern(Construction::Wanting);
         c.that = Some(Box::new(self.dependent(*inner, pattern)));
+    }
+
+    /// With an auxiliary, if that is how the language says it: the verb of
+    /// what is possible or necessary then depends on it. A verb that has a
+    /// form for it is left as it is, and so is what the language has no
+    /// marker for.
+    fn modality(&self, c: &mut Clause) {
+        let grammar = &self.lang.grammar;
+        let Some(gram) = c.modal.and_then(|m| grammar.modal(m)) else {
+            return;
+        };
+        let mut all = grammar.syntax.modals.iter();
+        let Some(auxiliary) = all.find(|a| a.gram == *gram) else {
+            return;
+        };
+        let outer = Clause {
+            tense: c.tense,
+            aspect: Course::Ongoing,
+            negative: std::mem::take(&mut c.negative),
+            question: c.question.take(),
+            condition: c.condition.take(),
+            when: c.when.take(),
+            because: c.because.take(),
+            auxiliary: Some(gram.clone()),
+            ..Clause::of(c.subject.clone(), Term::of(&auxiliary.concept.0))
+        };
+        let mut inner = std::mem::replace(c, outer);
+        inner.modal = None;
+        // Its subject is said but once, so it takes no clause of its own.
+        let pattern = match self.pattern(Construction::Wanting) {
+            Some(Pattern::VerbalNoun) => Pattern::VerbalNoun,
+            _ => Pattern::BareVerb,
+        };
+        c.that = Some(Box::new(self.dependent(inner, Some(pattern))));
     }
 
     /// A clause about what its subject means to do.

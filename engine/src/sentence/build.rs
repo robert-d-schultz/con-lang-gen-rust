@@ -10,6 +10,7 @@ use super::catalogue::{
 use super::{GlossedMorph, PhraseLabel, Token, Tree, WordClass};
 use crate::data::Catalogue;
 use crate::grammar::construction::{Construction, Linker, Pattern};
+use crate::grammar::functions::{ArticleRange, ClassifierUse, Reference};
 use crate::grammar::syntax::{Node, Phrase};
 use crate::grammar::terms::{Category, Host, PolarQuestion};
 use crate::grammar::{self, Lever, Morphology, Niche, Placement, Role};
@@ -444,12 +445,13 @@ impl<'a> Speaker<'a> {
 
     fn noun_spec(
         &self,
-        (plural, indefinite): (bool, bool),
+        plural: bool,
+        article: Option<&Gram>,
         possessor: Option<&Gram>,
         cases: &[&str],
     ) -> Vec<(Category, Gram)> {
         let number: &[&str] = if plural { &["PL"] } else { &["SG"] };
-        let definite: &[&str] = if indefinite { &["INDF"] } else { &["DEF"] };
+        let article: Vec<&str> = article.iter().map(|g| g.0.as_str()).collect();
         let owner: Vec<&str> = possessor.iter().map(|g| g.0.as_str()).collect();
         self.morphology()
             .host_categories(Host::Noun)
@@ -457,7 +459,7 @@ impl<'a> Speaker<'a> {
             .filter_map(|s| {
                 let wanted = match s.category {
                     Category::Number => number,
-                    Category::Definiteness => definite,
+                    Category::Definiteness => &article[..],
                     Category::Possessor => &owner[..],
                     Category::Case => cases,
                     _ => &[],
@@ -473,6 +475,71 @@ impl<'a> Speaker<'a> {
         } else {
             Draft::Phrase(label, children)
         }
+    }
+
+    /// Whether a concept is one of a group of meanings.
+    fn is_among(&self, concept: &str, group: &str) -> bool {
+        let info = self.cat.lexicon.concept(&ConceptId(concept.to_owned()));
+        let group = self.cat.grammar.groups.get(group);
+        group.zip(info).is_some_and(|(g, info)| g.has(info))
+    }
+
+    /// The article of a noun phrase, by what it does in the talk. One that
+    /// only brings in new things counts them as well, so it does not go with
+    /// a number, a plural or a mass.
+    fn article(&self, np: &Np, concept: &str, plural: bool) -> Option<&'a Gram> {
+        let usual = match (np.demonstrative.is_some(), np.indefinite) {
+            (true, _) => Reference::Anaphoric,
+            (false, true) => Reference::Incidental,
+            (false, false) => Reference::Unique,
+        };
+        let gram = self
+            .morphology()
+            .article_for(np.reference.unwrap_or(usual))?;
+        let range = ArticleRange::of(gram)?;
+        let counted = np.number.is_some() || np.quantifier.is_some();
+        let owned = np.demonstrative.is_some() || np.possessor.is_some();
+        let stacks = self.lang.grammar.syntax.article_stacks;
+        let barred = (owned && !stacks)
+            || np.quantifier.is_some()
+            || (range.is_indefinite()
+                && (counted || plural || owned || self.is_among(concept, "mass")));
+        (!barred).then_some(gram)
+    }
+
+    /// An article that is a word, before or after what it goes with.
+    fn article_word(&self, gram: &Gram) -> Option<(bool, Draft)> {
+        let mut all = self.morphology().exponents.iter();
+        let e = all.find(|e| {
+            e.categories == [Category::Definiteness]
+                && e.grams == [gram.clone()]
+                && e.placement.is_particle()
+                && e.is_overt()
+        })?;
+        let maker = FormMaker::of(self.cat, self.lang);
+        let word = Morphology::particle(&maker, e);
+        let morph = GlossedMorph {
+            form: e.form.clone(),
+            gloss: e.gloss(),
+            grammatical: true,
+        };
+        let token = self.token(word, vec![morph], None);
+        let first = e.placement == Placement::ParticleBefore;
+        Some((first, Draft::Word(WordClass::Particle, token)))
+    }
+
+    /// The classifier for what a concept names.
+    fn classifier(&self, concept: &str) -> Option<Draft> {
+        let mut kinds = self.lang.grammar.syntax.classifiers.iter();
+        let covers = |g: &String| self.is_among(concept, g);
+        let kind = kinds.find(|c| c.groups.is_empty() || c.groups.iter().any(covers))?;
+        self.plain(WordClass::Classifier, &kind.concept.0, Some("CLF"))
+    }
+
+    /// The same, where classifiers have this use.
+    fn classifier_with(&self, u: ClassifierUse, concept: &str) -> Option<Draft> {
+        let used = self.lang.grammar.syntax.classifies(u);
+        self.classifier(concept).filter(|_| used)
     }
 
     /// A noun phrase in the first of `cases` the language has.
@@ -503,13 +570,18 @@ impl<'a> Speaker<'a> {
             }
             Head::Noun(t) => t,
         };
-        let (lexeme, gloss) = self.lexeme(term.concept(self.choice)?)?;
+        let concept = term.concept(self.choice)?;
+        let (lexeme, gloss) = self.lexeme(concept)?;
         let marked = np.possessor.as_deref().and_then(|p| self.possessor(p));
         let counted = np.number.is_some_and(|n| n > 1)
             && self.lang.grammar.syntax.pattern(Construction::CountedNoun)
                 != Some(Pattern::Singular);
         let plural = np.plural || counted;
-        let spec = self.noun_spec((plural, np.indefinite), marked.as_ref(), cases);
+        let article = self.article(np, concept, plural);
+        let free = article.and_then(|g| self.article_word(g));
+        // An article that is a word stands apart from the noun.
+        let bound = article.filter(|_| free.is_none());
+        let spec = self.noun_spec(plural, bound, marked.as_ref(), cases);
         let mut children = self.inflect(
             (lexeme, &gloss),
             false,
@@ -522,6 +594,20 @@ impl<'a> Speaker<'a> {
             let at = if first { 0 } else { children.len() };
             children.insert(at, x);
         };
+        // A classifier does the work of the article that is lacking.
+        let alone = np.demonstrative.is_none()
+            && np.number.is_none()
+            && np.quantifier.is_none()
+            && np.possessor.is_none();
+        let sorted = np.number.is_some_and(|n| self.counts_with_classifier(n));
+        if alone
+            && article.is_none()
+            && !np.indefinite
+            && !plural
+            && let Some(c) = self.classifier_with(ClassifierUse::Definite, concept)
+        {
+            add(self.set(Lever::NumeralFirst, &[]), c);
+        }
         if let Some(t) = &np.adjective {
             let concept = t.concept(self.choice)?;
             let common = &self.cat.sentences.common_adjectives;
@@ -543,7 +629,7 @@ impl<'a> Speaker<'a> {
         if let Some(n) = np.number {
             let niche: &[Niche] = if n <= 2 { &[Niche::LowNumber] } else { &[] };
             let first = self.set(Lever::NumeralFirst, niche);
-            add(first, self.number(n, term.concept(self.choice)?)?);
+            add(first, self.number(n, concept)?);
         }
         if let Some(t) = &np.quantifier {
             let word = self.plain(WordClass::Determiner, t.concept(self.choice)?, None)?;
@@ -560,16 +646,42 @@ impl<'a> Speaker<'a> {
             } else {
                 &[]
             };
-            add(
-                self.set(Lever::GenitiveFirst, niche),
-                self.noun_phrase(owner, &["GEN"])?,
-            );
+            let first = self.set(Lever::GenitiveFirst, niche);
+            if !sorted
+                && np.demonstrative.is_none()
+                && let Some(c) = self.classifier_with(ClassifierUse::Possessed, concept)
+            {
+                add(first, c);
+            }
+            add(first, self.noun_phrase(owner, &["GEN"])?);
+        }
+        if let Some((first, word)) = free {
+            // Beside the same article of the possessor, once is enough.
+            let owner = np.possessor.is_some();
+            let edge = if first {
+                children.first()
+            } else {
+                children.last()
+            };
+            let beside = edge.map(Draft::tokens).unwrap_or_default();
+            let beside = if first { beside.first() } else { beside.last() };
+            let said = beside.is_some_and(|t| word.tokens().first() == Some(t));
+            if !(owner && said) {
+                let at = if first { 0 } else { children.len() };
+                children.insert(at, word);
+            }
         }
         if let Some(t) = &np.demonstrative {
             let class = WordClass::Determiner;
             let word = t.concept(self.choice)?;
             let word = self.modifier(class, word, lexeme.gender.as_ref(), plural)?;
             let first = self.set(Lever::DemonstrativeFirst, &[]);
+            // A number has its classifier with it already.
+            let sort = self.classifier_with(ClassifierUse::Pointed, concept);
+            let word = match sort.filter(|_| !sorted) {
+                Some(c) => Self::group(PhraseLabel::Noun, vec![word, c]),
+                None => word,
+            };
             let at = if first { 0 } else { children.len() };
             children.insert(at, word);
         }
@@ -595,6 +707,12 @@ impl<'a> Speaker<'a> {
         ))
     }
 
+    /// Whether a classifier stands with this number.
+    fn counts_with_classifier(&self, n: u32) -> bool {
+        let syntax = &self.lang.grammar.syntax;
+        syntax.classifies(ClassifierUse::Counted) && self.lang.numerals.compose(n).is_some()
+    }
+
     /// A number, with the classifier for what is counted. Where a language
     /// cannot count so far, there are many.
     fn number(&self, n: u32, counted: &str) -> Option<Draft> {
@@ -607,17 +725,7 @@ impl<'a> Speaker<'a> {
             self.plain(WordClass::Numeral, &concept.0, None)
         };
         let mut said: Vec<Draft> = words.into_iter().map(word).collect::<Option<_>>()?;
-        let classifiers = &self.lang.grammar.syntax.classifiers;
-        let info = self.cat.lexicon.concept(&ConceptId(counted.to_owned()))?;
-        let groups = &self.cat.grammar.groups;
-        let mut kinds = classifiers.iter();
-        let kind = kinds.find(|c| {
-            let covers = |g: &String| groups.get(g).is_some_and(|g| g.has(info));
-            c.groups.is_empty() || c.groups.iter().any(covers)
-        });
-        if let Some(c) = kind {
-            said.push(self.plain(WordClass::Classifier, &c.concept.0, Some("CLF"))?);
-        }
+        said.extend(self.classifier_with(ClassifierUse::Counted, counted));
         Some(Self::group(PhraseLabel::Noun, said))
     }
 
@@ -638,14 +746,8 @@ impl<'a> Speaker<'a> {
         let marked = match pattern {
             Some(Pattern::Definite) => !np.indefinite,
             Some(Pattern::Animate) => {
-                let info = t.concept(self.choice).map(|c| ConceptId(c.to_owned()));
-                let info = info.and_then(|c| self.cat.lexicon.concept(&c));
-                let groups = &self.cat.grammar.groups;
-                let of = |g: &str| {
-                    let group = groups.get(g);
-                    group.zip(info).is_some_and(|(g, info)| g.has(info))
-                };
-                of("human") || of("animal")
+                let concept = t.concept(self.choice).unwrap_or_default();
+                self.is_among(concept, "human") || self.is_among(concept, "animal")
             }
             _ => true,
         };
@@ -734,17 +836,17 @@ impl<'a> Speaker<'a> {
         } else {
             None
         };
-        let gloss = if c.caused {
-            format!("{gloss}.CAUS")
-        } else {
-            gloss
+        let gloss = match &c.auxiliary {
+            Some(gram) => gram.0.clone(),
+            None if c.caused => format!("{gloss}.CAUS"),
+            None => gloss,
         };
         let lexeme = caused.as_ref().unwrap_or(lexeme);
         let form = |negative: bool| {
             let spec = self.verb_spec(c, person, gender, negative);
             self.inflect(
                 (lexeme, &gloss),
-                false,
+                c.auxiliary.is_some(),
                 WordClass::Verb,
                 Host::Verb,
                 self.morphology(),
@@ -799,6 +901,8 @@ impl<'a> Speaker<'a> {
     ) -> Vec<(Category, Gram)> {
         let gender: Vec<&str> = gender.iter().map(|g| g.0.as_str()).collect();
         let form: Vec<&str> = c.form.into_iter().collect();
+        let modal = c.modal.and_then(|m| self.lang.grammar.modal(m));
+        let modal: Vec<&str> = modal.iter().map(|g| g.0.as_str()).collect();
         self.morphology()
             .host_categories(Host::Verb)
             .iter()
@@ -820,6 +924,7 @@ impl<'a> Speaker<'a> {
                     Category::Agreement if person == Person::Pl1 => &agreement,
                     Category::Agreement => &agreement[..1],
                     Category::VerbGender => &gender[..],
+                    Category::Modality => &modal[..],
                     Category::Mood if c.wished => &["SBJV", "IRR", "OPT"],
                     Category::Voice => match c.voice {
                         Some(VoiceKind::Passive) => &["PASS"],

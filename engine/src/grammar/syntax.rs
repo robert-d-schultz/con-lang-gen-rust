@@ -2,12 +2,13 @@
 //! phrase-structure tree, and a few two-way levers decide how it is spelled
 //! out. The basic order is read off the tree, never stored.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::construction::{Classifier, Construction, Linker, Pattern};
+use super::functions::{Auxiliary, ClassifierUse, Flavour, Force, ModalRange};
 use super::terms::{Alignment, BasicOrder, PolarQuestion};
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::word::Word;
@@ -164,10 +165,19 @@ pub struct Syntax {
     /// The pattern each construction follows.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub constructions: BTreeMap<Construction, Pattern>,
-    /// The classifiers that numbers stand with, the one for all the rest
-    /// last. None where nouns are counted without.
+    /// The classifiers, the one for all the rest last.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub classifiers: Vec<Classifier>,
+    /// What they stand with; empty where there are none.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub classifier_uses: BTreeSet<ClassifierUse>,
+    /// Whether an article is also said beside a demonstrative or a possessor.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub article_stacks: bool,
+    /// The verbs that mark possibility and necessity. Particles and affixes
+    /// that do are values of the verb's modality.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modals: Vec<Auxiliary>,
 }
 
 /// What a word does in a clause.
@@ -292,6 +302,9 @@ impl Syntax {
             temporal: None,
             constructions: BTreeMap::new(),
             classifiers: Vec::new(),
+            classifier_uses: BTreeSet::new(),
+            article_stacks: false,
+            modals: Vec::new(),
         }
     }
 
@@ -385,6 +398,20 @@ impl Syntax {
     #[must_use]
     pub fn pattern(&self, c: Construction) -> Option<Pattern> {
         self.constructions.get(&c).copied()
+    }
+
+    /// The verb that marks this kind of possibility or necessity, if one does.
+    #[must_use]
+    pub fn auxiliary(&self, force: Force, flavour: Flavour) -> Option<&Auxiliary> {
+        let covers = |r: ModalRange| r.covers(force, flavour);
+        let mut all = self.modals.iter();
+        all.find(|m| ModalRange::of(&m.gram).is_some_and(covers))
+    }
+
+    /// Whether classifiers have this use.
+    #[must_use]
+    pub fn classifies(&self, u: ClassifierUse) -> bool {
+        self.classifier_uses.contains(&u)
     }
 
     /// The concept whose word introduces a kind of clause, if one does.

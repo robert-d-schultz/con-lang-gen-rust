@@ -6,6 +6,7 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::grammar::construction::Linker;
+use conlang_engine::grammar::functions::ModalRange;
 use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::grammar::{Lever, Process};
 use conlang_engine::history::{
@@ -142,6 +143,26 @@ fn inflection_events(h: &History) -> std::collections::BTreeSet<&'static str> {
         GrammarEvent::LinkerChanged { .. } => Some("linker renewed"),
         GrammarEvent::ClassifierArose { .. } => Some("classifier arose"),
         GrammarEvent::ClassifierLost { .. } => Some("classifier lost"),
+        GrammarEvent::ClassifierUseGained { .. } => Some("classifiers used with more"),
+        GrammarEvent::ClassifierUseLost { .. } => Some("classifiers used with less"),
+        GrammarEvent::Grammaticalized {
+            category: Category::Definiteness,
+            ..
+        } => Some("article arose"),
+        GrammarEvent::CategoryLost {
+            category: Category::Definiteness,
+        } => Some("articles lost"),
+        GrammarEvent::RangeChanged {
+            category: Category::Definiteness,
+            ..
+        } => Some("article changed its range"),
+        GrammarEvent::RangeChanged { .. } => Some("modal changed its range"),
+        GrammarEvent::Grammaticalized {
+            category: Category::Modality,
+            ..
+        } => Some("auxiliary became a particle"),
+        GrammarEvent::AuxiliaryArose { .. } => Some("auxiliary arose"),
+        GrammarEvent::AuxiliaryLost { .. } => Some("auxiliary lost"),
         _ => None,
     };
     h.grammar_changes
@@ -195,6 +216,33 @@ fn measure_constructions(l: &Language, mut add: impl FnMut(&str, String)) {
         add(&format!("{c:?}"), format!("{p:?}"));
     }
     add("classifiers", s.classifiers.len().to_string());
+    let uses: Vec<String> = s.classifier_uses.iter().map(|u| format!("{u:?}")).collect();
+    add("classifiers stand with", uses.join(" + "));
+    let values = |c: Category| {
+        let system = l.grammar.morphology.system(c);
+        system.map_or(&[][..], |s| &s.values[1..])
+    };
+    let articles = values(Category::Definiteness);
+    let glosses: Vec<&str> = articles.iter().map(|g| g.0.as_str()).collect();
+    add("articles", glosses.join(" + "));
+    let of = |c: Category| {
+        l.grammar
+            .morphology
+            .system(c)
+            .map(|s| format!("{:?}", s.expression))
+    };
+    add(
+        "articles are",
+        of(Category::Definiteness).unwrap_or_default(),
+    );
+    let bound = values(Category::Modality).iter();
+    let ranges: Vec<ModalRange> = (bound.chain(s.modals.iter().map(|a| &a.gram)))
+        .filter_map(ModalRange::of)
+        .collect();
+    add("modals", ranges.len().to_string());
+    add("modals that are verbs", s.modals.len().to_string());
+    let open = ranges.iter().filter(|r| r.force().is_none()).count();
+    add("modals of either force", open.to_string());
     for (name, lever) in [
         ("demonstrative first", Lever::DemonstrativeFirst),
         ("numeral first", Lever::NumeralFirst),

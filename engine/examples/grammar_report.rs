@@ -52,6 +52,11 @@ fn event_name(e: &GrammarEvent) -> String {
         GrammarEvent::LinkerChanged { linker, .. } => format!("linker: {linker:?}"),
         GrammarEvent::ClassifierArose { .. } => "classifier arose".into(),
         GrammarEvent::ClassifierLost { .. } => "classifier lost".into(),
+        GrammarEvent::ClassifierUseGained { usage } => format!("classifier used: {usage:?}"),
+        GrammarEvent::ClassifierUseLost { usage } => format!("classifier not used: {usage:?}"),
+        GrammarEvent::RangeChanged { category, .. } => format!("range changed: {category:?}"),
+        GrammarEvent::AuxiliaryArose { .. } => "auxiliary arose".into(),
+        GrammarEvent::AuxiliaryLost { .. } => "auxiliary lost".into(),
     }
 }
 

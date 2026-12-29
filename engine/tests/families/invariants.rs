@@ -1648,6 +1648,7 @@ fn sentences_follow_the_grammar() {
 #[test]
 fn constructions_follow_the_grammar() {
     use conlang_engine::grammar::construction::{Construction, Pattern};
+    use conlang_engine::grammar::functions::ClassifierUse;
     use conlang_engine::grammar::terms::Category;
     use conlang_engine::grammar::{Lever, Niche};
     use conlang_engine::lexicon::catalogue::Gram;
@@ -1716,7 +1717,14 @@ fn constructions_follow_the_grammar() {
                 assert!(right, "{at} {id}: {words:?}");
             }
             let counts = example("numeral").contains(&WordClass::Classifier);
-            assert_eq!(counts, !syntax.classifiers.is_empty(), "{at}");
+            assert_eq!(counts, syntax.classifies(ClassifierUse::Counted), "{at}");
+            let points = example("demonstrative").contains(&WordClass::Classifier);
+            let used = [ClassifierUse::Pointed, ClassifierUse::Definite];
+            assert!(
+                !points || used.iter().any(|u| syntax.classifies(*u)),
+                "{at}"
+            );
+            assert!(points || !syntax.classifies(used[0]), "{at}");
             classified += usize::from(counts);
         }
     }
@@ -1724,6 +1732,96 @@ fn constructions_follow_the_grammar() {
     let all: usize = all.sum();
     assert!(seen.len() * 10 >= all * 9, "only {} of {all}", seen.len());
     assert!(classified > 0, "no classifier seen");
+}
+
+/// What articles, modals and classifiers mean is a set of regions of the maps
+/// that do not meet, however they came about; and the examples use a marker
+/// just where the language has one for that.
+#[test]
+fn function_words_keep_to_their_maps() {
+    use conlang_engine::grammar::functions::{ModalRange, Range, Reference, classifier_regions};
+    use conlang_engine::grammar::terms::Category;
+    let uses = classifier_regions();
+    let (mut articles, mut verbs, mut bound, mut open) = (0, 0, 0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let (syntax, m) = (&lang.grammar.syntax, &lang.grammar.morphology);
+            let at = format!("seed {seed} {}", node.id);
+            for c in [Category::Definiteness, Category::Modality] {
+                let mut grams = Vec::new();
+                if let Some(s) = m.system(c) {
+                    assert_eq!(Some(s.values[0].0.as_str()), Range::unmarked(c), "{at}");
+                    grams.extend(&s.values[1..]);
+                }
+                if c == Category::Modality {
+                    bound += grams.len();
+                    verbs += syntax.modals.len();
+                    grams.extend(syntax.modals.iter().map(|a| &a.gram));
+                } else {
+                    articles += grams.len();
+                }
+                let ranges = grams.iter().map(|g| {
+                    let range = Range::of(c, g);
+                    range.unwrap_or_else(|| panic!("{at}: no range {g}"))
+                });
+                let ranges: Vec<Range> = ranges.collect();
+                for (i, a) in ranges.iter().enumerate() {
+                    assert!(ranges[i + 1..].iter().all(|b| !a.meets(b)), "{at}: {a:?}");
+                }
+            }
+            for a in &syntax.modals {
+                assert!(lang.lexicon.for_concept(&a.concept.0).is_some(), "{at}");
+            }
+            let now = &syntax.classifier_uses;
+            assert_eq!(now.is_empty(), syntax.classifiers.is_empty(), "{at}");
+            assert!(now.is_empty() || uses.contains(now), "{at}: {now:?}");
+
+            let glossed = |s: &Sentence, gloss: &str| {
+                let morphs = s.words.iter().flat_map(|w| &w.morphs);
+                let mut said = morphs.filter(|m| m.grammatical).map(|m| m.gloss.as_str());
+                said.any(|g| g == gloss)
+            };
+            // One that sound change has worn away is not there to be seen.
+            let heard = |gloss: &str| {
+                let mut all = m.exponents.iter();
+                let verb = syntax.modals.iter().any(|a| a.gram.0 == gloss);
+                verb || all.any(|e| e.gloss() == gloss && e.is_overt() && e.process.is_none())
+            };
+            for s in &lang.sentences.examples {
+                let flavours = ["ability", "circumstance", "duty", "knowledge"];
+                let Some((flavour, force)) = s.id.split_once('_') else {
+                    continue;
+                };
+                if flavours.contains(&flavour) {
+                    let grams = m.system(Category::Modality);
+                    let grams = grams.into_iter().flat_map(|s| &s.values);
+                    let grams = grams.chain(syntax.modals.iter().map(|a| &a.gram));
+                    let mut said = grams.filter(|g| glossed(s, &g.0));
+                    if let Some(range) = said.next().and_then(ModalRange::of) {
+                        assert_eq!(range.force().is_none(), force == "either", "{at} {}", s.id);
+                        open += u32::from(force == "either");
+                    }
+                } else if s.id == "new_and_known" {
+                    for r in [
+                        Reference::Unique,
+                        Reference::Anaphoric,
+                        Reference::Introduced,
+                    ] {
+                        let Some(gram) = m.article_for(r).filter(|g| heard(&g.0)) else {
+                            continue;
+                        };
+                        assert!(glossed(s, &gram.0), "{at}: no {gram} for {r:?}");
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        articles > 50 && verbs > 20 && bound > 20,
+        "{articles} {verbs} {bound}"
+    );
+    assert!(open > 0, "no marker of either force seen");
 }
 
 /// Where no case marks a role, an adposition does.

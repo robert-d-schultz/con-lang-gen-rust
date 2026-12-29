@@ -11,6 +11,7 @@
 mod build;
 pub mod catalogue;
 mod literal;
+mod reference;
 mod reword;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,6 +21,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
 use crate::grammar::Niche;
+use crate::grammar::functions::Reference;
+use crate::grammar::terms::Category;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::word::{Morph, Word};
@@ -28,6 +31,7 @@ use crate::rng::{Seed, Stream};
 use crate::world::World;
 use build::Speaker;
 use catalogue::Choice;
+use reference::Discourse;
 
 /// One morph of a word in a sentence.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -166,8 +170,22 @@ pub fn is_called_for(lang: &Language, t: &catalogue::Template) -> bool {
         })
     };
     let morphology = &lang.grammar.morphology;
+    // A marker that has worn away shows nothing.
+    let marks = |m| {
+        lang.grammar.modal(m).is_some_and(|g| {
+            let mut verbs = lang.grammar.syntax.modals.iter();
+            verbs.any(|a| a.gram == *g) || morphology.is_heard(Category::Modality, g)
+        })
+    };
+    let refers = |r: &Reference| {
+        let article = morphology.article_for(*r);
+        article.is_some_and(|g| morphology.is_heard(Category::Definiteness, g))
+    };
     t.niche.is_none_or(apart)
         && t.needs.as_ref().is_none_or(|(c, g)| morphology.has(*c, g))
+        && t.clause.modal.is_none_or(marks)
+        && (t.article.is_empty() || t.article.iter().any(refers))
+        && (t.classifier).is_none_or(|u| lang.grammar.syntax.classifies(u))
         && choices(lang, t).next().is_some()
 }
 
@@ -240,8 +258,9 @@ fn compose(
             all.retain(|(c, _)| against(c) == least);
             let (choice, english) = rng.choose(&all)?.clone();
             let speaker = Speaker::new(cat, lang, choice, false).emphatic(t.emphatic);
-            let (tree, words) = speaker.say(&t.clause)?;
-            let literal = speaker.literal(&t.clause, &english);
+            let clause = Discourse::new(choice).follow(&t.clause, []);
+            let (tree, words) = speaker.say(&clause)?;
+            let literal = speaker.literal(&clause, &english);
             for c in choice.values() {
                 *own.entry(c.clone()).or_default() += 1;
             }
@@ -258,17 +277,19 @@ fn compose(
     for (c, n) in own {
         *said.concepts.entry(c).or_default() += n;
     }
-    let text = text
+    let mut talk = Discourse::new(locals);
+    let told = text.map_or(&[][..], |t| &t.sentences);
+    let text = told
         .iter()
-        .flat_map(|t| &t.sentences)
         .enumerate()
         .filter_map(|(i, s)| {
             let speaker = Speaker::new(cat, lang, locals, true);
-            let (tree, words) = speaker.say(&s.clause)?;
+            let clause = talk.follow(&s.clause, told[i + 1..].iter().map(|s| &s.clause));
+            let (tree, words) = speaker.say(&clause)?;
             let translation = translate(&s.english, locals);
             Some(Sentence {
                 id: (i + 1).to_string(),
-                literal: speaker.literal(&s.clause, &translation),
+                literal: speaker.literal(&clause, &translation),
                 translation,
                 words,
                 tree,

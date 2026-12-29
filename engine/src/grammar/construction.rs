@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use super::terms::Category;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::catalogue::Gram;
+use crate::phonology::catalogue::{Weighted, pick};
 use crate::rng::{Probability, Stream};
 
 /// Something that languages say in different ways.
@@ -129,7 +130,8 @@ impl Linker {
     }
 }
 
-/// A word that stands with a number when things of one kind are counted: 'two
+/// A word that sorts things by kind and stands with a number or another
+/// word of the noun phrase: 'two
 /// tail dog'.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Classifier {
@@ -185,7 +187,9 @@ impl ConstructionData {
 pub struct ClassifiersData {
     /// The chance in a language without gender.
     pub p: Probability,
-    /// The chance of each kind beside the one for all the rest.
+    /// How many tiers of kinds it tells apart.
+    pub depth: Vec<Weighted<u8>>,
+    /// The chance of each kind of those tiers.
     pub each: Probability,
     /// The words for the one that counts all the rest.
     pub general: Vec<ConceptId>,
@@ -196,6 +200,8 @@ pub struct ClassifiersData {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ClassifierKind {
+    /// 1 for people and animals, 2 for shapes, 3 for what things are for.
+    pub tier: u8,
     pub groups: Vec<String>,
     pub concepts: Vec<ConceptId>,
 }
@@ -229,7 +235,8 @@ pub(super) fn draw_classifiers(data: &ClassifiersData, rng: &mut Stream) -> Vec<
             });
         }
     };
-    for kind in &data.kinds {
+    let depth = pick(rng, &data.depth).unwrap_or(0);
+    for kind in data.kinds.iter().filter(|k| k.tier <= depth) {
         if rng.chance(data.each) {
             add(&kind.concepts, &kind.groups, rng);
         }

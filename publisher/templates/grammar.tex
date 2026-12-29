@@ -44,6 +44,16 @@ The vowels of a stem no longer always showed which shape of an affix it took, an
 ((* if c.new_category *))Numbers began to take a classifier, which was the word for `((( c.gloss )))'.((* else *))The word for `((( c.gloss )))' became the classifier for ((( c.category ))).((* endif *))
 ((* elif c.kind == "classifier_lost" *))
 The word for `((( c.gloss )))' was no longer used as a classifier.
+((* elif c.kind == "classifier_use" *))
+Classifiers came to be used with ((( c.new ))).
+((* elif c.kind == "classifier_use_lost" *))
+Classifiers were no longer used with ((( c.old ))).
+((* elif c.kind == "range" *))
+The ((( c.category ))) \gl{((( c.grams[0] )))}, which had been used for ((( c.old ))), came to be used for ((( c.new ))) (\gl{((( c.grams[1] )))}).
+((* elif c.kind == "auxiliary" *))
+The verb for `((( c.gloss )))' became an auxiliary, \gl{((( c.grams[0] )))}, for ((( c.new ))).
+((* elif c.kind == "marker_lost" *))
+The ((( c.category ))) \gl{((( c.grams[0] )))}, used for ((( c.old ))), was lost.
 ((* elif c.kind == "question" *))
 The word for `((( c.gloss )))' became a particle marking polar questions, at the ((( c.placement ))) of the clause.
 ((* endif *))

@@ -13,10 +13,16 @@ use serde::{Deserialize, Serialize};
 pub enum Category {
     Number,
     Case,
+    /// What the noun phrase does in the talk, as articles say it. Its values
+    /// are ranges ([`ArticleRange`](super::functions::ArticleRange)).
     Definiteness,
     Aspect,
     Tense,
     Mood,
+    /// Possibility and necessity, where the verb itself or a particle marks
+    /// them. Its values are ranges
+    /// ([`ModalRange`](super::functions::ModalRange)).
+    Modality,
     Evidentiality,
     /// Subject person-number agreement on the verb.
     Agreement,
@@ -50,6 +56,7 @@ impl Category {
             Self::Aspect => "aspect",
             Self::Tense => "tense",
             Self::Mood => "mood",
+            Self::Modality => "modality",
             Self::Evidentiality => "evidentiality",
             Self::Agreement => "subject agreement",
             Self::Negation => "negation",
@@ -93,7 +100,6 @@ impl Category {
             self,
             Self::Number
                 | Self::Case
-                | Self::Definiteness
                 | Self::Agreement
                 | Self::Tense
                 | Self::Gender

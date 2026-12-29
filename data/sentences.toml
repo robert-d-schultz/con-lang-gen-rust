@@ -26,6 +26,10 @@
 #   voice              passive (the subject is not said) or antipassive (the
 #                      object is not said)
 #   focus              subject or object: what answers a question
+#   modal              { force, flavour }: that it is possible or necessary, or
+#                      either of the two, by the powers of the subject
+#                      (ability), as things are (circumstance), by what is
+#                      allowed (duty) or for all one knows (knowledge)
 # "have" with an object is possession, which many languages put without a verb
 # of that meaning.
 # Noun phrase fields: one of noun, pronoun ("1sg" to "3pl"), question
@@ -33,11 +37,15 @@
 # adjective, plural, indefinite, of (a possessor), relative (a clause), and
 # (a second noun phrase), same (a pronoun for the subject of the clause
 # before), demonstrative, number, quantifier ("many"), long (it has a long
-# relative clause).
+# relative clause), reference (what it does in the talk, where that does not
+# follow from `indefinite` and what surrounds it: anaphoric, unique,
+# introduced, incidental or nonspecific).
 #
 # An example with a `niche` is only for languages in which some lever is set
 # apart there, or that `lever` if one is given; with `needs`, only for those
-# with that value. `emphatic` says the whole sentence with emphasis.
+# with that value; with `article`, only for those with an article for one of
+# these uses; with `classifier`, only for those whose classifiers have this
+# use. `emphatic` says the whole sentence with emphasis.
 #
 # "$x" is filled from one of the template's `choices`, each a set of concepts
 # that make sense together. A slot may have a list, from which any will do,
@@ -706,6 +714,179 @@ choices = [
     { a = ["woman", "king", "daughter"], v = ["love", "marry"], p = ["smith", "singer", "stranger"] },
     { a = ["dog", "snake"], v = "bite", p = ["priest", "trader", "boy"] },
     { a = ["chief", "king"], v = ["send", "call"], p = ["messenger", "healer", "warrior"] },
+]
+
+# What is possible or necessary, by force and flavour. A language has the
+# example of a pair if it has a marker that says just that. One that leaves the
+# force open has the third example of its flavour in place of the first two.
+
+[[examples]]
+id = "ability_possibility"
+english = "The {a} is able to {v} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, tense = "present", aspect = "ongoing", modal = { force = "possibility", flavour = "ability" } }
+choices = [
+    { a = ["boy", "girl", "sister"], v = ["climb", "build"], p = ["wall", "fence"] },
+    { a = ["smith", "brother", "son"], v = ["carry", "break"], p = ["stone", "hammer"] },
+    { a = ["sailor", "woman", "horse"], v = "cross", p = ["river", "sea", "lake"] },
+    { a = ["singer", "daughter"], v = "remember", p = ["song", "story"] },
+]
+
+[[examples]]
+id = "ability_necessity"
+english = "The {a} needs to {v} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, tense = "present", aspect = "ongoing", modal = { force = "necessity", flavour = "ability" } }
+choices = [
+    { a = ["child", "guest", "horse"], v = "drink", p = ["water", "milk"] },
+    { a = ["dog", "bear", "stranger"], v = "eat", p = ["meat", "fish"] },
+    { a = ["farmer", "mother"], v = ["buy", "find"], p = ["goat", "cow"] },
+    { a = ["warrior", "king"], v = "see", p = ["healer", "priest"] },
+    { a = ["sailor", "girl", "trader"], v = "cross", p = ["river", "lake", "sea"] },
+    { a = ["sister", "herder", "thief"], v = "hide", p = ["ring", "sheep", "knife"] },
+]
+
+[[examples]]
+id = "ability_either"
+english = "The {a} is able to {v} the {p}, or needs to."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, tense = "present", aspect = "ongoing", modal = { force = "either", flavour = "ability" } }
+choices = [
+    { a = ["child", "horse"], v = "drink", p = ["water", "milk"] },
+    { a = ["guest", "dog", "calf"], v = "eat", p = ["meat", "bread", "fish"] },
+    { a = ["sailor", "boy", "deer"], v = "cross", p = ["river", "lake"] },
+    { a = ["king", "warrior"], v = "remember", p = ["song", "story", "prayer"] },
+]
+
+[[examples]]
+id = "circumstance_possibility"
+english = "The {a} can {v} in the {n}."
+clause = { subject = { noun = "$a" }, verb = "$v", obliques = [{ role = "place", word = "in", np = { noun = "$n" } }], tense = "present", aspect = "ongoing", modal = { force = "possibility", flavour = "circumstance" } }
+choices = [
+    { a = ["barley", "oak", "tree", "grass"], v = "grow", n = ["valley", "field", "forest"] },
+    { a = ["boat", "wood"], v = "float", n = ["river", "lake"] },
+    { a = ["fish", "duck"], v = ["live", "swim"], n = ["lake", "stream"] },
+    { a = ["man", "stranger"], v = "sleep", n = ["cave", "tent"] },
+]
+
+[[examples]]
+id = "circumstance_necessity"
+english = "The {a} is bound to {v} in the {n}."
+clause = { subject = { noun = "$a" }, verb = "$v", obliques = [{ role = "place", word = "in", np = { noun = "$n" } }], tense = "present", aspect = "ongoing", modal = { force = "necessity", flavour = "circumstance" } }
+choices = [
+    { a = ["wood", "grass", "house"], v = "burn", n = ["fire", "summer"] },
+    { a = ["stone", "ring", "hammer"], v = "sink", n = ["river", "sea", "lake"] },
+    { a = ["leaf", "snow"], v = "fall", n = ["winter", "wind"] },
+    { a = ["water", "milk"], v = "freeze", n = ["winter", "snow"] },
+    { a = ["man", "horse", "sheep"], v = "die", n = ["winter", "snow", "sea"] },
+]
+
+[[examples]]
+id = "circumstance_either"
+english = "The {a} can {v} in the {n}, or is bound to."
+clause = { subject = { noun = "$a" }, verb = "$v", obliques = [{ role = "place", word = "in", np = { noun = "$n" } }], tense = "present", aspect = "ongoing", modal = { force = "either", flavour = "circumstance" } }
+choices = [
+    { a = ["wood", "grass", "leaf"], v = "burn", n = ["fire", "summer"] },
+    { a = ["water", "milk"], v = "freeze", n = ["winter", "snow"] },
+    { a = ["boat", "branch"], v = "sink", n = ["river", "sea"] },
+    { a = ["stone", "axe", "ring"], v = "sink", n = ["lake", "stream", "river"] },
+    { a = ["barley", "grass", "tree"], v = "grow", n = ["valley", "field"] },
+]
+
+[[examples]]
+id = "duty_possibility"
+english = "The {a} is allowed to {v}."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "possibility", flavour = "duty" } }
+choices = [
+    { a = ["guest", "stranger", "neighbour", "messenger"], v = ["enter", "sit", "speak"] },
+    { a = ["child", "girl", "boy", "daughter"], v = ["play", "sing", "dance"] },
+    { a = ["widow", "slave", "thief"], v = ["leave", "marry", "return"] },
+    { a = ["herder", "trader", "sailor"], v = ["enter", "return", "trade"] },
+]
+
+[[examples]]
+id = "duty_necessity"
+english = "The {a} is obliged to {v}."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "necessity", flavour = "duty" } }
+choices = [
+    { a = ["warrior", "guard", "son"], v = ["return", "fight", "wait"] },
+    { a = ["slave", "farmer", "herder"], v = ["work", "wait"] },
+    { a = ["priest", "singer", "king"], v = ["pray", "sing", "speak", "sacrifice"] },
+]
+
+[[examples]]
+id = "duty_either"
+english = "The {a} is allowed to {v}, or is obliged to."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "either", flavour = "duty" } }
+choices = [
+    { a = ["guest", "chief", "messenger"], v = ["speak", "enter", "sit"] },
+    { a = ["priest", "singer", "daughter"], v = ["sing", "dance", "pray"] },
+    { a = ["warrior", "sailor", "son"], v = ["return", "leave", "wait"] },
+    { a = ["slave", "widow", "neighbour"], v = ["leave", "work", "return"] },
+]
+
+[[examples]]
+id = "knowledge_possibility"
+english = "Perhaps the {a} is {v:ing}."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "possibility", flavour = "knowledge" } }
+choices = [
+    { a = ["#person", "#kin"], v = ["sleep", "work", "weep", "hunt"] },
+    { a = ["dog", "wolf", "bear"], v = ["sleep", "run", "drink"] },
+]
+
+[[examples]]
+id = "knowledge_necessity"
+english = "The {a} must surely be {v:ing}."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "necessity", flavour = "knowledge" } }
+choices = [
+    { a = ["#person", "#kin"], v = ["sleep", "sing", "laugh", "wait"] },
+    { a = ["house", "village", "forest"], v = "burn" },
+]
+
+[[examples]]
+id = "knowledge_either"
+english = "Perhaps the {a} is {v:ing}, or surely is."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "either", flavour = "knowledge" } }
+choices = [
+    { a = ["#person", "#kin"], v = ["sleep", "work", "return", "dance"] },
+    { a = ["house", "village", "boat"], v = "burn" },
+]
+
+# What articles tell apart. `article` names the uses of which the language must
+# have an article for one.
+
+[[examples]]
+id = "new_and_known"
+article = ["anaphoric", "introduced", "incidental"]
+english = "The {a} {v:past} {p:a} and {w:past} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", indefinite = true }, and = { subject = { pronoun = "3sg", same = true }, verb = "$w", object = { noun = "$p" } } }
+choices = [
+    { a = ["man", "trader", "farmer"], v = ["buy", "find"], w = ["sell", "wash", "hide"], p = ["horse", "goat", "cow"] },
+    { a = ["hunter", "wolf", "dog"], v = ["see", "hear"], w = ["follow", "kill"], p = ["deer", "hare", "fox"] },
+    { a = ["woman", "smith", "sister"], v = ["make", "find"], w = ["break", "sell", "give"], p = ["pot", "ring", "knife"] },
+    { a = ["thief", "stranger", "boy"], v = "steal", w = ["hide", "burn"], p = ["boat", "cloak", "basket"] },
+]
+
+[[examples]]
+id = "any_at_all"
+article = ["introduced", "incidental", "nonspecific"]
+english = "The {a} wants to {v} {p:a}."
+clause = { subject = { noun = "$a" }, verb = "want", tense = "present", aspect = "ongoing", to = { subject = { pronoun = "3sg", same = true }, verb = "$v", object = { noun = "$p", indefinite = true }, tense = "present" } }
+choices = [
+    { a = ["farmer", "trader", "neighbour"], v = ["buy", "find"], p = ["horse", "dog", "cow"] },
+    { a = ["girl", "brother", "sailor"], v = ["build", "make"], p = ["boat", "basket", "fence"] },
+    { a = ["king", "priest", "chief"], v = ["see", "send"], p = ["messenger", "healer", "singer"] },
+    { a = ["child", "guest", "mother"], v = ["hear", "learn"], p = ["song", "story"] },
+]
+
+# Where a classifier stands with more than a number.
+[[examples]]
+id = "counted_and_pointed"
+classifier = "pointed"
+english = "Those three {a:pl} {v:past}."
+clause = { subject = { noun = "$a", demonstrative = "that", number = 3 }, verb = "$v" }
+choices = [
+    { a = ["man", "woman", "stranger", "sailor", "warrior"], v = ["laugh", "sleep", "return"] },
+    { a = ["dog", "horse", "goat", "wolf"], v = ["run", "flee", "drink"] },
+    { a = ["boat", "tree", "house"], v = "burn" },
+    { a = ["girl", "king", "boy"], v = ["sing", "die", "sleep", "drink"] },
 ]
 
 # ---------------------------------------------------------- parallel texts

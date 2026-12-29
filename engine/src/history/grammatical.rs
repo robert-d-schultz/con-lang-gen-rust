@@ -14,6 +14,7 @@ use super::loans::Exposure;
 use super::state::State;
 use crate::data::Catalogue;
 use crate::grammar::construction::{Classifier, Linker, PatternData};
+use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
 use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source};
 use crate::lexicon::catalogue::ConceptId;
@@ -104,6 +105,8 @@ pub(super) fn run_epoch(
     d.linkers();
     d.patterns();
     d.classifiers();
+    d.articles();
+    d.modals();
 }
 
 impl<'a> Draw<'a, '_, '_> {
@@ -217,6 +220,11 @@ impl<'a> Draw<'a, '_, '_> {
                     if category == Category::Form && i > 0 {
                         continue;
                     }
+                    // Two markers that sound alike are one only if one marker
+                    // could mean what they do.
+                    if merged_range(category, kept, lost) == Some(None) {
+                        continue;
+                    }
                     // Genders that some agreement still tells apart are two.
                     let told = category.agreeing().filter(|c| c == &Category::VerbGender);
                     if told.is_some_and(|c| {
@@ -242,7 +250,9 @@ impl<'a> Draw<'a, '_, '_> {
         let core = ["ACC", "ERG"].contains(&lost.0.as_str());
         let cases = matches!(category, Category::Case | Category::PronounCase);
         let sexes = ["M", "F"];
-        let into = if cases && core {
+        let into = if let Some(Some(range)) = merged_range(category, kept, lost) {
+            range
+        } else if cases && core {
             Gram("CMN".to_owned())
         } else if category == Category::Gender
             && [kept, lost].iter().all(|g| sexes.contains(&g.0.as_str()))
@@ -516,7 +526,9 @@ impl<'a> Draw<'a, '_, '_> {
                 e.info.placement.is_particle() && !e.units.is_empty()
             });
             let g = &self.data.grammaticalization;
-            let rate = if self.has_affixes() {
+            let rate = if Range::unmarked(category).is_some() {
+                self.cat.functions.change.binds
+            } else if self.has_affixes() {
                 g.bind_per_millennium
             } else {
                 g.bind_isolating_per_millennium
@@ -537,29 +549,22 @@ impl<'a> Draw<'a, '_, '_> {
     /// Every cline open to the language with a word for it: the word is in
     /// use, and marks nothing else already.
     fn paths(&self) -> Vec<(&'a Cline, Source)> {
-        let taken: BTreeSet<LexemeId> = self
-            .state
-            .exponents
-            .iter()
-            .filter(|e| e.live)
-            .filter_map(|e| e.info.source.as_ref().map(|s| s.lexeme))
-            .collect();
         let data: &'a GrammarChangeData = self.data;
-        data.clines
-            .iter()
-            .flat_map(|c| c.sources.iter().map(move |s| (c, s)))
-            .filter_map(|(c, concept)| {
-                let lexeme = *self.now.words.get(concept)?;
-                let concept = concept.clone();
-                (!taken.contains(&lexeme)).then_some((c, Source { lexeme, concept }))
-            })
-            .collect()
+        self.open(&data.clines)
     }
 
     /// Whether a value could join the values a category has: the result
     /// must be part of a system in the catalogue, and a new category must be
     /// a whole one.
     fn fits(&self, category: Category, gram: &Gram) -> Option<Vec<Gram>> {
+        if let Some(unmarked) = Range::unmarked(category) {
+            return match self.state.system(category) {
+                None => Some(vec![Gram(unmarked.to_owned()), gram.clone()]),
+                Some(_) => self
+                    .is_free(category, gram, None)
+                    .then(|| vec![gram.clone()]),
+            };
+        }
         let systems = &self
             .cat
             .grammar
@@ -707,6 +712,11 @@ impl<'a> Draw<'a, '_, '_> {
     }
 
     fn host(&self, category: Category) -> Option<Host> {
+        match category {
+            Category::Definiteness => return Some(Host::Noun),
+            Category::Modality => return Some(Host::Verb),
+            _ => {}
+        }
         let mut categories = self.cat.grammar.all_categories();
         categories.find(|c| c.name == category).map(|c| c.pos)
     }
@@ -922,14 +932,17 @@ impl<'a> Draw<'a, '_, '_> {
                 self.enact(Cause::Drift, GrammarEvent::ClassifierLost { concept });
             }
         }
+        self.classifier_uses();
         if self.state.syntax.classifiers.is_empty() || !self.happens(d.more_per_millennium) {
             return;
         }
         let left = &self.state.syntax.classifiers;
-        let free = kinds.kinds.iter().filter(|k| {
-            let taken = |g: &String| left.iter().any(|c| c.groups.contains(g));
-            !k.groups.iter().any(taken)
-        });
+        let taken = |g: &String| left.iter().any(|c| c.groups.contains(g));
+        let present = kinds.kinds.iter().filter(|k| k.groups.iter().any(taken));
+        let deepest = present.map(|k| k.tier).max().unwrap_or(0);
+        // Shapes are told apart after people and animals, and uses last.
+        let free = kinds.kinds.iter().filter(|k| k.tier <= deepest + 1);
+        let free = free.filter(|k| !k.groups.iter().any(taken));
         let free: Vec<_> = free.collect();
         let in_use = |c: &ConceptId| left.iter().any(|x| x.concept == *c);
         if let Some(kind) = self.rng.choose(&free)
@@ -942,6 +955,255 @@ impl<'a> Draw<'a, '_, '_> {
             };
             self.enact(Cause::Drift, GrammarEvent::ClassifierArose { classifier });
         }
+    }
+
+    /// Classifiers come to stand with something else as well, or stop doing
+    /// so.
+    fn classifier_uses(&mut self) {
+        let change = &self.cat.functions.change;
+        let now = self.state.syntax.classifier_uses.clone();
+        if now.is_empty() {
+            return;
+        }
+        if self.happens(change.classifiers_spread) {
+            let mut next = functions::next_uses(&now);
+            // An article leaves them nothing to say of what is known.
+            let known = [
+                functions::Reference::Anaphoric,
+                functions::Reference::Unique,
+            ];
+            let morphology = &self.state.morphology;
+            if known.iter().any(|r| morphology.article_for(*r).is_some()) {
+                next.retain(|u| *u != ClassifierUse::Definite);
+            }
+            if let Some(&usage) = self.rng.choose(&next) {
+                self.enact(Cause::Drift, GrammarEvent::ClassifierUseGained { usage });
+            }
+        } else if self.happens(change.classifiers_retreat)
+            && let Some(&usage) = self.rng.choose(&functions::loose_uses(&now))
+        {
+            self.enact(Cause::Drift, GrammarEvent::ClassifierUseLost { usage });
+        }
+    }
+
+    /// The marked values of a category whose values are ranges.
+    fn ranges(&self, category: Category) -> Vec<Gram> {
+        let system = self.state.system(category);
+        let values = system.into_iter().flat_map(|s| s.values.iter().skip(1));
+        values.cloned().collect()
+    }
+
+    /// Whether no marker but `own` has any of the meanings of a range.
+    fn is_free(&self, category: Category, gram: &Gram, own: Option<&Gram>) -> bool {
+        let Some(range) = Range::of(category, gram) else {
+            return false;
+        };
+        let mut others = self.ranges(category);
+        if category == Category::Modality {
+            let verbs = self.state.syntax.modals.iter();
+            others.extend(verbs.map(|m| m.gram.clone()));
+        }
+        let mut others = others.iter().filter(|g| Some(*g) != own);
+        others.all(|g| Range::of(category, g).is_none_or(|r| !r.meets(&range)))
+    }
+
+    /// One of the ranges a marker could take on, if any is free.
+    fn next_range(&mut self, category: Category, own: &Gram, to: &[Range]) -> Option<Gram> {
+        let to = to.iter().map(Range::gram);
+        let free: Vec<Gram> = to
+            .filter(|g| self.is_free(category, g, Some(own)))
+            .collect();
+        self.rng.choose(&free).cloned()
+    }
+
+    fn change_range(&mut self, category: Category, from: &Gram, to: Gram) {
+        let from = from.clone();
+        self.enact(
+            Cause::Drift,
+            GrammarEvent::RangeChanged { category, from, to },
+        );
+    }
+
+    /// A particle or affix with a range goes out of use, and nothing marks
+    /// what it meant.
+    fn drop_range(&mut self, category: Category, gram: &Gram) {
+        let unmarked = Range::unmarked(category).unwrap_or_default();
+        if self.ranges(category).len() < 2 {
+            self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
+        } else {
+            let unmarked = Gram(unmarked.to_owned());
+            self.merge(Cause::Drift, category, &unmarked, gram);
+        }
+    }
+
+    /// Articles arise, take on more meanings, and go.
+    fn articles(&mut self) {
+        let category = Category::Definiteness;
+        let change = &self.cat.functions.change;
+        for gram in self.ranges(category) {
+            let Some(range) = Range::of(category, &gram) else {
+                continue;
+            };
+            let to = range.spread();
+            let everywhere = functions::Reference::ALL
+                .iter()
+                .all(|r| self.state.morphology.article_for(*r) == Some(&gram));
+            let lost = if everywhere {
+                change.article_of_all_lost
+            } else {
+                change.article_lost
+            };
+            if self.happens(lost) {
+                self.drop_range(category, &gram);
+            } else if self.happens(change.article_spreads)
+                && let Some(to) = self.next_range(category, &gram, &to)
+            {
+                self.change_range(category, &gram, to);
+            }
+        }
+        if !self.happens(change.article_arises) {
+            return;
+        }
+        let clines: Vec<Cline> = change
+            .articles
+            .iter()
+            .map(|a| Cline {
+                category,
+                gram: a.range.clone(),
+                sources: a.sources.clone(),
+                weight: a.weight,
+                affix: false,
+            })
+            .collect();
+        let options: Vec<(&Cline, Source)> = self.open(&clines);
+        let Some((cline, source)) = self.rng.choose_weighted(&options, |(c, _)| c.weight) else {
+            return;
+        };
+        let (cline, source) = (*cline, source.clone());
+        let new = Range::of(category, &cline.gram);
+        // Where classifiers do that work, no article for it is wanted.
+        let known = functions::ArticleRange::of(&cline.gram).is_some_and(|r| r.is_definite());
+        if known && self.state.syntax.classifies(ClassifierUse::Definite) {
+            return;
+        }
+        if !self.is_free(category, &cline.gram, None) {
+            // The older article may keep what the new one does not take.
+            let meets = |g: &Gram| {
+                let range = Range::of(category, g)?;
+                let rest = range.without(new.as_ref()?)?;
+                range.meets(new.as_ref()?).then(|| (g.clone(), rest.gram()))
+            };
+            let old = self.ranges(category);
+            let mut old = old.iter().filter_map(meets);
+            let (Some((old, rest)), None) = (old.next(), old.next()) else {
+                return;
+            };
+            if !self.rng.chance(change.article_splits) {
+                return;
+            }
+            self.change_range(category, &old, rest);
+            if !self.is_free(category, &cline.gram, None) {
+                return;
+            }
+        }
+        self.grammaticalize(Cause::Drift, cline, source);
+    }
+
+    /// Those of these clines whose word is in use and marks nothing else.
+    fn open<'c>(&self, clines: &'c [Cline]) -> Vec<(&'c Cline, Source)> {
+        let taken = self.markers();
+        let all = clines
+            .iter()
+            .flat_map(|c| c.sources.iter().map(move |s| (c, s)));
+        let word = |(c, concept): (&'c Cline, &ConceptId)| {
+            let lexeme = *self.now.words.get(concept)?;
+            let concept = concept.clone();
+            (!taken.contains(&lexeme)).then_some((c, Source { lexeme, concept }))
+        };
+        all.filter_map(word).collect()
+    }
+
+    /// Verbs become marks of what is possible or necessary, and particles in
+    /// time; such marks take on other meanings, and go.
+    fn modals(&mut self) {
+        let category = Category::Modality;
+        let change = &self.cat.functions.change;
+        for gram in self.ranges(category) {
+            if self.happens(change.modal_lost) {
+                self.drop_range(category, &gram);
+            } else {
+                self.shift_modal(&gram);
+            }
+        }
+        for m in self.state.syntax.modals.clone() {
+            let gram = m.gram.clone();
+            if self.happens(change.modal_lost) {
+                self.enact(Cause::Drift, GrammarEvent::AuxiliaryLost { gram });
+            } else if self.happens(change.auxiliary_worn) {
+                let cline = Cline {
+                    category,
+                    gram,
+                    sources: vec![m.concept],
+                    weight: 1,
+                    affix: false,
+                };
+                let word = self.open(std::slice::from_ref(&cline)).pop();
+                if let Some((_, source)) = word {
+                    self.grammaticalize(Cause::Drift, &cline, source);
+                }
+            } else {
+                self.shift_modal(&gram);
+            }
+        }
+        if !self.happens(change.modal_arises) {
+            return;
+        }
+        let mut taken = self.markers();
+        let verbs = self.state.syntax.modals.iter();
+        taken.extend(verbs.filter_map(|m| self.now.words.get(&m.concept)));
+        let mut options: Vec<(Auxiliary, u32)> = Vec::new();
+        for s in &self.cat.functions.modality.sources {
+            let gram = Range::Modal(s.range()).gram();
+            if !self.is_free(category, &gram, None) {
+                continue;
+            }
+            for concept in &s.concepts {
+                let word = self.now.words.get(concept);
+                if word.is_some_and(|l| !taken.contains(l)) {
+                    let (gram, concept) = (gram.clone(), concept.clone());
+                    options.push((Auxiliary { gram, concept }, s.weight));
+                }
+            }
+        }
+        if let Some((auxiliary, _)) = self.rng.choose_weighted(&options, |(_, w)| *w).cloned() {
+            self.enact(Cause::Drift, GrammarEvent::AuxiliaryArose { auxiliary });
+        }
+    }
+
+    /// A modal takes in another flavour, or no longer tells its force.
+    fn shift_modal(&mut self, gram: &Gram) {
+        let category = Category::Modality;
+        let change = &self.cat.functions.change;
+        let Some(range) = Range::of(category, gram) else {
+            return;
+        };
+        let to = if self.happens(change.modal_spreads) {
+            range.spread()
+        } else if self.happens(change.force_blurs) {
+            range.blurred().into_iter().collect()
+        } else {
+            return;
+        };
+        if let Some(to) = self.next_range(category, gram, &to) {
+            self.change_range(category, gram, to);
+        }
+    }
+
+    /// The words that some particle or affix was made from.
+    fn markers(&self) -> BTreeSet<LexemeId> {
+        let live = self.state.exponents.iter().filter(|e| e.live);
+        let sources = live.filter_map(|e| e.info.source.as_ref());
+        sources.map(|s| s.lexeme).collect()
     }
 
     /// The chance, among languages like this one, of having `lever` set the
@@ -1125,6 +1387,18 @@ impl<'a> Draw<'a, '_, '_> {
         };
         self.enact(cause, event);
     }
+}
+
+/// The value that two values whose range is told by their glosses become:
+/// `None` for the values of other categories, `Some(None)` if no marker can
+/// mean just what both do.
+fn merged_range(category: Category, kept: &Gram, lost: &Gram) -> Option<Option<Gram>> {
+    let unmarked = Range::unmarked(category)?;
+    if kept.0 == unmarked {
+        return Some(Some(kept.clone()));
+    }
+    let both = Range::of(category, kept).zip(Range::of(category, lost));
+    Some(both.and_then(|(a, b)| a.joined(&b)).map(|r| r.gram()))
 }
 
 const fn placement(affix: bool, after: bool) -> Placement {

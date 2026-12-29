@@ -10,6 +10,7 @@ use serde::de::DeserializeOwned;
 
 use crate::error::EngineError;
 use crate::grammar::catalogue::GrammarData;
+use crate::grammar::functions::FunctionData;
 use crate::history::catalogue::{GrammarChangeData, LexicalChangeData, SoundChangeData};
 use crate::lexicon::catalogue::LexiconData;
 use crate::lexicon::formation::FormationData;
@@ -31,6 +32,7 @@ pub struct Catalogue {
     pub allophony: AllophonyData,
     pub lexicon: LexiconData,
     pub grammar: GrammarData,
+    pub functions: FunctionData,
     pub romanization: RomanizationData,
     pub sound_changes: SoundChangeData,
     pub family: FamilyData,
@@ -120,6 +122,7 @@ impl Catalogue {
         let scholarship = files.read("scholarship.toml")?;
         let formation = files.read("word_formation.toml")?;
         let numerals = files.read("numerals.toml")?;
+        let functions = files.read("functions.toml")?;
 
         let lexicon = LexiconData::from_parts(concepts.parse()?, colexification.parse()?);
         let cat = Self {
@@ -127,6 +130,7 @@ impl Catalogue {
             allophony: allophony.parse()?,
             lexicon: concepts.check(lexicon)?,
             grammar: grammar.parse()?,
+            functions: functions.parse()?,
             romanization: romanization.parse()?,
             sound_changes: sound_changes.parse()?,
             family: family.parse()?,
@@ -145,6 +149,7 @@ impl Catalogue {
         lexical_change.check(cat.lexical_change.validate(&cat.lexicon))?;
         family.check(cat.family.validate(&cat.lexicon))?;
         grammar.check(cat.grammar.validate(&cat.lexicon))?;
+        functions.check(cat.functions.validate(&cat.lexicon))?;
         grammar_change.check(cat.grammar_change.validate())?;
         sentences.check(cat.sentences.validate(&cat.lexicon))?;
         writing.check(cat.writing.validate())?;

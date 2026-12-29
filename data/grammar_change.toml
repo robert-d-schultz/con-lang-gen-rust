@@ -271,11 +271,6 @@ gram = "REP"
 sources = ["say"]
 weight = 2
 [[clines]]
-category = "definiteness"
-gram = "DEF"
-sources = ["that", "this"]
-weight = 4
-[[clines]]
 category = "number"
 gram = "PL"
 sources = ["all", "many", "they"]

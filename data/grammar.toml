@@ -39,8 +39,8 @@ zero_unmarked = 0.75
 # Grammatical categories. `p` is the chance the category is grammatically
 # expressed at all; `rank` orders affixes outwards from the stem (Bybee
 # 1985's relevance hierarchy; Greenberg's Universal 39 puts number inside
-# case, and definiteness stands inside case too, as in Basque
-# etxe-a-n 'house-DEF-LOC'). Systems list their values with the unmarked value first.
+# case). Systems list their values with the unmarked value first. Articles and
+# modals are in functions.toml.
 
 [[categories]]
 name = "number"
@@ -75,14 +75,6 @@ systems = [
     { values = ["ABS", "ERG", "GEN", "DAT", "LOC", "ABL"], weight = 6, alignment = "ergative" },
     { values = ["ABS", "ERG", "GEN", "DAT", "LOC", "ABL", "INS", "COM"], weight = 4, alignment = "ergative" },
 ]
-
-[[categories]]
-name = "definiteness"
-pos = "noun"
-p = 0.15                       # WALS 37A: definite affixes in ~15%
-rank = 3
-zero_unmarked = 0.85
-systems = [{ values = ["INDF", "DEF"], weight = 1 }]
 
 [[categories]]
 name = "aspect"
@@ -208,6 +200,9 @@ long = { concepts = ["tree", "stick", "root", "branch", "rope", "spear", "snake"
 round = { concepts = ["fruit", "seed", "stone", "egg", "berry", "nut", "bean", "head", "eye", "drum", "ring", "wheel", "basket", "pot", "cup", "sun", "moon", "star"] }
 flat = { concepts = ["leaf", "cloth", "bark", "skin", "shield", "net", "field", "hand", "cloak", "sail", "leather"] }
 part = { fields = ["body"] }
+implement = { concepts = ["tool", "axe", "knife", "hammer", "spear", "bow", "sword", "needle", "net", "oar", "shield"] }
+dwelling = { concepts = ["house", "tent", "temple", "village", "town", "fortress"] }
+vehicle = { concepts = ["boat", "cart"] }
 mass = { fields = ["food"], concepts = ["water", "sea", "salt", "sand", "dust", "earth", "clay", "snow", "ice", "rain", "smoke", "ash", "blood", "fat", "gold", "silver", "copper", "wood", "grass", "wool"] }
 idea = { fields = ["perception and thought", "sickness and healing", "life and death", "time", "qualities", "law and custom", "speech and play", "dimensions", "quantity", "space"] }
 
@@ -527,28 +522,56 @@ patterns = [
 
 # WALS 55A: numeral classifiers in 140 languages of 400, hardly ever beside
 # gender. The words are those they are known to come from (Aikhenvald 2000).
+# The kinds stand in tiers: a language that sorts things by shape also sorts
+# out people or animals, and one that sorts them by what they are for sorts
+# them by shape (after Croft 1994). `depth` is how many of the tiers it has.
+# The weights are guesses.
 [classifiers]
 p = 0.45
 each = 0.6
+depth = [
+    { value = 0, weight = 15 },
+    { value = 1, weight = 25 },
+    { value = 2, weight = 40 },
+    { value = 3, weight = 20 },
+]
 general = ["thing", "body"]
 [[classifiers.kinds]]
+tier = 1
 groups = ["human"]
 concepts = ["person", "name", "body"]
 [[classifiers.kinds]]
+tier = 1
 groups = ["animal"]
 concepts = ["tail", "animal", "head"]
 [[classifiers.kinds]]
+tier = 2
 groups = ["long"]
 concepts = ["stick", "branch", "root"]
 [[classifiers.kinds]]
+tier = 2
 groups = ["round"]
 concepts = ["fruit", "seed", "stone"]
 [[classifiers.kinds]]
+tier = 2
 groups = ["flat"]
 concepts = ["leaf", "skin", "cloth"]
 [[classifiers.kinds]]
+tier = 2
 groups = ["plant"]
 concepts = ["tree", "root"]
+[[classifiers.kinds]]
+tier = 3
+groups = ["implement"]
+concepts = ["hand", "tool"]
+[[classifiers.kinds]]
+tier = 3
+groups = ["dwelling"]
+concepts = ["house", "roof", "door"]
+[[classifiers.kinds]]
+tier = 3
+groups = ["vehicle"]
+concepts = ["road", "boat"]
 
 # Gloss abbreviations used above (Leipzig Glossing Rules where available).
 [abbreviations]
@@ -576,6 +599,27 @@ COM = "comitative"
 ALL = "allative"
 DEF = "definite"
 INDF = "indefinite"
+BARE = "without an article"
+ANA = "anaphoric (mentioned before)"
+UNIQ = "unique (known without mention)"
+PRST = "presentational (new, and to be spoken of further)"
+SPEC = "specific"
+NSPEC = "nonspecific"
+NPRST = "not to be spoken of further"
+NANA = "not mentioned before"
+REF = "referential (on any noun phrase)"
+NMOD = "without a modal"
+MOD = "modal of any force and flavour"
+PSB = "possibility"
+NEC = "necessity"
+ABIL = "of ability and need"
+CIRC = "circumstantial"
+DEON = "deontic"
+EPIS = "epistemic"
+DYN = "of ability and circumstance"
+EXT = "of circumstance and duty"
+ROOT = "not epistemic"
+NINT = "not of ability"
 PRS = "present"
 PST = "past"
 FUT = "future"

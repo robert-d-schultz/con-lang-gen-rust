@@ -65,5 +65,6 @@ Finished on 24 December 2026.
 | 25 | Modern states |
 | 26 | Signs from pen movements |
 | 27 | Stress levelled, vowels put into rare clusters |
+| 28 | Articles, modals and the uses of classifiers, by what they mean |
 
 Number 14 was skipped.

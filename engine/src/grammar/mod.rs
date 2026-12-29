@@ -2,6 +2,7 @@
 
 pub mod catalogue;
 pub mod construction;
+pub mod functions;
 pub mod inflection;
 pub mod syntax;
 pub mod terms;
@@ -23,6 +24,7 @@ use crate::phonology::segment::Segment;
 use crate::phonology::word::{Morph, Tone, Word};
 use crate::rng::{Probability, Stream};
 use catalogue::GrammarData;
+use functions::{Auxiliary, FunctionData, Means, Modal, Range, Reference};
 pub use inflection::{
     Ending, EndingRule, GenderRules, InflectionClass, MeaningRule, Process, SoundPair, StemPlace,
     Suppletion,
@@ -305,7 +307,6 @@ const fn particle_category(c: Category) -> bool {
             | Category::Aspect
             | Category::Mood
             | Category::Evidentiality
-            | Category::Definiteness
             | Category::Negation
     )
 }
@@ -566,11 +567,165 @@ pub fn draw_linkers(data: &GrammarData, syntax: &mut Syntax, rng: &mut Stream) {
     syntax.temporal = pick_ref(rng, &d.temporals);
 }
 
+/// Where a new marker stands and in which shapes.
+fn free_or_bound(
+    morph: &Morphology,
+    syntax: &Syntax,
+    affix: bool,
+    host: Host,
+    inner: u8,
+) -> (Placement, u8) {
+    let placement = match (affix, morph.suffixing, syntax.order().is_ov()) {
+        (true, true, _) => Placement::Suffix,
+        (true, false, _) => Placement::Prefix,
+        (false, _, true) => Placement::ParticleAfter,
+        (false, _, false) => Placement::ParticleBefore,
+    };
+    // It cannot come between values that share an ending.
+    let of_host = |c: &Category| morph.system(*c).is_some_and(|s| s.host == host);
+    let fused = morph.exponents.iter().filter(|e| e.categories.len() > 1);
+    let fused = fused.filter(|e| e.categories.iter().any(of_host));
+    let outside = fused.map(|e| e.rank + 1).max().unwrap_or(0);
+    (placement, inner.max(outside))
+}
+
+/// Adds a category whose values are ranges, with the marker of each.
+fn add_ranges(morph: &mut Morphology, category: Category, host: Host, markers: Vec<Exponent>) {
+    let Some(unmarked) = Range::unmarked(category).filter(|_| !markers.is_empty()) else {
+        return;
+    };
+    let unmarked = Gram(unmarked.to_owned());
+    let of = |particle: bool| {
+        markers
+            .iter()
+            .any(|e| e.placement.is_particle() == particle)
+    };
+    let expression = match (of(false), of(true)) {
+        (true, true) => Expression::Mixed,
+        (true, false) => Expression::Affix,
+        _ => Expression::Particle,
+    };
+    let (placement, rank) = (markers[0].placement, markers[0].rank);
+    let values = markers.iter().flat_map(|e| e.grams.clone());
+    let values = std::iter::once(unmarked.clone()).chain(values).collect();
+    let (nothing, own) = (Morph(Vec::new()), vec![unmarked]);
+    let bare = Exponent::new(vec![category], own, nothing, placement, rank);
+    morph.exponents.push(bare);
+    morph.exponents.extend(markers);
+    morph.categories.push(CategorySystem {
+        category,
+        host,
+        values,
+        expression,
+        rank,
+    });
+}
+
+/// Draws the articles of a language and its words and endings for
+/// possibility and necessity: first what each means, then what it is.
+/// Articles and modals have a stream each.
+pub fn draw_function_words(
+    (data, words): (&GrammarData, &FunctionData),
+    grammar: &mut Grammar,
+    (lexicon, maker): (&Lexicon, &FormMaker<'_>),
+    stream: &dyn Fn(&str) -> Stream,
+) {
+    let shapes = &data.morphology;
+    let morph = &mut grammar.morphology;
+    let syntax = &mut grammar.syntax;
+    let affixes = morph.kind != MorphType::Isolating;
+    let mut taken: BTreeSet<Morph> = morph.exponents.iter().map(|e| e.form.clone()).collect();
+    let shifted = |e: Exponent| {
+        let other = maker
+            .harmony
+            .map(|h| Morph(h.shifted(&e.form.0, Side::Second)));
+        let other = other.filter(|o| !e.placement.is_particle() && *o != e.form);
+        Exponent {
+            alternant: other,
+            ..e
+        }
+    };
+
+    let rng = &mut stream("grammar/articles");
+    let articles = words.articles.draw(rng);
+    let affix = affixes && rng.chance(words.articles.affix);
+    let category = Category::Definiteness;
+    let mut markers = Vec::new();
+    for range in articles {
+        // An article that is a word may be the word for 'that' or 'one'.
+        let model = if range.covers(Reference::Anaphoric) {
+            ("that", words.articles.as_demonstrative)
+        } else {
+            ("one", words.articles.as_one)
+        };
+        let same = rng.chance(model.1);
+        let model = lexicon.for_concept(model.0).filter(|_| same && !affix);
+        let form = match model.map(|l| Morph(l.form.segments())) {
+            Some(form) if taken.insert(form.clone()) => form,
+            _ => {
+                let shapes = if affix {
+                    &shapes.affix_shapes
+                } else {
+                    &shapes.particle_shapes
+                };
+                fresh_morph(maker, shapes, &mut taken, rng)
+            }
+        };
+        let (placement, rank) = free_or_bound(morph, syntax, affix, Host::Noun, 3);
+        let grams = vec![Range::Article(range).gram()];
+        let new = Exponent::new(vec![category], grams, form, placement, rank);
+        markers.push(shifted(new));
+    }
+    syntax.article_stacks = !markers.is_empty() && rng.chance(words.articles.stacks);
+    add_ranges(morph, category, Host::Noun, markers);
+
+    let rng = &mut stream("grammar/modality");
+    let category = Category::Modality;
+    let mut markers = Vec::new();
+    for range in words.modality.draw(rng) {
+        let mut means = words.modality.draw_means(&range, affixes, rng);
+        let grams = vec![Gram(range.gloss())];
+        if means == Means::Verb {
+            // Each auxiliary is a word of its own.
+            let used: Vec<LexemeId> = syntax
+                .modals
+                .iter()
+                .filter_map(|m: &Auxiliary| lexicon.for_concept(&m.concept.0))
+                .map(|l| l.id)
+                .collect();
+            let mut free = words.modality.words(&range);
+            free.retain(|(c, _)| {
+                let word = lexicon.for_concept(&c.0);
+                word.is_some_and(|l| !used.contains(&l.id))
+            });
+            if let Some((concept, _)) = rng.choose_weighted(&free, |(_, w)| *w) {
+                syntax.modals.push(Auxiliary {
+                    gram: grams[0].clone(),
+                    concept: (*concept).clone(),
+                });
+                continue;
+            }
+            means = Means::Particle;
+        }
+        let affix = means == Means::Affix;
+        let shapes = if affix {
+            &shapes.affix_shapes
+        } else {
+            &shapes.particle_shapes
+        };
+        let form = fresh_morph(maker, shapes, &mut taken, rng);
+        let (placement, rank) = free_or_bound(morph, syntax, affix, Host::Verb, 3);
+        let new = Exponent::new(vec![category], grams, form, placement, rank);
+        markers.push(shifted(new));
+    }
+    add_ranges(morph, category, Host::Verb, markers);
+}
+
 /// Draws what else the noun phrase and the clause have: the places of
 /// demonstratives and numbers, the pattern of each construction, and the
 /// classifiers. Each has a stream of its own.
 pub fn draw_constructions(
-    data: &GrammarData,
+    (data, words): (&GrammarData, &FunctionData),
     grammar: &mut Grammar,
     stream: &dyn Fn(&str) -> Stream,
 ) {
@@ -587,6 +742,11 @@ pub fn draw_constructions(
     if morphology.gender.is_none() {
         let mut rng = stream("grammar/classifiers");
         let classifiers = construction::draw_classifiers(&data.classifiers, &mut rng);
+        if !classifiers.is_empty() {
+            let definite = grammar.has_definite_article();
+            let mut rng = stream("grammar/classifier_uses");
+            grammar.syntax.classifier_uses = words.draw_uses(definite, &mut rng);
+        }
         grammar.syntax.classifiers = classifiers;
     }
 }
@@ -606,6 +766,27 @@ impl Grammar {
             .filter(|c| c.category == Category::Agreement)
             .flat_map(|c| &c.values)
             .any(|g| g.0.split('.').any(|part| part == "INCL"))
+    }
+
+    /// The gloss of the marker, a verb or a value of the verb, that says just
+    /// this about what is possible or necessary.
+    #[must_use]
+    pub fn modal(&self, m: Modal) -> Option<&Gram> {
+        let bound = self.morphology.system(Category::Modality);
+        let bound = bound.into_iter().flat_map(|s| &s.values);
+        let verbs = self.syntax.modals.iter().map(|a| &a.gram);
+        let says = |g: &&Gram| functions::ModalRange::of(g).is_some_and(|r| m.is_said_by(&r));
+        verbs.chain(bound).find(says)
+    }
+
+    /// Whether an article says that the hearer can tell what is meant, and so
+    /// leaves classifiers nothing of that to say.
+    #[must_use]
+    pub fn has_definite_article(&self) -> bool {
+        let known = [Reference::Anaphoric, Reference::Unique];
+        known
+            .iter()
+            .any(|r| self.morphology.article_for(*r).is_some())
     }
 
     /// Whether negation is a particle, which is the word for 'not'.
@@ -776,6 +957,32 @@ pub fn show(
 }
 
 impl Morphology {
+    /// The value of definiteness that marks this, if one does.
+    #[must_use]
+    pub fn article_for(&self, r: Reference) -> Option<&Gram> {
+        let values = &self.system(Category::Definiteness)?.values;
+        let covers = |g: &&Gram| functions::ArticleRange::of(g).is_some_and(|a| a.covers(r));
+        values.iter().find(covers)
+    }
+
+    /// Whether some exponent of a value can be heard.
+    #[must_use]
+    pub fn is_heard(&self, category: Category, gram: &Gram) -> bool {
+        let mut own = self.exponents.iter().filter(|e| e.is_overt());
+        own.any(|e| {
+            let mut values = e.categories.iter().zip(&e.grams);
+            values.any(|(c, g)| (*c, g) == (category, gram))
+        })
+    }
+
+    /// The word that a particle is.
+    #[must_use]
+    pub fn particle(maker: &FormMaker<'_>, e: &Exponent) -> Word {
+        let mut w = maker.finish(&e.form.0, &e.tones_of(&e.form), None);
+        w.stress = None;
+        w
+    }
+
     /// The categories of a host, inner first.
     pub fn host_categories(&self, host: Host) -> Vec<&CategorySystem> {
         let mut v: Vec<&CategorySystem> =
@@ -921,11 +1128,7 @@ impl Morphology {
         let lexical = stem_word.stress.map(|s| s + prefix_vowels);
         let word = maker.finish(&segs, &tones, lexical);
 
-        let particle = |e: &Exponent| {
-            let mut w = maker.finish(&e.form.0, &e.tones_of(&e.form), None);
-            w.stress = None;
-            w
-        };
+        let particle = |e: &Exponent| Self::particle(maker, e);
         let mut words: Vec<Word> = before
             .iter()
             .filter(|e| !e.form.0.is_empty())
@@ -1100,7 +1303,7 @@ fn inflect_further(
             parts.all(|(c, g)| match c {
                 Category::Case => g == case,
                 Category::Number => g.0 == "SG",
-                _ => g.0 == "INDF",
+                _ => false,
             }) && e.categories.contains(&Category::Case)
         };
         for case in &cases {
@@ -1310,7 +1513,7 @@ mod tests {
             system(Category::Number, Expression::Affix),
             system(Category::Case, Expression::Affix),
         ];
-        let particles = vec![system(Category::Definiteness, Expression::Particle)];
+        let particles = vec![system(Category::Negation, Expression::Particle)];
         assert_eq!(
             effective_kind(MorphType::Agglutinating, &none),
             MorphType::Isolating

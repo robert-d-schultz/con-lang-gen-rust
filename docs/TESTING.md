@@ -34,6 +34,7 @@ The integration tests of each crate are one binary, since each further one is a 
 - Harmony holds in every word or is logged as lost. Stress follows its rule. A minimal pair differs in one thing only.
 - Sporadic changes strike few words.
 - Every statement of the grammar has forms to show it, and every example that is called for can be composed and is glossed. No two languages of a family repeat an example.
+- Articles, modals and uses of classifiers are regions of their maps, and no two markers of a language cover one meaning.
 - A built word follows from its parts. No two numbers sound alike.
 - A loan comes from a neighbour that was met, and what spreads comes from one met before. With contact switched off nothing is borrowed.
 - Languages are told apart by name, and a family has one romanization.
@@ -70,6 +71,7 @@ All are examples of the engine crate: `cargo run --release -p conlang-engine --e
 | `grammar_report [N]` | Grammatical events per thousand years, for tuning `data/grammar_change.toml` |
 | `scripts N` or `scripts --sheet SEED` | Counts of kinds of script, or a family's scripts as an SVG sheet |
 | `sentences SEED [NODE]` | The glossed examples and the text of a family |
+| `function_words SEED...` | The articles, modals and classifiers of a family, with the sentences and events that show them |
 | `bench [FIRST] [COUNT]` | Time per family, and a hash of each record. Work on speed must not change the hashes |
 
 ## Checking a book

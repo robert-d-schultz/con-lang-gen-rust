@@ -9,6 +9,7 @@
 ((* set s = f.syntax *))
 ((* set m = f.marking *))
 ((* set c = f.constructions *))
+((* set w = f.functions *))
 ((* if id == "order" *))
 ((* set pick = variant(key ~ "/word-order", 3) *))
 ((* if pick == 0 *))
@@ -184,7 +185,84 @@ A noun after a number is ((( c.counted_noun ))).
 ((* endif *))
 ((* elif id == "classifiers" *))
 ((* if c.classifiers *))
-A number is followed by a classifier((* if c.classifiers|length == 1 *)), which counts everything: the word for `((( c.classifiers[0].gloss )))'((* else *)), which is chosen by what is counted: ((* for x in c.classifiers *))the word for `((( x.gloss )))' for ((( x.counts )))((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endif *)).
+((* set many = c.classifiers|length > 1 *))
+((* if w.classified *))
+((( w.classified|upfirst ))) is followed by a classifier((* else *))The language has a classifier((* if many *)) for each kind of thing((* endif *))((* endif *))((* if not many *)), the same with every noun: the word for `((( c.classifiers[0].gloss )))'((* else *)), which is chosen by the noun: ((* for x in c.classifiers *))the word for `((( x.gloss )))' for ((( x.counts )))((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endif *)).
+((* if w.classifier_with_possessor *))
+((( say(key ~ "/classified-possession", plain=[
+  "One stands between a possessor and what is possessed as well.",
+  "A noun with a possessor has its classifier too, between the two.",
+]) )))
+((* endif *))
+((* if w.classifier_as_article *))
+((( say(key ~ "/classifier-article", plain=[
+  "A classifier alone with its noun does the work of a definite article: it shows that the hearer knows which one is meant.",
+  "With nothing but its classifier, a noun is definite.",
+]) )))
+((* endif *))
+((* endif *))
+((* elif id == "articles" *))
+((* if not w.articles *))
+((( say(key ~ "/no-articles", plain=[
+  "There are no articles.",
+  "The noun has no article.",
+  "The language is without articles.",
+]) )))
+((* else *))
+((* for a in w.articles *))
+((* if loop.first *))
+((* if w.articles|length == 1 *))The one article((* else *))The article((* endif *)) \ipa{((( a.form )))}, glossed \gl{((( a.gloss )))}, is ((( a.kind ))), and is used for ((( a.covers ))).
+((* else *))
+For ((( a.covers ))), there is \ipa{((( a.form )))}, \gl{((( a.gloss )))}, ((( a.kind ))).
+((* endif *))
+((* if a.word *))
+It has the form of the word for `((( a.word )))'.
+((* endif *))
+((* endfor *))
+((* if w.without_article *))
+No article is used for ((( w.without_article ))).
+((* endif *))
+((* endif *))
+((* elif id == "article_place" *))
+((* if w.stacks is not none *))
+((* if w.stacks *))
+((( say(key ~ "/stacks", plain=[
+  "A noun keeps its article beside a demonstrative or a possessor.",
+  "Neither a demonstrative nor a possessor takes the place of the article.",
+]) )))
+((* else *))
+((( say(key ~ "/no-stacks", plain=[
+  "Beside a demonstrative or a possessor there is no article.",
+  "A demonstrative or a possessor takes the place of the article.",
+]) )))
+((* endif *))
+((* endif *))
+((* elif id == "modality" *))
+((* if not w.modals *))
+((( say(key ~ "/no-modals", plain=[
+  "No verb, particle or affix marks what is possible or necessary.",
+  "That a thing is possible or necessary has no marker in the grammar.",
+]) )))
+((* else *))
+((* for a in w.modals *))
+((* if a.word and loop.first *))
+The verb \ipa{((( a.form )))} `((( a.word )))', as an auxiliary glossed \gl{((( a.gloss )))}, is used for ((( a.covers ))).
+((* elif a.word *))
+\ipa{((( a.form )))} `((( a.word )))', \gl{((( a.gloss )))}, serves in the same way for ((( a.covers ))).
+((* else *))
+((* if loop.first *))
+\gl{((( a.gloss )))}, \ipa{((( a.form )))}, is ((( a.kind ))) for ((( a.covers ))).
+((* else *))
+For ((( a.covers ))), there is \ipa{((( a.form )))}, \gl{((( a.gloss )))}, ((( a.kind ))).
+((* endif *))
+((* endif *))
+((* if a.open *))
+It says that the matter is one of ((( a.open ))), but not whether the thing is possible or necessary, which is left to the context.
+((* endif *))
+((* endfor *))
+((* if w.without_modal *))
+There is no marker for ((( w.without_modal ))).
+((* endif *))
 ((* endif *))
 ((* elif id == "voice" *))
 ((* if c.passive *))
@@ -324,8 +402,8 @@ A chain of actions by one subject is expressed ((( c.chaining ))).
 ((* elif not own and l.compared and says(id, l.compared.facts, key)|trim *))
 ((* if id == "classifiers" *))
 ((( say(key ~ "/no-classifiers", plain=[
-  "Numbers do not take a classifier, as they do in " ~ l.compared.name ~ ".",
-  "The classifiers that " ~ l.compared.name ~ " has after numbers are not found."
+  "There are no classifiers, as there are in " ~ l.compared.name ~ ".",
+  "The classifiers of " ~ l.compared.name ~ " are not found."
 ]) )))
 ((* elif id == "clause_variation" or id == "phrase_variation" *))
 ((( say(key ~ "/orders" ~ ("-1" if id == "clause_variation" else "-2"), plain=[
@@ -390,6 +468,10 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((* endset *))
 ((( part("The clause", body) )))
 ((* set body *))
+((( fact("articles") )))
+((( ex("new_and_known") )))
+((( ex("any_at_all") )))
+((( fact("article_place") )))
 ((( fact("modifiers") )))
 ((( ex("adjective") )))
 ((( fact("possessor") )))
@@ -401,6 +483,7 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( fact("counted") )))
 ((( fact("classifiers") )))
 ((( ex("numeral") )))
+((( ex("counted_and_pointed") )))
 ((( ex("quantifier") )))
 ((( fact("phrase_variation") )))
 ((( ex("common_adjective") )))
@@ -411,6 +494,22 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( ex("emphatic_numeral") )))
 ((* endset *))
 ((( part("The noun phrase", body) )))
+((* set body *))
+((( fact("modality") )))
+((( ex("ability_possibility") )))
+((( ex("ability_necessity") )))
+((( ex("ability_either") )))
+((( ex("circumstance_possibility") )))
+((( ex("circumstance_necessity") )))
+((( ex("circumstance_either") )))
+((( ex("duty_possibility") )))
+((( ex("duty_necessity") )))
+((( ex("duty_either") )))
+((( ex("knowledge_possibility") )))
+((( ex("knowledge_necessity") )))
+((( ex("knowledge_either") )))
+((* endset *))
+((( part("Possibility and necessity", body) )))
 ((* set body *))
 ((( fact("voice") )))
 ((( ex("passive") )))

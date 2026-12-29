@@ -46,7 +46,8 @@ Seen in `survey` over 200 families, December 2026, as differences between proto-
 
 - Root-and-pattern morphology, and with it a real reason for abjads. Polysynthesis. Switch reference.
 - Gender and inflection classes that arise on a branch. Case agreement of adjectives.
-- Passives never name who did it, and classifiers don't go with demonstratives.
+- Passives never name who did it.
+- No meaning has two competing articles or modals, classifiers are never optional, and there are no indefinite pronouns. Plural and mass nouns take no indefinite article.
 - Sample paradigms are all of frequent words, so the faster levelling of rare ones hardly shows.
 
 ### World
@@ -81,6 +82,7 @@ Seen in `survey` over 200 families, December 2026, as differences between proto-
 `data/` marks each guess where it stands; search for `guess`. The files that have no source at all are `word_formation.toml` and `scholarship.toml`, and `world.toml` has next to none. The guesses that would be most worth replacing by figures:
 
 - the rates of grammatical change;
+- how many modals a language has and how often one leaves its force or flavour open, and the rarer kinds of article;
 - how common geminates, harmony, tone rules and inflection classes are;
 - the loan rates by field, which follow the order of the World Loanword Database but not its figures;
 - the shifts of meaning, many of which have no attested example.

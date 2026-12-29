@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 27;
+const SUPPORTED_SCHEMA = 28;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -838,6 +838,10 @@ function grammar(L) {
       ["number", where("numeral_first", on("numeral_first") ? "before noun" : "after noun")],
       ["classifiers", (s.classifiers || []).map((c) =>
         `‘${c.concept}’ for ${(c.groups || []).map(label).join(" and ") || "all the rest"}`).join(", ") || "none"],
+      ["classifiers stand with", (s.classifier_uses || []).map((u) =>
+        ({ counted: "numbers", pointed: "demonstratives", definite: "the noun alone, as an article", possessed: "possessors" })[u] || label(u)).join(", ") || "nothing"],
+      ["article beside a demonstrative or possessor", s.article_stacks ? "yes" : "no"],
+      ["modal verbs", (s.modals || []).map((x) => `${x.gram}: ‘${x.concept}’`).join(", ") || "none"],
       ...Object.entries(s.constructions || {}).map(([k, v]) => [label(k), label(v)]),
       ["word for purpose", s.purpose ? `the word for ‘${s.purpose}’` : "none"],
       ["word for time", s.temporal ? `the word for ‘${s.temporal}’` : "none"],
