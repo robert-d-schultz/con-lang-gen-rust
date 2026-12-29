@@ -15,7 +15,7 @@ Seen in `survey` over 200 families, December 2026. These are drifts between prot
 - **Syllables only grow more complex.** 91% of living languages have complex syllables, against 30% of proto-languages and about 31% in WALS 12A. None has simple ones. Vowels may be lost more easily than clusters are.
 - **Vowel systems grow.** 29% of living languages have 15 vowel phonemes or more, long and nasal ones counted, against 3% of proto-languages.
 - **Consonant systems grow** too: 13% have 33 or more, against 3%.
-- **Stress rules decay into lexical stress:** from 14% to 32%. Weight-sensitive stress goes from 11% to almost none, perhaps because a daughter keeps a rule only if it predicts every word (`derive_stress`).
+- **Stress rules decay into lexical stress:** from 14% to 32%. Weight-sensitive stress goes from 11% to 0.1%. A daughter keeps a rule only if it predicts every word (`derive_stress`), so one exception makes stress lexical, and a stress shift never chooses the weight-sensitive rule (`shift_stress`).
 - **Harmony hardly survives:** 14% of proto-languages, 2% of living languages. It can be lost but never arises.
 
 ## Missing
@@ -60,7 +60,7 @@ Seen in `survey` over 200 families, December 2026. These are drifts between prot
 ### Writing
 
 - Columns, and lines in alternate directions. Kerning.
-- Scripts turn cursive in one step, and strokes are not simplified by speed.
+- Scripts turn cursive in one step. Signs lose and join strokes over time, but no faster in a cursive hand or one written with ink than in one that is carved.
 - Systems of numbers that multiply or subtract. Quotation marks.
 - The scripts of other families never change.
 - The gaps of an inscription can always be filled, since the text is known from related languages.
@@ -70,7 +70,7 @@ Seen in `survey` over 200 families, December 2026. These are drifts between prot
 - Works are cited but not discussed, apart from the disputes. A dispute always goes the way of the true tree.
 - The index has no pages for the lexicons, and there is no index of scholars.
 - Some sections (numerals, kinship, the introductions to inflection tables) have only one or two phrasings.
-- The polish pass sees one paragraph at a time, so a turn of phrase can recur.
+- The polish pass rewrites each paragraph by itself, up to ten in a request, and no request knows what the others said, so a turn of phrase can recur.
 
 ### Project
 
