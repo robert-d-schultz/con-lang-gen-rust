@@ -5,17 +5,17 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+use conlang_engine::FamilyRecord;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::rng::fnv1a64;
 use conlang_engine::writing::Writing;
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 use conlang_publisher::font::{FontFile, fonts};
 use conlang_publisher::writing_view::{evolution, font_key, neighbours};
 use write_fonts::read::types::{GlyphId, Tag};
 use write_fonts::read::{FontRef, TableProvider};
 
+use crate::each_family;
 use crate::seeds::golden_seeds;
-use crate::threads::side_by_side;
 
 fn nodes<'a>(node: &'a LanguageNode, out: &mut BTreeMap<&'a str, &'a LanguageNode>) {
     out.insert(&node.id, node);
@@ -128,10 +128,9 @@ fn check(record: &FamilyRecord, w: &Writing, node: Option<&LanguageNode>, file: 
 
 #[test]
 fn fonts_hold_the_text_and_are_deterministic() {
-    let cat = Catalogue::load_default().expect("data loads");
     let seeds: Vec<u64> = (0..40).collect();
-    let checked = side_by_side(&seeds, |&seed| {
-        let r = &generate(Seed(seed), &cat);
+    let checked = each_family(&seeds, |f| {
+        let r = &f.record;
         let mut all = BTreeMap::new();
         nodes(&r.root, &mut all);
         let files = fonts(r).expect("the fonts build");
@@ -160,13 +159,11 @@ fn fonts_hold_the_text_and_are_deterministic() {
 
 #[test]
 fn golden_fonts() {
-    let cat = Catalogue::load_default().expect("data loads");
     let mut seeds: Vec<u64> = golden_seeds().into_iter().map(|(seed, _)| seed).collect();
     seeds.sort_unstable();
-    let lists = side_by_side(&seeds, |&seed| {
-        let r = &generate(Seed(seed), &cat);
+    let lists = each_family(&seeds, |f| {
         let mut list = String::new();
-        for f in fonts(r).expect("the fonts build") {
+        for f in fonts(&f.record).expect("the fonts build") {
             let (n, h) = (f.bytes.len(), fnv1a64(&f.bytes));
             writeln!(
                 list,

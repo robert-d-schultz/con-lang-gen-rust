@@ -12,6 +12,9 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[macro_use]
 mod text;
+#[cfg(test)]
+#[path = "../tests/support/threads.rs"]
+mod threads;
 
 pub mod alternation;
 pub mod analysis;

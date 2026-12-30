@@ -7,16 +7,14 @@ use std::net::TcpListener;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
+use conlang_engine::FamilyRecord;
 use conlang_publisher::polish::config::Config;
 use conlang_publisher::polish::provider::{Provider, Reply};
 use conlang_publisher::polish::{Job, Report, names, prose};
 
-fn pamphlet(seed: u64) -> (FamilyRecord, String) {
-    let cat = Catalogue::load_default().expect("data loads");
-    let record = generate(Seed(seed), &cat);
-    let tex = conlang_publisher::pamphlet_tex(&record).expect("renders");
-    (record, tex)
+fn pamphlet(seed: u64) -> (&'static FamilyRecord, &'static str) {
+    let family = crate::kept(seed).expect("one of the first seeds");
+    (&family.record, family.tex())
 }
 
 /// A cache folder of a test's own, removed when the test is over.
@@ -93,21 +91,18 @@ fn run(
 /// it was, and passes the checks when nothing is done to it.
 #[test]
 fn every_paragraph_survives_its_markers() {
-    std::thread::scope(|scope| {
-        for seed in [1, 2, 3, 13, 42, 31337] {
-            scope.spawn(move || {
-                let (record, tex) = pamphlet(seed);
-                let found = prose::paragraphs(&tex, &names(&record), 0);
-                assert!(found.len() > 50, "seed {seed}: {}", found.len());
-                for p in found {
-                    let was = tex[p.range.clone()].replace("{}", "");
-                    let was: Vec<_> = was.split_whitespace().collect();
-                    match prose::restore(&p, &p.text) {
-                        Ok(now) => assert_eq!(now, was.join(" "), "seed {seed}"),
-                        Err(e) => panic!("seed {seed}: {e}: {}", p.text),
-                    }
-                }
-            });
+    crate::each_family(&[1, 2, 3, 13, 42, 31337], |family| {
+        let (record, tex) = (&family.record, family.tex());
+        let seed = record.seed.0;
+        let found = prose::paragraphs(tex, &names(record), 0);
+        assert!(found.len() > 50, "seed {seed}: {}", found.len());
+        for p in found {
+            let was = tex[p.range.clone()].replace("{}", "");
+            let was: Vec<_> = was.split_whitespace().collect();
+            match prose::restore(&p, &p.text) {
+                Ok(now) => assert_eq!(now, was.join(" "), "seed {seed}"),
+                Err(e) => panic!("seed {seed}: {e}: {}", p.text),
+            }
         }
     });
 }
@@ -118,7 +113,7 @@ fn a_rewrite_changes_only_prose_and_is_paid_for_once() {
     let config = folder.config("cap_usd = 100");
     let (record, tex) = pamphlet(42);
     let editor = model(|p| p.replace(" is ", " remains "));
-    let (polished, report) = run(&record, &tex, &config, &editor);
+    let (polished, report) = run(record, tex, &config, &editor);
     assert!(report.polished > 20, "{report:?}");
     assert_eq!(report.unanswered, 0);
     assert_eq!(report.requests, editor.asked.load(Ordering::Relaxed));
@@ -134,11 +129,11 @@ fn a_rewrite_changes_only_prose_and_is_paid_for_once() {
             .collect::<Vec<_>>()
             .join(" ")
     };
-    assert_eq!(undone(&polished), undone(&tex));
+    assert_eq!(undone(&polished), undone(tex));
 
     // Again, from the cache, down to the byte.
     let nobody = model(|_| panic!("everything is cached"));
-    let (again, report) = run(&record, &tex, &config, &nobody);
+    let (again, report) = run(record, tex, &config, &nobody);
     assert_eq!(again, polished);
     assert_eq!((report.requests, report.dollars), (0, 0.0));
 }
@@ -150,7 +145,7 @@ fn a_model_that_changes_facts_changes_nothing() {
     let (record, tex) = pamphlet(42);
     // Every number a marker stands for is moved up by one.
     let liar = model(|p| p.replace("[1]", "[2]") + " Not so.");
-    let (polished, report) = run(&record, &tex, &config, &liar);
+    let (polished, report) = run(record, tex, &config, &liar);
     assert_eq!(polished, tex);
     assert_eq!(report.refused.len(), report.paragraphs);
 }
@@ -161,13 +156,13 @@ fn the_cap_holds() {
     let (record, tex) = pamphlet(42);
     let editor = model(|p| p.replace(" is ", " remains "));
     let nothing = folder.config("cap_usd = 0");
-    let (same, report) = run(&record, &tex, &nothing, &editor);
+    let (same, report) = run(record, tex, &nothing, &editor);
     assert_eq!(same, tex);
     assert_eq!((report.requests, report.dollars), (0, 0.0));
     assert!(report.stopped.is_some());
 
     let little = folder.config("cap_usd = 0.15");
-    let (_, report) = run(&record, &tex, &little, &editor);
+    let (_, report) = run(record, tex, &little, &editor);
     assert!(report.dollars > 0.0 && report.dollars <= 0.15, "{report:?}");
     assert!(report.stopped.is_some() && report.unanswered > 0);
     assert!(report.polished > 0);
@@ -183,7 +178,7 @@ fn a_provider_that_fails_leaves_the_templates_words() {
     }
     let folder = Folder::new("broken");
     let (record, tex) = pamphlet(42);
-    let (same, report) = run(&record, &tex, &folder.config("cap_usd = 100"), &Broken);
+    let (same, report) = run(record, tex, &folder.config("cap_usd = 100"), &Broken);
     assert_eq!(same, tex);
     assert_eq!(report.stopped.as_deref(), Some("no such model"));
 }
@@ -301,7 +296,7 @@ fn the_openai_adapter() {
 #[test]
 fn citations_are_never_sent() {
     let (record, tex) = pamphlet(42);
-    let paragraphs = prose::paragraphs(&tex, &names(&record), 12);
+    let paragraphs = prose::paragraphs(tex, &names(record), 12);
     let mut cited = 0;
     for p in &paragraphs {
         let source = &tex[p.range.clone()];

@@ -16,7 +16,7 @@ use conlang_engine::writing::{
 
 const SEEDS: u64 = 80;
 
-fn records() -> &'static [FamilyRecord] {
+fn records() -> Vec<&'static FamilyRecord> {
     crate::records(SEEDS)
 }
 
