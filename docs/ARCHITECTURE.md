@@ -62,7 +62,7 @@ In the diagrams an arrow means "uses", and one that follows from others is left 
 
 ### Engine
 
-Not drawn: `data.rs`, which gathers all catalogues into one `Catalogue`, `record.rs`, which gathers all results, and `rng.rs`. Almost everything reads the first and fills the second, which is the price of having one contract. `phonology`, `lexicon`, `grammar`, `tree`, `world` and `statistics` use neither.
+Not drawn: `data.rs`, which gathers all catalogues into one `Catalogue`, `record.rs`, which gathers all results, and `rng.rs`. Neither is `text.rs`, a macro for the types that stand in the record as strings. Almost everything reads the first and fills the second, which is the price of having one contract. `phonology`, `lexicon`, `grammar`, `tree`, `world` and `statistics` use neither.
 
 ```mermaid
 flowchart TD
@@ -88,7 +88,7 @@ Inside `history`, `mod.rs` has the types of the record other than the events:
 
 ```mermaid
 flowchart TD
-  evolve --> kin & counting & grammatical & phonemicize & interactions & causes & derivational & prosodic & shifts
+  evolve --> kin & counting & grammatical & phonemicize & interactions & causes & derivational & prosodic & shifts & sporadic
   replay --> lexical & sporadic & prosodic
   kin --> lexical --> loans
   counting --> loans
@@ -97,7 +97,8 @@ flowchart TD
   state["state<br/>every form, as the<br/>changes run on it"] --> loans & harmonic & split
   loans --> events
   harmonic & split & interactions & causes & derivational & shifts --> form
-  prosodic --> catalogue --> sporadic --> state
+  prosodic --> catalogue
+  sporadic --> state & catalogue
 ```
 
 Inside `writing`, `mod.rs` follows the scripts through the family:
@@ -130,9 +131,10 @@ flowchart TD
   phonology_view --> notation
   world_view --> contact_view & writing_view & culture_view & realm_view & state_view
   culture_view & realm_view & state_view --> territory_view --> map_view & settlement_view
-  contact_view --> grammar_view --> construction_view & paradigm_view --> inflection_view
+  contact_view --> grammar_view --> function_view & paradigm_view
+  function_view --> construction_view
+  construction_view & paradigm_view --> inflection_view
   syncretism_view --> inflection_view
-  kinship_view --> formation_view
   font --> writing_view --> sentence_view
   comparative --> environment & profile
   profile --> syntax_view

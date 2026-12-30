@@ -133,6 +133,18 @@ pub enum Motive {
     Distance,
 }
 
+/// What was found at a site.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum SiteKind {
+    Settlement,
+    Camp,
+    Cemetery,
+    Hoard,
+}
+
 /// A region, by its place in `World::regions`.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,

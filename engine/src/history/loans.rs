@@ -291,7 +291,7 @@ mod tests {
         let owner: BTreeMap<ConceptId, LexemeId> = (lexemes.iter())
             .flat_map(|l| l.concepts.iter().map(|c| (c.clone(), l.id)))
             .collect();
-        let used: BTreeSet<String> = lexemes.iter().map(|l| l.form.phonemes()).collect();
+        let used = parent.lexicon.forms_in_use();
         let ground = Ground {
             parent: &parent,
             protected: &protected,

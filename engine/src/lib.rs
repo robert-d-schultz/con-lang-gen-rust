@@ -10,6 +10,9 @@
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
+#[macro_use]
+mod text;
+
 pub mod alternation;
 pub mod analysis;
 pub mod data;

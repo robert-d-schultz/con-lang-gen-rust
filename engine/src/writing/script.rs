@@ -506,6 +506,12 @@ impl Script {
         self.signs.iter().find(|s| s.role == *role)
     }
 
+    /// A sign by its id.
+    #[must_use]
+    pub fn sign_by_id(&self, id: SignId) -> Option<&Sign> {
+        self.signs.iter().find(|s| s.id == id)
+    }
+
     /// The sounds the script can write: those with letters, and those
     /// written with two.
     #[must_use]

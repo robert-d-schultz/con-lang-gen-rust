@@ -6,7 +6,7 @@
 //! in Chao tone letters, as in `ˈka˥.tu˩`.
 
 use schemars::JsonSchema;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde::{Deserialize, Serialize};
 
 use super::ipa::{self, IpaError};
 use super::segment::{Segment, is_geminate};
@@ -241,30 +241,10 @@ impl std::str::FromStr for Word {
     }
 }
 
-impl Serialize for Word {
-    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.collect_str(self)
-    }
-}
-
-impl<'de> Deserialize<'de> for Word {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        let s = String::deserialize(d)?;
-        s.parse().map_err(serde::de::Error::custom)
-    }
-}
-
-impl JsonSchema for Word {
-    fn schema_name() -> std::borrow::Cow<'static, str> {
-        "Word".into()
-    }
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "description": "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ' and one with secondary stress with 'ˌ', each syllable's tone (if any) in Chao tone letters after it."
-        })
-    }
-}
+written_as_text!(
+    Word,
+    "A phonological word in IPA: syllables separated by '.', the stressed syllable prefixed with 'ˈ' and one with secondary stress with 'ˌ', each syllable's tone (if any) in Chao tone letters after it."
+);
 
 /// A flat string of segments with no syllable structure, such as an affix.
 /// Serialized as IPA; the empty string is a zero morph.
@@ -284,30 +264,10 @@ impl std::str::FromStr for Morph {
     }
 }
 
-impl Serialize for Morph {
-    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.collect_str(self)
-    }
-}
-
-impl<'de> Deserialize<'de> for Morph {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        let s = String::deserialize(d)?;
-        s.parse().map_err(serde::de::Error::custom)
-    }
-}
-
-impl JsonSchema for Morph {
-    fn schema_name() -> std::borrow::Cow<'static, str> {
-        "Morph".into()
-    }
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "description": "A string of segments in IPA with no syllable marks; empty for a zero morph."
-        })
-    }
-}
+written_as_text!(
+    Morph,
+    "A string of segments in IPA with no syllable marks; empty for a zero morph."
+);
 
 #[cfg(test)]
 mod tests {

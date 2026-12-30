@@ -4,7 +4,8 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::record::FamilyRecord;
-use conlang_engine::world::culture::{Site, SiteKind};
+use conlang_engine::world::SiteKind;
+use conlang_engine::world::culture::Site;
 use serde::Serialize;
 
 use crate::map_view::{self, Point};

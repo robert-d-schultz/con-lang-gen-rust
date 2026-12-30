@@ -10,7 +10,7 @@ use conlang_engine::phonology::word::Morph;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
-use crate::shared::gloss_of;
+use crate::shared::{WordView, gloss_of};
 
 /// How many examples an affix or the compounds get.
 const MAX_EXAMPLES: usize = 2;
@@ -18,13 +18,6 @@ const MAX_EXAMPLES: usize = 2;
 const MAX_COMPOUNDS: usize = 4;
 /// How many words that hide their making are listed.
 const MAX_OBSCURED: usize = 6;
-
-/// A word with its meaning.
-#[derive(Debug, Serialize)]
-pub struct WordView {
-    pub form: String,
-    pub gloss: String,
-}
 
 /// A built word and the words it is made of.
 #[derive(Debug, Serialize)]
@@ -126,13 +119,6 @@ pub fn maker_of<'a>(record: &'a FamilyRecord, built: &Built) -> Option<&'a Langu
     record.root.find(&built.with).map(|n| &n.language)
 }
 
-fn word(record: &FamilyRecord, lang: &Language, l: &Lexeme) -> WordView {
-    WordView {
-        form: l.form.to_string(),
-        gloss: gloss_of(record, lang, l.id),
-    }
-}
-
 /// Reads off how the language makes words.
 pub fn build(
     record: &FamilyRecord,
@@ -147,9 +133,9 @@ pub fn build(
     };
     let view = |l: &Lexeme, parts: &[LexemeId]| {
         let parts = parts.iter();
-        let parts = parts.map(|p| Some(word(record, lang, lang.lexicon.get(*p)?)));
+        let parts = parts.map(|p| Some(WordView::of(record, lang, lang.lexicon.get(*p)?)));
         Some(BuiltView {
-            word: word(record, lang, l),
+            word: WordView::of(record, lang, l),
             parts: parts.collect::<Option<_>>()?,
         })
     };
@@ -188,7 +174,7 @@ pub fn build(
         let b = l.built.as_ref()?;
         let maker = maker_of(record, b)?;
         Some(ObscuredView {
-            word: word(record, lang, l),
+            word: WordView::of(record, lang, l),
             made_of: made_of(b, &|id| gloss_of(record, maker, id)),
             remade: o.remade.as_ref().map(ToString::to_string),
         })
@@ -233,7 +219,7 @@ pub fn build(
             },
             shown_by: shown
                 .and_then(|id| lang.lexicon.get(*id))
-                .map(|l| word(record, lang, l)),
+                .map(|l| WordView::of(record, lang, l)),
         })
     });
     let turned = changes

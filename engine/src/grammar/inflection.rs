@@ -2,7 +2,7 @@
 //! gender of nouns, inflection classes, stems of other origin, and exponents
 //! that are something done to the stem.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -394,7 +394,7 @@ pub fn draw_suppletion(
     morphology: &Morphology,
     rng: &mut Stream,
 ) -> Vec<Suppletion> {
-    let mut used: BTreeSet<String> = lexicon.lexemes.iter().map(|l| l.form.phonemes()).collect();
+    let mut used = lexicon.forms_in_use();
     let mut out: Vec<Suppletion> = Vec::new();
     for d in &data.suppletion {
         let values: Vec<&(Category, Gram)> = d
@@ -494,27 +494,27 @@ impl Morphology {
     }
 }
 
-/// Of exponents that say the same, one of a word's own class is used before
-/// the main class's. `of` gives each its class and what it expresses.
-pub(crate) fn by_class<T: Copy>(
-    items: Vec<T>,
+/// Which of `exponents` a word of a class has for these values, inner first,
+/// by the name that comes with each.
+pub(crate) fn fitting<'a, T: Copy>(
+    exponents: impl IntoIterator<Item = (T, &'a Exponent)>,
     class: Option<u8>,
-    of: impl Fn(T) -> (Option<u8>, Vec<Category>, Vec<Gram>),
+    grams: &[(Category, Gram)],
 ) -> Vec<T> {
-    let mine: Vec<T> = items
-        .into_iter()
-        .filter(|i| of(*i).0.is_none_or(|c| Some(c) == class))
+    let has = |c: &Category, g: &Gram| grams.iter().any(|(gc, gg)| gc == c && gg == g);
+    let mine: Vec<(T, &Exponent)> = (exponents.into_iter())
+        .filter(|(_, e)| shows(&e.categories, grams))
+        .filter(|(_, e)| e.categories.iter().zip(&e.grams).all(|(c, g)| has(c, g)))
+        .filter(|(_, e)| e.class.is_none_or(|c| Some(c) == class))
         .collect();
-    let own: Vec<_> = mine
-        .iter()
-        .map(|i| of(*i))
-        .filter(|(c, ..)| c.is_some())
-        .collect();
-    let hidden = |i: &T| {
-        let (c, categories, grams) = of(*i);
-        c.is_none() && own.iter().any(|(_, x, y)| *x == categories && *y == grams)
+    // Of two that say the same, the one of the word's own class is used.
+    let hidden = |e: &Exponent| {
+        let same = |x: &Exponent| x.categories == e.categories && x.grams == e.grams;
+        e.class.is_none() && mine.iter().any(|(_, x)| x.class.is_some() && same(x))
     };
-    mine.iter().filter(|i| !hidden(i)).copied().collect()
+    let mut found: Vec<&(T, &Exponent)> = mine.iter().filter(|(_, e)| !hidden(e)).collect();
+    found.sort_by_key(|(_, e)| e.rank);
+    found.into_iter().map(|(t, _)| *t).collect()
 }
 
 /// Whether an exponent shows in a form with these values: a verb form that

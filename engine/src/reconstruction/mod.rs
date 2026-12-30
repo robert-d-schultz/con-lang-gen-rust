@@ -12,12 +12,15 @@
 //! one it does not, and loss is cheaper than insertion, as any historical
 //! linguist would have it. All arithmetic is on integers.
 
+pub mod catalogue;
+
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use self::catalogue::ReconstructionData;
 use crate::analysis::Analysis;
 use crate::history::catalogue::SoundChangeData;
 use crate::lexicon::{LexemeId, Lexicon};
@@ -25,18 +28,6 @@ use crate::phonology::rule::Rule;
 use crate::phonology::segment::{Segment, distance};
 use crate::phonology::word::Morph;
 use crate::record::LanguageNode;
-
-/// `[reconstruction]` in `data/scholarship.toml`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ReconstructionData {
-    pub usual: u32,
-    pub unusual: u32,
-    pub per_feature: u32,
-    pub loss: u32,
-    pub insertion: u32,
-    pub gap: u32,
-}
 
 /// A word as reconstructed: its sounds only, without stress or tone.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

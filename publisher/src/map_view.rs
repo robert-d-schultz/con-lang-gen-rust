@@ -619,12 +619,7 @@ fn length(line: &[Point]) -> u32 {
 /// The middle of the largest piece of an area, as far as the map shows it.
 #[must_use]
 pub fn middle(land: &Land, cells: &[CellId]) -> Option<Point> {
-    let [left, low, right, high] = land.frame;
-    let shown = |c: &CellId| {
-        let [x, y] = land.middle(*c);
-        x > left + 100 && x + 100 < right && y > low + 100 && y + 100 < high
-    };
-    let cells: Vec<CellId> = cells.iter().copied().filter(shown).collect();
+    let cells: Vec<CellId> = (cells.iter().copied()).filter(|c| land.shows(*c)).collect();
     let largest = pieces(land, &cells).into_iter().next()?;
     Some(Point::of(land.middle(heart(land, &largest)?)))
 }

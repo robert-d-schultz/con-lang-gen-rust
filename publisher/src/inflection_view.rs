@@ -14,7 +14,7 @@ use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::shared::{
-    Row, Table, category_labels, exponent_form, gloss_of, host_name, person_order,
+    Row, Table, WordView, category_labels, exponent_form, gloss_of, host_name, person_order,
 };
 
 /// How many nouns are given as examples of a gender.
@@ -34,12 +34,6 @@ pub struct GenderView {
     pub endings: Vec<&'static str>,
     pub otherwise: bool,
     pub examples: Vec<WordView>,
-}
-
-#[derive(Debug, Serialize)]
-pub struct WordView {
-    pub form: String,
-    pub gloss: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -264,13 +258,6 @@ const fn place_name(p: StemPlace) -> &'static str {
     }
 }
 
-fn word(record: &FamilyRecord, lang: &Language, l: &Lexeme) -> WordView {
-    WordView {
-        form: l.form.to_string(),
-        gloss: gloss_of(record, lang, l.id),
-    }
-}
-
 fn values(lang: &Language, c: Category) -> Option<&Vec<Gram>> {
     lang.grammar.morphology.system(c).map(|s| &s.values)
 }
@@ -326,7 +313,7 @@ fn genders(
                 groups: groups.map(|r| group_name(&r.group)).collect(),
                 endings: endings.map(|r| ending_name(r.ending)).collect(),
                 otherwise: rules.otherwise == *g,
-                examples: examples.map(|l| word(record, lang, l)).collect(),
+                examples: examples.map(|l| WordView::of(record, lang, l)).collect(),
             }
         })
         .collect();
@@ -396,7 +383,10 @@ fn classes(record: &FamilyRecord, lang: &Language, host: Host) -> Option<Classes
         if words.len() > 6 {
             return Vec::new();
         }
-        words.into_iter().map(|l| word(record, lang, l)).collect()
+        words
+            .into_iter()
+            .map(|l| WordView::of(record, lang, l))
+            .collect()
     };
     let hosted: Vec<&Lexeme> = {
         let words = lang.lexicon.lexemes.iter();

@@ -13,21 +13,9 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::{CultureData, CultureName, WorldData};
 use super::land::{CellId, Cover, is_shore};
-use super::{Side, World};
+use super::{Side, SiteKind, World};
 use crate::lexicon::catalogue::ConceptId;
 use crate::rng::{Seed, Stream};
-
-/// What was found at a site.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum SiteKind {
-    Settlement,
-    Camp,
-    Cemetery,
-    Hoard,
-}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Site {
@@ -103,15 +91,10 @@ fn draw_sites(
 ) -> Vec<Site> {
     let land = &world.land;
     let inside: BTreeSet<CellId> = home.iter().copied().collect();
-    let [left, low, right, high] = land.frame;
-    let shown = |c: &CellId| {
-        let [x, y] = land.middle(*c);
-        x > left + 100 && x + 100 < right && y > low + 100 && y + 100 < high
-    };
     let near = |c: &CellId| home.iter().any(|h| land.apart(*c, *h) <= data.beyond_steps);
     let (own, beyond): (Vec<CellId>, Vec<CellId>) = land
         .cells()
-        .filter(|c| !land.is_sea(*c) && shown(c) && near(c))
+        .filter(|c| !land.is_sea(*c) && land.shows(*c) && near(c))
         .partition(|c| inside.contains(c));
     let mut out: Vec<Site> = Vec::new();
     for _ in 0..rng.range_inclusive(data.sites_min, data.sites_max) {

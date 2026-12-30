@@ -9,9 +9,6 @@
 //! Everything here is integer arithmetic, so a glyph is the same on every
 //! platform.
 
-use schemars::JsonSchema;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
-
 /// A place in font units.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Point {
@@ -373,30 +370,10 @@ impl std::str::FromStr for Glyph {
     }
 }
 
-impl Serialize for Glyph {
-    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.collect_str(self)
-    }
-}
-
-impl<'de> Deserialize<'de> for Glyph {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        let s = String::deserialize(d)?;
-        s.parse().map_err(serde::de::Error::custom)
-    }
-}
-
-impl JsonSchema for Glyph {
-    fn schema_name() -> std::borrow::Cow<'static, str> {
-        "Glyph".into()
-    }
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "description": "The strokes of a glyph as an SVG path (commands M, L and Q), in font units with y upwards. An M with nothing after it is a dot."
-        })
-    }
-}
+written_as_text!(
+    Glyph,
+    "The strokes of a glyph as an SVG path (commands M, L and Q), in font units with y upwards. An M with nothing after it is a dot."
+);
 
 #[cfg(test)]
 mod tests {

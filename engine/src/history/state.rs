@@ -233,20 +233,7 @@ fn trace_cell(grammar: &Grammar, host: Host, class: Option<u8>, cell: &Cell) -> 
         .map(|c| c.category)
         .zip(cell.grams.iter().cloned())
         .collect();
-    let found: Vec<usize> = morph
-        .exponents
-        .iter()
-        .enumerate()
-        .filter(|(_, e)| {
-            let mut values = e.categories.iter().zip(&e.grams);
-            values.all(|(c, g)| grams.iter().any(|(gc, gg)| gc == c && gg == g))
-        })
-        .map(|(i, _)| i)
-        .collect();
-    let found = inflection::by_class(found, class, |i| {
-        let e = &morph.exponents[i];
-        (e.class, e.categories.clone(), e.grams.clone())
-    });
+    let found = inflection::fitting(morph.exponents.iter().enumerate(), class, &grams);
     let exponents: Vec<Option<usize>> = cell
         .morphemes
         .iter()
@@ -957,21 +944,8 @@ impl<'a> State<'a> {
     /// The exponents that a word of a class has for these values, inner
     /// first, whether they can be heard or not.
     fn exponents_for(&self, class: Option<u8>, grams: &[(Category, Gram)]) -> Vec<usize> {
-        let found: Vec<usize> = (0..self.exponents.len())
-            .filter(|&i| {
-                let e = &self.exponents[i];
-                let mut values = e.info.categories.iter().zip(&e.info.grams);
-                e.live
-                    && inflection::shows(&e.info.categories, grams)
-                    && values.all(|(c, v)| grams.iter().any(|(gc, gv)| gc == c && gv == v))
-            })
-            .collect();
-        let mut found = inflection::by_class(found, class, |i| {
-            let e = &self.exponents[i].info;
-            (e.class, e.categories.clone(), e.grams.clone())
-        });
-        found.sort_by_key(|&i| self.exponents[i].info.rank);
-        found
+        let live = self.exponents.iter().enumerate().filter(|(_, e)| e.live);
+        inflection::fitting(live.map(|(i, e)| (i, &e.info)), class, grams)
     }
 
     /// Builds a cell from the citation form, or the stem of another origin

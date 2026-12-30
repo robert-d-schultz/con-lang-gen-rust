@@ -1009,28 +1009,11 @@ impl Morphology {
         class: Option<u8>,
         grams: &[(Category, Gram)],
     ) -> Vec<&Exponent> {
-        let cats: BTreeSet<Category> = self
-            .host_categories(host)
-            .iter()
-            .map(|c| c.category)
-            .collect();
-        let found: Vec<&Exponent> = self
-            .exponents
-            .iter()
-            .filter(|e| e.categories.iter().all(|c| cats.contains(c)))
-            .filter(|e| inflection::shows(&e.categories, grams))
-            .filter(|e| {
-                e.categories
-                    .iter()
-                    .zip(&e.grams)
-                    .all(|(c, g)| grams.iter().any(|(gc, gg)| gc == c && gg == g))
-            })
-            .collect();
-        let mut found = inflection::by_class(found, class, |e| {
-            (e.class, e.categories.clone(), e.grams.clone())
-        });
-        found.sort_by_key(|e| e.rank);
-        found
+        let systems = self.host_categories(host);
+        let of_host = |c: &Category| systems.iter().any(|s| s.category == *c);
+        let exponents = self.exponents.iter();
+        let exponents = exponents.filter(|e| e.categories.iter().all(of_host));
+        inflection::fitting(exponents.map(|e| (e, e)), class, grams)
     }
 
     /// Whether a stem takes the second shapes of affixes that have two: by

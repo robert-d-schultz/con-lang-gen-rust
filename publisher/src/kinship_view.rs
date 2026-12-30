@@ -9,8 +9,7 @@ use conlang_engine::lexicon::kinship::KinshipChange;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
-use crate::formation_view::WordView;
-use crate::shared::gloss_of;
+use crate::shared::{WordView, gloss_of};
 
 #[derive(Debug, Serialize)]
 pub struct KinPartView {

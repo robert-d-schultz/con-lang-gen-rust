@@ -271,7 +271,7 @@ fn mark(name: String, sign: &Sign, place: MarkPlace, s: &Script) -> Drawn {
 /// Two letters joined. A mark between them keeps them apart, so any mark it
 /// bears belongs to the one on the right, which is set last.
 fn ligature(l: &Ligature, script: &Script) -> Option<Drawn> {
-    let sign = |id: SignId| script.signs.iter().find(|s| s.id == id);
+    let sign = |id: SignId| script.sign_by_id(id);
     let mut set = [sign(l.signs[0])?, sign(l.signs[1])?];
     if script.direction == Direction::RightToLeft {
         set.reverse();

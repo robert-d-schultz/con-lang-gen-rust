@@ -26,7 +26,7 @@ impl Script {
     #[must_use]
     pub fn number(&self, n: u32) -> Option<String> {
         let ids = self.numbers.as_ref()?.write(n)?;
-        let char_of = |id| self.signs.iter().find(|s| s.id == id).map(|s| s.char);
+        let char_of = |id| self.sign_by_id(id).map(|s| s.char);
         ids.into_iter().map(char_of).collect()
     }
 
@@ -46,7 +46,7 @@ impl Script {
             return true;
         };
         for (value, id) in numbers.signs {
-            if self.signs.iter().any(|s| s.id == id) {
+            if self.sign_by_id(id).is_some() {
                 continue;
             }
             let kept = old.iter().find(|s| s.id == id);
@@ -150,7 +150,7 @@ impl Scribe<'_> {
     ) -> Vec<SignId> {
         let of = |script: &Script, value: u32| -> Option<Sign> {
             let id = *script.numbers.as_ref()?.signs.get(&value)?;
-            script.signs.iter().find(|s| s.id == id).cloned()
+            script.sign_by_id(id).cloned()
         };
         // The digits for the lowest numbers go on from the signs there were.
         let own: BTreeMap<u32, Glyph> = (1..base)

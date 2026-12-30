@@ -4,8 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::culture::SiteKind;
-use super::{Livelihood, Mobility, Motive, Society, Terrain};
+use super::{Livelihood, Mobility, Motive, SiteKind, Society, Terrain};
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::rng::Probability;
 
@@ -55,6 +54,30 @@ pub struct MapData {
     pub hard_border: Probability,
     pub easy_cost: u32,
     pub hard_cost: u32,
+}
+
+impl MapData {
+    /// Whether the numbers of `[map]` make a map.
+    fn is_usable(&self) -> bool {
+        let ordered = [
+            (self.regions_min, self.regions_max),
+            (self.sea_min, self.sea_max),
+            (self.ranges_min, self.ranges_max),
+            (self.island_min, self.island_max),
+            (self.range_length_min, self.range_length_max),
+        ];
+        self.columns >= 12
+        && self.rows >= 12
+        && self.regions_min >= 2
+        // A region needs some rooself.
+        && self.regions_max * 20 <= self.columns.saturating_mul(self.rows)
+        && ordered.iter().all(|(a, b)| a <= b)
+        && self.sea_max <= 70
+        && self.forest <= 100
+        && self.easy_cost > 0
+        && self.hard_cost >= self.easy_cost
+        && self.wide_valley != Probability::NEVER
+    }
 }
 
 /// `[terrains.*]`: one kind of land.
@@ -472,7 +495,7 @@ impl WorldData {
     /// Checks the numbers are usable and that the concepts and fields named
     /// exist.
     pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
-        if !super::land::is_usable(&self.map) {
+        if !self.map.is_usable() {
             return Err("bad [map] numbers".to_owned());
         }
         if let Some(t) = Terrain::ALL.iter().find(|t| !self.terrains.contains_key(t)) {

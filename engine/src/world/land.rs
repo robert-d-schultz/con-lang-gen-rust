@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::{MapData, WorldData};
 use super::{Border, Region, RegionId, Terrain};
-use crate::rng::{Probability, Stream};
+use crate::rng::Stream;
 
 /// The distance between the middles of two cells side by side, and between
 /// two rows, in map units.
@@ -106,6 +106,14 @@ impl Land {
     pub fn middle(&self, c: CellId) -> [u32; 2] {
         let corners = self.corners_of(c).map(|k| self.corners[k]);
         [0, 1].map(|axis| corners.iter().map(|p| p[axis]).sum::<u32>() / 6)
+    }
+
+    /// Whether the map shows a cell, and well inside its frame.
+    #[must_use]
+    pub fn shows(&self, c: CellId) -> bool {
+        let [left, low, right, high] = self.frame;
+        let [x, y] = self.middle(c);
+        x > left + 100 && x + 100 < right && y > low + 100 && y + 100 < high
     }
 
     /// How many steps it is from one cell to another as the crow flies.
@@ -755,26 +763,4 @@ pub(super) fn draw_regions(
     }
     let borders = borders(m, land, &regions, rng);
     (regions, borders)
-}
-
-/// Whether the numbers of `[map]` make a map.
-pub(super) fn is_usable(m: &MapData) -> bool {
-    let ordered = [
-        (m.regions_min, m.regions_max),
-        (m.sea_min, m.sea_max),
-        (m.ranges_min, m.ranges_max),
-        (m.island_min, m.island_max),
-        (m.range_length_min, m.range_length_max),
-    ];
-    m.columns >= 12
-        && m.rows >= 12
-        && m.regions_min >= 2
-        // A region needs some room.
-        && m.regions_max * 20 <= m.columns.saturating_mul(m.rows)
-        && ordered.iter().all(|(a, b)| a <= b)
-        && m.sea_max <= 70
-        && m.forest <= 100
-        && m.easy_cost > 0
-        && m.hard_cost >= m.easy_cost
-        && m.wide_valley != Probability::NEVER
 }

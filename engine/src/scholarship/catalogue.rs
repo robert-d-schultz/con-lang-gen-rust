@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-use crate::reconstruction::ReconstructionData;
+use crate::reconstruction::catalogue::ReconstructionData;
 use crate::rng::Probability;
 
 #[derive(Clone, Debug, Deserialize)]

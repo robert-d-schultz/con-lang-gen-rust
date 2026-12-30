@@ -34,6 +34,6 @@ The scheme has an invented past (`scholarship.romanization`). It is a scholar's,
 
 ## Reconstruction
 
-`engine/src/reconstruction.rs` runs a simple comparative method, to see how much of the proto-language could be recovered. It aligns cognates and picks for each place the sound from which the cheapest changes lead to all the reflexes (Sankoff's algorithm). It never sees an ancestor's words.
+`engine/src/reconstruction/mod.rs` runs a simple comparative method, to see how much of the proto-language could be recovered. It aligns cognates and picks for each place the sound from which the cheapest changes lead to all the reflexes (Sankoff's algorithm). It never sees an ancestor's words.
 
 It is told which words are cognate and how the family divides, which a scholar would have to find out, so its figure is an upper bound for so simple a method. It mostly gets 60 to 90 percent of the sounds right in the words it can reconstruct. The book speaks of agreement with "our reconstruction", not of right and wrong, since its author doesn't know the truth.

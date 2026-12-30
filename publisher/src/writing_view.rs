@@ -519,7 +519,7 @@ impl Builder<'_> {
             .letters
             .iter()
             .filter_map(|l| {
-                let sign = self.script().signs.iter().find(|s| s.id == l.sign)?;
+                let sign = self.script().sign_by_id(l.sign)?;
                 let word = l.lexeme.and_then(|id| self.lang.lexicon.get(id));
                 alive += usize::from(word.is_some());
                 let cell = || NameCell {
@@ -557,7 +557,7 @@ impl Builder<'_> {
 
     fn ligatures(&self) -> Vec<Joined> {
         let script = self.script();
-        let char_of = |id| script.signs.iter().find(|s| s.id == id).map(|s| s.char);
+        let char_of = |id| script.sign_by_id(id).map(|s| s.char);
         let joined = script.ligatures.iter().filter_map(|l| {
             let (a, b) = (char_of(l.signs[0])?, char_of(l.signs[1])?);
             Some(Joined {
@@ -830,7 +830,7 @@ impl Builder<'_> {
     fn numbers(&self) -> Option<NumbersView> {
         let script = self.script();
         let numbers = script.numbers.as_ref()?;
-        let sign_of = |id: SignId| script.signs.iter().find(|s| s.id == id);
+        let sign_of = |id: SignId| script.sign_by_id(id);
         let cell = |(&value, &id): (&u32, &SignId)| {
             let text = sign_of(id)?.char.to_string();
             Some(NumberCell { value, text })
@@ -1113,7 +1113,7 @@ impl Builder<'_> {
                 continue;
             }
             let theirs = inherited.and_then(|(font, w)| {
-                let sign = w.script.signs.iter().find(|x| x.id == s.id)?;
+                let sign = w.script.sign_by_id(s.id)?;
                 Some((font, sign))
             });
             let (old, font, char, historical) = match (&s.first, theirs) {
@@ -1450,7 +1450,7 @@ impl<'a> Descent<'a> {
             .samples
             .iter()
             .map(|id| {
-                let sign = w.script.signs.iter().find(|s| s.id == *id);
+                let sign = w.script.sign_by_id(*id);
                 sign.map_or_else(|| "–".to_owned(), |s| s.char.to_string())
             })
             .collect();

@@ -12,12 +12,13 @@ use std::collections::BTreeSet;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::catalogue::SporadicData;
 use super::form::{Unit, eased, has_hard_cluster};
 use super::state::State;
 use crate::lexicon::LexemeId;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
-use crate::rng::{Probability, Stream};
+use crate::rng::Stream;
 
 /// What happened to the word.
 #[derive(
@@ -69,29 +70,6 @@ pub struct SporadicChange {
     pub before: Word,
     /// Its form just after.
     pub after: Word,
-}
-
-/// How often words are struck, and how.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SporadicData {
-    /// The chance that a word that could be struck is.
-    pub per_millennium: Probability,
-    /// The most words one branch may strike, per thousand of its lexicon.
-    pub most_per_mille: usize,
-    pub dissimilations: Vec<Dissimilation>,
-    /// The chance per thousand years that a word with a hard cluster gets a
-    /// vowel into it, if at most so many words per thousand have one.
-    pub eased_per_millennium: Probability,
-    pub eased_most_per_mille: usize,
-}
-
-/// A sound that keeps away from its like, and what it becomes.
-#[derive(Clone, Copy, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Dissimilation {
-    pub from: Segment,
-    pub to: Segment,
 }
 
 /// The first two places, in order, that `fits` and that have a vowel between

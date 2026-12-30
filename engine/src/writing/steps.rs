@@ -66,7 +66,7 @@ fn made(change: &Change, id: SignId) -> bool {
 pub fn steps(line: &[&Writing], id: SignId) -> Vec<Step> {
     let mut out: Vec<Step> = Vec::new();
     for w in line {
-        let Some(sign) = w.script.signs.iter().find(|s| s.id == id) else {
+        let Some(sign) = w.script.sign_by_id(id) else {
             out.clear();
             continue;
         };

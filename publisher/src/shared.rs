@@ -3,8 +3,8 @@
 
 use conlang_engine::grammar::Exponent;
 use conlang_engine::grammar::terms::Host;
-use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::{ConceptId, Gram};
+use conlang_engine::lexicon::{Lexeme, LexemeId};
 use conlang_engine::phonology::catalogue::Complexity;
 use conlang_engine::phonology::word::{Morph, Tone};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
@@ -92,6 +92,23 @@ pub fn glosses(record: &FamilyRecord, concepts: &[ConceptId]) -> String {
 pub fn gloss_of(record: &FamilyRecord, lang: &Language, id: LexemeId) -> String {
     let lexeme = lang.lexicon.get(id);
     lexeme.map_or_else(String::new, |l| glosses(record, &l.concepts))
+}
+
+/// A word with its meaning.
+#[derive(Debug, Serialize)]
+pub struct WordView {
+    pub form: String,
+    pub gloss: String,
+}
+
+impl WordView {
+    #[must_use]
+    pub fn of(record: &FamilyRecord, lang: &Language, l: &Lexeme) -> Self {
+        Self {
+            form: l.form.to_string(),
+            gloss: gloss_of(record, lang, l.id),
+        }
+    }
 }
 
 /// An affix's form, or a sign for none.

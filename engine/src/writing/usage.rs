@@ -264,7 +264,7 @@ fn add_ligature(p: &mut Practice, least: u32, legible: &Legible) -> Option<[Sign
     }
     let mut often: Vec<([SignId; 2], u32)> = meetings.into_iter().collect();
     often.sort_by_key(|&(pair, n)| (Reverse(n), pair));
-    let known = |id: SignId| script.signs.iter().find(|s| s.id == id);
+    let known = |id: SignId| script.sign_by_id(id);
     let taken = Taken::of(script);
     let found = often
         .into_iter()

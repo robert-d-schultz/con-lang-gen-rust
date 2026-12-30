@@ -307,7 +307,7 @@ pub fn fuse(
     teens: bool,
     with: &str,
 ) -> Vec<(u32, Built, Word)> {
-    let mut used: BTreeSet<String> = lexicon.lexemes.iter().map(|l| l.form.phonemes()).collect();
+    let mut used = lexicon.forms_in_use();
     let ten_first = if teens {
         numerals.larger_first
     } else {
@@ -367,7 +367,7 @@ pub fn generate(
         larger_first = multiplier_first;
     }
     let person = rng.chance(rules.twenty_is_person);
-    let mut used: BTreeSet<String> = lexicon.lexemes.iter().map(|l| l.form.phonemes()).collect();
+    let mut used = lexicon.forms_in_use();
     for value in values {
         let concept = concepts.number(value);
         let concept = concept.expect("the data were checked to have every number");

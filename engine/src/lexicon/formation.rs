@@ -409,7 +409,7 @@ pub fn build(
     (seed, stream): (Seed, &str),
     lexicon: &mut Lexicon,
 ) {
-    let mut used: BTreeSet<String> = lexicon.lexemes.iter().map(|l| l.form.phonemes()).collect();
+    let mut used = lexicon.forms_in_use();
     let mut parts_so_far: BTreeSet<LexemeId> = BTreeSet::new();
     for i in 0..lexicon.lexemes.len() {
         let lexeme = &lexicon.lexemes[i];

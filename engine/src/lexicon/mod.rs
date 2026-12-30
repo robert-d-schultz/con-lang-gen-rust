@@ -100,6 +100,13 @@ impl Lexicon {
         self.lexemes.iter().find(|l| l.id == id)
     }
 
+    /// How its words sound, without stress and tone: what a new word must not
+    /// sound like.
+    #[must_use]
+    pub fn forms_in_use(&self) -> BTreeSet<String> {
+        self.lexemes.iter().map(|l| l.form.phonemes()).collect()
+    }
+
     /// Adds a word, after the last one of its class.
     pub fn add(
         &mut self,
@@ -241,7 +248,7 @@ pub fn add_clusivity(
     stream: &str,
     lexicon: &mut Lexicon,
 ) {
-    let mut used: BTreeSet<String> = lexicon.lexemes.iter().map(|l| l.form.phonemes()).collect();
+    let mut used = lexicon.forms_in_use();
     let mut next = lexicon.lexemes.iter().map(|l| l.id.0 + 1).max();
     for (i, c) in data.concepts.iter().enumerate() {
         if !c.only_with_clusivity || lexicon.for_concept(&c.id.0).is_some() {

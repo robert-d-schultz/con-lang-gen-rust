@@ -537,7 +537,7 @@ impl Scribe<'_> {
             .map(|l| {
                 let sound = theirs.script.key(l.seg);
                 let sign = theirs.script.sign(&Role::Letter { sound });
-                let here = sign.and_then(|s| script.signs.iter().find(|x| x.id == s.id));
+                let here = sign.and_then(|s| script.sign_by_id(s.id));
                 let seg = match here.map(|s| &s.role) {
                     Some(Role::Letter { sound: s }) => {
                         shared += 1;

@@ -9,9 +9,6 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use schemars::JsonSchema;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
-
 use super::segment::{
     Airstream, Articulator, Backness, Consonant, Height, Manner, Phonation, Place, Secondary,
     Segment, Vowel,
@@ -423,30 +420,17 @@ impl std::fmt::Display for Segment {
     }
 }
 
-impl Serialize for Segment {
-    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.collect_str(self)
+impl std::str::FromStr for Segment {
+    type Err = IpaError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        parse_segment(s)
     }
 }
 
-impl<'de> Deserialize<'de> for Segment {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        let s = String::deserialize(d)?;
-        parse_segment(&s).map_err(serde::de::Error::custom)
-    }
-}
-
-impl JsonSchema for Segment {
-    fn schema_name() -> std::borrow::Cow<'static, str> {
-        "Segment".into()
-    }
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "description": "One segment in IPA: base letter(s), then ʷ or ʲ, then one of ʼ ʰ ʱ, then ː (consonants); base, then a combining tilde, then ː (vowels)."
-        })
-    }
-}
+written_as_text!(
+    Segment,
+    "One segment in IPA: base letter(s), then ʷ or ʲ, then one of ʼ ʰ ʱ, then ː (consonants); base, then a combining tilde, then ː (vowels)."
+);
 
 #[cfg(test)]
 mod tests {

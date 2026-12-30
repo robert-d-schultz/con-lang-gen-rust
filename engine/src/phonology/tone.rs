@@ -5,7 +5,7 @@
 //! one. `#` is the edge of the word. All changes of a rule are made at once.
 
 use schemars::JsonSchema;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde::{Deserialize, Serialize};
 
 use super::word::{Tone, Word};
 use crate::rng::{Probability, Stream};
@@ -123,30 +123,10 @@ impl std::str::FromStr for ToneRule {
     }
 }
 
-impl Serialize for ToneRule {
-    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.collect_str(self)
-    }
-}
-
-impl<'de> Deserialize<'de> for ToneRule {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        let s = String::deserialize(d)?;
-        s.parse().map_err(serde::de::Error::custom)
-    }
-}
-
-impl JsonSchema for ToneRule {
-    fn schema_name() -> std::borrow::Cow<'static, str> {
-        "ToneRule".into()
-    }
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "description": "A tone rule, `low > high / high _`: tones by name, `#` for the edge of the word."
-        })
-    }
-}
+written_as_text!(
+    ToneRule,
+    "A tone rule, `low > high / high _`: tones by name, `#` for the edge of the word."
+);
 
 /// A language's tone rule.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
