@@ -21,6 +21,11 @@ dbg_macro = "warn"
 [profile.dev]
 debug = "line-tables-only"
 
+# A build after an edit takes a minute instead of several, and the programs
+# lose about 2% of their speed.
+[profile.release]
+incremental = true
+
 # The tests generate hundreds of families: optimized, they run far faster.
 # Level 2 takes longer to compile than it saves.
 [profile.test]
