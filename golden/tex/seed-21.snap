@@ -207,6 +207,7 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \gl{PASS} & passive \\
 \gl{PFV} & perfective \\
 \gl{PL} & plural \\
+\gl{PRST} & presentational (new, and to be spoken of further) \\
 \gl{PSB} & possibility \\
 \gl{PTCP} & participle \\
 \gl{PURP} & purpose \\
@@ -214,6 +215,7 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 \gl{REL} & relativizer \\
 \gl{SBJV} & subjunctive \\
 \gl{SG} & singular \\
+\gl{SPEC} & specific \\
 \gl{TEMP} & temporal subordinator \\
 \gl{VN} & verbal noun \\
 \end{longtable}
@@ -1391,7 +1393,7 @@ Table~\ref{tab:aa-cats} gives the categories that words inflect for, and Table~\
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & particle \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF.SPEC} & particle \\
 modality & verb & \gl{NMOD}, \gl{PSB.DEON}, \gl{PSB.EPIS} & particle \\
 verb form & verb & \gl{FIN}, \gl{VN} & particle \\
 \end{tblr}
@@ -1412,7 +1414,7 @@ verb form & verb & \gl{FIN}, \gl{VN} & particle \\
 \endlastfoot
 definiteness & \gl{BARE} & \ipa{∅} & particle after \\
 definiteness & \gl{DEF} & \ipa{ko} & particle after \\
-definiteness & \gl{INDF} & \ipa{aro} & particle after \\
+definiteness & \gl{INDF.SPEC} & \ipa{aro} & particle after \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{PSB.DEON} & \ipa{to} & particle after \\
 modality & \gl{PSB.EPIS} & \ipa{ko} & particle after \\
@@ -1430,7 +1432,7 @@ The paradigms below stand for the regular ones. They are given in phonemic trans
 \toprule
 \gl{BARE} & \ipa{ˈʎɔː˥.mo˥} \\
 \gl{DEF} & \ipa{ˈʎɔː˥.mo˥ ko˥} \\
-\gl{INDF} & \ipa{ˈʎɔː˥.mo˥ a˥.ro˥} \\
+\gl{INDF.SPEC} & \ipa{ˈʎɔː˥.mo˥ a˥.ro˥} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1444,7 +1446,7 @@ The paradigms below stand for the regular ones. They are given in phonemic trans
 \toprule
 \gl{BARE} & \ipa{ˈʃaʎ˥.ʎɵ˥} \\
 \gl{DEF} & \ipa{ˈʃaʎ˥.ʎɵ˥ ko˥} \\
-\gl{INDF} & \ipa{ˈʃaʎ˥.ʎɵ˥ a˥.ro˥} \\
+\gl{INDF.SPEC} & \ipa{ˈʃaʎ˥.ʎɵ˥ a˥.ro˥} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1685,7 +1687,7 @@ Place and instrument are expressed by postpositions.
 \gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {jö́} {kó} {ọ̄́pĺé} {áró} {tǒtū̌} {ọ̄́ró} {kó} {şâzá} //
 \glc {\ipa{jɵ}} {\ipa{ko}} {\ipa{ɔːpʎe}} {\ipa{aro}} {\ipa{totuː}} {\ipa{ɔːro}} {\ipa{ko}} {\ipa{ʃaza}} //
-\gld {father} {\gl{DEF}} {hammer} {\gl{INDF}} {with} {stone} {\gl{DEF}} {split} //
+\gld {father} {\gl{DEF}} {hammer} {\gl{INDF.SPEC}} {with} {stone} {\gl{DEF}} {split} //
 \glft `The father split the stone with a hammer.'//
 \endgl
 \xe
@@ -1698,7 +1700,7 @@ The recipient of a gift has no marking of its own, and stands before the thing g
 \gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {ĺọ̄́ĺâ} {kó} {tī́tpǎĺó} {kó} {nó} {áró} {ótró} //
 \glc {\ipa{ʎɔːʎa}} {\ipa{ko}} {\ipa{tiːtpaʎo}} {\ipa{ko}} {\ipa{no}} {\ipa{aro}} {\ipa{otro}} //
-\gld {friend} {\gl{DEF}} {child} {\gl{DEF}} {fish} {\gl{INDF}} {give} //
+\gld {friend} {\gl{DEF}} {child} {\gl{DEF}} {fish} {\gl{INDF.SPEC}} {give} //
 \glft `The friend gave the child a fish.'//
 \endgl
 \xe
@@ -1724,7 +1726,7 @@ Possession is expressed with a verb `have'.
 \gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {tī́ĺọ̄́mó} {kó} {ĺu̇̄̂} {áró} {sū̂ná} //
 \glc {\ipa{tiːʎɔːmo}} {\ipa{ko}} {\ipa{ʎʉː}} {\ipa{aro}} {\ipa{suːna}} //
-\gld {boy} {\gl{DEF}} {drum} {\gl{INDF}} {have} //
+\gld {boy} {\gl{DEF}} {drum} {\gl{INDF.SPEC}} {have} //
 \glft `The boy has a drum.'//
 \endgl
 \xe
@@ -1737,7 +1739,7 @@ That there is something somewhere is expressed with the verb `have' and no subje
 \gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {qétǎ} {kó} {ówó} {pré} {áró} {sū̂ná} //
 \glc {\ipa{qeta}} {\ipa{ko}} {\ipa{owo}} {\ipa{pre}} {\ipa{aro}} {\ipa{suːna}} //
-\gld {well} {\gl{DEF}} {in} {frog} {\gl{INDF}} {have} //
+\gld {well} {\gl{DEF}} {in} {frog} {\gl{INDF.SPEC}} {have} //
 \glft `There is a frog in the well.' (lit.\ `It has a frog in the well.')//
 \endgl
 \xe
@@ -1774,14 +1776,15 @@ The focus of a sentence, what answers a question or corrects a mistake, is singl
 
 \subsection{The noun phrase}
 The article \ipa{ko}, glossed \gl{DEF}, is a word after the noun and its modifiers, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{aro}, \gl{INDF}, a word after the noun and its modifiers.
+For a certain thing that the hearer does not know, but not for `any', there is \ipa{aro}, \gl{INDF.SPEC}, a word after the noun and its modifiers.
+No article is used for no certain thing, as in `any horse'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
 \gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {kū́zô} {kó} {şö́ktâ} {áró} {ọ̄́nžé} {şáró} {çé} {şö́ktâ} {kó} {pâ} //
 \glc {\ipa{kuːzo}} {\ipa{ko}} {\ipa{ʃɵkta}} {\ipa{aro}} {\ipa{ɔːnʒe}} {\ipa{ʃaro}} {\ipa{t͡ʃe}} {\ipa{ʃɵkta}} {\ipa{ko}} {\ipa{pa}} //
-\gld {stranger} {\gl{DEF}} {basket} {\gl{INDF}} {steal} {and} {\gl{3SG}} {basket} {\gl{DEF}} {hide} //
+\gld {stranger} {\gl{DEF}} {basket} {\gl{INDF.SPEC}} {steal} {and} {\gl{3SG}} {basket} {\gl{DEF}} {hide} //
 \glft `The stranger stole a basket and hid the basket.'//
 \endgl
 \xe
@@ -1789,11 +1792,11 @@ For what the hearer cannot identify, whether a certain thing is meant or any at 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
-\glb {ū́kǒ} {kó} {çé} {nu̇̄́g̣ö̂} {áró} {sá} {qī̌pǒ} {tákró} //
-\glc {\ipa{uːko}} {\ipa{ko}} {\ipa{t͡ʃe}} {\ipa{nʉːʁɵ}} {\ipa{aro}} {\ipa{sa}} {\ipa{qiːpo}} {\ipa{takro}} //
-\gld {farmer} {\gl{DEF}} {\gl{3SG}} {cow} {\gl{INDF}} {buy} {\gl{COMP}} {want} //
-\glft `The farmer wants to buy a cow.' (lit.\ `The farmer wants that he buys a cow.')//
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\glb {ū́kǒ} {kó} {nu̇̄́g̣ö̂} {sá} {tákró} //
+\glc {\ipa{uːko}} {\ipa{ko}} {\ipa{nʉːʁɵ}} {\ipa{sa}} {\ipa{takro}} //
+\gld {farmer} {\gl{DEF}} {cow} {buy} {want} //
+\glft `The farmer wants to buy a cow.'//
 \endgl
 \xe
 
@@ -2155,39 +2158,39 @@ The word for `when' makes a clause of time, which precedes the main clause.
 \xe
 
 
-The complement of `want' or `begin' is expressed with a clause of its own.
+The complement of `want' or `begin' is expressed by a bare verb, which nothing introduces.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
-\glb {ápěplá} {kó} {çé} {kótló} {kó} {ló} {qī̌pǒ} {tákró} //
-\glc {\ipa{apepla}} {\ipa{ko}} {\ipa{t͡ʃe}} {\ipa{kotlo}} {\ipa{ko}} {\ipa{lo}} {\ipa{qiːpo}} {\ipa{takro}} //
-\gld {brother} {\gl{DEF}} {\gl{3SG}} {bread} {\gl{DEF}} {cook} {\gl{COMP}} {want} //
-\glft `The brother wants to cook the bread.' (lit.\ `The brother wants that he cooks the bread.')//
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\glb {ápěplá} {kó} {kótló} {kó} {ló} {tákró} //
+\glc {\ipa{apepla}} {\ipa{ko}} {\ipa{kotlo}} {\ipa{ko}} {\ipa{lo}} {\ipa{takro}} //
+\gld {brother} {\gl{DEF}} {bread} {\gl{DEF}} {cook} {want} //
+\glft `The brother wants to cook the bread.'//
 \endgl
 \xe
 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
-\glb {lérū́g̣ǒ} {kó} {çé} {pê} {qī̌pǒ} {kâ} //
-\glc {\ipa{leruːʁo}} {\ipa{ko}} {\ipa{t͡ʃe}} {\ipa{pe}} {\ipa{qiːpo}} {\ipa{ka}} //
-\gld {wolf} {\gl{DEF}} {\gl{3SG}} {flee} {\gl{COMP}} {begin} //
-\glft `The wolf began to flee.' (lit.\ `The wolf began that it fled.')//
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\glb {lérū́g̣ǒ} {kó} {pê} {kâ} //
+\glc {\ipa{leruːʁo}} {\ipa{ko}} {\ipa{pe}} {\ipa{ka}} //
+\gld {wolf} {\gl{DEF}} {flee} {begin} //
+\glft `The wolf began to flee.'//
 \endgl
 \xe
 
 
-Purpose is expressed by a bare verb, which nothing introduces.
+Purpose is expressed with a clause of its own, introduced by the word for `say'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
-\glb {tū́tnémzū́tnū́} {kó} {şê} {kwū́žtǎ} {kó} {ñókrô} //
-\glc {\ipa{tuːtnemzuːtnuː}} {\ipa{ko}} {\ipa{ʃe}} {\ipa{kwuːʒta}} {\ipa{ko}} {\ipa{ɲokro}} //
-\gld {story} {\gl{DEF}} {hear} {guest} {\gl{DEF}} {come} //
-\glft `The guest came to hear the story.'//
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\glb {çé} {tū́tnémzū́tnū́} {kó} {şê} {qī̌pǒ} {kwū́žtǎ} {kó} {ñókrô} //
+\glc {\ipa{t͡ʃe}} {\ipa{tuːtnemzuːtnuː}} {\ipa{ko}} {\ipa{ʃe}} {\ipa{qiːpo}} {\ipa{kwuːʒta}} {\ipa{ko}} {\ipa{ɲokro}} //
+\gld {\gl{3SG}} {story} {\gl{DEF}} {hear} {\gl{PURP}} {guest} {\gl{DEF}} {come} //
+\glft `The guest came to hear the story.' (lit.\ `The guest came so that he hears the story.')//
 \endgl
 \xe
 
@@ -2485,7 +2488,6 @@ The inflectional affixes were affected by the laws as well. Table~\ref{tab:aa-af
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-ʼInah & Tī̌rqǒ \\
 definiteness & \gl{DEF} & \ipa{kʼə} & \ipa{ko} \\
-definiteness & \gl{INDF} & \ipa{arə} & \ipa{aro} \\
 modality & \gl{PSB.DEON} & \ipa{də} & \ipa{to} \\
 modality & \gl{PSB.EPIS} & \ipa{ɡə} & \ipa{ko} \\
 \end{tblr}
@@ -2499,7 +2501,9 @@ Between Proto-ʼInah and Tī̌rqǒ the grammar changed as follows (dates are a
 \item[] \textit{2200–1700.} A clause-final question particle replaced a clause-initial question particle, in keeping with the order of verb and object. The two were already in competition in Proto-ʼInah.
 \item[] \textit{2200–1700.} The word for `say' took the place of the word for `that' at the head of complement clauses.
 \item[] \textit{2200–1700.} The word for `when' took the place of the word for `time' at the head of clauses of time.
-\item[] \textit{1200–700.} Purpose, until then expressed with a clause of its own, came to be expressed by a bare verb, which nothing introduces.
+\item[] \textit{1700–1200.} The article \gl{PRST}, which had been used for something new of which more will be said, came to be used for a certain thing that the hearer does not know, but not for `any' (\gl{INDF.SPEC}).
+
+\item[] \textit{1200–700.} The complement of `want' or `begin', until then expressed with a clause of its own, came to be expressed by a bare verb, which nothing introduces.
 \item[] \textit{700–200.} Numbers began to take a classifier, which was the word for `thing'.
 \item[] \textit{700–0.} Demonstratives after the noun arose under emphasis and came to compete with demonstratives before the noun, and by the end of the period were the commoner choice.
 
@@ -3852,7 +3856,7 @@ The grammatical categories are listed in Table~\ref{tab:ab-cats}, and their expo
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & particle \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{PRST} & particle \\
 modality & verb & \gl{NMOD}, \gl{PSB.DEON}, \gl{PSB.EPIS} & particle \\
 verb form & verb & \gl{FIN}, \gl{VN} & particle \\
 aspect & verb & \gl{IPFV}, \gl{PFV} & particle \\
@@ -3874,7 +3878,7 @@ aspect & verb & \gl{IPFV}, \gl{PFV} & particle \\
 \endlastfoot
 definiteness & \gl{BARE} & \ipa{∅} & particle after \\
 definiteness & \gl{DEF} & \ipa{kʼo} & particle after \\
-definiteness & \gl{INDF} & \ipa{ar} & particle after \\
+definiteness & \gl{PRST} & \ipa{ar} & particle after \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{PSB.DEON} & \ipa{do} & particle after \\
 modality & \gl{PSB.EPIS} & \ipa{ɡo} & particle after \\
@@ -3894,7 +3898,7 @@ The following tables give sample paradigms in phonemic transcription.
 \toprule
 \gl{BARE} & \ipa{ʎɔːm˥} \\
 \gl{DEF} & \ipa{ʎɔːm˥ kʼo˥} \\
-\gl{INDF} & \ipa{ʎɔːm˥ ar˥} \\
+\gl{PRST} & \ipa{ʎɔːm˥ ar˥} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -3908,7 +3912,7 @@ The following tables give sample paradigms in phonemic transcription.
 \toprule
 \gl{BARE} & \ipa{ʃa˥.ʎa˥.ʎɵ˥} \\
 \gl{DEF} & \ipa{ʃa˥.ʎa˥.ʎɵ˥ kʼo˥} \\
-\gl{INDF} & \ipa{ʃa˥.ʎa˥.ʎɵ˥ ar˥} \\
+\gl{PRST} & \ipa{ʃa˥.ʎa˥.ʎɵ˥ ar˥} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -4151,10 +4155,10 @@ Place and instrument are expressed by postpositions.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
-\glb {jọ̄̀şī̀nàs} {k̓ò} {àdré} {ódró} {qọ̄̀x̣} {k̓ò} {şárj} {tī́rī́} {àr} //
-\glc {\ipa{jɔːʃiːnas}} {\ipa{kʼo}} {\ipa{adre}} {\ipa{odro}} {\ipa{qɔːχ}} {\ipa{kʼo}} {\ipa{ʃarj}} {\ipa{tiːriː}} {\ipa{ar}} //
-\gld {sailor} {\gl{DEF}} {tie} {\gl{PFV}} {boat} {\gl{DEF}} {with} {rope} {\gl{INDF}} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\glb {jọ̄̀şī̀nàs} {k̓ò} {àdré} {ódró} {qọ̄̀x̣} {k̓ò} {şárj} {tī́rī́} //
+\glc {\ipa{jɔːʃiːnas}} {\ipa{kʼo}} {\ipa{adre}} {\ipa{odro}} {\ipa{qɔːχ}} {\ipa{kʼo}} {\ipa{ʃarj}} {\ipa{tiːriː}} //
+\gld {sailor} {\gl{DEF}} {tie} {\gl{PFV}} {boat} {\gl{DEF}} {with} {rope} //
 \glft `The sailor tied the boat with a rope.'//
 \endgl
 \xe
@@ -4164,10 +4168,10 @@ The recipient of a gift has no marking of its own, and stands before the thing g
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
-\glb {jọ̄̀më̄̀t} {k̓ò} {ódró} {ódró} {kū́s} {k̓ò} {nó} {àr} //
-\glc {\ipa{jɔːməːt}} {\ipa{kʼo}} {\ipa{odro}} {\ipa{odro}} {\ipa{kuːs}} {\ipa{kʼo}} {\ipa{no}} {\ipa{ar}} //
-\gld {friend} {\gl{DEF}} {give} {\gl{PFV}} {stranger} {\gl{DEF}} {fish} {\gl{INDF}} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\glb {jọ̄̀më̄̀t} {k̓ò} {ódró} {ódró} {kū́s} {k̓ò} {nó} //
+\glc {\ipa{jɔːməːt}} {\ipa{kʼo}} {\ipa{odro}} {\ipa{odro}} {\ipa{kuːs}} {\ipa{kʼo}} {\ipa{no}} //
+\gld {friend} {\gl{DEF}} {give} {\gl{PFV}} {stranger} {\gl{DEF}} {fish} //
 \glft `The friend gave the stranger a fish.'//
 \endgl
 \xe
@@ -4190,10 +4194,10 @@ Possession is expressed with a verb `have'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
-\glb {rī́ĺö́déĺ} {k̓ò} {dë̄́dérá} {rū̀lū̀tàşë̄̀x̣rī̀} {àr} //
-\glc {\ipa{riːʎɵdeʎ}} {\ipa{kʼo}} {\ipa{dəːdera}} {\ipa{ruːluːtaʃəːχriː}} {\ipa{ar}} //
-\gld {herder} {\gl{DEF}} {have} {cart} {\gl{INDF}} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\glb {rī́ĺö́déĺ} {k̓ò} {dë̄́dérá} {rū̀lū̀tàşë̄̀x̣rī̀} //
+\glc {\ipa{riːʎɵdeʎ}} {\ipa{kʼo}} {\ipa{dəːdera}} {\ipa{ruːluːtaʃəːχriː}} //
+\gld {herder} {\gl{DEF}} {have} {cart} //
 \glft `The herder has a cart.'//
 \endgl
 \xe
@@ -4206,7 +4210,7 @@ That there is something somewhere is expressed with the copula.
 \gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {kópórplá} {àr} {bĺò} {rū́lū́márū́} {k̓ò} {tàk̓} //
 \glc {\ipa{koporpla}} {\ipa{ar}} {\ipa{bʎo}} {\ipa{ruːluːmaruː}} {\ipa{kʼo}} {\ipa{takʼ}} //
-\gld {ghost} {\gl{INDF}} {be} {cave} {\gl{DEF}} {in} //
+\gld {ghost} {\gl{PRST}} {be} {cave} {\gl{DEF}} {in} //
 \glft `There is a ghost in the cave.'//
 \endgl
 \xe
@@ -4243,14 +4247,15 @@ The focus of a sentence, what answers a question or corrects a mistake, is singl
 
 \subsection{The noun phrase}
 The article \ipa{kʼo}, glossed \gl{DEF}, is a word after the noun and its modifiers, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{ar}, \gl{INDF}, a word after the noun and its modifiers.
+For something new of which more will be said, there is \ipa{ar}, \gl{PRST}, a word after the noun and its modifiers.
+No article is used for a certain thing that is named only in passing or for no certain thing, as in `any horse'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
 \gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {tèjū̀ñàş} {k̓ò} {ọ̄́néžé} {ódró} {ĺọ̄́žóó} {àr} {şrū́t} {bà} {ódró} {ĺọ̄́žóó} {k̓ò} //
 \glc {\ipa{tejuːɲaʃ}} {\ipa{kʼo}} {\ipa{ɔːneʒe}} {\ipa{odro}} {\ipa{ʎɔːʒoo}} {\ipa{ar}} {\ipa{ʃruːt}} {\ipa{ba}} {\ipa{odro}} {\ipa{ʎɔːʒoo}} {\ipa{kʼo}} //
-\gld {thief} {\gl{DEF}} {steal} {\gl{PFV}} {cloak} {\gl{INDF}} {and} {hide} {\gl{PFV}} {cloak} {\gl{DEF}} //
+\gld {thief} {\gl{DEF}} {steal} {\gl{PFV}} {cloak} {\gl{PRST}} {and} {hide} {\gl{PFV}} {cloak} {\gl{DEF}} //
 \glft `The thief stole a cloak and hid the cloak.'//
 \endgl
 \xe
@@ -4258,10 +4263,10 @@ For what the hearer cannot identify, whether a certain thing is meant or any at 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
-\glb {sī̀ī̀} {k̓ò} {tákró} {ké} {ké} {drë̄́ñ} {x̣áñ} {àr} //
-\glc {\ipa{siːiː}} {\ipa{kʼo}} {\ipa{takro}} {\ipa{ke}} {\ipa{ke}} {\ipa{drəːɲ}} {\ipa{χaɲ}} {\ipa{ar}} //
-\gld {girl} {\gl{DEF}} {want} {\gl{COMP}} {\gl{3SG}} {make} {fence} {\gl{INDF}} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\glb {sī̀ī̀} {k̓ò} {tákró} {ké} {ké} {drë̄́ñ} {x̣áñ} //
+\glc {\ipa{siːiː}} {\ipa{kʼo}} {\ipa{takro}} {\ipa{ke}} {\ipa{ke}} {\ipa{drəːɲ}} {\ipa{χaɲ}} //
+\gld {girl} {\gl{DEF}} {want} {\gl{COMP}} {\gl{3SG}} {make} {fence} //
 \glft `The girl wants to make a fence.' (lit.\ `The girl wants that she makes a fence.')//
 \endgl
 \xe
@@ -4949,7 +4954,7 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:ab-af
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-ʼInah & Djék \\
 definiteness & \gl{DEF} & \ipa{kʼə} & \ipa{kʼo} \\
-definiteness & \gl{INDF} & \ipa{arə} & \ipa{ar} \\
+definiteness & \gl{PRST} & \ipa{arə} & \ipa{ar} \\
 modality & \gl{PSB.DEON} & \ipa{də} & \ipa{do} \\
 modality & \gl{PSB.EPIS} & \ipa{ɡə} & \ipa{ɡo} \\
 verb form & \gl{VN} & \ipa{pra˥˩} & \ipa{pra} \\
@@ -6454,7 +6459,7 @@ What is marked, and on which words, is set out in Table~\ref{tab:ac-cats}; the m
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & particle \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{PRST} & particle \\
 modality & verb & \gl{NMOD}, \gl{PSB.EPIS} & particle \\
 verb form & verb & \gl{FIN}, \gl{VN} & affix \\
 \end{tblr}
@@ -6475,7 +6480,7 @@ verb form & verb & \gl{FIN}, \gl{VN} & affix \\
 \endlastfoot
 definiteness & \gl{BARE} & \ipa{∅} & particle after \\
 definiteness & \gl{DEF} & \ipa{kʼo} & particle after \\
-definiteness & \gl{INDF} & \ipa{aro} & particle after \\
+definiteness & \gl{PRST} & \ipa{aro} & particle after \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{PSB.EPIS} & \ipa{ɡo} & particle after \\
 verb form & \gl{FIN} & \ipa{∅} & suffix \\
@@ -6492,7 +6497,7 @@ Sample paradigms follow, in phonemic transcription.
 \toprule
 \gl{BARE} & \ipa{ˈʎo.mo} \\
 \gl{DEF} & \ipa{ˈʎo.mo kʼo} \\
-\gl{INDF} & \ipa{ˈʎo.mo a.ro} \\
+\gl{PRST} & \ipa{ˈʎo.mo a.ro} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -6506,7 +6511,7 @@ Sample paradigms follow, in phonemic transcription.
 \toprule
 \gl{BARE} & \ipa{ˈʃaʎ.ʎɵ} \\
 \gl{DEF} & \ipa{ˈʃaʎ.ʎɵ kʼo} \\
-\gl{INDF} & \ipa{ˈʃaʎ.ʎɵ a.ro} \\
+\gl{PRST} & \ipa{ˈʃaʎ.ʎɵ a.ro} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -6736,9 +6741,9 @@ Place and instrument are expressed by postpositions.
 
 \ex
 \begingl
-\gla {e} {k̓o} {odo} {aro} {didu} {ku̇qö} {k̓o} {koro} //
-\glb {\ipa{e}} {\ipa{kʼo}} {\ipa{odo}} {\ipa{aro}} {\ipa{didu}} {\ipa{kʉqɵ}} {\ipa{kʼo}} {\ipa{koro}} //
-\glc {woman} {\gl{DEF}} {knife} {\gl{INDF}} {with} {reed} {\gl{DEF}} {cut} //
+\gla {e} {k̓o} {odo} {didu} {ku̇qö} {k̓o} {koro} //
+\glb {\ipa{e}} {\ipa{kʼo}} {\ipa{odo}} {\ipa{didu}} {\ipa{kʉqɵ}} {\ipa{kʼo}} {\ipa{koro}} //
+\glc {woman} {\gl{DEF}} {knife} {with} {reed} {\gl{DEF}} {cut} //
 \glft `The woman cut the reed with a knife.'//
 \endgl
 \xe
@@ -6748,9 +6753,9 @@ The recipient of a gift has no marking of its own, and stands before the thing g
 
 \ex
 \begingl
-\gla {ĺirdeĺo} {k̓o} {fafre} {k̓o} {bosʼamo} {aro} {odro} //
-\glb {\ipa{ʎirdeʎo}} {\ipa{kʼo}} {\ipa{fafre}} {\ipa{kʼo}} {\ipa{bosʔamo}} {\ipa{aro}} {\ipa{odro}} //
-\glc {herder} {\gl{DEF}} {sister} {\gl{DEF}} {pot} {\gl{INDF}} {give} //
+\gla {ĺirdeĺo} {k̓o} {fafre} {k̓o} {bosʼamo} {odro} //
+\glb {\ipa{ʎirdeʎo}} {\ipa{kʼo}} {\ipa{fafre}} {\ipa{kʼo}} {\ipa{bosʔamo}} {\ipa{odro}} //
+\glc {herder} {\gl{DEF}} {sister} {\gl{DEF}} {pot} {give} //
 \glft `The herder gave the sister a pot.'//
 \endgl
 \xe
@@ -6772,9 +6777,9 @@ Possession is expressed with a verb `have'.
 
 \ex
 \begingl
-\gla {ĺomda} {k̓o} {adñao} {aro} {dodra} //
-\glb {\ipa{ʎomda}} {\ipa{kʼo}} {\ipa{adɲao}} {\ipa{aro}} {\ipa{dodra}} //
-\glc {singer} {\gl{DEF}} {drum} {\gl{INDF}} {have} //
+\gla {ĺomda} {k̓o} {adñao} {dodra} //
+\glb {\ipa{ʎomda}} {\ipa{kʼo}} {\ipa{adɲao}} {\ipa{dodra}} //
+\glc {singer} {\gl{DEF}} {drum} {have} //
 \glft `The singer has a drum.'//
 \endgl
 \xe
@@ -6786,7 +6791,7 @@ That there is something somewhere is expressed with the verb `have' and no subje
 \begingl
 \gla {x̣año} {k̓o} {memĺe} {teawu} {aro} {dodra} //
 \glb {\ipa{χaɲo}} {\ipa{kʼo}} {\ipa{memʎe}} {\ipa{teawu}} {\ipa{aro}} {\ipa{dodra}} //
-\glc {town} {\gl{DEF}} {in} {feast} {\gl{INDF}} {have} //
+\glc {town} {\gl{DEF}} {in} {feast} {\gl{PRST}} {have} //
 \glft `There is a feast in the town.' (lit.\ `It has a feast in the town.')//
 \endgl
 \xe
@@ -6821,13 +6826,14 @@ The focus of a sentence, what answers a question or corrects a mistake, is singl
 
 \subsection{The noun phrase}
 The article \ipa{kʼo}, glossed \gl{DEF}, is a word after the noun and its modifiers, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{aro}, \gl{INDF}, a word after the noun and its modifiers.
+For something new of which more will be said, there is \ipa{aro}, \gl{PRST}, a word after the noun and its modifiers.
+No article is used for a certain thing that is named only in passing or for no certain thing, as in `any horse'.
 
 \ex
 \begingl
 \gla {freş̓o} {k̓o} {ĺa} {aro} {şa} {işrudo} {şo} {ĺa} {k̓o} {kişo} //
 \glb {\ipa{freʃʼo}} {\ipa{kʼo}} {\ipa{ʎa}} {\ipa{aro}} {\ipa{ʃa}} {\ipa{iʃrudo}} {\ipa{ʃo}} {\ipa{ʎa}} {\ipa{kʼo}} {\ipa{kiʃo}} //
-\glc {wolf} {\gl{DEF}} {fox} {\gl{INDF}} {see} {and} {\gl{3SG}} {fox} {\gl{DEF}} {follow} //
+\glc {wolf} {\gl{DEF}} {fox} {\gl{PRST}} {see} {and} {\gl{3SG}} {fox} {\gl{DEF}} {follow} //
 \glft `The wolf saw a fox and followed the fox.'//
 \endgl
 \xe
@@ -6835,9 +6841,9 @@ For what the hearer cannot identify, whether a certain thing is meant or any at 
 
 \ex
 \begingl
-\gla {ĺoso} {k̓o} {şo} {tudnemsudnu} {aro} {şe} {ke} {qö} //
-\glb {\ipa{ʎoso}} {\ipa{kʼo}} {\ipa{ʃo}} {\ipa{tudnemsudnu}} {\ipa{aro}} {\ipa{ʃe}} {\ipa{ke}} {\ipa{qɵ}} //
-\glc {mother} {\gl{DEF}} {\gl{3SG}} {story} {\gl{INDF}} {hear} {\gl{COMP}} {want} //
+\gla {ĺoso} {k̓o} {şo} {tudnemsudnu} {şe} {ke} {qö} //
+\glb {\ipa{ʎoso}} {\ipa{kʼo}} {\ipa{ʃo}} {\ipa{tudnemsudnu}} {\ipa{ʃe}} {\ipa{ke}} {\ipa{qɵ}} //
+\glc {mother} {\gl{DEF}} {\gl{3SG}} {story} {hear} {\gl{COMP}} {want} //
 \glft `The mother wants to hear a story.' (lit.\ `The mother wants that she hears a story.')//
 \endgl
 \xe
@@ -7431,7 +7437,7 @@ The inflectional affixes were affected by the laws as well. Table~\ref{tab:ac-af
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-ʼInah & Dego \\
 definiteness & \gl{DEF} & \ipa{kʼə} & \ipa{kʼo} \\
-definiteness & \gl{INDF} & \ipa{arə} & \ipa{aro} \\
+definiteness & \gl{PRST} & \ipa{arə} & \ipa{aro} \\
 modality & \gl{PSB.EPIS} & \ipa{ɡə} & \ipa{ɡo} \\
 \end{tblr}
 \caption{Inflectional affixes whose form has changed in Dego}\label{tab:ac-affixes}
@@ -8895,7 +8901,7 @@ Table~\ref{tab:ba-cats} gives the categories that words inflect for, and Table~\
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
 mood & verb & \gl{IND}, \gl{SBJV}, \gl{OPT} & particle \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & affix \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{PRST} & affix \\
 modality & verb & \gl{NMOD}, \gl{DEON}, \gl{PSB.EPIS} & particle \\
 verb form & verb & \gl{FIN}, \gl{PTCP} & affix \\
 voice & verb & \gl{ACT}, \gl{PASS} & particle \\
@@ -8921,7 +8927,7 @@ mood & \gl{SBJV} & \ipa{my} & particle after \\
 mood & \gl{OPT} & \ipa{ny} & particle after \\
 definiteness & \gl{BARE} & \ipa{∅} & suffix \\
 definiteness & \gl{DEF} & \ipa{-xa} & suffix \\
-definiteness & \gl{INDF} & \ipa{-a} & suffix \\
+definiteness & \gl{PRST} & \ipa{-a} & suffix \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{DEON} & \ipa{ta} & particle after \\
 modality & \gl{PSB.EPIS} & \ipa{ɣə} & particle after \\
@@ -8945,7 +8951,7 @@ The following tables give sample paradigms in phonemic transcription.
 \midrule
 \gl{BARE} & \ipa{ˈjam} & \ipa{ˈjam kja.mʉ} \\
 \gl{DEF} & \ipa{ˈjam.xa} & \ipa{} \\
-\gl{INDF} & \ipa{ˈja.ma} & \ipa{} \\
+\gl{PRST} & \ipa{ˈja.ma} & \ipa{} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -8961,7 +8967,7 @@ The following tables give sample paradigms in phonemic transcription.
 \midrule
 \gl{BARE} & \ipa{ˈt͡ʃa.ja.jy} & \ipa{ˈt͡ʃa.ja.jy kja.mʉ} \\
 \gl{DEF} & \ipa{ˈt͡ʃa.ja.jy.xa} & \ipa{} \\
-\gl{INDF} & \ipa{ˈt͡ʃa.ja.jy.a} & \ipa{} \\
+\gl{PRST} & \ipa{ˈt͡ʃa.ja.jy.a} & \ipa{} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -9202,10 +9208,10 @@ Place and instrument are expressed by postpositions.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
-\glb {jüxa} {ëiüa} {isja} {tip̄üxa} {xaḡji} //
-\glc {\ipa{jy}-\ipa{xa}} {\ipa{əiy}-\ipa{a}} {\ipa{isja}} {\ipa{tiɸy}-\ipa{xa}} {\ipa{xaɣji}} //
-\gld {father-\gl{DEF}} {axe-\gl{INDF}} {with} {wood-\gl{DEF}} {split} //
+\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
+\glb {jüxa} {ëiü} {isja} {tip̄üxa} {xaḡji} //
+\glc {\ipa{jy}-\ipa{xa}} {\ipa{əiy}} {\ipa{isja}} {\ipa{tiɸy}-\ipa{xa}} {\ipa{xaɣji}} //
+\gld {father-\gl{DEF}} {axe} {with} {wood-\gl{DEF}} {split} //
 \glft `The father split the wood with an axe.'//
 \endgl
 \xe
@@ -9215,10 +9221,10 @@ The recipient of a gift has no marking of its own, and stands before the thing g
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
-\glb {ḡüëjamxa} {sërüsxa} {mülüüa} {ütri} //
-\glc {\ipa{ɣyəjam}-\ipa{xa}} {\ipa{sərys}-\ipa{xa}} {\ipa{mylyy}-\ipa{a}} {\ipa{ytri}} //
-\gld {herder-\gl{DEF}} {king-\gl{DEF}} {pot-\gl{INDF}} {give} //
+\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
+\glb {ḡüëjamxa} {sërüsxa} {mülüü} {ütri} //
+\glc {\ipa{ɣyəjam}-\ipa{xa}} {\ipa{sərys}-\ipa{xa}} {\ipa{mylyy}} {\ipa{ytri}} //
+\gld {herder-\gl{DEF}} {king-\gl{DEF}} {pot} {give} //
 \glft `The herder gave the king a pot.'//
 \endgl
 \xe
@@ -9241,10 +9247,10 @@ Possession is expressed with a verb `have'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} //
-\glb {süçixa} {ñu̇nanaa} {tjixri} //
-\glc {\ipa{syt͡ʃi}-\ipa{xa}} {\ipa{ɲʉnana}-\ipa{a}} {\ipa{tjixri}} //
-\gld {farmer-\gl{DEF}} {plough-\gl{INDF}} {have} //
+\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} //
+\glb {süçixa} {ñu̇nana} {tjixri} //
+\glc {\ipa{syt͡ʃi}-\ipa{xa}} {\ipa{ɲʉnana}} {\ipa{tjixri}} //
+\gld {farmer-\gl{DEF}} {plough} {have} //
 \glft `The farmer has a plough.'//
 \endgl
 \xe
@@ -9257,7 +9263,7 @@ That there is something somewhere is expressed with the verb `have' and no subje
 \gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
 \glb {rixa} {uwa} {ṯana} {tjixri} //
 \glc {\ipa{ri}-\ipa{xa}} {\ipa{uwa}} {\ipa{θan}-\ipa{a}} {\ipa{tjixri}} //
-\gld {forest-\gl{DEF}} {in} {owl-\gl{INDF}} {have} //
+\gld {forest-\gl{DEF}} {in} {owl-\gl{PRST}} {have} //
 \glft `There is an owl in the forest.' (lit.\ `It has an owl in the forest.')//
 \endgl
 \xe
@@ -9294,14 +9300,15 @@ The focus of a sentence, what answers a question or corrects a mistake, is singl
 
 \subsection{The noun phrase}
 The article \ipa{-xa}, glossed \gl{DEF}, is a suffix on the noun, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{-a}, \gl{INDF}, a suffix on the noun.
+For something new of which more will be said, there is \ipa{-a}, \gl{PRST}, a suffix on the noun.
+No article is used for a certain thing that is named only in passing or for no certain thing, as in `any horse'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
 \gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
 \glb {jaçriçxa} {mia} {ça} {ṯixa} {ḡwea} {mixa} {ütri} //
 \glc {\ipa{jat͡ʃrit͡ʃ}-\ipa{xa}} {\ipa{mi}-\ipa{a}} {\ipa{t͡ʃa}} {\ipa{θixa}} {\ipa{ɣwea}} {\ipa{mi}-\ipa{xa}} {\ipa{ytri}} //
-\gld {smith-\gl{DEF}} {ring-\gl{INDF}} {find} {and} {\gl{3SG}} {ring-\gl{DEF}} {give} //
+\gld {smith-\gl{DEF}} {ring-\gl{PRST}} {find} {and} {\gl{3SG}} {ring-\gl{DEF}} {give} //
 \glft `The smith found a ring and gave the ring.'//
 \endgl
 \xe
@@ -9309,10 +9316,10 @@ For what the hearer cannot identify, whether a certain thing is meant or any at 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
-\glb {sapip̄laxa} {ḡwea} {ḡuaḡlëa} {rip} {mü} {kin} //
-\glc {\ipa{sapiɸla}-\ipa{xa}} {\ipa{ɣwea}} {\ipa{ɣuaɣlə}-\ipa{a}} {\ipa{rip}} {\ipa{my}} {\ipa{kin}} //
-\gld {brother-\gl{DEF}} {\gl{3SG}} {basket-\gl{INDF}} {make} {\gl{SBJV}} {want} //
+\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
+\glb {sapip̄laxa} {ḡwea} {ḡuaḡlë} {rip} {mü} {kin} //
+\glc {\ipa{sapiɸla}-\ipa{xa}} {\ipa{ɣwea}} {\ipa{ɣuaɣlə}} {\ipa{rip}} {\ipa{my}} {\ipa{kin}} //
+\gld {brother-\gl{DEF}} {\gl{3SG}} {basket} {make} {\gl{SBJV}} {want} //
 \glft `The brother wants to make a basket.' (lit.\ `The brother wants that he makes a basket.')//
 \endgl
 \xe
@@ -10054,7 +10061,7 @@ Between Proto-Mūmip̄ux̣ra and Xjüṯrixjü the grammar changed as follows (
 \begin{itemize}
 \item[] \textit{2000–1500.} Purpose, until then expressed with a clause of its own, came to be expressed by a bare verb, which nothing introduces.
 \item[] \textit{1500–1000.} The particles of definiteness became affixes.
-Compare `man (adult male); person; husband' \gl{DEF.SG} \rec{\ipa{ˈjaːm xa}}, later \rec{\ipa{ˈjaːm.\allowbreak{}xa}}; \gl{INDF.SG} \rec{\ipa{ˈjaːm a.\allowbreak{}ru}}, later \rec{\ipa{ˈjaː.\allowbreak{}ma}}; `water; rain' \gl{DEF.SG} \rec{\ipa{ˈt͡ʃa.\allowbreak{}ja.\allowbreak{}ju xa}}, later \rec{\ipa{ˈt͡ʃa.\allowbreak{}ja.\allowbreak{}ju.\allowbreak{}xa}}.
+Compare `man (adult male); person; husband' \gl{DEF.SG} \rec{\ipa{ˈjaːm xa}}, later \rec{\ipa{ˈjaːm.\allowbreak{}xa}}; \gl{PRST.SG} \rec{\ipa{ˈjaːm a.\allowbreak{}ru}}, later \rec{\ipa{ˈjaː.\allowbreak{}ma}}; `water; rain' \gl{DEF.SG} \rec{\ipa{ˈt͡ʃa.\allowbreak{}ja.\allowbreak{}ju xa}}, later \rec{\ipa{ˈt͡ʃa.\allowbreak{}ja.\allowbreak{}ju.\allowbreak{}xa}}.
 
 \item[] \textit{2000–1000.} Clause-initial question words replaced question words in situ. The two were already in competition in Proto-Mūmip̄ux̣ra.
 \item[] \textit{2000–1000.} A clause-initial question particle replaced a clause-final question particle. The two were already in competition in Proto-Mūmip̄ux̣ra.
@@ -11486,7 +11493,7 @@ What is marked, and on which words, is set out in Table~\ref{tab:bb-cats}; the m
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & particle \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF.SPEC} & particle \\
 modality & verb & \gl{NMOD}, \gl{DEON} & particle \\
 number & noun & \gl{SG}, \gl{PL} & particle \\
 verb form & verb & \gl{FIN}, \gl{PTCP} & affix \\
@@ -11509,7 +11516,7 @@ tense & verb & \gl{NFUT}, \gl{FUT} & particle \\
 \endlastfoot
 definiteness & \gl{BARE} & \ipa{∅} & particle after \\
 definiteness & \gl{DEF} & \ipa{xa} & particle after \\
-definiteness & \gl{INDF} & \ipa{ar} & particle after \\
+definiteness & \gl{INDF.SPEC} & \ipa{ar} & particle after \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{DEON} & \ipa{ta} & particle after \\
 number & \gl{SG} & \ipa{∅} & particle after \\
@@ -11532,7 +11539,7 @@ Some words are inflected in full below. Forms are phonemic.
 \midrule
 \gl{BARE} & \ipa{ˈjɔːm} & \ipa{ˈjɔːm ʔə.ə} \\
 \gl{DEF} & \ipa{ˈjɔːm xa} & \ipa{} \\
-\gl{INDF} & \ipa{ˈjɔːm ar} & \ipa{} \\
+\gl{INDF.SPEC} & \ipa{ˈjɔːm ar} & \ipa{} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -11548,7 +11555,7 @@ Some words are inflected in full below. Forms are phonemic.
 \midrule
 \gl{BARE} & \ipa{ˈt͡ʃa.jaj} & \ipa{ˈt͡ʃa.jaj ʔə.ə} \\
 \gl{DEF} & \ipa{ˈt͡ʃa.jaj xa} & \ipa{} \\
-\gl{INDF} & \ipa{ˈt͡ʃa.jaj ar} & \ipa{} \\
+\gl{INDF.SPEC} & \ipa{ˈt͡ʃa.jaj ar} & \ipa{} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -11799,7 +11806,7 @@ Place and instrument are expressed by postpositions.
 \gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
 \glb {jọ̄x̣ap̄li} {xa} {tis} {ar} {x̣ip̄} {qọ̄x̣} {xa} {xapjuş} //
 \glc {\ipa{jɔːχaɸli}} {\ipa{xa}} {\ipa{tis}} {\ipa{ar}} {\ipa{χiɸ}} {\ipa{qɔːχ}} {\ipa{xa}} {\ipa{xapjuʃ}} //
-\gld {herder} {\gl{DEF}} {rope} {\gl{INDF}} {with} {boat} {\gl{DEF}} {tie} //
+\gld {herder} {\gl{DEF}} {rope} {\gl{INDF.SPEC}} {with} {boat} {\gl{DEF}} {tie} //
 \glft `The herder tied the boat with a rope.'//
 \endgl
 \xe
@@ -11812,7 +11819,7 @@ The recipient of a gift has no marking of its own, and stands before the thing g
 \gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
 \glb {ṯaçūçọ̄ç} {xa} {ḡlūşuç} {xa} {ṯūṯ} {ar} {utri} //
 \glc {\ipa{θat͡ʃuːt͡ʃɔːt͡ʃ}} {\ipa{xa}} {\ipa{ɣluːʃut͡ʃ}} {\ipa{xa}} {\ipa{θuːθ}} {\ipa{ar}} {\ipa{utri}} //
-\gld {lord} {\gl{DEF}} {messenger} {\gl{DEF}} {sword} {\gl{INDF}} {give} //
+\gld {lord} {\gl{DEF}} {messenger} {\gl{DEF}} {sword} {\gl{INDF.SPEC}} {give} //
 \glft `The lord gave the messenger a sword.'//
 \endgl
 \xe
@@ -11838,7 +11845,7 @@ Possession is expressed with a verb `have'.
 \gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
 \glb {ṯajuç} {xa} {ë̄iu} {ar} {g̣ọ̄çīçpla} //
 \glc {\ipa{θajut͡ʃ}} {\ipa{xa}} {\ipa{əːiu}} {\ipa{ar}} {\ipa{ʁɔːt͡ʃiːt͡ʃpla}} //
-\gld {father} {\gl{DEF}} {knife} {\gl{INDF}} {have} //
+\gld {father} {\gl{DEF}} {knife} {\gl{INDF.SPEC}} {have} //
 \glft `The father has a knife.'//
 \endgl
 \xe
@@ -11851,7 +11858,7 @@ That there is something somewhere is expressed with the copula.
 \gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
 \glb {që} {ar} {çajajux̣ras} {xa} {xrujëçla} {şi} //
 \glc {\ipa{qə}} {\ipa{ar}} {\ipa{t͡ʃajajuχras}} {\ipa{xa}} {\ipa{xrujət͡ʃla}} {\ipa{ʃi}} //
-\gld {frog} {\gl{INDF}} {lake} {\gl{DEF}} {in} {be} //
+\gld {frog} {\gl{INDF.SPEC}} {lake} {\gl{DEF}} {in} {be} //
 \glft `There is a frog in the lake.'//
 \endgl
 \xe
@@ -11888,14 +11895,15 @@ The focus of a sentence, what answers a question or corrects a mistake, is singl
 
 \subsection{The noun phrase}
 The article \ipa{xa}, glossed \gl{DEF}, is a word after the noun and its modifiers, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{ar}, \gl{INDF}, a word after the noun and its modifiers.
+For a certain thing that the hearer does not know, but not for `any', there is \ipa{ar}, \gl{INDF.SPEC}, a word after the noun and its modifiers.
+No article is used for no certain thing, as in `any horse'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
 \gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
 \glb {jọ̄mux̣} {xa} {ratru} {ar} {xuiş} {x̣ip̄} {ratru} {xa} {nip̄} //
 \glc {\ipa{jɔːmuχ}} {\ipa{xa}} {\ipa{ratru}} {\ipa{ar}} {\ipa{xuiʃ}} {\ipa{χiɸ}} {\ipa{ratru}} {\ipa{xa}} {\ipa{niɸ}} //
-\gld {smith} {\gl{DEF}} {ring} {\gl{INDF}} {make} {and} {ring} {\gl{DEF}} {sell} //
+\gld {smith} {\gl{DEF}} {ring} {\gl{INDF.SPEC}} {make} {and} {ring} {\gl{DEF}} {sell} //
 \glft `The smith made a ring and sold the ring.'//
 \endgl
 \xe
@@ -11903,10 +11911,10 @@ For what the hearer cannot identify, whether a certain thing is meant or any at 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
-\glb {ul} {xa} {ūṯ} {ar} {ṯrūsal} {plīç} //
-\glc {\ipa{ul}} {\ipa{xa}} {\ipa{uːθ}} {\ipa{ar}} {\ipa{θruːsal}} {\ipa{pliːt͡ʃ}} //
-\gld {mother} {\gl{DEF}} {song} {\gl{INDF}} {learn} {want} //
+\gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
+\glb {ul} {xa} {ūṯ} {ṯrūsal} {plīç} //
+\glc {\ipa{ul}} {\ipa{xa}} {\ipa{uːθ}} {\ipa{θruːsal}} {\ipa{pliːt͡ʃ}} //
+\gld {mother} {\gl{DEF}} {song} {learn} {want} //
 \glft `The mother wants to learn a song.' (lit.\ `The mother wants that she learns a song.')//
 \endgl
 \xe
@@ -12584,7 +12592,6 @@ The inflectional affixes were affected by the laws as well. Table~\ref{tab:bb-af
 \centering\small
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Mūmip̄ux̣ra & Jọ̄m \\
-definiteness & \gl{INDF} & \ipa{aru} & \ipa{ar} \\
 number & \gl{PL} & \ipa{ʔəhə} & \ipa{ʔəə} \\
 \end{tblr}
 \caption{Inflectional affixes whose form has changed in Jọ̄m}\label{tab:bb-affixes}
@@ -12615,6 +12622,8 @@ Compare `see; understand' \gl{PTCP} \rec{\ipa{ˈt͡ʃa xi}}, later \rec{\ipa{ˈt
 
 \item[] \textit{1000–0.} A clause-final question particle became the rule under emphasis, and elsewhere a clause-initial question particle stayed.
 The neighbouring Dego had that pattern already.
+\item[] \textit{500–0.} The article \gl{PRST}, which had been used for something new of which more will be said, came to be used for a certain thing that the hearer does not know, but not for `any' (\gl{INDF.SPEC}).
+
 \item[] \textit{500–0.} SVO order arose with topical objects and came to compete with SOV order, though still in a minority of uses.
 
 \item[] \textit{500–0.} Question words in situ arose under emphasis and came to compete with clause-initial question words, though still in a minority of uses.
@@ -14052,7 +14061,7 @@ Table~\ref{tab:bc-cats} gives the categories that words inflect for, and Table~\
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
 mood & verb & \gl{IND}, \gl{SBJV}, \gl{OPT} & affix \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & particle \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{PRST} & particle \\
 modality & verb & \gl{NMOD}, \gl{DEON}, \gl{PSB.EPIS} & particle \\
 number & noun & \gl{SG}, \gl{PL} & particle \\
 verb form & verb & \gl{FIN}, \gl{PTCP}, \gl{VN} & particle \\
@@ -14078,7 +14087,7 @@ mood & \gl{SBJV} & \ipa{-mə} & suffix \\
 mood & \gl{OPT} & \ipa{-nə} & suffix \\
 definiteness & \gl{BARE} & \ipa{∅} & particle after \\
 definiteness & \gl{DEF} & \ipa{xə} & particle after \\
-definiteness & \gl{INDF} & \ipa{ar} & particle after \\
+definiteness & \gl{PRST} & \ipa{ar} & particle after \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{DEON} & \ipa{tə} & particle after \\
 modality & \gl{PSB.EPIS} & \ipa{ɣə} & particle after \\
@@ -14103,7 +14112,7 @@ The following tables give sample paradigms in phonemic transcription.
 \midrule
 \gl{BARE} & \ipa{ˈʎaːm} & \ipa{ˈʎaːm ʔəh} \\
 \gl{DEF} & \ipa{ˈʎaːm xə} & \ipa{} \\
-\gl{INDF} & \ipa{ˈʎaːm ar} & \ipa{} \\
+\gl{PRST} & \ipa{ˈʎaːm ar} & \ipa{} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -14119,7 +14128,7 @@ The following tables give sample paradigms in phonemic transcription.
 \midrule
 \gl{BARE} & \ipa{ˈd͡ʒa.ʎaʎ} & \ipa{ˈd͡ʒa.ʎaʎ ʔəh} \\
 \gl{DEF} & \ipa{ˈd͡ʒa.ʎaʎ xə} & \ipa{} \\
-\gl{INDF} & \ipa{ˈd͡ʒa.ʎaʎ ar} & \ipa{} \\
+\gl{PRST} & \ipa{ˈd͡ʒa.ʎaʎ ar} & \ipa{} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -14365,10 +14374,10 @@ Place and instrument are expressed by postpositions.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
-\glb {pë̄} {xë} {āxëm} {ar} {lī} {x̣uputri} {xë} {p̄ūḡ} //
-\glc {\ipa{pəː}} {\ipa{xə}} {\ipa{aːxəm}} {\ipa{ar}} {\ipa{liː}} {\ipa{χuputri}} {\ipa{xə}} {\ipa{ɸuːɣ}} //
-\gld {warrior} {\gl{DEF}} {arrow} {\gl{INDF}} {with} {deer} {\gl{DEF}} {stab} //
+\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
+\glb {pë̄} {xë} {āxëm} {lī} {x̣uputri} {xë} {p̄ūḡ} //
+\glc {\ipa{pəː}} {\ipa{xə}} {\ipa{aːxəm}} {\ipa{liː}} {\ipa{χuputri}} {\ipa{xə}} {\ipa{ɸuːɣ}} //
+\gld {warrior} {\gl{DEF}} {arrow} {with} {deer} {\gl{DEF}} {stab} //
 \glft `The warrior stabbed the deer with an arrow.'//
 \endgl
 \xe
@@ -14378,10 +14387,10 @@ The recipient of a gift has no marking of its own, and stands before the thing g
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
-\glb {uqëz} {xë} {tīĺūm} {xë} {qil} {ar} {hutrë} //
-\glc {\ipa{uqəz}} {\ipa{xə}} {\ipa{tiːʎuːm}} {\ipa{xə}} {\ipa{qil}} {\ipa{ar}} {\ipa{hutrə}} //
-\gld {father} {\gl{DEF}} {boy} {\gl{DEF}} {bow} {\gl{INDF}} {give} //
+\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
+\glb {uqëz} {xë} {tīĺūm} {xë} {qil} {hutrë} //
+\glc {\ipa{uqəz}} {\ipa{xə}} {\ipa{tiːʎuːm}} {\ipa{xə}} {\ipa{qil}} {\ipa{hutrə}} //
+\gld {father} {\gl{DEF}} {boy} {\gl{DEF}} {bow} {give} //
 \glft `The father gave the boy a bow.'//
 \endgl
 \xe
@@ -14404,10 +14413,10 @@ Possession is expressed with a verb `have'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
-\glb {tuj} {xë} {ëg̣} {ar} {ë̄nëm} //
-\glc {\ipa{tuj}} {\ipa{xə}} {\ipa{əʁ}} {\ipa{ar}} {\ipa{əːnəm}} //
-\gld {lord} {\gl{DEF}} {slave} {\gl{INDF}} {have} //
+\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
+\glb {tuj} {xë} {ëg̣} {ë̄nëm} //
+\glc {\ipa{tuj}} {\ipa{xə}} {\ipa{əʁ}} {\ipa{əːnəm}} //
+\gld {lord} {\gl{DEF}} {slave} {have} //
 \glft `The lord has a slave.'//
 \endgl
 \xe
@@ -14420,7 +14429,7 @@ That there is something somewhere is expressed with the verb `have' and no subje
 \gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
 \glb {mūmūʼī} {xë} {ma} {saxlë} {ar} {ë̄nëm} //
 \glc {\ipa{muːmuːʔiː}} {\ipa{xə}} {\ipa{ma}} {\ipa{saxlə}} {\ipa{ar}} {\ipa{əːnəm}} //
-\gld {tent} {\gl{DEF}} {in} {mouse} {\gl{INDF}} {have} //
+\gld {tent} {\gl{DEF}} {in} {mouse} {\gl{PRST}} {have} //
 \glft `There is a mouse in the tent.' (lit.\ `It has a mouse in the tent.')//
 \endgl
 \xe
@@ -14457,14 +14466,15 @@ The focus of a sentence, what answers a question or corrects a mistake, is singl
 
 \subsection{The noun phrase}
 The article \ipa{xə}, glossed \gl{DEF}, is a word after the noun and its modifiers, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{ar}, \gl{INDF}, a word after the noun and its modifiers.
+For something new of which more will be said, there is \ipa{ar}, \gl{PRST}, a word after the noun and its modifiers.
+No article is used for a certain thing that is named only in passing or for no certain thing, as in `any horse'.
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
 \gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
 \glb {tīş} {xë} {supli} {ar} {xuhiş} {tat} {g̣wih} {supli} {xë} {hutrë} //
 \glc {\ipa{tiːʃ}} {\ipa{xə}} {\ipa{supli}} {\ipa{ar}} {\ipa{xuhiʃ}} {\ipa{tat}} {\ipa{ʁwih}} {\ipa{supli}} {\ipa{xə}} {\ipa{hutrə}} //
-\gld {smith} {\gl{DEF}} {ring} {\gl{INDF}} {make} {and} {\gl{3SG}} {ring} {\gl{DEF}} {give} //
+\gld {smith} {\gl{DEF}} {ring} {\gl{PRST}} {make} {and} {\gl{3SG}} {ring} {\gl{DEF}} {give} //
 \glft `The smith made a ring and gave the ring.'//
 \endgl
 \xe
@@ -14472,10 +14482,10 @@ For what the hearer cannot identify, whether a certain thing is meant or any at 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
-\glb {ul} {xë} {ḡĺīñ} {ar} {p̄inizën} {plīç} //
-\glc {\ipa{ul}} {\ipa{xə}} {\ipa{ɣʎiːɲ}} {\ipa{ar}} {\ipa{ɸinizən}} {\ipa{pliːt͡ʃ}} //
-\gld {mother} {\gl{DEF}} {story} {\gl{INDF}} {learn} {want} //
+\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
+\glb {ul} {xë} {ḡĺīñ} {p̄inizën} {plīç} //
+\glc {\ipa{ul}} {\ipa{xə}} {\ipa{ɣʎiːɲ}} {\ipa{ɸinizən}} {\ipa{pliːt͡ʃ}} //
+\gld {mother} {\gl{DEF}} {story} {learn} {want} //
 \glft `The mother wants to learn a story.'//
 \endgl
 \xe
@@ -15143,7 +15153,7 @@ Sound change has also reshaped the inflectional affixes, as Table~\ref{tab:bc-af
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Mūmip̄ux̣ra & X̣ĺutrixĺë \\
 definiteness & \gl{DEF} & \ipa{xa} & \ipa{xə} \\
-definiteness & \gl{INDF} & \ipa{aru} & \ipa{ar} \\
+definiteness & \gl{PRST} & \ipa{aru} & \ipa{ar} \\
 modality & \gl{DEON} & \ipa{ta} & \ipa{tə} \\
 number & \gl{PL} & \ipa{ʔəhə} & \ipa{ʔəh} \\
 verb form & \gl{PTCP} & \ipa{xi} & \ipa{xə} \\
@@ -16650,7 +16660,7 @@ X̣ĺutrixĺë & 25 & 26 & 23 & 42 & 40 &  & 38 \\
 \end{table}
 
 \section{Grammatical profile}\label{sec:comp-grammar}
-How far the languages have grown apart in type can be read from Table~\ref{tab:comp-profile}. `Before' and `after' are said of the place beside the noun. Table~\ref{tab:comp-markers} has the 11 markers whose value is overtly marked by the same category in at least two of the languages compared, Proto-Ĺamë included. Those of one row need not be cognate; a blank stands where a language does not mark the value, or marks it together with another. Tables~\ref{tab:comp-pronouns} and~\ref{tab:comp-numerals} give the personal pronouns and the numbers up to ten.
+How far the languages have grown apart in type can be read from Table~\ref{tab:comp-profile}. `Before' and `after' are said of the place beside the noun. Table~\ref{tab:comp-markers} has the 12 markers whose value is overtly marked by the same category in at least two of the languages compared, Proto-Ĺamë included. Those of one row need not be cognate; a blank stands where a language does not mark the value, or marks it together with another. Tables~\ref{tab:comp-pronouns} and~\ref{tab:comp-numerals} give the personal pronouns and the numbers up to ten.
 
 \begin{landscape}
 {\footnotesize\setlength{\tabcolsep}{4pt}
@@ -16708,7 +16718,8 @@ noun phrase & adpositions & \hspace{0pt}after & \hspace{0pt}after & \hspace{0pt}
 mood & \gl{SBJV} & \rec{\ipa{mum}} & \hspace{0pt} & \hspace{0pt} & \hspace{0pt} & \ipa{my} & \hspace{0pt} & \ipa{-mə} \\
  & \gl{OPT} & \rec{\ipa{nu}} & \hspace{0pt} & \hspace{0pt} & \hspace{0pt} & \ipa{ny} & \hspace{0pt} & \ipa{-nə} \\
 definiteness & \gl{DEF} & \rec{\ipa{kʼa}} & \ipa{ko} & \ipa{kʼo} & \ipa{kʼo} & \ipa{-xa} & \ipa{xa} & \ipa{xə} \\
- & \gl{INDF} & \rec{\ipa{asru}} & \ipa{aro} & \ipa{ar} & \ipa{aro} & \ipa{-a} & \ipa{ar} & \ipa{ar} \\
+ & \gl{PRST} & \rec{\ipa{asru}} & \hspace{0pt} & \ipa{ar} & \ipa{aro} & \ipa{-a} & \hspace{0pt} & \ipa{ar} \\
+ & \gl{INDF.SPEC} & \hspace{0pt} & \ipa{aro} & \hspace{0pt} & \hspace{0pt} & \hspace{0pt} & \ipa{ar} & \hspace{0pt} \\
 modality & \gl{PSB.DEON} & \rec{\ipa{da}} & \ipa{to} & \ipa{do} & \hspace{0pt} & \hspace{0pt} & \hspace{0pt} & \hspace{0pt} \\
  & \gl{PSB.EPIS} & \rec{\ipa{ɡə}} & \ipa{ko} & \ipa{ɡo} & \ipa{ɡo} & \ipa{ɣə} & \hspace{0pt} & \ipa{ɣə} \\
  & \gl{DEON} & \hspace{0pt} & \hspace{0pt} & \hspace{0pt} & \hspace{0pt} & \ipa{ta} & \ipa{ta} & \ipa{tə} \\
@@ -17339,7 +17350,7 @@ The grammatical categories are listed in Table~\ref{tab:b-cats}, and their expon
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
 mood & verb & \gl{IND}, \gl{SBJV}, \gl{OPT} & particle \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & particle \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{PRST} & particle \\
 modality & verb & \gl{NMOD}, \gl{DEON}, \gl{PSB.EPIS} & particle \\
 number & noun & \gl{SG}, \gl{PL} & particle \\
 verb form & verb & \gl{FIN}, \gl{PTCP} & particle \\
@@ -17364,7 +17375,7 @@ mood & \gl{SBJV} & \ipa{mu} & particle after \\
 mood & \gl{OPT} & \ipa{nu} & particle after \\
 definiteness & \gl{BARE} & \ipa{∅} & particle after \\
 definiteness & \gl{DEF} & \ipa{xa} & particle after \\
-definiteness & \gl{INDF} & \ipa{aru} & particle after \\
+definiteness & \gl{PRST} & \ipa{aru} & particle after \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{DEON} & \ipa{ta} & particle after \\
 modality & \gl{PSB.EPIS} & \ipa{ɣə} & particle after \\
@@ -17386,7 +17397,7 @@ The paradigms below stand for the regular ones. They are given in phonemic trans
 \midrule
 \gl{BARE} & \ipa{ˈʎaː.mə} & \ipa{ˈʎaː.mə ʔə.hə} \\
 \gl{DEF} & \ipa{ˈʎaː.mə xa} & \ipa{} \\
-\gl{INDF} & \ipa{ˈʎaː.mə a.ru} & \ipa{} \\
+\gl{PRST} & \ipa{ˈʎaː.mə a.ru} & \ipa{} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -17402,7 +17413,7 @@ The paradigms below stand for the regular ones. They are given in phonemic trans
 \midrule
 \gl{BARE} & \ipa{ˈd͡ʒa.ʎa.ʎu} & \ipa{ˈd͡ʒa.ʎa.ʎu ʔə.hə} \\
 \gl{DEF} & \ipa{ˈd͡ʒa.ʎa.ʎu xa} & \ipa{} \\
-\gl{INDF} & \ipa{ˈd͡ʒa.ʎa.ʎu a.ru} & \ipa{} \\
+\gl{PRST} & \ipa{ˈd͡ʒa.ʎa.ʎu a.ru} & \ipa{} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -17473,7 +17484,7 @@ In a sum the smaller part comes first, with \ipa{ˈθiː.xa} `and' between the p
 In a multiple the multiplier comes first: \ipa{ˈtaː.qu ˈxaː.t͡ʃi.ja.xi.ri} `30'.
 In Proto-Ĺamë the system was still vigesimal up to a hundred and decimal above.
 \section{Syntax}\label{sec:b-syntax}
-Only what sets the syntax apart from that of its daughter Jọ̄m (Section~\ref{sec:bb-syntax}) is described and illustrated here.
+Only what sets the syntax apart from that of its daughter X̣ĺutrixĺë (Section~\ref{sec:bc-syntax}) is described and illustrated here.
 
 \subsection{The clause}
 
@@ -17514,19 +17525,8 @@ A clause-initial question particle is also found, chiefly under emphasis.
 
 
 
-That there is something somewhere is expressed with the verb `have' and no subject.
-
-\ex
-\begingl
-\gla {mu} {xa} {uwa} {āx̣a} {aru} {jë̄nëmi} //
-\glb {\ipa{mu}} {\ipa{xa}} {\ipa{uwa}} {\ipa{aːχa}} {\ipa{aru}} {\ipa{jəːnəmi}} //
-\glc {marsh} {\gl{DEF}} {in} {spirit} {\gl{INDF}} {have} //
-\glft `There is a spirit in the marsh.' (lit.\ `It has a spirit in the marsh.')//
-\endgl
-\xe
 
 
-Two things are compared with the standard of comparison marked like a place.
 
 
 
@@ -17536,14 +17536,24 @@ Two things are compared with the standard of comparison marked like a place.
 
 \subsection{The noun phrase}
 The article \ipa{xa}, glossed \gl{DEF}, is a word after the noun and its modifiers, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{aru}, \gl{INDF}, a word after the noun and its modifiers.
+For something new of which more will be said, there is \ipa{aru}, \gl{PRST}, a word after the noun and its modifiers.
+No article is used for a certain thing that is named only in passing or for no certain thing, as in `any horse'.
+
+\ex
+\begingl
+\gla {ĺāmux̣ë} {xa} {āṯu} {aru} {xuhişi} {ṯīxa} {āṯu} {xa} {hutri} //
+\glb {\ipa{ʎaːmuχə}} {\ipa{xa}} {\ipa{aːθu}} {\ipa{aru}} {\ipa{xuhiʃi}} {\ipa{θiːxa}} {\ipa{aːθu}} {\ipa{xa}} {\ipa{hutri}} //
+\glc {smith} {\gl{DEF}} {knife} {\gl{PRST}} {make} {and} {knife} {\gl{DEF}} {give} //
+\glft `The smith made a knife and gave the knife.'//
+\endgl
+\xe
 
 
 \ex
 \begingl
-\gla {rāg̣açra} {xa} {ḡĺīña} {aru} {i} {mu} {plīça} //
-\glb {\ipa{raːʁat͡ʃra}} {\ipa{xa}} {\ipa{ɣʎiːɲa}} {\ipa{aru}} {\ipa{i}} {\ipa{mu}} {\ipa{pliːt͡ʃa}} //
-\glc {guest} {\gl{DEF}} {story} {\gl{INDF}} {hear} {\gl{SBJV}} {want} //
+\gla {rāg̣açra} {xa} {ḡĺīña} {i} {mu} {plīça} //
+\glb {\ipa{raːʁat͡ʃra}} {\ipa{xa}} {\ipa{ɣʎiːɲa}} {\ipa{i}} {\ipa{mu}} {\ipa{pliːt͡ʃa}} //
+\glc {guest} {\gl{DEF}} {story} {hear} {\gl{SBJV}} {want} //
 \glft `The guest wants to hear a story.' (lit.\ `The guest wants that he hears a story.')//
 \endgl
 \xe
@@ -17553,6 +17563,15 @@ For what the hearer cannot identify, whether a certain thing is meant or any at 
 
 
 
+
+\ex
+\begingl
+\gla {xu} {ṯinu} {xa} {ūmi} //
+\glb {\ipa{xu}} {\ipa{θinu}} {\ipa{xa}} {\ipa{uːmi}} //
+\glc {\gl{1SG}} {cow} {\gl{DEF}} {die} //
+\glft `My cow died.'//
+\endgl
+\xe
 
 
 Demonstratives stand before the noun they point to; numbers go after the noun they count.
@@ -17627,14 +17646,26 @@ There is no marker for what someone is able or needs to do, for what can happen 
 
 
 
+
+
+
+
+
+
+\subsection{Voice, causation and command}
+
+
+
+
 \ex
 \begingl
-\gla {ulu} {xa} {tamixru} {ḡë} //
-\glb {\ipa{ulu}} {\ipa{xa}} {\ipa{tamixru}} {\ipa{ɣə}} //
-\glc {mother} {\gl{DEF}} {work} {\gl{PSB.EPIS}} //
-\glft `Perhaps the mother is working.'//
+\gla {zuǰra} {xa} {ima} {xa} {p̄īx̣ani} {xuhişi} //
+\glb {\ipa{zud͡ʒra}} {\ipa{xa}} {\ipa{ima}} {\ipa{xa}} {\ipa{ɸiːχani}} {\ipa{xuhiʃi}} //
+\glc {storm} {\gl{DEF}} {wall} {\gl{DEF}} {fall} {make} //
+\glft `The storm made the wall fall.' (lit.\ `The storm made that the wall fell.')//
 \endgl
 \xe
+
 
 
 
@@ -17695,16 +17726,44 @@ Polar questions are marked by a clause-final particle, \ipa{/sa/}, and content-q
 
 
 \subsection{Complex sentences}
-A relative clause comes after the noun it modifies, and the noun is not repeated inside it.
-Clause and noun are linked by the word for `that', which here serves as a relativizer.
 
 
 
 
+The object of a verb of speaking may be a clause, which nothing introduces.
+
+\ex
+\begingl
+\gla {ūtëxrë} {xa} {ĺāmëçrux̣u} {xa} {wāhu} {āǰu} //
+\glb {\ipa{uːtəxrə}} {\ipa{xa}} {\ipa{ʎaːmət͡ʃruχu}} {\ipa{xa}} {\ipa{waːhu}} {\ipa{aːd͡ʒu}} //
+\glc {priest} {\gl{DEF}} {enemy} {\gl{DEF}} {flee} {say} //
+\glft `The priest said that the enemy fled.'//
+\endgl
+\xe
 
 
+Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.
+
+\ex
+\begingl
+\gla {hīp̄u} {xa} {şi} {ṯīxa} {g̣uhaḡlë} {xa} {çjia} //
+\glb {\ipa{hiːɸu}} {\ipa{xa}} {\ipa{ʃi}} {\ipa{θiːxa}} {\ipa{ʁuhaɣlə}} {\ipa{xa}} {\ipa{t͡ʃjia}} //
+\glc {sister} {\gl{DEF}} {sit} {and} {basket} {\gl{DEF}} {fill} //
+\glft `The sister sat and filled the basket.'//
+\endgl
+\xe
 
 
+A chain of actions by one subject is expressed by clauses joined with `and'.
+
+\ex
+\begingl
+\gla {sūçi} {xa} {mi} {xa} {nāqi} {ṯīxa} {īha} {xa} {ḡraṯrëru} //
+\glb {\ipa{suːt͡ʃi}} {\ipa{xa}} {\ipa{mi}} {\ipa{xa}} {\ipa{naːqi}} {\ipa{θiːxa}} {\ipa{iːha}} {\ipa{xa}} {\ipa{ɣraθrəru}} //
+\glc {farmer} {\gl{DEF}} {branch} {\gl{DEF}} {gather} {and} {leaf} {\gl{DEF}} {bury} //
+\glft `The farmer gathered the branch and buried the leaf.'//
+\endgl
+\xe
 
 
 
@@ -17719,18 +17778,9 @@ Clause and noun are linked by the word for `that', which here serves as a relati
 \xe
 
 
-The word for `time' makes a clause of time, which precedes the main clause.
-
-\ex
-\begingl
-\gla {çitë} {xa} {ṯiçru} {nixa} {ʼīna} {xa} {luxu} //
-\glb {\ipa{t͡ʃitə}} {\ipa{xa}} {\ipa{θit͡ʃru}} {\ipa{nixa}} {\ipa{ʔiːna}} {\ipa{xa}} {\ipa{luxu}} //
-\glc {sun} {\gl{DEF}} {return} {\gl{TEMP}} {bird} {\gl{DEF}} {sing} //
-\glft `When the sun returned, the bird sang.'//
-\endgl
-\xe
 
 
+The complement of `want' or `begin' is expressed with a clause of its own.
 
 \ex
 \begingl
@@ -17752,6 +17802,7 @@ The word for `time' makes a clause of time, which precedes the main clause.
 \xe
 
 
+Purpose is expressed with a clause of its own, introduced by the word for `say'.
 
 \ex
 \begingl
@@ -17939,7 +17990,7 @@ The inflectional affixes were affected by the laws as well. Table~\ref{tab:b-aff
 category & value & Proto-Ĺamë & Proto-Mūmip̄ux̣ra \\
 mood & \gl{SBJV} & \ipa{mum} & \ipa{mu} \\
 definiteness & \gl{DEF} & \ipa{kʼa} & \ipa{xa} \\
-definiteness & \gl{INDF} & \ipa{asru} & \ipa{aru} \\
+definiteness & \gl{PRST} & \ipa{asru} & \ipa{aru} \\
 modality & \gl{PSB.EPIS} & \ipa{ɡə} & \ipa{ɣə} \\
 \end{tblr}
 \caption{Inflectional affixes whose form has changed in Proto-Mūmip̄ux̣ra}\label{tab:b-affixes}
@@ -18856,7 +18907,7 @@ Table~\ref{tab:a-cats} gives the categories that words inflect for, and Table~\r
 \centering\small
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & particle \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{PRST} & particle \\
 modality & verb & \gl{NMOD}, \gl{PSB.DEON}, \gl{PSB.EPIS} & particle \\
 verb form & verb & \gl{FIN}, \gl{VN} & particle \\
 \end{tblr}
@@ -18877,7 +18928,7 @@ verb form & verb & \gl{FIN}, \gl{VN} & particle \\
 \endlastfoot
 definiteness & \gl{BARE} & \ipa{∅} & particle after \\
 definiteness & \gl{DEF} & \ipa{kʼə} & particle after \\
-definiteness & \gl{INDF} & \ipa{arə} & particle after \\
+definiteness & \gl{PRST} & \ipa{arə} & particle after \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{PSB.DEON} & \ipa{də} & particle after \\
 modality & \gl{PSB.EPIS} & \ipa{ɡə} & particle after \\
@@ -18895,7 +18946,7 @@ The following tables give sample paradigms in phonemic transcription.
 \toprule
 \gl{BARE} & \ipa{ˈʎɔː˥.mə˥} \\
 \gl{DEF} & \ipa{ˈʎɔː˥.mə˥ kʼə˥} \\
-\gl{INDF} & \ipa{ˈʎɔː˥.mə˥ a˥.rə˥} \\
+\gl{PRST} & \ipa{ˈʎɔː˥.mə˥ a˥.rə˥} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -18909,7 +18960,7 @@ The following tables give sample paradigms in phonemic transcription.
 \toprule
 \gl{BARE} & \ipa{ˈʃa˥.ʎa˥.ʎɵ˥} \\
 \gl{DEF} & \ipa{ˈʃa˥.ʎa˥.ʎɵ˥ kʼə˥} \\
-\gl{INDF} & \ipa{ˈʃa˥.ʎa˥.ʎɵ˥ a˥.rə˥} \\
+\gl{PRST} & \ipa{ˈʃa˥.ʎa˥.ʎɵ˥ a˥.rə˥} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -19101,7 +19152,8 @@ A clause-final question particle is also in use, and by now commoner than the ol
 
 \subsection{The noun phrase}
 The article \ipa{kʼə}, glossed \gl{DEF}, is a word after the noun and its modifiers, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{arə}, \gl{INDF}, a word after the noun and its modifiers.
+For something new of which more will be said, there is \ipa{arə}, \gl{PRST}, a word after the noun and its modifiers.
+No article is used for a certain thing that is named only in passing or for no certain thing, as in `any horse'.
 
 
 
@@ -19453,7 +19505,7 @@ Table~\ref{tab:a-affixes} shows what became of the inflectional affixes under th
 \begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & value & Proto-Ĺamë & Proto-ʼInah \\
 definiteness & \gl{DEF} & \ipa{kʼa} & \ipa{kʼə} \\
-definiteness & \gl{INDF} & \ipa{asru} & \ipa{arə} \\
+definiteness & \gl{PRST} & \ipa{asru} & \ipa{arə} \\
 modality & \gl{PSB.DEON} & \ipa{da} & \ipa{də} \\
 \end{tblr}
 \caption{Inflectional affixes whose form has changed in Proto-ʼInah}\label{tab:a-affixes}
@@ -20286,7 +20338,7 @@ The grammatical categories are listed in Table~\ref{tab:proto-cats}, and their e
 \begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
 category & host & values & expression \\
 mood & verb & \gl{IND}, \gl{SBJV}, \gl{OPT} & particle \\
-definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{INDF} & particle \\
+definiteness & noun & \gl{BARE}, \gl{DEF}, \gl{PRST} & particle \\
 modality & verb & \gl{NMOD}, \gl{PSB.DEON}, \gl{PSB.EPIS} & particle \\
 \end{tblr}
 \caption{Grammatical categories of Proto-Ĺamë}\label{tab:proto-cats}
@@ -20309,7 +20361,7 @@ mood & \gl{SBJV} & \ipa{mum} & particle after \\
 mood & \gl{OPT} & \ipa{nu} & particle after \\
 definiteness & \gl{BARE} & \ipa{∅} & particle after \\
 definiteness & \gl{DEF} & \ipa{kʼa} & particle after \\
-definiteness & \gl{INDF} & \ipa{asru} & particle after \\
+definiteness & \gl{PRST} & \ipa{asru} & particle after \\
 modality & \gl{NMOD} & \ipa{∅} & particle after \\
 modality & \gl{PSB.DEON} & \ipa{da} & particle after \\
 modality & \gl{PSB.EPIS} & \ipa{ɡə} & particle after \\
@@ -20325,7 +20377,7 @@ Some words are inflected in full below. Forms are phonemic.
 \toprule
 \gl{BARE} & \ipa{ˈʎa.mə} \\
 \gl{DEF} & \ipa{ˈʎa.mə kʼa} \\
-\gl{INDF} & \ipa{ˈʎa.mə as.ru} \\
+\gl{PRST} & \ipa{ˈʎa.mə as.ru} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -20339,7 +20391,7 @@ Some words are inflected in full below. Forms are phonemic.
 \toprule
 \gl{BARE} & \ipa{ˈd͡ʒap.ʎa.ʎuɲ} \\
 \gl{DEF} & \ipa{ˈd͡ʒap.ʎa.ʎuɲ kʼa} \\
-\gl{INDF} & \ipa{ˈd͡ʒap.ʎa.ʎuɲ as.ru} \\
+\gl{PRST} & \ipa{ˈd͡ʒap.ʎa.ʎuɲ as.ru} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -20568,9 +20620,9 @@ Place and instrument are expressed by postpositions.
 
 \ex
 \begingl
-\gla {tunqĺuĺi} {k̓a} {atummumiç} {asru} {hëm} {lug̣iri} {k̓a} {rapla} //
-\glb {\ipa{tunqʎuʎi}} {\ipa{kʼa}} {\ipa{atummumit͡ʃ}} {\ipa{asru}} {\ipa{həm}} {\ipa{luʁiri}} {\ipa{kʼa}} {\ipa{rapla}} //
-\glc {warrior} {\gl{DEF}} {sword} {\gl{INDF}} {with} {wolf} {\gl{DEF}} {stab} //
+\gla {tunqĺuĺi} {k̓a} {atummumiç} {hëm} {lug̣iri} {k̓a} {rapla} //
+\glb {\ipa{tunqʎuʎi}} {\ipa{kʼa}} {\ipa{atummumit͡ʃ}} {\ipa{həm}} {\ipa{luʁiri}} {\ipa{kʼa}} {\ipa{rapla}} //
+\glc {warrior} {\gl{DEF}} {sword} {with} {wolf} {\gl{DEF}} {stab} //
 \glft `The warrior stabbed the wolf with a sword.'//
 \endgl
 \xe
@@ -20580,9 +20632,9 @@ The recipient of a gift has no marking of its own, and stands before the thing g
 
 \ex
 \begingl
-\gla {suki} {k̓a} {hipu} {k̓a} {pulusisu} {asru} {hudri} //
-\glb {\ipa{suki}} {\ipa{kʼa}} {\ipa{hipu}} {\ipa{kʼa}} {\ipa{pulusisu}} {\ipa{asru}} {\ipa{hudri}} //
-\glc {farmer} {\gl{DEF}} {sister} {\gl{DEF}} {pot} {\gl{INDF}} {give} //
+\gla {suki} {k̓a} {hipu} {k̓a} {pulusisu} {hudri} //
+\glb {\ipa{suki}} {\ipa{kʼa}} {\ipa{hipu}} {\ipa{kʼa}} {\ipa{pulusisu}} {\ipa{hudri}} //
+\glc {farmer} {\gl{DEF}} {sister} {\gl{DEF}} {pot} {give} //
 \glft `The farmer gave the sister a pot.'//
 \endgl
 \xe
@@ -20604,9 +20656,9 @@ Possession is expressed with a verb `have'.
 
 \ex
 \begingl
-\gla {mëjitki} {k̓a} {nanahu} {asru} {jënëmiñ} //
-\glb {\ipa{məjitki}} {\ipa{kʼa}} {\ipa{nanahu}} {\ipa{asru}} {\ipa{jənəmiɲ}} //
-\glc {herder} {\gl{DEF}} {plough} {\gl{INDF}} {have} //
+\gla {mëjitki} {k̓a} {nanahu} {jënëmiñ} //
+\glb {\ipa{məjitki}} {\ipa{kʼa}} {\ipa{nanahu}} {\ipa{jənəmiɲ}} //
+\glc {herder} {\gl{DEF}} {plough} {have} //
 \glft `The herder has a plough.'//
 \endgl
 \xe
@@ -20618,7 +20670,7 @@ That there is something somewhere is expressed with the verb `have' and no subje
 \begingl
 \gla {jazu} {k̓a} {uswa} {pakbu} {asru} {jënëmiñ} //
 \glb {\ipa{jazu}} {\ipa{kʼa}} {\ipa{uswa}} {\ipa{pakbu}} {\ipa{asru}} {\ipa{jənəmiɲ}} //
-\glc {temple} {\gl{DEF}} {in} {snake} {\gl{INDF}} {have} //
+\glc {temple} {\gl{DEF}} {in} {snake} {\gl{PRST}} {have} //
 \glft `There is a snake in the temple.' (lit.\ `It has a snake in the temple.')//
 \endgl
 \xe
@@ -20653,13 +20705,14 @@ The focus of a sentence, what answers a question or corrects a mistake, is singl
 
 \subsection{The noun phrase}
 The article \ipa{kʼa}, glossed \gl{DEF}, is a word after the noun and its modifiers, and is used for whatever the hearer can identify, whether it was mentioned before or not.
-For what the hearer cannot identify, whether a certain thing is meant or any at all, there is \ipa{asru}, \gl{INDF}, a word after the noun and its modifiers.
+For something new of which more will be said, there is \ipa{asru}, \gl{PRST}, a word after the noun and its modifiers.
+No article is used for a certain thing that is named only in passing or for no certain thing, as in `any horse'.
 
 \ex
 \begingl
 \gla {hipu} {k̓a} {atum} {asru} {kuskisi} {tika} {g̣winhak} {atum} {k̓a} {hudri} //
 \glb {\ipa{hipu}} {\ipa{kʼa}} {\ipa{atum}} {\ipa{asru}} {\ipa{kuskisi}} {\ipa{tika}} {\ipa{ʁwinhak}} {\ipa{atum}} {\ipa{kʼa}} {\ipa{hudri}} //
-\glc {sister} {\gl{DEF}} {knife} {\gl{INDF}} {make} {and} {\gl{3SG}} {knife} {\gl{DEF}} {give} //
+\glc {sister} {\gl{DEF}} {knife} {\gl{PRST}} {make} {and} {\gl{3SG}} {knife} {\gl{DEF}} {give} //
 \glft `The sister made a knife and gave the knife.'//
 \endgl
 \xe
@@ -20667,9 +20720,9 @@ For what the hearer cannot identify, whether a certain thing is meant or any at 
 
 \ex
 \begingl
-\gla {ĺamëçjanit} {k̓a} {g̣winhak} {ĺamutgipnaqa} {asru} {buqasça} {mum} {bliça} //
-\glb {\ipa{ʎamət͡ʃjanit}} {\ipa{kʼa}} {\ipa{ʁwinhak}} {\ipa{ʎamutɡipnaqa}} {\ipa{asru}} {\ipa{buqast͡ʃa}} {\ipa{mum}} {\ipa{blit͡ʃa}} //
-\glc {chief} {\gl{DEF}} {\gl{3SG}} {healer} {\gl{INDF}} {send} {\gl{SBJV}} {want} //
+\gla {ĺamëçjanit} {k̓a} {g̣winhak} {ĺamutgipnaqa} {buqasça} {mum} {bliça} //
+\glb {\ipa{ʎamət͡ʃjanit}} {\ipa{kʼa}} {\ipa{ʁwinhak}} {\ipa{ʎamutɡipnaqa}} {\ipa{buqast͡ʃa}} {\ipa{mum}} {\ipa{blit͡ʃa}} //
+\glc {chief} {\gl{DEF}} {\gl{3SG}} {healer} {send} {\gl{SBJV}} {want} //
 \glft `The chief wants to send a healer.' (lit.\ `The chief wants that he sends a healer.')//
 \endgl
 \xe
@@ -20938,7 +20991,7 @@ The object of a verb of speaking may be a clause, which nothing introduces.
 \xe
 
 
-The word for `and' joins clauses; in the second, a pronoun stands for a subject common to both.
+Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.
 
 \ex
 \begingl
@@ -21963,7 +22016,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {jénzá} {áró} {mū́mū́ʼī́} {áró} {ówó} {jī́nó} {kó} {pǎpǒ} {rô} //
 \glc {\ipa{jenza}} {\ipa{aro}} {\ipa{muːmuːʔiː}} {\ipa{aro}} {\ipa{owo}} {\ipa{jiːno}} {\ipa{ko}} {\ipa{papo}} {\ipa{ro}} //
-\gld {woman} {\gl{INDF}} {house} {\gl{INDF}} {in} {valley} {\gl{DEF}} {at} {live} //
+\gld {woman} {\gl{INDF.SPEC}} {house} {\gl{INDF.SPEC}} {in} {valley} {\gl{DEF}} {at} {live} //
 \glft `A woman lived in a house at the valley.'//
 \endgl
 \xe
@@ -21983,7 +22036,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
 \glb {të̄̌ñóókqê} {áró} {ñọ̄́zg̣óĺéklá} {kó} {ówó} {tǒé} {kó} {pǎpǒ} {ñókrô} //
 \glc {\ipa{təːɲookqe}} {\ipa{aro}} {\ipa{ɲɔːzʁoʎekla}} {\ipa{ko}} {\ipa{owo}} {\ipa{toe}} {\ipa{ko}} {\ipa{papo}} {\ipa{ɲokro}} //
-\gld {ghost} {\gl{INDF}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
+\gld {ghost} {\gl{INDF.SPEC}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
 \glft `In winter a ghost came to the door.'//
 \endgl
 \xe
@@ -22040,11 +22093,11 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
-\glb {çé} {çé} {lóklö̂ĺö́} {áró} {şê} {qī̌pǒ} {tákró} //
-\glc {\ipa{t͡ʃe}} {\ipa{t͡ʃe}} {\ipa{loklɵʎɵ}} {\ipa{aro}} {\ipa{ʃe}} {\ipa{qiːpo}} {\ipa{takro}} //
-\gld {\gl{3SG}} {\gl{3SG}} {song} {\gl{INDF}} {hear} {\gl{COMP}} {want} //
-\glft `He wanted to hear a song.' (lit.\ `He wanted that he hears a song.')//
+\gla {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} {{\nativeaa }} //
+\glb {çé} {lóklö̂ĺö́} {şê} {tákró} //
+\glc {\ipa{t͡ʃe}} {\ipa{loklɵʎɵ}} {\ipa{ʃe}} {\ipa{takro}} //
+\gld {\gl{3SG}} {song} {hear} {want} //
+\glft `He wanted to hear a song.'//
 \endgl
 \xe
 
@@ -22085,10 +22138,10 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
-\glb {é} {àr} {ñàt} {që̄̀rī̀şū̀j} {àr} {tàk̓} {jī́n} {k̓ò} {báp} //
-\glc {\ipa{e}} {\ipa{ar}} {\ipa{ɲat}} {\ipa{qəːriːʃuːj}} {\ipa{ar}} {\ipa{takʼ}} {\ipa{jiːn}} {\ipa{kʼo}} {\ipa{bap}} //
-\gld {woman} {\gl{INDF}} {live} {house} {\gl{INDF}} {in} {valley} {\gl{DEF}} {at} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\glb {é} {àr} {ñàt} {që̄̀rī̀şū̀j} {tàk̓} {jī́n} {k̓ò} {báp} //
+\glc {\ipa{e}} {\ipa{ar}} {\ipa{ɲat}} {\ipa{qəːriːʃuːj}} {\ipa{takʼ}} {\ipa{jiːn}} {\ipa{kʼo}} {\ipa{bap}} //
+\gld {woman} {\gl{PRST}} {live} {house} {in} {valley} {\gl{DEF}} {at} //
 \glft `A woman lived in a house at the valley.'//
 \endgl
 \xe
@@ -22108,7 +22161,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
 \glb {kópórplá} {àr} {ñókrò} {ódró} {ñér} {k̓ò} {tàk̓} {şéó} {k̓ò} {báp} //
 \glc {\ipa{koporpla}} {\ipa{ar}} {\ipa{ɲokro}} {\ipa{odro}} {\ipa{ɲer}} {\ipa{kʼo}} {\ipa{takʼ}} {\ipa{ʃeo}} {\ipa{kʼo}} {\ipa{bap}} //
-\gld {ghost} {\gl{INDF}} {come} {\gl{PFV}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} //
+\gld {ghost} {\gl{PRST}} {come} {\gl{PFV}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} //
 \glft `In winter a ghost came to the door.'//
 \endgl
 \xe
@@ -22165,10 +22218,10 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
-\glb {tákró} {ké} {ké} {şè} {şá} {àr} //
-\glc {\ipa{takro}} {\ipa{ke}} {\ipa{ke}} {\ipa{ʃe}} {\ipa{ʃa}} {\ipa{ar}} //
-\gld {want} {\gl{COMP}} {\gl{3SG}} {hear} {song} {\gl{INDF}} //
+\gla {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} {{\nativeab }} //
+\glb {tákró} {ké} {ké} {şè} {şá} //
+\glc {\ipa{takro}} {\ipa{ke}} {\ipa{ke}} {\ipa{ʃe}} {\ipa{ʃa}} //
+\gld {want} {\gl{COMP}} {\gl{3SG}} {hear} {song} //
 \glft `He wanted to hear a song.' (lit.\ `He wanted that he hears a song.')//
 \endgl
 \xe
@@ -22210,9 +22263,9 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl
-\gla {e} {aro} {uʼi} {aro} {memĺe} {jino} {k̓o} {ğego} {ro} //
-\glb {\ipa{e}} {\ipa{aro}} {\ipa{uʔi}} {\ipa{aro}} {\ipa{memʎe}} {\ipa{jino}} {\ipa{kʼo}} {\ipa{ɢeɡo}} {\ipa{ro}} //
-\glc {woman} {\gl{INDF}} {house} {\gl{INDF}} {in} {valley} {\gl{DEF}} {at} {live} //
+\gla {e} {aro} {uʼi} {memĺe} {jino} {k̓o} {ğego} {ro} //
+\glb {\ipa{e}} {\ipa{aro}} {\ipa{uʔi}} {\ipa{memʎe}} {\ipa{jino}} {\ipa{kʼo}} {\ipa{ɢeɡo}} {\ipa{ro}} //
+\glc {woman} {\gl{PRST}} {house} {in} {valley} {\gl{DEF}} {at} {live} //
 \glft `A woman lived in a house at the valley.'//
 \endgl
 \xe
@@ -22230,7 +22283,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \begingl
 \gla {rado} {aro} {nīq̓asodo} {k̓o} {memĺe} {ʼoñwe} {k̓o} {ğego} {blae} //
 \glb {\ipa{rado}} {\ipa{aro}} {\ipa{niːqʼasodo}} {\ipa{kʼo}} {\ipa{memʎe}} {\ipa{ʔoɲwe}} {\ipa{kʼo}} {\ipa{ɢeɡo}} {\ipa{blae}} //
-\glc {ghost} {\gl{INDF}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
+\glc {ghost} {\gl{PRST}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
 \glft `In winter a ghost came to the door.'//
 \endgl
 \xe
@@ -22282,9 +22335,9 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl
-\gla {şo} {şo} {mite} {aro} {şe} {ke} {qö} //
-\glb {\ipa{ʃo}} {\ipa{ʃo}} {\ipa{mite}} {\ipa{aro}} {\ipa{ʃe}} {\ipa{ke}} {\ipa{qɵ}} //
-\glc {\gl{3SG}} {\gl{3SG}} {song} {\gl{INDF}} {hear} {\gl{COMP}} {want} //
+\gla {şo} {şo} {mite} {şe} {ke} {qö} //
+\glb {\ipa{ʃo}} {\ipa{ʃo}} {\ipa{mite}} {\ipa{ʃe}} {\ipa{ke}} {\ipa{qɵ}} //
+\glc {\gl{3SG}} {\gl{3SG}} {song} {hear} {\gl{COMP}} {want} //
 \glft `He wanted to hear a song.' (lit.\ `He wanted that he hears a song.')//
 \endgl
 \xe
@@ -22323,10 +22376,10 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
-\glb {p̄asia} {xriçujaa} {uwa} {jianamaxa} {şiçpa} {rë} //
-\glc {\ipa{ɸasi}-\ipa{a}} {\ipa{xrit͡ʃuja}-\ipa{a}} {\ipa{uwa}} {\ipa{jianama}-\ipa{xa}} {\ipa{ʃit͡ʃpa}} {\ipa{rə}} //
-\gld {woman-\gl{INDF}} {house-\gl{INDF}} {in} {valley-\gl{DEF}} {at} {live} //
+\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
+\glb {p̄asia} {xriçuja} {uwa} {jianamaxa} {şiçpa} {rë} //
+\glc {\ipa{ɸasi}-\ipa{a}} {\ipa{xrit͡ʃuja}} {\ipa{uwa}} {\ipa{jianama}-\ipa{xa}} {\ipa{ʃit͡ʃpa}} {\ipa{rə}} //
+\gld {woman-\gl{PRST}} {house} {in} {valley-\gl{DEF}} {at} {live} //
 \glft `A woman lived in a house at the valley.'//
 \endgl
 \xe
@@ -22346,7 +22399,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
 \glb {xaçëñia} {jixlañaaxüxa} {uwa} {ʼañawixa} {şiçpa} {ṯiçrü} //
 \glc {\ipa{xat͡ʃəɲi}-\ipa{a}} {\ipa{jixlaɲaaxy}-\ipa{xa}} {\ipa{uwa}} {\ipa{ʔaɲawi}-\ipa{xa}} {\ipa{ʃit͡ʃpa}} {\ipa{θit͡ʃry}} //
-\gld {ghost-\gl{INDF}} {winter-\gl{DEF}} {in} {door-\gl{DEF}} {at} {come} //
+\gld {ghost-\gl{PRST}} {winter-\gl{DEF}} {in} {door-\gl{DEF}} {at} {come} //
 \glft `In winter a ghost came to the door.'//
 \endgl
 \xe
@@ -22403,10 +22456,10 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
-\glb {ḡwea} {ḡwea} {üṯaa} {i} {mü} {kin} //
-\glc {\ipa{ɣwea}} {\ipa{ɣwea}} {\ipa{yθa}-\ipa{a}} {\ipa{i}} {\ipa{my}} {\ipa{kin}} //
-\gld {\gl{3SG}} {\gl{3SG}} {song-\gl{INDF}} {hear} {\gl{SBJV}} {want} //
+\gla {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} {{\nativeba }} //
+\glb {ḡwea} {ḡwea} {üṯa} {i} {mü} {kin} //
+\glc {\ipa{ɣwea}} {\ipa{ɣwea}} {\ipa{yθa}} {\ipa{i}} {\ipa{my}} {\ipa{kin}} //
+\gld {\gl{3SG}} {\gl{3SG}} {song} {hear} {\gl{SBJV}} {want} //
 \glft `He wanted to hear a song.' (lit.\ `He wanted that he hears a song.')//
 \endgl
 \xe
@@ -22451,7 +22504,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
 \glb {i} {ar} {qërīşuj} {ar} {xrujëçla} {san} {xa} {şu} {rë} //
 \glc {\ipa{i}} {\ipa{ar}} {\ipa{qəriːʃuj}} {\ipa{ar}} {\ipa{xrujət͡ʃla}} {\ipa{san}} {\ipa{xa}} {\ipa{ʃu}} {\ipa{rə}} //
-\gld {woman} {\gl{INDF}} {house} {\gl{INDF}} {in} {valley} {\gl{DEF}} {at} {live} //
+\gld {woman} {\gl{INDF.SPEC}} {house} {\gl{INDF.SPEC}} {in} {valley} {\gl{DEF}} {at} {live} //
 \glft `A woman lived in a house at the valley.'//
 \endgl
 \xe
@@ -22471,7 +22524,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
 \glb {ñọ̄çmu̇̄} {ar} {ñọ̄ax̣ulixja} {xa} {xrujëçla} {ʼūñaw} {xa} {şu} {ñëxri} //
 \glc {\ipa{ɲɔːt͡ʃmʉː}} {\ipa{ar}} {\ipa{ɲɔːaχulixja}} {\ipa{xa}} {\ipa{xrujət͡ʃla}} {\ipa{ʔuːɲaw}} {\ipa{xa}} {\ipa{ʃu}} {\ipa{ɲəxri}} //
-\gld {ghost} {\gl{INDF}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
+\gld {ghost} {\gl{INDF.SPEC}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
 \glft `In winter a ghost came to the door.'//
 \endgl
 \xe
@@ -22528,10 +22581,10 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebb }} {{\nativebb }} {{\nativebb }} {{\nativebb }} //
-\glb {ūṯ} {ar} {i} {plīç} //
-\glc {\ipa{uːθ}} {\ipa{ar}} {\ipa{i}} {\ipa{pliːt͡ʃ}} //
-\gld {song} {\gl{INDF}} {hear} {want} //
+\gla {{\nativebb }} {{\nativebb }} {{\nativebb }} //
+\glb {ūṯ} {i} {plīç} //
+\glc {\ipa{uːθ}} {\ipa{i}} {\ipa{pliːt͡ʃ}} //
+\gld {song} {hear} {want} //
 \glft `He wanted to hear a song.' (lit.\ `He wanted that he hears a song.')//
 \endgl
 \xe
@@ -22573,10 +22626,10 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
-\glb {i} {ar} {xrīǰuĺ} {ar} {ma} {ĺīhanam} {xë} {ā} {rë} //
-\glc {\ipa{i}} {\ipa{ar}} {\ipa{xriːd͡ʒuʎ}} {\ipa{ar}} {\ipa{ma}} {\ipa{ʎiːhanam}} {\ipa{xə}} {\ipa{aː}} {\ipa{rə}} //
-\gld {woman} {\gl{INDF}} {house} {\gl{INDF}} {in} {valley} {\gl{DEF}} {at} {live} //
+\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
+\glb {i} {ar} {xrīǰuĺ} {ma} {ĺīhanam} {xë} {ā} {rë} //
+\glc {\ipa{i}} {\ipa{ar}} {\ipa{xriːd͡ʒuʎ}} {\ipa{ma}} {\ipa{ʎiːhanam}} {\ipa{xə}} {\ipa{aː}} {\ipa{rə}} //
+\gld {woman} {\gl{PRST}} {house} {in} {valley} {\gl{DEF}} {at} {live} //
 \glft `A woman lived in a house at the valley.'//
 \endgl
 \xe
@@ -22596,7 +22649,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
 \glb {të̄ñuuquq} {ar} {ñūsax̣uĺiqla} {xë} {ma} {tui} {xë} {ā} {ñëxrë} //
 \glc {\ipa{təːɲuuquq}} {\ipa{ar}} {\ipa{ɲuːsaχuʎiqla}} {\ipa{xə}} {\ipa{ma}} {\ipa{tui}} {\ipa{xə}} {\ipa{aː}} {\ipa{ɲəxrə}} //
-\gld {ghost} {\gl{INDF}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
+\gld {ghost} {\gl{PRST}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
 \glft `In winter a ghost came to the door.'//
 \endgl
 \xe
@@ -22653,10 +22706,10 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl[everygla=, everyglb=\itshape]
-\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} {{\nativebc }} //
-\glb {ūt} {ar} {p̄inizën} {plīç} //
-\glc {\ipa{uːt}} {\ipa{ar}} {\ipa{ɸinizən}} {\ipa{pliːt͡ʃ}} //
-\gld {song} {\gl{INDF}} {hear} {want} //
+\gla {{\nativebc }} {{\nativebc }} {{\nativebc }} //
+\glb {ūt} {p̄inizën} {plīç} //
+\glc {\ipa{uːt}} {\ipa{ɸinizən}} {\ipa{pliːt͡ʃ}} //
+\gld {song} {hear} {want} //
 \glft `He wanted to hear a song.'//
 \endgl
 \xe
@@ -22696,9 +22749,9 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \excnt=1
 \ex
 \begingl
-\gla {i} {asru} {rulum} {asru} {uswa} {jini} {k̓a} {sa} {rët} //
-\glb {\ipa{i}} {\ipa{asru}} {\ipa{rulum}} {\ipa{asru}} {\ipa{uswa}} {\ipa{jini}} {\ipa{kʼa}} {\ipa{sa}} {\ipa{rət}} //
-\glc {woman} {\gl{INDF}} {house} {\gl{INDF}} {in} {valley} {\gl{DEF}} {at} {live} //
+\gla {i} {asru} {rulum} {uswa} {jini} {k̓a} {sa} {rët} //
+\glb {\ipa{i}} {\ipa{asru}} {\ipa{rulum}} {\ipa{uswa}} {\ipa{jini}} {\ipa{kʼa}} {\ipa{sa}} {\ipa{rət}} //
+\glc {woman} {\gl{PRST}} {house} {in} {valley} {\gl{DEF}} {at} {live} //
 \glft `A woman lived in a house at the valley.'//
 \endgl
 \xe
@@ -22716,7 +22769,7 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 \begingl
 \gla {usgëqiçdëña} {asru} {ñasax̣uĺipkla} {k̓a} {uswa} {ʼañawirulum} {k̓a} {sa} {ñëkrik} //
 \glb {\ipa{usɡəqit͡ʃdəɲa}} {\ipa{asru}} {\ipa{ɲasaχuʎipkla}} {\ipa{kʼa}} {\ipa{uswa}} {\ipa{ʔaɲawirulum}} {\ipa{kʼa}} {\ipa{sa}} {\ipa{ɲəkrik}} //
-\glc {ghost} {\gl{INDF}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
+\glc {ghost} {\gl{PRST}} {winter} {\gl{DEF}} {in} {door} {\gl{DEF}} {at} {come} //
 \glft `In winter a ghost came to the door.'//
 \endgl
 \xe
@@ -22768,9 +22821,9 @@ A woman lived in a house at the valley. Her husband was dead. In winter a ghost 
 
 \ex
 \begingl
-\gla {g̣winhak} {g̣winhak} {uta} {asru} {ǰit} {mum} {bliça} //
-\glb {\ipa{ʁwinhak}} {\ipa{ʁwinhak}} {\ipa{uta}} {\ipa{asru}} {\ipa{d͡ʒit}} {\ipa{mum}} {\ipa{blit͡ʃa}} //
-\glc {\gl{3SG}} {\gl{3SG}} {song} {\gl{INDF}} {hear} {\gl{SBJV}} {want} //
+\gla {g̣winhak} {g̣winhak} {uta} {ǰit} {mum} {bliça} //
+\glb {\ipa{ʁwinhak}} {\ipa{ʁwinhak}} {\ipa{uta}} {\ipa{d͡ʒit}} {\ipa{mum}} {\ipa{blit͡ʃa}} //
+\glc {\gl{3SG}} {\gl{3SG}} {song} {hear} {\gl{SBJV}} {want} //
 \glft `He wanted to hear a song.' (lit.\ `He wanted that he hears a song.')//
 \endgl
 \xe
@@ -23127,6 +23180,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{abugidas}{sec:ba-writing,sec:bb-writing}
 \indexline{alphabets}{sec:aa-writing,sec:ab-writing,sec:bc-writing}
 \indexline{apocope}{law:ab-5,law:bb-7,law:bc-6}
+\indexline{articles, shift in the use of}{sec:aa-grammar,sec:bb-grammar}
 \indexline{aspect}{tab:ab-cats}
 \indexline{back-vowel chain shift}{law:ba-11}
 \indexline{Braskerby's law}{law:aa-6}; see \emph{intervocalic voicing of fricatives}
@@ -23221,7 +23275,7 @@ The words discussed in the sections on the history of each language, in the orde
 \indexline{X̣ĺutrixĺë}{ch:bc,sec:bc-history}
 \end{multicols}
 \chapter*{Colophon}
-This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 21, with data files of fingerprint \texttt{881d55b7c92abb19}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
+This pamphlet was generated by con-lang-gen, engine version 0.1.0, from seed 21, with data files of fingerprint \texttt{759c145bca05cbbf}. Every form and fact in it is taken from the accompanying family record; the same seed and version always give the same pamphlet. The prose was produced from templates, without machine polishing. The author, the scholars and the literature are as fictional as the languages; who found which law was drawn at random, but what is said of the laws themselves can be checked in the record. The fonts of the native scripts were drawn by the same program from the strokes in the record.
 
 The pamphlet and its fonts are dedicated to the public domain under CC0 1.0 Universal.
 \end{document}

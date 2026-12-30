@@ -29,26 +29,30 @@ as_one = 0.52
 stacks = 0.4
 
 # The regions, by their glosses. WALS 37A has a definite article in 377
-# languages and 38A an indefinite one in 238. Dryer (WALS, ch. 37) describes
-# articles only for what was mentioned before; Becker 2021 finds ten kinds of
-# article in 104 languages, among them presentational, exclusive-specific,
-# inclusive-specific and referential ones. The weights of the rarer kinds are
-# guesses.
+# languages and 38A an indefinite one in 238, but both count articles that are
+# used for only some of the definite or indefinite noun phrases. Dryer (2014,
+# "Competing methods for uncovering linguistic diversity", Language 90) gives
+# the order: articles only for what was mentioned before are probably commoner
+# than those like English *the*, and those only for something new to be talked
+# of further commoner than those like English *a*. SPEC.NPRST, UNIQ.PRST and
+# UNIQ.INDF.SPEC are not attested there, so no proto-language has them, though
+# change may lead to them. The weights keep to that order, but the figures are
+# guesses. Becker 2021 finds ten kinds of article in 104 languages.
 [articles.ranges]
-ANA = 18
+ANA = 110
 UNIQ = 4
 DEF = 100
-PRST = 4
+PRST = 65
 "INDF.SPEC" = 14
 INDF = 60
 NSPEC = 4
 SPEC = 5
 REF = 3
-"SPEC.NPRST" = 1
+"SPEC.NPRST" = 0
 "INDF.NPRST" = 2
 "DEF.PRST" = 1
-"UNIQ.PRST" = 1
-"UNIQ.INDF.SPEC" = 1
+"UNIQ.PRST" = 0
+"UNIQ.INDF.SPEC" = 0
 NANA = 1
 
 [modality]

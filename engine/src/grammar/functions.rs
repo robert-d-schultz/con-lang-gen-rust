@@ -965,7 +965,11 @@ mod tests {
             seen.extend(articles.iter().map(|r| r.gloss().to_owned()));
             seen.extend(modals.iter().map(ModalRange::gloss));
         }
-        assert_eq!(seen.len(), 15 + 36, "{seen:?}");
+        // Every article but those the data rule out, and every modal.
+        let weights = data.articles.ranges.iter();
+        let articles = weights.filter(|(_, w)| **w > 0).map(|(g, _)| g.clone());
+        let modals = ModalRange::all().into_iter().map(|m| m.gloss());
+        assert_eq!(seen, articles.chain(modals).collect::<BTreeSet<_>>());
         // WALS 37A and 38A: neither article in about a third.
         assert!((6_300..7_300).contains(&none), "{none}");
         assert!((2_000..9_000).contains(&open), "{open}");
