@@ -16,8 +16,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::{StateData, WorldData};
-use super::{Holder, Province, RegionId, World, draw_society};
-use crate::lexicon::catalogue::ConceptId;
+use super::{Holder, PlaceName, Province, RegionId, World, draw_society};
 use crate::rng::{Seed, Stream};
 
 /// The dates of states are given to the decade.
@@ -26,13 +25,8 @@ const ROUND: u32 = 10;
 /// A state of today.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct State {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub meaning: Vec<ConceptId>,
-    /// The language the name is from, by node id.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub named_in: Option<String>,
+    #[serde(flatten)]
+    pub named: Option<PlaceName>,
     /// The people whose language is that of the state; `None` if they live
     /// beyond the map, as its capital does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -49,6 +43,11 @@ pub struct State {
 }
 
 impl State {
+    #[must_use]
+    pub fn name(&self) -> Option<&str> {
+        self.named.as_ref().map(|n| n.name.as_str())
+    }
+
     /// Its lands today.
     pub fn today(&self) -> impl Iterator<Item = RegionId> {
         self.lands.iter().filter(|p| p.to_bp == 0).map(|p| p.region)
@@ -137,9 +136,7 @@ impl Play<'_> {
             self.seats.push(Seat {
                 today: lands.iter().map(|p| p.region).collect(),
                 state: State {
-                    name: None,
-                    meaning: Vec::new(),
-                    named_in: None,
+                    named: None,
                     people: Some(self.holders[realm.capital.0].clone()),
                     capital: Some(realm.capital),
                     from_bp: realm.from_bp,
@@ -225,9 +222,7 @@ impl Play<'_> {
             new.push(Seat {
                 today: lands.map(|(r, _)| *r).collect(),
                 state: State {
-                    name: None,
-                    meaning: Vec::new(),
-                    named_in: None,
+                    named: None,
                     people: Some(n.who.clone()),
                     capital: Some(n.centre),
                     from_bp: decade(from_bp),
@@ -267,9 +262,7 @@ impl Play<'_> {
             let from_bp = rng.range_inclusive(self.d.old_min, self.d.from_bp);
             self.seats.push(Seat {
                 state: State {
-                    name: None,
-                    meaning: Vec::new(),
-                    named_in: None,
+                    named: None,
                     people: None,
                     capital: None,
                     from_bp: decade(from_bp.min(self.free_bp[first.0])),

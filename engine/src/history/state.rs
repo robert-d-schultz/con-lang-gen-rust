@@ -17,11 +17,10 @@ use super::form::{
 use super::loans::adapt;
 use super::{StageUnit, harmonic, split};
 use crate::data::Catalogue;
-use crate::grammar::functions::ClassifierUse;
 use crate::grammar::terms::{Alignment, Category, Host, MorphType, PolarQuestion};
 use crate::grammar::{
     CategorySystem, Cell, Exponent, Expression, Grammar, Lever, Morpheme, Morphology, Paradigm,
-    Placement, Process, Rival, SoundPair, StemPlace, Suppletion, Syntax, inflection,
+    Placement, Process, SoundPair, StemPlace, Suppletion, Syntax, inflection,
 };
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::Gram;
@@ -1329,41 +1328,8 @@ impl<'a> State<'a> {
 
     /// Changes the grammar, and the forms with it, as an event says.
     pub fn enact(&mut self, event: &GrammarEvent) {
+        event.enact_on(&mut self.syntax);
         match event {
-            GrammarEvent::RivalArose {
-                lever,
-                niche,
-                share,
-            } => {
-                let rival = Rival {
-                    niche: *niche,
-                    share: *share,
-                };
-                self.syntax.adjust(*lever, |s| s.rival = Some(rival));
-            }
-            GrammarEvent::RivalSpread { lever, share } => self.syntax.adjust(*lever, |s| {
-                if let Some(r) = &mut s.rival {
-                    r.share = *share;
-                }
-            }),
-            GrammarEvent::RivalFaded { lever } => self.syntax.adjust(*lever, |s| s.rival = None),
-            GrammarEvent::RivalSettled { lever } => self.syntax.adjust(*lever, |s| {
-                if let Some(r) = s.rival.take()
-                    && !s.exceptions.contains(&r.niche)
-                {
-                    s.exceptions.push(r.niche);
-                    s.exceptions.sort_unstable();
-                }
-            }),
-            GrammarEvent::RivalWon { lever, relic, .. } => self.syntax.adjust(*lever, |s| {
-                // The old exceptions had the winning setting already.
-                s.value = !s.value;
-                s.exceptions = relic.iter().copied().collect();
-                s.rival = None;
-            }),
-            GrammarEvent::RelicLost { lever, niche } => self
-                .syntax
-                .adjust(*lever, |s| s.exceptions.retain(|n| n != niche)),
             GrammarEvent::ValuesMerged {
                 category,
                 kept,
@@ -1386,11 +1352,6 @@ impl<'a> State<'a> {
                     cells: Vec::new(),
                 });
                 self.paradigms.extend(new);
-                // An auxiliary worn to a particle is no verb any more.
-                if *category == Category::Modality {
-                    let worn = |g: &Gram| innovations.iter().any(|i| i.gram == *g);
-                    self.syntax.modals.retain(|m| !worn(&m.gram));
-                }
                 self.grammaticalize(*category, *host, innovations, *placement);
             }
             GrammarEvent::Bound { category } => self.bind(*category),
@@ -1502,62 +1463,31 @@ impl<'a> State<'a> {
             }
             GrammarEvent::HarmonyLost { .. } => self.harmonic = false,
             GrammarEvent::AffixesLevelled { kept } => self.level_affixes(*kept),
-            GrammarEvent::QuestionParticle { source, last } => {
+            GrammarEvent::QuestionParticle { source, .. } => {
                 let g = self.ground();
                 self.question = self
                     .lexeme(source.lexeme)
                     .map(|u| self.said(&g, &unstressed(u)));
-                self.syntax.polar_question = PolarQuestion::Particle;
-                self.syntax.set(Lever::QuestionParticleFinal, *last);
             }
-            GrammarEvent::PatternChanged {
-                construction, to, ..
-            } => {
-                let all = &mut self.syntax.constructions;
-                match to {
-                    Some(p) => all.insert(*construction, *p),
-                    None => all.remove(construction),
-                };
-            }
-            GrammarEvent::LinkerChanged { linker, to, .. } => {
-                self.syntax.set_linker(*linker, to.clone());
-            }
-            GrammarEvent::ClassifierArose { classifier } => {
-                let all = &mut self.syntax.classifiers;
-                if all.is_empty() {
-                    self.syntax.classifier_uses.insert(ClassifierUse::Counted);
-                }
-                let general = all.pop();
-                all.push(classifier.clone());
-                all.extend(general);
-            }
-            GrammarEvent::ClassifierLost { concept } => {
-                self.syntax.classifiers.retain(|c| c.concept != *concept);
-                if self.syntax.classifiers.is_empty() {
-                    self.syntax.classifier_uses.clear();
-                }
-            }
-            GrammarEvent::ClassifierUseGained { usage } => {
-                self.syntax.classifier_uses.insert(*usage);
-            }
-            GrammarEvent::ClassifierUseLost { usage } => {
-                self.syntax.classifier_uses.remove(usage);
-            }
+            // Nothing had the new range before.
             GrammarEvent::RangeChanged { category, from, to } => {
-                // Nothing had the new range before.
                 self.merge_values(*category, from, to, to);
-                if *category == Category::Modality {
-                    for m in self.syntax.modals.iter_mut().filter(|m| m.gram == *from) {
-                        m.gram = to.clone();
-                    }
-                }
             }
-            GrammarEvent::AuxiliaryArose { auxiliary } => {
-                self.syntax.modals.push(auxiliary.clone());
-            }
-            GrammarEvent::AuxiliaryLost { gram } => {
-                self.syntax.modals.retain(|m| m.gram != *gram);
-            }
+            // These change the syntax alone.
+            GrammarEvent::RivalArose { .. }
+            | GrammarEvent::RivalSpread { .. }
+            | GrammarEvent::RivalFaded { .. }
+            | GrammarEvent::RivalSettled { .. }
+            | GrammarEvent::RivalWon { .. }
+            | GrammarEvent::RelicLost { .. }
+            | GrammarEvent::PatternChanged { .. }
+            | GrammarEvent::LinkerChanged { .. }
+            | GrammarEvent::ClassifierArose { .. }
+            | GrammarEvent::ClassifierLost { .. }
+            | GrammarEvent::ClassifierUseGained { .. }
+            | GrammarEvent::ClassifierUseLost { .. }
+            | GrammarEvent::AuxiliaryArose { .. }
+            | GrammarEvent::AuxiliaryLost { .. } => {}
         }
     }
 

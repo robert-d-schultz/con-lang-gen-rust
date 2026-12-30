@@ -9,6 +9,7 @@ use conlang_engine::phonology::catalogue::Complexity;
 use conlang_engine::phonology::word::{Morph, Tone};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use conlang_engine::scholarship::LawRef;
+use conlang_engine::world::PlaceName;
 use serde::Serialize;
 
 /// One row of a chart: a label and its cells.
@@ -216,6 +217,12 @@ pub fn meaning(record: &FamilyRecord, concepts: &[ConceptId]) -> String {
     };
     let words: Vec<String> = concepts.iter().filter_map(gloss).map(bare).collect();
     words.join(" ")
+}
+
+/// What the name of a place means; empty for one without a name.
+#[must_use]
+pub fn place_meaning(record: &FamilyRecord, named: Option<&PlaceName>) -> String {
+    named.map_or_else(String::new, |n| meaning(record, &n.meaning))
 }
 
 /// Where a law is described.

@@ -251,8 +251,9 @@ fn text_view(record: &FamilyRecord, all: &[&LanguageNode]) -> TextView {
                     language_view::personal_names(record, &n.language)
                 },
                 home: (record.world.people(&n.id))
-                    .and_then(|p| record.world.region(p.home)?.name.clone())
-                    .unwrap_or_default(),
+                    .and_then(|p| record.world.region(p.home)?.name())
+                    .unwrap_or_default()
+                    .to_owned(),
                 sentences: {
                     let text = &n.language.sentences.text;
                     let last = text.len().saturating_sub(1);

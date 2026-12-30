@@ -2147,8 +2147,8 @@ fn people_bear_names_of_their_own_words() {
             }
         }
         for r in &record.world.regions {
-            assert_eq!(r.name.is_some(), r.named_in.is_some(), "seed {seed}");
-            assert_eq!(r.name.is_some(), !r.meaning.is_empty(), "seed {seed}");
+            let named = r.named.as_ref();
+            assert!(named.is_none_or(|n| !n.meaning.is_empty()), "seed {seed}");
         }
     }
     assert!(kept > 100 && new > 100, "{kept} kept, {new} new");
@@ -2160,7 +2160,7 @@ fn lands_have_names_of_their_own() {
     for (seed, record) in records().iter().enumerate() {
         let mut names = BTreeSet::new();
         for (i, r) in record.world.regions.iter().enumerate() {
-            let n = r.name.as_ref();
+            let n = r.name();
             let n = n.unwrap_or_else(|| panic!("seed {seed}: region {i} has no name"));
             assert!(names.insert(n), "seed {seed}: {n} twice");
         }
@@ -2229,7 +2229,7 @@ fn ancestors_are_named_after_their_lands() {
                 let home = record.world.people(&node.id).map(|p| p.home);
                 assert_eq!(home, Some(*land), "{at}");
                 let region = record.world.region(*land).expect("a region");
-                assert_eq!(region.name.as_ref(), Some(name), "{at}");
+                assert_eq!(region.name(), Some(name.as_str()), "{at}");
                 by_land += 1;
             }
             let printed = node.printed_name();

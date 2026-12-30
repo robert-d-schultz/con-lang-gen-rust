@@ -17,8 +17,8 @@ use crate::phonology::word::Word;
 use crate::record::{Language, LanguageNode, NameSource, OutsideLanguage, PersonalName};
 use crate::rng::{Seed, Stream};
 use crate::tree::NamingData;
-use crate::world::culture::{Culture, TypeSite};
-use crate::world::{Holder, RegionId, World};
+use crate::world::culture::Culture;
+use crate::world::{Holder, PlaceName, RegionId, World};
 
 /// Roman numerals for telling apart languages that would share a name.
 fn roman(n: usize) -> String {
@@ -110,7 +110,7 @@ fn name_ancestors(
     if node.history.is_some() && !node.children.is_empty() {
         let home = world.people(&node.id).map(|p| p.home);
         let free = home.filter(|h| !lands.contains(h));
-        let land = free.and_then(|h| Some((h, world.region(h)?.name.clone()?)));
+        let land = free.and_then(|h| Some((h, world.region(h)?.name()?.to_owned())));
         if let Some((home, name)) = land {
             lands.insert(home);
             node.language.name = name;
@@ -191,7 +191,7 @@ fn name_regions(
         let Some(region) = world.regions.get_mut(home.0) else {
             continue;
         };
-        if region.name.is_some() {
+        if region.named.is_some() {
             continue;
         }
         let Some(land) = cat.world.terrains.get(&region.terrain) else {
@@ -220,9 +220,11 @@ fn name_regions(
             )
         });
         taken.insert(name.clone());
-        region.name = Some(name);
-        region.meaning = meaning;
-        region.named_in = Some(n.id.clone());
+        region.named = Some(PlaceName {
+            name,
+            meaning,
+            named_in: n.id.clone(),
+        });
     }
 }
 
@@ -237,7 +239,7 @@ fn name_other_regions(
 ) {
     let min = cat.family.naming.min_distance;
     for i in 0..world.regions.len() {
-        if world.regions[i].name.is_some() {
+        if world.regions[i].named.is_some() {
             continue;
         }
         let ways = world.ways(&cat.world, RegionId(i));
@@ -269,9 +271,11 @@ fn name_other_regions(
             });
         taken.insert(name.clone());
         let region = &mut world.regions[i];
-        region.name = Some(name);
-        region.meaning = meaning;
-        region.named_in = Some(node.id.clone());
+        region.named = Some(PlaceName {
+            name,
+            meaning,
+            named_in: node.id.clone(),
+        });
     }
 }
 
@@ -390,16 +394,16 @@ fn name_states(
     let mut states = std::mem::take(&mut world.states);
     for (k, state) in states.iter_mut().enumerate() {
         if let Some(r) = (state.realm.as_ref()).and_then(|r| world.realm_of(r)) {
-            state.name.clone_from(&r.name);
-            state.meaning.clone_from(&r.meaning);
-            state.named_in = Some(r.ruler.clone());
+            state.named = r.name.clone().map(|name| PlaceName {
+                name,
+                meaning: r.meaning.clone(),
+                named_in: r.ruler.clone(),
+            });
             continue;
         }
         let capital = state.capital.and_then(|c| world.region(c));
         if let (None, Some(land)) = (state.language(), capital) {
-            state.name.clone_from(&land.name);
-            state.meaning.clone_from(&land.meaning);
-            state.named_in.clone_from(&land.named_in);
+            state.named.clone_from(&land.named);
             continue;
         }
         let speaks = |r: RegionId| match &world.holder(r, 0)?.who {
@@ -418,9 +422,11 @@ fn name_states(
         let mut rng = Stream::derive(seed, "names/states", &k.to_string());
         if let Some((name, meaning)) = title(cat, &mut rng, &language, known, taken) {
             taken.insert(name.clone());
-            state.name = Some(name);
-            state.meaning = meaning;
-            state.named_in = Some(language);
+            state.named = Some(PlaceName {
+                name,
+                meaning,
+                named_in: language,
+            });
         }
     }
     world.states = states;
@@ -456,7 +462,7 @@ fn name_culture(
     if let Some(culture) = world.culture.as_mut().filter(|_| !meaning.is_empty()) {
         taken.insert(name.clone());
         culture.name = format!("{name} culture");
-        culture.type_site = Some(TypeSite {
+        culture.type_site = Some(PlaceName {
             name,
             meaning,
             named_in: here,
@@ -493,9 +499,11 @@ pub(crate) fn name_all(
         let own = (&l.lexicon, &l.orthography);
         let (name, meaning) = name_for(concepts, naming, own, &taken);
         taken.insert(name.clone());
-        region.name = Some(name);
-        region.meaning = meaning;
-        region.named_in = Some(l.id.clone());
+        region.named = Some(PlaceName {
+            name,
+            meaning,
+            named_in: l.id.clone(),
+        });
     }
     name_ancestors(naming, world, root, (&mut BTreeSet::new(), &mut taken));
     name_other_regions(cat, world, root, &mut taken);

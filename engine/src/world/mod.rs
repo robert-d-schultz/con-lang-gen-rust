@@ -152,24 +152,37 @@ pub enum SiteKind {
 #[serde(transparent)]
 pub struct RegionId(pub usize);
 
+/// What a place is called, and by whom.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct Region {
-    /// What the first people of the family to live there called it, or where
-    /// none did, the nearest.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    /// What that means: a word for the land, or one for what it is like and
-    /// one for the land.
+pub struct PlaceName {
+    pub name: String,
+    /// What it means: a word for the place, or one for what it is like and
+    /// one for the place.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub meaning: Vec<ConceptId>,
     /// The language the name is from, by node id.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub named_in: Option<String>,
+    pub named_in: String,
+}
+
+/// A stretch of land that one people can settle. Its name is what the first
+/// people of the family to live there called it, or where none did, the
+/// nearest.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Region {
+    #[serde(flatten)]
+    pub named: Option<PlaceName>,
     pub terrain: Terrain,
     /// The cell in the middle of it, which stands for the whole in deciding
     /// who holds it.
     pub seat: CellId,
     pub cells: Vec<CellId>,
+}
+
+impl Region {
+    #[must_use]
+    pub fn name(&self) -> Option<&str> {
+        self.named.as_ref().map(|n| n.name.as_str())
+    }
 }
 
 /// Two regions that touch.
@@ -510,7 +523,7 @@ impl World {
             for p in s.lands.iter().filter(|p| p.region == home) {
                 out.push(Rule {
                     ruler,
-                    name: s.name.as_deref(),
+                    name: s.name(),
                     empire: false,
                     modern: true,
                     from_bp: p.from_bp.min(start),

@@ -189,7 +189,7 @@ pub fn way_of_life(l: Livelihood, m: Mobility) -> String {
 #[must_use]
 pub fn region_name(world: &World, id: RegionId) -> (String, String) {
     world.region(id).map_or_else(Default::default, |r| {
-        let name = r.name.clone().unwrap_or_default();
+        let name = r.name().unwrap_or_default().to_owned();
         (name, terrain(r.terrain).to_owned())
     })
 }
@@ -333,7 +333,7 @@ fn arrival(world: &World, date_bp: u32, event: &Event, cite: Citing<'_>) -> Opti
         from_beyond: came_from.is_none(),
         named: match &by.who {
             Holder::Speakers { language } => (world.region(*region))
-                .filter(|r| r.named_in.as_ref() == Some(language))
+                .filter(|r| r.named.as_ref().is_some_and(|n| n.named_in == *language))
                 .and_then(|_| (cite.meaning_of)(*region)),
             _ => None,
         },

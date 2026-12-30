@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::grammar::construction::{Classifier, Construction, Linker, Pattern};
 use crate::grammar::functions::{Auxiliary, ClassifierUse};
-use crate::grammar::terms::{BasicOrder, Category, Host};
-use crate::grammar::{Lever, Niche, Placement, SoundPair, Source, StemPlace};
+use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
+use crate::grammar::{Lever, Niche, Placement, Rival, SoundPair, Source, StemPlace, Syntax};
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::{ConceptId, Gram};
 use crate::lexicon::formation::Built;
@@ -291,6 +291,124 @@ pub enum GrammarEvent {
     AuxiliaryArose { auxiliary: Auxiliary },
     /// Such a verb no longer did.
     AuxiliaryLost { gram: Gram },
+}
+
+impl GrammarEvent {
+    /// Makes the change in the syntax, as far as the event is one of syntax.
+    /// Both the state of a language and the account of its history follow
+    /// the syntax by this.
+    pub fn enact_on(&self, syntax: &mut Syntax) {
+        match self {
+            Self::RivalArose {
+                lever,
+                niche,
+                share,
+            } => {
+                let rival = Rival {
+                    niche: *niche,
+                    share: *share,
+                };
+                syntax.adjust(*lever, |s| s.rival = Some(rival));
+            }
+            Self::RivalSpread { lever, share } => syntax.adjust(*lever, |s| {
+                if let Some(r) = &mut s.rival {
+                    r.share = *share;
+                }
+            }),
+            Self::RivalFaded { lever } => syntax.adjust(*lever, |s| s.rival = None),
+            Self::RivalSettled { lever } => syntax.adjust(*lever, |s| {
+                if let Some(r) = s.rival.take()
+                    && !s.exceptions.contains(&r.niche)
+                {
+                    s.exceptions.push(r.niche);
+                    s.exceptions.sort_unstable();
+                }
+            }),
+            Self::RivalWon { lever, relic, .. } => syntax.adjust(*lever, |s| {
+                // The old exceptions had the winning setting already.
+                s.value = !s.value;
+                s.exceptions = relic.iter().copied().collect();
+                s.rival = None;
+            }),
+            Self::RelicLost { lever, niche } => {
+                syntax.adjust(*lever, |s| s.exceptions.retain(|n| n != niche))
+            }
+            // An auxiliary worn to a particle is no verb any more.
+            Self::Grammaticalized {
+                category: Category::Modality,
+                innovations,
+                ..
+            } => {
+                let worn = |g: &Gram| innovations.iter().any(|i| i.gram == *g);
+                syntax.modals.retain(|m| !worn(&m.gram));
+            }
+            Self::QuestionParticle { last, .. } => {
+                syntax.polar_question = PolarQuestion::Particle;
+                syntax.set(Lever::QuestionParticleFinal, *last);
+            }
+            Self::PatternChanged {
+                construction, to, ..
+            } => {
+                let all = &mut syntax.constructions;
+                match to {
+                    Some(p) => all.insert(*construction, *p),
+                    None => all.remove(construction),
+                };
+            }
+            Self::LinkerChanged { linker, to, .. } => {
+                syntax.set_linker(*linker, to.clone());
+            }
+            Self::ClassifierArose { classifier } => {
+                let all = &mut syntax.classifiers;
+                if all.is_empty() {
+                    syntax.classifier_uses.insert(ClassifierUse::Counted);
+                }
+                let general = all.pop();
+                all.push(classifier.clone());
+                all.extend(general);
+            }
+            Self::ClassifierLost { concept } => {
+                syntax.classifiers.retain(|c| c.concept != *concept);
+                if syntax.classifiers.is_empty() {
+                    syntax.classifier_uses.clear();
+                }
+            }
+            Self::ClassifierUseGained { usage } => {
+                syntax.classifier_uses.insert(*usage);
+            }
+            Self::ClassifierUseLost { usage } => {
+                syntax.classifier_uses.remove(usage);
+            }
+            Self::RangeChanged {
+                category: Category::Modality,
+                from,
+                to,
+            } => {
+                for m in syntax.modals.iter_mut().filter(|m| m.gram == *from) {
+                    m.gram = to.clone();
+                }
+            }
+            Self::AuxiliaryArose { auxiliary } => {
+                syntax.modals.push(auxiliary.clone());
+            }
+            Self::AuxiliaryLost { gram } => {
+                syntax.modals.retain(|m| m.gram != *gram);
+            }
+            // These change the forms, or the categories they mark.
+            Self::ValuesMerged { .. }
+            | Self::CategoryLost { .. }
+            | Self::Grammaticalized { .. }
+            | Self::Bound { .. }
+            | Self::Levelled { .. }
+            | Self::StemChanged { .. }
+            | Self::SuppletionArose { .. }
+            | Self::SuppletionLost { .. }
+            | Self::ClassEmptied { .. }
+            | Self::HarmonyLost { .. }
+            | Self::AffixesLevelled { .. }
+            | Self::RangeChanged { .. } => {}
+        }
+    }
 }
 
 /// Why it happened, as far as the grammar shows.

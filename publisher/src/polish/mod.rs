@@ -279,7 +279,13 @@ pub fn names(record: &FamilyRecord) -> BTreeSet<String> {
     let nodes = record.root.nodes();
     full.extend(nodes.iter().map(|n| n.language.name.clone()));
     full.extend(nodes.iter().map(|n| n.printed_name()));
-    full.extend(record.world.regions.iter().filter_map(|r| r.name.clone()));
+    full.extend(
+        record
+            .world
+            .regions
+            .iter()
+            .filter_map(|r| r.name().map(str::to_owned)),
+    );
     let scholars = record.scholarship.scholars.iter();
     full.extend(scholars.map(|s| s.surname.clone()));
     // Prose is read word by word, and so are names of more than one.

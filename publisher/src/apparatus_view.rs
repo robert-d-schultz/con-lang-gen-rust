@@ -422,7 +422,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Apparat
                 .world
                 .people(id)
                 .and_then(|p| record.world.region(p.home))
-                .and_then(|r| r.name.clone()),
+                .and_then(|r| r.name().map(str::to_owned)),
         }),
         thanks: s.thanks.iter().map(|t| person(record, *t)).collect(),
         family: on(record, &Subject::Family),

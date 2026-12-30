@@ -667,7 +667,12 @@ pub fn compose(
         .map(|n| n.language.name.clone())
         .collect();
     taken.extend(outsiders.iter().map(|l| l.name.clone()));
-    taken.extend(world.regions.iter().filter_map(|r| r.name.clone()));
+    taken.extend(
+        world
+            .regions
+            .iter()
+            .filter_map(|r| r.name().map(str::to_owned)),
+    );
     let mut people = People {
         data,
         rng: stream("people"),

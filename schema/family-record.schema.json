@@ -1578,10 +1578,10 @@
           "minimum": 0
         },
         "type_site": {
-          "description": "Set if the culture has its name from its first site.",
+          "description": "What those who live there now call its first site, if the culture has\nits name from that.",
           "anyOf": [
             {
-              "$ref": "#/$defs/TypeSite"
+              "$ref": "#/$defs/PlaceName"
             },
             {
               "type": "null"
@@ -5967,6 +5967,30 @@
         }
       ]
     },
+    "PlaceName": {
+      "description": "What a place is called, and by whom.",
+      "type": "object",
+      "properties": {
+        "meaning": {
+          "description": "What it means: a word for the place, or one for what it is like and\none for the place.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConceptId"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "named_in": {
+          "description": "The language the name is from, by node id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "named_in"
+      ]
+    },
     "Placement": {
       "description": "Where an exponent attaches.",
       "type": "string",
@@ -6674,6 +6698,7 @@
       ]
     },
     "Region": {
+      "description": "A stretch of land that one people can settle. Its name is what the first\npeople of the family to live there called it, or where none did, the\nnearest.",
       "type": "object",
       "properties": {
         "cells": {
@@ -6683,25 +6708,18 @@
           }
         },
         "meaning": {
-          "description": "What that means: a word for the land, or one for what it is like and\none for the land.",
+          "description": "What it means: a word for the place, or one for what it is like and\none for the place.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/ConceptId"
           }
         },
         "name": {
-          "description": "What the first people of the family to live there called it, or where\nnone did, the nearest.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "named_in": {
           "description": "The language the name is from, by node id.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "seat": {
           "description": "The cell in the middle of it, which stands for the whole in deciding\nwho holds it.",
@@ -8152,23 +8170,18 @@
           }
         },
         "meaning": {
+          "description": "What it means: a word for the place, or one for what it is like and\none for the place.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/ConceptId"
           }
         },
         "name": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "named_in": {
           "description": "The language the name is from, by node id.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "people": {
           "description": "The people whose language is that of the state; `None` if they live\nbeyond the map, as its capital does.",
@@ -8997,30 +9010,6 @@
             "neighbour"
           ]
         }
-      ]
-    },
-    "TypeSite": {
-      "description": "The site that a culture is named after, as those who live there now call\nit.",
-      "type": "object",
-      "properties": {
-        "meaning": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ConceptId"
-          }
-        },
-        "name": {
-          "type": "string"
-        },
-        "named_in": {
-          "description": "The language the name is from, by node id.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "meaning",
-        "named_in"
       ]
     },
     "VowelAllophone": {

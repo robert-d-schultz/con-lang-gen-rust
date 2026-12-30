@@ -9,7 +9,7 @@ use serde::Serialize;
 
 use crate::map_view::{self, Point};
 use crate::settlement_view::region_name;
-use crate::shared::meaning;
+use crate::shared::place_meaning;
 use crate::territory_view::{self, Area};
 
 /// A people in a state that is not its own.
@@ -73,7 +73,7 @@ pub struct Citizens {
 }
 
 fn named(s: &State) -> String {
-    s.name.clone().unwrap_or_default()
+    s.name().unwrap_or_default().to_owned()
 }
 
 /// The lands of a state today by who lives there, the first of each people
@@ -119,7 +119,7 @@ pub fn states(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<St
         StateView {
             number,
             name: named(s),
-            means: meaning(record, &s.meaning),
+            means: place_meaning(record, s.named.as_ref()),
             language: s.language().map(name_of),
             kind: match &s.people {
                 None => "beyond",

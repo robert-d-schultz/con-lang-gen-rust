@@ -391,7 +391,6 @@ pub fn build(
                     relic: relic.map(niche_phrase),
                     ..story(&syntax, *lever, o.as_ref(), "won", c.date_bp)
                 });
-                syntax.adjust(*lever, |s| s.value = !s.value);
             }
             GrammarEvent::RelicLost { lever, niche } => {
                 let (new, old) = settings(&syntax, *lever);
@@ -552,7 +551,6 @@ pub fn build(
                 ..plain("affixes_levelled")
             }),
             GrammarEvent::QuestionParticle { source, last } => {
-                syntax.set(Lever::QuestionParticleFinal, *last);
                 out.push(GrammarItem {
                     gloss: gloss(&source.concept).unwrap_or_default(),
                     placement: if *last { "end" } else { "beginning" }.to_owned(),
@@ -628,6 +626,7 @@ pub fn build(
                 ..plain("marker_lost")
             }),
         }
+        c.event.enact_on(&mut syntax);
     }
     for (lever, o) in open {
         // One that came with the parent and gained nothing is no change.

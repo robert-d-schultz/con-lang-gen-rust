@@ -747,9 +747,7 @@ pub(super) fn draw_regions(
         .collect();
     let mut regions: Vec<Region> = (gather(&of, seats.len()).into_iter().zip(&seats))
         .map(|(cells, &seat)| Region {
-            name: None,
-            meaning: Vec::new(),
-            named_in: None,
+            named: None,
             terrain: terrain(m, land, &cells, &main),
             seat,
             cells,

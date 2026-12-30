@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::{CultureData, CultureName, WorldData};
 use super::land::{CellId, Cover, is_shore};
-use super::{Side, SiteKind, World};
+use super::{PlaceName, Side, SiteKind, World};
 use crate::lexicon::catalogue::ConceptId;
 use crate::rng::{Seed, Stream};
 
@@ -21,16 +21,6 @@ use crate::rng::{Seed, Stream};
 pub struct Site {
     pub cell: CellId,
     pub kind: SiteKind,
-}
-
-/// The site that a culture is named after, as those who live there now call
-/// it.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct TypeSite {
-    pub name: String,
-    pub meaning: Vec<ConceptId>,
-    /// The language the name is from, by node id.
-    pub named_in: String,
 }
 
 /// An archaeological culture.
@@ -50,9 +40,10 @@ pub struct Culture {
     /// spoken there.
     #[serde(skip)]
     pub(crate) by_site: bool,
-    /// Set if the culture has its name from its first site.
+    /// What those who live there now call its first site, if the culture has
+    /// its name from that.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub type_site: Option<TypeSite>,
+    pub type_site: Option<PlaceName>,
 }
 
 const fn direction(side: Side) -> &'static str {

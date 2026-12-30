@@ -13,7 +13,7 @@ use crate::culture_view::{self, CultureView};
 use crate::map_view::{self, Ground};
 use crate::realm_view::{self, RealmView};
 use crate::settlement_view::{self, Citing, Story, Turnover, region_name, way_of_life};
-use crate::shared::meaning;
+use crate::shared::{meaning, place_meaning};
 use crate::state_view::{self, Citizens, StateView, StatesMap};
 use crate::territory_view::{self, Advance, Frame, Numbered, Range};
 use crate::writing_view;
@@ -159,7 +159,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
             PeopleRow {
                 name: name_of(&p.language),
                 region,
-                region_means: named.map_or_else(String::new, |r| meaning(record, &r.meaning)),
+                region_means: place_meaning(record, named.and_then(|r| r.named.as_ref())),
                 terrain,
                 side: named.map_or("", |r| side(world.side(&r.cells))),
                 lands: most(&p.language),
@@ -187,7 +187,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
             Citing {
                 name_of,
                 meaning_of: &|r| {
-                    let named = world.region(r).filter(|r| !r.meaning.is_empty())?;
+                    let named = world.region(r)?.named.as_ref()?;
                     Some(meaning(record, &named.meaning))
                 },
             },
