@@ -33,7 +33,7 @@ use crate::phonology::catalogue::StressRule;
 use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
-use crate::phonology::prosody::Prosody;
+use crate::phonology::prosody::{Prosody, place_of_stress};
 use crate::phonology::rule::{Edge, Frame, Rule};
 use crate::phonology::segment::Segment;
 use crate::phonology::tone::ToneRule;
@@ -307,18 +307,14 @@ const PREDICTABLE: [StressRule; 6] = [
 /// kept its stress: the parent's if it still fits, else the first that
 /// does, else lexical stress. A language without stress stays without.
 pub(super) fn derive_stress(parent: &Prosody, words: &[Word]) -> Option<StressRule> {
-    let parent_rule = parent.stress?;
-    let stressed: Vec<&Word> = words.iter().filter(|w| w.stress.is_some()).collect();
-    let fits = |rule: StressRule| {
-        let p = Prosody {
-            stress: Some(rule),
-            ..parent.clone()
-        };
-        stressed
-            .iter()
-            .all(|w| p.stress_position(w, None) == w.stress)
-    };
-    std::iter::once(parent_rule)
+    rule_that_fits(parent.stress?, |rule| {
+        let mut stressed = words.iter().filter(|w| w.stress.is_some());
+        stressed.all(|w| place_of_stress(rule, w.len(), |s| w.is_heavy(s), None) == w.stress)
+    })
+}
+
+fn rule_that_fits(parent: StressRule, fits: impl Fn(StressRule) -> bool) -> Option<StressRule> {
+    std::iter::once(parent)
         .chain(PREDICTABLE)
         .filter(|r| *r != StressRule::Lexical)
         .find(|r| fits(*r))
@@ -701,12 +697,21 @@ impl<'a> State<'a> {
     /// The rule by which the words are stressed now.
     pub fn stress_rule(&self) -> Option<StressRule> {
         let base = &self.parent.phonotactics;
-        let words: Vec<Word> = self
-            .words()
-            .iter()
-            .filter_map(|u| loose_word(u, base))
+        let words = self.words();
+        // Most rules need no more than the vowels, so that the words are
+        // seldom divided into syllables.
+        let stressed: Vec<(&Vec<Unit>, usize, usize)> = (words.into_iter())
+            .filter_map(|w| {
+                let nuclei = || w.iter().filter(|u| u.seg.is_vowel());
+                Some((w, nuclei().count(), nuclei().position(|u| u.stressed)?))
+            })
             .collect();
-        derive_stress(&self.parent.prosody, &words)
+        rule_that_fits(self.parent.prosody.stress?, |rule| {
+            stressed.iter().all(|&(w, n, at)| {
+                let heavy = |s| loose_word(w, base).is_some_and(|w| w.is_heavy(s));
+                place_of_stress(rule, n, heavy, None) == Some(at)
+            })
+        })
     }
 
     /// The rule that most words are stressed by, if at least `share` percent

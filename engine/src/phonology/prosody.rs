@@ -152,26 +152,7 @@ impl Prosody {
     /// `lexical` is the stem's own stress, used when stress is lexical.
     #[must_use]
     pub fn stress_position(&self, word: &Word, lexical: Option<usize>) -> Option<usize> {
-        let n = word.len();
-        if n == 0 {
-            return None;
-        }
-        let last = n - 1;
-        Some(match self.stress? {
-            StressRule::Initial => 0,
-            StressRule::Second => 1.min(last),
-            StressRule::Penultimate => last.saturating_sub(1),
-            StressRule::Final => last,
-            StressRule::Antepenultimate => last.saturating_sub(2),
-            StressRule::WeightSensitive => {
-                if n >= 3 && !word.is_heavy(n - 2) {
-                    n - 3
-                } else {
-                    last.saturating_sub(1)
-                }
-            }
-            StressRule::Lexical => lexical.unwrap_or(0).min(last),
-        })
+        place_of_stress(self.stress?, word.len(), |s| word.is_heavy(s), lexical)
     }
 
     /// Sets `word.stress` by rule, and gives toneless syllables the default
@@ -184,6 +165,32 @@ impl Prosody {
             }
         }
     }
+}
+
+/// The syllable that a rule stresses in a word of `n`, where `heavy` says
+/// whether one of them is, and `lexical` is the word's own choice.
+pub fn place_of_stress(
+    rule: StressRule,
+    n: usize,
+    heavy: impl Fn(usize) -> bool,
+    lexical: Option<usize>,
+) -> Option<usize> {
+    let last = n.checked_sub(1)?;
+    Some(match rule {
+        StressRule::Initial => 0,
+        StressRule::Second => 1.min(last),
+        StressRule::Penultimate => last.saturating_sub(1),
+        StressRule::Final => last,
+        StressRule::Antepenultimate => last.saturating_sub(2),
+        StressRule::WeightSensitive => {
+            if n >= 3 && !heavy(n - 2) {
+                n - 3
+            } else {
+                last.saturating_sub(1)
+            }
+        }
+        StressRule::Lexical => lexical.unwrap_or(0).min(last),
+    })
 }
 
 #[cfg(test)]

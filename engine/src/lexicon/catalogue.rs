@@ -1,6 +1,6 @@
 //! The typed contents of `data/concepts.toml` and `data/colexification.toml`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -144,8 +144,10 @@ pub struct ColexFile {
 /// The lexicon catalogues, cross-checked.
 #[derive(Clone, Debug)]
 pub struct LexiconData {
+    /// Not to be changed, since `places` says where each is.
     pub concepts: Vec<Concept>,
     pub colex: ColexFile,
+    places: BTreeMap<ConceptId, usize>,
 }
 
 impl LexiconData {
@@ -192,7 +194,9 @@ impl LexiconData {
                 return Err(format!("colexification.toml mentions unknown concept {id}"));
             }
         }
+        let places = concepts.concepts.iter().enumerate();
         let data = Self {
+            places: places.map(|(i, c)| (c.id.clone(), i)).collect(),
             concepts: concepts.concepts,
             colex,
         };
@@ -209,7 +213,7 @@ impl LexiconData {
     /// Looks up a concept.
     #[must_use]
     pub fn concept(&self, id: &ConceptId) -> Option<&Concept> {
-        self.concepts.iter().find(|c| &c.id == id)
+        self.concepts.get(*self.places.get(id)?)
     }
 }
 

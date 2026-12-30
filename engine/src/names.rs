@@ -122,15 +122,21 @@ fn letters(name: &str) -> Vec<char> {
 /// Whether two names can be told apart: at least `min` letters must change to
 /// turn one into the other, or all of them where the names are shorter.
 fn unlike(a: &str, b: &str, min: usize) -> bool {
-    let (a, b) = (letters(a), letters(b));
-    edit_distance(&a, &b) >= min.min(a.len().max(b.len())).max(1)
+    apart(&letters(a), &letters(b), min)
+}
+
+/// The same for names as their letters.
+fn apart(a: &[char], b: &[char], min: usize) -> bool {
+    edit_distance(a, b) >= min.min(a.len().max(b.len())).max(1)
 }
 
 /// Whether a reader would take a name for that of a real language: Tàmíl for
 /// Tamil. One letter's difference is enough only in a short name.
 fn is_real(name: &str, naming: &NamingData) -> bool {
+    let name = letters(name);
     let min = |real: &str| if real.chars().count() < 5 { 1 } else { 2 };
-    naming.real.iter().any(|r| !unlike(name, r, min(r)))
+    let mut real = naming.real.iter();
+    real.any(|r| !apart(&name, &letters(r), min(r)))
 }
 
 /// A name unlike every name in `taken`, with its meaning: a language's own
