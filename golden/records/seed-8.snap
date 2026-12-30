@@ -3,7 +3,7 @@ source: engine/tests/families/golden.rs
 expression: json
 ---
 {
-  "schema_version": 28,
+  "schema_version": 29,
   "engine_version": "0.1.0",
   "seed": 8,
   "data_fingerprint": "759c145bca05cbbf",
@@ -23038,218 +23038,218 @@ expression: json
             "f1_spread": 57,
             "f2_spread": 95
           }
+        ]
+      },
+      "statistics": {
+        "total": 3229,
+        "phonemes": [
+          {
+            "phoneme": "p",
+            "count": 176,
+            "initial": 49,
+            "last": 24
+          },
+          {
+            "phoneme": "m",
+            "count": 183,
+            "initial": 43,
+            "last": 26
+          },
+          {
+            "phoneme": "t",
+            "count": 224,
+            "initial": 74,
+            "last": 18
+          },
+          {
+            "phoneme": "s",
+            "count": 213,
+            "initial": 43,
+            "last": 23
+          },
+          {
+            "phoneme": "n",
+            "count": 191,
+            "initial": 59,
+            "last": 18
+          },
+          {
+            "phoneme": "r",
+            "count": 205,
+            "initial": 40,
+            "last": 15
+          },
+          {
+            "phoneme": "l",
+            "count": 200,
+            "initial": 46,
+            "last": 26
+          },
+          {
+            "phoneme": "j",
+            "count": 132,
+            "initial": 26,
+            "last": 20
+          },
+          {
+            "phoneme": "k",
+            "count": 166,
+            "initial": 58,
+            "last": 28
+          },
+          {
+            "phoneme": "x",
+            "count": 142,
+            "initial": 31,
+            "last": 43
+          },
+          {
+            "phoneme": "w",
+            "count": 61,
+            "initial": 12,
+            "last": 2
+          },
+          {
+            "phoneme": "h",
+            "count": 40,
+            "initial": 17,
+            "last": 6
+          },
+          {
+            "phoneme": "i",
+            "count": 355,
+            "initial": 21,
+            "last": 94
+          },
+          {
+            "phoneme": "u",
+            "count": 324,
+            "initial": 21,
+            "last": 89
+          },
+          {
+            "phoneme": "o",
+            "count": 211,
+            "initial": 16,
+            "last": 53
+          },
+          {
+            "phoneme": "a",
+            "count": 406,
+            "initial": 32,
+            "last": 103
+          }
         ],
-        "statistics": {
-          "total": 3229,
-          "phonemes": [
-            {
-              "phoneme": "p",
-              "count": 176,
-              "initial": 49,
-              "last": 24
-            },
-            {
-              "phoneme": "m",
-              "count": 183,
-              "initial": 43,
-              "last": 26
-            },
-            {
-              "phoneme": "t",
-              "count": 224,
-              "initial": 74,
-              "last": 18
-            },
-            {
-              "phoneme": "s",
-              "count": 213,
-              "initial": 43,
-              "last": 23
-            },
-            {
-              "phoneme": "n",
-              "count": 191,
-              "initial": 59,
-              "last": 18
-            },
-            {
-              "phoneme": "r",
-              "count": 205,
-              "initial": 40,
-              "last": 15
-            },
-            {
-              "phoneme": "l",
-              "count": 200,
-              "initial": 46,
-              "last": 26
-            },
-            {
-              "phoneme": "j",
-              "count": 132,
-              "initial": 26,
-              "last": 20
-            },
-            {
-              "phoneme": "k",
-              "count": 166,
-              "initial": 58,
-              "last": 28
-            },
-            {
-              "phoneme": "x",
-              "count": 142,
-              "initial": 31,
-              "last": 43
-            },
-            {
-              "phoneme": "w",
-              "count": 61,
-              "initial": 12,
-              "last": 2
-            },
-            {
-              "phoneme": "h",
-              "count": 40,
-              "initial": 17,
-              "last": 6
-            },
-            {
-              "phoneme": "i",
-              "count": 355,
-              "initial": 21,
-              "last": 94
-            },
-            {
-              "phoneme": "u",
-              "count": 324,
-              "initial": 21,
-              "last": 89
-            },
-            {
-              "phoneme": "o",
-              "count": 211,
-              "initial": 16,
-              "last": 53
-            },
-            {
-              "phoneme": "a",
-              "count": 406,
-              "initial": 32,
-              "last": 103
-            }
-          ],
-          "pairs": [
-            {
-              "contrast": "place",
-              "sounds": [
-                "p",
-                "t"
-              ],
-              "words": [
-                290,
-                309
-              ],
-              "exact": true
-            },
-            {
-              "contrast": "place",
-              "sounds": [
-                "m",
-                "n"
-              ],
-              "words": [
-                354,
-                13
-              ],
-              "exact": true
-            },
-            {
-              "contrast": "place",
-              "sounds": [
-                "t",
-                "k"
-              ],
-              "words": [
-                39,
-                56
-              ],
-              "exact": true
-            },
-            {
-              "contrast": "place",
-              "sounds": [
-                "s",
-                "x"
-              ],
-              "words": [
-                71,
-                403
-              ],
-              "exact": true
-            },
-            {
-              "contrast": "place",
-              "sounds": [
-                "j",
-                "w"
-              ],
-              "words": [
-                18,
-                547
-              ],
-              "exact": true
-            },
-            {
-              "contrast": "place",
-              "sounds": [
-                "x",
-                "h"
-              ],
-              "words": [
-                403,
-                146
-              ],
-              "exact": true
-            },
-            {
-              "contrast": "liquids",
-              "sounds": [
-                "r",
-                "l"
-              ],
-              "words": [
-                6,
-                10
-              ],
-              "exact": true
-            },
-            {
-              "contrast": "vowel_height",
-              "sounds": [
-                "u",
-                "o"
-              ],
-              "words": [
-                79,
-                185
-              ],
-              "exact": true
-            },
-            {
-              "contrast": "vowel_backness",
-              "sounds": [
-                "i",
-                "u"
-              ],
-              "words": [
-                280,
-                79
-              ],
-              "exact": true
-            }
-          ]
-        }
+        "pairs": [
+          {
+            "contrast": "place",
+            "sounds": [
+              "p",
+              "t"
+            ],
+            "words": [
+              290,
+              309
+            ],
+            "exact": true
+          },
+          {
+            "contrast": "place",
+            "sounds": [
+              "m",
+              "n"
+            ],
+            "words": [
+              354,
+              13
+            ],
+            "exact": true
+          },
+          {
+            "contrast": "place",
+            "sounds": [
+              "t",
+              "k"
+            ],
+            "words": [
+              39,
+              56
+            ],
+            "exact": true
+          },
+          {
+            "contrast": "place",
+            "sounds": [
+              "s",
+              "x"
+            ],
+            "words": [
+              71,
+              403
+            ],
+            "exact": true
+          },
+          {
+            "contrast": "place",
+            "sounds": [
+              "j",
+              "w"
+            ],
+            "words": [
+              18,
+              547
+            ],
+            "exact": true
+          },
+          {
+            "contrast": "place",
+            "sounds": [
+              "x",
+              "h"
+            ],
+            "words": [
+              403,
+              146
+            ],
+            "exact": true
+          },
+          {
+            "contrast": "liquids",
+            "sounds": [
+              "r",
+              "l"
+            ],
+            "words": [
+              6,
+              10
+            ],
+            "exact": true
+          },
+          {
+            "contrast": "vowel_height",
+            "sounds": [
+              "u",
+              "o"
+            ],
+            "words": [
+              79,
+              185
+            ],
+            "exact": true
+          },
+          {
+            "contrast": "vowel_backness",
+            "sounds": [
+              "i",
+              "u"
+            ],
+            "words": [
+              280,
+              79
+            ],
+            "exact": true
+          }
+        ]
       },
       "orthography": {
         "spellings": {
@@ -42357,262 +42357,262 @@ expression: json
                 "f1_spread": 66,
                 "f2_spread": 94
               }
+            ]
+          },
+          "statistics": {
+            "total": 2586,
+            "phonemes": [
+              {
+                "phoneme": "p",
+                "count": 119,
+                "initial": 47,
+                "last": 0
+              },
+              {
+                "phoneme": "m",
+                "count": 128,
+                "initial": 37,
+                "last": 4
+              },
+              {
+                "phoneme": "t",
+                "count": 166,
+                "initial": 70,
+                "last": 0
+              },
+              {
+                "phoneme": "s",
+                "count": 159,
+                "initial": 39,
+                "last": 0
+              },
+              {
+                "phoneme": "n",
+                "count": 137,
+                "initial": 60,
+                "last": 5
+              },
+              {
+                "phoneme": "r",
+                "count": 108,
+                "initial": 36,
+                "last": 9
+              },
+              {
+                "phoneme": "l",
+                "count": 118,
+                "initial": 25,
+                "last": 3
+              },
+              {
+                "phoneme": "ʃ",
+                "count": 6,
+                "initial": 6,
+                "last": 0
+              },
+              {
+                "phoneme": "j",
+                "count": 76,
+                "initial": 18,
+                "last": 0
+              },
+              {
+                "phoneme": "ʎ",
+                "count": 10,
+                "initial": 4,
+                "last": 0
+              },
+              {
+                "phoneme": "k",
+                "count": 116,
+                "initial": 57,
+                "last": 0
+              },
+              {
+                "phoneme": "x",
+                "count": 80,
+                "initial": 30,
+                "last": 0
+              },
+              {
+                "phoneme": "w",
+                "count": 74,
+                "initial": 16,
+                "last": 0
+              },
+              {
+                "phoneme": "h",
+                "count": 27,
+                "initial": 14,
+                "last": 0
+              },
+              {
+                "phoneme": "i",
+                "count": 381,
+                "initial": 12,
+                "last": 175
+              },
+              {
+                "phoneme": "ɯ",
+                "count": 303,
+                "initial": 19,
+                "last": 129
+              },
+              {
+                "phoneme": "o",
+                "count": 195,
+                "initial": 18,
+                "last": 72
+              },
+              {
+                "phoneme": "a",
+                "count": 383,
+                "initial": 28,
+                "last": 139
+              }
             ],
-            "statistics": {
-              "total": 2586,
-              "phonemes": [
-                {
-                  "phoneme": "p",
-                  "count": 119,
-                  "initial": 47,
-                  "last": 0
-                },
-                {
-                  "phoneme": "m",
-                  "count": 128,
-                  "initial": 37,
-                  "last": 4
-                },
-                {
-                  "phoneme": "t",
-                  "count": 166,
-                  "initial": 70,
-                  "last": 0
-                },
-                {
-                  "phoneme": "s",
-                  "count": 159,
-                  "initial": 39,
-                  "last": 0
-                },
-                {
-                  "phoneme": "n",
-                  "count": 137,
-                  "initial": 60,
-                  "last": 5
-                },
-                {
-                  "phoneme": "r",
-                  "count": 108,
-                  "initial": 36,
-                  "last": 9
-                },
-                {
-                  "phoneme": "l",
-                  "count": 118,
-                  "initial": 25,
-                  "last": 3
-                },
-                {
-                  "phoneme": "ʃ",
-                  "count": 6,
-                  "initial": 6,
-                  "last": 0
-                },
-                {
-                  "phoneme": "j",
-                  "count": 76,
-                  "initial": 18,
-                  "last": 0
-                },
-                {
-                  "phoneme": "ʎ",
-                  "count": 10,
-                  "initial": 4,
-                  "last": 0
-                },
-                {
-                  "phoneme": "k",
-                  "count": 116,
-                  "initial": 57,
-                  "last": 0
-                },
-                {
-                  "phoneme": "x",
-                  "count": 80,
-                  "initial": 30,
-                  "last": 0
-                },
-                {
-                  "phoneme": "w",
-                  "count": 74,
-                  "initial": 16,
-                  "last": 0
-                },
-                {
-                  "phoneme": "h",
-                  "count": 27,
-                  "initial": 14,
-                  "last": 0
-                },
-                {
-                  "phoneme": "i",
-                  "count": 381,
-                  "initial": 12,
-                  "last": 175
-                },
-                {
-                  "phoneme": "ɯ",
-                  "count": 303,
-                  "initial": 19,
-                  "last": 129
-                },
-                {
-                  "phoneme": "o",
-                  "count": 195,
-                  "initial": 18,
-                  "last": 72
-                },
-                {
-                  "phoneme": "a",
-                  "count": 383,
-                  "initial": 28,
-                  "last": 139
-                }
-              ],
-              "pairs": [
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "p",
-                    "t"
-                  ],
-                  "words": [
-                    224,
-                    39
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "m",
-                    "n"
-                  ],
-                  "words": [
-                    706,
-                    830
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "t",
-                    "k"
-                  ],
-                  "words": [
-                    39,
-                    56
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "s",
-                    "ʃ"
-                  ],
-                  "words": [
-                    45,
-                    15
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "ʃ",
-                    "x"
-                  ],
-                  "words": [
-                    726,
-                    397
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "j",
-                    "w"
-                  ],
-                  "words": [
-                    47,
-                    121
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "x",
-                    "h"
-                  ],
-                  "words": [
-                    691,
-                    103
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "liquids",
-                  "sounds": [
-                    "r",
-                    "l"
-                  ],
-                  "words": [
-                    6,
-                    10
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "liquids",
-                  "sounds": [
-                    "r",
-                    "ʎ"
-                  ],
-                  "words": [
-                    6,
-                    406
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "liquids",
-                  "sounds": [
-                    "l",
-                    "ʎ"
-                  ],
-                  "words": [
-                    10,
-                    406
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_backness",
-                  "sounds": [
-                    "i",
-                    "ɯ"
-                  ],
-                  "words": [
-                    485,
-                    79
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "stress",
-                  "words": [
-                    5,
-                    105
-                  ],
-                  "exact": true
-                }
-              ]
-            }
+            "pairs": [
+              {
+                "contrast": "place",
+                "sounds": [
+                  "p",
+                  "t"
+                ],
+                "words": [
+                  224,
+                  39
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "m",
+                  "n"
+                ],
+                "words": [
+                  706,
+                  830
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "t",
+                  "k"
+                ],
+                "words": [
+                  39,
+                  56
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "s",
+                  "ʃ"
+                ],
+                "words": [
+                  45,
+                  15
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "ʃ",
+                  "x"
+                ],
+                "words": [
+                  726,
+                  397
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "j",
+                  "w"
+                ],
+                "words": [
+                  47,
+                  121
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "x",
+                  "h"
+                ],
+                "words": [
+                  691,
+                  103
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "liquids",
+                "sounds": [
+                  "r",
+                  "l"
+                ],
+                "words": [
+                  6,
+                  10
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "liquids",
+                "sounds": [
+                  "r",
+                  "ʎ"
+                ],
+                "words": [
+                  6,
+                  406
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "liquids",
+                "sounds": [
+                  "l",
+                  "ʎ"
+                ],
+                "words": [
+                  10,
+                  406
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_backness",
+                "sounds": [
+                  "i",
+                  "ɯ"
+                ],
+                "words": [
+                  485,
+                  79
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "stress",
+                "words": [
+                  5,
+                  105
+                ],
+                "exact": true
+              }
+            ]
           },
           "orthography": {
             "spellings": {
@@ -68069,314 +68069,314 @@ expression: json
                     "f1_spread": 55,
                     "f2_spread": 89
                   }
+                ]
+              },
+              "statistics": {
+                "total": 2541,
+                "phonemes": [
+                  {
+                    "phoneme": "p",
+                    "count": 64,
+                    "initial": 49,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "b",
+                    "count": 66,
+                    "initial": 0,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "m",
+                    "count": 138,
+                    "initial": 35,
+                    "last": 13
+                  },
+                  {
+                    "phoneme": "t",
+                    "count": 46,
+                    "initial": 41,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "d",
+                    "count": 48,
+                    "initial": 0,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "t͡s",
+                    "count": 44,
+                    "initial": 20,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "d͡z",
+                    "count": 2,
+                    "initial": 0,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "s",
+                    "count": 160,
+                    "initial": 45,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "n",
+                    "count": 150,
+                    "initial": 53,
+                    "last": 11
+                  },
+                  {
+                    "phoneme": "r",
+                    "count": 143,
+                    "initial": 38,
+                    "last": 21
+                  },
+                  {
+                    "phoneme": "l",
+                    "count": 131,
+                    "initial": 29,
+                    "last": 13
+                  },
+                  {
+                    "phoneme": "ʃ",
+                    "count": 15,
+                    "initial": 9,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "j",
+                    "count": 49,
+                    "initial": 18,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "ʎ",
+                    "count": 13,
+                    "initial": 4,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "k",
+                    "count": 57,
+                    "initial": 40,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "x",
+                    "count": 72,
+                    "initial": 26,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "ɣ",
+                    "count": 39,
+                    "initial": 0,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "w",
+                    "count": 63,
+                    "initial": 15,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "i",
+                    "count": 361,
+                    "initial": 18,
+                    "last": 140
+                  },
+                  {
+                    "phoneme": "ɯ",
+                    "count": 308,
+                    "initial": 21,
+                    "last": 121
+                  },
+                  {
+                    "phoneme": "o",
+                    "count": 201,
+                    "initial": 24,
+                    "last": 66
+                  },
+                  {
+                    "phoneme": "a",
+                    "count": 371,
+                    "initial": 28,
+                    "last": 128
+                  }
                 ],
-                "statistics": {
-                  "total": 2541,
-                  "phonemes": [
-                    {
-                      "phoneme": "p",
-                      "count": 64,
-                      "initial": 49,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "b",
-                      "count": 66,
-                      "initial": 0,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "m",
-                      "count": 138,
-                      "initial": 35,
-                      "last": 13
-                    },
-                    {
-                      "phoneme": "t",
-                      "count": 46,
-                      "initial": 41,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "d",
-                      "count": 48,
-                      "initial": 0,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "t͡s",
-                      "count": 44,
-                      "initial": 20,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "d͡z",
-                      "count": 2,
-                      "initial": 0,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "s",
-                      "count": 160,
-                      "initial": 45,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "n",
-                      "count": 150,
-                      "initial": 53,
-                      "last": 11
-                    },
-                    {
-                      "phoneme": "r",
-                      "count": 143,
-                      "initial": 38,
-                      "last": 21
-                    },
-                    {
-                      "phoneme": "l",
-                      "count": 131,
-                      "initial": 29,
-                      "last": 13
-                    },
-                    {
-                      "phoneme": "ʃ",
-                      "count": 15,
-                      "initial": 9,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "j",
-                      "count": 49,
-                      "initial": 18,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "ʎ",
-                      "count": 13,
-                      "initial": 4,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "k",
-                      "count": 57,
-                      "initial": 40,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "x",
-                      "count": 72,
-                      "initial": 26,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "ɣ",
-                      "count": 39,
-                      "initial": 0,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "w",
-                      "count": 63,
-                      "initial": 15,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "i",
-                      "count": 361,
-                      "initial": 18,
-                      "last": 140
-                    },
-                    {
-                      "phoneme": "ɯ",
-                      "count": 308,
-                      "initial": 21,
-                      "last": 121
-                    },
-                    {
-                      "phoneme": "o",
-                      "count": 201,
-                      "initial": 24,
-                      "last": 66
-                    },
-                    {
-                      "phoneme": "a",
-                      "count": 371,
-                      "initial": 28,
-                      "last": 128
-                    }
-                  ],
-                  "pairs": [
-                    {
-                      "contrast": "voicing",
-                      "sounds": [
-                        "p",
-                        "b"
-                      ],
-                      "words": [
-                        754,
-                        1504
-                      ],
-                      "exact": false
-                    },
-                    {
-                      "contrast": "voicing",
-                      "sounds": [
-                        "t",
-                        "d"
-                      ],
-                      "words": [
-                        1380,
-                        715
-                      ],
-                      "exact": false
-                    },
-                    {
-                      "contrast": "voicing",
-                      "sounds": [
-                        "x",
-                        "ɣ"
-                      ],
-                      "words": [
-                        400,
-                        63
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "p",
-                        "t"
-                      ],
-                      "words": [
-                        100,
-                        42
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "b",
-                        "d"
-                      ],
-                      "words": [
-                        1487,
-                        715
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "m",
-                        "n"
-                      ],
-                      "words": [
-                        575,
-                        263
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "t",
-                        "k"
-                      ],
-                      "words": [
-                        165,
-                        38
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "s",
-                        "ʃ"
-                      ],
-                      "words": [
-                        7,
-                        1461
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "ʃ",
-                        "x"
-                      ],
-                      "words": [
-                        1461,
-                        628
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "j",
-                        "w"
-                      ],
-                      "words": [
-                        47,
-                        121
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "liquids",
-                      "sounds": [
-                        "r",
-                        "l"
-                      ],
-                      "words": [
-                        90,
-                        1519
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "liquids",
-                      "sounds": [
-                        "r",
-                        "ʎ"
-                      ],
-                      "words": [
-                        6,
-                        427
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "liquids",
-                      "sounds": [
-                        "l",
-                        "ʎ"
-                      ],
-                      "words": [
-                        10,
-                        427
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "vowel_backness",
-                      "sounds": [
-                        "i",
-                        "ɯ"
-                      ],
-                      "words": [
-                        485,
-                        79
-                      ],
-                      "exact": true
-                    }
-                  ]
-                }
+                "pairs": [
+                  {
+                    "contrast": "voicing",
+                    "sounds": [
+                      "p",
+                      "b"
+                    ],
+                    "words": [
+                      754,
+                      1504
+                    ],
+                    "exact": false
+                  },
+                  {
+                    "contrast": "voicing",
+                    "sounds": [
+                      "t",
+                      "d"
+                    ],
+                    "words": [
+                      1380,
+                      715
+                    ],
+                    "exact": false
+                  },
+                  {
+                    "contrast": "voicing",
+                    "sounds": [
+                      "x",
+                      "ɣ"
+                    ],
+                    "words": [
+                      400,
+                      63
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "p",
+                      "t"
+                    ],
+                    "words": [
+                      100,
+                      42
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "b",
+                      "d"
+                    ],
+                    "words": [
+                      1487,
+                      715
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "m",
+                      "n"
+                    ],
+                    "words": [
+                      575,
+                      263
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "t",
+                      "k"
+                    ],
+                    "words": [
+                      165,
+                      38
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "s",
+                      "ʃ"
+                    ],
+                    "words": [
+                      7,
+                      1461
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "ʃ",
+                      "x"
+                    ],
+                    "words": [
+                      1461,
+                      628
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "j",
+                      "w"
+                    ],
+                    "words": [
+                      47,
+                      121
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "liquids",
+                    "sounds": [
+                      "r",
+                      "l"
+                    ],
+                    "words": [
+                      90,
+                      1519
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "liquids",
+                    "sounds": [
+                      "r",
+                      "ʎ"
+                    ],
+                    "words": [
+                      6,
+                      427
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "liquids",
+                    "sounds": [
+                      "l",
+                      "ʎ"
+                    ],
+                    "words": [
+                      10,
+                      427
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "vowel_backness",
+                    "sounds": [
+                      "i",
+                      "ɯ"
+                    ],
+                    "words": [
+                      485,
+                      79
+                    ],
+                    "exact": true
+                  }
+                ]
               },
               "orthography": {
                 "spellings": {
@@ -93863,278 +93863,278 @@ expression: json
                     "f1_spread": 62,
                     "f2_spread": 87
                   }
+                ]
+              },
+              "statistics": {
+                "total": 2556,
+                "phonemes": [
+                  {
+                    "phoneme": "p",
+                    "count": 132,
+                    "initial": 50,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "m",
+                    "count": 158,
+                    "initial": 40,
+                    "last": 16
+                  },
+                  {
+                    "phoneme": "t",
+                    "count": 105,
+                    "initial": 43,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "t͡s",
+                    "count": 44,
+                    "initial": 22,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "s",
+                    "count": 127,
+                    "initial": 46,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "n",
+                    "count": 127,
+                    "initial": 40,
+                    "last": 14
+                  },
+                  {
+                    "phoneme": "r",
+                    "count": 142,
+                    "initial": 38,
+                    "last": 23
+                  },
+                  {
+                    "phoneme": "l",
+                    "count": 143,
+                    "initial": 26,
+                    "last": 14
+                  },
+                  {
+                    "phoneme": "ʃ",
+                    "count": 13,
+                    "initial": 7,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "j",
+                    "count": 70,
+                    "initial": 16,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "ʎ",
+                    "count": 18,
+                    "initial": 7,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "k",
+                    "count": 108,
+                    "initial": 54,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "x",
+                    "count": 67,
+                    "initial": 26,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "w",
+                    "count": 65,
+                    "initial": 18,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "h",
+                    "count": 32,
+                    "initial": 13,
+                    "last": 0
+                  },
+                  {
+                    "phoneme": "i",
+                    "count": 243,
+                    "initial": 13,
+                    "last": 49
+                  },
+                  {
+                    "phoneme": "ɯ",
+                    "count": 216,
+                    "initial": 22,
+                    "last": 39
+                  },
+                  {
+                    "phoneme": "o",
+                    "count": 161,
+                    "initial": 15,
+                    "last": 38
+                  },
+                  {
+                    "phoneme": "ə",
+                    "count": 305,
+                    "initial": 1,
+                    "last": 277
+                  },
+                  {
+                    "phoneme": "a",
+                    "count": 280,
+                    "initial": 21,
+                    "last": 48
+                  }
                 ],
-                "statistics": {
-                  "total": 2556,
-                  "phonemes": [
-                    {
-                      "phoneme": "p",
-                      "count": 132,
-                      "initial": 50,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "m",
-                      "count": 158,
-                      "initial": 40,
-                      "last": 16
-                    },
-                    {
-                      "phoneme": "t",
-                      "count": 105,
-                      "initial": 43,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "t͡s",
-                      "count": 44,
-                      "initial": 22,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "s",
-                      "count": 127,
-                      "initial": 46,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "n",
-                      "count": 127,
-                      "initial": 40,
-                      "last": 14
-                    },
-                    {
-                      "phoneme": "r",
-                      "count": 142,
-                      "initial": 38,
-                      "last": 23
-                    },
-                    {
-                      "phoneme": "l",
-                      "count": 143,
-                      "initial": 26,
-                      "last": 14
-                    },
-                    {
-                      "phoneme": "ʃ",
-                      "count": 13,
-                      "initial": 7,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "j",
-                      "count": 70,
-                      "initial": 16,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "ʎ",
-                      "count": 18,
-                      "initial": 7,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "k",
-                      "count": 108,
-                      "initial": 54,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "x",
-                      "count": 67,
-                      "initial": 26,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "w",
-                      "count": 65,
-                      "initial": 18,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "h",
-                      "count": 32,
-                      "initial": 13,
-                      "last": 0
-                    },
-                    {
-                      "phoneme": "i",
-                      "count": 243,
-                      "initial": 13,
-                      "last": 49
-                    },
-                    {
-                      "phoneme": "ɯ",
-                      "count": 216,
-                      "initial": 22,
-                      "last": 39
-                    },
-                    {
-                      "phoneme": "o",
-                      "count": 161,
-                      "initial": 15,
-                      "last": 38
-                    },
-                    {
-                      "phoneme": "ə",
-                      "count": 305,
-                      "initial": 1,
-                      "last": 277
-                    },
-                    {
-                      "phoneme": "a",
-                      "count": 280,
-                      "initial": 21,
-                      "last": 48
-                    }
-                  ],
-                  "pairs": [
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "p",
-                        "t"
-                      ],
-                      "words": [
-                        100,
-                        42
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "m",
-                        "n"
-                      ],
-                      "words": [
-                        575,
-                        814
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "t",
-                        "k"
-                      ],
-                      "words": [
-                        77,
-                        663
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "s",
-                        "ʃ"
-                      ],
-                      "words": [
-                        7,
-                        873
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "ʃ",
-                        "x"
-                      ],
-                      "words": [
-                        908,
-                        306
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "j",
-                        "w"
-                      ],
-                      "words": [
-                        47,
-                        121
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "place",
-                      "sounds": [
-                        "x",
-                        "h"
-                      ],
-                      "words": [
-                        287,
-                        103
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "liquids",
-                      "sounds": [
-                        "r",
-                        "l"
-                      ],
-                      "words": [
-                        876,
-                        897
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "liquids",
-                      "sounds": [
-                        "r",
-                        "ʎ"
-                      ],
-                      "words": [
-                        6,
-                        406
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "liquids",
-                      "sounds": [
-                        "l",
-                        "ʎ"
-                      ],
-                      "words": [
-                        10,
-                        406
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "vowel_height",
-                      "sounds": [
-                        "ə",
-                        "a"
-                      ],
-                      "words": [
-                        615,
-                        290
-                      ],
-                      "exact": true
-                    },
-                    {
-                      "contrast": "vowel_backness",
-                      "sounds": [
-                        "i",
-                        "ɯ"
-                      ],
-                      "words": [
-                        162,
-                        747
-                      ],
-                      "exact": true
-                    }
-                  ]
-                }
+                "pairs": [
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "p",
+                      "t"
+                    ],
+                    "words": [
+                      100,
+                      42
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "m",
+                      "n"
+                    ],
+                    "words": [
+                      575,
+                      814
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "t",
+                      "k"
+                    ],
+                    "words": [
+                      77,
+                      663
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "s",
+                      "ʃ"
+                    ],
+                    "words": [
+                      7,
+                      873
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "ʃ",
+                      "x"
+                    ],
+                    "words": [
+                      908,
+                      306
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "j",
+                      "w"
+                    ],
+                    "words": [
+                      47,
+                      121
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "place",
+                    "sounds": [
+                      "x",
+                      "h"
+                    ],
+                    "words": [
+                      287,
+                      103
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "liquids",
+                    "sounds": [
+                      "r",
+                      "l"
+                    ],
+                    "words": [
+                      876,
+                      897
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "liquids",
+                    "sounds": [
+                      "r",
+                      "ʎ"
+                    ],
+                    "words": [
+                      6,
+                      406
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "liquids",
+                    "sounds": [
+                      "l",
+                      "ʎ"
+                    ],
+                    "words": [
+                      10,
+                      406
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "vowel_height",
+                    "sounds": [
+                      "ə",
+                      "a"
+                    ],
+                    "words": [
+                      615,
+                      290
+                    ],
+                    "exact": true
+                  },
+                  {
+                    "contrast": "vowel_backness",
+                    "sounds": [
+                      "i",
+                      "ɯ"
+                    ],
+                    "words": [
+                      162,
+                      747
+                    ],
+                    "exact": true
+                  }
+                ]
               },
               "orthography": {
                 "spellings": {
@@ -126462,290 +126462,290 @@ expression: json
                 "f1_spread": 70,
                 "f2_spread": 80
               }
+            ]
+          },
+          "statistics": {
+            "total": 2527,
+            "phonemes": [
+              {
+                "phoneme": "p",
+                "count": 122,
+                "initial": 36,
+                "last": 26
+              },
+              {
+                "phoneme": "m",
+                "count": 143,
+                "initial": 51,
+                "last": 17
+              },
+              {
+                "phoneme": "t",
+                "count": 162,
+                "initial": 58,
+                "last": 22
+              },
+              {
+                "phoneme": "s",
+                "count": 126,
+                "initial": 45,
+                "last": 11
+              },
+              {
+                "phoneme": "n",
+                "count": 146,
+                "initial": 43,
+                "last": 37
+              },
+              {
+                "phoneme": "r",
+                "count": 135,
+                "initial": 44,
+                "last": 15
+              },
+              {
+                "phoneme": "l",
+                "count": 173,
+                "initial": 40,
+                "last": 43
+              },
+              {
+                "phoneme": "j",
+                "count": 122,
+                "initial": 24,
+                "last": 28
+              },
+              {
+                "phoneme": "k",
+                "count": 122,
+                "initial": 40,
+                "last": 15
+              },
+              {
+                "phoneme": "ɣ",
+                "count": 13,
+                "initial": 0,
+                "last": 9
+              },
+              {
+                "phoneme": "ŋ",
+                "count": 2,
+                "initial": 0,
+                "last": 0
+              },
+              {
+                "phoneme": "w",
+                "count": 30,
+                "initial": 4,
+                "last": 9
+              },
+              {
+                "phoneme": "h",
+                "count": 105,
+                "initial": 33,
+                "last": 37
+              },
+              {
+                "phoneme": "i",
+                "count": 266,
+                "initial": 14,
+                "last": 59
+              },
+              {
+                "phoneme": "iː",
+                "count": 38,
+                "initial": 3,
+                "last": 8
+              },
+              {
+                "phoneme": "u",
+                "count": 282,
+                "initial": 26,
+                "last": 67
+              },
+              {
+                "phoneme": "uː",
+                "count": 25,
+                "initial": 3,
+                "last": 5
+              },
+              {
+                "phoneme": "o",
+                "count": 127,
+                "initial": 12,
+                "last": 22
+              },
+              {
+                "phoneme": "oː",
+                "count": 28,
+                "initial": 3,
+                "last": 4
+              },
+              {
+                "phoneme": "ɛː",
+                "count": 30,
+                "initial": 3,
+                "last": 10
+              },
+              {
+                "phoneme": "a",
+                "count": 317,
+                "initial": 24,
+                "last": 64
+              },
+              {
+                "phoneme": "aː",
+                "count": 13,
+                "initial": 2,
+                "last": 0
+              }
             ],
-            "statistics": {
-              "total": 2527,
-              "phonemes": [
-                {
-                  "phoneme": "p",
-                  "count": 122,
-                  "initial": 36,
-                  "last": 26
-                },
-                {
-                  "phoneme": "m",
-                  "count": 143,
-                  "initial": 51,
-                  "last": 17
-                },
-                {
-                  "phoneme": "t",
-                  "count": 162,
-                  "initial": 58,
-                  "last": 22
-                },
-                {
-                  "phoneme": "s",
-                  "count": 126,
-                  "initial": 45,
-                  "last": 11
-                },
-                {
-                  "phoneme": "n",
-                  "count": 146,
-                  "initial": 43,
-                  "last": 37
-                },
-                {
-                  "phoneme": "r",
-                  "count": 135,
-                  "initial": 44,
-                  "last": 15
-                },
-                {
-                  "phoneme": "l",
-                  "count": 173,
-                  "initial": 40,
-                  "last": 43
-                },
-                {
-                  "phoneme": "j",
-                  "count": 122,
-                  "initial": 24,
-                  "last": 28
-                },
-                {
-                  "phoneme": "k",
-                  "count": 122,
-                  "initial": 40,
-                  "last": 15
-                },
-                {
-                  "phoneme": "ɣ",
-                  "count": 13,
-                  "initial": 0,
-                  "last": 9
-                },
-                {
-                  "phoneme": "ŋ",
-                  "count": 2,
-                  "initial": 0,
-                  "last": 0
-                },
-                {
-                  "phoneme": "w",
-                  "count": 30,
-                  "initial": 4,
-                  "last": 9
-                },
-                {
-                  "phoneme": "h",
-                  "count": 105,
-                  "initial": 33,
-                  "last": 37
-                },
-                {
-                  "phoneme": "i",
-                  "count": 266,
-                  "initial": 14,
-                  "last": 59
-                },
-                {
-                  "phoneme": "iː",
-                  "count": 38,
-                  "initial": 3,
-                  "last": 8
-                },
-                {
-                  "phoneme": "u",
-                  "count": 282,
-                  "initial": 26,
-                  "last": 67
-                },
-                {
-                  "phoneme": "uː",
-                  "count": 25,
-                  "initial": 3,
-                  "last": 5
-                },
-                {
-                  "phoneme": "o",
-                  "count": 127,
-                  "initial": 12,
-                  "last": 22
-                },
-                {
-                  "phoneme": "oː",
-                  "count": 28,
-                  "initial": 3,
-                  "last": 4
-                },
-                {
-                  "phoneme": "ɛː",
-                  "count": 30,
-                  "initial": 3,
-                  "last": 10
-                },
-                {
-                  "phoneme": "a",
-                  "count": 317,
-                  "initial": 24,
-                  "last": 64
-                },
-                {
-                  "phoneme": "aː",
-                  "count": 13,
-                  "initial": 2,
-                  "last": 0
-                }
-              ],
-              "pairs": [
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "p",
-                    "t"
-                  ],
-                  "words": [
-                    22,
-                    95
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "m",
-                    "n"
-                  ],
-                  "words": [
-                    92,
-                    1191
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "t",
-                    "k"
-                  ],
-                  "words": [
-                    39,
-                    198
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "s",
-                    "h"
-                  ],
-                  "words": [
-                    3,
-                    1310
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "j",
-                    "w"
-                  ],
-                  "words": [
-                    18,
-                    547
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "liquids",
-                  "sounds": [
-                    "r",
-                    "l"
-                  ],
-                  "words": [
-                    6,
-                    237
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_height",
-                  "sounds": [
-                    "u",
-                    "o"
-                  ],
-                  "words": [
-                    79,
-                    146
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_backness",
-                  "sounds": [
-                    "i",
-                    "u"
-                  ],
-                  "words": [
-                    1318,
-                    40
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_length",
-                  "sounds": [
-                    "i",
-                    "iː"
-                  ],
-                  "words": [
-                    23,
-                    7
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_length",
-                  "sounds": [
-                    "u",
-                    "uː"
-                  ],
-                  "words": [
-                    575,
-                    1245
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_length",
-                  "sounds": [
-                    "o",
-                    "oː"
-                  ],
-                  "words": [
-                    86,
-                    26
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "vowel_length",
-                  "sounds": [
-                    "a",
-                    "aː"
-                  ],
-                  "words": [
-                    1313,
-                    197
-                  ],
-                  "exact": false
-                }
-              ]
-            }
+            "pairs": [
+              {
+                "contrast": "place",
+                "sounds": [
+                  "p",
+                  "t"
+                ],
+                "words": [
+                  22,
+                  95
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "m",
+                  "n"
+                ],
+                "words": [
+                  92,
+                  1191
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "t",
+                  "k"
+                ],
+                "words": [
+                  39,
+                  198
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "s",
+                  "h"
+                ],
+                "words": [
+                  3,
+                  1310
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "j",
+                  "w"
+                ],
+                "words": [
+                  18,
+                  547
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "liquids",
+                "sounds": [
+                  "r",
+                  "l"
+                ],
+                "words": [
+                  6,
+                  237
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_height",
+                "sounds": [
+                  "u",
+                  "o"
+                ],
+                "words": [
+                  79,
+                  146
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_backness",
+                "sounds": [
+                  "i",
+                  "u"
+                ],
+                "words": [
+                  1318,
+                  40
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_length",
+                "sounds": [
+                  "i",
+                  "iː"
+                ],
+                "words": [
+                  23,
+                  7
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_length",
+                "sounds": [
+                  "u",
+                  "uː"
+                ],
+                "words": [
+                  575,
+                  1245
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_length",
+                "sounds": [
+                  "o",
+                  "oː"
+                ],
+                "words": [
+                  86,
+                  26
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "vowel_length",
+                "sounds": [
+                  "a",
+                  "aː"
+                ],
+                "words": [
+                  1313,
+                  197
+                ],
+                "exact": false
+              }
+            ]
           },
           "orthography": {
             "spellings": {
@@ -161741,404 +161741,404 @@ expression: json
                 "f1_spread": 68,
                 "f2_spread": 79
               }
+            ]
+          },
+          "statistics": {
+            "total": 2339,
+            "phonemes": [
+              {
+                "phoneme": "p",
+                "count": 109,
+                "initial": 43,
+                "last": 36
+              },
+              {
+                "phoneme": "m",
+                "count": 123,
+                "initial": 44,
+                "last": 23
+              },
+              {
+                "phoneme": "t",
+                "count": 154,
+                "initial": 67,
+                "last": 49
+              },
+              {
+                "phoneme": "s",
+                "count": 88,
+                "initial": 25,
+                "last": 18
+              },
+              {
+                "phoneme": "n",
+                "count": 113,
+                "initial": 56,
+                "last": 32
+              },
+              {
+                "phoneme": "r",
+                "count": 117,
+                "initial": 28,
+                "last": 17
+              },
+              {
+                "phoneme": "rʲ",
+                "count": 2,
+                "initial": 0,
+                "last": 2
+              },
+              {
+                "phoneme": "l",
+                "count": 120,
+                "initial": 30,
+                "last": 38
+              },
+              {
+                "phoneme": "lʲ",
+                "count": 1,
+                "initial": 0,
+                "last": 1
+              },
+              {
+                "phoneme": "ʃ",
+                "count": 23,
+                "initial": 7,
+                "last": 8
+              },
+              {
+                "phoneme": "ʃʲ",
+                "count": 3,
+                "initial": 0,
+                "last": 3
+              },
+              {
+                "phoneme": "j",
+                "count": 87,
+                "initial": 24,
+                "last": 19
+              },
+              {
+                "phoneme": "k",
+                "count": 106,
+                "initial": 44,
+                "last": 31
+              },
+              {
+                "phoneme": "ŋ",
+                "count": 2,
+                "initial": 0,
+                "last": 1
+              },
+              {
+                "phoneme": "w",
+                "count": 52,
+                "initial": 11,
+                "last": 14
+              },
+              {
+                "phoneme": "h",
+                "count": 73,
+                "initial": 35,
+                "last": 21
+              },
+              {
+                "phoneme": "i",
+                "count": 297,
+                "initial": 18,
+                "last": 50
+              },
+              {
+                "phoneme": "y",
+                "count": 23,
+                "initial": 2,
+                "last": 8
+              },
+              {
+                "phoneme": "u",
+                "count": 224,
+                "initial": 14,
+                "last": 36
+              },
+              {
+                "phoneme": "e",
+                "count": 47,
+                "initial": 9,
+                "last": 2
+              },
+              {
+                "phoneme": "ø",
+                "count": 12,
+                "initial": 0,
+                "last": 5
+              },
+              {
+                "phoneme": "o",
+                "count": 195,
+                "initial": 20,
+                "last": 24
+              },
+              {
+                "phoneme": "a",
+                "count": 368,
+                "initial": 26,
+                "last": 65
+              }
             ],
-            "statistics": {
-              "total": 2339,
-              "phonemes": [
-                {
-                  "phoneme": "p",
-                  "count": 109,
-                  "initial": 43,
-                  "last": 36
-                },
-                {
-                  "phoneme": "m",
-                  "count": 123,
-                  "initial": 44,
-                  "last": 23
-                },
-                {
-                  "phoneme": "t",
-                  "count": 154,
-                  "initial": 67,
-                  "last": 49
-                },
-                {
-                  "phoneme": "s",
-                  "count": 88,
-                  "initial": 25,
-                  "last": 18
-                },
-                {
-                  "phoneme": "n",
-                  "count": 113,
-                  "initial": 56,
-                  "last": 32
-                },
-                {
-                  "phoneme": "r",
-                  "count": 117,
-                  "initial": 28,
-                  "last": 17
-                },
-                {
-                  "phoneme": "rʲ",
-                  "count": 2,
-                  "initial": 0,
-                  "last": 2
-                },
-                {
-                  "phoneme": "l",
-                  "count": 120,
-                  "initial": 30,
-                  "last": 38
-                },
-                {
-                  "phoneme": "lʲ",
-                  "count": 1,
-                  "initial": 0,
-                  "last": 1
-                },
-                {
-                  "phoneme": "ʃ",
-                  "count": 23,
-                  "initial": 7,
-                  "last": 8
-                },
-                {
-                  "phoneme": "ʃʲ",
-                  "count": 3,
-                  "initial": 0,
-                  "last": 3
-                },
-                {
-                  "phoneme": "j",
-                  "count": 87,
-                  "initial": 24,
-                  "last": 19
-                },
-                {
-                  "phoneme": "k",
-                  "count": 106,
-                  "initial": 44,
-                  "last": 31
-                },
-                {
-                  "phoneme": "ŋ",
-                  "count": 2,
-                  "initial": 0,
-                  "last": 1
-                },
-                {
-                  "phoneme": "w",
-                  "count": 52,
-                  "initial": 11,
-                  "last": 14
-                },
-                {
-                  "phoneme": "h",
-                  "count": 73,
-                  "initial": 35,
-                  "last": 21
-                },
-                {
-                  "phoneme": "i",
-                  "count": 297,
-                  "initial": 18,
-                  "last": 50
-                },
-                {
-                  "phoneme": "y",
-                  "count": 23,
-                  "initial": 2,
-                  "last": 8
-                },
-                {
-                  "phoneme": "u",
-                  "count": 224,
-                  "initial": 14,
-                  "last": 36
-                },
-                {
-                  "phoneme": "e",
-                  "count": 47,
-                  "initial": 9,
-                  "last": 2
-                },
-                {
-                  "phoneme": "ø",
-                  "count": 12,
-                  "initial": 0,
-                  "last": 5
-                },
-                {
-                  "phoneme": "o",
-                  "count": 195,
-                  "initial": 20,
-                  "last": 24
-                },
-                {
-                  "phoneme": "a",
-                  "count": 368,
-                  "initial": 26,
-                  "last": 65
-                }
-              ],
-              "pairs": [
-                {
-                  "contrast": "secondary_articulation",
-                  "sounds": [
-                    "r",
-                    "rʲ"
-                  ],
-                  "words": [
-                    1680,
-                    1829
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "secondary_articulation",
-                  "sounds": [
-                    "l",
-                    "lʲ"
-                  ],
-                  "words": [
-                    1736,
-                    333
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "secondary_articulation",
-                  "sounds": [
-                    "ʃ",
-                    "ʃʲ"
-                  ],
-                  "words": [
-                    1637,
-                    23
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "p",
-                    "t"
-                  ],
-                  "words": [
-                    28,
-                    1935
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "m",
-                    "n"
-                  ],
-                  "words": [
-                    575,
-                    263
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "t",
-                    "k"
-                  ],
-                  "words": [
-                    109,
-                    38
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "s",
-                    "ʃ"
-                  ],
-                  "words": [
-                    1804,
-                    7
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "n",
-                    "ŋ"
-                  ],
-                  "words": [
-                    506,
-                    1926
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "ʃ",
-                    "h"
-                  ],
-                  "words": [
-                    7,
-                    449
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "place",
-                  "sounds": [
-                    "j",
-                    "w"
-                  ],
-                  "words": [
-                    47,
-                    121
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "liquids",
-                  "sounds": [
-                    "r",
-                    "l"
-                  ],
-                  "words": [
-                    1858,
-                    1854
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "liquids",
-                  "sounds": [
-                    "r",
-                    "lʲ"
-                  ],
-                  "words": [
-                    1680,
-                    333
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "liquids",
-                  "sounds": [
-                    "rʲ",
-                    "l"
-                  ],
-                  "words": [
-                    1829,
-                    1736
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "liquids",
-                  "sounds": [
-                    "rʲ",
-                    "lʲ"
-                  ],
-                  "words": [
-                    1829,
-                    333
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "vowel_height",
-                  "sounds": [
-                    "i",
-                    "e"
-                  ],
-                  "words": [
-                    1,
-                    1916
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "vowel_height",
-                  "sounds": [
-                    "y",
-                    "ø"
-                  ],
-                  "words": [
-                    109,
-                    503
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_height",
-                  "sounds": [
-                    "u",
-                    "o"
-                  ],
-                  "words": [
-                    79,
-                    4
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_backness",
-                  "sounds": [
-                    "i",
-                    "y"
-                  ],
-                  "words": [
-                    1702,
-                    1825
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_backness",
-                  "sounds": [
-                    "y",
-                    "u"
-                  ],
-                  "words": [
-                    1825,
-                    79
-                  ],
-                  "exact": true
-                },
-                {
-                  "contrast": "vowel_backness",
-                  "sounds": [
-                    "e",
-                    "ø"
-                  ],
-                  "words": [
-                    1916,
-                    405
-                  ],
-                  "exact": false
-                },
-                {
-                  "contrast": "vowel_backness",
-                  "sounds": [
-                    "ø",
-                    "o"
-                  ],
-                  "words": [
-                    503,
-                    95
-                  ],
-                  "exact": true
-                }
-              ]
-            }
+            "pairs": [
+              {
+                "contrast": "secondary_articulation",
+                "sounds": [
+                  "r",
+                  "rʲ"
+                ],
+                "words": [
+                  1680,
+                  1829
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "secondary_articulation",
+                "sounds": [
+                  "l",
+                  "lʲ"
+                ],
+                "words": [
+                  1736,
+                  333
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "secondary_articulation",
+                "sounds": [
+                  "ʃ",
+                  "ʃʲ"
+                ],
+                "words": [
+                  1637,
+                  23
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "p",
+                  "t"
+                ],
+                "words": [
+                  28,
+                  1935
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "m",
+                  "n"
+                ],
+                "words": [
+                  575,
+                  263
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "t",
+                  "k"
+                ],
+                "words": [
+                  109,
+                  38
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "s",
+                  "ʃ"
+                ],
+                "words": [
+                  1804,
+                  7
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "n",
+                  "ŋ"
+                ],
+                "words": [
+                  506,
+                  1926
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "ʃ",
+                  "h"
+                ],
+                "words": [
+                  7,
+                  449
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "place",
+                "sounds": [
+                  "j",
+                  "w"
+                ],
+                "words": [
+                  47,
+                  121
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "liquids",
+                "sounds": [
+                  "r",
+                  "l"
+                ],
+                "words": [
+                  1858,
+                  1854
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "liquids",
+                "sounds": [
+                  "r",
+                  "lʲ"
+                ],
+                "words": [
+                  1680,
+                  333
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "liquids",
+                "sounds": [
+                  "rʲ",
+                  "l"
+                ],
+                "words": [
+                  1829,
+                  1736
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "liquids",
+                "sounds": [
+                  "rʲ",
+                  "lʲ"
+                ],
+                "words": [
+                  1829,
+                  333
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "vowel_height",
+                "sounds": [
+                  "i",
+                  "e"
+                ],
+                "words": [
+                  1,
+                  1916
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "vowel_height",
+                "sounds": [
+                  "y",
+                  "ø"
+                ],
+                "words": [
+                  109,
+                  503
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_height",
+                "sounds": [
+                  "u",
+                  "o"
+                ],
+                "words": [
+                  79,
+                  4
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_backness",
+                "sounds": [
+                  "i",
+                  "y"
+                ],
+                "words": [
+                  1702,
+                  1825
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_backness",
+                "sounds": [
+                  "y",
+                  "u"
+                ],
+                "words": [
+                  1825,
+                  79
+                ],
+                "exact": true
+              },
+              {
+                "contrast": "vowel_backness",
+                "sounds": [
+                  "e",
+                  "ø"
+                ],
+                "words": [
+                  1916,
+                  405
+                ],
+                "exact": false
+              },
+              {
+                "contrast": "vowel_backness",
+                "sounds": [
+                  "ø",
+                  "o"
+                ],
+                "words": [
+                  503,
+                  95
+                ],
+                "exact": true
+              }
+            ]
           },
           "orthography": {
             "spellings": {
