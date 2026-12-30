@@ -12,7 +12,8 @@ use conlang_engine::record::{Language, LanguageNode};
 use conlang_engine::sentence::{Sentence, Token, Tree, is_called_for};
 use conlang_engine::{FamilyRecord, Seed, generate, proto_language};
 
-use crate::{catalogue, each_seed, for_each_record};
+use crate::threads::side_by_side;
+use crate::{catalogue, each_seed, for_each_record, with_record};
 
 /// How many seeds the invariants are checked over.
 const SEEDS: u64 = 60;
@@ -21,25 +22,23 @@ const SEEDS: u64 = 60;
 /// of the first 300 seeds broke it when it was checked over only 60.
 const REPLAY_SEEDS: u64 = 300;
 
-fn records() -> &'static [FamilyRecord] {
+fn records() -> Vec<&'static FamilyRecord> {
     crate::records(SEEDS)
 }
 
 #[test]
 fn same_seed_gives_byte_identical_records() {
     let cat = catalogue();
-    for seed in [0, 1, 99, u64::MAX] {
-        let a = generate(Seed(seed), cat).to_json().unwrap();
+    side_by_side(&[0, 1, 99, u64::MAX], |&seed| {
+        let a = with_record(seed, |r| r.to_json().unwrap());
         let b = generate(Seed(seed), cat).to_json().unwrap();
         assert_eq!(a, b, "seed {seed}");
-    }
+    });
 }
 
 #[test]
 fn different_seeds_give_different_records() {
-    let cat = catalogue();
-    let a = generate(Seed(1), cat).to_json().unwrap();
-    let b = generate(Seed(2), cat).to_json().unwrap();
+    let [a, b] = [1, 2].map(|seed| with_record(seed, |r| r.to_json().unwrap()));
     assert_ne!(a, b);
 }
 
@@ -1039,14 +1038,12 @@ fn every_branch_has_sound_changes() {
 
 #[test]
 fn records_round_trip_through_json() {
-    let cat = catalogue();
-    for seed in 0..10 {
-        let record = generate(Seed(seed), cat);
+    for_each_record(0..10, |seed, record| {
         let json = record.to_json().unwrap();
         let back: FamilyRecord = serde_json::from_str(&json).unwrap();
-        assert_eq!(back, record, "seed {seed}");
+        assert_eq!(back, *record, "seed {seed}");
         assert_eq!(back.to_json().unwrap(), json);
-    }
+    });
 }
 
 /// The checked-in schema must match the record types. Regenerate it with
@@ -1338,7 +1335,7 @@ fn built_words_are_made_of_their_parts() {
         lost > 0 && arisen > 0 && coined > 0,
         "{lost} lost, {arisen} arisen, {coined} coined"
     );
-    let enough = |n: usize| n > 20 * records().len();
+    let enough = |n: usize| n as u64 > 20 * SEEDS;
     assert!(
         enough(derived) && enough(compounds),
         "only {derived} derived words and {compounds} compounds"
@@ -2004,8 +2001,7 @@ fn without_contact_nothing_is_borrowed() {
     cat.world.contact.later = Probability::NEVER;
     cat.world.realms.founding.clear();
     cat.world.states.sovereign.clear();
-    for seed in 0..10 {
-        let record = generate(Seed(seed), &cat);
+    for record in each_seed(0..10, |seed| generate(Seed(seed), &cat)) {
         for history in nodes(&record.root)
             .iter()
             .filter_map(|n| n.history.as_ref())
@@ -2211,7 +2207,7 @@ fn a_family_has_one_romanization() {
             }
         }
     }
-    assert!(common.len() * 20 < records().len(), "{common:?}");
+    assert!(common.len() as u64 * 20 < SEEDS, "{common:?}");
 }
 
 /// An ancestor of a branch has the name of the land where it was spoken, or

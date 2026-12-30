@@ -32,7 +32,7 @@ impl Links {
         };
         let mut near: Vec<Point> = Vec::new();
         for s in glyph.0.iter().filter(|s| !s.pieces.is_empty()) {
-            s.trace(12, |p| near.extend((p.y.abs() <= REACH).then_some(p)));
+            s.trace::<12>(|p| near.extend((p.y.abs() <= REACH).then_some(p)));
         }
         // One that would run under most of the letter would change it.
         let most = ((b.right - b.left) * 3 / 5).max(60);

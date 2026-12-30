@@ -38,7 +38,9 @@ impl State<'_> {
             living,
             stress: self.stress_rule(),
             usual: self.usual_forms(),
-            easing: self.easing_vowel().filter(|_| !self.has_clusters()),
+            easing: (!self.has_clusters())
+                .then(|| self.easing_vowel())
+                .flatten(),
         }
     }
 

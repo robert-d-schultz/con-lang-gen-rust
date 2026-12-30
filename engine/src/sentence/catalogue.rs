@@ -619,19 +619,23 @@ pub struct SentenceData {
 
 /// Whether every concept that a clause names is `known`.
 pub fn is_sayable(clause: &Clause, choice: &Choice, known: &dyn Fn(&str) -> bool) -> bool {
-    let mut all = Vec::new();
-    terms(clause, &mut all);
+    let all = terms_of(clause);
     all.iter().all(|t| t.concept(choice).is_none_or(known))
 }
 
 /// The concepts that a clause names, each once.
 pub fn named<'a>(clause: &'a Clause, choice: &'a Choice) -> BTreeSet<&'a str> {
-    let mut all = Vec::new();
-    terms(clause, &mut all);
+    let all = terms_of(clause);
     all.iter().filter_map(|t| t.concept(choice)).collect()
 }
 
 /// Every concept a clause names, slots included.
+pub fn terms_of(clause: &Clause) -> Vec<&Term> {
+    let mut all = Vec::new();
+    terms(clause, &mut all);
+    all
+}
+
 fn terms<'a>(c: &'a Clause, out: &mut Vec<&'a Term>) {
     fn of_np<'a>(np: &'a Np, out: &mut Vec<&'a Term>) {
         if let Head::Noun(t) | Head::Question(t) = &np.head {
@@ -791,9 +795,7 @@ impl SentenceData {
     /// slot that every choice fills, and each translation comes out.
     pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
         let check = |clause: &Clause, choice: &Choice, english: &str| -> Result<(), String> {
-            let mut all = Vec::new();
-            terms(clause, &mut all);
-            for t in all {
+            for t in terms_of(clause) {
                 t.concept(choice)
                     .and_then(|c| lexicon.concept(&ConceptId(c.to_owned())))
                     .ok_or_else(|| format!("{english:?}: no concept for {:?}", t.0))?;

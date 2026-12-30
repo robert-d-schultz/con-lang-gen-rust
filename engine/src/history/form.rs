@@ -316,12 +316,12 @@ pub fn has_hard_cluster(units: &[Unit]) -> bool {
         [a, b] => is_easy_onset(a.seg, b.seg),
         _ => false,
     };
-    let runs: Vec<&[Unit]> = units.split(|u| u.seg.is_vowel()).collect();
-    let last = runs.len() - 1;
-    runs.iter().enumerate().any(|(i, run)| {
-        if i == 0 {
-            !easy_onset(run)
-        } else if i == last {
+    let mut runs = units.split(|u| u.seg.is_vowel()).peekable();
+    if runs.next().is_some_and(|run| !easy_onset(run)) {
+        return true;
+    }
+    std::iter::from_fn(|| Some((runs.next()?, runs.peek().is_none()))).any(|(run, last)| {
+        if last {
             run.len() > 1
         } else {
             !easy_onset(run) && !easy_onset(&run[1..])

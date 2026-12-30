@@ -251,11 +251,10 @@ pub fn advance(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Advan
             .flat_map(|t| t.cells.iter().copied())
             .collect()
     };
+    let within = |c: &CellId| homeland.holds(Point::of(land.middle(*c)));
+    let core: Vec<CellId> = land.cells().filter(within).collect();
     let near: BTreeSet<CellId> = (land.cells())
-        .filter(|c| {
-            let within = |c: CellId| homeland.holds(Point::of(land.middle(c)));
-            land.cells().any(|h| within(h) && land.apart(*c, h) <= ROOM)
-        })
+        .filter(|c| core.iter().any(|h| land.apart(*c, *h) <= ROOM))
         .collect();
     let mut before = near.len();
     let mut dated_sets: Vec<(u32, BTreeSet<CellId>)> = Vec::new();

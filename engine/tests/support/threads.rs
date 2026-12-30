@@ -1,5 +1,5 @@
-//! Work on many families at once, for the tests of both crates and the
-//! examples, which take this file in by its path.
+//! Work on many families at once, for the tests of both crates, those in the
+//! engine's modules among them, and the examples, which take this file in by its path.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 

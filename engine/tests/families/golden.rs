@@ -6,13 +6,13 @@
 
 use std::fmt::Write as _;
 
-use conlang_engine::{FamilyRecord, Seed, generate};
+use conlang_engine::FamilyRecord;
 
 use conlang_engine::rng::fnv1a64;
 
-use crate::catalogue;
 use crate::seeds::golden_seeds;
 use crate::threads::side_by_side;
+use crate::with_record;
 
 /// The size and hash of a record, and what each of its languages has.
 fn summary(seed: u64, record: &FamilyRecord, json: &str) -> String {
@@ -43,7 +43,6 @@ fn summary(seed: u64, record: &FamilyRecord, json: &str) -> String {
 
 #[test]
 fn golden_records() {
-    let cat = catalogue();
     let mut settings = insta::Settings::clone_current();
     settings.set_snapshot_path("../../../golden/records");
     settings.set_prepend_module_to_snapshot(false);
@@ -51,9 +50,10 @@ fn golden_records() {
     let mut changed = Vec::new();
     let seeds = golden_seeds();
     let records = side_by_side(&seeds, |&(seed, _)| {
-        let record = generate(Seed(seed), cat);
-        let json = record.to_json().expect("serializes");
-        (summary(seed, &record, &json), json)
+        with_record(seed, |record| {
+            let json = record.to_json().expect("serializes");
+            (summary(seed, record, &json), json)
+        })
     });
     let mut summaries = String::new();
     for ((seed, full), (summary, json)) in seeds.into_iter().zip(records) {

@@ -6,34 +6,26 @@
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
-use std::sync::OnceLock;
 
+use conlang_engine::FamilyRecord;
 use conlang_engine::record::LanguageNode;
 use conlang_engine::rng::fnv1a64;
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 use conlang_publisher::history_view::build;
 use conlang_publisher::view;
 
 use crate::seeds::golden_seeds;
 use crate::threads::side_by_side;
-
-/// The record as the publisher sees it: through its JSON.
-fn record(seed: u64, cat: &Catalogue) -> FamilyRecord {
-    let json = generate(Seed(seed), cat).to_json().expect("serializes");
-    serde_json::from_str(&json).expect("the record parses")
-}
+use crate::{each_family, families};
 
 #[test]
 fn golden_pamphlets() {
-    let cat = Catalogue::load_default().expect("data loads");
     let mut settings = insta::Settings::clone_current();
     settings.set_snapshot_path("../../../golden/tex");
     settings.set_prepend_module_to_snapshot(false);
     let mut changed = Vec::new();
     let seeds = golden_seeds();
-    let pamphlets = side_by_side(&seeds, |&(seed, _)| {
-        conlang_publisher::pamphlet_tex(&record(seed, &cat)).expect("renders")
-    });
+    let numbers: Vec<u64> = seeds.iter().map(|(seed, _)| *seed).collect();
+    let pamphlets = each_family(&numbers, |f| f.tex().to_owned());
     let mut summaries = String::new();
     for ((seed, full), tex) in seeds.into_iter().zip(pamphlets) {
         if !full {
@@ -173,27 +165,20 @@ fn links_ok(tex: &str, r: &FamilyRecord) -> Result<(), String> {
     Ok(())
 }
 
-/// The records of seeds `0..n`, up to 60, each through its JSON. They are
-/// generated once for all the tests, on as many threads as there are cores.
-fn records(n: usize) -> &'static [FamilyRecord] {
-    static RECORDS: OnceLock<Vec<FamilyRecord>> = OnceLock::new();
-    let all = RECORDS.get_or_init(|| {
-        let cat = Catalogue::load_default().expect("data loads");
-        side_by_side(&(0..60).collect::<Vec<_>>(), |seed| record(*seed, &cat))
-    });
-    &all[..n]
+/// The records of the first `n` seeds.
+fn records(n: u64) -> Vec<&'static FamilyRecord> {
+    families(n).into_iter().map(|f| &f.record).collect()
 }
 
 #[test]
 fn pamphlets_are_well_formed_and_deterministic() {
-    let records = records(60);
-    side_by_side(records, |r| {
+    side_by_side(&families(60), |f| {
+        let (r, tex) = (&f.record, f.tex());
         let seed = r.seed.0;
-        let tex = conlang_publisher::pamphlet_tex(r).expect("renders");
-        if let Err(e) = structure_ok(&tex) {
+        if let Err(e) = structure_ok(tex) {
             panic!("seed {seed}: {e}");
         }
-        if let Err(e) = links_ok(&tex, r) {
+        if let Err(e) = links_ok(tex, r) {
             panic!("seed {seed}: {e}");
         }
         assert!(
@@ -214,8 +199,8 @@ fn pamphlets_are_well_formed_and_deterministic() {
 #[test]
 fn the_book_goes_back_in_time() {
     let mut kinds = BTreeSet::new();
-    for (seed, r) in records(60).iter().enumerate() {
-        let tex = conlang_publisher::pamphlet_tex(r).expect("renders");
+    for (seed, f) in families(60).into_iter().enumerate() {
+        let (r, tex) = (&f.record, f.tex());
         let at = |label: String| {
             let place = tex.find(&format!("\\label{{{label}}}"));
             place.unwrap_or_else(|| panic!("seed {seed}: no {label}"))

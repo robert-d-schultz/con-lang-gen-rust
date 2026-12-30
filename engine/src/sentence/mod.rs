@@ -170,9 +170,17 @@ impl Sentences {
 }
 
 /// Whether the language calls for an example: the lever, or some lever, is
-/// set apart in its niche, and the grammar has the value it shows.
+/// set apart in its niche, and the grammar has the value it shows. It may
+/// lack the words, for what its speakers have never seen.
 #[must_use]
 pub fn is_called_for(lang: &Language, t: &catalogue::Template) -> bool {
+    let known = |c: &str| lang.lexicon.for_concept(c).is_some();
+    let mut all = t.fillings.iter();
+    has_use_for(lang, t) && all.any(|c| catalogue::is_sayable(&t.clause, c, &known))
+}
+
+/// Whether the grammar has what an example shows.
+fn has_use_for(lang: &Language, t: &catalogue::Template) -> bool {
     let levers = lang.grammar.syntax.levers();
     let apart = |niche: Niche| {
         let of_interest = levers
@@ -199,15 +207,48 @@ pub fn is_called_for(lang: &Language, t: &catalogue::Template) -> bool {
         && t.clause.modal.is_none_or(marks)
         && (t.article.is_empty() || t.article.iter().any(refers))
         && (t.classifier).is_none_or(|u| lang.grammar.syntax.classifies(u))
-        && choices(lang, t).next().is_some()
 }
 
-/// The ways to fill an example's slots with words the language has. It may
-/// lack those for what its speakers have never seen.
-fn choices<'a>(lang: &'a Language, t: &'a catalogue::Template) -> impl Iterator<Item = &'a Choice> {
-    let known = |c: &str| lang.lexicon.for_concept(c).is_some();
-    let all = t.fillings.iter();
-    all.filter(move |c| catalogue::is_sayable(&t.clause, c, &known))
+/// Which word a language has for each concept, as
+/// [`Lexicon::for_concept`](crate::lexicon::Lexicon::for_concept) finds it.
+/// The examples ask for thousands.
+struct Dictionary<'a>(BTreeMap<&'a str, LexemeId>);
+
+impl<'a> Dictionary<'a> {
+    fn of(lang: &'a Language) -> Self {
+        let mut out = BTreeMap::new();
+        for l in &lang.lexicon.lexemes {
+            for c in &l.concepts {
+                out.entry(c.0.as_str()).or_insert(l.id);
+            }
+        }
+        Self(out)
+    }
+
+    /// Whether each of the concepts that some terms name has a word of its
+    /// own. `None` if one has no word.
+    fn tells_apart(&self, terms: &[&catalogue::Term], choice: &Choice) -> Option<bool> {
+        let named = terms.iter().filter_map(|t| t.concept(choice));
+        let mut named: Vec<&str> = named.collect();
+        named.sort_unstable();
+        named.dedup();
+        let words = named.iter().map(|c| self.0.get(c).copied());
+        let mut words: Vec<LexemeId> = words.collect::<Option<_>>()?;
+        words.sort_unstable();
+        words.dedup();
+        Some(words.len() == named.len())
+    }
+
+    /// The ways to fill an example's slots with words the language has, and
+    /// with different ones if it can be.
+    fn choices<'t>(&self, t: &'t catalogue::Template) -> Vec<&'t Choice> {
+        let terms = catalogue::terms_of(&t.clause);
+        let all = t.fillings.iter();
+        let all = all.filter_map(|c| Some((c, self.tells_apart(&terms, c)?)));
+        let mut all: Vec<(&Choice, bool)> = all.collect();
+        prefer(&mut all, |(_, apart)| *apart);
+        all.into_iter().map(|(c, _)| c).collect()
+    }
 }
 
 /// What the examples of a family have said so far.
@@ -226,14 +267,6 @@ fn prefer<T>(all: &mut Vec<T>, pass: impl Fn(&T) -> bool) {
     }
 }
 
-/// Whether the concepts of a clause each have a word of their own.
-fn told_apart(lang: &Language, clause: &catalogue::Clause, choice: &Choice) -> bool {
-    let named = catalogue::named(clause, choice);
-    let words = named.into_iter().map(|c| lang.lexicon.for_concept(c));
-    let words: Vec<LexemeId> = words.flatten().map(|l| l.id).collect();
-    words.iter().collect::<BTreeSet<_>>().len() == words.len()
-}
-
 fn compose(
     seed: Seed,
     cat: &Catalogue,
@@ -249,15 +282,16 @@ fn compose(
     };
     // How often each concept has filled a slot in this language.
     let mut own: BTreeMap<ConceptId, i64> = BTreeMap::new();
+    let dictionary = Dictionary::of(lang);
     let examples = data
         .examples
         .iter()
-        .filter(|t| is_called_for(lang, t))
+        .filter(|t| has_use_for(lang, t))
         .filter_map(|t| {
             let mut rng = Stream::derive(seed, &format!("{id}/sentences"), &t.id);
-            let all = choices(lang, t).map(|c| (c, translate(&t.english, c)));
+            let all = dictionary.choices(t).into_iter();
+            let all = all.map(|c| (c, translate(&t.english, c)));
             let mut all: Vec<(&Choice, String)> = all.collect();
-            prefer(&mut all, |(c, _)| told_apart(lang, &t.clause, c));
             prefer(&mut all, |(_, english)| !said.sentences.contains(english));
             let against = |c: &Choice| -> i64 {
                 let one = |c: &ConceptId| {
@@ -267,8 +301,10 @@ fn compose(
                 };
                 c.values().map(one).sum()
             };
-            let least = all.iter().map(|(c, _)| against(c)).min()?;
-            all.retain(|(c, _)| against(c) == least);
+            let costs: Vec<i64> = all.iter().map(|(c, _)| against(c)).collect();
+            let least = *costs.iter().min()?;
+            let all = all.into_iter().zip(costs).filter(|(_, c)| *c == least);
+            let all: Vec<(&Choice, String)> = all.map(|(c, _)| c).collect();
             let (choice, english) = rng.choose(&all)?.clone();
             let speaker = Speaker::new(cat, (lang, orthography), choice, false);
             let speaker = speaker.emphatic(t.emphatic);

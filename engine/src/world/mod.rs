@@ -1131,6 +1131,7 @@ mod tests {
 
     use super::*;
     use crate::data::Catalogue;
+    use crate::threads::side_by_side;
     use crate::tree;
 
     /// The first `n` worlds, which the tests share.
@@ -1143,7 +1144,7 @@ mod tests {
                 let world = draw(Seed(s), &cat.world, &shape, years);
                 (shape, world)
             };
-            (0..500).map(one).collect()
+            side_by_side(&(0..500).collect::<Vec<u64>>(), |s| one(*s))
         });
         &ALL[..n]
     }

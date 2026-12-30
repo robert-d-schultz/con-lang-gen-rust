@@ -42,22 +42,21 @@ fn way(dx: i32, dy: i32) -> usize {
 impl Look {
     #[must_use]
     pub fn of(glyph: &Glyph) -> Self {
-        const STEPS: i32 = 40;
         let left = glyph.bounds().map_or(0, |b| b.left);
         let mut cells = [[0; ROWS]; LAYERS];
         for s in &glyph.0 {
             // The points behind, since two next to each other are too close
             // to tell the direction from.
-            let mut behind: Vec<Point> = Vec::new();
-            s.trace(STEPS, |p| {
-                let from = behind.len().saturating_sub(4);
+            let mut behind = [s.start; 4];
+            s.trace::<40>(|p| {
                 let layer = if s.pieces.is_empty() {
                     Some(WAYS)
                 } else {
-                    let a = behind.get(from).filter(|a| **a != p);
-                    a.map(|a| way(p.x - a.x, p.y - a.y))
+                    let a = behind[0];
+                    (a != p).then(|| way(p.x - a.x, p.y - a.y))
                 };
-                behind.push(p);
+                behind.rotate_left(1);
+                behind[3] = p;
                 if let Some(layer) = layer {
                     let row = ((p.y - FLOOR) / CELL).max(0);
                     let row = usize::try_from(row).unwrap_or(0).min(ROWS - 1);
@@ -96,6 +95,13 @@ impl Look {
     /// other. A dot is small, but noticed: its cells count twice.
     #[must_use]
     pub fn distance(&self, other: &Self) -> u32 {
+        self.distance_to(other, u32::MAX)
+    }
+
+    /// The distance if it is less than `enough`, or else any number that is
+    /// not: it stops counting when it has that many.
+    #[must_use]
+    pub fn distance_to(&self, other: &Self, enough: u32) -> u32 {
         let mut sum = 0;
         for w in 0..LAYERS {
             let each = if w == WAYS { 2 } else { 1 };
@@ -103,6 +109,9 @@ impl Look {
                 sum += each
                     * ((self.cells[w][k] & !other.near[w][k]).count_ones()
                         + (other.cells[w][k] & !self.near[w][k]).count_ones());
+            }
+            if sum >= enough {
+                break;
             }
         }
         sum
@@ -131,6 +140,13 @@ mod tests {
         assert_eq!(cross.distance(&look("M500 350L0 350M260 0L260 700")), 0);
         let saltire = look("M0 700L500 0M500 700L0 0");
         assert!(cross.distance(&saltire) > 30);
+        for enough in 0..80 {
+            let (all, some) = (
+                cross.distance(&saltire),
+                cross.distance_to(&saltire, enough),
+            );
+            assert!(some == all || (enough..all).contains(&some), "{enough}");
+        }
         let dotted = look("M0 350L500 350M250 700L250 0M450 650");
         assert!(cross.distance(&dotted) > 0);
     }

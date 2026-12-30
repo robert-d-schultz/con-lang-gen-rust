@@ -1488,6 +1488,7 @@ mod tests {
     use crate::history::state::CellTrace;
     use crate::language::Language;
     use crate::rng::Seed;
+    use crate::threads::side_by_side;
 
     fn catalogue() -> Catalogue {
         Catalogue::load_default().expect("data loads")
@@ -1497,10 +1498,10 @@ mod tests {
     fn languages(cat: &Catalogue) -> Vec<Language> {
         static LANGUAGES: std::sync::OnceLock<Vec<Language>> = std::sync::OnceLock::new();
         let made = LANGUAGES.get_or_init(|| {
-            (0..12)
-                .flat_map(|s| crate::grow::grow(Seed(s), cat).family.root.children)
-                .map(|n| n.language)
-                .collect()
+            let seeds: Vec<u64> = (0..12).collect();
+            let grown = side_by_side(&seeds, |s| crate::grow::grow(Seed(*s), cat).family);
+            let children = grown.into_iter().flat_map(|f| f.root.children);
+            children.map(|n| n.language).collect()
         });
         made.clone()
     }

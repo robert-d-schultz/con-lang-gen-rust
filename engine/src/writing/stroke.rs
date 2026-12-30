@@ -23,6 +23,7 @@ impl Point {
     }
 
     /// The point `num/den` of the way to `other`.
+    #[inline]
     #[must_use]
     pub const fn towards(self, other: Self, num: i32, den: i32) -> Self {
         Self {
@@ -221,17 +222,18 @@ impl Stroke {
         }
     }
 
-    /// Calls `see` on points along the path, `steps` to each piece.
-    pub(super) fn trace(&self, steps: i32, mut see: impl FnMut(Point)) {
+    /// Calls `see` on points along the path, `STEPS` to each piece. The
+    /// number is known to the compiler, since it is divided by at every step.
+    pub(super) fn trace<const STEPS: i32>(&self, mut see: impl FnMut(Point)) {
         see(self.start);
         let mut at = self.start;
         for p in &self.pieces {
-            for k in 1..=steps {
+            for k in 1..=STEPS {
                 see(match *p {
-                    Piece::Line(b) => at.towards(b, k, steps),
+                    Piece::Line(b) => at.towards(b, k, STEPS),
                     Piece::Curve(c, b) => {
-                        at.towards(c, k, steps)
-                            .towards(c.towards(b, k, steps), k, steps)
+                        at.towards(c, k, STEPS)
+                            .towards(c.towards(b, k, STEPS), k, STEPS)
                     }
                 });
             }

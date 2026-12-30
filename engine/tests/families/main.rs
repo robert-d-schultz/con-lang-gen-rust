@@ -30,24 +30,29 @@ fn each_seed<T: Send>(seeds: std::ops::Range<u64>, make: impl Fn(u64) -> T + Syn
     side_by_side(&seeds.collect::<Vec<_>>(), |s| make(*s))
 }
 
-/// The records of the first `n` seeds, of those that are kept.
-fn records(n: u64) -> &'static [FamilyRecord] {
-    static RECORDS: OnceLock<Vec<FamilyRecord>> = OnceLock::new();
-    let all = RECORDS.get_or_init(|| each_seed(0..KEPT, |s| generate(Seed(s), catalogue())));
-    let n = usize::try_from(n).expect("few seeds");
-    assert!(n <= all.len(), "only {KEPT} families are kept");
-    &all[..n]
+/// The record of a seed below [`KEPT`], made when it is first asked for.
+fn kept(seed: u64) -> Option<&'static FamilyRecord> {
+    static RECORDS: [OnceLock<FamilyRecord>; KEPT as usize] =
+        [const { OnceLock::new() }; KEPT as usize];
+    let cell = RECORDS.get(usize::try_from(seed).ok()?)?;
+    Some(cell.get_or_init(|| generate(Seed(seed), catalogue())))
 }
 
-/// Gives each seed's record to `check`, without keeping more records than
-/// are kept already.
+/// The records of the first `n` seeds, of those that are kept.
+fn records(n: u64) -> Vec<&'static FamilyRecord> {
+    each_seed(0..n, |s| kept(s).expect("only a few families are kept"))
+}
+
+/// Makes something of a seed's record, which is generated for it alone if it
+/// is not one of those kept.
+fn with_record<T>(seed: u64, make: impl FnOnce(&FamilyRecord) -> T) -> T {
+    match kept(seed) {
+        Some(r) => make(r),
+        None => make(&generate(Seed(seed), catalogue())),
+    }
+}
+
+/// Gives each seed's record to `check`.
 fn for_each_record(seeds: std::ops::Range<u64>, check: impl Fn(u64, &FamilyRecord) + Sync) {
-    let kept = records(KEPT);
-    each_seed(seeds, |seed| {
-        let at = usize::try_from(seed).expect("a small seed");
-        match kept.get(at) {
-            Some(r) => check(seed, r),
-            None => check(seed, &generate(Seed(seed), catalogue())),
-        }
-    });
+    each_seed(seeds, |seed| with_record(seed, |r| check(seed, r)));
 }
