@@ -10,7 +10,7 @@ use crate::grammar::functions::{Auxiliary, ClassifierUse};
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
 use crate::grammar::{Lever, Niche, Placement, Rival, SoundPair, Source, StemPlace, Syntax};
 use crate::lexicon::LexemeId;
-use crate::lexicon::catalogue::{ConceptId, Gram};
+use crate::lexicon::catalogue::{ConceptId, Gram, PartOfSpeech};
 use crate::lexicon::formation::Built;
 use crate::phonology::catalogue::Side;
 use crate::phonology::word::Word;
@@ -130,6 +130,22 @@ pub struct WordLoss {
     pub date_bp: u32,
     /// The lexeme that had expressed it.
     pub lexeme: LexemeId,
+}
+
+/// An inherited word that ended the branch as another part of speech, since
+/// it had come to mean nothing of its old one: a noun `inside' that is left
+/// with `in' alone.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Conversion {
+    pub lexeme: LexemeId,
+    pub from: PartOfSpeech,
+    pub to: PartOfSpeech,
+    /// The gender and the inflection class that the rules give it in its new
+    /// part of speech, if words of that have one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gender: Option<Gram>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class: Option<u8>,
 }
 
 /// A new exponent of a value.

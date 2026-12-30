@@ -58,7 +58,7 @@ So a stage's parameters say all that it needs, and none can use what has not bee
 4. At the end of the branch, stress and rhythm may shift.
 5. The analysis decides which new sounds are phonemes, and inventory, phonotactics and grammar are rebuilt from the forms.
 
-Each kind of change has a list of its own in `History`: `sound_changes`, `sporadic_changes`, `prosody_changes`, `grammar_changes`, `lexical_changes`, `lexical_losses`, `formation_changes`, `numeral_changes`, `kinship_changes`. An entry has its date, its cause or trigger, and everything that was drawn. The engine changes a grammar only by applying such an event, and `history::replay` does so again from the log.
+Each kind of change has a list of its own in `History`: `sound_changes`, `sporadic_changes`, `prosody_changes`, `grammar_changes`, `lexical_changes`, `lexical_losses`, `conversions`, `formation_changes`, `numeral_changes`, `kinship_changes`. An entry has its date, its cause or trigger, and everything that was drawn. The engine changes a grammar only by applying such an event, and `history::replay` does so again from the log.
 
 A language is grown after its parent and after every language it borrows from. Such an order always exists, because contacts that would make it impossible leave no words.
 

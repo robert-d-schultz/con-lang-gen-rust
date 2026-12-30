@@ -361,6 +361,10 @@ fn check_replay(seed: u64, record: &FamilyRecord) {
                     let at = format!("seed {seed} {id}: {}", now.form);
                     assert_eq!(replayed.genders.get(&l.id), now.gender.as_ref(), "{at}");
                     assert_eq!(replayed.classes.get(&l.id), now.class.as_ref(), "{at}");
+                    let mut conversions = history.conversions.iter();
+                    let converted = conversions.find(|c| c.lexeme == l.id);
+                    let pos = converted.map_or(l.pos, |c| c.to);
+                    assert_eq!(pos, now.pos, "{at}");
                 }
             }
             check_tones(seed, child);
@@ -621,7 +625,50 @@ fn a_changed_grammar_is_still_whole() {
             for (lever, s) in g.syntax.levers() {
                 let niches: BTreeSet<_> = s.exceptions.iter().collect();
                 assert_eq!(niches.len(), s.exceptions.len(), "{at}: {lever:?}");
-                assert!(s.rival.as_ref().is_none_or(|r| r.share < 100), "{at}");
+                // The commoner of two settings is the one the language has.
+                assert!(s.rival.as_ref().is_none_or(|r| r.share <= 50), "{at}");
+            }
+        }
+    }
+}
+
+/// A branch does not go to and fro: what it has given up of its own accord
+/// does not come back on it, and a new order lasts for a while.
+#[test]
+fn no_branch_goes_to_and_fro() {
+    use conlang_engine::history::{Cause, GrammarEvent};
+    let cat = conlang_engine::data::Catalogue::load_default().expect("data loads");
+    let rest = cat.grammar_change.drift.rest;
+    for (seed, r) in records().iter().enumerate() {
+        for node in r.root.nodes() {
+            let Some(h) = &node.history else { continue };
+            let at = format!("seed {seed}, {}", node.id);
+            let log = &h.grammar_changes;
+            for (i, c) in log.iter().enumerate() {
+                let before = &log[..i];
+                match &c.event {
+                    GrammarEvent::PatternChanged {
+                        construction,
+                        to: Some(to),
+                        ..
+                    } if c.cause == Cause::Drift => {
+                        let left = |x: &GrammarEvent| {
+                            matches!(x, GrammarEvent::PatternChanged { construction: k, from, .. }
+                                if k == construction && from.as_ref() == Some(to))
+                        };
+                        assert!(!before.iter().any(|x| left(&x.event)), "{at}: {c:?}");
+                    }
+                    GrammarEvent::RivalWon { lever, .. } => {
+                        // One at odds with the verb and object goes when it must.
+                        let mut won = before.iter().rev().filter(
+                            |x| matches!(&x.event, GrammarEvent::RivalWon { lever: l, .. } if l == lever),
+                        );
+                        let lasted = won.next().map(|x| x.date_bp - c.date_bp);
+                        let forced = c.cause == Cause::Harmony;
+                        assert!(forced || lasted.is_none_or(|y| y >= rest), "{at}: {c:?}");
+                    }
+                    _ => {}
+                }
             }
         }
     }

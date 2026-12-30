@@ -110,6 +110,9 @@ pub struct ConceptInfo {
     pub pos: PartOfSpeech,
     pub field: String,
     pub swadesh: bool,
+    /// The groups of meanings that genders and classifiers sort it by.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<String>,
 }
 
 /// A language of another family: as much of it as its neighbours took over

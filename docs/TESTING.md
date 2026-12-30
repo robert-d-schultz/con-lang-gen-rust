@@ -55,10 +55,11 @@ The integration tests of each crate are one binary, since each further one is a 
 
 - The same seed gives the same bytes; a record survives a round trip through JSON; the schema file and the viewer are up to date.
 - Every form fits its language's phonotactics. The inventory is exactly the set of segments that occur, and no allophone is in it.
-- Replaying a branch's log gives the daughter exactly: words, tones and grammar. `REPLAY_SEEDS` sets over how many seeds.
+- Replaying a branch's log gives the daughter exactly: words, tones, parts of speech, genders, classes and grammar. `REPLAY_SEEDS` sets over how many seeds.
 - No law empties a class of sounds that nearly all languages have, unless marked `drastic`.
 - Harmony holds in every word or is logged as lost. Stress follows its rule. A minimal pair differs in one thing only.
 - Sporadic changes strike few words.
+- A rival setting is never used more than the basic one, and no branch takes back a pattern that it gave up.
 - Every statement of the grammar has forms to show it, and every example that is called for can be composed and is glossed. No two languages of a family repeat an example.
 - Articles, modals and uses of classifiers are regions of their maps, and no two markers of a language cover one meaning.
 - A built word follows from its parts. No two numbers sound alike.
@@ -69,6 +70,7 @@ The integration tests of each crate are one binary, since each further one is a 
 
 - A text uses only its script's signs, which are told apart from each other and legible.
 - The log gives the present signs and their use.
+- Hardly any living language is cut in wood or pressed in clay, and none takes that up after 2500 BP.
 - Numbers read back from their signs are the same numbers.
 - Digraphs, ligatures, letter names, determinatives and inscriptions follow from the script and the language.
 

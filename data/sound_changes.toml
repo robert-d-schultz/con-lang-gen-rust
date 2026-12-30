@@ -425,7 +425,7 @@ requires = ["s"]
 example = "Japanese, Korean"
 
 [[laws]]
-name = "labiovelars become labials"
+name = "labialization of labiovelars"
 kind = "palatalization"
 rules = ["[place=velar manner=stop secondary=labialized] > [secondary=none place=bilabial]"]
 weight = 3
@@ -433,7 +433,7 @@ requires = ["[place=velar manner=stop secondary=labialized]"]
 example = "Greek, Brittonic Celtic"
 
 [[laws]]
-name = "palatal nasals and laterals from clusters with j"
+name = "palatalization of n and l before j"
 kind = "palatalization"
 rules = [
   "n > ɲ / _ j",
@@ -492,7 +492,7 @@ weight = 5
 example = "Greek, Italian, Chinese varieties"
 
 [[laws]]
-name = "nasal vowels from final nasals"
+name = "loss of final nasals, with nasalization"
 kind = "loss"
 rules = [
   "V > [+nasal] / _ [+nasal -syllabic] #",
@@ -712,7 +712,7 @@ requires = ["i"]
 example = "Latin schola > Spanish escuela"
 
 [[laws]]
-name = "glides in hiatus"
+name = "glide insertion in hiatus"
 kind = "insertion"
 rules = [
   "Ø > j / [+syllabic +front -low] _ V",
@@ -731,7 +731,7 @@ requires = ["e", "r"]
 example = "Armenian, Basque"
 
 [[laws]]
-name = "stops between nasals and liquids"
+name = "stop insertion between nasals and liquids"
 kind = "insertion"
 rules = [
   "Ø > b / m _ [+sonorant +consonantal -nasal]",
@@ -742,7 +742,7 @@ requires = ["b", "d"]
 example = "French (chambre), English (thimble)"
 
 [[laws]]
-name = "vowels before final sonorants"
+name = "anaptyxis before final sonorants"
 eases = "clusters"
 kind = "insertion"
 rules = ["Ø > ə / C _ [+sonorant +consonantal] #"]
@@ -751,7 +751,7 @@ requires = ["ə"]
 example = "Old English (æcer 'field')"
 
 [[laws]]
-name = "vowels in final clusters"
+name = "anaptyxis in final clusters"
 eases = "clusters"
 kind = "insertion"
 rules = ["Ø > i / C _ C #"]
@@ -760,7 +760,7 @@ requires = ["i"]
 example = "Levantine Arabic (kalb > kalib 'dog')"
 
 [[laws]]
-name = "ə in final clusters"
+name = "anaptyxis of ə in final clusters"
 eases = "clusters"
 kind = "insertion"
 rules = ["Ø > ə / C _ C #"]
@@ -769,7 +769,7 @@ requires = ["ə"]
 example = "Dutch (melk > melək 'milk')"
 
 [[laws]]
-name = "vowels in initial clusters"
+name = "anaptyxis in initial clusters"
 eases = "clusters"
 kind = "insertion"
 rules = ["Ø > i / # C _ C"]
@@ -1127,7 +1127,7 @@ example = "Spanish"
 # ------------------------------------------------------------ chain shifts
 
 [[laws]]
-name = "consonant shift (stops to fricatives, voiced stops devoiced)"
+name = "consonant shift of stops to fricatives and voiced stops to voiceless"
 kind = "chain_shift"
 rules = [
   "[-sonorant -continuant -delrel -voice -spread -constricted] > [+continuant]",
@@ -1142,7 +1142,7 @@ requires = [
 example = "Grimm's law in Germanic, Armenian"
 
 [[laws]]
-name = "back-vowel chain shift (u fronted, mid back vowels raised)"
+name = "chain shift of back vowels, with fronting of u"
 kind = "chain_shift"
 rules = [
   "[+syllabic +high +back +round] > [backness=front]",
@@ -1155,7 +1155,7 @@ forbids = ["[+syllabic +high +front +round]"]
 example = "Ancient Greek, Swedish"
 
 [[laws]]
-name = "ʔ from k and k from t"
+name = "chain shift of t to k and k to ʔ"
 kind = "chain_shift"
 rules = [
   "k > ʔ",
@@ -1182,7 +1182,7 @@ example = "Hawaiian (*tapu > kapu, *ika > iʔa)"
 # as low and as falling.
 
 [[laws]]
-name = "tones from lost final glottals"
+name = "tonogenesis from final glottals"
 kind = "tonogenesis"
 rules = [
   "V > [tone=rising] / _ ʔ #",
@@ -1196,7 +1196,7 @@ requires = ["[place=glottal]"]
 example = "Vietnamese"
 
 [[laws]]
-name = "tones from lost final obstruents"
+name = "tonogenesis from final obstruents"
 kind = "tonogenesis"
 rules = [
   "V > [tone=falling] / _ [-sonorant] #",
@@ -1208,7 +1208,7 @@ tonal = false
 example = "Lhasa Tibetan"
 
 [[laws]]
-name = "tones from lost voicing"
+name = "tonogenesis from voicing"
 kind = "tonogenesis"
 rules = [
   "V > [tone=low] / [-sonorant +voice -constricted] _",
@@ -1222,7 +1222,7 @@ requires = ["[-sonorant +voice -constricted]", "[-sonorant -voice]"]
 example = "Kammu"
 
 [[laws]]
-name = "tones from lost breathy voice"
+name = "tonogenesis from breathy voice"
 kind = "tonogenesis"
 rules = [
   "V > [tone=low] / [-sonorant +voice +spread +consonantal] _",

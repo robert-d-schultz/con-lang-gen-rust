@@ -1223,6 +1223,13 @@
         "gloss": {
           "type": "string"
         },
+        "groups": {
+          "description": "The groups of meanings that genders and classifiers sort it by.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "pos": {
           "$ref": "#/$defs/PartOfSpeech"
         },
@@ -1477,6 +1484,46 @@
           "type": "string",
           "const": "unwritten"
         }
+      ]
+    },
+    "Conversion": {
+      "description": "An inherited word that ended the branch as another part of speech, since\nit had come to mean nothing of its old one: a noun `inside' that is left\nwith `in' alone.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "from": {
+          "$ref": "#/$defs/PartOfSpeech"
+        },
+        "gender": {
+          "description": "The gender and the inflection class that the rules give it in its new\npart of speech, if words of that have one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Gram"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        },
+        "to": {
+          "$ref": "#/$defs/PartOfSpeech"
+        }
+      },
+      "required": [
+        "lexeme",
+        "from",
+        "to"
       ]
     },
     "Correspondence": {
@@ -3458,6 +3505,13 @@
       "description": "Everything that happened on the edge from a parent to this language.",
       "type": "object",
       "properties": {
+        "conversions": {
+          "description": "Inherited words that are another part of speech at the end.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Conversion"
+          }
+        },
         "end_bp": {
           "description": "The daughter's date.",
           "type": "integer",

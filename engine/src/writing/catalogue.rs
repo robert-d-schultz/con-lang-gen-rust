@@ -312,6 +312,10 @@ pub struct Change {
     pub pen: u32,
     pub headline: u32,
     pub cursive: u32,
+    /// The chance, per 500 years, that a script that is cut or pressed goes
+    /// over to ink, from `ink_since_bp` on.
+    pub ink: Probability,
+    pub ink_since_bp: u32,
 }
 
 /// `data/writing.toml`.

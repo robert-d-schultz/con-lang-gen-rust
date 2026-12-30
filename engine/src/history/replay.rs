@@ -101,6 +101,13 @@ pub fn replay(
         }
     }
     let grammar = state.grammar(phonotactics, prosody);
+    for c in &history.conversions {
+        state.genders.remove(&c.lexeme);
+        state.classes.remove(&c.lexeme);
+        let gender = c.gender.iter().map(|g| (c.lexeme, g.clone()));
+        state.genders.extend(gender);
+        state.classes.extend(c.class.map(|n| (c.lexeme, n)));
+    }
     let alive = |id: &LexemeId| survivors.contains(id);
     Replayed {
         genders: (state.genders.iter().filter(|(id, _)| alive(id)))

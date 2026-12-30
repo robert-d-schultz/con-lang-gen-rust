@@ -47,10 +47,11 @@ A marker is a word, an affix or, for modality, a verb. Each region has one gloss
 
 All of it happens in the epochs, on the forms as they are by then.
 
-**Levers shift by competition** (after Kroch). A lever may have niches, such as questions or subordinate clauses, where it is set the other way. A rival setting arises in one niche, spreads along an S-curve, and wins, fades or settles there as an exception. When it wins, the old setting may live on as a relic. If a language splits meanwhile, each daughter settles the matter for itself.
+**Levers shift by competition** (after Kroch). A lever may have niches, such as questions or subordinate clauses, where it is set the other way. A rival setting arises in one niche, spreads along an S-curve, and wins, fades or settles there as an exception. It wins once it would be used more than the old setting, so that the basic order is always the commoner one. The old setting may live on as a relic, and the new one gets no rival for a thousand years. If a language splits meanwhile, each daughter settles the matter for itself.
 
 - A rival arises in proportion to how common its setting is in the world, given the order of verb and object. Drift therefore keeps to the frequencies.
 - A lever at odds with that order attracts rivals faster. Loss of case pushes SOV towards SVO.
+- What a branch gives up by drift, a pattern of a construction or a word that introduces clauses, does not come back on it.
 - A combination that hardly occurs, such as VO with the relative clause first, does not last (`untenable`).
 
 **Forms** change in answer to one another:

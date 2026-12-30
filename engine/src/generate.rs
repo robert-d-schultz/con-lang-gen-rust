@@ -39,6 +39,10 @@ fn concepts(cat: &Catalogue, family: &Family) -> BTreeMap<ConceptId, ConceptInfo
                 pos: c.pos,
                 field: c.field.clone(),
                 swadesh: c.swadesh,
+                groups: {
+                    let groups = cat.grammar.groups.iter().filter(|(_, g)| g.has(c));
+                    groups.map(|(name, _)| name.clone()).collect()
+                },
             };
             Some((id.clone(), info))
         })

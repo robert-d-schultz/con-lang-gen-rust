@@ -837,7 +837,15 @@ impl<'a> Draw<'a, '_, '_> {
             let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
                 // The best pattern leaves no room for others.
                 Some(p) => {
-                    let to = open.iter().filter(|q| p.becomes.contains(&q.pattern));
+                    // What the branch has given up does not come back.
+                    let left = |q: &PatternData| {
+                        self.log.iter().any(|x| {
+                            matches!(x.event, GrammarEvent::PatternChanged { construction, from, .. }
+                                if construction == c.name && from == Some(q.pattern))
+                        })
+                    };
+                    let to = open.iter();
+                    let to = to.filter(|q| p.becomes.contains(&q.pattern) && !left(q));
                     let to: Vec<&&PatternData> = to.collect();
                     if to.is_empty() || !self.happens(c.per_millennium) {
                         continue;
@@ -886,8 +894,15 @@ impl<'a> Draw<'a, '_, '_> {
                 continue;
             }
             let words = self.cat.grammar.syntax.linker_words(linker);
+            // Nor does a word come back that the branch has given up.
+            let left = |w: &ConceptId| {
+                self.log.iter().any(|x| {
+                    matches!(&x.event, GrammarEvent::LinkerChanged { linker: l, from: Some(f), .. }
+                        if *l == linker && f == w)
+                })
+            };
             let others: Vec<_> = (words.iter())
-                .filter(|w| Some(&w.value) != from.as_ref())
+                .filter(|w| Some(&w.value) != from.as_ref() && !left(&w.value))
                 .collect();
             let to = self.rng.choose_weighted(&others, |w| w.weight);
             if let Some(to) = to.map(|w| w.value.clone()) {
@@ -1265,6 +1280,16 @@ impl<'a> Draw<'a, '_, '_> {
         contested && without >= self.data.drift.untenable
     }
 
+    /// Whether the present setting of a lever won on this branch, too short a
+    /// time ago for another to compete with it.
+    fn is_fresh(&self, lever: Lever) -> bool {
+        let rest = self.data.drift.rest;
+        self.log.iter().any(|c| {
+            let won = matches!(c.event, GrammarEvent::RivalWon { lever: l, .. } if l == lever);
+            won && c.date_bp - self.now.date_bp < rest
+        })
+    }
+
     fn drift(&mut self) {
         let d = &self.data.drift;
         let levers: Vec<Lever> = self.state.syntax.levers().keys().copied().collect();
@@ -1316,7 +1341,7 @@ impl<'a> Draw<'a, '_, '_> {
             let ill_timed = !lever.is_clausal() && self.untenable_soon(lever, !set);
             if !busy
                 && !ill_timed
-                && (untenable || self.happens(rate))
+                && (untenable || !self.is_fresh(lever) && self.happens(rate))
                 && let Some(&niche) = self.rng.choose(&places.arises)
                 && let Some(&share) = d.shares.first()
             {
@@ -1354,7 +1379,8 @@ impl<'a> Draw<'a, '_, '_> {
         if !self.rng.chance(Probability::ALWAYS.scaled(years, full)) {
             return;
         }
-        let early = u32::from(share < 50 && !untenable);
+        let last = d.shares.last().is_none_or(|last| share >= *last);
+        let early = u32::from(!last && !untenable);
         let weights = [d.advance, d.fade * early, d.settle * early];
         let event = match self.rng.weighted_index(&weights) {
             Some(1) => GrammarEvent::RivalFaded { lever },

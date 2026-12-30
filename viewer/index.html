@@ -803,6 +803,15 @@ function history() {
     ...((h.lexical_losses || []).length ? [
       el("h3", {}, `Words lost (${h.lexical_losses.length})`),
       table(["epoch (BP)", "concept"], h.lexical_losses.map((l) => [String(l.date_bp), conceptGloss(l.concept)])),
+    ] : []),
+    ...((h.conversions || []).length ? [
+      el("h3", {}, `Words that changed part of speech (${h.conversions.length})`),
+      table(["word", "was", "is"], h.conversions.map((c) => {
+        const meant = parent.language.lexicon.lexemes.find((l) => l.id === c.lexeme);
+        const means = current.language.lexicon.lexemes.find((l) => l.id === c.lexeme);
+        const told = (pos, word) => `${pos}${word ? ` ‘${word.concepts.map(conceptGloss).join(", ")}’` : ""}`;
+        return [ipa(form(current.language, c.lexeme) || ""), told(c.from, meant), told(c.to, means)];
+      })),
     ] : []));
 }
 
