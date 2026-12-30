@@ -1,6 +1,6 @@
 # Reviewing the books
 
-The tests see that a book agrees with its record. They don't see that it reads badly, or that a colleague would not believe it. For that somebody has to read it, as a referee reads a manuscript. Three such readings have been done, and most of the checks below come from what they found.
+The tests see that a book agrees with its record. They don't see that it reads badly, or that a colleague would not believe it. For that somebody has to read it, as a referee reads a manuscript. Four such readings have been done, and most of the checks below come from what they found.
 
 ## How
 
@@ -19,6 +19,8 @@ The tests see that a book agrees with its record. They don't see that it reads b
 - The introduction and the chapters tell the same story.
 - Nobody knows what they could not know: words without descendants, the name an unwritten people gave itself, how much of a reconstruction is "right".
 - A translation says what the sentence says.
+- No text is lost. An overfull `\vbox` of more than a line or two in the log means that a page ran off the paper.
+- What was so and what is so are told apart: an ancestor's script *was* written with a brush, and a loan that was lost again is counted nowhere.
 
 ### Would a linguist believe it?
 
@@ -27,6 +29,10 @@ The tests see that a book agrees with its record. They don't see that it reads b
 - Case stands outside definiteness. Combinations that hardly occur, such as VO with the relative clause first, stay rare.
 - Restricted marking is restricted: "what" is neither definite nor animate.
 - Replaced words have sources, most of all pronouns and question words.
+- The basic order is the one used most. A language does not give a pattern up and take it back within a thousand years.
+- A word is of the part of speech of its meaning: "with" is no noun, though it was "friend" once.
+- Sounds in loans become what a speaker would hear: an unknown rhotic a liquid, not a stop.
+- Tools suit the date. Nobody presses clay today.
 - No name is that of a real language.
 
 ### Are the conventions kept?
@@ -36,6 +42,7 @@ The tests see that a book agrees with its record. They don't see that it reads b
 - Asterisks are on all forms of a reconstructed language or on none.
 - The standard term is used where there is one: feeding, pro-drop, action noun.
 - Every example is under the statement it shows.
+- A law has the name that the textbooks give it, or one that says what it does, and shows only the rules that changed something.
 
 ### Can the reader follow?
 
@@ -46,7 +53,8 @@ The tests see that a book agrees with its record. They don't see that it reads b
 ### Is it said once?
 
 - No run of sentences in the same frame. Things of one kind are told together.
-- No table that repeats another with one addition, and few blank cells.
+- Few sentences come back word for word in a book, captions aside. Count them with a script over `pamphlet.tex`, the forms and numbers blanked: reading one chapter doesn't show it.
+- No table that repeats another with one addition, and few blank cells. A grid filled only along two edges is two lists.
 - One example for one point.
 - Every sentence says something about this family (see [the book](parts/book.md)).
 
@@ -57,6 +65,7 @@ Length is not a fault.
 - *Pronouns replaced too fast.* One language replaced four in 2,000 years. Over 354 branches the most stable class loses 5% in a thousand years, as intended. It was chance.
 - *Languages without a labial stop.* The 23 found belong to two families whose proto-languages lack /p/, as in Aleut and in WALS 5A.
 - *Overt present and imperfective.* Both are common in the world.
+- *Rules for a stress that the language lacks,* and *allophones that are phonemes as well.* Of 394 languages none has the first and one the second, a glide after /u/ in seed 15.
 
 ## Past readings
 
@@ -88,3 +97,16 @@ All were in December 2026. Counts are over seeds 1–40.
 | a long vowel without the short one | 81 | 33 |
 
 It also brought textbook notation for rules, the comparison of the grammars, kin charts, literal translations, and *Old X* for ancestors with inscriptions.
+
+**Fourth, both at once.** Seeds 77, 512, 23 and 42, whole chapters in the PDF. What was still wrong was mostly in the seams: between a table and its page, a word and its meanings, a law and the few words it changed.
+
+| | before | after |
+| --- | --- | --- |
+| rival orders used more than the basic one | 185 of 490 | 0 of 427 |
+| words of living languages under a part of speech that they no longer are | 373 | 0 |
+| living scripts cut with a knife or pressed in clay | 56 of 217 | 2 of 217 |
+| books that lose text off a page (seeds 1–8) | 2 | 0 |
+| lines more than 20 pt too long (seeds 1–8) | 25 | 0 |
+| the sentence most often repeated in seeds 1–8, captions aside | 71 times | 24 times |
+
+It also brought periods in place of single dates, chains of displacement told in one sentence, standard names for 16 laws, `Ø` for zero, the words that changed their part of speech ("the noun for *friend* is now the adposition for *with*"), and more phrasings for what each chapter says.

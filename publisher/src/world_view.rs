@@ -62,7 +62,9 @@ pub struct PeopleRow {
     /// Which side of the map it is on.
     pub side: &'static str,
     pub livelihood: String,
-    pub society: String,
+    pub society: &'static str,
+    /// Whether they founded a state later.
+    pub state: bool,
     /// The most lands it held at one time.
     pub lands: usize,
 }
@@ -164,12 +166,8 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                 side: named.map_or("", |r| side(world.side(&r.cells))),
                 lands: most(&p.language),
                 livelihood: way_of_life(p.livelihood, p.mobility),
-                society: match world.realm_of(&p.language) {
-                    Some(_) if p.society != Society::State => {
-                        format!("{}, later a state", society(p.society))
-                    }
-                    _ => society(p.society).to_owned(),
-                },
+                society: society(p.society),
+                state: p.society != Society::State && world.realm_of(&p.language).is_some(),
             }
         };
         peoples.iter().map(row).collect()

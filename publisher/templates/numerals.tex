@@ -1,44 +1,60 @@
 ((= How one language counts. Expects `l`, `lname`, `pname` and `key`, as
    language.tex does. The numbers themselves are shown where the whole
    lexicon is. =))
-((* macro said(x) *))\ipa{((( x.form )))} `((( x.value )))'((* endmacro *))
+((* from "macros.tex" import names *))
+((* macro said(x) *))\ipa{/((( x.form|syllables )))/} `((( x.value )))'((* endmacro *))
 \section{Numerals}\label{sec:((( key )))-numerals}
 ((* set n = l.numerals *))
+((= The changes since the parent, by kind. =))
+((* macro changed(kind) *))((* for c in n.changes if c.kind == kind *))((( c.from or c.to or "yes" )))((* endfor *))((* endmacro *))
 ((* if n.system == "restricted to low numbers" *))
-((( lname ))) has few words for numbers, and counts no higher than ((( n.limit ))).
+((( lname ))) has few words for numbers, and counts no higher than ((( n.limit )))((* else *))
+The system is ((( n.system ))) and reaches ((( n.limit )))((* endif *))((* set was = changed("system")|trim *))((* if was *)), where that of ((( pname ))) was still ((( was )))((* endif *)).
+Single words exist for ((* for r in n.words *))((* if r[0] == r[1] *))((( r[0] )))((* else *))((( r[0] )))--((( r[1] )))((* endif *))((( sep(loop.revindex) )))((* endfor *)).((* set power = changed("power")|trim *))((* if power *)) ((( pname ))) had none for ((( power ))).((* endif *))
+
+((* set teens = "the numbers 11--19" *))
+((* set tens = "the tens from 20 to 90" *))
+((* set new_teens = changed("fused_teens")|trim *))
+((* set new_tens = changed("fused_tens")|trim *))
+((* set old = ([teens] if n.fused_teens and not new_teens else []) + ([tens] if n.fused_tens and not new_tens else []) *))
+((* set new = ([teens] if new_teens else []) + ([tens] if new_tens else []) *))
+((* if old *))
+((* if variant(key ~ "/fused-numbers", 2) == 0 *))
+((( names(old)|string|upfirst ))) were once put together from others, and are now single words too.
 ((* else *))
-The system is ((( n.system ))). It reaches ((( n.limit ))).
+((( names(old)|string|upfirst ))) go back to compounds of others, but are single words now.
 ((* endif *))
-Single words exist for ((* for r in n.words *))((* if r[0] == r[1] *))((( r[0] )))((* else *))((( r[0] )))--((( r[1] )))((* endif *))((( sep(loop.revindex) )))((* endfor *)).
-((* if n.fused_teens or n.fused_tens *))
-The numbers ((* if n.fused_teens *))11--19((* endif *))((* if n.fused_teens and n.fused_tens *)) and ((* endif *))((* if n.fused_tens *))30--90((* endif *)) were once put together from others, and are now single words too.
 ((* endif *))
+((* if new *))
+((( names(new)|string|upfirst ))), still put together from others in ((( pname ))), have become single words.
+((* endif *))
+((* set turned = changed("turned")|trim *))
 ((* if n.sum *))
-In a sum the ((( "larger" if n.larger_first else "smaller" ))) part comes first((* if n.linker *)), with \ipa{((( n.linker[0] )))} `((( n.linker[1] )))' between the parts((* endif *)): ((( said(n.sum) ))).
-((* endif *))
-((* if n.multiple *))
-In a multiple the multiplier comes ((( "first" if n.multiplier_first else "last" ))): ((( said(n.multiple) ))).
+In a sum the ((( "larger" if n.larger_first else "smaller" ))) part comes first((* if turned *)), as it did not in ((( pname )))((* endif *))((* if n.linker *)), with \ipa{/((( n.linker[0]|syllables )))/} `((( n.linker[1] )))' between the parts((* endif *)): ((( said(n.sum) ))).
 ((* endif *))
 ((* for c in n.changes *))
-((* if c.kind == "system" *))
-In ((( pname ))) the system was still ((( c.from ))).
-((* elif c.kind == "fused" *))
-In ((( pname ))) ((( c.to ))) were still said in two words.
-((* elif c.kind == "power" *))
-((( pname ))) had no word for ((( c.to ))).
-((* elif c.kind == "turned" *))
-In ((( pname ))) the ((( "smaller" if c.to == "larger" else "larger" ))) part of a sum came first.
-((* elif c.kind == "linker_gained" *))
-((( pname ))) put no word between the parts of a sum; this one continues its \rec{\ipa{((( c.to )))}}.
-((* else *))
-((( pname ))) had a linking word between the parts.
+((* if c.kind == "linker_gained" *))
+((( pname ))) put no word between them((* if c.to *)), although it had this one, as \rec{\ipa{((( c.to|syllables )))}}((* endif *)).
+((* elif c.kind == "linker_lost" *))
+((( pname ))) had a linking word between them.
 ((* endif *))
 ((* endfor *))
+((* if n.multiple *))
+((* set k = variant(key ~ "/multiples", 3) *))
+((* if k == 0 *))
+In a multiple the multiplier comes ((( "first" if n.multiplier_first else "last" ))): ((( said(n.multiple) ))).
+((* elif k == 1 *))
+A multiplier ((( "precedes" if n.multiplier_first else "follows" ))) what it multiplies: ((( said(n.multiple) ))).
+((* else *))
+Multiples are formed with the multiplier ((( "before" if n.multiplier_first else "after" ))) the base: ((( said(n.multiple) ))).
+((* endif *))
+((* endif *))
 ((* if l.listing in ["full", "kept"] *))
 
-\begin{multicols}{3}\footnotesize\raggedright
+((= Long numbers need wide columns. =))
+\begin{multicols}{((( 2 if n.longest > 26 else 3 )))}\footnotesize\raggedright
 ((* for x in n.examples *))
-\lexentry{\makebox[2.4em][r]{((( x.value )))}\enspace\ipa{((( x.form )))}}
+\lexentry{\makebox[2.4em][r]{((( x.value )))}\enspace\ipa{((( x.form|syllables )))}}
 ((* endfor *))
 \end{multicols}
 ((* endif *))

@@ -40,9 +40,13 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 ## Notation
 
 - `notation.rs` prints rules as textbooks do: abbreviated features, αplace, `>` for a law and `→` for a living rule. The record keeps the plain form.
+- Of a law with several rules only those are printed that changed a word on this branch, and one change in several surroundings is one line, with *or* between them.
 - `outcome_view.rs` puts under a law's rule which sounds it changed, read off the words.
 - Forms are labelled only with values they have and that don't go without saying. Persons stand in the order 1, 2, 3, affixes have hyphens, and the order of affixes is given as a template.
-- A paradigm table that would only repeat another with a particle added is a sentence instead.
+- A paradigm table that would only repeat another with a particle added is a sentence instead, and a grid of which only one row and one column are filled is printed as two lists side by side. The cases of pronouns are rows where there are more of them than pronouns.
+- Something that happened in an epoch has a period, "between about 1000 and 500 BP", since the log knows no more.
+- What varies in the syntax is told with the statement that it varies from.
+- When peoples drive one another on, the chain is one sentence under the event that set it off.
 
 ## Maps
 
@@ -68,5 +72,6 @@ Figures are TikZ with integer coordinates, so that TeX does the trigonometry and
 `--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), one executable that fetches the packages it needs, or with LuaLaTeX if that is missing. The templates keep to what both can do.
 
 - Tables are `tabular`, `tabularx` or, over several pages, `longtable`. Don't use `tabularray`: it measures each cell several times, and with only the small tables in it, it took five sixths of the time of the whole book.
+- `longtable` forgets the floats at the top of its first page and lets the text run off the foot. The preamble mends that; an overfull `\vbox` of more than a line or two in the log means that text is lost.
 - The bibliography and the indexes are written straight into the LaTeX, so no Biber or index program is needed.
 - Glosses use `expex`, trees `forest`. The text font is Charis SIL, loaded by file name.

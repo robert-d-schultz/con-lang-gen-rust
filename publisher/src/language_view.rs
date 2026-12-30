@@ -9,6 +9,7 @@ use conlang_engine::lexicon::formation::Parts;
 use conlang_engine::lexicon::{Lexeme, LexemeId, Origin};
 use conlang_engine::names::PersonalName;
 use conlang_engine::phonology::catalogue::CodaClass;
+use conlang_engine::phonology::segment::Segment;
 use conlang_engine::phonology::word::Tone;
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use conlang_engine::writing::{Script, Writing};
@@ -175,12 +176,16 @@ pub struct LanguageView {
     pub complexity: String,
     pub onset_clusters: Vec<String>,
     pub codas: Vec<String>,
+    /// Those of more than one consonant.
+    pub coda_clusters: Vec<String>,
     pub coda_class: String,
     pub hiatus: bool,
     pub onset_required: bool,
     pub epenthetic_vowel: String,
     pub tone: String,
     pub tones: Vec<String>,
+    /// Whether some language of the family has tones.
+    pub tone_in_family: bool,
     /// The tone of the syllables of affixes that are listed without one,
     /// where there are such.
     pub affix_tone: Option<&'static str>,
@@ -513,6 +518,41 @@ fn tone_text(tones: &[Tone]) -> String {
     }
 }
 
+/// The markers of a language's grammatical categories. The last column, which
+/// says what is not plain from the hyphen of an affix, is left out if it would
+/// be empty.
+fn exponent_table(lang: &Language) -> Table {
+    let place = |e: &Exponent| match e.placement {
+        _ if e.process.is_some() => inflection_view::process_text(e)
+            .unwrap_or_default()
+            .to_owned(),
+        // What has no form has no place.
+        _ if e.form.0.is_empty() => String::new(),
+        Placement::Prefix | Placement::Suffix => String::new(),
+        Placement::ParticleBefore => "particle before".to_owned(),
+        Placement::ParticleAfter => "particle after".to_owned(),
+    };
+    let row = |e: &Exponent| Row {
+        label: inflection_view::label(lang, e),
+        cells: vec![e.gloss(), inflection_view::affix(e), place(e)],
+    };
+    let mut rows: Vec<Row> = inflection_view::listed(lang).into_iter().map(row).collect();
+    let mut header = vec!["category", "value", "form", "expression"];
+    if rows
+        .iter()
+        .all(|r| r.cells.last().is_none_or(String::is_empty))
+    {
+        header.pop();
+        for r in &mut rows {
+            r.cells.pop();
+        }
+    }
+    Table {
+        header: header.into_iter().map(str::to_owned).collect(),
+        rows,
+    }
+}
+
 /// The view of one language; `parent_node` is `None` for the proto-language.
 /// `compared` is the language, if any, that spares it a full syntax.
 pub fn build(
@@ -560,37 +600,18 @@ pub fn build(
             .to_owned(),
         })
         .collect();
-    let exponents = Table {
-        header: vec![
-            "category".into(),
-            "value".into(),
-            "form".into(),
-            "position".into(),
-        ],
-        rows: inflection_view::listed(lang)
-            .into_iter()
-            .map(|e| Row {
-                label: inflection_view::label(lang, e),
-                cells: vec![
-                    e.gloss(),
-                    inflection_view::affix(e),
-                    match e.placement {
-                        _ if e.process.is_some() => {
-                            inflection_view::process_text(e).unwrap_or_default()
-                        }
-                        Placement::Prefix => "prefix",
-                        Placement::Suffix => "suffix",
-                        Placement::ParticleBefore => "particle before",
-                        Placement::ParticleAfter => "particle after",
-                    }
-                    .to_owned(),
-                ],
-            })
-            .collect(),
-    };
+    let exponents = exponent_table(lang);
 
     let (fields, allophony_examples) =
         lexicon(record, lang, parent, (written, listing(status)), name_of);
+
+    let codas = |which: &dyn Fn(&[Segment]) -> bool| -> Vec<String> {
+        let chosen = pt.codas.iter().filter(|c| which(c));
+        chosen
+            .map(|c| c.iter().map(ToString::to_string).collect())
+            .collect()
+    };
+    let has_tones = |n: &&LanguageNode| !n.language.phonology.prosody.tones.is_empty();
 
     LanguageView {
         name: lang.name.clone(),
@@ -613,11 +634,8 @@ pub fn build(
             .iter()
             .map(|c| c.iter().map(ToString::to_string).collect())
             .collect(),
-        codas: pt
-            .codas
-            .iter()
-            .map(|c| c.iter().map(ToString::to_string).collect())
-            .collect(),
+        codas: codas(&|_| true),
+        coda_clusters: codas(&|c| c.len() > 1),
         coda_class: match pt.coda_class {
             // The class only says that no narrower one fits.
             CodaClass::Any => {
@@ -643,6 +661,7 @@ pub fn build(
             .iter()
             .map(|t| format!("{} {}", t.label(), t.chao()))
             .collect(),
+        tone_in_family: record.root.nodes().iter().any(has_tones),
         affix_tone: ph
             .prosody
             .default_tone()
@@ -691,7 +710,7 @@ pub fn build(
         writing: writing_view::build(record, node, parent_node, name_of),
         font: font.map(str::to_owned),
         listing: listing(status),
-        formation: formation_view::build(record, lang, parent.zip(node.history.as_ref())),
+        formation: formation_view::build(record, node, parent, name_of),
         kinship: kinship_view::build(record, lang, node.history.as_ref()),
         numerals: numerals_view::build(record, lang, parent.zip(node.history.as_ref())),
         listed: fields

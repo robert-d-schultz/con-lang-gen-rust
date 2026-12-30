@@ -20,6 +20,8 @@ use crate::shared::{Row, Table, affix_form, gloss_of, glosses};
 const PAIRS_PER_CONTRAST: usize = 2;
 /// How many of the commonest consonants and vowels are named.
 const COMMONEST: usize = 5;
+/// In how many words a phoneme that is called marginal occurs at most.
+const MARGINAL: usize = 2;
 
 /// A phoneme and its share of all phonemes in the lexicon.
 #[derive(Debug, Serialize)]
@@ -49,6 +51,8 @@ pub struct StatisticsView {
     pub shares: Vec<Share>,
     pub consonants: Vec<Share>,
     pub vowels: Vec<Share>,
+    /// Phonemes that hardly any word has, with the glosses of those that do.
+    pub marginal: Vec<(String, Vec<String>)>,
     /// Consonants that begin no word of the lexicon, and those that end
     /// none, where any consonant ends a word.
     pub never_initial: Vec<String>,
@@ -57,6 +61,24 @@ pub struct StatisticsView {
     pub only_final: Vec<String>,
     pub pairs: Vec<PairView>,
     pub near_pairs: bool,
+}
+
+/// The phonemes that only one or two words of the lexicon have.
+fn marginal(record: &FamilyRecord, lang: &Language) -> Vec<(String, Vec<String>)> {
+    let counts = lang.statistics.phonemes.iter();
+    // A phoneme occurs at least as often as there are words that have it.
+    let rare = counts.filter(|c| c.count > 0);
+    rare.filter_map(|c| {
+        let words = lang.lexicon.lexemes.iter();
+        let mut words = words.filter(|l| l.form.segments().contains(&c.phoneme));
+        let found: Vec<_> = words.by_ref().take(MARGINAL).collect();
+        let glosses = found.iter().map(|l| glosses(record, &l.concepts));
+        words
+            .next()
+            .is_none()
+            .then(|| (c.phoneme.to_string(), glosses.collect()))
+    })
+    .collect()
 }
 
 pub fn statistics(record: &FamilyRecord, lang: &Language) -> StatisticsView {
@@ -123,6 +145,7 @@ pub fn statistics(record: &FamilyRecord, lang: &Language) -> StatisticsView {
         shares: order.iter().map(share).collect(),
         consonants: commonest(false),
         vowels: commonest(true),
+        marginal: marginal(record, lang),
         never_initial: names(&|c| c.initial == 0),
         never_final: if few || last.is_empty() {
             Vec::new()

@@ -3,6 +3,7 @@
 
 use conlang_engine::grammar::Exponent;
 use conlang_engine::grammar::terms::Host;
+use conlang_engine::history::History;
 use conlang_engine::lexicon::catalogue::{ConceptId, Gram};
 use conlang_engine::lexicon::{Lexeme, LexemeId};
 use conlang_engine::phonology::catalogue::Complexity;
@@ -24,6 +25,14 @@ pub struct Row {
 pub struct Table {
     pub header: Vec<String>,
     pub rows: Vec<Row>,
+}
+
+/// The end of the period of a branch that began at `date_bp`, the date that
+/// everything in it is given.
+#[must_use]
+pub fn period_end(history: &History, date_bp: u32) -> u32 {
+    let end = date_bp.saturating_sub(history.epoch_years);
+    end.max(history.end_bp)
 }
 
 /// What kind of language a node is.
@@ -64,6 +73,18 @@ impl Status {
 #[must_use]
 pub fn display_name(node: &LanguageNode) -> String {
     node.printed_name()
+}
+
+/// The languages from the root to the one with this node id, both included;
+/// empty if there is none.
+#[must_use]
+pub fn line_to<'a>(root: &'a LanguageNode, id: &str) -> Vec<&'a LanguageNode> {
+    if root.id == id {
+        return vec![root];
+    }
+    let mut lines = root.children.iter().map(|c| line_to(c, id));
+    let below = lines.find(|l| !l.is_empty());
+    below.map_or_else(Vec::new, |l| [vec![root], l].concat())
 }
 
 /// The glosses of a lexeme's concepts, joined. Concepts that English has one
@@ -116,7 +137,7 @@ impl WordView {
 #[must_use]
 pub fn affix_form(m: &Morph) -> String {
     if m.0.is_empty() {
-        "∅".to_owned()
+        "Ø".to_owned()
     } else {
         m.to_string()
     }

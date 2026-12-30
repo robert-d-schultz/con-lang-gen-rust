@@ -212,7 +212,7 @@ fn markers(languages: &[&Language]) -> Vec<FormsRow> {
             same.next().map(affix).unwrap_or_default()
         };
         let cells: Vec<String> = all.iter().map(of).collect();
-        let overt = cells.iter().filter(|c| !c.is_empty() && *c != "∅").count();
+        let overt = cells.iter().filter(|c| !c.is_empty() && *c != "Ø").count();
         if overt < 2 {
             continue;
         }

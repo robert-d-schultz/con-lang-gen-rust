@@ -56,6 +56,8 @@ pub struct MarkingView {
     pub instrument_by_case: bool,
     /// The name of the case, if one marks recipients.
     pub recipient_case: Option<&'static str>,
+    /// Whether it is in the accusative, as the thing given is.
+    pub recipient_as_object: bool,
     pub possessor_by_case: bool,
     /// Whether the second of two joined clauses leaves out a subject that
     /// is the first one's too.
@@ -198,6 +200,13 @@ pub fn marking(lang: &Language) -> MarkingView {
             .into_iter()
             .find(|(gram, _)| shows("recipient", &[*gram]))
             .map(|(_, name)| name),
+        recipient_as_object: find(lang, "recipient").is_some_and(|s| {
+            let accusative = |w: &&Token| {
+                let mut marks = w.morphs.iter().filter(|m| m.grammatical);
+                marks.any(|m| m.gloss.split('.').any(|g| g == "ACC"))
+            };
+            s.words.iter().filter(accusative).count() > 1
+        }),
         possessor_by_case: shows("genitive", &["GEN"]),
         shared_subject_dropped: in_tree("coordination", &|t| *t == Tree::Dropped),
         relativizer: syntax.relativizer.as_ref().map(|c| c.0.clone()),
@@ -293,7 +302,7 @@ fn forest(tree: &Tree, words: &[Token], moved: Option<u8>) -> String {
         Tree::Moved { id, tree } => forest(tree, words, Some(*id)),
         Tree::Trace { id } => format!("[{{t\\textsubscript{{{}}}}}]", letter(*id)),
         Tree::Dropped => "[{NP} [{\\textit{pro}}]]".to_owned(),
-        Tree::Gap => "[{NP} [{∅}]]".to_owned(),
+        Tree::Gap => "[{NP} [{Ø}]]".to_owned(),
     }
 }
 
@@ -326,7 +335,7 @@ mod tests {
         };
         assert_eq!(
             forest(&t, &[token], None),
-            "[{S} [{V\\textsubscript{i}} [{\\textit{k\\_a}\\\\}]] [{VP} [{t\\textsubscript{i}}] [{NP} [{∅}]]]]"
+            "[{S} [{V\\textsubscript{i}} [{\\textit{k\\_a}\\\\}]] [{VP} [{t\\textsubscript{i}}] [{NP} [{Ø}]]]]"
         );
     }
 }

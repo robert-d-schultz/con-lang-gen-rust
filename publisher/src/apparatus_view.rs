@@ -478,7 +478,7 @@ pub fn branch(record: &FamilyRecord, parent: &LanguageNode, node: &LanguageNode)
                 .any(|x| (&x.gloss, x.placement) == (&w.gloss, w.placement));
             let hyphened = |form: &conlang_engine::phonology::word::Morph| {
                 if form.0.is_empty() {
-                    return "∅".to_owned();
+                    return "Ø".to_owned();
                 }
                 match w.placement {
                     conlang_engine::grammar::Placement::Prefix => format!("{form}-"),

@@ -15,6 +15,22 @@
 % No tabularray: it measures every cell several times, and its tables took
 % most of the time that the whole book does.
 \usepackage{longtable}
+% A longtable forgets the floats at the top of its page: it takes the page to
+% be free from top to bottom, and if one more float follows, the text runs off
+% the paper. Remember their height, until the table has left that page.
+\usepackage{etoolbox}
+\makeatletter
+\newdimen\pamph@floats
+\newcommand\pamph@outputpage{\@outputpage\global\pamph@floats\z@}
+\newcommand\pamph@unpatched{\PackageError{pamphlet}{longtable is not as expected}{}}
+\patchcmd\LT@start{\global\@colroom\@colht}{%
+  \global\pamph@floats\@colht\global\advance\pamph@floats-\@colroom
+  \global\@colroom\@colht}{}{\pamph@unpatched}
+\patchcmd\LT@output{\@outputpage}{\pamph@outputpage}{}{\pamph@unpatched}
+\patchcmd\LT@output{\@outputpage}{\pamph@outputpage}{}{\pamph@unpatched}
+\patchcmd\endlongtable{\global\@mparbottom\z@}{%
+  \global\advance\@colroom-\pamph@floats\global\@mparbottom\z@}{}{\pamph@unpatched}
+\makeatother
 \usepackage{array}
 \usepackage{tabularx}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -200,14 +216,12 @@ Written signs are given in the shapes they have today. They are transliterated b
 \section{The family}\label{sec:family}
 ((* set attested = i.living|length + i.extinct|length *))
 ((* if variant("intro/family", 2) == 0 *))
-The ((( v.family ))) family comprises ((( attested|words ))) known languages, ((* if i.extinct *))((( i.living|length|words ))) of them spoken today and ((( i.extinct|length|words ))) known only from older texts((* elif attested == 2 *))both of them spoken today((* else *))all of them spoken today((* endif *)). They descend from ((( proto ))), spoken about ((( i.proto_date ))) years before the present (BP).
+The ((( v.family ))) family comprises ((( attested|words ))) known languages, ((* if i.extinct *))((( i.living|length|words ))) of them spoken today and ((( i.extinct|length|words ))) known only from older texts((* elif attested == 2 *))both of them spoken today((* else *))all of them spoken today((* endif *)). They descend from ((( proto ))), which was spoken about ((( i.proto_date ))) years before the present (BP) and split into ((( names(i.splits[0].daughters) ))).
 ((* else *))
-((( attested|words|capitalize ))) languages make up the ((( v.family ))) family((* if i.extinct *)): ((( i.living|length|words ))) living and ((( i.extinct|length|words ))) extinct, known from older texts((* elif attested == 2 *)), both of them living((* else *)), all of them living((* endif *)). Their common ancestor is ((( proto ))), spoken about ((( i.proto_date ))) years before the present (BP).
+((( attested|opening ))) languages make up the ((( v.family ))) family((* if i.extinct *)): ((( i.living|length|words ))) living and ((( i.extinct|length|words ))) extinct, known from older texts((* elif attested == 2 *)), both of them living((* else *)), all of them living((* endif *)). Their common ancestor is ((( proto ))), which was spoken about ((( i.proto_date ))) years before the present (BP) and split into ((( names(i.splits[0].daughters) ))).
 ((* endif *))
-((* for s in i.splits *))
-((* if loop.first *))
-About ((( s.date_bp ))) BP, ((( s.name ))) split into ((( names(s.daughters) ))).
-((* elif variant(s.key ~ "/split", 2) == 0 *))
+((* for s in i.splits[1:] *))
+((* if variant(s.key ~ "/split", 2) == 0 *))
 ((( s.name ))) in turn divided about ((( s.date_bp ))) BP into ((( names(s.daughters) ))).
 ((* else *))
 About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) ))).
@@ -217,12 +231,12 @@ About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) )
 ((* set w = i.written_ancestors *))
 ((* set reconstructed = i.ancestors - w|length *))
 ((* set n = i.naming *))
-((* if i.ancestors == 1 *))One branch split again, and so has an ancestor of its own. ((* else *))Each branch descends from an ancestor of its own. ((* endif *))((* if reconstructed == i.ancestors *))((( "It is" if i.ancestors == 1 else "These ancestors are" ))) only reconstructed, like ((( proto ))), and ((( "has" if i.ancestors == 1 else "have" ))) the same prefix, \emph{Proto-}.((* elif reconstructed == 0 *))((( "It is" if i.ancestors == 1 else "These ancestors are" ))) known from inscriptions, though mostly by comparison, and ((( "is" if i.ancestors == 1 else "are" ))) called \emph{Old} for that, not \emph{Proto-}.((* else *))The prefix \emph{Proto-} marks those that are only reconstructed, like ((( proto ))). \emph{Old} marks ((( names(w) ))), of which there are inscriptions.((* endif *))
+((* if i.ancestors == 1 *))One branch split again, and so has an ancestor of its own. ((* endif *))((* if reconstructed == i.ancestors *))((( "It is" if i.ancestors == 1 else "The ancestors of the branches are" ))) only reconstructed, like ((( proto ))), and ((( "has" if i.ancestors == 1 else "have" ))) the same prefix, \emph{Proto-}.((* elif reconstructed == 0 *))((( "It is" if i.ancestors == 1 else "The ancestors of the branches are" ))) known from inscriptions, though mostly by comparison, and ((( "is" if i.ancestors == 1 else "are" ))) called \emph{Old} for that, not \emph{Proto-}.((* else *))The prefix \emph{Proto-} marks an ancestor that is only reconstructed, and \emph{Old}, as in ((( names(w) ))), one of which there are inscriptions.((* endif *))
 ((* if n.by_land *))
  Nobody knows what ((( "its" if i.ancestors == 1 else "their" ))) speakers called ((( "it" if i.ancestors == 1 else "them" ))), and ((* if i.ancestors == 1 *))the name is that of the land((* elif not n.by_word *))the names are those of the lands((* elif n.by_land == 1 *))the name of one of them is that of the land((* else *))most of the names are those of the lands((* endif *)) where ((( "it was" if n.by_land == 1 else "they were" ))) spoken.
 ((* endif *))
 ((* for x in n.by_word *))
- The land of ((( x[0] ))) gave its name to an older language, so it is called by its own word for `((( x[1] )))', as reconstructed.
+ ((( x[0] ))) is called by its own reconstructed word for `((( x[1] )))', since another language already has the name of its land.
 ((* endfor *))
 
 ((* endif *))
@@ -253,7 +267,7 @@ Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists
 ((* set w = v.scripts *))
 ((* if w.written *))
 \section{Writing}\label{sec:writing}
-((* if w.written == attested *))((* if attested == 2 *))Both((* else *))All((* endif *)) of the known languages are written((* else *))((( w.written|words|capitalize ))) of the ((( attested|words ))) known languages ((* if w.written == 1 *))is((* else *))are((* endif *)) written((* endif *)), ((* if w.made == 1 *))in one script or its descendants((* else *))in scripts of ((( w.made|words ))) independent origins((* endif *)). ((* if w.families and w.written > 1 *))Section~\ref{sec:comp-scripts} sets the related ones side by side. ((* endif *))((( proto ))) itself was never written, and everything said of it in this book is reconstruction.((* if v.apparatus.writing *)) The signs of the family are treated together by ((( citet(v.apparatus.writing) ))).((* endif *))
+((* if w.written == attested *))((* if attested == 2 *))Both((* else *))All((* endif *)) of the known languages are written((* else *))((( w.written|opening ))) of the ((( attested|words ))) known languages ((* if w.written == 1 *))is((* else *))are((* endif *)) written((* endif *)), ((* if w.made == 1 *))in one script or its descendants((* else *))in scripts of ((( w.made|words ))) independent origins((* endif *)). ((* if w.families and w.written > 1 *))Section~\ref{sec:comp-scripts} sets the related ones side by side. ((* endif *))((( proto ))) itself was never written, and everything said of it in this book is reconstruction.((* if v.apparatus.writing *)) The signs of the family are treated together by ((( citet(v.apparatus.writing) ))).((* endif *))
 
 ((* endif *))
 ((* include "scholarship.tex" *))

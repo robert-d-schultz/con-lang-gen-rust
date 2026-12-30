@@ -19,22 +19,39 @@ Those who first identified a sound law are named with it where the history of ea
 ((* for d in a.disputes *))
 
 \subsection{((( d.a ))) and ((( d.b )))}\label{((( d.label )))}
+((* set again = loop.index0 % 2 *))
+((* if again *))
+A subgroup of ((( d.a ))) and ((( d.b ))) goes back to ((( citet(d.claim) ))). The case for it is ((( d.shared|length|words ))) sound laws found in both (numbered as in Sections~\ref{sec:((( d.a_key )))-history} and~\ref{sec:((( d.b_key )))-history}):
+((* else *))
 ((( citet(d.claim) ))) joined ((( d.a ))) and ((( d.b ))) in one subgroup, on the strength of ((( d.shared|length|words ))) sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:((( d.a_key )))-history} and~\ref{sec:((( d.b_key )))-history}):
+((* endif *))
 ((* for s in d.shared *))\textit{((( s.name )))} (\ref{((( s.in_a )))} and~\ref{((( s.in_b )))})((( sep(loop.revindex) )))((* endfor *)).
+((* if again *))
+Against it ((( citet(d.reply) ))) held that each of the two had them on its own.
+((* else *))
 ((( citet(d.reply) ))) answered that the laws came to each of the two independently.
+((* endif *))
 ((* set tone = toned("dispute/" ~ loop.index, ["cautious", "brisk"]) *))
 ((* if tone == 0 *))
-The evidence appears to favour the second view.
+((( "Here too I lean to the second view." if again else "The evidence appears to favour the second view." )))
 ((* else *))
-The answer is right, and the grouping has to be given up.
+((( "Again the objection holds." if again else "The answer is right, and the grouping has to be given up." )))
 ((* endif *))
 ((* for o in d.objections *))
 ((* if o.kind == "kin" *))
 ((( o.language ))) shares with the other descendants of ((( o.ancestor ))) ((* if o.laws|length == 1 *))a law((* else *))((( o.laws|length|words ))) laws((* endif *)) that ((( o.other ))) never had: ((* for l in o.laws *))\textit{((( l.name )))} (law~\ref{((( l.label )))})((( sep(loop.revindex) )))((* endfor *)).
 ((* elif o.kind == "orders" *))
+((* if again *))
+((( d.a ))) had \textit{((( o.first )))} before \textit{((( o.second )))}, and ((( d.b ))) had them in the opposite order.
+((* else *))
 The laws they share did not come in one order: in ((( d.a ))), \textit{((( o.first )))} came before \textit{((( o.second )))}, and in ((( d.b ))) after it.
+((* endif *))
 ((* elif o.kind == "time" *))
+((* if again *))
+Some ((( o.years ))) years lie between \textit{((( o.first )))} in the one and in the other.
+((* else *))
 The dates do not agree either: \textit{((( o.first )))} is put about ((( o.years ))) years apart in the two.
+((* endif *))
 ((* endif *))
 ((* endfor *))
 ((* if not loop.last *))

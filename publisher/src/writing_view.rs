@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::edit_distance;
+use conlang_engine::history::History;
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Place, Segment};
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode, OutsideLanguage};
@@ -13,13 +14,13 @@ use conlang_engine::writing::likeness::Look;
 use conlang_engine::writing::steps::{self, Step, StepKind};
 use conlang_engine::writing::{
     Change, Convention, Direction, Division, Feature, Glyph, HandChange, InscribedWord, Naming,
-    Nib, NumberSystem, Placement, Redrawing, Role, Script, ScriptKind, ScriptOrigin, Sign, SignId,
-    Writing,
+    Nib, NumberSystem, Placement, Redrawing, Role, Script, ScriptChange, ScriptKind, ScriptOrigin,
+    Sign, SignId, Writing,
 };
 use serde::Serialize;
 
 use crate::sentence_view::{self, SentenceView};
-use crate::shared::{display_name, glosses};
+use crate::shared::{display_name, glosses, period_end};
 use crate::tex;
 
 /// Signs in one row of a chart.
@@ -298,12 +299,21 @@ pub struct Determinatives {
 
 /// A change of the hand or in how the script is used. `how` is a key for the
 /// template.
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct ChangeView {
-    pub date_bp: u32,
     pub how: &'static str,
     /// The people it was learned from.
     pub from: Option<String>,
+    /// Whether the script had it once before and gave it up.
+    pub again: bool,
+}
+
+/// The changes of one period; it ends at 0 in the present.
+#[derive(Debug, Serialize)]
+pub struct ChangesView {
+    pub date_bp: u32,
+    pub end_bp: u32,
+    pub changes: Vec<ChangeView>,
 }
 
 /// A sign as it was and as it is.
@@ -352,6 +362,8 @@ pub struct WritingView {
     pub carrier: bool,
     pub consonants: Vec<Vec<SignCell>>,
     pub vowels: Vec<Vec<SignCell>>,
+    /// Whether any of these letters is often silent.
+    pub silent: bool,
     pub syllables: Option<SyllableTable>,
     /// Sounds written with two letters; `name` transliterates the pair.
     pub digraphs: Vec<SignCell>,
@@ -362,6 +374,7 @@ pub struct WritingView {
     pub finals: Vec<FinalForm>,
     pub word_signs: usize,
     pub elements: Vec<ElementRow>,
+    /// How the features are written that sounds of the language have.
     pub conventions: Vec<ConventionView>,
     pub follows_bp: u32,
     pub words: usize,
@@ -374,7 +387,9 @@ pub struct WritingView {
     pub foreign_words: Vec<ForeignWord>,
     pub numbers: Option<NumbersView>,
     pub adaptations: Vec<Adaptation>,
-    pub changes: Vec<ChangeView>,
+    /// Whether it was borrowed without its signs for numbers.
+    pub numbers_left: bool,
+    pub changes: Vec<ChangesView>,
     pub redrawn_count: usize,
     pub redrawn: Vec<Redrawn>,
     /// A few signs step by step, for an attested language.
@@ -444,6 +459,7 @@ struct Builder<'a> {
     name_of: &'a dyn Fn(&str) -> String,
     record: &'a FamilyRecord,
     lang: &'a Language,
+    history: Option<&'a History>,
     w: &'a Writing,
 }
 
@@ -705,6 +721,18 @@ impl Builder<'_> {
         rows
     }
 
+    /// Whether any sound of the language has a feature.
+    fn has(&self, f: Feature) -> bool {
+        let phonology = &self.lang.phonology;
+        let inventory = &phonology.inventory;
+        match f {
+            Feature::Tone => !phonology.prosody.tones.is_empty(),
+            _ => (inventory.consonants.iter())
+                .chain(&inventory.vowels)
+                .any(|&s| f.of(s)),
+        }
+    }
+
     /// The syllable whose sign is a part of the most signs for words, these
     /// taken from as many fields as there are.
     fn sound_part(&self) -> Option<SoundPart> {
@@ -932,8 +960,16 @@ impl Builder<'_> {
 
     /// The changes of the hand and of the use of the script, the oldest
     /// first.
-    fn changes(&self) -> Vec<ChangeView> {
-        let changes = self.w.changes.iter().filter_map(|c| {
+    /// Whether a change is that the script came without its numbers.
+    fn leaves_numbers(&self, c: &ScriptChange) -> bool {
+        let lost = matches!(c.change, Change::Numbers { system: None, .. });
+        lost && matches!(self.w.origin, ScriptOrigin::Borrowed { date_bp, .. } if date_bp == c.date_bp)
+    }
+
+    fn changes(&self) -> Vec<ChangesView> {
+        let mut by_date: BTreeMap<std::cmp::Reverse<u32>, Vec<ChangeView>> = BTreeMap::new();
+        let mut given_up: BTreeSet<&str> = BTreeSet::new();
+        for c in self.w.changes.iter().filter(|c| !self.leaves_numbers(c)) {
             let how = match &c.change {
                 Change::Hand { how, .. } => match how {
                     HandChange::Rounded => "rounded",
@@ -985,18 +1021,28 @@ impl Builder<'_> {
                     Some(NumberSystem::Place) => "place",
                     None => "no_numbers",
                 },
-                _ => return None,
+                _ => continue,
             };
-            let date_bp = c.date_bp;
             let from = match &c.change {
                 Change::Numbers { from, .. } => from.as_deref().map(self.name_of),
                 _ => None,
             };
-            Some(ChangeView { date_bp, how, from })
-        });
-        let mut changes: Vec<ChangeView> = changes.collect();
-        changes.sort_by_key(|c| std::cmp::Reverse(c.date_bp));
-        changes
+            let told = by_date.entry(std::cmp::Reverse(c.date_bp)).or_default();
+            given_up.extend(how.strip_prefix("no_"));
+            let again = given_up.contains(how);
+            let new = ChangeView { how, from, again };
+            if !told.contains(&new) {
+                told.push(new);
+            }
+        }
+        let by_date = by_date.into_iter();
+        by_date
+            .map(|(std::cmp::Reverse(date_bp), changes)| ChangesView {
+                date_bp,
+                end_bp: self.history.map_or(date_bp, |h| period_end(h, date_bp)),
+                changes,
+            })
+            .collect()
     }
 
     /// The inscription in lines, in the order in which their signs are set.
@@ -1159,6 +1205,7 @@ pub fn build(
         name_of,
         record,
         lang: &node.language,
+        history: node.history.as_ref(),
         w,
     };
     let script = &w.script;
@@ -1175,6 +1222,7 @@ pub fn build(
     foreign_words.truncate(FOREIGN);
     let char_of = |role: Role| script.sign(&role).map(|s| s.char.to_string());
     let is_word = |s: &&Sign| matches!(s.role, Role::Word { .. });
+    let (consonants, vowels) = (b.letters(false), b.letters(true));
     Some(WritingView {
         key: node.id.clone(),
         kind: kind_name(script.kind),
@@ -1208,8 +1256,9 @@ pub fn build(
         determinatives: b.determinatives(),
         inherent: script.inherent.map(|v| v.to_string()),
         carrier: script.sign(&Role::Carrier).is_some(),
-        consonants: b.letters(false),
-        vowels: b.letters(true),
+        silent: consonants.iter().chain(&vowels).flatten().any(|c| c.silent),
+        consonants,
+        vowels,
         syllables: b.syllables(),
         digraphs: b.digraphs(),
         ligatures: b.ligatures(),
@@ -1226,6 +1275,7 @@ pub fn build(
         conventions: script
             .conventions
             .iter()
+            .filter(|(f, _)| b.has(**f))
             .map(|(f, how)| ConventionView {
                 feature: feature_name(*f),
                 how: match how {
@@ -1245,6 +1295,7 @@ pub fn build(
         foreign_words,
         numbers: b.numbers(),
         adaptations: b.adaptations(),
+        numbers_left: w.changes.iter().any(|c| b.leaves_numbers(c)),
         changes: b.changes(),
         redrawn_count,
         redrawn,

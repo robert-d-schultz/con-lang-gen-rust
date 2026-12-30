@@ -59,14 +59,19 @@ pub struct Arrival {
     pub named: Option<String>,
     /// Whose land it was, as "semi-nomadic herders".
     pub loser: String,
-    /// The language of the family that they spoke, if they did: the last of
-    /// its speakers.
+    /// Whether they were a people of the family.
+    pub kin: bool,
+    /// Their language, if it is of the family and these were the last of its
+    /// speakers.
     pub ended: Option<String>,
     /// Whether they had towns.
     pub towns: bool,
     /// The kind of `Fate`, and the land it names.
     pub fate: &'static str,
     pub to: String,
+    /// The lands that changed hands in turn, each taken by those who had lost
+    /// the one before.
+    pub onward: Vec<Arrival>,
 }
 
 /// What happened at one time and place.
@@ -76,8 +81,7 @@ pub struct Story {
     pub raid: Option<RaidView>,
     pub parting: Option<Parting>,
     /// The lands taken. After a parting they were taken by those who left;
-    /// otherwise the first by whoever stirred. Whoever moved on took the
-    /// next.
+    /// otherwise the first by whoever stirred.
     pub arrivals: Vec<Arrival>,
     /// Whether no people of the family had a part in it.
     pub aside: bool,
@@ -342,11 +346,30 @@ fn arrival(world: &World, date_bp: u32, event: &Event, cite: Citing<'_>) -> Opti
             _ => None,
         },
         loser,
+        kin: matches!(from.who, Holder::Speakers { .. }),
         ended,
         towns: has_towns(from.society),
         fate,
         to: to.map(|t| region_name(world, t).0).unwrap_or_default(),
+        onward: Vec::new(),
     })
+}
+
+/// Puts each taking by those who had just lost their own land under the one
+/// that set them moving.
+fn linked(arrivals: Vec<Arrival>) -> Vec<Arrival> {
+    let mut out: Vec<Arrival> = Vec::new();
+    for a in arrivals {
+        let mover = out.last_mut().filter(|first| {
+            let last = first.onward.last().unwrap_or(first);
+            last.fate == "moved_on" && last.to == a.region && a.settlers.is_none()
+        });
+        match mover {
+            Some(first) => first.onward.push(a),
+            None => out.push(a),
+        }
+    }
+    out
 }
 
 /// Tells the events in order, those that belong together as one story.
@@ -463,10 +486,20 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
             }
         }
     }
+    // A people that lost two lands at one date ended with the second.
+    let mut ended = BTreeSet::new();
+    for a in out
+        .iter_mut()
+        .rev()
+        .flat_map(|s| s.arrivals.iter_mut().rev())
+    {
+        a.ended = a.ended.take().filter(|name| ended.insert(name.clone()));
+    }
     for s in &mut out {
         let mut lands = s.arrivals.iter();
-        let foreign = lands.all(|a| a.settlers.is_none() && a.ended.is_none());
+        let foreign = lands.all(|a| a.settlers.is_none() && !a.kin);
         s.aside = foreign && s.parting.is_none() && s.raid.is_none();
+        s.arrivals = linked(std::mem::take(&mut s.arrivals));
     }
     out
 }

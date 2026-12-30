@@ -3,12 +3,12 @@
 
 use std::collections::BTreeSet;
 
-use conlang_engine::history::Successor;
 use conlang_engine::record::{FamilyRecord, LanguageNode};
 use conlang_engine::world::{Downfall, Event, Fate, Holder, Realm, RegionId};
 use conlang_engine::writing::ScriptOrigin;
 use serde::Serialize;
 
+use crate::history_view::loans;
 use crate::settlement_view::region_name;
 use crate::shared::meaning;
 use crate::territory_view::{Extent, extent};
@@ -118,13 +118,9 @@ pub struct Rules {
 }
 
 fn learned(record: &FamilyRecord, node: &LanguageNode, ruler: &str) -> Learned {
-    let changes = node.history.iter().flat_map(|h| &h.lexical_changes);
-    let from_them: Vec<_> = changes
-        .filter(|c| matches!(&c.successor, Successor::Loan { from, .. } if from == ruler))
-        .collect();
-    let infos = from_them
-        .iter()
-        .filter_map(|c| record.concepts.get(&c.concept));
+    let from_them: Vec<_> = loans(node).filter(|(from, _)| *from == ruler).collect();
+    let concepts = from_them.iter().map(|(_, c)| &c.concept);
+    let infos = concepts.filter_map(|c| record.concepts.get(c));
     let official = infos.filter(|i| RULERS_FIELDS.contains(&i.field.as_str()));
     let official: Vec<String> = official.map(|i| i.gloss.clone()).collect();
     Learned {

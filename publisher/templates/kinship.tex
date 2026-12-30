@@ -2,23 +2,25 @@
    language.tex does. A language whose lexicon is not listed in full gets the
    section only if its system changed. =))
 ((= The usual chart of kin: triangles are men, circles women; `d` has the
-   word for each relative. =))
+   word for each relative, and `aged` is whether elder and younger siblings
+   have words of their own. =))
 ((* macro at(x, y) *))((( "(" ~ (x|round(2)) ~ "," ~ (y|round(2)) ~ ")" )))((* endmacro *))
-((* macro kinchart(d) *))
+((* macro kinchart(d, aged) *))
 \begin{tikzpicture}[x=9.5mm, y=9.5mm, line width=0.5pt,
   person/.style={draw, fill=white, inner sep=0pt, minimum size=3.6mm},
   man/.style={person, regular polygon, regular polygon sides=3, minimum size=5.2mm},
   woman/.style={person, circle},
-  word/.style={font=\footnotesize, anchor=north, inner sep=1pt}]
+  word/.style={font=\footnotesize, anchor=north, inner sep=1pt, text width=18mm, align=center}]
 % husband and wife, with the line down to their children
-((* for m in [[0.7, 3.3, 6, 5, 0, 4], [8.7, 11.3, 6, 5, 8, 12], [4, 8, 3.2, 1.9, 1.6, 10.4]] *))
+((* set ends = [1.6, 10.4] if aged else [3.8, 8.2] *))
+((* for m in [[0.7, 3.3, 6, 5, 0, 4], [8.7, 11.3, 6, 5, 8, 12], [4, 8, 3.2, 1.9, ends[0], ends[1]]] *))
 \draw[double, double distance=1.2pt] ((( at(m[0], m[2]) ))) -- ((( at(m[1], m[2]) )));
 \draw ((( at((m[0] + m[1]) / 2, m[2]) ))) -- ((( at((m[0] + m[1]) / 2, m[3]) )));
 \draw ((( at(m[4], m[3]) ))) -- ((( at(m[5], m[3]) )));
 ((* endfor *))
 ((* for x in [0, 2, 4, 8, 10, 12] *))\draw ((( at(x, 5) ))) -- ((( at(x, 3.2) )));
 ((* endfor *))
-((* for x in [1.6, 3.8, 6, 8.2, 10.4] *))\draw ((( at(x, 1.9) ))) -- ((( at(x, 0.6) )));
+((* for x in [1.6, 3.8, 6, 8.2, 10.4] if x >= ends[0] and x <= ends[1] *))\draw ((( at(x, 1.9) ))) -- ((( at(x, 0.6) )));
 ((* endfor *))
 ((* for p in [
   [0.7, 6, "man", "grandfather"], [3.3, 6, "woman", "grandmother"],
@@ -26,11 +28,14 @@
   [0, 3.2, "man", "fathers_brother"], [2, 3.2, "woman", "fathers_sister"],
   [4, 3.2, "man", "father"], [8, 3.2, "woman", "mother"],
   [10, 3.2, "man", "mothers_brother"], [12, 3.2, "woman", "mothers_sister"],
+] + ([
   [1.6, 0.6, "man", "brother"], [3.8, 0.6, "woman", "sister"],
   [8.2, 0.6, "man", "younger_brother"], [10.4, 0.6, "woman", "younger_sister"],
-] *))
+] if aged else [
+  [3.8, 0.6, "man", "brother"], [8.2, 0.6, "woman", "sister"],
+]) *))
 \node[((( p[2] )))] at ((( at(p[0], p[1]) ))) {};
-\node[word] at ((( at(p[0], p[1] - 0.32) ))) {\ipa{((( d[p[3]] )))}};
+\node[word] at ((( at(p[0], p[1] - 0.32) ))) {\ipa{((( d[p[3]]|syllables )))}};
 ((* endfor *))
 \node[person, fill=black!70] at (6, 0.6) {};
 \node[word] at (6, 0.28) {\textsc{ego}};
@@ -39,23 +44,25 @@
 ((* set k = l.kinship *))
 ((* if l.listing in ["full", "kept"] or k.changes *))
 \section{Kin terms}\label{sec:((( key )))-kinship}
-((* for c in k.changes *))
-The terms for ((( c[0] ))) have gone over from the pattern `((( c[1] )))' of ((( pname ))) to `((( c[2] )))'.
-((* endfor *))
+((* if k.changes *))
+((* for c in k.changes *))((* if loop.first *))The terms for ((( c[0] ))) have gone over from the pattern `((( c[1] )))' of ((( pname ))) to `((( c[2] )))'((* else *))those for ((( c[0] ))) from `((( c[1] )))' to `((( c[2] )))'((* endif *))((( sep(loop.revindex, ", and ") )))((* endfor *)).
+((* endif *))
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 ((* for p in k.parts *))
-\item ((( p.part|capitalize ))), ((( p.pattern ))): ((* for t in p.terms *))\ipa{/((( t.form )))/} `((( t.gloss )))'((* if not loop.last *)), ((* endif *))((* endfor *)).
+\item ((( p.part|capitalize ))), ((( p.pattern ))): ((* for t in p.terms *))\ipa{/((( t.form|syllables )))/} `((( t.gloss )))'((* if not loop.last *)), ((* endif *))((* endfor *)).
 ((* endfor *))
 \end{itemize}
 ((* if k.diagram *))
 ((( say(key ~ "/kin-figure", plain=["Figure~\\ref{fig:" ~ key ~ "-kin} arranges the terms by generation.", "The terms are placed on a family tree in Figure~\\ref{fig:" ~ key ~ "-kin}.", "Figure~\\ref{fig:" ~ key ~ "-kin} shows who is called what."]) )))
 
+((* set kin = k.diagram *))
+((* set aged = kin["brother"] != kin["younger_brother"] or kin["sister"] != kin["younger_sister"] *))
 \begin{figure}[htbp]
 \centering
 \begin{adjustbox}{max width=\linewidth}
-((( kinchart(k.diagram) )))
+((( kinchart(kin, aged) )))
 \end{adjustbox}
-\caption{Kin terms of ((( lname ))). Triangles are men and circles women; a double line joins husband and wife. The elder brother and sister of \textsc{ego} stand on the left, the younger on the right.}\label{fig:((( key )))-kin}
+\caption{Kin terms of ((( lname ))). Triangles are men and circles women; a double line joins husband and wife.((* if aged *)) The elder brother and sister of \textsc{ego} stand on the left, the younger on the right.((* endif *))}\label{fig:((( key )))-kin}
 \end{figure}
 ((* endif *))
 ((* endif *))

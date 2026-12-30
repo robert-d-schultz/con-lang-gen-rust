@@ -39,7 +39,7 @@ Finished on 24 December 2026.
 - The book goes back in time: living languages first, the proto-language last.
 - One romanization for the whole family, with a history of its own.
 - All land is settled, and migrations drive others out. Realms and empires. Lands with a real shape and moving boundaries. Maps of peoples only. The states of today.
-- Three critical readings and what came of them; see [REVIEWING.md](REVIEWING.md).
+- Four critical readings and what came of them; see [REVIEWING.md](REVIEWING.md).
 - Signs drawn from pen movements, in place of strokes attached to a frame.
 
 ## Versions of the record

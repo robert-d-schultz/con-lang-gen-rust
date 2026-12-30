@@ -3,13 +3,13 @@
 ((* set r = v.apparatus.recovery *))
 ((* if r.words *))
 \section{What can be recovered}\label{sec:comp-recon}
-As a check on the reconstruction of Chapter~\ref{ch:proto}, which also draws on the grammar and on what is known of the branches one by one, and to see how much of ((( proto ))) the attested languages reveal by their vocabulary alone, the comparative method was applied mechanically to the ((( r.words ))) words of ((( proto ))) that survive in two or more of its branches; the other ((( r.proto_words - r.words ))) of the ((( r.proto_words ))) words do not come within its reach. Which words are cognate and how the family divides were taken as known, and stress and tone were left aside.
+As a check on the reconstruction of Chapter~\ref{ch:proto}, which also draws on the grammar and on what is known of the branches one by one, and to see how much of ((( proto ))) the attested languages reveal by their vocabulary alone, the comparative method was applied mechanically to the ((( r.words ))) words of ((( proto ))) that survive in two or more of its branches; the other ((( r.proto_words - r.words ))) do not come within its reach. Which words are cognate and how the family divides were taken as known, and stress and tone were left aside.
 ((* if toned("comp/recovery", ["cautious", "brisk"]) == 0 *))
 In about ((( r.percent_sounds ))) percent of the sounds in these words the result seems to agree with our reconstruction, and in ((( r.exact|words ))) of the words it does so in every sound.
 ((* else *))
 It agrees with our reconstruction in ((( r.percent_sounds ))) percent of the sounds in these words, and in ((( r.exact|words ))) of the words sound for sound.
 ((* endif *))
-Of the ((( r.phonemes ))) phonemes that we reconstruct it sets up ((( r.phonemes_found )))((* if r.phonemes_wrong *)), and besides them ((( r.phonemes_wrong|words ))) for which we see no need((* endif *)).
+Of the ((( r.phonemes ))) phonemes that we reconstruct it sets up ((( "all" if r.phonemes_found == r.phonemes else r.phonemes_found )))((* if r.phonemes_wrong *)), and besides them ((( r.phonemes_wrong|words ))) for which we see no need((* endif *)).
 ((* if r.mistakes *))
 It departs from our reconstruction most often as follows: ((* for m in r.mistakes *))((* if m.proto and m.taken_for *))\rec{\ipa{((( m.taken_for )))}} for our \rec{\ipa{((( m.proto )))}}((* elif m.proto *))nothing for our \rec{\ipa{((( m.proto )))}}((* else *))\rec{\ipa{((( m.taken_for )))}} where we have no sound((* endif *)) ({}((( m.count|times ))))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))

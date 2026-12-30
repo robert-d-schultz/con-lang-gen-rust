@@ -6,11 +6,11 @@
 \subsection{Syncretism}\label{sec:((( key )))-syncretism}
 ((* for x in l.syncretisms *))
 ((* set these = together(x.grams) *))
-((* set where = "throughout" if x.extent == "throughout" else ("with " ~ together(x.with) if x.extent == "with" else "in places") *))
+((* set where = "throughout" if x.extent == "throughout" else ("with " ~ together(x.with) if x.extent == "with" else "in some of the sample paradigms") *))
 ((* set k = (start + loop.index0) % 3 *))
 ((* if x.extent == "throughout" *))((* if k == 0 *))In the ((( x.category ))) inflection of the ((( x.host ))), ((( these|safe ))) have fallen together throughout((* elif k == 1 *))The ((( x.host ))) does not distinguish ((( these|safe ))) in form in any of the sample paradigms((* else *))No ((( x.host ))) in the sample paradigms has separate forms for ((( these|safe )))((* endif *))((* else *))((* if k == 0 *))In the ((( x.category ))) inflection of the ((( x.host ))), ((( these|safe ))) are the same ((( where|safe )))((* elif k == 1 *))The ((( x.host ))) has one form for ((( these|safe ))) ((( where|safe )))((* else *))The ((( x.host ))) forms of ((( these|safe ))) coincide ((( where|safe )))((* endif *))((* endif *)): `((( x.gloss )))'((* if x.grams_beside *)), \gl{((( x.grams_beside|join(".") )))},((* endif *)) has \ipa{((( x.form|syllables )))} for ((( "both" if x.grams|length == 2 else "all of them" ))).
 ((* if x.earlier *))
-((( pname ))) still told them apart, with ((* for f in x.earlier.forms *))\gl{((( f[0] )))} \ipa{((( f[1]|syllables )))}((( sep(loop.revindex) )))((* endfor *)) for the same word.
+((( pname ))) still told them apart, with ((* for f in x.earlier.forms *))\gl{((( f[0] )))} \rec{\ipa{((( f[1]|syllables )))}}((( sep(loop.revindex) )))((* endfor *)) for the same word.
 ((* elif x.inherited *))
 ((( "They were alike in " ~ pname ~ " already." if k != 1 else "This is inherited from " ~ pname ~ "." )))
 ((* endif *))
