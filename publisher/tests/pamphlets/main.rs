@@ -4,3 +4,7 @@
 mod fonts;
 mod golden;
 mod polish;
+#[path = "../../../engine/tests/support/seeds.rs"]
+mod seeds;
+#[path = "../../../engine/tests/support/threads.rs"]
+mod threads;

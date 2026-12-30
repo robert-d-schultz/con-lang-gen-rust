@@ -534,20 +534,22 @@ pub fn process_text(e: &Exponent) -> Option<&'static str> {
 /// The label of an exponent in the table: its categories, and its class.
 #[must_use]
 pub fn label(lang: &Language, e: &Exponent) -> String {
-    let m = &lang.grammar.morphology;
     let Some(id) = e.class else {
         return category_labels(e);
     };
-    let host = m.classes.iter().find(|c| c.id == id).map(|c| c.host);
-    let mut same = m.classes.iter().filter(|c| Some(c.host) == host);
-    let at = same.position(|c| c.id == id).map_or(2, |i| i + 2);
+    let at = number_of(lang, id).unwrap_or(2);
     format!("{}, class {at}", category_labels(e))
 }
 
 /// The number of a word's inflection class, if not the first.
 #[must_use]
 pub fn class_number(lang: &Language, l: &Lexeme) -> Option<usize> {
-    let id = l.class?;
+    number_of(lang, l.class?)
+}
+
+/// The number of an inflection class among those of its kind of word. The
+/// first class is that of the words without one.
+fn number_of(lang: &Language, id: u8) -> Option<usize> {
     let classes = &lang.grammar.morphology.classes;
     let host = classes.iter().find(|c| c.id == id)?.host;
     let mut same = classes.iter().filter(|c| c.host == host);

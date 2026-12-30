@@ -27,7 +27,7 @@ No word of the core vocabulary shows which of two laws came first.
 ((* endif *))
 ((* if n.open *))
 ((* if n.arguments *))
-No word tells which of two neighbours came first among laws ((* for r in n.open *))((( span(r) )))((* if loop.revindex == 2 *)) or among laws ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+No word tells which of two neighbours came first among laws ((* for r in n.open *))((( span(r) )))((( sep(loop.revindex, " or among laws ") )))((* endfor *)).
 ((* endif *))
 ((( say(key ~ "/open", cautious=[
   "There the order given is no more than the likeliest, and the dates should be taken with the same caution.",

@@ -9,7 +9,7 @@
 ((* else *))
 The system is ((( n.system ))). It reaches ((( n.limit ))).
 ((* endif *))
-Single words exist for ((* for r in n.words *))((* if r[0] == r[1] *))((( r[0] )))((* else *))((( r[0] )))--((( r[1] )))((* endif *))((* if not loop.last *))((* if loop.revindex == 2 *)) and ((* else *)), ((* endif *))((* endif *))((* endfor *)).
+Single words exist for ((* for r in n.words *))((* if r[0] == r[1] *))((( r[0] )))((* else *))((( r[0] )))--((( r[1] )))((* endif *))((( sep(loop.revindex) )))((* endfor *)).
 ((* if n.fused_teens or n.fused_tens *))
 The numbers ((* if n.fused_teens *))11--19((* endif *))((* if n.fused_teens and n.fused_tens *)) and ((* endif *))((* if n.fused_tens *))30--90((* endif *)) were once put together from others, and are now single words too.
 ((* endif *))

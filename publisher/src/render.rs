@@ -236,6 +236,7 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
         }
     });
     env.set_formatter(formatter);
+    env.add_function("sep", separator);
     env.add_filter("tex", |s: String| Value::from_safe_string(tex::escape(&s)));
     env.add_filter("words", number_words);
     env.add_filter("roman", roman);
@@ -282,6 +283,17 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
         env.add_template_owned(*name, source.replace("\r\n", "\n"))?;
     }
     Ok(env)
+}
+
+/// What stands after an item of a list in running text that has this many
+/// items left, itself among them, as `loop.revindex` counts: `last` before
+/// the last item, `rest` before the others, and nothing after the last.
+fn separator(left: usize, last: Option<String>, rest: Option<String>) -> Value {
+    Value::from_safe_string(match left {
+        0 | 1 => String::new(),
+        2 => last.unwrap_or_else(|| " and ".to_owned()),
+        _ => rest.unwrap_or_else(|| ", ".to_owned()),
+    })
 }
 
 /// Capitalizes the first letter only, unlike `capitalize`, which would make

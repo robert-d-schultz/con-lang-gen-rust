@@ -3,14 +3,19 @@
 //! are generated once for all of them.
 
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
 mod golden;
 mod invariants;
 mod scholarship;
+#[path = "../support/seeds.rs"]
+mod seeds;
+#[path = "../support/threads.rs"]
+mod threads;
 mod writing;
+
+use threads::side_by_side;
 
 /// How many families, from seed 0 on, are kept for all the tests.
 const KEPT: u64 = 80;
@@ -22,25 +27,7 @@ fn catalogue() -> &'static Catalogue {
 
 /// Makes something of each seed, on as many threads as there are cores.
 fn each_seed<T: Send>(seeds: std::ops::Range<u64>, make: impl Fn(u64) -> T + Sync) -> Vec<T> {
-    let next = AtomicU64::new(seeds.start);
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-    let mut out: Vec<(u64, T)> = std::thread::scope(|scope| {
-        let work = || {
-            let mut done = Vec::new();
-            loop {
-                let seed = next.fetch_add(1, Ordering::Relaxed);
-                if seed >= seeds.end {
-                    return done;
-                }
-                done.push((seed, make(seed)));
-            }
-        };
-        let handles: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
-        let done = handles.into_iter().map(|h| h.join().expect("no panic"));
-        done.flatten().collect()
-    });
-    out.sort_by_key(|(seed, _)| *seed);
-    out.into_iter().map(|(_, t)| t).collect()
+    side_by_side(&seeds.collect::<Vec<_>>(), |s| make(*s))
 }
 
 /// The records of the first `n` seeds, of those that are kept.

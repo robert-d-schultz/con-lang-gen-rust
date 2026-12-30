@@ -23,7 +23,7 @@ To review, use `cargo insta review` (needs `cargo install cargo-insta`). Without
 
 ## Invariants
 
-The integration tests of each crate are one binary, since each further one is a slow link, and tests share batches of families. When you add a transformation, add its invariant here.
+The integration tests of each crate are one binary, since each further one is a slow link, and tests share batches of families. What the tests of both crates need, such as the golden seeds and the thread pool, is in `engine/tests/support/`. When you add a transformation, add its invariant here.
 
 `engine/tests/families/invariants.rs`:
 

@@ -57,7 +57,7 @@ It is written with a broad pen held at a slant, so that strokes rising to the ri
 It is written with a brush, with heavy downstrokes and light strokes across((* elif w.nib == "knife" *))
 Its strokes are straight and come to a point at the ends, as a knife leaves them((* elif w.nib == "wedge" *))
 It is pressed into clay with the corner of a reed, so that each line is a wedge with a broad head((* else *))
-Its strokes are of even thickness((* endif *))((* if w.headline *)), and a line along the top joins the signs of a word((* endif *))((* if w.cursive *)), and the letters of a word are joined along the line((* if w.untied *)), all but ((* for t in w.untied *)){\large((( native(w.key, t) )))}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)), which ((* if w.untied|length == 1 *))is((* else *))are((* endif *)) not joined to the next((* endif *))((* endif *)).
+Its strokes are of even thickness((* endif *))((* if w.headline *)), and a line along the top joins the signs of a word((* endif *))((* if w.cursive *)), and the letters of a word are joined along the line((* if w.untied *)), all but ((* for t in w.untied *)){\large((( native(w.key, t) )))}((( sep(loop.revindex) )))((* endfor *)), which ((* if w.untied|length == 1 *))is((* else *))are((* endif *)) not joined to the next((* endif *))((* endif *)).
 
 ((* if w.right_to_left *))
 ((( say(key ~ "/leftwards", plain=[
@@ -72,7 +72,7 @@ Words are set apart by spaces((* else *))
 Words are written one after another with nothing between them((* endif *))((* if w.sentence_end and w.text_end *)); {\large((( native(w.key, w.sentence_end) )))} marks the end of a sentence, and {\large((( native(w.key, w.text_end) )))} that of a text((* elif w.sentence_end *)); {\large((( native(w.key, w.sentence_end) )))} marks the end of a sentence((* elif w.text_end *)); {\large((( native(w.key, w.text_end) )))} marks the end of a text((* endif *)).
 ((* if w.determinatives *))
 ((* set d = w.determinatives *))
-A silent sign ((* if d.before *))before((* else *))after((* endif *)) a word tells what kind of thing it means, unless the sign for the word shows that already; it is transliterated in braces. These determinatives are ((* for s in d.signs *)){\large((( native(w.key, s.text) )))} \textit{\{((( s.gloss )))\}}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+A silent sign ((* if d.before *))before((* else *))after((* endif *)) a word tells what kind of thing it means, unless the sign for the word shows that already; it is transliterated in braces. These determinatives are ((* for s in d.signs *)){\large((( native(w.key, s.text) )))} \textit{\{((( s.gloss )))\}}((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 
 ((* set main = "letters" if (w.consonants or w.vowels) else "syllables" *))
@@ -112,7 +112,7 @@ A silent sign ((* if d.before *))before((* else *))after((* endif *)) a word tel
 ((* endif *))
 ((* if w.digraphs *))
 
-Two letters together write ((* if w.digraphs|length == 1 *))one sound((* else *))some sounds((* endif *)): ((* for d in w.digraphs *)){\large((( native(w.key, d.text) )))} (\textit{((( d.name )))})((* if d.sounds *)) for \ipa{/((( d.sounds|join("/, /") )))/}((* else *)), now silent((* endif *))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+Two letters together write ((* if w.digraphs|length == 1 *))one sound((* else *))some sounds((* endif *)): ((* for d in w.digraphs *)){\large((( native(w.key, d.text) )))} (\textit{((( d.name )))})((* if d.sounds *)) for \ipa{/((( d.sounds|join("/, /") )))/}((* else *)), now silent((* endif *))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 ((* if w.ligatures *))
 
@@ -213,7 +213,7 @@ Numbers are written with ((( base ))) digits, one of them for nothing: each coun
 There are ((( base ))) digits, nought among them, and what each is worth depends on its place: from the end of a number, every step multiplies it by ((( base ))).
 ((* endif *))
 ((* endif *))
-Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)); with them, ((* for x in n.examples *))((( x.value ))) is {\large((( native(w.key, x.text) )))}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endif *)).
+Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)); with them, ((* for x in n.examples *))((( x.value ))) is {\large((( native(w.key, x.text) )))}((( sep(loop.revindex) )))((* endfor *))((* endif *)).
 
 \begin{table}[htbp]
 \centering\small
@@ -232,7 +232,7 @@ Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)); with t
 ((* endif *))
 ((* if w.elements *))
 
-In the script of ((( lname ))), signs for words of related meaning often share an element, as Table~\ref{tab:((( key )))-words} shows.((* if w.sound_part *))((* set p = w.sound_part *)) The rest of a sign may be that of the syllable its word began with when it was made: {\large((( native(w.key, p.text) )))} \textit{((( p.sound )))} is part of ((* for x in p.words *)){\large((( native(w.key, x.text) )))} `((( x.gloss )))'((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).((* endif *))
+In the script of ((( lname ))), signs for words of related meaning often share an element, as Table~\ref{tab:((( key )))-words} shows.((* if w.sound_part *))((* set p = w.sound_part *)) The rest of a sign may be that of the syllable its word began with when it was made: {\large((( native(w.key, p.text) )))} \textit{((( p.sound )))} is part of ((* for x in p.words *)){\large((( native(w.key, x.text) )))} `((( x.gloss )))'((( sep(loop.revindex) )))((* endfor *)).((* endif *))
 
 \begin{table}[htbp]
 \centering\small
@@ -269,7 +269,7 @@ The words are spelled as they were said about ((( w.follows_bp ))) BP. Of the ((
 ]) ))) \ipa{/((( h.sound )))/} is written ((( native(w.key, h.words[0].text) ))) for `((( h.words[0].gloss )))' and ((( native(w.key, h.words[1].text) ))) for `((( h.words[1].gloss )))'.
 ((* endif *))
 ((* if w.foreign *))
-Of the borrowed words, ((( w.foreign|words ))) ((* if w.foreign == 1 *))keeps((* else *))keep((* endif *)) the spelling ((* if w.foreign == 1 *))it((* else *))they((* endif *)) had in the language ((* if w.foreign == 1 *))it((* else *))they((* endif *)) came from, which writes with letters of the same descent((* if w.foreign > w.foreign_words|length *)), among them((* else *)):((* endif *)) ((* for x in w.foreign_words *))((( native(w.key, x.text) ))) \textit{((( x.transliteration )))} `((( x.gloss )))', said \ipa{/((( x.now )))/}((* if loop.last or w.foreign_words[loop.index].from != x.from *)) (from ((( x.from ))))((* endif *))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+Of the borrowed words, ((( w.foreign|words ))) ((* if w.foreign == 1 *))keeps((* else *))keep((* endif *)) the spelling ((* if w.foreign == 1 *))it((* else *))they((* endif *)) had in the language ((* if w.foreign == 1 *))it((* else *))they((* endif *)) came from, which writes with letters of the same descent((* if w.foreign > w.foreign_words|length *)), among them((* else *)):((* endif *)) ((* for x in w.foreign_words *))((( native(w.key, x.text) ))) \textit{((( x.transliteration )))} `((( x.gloss )))', said \ipa{/((( x.now )))/}((* if loop.last or w.foreign_words[loop.index].from != x.from *)) (from ((( x.from ))))((* endif *))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 ((* if w.old_spellings *))
 ((( say(key ~ "/furthest", plain=[
@@ -307,13 +307,13 @@ The spelling was reformed ((( about(a.date_bp) ))) to follow the speech of the t
 The letters were adjusted ((( about(a.date_bp) ))).
 ((* endif *))
 ((* if a.given *))
-Letters with no sound left to write were given to sounds that had none: ((* for g in a.given *))((* if loop.first *))that of \ipa{/((( g.from )))/} to \ipa{/((( g.to )))/}((* else *))that of \ipa{/((( g.from )))/} to \ipa{/((( g.to )))/}((* endif *))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+Letters with no sound left to write were given to sounds that had none: ((* for g in a.given *))((* if loop.first *))that of \ipa{/((( g.from )))/} to \ipa{/((( g.to )))/}((* else *))that of \ipa{/((( g.from )))/} to \ipa{/((( g.to )))/}((* endif *))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 ((* if a.new *))
-New letters were made for ((* for n in a.new *))\ipa{/((( n.sound )))/}((* if n.model *)) (from that of \ipa{/((( n.model )))/})((* endif *))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+New letters were made for ((* for n in a.new *))\ipa{/((( n.sound )))/}((* if n.model *)) (from that of \ipa{/((( n.model )))/})((* endif *))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 ((* if a.pairs *))
-((* for p in a.pairs *))\ipa{/((( p.sound )))/}((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)) came to be written with two letters: ((* for p in a.pairs *))those for \ipa{/((( p.letters[0] )))/} and \ipa{/((( p.letters[1] )))/}((* if not loop.last *)); ((* endif *))((* endfor *)).
+((* for p in a.pairs *))\ipa{/((( p.sound )))/}((( sep(loop.revindex) )))((* endfor *)) came to be written with two letters: ((* for p in a.pairs *))those for \ipa{/((( p.letters[0] )))/} and \ipa{/((( p.letters[1] )))/}((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* endif *))
 ((* if a.dropped *))
 The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropped) ))) went out of use.

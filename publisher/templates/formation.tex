@@ -16,7 +16,7 @@
 \end{itemize}
 ((* set bare = f.affixes|rejectattr("examples")|list *))
 ((* if bare *))
-No word of the lexicon shows ((* for a in bare *))\ipa{((( a.form|syllables )))}((* if loop.revindex == 2 *)) or ((* elif not loop.last *)), ((* endif *))((* endfor *)) plainly((* if bare|map(attribute="count")|sum *)); the words that have ((( "it" if bare|length == 1 else "them" ))) are among those that no longer show their making((* endif *)).
+No word of the lexicon shows ((* for a in bare *))\ipa{((( a.form|syllables )))}((( sep(loop.revindex, " or ") )))((* endfor *)) plainly((* if bare|map(attribute="count")|sum *)); the words that have ((( "it" if bare|length == 1 else "them" ))) are among those that no longer show their making((* endif *)).
 ((* endif *))
 ((* else *))
 No affix makes new words.

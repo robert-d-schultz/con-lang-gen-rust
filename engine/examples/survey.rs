@@ -20,9 +20,13 @@ use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 /// Parameter, then value, then how many languages have it.
 type Tally = BTreeMap<String, BTreeMap<String, u64>>;
 
+/// Counts one more case of a value under a heading.
+fn adder(tally: &mut Tally) -> impl FnMut(&str, String) {
+    |k, v| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1
+}
+
 fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
-    let mut add =
-        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let mut add = adder(tally);
     measure_inflection(l, &mut add);
     measure_constructions(l, &mut add);
     let third = l.lexicon.for_concept(&cat.grammar.distance.third.0);
@@ -296,8 +300,7 @@ fn features(l: &Language) -> Vec<&'static str> {
 
 /// What happened to the words on a branch.
 fn measure_branch(h: &History, tally: &mut Tally) {
-    let mut add =
-        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let mut add = adder(tally);
     for c in &h.lexical_changes {
         let how = match &c.successor {
             Successor::NewWord { .. } => "new word",
@@ -421,8 +424,7 @@ fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
 
 /// How the languages of a family write.
 fn measure_writing(r: &FamilyRecord, tally: &mut Tally, shown: &mut Vec<&'static str>) {
-    let mut add =
-        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let mut add = adder(tally);
     let is_outside = |id: &str| r.outsiders.iter().any(|l| l.id == id);
     for l in &r.outsiders {
         add("other peoples write", l.writing.is_some().to_string());
@@ -472,8 +474,7 @@ fn measure_writing(r: &FamilyRecord, tally: &mut Tally, shown: &mut Vec<&'static
 
 /// The book: its literature, and how far the comparative method gets.
 fn measure_book(r: &FamilyRecord, tally: &mut Tally) {
-    let mut add =
-        |k: &str, v: String| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1;
+    let mut add = adder(tally);
     let percent = |n: usize, of: usize| format!("{:02}", 100 * n / of.max(1) / 10 * 10);
     let (s, c) = (&r.scholarship, &r.reconstruction);
     add("works", format!("{:02}", s.works.len() / 3 * 3));

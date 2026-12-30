@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use conlang_engine::record::LanguageNode;
+use conlang_engine::rng::fnv1a64;
 use conlang_engine::writing::Writing;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 use conlang_publisher::font::{FontFile, fonts};
@@ -13,39 +14,14 @@ use conlang_publisher::writing_view::{evolution, font_key, neighbours};
 use write_fonts::read::types::{GlyphId, Tag};
 use write_fonts::read::{FontRef, TableProvider};
 
+use crate::seeds::golden_seeds;
+use crate::threads::side_by_side;
+
 fn nodes<'a>(node: &'a LanguageNode, out: &mut BTreeMap<&'a str, &'a LanguageNode>) {
     out.insert(&node.id, node);
     for c in &node.children {
         nodes(c, out);
     }
-}
-
-/// Makes something of the family of each seed, on as many threads as there
-/// are cores.
-fn for_families<T: Send>(seeds: &[u64], make: impl Fn(&FamilyRecord) -> T + Sync) -> Vec<(u64, T)> {
-    let cat = Catalogue::load_default().expect("data loads");
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-    let mut out: Vec<(u64, T)> = std::thread::scope(|scope| {
-        let (cat, make) = (&cat, &make);
-        let part = |t: usize| {
-            let mine = seeds.iter().skip(t).step_by(threads);
-            mine.map(|&s| (s, make(&generate(Seed(s), cat)))).collect()
-        };
-        let handles: Vec<_> = (0..threads)
-            .map(|t| scope.spawn(move || -> Vec<(u64, T)> { part(t) }))
-            .collect();
-        let done = handles.into_iter().map(|h| h.join().expect("no panic"));
-        done.flatten().collect()
-    });
-    out.sort_by_key(|x| x.0);
-    out
-}
-
-/// FNV-1a.
-fn hash(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, b| {
-        (h ^ u64::from(*b)).wrapping_mul(0x100_0000_01b3)
-    })
 }
 
 /// Checks the font of a script. `node` is its language, unless that is of
@@ -152,8 +128,10 @@ fn check(record: &FamilyRecord, w: &Writing, node: Option<&LanguageNode>, file: 
 
 #[test]
 fn fonts_hold_the_text_and_are_deterministic() {
+    let cat = Catalogue::load_default().expect("data loads");
     let seeds: Vec<u64> = (0..40).collect();
-    let checked = for_families(&seeds, |r| {
+    let checked = side_by_side(&seeds, |&seed| {
+        let r = &generate(Seed(seed), &cat);
         let mut all = BTreeMap::new();
         nodes(&r.root, &mut all);
         let files = fonts(r).expect("the fonts build");
@@ -177,24 +155,19 @@ fn fonts_hold_the_text_and_are_deterministic() {
         }
         files.len()
     });
-    assert!(checked.iter().map(|c| c.1).sum::<usize>() > 100);
+    assert!(checked.iter().sum::<usize>() > 100);
 }
 
 #[test]
 fn golden_fonts() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../golden/seeds.txt");
-    let seeds = std::fs::read_to_string(path).expect("golden/seeds.txt exists");
-    let seeds: Vec<u64> = seeds
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(|l| l.split(' ').next().expect("a seed"))
-        .map(|s| s.parse().expect("a seed per line"))
-        .collect();
-    let lists = for_families(&seeds, |r| {
+    let cat = Catalogue::load_default().expect("data loads");
+    let mut seeds: Vec<u64> = golden_seeds().into_iter().map(|(seed, _)| seed).collect();
+    seeds.sort_unstable();
+    let lists = side_by_side(&seeds, |&seed| {
+        let r = &generate(Seed(seed), &cat);
         let mut list = String::new();
         for f in fonts(r).expect("the fonts build") {
-            let (n, h) = (f.bytes.len(), hash(&f.bytes));
+            let (n, h) = (f.bytes.len(), fnv1a64(&f.bytes));
             writeln!(
                 list,
                 "  {:4} {:3} glyphs {n:6} bytes {h:016x}",
@@ -204,8 +177,7 @@ fn golden_fonts() {
         }
         list
     });
-    let text: String = lists
-        .iter()
+    let text: String = (seeds.iter().zip(&lists))
         .map(|(seed, list)| format!("seed {seed}\n{list}"))
         .collect();
     let mut settings = insta::Settings::clone_current();

@@ -11,6 +11,11 @@ use conlang_engine::writing::ink::Legible;
 use conlang_engine::writing::{Change, Role, ScriptChange, ScriptOrigin, Writing};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
+#[path = "../tests/support/threads.rs"]
+mod threads;
+
+use threads::side_by_side;
+
 fn nodes<'a>(n: &'a LanguageNode, out: &mut Vec<&'a LanguageNode>) {
     out.push(n);
     n.children.iter().for_each(|c| nodes(c, out));
@@ -111,16 +116,7 @@ fn usage(w: &Writing) -> Vec<String> {
 
 /// The families of seeds `0..n`, generated on every core.
 fn records(n: u64, cat: &Catalogue) -> Vec<FamilyRecord> {
-    let threads = std::thread::available_parallelism().map_or(4, |t| t.get());
-    std::thread::scope(|scope| {
-        let part = |t| {
-            let seeds = (0..n).skip(t).step_by(threads);
-            seeds.map(|s| generate(Seed(s), cat)).collect::<Vec<_>>()
-        };
-        let handles: Vec<_> = (0..threads).map(|t| scope.spawn(move || part(t))).collect();
-        let done = handles.into_iter().map(|h| h.join().expect("no panic"));
-        done.flatten().collect()
-    })
+    side_by_side(&(0..n).collect::<Vec<_>>(), |s| generate(Seed(*s), cat))
 }
 
 fn main() {

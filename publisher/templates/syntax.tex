@@ -52,7 +52,7 @@ Pronominal subjects are usually omitted. The verb's agreement does not always id
 ((* if f.merged_persons|length > 3 *))
 many of the persons share a form somewhere in the sample paradigms.
 ((* else *))
-in the sample paradigms ((* for set in f.merged_persons *))((* for g in set *))\gl{((( g )))}((* if loop.revindex > 2 *)), ((* elif not loop.last *)) and ((* endif *))((* endfor *))((* if loop.revindex > 2 *)), ((* elif not loop.last *)), and ((* endif *))((* endfor *)) share a form in places.
+in the sample paradigms ((* for set in f.merged_persons *))((* for g in set *))\gl{((( g )))}((( sep(loop.revindex) )))((* endfor *))((* if loop.revindex > 2 *)), ((* elif not loop.last *)), and ((* endif *))((* endfor *)) share a form in places.
 ((* endif *))
 ((* elif s.pro_drop == "by_context" *))
 ((( say(key ~ "/context-drop", plain=[
@@ -187,7 +187,7 @@ A noun after a number is ((( c.counted_noun ))).
 ((* if c.classifiers *))
 ((* set many = c.classifiers|length > 1 *))
 ((* if w.classified *))
-((( w.classified|upfirst ))) is followed by a classifier((* else *))The language has a classifier((* if many *)) for each kind of thing((* endif *))((* endif *))((* if not many *)), the same with every noun: the word for `((( c.classifiers[0].gloss )))'((* else *)), which is chosen by the noun: ((* for x in c.classifiers *))the word for `((( x.gloss )))' for ((( x.counts )))((* if loop.revindex == 2 *)), and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endif *)).
+((( w.classified|upfirst ))) is followed by a classifier((* else *))The language has a classifier((* if many *)) for each kind of thing((* endif *))((* endif *))((* if not many *)), the same with every noun: the word for `((( c.classifiers[0].gloss )))'((* else *)), which is chosen by the noun: ((* for x in c.classifiers *))the word for `((( x.gloss )))' for ((( x.counts )))((( sep(loop.revindex, ", and ") )))((* endfor *))((* endif *)).
 ((* if w.classifier_with_possessor *))
 ((( say(key ~ "/classified-possession", plain=[
   "One stands between a possessor and what is possessed as well.",

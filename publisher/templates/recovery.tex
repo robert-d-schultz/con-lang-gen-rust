@@ -11,6 +11,6 @@ It agrees with our reconstruction in ((( r.percent_sounds ))) percent of the sou
 ((* endif *))
 Of the ((( r.phonemes ))) phonemes that we reconstruct it sets up ((( r.phonemes_found )))((* if r.phonemes_wrong *)), and besides them ((( r.phonemes_wrong|words ))) for which we see no need((* endif *)).
 ((* if r.mistakes *))
-It departs from our reconstruction most often as follows: ((* for m in r.mistakes *))((* if m.proto and m.taken_for *))\rec{\ipa{((( m.taken_for )))}} for our \rec{\ipa{((( m.proto )))}}((* elif m.proto *))nothing for our \rec{\ipa{((( m.proto )))}}((* else *))\rec{\ipa{((( m.taken_for )))}} where we have no sound((* endif *)) ({}((( m.count|times ))))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+It departs from our reconstruction most often as follows: ((* for m in r.mistakes *))((* if m.proto and m.taken_for *))\rec{\ipa{((( m.taken_for )))}} for our \rec{\ipa{((( m.proto )))}}((* elif m.proto *))nothing for our \rec{\ipa{((( m.proto )))}}((* else *))\rec{\ipa{((( m.taken_for )))}} where we have no sound((* endif *)) ({}((( m.count|times ))))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 ((* endif *))

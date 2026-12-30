@@ -373,6 +373,11 @@ pub fn soft(land: &Land, inside: &dyn Fn(CellId) -> bool, level: u32) -> Outline
         return ellipses(land, &cells);
     }
     loops.sort_by_key(|l| std::cmp::Reverse(l.len()));
+    outline(loops)
+}
+
+/// The outline made of closed lines.
+fn outline(loops: Vec<Vec<Point>>) -> Outline {
     let paths = loops.iter().map(|l| path(l) + "--cycle");
     Outline {
         path: paths.collect::<Vec<_>>().join(" "),
@@ -391,16 +396,12 @@ pub fn fronts(land: &Land, reached: &[BTreeSet<CellId>]) -> Vec<Outline> {
     let one = |(k, cells): (i64, &BTreeSet<CellId>)| {
         let field = field(land, &|c| cells.contains(&c), (FRONT_BLUR, FRONT_SPILL));
         let level = FULL * (first - (first - last) * k / steps.max(1)) / 100;
-        let loops: Vec<Vec<Point>> = (contours(land, &field, level).iter())
+        let loops = (contours(land, &field, level).iter())
             // The inside is on the left, so a gap is gone round clockwise.
             .filter(|l| l.len() > 7 && turns_left(l))
             .map(|l| rounded(l).into_iter().map(point).collect())
             .collect();
-        let paths = loops.iter().map(|l| path(l) + "--cycle");
-        Outline {
-            path: paths.collect::<Vec<_>>().join(" "),
-            loops,
-        }
+        outline(loops)
     };
     (0..).zip(reached).map(one).collect()
 }

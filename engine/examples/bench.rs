@@ -7,14 +7,7 @@
 
 use std::time::Instant;
 
-use conlang_engine::{Catalogue, Seed, data::repo_data_dir, generate};
-
-/// FNV-1a.
-fn hash(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, b| {
-        (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3)
-    })
-}
+use conlang_engine::{Catalogue, Seed, data::repo_data_dir, generate, rng::fnv1a64};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1).map(|a| a.parse::<u64>());
@@ -31,7 +24,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let start = Instant::now();
         let json = record.to_json()?;
         writing += start.elapsed().as_secs_f64();
-        println!("{seed} {:016x}", hash(json.as_bytes()));
+        println!("{seed} {:016x}", fnv1a64(json.as_bytes()));
     }
     let each = |t: f64| t * 1000.0 / count.max(1) as f64;
     eprintln!(

@@ -20,7 +20,7 @@ Those who first identified a sound law are named with it where the history of ea
 
 \subsection{((( d.a ))) and ((( d.b )))}\label{((( d.label )))}
 ((( citet(d.claim) ))) joined ((( d.a ))) and ((( d.b ))) in one subgroup, on the strength of ((( d.shared|length|words ))) sound laws that both underwent (in parentheses is the number of each in Sections~\ref{sec:((( d.a_key )))-history} and~\ref{sec:((( d.b_key )))-history}):
-((* for s in d.shared *))\textit{((( s.name )))} (\ref{((( s.in_a )))} and~\ref{((( s.in_b )))})((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* for s in d.shared *))\textit{((( s.name )))} (\ref{((( s.in_a )))} and~\ref{((( s.in_b )))})((( sep(loop.revindex) )))((* endfor *)).
 ((( citet(d.reply) ))) answered that the laws came to each of the two independently.
 ((* set tone = toned("dispute/" ~ loop.index, ["cautious", "brisk"]) *))
 ((* if tone == 0 *))
@@ -30,7 +30,7 @@ The answer is right, and the grouping has to be given up.
 ((* endif *))
 ((* for o in d.objections *))
 ((* if o.kind == "kin" *))
-((( o.language ))) shares with the other descendants of ((( o.ancestor ))) ((* if o.laws|length == 1 *))a law((* else *))((( o.laws|length|words ))) laws((* endif *)) that ((( o.other ))) never had: ((* for l in o.laws *))\textit{((( l.name )))} (law~\ref{((( l.label )))})((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((( o.language ))) shares with the other descendants of ((( o.ancestor ))) ((* if o.laws|length == 1 *))a law((* else *))((( o.laws|length|words ))) laws((* endif *)) that ((( o.other ))) never had: ((* for l in o.laws *))\textit{((( l.name )))} (law~\ref{((( l.label )))})((( sep(loop.revindex) )))((* endfor *)).
 ((* elif o.kind == "orders" *))
 The laws they share did not come in one order: in ((( d.a ))), \textit{((( o.first )))} came before \textit{((( o.second )))}, and in ((( d.b ))) after it.
 ((* elif o.kind == "time" *))

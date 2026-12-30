@@ -8,35 +8,15 @@ use std::fmt::Write as _;
 
 use conlang_engine::{FamilyRecord, Seed, generate};
 
+use conlang_engine::rng::fnv1a64;
+
 use crate::catalogue;
-
-/// The golden seeds, and whether each has a full snapshot.
-fn seeds() -> Vec<(u64, bool)> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../golden/seeds.txt");
-    std::fs::read_to_string(path)
-        .expect("golden/seeds.txt exists")
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(|l| {
-            let (seed, full) = l
-                .split_once(' ')
-                .map_or((l, false), |(s, w)| (s, w == "full"));
-            (seed.parse().expect("a seed per line"), full)
-        })
-        .collect()
-}
-
-/// FNV-1a.
-fn hash(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, b| {
-        (h ^ u64::from(*b)).wrapping_mul(0x100_0000_01b3)
-    })
-}
+use crate::seeds::golden_seeds;
+use crate::threads::side_by_side;
 
 /// The size and hash of a record, and what each of its languages has.
 fn summary(seed: u64, record: &FamilyRecord, json: &str) -> String {
-    let (n, h) = (json.len(), hash(json.as_bytes()));
+    let (n, h) = (json.len(), fnv1a64(json.as_bytes()));
     let mut out = format!("seed {seed}: {n} bytes {h:016x}\n");
     for node in record.root.nodes() {
         let l = &node.language;
@@ -61,21 +41,6 @@ fn summary(seed: u64, record: &FamilyRecord, json: &str) -> String {
     out
 }
 
-/// Makes something of each seed, on a thread each: there are only ten.
-fn for_seeds<T: Send>(make: impl Fn(u64) -> T + Sync) -> Vec<(u64, bool, T)> {
-    std::thread::scope(|scope| {
-        let make = &make;
-        let handles: Vec<_> = seeds()
-            .into_iter()
-            .map(|(seed, full)| (seed, full, scope.spawn(move || make(seed))))
-            .collect();
-        handles
-            .into_iter()
-            .map(|(seed, full, h)| (seed, full, h.join().expect("generation does not panic")))
-            .collect()
-    })
-}
-
 #[test]
 fn golden_records() {
     let cat = catalogue();
@@ -84,13 +49,14 @@ fn golden_records() {
     settings.set_prepend_module_to_snapshot(false);
     // Check every seed before failing, so a review sees all changes at once.
     let mut changed = Vec::new();
-    let records = for_seeds(|seed| {
+    let seeds = golden_seeds();
+    let records = side_by_side(&seeds, |&(seed, _)| {
         let record = generate(Seed(seed), cat);
         let json = record.to_json().expect("serializes");
         (summary(seed, &record, &json), json)
     });
     let mut summaries = String::new();
-    for (seed, full, (summary, json)) in records {
+    for ((seed, full), (summary, json)) in seeds.into_iter().zip(records) {
         if !full {
             summaries.push_str(&summary);
             continue;

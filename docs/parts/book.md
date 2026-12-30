@@ -25,7 +25,7 @@ A chapter has phonology, morphology, syntax with glossed examples, writing, the 
 - **Hedge what is reconstructed.** Such forms have an asterisk, in the ancestor's own chapter too.
 - **Vary the recurring sentences.** `say(key, plain=[...], cautious=[...], brisk=[...])` draws a phrasing by the author's manner; `toned` and `variant` are its simpler forms. A key is `<language>/<kind>`. The last pick of a kind is left out of the next draw, so neighbours differ, and a phrasing added to one kind doesn't reshuffle another. Captions, headings and examples are the same everywhere on purpose.
 
-Text is escaped for LaTeX by default, and templates mark what is markup. The delimiters are `((* *))` and `((( )))`.
+Text is escaped for LaTeX by default, and templates mark what is markup. The delimiters are `((* *))` and `((( )))`. `sep(loop.revindex)` gives what stands between the items of a list in running text, ", " and " and " unless other words are passed.
 
 ## Scholarship
 

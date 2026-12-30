@@ -7,56 +7,20 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use conlang_engine::record::LanguageNode;
+use conlang_engine::rng::fnv1a64;
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 use conlang_publisher::history_view::build;
 use conlang_publisher::view;
 
-/// The golden seeds, and whether each has a full snapshot.
-fn seeds() -> Vec<(u64, bool)> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../golden/seeds.txt");
-    std::fs::read_to_string(path)
-        .expect("golden/seeds.txt exists")
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(|l| {
-            let (seed, full) = l
-                .split_once(' ')
-                .map_or((l, false), |(s, w)| (s, w == "full"));
-            (seed.parse().expect("a seed per line"), full)
-        })
-        .collect()
-}
-
-/// FNV-1a.
-fn hash(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, b| {
-        (h ^ u64::from(*b)).wrapping_mul(0x100_0000_01b3)
-    })
-}
+use crate::seeds::golden_seeds;
+use crate::threads::side_by_side;
 
 /// The record as the publisher sees it: through its JSON.
 fn record(seed: u64, cat: &Catalogue) -> FamilyRecord {
     let json = generate(Seed(seed), cat).to_json().expect("serializes");
     serde_json::from_str(&json).expect("the record parses")
-}
-
-/// Makes something of each seed, on a thread each: there are only ten.
-fn for_seeds<T: Send>(make: impl Fn(u64) -> T + Sync) -> Vec<(u64, bool, T)> {
-    std::thread::scope(|scope| {
-        let make = &make;
-        let handles: Vec<_> = seeds()
-            .into_iter()
-            .map(|(seed, full)| (seed, full, scope.spawn(move || make(seed))))
-            .collect();
-        handles
-            .into_iter()
-            .map(|(seed, full, h)| (seed, full, h.join().expect("generation does not panic")))
-            .collect()
-    })
 }
 
 #[test]
@@ -66,12 +30,14 @@ fn golden_pamphlets() {
     settings.set_snapshot_path("../../../golden/tex");
     settings.set_prepend_module_to_snapshot(false);
     let mut changed = Vec::new();
-    let pamphlets =
-        for_seeds(|seed| conlang_publisher::pamphlet_tex(&record(seed, &cat)).expect("renders"));
+    let seeds = golden_seeds();
+    let pamphlets = side_by_side(&seeds, |&(seed, _)| {
+        conlang_publisher::pamphlet_tex(&record(seed, &cat)).expect("renders")
+    });
     let mut summaries = String::new();
-    for (seed, full, tex) in pamphlets {
+    for ((seed, full), tex) in seeds.into_iter().zip(pamphlets) {
         if !full {
-            let (n, h) = (tex.len(), hash(tex.as_bytes()));
+            let (n, h) = (tex.len(), fnv1a64(tex.as_bytes()));
             let count = |what: &str| tex.matches(what).count();
             writeln!(
                 summaries,
@@ -213,40 +179,16 @@ fn records(n: usize) -> &'static [FamilyRecord] {
     static RECORDS: OnceLock<Vec<FamilyRecord>> = OnceLock::new();
     let all = RECORDS.get_or_init(|| {
         let cat = Catalogue::load_default().expect("data loads");
-        side_by_side(60, |seed| record(seed as u64, &cat))
+        side_by_side(&(0..60).collect::<Vec<_>>(), |seed| record(*seed, &cat))
     });
     &all[..n]
-}
-
-/// Makes something of each number below `n`, on as many threads as there are
-/// cores.
-fn side_by_side<T: Send>(n: usize, make: impl Fn(usize) -> T + Sync) -> Vec<T> {
-    let next = AtomicUsize::new(0);
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-    let mut out: Vec<(usize, T)> = std::thread::scope(|scope| {
-        let work = || {
-            let mut done = Vec::new();
-            loop {
-                let i = next.fetch_add(1, Ordering::Relaxed);
-                if i >= n {
-                    return done;
-                }
-                done.push((i, make(i)));
-            }
-        };
-        let handles: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
-        let done = handles.into_iter().map(|h| h.join().expect("no panic"));
-        done.flatten().collect()
-    });
-    out.sort_by_key(|(i, _)| *i);
-    out.into_iter().map(|(_, t)| t).collect()
 }
 
 #[test]
 fn pamphlets_are_well_formed_and_deterministic() {
     let records = records(60);
-    side_by_side(records.len(), |seed| {
-        let r = &records[seed];
+    side_by_side(records, |r| {
+        let seed = r.seed.0;
         let tex = conlang_publisher::pamphlet_tex(r).expect("renders");
         if let Err(e) = structure_ok(&tex) {
             panic!("seed {seed}: {e}");

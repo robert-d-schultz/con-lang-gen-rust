@@ -148,7 +148,7 @@ The first to see it was ((( citet(note.found) ))).
   "Haplology, the loss of one of two like syllables, shortened",
   "Where two syllables were alike, one was lost in",
 ]) )))((* endif *))((( " " )))
-((* for d in s.words *))((( deriv(d) )))((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *)).
+((* for d in s.words *))((( deriv(d) )))((( sep(loop.revindex) )))((* endfor *)).
 ((* endfor *))
 
 ((* endif *))

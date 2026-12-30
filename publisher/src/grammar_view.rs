@@ -8,6 +8,7 @@ use conlang_engine::grammar::functions::Range;
 use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::grammar::{Lever, Niche, Placement, Rival, StemPlace, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
+use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::ConceptId;
 use conlang_engine::phonology::catalogue::Side;
 use conlang_engine::phonology::word::Word;
@@ -284,70 +285,99 @@ struct Open {
     neighbour: Option<String>,
 }
 
-/// Tells the grammatical changes of a branch, in the order they were
-/// complete. A setting that arose and faded within it is passed over.
-#[must_use]
-pub fn build(
-    record: &FamilyRecord,
-    parent: &Language,
-    child: &Language,
-    history: &History,
-    name_of: &dyn Fn(&str) -> String,
-) -> Vec<GrammarItem> {
-    let gloss = |c: &ConceptId| record.concepts.get(c).map(|i| i.gloss.clone());
-    let span = |from: u32, to: u32| {
-        let end = to.saturating_sub(history.epoch_years).max(history.end_bp);
-        format!("{from}–{end}")
-    };
-    // The settings as they stand, followed through the log.
-    let mut syntax = parent.grammar.syntax.clone();
-    let mut categories: Vec<_> = parent
-        .grammar
-        .morphology
-        .categories
-        .iter()
-        .map(|s| s.category)
-        .collect();
-    let mut open: BTreeMap<Lever, Open> = BTreeMap::new();
-    for (&lever, s) in syntax.levers() {
-        if let Some(r) = &s.rival {
-            let rival = r.clone();
-            let neighbour = None;
-            open.insert(
-                lever,
-                Open {
-                    since: None,
-                    rival,
-                    neighbour,
-                },
-            );
+/// The changes of a branch being told, with the settings as they stand,
+/// followed through the log.
+struct Teller<'a> {
+    record: &'a FamilyRecord,
+    parent: &'a Language,
+    child: &'a Language,
+    history: &'a History,
+    name_of: &'a dyn Fn(&str) -> String,
+    syntax: Syntax,
+    categories: Vec<Category>,
+    open: BTreeMap<Lever, Open>,
+    out: Vec<GrammarItem>,
+}
+
+impl Teller<'_> {
+    fn gloss(&self, c: &ConceptId) -> Option<String> {
+        self.record.concepts.get(c).map(|i| i.gloss.clone())
+    }
+
+    fn word_gloss(&self, id: LexemeId) -> String {
+        word_gloss(self.record, self.parent, self.history, id)
+    }
+
+    fn span(&self, from: u32, to: u32) -> String {
+        let end = to.saturating_sub(self.history.epoch_years);
+        format!("{from}–{}", end.max(self.history.end_bp))
+    }
+
+    /// A change that was complete in one epoch.
+    fn plain(&self, c: &GrammarChange, kind: &'static str) -> GrammarItem {
+        GrammarItem {
+            kind,
+            dates: self.span(c.date_bp, c.date_bp),
+            cause: cause_key(c.cause),
+            examples: examples(self.record, self.parent, self.child, self.history, c),
+            ..GrammarItem::default()
         }
     }
-    let story = |syntax: &Syntax, lever: Lever, o: Option<&Open>, kind, now: u32| {
-        let (old, new) = settings(syntax, lever);
+
+    /// What became of a competing setting by a date.
+    fn story(&self, lever: Lever, o: Option<&Open>, kind: &'static str, now: u32) -> GrammarItem {
+        let (old, new) = settings(&self.syntax, lever);
         let since = o.and_then(|o| o.since);
         GrammarItem {
             kind,
-            dates: span(since.unwrap_or(history.start_bp), now),
+            dates: self.span(since.unwrap_or(self.history.start_bp), now),
             new,
             old,
             plural: plural(lever),
-            neighbour: o.and_then(|o| Some(name_of(o.neighbour.as_ref()?))),
+            neighbour: o.and_then(|o| Some((self.name_of)(o.neighbour.as_ref()?))),
             niche: o
                 .filter(|o| o.since.is_some() || kind == "settled")
                 .map(|o| niche_phrase(o.rival.niche)),
             ..GrammarItem::default()
         }
-    };
-    let mut out = Vec::new();
-    for c in &history.grammar_changes {
-        let plain = |kind| GrammarItem {
-            kind,
-            dates: span(c.date_bp, c.date_bp),
-            cause: cause_key(c.cause),
-            examples: examples(record, parent, child, history, c),
-            ..GrammarItem::default()
-        };
+    }
+
+    fn tell(&mut self, c: &GrammarChange) {
+        match &c.event {
+            GrammarEvent::RivalArose { .. }
+            | GrammarEvent::RivalSpread { .. }
+            | GrammarEvent::RivalFaded { .. }
+            | GrammarEvent::RivalSettled { .. }
+            | GrammarEvent::RivalWon { .. }
+            | GrammarEvent::RelicLost { .. } => self.rival(c),
+            GrammarEvent::ValuesMerged { .. }
+            | GrammarEvent::CategoryLost { .. }
+            | GrammarEvent::Grammaticalized { .. }
+            | GrammarEvent::Bound { .. }
+            | GrammarEvent::RangeChanged { .. }
+            | GrammarEvent::AuxiliaryArose { .. }
+            | GrammarEvent::AuxiliaryLost { .. } => self.marking(c),
+            GrammarEvent::Levelled { .. }
+            | GrammarEvent::StemChanged { .. }
+            | GrammarEvent::SuppletionArose { .. }
+            | GrammarEvent::SuppletionLost { .. }
+            | GrammarEvent::ClassEmptied { .. }
+            | GrammarEvent::HarmonyLost { .. }
+            | GrammarEvent::AffixesLevelled { .. } => self.forms(c),
+            GrammarEvent::QuestionParticle { .. }
+            | GrammarEvent::PatternChanged { .. }
+            | GrammarEvent::LinkerChanged { .. }
+            | GrammarEvent::ClassifierArose { .. }
+            | GrammarEvent::ClassifierLost { .. }
+            | GrammarEvent::ClassifierUseGained { .. }
+            | GrammarEvent::ClassifierUseLost { .. } => self.sentences(c),
+        }
+        c.event.enact_on(&mut self.syntax);
+    }
+
+    /// One setting of the syntax competes with another, and wins, settles or
+    /// fades. Those still at it when the branch ends are told of there.
+    fn rival(&mut self, c: &GrammarChange) {
         match &c.event {
             GrammarEvent::RivalArose {
                 lever,
@@ -360,7 +390,7 @@ pub fn build(
                 };
                 let since = Some(c.date_bp);
                 let neighbour = c.neighbour.clone();
-                open.insert(
+                self.open.insert(
                     *lever,
                     Open {
                         since,
@@ -370,64 +400,75 @@ pub fn build(
                 );
             }
             GrammarEvent::RivalSpread { lever, share } => {
-                if let Some(o) = open.get_mut(lever) {
+                if let Some(o) = self.open.get_mut(lever) {
                     o.rival.share = *share;
                 }
             }
             GrammarEvent::RivalFaded { lever } => {
-                let o = open.remove(lever);
+                let o = self.open.remove(lever);
                 if o.as_ref().is_some_and(|o| o.since.is_none()) {
-                    out.push(story(&syntax, *lever, o.as_ref(), "faded", c.date_bp));
+                    self.out
+                        .push(self.story(*lever, o.as_ref(), "faded", c.date_bp));
                 }
             }
             GrammarEvent::RivalSettled { lever } => {
-                let o = open.remove(lever);
-                out.push(story(&syntax, *lever, o.as_ref(), "settled", c.date_bp));
+                let o = self.open.remove(lever);
+                self.out
+                    .push(self.story(*lever, o.as_ref(), "settled", c.date_bp));
             }
             GrammarEvent::RivalWon { lever, relic, .. } => {
-                let o = open.remove(lever);
-                out.push(GrammarItem {
+                let o = self.open.remove(lever);
+                self.out.push(GrammarItem {
                     cause: cause_key(c.cause),
                     relic: relic.map(niche_phrase),
-                    ..story(&syntax, *lever, o.as_ref(), "won", c.date_bp)
+                    ..self.story(*lever, o.as_ref(), "won", c.date_bp)
                 });
             }
             GrammarEvent::RelicLost { lever, niche } => {
-                let (new, old) = settings(&syntax, *lever);
-                out.push(GrammarItem {
+                let (new, old) = settings(&self.syntax, *lever);
+                self.out.push(GrammarItem {
                     new,
                     old,
                     niche: Some(niche_phrase(*niche)),
-                    ..plain("relic_lost")
+                    ..self.plain(c, "relic_lost")
                 });
+            }
+            _ => {}
+        }
+    }
+
+    /// Categories and the values they mark come and go.
+    fn marking(&mut self, c: &GrammarChange) {
+        match &c.event {
+            GrammarEvent::ValuesMerged {
+                category,
+                kept,
+                lost,
+                into,
+            } if Range::unmarked(*category) == Some(kept.0.as_str()) => {
+                self.out.push(GrammarItem {
+                    category: range_name(*category).to_owned(),
+                    grams: vec![lost.0.clone()],
+                    old: function_view::covers(*category, lost).unwrap_or_default(),
+                    ..self.plain(c, "marker_lost")
+                })
             }
             GrammarEvent::ValuesMerged {
                 category,
                 kept,
                 lost,
                 into,
-            } if Range::unmarked(*category) == Some(kept.0.as_str()) => out.push(GrammarItem {
-                category: range_name(*category).to_owned(),
-                grams: vec![lost.0.clone()],
-                old: function_view::covers(*category, lost).unwrap_or_default(),
-                ..plain("marker_lost")
-            }),
-            GrammarEvent::ValuesMerged {
-                category,
-                kept,
-                lost,
-                into,
-            } => out.push(GrammarItem {
+            } => self.out.push(GrammarItem {
                 category: category.label().to_owned(),
                 grams: vec![kept.0.clone(), lost.0.clone()],
                 into: (into != kept).then(|| into.0.clone()),
-                ..plain("merged")
+                ..self.plain(c, "merged")
             }),
             GrammarEvent::CategoryLost { category } => {
-                categories.retain(|x| x != category);
-                out.push(GrammarItem {
+                self.categories.retain(|x| x != category);
+                self.out.push(GrammarItem {
                     category: category.label().to_owned(),
-                    ..plain("lost")
+                    ..self.plain(c, "lost")
                 });
             }
             GrammarEvent::Grammaticalized {
@@ -437,17 +478,17 @@ pub fn build(
                 host,
                 ..
             } => {
-                let new_category = !categories.contains(category);
+                let new_category = !self.categories.contains(category);
                 if new_category {
-                    categories.push(*category);
+                    self.categories.push(*category);
                 }
-                let mut item = plain("grammaticalized");
+                let mut item = self.plain(c, "grammaticalized");
                 // A particle is the same with every form of the word.
                 let new = innovations.iter().filter(|i| i.source.is_some()).count();
                 if placement.is_particle() && new == 1 {
                     item.examples.truncate(1);
                 }
-                out.push(GrammarItem {
+                self.out.push(GrammarItem {
                     category: category.label().to_owned(),
                     new_category,
                     placement: placement_phrase(*placement, *host),
@@ -456,7 +497,7 @@ pub fn build(
                         .filter_map(|i| {
                             Some(MarkerView {
                                 gram: i.gram.0.clone(),
-                                gloss: gloss(&i.source.as_ref()?.concept)?,
+                                gloss: self.gloss(&i.source.as_ref()?.concept)?,
                                 form: i.word.as_ref()?.to_string(),
                             })
                         })
@@ -464,15 +505,41 @@ pub fn build(
                     ..item
                 });
             }
-            GrammarEvent::Bound { category } => out.push(GrammarItem {
+            GrammarEvent::Bound { category } => self.out.push(GrammarItem {
                 category: category.label().to_owned(),
-                ..plain("bound")
+                ..self.plain(c, "bound")
             }),
+            GrammarEvent::RangeChanged { category, from, to } => self.out.push(GrammarItem {
+                category: range_name(*category).to_owned(),
+                grams: vec![from.0.clone(), to.0.clone()],
+                old: function_view::covers(*category, from).unwrap_or_default(),
+                new: function_view::covers(*category, to).unwrap_or_default(),
+                ..self.plain(c, "range")
+            }),
+            GrammarEvent::AuxiliaryArose { auxiliary } => self.out.push(GrammarItem {
+                gloss: self.gloss(&auxiliary.concept).unwrap_or_default(),
+                grams: vec![auxiliary.gram.0.clone()],
+                new: function_view::covers(Category::Modality, &auxiliary.gram).unwrap_or_default(),
+                ..self.plain(c, "auxiliary")
+            }),
+            GrammarEvent::AuxiliaryLost { gram } => self.out.push(GrammarItem {
+                category: range_name(Category::Modality).to_owned(),
+                grams: vec![gram.0.clone()],
+                old: function_view::covers(Category::Modality, gram).unwrap_or_default(),
+                ..self.plain(c, "marker_lost")
+            }),
+            _ => {}
+        }
+    }
+
+    /// The forms of words are remade.
+    fn forms(&mut self, c: &GrammarChange) {
+        match &c.event {
             GrammarEvent::Levelled { lexeme } => {
-                let gloss = word_gloss(record, parent, history, *lexeme);
-                let new = plain("levelled");
+                let gloss = self.word_gloss(*lexeme);
+                let new = self.plain(c, "levelled");
                 let same = |i: &&mut GrammarItem| i.kind == new.kind && i.dates == new.dates;
-                match out.iter_mut().find(same) {
+                match self.out.iter_mut().find(same) {
                     Some(item) => {
                         // One example of each word does for several.
                         if item.glosses.len() == 1 {
@@ -483,20 +550,20 @@ pub fn build(
                         }
                         item.glosses.push(gloss);
                     }
-                    None => out.push(GrammarItem {
+                    None => self.out.push(GrammarItem {
                         glosses: vec![gloss],
                         ..new
                     }),
                 }
             }
-            GrammarEvent::StemChanged { gram, place, .. } => out.push(GrammarItem {
+            GrammarEvent::StemChanged { gram, place, .. } => self.out.push(GrammarItem {
                 grams: vec![gram.0.clone()],
                 placement: match place {
                     StemPlace::FirstVowel | StemPlace::LastVowel => "vowel",
                     StemPlace::FirstConsonant | StemPlace::LastConsonant => "consonant",
                 }
                 .to_owned(),
-                ..plain("stem_changed")
+                ..self.plain(c, "stem_changed")
             }),
             GrammarEvent::SuppletionArose {
                 lexeme,
@@ -504,57 +571,64 @@ pub fn build(
                 gram,
                 stem,
                 ..
-            } => out.push(GrammarItem {
-                gloss: word_gloss(record, parent, history, *lexeme),
+            } => self.out.push(GrammarItem {
+                gloss: self.word_gloss(*lexeme),
                 grams: vec![gram.0.clone()],
                 markers: vec![MarkerView {
                     gram: gram.0.clone(),
-                    gloss: gloss(&from.concept).unwrap_or_default(),
+                    gloss: self.gloss(&from.concept).unwrap_or_default(),
                     form: stem.to_string(),
                 }],
-                ..plain("suppletion")
+                ..self.plain(c, "suppletion")
             }),
-            GrammarEvent::SuppletionLost { lexeme } => out.push(GrammarItem {
-                gloss: word_gloss(record, parent, history, *lexeme),
-                ..plain("suppletion_lost")
+            GrammarEvent::SuppletionLost { lexeme } => self.out.push(GrammarItem {
+                gloss: self.word_gloss(*lexeme),
+                ..self.plain(c, "suppletion_lost")
             }),
             GrammarEvent::ClassEmptied { class, kept } => {
-                let classes = &parent.grammar.morphology.classes;
+                let classes = &self.parent.grammar.morphology.classes;
                 let host = classes.iter().find(|c| c.id == *class).map(|c| c.host);
                 let kept = kept.iter().filter(|id| {
-                    parent
+                    self.parent
                         .lexicon
                         .get(**id)
                         .is_some_and(|l| l.class == Some(*class))
                 });
-                out.push(GrammarItem {
+                self.out.push(GrammarItem {
                     category: host.map(host_name).unwrap_or_default().to_owned(),
                     markers: kept
                         .map(|id| MarkerView {
                             gram: String::new(),
-                            gloss: word_gloss(record, parent, history, *id),
+                            gloss: self.word_gloss(*id),
                             form: String::new(),
                         })
                         .collect(),
-                    ..plain("class_emptied")
+                    ..self.plain(c, "class_emptied")
                 });
             }
-            GrammarEvent::HarmonyLost { after } => out.push(GrammarItem {
+            GrammarEvent::HarmonyLost { after } => self.out.push(GrammarItem {
                 law: *after,
-                ..plain("harmony_lost")
+                ..self.plain(c, "harmony_lost")
             }),
-            GrammarEvent::AffixesLevelled { kept } => out.push(GrammarItem {
+            GrammarEvent::AffixesLevelled { kept } => self.out.push(GrammarItem {
                 kept: match kept {
                     Side::First => "first",
                     Side::Second => "second",
                 },
-                ..plain("affixes_levelled")
+                ..self.plain(c, "affixes_levelled")
             }),
+            _ => {}
+        }
+    }
+
+    /// Sentences are put together in another way.
+    fn sentences(&mut self, c: &GrammarChange) {
+        match &c.event {
             GrammarEvent::QuestionParticle { source, last } => {
-                out.push(GrammarItem {
-                    gloss: gloss(&source.concept).unwrap_or_default(),
+                self.out.push(GrammarItem {
+                    gloss: self.gloss(&source.concept).unwrap_or_default(),
                     placement: if *last { "end" } else { "beginning" }.to_owned(),
-                    ..plain("question")
+                    ..self.plain(c, "question")
                 });
             }
             GrammarEvent::PatternChanged {
@@ -566,95 +640,109 @@ pub fn build(
                     let text = p.map(|p| construction_view::manner(*construction, p));
                     text.unwrap_or_default().to_owned()
                 };
-                out.push(GrammarItem {
+                self.out.push(GrammarItem {
                     category: construction_view::name(*construction).to_owned(),
                     new: how(to),
                     old: how(from),
-                    ..plain("pattern")
+                    ..self.plain(c, "pattern")
                 });
             }
             GrammarEvent::LinkerChanged { linker, from, to } => {
                 let word = |c: &Option<ConceptId>| {
-                    let word = c.as_ref().and_then(&gloss);
+                    let word = c.as_ref().and_then(|c| self.gloss(c));
                     word.unwrap_or_default()
                 };
-                out.push(GrammarItem {
+                self.out.push(GrammarItem {
                     category: construction_view::clauses(*linker).to_owned(),
                     new: word(to),
                     old: word(from),
-                    ..plain("linker")
+                    ..self.plain(c, "linker")
                 });
             }
             GrammarEvent::ClassifierArose { classifier } => {
-                let c = construction_view::classifier(record, parent, classifier);
-                out.push(GrammarItem {
-                    gloss: c.gloss,
-                    category: c.counts,
+                let view = construction_view::classifier(self.record, self.parent, classifier);
+                self.out.push(GrammarItem {
+                    gloss: view.gloss,
+                    category: view.counts,
                     new_category: classifier.groups.is_empty(),
-                    ..plain("classifier")
+                    ..self.plain(c, "classifier")
                 });
             }
-            GrammarEvent::ClassifierLost { concept } => out.push(GrammarItem {
-                gloss: gloss(concept).unwrap_or_default(),
-                ..plain("classifier_lost")
+            GrammarEvent::ClassifierLost { concept } => self.out.push(GrammarItem {
+                gloss: self.gloss(concept).unwrap_or_default(),
+                ..self.plain(c, "classifier_lost")
             }),
-            GrammarEvent::ClassifierUseGained { usage } => out.push(GrammarItem {
+            GrammarEvent::ClassifierUseGained { usage } => self.out.push(GrammarItem {
                 new: function_view::usage(*usage).to_owned(),
-                ..plain("classifier_use")
+                ..self.plain(c, "classifier_use")
             }),
-            GrammarEvent::ClassifierUseLost { usage } => out.push(GrammarItem {
+            GrammarEvent::ClassifierUseLost { usage } => self.out.push(GrammarItem {
                 old: function_view::usage(*usage).to_owned(),
-                ..plain("classifier_use_lost")
+                ..self.plain(c, "classifier_use_lost")
             }),
-            GrammarEvent::RangeChanged { category, from, to } => out.push(GrammarItem {
-                category: range_name(*category).to_owned(),
-                grams: vec![from.0.clone(), to.0.clone()],
-                old: function_view::covers(*category, from).unwrap_or_default(),
-                new: function_view::covers(*category, to).unwrap_or_default(),
-                ..plain("range")
-            }),
-            GrammarEvent::AuxiliaryArose { auxiliary } => out.push(GrammarItem {
-                gloss: gloss(&auxiliary.concept).unwrap_or_default(),
-                grams: vec![auxiliary.gram.0.clone()],
-                new: function_view::covers(Category::Modality, &auxiliary.gram).unwrap_or_default(),
-                ..plain("auxiliary")
-            }),
-            GrammarEvent::AuxiliaryLost { gram } => out.push(GrammarItem {
-                category: range_name(Category::Modality).to_owned(),
-                grams: vec![gram.0.clone()],
-                old: function_view::covers(Category::Modality, gram).unwrap_or_default(),
-                ..plain("marker_lost")
-            }),
+            _ => {}
         }
-        c.event.enact_on(&mut syntax);
     }
-    for (lever, o) in open {
-        // One that came with the parent and gained nothing is no change.
-        let unmoved = o.since.is_none()
-            && parent
-                .grammar
-                .syntax
-                .levers()
-                .get(&lever)
-                .is_some_and(|s| s.rival.as_ref() == Some(&o.rival));
-        if !unmoved {
-            out.push(GrammarItem {
+
+    /// The settings that still compete when the branch ends.
+    fn unsettled(&mut self) {
+        for (lever, o) in std::mem::take(&mut self.open) {
+            // One that came with the parent and gained nothing is no change.
+            let had = self.parent.grammar.syntax.levers().get(&lever);
+            let had = had.and_then(|s| s.rival.as_ref());
+            if o.since.is_none() && had == Some(&o.rival) {
+                continue;
+            }
+            self.out.push(GrammarItem {
                 majority: o.rival.share > 50,
-                ..story(&syntax, lever, Some(&o), "competing", history.end_bp)
+                ..self.story(lever, Some(&o), "competing", self.history.end_bp)
             });
         }
     }
-    out
+}
+
+/// Tells the grammatical changes of a branch, in the order they were
+/// complete. A setting that arose and faded within it is passed over.
+#[must_use]
+pub fn build(
+    record: &FamilyRecord,
+    parent: &Language,
+    child: &Language,
+    history: &History,
+    name_of: &dyn Fn(&str) -> String,
+) -> Vec<GrammarItem> {
+    let syntax = parent.grammar.syntax.clone();
+    let rivals = syntax.levers().iter().filter_map(|(&lever, s)| {
+        let open = Open {
+            since: None,
+            rival: s.rival.clone()?,
+            neighbour: None,
+        };
+        Some((lever, open))
+    });
+    let open = rivals.collect();
+    let categories = parent.grammar.morphology.categories.iter();
+    let mut teller = Teller {
+        record,
+        parent,
+        child,
+        history,
+        name_of,
+        syntax,
+        categories: categories.map(|s| s.category).collect(),
+        open,
+        out: Vec::new(),
+    };
+    for c in &history.grammar_changes {
+        teller.tell(c);
+    }
+    teller.unsettled();
+    teller.out
 }
 
 /// The gloss of a paradigm's word, which the parent has unless it entered
 /// on the branch.
-fn word_gloss(
-    record: &FamilyRecord,
-    parent: &Language,
-    history: &History,
-    id: conlang_engine::lexicon::LexemeId,
-) -> String {
+fn word_gloss(record: &FamilyRecord, parent: &Language, history: &History, id: LexemeId) -> String {
     let concepts: Vec<_> = match parent.lexicon.get(id) {
         Some(l) => l.concepts.clone(),
         None => history

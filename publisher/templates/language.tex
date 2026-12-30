@@ -382,7 +382,7 @@ Other forms of `((( p.gloss )))': ((* for o in p.others *))\gl{((( o.grams|join(
 ((* include "formation.tex" *))
 ((* if l.personal_names *))
 \subsection{Personal names}\label{sec:((( key )))-names}
-((* macro called(all) *))((* for n in all *))((( n.name ))) `((( n.meaning )))'((* if loop.revindex == 2 *)) and ((* elif not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
+((* macro called(all) *))((* for n in all *))((( n.name ))) `((( n.meaning )))'((( sep(loop.revindex) )))((* endfor *))((* endmacro *))
 ((* if l.root *))
 Personal names consisted of one word or of two. The names used in the daughter languages point to the following, cited here in romanization: ((( called(l.personal_names) ))).
 ((* else *))
