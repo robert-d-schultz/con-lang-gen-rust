@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Stop hook: before Claude finishes a turn, require
-#   cargo fmt --check, cargo clippy -D warnings, cargo test
+#   cargo fmt --check, cargo clippy -D warnings, the unit tests
 # to pass. Exit 2 sends the failure back to Claude, which keeps working.
 #
-# - Skips turns that changed nothing Rust-relevant since the last pass
-#   (fingerprint of HEAD + git status of Rust/data paths), so chat-only
-#   turns stay fast.
+# - The tests over whole families and the golden snapshots take minutes, so
+#   they are not run here: Claude runs them before each commit (CLAUDE.md).
+# - Skips turns after which the files are as they were at the last pass. Only
+#   their content counts, so a commit does not start it again.
 # - If Claude already got blocked once this stop (stop_hook_active), it is
 #   let through with a visible warning instead, to avoid an endless loop.
 
@@ -18,12 +19,13 @@ stamp_dir=".claude/.cache"
 stamp="$stamp_dir/rust-gate-pass"
 mkdir -p "$stamp_dir"
 
+# The names and contents of the files that the checks depend on.
+files=$(git ls-files --cached --others --exclude-standard -- \
+  '*.rs' '*.toml' 'Cargo.lock' 'data' 'publisher' 2>/dev/null \
+  | sort -u | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
 fingerprint=$( {
-  git rev-parse HEAD 2>/dev/null
-  git status --porcelain --untracked-files=all -- \
-    '*.rs' '*.toml' 'Cargo.lock' 'data' 'golden' 'schema' 2>/dev/null
-  # Include content of modified files so re-edits are noticed too.
-  git diff HEAD -- '*.rs' '*.toml' 'data' 'golden' 'schema' 2>/dev/null
+  printf '%s\n' "$files"
+  printf '%s\n' "$files" | git hash-object --stdin-paths 2>/dev/null
 } | git hash-object --stdin 2>/dev/null)
 
 if [ -n "$fingerprint" ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$fingerprint" ]; then
@@ -49,9 +51,11 @@ run "cargo clippy (-D warnings)" cargo clippy --workspace --all-targets --quiet 
 # Tests can't run if the code doesn't compile; don't repeat the same errors.
 # (Real compiler errors carry a code like error[E0277]; lint failures don't.)
 if [[ "$report" == *"error[E"* ]]; then
-  report+="(cargo test skipped: the code does not compile)"$'\n'
+  report+="(unit tests skipped: the code does not compile)"$'\n'
 else
-  run "cargo test" cargo test --workspace --quiet
+  # The modules skipped make whole families first.
+  run "unit tests" cargo test --workspace --lib --bins --quiet -- \
+    --skip world::tests --skip history::grammatical::tests
 fi
 
 if [ $fail -eq 0 ]; then
@@ -60,7 +64,7 @@ if [ $fail -eq 0 ]; then
 fi
 
 if printf '%s' "$input" | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
-  echo '{"systemMessage": "Rust gate still failing (fmt/clippy/test). Claude was blocked once already, so it was allowed to stop; check its last message."}'
+  echo '{"systemMessage": "Rust gate still failing (fmt/clippy/unit tests). Claude was blocked once already, so it was allowed to stop; check its last message."}'
   exit 0
 fi
 

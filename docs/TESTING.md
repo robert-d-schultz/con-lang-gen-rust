@@ -1,6 +1,6 @@
 # Testing
 
-`cargo test --workspace` runs everything and needs no TeX. A hook runs format, clippy and the tests before a turn of Claude Code ends (`.claude/hooks/`). There is no CI.
+`cargo test --workspace` runs everything and needs no TeX. It takes several minutes, most of them for the tests over whole families. A hook runs format, clippy and only the fast unit tests before a turn of Claude Code ends (`.claude/hooks/`); the full suite is run before each commit. There is no CI.
 
 Four kinds of check guard the project:
 

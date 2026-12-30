@@ -25,7 +25,8 @@ Platform: Windows 10. Shell commands run in Git Bash or PowerShell. Toolchain: s
 ## Automatic checks (hooks in `.claude/settings.json`)
 
 - After every edit to a `.rs` file, `cargo fmt --all` and `cargo clippy` run, and their errors and warnings come back to you. Fix errors right away. Warnings may be fine mid-change.
-- Before a turn ends, the gate runs `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test`. If it fails, you are sent back to fix it. If you can't fix it, tell the user what is failing and why; never weaken a test, add `#[allow]`, or `#[ignore]` a test just to get past the gate.
+- Before a turn ends, the gate runs `cargo fmt --check`, `cargo clippy -D warnings` and the fast unit tests, unless the files are as they were when it last passed. If it fails, you are sent back to fix it. If you can't fix it, tell the user what is failing and why; never weaken a test, add `#[allow]`, or `#[ignore]` a test just to get past the gate.
+- The gate leaves out the slow tests, over whole families and golden snapshots. Run `cargo test --release --workspace` once before each commit that touches code, data or templates. If a turn ends with such changes uncommitted and untested, say so.
 
 ## Rules
 
