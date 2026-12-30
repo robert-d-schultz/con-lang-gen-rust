@@ -96,10 +96,8 @@ pub struct AncestorNameData {
     pub land: u32,
     pub blend: u32,
     pub combined: u32,
-    /// What makes the name of a place that of a language.
-    pub after_a: String,
-    pub after_vowel: String,
-    pub after_consonant: String,
+    /// The word that makes the name of a place that of a language.
+    pub after_place: String,
     /// Words for "language", in order of preference.
     pub tongues: Vec<ConceptId>,
     /// The fewest letters of a blend.

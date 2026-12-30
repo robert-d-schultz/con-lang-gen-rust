@@ -11,15 +11,16 @@ use unicode_normalization::char::is_combining_mark;
 use crate::data::Catalogue;
 use crate::edit::edit_distance;
 use crate::family::{Each, Family, Node};
+use crate::grammar::terms::{Category, Host};
 use crate::language::Language;
-use crate::lexicon::Lexicon;
-use crate::lexicon::catalogue::{AffixUse, ConceptId};
+use crate::lexicon::catalogue::{AffixUse, ConceptId, Gram};
 use crate::lexicon::formation::{self, Parts};
 use crate::lexicon::forms::FormMaker;
+use crate::lexicon::{Lexeme, LexemeId, Lexicon};
 use crate::phonology::orthography::Orthography;
 use crate::phonology::word::Word;
 use crate::rng::{Seed, Stream};
-use crate::tree::{AncestorNameData, NamingData};
+use crate::tree::{FamilyData, NamingData};
 use crate::world::culture::Culture;
 use crate::world::{Event, Holder, PlaceName, RegionId, World};
 
@@ -42,10 +43,11 @@ pub struct PersonalName {
 pub enum NameSource {
     /// Its own word for this.
     Word(ConceptId),
-    /// The land where it was spoken.
-    Land(RegionId),
-    /// The realm that its speakers ruled.
-    Realm,
+    /// The land where it was spoken. `own` if the name is the genitive of the
+    /// land's in the language that this is from, and else it is English.
+    Land { land: RegionId, own: bool },
+    /// The realm that its speakers ruled, in the same way.
+    Realm { own: bool },
     /// The kind of land that its speakers moved to: its own words for that
     /// and for "language".
     Settlers(Vec<ConceptId>),
@@ -124,9 +126,6 @@ fn roman(n: usize) -> String {
         .get(n.wrapping_sub(2))
         .map_or_else(|| n.to_string(), |s| (*s).to_owned())
 }
-
-/// The letters for vowels, without their marks.
-const VOWELS: &str = "aeiouyæœøəɐɑɒɔɘɛɜɞɤɨɪɯɵɶʉʊʌʏ";
 
 /// The letters of a name without capitals and accents: a reader who sees
 /// Pjẹ́npū̀ñ and Pjẹ́npų̈̄̀ in running text reads Pjenpun and Pjenpu.
@@ -275,12 +274,16 @@ impl Naming<'_> {
         let data = &self.cat.family.ancestor_names;
         let home = world.people(&n.id).map(|p| p.home);
         let land = home.filter(|h| !used.contains(h)).and_then(|h| {
-            let name = adjective(data, world.region(h)?.name()?)?;
-            Some((name, NameSource::Land(h)))
+            let (name, own) = self.of_place(world.region(h)?.named.as_ref()?)?;
+            Some((name, NameSource::Land { land: h, own }))
         });
         let realm = world.realm_of(&n.id).and_then(|r| {
-            let name = adjective(data, r.name.as_deref()?)?;
-            Some((name, NameSource::Realm))
+            let (name, own) = self.of_place(&PlaceName {
+                name: r.name.clone()?,
+                meaning: r.meaning.clone(),
+                named_in: r.ruler.clone(),
+            })?;
+            Some((name, NameSource::Realm { own }))
         });
         let ways = [
             (data.realm, realm),
@@ -298,7 +301,7 @@ impl Naming<'_> {
                 continue;
             };
             let land = match after {
-                NameSource::Land(h) => Some(h),
+                NameSource::Land { land, .. } => Some(land),
                 _ => None,
             };
             if !is_real(&name, &self.cat.family.naming) && self.give(&n.id, name, after) {
@@ -307,6 +310,40 @@ impl Naming<'_> {
             }
         }
         self.by_word(&n.id);
+    }
+
+    /// The name of a language after that of a place, and whether it is the
+    /// genitive of that in the language it is from, or else English.
+    fn of_place(&self, place: &PlaceName) -> Option<(String, bool)> {
+        let family = &self.cat.family;
+        let own = self
+            .genitive_of(place)
+            .filter(|n| !is_real(n, &family.naming) && !self.taken.contains(n));
+        let own = own.map(|n| (n, true));
+        own.or_else(|| Some((after_place(family, &place.name)?, false)))
+    }
+
+    /// "Of the place", in the language that its name is from.
+    fn genitive_of(&self, place: &PlaceName) -> Option<String> {
+        let lang = self.known.family.language(&place.named_in)?;
+        let spelling = self.known.spelling.get(&place.named_in)?;
+        let head = lang.lexicon.for_concept(&place.meaning.last()?.0)?;
+        let noun = match place.meaning.as_slice() {
+            [modifier, head_is] => Lexeme {
+                // Its head's class, but no irregular forms.
+                id: LexemeId(u32::MAX),
+                form: compound(self.cat, lang, modifier, head_is)?,
+                ..head.clone()
+            },
+            _ => head.clone(),
+        };
+        // One told apart by a numeral is not the word alone.
+        if spelling.spell_name(&noun.form) != place.name {
+            return None;
+        }
+        let name = spelling.spell_name(&genitive(self.cat, lang, &noun)?);
+        // An accent alone would not tell the language from the place.
+        (letters(&name) != letters(&place.name)).then_some(name)
     }
 
     /// "Coast language", for one whose speakers left another kind of land for
@@ -409,18 +446,48 @@ impl Naming<'_> {
     }
 }
 
-/// The name of a language after that of a place: Anatolian, Germanic. `None`
-/// for a place told apart by a numeral.
-fn adjective(data: &AncestorNameData, place: &str) -> Option<String> {
-    if place.contains(' ') {
+/// The name of a language after that of a place, in English: Common Slavic.
+/// English adds to it only a word of its own, never a suffix, which would pass
+/// for one of the invented language. `None` for a place told apart by a
+/// numeral, or one that has the name of a real language.
+fn after_place(family: &FamilyData, place: &str) -> Option<String> {
+    let before = &family.ancestor_names.after_place;
+    let fits = !place.contains(' ') && !is_real(place, &family.naming);
+    fits.then(|| format!("{before} {place}"))
+}
+
+/// A noun in the genitive singular, if its language marks that on the noun
+/// itself.
+fn genitive(cat: &Catalogue, lang: &Language, noun: &Lexeme) -> Option<Word> {
+    let grammar = &lang.grammar;
+    let mut spec: Vec<(Category, Gram)> = Vec::new();
+    for system in grammar.morphology.host_categories(Host::Noun) {
+        let has = |g: &str| system.values.iter().find(|v| v.0 == g);
+        let value = match system.category {
+            Category::Case => Some(has("GEN")?),
+            Category::Number => has("SG"),
+            _ => None,
+        };
+        spec.push((system.category, value.or(system.values.first())?.clone()));
+    }
+    if !spec.iter().any(|(c, _)| *c == Category::Case) {
         return None;
     }
-    let ending = match letters(place).last()? {
-        'a' => &data.after_a,
-        c if VOWELS.contains(*c) => &data.after_vowel,
-        _ => &data.after_consonant,
-    };
-    Some(format!("{place}{ending}"))
+    // A word with a sample paradigm has the form given there.
+    let paradigms = grammar.paradigms.iter();
+    let shown = paradigms
+        .filter(|p| p.lexeme == noun.id && p.host == Host::Noun)
+        .flat_map(|p| &p.cells)
+        .find(|c| c.grams.iter().eq(spec.iter().map(|(_, g)| g)))
+        .cloned();
+    let cell = shown.unwrap_or_else(|| {
+        let maker = FormMaker::of(cat, lang);
+        (grammar.morphology).inflect(&maker, noun, "", Host::Noun, &spec)
+    });
+    match cell.words.as_slice() {
+        [word] => Some(word.clone()),
+        _ => None,
+    }
 }
 
 /// A word of `lang` made of a modifier and a head, as it makes compounds.
@@ -825,7 +892,7 @@ pub(crate) fn name_all(
 
 #[cfg(test)]
 mod tests {
-    use super::{LanguageName, NameSource, NamingData, adjective, is_real, name_all, unlike};
+    use super::{LanguageName, NameSource, NamingData, after_place, is_real, name_all, unlike};
     use crate::data::Catalogue;
     use crate::family::Node;
     use crate::generate::{orthographies, romanization};
@@ -881,10 +948,9 @@ mod tests {
     #[test]
     fn a_place_gives_a_language_its_name() {
         let cat = Catalogue::load_default().expect("data loads");
-        let of = |place| adjective(&cat.family.ancestor_names, place);
-        assert_eq!(of("Korà").as_deref(), Some("Koràn"));
-        assert_eq!(of("Lenę̄").as_deref(), Some("Lenę̄an"));
-        assert_eq!(of("Tukʷ").as_deref(), Some("Tukʷic"));
+        let of = |place| after_place(&cat.family, place);
+        assert_eq!(of("Korà").as_deref(), Some("Common Korà"));
+        assert_eq!(of("Tàmíl"), None);
         assert_eq!(of("Tuk II"), None);
     }
 

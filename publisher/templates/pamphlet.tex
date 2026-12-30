@@ -233,19 +233,23 @@ About ((( s.date_bp|year ))), ((( s.name ))) gave rise to ((( names(s.daughters)
 ((* set n = i.naming *))
 ((* set one = i.ancestors == 1 *))
 ((* if one *))One branch split again, and so has an ancestor of its own. ((* endif *))((* if not w *))((( "This ancestor" if one else "The ancestors of the branches" ))) ((( "is" if one else "are" ))) only reconstructed, like ((( proto ))), and nobody knows what ((( "its" if one else "their" ))) speakers called ((( "it" if one else "them" ))).((* elif reconstructed == 0 *))((( "This ancestor" if one else "The ancestors of the branches" ))) ((( "is" if one else "are" ))) known from inscriptions, though mostly by comparison, and ((( "its name is" if one else "their names are" ))) modern.((* else *))Of the ancestors of the branches, ((( names(w) ))) ((( "is" if w|length == 1 else "are" ))) known from inscriptions, though mostly by comparison, and the ((( "other is" if reconstructed == 1 else "others are" ))) only reconstructed, like ((( proto ))). Their names are modern.((* endif *))
-((* set lands = n.ancestors|selectattr("after", "equalto", "land")|list *))
+((* set lands = n.ancestors|selectattr("after", "equalto", "land")|rejectattr("genitive_in")|list *))
 ((* if lands *))
 ((( " " )))((( names(lands|map(attribute="name")|list) ))) ((( "is" if lands|length == 1 else "are" ))) named after ((* for x in lands *))((( x.of[0] )))((( sep(loop.revindex) )))((* endfor *)), the ((( "land where it was" if lands|length == 1 else "lands where they were" ))) spoken.
 ((* endif *))
-((* for x in n.ancestors if x.after != "land" *))
+((* for x in n.ancestors if x.after != "land" or x.genitive_in *))
 ((( " " )))((* if x.after == "stage" *))((( x.name ))) is so called because ((( x.of[0] ))) is the only language spoken today that continues it.
+((* elif x.genitive_in *))((( x.name ))) is the ((( "" if x.genitive_in == x.name else x.genitive_in ~ " " )))genitive of ((( x.of[0] ))), ((* if x.after == "land" *))the land where it was spoken((* else *))the state that its speakers founded (Section~\ref{sec:realms})((* endif *)),((* if x.genitive_in == x.name *)) in the language itself,((* endif *)) and means `of ((( x.of[0] )))'.
 ((* elif x.after == "realm" *))((( x.name ))) has its name from ((( x.of[0] ))), the state that its speakers founded (Section~\ref{sec:realms}).
 ((* elif x.after == "settlers" *))The name ((( x.name ))) means `((( x.of[0] )))' and was put together from its own reconstructed words, since its speakers had left another kind of country.
 ((* elif x.after == "blend" *))((( x.name ))) is made of the beginnings of the names ((( names(x.of) ))).
-((* elif x.after == "combined" *))((( x.name ))) joins the names of ((( names(x.of) ))). Its first part is a combining form, as in \textit{Indo-European}: ((( x.of[0] ))) makes adjectives with the suffix \ipa{-((( x.suffix )))}, and puts the word that modifies another before it.
+((* elif x.after == "combined" *))((( x.name ))) joins the names of ((( names(x.of) ))). Its first part is a combining form, as in \textit{Indo-European}: ((( x.of[0] ))) makes adjectives with its own suffix \ipa{-((( x.suffix )))}, and puts the word that modifies another before it.
 ((* else *))((( x.name ))) is called by its own reconstructed word for `((( x.of[0] )))'.
 ((* endif *))
 ((* endfor *))
+((* if lands or n.ancestors|selectattr("after", "equalto", "realm")|rejectattr("genitive_in")|list *))
+((( " " )))\textit{Common} is the English word here, as in \textit{Common Slavic}.
+((* endif *))
 
 ((* endif *))
 ((* if i.naming.family *))

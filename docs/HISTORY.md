@@ -70,5 +70,6 @@ Finished on 24 December 2026.
 | 30 | `named_after` with realms, settlers, blends and older stages |
 | 31 | `named_after` with combining forms |
 | 32 | `society` by subsistence, settlement, polity, descent and pursuit, in place of `livelihood`, `society` and `mobility` |
+| 33 | `named_after` a land or realm says whether the name is a genitive of the language's `own` |
 
 Number 14 was skipped.

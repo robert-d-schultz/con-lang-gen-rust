@@ -2270,6 +2270,7 @@ fn a_family_has_one_romanization() {
 /// from what the record says of its speakers.
 #[test]
 fn ancestors_are_named_by_what_is_known_of_them() {
+    use conlang_engine::grammar::terms;
     use conlang_engine::names::NameSource;
     let mut seen: BTreeMap<&str, usize> = BTreeMap::new();
     for (seed, record) in records().iter().enumerate() {
@@ -2289,9 +2290,22 @@ fn ancestors_are_named_by_what_is_known_of_them() {
                 let found = below.iter().find(|n| n.id == *id).expect("a descendant");
                 found.language.name.as_str()
             };
-            let place = |place: Option<&str>| {
+            // Nothing English is joined to an invented name: it is a word of
+            // its own, unless the name is a genitive in the language that
+            // the place has its name from.
+            let place = |place: Option<&str>, named_in: &str, own: bool| {
                 let place = place.expect("a name");
-                assert!(name.starts_with(place) && name != place, "{at}");
+                if !own {
+                    assert_eq!(*name, format!("Common {place}"), "{at}");
+                    return;
+                }
+                assert!(name != place && !name.contains(' '), "{at}: {name}");
+                let namer = record.root.find(named_in).expect("a language");
+                let systems = &namer.language.grammar.morphology.categories;
+                let mut cases = systems
+                    .iter()
+                    .filter(|s| s.category == terms::Category::Case);
+                assert!(cases.any(|s| s.values.iter().any(|g| g.0 == "GEN")), "{at}");
             };
             let living: Vec<_> = (below.iter())
                 .filter(|n| n.children.is_empty() && n.date_bp == 0)
@@ -2307,16 +2321,18 @@ fn ancestors_are_named_by_what_is_known_of_them() {
                     assert_eq!(*name, format!("{stage} {}", named(language)), "{at}");
                     "stage"
                 }
-                NameSource::Land(land) => {
+                NameSource::Land { land, own } => {
                     let home = record.world.people(&node.id).map(|p| p.home);
                     assert_eq!(home, Some(*land), "{at}");
-                    place(record.world.region(*land).and_then(|r| r.name()));
-                    "land"
+                    let region = record.world.region(*land);
+                    let named = region.and_then(|r| r.named.as_ref()).expect("a name");
+                    place(Some(&named.name), &named.named_in, *own);
+                    if *own { "land's own" } else { "land" }
                 }
-                NameSource::Realm => {
+                NameSource::Realm { own } => {
                     let realm = record.world.realm_of(&node.id).expect("a realm");
-                    place(realm.name.as_deref());
-                    "realm"
+                    place(realm.name.as_deref(), &realm.ruler, *own);
+                    if *own { "realm's own" } else { "realm" }
                 }
                 NameSource::Settlers(words) => {
                     assert_eq!(words.len(), 2, "{at}");
@@ -2349,7 +2365,8 @@ fn ancestors_are_named_by_what_is_known_of_them() {
         }
     }
     println!("{seen:?}");
-    for kind in ["land", "realm", "settlers", "blend", "combined", "stage"] {
+    let kinds = ["land", "land's own", "realm", "realm's own", "settlers"];
+    for kind in kinds.into_iter().chain(["blend", "combined", "stage"]) {
         assert!(seen.contains_key(kind), "no {kind}: {seen:?}");
     }
 }

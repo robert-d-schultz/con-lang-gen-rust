@@ -106,12 +106,13 @@ real = [
 # way is taken among those that are open. All are guesses.
 [ancestor_names]
 ancient_years = 1000
-# After the realm that its speakers ruled, as Akkadian after Akkad.
+# After the realm that its speakers ruled: "of X" in the language of that
+# name, or with `after_place` before it.
 realm = 8
 # After the kind of land its speakers moved to: "coast language", in its own
 # reconstructed words.
 settlers = 5
-# After the land where it was spoken, as Anatolian.
+# After the land where it was spoken, in the same way.
 land = 3
 # From the beginnings of the names of two descendants, as Khoisan.
 blend = 3
@@ -119,11 +120,11 @@ blend = 3
 # Indo-European. This is open only if that language makes adjectives with a
 # suffix ("having X") and puts the first of two joined words under the second.
 combined = 6
-# What makes the name of a land or a realm that of a language, after an a,
-# after another vowel, and after a consonant.
-after_a = "n"
-after_vowel = "an"
-after_consonant = "ic"
+# What makes the name of a land or a realm that of a language, as in Common
+# Slavic, where the language that the name is from marks no genitive on a
+# noun. It is a word of its own, since an English suffix, as in Anatolian,
+# would pass for one of the invented language.
+after_place = "Common"
 # The words for "language" in a name of the second kind.
 tongues = ["language", "tongue", "word", "voice"]
 # How many letters a blend has at least.

@@ -4886,11 +4886,23 @@
           ]
         },
         {
-          "description": "The land where it was spoken.",
+          "description": "The land where it was spoken. `own` if the name is the genitive of the\nland's in the language that this is from, and else it is English.",
           "type": "object",
           "properties": {
             "land": {
-              "$ref": "#/$defs/RegionId"
+              "type": "object",
+              "properties": {
+                "land": {
+                  "$ref": "#/$defs/RegionId"
+                },
+                "own": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "land",
+                "own"
+              ]
             }
           },
           "additionalProperties": false,
@@ -4899,9 +4911,25 @@
           ]
         },
         {
-          "description": "The realm that its speakers ruled.",
-          "type": "string",
-          "const": "realm"
+          "description": "The realm that its speakers ruled, in the same way.",
+          "type": "object",
+          "properties": {
+            "realm": {
+              "type": "object",
+              "properties": {
+                "own": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "own"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "realm"
+          ]
         },
         {
           "description": "The kind of land that its speakers moved to: its own words for that\nand for \"language\".",

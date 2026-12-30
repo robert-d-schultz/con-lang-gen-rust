@@ -125,6 +125,9 @@ pub struct AncestorName {
     pub of: Vec<String>,
     /// The suffix of a combining form.
     pub suffix: Option<String>,
+    /// The language in which the name is the genitive of that of the land or
+    /// realm. `None` if it is English.
+    pub genitive_in: Option<String>,
     /// How old the language is.
     pub date_bp: u32,
 }
@@ -135,11 +138,11 @@ impl AncestorName {
         let (after, of) = match n.language.named_after.as_ref()? {
             NameSource::Word(c) => ("word", vec![glosses(record, std::slice::from_ref(c))]),
             NameSource::Settlers(words) => ("settlers", vec![meaning(record, words)]),
-            NameSource::Land(r) => {
-                let land = record.world.region(*r)?.name()?;
+            NameSource::Land { land, .. } => {
+                let land = record.world.region(*land)?.name()?;
                 ("land", vec![land.to_owned()])
             }
-            NameSource::Realm => {
+            NameSource::Realm { .. } => {
                 let realm = record.world.realm_of(&n.id)?;
                 ("realm", vec![realm.name.clone()?])
             }
@@ -154,11 +157,20 @@ impl AncestorName {
             }
             _ => None,
         };
+        let genitive_in = match n.language.named_after.as_ref()? {
+            NameSource::Land { land, own: true } => {
+                let named = record.world.region(*land)?.named.as_ref()?;
+                language(&named.named_in)
+            }
+            NameSource::Realm { own: true } => Some(display_name(n)),
+            _ => None,
+        };
         Some(Self {
             name: display_name(n),
             after,
             of,
             suffix,
+            genitive_in,
             date_bp: n.date_bp,
         })
     }
