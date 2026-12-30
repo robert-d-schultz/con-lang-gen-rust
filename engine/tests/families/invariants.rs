@@ -330,76 +330,86 @@ fn sporadic_changes_strike_few_words() {
 
 /// Replaying a node's change log from its parent reproduces the node, and
 /// the log's last form of each lexeme is the node's form.
+fn check_replay(seed: u64, record: &FamilyRecord) {
+    for parent in nodes(&record.root) {
+        for child in &parent.children {
+            let id = &child.id;
+            let history = child.history.as_ref().expect("a child has a history");
+            let lang = &child.language;
+            for t in &catalogue().sentences.examples {
+                let there = lang.sentences.examples.iter().any(|s| s.id == t.id);
+                let called_for = is_called_for(lang, t);
+                assert_eq!(there, called_for, "seed {seed} {id}: {}", t.id);
+            }
+            let replayed = replay(
+                &parent.language,
+                history,
+                &lang.phonology.phonotactics,
+                &lang.phonology.prosody,
+            );
+            assert_eq!(replayed.grammar, lang.grammar, "seed {seed} {id}");
+            for l in parent.language.lexicon.lexemes.iter() {
+                if let Some(now) = lang.lexicon.get(l.id) {
+                    let at = format!("seed {seed} {id}: {}", now.form);
+                    assert_eq!(replayed.genders.get(&l.id), now.gender.as_ref(), "{at}");
+                    assert_eq!(replayed.classes.get(&l.id), now.class.as_ref(), "{at}");
+                }
+            }
+            check_tones(seed, child);
+            let replayed = replayed.lexemes;
+            assert_eq!(replayed.len(), lang.lexicon.lexemes.len());
+            for ((rid, form), l) in replayed.iter().zip(&lang.lexicon.lexemes) {
+                assert_eq!(*rid, l.id, "seed {seed} {id}");
+                assert_eq!(form.as_ref(), Some(&l.form), "seed {seed} {id}");
+            }
+            // The words as the changes left them, with sounds that are
+            // still allophones mapped back to their phonemes.
+            let last = last_forms(history);
+            let phonemic = |w: &Word| history.phonemic(&w.segments());
+            for change in &history.sound_changes {
+                assert!(!change.affected.is_empty(), "seed {seed} {id}: idle law");
+                for a in &change.affected {
+                    // A law may change nothing but the tones.
+                    assert_ne!(a.before, a.after, "seed {seed} {id}: idle");
+                }
+            }
+            for l in &lang.lexicon.lexemes {
+                if let Some(p) = last.get(&l.id) {
+                    assert_eq!(
+                        phonemic(p),
+                        l.form.segments(),
+                        "seed {seed} {id}: {:?}",
+                        l.id
+                    );
+                }
+                if let Some(w) = last.get(&l.id) {
+                    // An inserted vowel gets its tone at the end.
+                    for (was, is) in tones_of(w).into_iter().zip(tones_of(&l.form)) {
+                        assert!(was.is_none() || was == is, "seed {seed} {id}: {}", l.form);
+                    }
+                }
+            }
+            let names: BTreeSet<&str> = history
+                .sound_changes
+                .iter()
+                .map(|c| c.name.as_str())
+                .collect();
+            assert_eq!(names.len(), history.sound_changes.len(), "a law repeats");
+        }
+    }
+}
+
 #[test]
 fn replaying_the_log_reproduces_the_daughter() {
-    for_each_record(0..REPLAY_SEEDS, |seed, record| {
-        for parent in nodes(&record.root) {
-            for child in &parent.children {
-                let id = &child.id;
-                let history = child.history.as_ref().expect("a child has a history");
-                let lang = &child.language;
-                for t in &catalogue().sentences.examples {
-                    let there = lang.sentences.examples.iter().any(|s| s.id == t.id);
-                    let called_for = is_called_for(lang, t);
-                    assert_eq!(there, called_for, "seed {seed} {id}: {}", t.id);
-                }
-                let replayed = replay(
-                    &parent.language,
-                    history,
-                    &lang.phonology.phonotactics,
-                    &lang.phonology.prosody,
-                );
-                assert_eq!(replayed.grammar, lang.grammar, "seed {seed} {id}");
-                for l in parent.language.lexicon.lexemes.iter() {
-                    if let Some(now) = lang.lexicon.get(l.id) {
-                        let at = format!("seed {seed} {id}: {}", now.form);
-                        assert_eq!(replayed.genders.get(&l.id), now.gender.as_ref(), "{at}");
-                        assert_eq!(replayed.classes.get(&l.id), now.class.as_ref(), "{at}");
-                    }
-                }
-                check_tones(seed, child);
-                let replayed = replayed.lexemes;
-                assert_eq!(replayed.len(), lang.lexicon.lexemes.len());
-                for ((rid, form), l) in replayed.iter().zip(&lang.lexicon.lexemes) {
-                    assert_eq!(*rid, l.id, "seed {seed} {id}");
-                    assert_eq!(form.as_ref(), Some(&l.form), "seed {seed} {id}");
-                }
-                // The words as the changes left them, with sounds that are
-                // still allophones mapped back to their phonemes.
-                let last = last_forms(history);
-                let phonemic = |w: &Word| history.phonemic(&w.segments());
-                for change in &history.sound_changes {
-                    assert!(!change.affected.is_empty(), "seed {seed} {id}: idle law");
-                    for a in &change.affected {
-                        // A law may change nothing but the tones.
-                        assert_ne!(a.before, a.after, "seed {seed} {id}: idle");
-                    }
-                }
-                for l in &lang.lexicon.lexemes {
-                    if let Some(p) = last.get(&l.id) {
-                        assert_eq!(
-                            phonemic(p),
-                            l.form.segments(),
-                            "seed {seed} {id}: {:?}",
-                            l.id
-                        );
-                    }
-                    if let Some(w) = last.get(&l.id) {
-                        // An inserted vowel gets its tone at the end.
-                        for (was, is) in tones_of(w).into_iter().zip(tones_of(&l.form)) {
-                            assert!(was.is_none() || was == is, "seed {seed} {id}: {}", l.form);
-                        }
-                    }
-                }
-                let names: BTreeSet<&str> = history
-                    .sound_changes
-                    .iter()
-                    .map(|c| c.name.as_str())
-                    .collect();
-                assert_eq!(names.len(), history.sound_changes.len(), "a law repeats");
-            }
-        }
-    });
+    for_each_record(0..REPLAY_SEEDS, check_replay);
+}
+
+/// In these a rule of the parent's showed only in words that a sporadic
+/// change struck or that came late, and was missing from the log.
+#[test]
+fn a_rule_that_shows_in_irregular_words_only_is_logged() {
+    for_each_record(974..975, check_replay);
+    for_each_record(1159..1160, check_replay);
 }
 
 /// The allophonic rules that the log accounts for turn each daughter form

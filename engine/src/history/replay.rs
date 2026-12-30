@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use super::events::GrammarEvent;
 use super::form::finish;
 use super::state::State;
 use super::{History, ProsodyChange, lexical, sporadic};
@@ -22,6 +23,12 @@ pub struct Replayed {
     /// The gender and the class of the parent's words, where they have one.
     pub genders: BTreeMap<LexemeId, Gram>,
     pub classes: BTreeMap<LexemeId, u8>,
+}
+
+/// Whether an event is found out only when all else is over: harmony is seen
+/// to be gone in the forms that the branch ends with.
+const fn is_last(event: &GrammarEvent) -> bool {
+    matches!(event, GrammarEvent::HarmonyLost { .. })
 }
 
 /// Replays a branch on the parent: its lexical changes, then epoch by epoch
@@ -66,7 +73,8 @@ pub fn replay(
         for c in history.sporadic_changes.iter().filter(|c| c.epoch == epoch) {
             sporadic::apply(&mut state, c.lexeme, c.change);
         }
-        for c in history.grammar_changes.iter().filter(|c| c.epoch == epoch) {
+        let events = history.grammar_changes.iter();
+        for c in events.filter(|c| c.epoch == epoch && !is_last(&c.event)) {
             state.enact(&c.event);
         }
         state.ease_inflection();
@@ -86,6 +94,11 @@ pub fn replay(
     }
     for back in history.restore_maps() {
         state.restore(&back);
+    }
+    for c in &history.grammar_changes {
+        if is_last(&c.event) {
+            state.enact(&c.event);
+        }
     }
     let grammar = state.grammar(phonotactics, prosody);
     let alive = |id: &LexemeId| survivors.contains(id);

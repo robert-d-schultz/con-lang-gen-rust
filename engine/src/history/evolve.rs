@@ -956,7 +956,15 @@ fn run(
         .chain(laws)
         .collect();
     stages.extend(law_stages.iter().skip(1).cloned());
-    let splits = split::follow(&changes, &of_laws(&stages), spoken.len(), word);
+    let mut splits = split::follow(&changes, &of_laws(&stages), spoken.len(), word);
+    // One of the parent's rules may show in none but those words. It acted on
+    // the forms all the same, so it is judged by them.
+    if splits.iter().take(spoken.len()).any(Option::is_none) {
+        let by_all = split::follow(&changes, &stages, spoken.len(), word);
+        for (s, all) in splits.iter_mut().zip(by_all).take(spoken.len()) {
+            *s = s.take().or(all);
+        }
+    }
     let Settled {
         from_parent: mut allophony,
         from_laws,
