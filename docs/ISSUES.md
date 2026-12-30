@@ -76,6 +76,7 @@ Seen in `survey` over 200 families, December 2026, as differences between proto-
 
 ### Project
 
+- With LuaLaTeX, `--pdf` makes two passes. Tectonic finds that it needs three before the page numbers in the table of contents settle.
 - No CI. Nothing checks by itself that the golden books compile without missing glyphs or undefined references.
 
 ## Guesses

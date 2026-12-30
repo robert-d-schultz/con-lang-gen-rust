@@ -212,12 +212,15 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={llllrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-name & meaning & rulers' language & rulers' land & date BP & lands \\
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+\textit{name} & \textit{meaning} & \textit{rulers' language} & \textit{rulers' land} & \textit{date BP} & \textit{lands} \\
+\midrule
 ((* for r in o.realms *))
 ((( r.name ))) & `((( r.means )))' & ((( r.ruler )))((* if r.outside *)) family((* endif *)) & \textit{((( r.capital )))} & ((( r.from_bp )))--((( r.to_bp if r.to_bp else "present" ))) & ((( r.lands ))) \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{States that ruled other peoples, with the number of lands at their greatest extent, the rulers' own included}\label{tab:realms}
 \end{table}
@@ -314,12 +317,15 @@ All land in the area now belongs to ((* if n == 1 *))one state((* else *))one of
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={rlllrX[l]}, width=1.15\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-{} & name & meaning & language of the state & since BP & minorities \\
+\begin{tabularx}{1.15\linewidth}{@{}rlllr>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textit{name} & \textit{meaning} & \textit{language of the state} & \textit{since BP} & \textit{minorities} \\
+\midrule
 ((* for s in o.states *))
 ((( s.number ))) & ((( s.name ))) & `((( s.means )))' & ((* if s.kind == "family" *))((( s.language )))((* elif s.kind == "outside" *))a ((( s.language ))) language((* elif s.kind == "beyond" *))of a people outside the area((* else *))of no known family((* endif *)) & ((( s.from_bp ))) & ((* for m in s.minorities *))((( m.name )))((* if m.outside *)) family((* endif *))((* if not loop.last or s.others *)), ((* endif *))((* endfor *))((* if s.others *))others((* elif not s.minorities *))–((* endif *)) \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabularx}
 \end{adjustbox}
 \caption{The states of today, the oldest first. `Others' are peoples whose languages belong to no family treated here. A state outside the area is given the name that its nearest neighbours of known language use for it, and one whose own language is of no known family that of its capital's land.}\label{tab:states}
 \end{table}
@@ -337,12 +343,15 @@ No contact with a known people is reflected in the languages of the family.
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={lllllllr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-speakers of & home & meaning & land & part & livelihood & society & lands \\
+\begin{tabular}{@{}lllllllr@{}}
+\toprule
+\textit{speakers of} & \textit{home} & \textit{meaning} & \textit{land} & \textit{part} & \textit{livelihood} & \textit{society} & \textit{lands} \\
+\midrule
 ((* for p in o.peoples + o.outsiders *))
 ((( p.name )))((* if loop.index > o.peoples|length *)) languages((* endif *)) & \textit{((( p.region )))} & `((( p.region_means )))' & ((( p.terrain ))) & ((( p.side ))) & ((( p.livelihood ))) & ((( p.society ))) & ((( p.lands ))) \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{The peoples of the family((* if o.outsiders *)), and those of other families((* endif *)), with the land where each language arose or came to be spoken first, the part of the area where that lies, and the most lands in which it was spoken at one time((* if o.outsiders *)). A people of another family stands for all its relatives; its home is the land that the family held throughout.((* endif *))}\label{tab:peoples}
 \end{table}
@@ -351,12 +360,15 @@ speakers of & home & meaning & land & part & livelihood & society & lands \\
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={rllrrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-{}date BP & speakers of & learned from & words & sound laws & word order \\
+\begin{tabular}{@{}rllrrr@{}}
+\toprule
+\textit{date BP} & \textit{speakers of} & \textit{learned from} & \textit{words} & \textit{sound laws} & \textit{word order} \\
+\midrule
 ((* for c in o.contacts *))
 ((( c.date_bp ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* elif c.ruled *))**((* endif *)) & ((( c.words ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{Contacts between the peoples, with the number of words borrowed, of sound laws that followed the same law in the neighbour's language, and of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other((* if o.contacts|selectattr("ruled")|list *)), and two asterisks one whose state ruled it (Sections~\ref{sec:realms} and~\ref{sec:states})((* endif *)).}\label{tab:contacts}
 \end{table}

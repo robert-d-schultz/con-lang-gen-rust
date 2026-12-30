@@ -17,12 +17,16 @@ How much of the core vocabulary (the Swadesh list) two languages express with co
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{((( n )))}{c}|c}, colsep=4pt, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-((* for l in c.languages *))& ((( l ))) ((* endfor *))& ((( proto ))) \\
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l*{((( n )))}{c}|c@{}}
+\toprule
+((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))& \textit{((( proto )))} \\
+\midrule
 ((* for r in c.shared *))
 ((( r.label ))) ((* for x in r.cells *))& ((( x ))) ((* endfor *))& ((( c.retention[loop.index0] ))) \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{Shared core vocabulary, in percent: below the diagonal, between two languages; in the last column, with ((( proto )))}\label{tab:comp-shared}
 \end{table}

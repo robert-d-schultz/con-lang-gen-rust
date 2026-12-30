@@ -5,14 +5,17 @@
 ((= A chart of signs in rows: each sign over its name and its sounds. =))
 ((* macro signs(rows, sounds=true) *))
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={*{((( rows[0]|length )))}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}*{((( rows[0]|length )))}{c}@{}}
+\toprule
 ((* for row in rows *))
 ((* for s in row *))
-{{\Large\native((( w.key ))) ((( s.text )))}\rule[-1.3ex]{0pt}{4ex}\\\textit{((( s.name )))}((* if sounds *))\\((* if s.sounds *))\ipa{/((( s.sounds|join("/, /") )))/}((* if s.silent *)), –((* endif *))((* elif s.silent *))–((* else *))\strut((* endif *))((* endif *))}((* if not loop.last *)) & ((* endif *))
+\signcell{{\Large\native((( w.key ))) ((( s.text )))}\rule[-1.3ex]{0pt}{4ex}\\\textit{((( s.name )))}((* if sounds *))\\((* if s.sounds *))\ipa{/((( s.sounds|join("/, /") )))/}((* if s.silent *)), –((* endif *))((* elif s.silent *))–((* else *))\strut((* endif *))((* endif *))}((* if not loop.last *)) & ((* endif *))
 ((* endfor *))
-\\
+\\[4pt]
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 ((* endmacro *))
 ((= A date's phrase: "about 1500 BP", or the present. =))
@@ -135,14 +138,17 @@ Names begin with the sounds that the letters once had: that of {\large((( native
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={*{((( n.rows[0]|length )))}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}*{((( n.rows[0]|length )))}{c}@{}}
+\toprule
 ((* for row in n.rows *))
 ((* for c in row *))
-{{\Large((( native(w.key, c.text) )))}\rule[-1.3ex]{0pt}{4ex}\\\textit{((( c.name )))}((* if n.alive *))\\((* if c.gloss *))`((( c.gloss )))'((* else *))\strut((* endif *))((* endif *))}((* if not loop.last *)) & ((* endif *))
+\signcell{{\Large((( native(w.key, c.text) )))}\rule[-1.3ex]{0pt}{4ex}\\\textit{((( c.name )))}((* if n.alive *))\\((* if c.gloss *))`((( c.gloss )))'((* else *))\strut((* endif *))((* endif *))}((* if not loop.last *)) & ((* endif *))
 ((* endfor *))
-\\
+\\[4pt]
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{The letters of ((( lname ))) in order, with their names((* if n.alive and n.alive < n.count *)) and the meanings of those that are words((* endif *))}\label{tab:((( key )))-names}
 \end{table}
@@ -218,14 +224,17 @@ Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)); with t
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={*{((( n.signs[0]|length )))}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}*{((( n.signs[0]|length )))}{c}@{}}
+\toprule
 ((* for row in n.signs *))
 ((* for c in row *))
-{{\Large((( native(w.key, c.text) )))}\rule[-1.3ex]{0pt}{4ex}\\((( c.value )))}((* if not loop.last *)) & ((* endif *))
+\signcell{{\Large((( native(w.key, c.text) )))}\rule[-1.3ex]{0pt}{4ex}\\((( c.value )))}((* if not loop.last *)) & ((* endif *))
 ((* endfor *))
-\\
+\\[4pt]
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{The signs for numbers of ((( lname )))}\label{tab:((( key )))-numbers}
 \end{table}
@@ -237,11 +246,14 @@ In the script of ((( lname ))), signs for words of related meaning often share a
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{((( w.elements[0].signs|length )))}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l*{((( w.elements[0].signs|length )))}{c}@{}}
+\toprule
 ((* for r in w.elements *))
-\textit{((( r.element )))} ((* for s in r.signs *))& {{\Large((( native(w.key, s.text) )))}\\`((( s.gloss )))'} ((* endfor *))\\
+\textit{((( r.element )))} ((* for s in r.signs *))& \signcell{{\Large((( native(w.key, s.text) )))}\\`((( s.gloss )))'} ((* endfor *))\\[4pt]
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{Word signs of ((( lname ))), by the field whose element they share}\label{tab:((( key )))-words}
 \end{table}
@@ -281,12 +293,15 @@ Of the borrowed words, ((( w.foreign|words ))) ((* if w.foreign == 1 *))keeps((*
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={lllll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-gloss & written & transliteration & ((* if w.follows_bp *))((( w.follows_bp ))) BP((* else *))once((* endif *)) & now \\
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textit{gloss} & \textit{written} & \textit{transliteration} & \textit{((* if w.follows_bp *))((( w.follows_bp ))) BP((* else *))once((* endif *))} & \textit{now} \\
+\midrule
 ((* for s in w.old_spellings *))
 `((( s.gloss )))' & ((( native(w.key, s.text) ))) & \textit{((( s.transliteration )))} & \rec{\ipa{((( s.then )))}} & \ipa{/((( s.now )))/} \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{Historical spellings in ((( lname ))): the sounds each word was spelled by, and those it has}\label{tab:((( key )))-spellings}
 \end{table}
@@ -360,11 +375,14 @@ The letter((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropp
 
 \begin{table}[htbp]
 \centering\small
-\begin{tblr}{colspec={l*{((( w.redrawn|length )))}{c}}, colsep=5pt, rowsep=3pt, hline{1,Z}={0.08em}}
-((* for r in w.redrawn *))& \textit{((( r.name )))} ((* endfor *))\\
-\textit{then} ((* for r in w.redrawn *))& {\Large((* if r.historical *))\old((* else *))\native((* endif *))((( r.before.font ))) ((( r.before.text )))} ((* endfor *))\\
-\textit{now} ((* for r in w.redrawn *))& {\Large((( native(w.key, r.after) )))} ((* endfor *))\\
-\end{tblr}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l*{((( w.redrawn|length )))}{c}@{}}
+\toprule
+((* for r in w.redrawn *))& \textit{((( r.name )))} ((* endfor *))\\[4pt]
+\textit{then} ((* for r in w.redrawn *))& {\Large((* if r.historical *))\old((* else *))\native((* endif *))((( r.before.font ))) ((( r.before.text )))} ((* endfor *))\\[4pt]
+\textit{now} ((* for r in w.redrawn *))& {\Large((( native(w.key, r.after) )))} ((* endfor *))\\[4pt]
+\bottomrule
+\end{tabular}
 \caption{Signs of ((( lname ))) redrawn since the script was ((* if w.origin == "inherited" *))that of ((( w.from )))((* else *))((( w.origin )))((* endif *))}\label{tab:((( key )))-redrawn}
 \end{table}
 ((* endif *))
@@ -381,11 +399,12 @@ Figure~\ref{fig:((( key )))-steps} follows ((* if ev.signs|length == 1 *))the si
 \begin{figure}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={l*{((( ev.longest )))}{c}}, colsep=5pt, rowsep=4pt}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l*{((( ev.longest )))}{c}@{}}
 ((* for s in ev.signs *))
-\textit{((( s.name )))} ((* for x in s.shapes *))& {{\LARGE\native((( w.key ))) ((( x.text )))}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize ((( done[x.how] )))}\\{\scriptsize ((( x.date_bp )))}} ((* endfor *))\\
+\textit{((( s.name )))} ((* for x in s.shapes *))& \signcell{{\LARGE\native((( w.key ))) ((( x.text )))}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize ((( done[x.how] )))}\\{\scriptsize ((( x.date_bp )))}} ((* endfor *))\\[4pt]
 ((* endfor *))
-\end{tblr}
+\end{tabular}
 \end{adjustbox}
 \caption{Signs of ((( lname ))) step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:((( key )))-steps}
 \end{figure}
