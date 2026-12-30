@@ -286,11 +286,11 @@ In the script of ((( lname ))), signs for words of related meaning often share a
 ((* if w.old *))
 ((* set pick = variant(key ~ "/spelling", 3) *))
 ((* if pick == 0 *))
-Spelling follows the pronunciation of about ((( w.follows_bp ))) BP. Later sound laws changed ((( w.old ))) of the ((( w.words ))) words of the lexicon, but not the way they are written.
+Spelling follows the pronunciation of about ((( w.follows_bp ))) BP. Later sound laws changed ((( w.old|share(w.words) ))) of the words, but not the way they are written.
 ((* elif pick == 1 *))
-What is written is the speech of about ((( w.follows_bp ))) BP. Since then, ((( w.old ))) of the ((( w.words ))) words of the lexicon have changed in sound and not on the page.
+What is written is the speech of about ((( w.follows_bp ))) BP. Since then, ((( w.old|share(w.words) ))) of the words have changed in sound and not on the page.
 ((* else *))
-The words are spelled as they were said about ((( w.follows_bp ))) BP. Of the ((( w.words ))) in the lexicon, ((( w.old ))) ((* if w.old == 1 *))has((* else *))have((* endif *)) since come to be pronounced otherwise, but kept ((* if w.old == 1 *))its spelling((* else *))their spellings((* endif *)).
+The words are spelled as they were said about ((( w.follows_bp ))) BP. Since then, ((( w.old|share(w.words) ))) of them have come to be pronounced otherwise, but kept their spellings.
 ((* endif *))
 ((* else *))
 ((* if w.foreign *))But for a few borrowed words, every((* else *))Every((* endif *)) word in the lexicon is spelled as it is said((* if w.follows_bp *)): nothing in the pronunciation of about ((( w.follows_bp ))) BP, which the spelling follows, has changed since((* endif *)).
@@ -304,7 +304,7 @@ The words are spelled as they were said about ((( w.follows_bp ))) BP. Of the ((
 ]) ))) \ipa{/((( h.sound )))/} is written ((( native(w.key, h.words[0].text) ))) for `((( h.words[0].gloss )))' and ((( native(w.key, h.words[1].text) ))) for `((( h.words[1].gloss )))'.
 ((* endif *))
 ((* if w.foreign *))
-Of the borrowed words, ((( w.foreign|words ))) ((* if w.foreign == 1 *))keeps((* else *))keep((* endif *)) the spelling ((* if w.foreign == 1 *))it((* else *))they((* endif *)) had in the language ((* if w.foreign == 1 *))it((* else *))they((* endif *)) came from, which writes with letters of the same descent((* if w.foreign > w.foreign_words|length *)), among them((* else *)):((* endif *)) ((* for x in w.foreign_words *))((( native(w.key, x.text) ))) \textit{((( x.transliteration )))} `((( x.gloss )))', said \ipa{/((( x.now )))/}((* if loop.last or w.foreign_words[loop.index].from != x.from *)) (from ((( x.from ))))((* endif *))((( sep(loop.revindex) )))((* endfor *)).
+((* if w.foreign == 1 *))One of the borrowed words keeps((* else *))Some of the borrowed words keep((* endif *)) the spelling ((* if w.foreign == 1 *))it((* else *))they((* endif *)) had in the language ((* if w.foreign == 1 *))it((* else *))they((* endif *)) came from, which writes with letters of the same descent((* if w.foreign > w.foreign_words|length *)), among them((* else *)):((* endif *)) ((* for x in w.foreign_words *))((( native(w.key, x.text) ))) \textit{((( x.transliteration )))} `((( x.gloss )))', said \ipa{/((( x.now )))/}((* if loop.last or w.foreign_words[loop.index].from != x.from *)) (from ((( x.from ))))((* endif *))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 ((* if w.old_spellings *))
 ((( say(key ~ "/furthest", plain=[

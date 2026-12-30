@@ -10,10 +10,13 @@
 //! roughly into eras. Extinct languages are then added as side branches of
 //! ancestors, each ending at the date of the texts it is known from.
 
+use std::collections::BTreeMap;
+
 use serde::Deserialize;
 
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::rng::{Probability, Stream};
+use crate::world::Terrain;
 
 /// A choice of how many daughters a split gives, with its weight.
 #[derive(Clone, Debug, Deserialize)]
@@ -74,6 +77,30 @@ pub struct PlaceNameData {
     pub modifiers: Vec<ConceptId>,
 }
 
+/// `[ancestor_names]`: how the ancestors of branches are named.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AncestorNameData {
+    /// The age from which the older stage of a living language is "Ancient"
+    /// and not "Old".
+    pub ancient_years: u32,
+    /// The weights of the ways to name one with several living descendants.
+    pub realm: u32,
+    pub settlers: u32,
+    pub land: u32,
+    pub blend: u32,
+    /// What makes the name of a place that of a language.
+    pub after_a: String,
+    pub after_vowel: String,
+    pub after_consonant: String,
+    /// Words for "language", in order of preference.
+    pub tongues: Vec<ConceptId>,
+    /// The fewest letters of a blend.
+    pub blend_letters: usize,
+    /// Words for each kind of land, in order of preference.
+    pub lands: BTreeMap<Terrain, Vec<ConceptId>>,
+}
+
 /// `[personal_names]`: what people are called.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -102,6 +129,7 @@ pub struct RealmNameData {
 pub struct FamilyData {
     pub tree: TreeData,
     pub naming: NamingData,
+    pub ancestor_names: AncestorNameData,
     pub place_names: PlaceNameData,
     pub realm_names: RealmNameData,
     pub personal_names: PersonalNameData,
@@ -133,6 +161,9 @@ impl FamilyData {
         let (places, people) = (&self.place_names, &self.personal_names);
         let named = self.naming.concepts.iter().chain(&places.modifiers);
         let named = named.chain(&people.modifiers).chain(&people.heads);
+        let ancestors = &self.ancestor_names;
+        let named = named.chain(&ancestors.tongues);
+        let named = named.chain(ancestors.lands.values().flatten());
         let realms = &self.realm_names;
         let mut named = named.chain(&realms.heads).chain(&realms.modifiers);
         if let Some(c) = named.find(|c| lexicon.concept(c).is_none()) {

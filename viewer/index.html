@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 29;
+const SUPPORTED_SCHEMA = 30;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -233,12 +233,9 @@ function status(node) {
   return node.date_bp > 0 ? "extinct" : "living";
 }
 
-// As the pamphlet prints it: an ancestor of a branch is "Proto-" and its name, or
-// "Old" and its name if something written in it is left.
+// As the pamphlet prints it: the bare name of the proto-language is the family's.
 function displayName(node) {
-  const s = status(node);
-  return s !== "proto" && s !== "ancestor" ? node.language.name
-    : node.language.writing ? `Old ${node.language.name}` : `Proto-${node.language.name}`;
+  return status(node) === "proto" ? `Proto-${node.language.name}` : node.language.name;
 }
 
 // The name of a language by node id, those of other families included.

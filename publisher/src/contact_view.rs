@@ -23,7 +23,9 @@ pub struct ContactView {
     pub dominant: bool,
     /// Whether the lender's people ruled the borrowers.
     pub ruled: bool,
+    /// How many of the borrower's words came by it, out of how many.
     pub words: usize,
+    pub vocabulary: usize,
     /// The sound laws the borrower had after the lender.
     pub laws: usize,
     /// The settings of the syntax that arose under the lender's influence.
@@ -73,6 +75,7 @@ pub fn contacts(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<
                 dominant: m.relation == Relation::Dominance,
                 ruled: m.relation == Relation::Rule,
                 words: loans(node).filter(|(from, _)| *from == m.lender).count(),
+                vocabulary: node.language.lexicon.lexemes.len(),
                 laws: laws
                     .filter(|c| c.trigger.neighbour() == Some(m.lender))
                     .count(),

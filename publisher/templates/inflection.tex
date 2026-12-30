@@ -47,7 +47,7 @@ The gender of a noun goes by its meaning, but a few nouns must be learnt.
 ((* endif *))
 \begin{itemize}
 ((* for x in g.genders *))
-\item \gl{((( x.gram )))}, ((( x.count ))) nouns: ((* if x.groups *))((( names(x.groups) )))((* endif *))((* if x.endings *))((* if x.groups *)); ((* endif *))other nouns in ((( names(x.endings, "or") )))((* endif *))((* if x.otherwise and not g.by_ending *))((* if x.groups *)); and ((* endif *))all that belong to no other gender((* endif *))((* if not x.groups and not x.endings and (g.by_ending or not x.otherwise) *))a mixed group((* endif *)). Examples: ((( words(x.examples) ))).((* if x.strays *)) Against the rule it has ((( words(x.strays) ))).((* endif *))
+\item \gl{((( x.gram )))}, ((( x.count|share(g.genders|map(attribute="count")|sum) ))) of the nouns: ((* if x.groups *))((( names(x.groups) )))((* endif *))((* if x.endings *))((* if x.groups *)); ((* endif *))other nouns in ((( names(x.endings, "or") )))((* endif *))((* if x.otherwise and not g.by_ending *))((* if x.groups *)); and ((* endif *))all that belong to no other gender((* endif *))((* if not x.groups and not x.endings and (g.by_ending or not x.otherwise) *))a mixed group((* endif *)). Examples: ((( words(x.examples) ))).((* if x.strays *)) Against the rule it has ((( words(x.strays) ))).((* endif *))
 
 ((* endfor *))
 \end{itemize}
@@ -57,7 +57,7 @@ The gender of a noun goes by its meaning, but a few nouns must be learnt.
 \subsection{Inflection classes}\label{sec:((( key )))-classes}
 ((* for c in n.classes *))
 ((* set outer = loop.index *))
-The ((( c.host ))) has ((( c.counts|length|words ))) classes, of ((( names(c.counts) ))) words, which differ in ((* if c.table.rows|length == 1 *))one affix (Table~\ref{tab:((( key )))-class-((( outer )))})((* else *))the affixes of Table~\ref{tab:((( key )))-class-((( outer )))}((* endif *)).
+The ((( c.host ))) has ((( c.counts|length|words ))) classes, with ((* for n in c.counts *))((( n|percent(c.counts|sum) )))((( sep(loop.revindex) )))((* endfor *)) of the words, which differ in ((* if c.table.rows|length == 1 *))one affix (Table~\ref{tab:((( key )))-class-((( outer )))})((* else *))the affixes of Table~\ref{tab:((( key )))-class-((( outer )))}((* endif *)).
 ((* for e in c.endings *))
 ((* if e.names *))
 ((* if not e.exact *))Most of the((* else *))The((* endif *)) ((( c.host ))) stems in ((( names(e.names, "or") ))) belong to class ((( loop.index + 1 ))).

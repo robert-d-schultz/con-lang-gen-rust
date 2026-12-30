@@ -12,19 +12,19 @@
 ((* if l.root *))
 ((* set lost = l.lexeme_count - l.listed *))
 ((* if variant(key ~ "/lexicon", 2) == 0 *))
-The ((( l.listed ))) words of ((( lname ))) that an attested language continues are listed below by semantic field.
+The words of ((( lname ))) that an attested language continues are listed below by semantic field.
 ((* else *))
-The ((( l.listed ))) words below, grouped by semantic field, are those of ((( lname ))) that live on in an attested language.
+The words below, grouped by semantic field, are those of ((( lname ))) that live on in an attested language.
 ((* endif *))
 A circle (\textdegree) marks a word that only one branch has: nothing shows that it is not younger than ((( lname ))).
 ((* if lost *))
-No attested language has a word that goes back to ((( lname ))) for the meanings of ((( lost|words ))) more. The forms that the examples and the counts of this chapter use for them are no more than placeholders.
+No attested language has a word that goes back to ((( lname ))) for the meanings of the rest, ((( lost|share(l.lexeme_count) ))) of the words that this chapter draws on. The forms that the examples and the counts of this chapter use for them are no more than placeholders.
 ((* endif *))
 ((* elif l.listing == "full" *))
 ((( say(key ~ "/full-lexicon", plain=[
-  "The vocabulary of " ~ lname ~ ", " ~ l.lexeme_count ~ " words, is listed below by semantic field.",
-  "The " ~ l.lexeme_count ~ " words recorded for " ~ lname ~ " follow, by semantic field.",
-  "Below is the recorded vocabulary of " ~ lname ~ ", " ~ l.lexeme_count ~ " words in all, arranged by meaning.",
+  "A sample of the vocabulary of " ~ lname ~ ", " ~ l.lexeme_count ~ " words, is listed below by semantic field.",
+  "The " ~ l.lexeme_count ~ " words that follow, by semantic field, are a sample of the vocabulary of " ~ lname ~ ".",
+  "Below is a sample of the vocabulary of " ~ lname ~ ", " ~ l.lexeme_count ~ " words arranged by meaning.",
 ]) )))
 ((* if l.new_words *))
 ((( say(key ~ "/sources", plain=[
@@ -36,11 +36,11 @@ No attested language has a word that goes back to ((( lname ))) for the meanings
 After each word stands its form in ((( pname ))).
 ((* endif *))
 ((* elif l.listed == 0 *))
-Of ((( l.lexeme_count ))) words of ((( lname ))), all continue words of ((( pname ))) (Section~\ref{sec:((( pkey )))-lexicon}) in the same meaning.
+All words of ((( lname ))) in our sample continue words of ((( pname ))) (Section~\ref{sec:((( pkey )))-lexicon}) in the same meaning.
 ((* elif l.listing == "texts" *))
-Of the ((( l.lexeme_count ))) words of ((( lname ))), only ((( l.listed ))) are listed below: those of its text (Appendix~\ref{ch:text}), and those that ((( pname ))) did not have or used in another meaning. ((( say(key ~ "/rest", plain=["The rest continue words of " ~ pname ~ " unchanged in meaning.", "All others come from " ~ pname ~ " with the meaning they had.", "What is missing here was inherited from " ~ pname ~ ", meaning and all."]) )))
+Of the words of ((( lname ))) in our sample, only ((( l.listed|share(l.lexeme_count) ))) are listed below: those of its text (Appendix~\ref{ch:text}), and those that ((( pname ))) did not have or used in another meaning. ((( say(key ~ "/rest", plain=["The rest continue words of " ~ pname ~ " unchanged in meaning.", "All others come from " ~ pname ~ " with the meaning they had.", "What is missing here was inherited from " ~ pname ~ ", meaning and all."]) )))
 ((* else *))
-Of the ((( l.lexeme_count ))) words of ((( lname ))), only the ((( l.listed ))) are listed below that ((( pname ))) did not have or used in another meaning. ((( say(key ~ "/rest", plain=["The rest continue words of " ~ pname ~ " unchanged in meaning.", "All others come from " ~ pname ~ " with the meaning they had.", "What is missing here was inherited from " ~ pname ~ ", meaning and all."]) )))
+Of the words of ((( lname ))) in our sample, only those are listed below, ((( l.listed|share(l.lexeme_count) ))), that ((( pname ))) did not have or used in another meaning. ((( say(key ~ "/rest", plain=["The rest continue words of " ~ pname ~ " unchanged in meaning.", "All others come from " ~ pname ~ " with the meaning they had.", "What is missing here was inherited from " ~ pname ~ ", meaning and all."]) )))
 ((* endif *))
 ((* if l.fields *))
 ((( say(key ~ "/entries", plain=[

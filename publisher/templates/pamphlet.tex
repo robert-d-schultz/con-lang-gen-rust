@@ -197,7 +197,7 @@ No grammatical abbreviations are needed: the languages described here have no in
 \chapter*{Conventions}
 \addcontentsline{toc}{chapter}{Conventions}
 \markboth{CONVENTIONS}{CONVENTIONS}
-Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics; the next chapter tells how to read them. A form that no text or speaker attests carries an asterisk (\rec{ta}): the words of a proto-language cited in the chapters on its descendants, and the stages of a word between two languages. In the chapters on a proto-language itself, where every form is reconstructed, the asterisk is left out, except where forms of another language or stage stand beside them. Glosses are given in single quotation marks. The lexicons abbreviate the word classes: \emph{n.} (noun), \emph{v.} (verb), \emph{adj.} (adjective), \emph{adv.} (adverb), \emph{pron.} (pronoun), \emph{num.} (numeral), \emph{det.} (determiner), \emph{interr.} (interrogative), \emph{adp.} (adposition), \emph{conj.} (conjunction) and \emph{part.} (particle).
+Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics; the next chapter tells how to read them. A form that no text or speaker attests carries an asterisk (\rec{ta}): the words of a reconstructed language cited in the chapters on its descendants, and the stages of a word between two languages. In the chapters on a reconstructed language itself, where every form is reconstructed, the asterisk is left out, except where forms of another language or stage stand beside them. Glosses are given in single quotation marks. The lexicons abbreviate the word classes: \emph{n.} (noun), \emph{v.} (verb), \emph{adj.} (adjective), \emph{adv.} (adverb), \emph{pron.} (pronoun), \emph{num.} (numeral), \emph{det.} (determiner), \emph{interr.} (interrogative), \emph{adp.} (adposition), \emph{conj.} (conjunction) and \emph{part.} (particle).
 
 Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Where the language puts the matter in another way than English, a literal translation follows, marked \emph{lit.} Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed.((* if v.scripts.written *)) Above the examples of a written language stands the sentence in its own script. Its words follow the order of the transcription, each with the sign that stands after it; where a script runs from right to left, each of them is to be read from its right end.
 
@@ -231,12 +231,19 @@ About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) )
 ((* set w = i.written_ancestors *))
 ((* set reconstructed = i.ancestors - w|length *))
 ((* set n = i.naming *))
-((* if i.ancestors == 1 *))One branch split again, and so has an ancestor of its own. ((* endif *))((* if reconstructed == i.ancestors *))((( "It is" if i.ancestors == 1 else "The ancestors of the branches are" ))) only reconstructed, like ((( proto ))), and ((( "has" if i.ancestors == 1 else "have" ))) the same prefix, \emph{Proto-}.((* elif reconstructed == 0 *))((( "It is" if i.ancestors == 1 else "The ancestors of the branches are" ))) known from inscriptions, though mostly by comparison, and ((( "is" if i.ancestors == 1 else "are" ))) called \emph{Old} for that, not \emph{Proto-}.((* else *))The prefix \emph{Proto-} marks an ancestor that is only reconstructed, and \emph{Old}, as in ((( names(w) ))), one of which there are inscriptions.((* endif *))
-((* if n.by_land *))
- Nobody knows what ((( "its" if i.ancestors == 1 else "their" ))) speakers called ((( "it" if i.ancestors == 1 else "them" ))), and ((* if i.ancestors == 1 *))the name is that of the land((* elif not n.by_word *))the names are those of the lands((* elif n.by_land == 1 *))the name of one of them is that of the land((* else *))most of the names are those of the lands((* endif *)) where ((( "it was" if n.by_land == 1 else "they were" ))) spoken.
+((* set one = i.ancestors == 1 *))
+((* if one *))One branch split again, and so has an ancestor of its own. ((* endif *))((* if not w *))((( "This ancestor" if one else "The ancestors of the branches" ))) ((( "is" if one else "are" ))) only reconstructed, like ((( proto ))), and nobody knows what ((( "its" if one else "their" ))) speakers called ((( "it" if one else "them" ))).((* elif reconstructed == 0 *))((( "This ancestor" if one else "The ancestors of the branches" ))) ((( "is" if one else "are" ))) known from inscriptions, though mostly by comparison, and ((( "its name is" if one else "their names are" ))) modern.((* else *))Of the ancestors of the branches, ((( names(w) ))) ((( "is" if w|length == 1 else "are" ))) known from inscriptions, though mostly by comparison, and the ((( "other is" if reconstructed == 1 else "others are" ))) only reconstructed, like ((( proto ))). Their names are modern.((* endif *))
+((* set lands = n.ancestors|selectattr("after", "equalto", "land")|list *))
+((* if lands *))
+((( " " )))((( names(lands|map(attribute="name")|list) ))) ((( "is" if lands|length == 1 else "are" ))) named after ((* for x in lands *))((( x.of[0] )))((( sep(loop.revindex) )))((* endfor *)), the ((( "land where it was" if lands|length == 1 else "lands where they were" ))) spoken.
 ((* endif *))
-((* for x in n.by_word *))
- ((( x[0] ))) is called by its own reconstructed word for `((( x[1] )))', since another language already has the name of its land.
+((* for x in n.ancestors if x.after != "land" *))
+((( " " )))((* if x.after == "stage" *))((( x.name ))) is so called because ((( x.of[0] ))) is the only language spoken today that continues it.
+((* elif x.after == "realm" *))((( x.name ))) has its name from ((( x.of[0] ))), the state that its speakers founded (Section~\ref{sec:realms}).
+((* elif x.after == "settlers" *))The name ((( x.name ))) means `((( x.of[0] )))' and was put together from its own reconstructed words, since its speakers had left another kind of country.
+((* elif x.after == "blend" *))((( x.name ))) is made of the beginnings of the names ((( names(x.of) ))).
+((* else *))((( x.name ))) is called by its own reconstructed word for `((( x.of[0] )))'.
+((* endif *))
 ((* endfor *))
 
 ((* endif *))

@@ -24,6 +24,8 @@ const MAX_WORDS: usize = 6;
 #[derive(Debug, Serialize)]
 pub struct Learned {
     pub words: usize,
+    /// How many words the language has in all.
+    pub vocabulary: usize,
     /// What some of those mean that have to do with government, war and
     /// belief.
     pub official: Vec<String>,
@@ -125,6 +127,7 @@ fn learned(record: &FamilyRecord, node: &LanguageNode, ruler: &str) -> Learned {
     let official: Vec<String> = official.map(|i| i.gloss.clone()).collect();
     Learned {
         words: from_them.len(),
+        vocabulary: node.language.lexicon.lexemes.len(),
         officials: official.len(),
         official: official.into_iter().take(MAX_WORDS).collect(),
     }

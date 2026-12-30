@@ -23,6 +23,7 @@ A chapter has phonology, morphology, syntax with glossed examples, writing, the 
 - **Every sentence reports something about this family.** Common knowledge ("neighbours grow alike") never stands as a statement of its own. It may support a finding in the same sentence: "As often happens when a mobile people loses its land, they took that of a neighbour, X".
 - **The register is a monograph's:** no scenes, no rhetorical questions, no detail that the record doesn't have, and the terms of the field instead of paraphrase.
 - **Hedge what is reconstructed.** Such forms have an asterisk, in the ancestor's own chapter too.
+- **Shares, not counts, of the vocabulary.** The lexicon is a sample of what a language has, so the text says "about 18 percent of its vocabulary was borrowed", never "25 words". The filters `n|share(of)`, `percent` and `rate` (for tables) do this (`shared.rs`). Things that are complete, such as sounds, laws and languages, are counted.
 - **Vary the recurring sentences.** `say(key, plain=[...], cautious=[...], brisk=[...])` draws a phrasing by the author's manner; `toned` and `variant` are its simpler forms. A key is `<language>/<kind>`. The last pick of a kind is left out of the next draw, so neighbours differ, and a phrasing added to one kind doesn't reshuffle another. Captions, headings and examples are the same everywhere on purpose.
 
 Text is escaped for LaTeX by default, and templates mark what is markup. The delimiters are `((* *))` and `((( )))`. `sep(loop.revindex)` gives what stands between the items of a list in running text, ", " and " and " unless other words are passed.
@@ -62,7 +63,7 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 - **The family tree** is a circle: the proto-language in the centre, time running outwards, an arc at each split.
 - **Vowel charts** come with sound laws and allophonic rules, one small chart each. All laws on one chart were a tangle.
 - **Syntax trees** are rare, one or two in a book, where word order hides the structure.
-- **Kin terms** have the usual chart of triangles and circles around *ego*.
+- **Kin terms** have the usual chart of triangles and circles around *ego*. Long words wrap, and TeX puts each generation below the lowest word of the one before.
 - **Descent of a script** shows the same signs in each language that uses it.
 
 Figures are TikZ with integer coordinates, so that TeX does the trigonometry and no float in the publisher depends on the platform.

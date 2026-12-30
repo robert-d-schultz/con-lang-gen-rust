@@ -262,7 +262,7 @@ Before the states of today, ((( n|words ))) ((( "state" if n == 1 else "states" 
 ((( say(key ~ "/lent", plain=[
   "The languages of its subjects have words from that of the rulers:",
   "Loanwords from the rulers' language are found among its subjects:",
-]) ))) ((* for s in lent *))((( s.name ))) ((( s.learned.words|words ))) (under its rule from about ((( s.from_bp ))) BP to ((( until(s.to_bp) ))))((( sep(loop.revindex) )))((* endfor *)).
+]) ))) ((* for s in lent *))((( s.learned.words|share(s.learned.vocabulary) ))) of the vocabulary in ((( s.name ))) (under its rule from about ((( s.from_bp ))) BP to ((( until(s.to_bp) ))))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 ((* if unlent *))
 ((* for s in unlent *))((( s.name )))((( sep(loop.revindex) )))((* endfor *)), whose speakers it ruled ((* for s in unlent *))from about ((( s.from_bp ))) BP to ((( until(s.to_bp) )))((( sep(loop.revindex) )))((* endfor *))((* if unlent|length > 1 *)) respectively((* endif *)), ((( "has" if unlent|length == 1 else "have" ))) no words that can be traced to it.
@@ -342,8 +342,7 @@ The speakers of ((( stateless[0].name ))) have no state of their own and live in
 ((* endif *))
 \subsection{The peoples and their contacts}
 ((* if o.contacts *))
-((* set words = o.contacts|map(attribute="words")|sum *))
-Table~\ref{tab:contacts} lists the ((* if o.contacts|length == 1 *))one contact that is((* else *))((( o.contacts|length|words ))) contacts that are((* endif *)) reflected in the languages of the family((* if words *)), with ((( words ))) ((( "loanword" if words == 1 else "loanwords" ))) in all((* endif *)).
+Table~\ref{tab:contacts} lists the ((* if o.contacts|length == 1 *))one contact that is((* else *))((( o.contacts|length|words ))) contacts that are((* endif *)) reflected in the languages of the family.
 
 ((* else *))
 No contact with a known people is reflected in the languages of the family.
@@ -371,14 +370,14 @@ No contact with a known people is reflected in the languages of the family.
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}rllrrr@{}}
 \toprule
-\textit{from BP} & \textit{speakers of} & \textit{learned from} & \textit{words} & \textit{sound laws} & \textit{word order} \\
+\textit{from BP} & \textit{speakers of} & \textit{learned from} & \textit{words (\%)} & \textit{sound laws} & \textit{word order} \\
 \midrule
 ((* for c in o.contacts *))
-((( c.date_bp ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* elif c.ruled *))**((* endif *)) & ((( c.words ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
+((( c.date_bp ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* elif c.ruled *))**((* endif *)) & ((( c.words|rate(c.vocabulary) ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
 ((* endfor *))
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Contacts between the peoples, with the number of words borrowed, of sound laws that followed the same law in the neighbour's language, and of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other((* if o.contacts|selectattr("ruled")|list *)), and two asterisks one whose state ruled it (Sections~\ref{sec:realms} and~\ref{sec:states})((* endif *)).}\label{tab:contacts}
+\caption{Contacts between the peoples, with the share of the borrower's vocabulary that came by each, the number of sound laws that followed the same law in the neighbour's language, and that of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other((* if o.contacts|selectattr("ruled")|list *)), and two asterisks one whose state ruled it (Sections~\ref{sec:realms} and~\ref{sec:states})((* endif *)).}\label{tab:contacts}
 \end{table}
 ((* endif *))

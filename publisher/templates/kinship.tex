@@ -3,42 +3,60 @@
    section only if its system changed. =))
 ((= The usual chart of kin: triangles are men, circles women; `d` has the
    word for each relative, and `aged` is whether elder and younger siblings
-   have words of their own. =))
-((* macro at(x, y) *))((( "(" ~ (x|round(2)) ~ "," ~ (y|round(2)) ~ ")" )))((* endmacro *))
+   have words of their own. Long words wrap, and each generation is placed
+   below the lowest word of the one before, so that nothing runs into them. =))
+((* macro generation(row, people, d) *))
+((* for p in people *))
+\node[((( p[1] )))] at ( ((( p[0] ))),0 |- ((( row )))) {};
+\node[word] at ([yshift=-3mm]((( p[0] ))),0 |- ((( row )))) {\ipa{((( d[p[2]]|syllables )))}};
+((* endfor *))
+((* endmacro *))
+((= The lines from a couple to their children at `xs`, whose row is placed. =))
+((* macro descent(row, next, from, to, xs) *))
+\draw[double, double distance=1.2pt] ( ((( from ))),0 |- ((( row )))) -- ( ((( to ))),0 |- ((( row ))));
+\draw ( ((( (from + to) / 2 ))),0 |- ((( row )))) -- ( ((( (from + to) / 2 ))),0 |- ((( next ))) bar);
+\draw ( ((( xs|first ))),0 |- ((( next ))) bar) -- ( ((( xs|last ))),0 |- ((( next ))) bar);
+((* for x in xs *))
+\draw ( ((( x ))),0 |- ((( next ))) bar) -- ( ((( x ))),0 |- ((( next ))));
+((* endfor *))
+((* endmacro *))
+((* macro below(next) *))
+\coordinate ((( "(" ~ next ~ " bar)" ))) at ([yshift=-2.5mm]current bounding box.south);
+\coordinate ((( "(" ~ next ~ ")" ))) at ([yshift=-9mm]((( next ))) bar);
+((* endmacro *))
 ((* macro kinchart(d, aged) *))
-\begin{tikzpicture}[x=9.5mm, y=9.5mm, line width=0.5pt,
+\begin{tikzpicture}[x=10.5mm, y=10.5mm, line width=0.5pt,
   person/.style={draw, fill=white, inner sep=0pt, minimum size=3.6mm},
   man/.style={person, regular polygon, regular polygon sides=3, minimum size=5.2mm},
   woman/.style={person, circle},
   word/.style={font=\footnotesize, anchor=north, inner sep=1pt, text width=18mm, align=center}]
-% husband and wife, with the line down to their children
-((* set ends = [1.6, 10.4] if aged else [3.8, 8.2] *))
-((* for m in [[0.7, 3.3, 6, 5, 0, 4], [8.7, 11.3, 6, 5, 8, 12], [4, 8, 3.2, 1.9, ends[0], ends[1]]] *))
-\draw[double, double distance=1.2pt] ((( at(m[0], m[2]) ))) -- ((( at(m[1], m[2]) )));
-\draw ((( at((m[0] + m[1]) / 2, m[2]) ))) -- ((( at((m[0] + m[1]) / 2, m[3]) )));
-\draw ((( at(m[4], m[3]) ))) -- ((( at(m[5], m[3]) )));
-((* endfor *))
-((* for x in [0, 2, 4, 8, 10, 12] *))\draw ((( at(x, 5) ))) -- ((( at(x, 3.2) )));
-((* endfor *))
-((* for x in [1.6, 3.8, 6, 8.2, 10.4] if x >= ends[0] and x <= ends[1] *))\draw ((( at(x, 1.9) ))) -- ((( at(x, 0.6) )));
-((* endfor *))
-((* for p in [
-  [0.7, 6, "man", "grandfather"], [3.3, 6, "woman", "grandmother"],
-  [8.7, 6, "man", "grandfather"], [11.3, 6, "woman", "grandmother"],
-  [0, 3.2, "man", "fathers_brother"], [2, 3.2, "woman", "fathers_sister"],
-  [4, 3.2, "man", "father"], [8, 3.2, "woman", "mother"],
-  [10, 3.2, "man", "mothers_brother"], [12, 3.2, "woman", "mothers_sister"],
-] + ([
-  [1.6, 0.6, "man", "brother"], [3.8, 0.6, "woman", "sister"],
-  [8.2, 0.6, "man", "younger_brother"], [10.4, 0.6, "woman", "younger_sister"],
+\coordinate (old) at (0,0);
+((* set old = [[0.7, "man", "grandfather"], [3.3, "woman", "grandmother"], [8.7, "man", "grandfather"], [11.3, "woman", "grandmother"]] *))
+((* set middle = [
+  [0, "man", "fathers_brother"], [2, "woman", "fathers_sister"], [4, "man", "father"],
+  [8, "woman", "mother"], [10, "man", "mothers_brother"], [12, "woman", "mothers_sister"],
+] *))
+((* set young = [
+  [1.6, "man", "brother"], [3.8, "woman", "sister"],
+  [8.2, "man", "younger_brother"], [10.4, "woman", "younger_sister"],
 ] if aged else [
-  [3.8, 0.6, "man", "brother"], [8.2, 0.6, "woman", "sister"],
-]) *))
-\node[((( p[2] )))] at ((( at(p[0], p[1]) ))) {};
-\node[word] at ((( at(p[0], p[1] - 0.32) ))) {\ipa{((( d[p[3]]|syllables )))}};
+  [3.8, "man", "brother"], [8.2, "woman", "sister"],
+] *))
+((( generation("old", old, d) )))
+((( below("middle") )))
+((( descent("old", "middle", 0.7, 3.3, [0, 2, 4]) )))
+((( descent("old", "middle", 8.7, 11.3, [8, 10, 12]) )))
+((( generation("middle", middle, d) )))
+((( below("young") )))
+((( descent("middle", "young", 4, 8, [1.6, 3.8, 6, 8.2, 10.4] if aged else [3.8, 6, 8.2]) )))
+((( generation("young", young, d) )))
+((= The lines were drawn after the symbols of the older generations. =))
+((* for p in old *))\node[((( p[1] )))] at ( ((( p[0] ))),0 |- old) {};
 ((* endfor *))
-\node[person, fill=black!70] at (6, 0.6) {};
-\node[word] at (6, 0.28) {\textsc{ego}};
+((* for p in middle *))\node[((( p[1] )))] at ( ((( p[0] ))),0 |- middle) {};
+((* endfor *))
+\node[person, fill=black!70] at (6,0 |- young) {};
+\node[word] at ([yshift=-3mm]6,0 |- young) {\textsc{ego}};
 \end{tikzpicture}
 ((* endmacro *))
 ((* set k = l.kinship *))

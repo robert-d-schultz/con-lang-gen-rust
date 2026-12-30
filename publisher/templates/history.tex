@@ -14,14 +14,14 @@
 Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over that time, ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)) transformed its sounds.
 ((* endif *))
 ((( say(key ~ "/chron", plain=[
-  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they applied, with rough dates in years before the present (BP) and the number of words of the core vocabulary that each changed.",
-  "They stand in Table~\\ref{tab:" ~ key ~ "-chron} in the order in which they applied. Dates are in years before the present (BP), and the last column counts the words of the core vocabulary that a law changed.",
+  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they applied, with rough dates in years before the present (BP) and the share of the words that each changed.",
+  "They stand in Table~\\ref{tab:" ~ key ~ "-chron} in the order in which they applied. Dates are in years before the present (BP), and the last column gives the share of the words that a law changed.",
 ], cautious=[
-  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they seem to have applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.",
-  "Their probable order is that of Table~\\ref{tab:" ~ key ~ "-chron}. The dates, in years before the present (BP), are no more than estimates; the last column says how many words of the core vocabulary a law touched.",
+  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they seem to have applied; dates are approximate, in years before the present (BP), and the last column gives the share of the words each law changed.",
+  "Their probable order is that of Table~\\ref{tab:" ~ key ~ "-chron}. The dates, in years before the present (BP), are no more than estimates; the last column says what share of the words a law touched.",
 ], brisk=[
-  "Table~\\ref{tab:" ~ key ~ "-chron} has them in order, with dates (BP) and the number of core words each changed.",
-  "For their order, their dates (BP) and how many core words each changed, see Table~\\ref{tab:" ~ key ~ "-chron}.",
+  "Table~\\ref{tab:" ~ key ~ "-chron} has them in order, with dates (BP) and the share of the words each changed.",
+  "For their order, their dates (BP) and the share of the words each changed, see Table~\\ref{tab:" ~ key ~ "-chron}.",
 ]) )))
 
 ((* if h.epochs > 1 *))
@@ -32,7 +32,7 @@ Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over 
 ]) )))
 ((* endif *))
 
-((* set head *)) & \textit{law} & \textit{period (BP)} & \textit{words} \\((* endset *))
+((* set head *)) & \textit{law} & \textit{period (BP)} & \textit{words (\%)} \\((* endset *))
 \begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
 \caption{The sound laws from ((( pname ))) to ((( lname ))), in the order they applied}\label{tab:((( key )))-chron}\\
 \toprule
@@ -46,7 +46,7 @@ Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over 
 \bottomrule
 \endlastfoot
 ((* for law in h.laws *))
-((( law.number ))) & ((( law.name|capitalize ))) & ((( law.dates ))) & ((( law.count ))) \\
+((( law.number ))) & ((( law.name|capitalize ))) & ((( law.dates ))) & ((( law.count|rate(h.words) ))) \\
 ((* endfor *))
 \end{longtable}
 
@@ -84,7 +84,7 @@ For each law we give the rule and some of the words it changed. ((* if d.status 
 ((* if o.shown *))
 Sounds changed: ((* for x in o.shown *))\ipa{((( x.from )))}~>~\ipa{((( x.to )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* if o.more *)) and ((( o.more|words ))) more((* endif *)).
 ((* endif *))
-((* if law.count == 1 *))One word((* else *))((( law.count|opening ))) words((* endif *)), for example ((* for e in law.examples *))((( deriv(e) )))((* if not loop.last *)); ((* endif *))((* endfor *)).
+((( law.count|share(h.words)|upfirst ))) of the words, for example ((* for e in law.examples *))((( deriv(e) )))((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* if law.split *))((( fate(law.split, lname) )))
 ((* endif *))
 ((* if note.worn *))

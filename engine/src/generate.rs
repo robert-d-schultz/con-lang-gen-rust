@@ -86,7 +86,7 @@ fn abbreviations(
 
 /// Draws the romanization of a family, whose neighbours' words are written in
 /// it too.
-fn romanization(seed: Seed, cat: &Catalogue, family: &Family) -> Romanization {
+pub(crate) fn romanization(seed: Seed, cat: &Catalogue, family: &Family) -> Romanization {
     let own = family.root.nodes().into_iter();
     let own: Vec<Inventory> = own
         .map(|n| n.language.phonology.inventory.clone())
@@ -107,7 +107,7 @@ fn romanization(seed: Seed, cat: &Catalogue, family: &Family) -> Romanization {
 }
 
 /// How each language is written by a romanization.
-fn orthographies(scheme: &Romanization, family: &Family) -> Each<Orthography> {
+pub(crate) fn orthographies(scheme: &Romanization, family: &Family) -> Each<Orthography> {
     let one = |l: &language::Language| {
         let tonal = !l.phonology.prosody.tones.is_empty();
         scheme.orthography(l.phonology.inventory.all(), tonal)

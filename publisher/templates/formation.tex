@@ -10,7 +10,7 @@
   "New words are made from others with " ~ n,
   lname ~ " derives new words by means of " ~ n,
   "Derivation makes use of " ~ n,
-]) )))((* if f.derived *)), to which the lexicon owes ((( f.derived|words ))) of its words((* endif *)).
+]) )))((* if f.derived *)), to which the lexicon owes ((( f.derived|share(l.lexeme_count) ))) of its words((* endif *)).
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 ((* for a in f.affixes *))
@@ -26,24 +26,24 @@ No word of the lexicon shows ((* for a in bare *))\ipa{((( a.form|syllables )))}
 No affix makes new words.
 ((* endif *))
 ((= What is left of an affix that makes no more words. =))
-((* macro left(x) *))((* if x.count *))((( x.count|words ))) ((( "word" if x.count == 1 else "words" ))) with it ((( "is" if x.count == 1 else "are" ))) still in use((* endif *))((* endmacro *))
+((* macro left(x) *))((* if x.count *))still found in ((( x.count|share(l.lexeme_count) ))) of the words((* endif *))((* endmacro *))
 ((* for worn in [false, true] *))
 ((* set gone = f.lost|selectattr("worn", "equalto", worn)|list *))
 ((* if gone|length == 1 *))
 ((* set x = gone[0] *))
-((( pname )))'s \ipa{((( x.form|syllables )))}, which made ((( x.makes ))), ((( "was worn away by the sound laws" if worn else "makes no more words" )))((* if x.count *)), but ((( left(x) )))((* endif *)).
+((( pname )))'s \ipa{((( x.form|syllables )))}, which made ((( x.makes ))), ((( "was worn away by the sound laws" if worn else "makes no more words" )))((* if x.count *)), but is ((( left(x) )))((* endif *)).
 ((* elif gone *))
 ((( gone|length|opening ))) affixes of ((( pname ))) ((( "were worn away by the sound laws" if worn else "make no more words" ))): ((* for x in gone *))\ipa{((( x.form|syllables )))}, which made ((( x.makes )))((* if x.count *)) ({}((( left(x) ))))((* endif *))((( sep(loop.revindex, "; and ", "; ") )))((* endfor *)).
 ((* endif *))
 ((* endfor *))
 ((* if f.compounds *))
 
-The lexicon has ((( f.compounds|words ))) compound((* if f.compounds > 1 *))s((* endif *)). New ones put the head ((( "last" if f.head_last else "first" )))((* if f.turned *)), against the order of ((( pname )))((* endif *))((* if f.compound_examples *)): ((( compounds(f.compound_examples) )))((* endif *)).
+((( f.compounds|share(l.lexeme_count)|upfirst ))) of the words are compounds. New ones put the head ((( "last" if f.head_last else "first" )))((* if f.turned *)), against the order of ((( pname )))((* endif *))((* if f.compound_examples *)): ((( compounds(f.compound_examples) )))((* endif *)).
 ((* if f.older_compounds *))
 In older ones it comes ((( "first" if f.head_last else "last" ))): ((( compounds(f.older_compounds) ))).
 ((* endif *))
 ((* endif *))
 ((* if f.hidden *))
-Of the built words, ((( f.hidden|words ))) no longer ((( "shows its" if f.hidden == 1 else "show their" ))) making((* if f.hidden > f.obscured|length *)), among them((* else *)):((* endif *))((* for o in f.obscured *)) \ipa{/((( o.word.form|syllables )))/} `((( o.word.gloss )))', once ((( o.made_of )))((* if o.remade *)), which would now give \ipa{/((( o.remade|syllables )))/}((* endif *))((* if not loop.last *));((* else *)).((* endif *))((* endfor *))
+((( f.hidden|share(f.derived + f.compounds)|upfirst ))) of the built words no longer show their making((* if f.hidden > f.obscured|length *)), among them((* else *)):((* endif *))((* for o in f.obscured *)) \ipa{/((( o.word.form|syllables )))/} `((( o.word.gloss )))', once ((( o.made_of )))((* if o.remade *)), which would now give \ipa{/((( o.remade|syllables )))/}((* endif *))((* if not loop.last *));((* else *)).((* endif *))((* endfor *))
 
 ((* endif *))

@@ -92,6 +92,44 @@ real = [
     "Yupik", "Zapotec", "Zulu",
 ]
 
+# How the languages between the proto-language and today's are named. Nobody
+# knows what their speakers called them, so their students do it.
+#
+# One with a single living descendant is that language at an older stage:
+# "Ancient X", like Ancient Greek, if it is at least `ancient_years` old, and
+# "Old X", like Old English, if it is younger. One with several gets a name of
+# its own, from what is known of its speakers. The weights say how often each
+# way is taken among those that are open. All are guesses.
+[ancestor_names]
+ancient_years = 1000
+# After the realm that its speakers ruled, as Akkadian after Akkad.
+realm = 8
+# After the kind of land its speakers moved to: "coast language", in its own
+# reconstructed words.
+settlers = 5
+# After the land where it was spoken, as Anatolian.
+land = 3
+# From the beginnings of the names of two descendants, as Khoisan.
+blend = 3
+# What makes the name of a land or a realm that of a language, after an a,
+# after another vowel, and after a consonant.
+after_a = "n"
+after_vowel = "an"
+after_consonant = "ic"
+# The words for "language" in a name of the second kind.
+tongues = ["language", "tongue", "word", "voice"]
+# How many letters a blend has at least.
+blend_letters = 5
+
+# The words for each kind of land in such a name.
+[ancestor_names.lands]
+coast = ["shore", "sea"]
+island = ["island", "sea"]
+steppe = ["grass", "wind"]
+forest = ["forest", "tree"]
+mountain = ["mountain", "stone"]
+river_valley = ["river", "valley"]
+
 # Peoples name their lands by what is found there, some of them with a word
 # for what it is like, as in Greenland or the Black Forest. All shares here
 # are guesses.

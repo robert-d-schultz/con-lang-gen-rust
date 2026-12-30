@@ -117,7 +117,7 @@ For a fuller account see ((( citet(d.notes.description) ))).
 ((( say(d.key ~ "-" ~ loop.index ~ "/ruled", plain=[
   "Its speakers were under the rule of " ~ r.name ~ ", whose rulers spoke " ~ r.ruler ~ ", " ~ years,
   "From about " ~ r.from_bp ~ " BP to " ~ ("about " ~ r.to_bp ~ " BP" if r.to_bp else "the present") ~ " its speakers were subjects of " ~ r.name ~ ", " ~ ("an empire" if r.empire else "a state") ~ " of " ~ r.ruler ~ " speakers",
-]) )))((* if r.again *)).((* elif l.words *)), and it borrowed ((( l.words|words ))) ((( "word" if l.words == 1 else "words" ))) from their language((* if l.officials *)), ((( l.officials|words ))) of them to do with government, war or religion: ((* if l.officials > l.official|length *))among others ((* endif *))((* if l.officials == 1 *))the word((* else *))those((* endif *)) for ((( quoted(l.official) )))((* endif *))((* else *)). None of its words can be traced to their language((* endif *))((* if not r.again *))((* if r.modern *)) (Section~\ref{sec:states})((* elif loop.first and not own *)) (Section~\ref{sec:realms})((* endif *)).((* endif *))((( " " )))
+]) )))((* if r.again *)).((* elif l.words *)), and ((( l.words|share(l.vocabulary) ))) of its vocabulary was borrowed from their language((* if l.officials *)), some of it to do with government, war or religion: ((* if l.officials > l.official|length *))among others ((* endif *))((* if l.officials == 1 *))the word((* else *))the words((* endif *)) for ((( quoted(l.official) )))((* endif *))((* else *)). None of its words can be traced to their language((* endif *))((* if not r.again *))((* if r.modern *)) (Section~\ref{sec:states})((* elif loop.first and not own *)) (Section~\ref{sec:realms})((* endif *)).((* endif *))((( " " )))
 ((* endfor *))
 ((* endif *))
 
@@ -191,23 +191,23 @@ Laws ((* for l in d.notes.wearing *))\ref{((( l.label )))}((( sep(loop.revindex)
 ((* if voc.changes *))
 ((* set pick = variant(d.key ~ "/vocab", 3) *))
 ((* if pick == 0 *))
-In the ((( h.span_years ))) years since ((( d.parent ))), other words came to express ((( voc.changes ))) of its concepts:
+In the ((( h.span_years ))) years since ((( d.parent ))), other words came to express ((( voc.changes|share(voc.concepts) ))) of its concepts.
 ((* elif pick == 1 *))
-The vocabulary of ((( d.parent ))) was only partly retained. Other words have since come to express ((( voc.changes ))) of its concepts:
+The vocabulary of ((( d.parent ))) was only partly retained. Other words have since come to express ((( voc.changes|share(voc.concepts) ))) of its concepts.
 ((* else *))
-Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced ((( voc.changes ))) times:
+Between ((( d.parent ))) and ((( d.name ))), ((( voc.changes|share(voc.concepts) ))) of the concepts changed their word.
 ((* endif *))
 ((* set sources = [] *))
-((* if voc.new_words *))((* set sources = sources + [voc.new_words|times ~ " by a new word of unknown origin"] *))((* endif *))
-((* if voc.coined *))((* set sources = sources + [voc.coined|times ~ " by a word made from others of its own"] *))((* endif *))
-((* if voc.extensions *))((* set sources = sources + [voc.extensions|times ~ " by extending the word for a related concept"] *))((* endif *))
-((* if voc.borrowed *))((* set sources = sources + [voc.borrowed|times ~ " by a word borrowed from " ~ ("a neighbour" if voc.layers|length == 1 else "neighbours")] *))((* endif *))
-((( names(sources) ))).
+((* if voc.new_words *))((* set sources = sources + ["a new word of unknown origin for " ~ voc.new_words|percent(voc.concepts)] *))((* endif *))
+((* if voc.coined *))((* set sources = sources + ["a word made from others of its own for " ~ voc.coined|percent(voc.concepts)] *))((* endif *))
+((* if voc.extensions *))((* set sources = sources + ["the word for a related concept for " ~ voc.extensions|percent(voc.concepts)] *))((* endif *))
+((* if voc.borrowed *))((* set sources = sources + ["a word borrowed from " ~ ("a neighbour" if voc.layers|length == 1 else "neighbours") ~ " for " ~ voc.borrowed|percent(voc.concepts)] *))((* endif *))
+Of all concepts, it has ((( names(sources) ))).
 ((* for m in voc.moved *))((* if loop.first *))The word for `((( m[0] )))' came to be used for `((( m[1] )))' too((* else *))((* if loop.last *)), and that((* else *)), that((* endif *)) for `((( m[0] )))' for `((( m[1] )))'((* endif *))((* if loop.last *)).((* endif *))((* endfor *))
 ((* if voc.converted *))
 ((( " " )))((( say(d.key ~ "/converted", plain=[
-  "One word changed its part of speech along with its meaning" if voc.converted|length == 1 else voc.converted|length|opening ~ " words changed their part of speech along with their meaning",
-  "One word is another part of speech since it lost its older sense" if voc.converted|length == 1 else voc.converted|length|opening ~ " words are other parts of speech since they lost their older sense",
+  "One word changed its part of speech along with its meaning" if voc.converted|length == 1 else "Some words changed their part of speech along with their meaning",
+  "One word is another part of speech since it lost its older sense" if voc.converted|length == 1 else "Some words are other parts of speech since they lost their older sense",
 ]) ))): ((* for c in voc.converted *))the ((( c.from ))) for ((( quoted(c.meant) ))) ((( "is now" if loop.first and d.status == "living" else "became" if loop.first else "" )))((( " " if loop.first else "" )))the ((( c.to ))) for ((( quoted(c.means) )))((( sep(loop.revindex, ", and ") )))((* endfor *)).
 ((* endif *))
 
@@ -234,10 +234,8 @@ Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced
 ((* endif *))
 ((* endif *))
 ((* set gone_word = say(d.key ~ "/lost-words", plain=["went out of use altogether", "died out", "did not come down to " ~ d.name]) *))
-((* if voc.lost == 1 *))
-One word of ((( d.parent ))) ((( gone_word ))).
-((* elif voc.lost *))
-((( voc.lost|opening ))) words of ((( d.parent ))) ((( gone_word ))).
+((* if voc.lost *))
+((( voc.lost|share(voc.words)|upfirst ))) of the words of ((( d.parent ))) ((( gone_word ))).
 ((* endif *))
 ((* if voc.learned *))
 ((* if variant(d.key ~ "/learned", 2) == 0 *))((( d.name ))) has also acquired words for concepts that ((( d.parent ))) did not express.((* else *))Some words of ((( d.name ))) are for concepts that had no word in ((( d.parent ))).((* endif *)) ((* set plain = voc.learned|rejectattr("borrowed_from")|rejectattr("extended_from")|rejectattr("made_of")|list *))((* set known = voc.learned|reject("in", plain)|list *))((* macro named(w) *))`((( w.gloss )))'((* if w.form *)), ((* if d.status == "ancestor" *))\rec{\ipa{((( w.form|syllables )))}}((* else *))\ipa{((( w.form|syllables )))}((* endif *))((* endif *))((* endmacro *))((* for w in known *))((* if loop.first *))The word((* else *))that((* endif *)) for ((( named(w) )))((* if w.form *)),((* endif *)) ((* if w.borrowed_from *))was borrowed from ((( w.borrowed_from )))((* elif w.extended_from *))is that for `((( w.extended_from )))'((* else *))was made of ((( w.made_of )))((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))((* if plain *)) ((* if plain|length == 1 *))The word((* else *))The words((* endif *)) for ((* for w in plain *))((( named(w) )))((( sep(loop.revindex, ", and ") )))((* endfor *))((* if plain|length == 1 *)) is((* else *)) are((* endif *)) of unknown origin.((* endif *))
@@ -252,9 +250,9 @@ A third demonstrative arose, for what is farther off than `that' (Section~\ref{s
 The third demonstrative of ((( d.parent ))), for what was farther off than `that', went out of use.
 ((* endif *))
 ((( say(d.key ~ "/core", plain=[
-  "Of the " ~ voc.core_of ~ " concepts of the core vocabulary (the Swadesh list), " ~ d.name ~ " still expresses " ~ voc.core_kept ~ " with the word " ~ d.parent ~ " used for them",
-  "The core vocabulary (the Swadesh list) is steadier: " ~ voc.core_kept ~ " of its " ~ voc.core_of ~ " concepts have the word they had in " ~ d.parent,
-  "In the core vocabulary (the Swadesh list), " ~ voc.core_kept ~ " concepts of " ~ voc.core_of ~ " have kept their words since " ~ d.parent,
+  "Of the core vocabulary (the Swadesh list), " ~ d.name ~ " still expresses " ~ voc.core_kept|share(voc.core_of) ~ " with the word " ~ d.parent ~ " used for them",
+  "The core vocabulary (the Swadesh list) is steadier: " ~ voc.core_kept|share(voc.core_of) ~ " of its concepts have the word they had in " ~ d.parent,
+  "In the core vocabulary (the Swadesh list), " ~ voc.core_kept|share(voc.core_of) ~ " of the concepts have kept their words since " ~ d.parent,
 ]) )))((* if voc.core *)); Table~\ref{tab:((( d.key )))-vocab} lists the others((* endif *)).
 ((* if voc.core *))
 

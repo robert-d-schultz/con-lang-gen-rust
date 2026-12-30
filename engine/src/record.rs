@@ -98,8 +98,7 @@ impl LanguageNode {
     /// The language's name in print.
     #[must_use]
     pub fn printed_name(&self) -> String {
-        let written = self.language.writing.is_some();
-        names::printed(&self.language.name, !self.children.is_empty(), written)
+        names::printed(&self.language.name, self.history.is_none())
     }
 }
 

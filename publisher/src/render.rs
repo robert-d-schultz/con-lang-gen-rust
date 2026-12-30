@@ -25,8 +25,8 @@ use minijinja::syntax::SyntaxConfig;
 use minijinja::value::Kwargs;
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, Output, State, Value};
 
-use crate::tex;
 use crate::view::View;
+use crate::{shared, tex};
 
 /// The templates, compiled into the binary: they are the publisher's code.
 const TEMPLATES: &[(&str, &str)] = &[
@@ -266,6 +266,10 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
     env.add_filter("roman", roman);
     env.add_filter("times", times);
     env.add_filter("upfirst", upfirst);
+    // Shares of a sample, as `n|share(of)`.
+    env.add_filter("share", shared::share);
+    env.add_filter("percent", shared::exact_share);
+    env.add_filter("rate", shared::rate);
     env.add_filter("syllables", |s: String| {
         Value::from_safe_string(syllable_breaks(&tex::escape(&s)))
     });

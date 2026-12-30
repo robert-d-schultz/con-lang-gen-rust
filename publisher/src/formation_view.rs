@@ -302,7 +302,9 @@ pub fn build(
         compound_examples: chosen(&new, MAX_COMPOUNDS),
         older_compounds: chosen(&old, MAX_OLDER),
         derived: built().filter(|(_, b)| derived(b)).count(),
-        hidden: f.obscured.len(),
+        hidden: (f.obscured.iter())
+            .filter(|o| !numbers.contains(&o.lexeme))
+            .count(),
         obscured: obscured.take(MAX_OBSCURED).collect(),
         lost: lost.collect(),
         turned,

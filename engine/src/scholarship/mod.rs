@@ -395,8 +395,7 @@ impl Field<'_> {
     /// The name of a language in print, of the family or not.
     fn print(&self, id: &str) -> String {
         let name = self.known.names.get(id).map_or("", |n| &n.name);
-        let ancestral = self.node(id).is_some_and(|n| !n.children.is_empty());
-        names::printed(name, ancestral, self.known.writing.contains_key(id))
+        names::printed(name, self.node(id).is_some_and(|n| n.history.is_none()))
     }
 
     /// The language that `borrower` took the most words from.

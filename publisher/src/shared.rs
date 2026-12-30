@@ -259,6 +259,41 @@ pub fn percent(n: u32, of: u32) -> Option<u32> {
     u32::try_from(rounded).ok()
 }
 
+/// A share in words, for a sentence: "about 18 percent". The lexicon is a
+/// sample of a language's vocabulary, so what is said of the vocabulary is
+/// said in shares, and a number of words would only be that of the sample.
+#[must_use]
+pub fn share(n: u32, of: u32) -> String {
+    let p = exact_share(n, of);
+    if p.ends_with(" percent") && !p.starts_with("less") {
+        format!("about {p}")
+    } else {
+        p
+    }
+}
+
+/// The same without "about": "18 percent".
+#[must_use]
+pub fn exact_share(n: u32, of: u32) -> String {
+    match percent(n, of) {
+        None | Some(_) if n == 0 => "none".to_owned(),
+        None => "all".to_owned(),
+        Some(_) if n >= of => "all".to_owned(),
+        Some(0) => "less than 1 percent".to_owned(),
+        Some(100) => "nearly all".to_owned(),
+        Some(p) => format!("{p} percent"),
+    }
+}
+
+/// The number alone, for a table.
+#[must_use]
+pub fn rate(n: u32, of: u32) -> String {
+    match percent(n, of) {
+        Some(0) if n > 0 => "< 1".to_owned(),
+        p => p.unwrap_or(0).to_string(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::in_order;
@@ -283,7 +318,18 @@ mod tests {
         assert_eq!(said(&["PRS", "PST"]), ["PRS", "PST"]);
         assert_eq!(said(&["SG", "PL", "DU"]), ["SG", "DU", "PL"]);
     }
-    use super::percent;
+    use super::{percent, rate, share};
+
+    #[test]
+    fn shares_are_never_rounded_to_none_or_all() {
+        assert_eq!(share(18, 100), "about 18 percent");
+        assert_eq!(share(1, 400), "less than 1 percent");
+        assert_eq!(share(399, 400), "nearly all");
+        assert_eq!(share(400, 400), "all");
+        assert_eq!(share(0, 400), "none");
+        assert_eq!(rate(1, 400), "< 1");
+        assert_eq!(rate(0, 400), "0");
+    }
 
     #[test]
     fn percentages_round_to_the_nearest() {

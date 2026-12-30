@@ -22,9 +22,8 @@ use crate::inflection_view;
 use crate::notation::{self, Tense};
 use crate::outcome_view::{Outcomes, outcomes, telling};
 use crate::phonology_view::rhythm_text;
-use crate::render::number_words;
 use crate::settlement_view::{self, Strangers};
-use crate::shared::{complexity_label, exponent_form, gloss_of};
+use crate::shared::{complexity_label, exponent_form, gloss_of, share};
 use crate::shared::{law_label, period_end};
 use crate::vowel_chart::{self, Panel};
 
@@ -223,6 +222,9 @@ pub struct Converted {
 /// What became of a parent's vocabulary on a branch.
 #[derive(Debug, Serialize)]
 pub struct VocabularyView {
+    /// How many concepts the parent has a word for, and how many words.
+    pub concepts: usize,
+    pub words: usize,
     /// Concepts whose word is not the parent's. A word that came and went on
     /// the branch left no trace and is counted nowhere.
     pub changes: usize,
@@ -259,6 +261,8 @@ pub struct VocabularyView {
 
 #[derive(Debug, Serialize)]
 pub struct HistoryView {
+    /// How many words the parent has, of which the laws changed some.
+    pub words: usize,
     pub start_bp: u32,
     pub end_bp: u32,
     /// The years between the parent and the daughter.
@@ -586,6 +590,7 @@ pub fn build(
     let shifts = vowel_chart::shift_panels(parent, shown);
 
     HistoryView {
+        words: parent.lexicon.lexemes.len(),
         start_bp: history.start_bp,
         end_bp: history.end_bp,
         span_years: history.start_bp.saturating_sub(history.end_bp),
@@ -619,7 +624,7 @@ pub fn build(
         prosody_changes: history
             .prosody_changes
             .iter()
-            .map(|c| prosody_change(c, history))
+            .map(|c| prosody_change(c, history, parent.lexicon.lexemes.len()))
             .collect(),
         complexity_before: complexity_label(parent.phonology.phonotactics.complexity).to_owned(),
         complexity_after: complexity_label(daughter.phonology.phonotactics.complexity).to_owned(),
@@ -628,7 +633,7 @@ pub fn build(
     }
 }
 
-fn prosody_change(c: &ProsodyChange, history: &History) -> String {
+fn prosody_change(c: &ProsodyChange, history: &History, lexicon: usize) -> String {
     let names = |tones: &[Tone]| {
         let names: Vec<&str> = tones.iter().map(|t| t.label()).collect();
         match names.split_last() {
@@ -658,10 +663,11 @@ fn prosody_change(c: &ProsodyChange, history: &History) -> String {
             "Stress has been given up, and the tones alone are left.".to_owned()
         }
         ProsodyChange::StressLevelled { rule, words } => format!(
-            "The laws left {} word{} with stress in another place than the rest; {} been brought in line, and stress is {} throughout.",
-            number_words(u64::try_from(*words).unwrap_or(u64::MAX)),
-            if *words == 1 { "" } else { "s" },
-            if *words == 1 { "it has" } else { "they have" },
+            "The laws left {} of the words with stress in another place than the rest; these have been brought in line, and stress is {} throughout.",
+            share(
+                u32::try_from(*words).unwrap_or(u32::MAX),
+                u32::try_from(lexicon).unwrap_or(u32::MAX)
+            ),
             stress_adjective(Some(*rule))
         ),
         ProsodyChange::TonesArose { tones, law } => format!(
@@ -874,7 +880,10 @@ pub fn vocabulary(
         known && !EVERYWHERE.contains(&c.concept.0.as_str())
     };
     let local = changes.iter().filter(new).filter(kept).filter(local);
+    let lexemes = &parent.lexicon.lexemes;
     VocabularyView {
+        concepts: lexemes.iter().map(|l| l.concepts.len()).sum(),
+        words: lexemes.len(),
         strangers: settlement_view::strangers(&record.world, &node.id, history.start_bp, name_of)
             .filter(|_| changes.iter().filter(kept).any(|c| new(&c))),
         local: local.map(|c| gloss(&c.concept)).take(MAX_LOCAL).collect(),

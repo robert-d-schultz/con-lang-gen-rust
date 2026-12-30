@@ -182,11 +182,11 @@ No allophonic processes need describing: phonemes are realized close to the valu
 ((* set k = variant(key ~ "/frequency", 3) *))
 ((* set every_vowel = s.vowels|length == l.vowel_count *))
 ((* if k == 0 *))
-The ((( l.lexeme_count ))) words of the lexicon hold ((( s.total ))) phonemes. The commonest consonants among them are ((( shares(s.consonants) ))), and ((( "the vowels, from the commonest to the rarest," if every_vowel else "the commonest vowels" ))) ((( shares(s.vowels) ))).
+The commonest consonants, by their share of all phonemes in the lexicon, are ((( shares(s.consonants) ))), and ((( "the vowels, from the commonest to the rarest," if every_vowel else "the commonest vowels" ))) ((( shares(s.vowels) ))).
 ((* elif k == 1 *))
-Counted over the ((( l.lexeme_count ))) words of the lexicon, ((( s.total ))) phonemes in all, the consonants used most are ((( shares(s.consonants) ))), and the vowels((( ", from the commonest to the rarest," if every_vowel else "" ))) ((( shares(s.vowels) ))).
+Counted over the lexicon, with each share that of all phonemes, the consonants used most are ((( shares(s.consonants) ))), and the vowels((( ", from the commonest to the rarest," if every_vowel else "" ))) ((( shares(s.vowels) ))).
 ((* else *))
-Of the ((( s.total ))) phonemes in the ((( l.lexeme_count ))) words of the lexicon, the most frequent consonants are ((( shares(s.consonants) ))); ((* if every_vowel *))the vowels are, in order of frequency, ((( shares(s.vowels) )))((* else *))among the vowels ((( shares(s.vowels) ))) lead((* endif *)).
+Of all phonemes in the lexicon, the most frequent consonants are ((( shares(s.consonants) ))); ((* if every_vowel *))the vowels are, in order of frequency, ((( shares(s.vowels) )))((* else *))among the vowels ((( shares(s.vowels) ))) lead((* endif *)).
 ((* endif *))
 ((* set rare = s.marginal *))
 ((* if rare and rare|length <= 4 *))
@@ -206,14 +206,14 @@ The only consonants that end a word are ((( phonemes(s.only_final) ))).
 ((* endif *))
 ((* endif *))
 ((* if l.root *))
-Table~\ref{tab:((( key )))-freq} counts every phoneme.
+Table~\ref{tab:((( key )))-freq} has the share of every phoneme.
 
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrr*{3}{@{\hspace{18pt}}lrr}@{}}
+\begin{tabular}{@{}lr*{3}{@{\hspace{18pt}}lr}@{}}
 \toprule
-((* for x in s.shares *))\ipa{((( x.ipa )))} & ((( x.count ))) & ((( x.percent )))\,\%((* if loop.last or loop.index is divisibleby 4 *)) \\
+((* for x in s.shares *))\ipa{((( x.ipa )))} & ((( x.percent )))\,\%((* if loop.last or loop.index is divisibleby 4 *)) \\
 ((* else *)) & ((* endif *))((* endfor *))
 \bottomrule
 \end{tabular}
