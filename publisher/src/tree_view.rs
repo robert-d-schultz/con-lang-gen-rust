@@ -58,6 +58,8 @@ pub struct Arc {
 #[derive(Debug, Serialize)]
 pub struct Point {
     pub at: Polar,
+    /// The language's node id, for the link to its chapter.
+    pub key: String,
     pub name: String,
     /// `proto`, `ancestor`, `living` or `extinct`.
     pub status: String,
@@ -75,6 +77,7 @@ pub struct Ring {
     pub radius: String,
     /// Where its label goes, in the gap below the centre.
     pub label_at: Polar,
+    /// Before the present.
     pub years: u32,
 }
 
@@ -170,6 +173,7 @@ fn walk(p: &Placed<'_>, name_of: &dyn Fn(&LanguageNode) -> String, fig: &mut Tre
     let (rotate, anchor) = orientation(p.angle);
     fig.points.push(Point {
         at: Polar::new(p.angle, p.radius),
+        key: p.node.id.clone(),
         name: name_of(p.node),
         status: status.to_owned(),
         rotate,

@@ -68,5 +68,6 @@ Finished on 24 December 2026.
 | 28 | Articles, modals and the uses of classifiers, by what they mean |
 | 29 | `statistics` out of `phonology`: they are about the words |
 | 30 | `named_after` with realms, settlers, blends and older stages |
+| 31 | `named_after` with combining forms |
 
 Number 14 was skipped.

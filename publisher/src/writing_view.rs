@@ -19,6 +19,7 @@ use conlang_engine::writing::{
 };
 use serde::Serialize;
 
+use crate::dates;
 use crate::sentence_view::{self, SentenceView};
 use crate::shared::{display_name, glosses, period_end};
 use crate::tex;
@@ -1508,9 +1509,11 @@ impl<'a> Descent<'a> {
             .collect();
         let name = tex::escape(&user.name);
         let (how, edge) = match &w.origin {
-            ScriptOrigin::Invented { date_bp } => (format!(", {date_bp} BP"), ""),
+            ScriptOrigin::Invented { date_bp } => (format!(", {}", dates::year(*date_bp)), ""),
             ScriptOrigin::Inherited { .. } => (String::new(), ""),
-            ScriptOrigin::Borrowed { date_bp, .. } => (format!(", {date_bp} BP"), ", edge=dashed"),
+            ScriptOrigin::Borrowed { date_bp, .. } => {
+                (format!(", {}", dates::year(*date_bp)), ", edge=dashed")
+            }
         };
         out.push_str(&format!(
             "[{{{name}{how}\\\\{{\\large\\native{} {}}}}}{edge}",

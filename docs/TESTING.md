@@ -70,7 +70,7 @@ The integration tests of each crate are one binary, since each further one is a 
 
 - A text uses only its script's signs, which are told apart from each other and legible.
 - The log gives the present signs and their use.
-- Hardly any living language is cut in wood or pressed in clay, and none takes that up after 2500 BP.
+- Hardly any living language is cut in wood or pressed in clay, and none takes that up after 500 BCE.
 - Numbers read back from their signs are the same numbers.
 - Digraphs, ligatures, letter names, determinatives and inscriptions follow from the script and the language.
 

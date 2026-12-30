@@ -3,7 +3,7 @@
    there are only inscriptions, so nothing is said of its spelling. =))
 ((* from "macros.tex" import glossed, native, names, phonemes *))
 ((* set w = l.writing *))
-((* set now = "now" if l.recorded else "about " ~ d.date_bp ~ " BP" *))
+((* set now = "now" if l.recorded else "about " ~ d.date_bp|year *))
 ((= A chart of signs in rows: each sign over its name and its sounds. =))
 ((* macro signs(rows, sounds=true) *))
 \begin{adjustbox}{max width=\linewidth}
@@ -20,21 +20,21 @@
 \end{tabular}
 \end{adjustbox}
 ((* endmacro *))
-((= A date's phrase: "about 1500 BP", or the present. =))
-((* macro about(bp) *))((* if bp *))about ((( bp ))) BP((* else *))recently((* endif *))((* endmacro *))
+((= A date's phrase: "about 500 CE", or the present. =))
+((* macro about(bp) *))((* if bp *))about ((( bp|year )))((* else *))recently((* endif *))((* endmacro *))
 \section{Writing system}\label{sec:((( key )))-writing}
 ((* set a_kind = ("an " if w.kind[0] == "a" else "a ") ~ w.kind *))
 ((* if w.origin == "invented" *))
 ((* set pick = variant(key ~ "/script-origin", 3) *))
 ((* if pick == 0 *))
-((( lname ))) ((( "has been written since about" if l.recorded else "was written from about" ))) ((( w.since_bp ))) BP((( "" if l.recorded else " on" ))), in a script its speakers made for it.
+((( lname ))) ((( "has been written since about" if l.recorded else "was written from about" ))) ((( w.since_bp|year )))((( "" if l.recorded else " on" ))), in a script its speakers made for it.
 ((* elif pick == 1 *))
-About ((( w.since_bp ))) BP, speakers of ((( lname ))) made a script of their own((* if l.recorded *)), and the language has been written with it since((* endif *)).
+About ((( w.since_bp|year ))), speakers of ((( lname ))) made a script of their own((* if l.recorded *)), and the language has been written with it since((* endif *)).
 ((* else *))
-The script of ((( lname ))) was made by its own speakers about ((( w.since_bp ))) BP, and owes its signs to no other.
+The script of ((( lname ))) was made by its own speakers about ((( w.since_bp|year ))), and owes its signs to no other.
 ((* endif *))
 ((* elif w.origin == "borrowed" *))
-((( lname ))) ((( "has been written since about" if l.recorded else "was written from about" ))) ((( w.since_bp ))) BP((( "" if l.recorded else " on" ))), in a script taken over from ((( w.from )))((* if w.maker and w.maker != w.from *)), and first made for ((( w.maker )))((* endif *)).
+((( lname ))) ((( "has been written since about" if l.recorded else "was written from about" ))) ((( w.since_bp|year )))((( "" if l.recorded else " on" ))), in a script taken over from ((( w.from )))((* if w.maker and w.maker != w.from *)), and first made for ((( w.maker )))((* endif *)).
 ((* else *))
 ((( lname ))) inherited its script from ((( w.from )))((* if w.maker and w.maker != w.from *)); it was first made for ((( w.maker )))((* endif *)).
 ((* endif *))
@@ -286,14 +286,14 @@ In the script of ((( lname ))), signs for words of related meaning often share a
 ((* if w.old *))
 ((* set pick = variant(key ~ "/spelling", 3) *))
 ((* if pick == 0 *))
-Spelling follows the pronunciation of about ((( w.follows_bp ))) BP. Later sound laws changed ((( w.old|share(w.words) ))) of the words, but not the way they are written.
+Spelling follows the pronunciation of about ((( w.follows_bp|year ))). Later sound laws changed ((( w.old|share(w.words) ))) of the words, but not the way they are written.
 ((* elif pick == 1 *))
-What is written is the speech of about ((( w.follows_bp ))) BP. Since then, ((( w.old|share(w.words) ))) of the words have changed in sound and not on the page.
+What is written is the speech of about ((( w.follows_bp|year ))). Since then, ((( w.old|share(w.words) ))) of the words have changed in sound and not on the page.
 ((* else *))
-The words are spelled as they were said about ((( w.follows_bp ))) BP. Since then, ((( w.old|share(w.words) ))) of them have come to be pronounced otherwise, but kept their spellings.
+The words are spelled as they were said about ((( w.follows_bp|year ))). Since then, ((( w.old|share(w.words) ))) of them have come to be pronounced otherwise, but kept their spellings.
 ((* endif *))
 ((* else *))
-((* if w.foreign *))But for a few borrowed words, every((* else *))Every((* endif *)) word in the lexicon is spelled as it is said((* if w.follows_bp *)): nothing in the pronunciation of about ((( w.follows_bp ))) BP, which the spelling follows, has changed since((* endif *)).
+((* if w.foreign *))But for a few borrowed words, every((* else *))Every((* endif *)) word in the lexicon is spelled as it is said((* if w.follows_bp *)): nothing in the pronunciation of about ((( w.follows_bp|year ))), which the spelling follows, has changed since((* endif *)).
 ((* endif *))
 ((* if w.homophones *))
 ((* set h = w.homophones *))
@@ -318,7 +318,7 @@ The words are spelled as they were said about ((( w.follows_bp ))) BP. Since the
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lllll@{}}
 \toprule
-\textit{gloss} & \textit{written} & \textit{transliteration} & \textit{((* if w.follows_bp *))((( w.follows_bp ))) BP((* else *))once((* endif *))} & \textit{((( now )))} \\
+\textit{gloss} & \textit{written} & \textit{transliteration} & \textit{((* if w.follows_bp *))((( w.follows_bp|year )))((* else *))once((* endif *))} & \textit{((( now )))} \\
 \midrule
 ((* for s in w.old_spellings *))
 `((( s.gloss )))' & ((( native(w.key, s.text) ))) & \textit{((( s.transliteration )))} & \rec{\ipa{((( s.then )))}} & \ipa{/((( s.now )))/} \\
@@ -396,7 +396,7 @@ The ((( unit )))((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a
 The signs that the lenders wrote numbers with were not taken over.
 ((* endif *))
 ((* for c in w.changes *))
-((* if not c.date_bp *))Recently((* elif c.end_bp *))Between about ((( c.date_bp ))) and ((( c.end_bp ))) BP((* else *))After about ((( c.date_bp ))) BP((* endif *)), ((* for u in c.changes *))((( told[u.how] )))((* if u.again *)) again((* endif *))((* if u.from *)), learned from ((( u.from )))((* endif *))((( sep(loop.revindex, "; ", "; ") )))((* endfor *)).
+((* if not c.date_bp *))Recently((* elif c.end_bp *))Between about ((( c.date_bp|and_year(c.end_bp) )))((* else *))After about ((( c.date_bp|year )))((* endif *)), ((* for u in c.changes *))((( told[u.how] )))((* if u.again *)) again((* endif *))((* if u.from *)), learned from ((( u.from )))((* endif *))((( sep(loop.revindex, "; ", "; ") )))((* endfor *)).
 ((* endfor *))
 ((* if w.redrawn *))
 ((* set since = "the time of " ~ w.from if w.origin == "inherited" else "the script was " ~ w.origin *))
@@ -431,11 +431,11 @@ Figure~\ref{fig:((( key )))-steps} follows ((* if ev.signs|length == 1 *))the si
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}l*{((( ev.longest )))}{c}@{}}
 ((* for s in ev.signs *))
-\textit{((( s.name )))} ((* for x in s.shapes *))& \signcell{{\LARGE\native((( w.key ))) ((( x.text )))}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize ((( done[x.how] )))}\\{\scriptsize ((( x.date_bp )))}} ((* endfor *))\\[4pt]
+\textit{((( s.name )))} ((* for x in s.shapes *))& \signcell{{\LARGE\native((( w.key ))) ((( x.text )))}\rule[-1.5ex]{0pt}{4.5ex}\\{\scriptsize ((( done[x.how] )))}\\{\scriptsize ((( x.date_bp|year )))}} ((* endfor *))\\[4pt]
 ((* endfor *))
 \end{tabular}
 \end{adjustbox}
-\caption{Signs of ((( lname ))) step by step, each shape with what brought it about and its date (BP). All are drawn with the pen of the present script.}\label{fig:((( key )))-steps}
+\caption{Signs of ((( lname ))) step by step, each shape with what brought it about and its date. All are drawn with the pen of the present script.}\label{fig:((( key )))-steps}
 \end{figure}
 ((* endif *))
 ((* endif *))
@@ -443,7 +443,7 @@ Figure~\ref{fig:((( key )))-steps} follows ((* if ev.signs|length == 1 *))the si
 ((* set i = w.inscription *))
 
 \subsection{An inscription}\label{sec:((( key )))-inscription}
-Figure~\ref{fig:((( key )))-inscription} shows ((( i.support ))) of about ((( i.date_bp ))) BP with part of the text \emph{((( i.title )))}. Shaded patches mark signs that can no longer be read. In the transliteration below, which gives the text sign by sign, square brackets enclose them. They are restored from the versions of the text in the related languages (Appendix~\ref{ch:text}), and the translation is that of the restored text.
+Figure~\ref{fig:((( key )))-inscription} shows ((( i.support ))) of about ((( i.date_bp|year ))) with part of the text \emph{((( i.title )))}. Shaded patches mark signs that can no longer be read. In the transliteration below, which gives the text sign by sign, square brackets enclose them. They are restored from the versions of the text in the related languages (Appendix~\ref{ch:text}), and the translation is that of the restored text.
 
 \begin{figure}[htbp]
 \centering

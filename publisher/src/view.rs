@@ -2,6 +2,7 @@
 //! the whole pamphlet; its parts have modules of their own. Arrangement
 //! only; every linguistic fact comes from the record.
 
+use conlang_engine::lexicon::catalogue::AffixUse;
 use conlang_engine::names::NameSource;
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use serde::Serialize;
@@ -15,7 +16,7 @@ use crate::realm_view::{self, Rules};
 use crate::romanization_view::{self, RomanizationView};
 use crate::sentence_view::{self, SentenceView};
 use crate::settlement_view::era_at;
-use crate::shared::{Status, display_name, glosses, meaning};
+use crate::shared::{Status, affix_form, display_name, glosses, meaning};
 use crate::tree_view::{self, TreeFigure};
 use crate::world_view::{self, WorldView};
 use crate::writing_view::{self, ScriptsView};
@@ -116,12 +117,14 @@ pub struct NamingView {
 #[derive(Debug, Serialize)]
 pub struct AncestorName {
     pub name: String,
-    /// `word`, `land`, `realm`, `settlers`, `blend` or `stage`, as in
+    /// `word`, `land`, `realm`, `settlers`, `blend`, `combined` or `stage`, as in
     /// `NameSource`.
     pub after: &'static str,
     /// What it is named after: a land, a realm, one language or two; for a
     /// word, what it means.
     pub of: Vec<String>,
+    /// The suffix of a combining form.
+    pub suffix: Option<String>,
     /// How old the language is.
     pub date_bp: u32,
 }
@@ -141,12 +144,21 @@ impl AncestorName {
                 ("realm", vec![realm.name.clone()?])
             }
             NameSource::Blend(two) => ("blend", two.iter().filter_map(language).collect()),
+            NameSource::Combined(two) => ("combined", two.iter().filter_map(language).collect()),
             NameSource::Stage { language: id } => ("stage", vec![language(id)?]),
+        };
+        let suffix = match n.language.named_after.as_ref()? {
+            NameSource::Combined([maker, _]) => {
+                let made = &record.root.find(maker)?.language.formation;
+                Some(affix_form(&made.affix(AffixUse::Having)?.form))
+            }
+            _ => None,
         };
         Some(Self {
             name: display_name(n),
             after,
             of,
+            suffix,
             date_bp: n.date_bp,
         })
     }

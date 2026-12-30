@@ -264,7 +264,7 @@ fn push_plain(out: &mut Vec<Piece>, s: &str) {
 }
 
 /// Adds a fact, joining it to the one before when they belong together:
-/// "about `[4300 BP]`", or a list of phonemes. Number words stay on their
+/// "about `[2300 BCE]`", or a list of phonemes. Number words stay on their
 /// own, so that they can be recapitalized.
 fn push_fact(out: &mut Vec<Piece>, s: &str) {
     if let [.., Piece::Fact(before), Piece::Plain(gap)] = out.as_mut_slice() {
@@ -479,7 +479,7 @@ mod tests {
     #[test]
     fn facts_become_markers() {
         let p = one(
-            "Five languages descend from Varn (Chapter~\\ref{ch:a}), spoken about 4300 BP.\n\
+            "Five languages descend from Varn (Chapter~\\ref{ch:a}), spoken about 2300 BCE.\n\
              It lost \\ipa{/iː/}, \\ipa{/ĩ/} and \\ipa{/u/}, and Varn's word for `to eat' is \\ipa{ta}.",
         );
         assert_eq!(
@@ -489,7 +489,7 @@ mod tests {
         );
         assert_eq!(p.facts[4], "\\ipa{/iː/}, \\ipa{/ĩ/} and \\ipa{/u/}");
         assert_eq!(p.facts[6], "`to eat'");
-        assert_eq!(p.facts[3], "4300 BP");
+        assert_eq!(p.facts[3], "2300 BCE");
     }
 
     #[test]
@@ -522,7 +522,7 @@ mod tests {
 
     #[test]
     fn a_good_rewrite_gets_its_facts_back() {
-        let p = one("Fourteen signs have changed since about 900 BP. Varn does not write tone.");
+        let p = one("Fourteen signs have changed since about 1100 CE. Varn does not write tone.");
         assert_eq!(
             restore(&p, "In all, [1] signs"),
             Err("marker [2] is missing".to_owned())
@@ -534,7 +534,7 @@ mod tests {
             )
             .as_deref(),
             Ok(
-                "The shapes of fourteen signs have changed since about 900 BP, and Varn does not write tone."
+                "The shapes of fourteen signs have changed since about 1100 CE, and Varn does not write tone."
             )
         );
     }
@@ -552,7 +552,7 @@ mod tests {
 
     #[test]
     fn bad_rewrites_are_refused() {
-        let p = one("Varn split into three languages about 900 BP, and does not mark tone.");
+        let p = one("Varn split into three languages about 1100 CE, and does not mark tone.");
         for (reply, why) in [
             (
                 "About [3], [1] split into [2] languages, and does not mark tone.",

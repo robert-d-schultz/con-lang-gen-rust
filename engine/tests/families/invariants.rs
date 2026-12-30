@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use conlang_engine::history::{History, replay};
 use conlang_engine::language::occurring_segments;
 use conlang_engine::lexicon::LexemeId;
+use conlang_engine::lexicon::catalogue::AffixUse;
 use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
@@ -2326,6 +2327,14 @@ fn ancestors_are_named_by_what_is_known_of_them() {
                     assert!(name.chars().next() == first && two[0] != two[1], "{at}");
                     "blend"
                 }
+                NameSource::Combined(two) => {
+                    let maker = below.iter().find(|n| n.id == two[0]);
+                    let made = &maker.expect("a descendant").language.formation;
+                    let suffix = made.affix(AffixUse::Having).is_some_and(|a| a.suffix);
+                    assert!(suffix && made.head_last, "{at}");
+                    assert!(name.ends_with(&format!("-{}", named(&two[1]))), "{at}");
+                    "combined"
+                }
                 NameSource::Word(_) => "word",
             };
             // A second older stage of one language has to do otherwise.
@@ -2339,9 +2348,8 @@ fn ancestors_are_named_by_what_is_known_of_them() {
             *seen.entry(kind).or_default() += 1;
         }
     }
-    // The trees have no branch with one living language yet, so `stage` is
-    // tested with the names.
-    for kind in ["land", "realm", "settlers", "blend"] {
+    println!("{seen:?}");
+    for kind in ["land", "realm", "settlers", "blend", "combined", "stage"] {
         assert!(seen.contains_key(kind), "no {kind}: {seen:?}");
     }
 }

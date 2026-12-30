@@ -50,4 +50,4 @@ pub use record::FamilyRecord;
 pub use rng::Seed;
 
 /// Version of the family-record schema this engine writes.
-pub const RECORD_SCHEMA_VERSION: u32 = 30;
+pub const RECORD_SCHEMA_VERSION: u32 = 31;

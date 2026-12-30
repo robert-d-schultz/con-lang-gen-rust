@@ -216,15 +216,15 @@ Written signs are given in the shapes they have today. They are transliterated b
 \section{The family}\label{sec:family}
 ((* set attested = i.living|length + i.extinct|length *))
 ((* if variant("intro/family", 2) == 0 *))
-The ((( v.family ))) family comprises ((( attested|words ))) known languages, ((* if i.extinct *))((( i.living|length|words ))) of them spoken today and ((( i.extinct|length|words ))) known only from older texts((* elif attested == 2 *))both of them spoken today((* else *))all of them spoken today((* endif *)). They descend from ((( proto ))), which was spoken about ((( i.proto_date ))) years before the present (BP) and split into ((( names(i.splits[0].daughters) ))).
+The ((( v.family ))) family comprises ((( attested|words ))) known languages, ((* if i.extinct *))((( i.living|length|words ))) of them spoken today and ((( i.extinct|length|words ))) known only from older texts((* elif attested == 2 *))both of them spoken today((* else *))all of them spoken today((* endif *)). They descend from ((( proto ))), which was spoken about ((( i.proto_date|year ))) and split into ((( names(i.splits[0].daughters) ))).
 ((* else *))
-((( attested|opening ))) languages make up the ((( v.family ))) family((* if i.extinct *)): ((( i.living|length|words ))) living and ((( i.extinct|length|words ))) extinct, known from older texts((* elif attested == 2 *)), both of them living((* else *)), all of them living((* endif *)). Their common ancestor is ((( proto ))), which was spoken about ((( i.proto_date ))) years before the present (BP) and split into ((( names(i.splits[0].daughters) ))).
+((( attested|opening ))) languages make up the ((( v.family ))) family((* if i.extinct *)): ((( i.living|length|words ))) living and ((( i.extinct|length|words ))) extinct, known from older texts((* elif attested == 2 *)), both of them living((* else *)), all of them living((* endif *)). Their common ancestor is ((( proto ))), which was spoken about ((( i.proto_date|year ))) and split into ((( names(i.splits[0].daughters) ))).
 ((* endif *))
 ((* for s in i.splits[1:] *))
 ((* if variant(s.key ~ "/split", 2) == 0 *))
-((( s.name ))) in turn divided about ((( s.date_bp ))) BP into ((( names(s.daughters) ))).
+((( s.name ))) in turn divided about ((( s.date_bp|year ))) into ((( names(s.daughters) ))).
 ((* else *))
-About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) ))).
+About ((( s.date_bp|year ))), ((( s.name ))) gave rise to ((( names(s.daughters) ))).
 ((* endif *))
 ((* endfor *))
 ((* if i.ancestors *))
@@ -242,6 +242,7 @@ About ((( s.date_bp ))) BP, ((( s.name ))) gave rise to ((( names(s.daughters) )
 ((* elif x.after == "realm" *))((( x.name ))) has its name from ((( x.of[0] ))), the state that its speakers founded (Section~\ref{sec:realms}).
 ((* elif x.after == "settlers" *))The name ((( x.name ))) means `((( x.of[0] )))' and was put together from its own reconstructed words, since its speakers had left another kind of country.
 ((* elif x.after == "blend" *))((( x.name ))) is made of the beginnings of the names ((( names(x.of) ))).
+((* elif x.after == "combined" *))((( x.name ))) joins the names of ((( names(x.of) ))). Its first part is a combining form, as in \textit{Indo-European}: ((( x.of[0] ))) makes adjectives with the suffix \ipa{-((( x.suffix )))}, and puts the word that modifies another before it.
 ((* else *))((( x.name ))) is called by its own reconstructed word for `((( x.of[0] )))'.
 ((* endif *))
 ((* endfor *))
@@ -259,10 +260,10 @@ Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists
 \centering\small
 \begin{tabular}{@{}llrl@{}}
 \toprule
-\textit{language} & \textit{status} & \textit{date (BP)} & \textit{descends from} \\
+\textit{language} & \textit{status} & \textit{date} & \textit{descends from} \\
 \midrule
 ((* for l in i.languages *))
-\hspace{((( l.depth )))em}((( l.name ))) & ((* if l.status == "proto" *))proto-language((* elif l.status == "ancestor" *))ancestor((* else *))((( l.status )))((* endif *)) & ((* if l.date_bp *))((( l.date_bp )))((* else *))present((* endif *)) & ((( l.parent ))) \\
+\hspace{((( l.depth )))em}\hyperref[ch:((( l.key )))]{((( l.name )))} & ((* if l.status == "proto" *))proto-language((* elif l.status == "ancestor" *))ancestor((* else *))((( l.status )))((* endif *)) & ((* if l.date_bp *))((( l.date_bp|year )))((* else *))present((* endif *)) & ((( l.parent ))) \\
 ((* endfor *))
 \bottomrule
 \end{tabular}
@@ -293,7 +294,7 @@ Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists
 
 \chapter{((( proto )))}\label{ch:proto}
 \excnt=1
-((( proto ))), spoken about ((( v.intro.proto_date ))) BP, is the ancestor of all the languages in this book. Nothing written in it has come down to us. All that this chapter says of it was inferred from its descendants, by the correspondences of Chapter~\ref{ch:comparative} and by undoing, one after another, the changes told in the chapters before this one.
+((( proto ))), spoken about ((( v.intro.proto_date|year ))), is the ancestor of all the languages in this book. Nothing written in it has come down to us. All that this chapter says of it was inferred from its descendants, by the correspondences of Chapter~\ref{ch:comparative} and by undoing, one after another, the changes told in the chapters before this one.
 
 ((* include "recovery.tex" *))
 

@@ -17,7 +17,7 @@ use serde::Serialize;
 
 use crate::paradigm_view::telling_of_a_stage;
 use crate::shared::{glosses, host_name, period_end};
-use crate::{construction_view, function_view};
+use crate::{construction_view, dates, function_view};
 
 /// The most examples of words levelled together.
 const MAX_LEVELLED: usize = 3;
@@ -44,7 +44,7 @@ pub struct FormView {
 #[derive(Debug, Default, Serialize)]
 pub struct GrammarItem {
     pub kind: &'static str,
-    /// The years it took, as "1600–1100".
+    /// The years it took, as "400–900 CE".
     pub dates: String,
     /// The first and the last of them.
     #[serde(skip)]
@@ -798,7 +798,7 @@ pub fn build(
     let mut out = gathered(teller.out);
     out.sort_by_key(|i| std::cmp::Reverse(i.years));
     for item in &mut out {
-        item.dates = format!("{}–{}", item.years.0, item.years.1);
+        item.dates = dates::span(item.years.0, item.years.1);
     }
     out
 }

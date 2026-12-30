@@ -16,6 +16,7 @@ use conlang_engine::record::{ConceptInfo, FamilyRecord, Language, LanguageNode};
 use conlang_engine::scholarship::LawRef;
 use serde::Serialize;
 
+use crate::dates;
 use crate::formation_view::made_of;
 use crate::grammar_view::{self, GrammarItem};
 use crate::inflection_view;
@@ -62,7 +63,7 @@ pub struct LawView {
     pub kind: String,
     pub rules: Vec<String>,
     pub epoch: u32,
-    /// The epoch's span, as "1600–1100".
+    /// The epoch's span, as "400–900 CE".
     pub dates: String,
     /// The neighbour whose language had had it not long before.
     pub neighbour: Option<String>,
@@ -473,7 +474,7 @@ pub fn build(
                 kind: c.kind.label().to_owned(),
                 rules: notation::rules(c.rules_at_work(parent.phonology.word_frame()), Tense::Past),
                 epoch: c.epoch,
-                dates: format!("{}–{}", c.date_bp, end),
+                dates: dates::span(c.date_bp, end),
                 neighbour: c.trigger.neighbour().map(name_of),
                 count: c.affected.len(),
                 outcomes: outcomes(c.affected.iter().map(|a| (&a.before, &a.after))),

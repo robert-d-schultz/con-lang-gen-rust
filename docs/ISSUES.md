@@ -56,7 +56,6 @@ Seen in `survey` over 200 families, December 2026, as differences between proto-
 - Minorities and mixed settlement: a cell has one holder. Climate.
 - Religion. Words that rulers take from their subjects. A standard language kept alive after its empire.
 - Wars and changes of borders between modern states.
-- No ancestor has a single living descendant, so no language is called "Ancient X" or "Old X" yet, though `names.rs` can do it: every split of the tree gives two living languages or more, and the extinct ones come on top. It would take extinct side branches on the way to a living language.
 - Names of languages that change with time or are given by neighbours.
 - Mixed languages, creoles, dialects.
 

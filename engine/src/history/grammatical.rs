@@ -1339,9 +1339,13 @@ impl<'a> Draw<'a, '_, '_> {
             // While the order of verb and object is itself changing, nothing
             // moves to what the coming order does not tolerate.
             let ill_timed = !lever.is_clausal() && self.untenable_soon(lever, !set);
+            // Nor to what the present order does not: it would have to go back.
+            let hopeless =
+                !lever.is_clausal() && share.ppm() <= Probability::SCALE - d.untenable.ppm();
             if !busy
                 && !ill_timed
                 && (untenable || !self.is_fresh(lever) && self.happens(rate))
+                && !hopeless
                 && let Some(&niche) = self.rng.choose(&places.arises)
                 && let Some(&share) = d.shares.first()
             {

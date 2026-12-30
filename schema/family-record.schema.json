@@ -4956,6 +4956,24 @@
           ]
         },
         {
+          "description": "Two of its descendants, by node id, the first in a combining form of\nits own making, as Indo-European.",
+          "type": "object",
+          "properties": {
+            "combined": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "combined"
+          ]
+        },
+        {
           "description": "Its one living descendant, by node id, of which it is an older stage.",
           "type": "object",
           "properties": {

@@ -170,7 +170,7 @@ Of the words that two or more of the languages share, ((( c.innovations|share(c.
 ((* from "macros.tex" import names *))
 
 \section{A shared feature that is not inherited}\label{sec:comp-area}
-((* if a.kind == "law" *))The sound law of ((( a.feature )))((* else *))The placing of ((( a.feature )))((* endif *)) spread between neighbouring languages irrespective of their descent: ((* for p in a.passages *))((* if loop.first *))the speakers of ((* endif *))((( p.to ))) took it over from ((* if loop.first *))those of ((* endif *))((( p.from ))) about ((( p.date_bp ))) BP((( sep(loop.revindex, ", and ") )))((* endfor *)). Among the attested languages ((( names(a.with) ))) have it today or had it when they were written down; ((( names(a.without) ))) ((* if a.without|length == 1 *))does((* else *))do((* endif *)) not. Figure~\ref{fig:area} shows their distribution. The feature is therefore no evidence for subgrouping.
+((* if a.kind == "law" *))The sound law of ((( a.feature )))((* else *))The placing of ((( a.feature )))((* endif *)) spread between neighbouring languages irrespective of their descent: ((* for p in a.passages *))((* if loop.first *))the speakers of ((* endif *))((( p.to ))) took it over from ((* if loop.first *))those of ((* endif *))((( p.from ))) about ((( p.date_bp|year )))((( sep(loop.revindex, ", and ") )))((* endfor *)). Among the attested languages ((( names(a.with) ))) have it today or had it when they were written down; ((( names(a.without) ))) ((* if a.without|length == 1 *))does((* else *))do((* endif *)) not. Figure~\ref{fig:area} shows their distribution. The feature is therefore no evidence for subgrouping.
 
 \begin{figure}[htbp]
 \centering

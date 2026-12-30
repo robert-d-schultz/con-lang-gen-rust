@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 30;
+const SUPPORTED_SCHEMA = 31;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -248,11 +248,16 @@ function nameOf(id) {
 // What a name made of words for `concepts` means.
 const nameMeans = (concepts) => (concepts || []).map((c) => (record.concepts[c] || { gloss: c }).gloss).join(" ");
 
-function dateText(node) {
-  return node.date_bp ? `${node.date_bp} BP` : "present";
+// A date before the present as a year of the Common Era, counted back from
+// 2000 as in the pamphlet (publisher/src/dates.rs). There is no year 0.
+function year(bp) {
+  return !bp ? "present" : bp < 2000 ? `${2000 - bp} CE` : bp === 2000 ? "1 CE" : `${bp - 2000} BCE`;
 }
+const span = ({ from_bp, to_bp }) => `${year(from_bp)}–${year(to_bp)}`;
 
-function select(node) { current = node; renderTree(); renderLanguage(); }
+function dateText(node) { return year(node.date_bp); }
+
+function select(node) { current = node; renderTree(); renderLanguage(); window.scrollTo(0, 0); }
 
 function renderTree() {
   const nav = document.getElementById("tree");
@@ -309,7 +314,7 @@ function treeSvg() {
     const r = R * (age - y) / age;
     g.append(svg("circle", { class: "ring", r }));
     // Nearer the centre it would sit under the proto-language's name.
-    if (r > 30) g.append(svg("text", { class: "small", x: 0, y: r + 3, "text-anchor": "middle", stroke: "var(--bg)", "stroke-width": 4, "paint-order": "stroke" }, `${y} BP`));
+    if (r > 30) g.append(svg("text", { class: "small", x: 0, y: r + 3, "text-anchor": "middle", stroke: "var(--bg)", "stroke-width": 4, "paint-order": "stroke" }, `${year(y)}`));
   }
   g.append(svg("circle", { class: "outer", r: R }), svg("text", { class: "small", x: 0, y: R + 14, "text-anchor": "middle" }, "present"));
   for (const n of nodes(record.root)) {
@@ -329,7 +334,10 @@ function treeSvg() {
   for (const n of nodes(record.root)) {
     const p = place.get(n), s = status(n);
     const [x, y] = xy(p.a, p.r);
-    const node = svg("g", { class: "node", onclick: () => select(n) });
+    const node = svg("g", {
+      class: "node", tabindex: 0, role: "link", onclick: () => select(n),
+      onkeydown: (e) => { if (e.key === "Enter") select(n); },
+    }, svg("title", {}, `Open ${displayName(n)}`));
     if (s === "proto") {
       node.append(svg("text", { x: 0, y: 4, "text-anchor": "middle", "font-style": "italic", stroke: "var(--bg)", "stroke-width": 12, "stroke-linejoin": "round", "paint-order": "stroke" }, displayName(n)));
     } else {
@@ -462,7 +470,7 @@ function mapThroughTime() {
   slider.style.width = "20rem";
   const draw = () => {
     const date = -Number(slider.value);
-    when.textContent = date ? ` ${date} BP` : " present";
+    when.textContent = date ? ` ${year(date)}` : " present";
     box.replaceChildren(mapSvg(date, STEP * 5));
   };
   slider.addEventListener("input", draw);
@@ -490,21 +498,21 @@ function worldPart() {
     el("h3", {}, "World"),
     mapThroughTime(),
     el("p", { class: "muted" }, "The areas of the family are shaded, with a line between languages; arrows show the moves of the last 500 years. Capitals name other language families. Where no language is named, it is unknown. Lands are named in italics."),
-    ...(w.culture ? [el("p", {}, `The first people is put down to the ${w.culture.name} (${w.culture.from_bp}–${w.culture.to_bp || "present"} BP), known from ${w.culture.sites.length} sites with ${w.culture.finds}.`)] : []),
+    ...(w.culture ? [el("p", {}, `The first people is put down to the ${w.culture.name} (${span(w.culture)}), known from ${w.culture.sites.length} sites with ${w.culture.finds}.`)] : []),
     table(["people", "home", "livelihood", "society"], w.peoples.concat(w.outsiders || []).map((p) => [name(p.language) + (p.language.startsWith("x") ? " (another language family)" : ""), region(p.home), label(p.livelihood), label(p.society)])),
     ...((w.realms || []).length ? [el("h3", {}, "States and empires"),
-      table(["name", "rulers", "capital", "dates (BP)", "end", "provinces"], w.realms.map((r) => [
+      table(["name", "rulers", "capital", "dates", "end", "provinces"], w.realms.map((r) => [
         `${r.name || "?"}${r.meaning ? ` ‘${nameMeans(r.meaning)}’` : ""}${r.empire ? ", an empire" : ""}`, name(r.ruler), region(r.capital),
-        `${r.from_bp}–${r.to_bp || "present"}`, r.downfall ? label(r.downfall.kind) + (r.downfall.by ? ` by ${name(r.downfall.by)}` : "") : "still stands",
-        r.provinces.map((p) => `${w.regions[p.region].name || "?"} ${p.from_bp}–${p.to_bp || "present"}`).join("; ")]))] : []),
+        span(r), r.downfall ? label(r.downfall.kind) + (r.downfall.by ? ` by ${name(r.downfall.by)}` : "") : "still stands",
+        r.provinces.map((p) => `${w.regions[p.region].name || "?"} ${span(p)}`).join("; ")]))] : []),
     ...((w.states || []).length ? [el("h3", {}, "The states of today"),
-      table(["name", "language", "capital", "since (BP)", "lands"], w.states.map((s) => [
+      table(["name", "language", "capital", "since", "lands"], w.states.map((s) => [
         `${s.name || "?"}${s.meaning ? ` ‘${nameMeans(s.meaning)}’` : ""}`,
         !s.people ? "beyond the map" : s.people.kind === "unknown" ? "unknown" : name(s.people.language || s.people.family),
-        s.capital === undefined ? "beyond the map" : region(s.capital), String(s.from_bp),
-        s.lands.map((p) => `${w.regions[p.region].name || "?"} ${p.from_bp}–${p.to_bp || "present"}`).join("; ")]))] : []),
+        s.capital === undefined ? "beyond the map" : region(s.capital), year(s.from_bp),
+        s.lands.map((p) => `${w.regions[p.region].name || "?"} ${span(p)}`).join("; ")]))] : []),
     el("h3", {}, "Events"),
-    table(["date (BP)", "event"], w.events.map((e) => [String(e.date_bp), tell(e)])),
+    table(["date", "event"], w.events.map((e) => [year(e.date_bp), tell(e)])),
     ...(record.outsiders || []).flatMap((l) => [
       el("h3", {}, `${l.name}, another language family`),
       el("p", {}, "Consonants: ", ipa(l.inventory.consonants.join(" ")), "; vowels: ", ipa(l.inventory.vowels.join(" "))),
@@ -580,7 +588,7 @@ function familyPage() {
     return total ? rs.map((r) => `${r.segment === null ? "∅" : r.segment} ×${r.count}${when(r.condition)}`).join(", ") : "—";
   };
   return el("div", {},
-    el("p", {}, `${nodes(record.root).length} languages; Proto-${record.family_name} is dated ${record.root.date_bp} BP. Click a language to open it.`),
+    el("p", {}, `${nodes(record.root).length} languages; Proto-${record.family_name} is dated ${year(record.root.date_bp)}. Click a language to open it.`),
     treeSvg(),
     ...(record.world ? [worldPart()] : []),
     ...(record.scholarship ? [bookPart()] : []),
@@ -749,10 +757,10 @@ function history() {
   const worn = (i) => s.wear.filter((w) => at(w) && w.law.law === i).map((w) => `${w.gloss} ${w.before} > ${w.after || "∅"}`).join(", ");
   const order = s.chronologies.find((c) => c.branch === current.id) || { arguments: [], open: [] };
   return el("div", {},
-    el("p", {}, `From ${displayName(parent)} (${h.start_bp} BP) to ${displayName(current)} (${dateText(current)}), in epochs of ${h.epoch_years} years.`),
+    el("p", {}, `From ${displayName(parent)} (${year(h.start_bp)}) to ${displayName(current)} (${dateText(current)}), in epochs of ${h.epoch_years} years.`),
     el("h3", {}, `Sound laws (${h.sound_changes.length})`),
-    table(["#", "law", "rules", "epoch (BP)", "words", "split", "affixes", "identified by", "from"], h.sound_changes.map((c, i) => [
-      String(i + 1), c.name, el("span", {}, c.rules.flatMap((r, j) => [j ? el("br") : "", ipa(r)])), String(c.date_bp),
+    table(["#", "law", "rules", "epoch", "words", "split", "affixes", "identified by", "from"], h.sound_changes.map((c, i) => [
+      String(i + 1), c.name, el("span", {}, c.rules.flatMap((r, j) => [j ? el("br") : "", ipa(r)])), year(c.date_bp),
       el("details", {}, el("summary", {}, String(c.affected.length)),
         el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(x.lexeme)}’`))))),
       c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}${(c.split.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}` : "",
@@ -760,8 +768,8 @@ function history() {
     ])),
     ...((h.sporadic_changes || []).length ? [
       el("h3", {}, `Sporadic changes (${h.sporadic_changes.length})`),
-      table(["epoch (BP)", "word", "change", "kind"], h.sporadic_changes.map((c) => [
-        String(c.date_bp), `‘${gloss(c.lexeme)}’`, ipa(`${c.before} > ${c.after}`),
+      table(["epoch", "word", "change", "kind"], h.sporadic_changes.map((c) => [
+        year(c.date_bp), `‘${gloss(c.lexeme)}’`, ipa(`${c.before} > ${c.after}`),
         label(c.kind) + (c.from ? ` (${c.from} > ${c.to})` : "")])),
     ] : []),
     ...((h.prosody_changes || []).length ? [
@@ -776,11 +784,11 @@ function history() {
     ...(order.open.length ? [el("p", { class: "muted" }, `No word shows the order of ${order.open.map((i) => `${i} and ${i + 1}`).join(", ")}.`)] : []),
     el("h3", {}, `Grammatical changes (${(h.grammar_changes || []).length})`),
     (h.grammar_changes || []).length
-      ? table(["epoch (BP)", "event", "details", "cause", "examples"], h.grammar_changes.map((c) => {
+      ? table(["epoch", "event", "details", "cause", "examples"], h.grammar_changes.map((c) => {
           const { kind, ...rest } = c.event;
           const text = (v) => Array.isArray(v) ? v.map(text).join(", ")
             : v && typeof v === "object" ? Object.values(v).map(text).join(" ") : String(v);
-          return [String(c.date_bp), label(kind),
+          return [year(c.date_bp), label(kind),
             Object.entries(rest).map(([k, v]) => `${label(k)}: ${label(text(v))}`).join("; "),
             label(c.cause) + (c.neighbour ? `, as in neighbouring ${nameOf(c.neighbour)}` : ""),
             (c.examples || []).map((e) => `${e.grams.join(".")} ${e.before.join(" ")} > ${e.after.join(" ")}`).join("; ")];
@@ -788,10 +796,10 @@ function history() {
       : el("p", { class: "muted" }, "None."),
     el("h3", {}, `Replaced words (${(h.lexical_changes || []).length})`),
     (h.lexical_changes || []).length
-      ? table(["epoch (BP)", "concept", "old word", "new word", "how"], h.lexical_changes.map((c) => {
+      ? table(["epoch", "concept", "old word", "new word", "how"], h.lexical_changes.map((c) => {
           const nw = c.successor.source;
           const lender = c.successor.kind === "loan" ? nameOf(c.successor.from) : null;
-          return [String(c.date_bp), (record.concepts[c.concept] || { gloss: c.concept }).gloss,
+          return [year(c.date_bp), (record.concepts[c.concept] || { gloss: c.concept }).gloss,
             c.old === undefined ? "none" : ipa(form(parent.language, c.old) || "(a new word of this branch)"),
             ipa(form(current.language, c.new) || (nw ? `${c.successor.source} (later lost)` : "")),
             lender ? `borrowed from ${lender}: ${c.successor.model} > ${c.successor.source}${c.successor.missed ? `; too late for ${c.epoch > 1 ? "" : `${displayName(parent)} `}law ${c.successor.missed.join(", ")}` : ""}` : c.successor.built ? `made of ${madeOf(c.successor.built)}` : nw ? "new word" : `extended from ‘${(record.concepts[c.successor.from] || { gloss: c.successor.from }).gloss}’`];
@@ -799,7 +807,7 @@ function history() {
       : el("p", { class: "muted" }, "None."),
     ...((h.lexical_losses || []).length ? [
       el("h3", {}, `Words lost (${h.lexical_losses.length})`),
-      table(["epoch (BP)", "concept"], h.lexical_losses.map((l) => [String(l.date_bp), conceptGloss(l.concept)])),
+      table(["epoch", "concept"], h.lexical_losses.map((l) => [year(l.date_bp), conceptGloss(l.concept)])),
     ] : []),
     ...((h.conversions || []).length ? [
       el("h3", {}, `Words that changed part of speech (${h.conversions.length})`),
@@ -1088,7 +1096,7 @@ function inscription(L) {
     return el("span", { style: "margin:0 0.3em" }, w.script.direction === "right_to_left" ? parts.reverse() : parts);
   };
   return el("div", {},
-    el("h3", {}, `An inscription on ${i.support}, ${i.date_bp} BP`),
+    el("h3", {}, `An inscription on ${i.support}, ${year(i.date_bp)}`),
     el("p", { class: "muted" }, "Shaded signs, in brackets in the transliteration, are lost."),
     lines.map((words) => el("div", { style: `display:flex;justify-content:flex-start;flex-direction:${w.script.direction === "right_to_left" ? "row-reverse" : "row"}` }, words.map(signs))),
     [...new Set(i.words.map((x) => x.sentence))].map((k) => el("p", {},
@@ -1100,7 +1108,7 @@ function script(L) {
   if (!w) return el("p", { class: "muted" }, "This language is not written.");
   const s = w.script, o = w.origin;
   const name = nameOf;
-  const made = { invented: `made ${o.date_bp} BP`, inherited: `inherited from ${name(o.from)}`, borrowed: `borrowed from ${name(o.from)}, ${o.date_bp} BP` };
+  const made = { invented: `made ${year(o.date_bp)}`, inherited: `inherited from ${name(o.from)}`, borrowed: `borrowed from ${name(o.from)}, ${year(o.date_bp)}` };
   const letters = Object.entries(w.spelling.values);
   const old = L.lexicon.lexemes.filter((l) => w.words[l.id] && w.words[l.id].once);
   const foreign = L.lexicon.lexemes.filter((l) => w.words[l.id] && w.words[l.id].foreign);
@@ -1116,7 +1124,7 @@ function script(L) {
       ["determinatives", s.determinatives ? `${s.determinatives} the word` : null],
       ["inherent vowel", s.inherent ? ipa(`/${s.inherent}/`) : null],
       ["conventions", Object.entries(s.conventions).map(([f, c]) => `${f}: ${c}`).join(", ") || "none needed"],
-      ["spelling follows", w.spelling.follows_bp ? `the speech of ${w.spelling.follows_bp} BP` : "present speech"],
+      ["spelling follows", w.spelling.follows_bp ? `the speech of ${year(w.spelling.follows_bp)}` : "present speech"],
     ]),
     el("h3", {}, `Signs (${s.signs.length})`),
     el("div", { class: "signs" }, s.signs.map((x) => el("div", { title: `U+${x.char.codePointAt(0).toString(16).toUpperCase()}` },
@@ -1144,8 +1152,8 @@ function script(L) {
       native(w.words[l.id].text, w), el("em", {}, w.words[l.id].transliteration), name(w.words[l.id].foreign.from), ipa(`/${l.form}/`)])) : null,
     w.inscription ? inscription(L) : null,
     el("h3", {}, "Changes in the script"),
-    (w.changes || []).length ? table(["date (BP)", "change", "before", "after"], w.changes.map(({ date_bp, change: c }) => [
-      String(date_bp), changeText(c), c.before ? glyph(c.before, s.hand) : "", c.after ? glyph(c.after, s.hand) : ""]))
+    (w.changes || []).length ? table(["date", "change", "before", "after"], w.changes.map(({ date_bp, change: c }) => [
+      year(date_bp), changeText(c), c.before ? glyph(c.before, s.hand) : "", c.after ? glyph(c.after, s.hand) : ""]))
       : el("p", { class: "muted" }, "none"));
 }
 

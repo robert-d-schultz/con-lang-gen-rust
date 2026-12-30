@@ -69,11 +69,11 @@ Compare ((* for e in c.examples *))((* if (c.kind != "levelled" or c.glosses|len
 \subsection{Changes in grammar}\label{sec:((( d.key )))-grammar}
 ((* set pick = variant(d.key ~ "/grammar-intro", 3) *))
 ((* if pick == 0 *))
-The grammar of ((( d.name ))) differs from that of ((( d.parent ))) by the following changes, given with their approximate dates BP:
+The grammar of ((( d.name ))) differs from that of ((( d.parent ))) by the following changes, given with their approximate dates:
 ((* elif pick == 1 *))
-In grammar, ((( d.name ))) parted from ((( d.parent ))) in the points below. Dates are approximate, in years BP:
+In grammar, ((( d.name ))) parted from ((( d.parent ))) in the points below. Dates are approximate:
 ((* else *))
-Between ((( d.parent ))) and ((( d.name ))) the grammar changed as follows (dates are approximate, in years BP):
+Between ((( d.parent ))) and ((( d.name ))) the grammar changed as follows (dates are approximate):
 ((* endif *))
 \begin{itemize}
 ((* set start = variant(d.key ~ "/grammar-turn", 3) *))

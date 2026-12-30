@@ -6,9 +6,9 @@
 \chapter{((( d.name )))}\label{ch:((( d.key )))}
 \excnt=1
 ((* if d.status == "ancestor" *))
-((( d.name ))), spoken about ((( d.date_bp ))) BP, is the common ancestor of ((( names(d.daughters) ))). It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
+((( d.name ))), spoken about ((( d.date_bp|year ))), is the common ancestor of ((( names(d.daughters) ))). It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* elif d.status == "extinct" *))
-((( d.name ))) is extinct. It is known from texts of about ((( d.date_bp ))) BP and left no descendants. It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
+((( d.name ))) is extinct. It is known from texts of about ((( d.date_bp|year ))) and left no descendants. It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* else *))
 ((( d.name ))) is a living language, descended from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* endif *))
@@ -18,8 +18,8 @@
 ((* set organized = home.society ~ (", later in a state" if home.state else "") *))
 ((* if area *))
 ((( say(d.key ~ "/home", plain=[
-  "Its first speakers, about " ~ area.start_bp ~ " BP, were " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ organized ~ ".",
-  "It arose about " ~ area.start_bp ~ " BP in " ~ home.region ~ " (" ~ home.terrain ~ ") among " ~ home.livelihood ~ " who lived in " ~ organized ~ ".",
+  "Its first speakers, about " ~ area.start_bp|year ~ ", were " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ organized ~ ".",
+  "It arose about " ~ area.start_bp|year ~ " in " ~ home.region ~ " (" ~ home.terrain ~ ") among " ~ home.livelihood ~ " who lived in " ~ organized ~ ".",
 ]) )))
 ((* else *))
 ((( say(d.key ~ "/home", plain=[
@@ -31,14 +31,14 @@
 ((* set today = v.world.citizens|selectattr("key", "equalto", d.key)|list *))
 ((* set now *))
 ((* if today|length *))
-((* set today = today[0] *))((* if today.own *))Today it is the language of the state of ((( today.own ))), founded about ((( today.since_bp ))) BP((* if today.others *)), and of minorities in ((( names(today.others) )))((* endif *)) (Section~\ref{sec:states}).((* else *))Today its speakers are a minority in ((( names(today.others) ))) and have no state of their own (Section~\ref{sec:states}).((* endif *))((( " " )))
+((* set today = today[0] *))((* if today.own *))Today it is the language of the state of ((( today.own ))), founded about ((( today.since_bp|year )))((* if today.others *)), and of minorities in ((( names(today.others) )))((* endif *)) (Section~\ref{sec:states}).((* else *))Today its speakers are a minority in ((( names(today.others) ))) and have no state of their own (Section~\ref{sec:states}).((* endif *))((( " " )))
 ((* endif *))
 ((* endset *))
 ((* if area *))
 ((= Where it arose is told already, if that was one land. =))
 ((* set told = home and home.region and area.home == [home.region] *))
 ((* set at = names(area.home) *))((* set to = names(area.gained) *))((* set out = names(area.lost) *))
-((* set once = area.start_bp ~ " BP" *))
+((* set once = area.start_bp|year *))
 ((* if told *))
 ((* if area.gained and area.gained == area.lost *))For a time it was also spoken in ((( to ))).((* elif area.gained and area.lost *))((( say(d.key ~ "/area", plain=[
   "It later spread to " ~ to ~ ", but was given up in " ~ out ~ ".",
@@ -68,7 +68,7 @@
 \begin{figure}[htbp]
 \centering
 ((( map.range(v.world.ground, area) )))
-\caption{The ((( "approximate " if d.status == "ancestor" else "" )))area of ((( d.name ))) ((* if d.status == "living" *))today((* else *))about ((( d.date_bp ))) BP((* endif *))((* if area.first *)). The dotted line is its limit about ((( once )))((* else *)), much the same as about ((( once )))((* endif *))}\label{fig:((( d.key )))-area}
+\caption{The ((( "approximate " if d.status == "ancestor" else "" )))area of ((( d.name ))) ((* if d.status == "living" *))today((* else *))about ((( d.date_bp|year )))((* endif *))((* if area.first *)). The dotted line is its limit about ((( once )))((* else *)), much the same as about ((( once )))((* endif *))}\label{fig:((( d.key )))-area}
 \end{figure}
 
 ((* else *))
@@ -105,18 +105,18 @@ For a fuller account see ((( citet(d.notes.description) ))).
 ((* if own or d.rules.others *))
 ((* if own *))
 ((* set kind = "empire" if own.empire else "state" *))
-((* set years = "from about " ~ own.from_bp ~ " BP to " ~ ("about " ~ own.to_bp ~ " BP" if own.to_bp else "the present") *))
+((* set years = "from about " ~ own.from_bp|year ~ " to " ~ ("about " ~ own.to_bp|year if own.to_bp else "the present") *))
 ((( say(d.key ~ "/own-realm", plain=[
   d.name ~ " was the language of the rulers of " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " of " ~ (own.lands|words) ~ " lands " ~ years ~ " (Section~\\ref{sec:realms}).",
   "Its speakers founded " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " that ruled up to " ~ (own.lands|words) ~ " lands " ~ years ~ " (Section~\\ref{sec:realms}).",
 ]) )))((* if own.divided *)) The language split when that ((( kind ))) broke up.((* endif *))((( " " )))
 ((* endif *))
 ((* for r in d.rules.others *))
-((* set years = "from about " ~ r.from_bp ~ " BP to " ~ ("about " ~ r.to_bp ~ " BP" if r.to_bp else "the present") *))
+((* set years = "from about " ~ r.from_bp|year ~ " to " ~ ("about " ~ r.to_bp|year if r.to_bp else "the present") *))
 ((* set l = r.learned *))
 ((( say(d.key ~ "-" ~ loop.index ~ "/ruled", plain=[
   "Its speakers were under the rule of " ~ r.name ~ ", whose rulers spoke " ~ r.ruler ~ ", " ~ years,
-  "From about " ~ r.from_bp ~ " BP to " ~ ("about " ~ r.to_bp ~ " BP" if r.to_bp else "the present") ~ " its speakers were subjects of " ~ r.name ~ ", " ~ ("an empire" if r.empire else "a state") ~ " of " ~ r.ruler ~ " speakers",
+  "From about " ~ r.from_bp|year ~ " to " ~ ("about " ~ r.to_bp|year if r.to_bp else "the present") ~ " its speakers were subjects of " ~ r.name ~ ", " ~ ("an empire" if r.empire else "a state") ~ " of " ~ r.ruler ~ " speakers",
 ]) )))((* if r.again *)).((* elif l.words *)), and ((( l.words|share(l.vocabulary) ))) of its vocabulary was borrowed from their language((* if l.officials *)), some of it to do with government, war or religion: ((* if l.officials > l.official|length *))among others ((* endif *))((* if l.officials == 1 *))the word((* else *))the words((* endif *)) for ((( quoted(l.official) )))((* endif *))((* else *)). None of its words can be traced to their language((* endif *))((* if not r.again *))((* if r.modern *)) (Section~\ref{sec:states})((* elif loop.first and not own *)) (Section~\ref{sec:realms})((* endif *)).((* endif *))((( " " )))
 ((* endfor *))
 ((* endif *))
@@ -257,8 +257,8 @@ The third demonstrative of ((( d.parent ))), for what was farther off than `that
 ((* if voc.core *))
 
 {\small\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{gloss} & \textit{((( d.parent )))} & \textit{((( d.name )))} & \textit{source} & \textit{period (BP)} \\((* endset *))
-\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
+((* set head *))\textit{gloss} & \textit{((( d.parent )))} & \textit{((( d.name )))} & \textit{source} & \textit{period} \\((* endset *))
+\begin{longtable}{@{}L{0.14\linewidth}L{0.16\linewidth}L{0.17\linewidth}L{0.15\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from ((( d.parent ))) to ((( d.name )))}\label{tab:((( d.key )))-vocab}\\
 \toprule
 ((( head|safe )))
@@ -271,7 +271,7 @@ The third demonstrative of ((( d.parent ))), for what was farther off than `that
 \bottomrule
 \endlastfoot
 ((* for r in voc.core *))
-`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & ((* if d.status == "ancestor" *))\rec{\ipa{((( r.after|syllables )))}}((* else *))\ipa{((( r.after|syllables )))}((* endif *)) & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
+`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & ((* if d.status == "ancestor" *))\rec{\ipa{((( r.after|syllables )))}}((* else *))\ipa{((( r.after|syllables )))}((* endif *)) & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp|span(r.epoch_end_bp) ))) \\
 ((* endfor *))
 \end{longtable}
 \par}
@@ -287,7 +287,7 @@ The loanwords of ((( d.name ))) lie in ((( voc.layers|length|words ))) layers (T
 ]) )))((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) The entries give the lender's word((* if voc.layers|rejectattr("outside")|list *)) at the time((* endif *)), the word as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.
 ((* endif *))
 ((* for y in voc.layers *))
-((* set when = "about " ~ y.date_bp ~ " BP" if y.first else ("between about " ~ y.date_bp ~ " and " ~ y.end_bp ~ " BP" if y.end_bp else "after about " ~ y.date_bp ~ " BP") *))
+((* set when = "about " ~ y.date_bp|year if y.first else ("between about " ~ y.date_bp|and_year(y.end_bp) if y.end_bp else "after about " ~ y.date_bp|year) *))
 
 ((* if loop.length > 1 *))
 \emph{From ((* if y.outside *))a language of the ((( y.lender ))) family((* else *))((( y.lender )))((* endif *)), ((( when )))((* if y.first *)), as the branch began((* endif *)).}((( " " )))

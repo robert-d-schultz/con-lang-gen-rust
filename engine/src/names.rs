@@ -13,7 +13,7 @@ use crate::edit::edit_distance;
 use crate::family::{Each, Family, Node};
 use crate::language::Language;
 use crate::lexicon::Lexicon;
-use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::{AffixUse, ConceptId};
 use crate::lexicon::formation::{self, Parts};
 use crate::lexicon::forms::FormMaker;
 use crate::phonology::orthography::Orthography;
@@ -52,6 +52,9 @@ pub enum NameSource {
     /// Two of its descendants, by node id, with the beginnings of whose names
     /// it begins and ends.
     Blend([String; 2]),
+    /// Two of its descendants, by node id, the first in a combining form of
+    /// its own making, as Indo-European.
+    Combined([String; 2]),
     /// Its one living descendant, by node id, of which it is an older stage.
     Stage { language: String },
 }
@@ -284,6 +287,7 @@ impl Naming<'_> {
             (data.settlers, self.settlers(world, n)),
             (data.land, land),
             (data.blend, self.blend(n)),
+            (data.combined, self.combined(n)),
         ];
         let weights = ways
             .each_ref()
@@ -329,23 +333,64 @@ impl Naming<'_> {
         })
     }
 
-    /// The beginnings of the names of a descendant in its first branch and
-    /// one in its last, put together.
-    fn blend(&self, n: &Node) -> Option<(String, NameSource)> {
+    /// A descendant in the first branch of an ancestor and one in its last,
+    /// living ones if there are any.
+    fn far_apart(n: &Node) -> Option<[String; 2]> {
         let leaf = |n: &Node| -> Option<String> {
             let below = n.nodes();
             let leaves = || below.iter().filter(|x| x.children.is_empty());
             let living = leaves().find(|x| x.date_bp == 0);
             Some(living.or_else(|| leaves().next())?.id.clone())
         };
-        let ids = [leaf(n.children.first()?)?, leaf(n.children.last()?)?];
+        Some([leaf(n.children.first()?)?, leaf(n.children.last()?)?])
+    }
+
+    /// The word that a language has for a name, and how it is spelled.
+    fn own_word(&self, id: &str) -> Option<(&Word, &Orthography)> {
+        let Some(NameSource::Word(c)) = &self.languages.get(id)?.after else {
+            return None;
+        };
+        let (lexicon, orthography) = self.known.words(id)?;
+        Some((&lexicon.for_concept(&c.0)?.form, orthography))
+    }
+
+    /// The names of two descendants as one word, as Indo-European: the first
+    /// is made into an adjective in its own language. Only a language that has
+    /// a suffix for that, and in whose compounds the first word modifies the
+    /// second, has such a form to give.
+    fn combined(&self, n: &Node) -> Option<(String, NameSource)> {
+        let [a, b] = Self::far_apart(n)?;
+        [[a.clone(), b.clone()], [b, a]]
+            .into_iter()
+            .find_map(|ids| {
+                let form = self.combining_form(&ids[0])?;
+                let second = &self.languages.get(&ids[1])?.name;
+                // A name told apart by a numeral is no part of another.
+                let whole = !second.contains(' ');
+                whole.then(|| (format!("{form}-{second}"), NameSource::Combined(ids)))
+            })
+    }
+
+    /// The name of a language as the first part of another name: Indo-.
+    fn combining_form(&self, id: &str) -> Option<String> {
+        let language = self.known.family.language(id)?;
+        let formation = &language.formation;
+        let affix = formation.affix(AffixUse::Having)?;
+        if !formation.head_last || !affix.suffix {
+            return None;
+        }
+        let (word, orthography) = self.own_word(id)?;
+        let form = formation::derive(&FormMaker::of(self.cat, language), affix, word)?;
+        let most = self.cat.family.ancestor_names.combining_syllables;
+        (form.len() <= most).then(|| orthography.spell_name(&form))
+    }
+
+    /// The beginnings of the names of two descendants, put together.
+    fn blend(&self, n: &Node) -> Option<(String, NameSource)> {
+        let ids = Self::far_apart(n)?;
         // The whole of a short name is no beginning.
         let start = |id: &String| -> Option<(Word, &Orthography)> {
-            let Some(NameSource::Word(c)) = &self.languages.get(id)?.after else {
-                return None;
-            };
-            let (lexicon, orthography) = self.known.words(id)?;
-            let word = &lexicon.for_concept(&c.0)?.form;
+            let (word, orthography) = self.own_word(id)?;
             let kept = word.len().div_ceil(2).min(2);
             let syllables = word.syllables.iter().take(kept).cloned().collect();
             let word = Word {

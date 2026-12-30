@@ -45,7 +45,8 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 - `outcome_view.rs` puts under a law's rule which sounds it changed, read off the words.
 - Forms are labelled only with values they have and that don't go without saying. Persons stand in the order 1, 2, 3, affixes have hyphens, and the order of affixes is given as a template.
 - A paradigm table that would only repeat another with a particle added is a sentence instead, and a grid of which only one row and one column are filled is printed as two lists side by side. The cases of pronouns are rows where there are more of them than pronouns.
-- Something that happened in an epoch has a period, "between about 1000 and 500 BP", since the log knows no more.
+- Dates are years BCE and CE (`dates.rs`), while the record and `data/` count years before the present. They are counted back from 2000, though the book is of the 2020s, so that round dates stay round.
+- Something that happened in an epoch has a period, "between about 1000 and 1500 CE", since the log knows no more.
 - What varies in the syntax is told with the statement that it varies from.
 - When peoples drive one another on, the chain is one sentence under the event that set it off.
 
@@ -60,7 +61,7 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 
 ## Other figures
 
-- **The family tree** is a circle: the proto-language in the centre, time running outwards, an arc at each split.
+- **The family tree** is a circle: the proto-language in the centre, time running outwards, an arc at each split. Each name links to the language's chapter, as in the table below it.
 - **Vowel charts** come with sound laws and allophonic rules, one small chart each. All laws on one chart were a tangle.
 - **Syntax trees** are rare, one or two in a book, where word order hides the structure.
 - **Kin terms** have the usual chart of triangles and circles around *ego*. Long words wrap, and TeX puts each generation below the lowest word of the one before.

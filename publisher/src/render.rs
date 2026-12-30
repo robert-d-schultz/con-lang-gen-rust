@@ -26,7 +26,7 @@ use minijinja::value::Kwargs;
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, Output, State, Value};
 
 use crate::view::View;
-use crate::{shared, tex};
+use crate::{dates, shared, tex};
 
 /// The templates, compiled into the binary: they are the publisher's code.
 const TEMPLATES: &[(&str, &str)] = &[
@@ -266,6 +266,10 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
     env.add_filter("roman", roman);
     env.add_filter("times", times);
     env.add_filter("upfirst", upfirst);
+    // Dates, given in years before the present.
+    env.add_filter("year", dates::year);
+    env.add_filter("span", dates::span);
+    env.add_filter("and_year", dates::and_year);
     // Shares of a sample, as `n|share(of)`.
     env.add_filter("share", shared::share);
     env.add_filter("percent", shared::exact_share);

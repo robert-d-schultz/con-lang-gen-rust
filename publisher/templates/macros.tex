@@ -140,7 +140,7 @@
 ((= The family tree as a circle: the proto-language at the centre, the
    present on the outer circle, a dashed ring for each millennium. Each
    language that split is an arc at its date, joining the radial lines to
-   its daughters. Coordinates are polar (angle:radius). =))
+   its daughters. A name links to the language's chapter. Coordinates are polar (angle:radius). =))
 ((* macro treefigure(f, label) *))
 \begin{figure}[htbp]
 \centering
@@ -148,7 +148,7 @@
 \begin{tikzpicture}
 ((* for r in f.rings *))
 \draw[gray!45, dashed] (0,0) circle[radius=((( r.radius )))];
-\node[gray, font=\scriptsize, inner sep=1pt, fill=white] at ((( r.label_at ))) {((( r.years ))) BP};
+\node[gray, font=\scriptsize, inner sep=1pt, fill=white] at ((( r.label_at ))) {((( r.years|year )))};
 ((* endfor *))
 \draw[gray!45] (0,0) circle[radius=((( f.outer )))];
 \node[gray, font=\scriptsize, anchor=north, inner sep=1pt] at ((( f.present_label ))) {present};
@@ -160,16 +160,16 @@
 ((* endfor *))
 ((* for p in f.points *))
 ((* if p.status == "proto" *))
-\node[draw, fill=white, rounded corners=2pt, inner sep=2pt, font=\small\itshape] at (0,0) {((( p.name )))};
+\node[draw, fill=white, rounded corners=2pt, inner sep=2pt, font=\small\itshape] at (0,0) {\hyperref[ch:((( p.key )))]{((( p.name )))}};
 ((* elif p.status == "extinct" *))
 \draw[fill=white] ((( p.at ))) circle[radius=0.7mm];
-\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small, fill=white] at ((( p.label_at ))) {((( p.name )))\,†};
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small, fill=white] at ((( p.label_at ))) {\hyperref[ch:((( p.key )))]{((( p.name )))\,†}};
 ((* elif p.status == "ancestor" *))
 \fill ((( p.at ))) circle[radius=0.7mm];
-\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\scriptsize\itshape, fill=white] at ((( p.label_at ))) {((( p.name )))};
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\scriptsize\itshape, fill=white] at ((( p.label_at ))) {\hyperref[ch:((( p.key )))]{((( p.name )))}};
 ((* else *))
 \fill ((( p.at ))) circle[radius=0.7mm];
-\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small] at ((( p.label_at ))) {((( p.name )))};
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small] at ((( p.label_at ))) {\hyperref[ch:((( p.key )))]{((( p.name )))}};
 ((* endif *))
 ((* endfor *))
 \end{tikzpicture}
