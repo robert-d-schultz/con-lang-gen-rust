@@ -6,7 +6,6 @@ use super::likeness::Look;
 use super::script::SignId;
 use super::stroke::Glyph;
 use super::{ScriptOrigin, Writing};
-use crate::record::LanguageNode;
 
 /// What brought a shape about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,26 +27,6 @@ pub struct Step {
     pub glyph: Glyph,
 }
 
-/// The languages that handed a script down to the language `id`, the oldest
-/// first, and that language: back to where the script was made or borrowed.
-#[must_use]
-pub fn line<'a>(root: &'a LanguageNode, id: &str) -> Vec<&'a LanguageNode> {
-    let mut out = Vec::new();
-    let mut at = root.find(id);
-    while let Some(node) = at {
-        let Some(w) = &node.language.writing else {
-            break;
-        };
-        out.push(node);
-        at = match &w.origin {
-            ScriptOrigin::Inherited { from } => root.find(from),
-            ScriptOrigin::Invented { .. } | ScriptOrigin::Borrowed { .. } => None,
-        };
-    }
-    out.reverse();
-    out
-}
-
 /// Whether a change brought a sign into being.
 fn made(change: &Change, id: SignId) -> bool {
     match change {
@@ -60,7 +39,8 @@ fn made(change: &Change, id: SignId) -> bool {
     }
 }
 
-/// The shapes of a sign along a line of languages, as [`line()`] gives it.
+/// The shapes of a sign in the writing of a line of languages, each of which
+/// had its script from the one before.
 /// Empty if the last of them does not have the sign.
 #[must_use]
 pub fn steps(line: &[&Writing], id: SignId) -> Vec<Step> {

@@ -1,5 +1,7 @@
 //! The family record: everything the engine decided, as one JSON document.
-//! It is the only contract between the engine and the publisher.
+//! It is the only contract between the engine and the publisher. It stands
+//! on top of the engine: [`crate::generate`] fills it in once everything is
+//! known, and nothing below that uses it.
 
 use std::collections::BTreeMap;
 
@@ -8,58 +10,26 @@ use serde::{Deserialize, Serialize};
 
 use crate::alternation::Alternation;
 use crate::analysis::Analysis;
+use crate::family::Node;
 use crate::grammar::Grammar;
-use crate::history::History;
+use crate::language;
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::Covering;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::formation::WordFormation;
 use crate::lexicon::numerals::Numerals;
-use crate::phonology::allophony::AllophonicRule;
-use crate::phonology::harmony::Harmony;
+use crate::names::{self, NameSource, PersonalName};
+use crate::phonology::Phonology;
 use crate::phonology::inventory::Inventory;
 use crate::phonology::orthography::{Orthography, Romanization};
-use crate::phonology::phonotactics::Phonotactics;
-use crate::phonology::prosody::Prosody;
-use crate::phonology::rule::Frame;
-use crate::phonology::vowel_space::{VowelAllophone, VowelMeasure};
 use crate::phonology::word::Word;
-use crate::phonology::word_frame;
 use crate::reconstruction::Reconstruction;
 use crate::rng::Seed;
 use crate::scholarship::Scholarship;
 use crate::sentence::Sentences;
 use crate::statistics::Statistics;
-use crate::world::{RegionId, World};
-use crate::writing::Writing;
-
-/// A language's sound system.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct Phonology {
-    pub inventory: Inventory,
-    pub phonotactics: Phonotactics,
-    pub prosody: Prosody,
-    /// Vowel harmony, if every word shows it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub harmony: Option<Harmony>,
-    /// Ordered rules from phonemic to surface forms.
-    pub allophony: Vec<AllophonicRule>,
-    /// Mean place and spread of each oral vowel quality, as if measured.
-    pub vowel_space: Vec<VowelMeasure>,
-    /// Allophones that move a vowel on the chart, by rule.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub vowel_allophones: Vec<VowelAllophone>,
-    /// How often each phoneme occurs, and minimal pairs.
-    pub statistics: Statistics,
-}
-
-impl Phonology {
-    /// What a rule needs to know to apply to a whole word of this language.
-    #[must_use]
-    pub fn word_frame(&self) -> Frame<'_> {
-        word_frame(&self.phonotactics, &self.prosody)
-    }
-}
+use crate::world::World;
+use crate::writing::{ScriptOrigin, Writing};
 
 /// Forms of one lexeme that the publisher needs ready-made.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -71,29 +41,10 @@ pub struct Rendering {
     pub surface: Option<Word>,
 }
 
-/// What somebody may be called.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct PersonalName {
-    /// What it is made of: a word, or a modifier and the word it modifies.
-    pub meaning: Vec<ConceptId>,
-    pub form: Word,
-    /// Romanized.
-    pub name: String,
-    /// Whether the parent language had a name of the same meaning.
-    pub inherited: bool,
-}
-
-/// What a language is named after.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum NameSource {
-    /// Its own word for this.
-    Word(ConceptId),
-    /// The land where it was spoken: a name its students gave it.
-    Land(RegionId),
-}
-
-/// One language.
+// This repeats the fields of `crate::language::Language`, so that a reader of
+// the record finds everything about a language in one place.
+/// One language: itself, what follows from it, and what was made for it once
+/// the family existed.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Language {
     /// The language's name, romanized: what its speakers call it, or for one
@@ -103,6 +54,8 @@ pub struct Language {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub named_after: Option<NameSource>,
     pub phonology: Phonology,
+    /// How often each phoneme occurs, and minimal pairs.
+    pub statistics: Statistics,
     pub orthography: Orthography,
     pub lexicon: Lexicon,
     /// Spelling and surface form per lexeme, keyed by lexeme id.
@@ -123,58 +76,30 @@ pub struct Language {
     pub writing: Option<Writing>,
 }
 
-/// A node of the family tree.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct LanguageNode {
-    /// Stable identifier: `proto` for the root, and otherwise the path of
-    /// letters from the root, such as `ab` for the second daughter of the
-    /// root's first daughter.
-    pub id: String,
-    /// When the language was spoken, in years before the present: the date
-    /// of its split into daughters for an ancestor, the date of the texts
-    /// it is known from for an extinct language, 0 for a living one.
-    pub date_bp: u32,
-    pub language: Language,
-    /// How the language came from its parent; `None` for the root.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub history: Option<History>,
-    pub children: Vec<LanguageNode>,
+impl Language {
+    /// The language by itself, as it was grown, for asking the engine about
+    /// a language of a record.
+    #[must_use]
+    pub fn grown(&self) -> language::Language {
+        language::Language {
+            phonology: self.phonology.clone(),
+            lexicon: self.lexicon.clone(),
+            grammar: self.grammar.clone(),
+            formation: self.formation.clone(),
+            numerals: self.numerals.clone(),
+        }
+    }
 }
 
+/// A node of the family tree, with everything about its language.
+pub type LanguageNode = Node<Language>;
+
 impl LanguageNode {
-    /// The language's name in print. One that others are descended from is
-    /// "Proto-" and its name if it is only reconstructed, and "Old" and its
-    /// name if something written in it is left.
+    /// The language's name in print.
     #[must_use]
     pub fn printed_name(&self) -> String {
-        let name = &self.language.name;
-        if self.children.is_empty() {
-            name.clone()
-        } else if self.language.writing.is_some() {
-            format!("Old {name}")
-        } else {
-            format!("Proto-{name}")
-        }
-    }
-
-    /// This node and all below it, in tree order: a parent comes right
-    /// before its first child, and each child before the next one's branch.
-    #[must_use]
-    pub fn nodes(&self) -> Vec<&Self> {
-        let mut out = vec![self];
-        for c in &self.children {
-            out.extend(c.nodes());
-        }
-        out
-    }
-
-    /// The node with this id, at or below this one.
-    #[must_use]
-    pub fn find(&self, id: &str) -> Option<&Self> {
-        if self.id == id {
-            return Some(self);
-        }
-        self.children.iter().find_map(|c| c.find(id))
+        let written = self.language.writing.is_some();
+        names::printed(&self.language.name, !self.children.is_empty(), written)
     }
 }
 
@@ -241,6 +166,28 @@ pub struct FamilyRecord {
 }
 
 impl FamilyRecord {
+    /// The languages that handed a script down to the language `id`, the
+    /// oldest first, and that language: back to where the script was made or
+    /// borrowed. For the shapes its signs went through, see
+    /// [`crate::writing::steps`].
+    #[must_use]
+    pub fn script_line(&self, id: &str) -> Vec<&LanguageNode> {
+        let mut out = Vec::new();
+        let mut at = self.root.find(id);
+        while let Some(node) = at {
+            let Some(w) = &node.language.writing else {
+                break;
+            };
+            out.push(node);
+            at = match &w.origin {
+                ScriptOrigin::Inherited { from } => self.root.find(from),
+                ScriptOrigin::Invented { .. } | ScriptOrigin::Borrowed { .. } => None,
+            };
+        }
+        out.reverse();
+        out
+    }
+
     /// The record as pretty JSON with a trailing newline: the canonical,
     /// byte-reproducible serialization.
     pub fn to_json(&self) -> Result<String, serde_json::Error> {

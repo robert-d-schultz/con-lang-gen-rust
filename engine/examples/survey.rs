@@ -3,7 +3,8 @@
 //! compare against the weights in `data/`.
 //! `cargo run -p conlang-engine --example survey -- 300`
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::ops::AddAssign;
 
 use conlang_engine::grammar::construction::Linker;
 use conlang_engine::grammar::functions::ModalRange;
@@ -17,16 +18,16 @@ use conlang_engine::record::Language;
 use conlang_engine::writing::{Change, NumberSystem};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
-/// Parameter, then value, then how many languages have it.
-type Tally = BTreeMap<String, BTreeMap<String, u64>>;
+#[path = "support/tally.rs"]
+mod tally;
+#[path = "../tests/support/threads.rs"]
+mod threads;
 
-/// Counts one more case of a value under a heading.
-fn adder(tally: &mut Tally) -> impl FnMut(&str, String) {
-    |k, v| *tally.entry(k.to_owned()).or_default().entry(v).or_default() += 1
-}
+use tally::Tally;
+use threads::side_by_side;
 
 fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
-    let mut add = adder(tally);
+    let mut add = tally.adder();
     measure_inflection(l, &mut add);
     measure_constructions(l, &mut add);
     let third = l.lexicon.for_concept(&cat.grammar.distance.third.0);
@@ -89,9 +90,9 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
     add("geminates", format!("{:02}", geminates.count()));
     add(
         "possible laws",
-        format!("{:02}", possible_laws(cat, l) / 5 * 5),
+        format!("{:02}", possible_laws(cat, &l.grown()) / 5 * 5),
     );
-    let pairs = &p.statistics.pairs;
+    let pairs = &l.statistics.pairs;
     let exact = pairs.iter().filter(|x| x.exact).count();
     add(
         "exact minimal pairs %",
@@ -119,13 +120,13 @@ fn events(h: &History) -> Vec<&'static str> {
         out.push("metathesis");
     }
     let kinds = h.sporadic_changes.iter().map(|c| c.change.label());
-    out.extend(kinds.collect::<std::collections::BTreeSet<_>>());
+    out.extend(kinds.collect::<BTreeSet<_>>());
     out.extend(inflection_events(h));
     out
 }
 
 /// The kinds of grammatical event on a branch that a word brings about.
-fn inflection_events(h: &History) -> std::collections::BTreeSet<&'static str> {
+fn inflection_events(h: &History) -> BTreeSet<&'static str> {
     let of = |e: &GrammarEvent| match e {
         GrammarEvent::ValuesMerged {
             category: Category::Gender,
@@ -300,7 +301,7 @@ fn features(l: &Language) -> Vec<&'static str> {
 
 /// What happened to the words on a branch.
 fn measure_branch(h: &History, tally: &mut Tally) {
-    let mut add = adder(tally);
+    let mut add = tally.adder();
     for c in &h.lexical_changes {
         let how = match &c.successor {
             Successor::NewWord { .. } => "new word",
@@ -320,7 +321,7 @@ fn measure_branch(h: &History, tally: &mut Tally) {
         let from = c.neighbour.as_ref().map_or("none", |_| "a neighbour");
         add("settings that came from", from.to_owned());
     }
-    let layers: std::collections::BTreeSet<(u32, &str)> = (h.lexical_changes.iter())
+    let layers: BTreeSet<(u32, &str)> = (h.lexical_changes.iter())
         .filter_map(|c| match &c.successor {
             Successor::Loan { from, .. } => Some((c.epoch, from.as_str())),
             _ => None,
@@ -354,77 +355,57 @@ fn measure_branch(h: &History, tally: &mut Tally) {
     }
 }
 
-/// What some of the seeds give.
-struct Part {
+/// The counts that one family gives, or many.
+#[derive(Default)]
+struct Survey {
     proto: Tally,
     living: Tally,
     /// How many branches there are, and on how many each event happened.
     branches: Tally,
-    shown: BTreeMap<&'static str, Vec<u64>>,
     book: Tally,
     writing: Tally,
 }
 
-fn survey(seeds: impl Iterator<Item = u64>, cat: &Catalogue) -> Part {
-    let (mut proto, mut living) = (Tally::new(), Tally::new());
-    let (mut branches, mut book) = (Tally::new(), Tally::new());
-    let mut writing = Tally::new();
-    let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
-    for seed in seeds {
-        let r = generate(Seed(seed), cat);
-        for feature in features(&r.root.language) {
-            shown.entry(feature).or_default().push(seed);
-        }
-        measure(cat, &r.root.language, &mut proto);
-        measure_book(&r, &mut book);
-        let mut written = Vec::new();
-        measure_writing(&r, &mut writing, &mut written);
-        for what in written {
-            let seeds = shown.entry(what).or_default();
-            if seeds.last() != Some(&seed) {
-                seeds.push(seed);
-            }
-        }
-        let world = proto.entry("peoples of other families".to_owned());
-        let count = world.or_default().entry(r.outsiders.len().to_string());
-        *count.or_default() += 1;
-        let histories = r
-            .root
-            .nodes()
-            .into_iter()
-            .filter_map(|n| n.history.as_ref());
-        for h in histories {
-            measure_branch(h, &mut branches);
-            let of_branch = branches.entry("all".to_owned()).or_default();
-            *of_branch.entry("branches".to_owned()).or_default() += 1;
-            for event in events(h) {
-                let seeds = shown.entry(event).or_default();
-                if seeds.last() != Some(&seed) {
-                    seeds.push(seed);
-                }
-                let had = branches.entry("had".to_owned()).or_default();
-                *had.entry(event.to_owned()).or_default() += 1;
-            }
-        }
-        for node in r.root.nodes() {
-            if node.children.is_empty() && node.id != r.root.id {
-                measure(cat, &node.language, &mut living);
-            }
-        }
-    }
-    Part {
-        proto,
-        living,
-        branches,
-        shown,
-        book,
-        writing,
+impl AddAssign for Survey {
+    fn add_assign(&mut self, other: Self) {
+        self.proto += other.proto;
+        self.living += other.living;
+        self.branches += other.branches;
+        self.book += other.book;
+        self.writing += other.writing;
     }
 }
 
+/// Counts what a family has, and names what it has to show.
+fn survey(r: &FamilyRecord, cat: &Catalogue) -> (Survey, BTreeSet<&'static str>) {
+    let mut out = Survey::default();
+    let mut shown: BTreeSet<&str> = features(&r.root.language).into_iter().collect();
+    measure(cat, &r.root.language, &mut out.proto);
+    measure_book(r, &mut out.book);
+    measure_writing(r, &mut out.writing, &mut shown);
+    let others = r.outsiders.len().to_string();
+    out.proto.adder()("peoples of other families", others);
+    let nodes = r.root.nodes();
+    for h in nodes.iter().filter_map(|n| n.history.as_ref()) {
+        measure_branch(h, &mut out.branches);
+        let mut add = out.branches.adder();
+        add("all", "branches".to_owned());
+        for event in events(h) {
+            shown.insert(event);
+            add("had", event.to_owned());
+        }
+    }
+    for node in nodes {
+        if node.children.is_empty() && node.id != r.root.id {
+            measure(cat, &node.language, &mut out.living);
+        }
+    }
+    (out, shown)
+}
+
 /// How the languages of a family write.
-fn measure_writing(r: &FamilyRecord, tally: &mut Tally, shown: &mut Vec<&'static str>) {
-    let mut add = adder(tally);
+fn measure_writing(r: &FamilyRecord, tally: &mut Tally, shown: &mut BTreeSet<&'static str>) {
+    let mut add = tally.adder();
     let is_outside = |id: &str| r.outsiders.iter().any(|l| l.id == id);
     for l in &r.outsiders {
         add("other peoples write", l.writing.is_some().to_string());
@@ -450,7 +431,7 @@ fn measure_writing(r: &FamilyRecord, tally: &mut Tally, shown: &mut Vec<&'static
                 format!("{:02}", foreign.div_ceil(5) * 5),
             );
             if let Some(n) = numbers {
-                shown.push(match n.system {
+                shown.insert(match n.system {
                     NumberSystem::Additive => "numbers added up",
                     NumberSystem::Alphabetic => "numbers in letters",
                     NumberSystem::Place => "numbers by place",
@@ -474,7 +455,7 @@ fn measure_writing(r: &FamilyRecord, tally: &mut Tally, shown: &mut Vec<&'static
 
 /// The book: its literature, and how far the comparative method gets.
 fn measure_book(r: &FamilyRecord, tally: &mut Tally) {
-    let mut add = adder(tally);
+    let mut add = tally.adder();
     let percent = |n: usize, of: usize| format!("{:02}", 100 * n / of.max(1) / 10 * 10);
     let (s, c) = (&r.scholarship, &r.reconstruction);
     add("works", format!("{:02}", s.works.len() / 3 * 3));
@@ -511,39 +492,18 @@ fn main() {
         None => Catalogue::load_default(),
     }
     .expect("data loads");
-    let threads = 2;
-    let parts: Vec<Part> = std::thread::scope(|scope| {
-        let cat = &cat;
-        let run = |t: u64| scope.spawn(move || survey((t..n).step_by(threads), cat));
-        let handles: Vec<_> = (0..threads as u64).map(run).collect();
-        let join = |h: std::thread::ScopedJoinHandle<'_, Part>| h.join().expect("no panic");
-        handles.into_iter().map(join).collect()
-    });
-    let (mut proto, mut living) = (Tally::new(), Tally::new());
-    let (mut branches, mut book) = (Tally::new(), Tally::new());
-    let mut writing = Tally::new();
+    let seeds: Vec<u64> = (0..n).collect();
+    let families = side_by_side(&seeds, |s| survey(&generate(Seed(*s), &cat), &cat));
+    let mut total = Survey::default();
     let mut shown: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
-    for part in parts {
-        for (all, some) in [
-            (&mut proto, part.proto),
-            (&mut living, part.living),
-            (&mut branches, part.branches),
-            (&mut book, part.book),
-            (&mut writing, part.writing),
-        ] {
-            for (k, m) in some {
-                for (v, c) in m {
-                    *all.entry(k.clone()).or_default().entry(v).or_default() += c;
-                }
+    for (seed, (part, features)) in seeds.iter().zip(families) {
+        total += part;
+        for f in features {
+            let seeds = shown.entry(f).or_default();
+            if seeds.len() < SHOWN {
+                seeds.push(*seed);
             }
         }
-        for (feature, seeds) in part.shown {
-            shown.entry(feature).or_default().extend(seeds);
-        }
-    }
-    for seeds in shown.values_mut() {
-        seeds.sort_unstable();
-        seeds.truncate(SHOWN);
     }
     println!("== seeds to look at");
     for (feature, seeds) in &shown {
@@ -551,14 +511,14 @@ fn main() {
         println!("{feature:22} {}", seeds.join(" "));
     }
     for (title, tally) in [
-        ("proto-languages", proto),
-        ("leaf languages", living),
-        ("branches", branches),
-        ("writing", writing),
-        ("the book", book),
+        ("proto-languages", total.proto),
+        ("leaf languages", total.living),
+        ("branches", total.branches),
+        ("writing", total.writing),
+        ("the book", total.book),
     ] {
         println!("== {title}");
-        for (k, m) in tally {
+        for (k, m) in tally.0 {
             let total: u64 = m.values().sum();
             let parts: Vec<String> = m
                 .iter()

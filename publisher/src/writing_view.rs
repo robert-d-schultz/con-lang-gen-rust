@@ -1260,7 +1260,8 @@ pub fn evolution(record: &FamilyRecord, node: &LanguageNode) -> Vec<Evolved> {
     let (Some(w), true) = (&node.language.writing, node.children.is_empty()) else {
         return Vec::new();
     };
-    let line: Vec<&Writing> = steps::line(&record.root, &node.id)
+    let line: Vec<&Writing> = record
+        .script_line(&node.id)
         .into_iter()
         .filter_map(|n| n.language.writing.as_ref())
         .collect();
@@ -1294,7 +1295,7 @@ fn evolution_view(
 ) -> Option<Evolution> {
     let signs = evolution(record, node);
     let longest = signs.iter().map(|e| e.steps.len()).max()?;
-    let first = steps::line(&record.root, &node.id).first()?.id.clone();
+    let first = record.script_line(&node.id).first()?.id.clone();
     let shape = |(step, (char, _)): (&Step, &(char, Glyph))| ShapeView {
         text: char.to_string(),
         date_bp: step.date_bp,

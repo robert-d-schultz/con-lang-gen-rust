@@ -13,12 +13,12 @@ use super::StageUnit;
 use super::events::{LexicalChange, Span, Successor};
 use crate::data::Catalogue;
 use crate::grammar::Lever;
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
 use crate::phonology::segment::{Segment, distance, is_geminate};
 use crate::phonology::word::{Tone, Word};
-use crate::record::Language;
 use crate::rng::{Probability, Seed, Stream};
 
 /// A lender's word at the time of the contact.

@@ -13,7 +13,7 @@ How each part works, and why:
 
 | Part | Covers | Code |
 | --- | --- | --- |
-| [Family](parts/family.md) | The tree, names, romanization, comparison and reconstruction | `tree.rs`, `names.rs`, `analysis.rs`, `reconstruction/` |
+| [Family](parts/family.md) | The tree, names, romanization, comparison and reconstruction | `tree.rs`, `grow.rs`, `family.rs`, `names.rs`, `analysis.rs`, `reconstruction/` |
 | [Phonology](parts/phonology.md) | Sounds, syllables, stress, tone, harmony, allophones | `phonology/`, `statistics.rs`, `alternation.rs` |
 | [Sound change](parts/sound-change.md) | Laws, splits, sporadic changes | `history/` |
 | [Words](parts/words.md) | The lexicon, word formation, numerals, kin terms, replacement, loans | `lexicon/`, `history/` |

@@ -7,7 +7,7 @@ use crate::data::Catalogue;
 use crate::grammar;
 use crate::grammar::Lever;
 use crate::grammar::terms::MorphType;
-use crate::language::{Draft, occurring_segments};
+use crate::language::{Language, occurring_segments};
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{self, formation, numerals};
@@ -17,8 +17,7 @@ use crate::phonology::segment::Segment;
 use crate::phonology::tone::{self, tones_of};
 use crate::phonology::word::Word;
 use crate::phonology::word_frame;
-use crate::phonology::{allophony, harmony, prosody};
-use crate::record::Language;
+use crate::phonology::{Sounds, allophony, harmony, prosody};
 use crate::rng::{Seed, Stream};
 
 /// Restricts the inventory and phonotactics to the segments in use, so the
@@ -181,16 +180,22 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
         &words,
         &mut stream("phonology/allophony"),
     );
-    Draft {
+    let sounds = Sounds {
         inventory,
         phonotactics,
         prosody,
         harmony,
         allophony,
+    };
+    Language {
+        phonology: sounds.measured(
+            &cat.phonology.vowel_space,
+            &words,
+            &mut stream("phonology/vowel-space"),
+        ),
         lexicon,
         grammar,
         formation,
         numerals,
     }
-    .finish(seed, cat, "proto")
 }

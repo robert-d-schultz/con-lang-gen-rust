@@ -19,14 +19,16 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
+use crate::family::{Each, Node};
 use crate::grammar::Placement;
 use crate::history::{History, Successor};
 use crate::lexicon::LexemeId;
-use crate::phonology::orthography::Romanization;
+use crate::names::{self, LanguageName};
+use crate::phonology::orthography::{Orthography, Romanization};
 use crate::phonology::word::Morph;
-use crate::record::{LanguageNode, OutsideLanguage};
 use crate::rng::{Seed, Stream};
 use crate::world::World;
+use crate::writing::Writing;
 use catalogue::{PlaceData, ScholarshipData, Titles};
 
 /// A scholar, by place in [`Scholarship::scholars`].
@@ -369,22 +371,32 @@ struct Plan {
     year: u32,
 }
 
-/// The family as the works speak of it.
-struct Family<'a> {
-    name: &'a str,
-    nodes: Vec<&'a LanguageNode>,
-    outsiders: &'a [OutsideLanguage],
+/// What the scholars know of the family besides its languages themselves.
+#[derive(Clone, Copy)]
+pub(crate) struct Known<'a> {
+    pub names: &'a Each<LanguageName>,
+    pub spelling: &'a Each<Orthography>,
+    pub writing: &'a Each<Writing>,
+    pub world: &'a World,
 }
 
-impl Family<'_> {
-    fn node(&self, id: &str) -> Option<&LanguageNode> {
+/// The family as the works speak of it.
+struct Field<'a> {
+    name: &'a str,
+    nodes: Vec<&'a Node>,
+    known: Known<'a>,
+}
+
+impl Field<'_> {
+    fn node(&self, id: &str) -> Option<&Node> {
         self.nodes.iter().find(|n| n.id == id).copied()
     }
 
+    /// The name of a language in print, of the family or not.
     fn print(&self, id: &str) -> String {
-        self.node(id)
-            .map(LanguageNode::printed_name)
-            .unwrap_or_default()
+        let name = self.known.names.get(id).map_or("", |n| &n.name);
+        let ancestral = self.node(id).is_some_and(|n| !n.children.is_empty());
+        names::printed(name, ancestral, self.known.writing.contains_key(id))
     }
 
     /// The language that `borrower` took the most words from.
@@ -393,10 +405,7 @@ impl Family<'_> {
         let lenders = history.map(History::lenders).unwrap_or_default();
         let most = lenders.iter().map(|(_, n)| *n).max();
         let main = lenders.iter().find(|(_, n)| Some(*n) == most);
-        main.map_or_else(String::new, |(id, _)| {
-            let outside = self.outsiders.iter().find(|l| l.id == *id);
-            outside.map_or_else(|| self.print(id), |l| l.name.clone())
-        })
+        main.map_or_else(String::new, |(id, _)| self.print(id))
     }
 
     /// The name of a law in the log.
@@ -531,7 +540,7 @@ fn find_laws(unfound: &mut Unfound, branch: &str, most: u32, rng: &mut Stream) -
 /// What the works are about, and when each appeared, in order of date.
 fn plan(
     data: &ScholarshipData,
-    family: &Family<'_>,
+    family: &Field<'_>,
     disputes: usize,
     romanizations: Vec<Plan>,
     (founded, year): (u32, u32),
@@ -542,10 +551,10 @@ fn plan(
     subjects.extend(leaves().map(|n| Subject::Language {
         language: n.id.clone(),
     }));
-    if leaves().any(|n| n.language.writing.is_some()) {
+    if leaves().any(|n| family.known.writing.contains_key(&n.id)) {
         subjects.push(Subject::Writing);
     }
-    let borrows = |n: &&&LanguageNode| {
+    let borrows = |n: &&&Node| {
         let changes = n.history.iter().flat_map(|h| &h.lexical_changes);
         changes
             .into_iter()
@@ -608,7 +617,7 @@ fn plan(
 /// without authors, and the earlier scheme with words that show its faults.
 fn romanizations(
     cat: &Catalogue,
-    nodes: &[&LanguageNode],
+    (nodes, spelling): (&[&Node], &Each<Orthography>),
     year: u32,
     rng: &mut Stream,
 ) -> (Vec<Plan>, Option<(Romanization, Vec<Confusion>)>) {
@@ -617,7 +626,7 @@ fn romanizations(
     let scheme = Romanization::draw_earlier(&cat.romanization.earlier, rng);
     let earlier_year = year - rng.range_inclusive(d.earlier_min, d.earlier_max);
     let modern_year = year - rng.range_inclusive(d.modern_min, d.modern_max);
-    let confusions = evidence::confusions(&scheme, nodes);
+    let confusions = evidence::confusions(&scheme, nodes, spelling);
     // Nobody would replace a scheme that does its work.
     let earlier = kind != Some(0) && !confusions.is_empty();
     let mut works = Vec::new();
@@ -637,20 +646,13 @@ fn romanizations(
 }
 
 /// Composes the scholarship of a finished family.
-#[must_use]
-pub fn compose(
-    seed: Seed,
-    cat: &Catalogue,
-    root: &LanguageNode,
-    outsiders: &[OutsideLanguage],
-    world: &World,
-) -> Scholarship {
+pub(crate) fn compose(seed: Seed, cat: &Catalogue, root: &Node, known: Known<'_>) -> Scholarship {
     let data = &cat.scholarship;
     let stream = |name: &str| Stream::derive(seed, "scholarship", name);
-    let family = Family {
-        name: &root.language.name,
+    let family = Field {
+        name: known.names.get(&root.id).map_or("", |n| &n.name),
         nodes: root.nodes(),
-        outsiders,
+        known,
     };
 
     let mut book = stream("book");
@@ -661,14 +663,10 @@ pub fn compose(
         _ => Manner::Cautious,
     };
 
-    let mut taken: BTreeSet<String> = family
-        .nodes
-        .iter()
-        .map(|n| n.language.name.clone())
-        .collect();
-    taken.extend(outsiders.iter().map(|l| l.name.clone()));
+    let mut taken: BTreeSet<String> = known.names.values().map(|n| n.name.clone()).collect();
     taken.extend(
-        world
+        known
+            .world
             .regions
             .iter()
             .filter_map(|r| r.name().map(str::to_owned)),
@@ -684,8 +682,12 @@ pub fn compose(
     let author = people.join(year - book.range_inclusive(8, data.people.career_years.max(8)));
 
     let accidents = evidence::accidents(&data.disputes, root);
-    let (on_romanization, earlier) =
-        romanizations(cat, &family.nodes, year, &mut stream("romanization"));
+    let (on_romanization, earlier) = romanizations(
+        cat,
+        (&family.nodes, known.spelling),
+        year,
+        &mut stream("romanization"),
+    );
     let plans = plan(
         data,
         &family,
@@ -817,7 +819,7 @@ pub fn compose(
         .collect();
 
     // The preface.
-    let living: Vec<&LanguageNode> = family
+    let living: Vec<&Node> = family
         .nodes
         .iter()
         .copied()

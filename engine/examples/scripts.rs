@@ -4,16 +4,19 @@
 //! those that run together in red.
 //! `cargo run --release -p conlang-engine --example scripts -- 300`
 
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 
 use conlang_engine::record::LanguageNode;
 use conlang_engine::writing::ink::Legible;
 use conlang_engine::writing::{Change, Role, ScriptChange, ScriptOrigin, Writing};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 
+#[path = "support/tally.rs"]
+mod tally;
 #[path = "../tests/support/threads.rs"]
 mod threads;
 
+use tally::Tally;
 use threads::side_by_side;
 
 fn nodes<'a>(n: &'a LanguageNode, out: &mut Vec<&'a LanguageNode>) {
@@ -119,32 +122,14 @@ fn records(n: u64, cat: &Catalogue) -> Vec<FamilyRecord> {
     side_by_side(&(0..n).collect::<Vec<_>>(), |s| generate(Seed(*s), cat))
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let cat = Catalogue::load_default().expect("data loads");
-    let number = |k: usize| args.get(k).and_then(|s| s.parse::<u64>().ok());
-    if args.first().is_some_and(|a| a == "--sheet") {
-        let family = generate(Seed(number(1).unwrap_or(42)), &cat);
-        sheet(&family.root, &cat.writing.shapes.legible);
-        return;
-    }
-    if args.first().is_some_and(|a| a == "--list") {
-        for r in records(number(1).unwrap_or(20), &cat) {
-            for n in r.root.nodes() {
-                if let Some(w) = &n.language.writing {
-                    let leaf = if n.children.is_empty() { "leaf" } else { "" };
-                    println!("{} {} {leaf} {}", r.seed.0, n.id, usage(w).join(", "));
-                }
-            }
-        }
-        return;
-    }
-    let mut tally: BTreeMap<&str, BTreeMap<String, u32>> = BTreeMap::new();
-    let mut add = |k, v: String| *tally.entry(k).or_default().entry(v).or_default() += 1;
-    for r in records(number(0).unwrap_or(100), &cat) {
+/// How the languages of the families write.
+fn count(records: &[FamilyRecord]) -> Tally {
+    let mut tally = Tally::default();
+    let mut add = tally.adder();
+    for r in records {
         let mut all = Vec::new();
         nodes(&r.root, &mut all);
-        let mut makers = std::collections::BTreeSet::new();
+        let mut makers = BTreeSet::new();
         for n in &all {
             let leaf = n.children.is_empty();
             let Some(w) = &n.language.writing else {
@@ -172,8 +157,32 @@ fn main() {
         }
         add("scripts made in a family", makers.len().to_string());
     }
-    for (k, m) in tally {
-        let total: u32 = m.values().sum();
+    drop(add);
+    tally
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let cat = Catalogue::load_default().expect("data loads");
+    let number = |k: usize| args.get(k).and_then(|s| s.parse::<u64>().ok());
+    if args.first().is_some_and(|a| a == "--sheet") {
+        let family = generate(Seed(number(1).unwrap_or(42)), &cat);
+        sheet(&family.root, &cat.writing.shapes.legible);
+        return;
+    }
+    if args.first().is_some_and(|a| a == "--list") {
+        for r in records(number(1).unwrap_or(20), &cat) {
+            for n in r.root.nodes() {
+                if let Some(w) = &n.language.writing {
+                    let leaf = if n.children.is_empty() { "leaf" } else { "" };
+                    println!("{} {} {leaf} {}", r.seed.0, n.id, usage(w).join(", "));
+                }
+            }
+        }
+        return;
+    }
+    for (k, m) in count(&records(number(0).unwrap_or(100), &cat)).0 {
+        let total: u64 = m.values().sum();
         println!("{k}");
         for (v, n) in m {
             println!("  {v:32} {n:5} {:3}%", n * 100 / total);

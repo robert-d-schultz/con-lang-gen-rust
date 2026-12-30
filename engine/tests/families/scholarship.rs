@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use conlang_engine::family::Node;
 use conlang_engine::history::SoundChange;
 use conlang_engine::reconstruction;
 use conlang_engine::record::LanguageNode;
@@ -218,7 +219,7 @@ fn worn_affixes(seed: u64, r: &FamilyRecord) {
 }
 
 /// Empties the lexicon of every language that is not attested.
-fn forget_ancestors(node: &mut LanguageNode) {
+fn forget_ancestors(node: &mut Node) {
     if !node.children.is_empty() {
         node.language.lexicon.lexemes.clear();
     }
@@ -233,7 +234,7 @@ fn reconstructed(seed: u64, cat: &Catalogue, r: &FamilyRecord) {
     assert!(!c.words.is_empty(), "seed {seed}");
     // The method does not peep: without the words of the proto-language and
     // the other ancestors it finds the same.
-    let mut root = r.root.clone();
+    let mut root = r.root.clone().map(&mut |_, l| l.grown());
     forget_ancestors(&mut root);
     let data = &cat.scholarship.reconstruction;
     let blind = reconstruction::check(data, &cat.sound_changes, &root, &r.analysis);

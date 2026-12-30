@@ -22,12 +22,12 @@ use serde::{Deserialize, Serialize};
 
 use self::catalogue::ReconstructionData;
 use crate::analysis::Analysis;
+use crate::family::Node;
 use crate::history::catalogue::SoundChangeData;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::rule::Rule;
 use crate::phonology::segment::{Segment, distance};
 use crate::phonology::word::Morph;
-use crate::record::LanguageNode;
 
 /// A word as reconstructed: its sounds only, without stress or tone.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -374,7 +374,7 @@ pub fn score(
 }
 
 /// The shape of the tree at and below `node`, over the attested languages.
-fn shape(node: &LanguageNode, languages: &[String]) -> Tree {
+fn shape(node: &Node, languages: &[String]) -> Tree {
     if node.children.is_empty() {
         let at = languages.iter().position(|id| *id == node.id);
         return at.map_or(Tree::Split(Vec::new()), Tree::Leaf);
@@ -388,7 +388,7 @@ fn shape(node: &LanguageNode, languages: &[String]) -> Tree {
 pub fn check(
     data: &ReconstructionData,
     laws: &SoundChangeData,
-    root: &LanguageNode,
+    root: &Node,
     analysis: &Analysis,
 ) -> Reconstruction {
     let attested = Attested {

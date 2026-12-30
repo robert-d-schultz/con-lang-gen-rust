@@ -12,6 +12,7 @@ use super::History;
 use super::form::{NO_MORPH, apply_law, segments, units_of_segments};
 use crate::data::Catalogue;
 use crate::grammar::Lever;
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::AffixUse;
 use crate::lexicon::formation::{Affix, Parts, WordFormation, first_shape, obscured};
@@ -19,7 +20,6 @@ use crate::lexicon::forms::FormMaker;
 use crate::phonology::rule::{Edge, Frame};
 use crate::phonology::segment::{Segment, distance};
 use crate::phonology::word::{Morph, Word};
-use crate::record::Language;
 use crate::rng::Stream;
 
 /// What happened to the ways of making words.

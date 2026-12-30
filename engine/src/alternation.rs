@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::data::Catalogue;
 use crate::grammar::terms::{Category, Host};
 use crate::grammar::{Cell, Exponent, Morpheme, Placement};
+use crate::language::Language;
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::PartOfSpeech;
 use crate::lexicon::forms::FormMaker;
@@ -19,7 +20,6 @@ use crate::lexicon::{Lexeme, LexemeId};
 use crate::phonology::allophony::{AllophonicRule, surface};
 use crate::phonology::segment::Segment;
 use crate::phonology::word::{Morph, Word};
-use crate::record::Language;
 
 /// How many words show one alternation.
 const EXAMPLES: usize = 2;

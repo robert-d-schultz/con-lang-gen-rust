@@ -16,7 +16,7 @@ use super::{
 };
 use crate::data::Catalogue;
 use crate::grammar::Ending;
-use crate::language::Draft;
+use crate::language::Language;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::formation::WordFormation;
 use crate::lexicon::kinship::KinshipChange;
@@ -31,8 +31,7 @@ use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::segment::Segment;
 use crate::phonology::tone::NamedToneRule;
 use crate::phonology::word::{Tone, Word};
-use crate::phonology::word_frame;
-use crate::record::Language;
+use crate::phonology::{Sounds, word_frame};
 use crate::rng::{Probability, Seed, Stream};
 
 /// One edge of the family tree, as [`evolve`] runs it.
@@ -1173,18 +1172,26 @@ fn run(
         &words.numerals,
         &lexicon,
     );
-    let mut language = Draft {
+    let sounds = Sounds {
         inventory,
         phonotactics,
         prosody,
         harmony,
         allophony,
+    };
+    let words_now: Vec<&Word> = lexicon.lexemes.iter().map(|l| &l.form).collect();
+    let mut language = Language {
+        phonology: sounds.measured(
+            &cat.phonology.vowel_space,
+            &words_now,
+            &mut stream("phonology/vowel-space"),
+        ),
         lexicon,
         grammar,
+        // It is worked out below, from the words.
         formation: WordFormation::default(),
         numerals,
-    }
-    .finish(seed, cat, id);
+    };
     let vowel_shifts = shifts::follow(cat, parent, &language, &stages);
     let mut history = History {
         start_bp: branch.start_bp,

@@ -7,12 +7,12 @@ use super::form::finish;
 use super::state::State;
 use super::{History, ProsodyChange, lexical, sporadic};
 use crate::grammar::Grammar;
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::Gram;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
 use crate::phonology::word::Word;
-use crate::record::Language;
 
 /// What a replay gives: the lexicon's ids and forms, in order, and the
 /// grammar.

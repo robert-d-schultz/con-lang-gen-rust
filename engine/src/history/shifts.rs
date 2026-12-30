@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use super::VowelShift;
 use super::form::Unit;
 use crate::data::Catalogue;
+use crate::language::Language;
 use crate::phonology::segment::Vowel;
 use crate::phonology::vowel_space::{self, quality};
-use crate::record::Language;
 
 /// Every change of vowel quality a law made in the lexicon, keyed by (law
 /// index, the parent's vowel, the new quality), with how many occurrences

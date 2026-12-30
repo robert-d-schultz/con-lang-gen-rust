@@ -4036,7 +4036,7 @@
       ]
     },
     "Language": {
-      "description": "One language.",
+      "description": "One language: itself, what follows from it, and what was made for it once\nthe family existed.",
       "type": "object",
       "properties": {
         "alternations": {
@@ -4100,6 +4100,10 @@
           "description": "Example sentences, and the family's parallel text, in the language.",
           "$ref": "#/$defs/Sentences"
         },
+        "statistics": {
+          "description": "How often each phoneme occurs, and minimal pairs.",
+          "$ref": "#/$defs/Statistics"
+        },
         "writing": {
           "description": "Its writing; `None` for a language that is not written.",
           "anyOf": [
@@ -4115,6 +4119,7 @@
       "required": [
         "name",
         "phonology",
+        "statistics",
         "orthography",
         "lexicon",
         "renderings",
@@ -5832,10 +5837,6 @@
         "prosody": {
           "$ref": "#/$defs/Prosody"
         },
-        "statistics": {
-          "description": "How often each phoneme occurs, and minimal pairs.",
-          "$ref": "#/$defs/Statistics"
-        },
         "vowel_allophones": {
           "description": "Allophones that move a vowel on the chart, by rule.",
           "type": "array",
@@ -5856,8 +5857,7 @@
         "phonotactics",
         "prosody",
         "allophony",
-        "vowel_space",
-        "statistics"
+        "vowel_space"
       ]
     },
     "Phonotactics": {

@@ -7,9 +7,10 @@ use conlang_engine::grammar::{Exponent, Expression, Placement};
 use conlang_engine::lexicon::catalogue::PartOfSpeech;
 use conlang_engine::lexicon::formation::Parts;
 use conlang_engine::lexicon::{Lexeme, LexemeId, Origin};
+use conlang_engine::names::PersonalName;
 use conlang_engine::phonology::catalogue::CodaClass;
 use conlang_engine::phonology::word::Tone;
-use conlang_engine::record::{FamilyRecord, Language, LanguageNode, PersonalName};
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use conlang_engine::writing::{Script, Writing};
 use serde::Serialize;
 

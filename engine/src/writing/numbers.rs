@@ -17,8 +17,8 @@ use super::script::{NumberSigns, NumberSystem};
 use super::script::{Role, Script, ScriptKind, Sign, SignId};
 use super::stroke::Glyph;
 use super::{Practice, Scribe, over};
+use crate::language::Language;
 use crate::lexicon::numerals::SystemKind;
-use crate::record::Language;
 use crate::rng::Stream;
 
 impl Script {

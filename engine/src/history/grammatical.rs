@@ -1486,7 +1486,7 @@ mod tests {
     use crate::grammar::Suppletion;
     use crate::history::form::segments;
     use crate::history::state::CellTrace;
-    use crate::record::Language;
+    use crate::language::Language;
     use crate::rng::Seed;
 
     fn catalogue() -> Catalogue {
@@ -1498,7 +1498,7 @@ mod tests {
         static LANGUAGES: std::sync::OnceLock<Vec<Language>> = std::sync::OnceLock::new();
         let made = LANGUAGES.get_or_init(|| {
             (0..12)
-                .flat_map(|s| crate::generate(Seed(s), cat).root.children)
+                .flat_map(|s| crate::grow::grow(Seed(s), cat).family.root.children)
                 .map(|n| n.language)
                 .collect()
         });

@@ -13,13 +13,13 @@ use super::script::{
 };
 use super::stroke::Glyph;
 use crate::grammar::terms::MorphType;
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::phonology::catalogue::Complexity;
 use crate::phonology::orthography::base;
 use crate::phonology::segment::{Manner, Place, Segment, distance};
 use crate::phonology::word::Tone;
-use crate::record::Language;
 use crate::rng::{Probability, Stream};
 
 /// How a language sounds when its script is made or fitted.

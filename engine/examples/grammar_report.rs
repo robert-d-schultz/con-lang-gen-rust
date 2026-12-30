@@ -3,25 +3,45 @@
 //! with their living descendants. For tuning `data/grammar_change.toml`.
 //! `cargo run --release -p conlang-engine --example grammar_report -- 200`
 
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
+use std::ops::AddAssign;
 
 use conlang_engine::grammar::Lever;
 use conlang_engine::history::GrammarEvent;
 use conlang_engine::record::{Language, LanguageNode};
 use conlang_engine::{Catalogue, Seed, generate};
 
-type Tally = BTreeMap<String, u64>;
+#[path = "support/tally.rs"]
+mod tally;
+#[path = "../tests/support/threads.rs"]
+mod threads;
 
+use tally::Tally;
+use threads::side_by_side;
+
+/// The headings of the tally: what happened on the branches, and the traits
+/// of the proto-languages and of the living ones.
+const EVENTS: &str = "events";
+const PROTO: &str = "proto";
+const LIVING: &str = "living";
+
+/// What one family gives, or many.
 #[derive(Default)]
 struct Report {
     years: u64,
     branches: u64,
-    events: Tally,
-    /// Traits of the proto-languages, and of the living ones.
-    proto: Tally,
-    living: Tally,
-    /// How many of each.
-    languages: [u64; 2],
+    /// How many living languages there are.
+    living: u64,
+    tally: Tally,
+}
+
+impl AddAssign for Report {
+    fn add_assign(&mut self, other: Self) {
+        self.years += other.years;
+        self.branches += other.branches;
+        self.living += other.living;
+        self.tally += other.tally;
+    }
 }
 
 fn event_name(e: &GrammarEvent) -> String {
@@ -60,8 +80,9 @@ fn event_name(e: &GrammarEvent) -> String {
     }
 }
 
-fn traits(l: &Language, out: &mut Tally) {
-    let mut add = |k: String| *out.entry(k).or_default() += 1;
+fn traits(l: &Language, heading: &str, tally: &mut Tally) {
+    let mut count = tally.adder();
+    let mut add = |k: String| count(heading, k);
     let g = &l.grammar;
     let ov = g.syntax.order().is_ov();
     add(format!("order {}", g.syntax.order().label()));
@@ -86,81 +107,55 @@ fn traits(l: &Language, out: &mut Tally) {
     }
 }
 
-fn walk(node: &LanguageNode, r: &mut Report) {
-    if let Some(h) = &node.history {
-        r.branches += 1;
-        r.years += u64::from(h.start_bp - h.end_bp);
-        for c in &h.grammar_changes {
-            *r.events.entry(event_name(&c.event)).or_default() += 1;
+fn report(root: &LanguageNode) -> Report {
+    let mut r = Report::default();
+    traits(&root.language, PROTO, &mut r.tally);
+    for node in root.nodes() {
+        if let Some(h) = &node.history {
+            r.branches += 1;
+            r.years += u64::from(h.start_bp - h.end_bp);
+            let mut add = r.tally.adder();
+            for c in &h.grammar_changes {
+                add(EVENTS, event_name(&c.event));
+            }
+        }
+        if node.children.is_empty() && node.date_bp == 0 {
+            r.living += 1;
+            traits(&node.language, LIVING, &mut r.tally);
         }
     }
-    if node.children.is_empty() && node.date_bp == 0 {
-        r.languages[1] += 1;
-        traits(&node.language, &mut r.living);
-    }
-    for c in &node.children {
-        walk(c, r);
-    }
+    r
 }
 
 fn main() {
     let arg = std::env::args().nth(1).and_then(|s| s.parse().ok());
     let n: u64 = arg.unwrap_or(200);
     let cat = Catalogue::load_default().expect("data loads");
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let seeds: Vec<u64> = (0..n).collect();
     let mut total = Report::default();
-    std::thread::scope(|scope| {
-        let parts: Vec<_> = (0..threads)
-            .map(|t| {
-                let cat = &cat;
-                scope.spawn(move || {
-                    let mut r = Report::default();
-                    for seed in (0..n).skip(t).step_by(threads) {
-                        let record = generate(Seed(seed), cat);
-                        r.languages[0] += 1;
-                        traits(&record.root.language, &mut r.proto);
-                        walk(&record.root, &mut r);
-                    }
-                    r
-                })
-            })
-            .collect();
-        for p in parts {
-            let p = p.join().expect("generation does not panic");
-            total.years += p.years;
-            total.branches += p.branches;
-            total.languages[0] += p.languages[0];
-            total.languages[1] += p.languages[1];
-            for (into, from) in [
-                (&mut total.events, p.events),
-                (&mut total.proto, p.proto),
-                (&mut total.living, p.living),
-            ] {
-                for (k, v) in from {
-                    *into.entry(k).or_default() += v;
-                }
-            }
-        }
-    });
+    for r in side_by_side(&seeds, |s| report(&generate(Seed(*s), &cat).root)) {
+        total += r;
+    }
     println!(
         "{n} families, {} branches, {} years of change",
         total.branches, total.years
     );
+    let mut counts = total.tally.0;
+    let mut take = |heading: &str| counts.remove(heading).unwrap_or_default();
     println!("\nevents per 1,000 years of branch");
-    for (k, v) in &total.events {
+    for (k, v) in take(EVENTS) {
         let milli = v * 1_000_000 / total.years.max(1);
         println!("  {k:36} {}.{:03}  ({v})", milli / 1000, milli % 1000);
     }
     println!("\nshare of languages: proto, living");
-    let mut keys: Vec<&String> = total.proto.keys().chain(total.living.keys()).collect();
-    keys.sort();
-    keys.dedup();
+    let (proto, living) = (take(PROTO), take(LIVING));
+    let keys: BTreeSet<&String> = proto.keys().chain(living.keys()).collect();
     for k in keys {
-        let share = |t: &Tally, of: u64| t.get(k).unwrap_or(&0) * 100 / of.max(1);
+        let share = |n: Option<&u64>, of: u64| n.unwrap_or(&0) * 100 / of.max(1);
         println!(
             "  {k:36} {:3}% {:3}%",
-            share(&total.proto, total.languages[0]),
-            share(&total.living, total.languages[1])
+            share(proto.get(k), n),
+            share(living.get(k), total.living)
         );
     }
 }

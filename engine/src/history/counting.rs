@@ -8,13 +8,13 @@ use std::collections::BTreeSet;
 use super::events::{Epoch, LexicalChange, Span, Successor};
 use super::loans::{Exposure, adapt};
 use crate::data::Catalogue;
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::formation::{Built, Workshop};
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::numerals::{NumeralChange, Numerals, SystemKind, fuse, fusible};
 use crate::phonology::word::Word;
-use crate::record::Language;
 use crate::rng::{Probability, Seed, Stream};
 
 /// The numeral changes of a branch being drawn.

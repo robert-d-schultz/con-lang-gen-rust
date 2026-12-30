@@ -17,7 +17,7 @@ The programs' options are in the comments at the top of `engine/src/main.rs` and
 
 - the seed, the engine's version, the fingerprint of the data files and the schema version;
 - the `world`, and the `outsiders`: languages of other families, as far as their neighbours borrowed from them;
-- `root`, the tree of `LanguageNode`s, each with its date, its `Language`, the `History` that made it from its parent, and its children;
+- `root`, the tree of `LanguageNode`s, each with its date, its `Language`, the `History` that made it from its parent, and its children. A `Language` holds its sounds, words and grammar, what follows from them (`statistics`, `renderings`, `alternations`) and what was made for it (its name, `orthography`, `sentences`, `writing`);
 - the family's `romanization`, and the meanings of concepts and gloss abbreviations;
 - `analysis` (cognates, correspondences, retention), `reconstruction` and `scholarship`.
 
@@ -26,6 +26,18 @@ The programs' options are in the comments at the top of `engine/src/main.rs` and
 **Versions.** `RECORD_SCHEMA_VERSION` in `engine/src/lib.rs` goes up when the shape changes incompatibly. The publisher refuses a record of another version. When you raise it, regenerate the schema (see [schema/README.md](../schema/README.md)), update the viewer (a test compares the two), and add a line to [HISTORY.md](HISTORY.md).
 
 **The fingerprint** covers the text of the data files, comments included. The same seed with other data is another family.
+
+## Stages
+
+A family is made in stages, and the record is no part of any of them.
+
+1. `grow` draws the tree and the world and grows the languages. The result is a `Family`: a tree of `family::Node`s and the languages of the neighbours, each a plain `language::Language` of sounds, words and grammar. Nothing changes them after this.
+2. Every later stage reads the family and what the stages before it returned, and returns its own part, for each language by node id: the romanization, the names, the sentences, the writing. The comparison, the reconstruction and the scholarship are of the whole family.
+3. `generate` puts the parts together as the `FamilyRecord`, and adds what follows from each language alone.
+
+So a stage's parameters say all that it needs, and none can use what has not been made yet. Two stages also fill in a field of what an earlier one made: the names of lands and states go into the `World`, and the written form of each word into the `Sentences`.
+
+`record::Language` repeats the fields of `language::Language`, so that a reader of the record finds a language in one place. `record::Language::grown` gives the plain language back, for asking the engine about a language of a record, as the tests do.
 
 ## Randomness
 
@@ -62,27 +74,26 @@ In the diagrams an arrow means "uses", and one that follows from others is left 
 
 ### Engine
 
-Not drawn: `data.rs`, which gathers all catalogues into one `Catalogue`, `record.rs`, which gathers all results, and `rng.rs`. Neither is `text.rs`, a macro for the types that stand in the record as strings. Almost everything reads the first and fills the second, which is the price of having one contract. `phonology`, `lexicon`, `grammar`, `tree`, `world` and `statistics` use neither.
+Not drawn: `data.rs`, which gathers all catalogues into one `Catalogue`, `rng.rs`, and `text.rs`, a macro for the types that stand in the record as strings. Many modules read the `Catalogue`, but none of the `catalogue.rs` files that it is made of does. Only `generate` and the programs outside the engine use `record`.
 
 ```mermaid
 flowchart TD
-  generate --> proto & names & writing & scholarship
+  generate --> record & grow
+  record --> scholarship & alternation & statistics
+  grow --> proto & family & world
+  scholarship --> reconstruction & writing & names
+  reconstruction --> analysis --> family
+  writing --> sentence
+  sentence & names --> family & world
+  family["family<br/>the tree of languages"] --> history --> language
   proto --> language
-  scholarship --> reconstruction & world
-  reconstruction --> analysis --> history
-  writing --> history & sentence
-  history --> language
-  language["language<br/>what follows from<br/>sounds, words, grammar"] --> alternation & statistics & sentence
-  sentence --> world & grammar
-  alternation --> grammar
-  names --> world
+  alternation --> language
+  language["language<br/>sounds, words, grammar"] --> grammar
   world --> tree --> lexicon
   grammar --> lexicon
   statistics --> lexicon
   lexicon --> phonology
 ```
-
-`language` uses only the empty `Sentences` that a language starts with. `generate` has the real ones made once the family exists.
 
 Inside `history`, `mod.rs` has the types of the record other than the events:
 

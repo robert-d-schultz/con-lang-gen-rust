@@ -2,7 +2,8 @@
 //! the whole pamphlet; its parts have modules of their own. Arrangement
 //! only; every linguistic fact comes from the record.
 
-use conlang_engine::record::{FamilyRecord, Language, LanguageNode, NameSource};
+use conlang_engine::names::NameSource;
+use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use serde::Serialize;
 
 use crate::apparatus_view::{self, ApparatusView, BranchNotes};

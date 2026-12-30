@@ -558,6 +558,7 @@ impl Renderer<'_> {
 #[cfg(test)]
 mod tests {
     use crate::grammar::construction::{Construction, Pattern};
+    use crate::phonology::orthography::Orthography;
     use crate::rng::Seed;
     use crate::sentence::build::Speaker;
 
@@ -576,7 +577,9 @@ mod tests {
         let free = cat
             .sentences
             .translate(&cat.lexicon, &template.english, choice);
-        Speaker::new(&cat, &lang, choice, false).literal(&template.clause, &free.expect("English"))
+        let spelled = (&lang, &Orthography::default());
+        Speaker::new(&cat, spelled, choice, false)
+            .literal(&template.clause, &free.expect("English"))
     }
 
     #[test]

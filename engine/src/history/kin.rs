@@ -8,13 +8,13 @@ use std::collections::BTreeSet;
 use super::events::{LexicalChange, Span, Successor};
 use super::lexical::protected_lexemes;
 use crate::data::Catalogue;
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::catalogue::KinPart;
 use crate::lexicon::formation::Workshop;
 use crate::lexicon::kinship::KinshipChange;
 use crate::phonology::word::Word;
-use crate::record::Language;
 use crate::rng::{Seed, Stream};
 
 /// Draws the changes of pattern on a branch, and adds the words that come of

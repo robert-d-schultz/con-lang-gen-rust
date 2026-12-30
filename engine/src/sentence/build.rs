@@ -14,14 +14,15 @@ use crate::grammar::functions::{ArticleRange, ClassifierUse, Reference};
 use crate::grammar::syntax::{Node, Phrase};
 use crate::grammar::terms::{Category, Host, PolarQuestion};
 use crate::grammar::{self, Lever, Morphology, Niche, Placement, Role};
+use crate::language::Language;
 use crate::lexicon::catalogue::AffixUse;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::formation::derive;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{Lexeme, LexemeId};
+use crate::phonology::orthography::Orthography;
 use crate::phonology::word::{Morph, Word};
-use crate::record::Language;
 
 /// A tree under construction, holding its words.
 #[derive(Clone, Debug)]
@@ -141,6 +142,7 @@ struct Parts {
 pub(super) struct Speaker<'a> {
     pub(super) cat: &'a Catalogue,
     pub(super) lang: &'a Language,
+    orthography: &'a Orthography,
     pub(super) choice: &'a Choice,
     /// Whether the speaker tells what they have only heard.
     reported: bool,
@@ -151,10 +153,16 @@ pub(super) struct Speaker<'a> {
 }
 
 impl<'a> Speaker<'a> {
-    pub fn new(cat: &'a Catalogue, lang: &'a Language, choice: &'a Choice, reported: bool) -> Self {
+    pub fn new(
+        cat: &'a Catalogue,
+        (lang, orthography): (&'a Language, &'a Orthography),
+        choice: &'a Choice,
+        reported: bool,
+    ) -> Self {
         Self {
             cat,
             lang,
+            orthography,
             choice,
             reported,
             emphatic: false,
@@ -203,7 +211,7 @@ impl<'a> Speaker<'a> {
 
     fn token(&self, word: Word, morphs: Vec<GlossedMorph>, lexeme: Option<&Lexeme>) -> Token {
         Token {
-            spelling: self.lang.orthography.spell(&word),
+            spelling: self.orthography.spell(&word),
             word,
             morphs,
             // A word made on the spot is in no lexicon.

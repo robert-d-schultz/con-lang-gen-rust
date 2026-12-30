@@ -74,6 +74,8 @@ All are examples of the engine crate: `cargo run --release -p conlang-engine --e
 | `function_words SEED...` | The articles, modals and classifiers of a family, with the sentences and events that show them |
 | `bench [FIRST] [COUNT]` | Time per family, and a hash of each record. Work on speed must not change the hashes |
 
+The first three use every core. They count each family by itself (`examples/support/tally.rs`) on the threads that the tests use too (`tests/support/threads.rs`), and add the counts up in the order of the seeds.
+
 ## Checking a book
 
 Build seed 42 as in the [main README](../README.md) and look at the log for undefined references, overfull boxes and missing glyphs; the tests can't see them. Look at the pages if a figure or table has changed. For reading the text, see [REVIEWING.md](REVIEWING.md).

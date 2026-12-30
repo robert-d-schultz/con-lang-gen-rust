@@ -23,9 +23,11 @@ use crate::grammar::{
     CategorySystem, Cell, Exponent, Expression, Grammar, Morpheme, Morphology, Paradigm, Placement,
     Process, SoundPair, StemPlace, Suppletion, Syntax, inflection,
 };
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::forms::FormMaker;
+use crate::phonology::Phonology;
 use crate::phonology::catalogue::Side;
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::harmony::Harmony;
@@ -36,7 +38,6 @@ use crate::phonology::rule::{Edge, Frame, Rule};
 use crate::phonology::segment::Segment;
 use crate::phonology::tone::ToneRule;
 use crate::phonology::word::{Morph, Tone, Word};
-use crate::record::{Language, Phonology};
 
 /// One paradigm cell, traced through the history.
 #[derive(Clone)]

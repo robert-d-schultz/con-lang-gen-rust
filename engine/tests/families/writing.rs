@@ -783,7 +783,7 @@ fn steps_lead_to_the_present() {
             let Some(w) = &node.language.writing else {
                 continue;
             };
-            let line = steps::line(&r.root, &node.id);
+            let line = r.script_line(&node.id);
             assert_eq!(line.last().map(|n| &n.id), Some(&node.id));
             let line: Vec<&Writing> = line
                 .iter()

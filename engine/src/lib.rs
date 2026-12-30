@@ -18,12 +18,14 @@ pub mod analysis;
 pub mod data;
 mod edit;
 pub mod error;
+pub mod family;
 pub mod generate;
 pub mod grammar;
+mod grow;
 pub mod history;
 pub mod language;
 pub mod lexicon;
-mod names;
+pub mod names;
 pub mod phonology;
 mod proto;
 pub mod reconstruction;
@@ -39,9 +41,10 @@ pub mod writing;
 pub use data::Catalogue;
 pub use edit::edit_distance;
 pub use error::EngineError;
-pub use generate::{generate, proto_language};
+pub use generate::generate;
+pub use grow::proto_language;
 pub use record::FamilyRecord;
 pub use rng::Seed;
 
 /// Version of the family-record schema this engine writes.
-pub const RECORD_SCHEMA_VERSION: u32 = 28;
+pub const RECORD_SCHEMA_VERSION: u32 = 29;

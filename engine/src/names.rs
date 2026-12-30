@@ -3,22 +3,106 @@
 
 use std::collections::BTreeSet;
 
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
 use crate::data::Catalogue;
 use crate::edit::edit_distance;
+use crate::family::{Each, Family, Node};
+use crate::language::Language;
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::formation::{self, Parts};
 use crate::lexicon::forms::FormMaker;
 use crate::phonology::orthography::Orthography;
 use crate::phonology::word::Word;
-use crate::record::{Language, LanguageNode, NameSource, OutsideLanguage, PersonalName};
 use crate::rng::{Seed, Stream};
 use crate::tree::NamingData;
 use crate::world::culture::Culture;
 use crate::world::{Holder, PlaceName, RegionId, World};
+
+/// What somebody may be called.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct PersonalName {
+    /// What it is made of: a word, or a modifier and the word it modifies.
+    pub meaning: Vec<ConceptId>,
+    pub form: Word,
+    /// Romanized.
+    pub name: String,
+    /// Whether the parent language had a name of the same meaning.
+    pub inherited: bool,
+}
+
+/// What a language is named after.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum NameSource {
+    /// Its own word for this.
+    Word(ConceptId),
+    /// The land where it was spoken: a name its students gave it.
+    Land(RegionId),
+}
+
+/// What a language is called.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LanguageName {
+    /// Romanized.
+    pub name: String,
+    /// `None` if it has no word for anything a language is named after.
+    pub after: Option<NameSource>,
+}
+
+/// The names that the languages have, and those that their speakers bear.
+/// The names of places and states are the world's.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Names {
+    /// Of every language, of the family or not.
+    pub languages: Each<LanguageName>,
+    /// Of the speakers of each language of the family.
+    pub people: Each<Vec<PersonalName>>,
+}
+
+/// A language's name in print. One that others are descended from is "Proto-"
+/// and its name if it is only reconstructed, and "Old" and its name if
+/// something written in it is left.
+#[must_use]
+pub fn printed(name: &str, has_daughters: bool, written: bool) -> String {
+    match (has_daughters, written) {
+        (false, _) => name.to_owned(),
+        (true, true) => format!("Old {name}"),
+        (true, false) => format!("Proto-{name}"),
+    }
+}
+
+/// The languages to name things in, with the spelling of each.
+#[derive(Clone, Copy)]
+struct Known<'a> {
+    family: &'a Family,
+    spelling: &'a Each<Orthography>,
+}
+
+impl<'a> Known<'a> {
+    /// The words of a language, and how they are spelled.
+    fn words(self, id: &str) -> Option<(&'a Lexicon, &'a Orthography)> {
+        let language = self.family.language(id)?;
+        Some((&language.lexicon, self.spelling.get(id)?))
+    }
+
+    /// The spelling of a word made of a modifier and a head, as the language
+    /// `id` makes compounds.
+    fn compound(
+        self,
+        cat: &Catalogue,
+        id: &str,
+        [modifier, head]: [&ConceptId; 2],
+    ) -> Option<(String, Vec<ConceptId>)> {
+        let word = compound(cat, self.family.language(id)?, modifier, head)?;
+        let name = self.spelling.get(id)?.spell_name(&word);
+        Some((name, vec![modifier.clone(), head.clone()]))
+    }
+}
 
 /// Roman numerals for telling apart languages that would share a name.
 fn roman(n: usize) -> String {
@@ -78,49 +162,61 @@ fn name_for<'a>(
     (numbered.unwrap_or(base), meaning)
 }
 
-/// Names a language by its own word.
-fn name_by_word(naming: &NamingData, language: &mut Language, taken: &mut BTreeSet<String>) {
-    let own = (&language.lexicon, &language.orthography);
-    let (name, meaning) = name_for(naming.concepts.iter(), naming, own, taken);
-    taken.insert(name.clone());
-    language.name = name;
-    language.named_after = meaning.into_iter().next().map(NameSource::Word);
+/// The names of the languages while they are being given.
+struct Naming<'a> {
+    cat: &'a Catalogue,
+    known: Known<'a>,
+    /// Every name so far, of languages and lands alike.
+    taken: BTreeSet<String>,
+    languages: Each<LanguageName>,
 }
 
-/// Names the proto-language, whose word names the family, and the attested
-/// languages, so that no two names are alike.
-fn name_languages(naming: &NamingData, node: &mut LanguageNode, taken: &mut BTreeSet<String>) {
-    if node.history.is_none() || node.children.is_empty() {
-        name_by_word(naming, &mut node.language, taken);
+impl Naming<'_> {
+    /// Names a language by its own word.
+    fn by_word(&mut self, id: &str) {
+        let Some(own) = self.known.words(id) else {
+            return;
+        };
+        let naming = &self.cat.family.naming;
+        let (name, meaning) = name_for(naming.concepts.iter(), naming, own, &self.taken);
+        self.taken.insert(name.clone());
+        let after = meaning.into_iter().next().map(NameSource::Word);
+        let name = LanguageName { name, after };
+        self.languages.insert(id.to_owned(), name);
     }
-    for c in &mut node.children {
-        name_languages(naming, c, taken);
-    }
-}
 
-/// Names the ancestors of the branches. Nobody knows what their speakers
-/// called them, so each has the name of the land where it was spoken. Where
-/// an older language has that name already, it is named by its own word.
-fn name_ancestors(
-    naming: &NamingData,
-    world: &World,
-    node: &mut LanguageNode,
-    (lands, taken): (&mut BTreeSet<RegionId>, &mut BTreeSet<String>),
-) {
-    if node.history.is_some() && !node.children.is_empty() {
-        let home = world.people(&node.id).map(|p| p.home);
-        let free = home.filter(|h| !lands.contains(h));
-        let land = free.and_then(|h| Some((h, world.region(h)?.name()?.to_owned())));
-        if let Some((home, name)) = land {
-            lands.insert(home);
-            node.language.name = name;
-            node.language.named_after = Some(NameSource::Land(home));
-        } else {
-            name_by_word(naming, &mut node.language, taken);
+    /// Names the proto-language, whose word names the family, and the
+    /// attested languages, so that no two names are alike.
+    fn languages(&mut self) {
+        for n in self.known.family.root.nodes() {
+            if n.history.is_none() || n.children.is_empty() {
+                self.by_word(&n.id);
+            }
         }
     }
-    for c in &mut node.children {
-        name_ancestors(naming, world, c, (&mut *lands, &mut *taken));
+
+    /// Names the ancestors of the branches. Nobody knows what their speakers
+    /// called them, so each has the name of the land where it was spoken.
+    /// Where an older language has that name already, it is named by its own
+    /// word.
+    fn ancestors(&mut self, world: &World) {
+        let mut lands: BTreeSet<RegionId> = BTreeSet::new();
+        for n in self.known.family.root.nodes() {
+            if n.history.is_none() || n.children.is_empty() {
+                continue;
+            }
+            let home = world.people(&n.id).map(|p| p.home);
+            let free = home.filter(|h| !lands.contains(h));
+            let land = free.and_then(|h| Some((h, world.region(h)?.name()?.to_owned())));
+            if let Some((home, name)) = land {
+                lands.insert(home);
+                let after = Some(NameSource::Land(home));
+                let name = LanguageName { name, after };
+                self.languages.insert(n.id.clone(), name);
+            } else {
+                self.by_word(&n.id);
+            }
+        }
     }
 }
 
@@ -159,15 +255,16 @@ fn name_regions(
     seed: Seed,
     cat: &Catalogue,
     world: &mut World,
-    root: &LanguageNode,
+    known: Known<'_>,
     taken: &mut BTreeSet<String>,
 ) {
     let data = &cat.family.place_names;
+    let root = &known.family.root;
     let min = cat.family.naming.min_distance;
     // Of peoples that came at once, the ones higher in the tree go first: an
     // id has a letter for each branch above it.
     let mut nodes = root.nodes();
-    let came = |n: &LanguageNode| n.history.as_ref().map_or(u32::MAX, |h| h.start_bp);
+    let came = |n: &Node| n.history.as_ref().map_or(u32::MAX, |h| h.start_bp);
     nodes.sort_by_key(|n| (std::cmp::Reverse(came(n)), n.id.len()));
     let homes = nodes
         .iter()
@@ -183,7 +280,7 @@ fn name_regions(
             _ => None,
         })
     };
-    let settled: Vec<(&LanguageNode, RegionId)> = homes
+    let settled: Vec<(&Node, RegionId)> = homes
         .chain(others)
         .filter(|(n, r)| first(*r) == Some(&n.id))
         .collect();
@@ -197,7 +294,9 @@ fn name_regions(
         let Some(land) = cat.world.terrains.get(&region.terrain) else {
             continue;
         };
-        let lang = &n.language;
+        let Some(own) = known.words(&n.id) else {
+            continue;
+        };
         let mut rng = Stream::derive(seed, "names/places", &format!("{}/{}", n.id, home.0));
         let mut described: Vec<[&ConceptId; 2]> = Vec::new();
         if rng.chance(data.described) {
@@ -206,19 +305,13 @@ fn name_regions(
             rng.shuffle(&mut described);
         }
         let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
-        let mut found = described.into_iter().filter_map(|[m, h]| {
-            let name = lang.orthography.spell_name(&compound(cat, lang, m, h)?);
-            unlike(&name).then(|| (name, vec![m.clone(), h.clone()]))
+        let mut found = described.into_iter().filter_map(|pair| {
+            let found = known.compound(cat, &n.id, pair)?;
+            unlike(&found.0).then_some(found)
         });
-        let (name, meaning) = found.next().unwrap_or_else(|| {
-            let concepts = land.names.iter();
-            name_for(
-                concepts,
-                &cat.family.naming,
-                (&lang.lexicon, &lang.orthography),
-                taken,
-            )
-        });
+        let (name, meaning) = found
+            .next()
+            .unwrap_or_else(|| name_for(land.names.iter(), &cat.family.naming, own, taken));
         taken.insert(name.clone());
         region.named = Some(PlaceName {
             name,
@@ -234,7 +327,7 @@ fn name_regions(
 fn name_other_regions(
     cat: &Catalogue,
     world: &mut World,
-    root: &LanguageNode,
+    known: Known<'_>,
     taken: &mut BTreeSet<String>,
 ) {
     let min = cat.family.naming.min_distance;
@@ -245,43 +338,48 @@ fn name_other_regions(
         let ways = world.ways(&cat.world, RegionId(i));
         // The earliest of the nearest.
         let nearest = (world.peoples.iter()).min_by_key(|p| ways.get(&p.home).map(|w| w.0));
-        let namer = nearest.and_then(|p| root.find(&p.language));
+        let namer = nearest.map(|p| p.language.clone());
+        let namer = namer.filter(|id| known.family.root.find(id).is_some());
+        let own = namer.and_then(|id| Some((known.words(&id)?, id)));
         let land = cat.world.terrains.get(&world.regions[i].terrain);
-        let (Some(node), Some(land)) = (namer, land) else {
+        let (Some((own, namer)), Some(land)) = (own, land) else {
             continue;
         };
-        let lang = &node.language;
+        let (lexicon, orthography) = own;
         let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
         let plain = land.names.iter().filter_map(|c| {
-            let word = &lang.lexicon.for_concept(&c.0)?.form;
-            Some((lang.orthography.spell_name(word), vec![c.clone()]))
+            let word = &lexicon.for_concept(&c.0)?.form;
+            Some((orthography.spell_name(word), vec![c.clone()]))
         });
         let modifiers = cat.family.place_names.modifiers.iter();
-        let described = modifiers.flat_map(|m| land.names.iter().map(move |h| (m, h)));
-        let described = described.filter_map(|(m, h)| {
-            let name = lang.orthography.spell_name(&compound(cat, lang, m, h)?);
-            Some((name, vec![m.clone(), h.clone()]))
-        });
+        let described = modifiers.flat_map(|m| land.names.iter().map(move |h| [m, h]));
+        let described = described.filter_map(|pair| known.compound(cat, &namer, pair));
         let (name, meaning) = plain
             .chain(described)
             .find(|(n, _)| unlike(n))
-            .unwrap_or_else(|| {
-                let own = (&lang.lexicon, &lang.orthography);
-                name_for(land.names.iter(), &cat.family.naming, own, taken)
-            });
+            .unwrap_or_else(|| name_for(land.names.iter(), &cat.family.naming, own, taken));
         taken.insert(name.clone());
         let region = &mut world.regions[i];
         region.named = Some(PlaceName {
             name,
             meaning,
-            named_in: node.id.clone(),
+            named_in: namer,
         });
     }
 }
 
 /// The names people bear, each language keeping most of its parent's and
 /// saying them in its own words.
-fn name_people(seed: Seed, cat: &Catalogue, node: &mut LanguageNode, parent: &[Vec<ConceptId>]) {
+fn name_people(
+    seed: Seed,
+    cat: &Catalogue,
+    (node, spelling): (&Node, &Each<Orthography>),
+    parent: &[Vec<ConceptId>],
+    out: &mut Each<Vec<PersonalName>>,
+) {
+    let Some(orthography) = spelling.get(&node.id) else {
+        return;
+    };
     let data = &cat.family.personal_names;
     let mut rng = Stream::derive(seed, "names/people", &node.id);
     let lang = &node.language;
@@ -294,7 +392,7 @@ fn name_people(seed: Seed, cat: &Catalogue, node: &mut LanguageNode, parent: &[V
     let mut names: Vec<PersonalName> = Vec::new();
     let mut add = |meaning: Vec<ConceptId>, inherited: bool| {
         let Some(form) = say(&meaning) else { return };
-        let name = lang.orthography.spell_name(&form);
+        let name = orthography.spell_name(&form);
         if names.iter().all(|n| n.name != name && n.meaning != meaning) {
             names.push(PersonalName {
                 meaning,
@@ -320,9 +418,9 @@ fn name_people(seed: Seed, cat: &Catalogue, node: &mut LanguageNode, parent: &[V
     }
     names.truncate(data.count);
     let meanings: Vec<Vec<ConceptId>> = names.iter().map(|n| n.meaning.clone()).collect();
-    node.language.personal_names = names;
-    for c in &mut node.children {
-        name_people(seed, cat, c, &meanings);
+    out.insert(node.id.clone(), names);
+    for c in &node.children {
+        name_people(seed, cat, (c, spelling), &meanings, out);
     }
 }
 
@@ -334,28 +432,24 @@ fn title(
     cat: &Catalogue,
     rng: &mut Stream,
     language: &str,
-    (root, outsiders): (&LanguageNode, &[OutsideLanguage]),
+    known: Known<'_>,
     taken: &BTreeSet<String>,
 ) -> Option<(String, Vec<ConceptId>)> {
     let data = &cat.family.realm_names;
     let min = cat.family.naming.min_distance;
     let mut heads: Vec<&ConceptId> = data.heads.iter().collect();
     rng.shuffle(&mut heads);
-    let node = root.find(language);
-    let outsider = outsiders.iter().find(|l| l.id == language);
-    let family = node.map(|n| (&n.language.lexicon, &n.language.orthography));
-    let own = family.or(outsider.map(|l| (&l.lexicon, &l.orthography)))?;
+    let own = known.words(language)?;
     let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
-    let compounded = node.and_then(|n| {
+    let compounded = known.family.root.find(language).and_then(|n| {
         let modifiers = data.modifiers.iter();
-        let mut pairs: Vec<(&ConceptId, &ConceptId)> = modifiers
-            .flat_map(|m| heads.iter().map(move |h| (m, *h)))
+        let mut pairs: Vec<[&ConceptId; 2]> = modifiers
+            .flat_map(|m| heads.iter().map(move |h| [m, *h]))
             .collect();
         rng.shuffle(&mut pairs);
-        pairs.into_iter().find_map(|(m, h)| {
-            let word = compound(cat, &n.language, m, h)?;
-            let name = n.language.orthography.spell_name(&word);
-            unlike(&name).then(|| (name, vec![m.clone(), h.clone()]))
+        pairs.into_iter().find_map(|pair| {
+            let found = known.compound(cat, &n.id, pair)?;
+            unlike(&found.0).then_some(found)
         })
     });
     Some(compounded.unwrap_or_else(|| name_for(heads.into_iter(), &cat.family.naming, own, taken)))
@@ -366,7 +460,7 @@ fn name_realms(
     seed: Seed,
     cat: &Catalogue,
     world: &mut World,
-    known: (&LanguageNode, &[OutsideLanguage]),
+    known: Known<'_>,
     taken: &mut BTreeSet<String>,
 ) {
     for realm in &mut world.realms {
@@ -388,7 +482,7 @@ fn name_states(
     seed: Seed,
     cat: &Catalogue,
     world: &mut World,
-    known: (&LanguageNode, &[OutsideLanguage]),
+    known: Known<'_>,
     taken: &mut BTreeSet<String>,
 ) {
     let mut states = std::mem::take(&mut world.states);
@@ -438,8 +532,7 @@ fn name_states(
 fn name_culture(
     cat: &Catalogue,
     world: &mut World,
-    root: &LanguageNode,
-    outsiders: &[OutsideLanguage],
+    known: Known<'_>,
     taken: &mut BTreeSet<String>,
 ) {
     let Some(site) = (world.culture.as_ref()).and_then(|c| c.sites.first()) else {
@@ -450,10 +543,7 @@ fn name_culture(
         Some(Holder::Outside { family, .. }) => family.clone(),
         _ => return,
     };
-    let family = root.find(&here);
-    let family = family.map(|n| (&n.language.lexicon, &n.language.orthography));
-    let outsider = outsiders.iter().find(|l| l.id == here);
-    let Some(own) = family.or(outsider.map(|l| (&l.lexicon, &l.orthography))) else {
+    let Some(own) = known.words(&here) else {
         return;
     };
     let concepts = cat.world.culture.site_names.iter();
@@ -472,48 +562,62 @@ fn name_culture(
 
 /// Names the languages, those of the family first, then the regions they
 /// lived in, the ancestors of the branches after those, and last their
-/// speakers. The land of another people has its own name for it.
+/// speakers. The land of another people has its own name for it. The names of
+/// places and states go into the world, and the others are returned.
 pub(crate) fn name_all(
     seed: Seed,
     cat: &Catalogue,
-    root: &mut LanguageNode,
-    outsiders: &mut [OutsideLanguage],
+    family: &Family,
+    spelling: &Each<Orthography>,
     world: &mut World,
-) {
-    let mut taken = BTreeSet::new();
+) -> Names {
+    let known = Known { family, spelling };
     let naming = &cat.family.naming;
-    name_languages(naming, root, &mut taken);
-    for l in outsiders.iter_mut() {
-        let own = (&l.lexicon, &l.orthography);
-        l.name = name_for(naming.concepts.iter(), naming, own, &taken).0;
-        taken.insert(l.name.clone());
+    let mut given = Naming {
+        cat,
+        known,
+        taken: BTreeSet::new(),
+        languages: Each::new(),
+    };
+    given.languages();
+    for l in &family.outsiders {
+        given.by_word(&l.id);
     }
-    name_regions(seed, cat, world, root, &mut taken);
-    for l in outsiders.iter() {
+    name_regions(seed, cat, world, known, &mut given.taken);
+    for l in &family.outsiders {
         let home = world.people(&l.id).map(|p| p.home);
         let Some(region) = home.and_then(|h| world.regions.get_mut(h.0)) else {
             continue;
         };
+        let Some(own) = known.words(&l.id) else {
+            continue;
+        };
         let land = cat.world.terrains.get(&region.terrain);
         let concepts = land.into_iter().flat_map(|t| &t.names);
-        let own = (&l.lexicon, &l.orthography);
-        let (name, meaning) = name_for(concepts, naming, own, &taken);
-        taken.insert(name.clone());
+        let (name, meaning) = name_for(concepts, naming, own, &given.taken);
+        given.taken.insert(name.clone());
         region.named = Some(PlaceName {
             name,
             meaning,
             named_in: l.id.clone(),
         });
     }
-    name_ancestors(naming, world, root, (&mut BTreeSet::new(), &mut taken));
-    name_other_regions(cat, world, root, &mut taken);
-    name_realms(seed, cat, world, (root, outsiders), &mut taken);
+    given.ancestors(world);
+    let Naming {
+        mut taken,
+        languages,
+        ..
+    } = given;
+    name_other_regions(cat, world, known, &mut taken);
+    name_realms(seed, cat, world, known, &mut taken);
     let by_site = |c: &mut Culture| std::mem::take(&mut c.by_site);
     if world.culture.as_mut().is_some_and(by_site) {
-        name_culture(cat, world, root, outsiders, &mut taken);
+        name_culture(cat, world, known, &mut taken);
     }
-    name_states(seed, cat, world, (root, outsiders), &mut taken);
-    name_people(seed, cat, root, &[]);
+    name_states(seed, cat, world, known, &mut taken);
+    let mut people = Each::new();
+    name_people(seed, cat, (&family.root, spelling), &[], &mut people);
+    Names { languages, people }
 }
 
 #[cfg(test)]

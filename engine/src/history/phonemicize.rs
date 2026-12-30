@@ -9,11 +9,11 @@ use super::split::{self, Split, SplitOutcome};
 use super::state::State;
 use super::{InheritedAllophony, SoundChange, select};
 use crate::data::Catalogue;
+use crate::language::Language;
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::inventory::Inventory;
 use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::word::Word;
-use crate::record::Language;
 
 /// Puts the parent's allophones into the forms, rule by rule, where the
 /// rule's new sounds can be mapped back to one source each (a split, in

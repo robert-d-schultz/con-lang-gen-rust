@@ -15,12 +15,12 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
+use crate::family::Node;
 use crate::history::causes::Cause;
 use crate::history::{Alignments, Causes};
 use crate::lexicon::LexemeId;
 use crate::phonology::rule::Rule;
 use crate::phonology::segment::Segment;
-use crate::record::LanguageNode;
 
 /// How many example lexemes a reflex keeps.
 const EXAMPLES: usize = 3;
@@ -126,11 +126,7 @@ pub struct Analysis {
 
 /// Every node, parent before children, with its path from the root
 /// (excluding the root).
-fn walk<'a>(
-    node: &'a LanguageNode,
-    path: &mut Vec<&'a str>,
-    out: &mut Vec<(&'a LanguageNode, Vec<&'a str>)>,
-) {
+fn walk<'a>(node: &'a Node, path: &mut Vec<&'a str>, out: &mut Vec<(&'a Node, Vec<&'a str>)>) {
     out.push((node, path.clone()));
     for c in &node.children {
         path.push(&c.id);
@@ -281,7 +277,7 @@ fn explain(
 }
 
 /// Which lexeme a language uses for each concept.
-fn words(node: &LanguageNode) -> BTreeMap<&str, LexemeId> {
+fn words(node: &Node) -> BTreeMap<&str, LexemeId> {
     node.language
         .lexicon
         .lexemes
@@ -296,13 +292,13 @@ fn words(node: &LanguageNode) -> BTreeMap<&str, LexemeId> {
 #[must_use]
 pub fn analyse(
     cat: &Catalogue,
-    root: &LanguageNode,
+    root: &Node,
     alignments: &BTreeMap<String, Alignments>,
     causes: &BTreeMap<String, Causes>,
 ) -> Analysis {
     let mut all = Vec::new();
     walk(root, &mut Vec::new(), &mut all);
-    let leaves: Vec<&(&LanguageNode, Vec<&str>)> = all
+    let leaves: Vec<&(&Node, Vec<&str>)> = all
         .iter()
         .filter(|(n, _)| n.children.is_empty() && n.history.is_some())
         .collect();

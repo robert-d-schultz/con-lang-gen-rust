@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 28;
+const SUPPORTED_SCHEMA = 29;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -697,7 +697,7 @@ function phonology(L) {
 }
 
 function statistics(L) {
-  const s = L.phonology.statistics;
+  const s = L.statistics;
   if (!s) return [];
   const word = (id) => {
     const l = L.lexicon.lexemes.find((x) => x.id === id);

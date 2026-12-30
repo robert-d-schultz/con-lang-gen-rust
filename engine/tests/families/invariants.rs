@@ -225,7 +225,7 @@ fn minimal_pairs_differ_in_one_thing() {
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
             let lang = &node.language;
-            let s = &lang.phonology.statistics;
+            let s = &lang.statistics;
             let lengths = lang.lexicon.lexemes.iter().map(|l| l.form.segments().len());
             assert_eq!(s.total as usize, lengths.sum::<usize>(), "seed {seed}");
             for p in &s.pairs {
@@ -332,17 +332,19 @@ fn sporadic_changes_strike_few_words() {
 /// the log's last form of each lexeme is the node's form.
 fn check_replay(seed: u64, record: &FamilyRecord) {
     for parent in nodes(&record.root) {
+        let before = parent.language.grown();
         for child in &parent.children {
             let id = &child.id;
             let history = child.history.as_ref().expect("a child has a history");
             let lang = &child.language;
+            let grown = lang.grown();
             for t in &catalogue().sentences.examples {
                 let there = lang.sentences.examples.iter().any(|s| s.id == t.id);
-                let called_for = is_called_for(lang, t);
+                let called_for = is_called_for(&grown, t);
                 assert_eq!(there, called_for, "seed {seed} {id}: {}", t.id);
             }
             let replayed = replay(
-                &parent.language,
+                &before,
                 history,
                 &lang.phonology.phonotactics,
                 &lang.phonology.prosody,
@@ -1279,7 +1281,7 @@ fn built_words_are_made_of_their_parts() {
     let (mut derived, mut compounds) = (0, 0);
     let (mut lost, mut arisen, mut coined) = (0, 0, 0);
     for (seed, record) in records().iter().enumerate() {
-        let proto = &record.root.language;
+        let proto = &record.root.language.grown();
         let maker = FormMaker::of(cat, proto);
         for l in &proto.lexicon.lexemes {
             let Some(built) = &l.built else { continue };
@@ -1299,7 +1301,7 @@ fn built_words_are_made_of_their_parts() {
             }
         }
         for node in nodes(&record.root) {
-            let lang = &node.language;
+            let lang = &node.language.grown();
             for a in &lang.formation.affixes {
                 assert!(!a.form.0.is_empty(), "seed {seed} {}", node.id);
             }
@@ -1323,7 +1325,7 @@ fn built_words_are_made_of_their_parts() {
                     lost += usize::from(matches!(c, FormationChange::AffixLost { .. }));
                     arisen += usize::from(matches!(c, FormationChange::AffixArose { .. }));
                 }
-                let follows = derivational::follow(cat, lang, history, &child.language);
+                let follows = derivational::follow(cat, lang, history, &child.language.grown());
                 assert_eq!(
                     follows, child.language.formation,
                     "seed {seed} {}",
@@ -1465,7 +1467,8 @@ fn sentences_are_whole() {
             let own = &lang.sentences;
             let ids: BTreeSet<&str> = own.examples.iter().map(|s| s.id.as_str()).collect();
             let called_for = cat.sentences.examples.iter();
-            let called_for = called_for.filter(|t| is_called_for(lang, t));
+            let grown = lang.grown();
+            let called_for = called_for.filter(|t| is_called_for(&grown, t));
             let called_for: BTreeSet<&str> = called_for.map(|t| t.id.as_str()).collect();
             assert_eq!(called_for, ids, "seed {seed} {}", node.id);
             let lengths = cat.sentences.texts.iter().map(|t| t.sentences.len());
@@ -2216,7 +2219,7 @@ fn a_family_has_one_romanization() {
 /// print. The prefix says how it is known.
 #[test]
 fn ancestors_are_named_after_their_lands() {
-    use conlang_engine::record::NameSource;
+    use conlang_engine::names::NameSource;
     let (mut by_land, mut old) = (0, 0);
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {

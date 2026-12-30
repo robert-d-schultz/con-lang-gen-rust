@@ -15,11 +15,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::events::{Epoch, LexicalChange, Span, Successor, WordLoss};
 use super::loans::{self, Exposure};
 use crate::data::Catalogue;
+use crate::language::Language;
 use crate::lexicon::catalogue::{Concept, ConceptId};
 use crate::lexicon::formation::{Parts, Workshop};
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::word::Word;
-use crate::record::Language;
 use crate::rng::{Probability, Seed, Stream};
 
 /// What a branch's surroundings do to its words.
@@ -572,8 +572,7 @@ mod tests {
     /// `years` matches the rate of their stability class, within `tolerance`.
     fn check_rates(years: u32, tolerance: f64) {
         let cat = Catalogue::load_default().expect("data loads");
-        let record = crate::generate(Seed(7), &cat);
-        let parent = &record.root.language;
+        let parent = &crate::proto_language(Seed(7), &cat);
         let mut replaced = [0u64; 5];
         let mut exposed = [0u64; 5];
         let protected = protected_lexemes(parent);

@@ -7,14 +7,15 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::DisputeData;
 use super::{Chronology, Confusion, LawRef, Objection, SharedLaw, Wear};
+use crate::family::{Each, Node};
 use crate::grammar::Placement;
 use crate::history::form::{NO_MORPH, apply_law, segments, units_of_segments};
 use crate::history::{History, Interaction, InteractionKind};
+use crate::language::Language;
 use crate::lexicon::{Lexeme, LexemeId};
-use crate::phonology::orthography::{Romanization, base};
+use crate::phonology::orthography::{Orthography, Romanization, base};
 use crate::phonology::rule::{Edge, Frame};
 use crate::phonology::word::Morph;
-use crate::record::{Language, LanguageNode};
 
 /// Whether a word's own history shows what an interaction says.
 ///
@@ -42,12 +43,19 @@ pub fn shows(history: &History, x: &Interaction, word: LexemeId) -> bool {
 /// Pairs of words that an old romanization writes alike though they differ:
 /// one in a letter, one in what a mark would show, and one in tone, as far as
 /// the attested languages have such words. Living languages come first.
-pub(super) fn confusions(scheme: &Romanization, nodes: &[&LanguageNode]) -> Vec<Confusion> {
-    let mut leaves: Vec<&&LanguageNode> = nodes.iter().filter(|n| n.children.is_empty()).collect();
+pub(super) fn confusions(
+    scheme: &Romanization,
+    nodes: &[&Node],
+    spelling: &Each<Orthography>,
+) -> Vec<Confusion> {
+    let mut leaves: Vec<&&Node> = nodes.iter().filter(|n| n.children.is_empty()).collect();
     leaves.sort_by_key(|n| n.date_bp);
     let mut found: BTreeMap<u8, Confusion> = BTreeMap::new();
     for n in leaves {
         let l = &n.language;
+        let Some(now) = spelling.get(&n.id) else {
+            continue;
+        };
         let old = scheme.orthography(l.phonology.inventory.all(), false);
         let mut written: BTreeMap<String, Vec<&Lexeme>> = BTreeMap::new();
         for x in &l.lexicon.lexemes {
@@ -58,9 +66,7 @@ pub(super) fn confusions(scheme: &Romanization, nodes: &[&LanguageNode]) -> Vec<
                 for b in &words[i + 1..] {
                     let (x, y) = (a.form.segments(), b.form.segments());
                     // Words of other lengths differ in more than one way.
-                    if x.len() != y.len()
-                        || l.orthography.spell(&a.form) == l.orthography.spell(&b.form)
-                    {
+                    if x.len() != y.len() || now.spell(&a.form) == now.spell(&b.form) {
                         continue;
                     }
                     let kind = if x == y {
@@ -202,11 +208,7 @@ struct Step<'a> {
 }
 
 /// Each node with those above it, the root first and itself last.
-fn lineages<'a>(
-    node: &'a LanguageNode,
-    above: &[&'a LanguageNode],
-    out: &mut Vec<Vec<&'a LanguageNode>>,
-) {
+fn lineages<'a>(node: &'a Node, above: &[&'a Node], out: &mut Vec<Vec<&'a Node>>) {
     let mut path = above.to_vec();
     path.push(node);
     out.push(path.clone());
@@ -215,7 +217,7 @@ fn lineages<'a>(
     }
 }
 
-fn steps<'a>(branches: &[&'a LanguageNode]) -> Vec<Step<'a>> {
+fn steps<'a>(branches: &[&'a Node]) -> Vec<Step<'a>> {
     let laws = branches.iter().flat_map(|n| {
         let laws = n.history.iter().flat_map(|h| &h.sound_changes);
         laws.enumerate().map(|(k, c)| Step {
@@ -234,7 +236,7 @@ fn steps<'a>(branches: &[&'a LanguageNode]) -> Vec<Step<'a>> {
 /// ancestor are given, are no subgroup in spite of the laws they share.
 fn objections(
     data: &DisputeData,
-    (a, b): (&[&LanguageNode], &[&LanguageNode]),
+    (a, b): (&[&Node], &[&Node]),
     shared: &[SharedLaw],
     laws: (&[Step<'_>], &[Step<'_>]),
 ) -> Vec<Objection> {
@@ -287,7 +289,7 @@ fn objections(
 /// no language being in two of them. Only the laws of their own branches
 /// count: an older one is also found in their closer relatives, and would
 /// not single the two out.
-pub(super) fn accidents(data: &DisputeData, root: &LanguageNode) -> Vec<Accident> {
+pub(super) fn accidents(data: &DisputeData, root: &Node) -> Vec<Accident> {
     let mut paths = Vec::new();
     lineages(root, &[], &mut paths);
     let mut found: Vec<(usize, Accident)> = Vec::new();

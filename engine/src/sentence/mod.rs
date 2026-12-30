@@ -20,13 +20,15 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Catalogue;
+use crate::family::{Each, Node};
 use crate::grammar::Niche;
 use crate::grammar::functions::Reference;
 use crate::grammar::terms::Category;
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
+use crate::phonology::orthography::Orthography;
 use crate::phonology::word::{Morph, Word};
-use crate::record::{Language, LanguageNode};
 use crate::rng::{Seed, Stream};
 use crate::world::World;
 use build::Speaker;
@@ -156,6 +158,17 @@ pub struct Sentences {
     pub text: Vec<Sentence>,
 }
 
+impl Sentences {
+    /// Every sentence, the examples first.
+    pub fn all(&self) -> impl Iterator<Item = &Sentence> {
+        self.examples.iter().chain(&self.text)
+    }
+
+    pub(crate) fn all_mut(&mut self) -> impl Iterator<Item = &mut Sentence> {
+        self.examples.iter_mut().chain(&mut self.text)
+    }
+}
+
 /// Whether the language calls for an example: the lever, or some lever, is
 /// set apart in its niche, and the grammar has the value it shows.
 #[must_use]
@@ -225,7 +238,7 @@ fn compose(
     seed: Seed,
     cat: &Catalogue,
     id: &str,
-    lang: &Language,
+    (lang, orthography): (&Language, &Orthography),
     (text, locals): (Option<&catalogue::Text>, &Choice),
     (said, specialties): (&mut Said, &BTreeSet<ConceptId>),
 ) -> Sentences {
@@ -257,7 +270,8 @@ fn compose(
             let least = all.iter().map(|(c, _)| against(c)).min()?;
             all.retain(|(c, _)| against(c) == least);
             let (choice, english) = rng.choose(&all)?.clone();
-            let speaker = Speaker::new(cat, lang, choice, false).emphatic(t.emphatic);
+            let speaker = Speaker::new(cat, (lang, orthography), choice, false);
+            let speaker = speaker.emphatic(t.emphatic);
             let clause = Discourse::new(choice).follow(&t.clause, []);
             let (tree, words) = speaker.say(&clause)?;
             let literal = speaker.literal(&clause, &english);
@@ -283,7 +297,7 @@ fn compose(
         .iter()
         .enumerate()
         .filter_map(|(i, s)| {
-            let speaker = Speaker::new(cat, lang, locals, true);
+            let speaker = Speaker::new(cat, (lang, orthography), locals, true);
             let clause = talk.follow(&s.clause, told[i + 1..].iter().map(|s| &s.clause));
             let (tree, words) = speaker.say(&clause)?;
             let translation = translate(&s.english, locals);
@@ -299,14 +313,23 @@ fn compose(
     Sentences { examples, text }
 }
 
-/// Gives every language of a family its sentences. Returns the title of the
-/// text they all tell, which suits the life of the first people.
+/// What the languages of a family are heard to say.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Texts {
+    /// The title of the parallel text, or nothing if there is none.
+    pub title: String,
+    pub sentences: Each<Sentences>,
+}
+
+/// Gives every language of a family its sentences.
+#[must_use]
 pub fn compose_family(
     seed: Seed,
     cat: &Catalogue,
     world: &World,
-    root: &mut LanguageNode,
-) -> String {
+    root: &Node,
+    spelling: &Each<Orthography>,
+) -> Texts {
     let first = world.people(&root.id);
     let land = first.and_then(|p| world.region(p.home)).map(|r| r.terrain);
     let suits = |t: &catalogue::Text| {
@@ -331,21 +354,28 @@ pub fn compose_family(
     let text = Stream::new(seed, "text").choose_weighted(&texts, |t| suits(t));
     let text = text.copied();
     let mut said = Said::default();
+    let mut sentences = Each::new();
     let mut stack = vec![root];
     while let Some(node) = stack.pop() {
+        stack.extend(&node.children);
+        let Some(orthography) = spelling.get(&node.id) else {
+            continue;
+        };
         let known = world.specialties(&cat.world, &node.id);
-        let lang = &node.language;
-        node.language.sentences = compose(
+        let own = compose(
             seed,
             cat,
             &node.id,
-            lang,
+            (&node.language, orthography),
             (text, &locals),
             (&mut said, &known),
         );
-        stack.extend(node.children.iter_mut());
+        sentences.insert(node.id.clone(), own);
     }
     let title = text.map(|t| t.title.as_str()).unwrap_or_default();
     let title = (cat.sentences).translate(&cat.lexicon, title, &locals);
-    title.unwrap_or_default()
+    Texts {
+        title: title.unwrap_or_default(),
+        sentences,
+    }
 }

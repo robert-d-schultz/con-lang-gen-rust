@@ -12,7 +12,7 @@ A node's id is its path of letters from the root (`a`, `ab`); the root is `proto
 
 - A language with no descendants has its own word for "person", "man", "we" and so on: the first that is unlike every name taken. Unlike means three letters apart, accents left aside, since Pjẹ́npū̀ñ and Pjẹ́npų̈̄̀ look the same in running text.
 - The family is named by the proto-language's own word, as Bantu is.
-- An ancestor of a branch is named after the land where it was spoken, since nobody could know its word before reconstructing it. It is printed as *Old X* if there are inscriptions in it, and as *Proto-X* if not (`LanguageNode::printed_name`).
+- An ancestor of a branch is named after the land where it was spoken, since nobody could know its word before reconstructing it. It is printed as *Old X* if there are inscriptions in it, and as *Proto-X* if not (`names::printed`).
 - No name is that of a real language, or one letter from it.
 - Lands are named by the first people of the family to live there. Names of persons are handed down by meaning and said in each language's words of the day.
 

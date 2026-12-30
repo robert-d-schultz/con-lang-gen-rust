@@ -47,16 +47,17 @@ pub use script::{NumberSigns, NumberSystem};
 pub use stroke::Glyph;
 
 use crate::data::Catalogue;
+use crate::family::{Each, Family, Node};
 use crate::history::events::Successor;
 use crate::history::{History, Stage, StageUnit, stage_units};
+use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::phonology::orthography::{Orthography, Romanization};
 use crate::phonology::segment::{Segment, distance};
 use crate::phonology::word::Morph;
-use crate::record::{Language, LanguageNode, OutsideLanguage};
 use crate::rng::{Probability, Seed, Stream};
-use crate::sentence::{GlossedMorph, Token};
+use crate::sentence::{GlossedMorph, Sentence, Sentences, Token};
 use crate::world::World;
 use catalogue::Literacy;
 use making::{Maker, Speech};
@@ -186,6 +187,8 @@ struct Branch<'a> {
     id: String,
     parent: Option<usize>,
     language: &'a Language,
+    /// What there is to write in it.
+    sentences: Option<&'a Sentences>,
     /// The date of the language itself.
     end_bp: u32,
     /// The start of each epoch, then the end of the last one.
@@ -224,9 +227,9 @@ fn over(p: Probability, years: u32) -> Probability {
 }
 
 fn flatten<'a>(
-    node: &'a LanguageNode,
+    node: &'a Node,
     parent: Option<usize>,
-    stages: &'a BTreeMap<String, Vec<Stage>>,
+    (stages, texts): (&'a Each<Vec<Stage>>, &'a Each<Sentences>),
     out: &mut Vec<Branch<'a>>,
 ) {
     let mut dates = Vec::new();
@@ -243,6 +246,7 @@ fn flatten<'a>(
         id: node.id.clone(),
         parent,
         language: &node.language,
+        sentences: texts.get(&node.id),
         end_bp: node.date_bp,
         dates,
         leaf: node.children.is_empty(),
@@ -250,7 +254,7 @@ fn flatten<'a>(
         loans: borrowed(node.history.as_ref()),
     });
     for c in &node.children {
-        flatten(c, Some(at), stages, out);
+        flatten(c, Some(at), (stages, texts), out);
     }
 }
 
@@ -938,26 +942,28 @@ fn nearest(script: &Script, seg: Segment) -> Segment {
         .unwrap_or(seg)
 }
 
-/// Gives the languages of a family their writing. `stages` holds the forms
-/// of each branch's words at the ends of its epochs; `world` says who lives
-/// near whom. `whole` has the languages of `outsiders` in full. Their peoples
-/// may have come to write by themselves, and then the family can learn from
-/// them; after that their writing stays as it was.
+/// Gives the languages of a family their writing, and writes the `texts`
+/// down in it. `stages` holds the forms of each branch's words at the ends
+/// of its epochs; `world` says who lives near whom. The neighbours may have
+/// come to write by themselves, and then the family can learn from them;
+/// after that their writing stays as it was. A language that is not written
+/// is not in the result.
 pub fn write_family(
     seed: Seed,
     cat: &Catalogue,
     world: &World,
-    root: &mut LanguageNode,
-    stages: &BTreeMap<String, Vec<Stage>>,
-    (outsiders, whole): (&mut [OutsideLanguage], &[Language]),
+    family: &Family,
+    stages: &Each<Vec<Stage>>,
+    texts: &mut Each<Sentences>,
     scheme: &Romanization,
-) {
+) -> Each<Writing> {
     let mut branches = Vec::new();
-    flatten(root, None, stages, &mut branches);
+    flatten(&family.root, None, (stages, texts), &mut branches);
     let mut plans = plan(seed, cat, world, &branches);
-    let family = branches.len();
-    let unchanging: Vec<Stage> = whole.iter().map(as_ever).collect();
-    for ((l, language), stage) in outsiders.iter().zip(whole).zip(&unchanging) {
+    let own = branches.len();
+    let outsiders = &family.outsiders;
+    let unchanging: Vec<Stage> = outsiders.iter().map(|l| as_ever(&l.language)).collect();
+    for (l, stage) in outsiders.iter().zip(&unchanging) {
         let d = &cat.writing.literacy;
         let mut rng = Stream::new(seed, &format!("{}/writing/literacy", l.id));
         /// The dates of peoples known from outside only are known roughly.
@@ -967,7 +973,8 @@ pub fn write_family(
         branches.push(Branch {
             id: l.id.clone(),
             parent: None,
-            language,
+            language: &l.language,
+            sentences: None,
             end_bp: 0,
             dates: vec![rng.range_inclusive(from.div_ceil(ROUND), to / ROUND) * ROUND],
             leaf: false,
@@ -989,7 +996,7 @@ pub fn write_family(
     };
     let mut moments: Vec<(u32, usize, usize)> = Vec::new();
     for (k, b) in scribe.branches.iter().enumerate() {
-        if b.parent.is_some() || k >= family {
+        if b.parent.is_some() || k >= own {
             let dates = b.dates.iter().enumerate();
             moments.extend(dates.map(|(e, &date)| (date, k, e)));
         }
@@ -999,11 +1006,15 @@ pub fn write_family(
     for (_, k, e) in moments {
         scribe.step(k, e, plans[k]);
     }
-    let mut written = scribe.finish(scheme);
-    for l in outsiders {
-        l.writing = written.remove(&l.id).map(|w| w.0);
+    let mut out = Each::new();
+    for (id, (writing, tokens)) in scribe.finish(scheme) {
+        let words = texts.get_mut(&id).into_iter().flat_map(Sentences::all_mut);
+        for (t, text) in words.flat_map(|s| &mut s.words).zip(tokens) {
+            t.written = text;
+        }
+        out.insert(id, writing);
     }
-    apply(root, written);
+    out
 }
 
 /// The words of a language that is not followed through time, as a stage.
@@ -1053,7 +1064,7 @@ impl Scribe<'_> {
 
     /// The finished writing of each language, with the written form of each
     /// word of its sentences, by node id.
-    fn finish(self, scheme: &Romanization) -> BTreeMap<String, (Writing, Vec<Option<String>>)> {
+    fn finish(self, scheme: &Romanization) -> Each<(Writing, Vec<Option<String>>)> {
         let mut next_char = FIRST_CHAR;
         let mut out = BTreeMap::new();
         for (k, b) in self.branches.iter().enumerate() {
@@ -1110,9 +1121,8 @@ impl Scribe<'_> {
                     Some((l.id.0, written))
                 })
                 .collect();
-            let sentences = &b.language.sentences;
-            let tokens = sentences.examples.iter().chain(&sentences.text);
-            let tokens = tokens
+            let sentences = b.sentences.into_iter().flat_map(Sentences::all);
+            let tokens = sentences
                 .flat_map(|s| &s.words)
                 .map(|t| {
                     let clusters = self.write_token(t, b.language, &p, &spelling);
@@ -1151,7 +1161,8 @@ impl Scribe<'_> {
             reading: p.script.reading(c, romanization),
             lost: false,
         };
-        let text = b.language.sentences.text.iter().map(|s| {
+        let text: &[Sentence] = b.sentences.map_or(&[], |s| &s.text);
+        let text = text.iter().map(|s| {
             let words = s.words.iter().enumerate();
             words
                 .map(|(k, t)| {
@@ -1282,20 +1293,5 @@ impl Scribe<'_> {
             }
         }
         out
-    }
-}
-
-fn apply(node: &mut LanguageNode, mut written: BTreeMap<String, (Writing, Vec<Option<String>>)>) {
-    let mut stack = vec![node];
-    while let Some(node) = stack.pop() {
-        if let Some((writing, tokens)) = written.remove(&node.id) {
-            let sentences = &mut node.language.sentences;
-            let all = sentences.examples.iter_mut().chain(&mut sentences.text);
-            for (t, text) in all.flat_map(|s| &mut s.words).zip(tokens) {
-                t.written = text;
-            }
-            node.language.writing = Some(writing);
-        }
-        stack.extend(node.children.iter_mut());
     }
 }

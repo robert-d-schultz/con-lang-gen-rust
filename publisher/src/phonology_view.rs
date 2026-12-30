@@ -60,7 +60,7 @@ pub struct StatisticsView {
 }
 
 pub fn statistics(record: &FamilyRecord, lang: &Language) -> StatisticsView {
-    let s = &lang.phonology.statistics;
+    let s = &lang.statistics;
     let mut order: Vec<&PhonemeCount> = s.phonemes.iter().filter(|c| c.count > 0).collect();
     order.sort_by_key(|c| std::cmp::Reverse(c.count));
     let share = |c: &&PhonemeCount| {
