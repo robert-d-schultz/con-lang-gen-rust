@@ -4,7 +4,8 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::{Livelihood, Mobility, Motive, SiteKind, Society, Terrain};
+use super::society::{Descent, Polity, Pursuit, Settlement, Subsistence};
+use super::{Motive, SiteKind, Terrain};
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::rng::Probability;
 
@@ -84,35 +85,60 @@ impl MapData {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TerrainData {
-    pub livelihoods: BTreeMap<Livelihood, u32>,
+    pub subsistence: BTreeMap<Subsistence, u32>,
     /// Concepts whose word may name such a region, in order of preference.
     pub names: Vec<ConceptId>,
 }
 
-/// `[[eras]]`: how large societies are at a time.
+/// `[[eras]]`: how people live at a time.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EraData {
     pub name: String,
     pub from_bp: u32,
-    pub sizes: BTreeMap<Society, u32>,
+    /// How common foraging still is, in percent of what the land allows.
+    pub foraging_percent: u32,
+    pub polities: BTreeMap<Polity, u32>,
 }
 
 /// `[peoples]`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PeopleData {
-    pub keep_livelihood: Probability,
+    pub keep_subsistence: Probability,
     pub familiar: u32,
-    pub largest_foragers: Society,
-    pub mobility: BTreeMap<Livelihood, Mobility>,
+    pub familiar_polity: u32,
+    pub keep_descent: Probability,
+    /// The chance that some of a people have a pursuit of their own.
+    pub pursues: Probability,
+    /// The chance that a farming people has towns, by its polity.
+    pub towns: BTreeMap<Polity, Probability>,
 }
 
-impl PeopleData {
-    #[must_use]
-    pub fn mobility_of(&self, l: Livelihood) -> Mobility {
-        self.mobility.get(&l).copied().unwrap_or(Mobility::Settled)
-    }
+/// `[subsistence.*]`: what goes with a way to live off the land.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SubsistenceData {
+    /// Factors on how common each polity is in an era.
+    pub polities: BTreeMap<Polity, u32>,
+    pub settlement: BTreeMap<Settlement, u32>,
+    pub descent: BTreeMap<Descent, u32>,
+    /// What such people know best.
+    pub words: Vec<ConceptId>,
+}
+
+/// `[pursuits.*]`: what some of a people do besides.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PursuitData {
+    pub weight: u32,
+    pub terrains: Vec<Terrain>,
+    pub subsistence: Vec<Subsistence>,
+    /// Whether it takes them far from home.
+    #[serde(default)]
+    pub trades: bool,
+    /// What such people know best.
+    pub words: Vec<ConceptId>,
 }
 
 /// `[[motives]]`: a reason to leave.
@@ -122,7 +148,11 @@ pub struct MotiveData {
     pub motive: Motive,
     pub weight: u32,
     /// Who has it; empty for anyone.
-    pub livelihoods: Vec<Livelihood>,
+    #[serde(default)]
+    pub subsistence: Vec<Subsistence>,
+    /// Whether only those have it some of whom travel to trade.
+    #[serde(default)]
+    pub traders: bool,
 }
 
 /// `[contact]`: who meets whom.
@@ -161,9 +191,9 @@ pub struct ExpansionData {
     pub first_min: u32,
     pub first_max: u32,
     /// The chance per step that a people takes one more land, and the most
-    /// lands it holds, by the size of its society.
-    pub chance: BTreeMap<Society, Probability>,
-    pub most: BTreeMap<Society, usize>,
+    /// lands it holds, by its polity.
+    pub chance: BTreeMap<Polity, Probability>,
+    pub most: BTreeMap<Polity, usize>,
     pub from_kin_percent: u32,
     /// The chance per step that it loses one, if it has more than its home.
     pub loses: Probability,
@@ -214,7 +244,7 @@ pub struct SettlementData {
     /// The chance that those who stir come from beyond the map.
     pub beyond: Probability,
     /// How those from beyond the map live, by weight.
-    pub newcomers: BTreeMap<Livelihood, u32>,
+    pub newcomers: BTreeMap<Subsistence, u32>,
     /// How many peoples one arrival may set moving.
     pub chain: usize,
     /// The chance that a settled people holds its land against one that was
@@ -239,9 +269,9 @@ pub struct ReachData {
 #[serde(deny_unknown_fields)]
 pub struct RealmData {
     pub step_years: u32,
-    /// The chance per step that a people founds a realm, by the size of its
-    /// society.
-    pub founding: BTreeMap<Society, Probability>,
+    /// The chance per step that a people founds a realm, by its
+    /// polity.
+    pub founding: BTreeMap<Polity, Probability>,
     /// How many realms there are at once at most.
     pub most: usize,
     /// No realm is founded with less than this left of its rulers' branch.
@@ -311,7 +341,7 @@ pub struct StateData {
     pub from_bp: u32,
     /// The chance that a people has a state of its own today, by the size of
     /// its society.
-    pub sovereign: BTreeMap<Society, Probability>,
+    pub sovereign: BTreeMap<Polity, Probability>,
     /// The chance that such a state is a young one.
     pub young: Probability,
     /// Between which dates the young ones came to be, and since when the
@@ -387,7 +417,6 @@ pub struct NewLandData {
 #[serde(deny_unknown_fields)]
 pub struct SpecialtyData {
     pub factor: u32,
-    pub livelihoods: BTreeMap<Livelihood, Vec<ConceptId>>,
     pub terrains: BTreeMap<Terrain, Vec<ConceptId>>,
 }
 
@@ -411,7 +440,7 @@ pub struct TraitData {
     /// As it stands in a sentence: "pottery with incised bands".
     pub finds: String,
     /// Who left such things; empty for anyone.
-    pub livelihoods: Vec<Livelihood>,
+    pub subsistence: Vec<Subsistence>,
     /// What the finds are, by the concepts a language has words for.
     pub things: Vec<ConceptId>,
 }
@@ -437,14 +466,14 @@ pub struct CultureData {
     pub nouns: Vec<String>,
     /// Concepts whose word may name a site.
     pub site_names: Vec<ConceptId>,
-    /// What is found, by how a people is tied to its land.
-    pub sites: BTreeMap<Mobility, BTreeMap<SiteKind, u32>>,
+    /// What is found, by where a people dwells.
+    pub sites: BTreeMap<Settlement, BTreeMap<SiteKind, u32>>,
     pub traits: Vec<TraitData>,
 }
 
 impl CultureData {
     fn validate(&self) -> bool {
-        let kinds = |m: &Mobility| {
+        let kinds = |m: &Settlement| {
             self.sites
                 .get(m)
                 .is_some_and(|k| k.values().any(|w| *w > 0))
@@ -454,12 +483,10 @@ impl CultureData {
             && self.before_min <= self.before_max
             && self.names.values().any(|w| *w > 0)
             && !self.nouns.is_empty()
-            && [Mobility::Nomadic, Mobility::SemiNomadic, Mobility::Settled]
-                .iter()
-                .all(kinds)
-            && Livelihood::ALL.iter().all(|l| {
+            && Settlement::ALL.iter().all(kinds)
+            && Subsistence::ALL.iter().all(|l| {
                 let mut all = self.traits.iter();
-                all.any(|t| t.livelihoods.is_empty() || t.livelihoods.contains(l))
+                all.any(|t| t.subsistence.is_empty() || t.subsistence.contains(l))
             })
     }
 }
@@ -473,6 +500,8 @@ pub struct WorldData {
     /// The oldest first.
     pub eras: Vec<EraData>,
     pub peoples: PeopleData,
+    pub subsistence: BTreeMap<Subsistence, SubsistenceData>,
+    pub pursuits: BTreeMap<Pursuit, PursuitData>,
     pub motives: Vec<MotiveData>,
     pub contact: ContactData,
     pub outsiders: OutsiderData,
@@ -507,12 +536,25 @@ impl WorldData {
         if !self
             .motives
             .iter()
-            .any(|m| m.weight > 0 && m.livelihoods.is_empty())
+            .any(|m| m.weight > 0 && m.subsistence.is_empty() && !m.traders)
         {
             return Err("[[motives]] needs one that anyone may have".to_owned());
         }
-        if let Some(l) = (Livelihood::ALL.iter()).find(|l| !self.peoples.mobility.contains_key(l)) {
-            return Err(format!("[peoples.mobility] has no {l:?}"));
+        for way in Subsistence::ALL {
+            let Some(d) = self.subsistence.get(&way) else {
+                return Err(format!("[subsistence] has no {way:?}"));
+            };
+            let polity = |e: &EraData| {
+                let common = |p: &Polity| e.polities.get(p).copied().unwrap_or(0);
+                d.polities.iter().any(|(p, w)| w * common(p) > 0)
+            };
+            let line = |(x, w): (&Descent, &u32)| *x != Descent::Bilateral && *w > 0;
+            if !self.eras.iter().all(polity)
+                || d.settlement.values().all(|w| *w == 0)
+                || !d.descent.iter().any(line)
+            {
+                return Err(format!("[subsistence] leaves {way:?} no way to live"));
+            }
         }
         let (x, b) = (&self.expansion, &self.boundaries);
         if x.step_years == 0
@@ -553,7 +595,8 @@ impl WorldData {
             .terrains
             .values()
             .flat_map(|t| &t.names)
-            .chain(s.livelihoods.values().flatten())
+            .chain(self.subsistence.values().flat_map(|s| &s.words))
+            .chain(self.pursuits.values().flat_map(|p| &p.words))
             .chain(s.terrains.values().flatten())
             .chain(self.lands.iter().flat_map(|l| &l.concepts))
             .chain(&self.culture.site_names)

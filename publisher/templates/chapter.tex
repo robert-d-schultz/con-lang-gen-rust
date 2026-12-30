@@ -15,18 +15,24 @@
 ((* set area = v.world.ranges|selectattr("key", "equalto", d.key)|first *))
 ((* set home = v.world.peoples|selectattr("name", "equalto", d.name)|first *))
 ((* if home and home.region *))
-((* set organized = home.society ~ (", later in a state" if home.state else "") *))
+((* set s = home.society *))
+((* set at = home.region ~ " (" ~ home.terrain ~ ")" *))
 ((* if area *))
 ((( say(d.key ~ "/home", plain=[
-  "Its first speakers, about " ~ area.start_bp|year ~ ", were " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ organized ~ ".",
-  "It arose about " ~ area.start_bp|year ~ " in " ~ home.region ~ " (" ~ home.terrain ~ ") among " ~ home.livelihood ~ " who lived in " ~ organized ~ ".",
+  "Its first speakers, about " ~ area.start_bp|year ~ ", were " ~ s.who ~ " in " ~ at ~ ".",
+  "It arose about " ~ area.start_bp|year ~ " in " ~ at ~ " among " ~ s.who ~ ".",
 ]) )))
 ((* else *))
 ((( say(d.key ~ "/home", plain=[
-  "Its speakers were " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ organized ~ ".",
-  "It was spoken in " ~ home.region ~ " (" ~ home.terrain ~ ") by " ~ home.livelihood ~ " who lived in " ~ organized ~ ".",
+  "Its speakers were " ~ s.who ~ " in " ~ at ~ ".",
+  "It was spoken in " ~ at ~ " by " ~ s.who ~ ".",
 ]) )))
 ((* endif *))
+((* set later = ", and later ruled other peoples too" if home.state else "" *))
+((( " " )))((( say(d.key ~ "/society", plain=[
+  "They lived in " ~ s.settlement ~ " and " ~ s.governed ~ later ~ ".",
+  "They " ~ s.governed ~ later ~ ". Most of them lived in " ~ s.settlement ~ ".",
+]) )))((* if s.pursued *)) Some of them ((( s.pursued ))).((* endif *))
 ((* endif *))
 ((* set today = v.world.citizens|selectattr("key", "equalto", d.key)|list *))
 ((* set now *))
@@ -107,8 +113,8 @@ For a fuller account see ((( citet(d.notes.description) ))).
 ((* set kind = "empire" if own.empire else "state" *))
 ((* set years = "from about " ~ own.from_bp|year ~ " to " ~ ("about " ~ own.to_bp|year if own.to_bp else "the present") *))
 ((( say(d.key ~ "/own-realm", plain=[
-  d.name ~ " was the language of the rulers of " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " of " ~ (own.lands|words) ~ " lands " ~ years ~ " (Section~\\ref{sec:realms}).",
-  "Its speakers founded " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " that ruled up to " ~ (own.lands|words) ~ " lands " ~ years ~ " (Section~\\ref{sec:realms}).",
+  d.name ~ " was the language of the rulers of " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ ", " ~ years ~ " (Section~\\ref{sec:realms}).",
+  "Its speakers founded " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " that lasted " ~ years ~ " (Section~\\ref{sec:realms}).",
 ]) )))((* if own.divided *)) The language split when that ((( kind ))) broke up.((* endif *))((( " " )))
 ((* endif *))
 ((* for r in d.rules.others *))

@@ -15,7 +15,8 @@ use serde::{Deserialize, Serialize};
 
 use super::catalogue::WorldData;
 use super::land::{CellId, Cover, effort, is_shore};
-use super::{Folk, Holder, Land, RegionId, Terrain, World, suits};
+use super::society::suits;
+use super::{Folk, Holder, Land, RegionId, Terrain, World};
 use crate::rng::{Seed, Stream};
 
 /// Cells that came to a people at a date, and are its own until they come to
@@ -189,8 +190,8 @@ impl Play<'_> {
         let own = (self.beside[c.0].iter().chain([&c]))
             .filter(|n| self.owner[n.0] == Some(people))
             .count();
-        let suited = 6 + suits(self.data, self.country[c.0], power.folk.livelihood);
-        let strength = 4 + power.folk.society as u64;
+        let suited = 6 + suits(self.data, self.country[c.0], power.folk.society.subsistence);
+        let strength = 4 + u64::from(power.folk.society.polity.scale());
         let strength = strength * u64::from(suited) * u64::from(power.vigour);
         // Every cell about it that is a people's own is worth something,
         // which keeps boundaries short.

@@ -1,10 +1,8 @@
 //! The speakers and their world: the map, who lived where, and the events
 //! that parted them and brought them together, from the record's `world`.
 
-use std::collections::BTreeSet;
-
 use conlang_engine::record::FamilyRecord;
-use conlang_engine::world::{People, RegionId, Side, Society};
+use conlang_engine::world::{People, RegionId, Side};
 use conlang_engine::writing::ScriptOrigin;
 use serde::Serialize;
 
@@ -12,20 +10,12 @@ use crate::contact_view::{self, AreaView, ContactView};
 use crate::culture_view::{self, CultureView};
 use crate::map_view::{self, Ground};
 use crate::realm_view::{self, RealmView};
-use crate::settlement_view::{self, Citing, Story, Turnover, region_name, way_of_life};
+use crate::settlement_view::{self, Citing, Story, Turnover, region_name};
 use crate::shared::{meaning, place_meaning};
+use crate::society_view::SocietyView;
 use crate::state_view::{self, Citizens, StateView, StatesMap};
 use crate::territory_view::{self, Advance, Frame, Numbered, Range};
 use crate::writing_view;
-
-const fn society(s: Society) -> &'static str {
-    match s {
-        Society::Band => "bands",
-        Society::Tribe => "tribes",
-        Society::Chiefdom => "chiefdoms",
-        Society::State => "a state",
-    }
-}
 
 /// Where a land lies on the map, as "in the northeast".
 const fn side(s: Side) -> &'static str {
@@ -61,12 +51,9 @@ pub struct PeopleRow {
     pub terrain: String,
     /// Which side of the map it is on.
     pub side: &'static str,
-    pub livelihood: String,
-    pub society: &'static str,
-    /// Whether they founded a state later.
+    pub society: SocietyView,
+    /// Whether they founded a state later that ruled others.
     pub state: bool,
-    /// The most lands it held at one time.
-    pub lands: usize,
 }
 
 #[derive(Debug, Serialize)]
@@ -142,18 +129,6 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
     }
     let home = world.peoples.first().map(|p| p.home);
     homelands.sort_by_key(|r| (Some(*r) != home, *r));
-    // How many lands a people held at the most, at any of the dates at which
-    // one changed hands.
-    let dates: BTreeSet<u32> = world.holdings.iter().map(|h| h.from_bp).collect();
-    let most = |language: &str| {
-        let held = dates.iter().map(|d| world.lands(language, *d).len());
-        let at_first = if language == record.root.id {
-            homelands.len()
-        } else {
-            0
-        };
-        held.max().unwrap_or(0).max(at_first)
-    };
     let rows = |peoples: &[People]| -> Vec<PeopleRow> {
         let row = |p: &People| {
             let (region, terrain) = region_name(world, p.home);
@@ -164,10 +139,8 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                 region_means: place_meaning(record, named.and_then(|r| r.named.as_ref())),
                 terrain,
                 side: named.map_or("", |r| side(world.side(&r.cells))),
-                lands: most(&p.language),
-                livelihood: way_of_life(p.livelihood, p.mobility),
-                society: society(p.society),
-                state: p.society != Society::State && world.realm_of(&p.language).is_some(),
+                society: SocietyView::of(p.society),
+                state: world.realm_of(&p.language).is_some(),
             }
         };
         peoples.iter().map(row).collect()

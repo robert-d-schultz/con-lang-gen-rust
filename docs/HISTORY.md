@@ -69,5 +69,6 @@ Finished on 24 December 2026.
 | 29 | `statistics` out of `phonology`: they are about the words |
 | 30 | `named_after` with realms, settlers, blends and older stages |
 | 31 | `named_after` with combining forms |
+| 32 | `society` by subsistence, settlement, polity, descent and pursuit, in place of `livelihood`, `society` and `mobility` |
 
 Number 14 was skipped.

@@ -73,8 +73,6 @@ pub struct RealmView {
     /// The rulers' language of whoever conquered it.
     pub conqueror: Option<String>,
     pub height_bp: u32,
-    /// How many lands it had then, those of its rulers' own people included.
-    pub lands: u32,
     /// The lands it ruled then, without its rulers' own.
     pub provinces: Vec<String>,
     pub subjects: Vec<Subject>,
@@ -90,8 +88,6 @@ pub struct OwnRealm {
     pub empire: bool,
     pub from_bp: u32,
     pub to_bp: u32,
-    /// How many lands it had at its greatest, its own among them.
-    pub lands: u32,
     /// Whether it broke up as the language split.
     pub divided: bool,
 }
@@ -151,7 +147,6 @@ pub fn rules(
         empire: r.empire,
         from_bp: r.from_bp,
         to_bp: r.to_bp,
-        lands: r.lands,
         divided: r.downfall == Some(Downfall::Divided),
     });
     let mut others: Vec<((&str, bool), Rule)> = Vec::new();
@@ -277,7 +272,6 @@ pub fn realms(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<Re
                 _ => None,
             },
             height_bp: r.height_bp,
-            lands: r.lands,
             provinces: held.iter().map(|x| region_name(world, *x).0).collect(),
             subjects: subjects(record, r, name_of),
             converts: converts(record, r, name_of),

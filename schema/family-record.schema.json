@@ -1645,6 +1645,15 @@
         "sites"
       ]
     },
+    "Descent": {
+      "description": "Through whom a people reckons kin.",
+      "type": "string",
+      "enum": [
+        "patrilineal",
+        "matrilineal",
+        "bilateral"
+      ]
+    },
     "Direction": {
       "description": "Which way a line of text runs.",
       "type": "string",
@@ -2308,12 +2317,6 @@
       "description": "A people of any descent, as it lived at some time.",
       "type": "object",
       "properties": {
-        "livelihood": {
-          "$ref": "#/$defs/Livelihood"
-        },
-        "mobility": {
-          "$ref": "#/$defs/Mobility"
-        },
         "society": {
           "$ref": "#/$defs/Society"
         },
@@ -2323,9 +2326,7 @@
       },
       "required": [
         "who",
-        "livelihood",
-        "society",
-        "mobility"
+        "society"
       ]
     },
     "ForeignSpelling": {
@@ -4556,16 +4557,6 @@
         }
       }
     },
-    "Livelihood": {
-      "description": "How a people lives.",
-      "type": "string",
-      "enum": [
-        "forager",
-        "herder",
-        "farmer",
-        "trader"
-      ]
-    },
     "LostSound": {
       "description": "A new sound that became a phoneme and then disappeared.",
       "type": "object",
@@ -4761,15 +4752,6 @@
       },
       "required": [
         "count"
-      ]
-    },
-    "Mobility": {
-      "description": "How a people is tied to its land.",
-      "type": "string",
-      "enum": [
-        "nomadic",
-        "semi_nomadic",
-        "settled"
       ]
     },
     "Morph": {
@@ -5858,12 +5840,6 @@
           "description": "The language's node id.",
           "type": "string"
         },
-        "livelihood": {
-          "$ref": "#/$defs/Livelihood"
-        },
-        "mobility": {
-          "$ref": "#/$defs/Mobility"
-        },
         "society": {
           "$ref": "#/$defs/Society"
         }
@@ -5871,9 +5847,7 @@
       "required": [
         "language",
         "home",
-        "livelihood",
-        "society",
-        "mobility"
+        "society"
       ]
     },
     "PersonalName": {
@@ -6149,6 +6123,35 @@
         "verb_morphology",
         "intonation",
         "word_order"
+      ]
+    },
+    "Polity": {
+      "description": "The largest units in which a people decides its affairs.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "bands",
+            "chiefdoms",
+            "city_states",
+            "kingdom"
+          ]
+        },
+        {
+          "description": "Each village governs itself.",
+          "type": "string",
+          "const": "villages"
+        },
+        {
+          "description": "Kin groups that ally and feud, without rulers.",
+          "type": "string",
+          "const": "clans"
+        },
+        {
+          "description": "Tribes with a common council or war leader.",
+          "type": "string",
+          "const": "confederacy"
+        }
       ]
     },
     "Process": {
@@ -6574,6 +6577,21 @@
             "last_page"
           ]
         }
+      ]
+    },
+    "Pursuit": {
+      "description": "What some of a people do besides, and are known for among their neighbours.",
+      "type": "string",
+      "enum": [
+        "fishing",
+        "seafaring",
+        "caravans",
+        "metalwork",
+        "salt",
+        "weaving",
+        "horse_breeding",
+        "woodworking",
+        "beekeeping"
       ]
     },
     "Realm": {
@@ -7769,6 +7787,33 @@
         "value"
       ]
     },
+    "Settlement": {
+      "description": "Where most of a people dwells.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "homesteads",
+            "villages"
+          ]
+        },
+        {
+          "description": "In camps that move all year round.",
+          "type": "string",
+          "const": "camps"
+        },
+        {
+          "description": "In a village for a part of the year and in camps for the rest.",
+          "type": "string",
+          "const": "seasonal"
+        },
+        {
+          "description": "In villages about towns.",
+          "type": "string",
+          "const": "towns"
+        }
+      ]
+    },
     "SharedCognates": {
       "description": "The cognates two attested languages share in their core vocabulary.",
       "type": "object",
@@ -7933,13 +7978,37 @@
       ]
     },
     "Society": {
-      "description": "How large a society a people forms, smallest first.",
-      "type": "string",
-      "enum": [
-        "band",
-        "tribe",
-        "chiefdom",
-        "state"
+      "description": "How a people lives.",
+      "type": "object",
+      "properties": {
+        "descent": {
+          "$ref": "#/$defs/Descent"
+        },
+        "polity": {
+          "$ref": "#/$defs/Polity"
+        },
+        "pursuit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pursuit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "settlement": {
+          "$ref": "#/$defs/Settlement"
+        },
+        "subsistence": {
+          "$ref": "#/$defs/Subsistence"
+        }
+      },
+      "required": [
+        "subsistence",
+        "settlement",
+        "polity",
+        "descent"
       ]
     },
     "SoundChange": {
@@ -8574,6 +8643,37 @@
             "kind",
             "dispute"
           ]
+        }
+      ]
+    },
+    "Subsistence": {
+      "description": "What feeds most of a people.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "herding"
+          ]
+        },
+        {
+          "description": "Hunting, gathering and fishing.",
+          "type": "string",
+          "const": "foraging"
+        },
+        {
+          "description": "Fields that are cleared by fire and left again after a few harvests.",
+          "type": "string",
+          "const": "shifting_fields"
+        },
+        {
+          "description": "Permanent fields that depend on the rain, with some animals.",
+          "type": "string",
+          "const": "mixed_farming"
+        },
+        {
+          "description": "Fields that are watered or manured to bear every year.",
+          "type": "string",
+          "const": "intensive_farming"
         }
       ]
     },

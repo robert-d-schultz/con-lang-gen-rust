@@ -38,6 +38,11 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 - A dispute needs facts on both sides: two branches that share laws by accident, and something that speaks against grouping them.
 - Everything is invented, and the book says so in three places. A test keeps out the names of well-known linguists.
 
+## The world in the introduction
+
+- How a people lived has a table of its own, by the traits of [world.md](world.md#peoples).
+- How many lands a people or a state had, and how often land changed hands, is never printed. The engine counts them, but no scholar could, and a list of them reads like a score.
+
 ## Notation
 
 - `notation.rs` prints rules as textbooks do: abbreviated features, αplace, `>` for a law and `→` for a living rule. The record keeps the plain form.
