@@ -9,3 +9,6 @@
 # Prose polish: settings (may hold an API key) and cached replies
 /polish.toml
 /polish-cache/
+
+# Snapshots that differ and are not accepted yet
+*.snap.new

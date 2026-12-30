@@ -18,9 +18,16 @@ use crate::{catalogue, each_seed, for_each_record, with_record};
 /// How many seeds the invariants are checked over.
 const SEEDS: u64 = 60;
 
-/// How many seeds the replay is checked over. Its failures are rare: five
-/// of the first 300 seeds broke it when it was checked over only 60.
-const REPLAY_SEEDS: u64 = 300;
+/// How many seeds the replay is checked over: those whose families the other
+/// tests make anyway. Its failures are rare, about one seed in sixty when
+/// there was a fault, so after a change to the history of the languages it is
+/// run over more, given in the environment as `REPLAY_SEEDS`.
+fn replay_seeds() -> u64 {
+    match std::env::var("REPLAY_SEEDS") {
+        Ok(n) => n.parse().expect("REPLAY_SEEDS is a number"),
+        Err(_) => crate::KEPT,
+    }
+}
 
 fn records() -> Vec<&'static FamilyRecord> {
     crate::records(SEEDS)
@@ -402,7 +409,7 @@ fn check_replay(seed: u64, record: &FamilyRecord) {
 
 #[test]
 fn replaying_the_log_reproduces_the_daughter() {
-    for_each_record(0..REPLAY_SEEDS, check_replay);
+    for_each_record(0..replay_seeds(), check_replay);
 }
 
 /// In these a rule of the parent's showed only in words that a sporadic

@@ -67,6 +67,6 @@ Figures are TikZ with integer coordinates, so that TeX does the trigonometry and
 
 `--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), one executable that fetches the packages it needs, or with LuaLaTeX if that is missing. The templates keep to what both can do.
 
-- Long tables use `longtable`. `tabularray`, used for the small ones, measures each row several times, and hundreds of long tables took half an hour.
+- Tables are `tabular`, `tabularx` or, over several pages, `longtable`. Don't use `tabularray`: it measures each cell several times, and with only the small tables in it, it took five sixths of the time of the whole book.
 - The bibliography and the indexes are written straight into the LaTeX, so no Biber or index program is needed.
 - Glosses use `expex`, trees `forest`. The text font is Charis SIL, loaded by file name.

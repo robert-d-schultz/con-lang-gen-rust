@@ -11,13 +11,15 @@
   \setmainfont{CharisSIL}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
     ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]}{%
   \setmainfont{DejaVu Serif}}
-\usepackage{tabularray}
-\UseTblrLibrary{booktabs}
-% Long tables use longtable, which typesets in one pass: tabularray's long
-% tables measure every row several times, and a family has hundreds.
+\usepackage{booktabs}
+% No tabularray: it measures every cell several times, and its tables took
+% most of the time that the whole book does.
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{tabularx}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% A cell of several lines: a sign over its name and its value.
+\newcommand{\signcell}[1]{\begin{tabular}[t]{@{}c@{}}#1\end{tabular}}
 \usepackage{float}
 \usepackage{adjustbox}
 \usepackage{tikz}
@@ -234,12 +236,15 @@ Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists
 
 \begin{table}[htbp]
 \centering\small
-\begin{tblr}{colspec={llrl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-language & status & date (BP) & descends from \\
+\begin{tabular}{@{}llrl@{}}
+\toprule
+\textit{language} & \textit{status} & \textit{date (BP)} & \textit{descends from} \\
+\midrule
 ((* for l in i.languages *))
 \hspace{((( l.depth )))em}((( l.name ))) & ((* if l.status == "proto" *))proto-language((* elif l.status == "ancestor" *))ancestor((* else *))((( l.status )))((* endif *)) & ((* if l.date_bp *))((( l.date_bp )))((* else *))present((* endif *)) & ((( l.parent ))) \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \caption{The languages of the ((( v.family ))) family, parents before daughters. Dates are those of a language's split into daughters, of the texts it is known from, or the present.}\label{tab:languages}
 \end{table}
 

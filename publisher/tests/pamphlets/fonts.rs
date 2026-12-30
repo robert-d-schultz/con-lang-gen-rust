@@ -1,6 +1,6 @@
 //! The fonts of the scripts: they can be read back, hold every character of
 //! the record's native text, and are the same each time. Their contents are
-//! snapshotted as sizes and hashes in `golden/fonts/`.
+//! snapshotted as sizes and hashes in `golden/fonts.snap`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -15,7 +15,7 @@ use write_fonts::read::types::{GlyphId, Tag};
 use write_fonts::read::{FontRef, TableProvider};
 
 use crate::each_family;
-use crate::seeds::golden_seeds;
+use crate::seeds::{check_golden, golden_seeds};
 
 fn nodes<'a>(node: &'a LanguageNode, out: &mut BTreeMap<&'a str, &'a LanguageNode>) {
     out.insert(&node.id, node);
@@ -159,8 +159,7 @@ fn fonts_hold_the_text_and_are_deterministic() {
 
 #[test]
 fn golden_fonts() {
-    let mut seeds: Vec<u64> = golden_seeds().into_iter().map(|(seed, _)| seed).collect();
-    seeds.sort_unstable();
+    let seeds = golden_seeds();
     let lists = each_family(&seeds, |f| {
         let mut list = String::new();
         for f in fonts(&f.record).expect("the fonts build") {
@@ -177,8 +176,5 @@ fn golden_fonts() {
     let text: String = (seeds.iter().zip(&lists))
         .map(|(seed, list)| format!("seed {seed}\n{list}"))
         .collect();
-    let mut settings = insta::Settings::clone_current();
-    settings.set_snapshot_path("../../../golden/fonts");
-    settings.set_prepend_module_to_snapshot(false);
-    settings.bind(|| insta::assert_snapshot!("fonts", text));
+    check_golden("fonts", &text, &[]);
 }

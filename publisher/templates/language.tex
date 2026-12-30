@@ -49,12 +49,15 @@ Table~\ref{tab:((( key )))-formants} gives the mean formant frequencies behind F
 
 \begin{table}[htbp]
 \centering\small
-\begin{tblr}{colspec={lrrrr}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-vowel & F1 (Hz) & F2 (Hz) & s.d. F1 & s.d. F2 \\
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textit{vowel} & \textit{F1 (Hz)} & \textit{F2 (Hz)} & \textit{s.d. F1} & \textit{s.d. F2} \\
+\midrule
 ((* for f in l.vowel_charts.formants *))
 \ipa{((( f.ipa )))} & ((( f.f1 ))) & ((( f.f2 ))) & ((( f.f1_spread ))) & ((( f.f2_spread ))) \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \caption{Mean formants of the vowels of ((( lname )))}\label{tab:((( key )))-formants}
 \end{table}
 ((* endif *))
@@ -145,12 +148,15 @@ Phonetic forms are derived from phonemic ones by these ordered rules:
 
 \begin{table}[htbp]
 \centering\small
-\begin{tblr}{colspec={lll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-gloss & phonemic & phonetic \\
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textit{gloss} & \textit{phonemic} & \textit{phonetic} \\
+\midrule
 ((* for e in l.allophony_examples *))
 `((( e.gloss )))' & \ipa{/((( e.phonemic )))/} & \ipa{[((( e.surface )))]} \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \caption{Allophony in ((( lname )))}\label{tab:((( key )))-allo}
 \end{table}
 ((* endif *))
@@ -185,10 +191,13 @@ Table~\ref{tab:((( key )))-freq} counts every phoneme.
 
 \begin{table}[htbp]
 \centering\small
-\begin{tblr}{colspec={*{4}{lrr}}, colsep=4pt, column{4,7,10}={leftsep=14pt}, hline{1,Z}={0.08em}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr*{3}{@{\hspace{18pt}}lrr}@{}}
+\toprule
 ((* for x in s.shares *))\ipa{((( x.ipa )))} & ((( x.count ))) & ((( x.percent )))\,\%((* if loop.last or loop.index is divisibleby 4 *)) \\
 ((* else *)) & ((* endif *))((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \caption{How often each phoneme of ((( lname ))) occurs in the lexicon}\label{tab:((( key )))-freq}
 \end{table}
 ((* endif *))
@@ -203,12 +212,15 @@ Table~\ref{tab:((( key )))-freq} counts every phoneme.
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tblr}{colspec={lllcl}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-contrast & sounds & & & \\
+\begin{tabular}{@{}lllcl@{}}
+\toprule
+\textit{contrast} & \textit{sounds} & & & \\
+\midrule
 ((* for p in s.pairs *))
 ((( p.contrast ))) & ((* for x in p.sounds *))\ipa{((( x )))}((* if not loop.last *)) : ((* endif *))((* endfor *)) & \ipa{/((( p.words[0] )))/} `((( p.glosses[0] )))' & ((* if not p.exact *))≈((* endif *)) & \ipa{/((( p.words[1] )))/} `((( p.glosses[1] )))' \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \end{adjustbox}
 \caption{Minimal pairs in ((( lname )))}\label{tab:((( key )))-pairs}
 \end{table}
@@ -280,12 +292,15 @@ Inflection is predominantly ((( "suffixing" if l.suffixing else "prefixing" ))).
 
 \begin{table}[H]
 \centering\small
-\begin{tblr}{colspec={llXl}, width=\linewidth, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-category & host & values & expression \\
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textit{category} & \textit{host} & \textit{values} & \textit{expression} \\
+\midrule
 ((* for c in l.categories *))
 ((( c.name ))) & ((( c.host ))) & ((( grams(c.values) ))) & ((( c.expression ))) \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabularx}
 \caption{Grammatical categories of ((( lname )))}\label{tab:((( key )))-cats}
 \end{table}
 

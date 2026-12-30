@@ -150,12 +150,15 @@ Laws ((* for l in d.notes.wearing *))\ref{((( l.label )))}((( sep(loop.revindex)
 
 \begin{table}[htbp]
 \centering\small
-\begin{tblr}{colspec={llll}, row{1}={font=\itshape}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
-category & value & ((( d.parent ))) & ((( d.name ))) \\
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textit{category} & \textit{value} & \textit{((( d.parent )))} & \textit{((( d.name )))} \\
+\midrule
 ((* for a in h.affix_changes *))
 ((( a.category ))) & \gl{((( a.value )))} & \ipa{((( a.before )))} & \ipa{((( a.after )))} \\
 ((* endfor *))
-\end{tblr}
+\bottomrule
+\end{tabular}
 \caption{Inflectional affixes whose form has changed in ((( d.name )))}\label{tab:((( d.key )))-affixes}
 \end{table}
 ((* endif *))

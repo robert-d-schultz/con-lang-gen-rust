@@ -1,6 +1,34 @@
 # Testing
 
-`cargo test --workspace` runs everything and needs no TeX. It takes several minutes, most of them for the tests over whole families. A hook runs format, clippy and only the fast unit tests before a turn of Claude Code ends (`.claude/hooks/`); the full suite is run before each commit. There is no CI.
+No test needs TeX. There is no CI: what is run is decided by what was changed. Always test with `--release`, which the hook uses too, so that nothing is built twice.
+
+## What to run
+
+Run the least that could notice a mistake in the change. While working, run single tests by name.
+
+| Changed | Run before the commit |
+| --- | --- |
+| Docs, comments, the viewer's looks | Nothing |
+| Code that should not change the output: a refactoring, work on speed | `golden` |
+| Templates, `publisher/` | `publisher` |
+| One part of the engine, or its data | `golden`, and the tests of that part by name, such as `writing::` or `tones` |
+| How languages change (`engine/src/history/`, `data/` for it) | `engine`, and `replay` |
+| The record's schema, the generator's stages, what everything uses | `all` |
+| A branch that is to be merged, if its last commit was not tested so | `all` |
+
+| Name | Command, after `cargo test --release` |
+| --- | --- |
+| `golden` | `--workspace --lib --tests -- golden_` |
+| `publisher` | `--workspace --lib --test pamphlets` |
+| `engine` | `--workspace --lib --test families` |
+| `replay` | `--workspace --test families replaying`, with `REPLAY_SEEDS=300` in the environment |
+| `all` | `--workspace --lib --tests` |
+
+Always give `--workspace` and not `-p`, with which cargo compiles the dependencies again for other features.
+
+If the golden digests are unchanged, the output for those seeds is the same to the byte, and there is no need for the invariants. `--lib --tests` leaves out the examples, which clippy checks anyway.
+
+A hook runs format, clippy and the fast unit tests before a turn of Claude Code ends (`.claude/hooks/`), and nothing at all if no code changed. Don't run those by hand as well.
 
 Four kinds of check guard the project:
 
@@ -15,11 +43,9 @@ The first exist because the Haskell version once changed its behaviour without a
 
 ## Golden snapshots
 
-`golden/seeds.txt` lists eleven seeds. Five have their record and LaTeX in full (5, 8, 16, 21, 42), and the others a hash and a few counts. Fonts are kept as hashes. See [golden/README.md](../golden/README.md).
+For each of the eleven seeds in `golden/seeds.txt`, git has a digest of the record, the LaTeX and the fonts: a line with a hash and a size for each part of each language, each section of the book and each font. The lines that differ say where the output changed. The output itself stays in `target/golden/`, where the last accepted version and the new one can be compared. [golden/README.md](../golden/README.md) has the commands.
 
-When a snapshot changes, find out why before accepting it, and say in the commit which changed and for what reason. A change in `tex/` or `fonts/` without one in `records/` comes from the publisher.
-
-To review, use `cargo insta review` (needs `cargo install cargo-insta`). Without it, run the golden tests with `INSTA_UPDATE=always` and read the result with `git diff golden/`.
+When a digest changes, find out why before accepting it: read the difference for one or two seeds. If parts changed that should not have, that is the bug these files are for. Say in the commit which parts changed and for what reason. A change in `tex` or `fonts` without one in `records` comes from the publisher.
 
 ## Invariants
 
@@ -29,7 +55,7 @@ The integration tests of each crate are one binary, since each further one is a 
 
 - The same seed gives the same bytes; a record survives a round trip through JSON; the schema file and the viewer are up to date.
 - Every form fits its language's phonotactics. The inventory is exactly the set of segments that occur, and no allophone is in it.
-- Replaying a branch's log gives the daughter exactly: words, tones and grammar.
+- Replaying a branch's log gives the daughter exactly: words, tones and grammar. `REPLAY_SEEDS` sets over how many seeds.
 - No law empties a class of sounds that nearly all languages have, unless marked `drastic`.
 - Harmony holds in every word or is logged as lost. Stress follows its rule. A minimal pair differs in one thing only.
 - Sporadic changes strike few words.

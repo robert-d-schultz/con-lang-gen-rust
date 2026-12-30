@@ -1,59 +1,55 @@
-//! Golden pamphlets: the LaTeX source for each seed in `golden/seeds.txt` is
-//! snapshotted under `golden/tex/`, in full for those marked `full` and as a
-//! hash for the others. The records themselves are guarded by
-//! the engine's golden test; a change here with no change there is a
-//! publisher change. Review with `cargo insta review`, one snapshot at a time.
+//! Golden pamphlets: a digest of the LaTeX source for each seed in
+//! `golden/seeds.txt`, section by section, is kept in `golden/tex.snap`. The
+//! records are guarded by the engine's golden test; a change here with no
+//! change there is a publisher change. See `golden/README.md`.
 
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
 
 use conlang_engine::FamilyRecord;
 use conlang_engine::record::LanguageNode;
-use conlang_engine::rng::fnv1a64;
 use conlang_publisher::history_view::build;
 use conlang_publisher::view;
 
-use crate::seeds::golden_seeds;
+use crate::seeds::{check_golden, digest, golden_seeds};
 use crate::threads::side_by_side;
 use crate::{each_family, families};
 
+/// What a chapter or section that begins with this line is called: its
+/// label, or its title if it has none.
+fn heading(line: &str) -> Option<&str> {
+    let rest = ["\\chapter", "\\section"]
+        .iter()
+        .find_map(|c| line.strip_prefix(c))?;
+    let named = match rest.split_once("\\label{") {
+        Some((_, label)) => label,
+        None => rest.split_once('{')?.1,
+    };
+    named.split('}').next()
+}
+
+/// A line for each section of a book, and for what comes before the first.
+fn tex_digest(seed: u64, tex: &str) -> String {
+    let (mut out, mut name, mut start, mut at) = (String::new(), "front", 0, 0);
+    for line in tex.split_inclusive('\n') {
+        if let Some(next) = heading(line) {
+            out += &digest(seed, name, &tex[start..at]);
+            (name, start) = (next, at);
+        }
+        at += line.len();
+    }
+    out + &digest(seed, name, &tex[start..])
+}
+
 #[test]
 fn golden_pamphlets() {
-    let mut settings = insta::Settings::clone_current();
-    settings.set_snapshot_path("../../../golden/tex");
-    settings.set_prepend_module_to_snapshot(false);
-    let mut changed = Vec::new();
-    let seeds = golden_seeds();
-    let numbers: Vec<u64> = seeds.iter().map(|(seed, _)| *seed).collect();
-    let pamphlets = each_family(&numbers, |f| f.tex().to_owned());
-    let mut summaries = String::new();
-    for ((seed, full), tex) in seeds.into_iter().zip(pamphlets) {
-        if !full {
-            let (n, h) = (tex.len(), fnv1a64(tex.as_bytes()));
-            let count = |what: &str| tex.matches(what).count();
-            writeln!(
-                summaries,
-                "seed {seed}: {n} bytes {h:016x}, {} sections, {} tables, {} figures, {} examples",
-                count("\\section"),
-                count("\\begin{table}") + count("\\begin{longtable}"),
-                count("\\begin{figure}"),
-                count("\\begingl"),
-            )
-            .expect("writing to a string");
-            continue;
-        }
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            settings.bind(|| insta::assert_snapshot!(format!("seed-{seed}"), tex));
-        }));
-        if result.is_err() {
-            changed.push(seed);
-        }
-    }
-    settings.bind(|| insta::assert_snapshot!("summaries", summaries));
-    assert!(
-        changed.is_empty(),
-        "golden pamphlets changed for seeds {changed:?}; review with `cargo insta review`"
-    );
+    let (digests, files): (Vec<String>, Vec<_>) = each_family(&golden_seeds(), |f| {
+        let (seed, tex) = (f.record.seed.0, f.tex());
+        let file = (format!("seed-{seed}.tex"), tex.to_owned());
+        (tex_digest(seed, tex), file)
+    })
+    .into_iter()
+    .unzip();
+    check_golden("tex", &digests.concat(), &files);
 }
 
 /// Checks that braces balance and that every `\begin{x}` has its `\end{x}`.
