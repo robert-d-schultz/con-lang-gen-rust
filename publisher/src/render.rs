@@ -277,7 +277,9 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
         },
     );
     for (name, source) in TEMPLATES {
-        env.add_template(name, source)?;
+        // A checkout may have changed the line ends, which would show in the
+        // pamphlet.
+        env.add_template_owned(*name, source.replace("\r\n", "\n"))?;
     }
     Ok(env)
 }
