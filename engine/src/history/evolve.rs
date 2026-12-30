@@ -3,20 +3,24 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::{CatalogueLaw, Load, Pressure, SoundChangeData};
+use super::events::{self, Span, WordLoss};
 use super::form::{self, Unit, apply_law, finish, law_applied, loose_word, sounds_of};
 use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
 use super::{
     Affected, Alignments, Cause, Causes, Exposure, GrammarChange, GrammarEvent, History,
-    InheritedAllophony, LexicalChange, ProsodyChange, SoundChange, Split, SplitOutcome,
-    SporadicChange, Stage, StageUnit, Successor, Trigger, causes, counting, derivational,
-    grammatical, harmonic, interactions, kin, lexical, prosodic, select, shifts, split, sporadic,
+    InheritedAllophony, Interaction, LexicalChange, ProsodyChange, SoundChange, Split,
+    SplitOutcome, SporadicChange, Stage, StageUnit, Successor, Trigger, causes, counting,
+    derivational, grammatical, harmonic, interactions, kin, lexical, prosodic, select, shifts,
+    split, sporadic,
 };
 use crate::data::Catalogue;
 use crate::grammar::Ending;
 use crate::language::Draft;
 use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use crate::lexicon::formation::WordFormation;
+use crate::lexicon::kinship::KinshipChange;
+use crate::lexicon::numerals::NumeralChange;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin, kinship, numerals};
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
@@ -731,30 +735,29 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     evolved
 }
 
-/// One run of a branch. `by_weight` is whether stress may be levelled by the
-/// weight of syllables.
-fn run(
-    seed: Seed,
-    cat: &Catalogue,
-    parent: &Language,
-    branch: &Branch<'_>,
-    by_weight: bool,
-) -> Evolved {
-    let id = branch.id;
-    let stream = |name: &str| Stream::new(seed, &format!("{id}/{name}"));
-    let t = &cat.sound_changes.timing;
-    let mut rng = stream("history");
+/// The words that come and go on a branch.
+struct Words {
+    changes: Vec<LexicalChange>,
+    losses: Vec<WordLoss>,
+    numerals: Vec<NumeralChange>,
+    kinship: Vec<KinshipChange>,
+    /// What they leave of the lexicon.
+    life: lexical::Outcome,
+}
 
-    // Which words are replaced, and when. New words join the forms from the
-    // start, so every law of the branch shapes them.
-    let span = super::events::Span {
+/// Draws which words are replaced, and when. New words join the forms from
+/// the start, so every law of the branch shapes them.
+fn draw_words(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Words {
+    let id = branch.id;
+    let t = &cat.sound_changes.timing;
+    let span = Span {
         id: id.to_owned(),
         parent: match &id[..id.len().saturating_sub(1)] {
             "" => "proto".to_owned(),
             up => up.to_owned(),
         },
         epochs: (1..=branch.epochs(t.epoch_years))
-            .map(|e| super::events::Epoch {
+            .map(|e| events::Epoch {
                 start_bp: branch.epoch_start(e, t.epoch_years),
                 years: branch.epoch_length(e, t.epoch_years),
             })
@@ -766,34 +769,49 @@ fn run(
         met: branch.met,
         left: branch.left,
     };
-    let (mut lexical_changes, lexical_losses) = lexical::draw(seed, cat, parent, &span, &around);
-    let numeral_changes = counting::draw(
+    let (mut changes, losses) = lexical::draw(seed, cat, parent, &span, &around);
+    let numerals = counting::draw(
         seed,
         cat,
         parent,
         &span,
         branch.contacts.iter().find(|c| c.epoch == 1),
-        &mut lexical_changes,
+        &mut changes,
     );
-    let kinship_changes = kin::draw(seed, cat, parent, &span, &mut lexical_changes);
-    let life = lexical::outcome(&parent.lexicon, &lexical_changes, &lexical_losses);
-    let mut state = State::new(parent, &lexical_changes);
-    let years = branch.start_bp.saturating_sub(branch.end_bp);
-    let mut tone_rng = stream("phonology/tone-rules");
-    let was = &parent.phonology.prosody;
-    let mut prosody_changes =
-        prosodic::leave_tone_rules(&cat.allophony.tone, was, years, &mut tone_rng);
-    for c in &prosody_changes {
-        if let ProsodyChange::ToneRuleFrozen { rule } = c {
-            state.freeze_tones(rule.rule);
-        }
+    let kinship = kin::draw(seed, cat, parent, &span, &mut changes);
+    let life = lexical::outcome(&parent.lexicon, &changes, &losses);
+    Words {
+        changes,
+        losses,
+        numerals,
+        kinship,
+        life,
     }
+}
 
-    // Sound change acts on how words are said: the branch begins with the
-    // parent's allophones in its forms.
-    let survivors: BTreeSet<LexemeId> = life.survivors().collect();
-    let keep: Vec<bool> = state.ids.iter().map(|i| survivors.contains(i)).collect();
-    let (spoken, stages) = phonemicize::speak(parent, &mut state, &keep);
+/// What happens on a branch, epoch by epoch.
+struct Events {
+    laws: Vec<SoundChange>,
+    /// The words before the first law, then after each.
+    stages: Vec<Vec<Vec<Unit>>>,
+    sporadic: Vec<SporadicChange>,
+    grammar: Vec<GrammarChange>,
+}
+
+/// Runs the epochs of a branch. In each the borrowed words come first, then
+/// the sound laws, the sporadic changes, and the changes of the grammar.
+fn run_epochs(
+    seed: Seed,
+    cat: &Catalogue,
+    parent: &Language,
+    branch: &Branch<'_>,
+    state: &mut State<'_>,
+    words: &mut Words,
+    survivors: &BTreeSet<LexemeId>,
+) -> Events {
+    let stream = |name: &str| Stream::new(seed, &format!("{}/{name}", branch.id));
+    let t = &cat.sound_changes.timing;
+    let mut rng = stream("history");
     let mut grammar_rng = stream("grammar/change");
     let mut grammar_changes = Vec::new();
     let mut sporadic_rng = stream("history/sporadic");
@@ -810,21 +828,19 @@ fn run(
         let neighbours: Vec<&Exposure> =
             (branch.contacts.iter().filter(|c| c.epoch <= epoch)).collect();
         // The words borrowed now come in as the language stands.
-        let any = welcome(
-            cat,
-            &mut state,
-            &mut lexical_changes,
-            branch.contacts,
-            epoch,
-        );
+        let any = welcome(cat, state, &mut words.changes, branch.contacts, epoch);
         if let Some(last) = laws.stages.last_mut().filter(|_| any) {
             last.clone_from(&state.lexemes);
         }
-        let alive: Vec<bool> = state.ids.iter().map(|i| life.alive(*i, epoch)).collect();
+        let alive: Vec<bool> = state
+            .ids
+            .iter()
+            .map(|i| words.life.alive(*i, epoch))
+            .collect();
         run_laws(
             cat,
             parent,
-            &mut state,
+            state,
             &mut rng,
             Epoch {
                 number: epoch,
@@ -844,7 +860,7 @@ fn run(
             struck: &struck,
         };
         let data = &cat.sound_changes.sporadic;
-        let new = sporadic::run_epoch(data, &moment, &mut state, &mut sporadic_rng);
+        let new = sporadic::run_epoch(data, &moment, state, &mut sporadic_rng);
         // The last stage is the end of the epoch.
         if let Some(last) = laws.stages.last_mut().filter(|_| !new.is_empty()) {
             last.clone_from(&state.lexemes);
@@ -854,30 +870,170 @@ fn run(
             epoch,
             date_bp,
             years: branch.epoch_length(epoch, t.epoch_years),
-            words: grammatical::words_in(
-                &parent.lexicon,
-                (&lexical_changes, &lexical_losses),
-                epoch,
-            ),
-            survivors: &survivors,
+            words: grammatical::words_in(&parent.lexicon, (&words.changes, &words.losses), epoch),
+            survivors,
             pace: pace(cat, branch, (epoch, date_bp), &neighbours),
             neighbours,
         };
-        grammatical::run_epoch(
-            cat,
-            &now,
-            &mut state,
-            &mut grammar_rng,
-            &mut grammar_changes,
-        );
+        grammatical::run_epoch(cat, &now, state, &mut grammar_rng, &mut grammar_changes);
         state.ease_inflection();
     }
+    Events {
+        laws: laws.log,
+        stages: laws.stages,
+        sporadic: sporadic_changes,
+        grammar: grammar_changes,
+    }
+}
 
-    let Laws {
-        mut log,
+/// Which of the words are evidence for what the laws did.
+struct Evidence(Vec<bool>);
+
+impl Evidence {
+    /// The laws alone do not explain a word that was struck by a sporadic
+    /// change, so it is no evidence for how they bear on one another. Nor do
+    /// those before it entered explain a word that came late.
+    fn of(ids: &[LexemeId], sporadic: &[SporadicChange], lexical: &[LexicalChange]) -> Self {
+        let struck: BTreeSet<LexemeId> = sporadic.iter().map(|c| c.lexeme).collect();
+        let late = lexical.iter().filter(|c| c.enters_late());
+        let late: BTreeSet<LexemeId> = late.map(|c| c.new).collect();
+        let regular = |i: &LexemeId| !struck.contains(i) && !late.contains(i);
+        Self(ids.iter().map(regular).collect())
+    }
+
+    fn select(&self, stages: &[Vec<Vec<Unit>>]) -> Vec<Vec<Vec<Unit>>> {
+        stages.iter().map(|s| select(s, &self.0)).collect()
+    }
+}
+
+/// How the laws bear on one another, by the words that are evidence for it.
+fn find_interactions(
+    cat: &Catalogue,
+    log: &[SoundChange],
+    stages: &[Vec<Vec<Unit>>],
+    ids: &[LexemeId],
+    evidence: &Evidence,
+    life: &lexical::Outcome,
+    word: Frame<'_>,
+) -> Vec<Interaction> {
+    let laws: Vec<&[Rule]> = log.iter().map(|c| c.rules.as_slice()).collect();
+    let mut found = interactions::find(
+        &evidence.select(stages),
+        &laws,
+        &select(ids, &evidence.0),
+        word,
+        cat.sound_changes.max_interaction_examples,
+    );
+    // A new word is evidence only for laws after it entered.
+    for i in &mut found {
+        let epoch = log.get(i.earlier).map_or(0, |c| c.epoch);
+        i.lexemes.retain(|l| life.alive(*l, epoch));
+    }
+    found.retain(|i| !i.lexemes.is_empty());
+    found
+}
+
+/// The splits that the parent's allophonic rules and then the laws made.
+/// `stages` holds the words before the first of them and after each.
+fn follow_splits(
+    spoken: &[AllophonicRule],
+    log: &[SoundChange],
+    stages: &[Vec<Vec<Unit>>],
+    evidence: &Evidence,
+    word: Frame<'_>,
+) -> Vec<Option<Split>> {
+    let own = spoken.iter().map(|r| std::slice::from_ref(&r.rule));
+    let laws = log.iter().map(|c| c.rules.as_slice());
+    let changes: Vec<&[Rule]> = own.chain(laws).collect();
+    let mut splits = split::follow(&changes, &evidence.select(stages), spoken.len(), word);
+    // One of the parent's rules may show in none but the other words. It
+    // acted on the forms all the same, so it is judged by them.
+    if splits.iter().take(spoken.len()).any(Option::is_none) {
+        let by_all = split::follow(&changes, stages, spoken.len(), word);
+        for (s, all) in splits.iter_mut().zip(by_all).take(spoken.len()) {
+            *s = s.take().or(all);
+        }
+    }
+    splits
+}
+
+/// The daughter's phonemes: those of its words and its affixes.
+fn inventory_of(state: &State<'_>) -> Inventory {
+    let affixes: Vec<Segment> = state
+        .exponents
+        .iter()
+        .zip(state.usual_forms())
+        .filter(|(e, _)| e.live)
+        .flat_map(|(_, usual)| {
+            let shapes = std::iter::once(usual.first).chain(usual.second);
+            shapes.flat_map(|u| form::segments(&u)).collect::<Vec<_>>()
+        })
+        .collect();
+    Inventory::from_segments(state.phonemes().into_iter().chain(affixes))
+}
+
+/// Notes for each split when the sounds it made were lost again. `stages`
+/// holds the words before the first of the parent's `spoken` rules, and after
+/// each of those and of the laws.
+fn note_lost(
+    spoken: usize,
+    (inherited, log): (&mut [InheritedAllophony], &mut [SoundChange]),
+    inventory: &Inventory,
+    stages: &[Vec<Vec<Unit>>],
+) {
+    // Change `k` (the parent's rules, then the laws) led to stage `k + 1`.
+    let since = |k: usize| -> Vec<(Option<usize>, &Vec<Vec<Unit>>)> {
+        let law = |s: usize| s.checked_sub(spoken).filter(|&n| n > 0);
+        (0..).map(law).zip(stages).skip(k + 1).collect()
+    };
+    for (k, i) in inherited.iter_mut().enumerate() {
+        i.split.note_lost(inventory, &since(k));
+    }
+    for (k, c) in log.iter_mut().enumerate() {
+        if let Some(s) = &mut c.split {
+            s.note_lost(inventory, &since(spoken + k));
+        }
+    }
+}
+
+/// One run of a branch. `by_weight` is whether stress may be levelled by the
+/// weight of syllables.
+fn run(
+    seed: Seed,
+    cat: &Catalogue,
+    parent: &Language,
+    branch: &Branch<'_>,
+    by_weight: bool,
+) -> Evolved {
+    let id = branch.id;
+    let stream = |name: &str| Stream::new(seed, &format!("{id}/{name}"));
+    let t = &cat.sound_changes.timing;
+    let mut words = draw_words(seed, cat, parent, branch);
+    let mut state = State::new(parent, &words.changes);
+    let years = branch.start_bp.saturating_sub(branch.end_bp);
+    let mut tone_rng = stream("phonology/tone-rules");
+    let was = &parent.phonology.prosody;
+    let mut prosody_changes =
+        prosodic::leave_tone_rules(&cat.allophony.tone, was, years, &mut tone_rng);
+    for c in &prosody_changes {
+        if let ProsodyChange::ToneRuleFrozen { rule } = c {
+            state.freeze_tones(rule.rule);
+        }
+    }
+
+    // Sound change acts on how words are said: the branch begins with the
+    // parent's allophones in its forms.
+    let survivors: BTreeSet<LexemeId> = words.life.survivors().collect();
+    let keep: Vec<bool> = state.ids.iter().map(|i| survivors.contains(i)).collect();
+    let (spoken, stages) = phonemicize::speak(parent, &mut state, &keep);
+    let Events {
+        laws: mut log,
         stages: law_stages,
-        ..
-    } = laws;
+        sporadic: sporadic_changes,
+        grammar: mut grammar_changes,
+    } = run_epochs(
+        seed, cat, parent, branch, &mut state, &mut words, &survivors,
+    );
 
     // From here on only the words that survive count: the forms the
     // daughter's phonology is analysed from.
@@ -925,46 +1081,11 @@ fn run(
         &mut prosody_changes,
         &mut tone_rng,
     );
-    let laws: Vec<&[Rule]> = log.iter().map(|c| c.rules.as_slice()).collect();
-    // The laws alone do not explain a word that was struck by a sporadic
-    // change, so it is no evidence for how they bear on one another.
-    let struck: BTreeSet<LexemeId> = sporadic_changes.iter().map(|c| c.lexeme).collect();
-    // Nor do those before it entered explain a word that came late.
-    let late = lexical_changes.iter().filter(|c| c.enters_late());
-    let late: BTreeSet<LexemeId> = late.map(|c| c.new).collect();
-    let regular = |i: &LexemeId| !struck.contains(i) && !late.contains(i);
-    let regular: Vec<bool> = ids.iter().map(regular).collect();
-    let of_laws = |stages: &[Vec<Vec<Unit>>]| -> Vec<Vec<Vec<Unit>>> {
-        stages.iter().map(|s| select(s, &regular)).collect()
-    };
-    let mut interactions = interactions::find(
-        &of_laws(&law_stages),
-        &laws,
-        &select(&ids, &regular),
-        word,
-        cat.sound_changes.max_interaction_examples,
-    );
-    // A new word is evidence only for laws after it entered.
-    for i in &mut interactions {
-        let epoch = log.get(i.earlier).map_or(0, |c| c.epoch);
-        i.lexemes.retain(|l| life.alive(*l, epoch));
-    }
-    interactions.retain(|i| !i.lexemes.is_empty());
-    let changes: Vec<&[Rule]> = spoken
-        .iter()
-        .map(|r| std::slice::from_ref(&r.rule))
-        .chain(laws)
-        .collect();
+    let evidence = Evidence::of(&ids, &sporadic_changes, &words.changes);
+    let interactions =
+        find_interactions(cat, &log, &law_stages, &ids, &evidence, &words.life, word);
     stages.extend(law_stages.iter().skip(1).cloned());
-    let mut splits = split::follow(&changes, &of_laws(&stages), spoken.len(), word);
-    // One of the parent's rules may show in none but those words. It acted on
-    // the forms all the same, so it is judged by them.
-    if splits.iter().take(spoken.len()).any(Option::is_none) {
-        let by_all = split::follow(&changes, &stages, spoken.len(), word);
-        for (s, all) in splits.iter_mut().zip(by_all).take(spoken.len()) {
-            *s = s.take().or(all);
-        }
-    }
+    let splits = follow_splits(&spoken, &log, &stages, &evidence, word);
     let Settled {
         from_parent: mut allophony,
         from_laws,
@@ -980,34 +1101,19 @@ fn run(
     let all_stages = stages;
     let causes = trace_causes(&spoken, &inherited, &log, &all_stages, &ids, word);
     // The vowel shifts are those of the parent's own words.
-    let from_parent: Vec<bool> = ids.iter().map(|i| !life.born.contains_key(i)).collect();
+    let from_parent: Vec<bool> = ids
+        .iter()
+        .map(|i| !words.life.born.contains_key(i))
+        .collect();
     let stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &from_parent)).collect();
 
-    // The daughter's forms and phonemes.
-    let affixes: Vec<Segment> = state
-        .exponents
-        .iter()
-        .zip(state.usual_forms())
-        .filter(|(e, _)| e.live)
-        .flat_map(|(_, usual)| {
-            let shapes = std::iter::once(usual.first).chain(usual.second);
-            shapes.flat_map(|u| form::segments(&u)).collect::<Vec<_>>()
-        })
-        .collect();
-    let inventory = Inventory::from_segments(state.phonemes().into_iter().chain(affixes));
-    // Change `k` (the parent's rules, then the laws) led to stage `k + 1`.
-    let since = |k: usize| -> Vec<(Option<usize>, &Vec<Vec<Unit>>)> {
-        let law = |s: usize| s.checked_sub(spoken.len()).filter(|&n| n > 0);
-        (0..).map(law).zip(&all_stages).skip(k + 1).collect()
-    };
-    for (k, i) in inherited.iter_mut().enumerate() {
-        i.split.note_lost(&inventory, &since(k));
-    }
-    for (k, c) in log.iter_mut().enumerate() {
-        if let Some(s) = &mut c.split {
-            s.note_lost(&inventory, &since(spoken.len() + k));
-        }
-    }
+    let inventory = inventory_of(&state);
+    note_lost(
+        spoken.len(),
+        (&mut inherited, &mut log),
+        &inventory,
+        &all_stages,
+    );
     let (phonotactics, prosody) = rebuild_phonology(
         cat,
         parent,
@@ -1020,21 +1126,20 @@ fn run(
         cat,
         parent,
         &state,
-        &life,
-        &lexical_changes,
+        &words.life,
+        &words.changes,
         (&phonotactics, &prosody),
     );
-    lexicon.kinship = kinship::follow(&parent.lexicon.kinship, &kinship_changes);
+    lexicon.kinship = kinship::follow(&parent.lexicon.kinship, &words.kinship);
     let harmony = state.lasting_harmony();
     if let Some(was) = parent.phonology.harmony.as_ref()
         && state.is_harmonic()
         && harmony.is_none()
     {
-        let epoch = branch.epochs(t.epoch_years);
-        let event = GrammarEvent::HarmonyLost {
-            after: harmonic::hidden_after(was, &law_stages, &state.classes()),
-        };
+        let after = harmonic::hidden_after(was, &law_stages, &state.classes());
+        let event = GrammarEvent::HarmonyLost { after };
         state.enact(&event);
+        let epoch = branch.epochs(t.epoch_years);
         grammar_changes.push(GrammarChange {
             epoch,
             date_bp: branch.epoch_start(epoch, t.epoch_years),
@@ -1065,7 +1170,7 @@ fn run(
     let numerals = numerals::follow(
         &cat.lexicon,
         (&parent.numerals, &parent.lexicon),
-        &numeral_changes,
+        &words.numerals,
         &lexicon,
     );
     let mut language = Draft {
@@ -1093,11 +1198,11 @@ fn run(
         restressed_by,
         prosody_changes,
         grammar_changes,
-        lexical_changes,
-        lexical_losses,
+        lexical_changes: words.changes,
+        lexical_losses: words.losses,
         formation_changes: Vec::new(),
-        numeral_changes,
-        kinship_changes,
+        numeral_changes: words.numerals,
+        kinship_changes: words.kinship,
     };
     history.formation_changes =
         derivational::draw(cat, parent, &history, &language, &mut stream("formation"));

@@ -100,6 +100,13 @@ impl Lexicon {
         self.lexemes.iter().find(|l| l.id == id)
     }
 
+    /// Which lexeme expresses each concept.
+    #[must_use]
+    pub fn owners(&self) -> BTreeMap<ConceptId, LexemeId> {
+        let of = |l: &Lexeme| l.concepts.clone().into_iter().map(|c| (c, l.id)).collect();
+        self.lexemes.iter().flat_map::<Vec<_>, _>(of).collect()
+    }
+
     /// How its words sound, without stress and tone: what a new word must not
     /// sound like.
     #[must_use]

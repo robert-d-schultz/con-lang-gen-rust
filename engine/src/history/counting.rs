@@ -52,12 +52,12 @@ impl Draw<'_> {
         if self.parent.lexicon.for_concept(&concept.id.0).is_some() {
             return None;
         }
-        let maker = FormMaker::of(self.cat, self.parent);
+        let shop = Workshop::of(self.cat, self.parent, &self.span.parent);
         if epoch == 1
             && let Some(exposure) = self.contact
             && let Some(model) = exposure.words.get(&concept.id)
         {
-            let source = adapt(&maker, &model.units);
+            let source = adapt(&shop.maker, &model.units);
             if !self.used.contains(&source.phonemes()) {
                 let loan = Successor::Loan {
                     source,
@@ -70,13 +70,6 @@ impl Draw<'_> {
                 return Some(());
             }
         }
-        let shop = Workshop {
-            maker,
-            formation: &self.parent.formation,
-            lexicon: &self.parent.lexicon,
-            longest: self.cat.formation.longest,
-            id: &self.span.parent,
-        };
         let word = |c: &ConceptId| Some(self.parent.lexicon.for_concept(&c.0)?.id);
         let made = shop.options(concept, &word, &self.used).into_iter().next();
         let successor = if let Some((built, source)) = made {
@@ -86,7 +79,7 @@ impl Draw<'_> {
             let name = format!("new/{}/{epoch}", concept.id);
             let mut rng = Stream::derive(self.seed, &stream, &name);
             Successor::NewWord {
-                source: maker.root(concept.frequency, &mut rng, &self.used),
+                source: shop.maker.root(concept.frequency, &mut rng, &self.used),
             }
         };
         self.enter(&concept.id, epoch, successor);
@@ -130,7 +123,7 @@ pub(super) fn draw(
     let years: u64 = span.epochs.iter().map(|e: &Epoch| u64::from(e.years)).sum();
     let over = |p: Probability| p.scaled(years, 1000);
     let epochs = u32::try_from(span.epochs.len()).unwrap_or(1).max(1);
-    let forms = parent.lexicon.lexemes.iter().map(|l| l.form.phonemes());
+    let forms = parent.lexicon.forms_in_use().into_iter();
     let entered = changes.iter().filter_map(|c| c.successor.source());
     let next = changes.iter().filter(|c| c.successor.source().is_some());
     let mut d = Draw {

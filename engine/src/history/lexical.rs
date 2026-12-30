@@ -15,9 +15,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::events::{Epoch, LexicalChange, Span, Successor, WordLoss};
 use super::loans::{self, Exposure};
 use crate::data::Catalogue;
-use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::{Concept, ConceptId};
 use crate::lexicon::formation::{Parts, Workshop};
-use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::word::Word;
 use crate::record::Language;
@@ -131,18 +130,281 @@ pub(super) fn protected_lexemes(parent: &Language) -> BTreeSet<LexemeId> {
     out
 }
 
-/// The concepts a lexeme expresses now.
-fn concepts_of(
-    owner: &BTreeMap<ConceptId, LexemeId>,
-    id: LexemeId,
-) -> impl Iterator<Item = &ConceptId> {
-    owner.iter().filter(move |(_, o)| **o == id).map(|(c, _)| c)
+/// The replacements and losses of a branch being drawn.
+struct Draw<'a> {
+    seed: Seed,
+    cat: &'a Catalogue,
+    parent: &'a Language,
+    span: &'a Span,
+    around: &'a Surroundings<'a>,
+    shop: Workshop<'a>,
+    protected: BTreeSet<LexemeId>,
+    kin: BTreeSet<&'a ConceptId>,
+    /// The forms that are taken.
+    used: BTreeSet<String>,
+    /// Which lexeme expresses each concept now.
+    owner: BTreeMap<ConceptId, LexemeId>,
+    /// What each built word was made of.
+    made_of: BTreeMap<LexemeId, Parts>,
+    /// The id of the next new word.
+    next: u32,
+    changes: Vec<LexicalChange>,
+    losses: Vec<WordLoss>,
 }
 
-/// Whether a word was made of `part`, or of a word that was.
-fn made_from(made: &BTreeMap<LexemeId, Parts>, word: LexemeId, part: LexemeId) -> bool {
-    let mut parts = made.get(&word).into_iter().flat_map(|p| p.words());
-    parts.any(|p| p == part || made_from(made, p, part))
+/// An epoch, counted from 1, with its start and its length in years.
+#[derive(Clone, Copy)]
+struct Moment {
+    epoch: u32,
+    date_bp: u32,
+    years: u32,
+}
+
+impl<'a> Draw<'a> {
+    /// The concepts a lexeme expresses now.
+    fn concepts_of(&self, id: LexemeId) -> impl Iterator<Item = &ConceptId> {
+        let own = self.owner.iter().filter(move |(_, o)| **o == id);
+        own.map(|(c, _)| c)
+    }
+
+    /// Whether a word has all the meanings that one can have.
+    fn is_full(&self, id: LexemeId) -> bool {
+        let counted = self.concepts_of(id).filter(|c| !self.kin.contains(*c));
+        counted.count() >= self.cat.lexical_change.most_meanings
+    }
+
+    /// Whether a word was made of `part`, or of a word that was.
+    fn made_from(&self, word: LexemeId, part: LexemeId) -> bool {
+        let mut parts = self.made_of.get(&word).into_iter().flat_map(|p| p.words());
+        parts.any(|p| p == part || self.made_from(p, part))
+    }
+
+    /// The concepts whose words may come to mean this one too: its partners
+    /// in data order, then those whose words shift to this meaning.
+    fn sources(&self, concept: &'a ConceptId) -> impl Iterator<Item = &'a ConceptId> + use<'a> {
+        let cat = self.cat;
+        let related = cat.lexicon.related(concept);
+        related.chain(cat.lexical_change.shifts_to(concept))
+    }
+
+    /// The stream that a new word is made with.
+    fn stream(&self, place: &str) -> Stream {
+        Stream::derive(self.seed, &format!("{}/lexicon", self.span.id), place)
+    }
+
+    /// Which way to a word is taken: 0 for a new one, 1 for an extension and
+    /// 2 for one made of others, the last two only where they are possible.
+    fn way(&self, rng: &mut Stream, extends: bool, made: bool) -> usize {
+        let data = &self.cat.lexical_change;
+        let weigh = |possible: bool, weight| if possible { weight } else { 0 };
+        let weights = [
+            data.new_word,
+            weigh(extends, data.extension),
+            weigh(made, data.coined),
+        ];
+        rng.weighted_index(&weights).unwrap_or(0)
+    }
+
+    /// Takes in a successor's form, and says which lexeme it is; `None` for
+    /// the extension of a word that is gone.
+    fn enter(&mut self, successor: &Successor) -> Option<LexemeId> {
+        if let Successor::Extension { from } = successor {
+            return self.owner.get(from).copied();
+        }
+        let id = LexemeId(self.next);
+        self.next += 1;
+        self.used.extend(successor.source().map(Word::phonemes));
+        if let Successor::Coined { built, .. } = successor {
+            self.made_of.insert(id, built.parts);
+        }
+        Some(id)
+    }
+
+    /// Lets a lexeme take over a concept.
+    fn change(
+        &mut self,
+        concept: &ConceptId,
+        now: Moment,
+        (old, new): (Option<LexemeId>, LexemeId),
+        successor: Successor,
+    ) {
+        self.owner.insert(concept.clone(), new);
+        self.changes.push(LexicalChange {
+            concept: concept.clone(),
+            epoch: now.epoch,
+            date_bp: now.date_bp,
+            old,
+            new,
+            successor,
+        });
+    }
+
+    /// The words borrowed in an epoch. Returns their concepts.
+    fn borrow(&mut self, now: Moment) -> BTreeSet<ConceptId> {
+        let mut borrowed = BTreeSet::new();
+        let around = self.around;
+        for exposure in around.contacts.iter().filter(|c| c.epoch == now.epoch) {
+            let ground = loans::Ground {
+                parent: self.parent,
+                protected: &self.protected,
+                owner: &self.owner,
+                met: around.met,
+                epoch: now.epoch,
+                date_bp: now.date_bp,
+            };
+            let (used, next) = (&mut self.used, &mut self.next);
+            let loans = loans::draw(
+                self.seed, self.cat, self.span, &ground, exposure, used, next,
+            );
+            for c in &loans {
+                self.owner.insert(c.concept.clone(), c.new);
+                borrowed.insert(c.concept.clone());
+            }
+            self.changes.extend(loans);
+        }
+        borrowed
+    }
+
+    /// Words for what is new to the speakers and nobody lent them a word
+    /// for. Returns the concepts.
+    fn meet(&mut self, now: Moment) -> BTreeSet<ConceptId> {
+        let (cat, around) = (self.cat, self.around);
+        let new = around.met.iter().filter(|c| !self.owner.contains_key(*c));
+        let new: Vec<&ConceptId> = new.collect();
+        let mut named = BTreeSet::new();
+        for concept in new.into_iter().filter_map(|c| cat.lexicon.concept(c)) {
+            let mut rng = self.stream(&format!("met/{}", concept.id));
+            let old = |c: &ConceptId| Some(self.parent.lexicon.for_concept(&c.0)?.id);
+            let made = self.shop.options(concept, &old, &self.used);
+            let like: Vec<&ConceptId> = self
+                .sources(&concept.id)
+                .filter(|c| self.owner.get(*c).is_some_and(|&id| !self.is_full(id)))
+                .collect();
+            let way = self.way(&mut rng, !like.is_empty(), !made.is_empty());
+            let successor = match (way, rng.choose(&like), rng.choose(&made)) {
+                (1, Some(&from), _) => Successor::Extension { from: from.clone() },
+                (2, _, Some((built, source))) => Successor::Coined {
+                    source: source.clone(),
+                    built: built.clone(),
+                },
+                _ => Successor::NewWord {
+                    source: self
+                        .shop
+                        .maker
+                        .root(concept.frequency, &mut rng, &self.used),
+                },
+            };
+            let Some(new) = self.enter(&successor) else {
+                continue;
+            };
+            named.insert(concept.id.clone());
+            self.change(&concept.id, now, (None, new), successor);
+        }
+        named
+    }
+
+    /// Lets the word for a concept give way to another, if it is its time.
+    fn replace(&mut self, concept: &'a Concept, now: Moment, rng: &mut Stream, kept: bool) {
+        let data = &self.cat.lexical_change;
+        let Some(&old) = self.owner.get(&concept.id) else {
+            return;
+        };
+        if self.protected.contains(&old) || data.protected_fields.contains(&concept.field) {
+            return;
+        }
+        // Relatives that share a term change it together, at the rate of
+        // the first of them.
+        let is_kin = self.kin.contains(&concept.id);
+        let mut relatives: Vec<ConceptId> = Vec::new();
+        if is_kin {
+            let sharing = self.concepts_of(old).filter(|c| self.kin.contains(c));
+            relatives.extend(sharing.cloned());
+        }
+        let place = |c: &ConceptId| self.cat.lexicon.concepts.iter().position(|x| x.id == *c);
+        relatives.sort_by_key(place);
+        if relatives.first().is_some_and(|c| *c != concept.id) {
+            return;
+        }
+        let rate = data.replacement_per_millennium[usize::from(concept.stability.clamp(1, 5) - 1)];
+        if !rng.chance(rate.scaled(u64::from(now.years), 1000)) || kept {
+            return;
+        }
+        let Some(successor) = self.successor(concept, (old, is_kin), now.epoch, rng) else {
+            return;
+        };
+        let new = self.enter(&successor).unwrap_or(old);
+        let from = match &successor {
+            Successor::Extension { from } => from.clone(),
+            _ => concept.id.clone(),
+        };
+        self.change(&concept.id, now, (Some(old), new), successor);
+        for c in relatives.iter().skip(1) {
+            let from = from.clone();
+            self.change(c, now, (Some(old), new), Successor::Extension { from });
+        }
+    }
+
+    /// What the word `old` for a concept gives way to.
+    fn successor(
+        &self,
+        concept: &'a Concept,
+        (old, is_kin): (LexemeId, bool),
+        epoch: u32,
+        rng: &mut Stream,
+    ) -> Option<Successor> {
+        // Only a concept with a word of its own lends it. A word does not
+        // give way to one that was made of it: 'cloud' to a 'fog' that is
+        // 'earth cloud'.
+        let lends = |c: &&ConceptId| {
+            let new = self.owner.get(*c).filter(|o| **o != old);
+            let taken = |id| self.concepts_of(id).any(|c| self.kin.contains(c));
+            new.is_some_and(|&id| {
+                (!is_kin || !taken(id)) && !self.is_full(id) && !self.made_from(id, old)
+            })
+        };
+        let partners: Vec<&ConceptId> = self.sources(&concept.id).filter(lends).collect();
+        let part = |c: &ConceptId| {
+            let l = self.parent.lexicon.for_concept(&c.0)?;
+            (l.id != old && !self.made_from(l.id, old)).then_some(l.id)
+        };
+        let made = self.shop.options(concept, &part, &self.used);
+        Some(
+            match self.way(rng, !partners.is_empty(), !made.is_empty()) {
+                1 => Successor::Extension {
+                    from: (*rng.choose(&partners)?).clone(),
+                },
+                2 => {
+                    let (built, source) = rng.choose(&made).cloned()?;
+                    Successor::Coined { source, built }
+                }
+                _ => {
+                    let mut rng = self.stream(&format!("new/{}/{epoch}", concept.id));
+                    let maker = &self.shop.maker;
+                    Successor::NewWord {
+                        source: maker.root(concept.frequency, &mut rng, &self.used),
+                    }
+                }
+            },
+        )
+    }
+
+    /// Lets go of words for what the speakers have left behind.
+    fn forget(&mut self, now: Moment, rng: &mut Stream) {
+        for (concept, rate) in self.around.left {
+            let forgotten = rng.chance(rate.scaled(u64::from(now.years), 1000));
+            let known = self.owner.get(concept);
+            let known = known.filter(|l| !self.protected.contains(l));
+            if let Some(&lexeme) = known.filter(|_| forgotten) {
+                self.owner.remove(concept);
+                self.losses.push(WordLoss {
+                    concept: concept.clone(),
+                    epoch: now.epoch,
+                    date_bp: now.date_bp,
+                    lexeme,
+                });
+            }
+        }
+    }
 }
 
 /// Draws the replacements of a branch, epoch by epoch, in concept-list
@@ -159,237 +421,42 @@ pub fn draw(
     span: &Span,
     around: &Surroundings<'_>,
 ) -> (Vec<LexicalChange>, Vec<WordLoss>) {
-    let data = &cat.lexical_change;
     let mut rng = Stream::new(seed, &format!("{}/lexicon/change", span.id));
-    let protected = protected_lexemes(parent);
-    let maker = FormMaker::of(cat, parent);
-    let shop = Workshop {
-        maker,
-        formation: &parent.formation,
-        lexicon: &parent.lexicon,
-        longest: cat.formation.longest,
-        id: &span.parent,
-    };
-    let mut used: BTreeSet<String> = parent
-        .lexicon
-        .lexemes
-        .iter()
-        .map(|l| l.form.phonemes())
-        .collect();
-    // Which lexeme expresses each concept now.
-    let kin = cat.lexicon.kin();
-    let mut owner: BTreeMap<ConceptId, LexemeId> = BTreeMap::new();
-    for l in &parent.lexicon.lexemes {
-        for c in &l.concepts {
-            owner.insert(c.clone(), l.id);
-        }
-    }
-    // Whether a word has all the meanings that one can have.
-    let full = |owner: &BTreeMap<ConceptId, LexemeId>, id: LexemeId| {
-        let counted = concepts_of(owner, id).filter(|c| !kin.contains(*c));
-        counted.count() >= data.most_meanings
-    };
-    // What each built word was made of.
-    let mut made_of: BTreeMap<LexemeId, Parts> = BTreeMap::new();
-    for l in &parent.lexicon.lexemes {
-        made_of.extend(l.built.iter().map(|b| (l.id, b.parts)));
-    }
     let mut loss_rng = Stream::new(seed, &format!("{}/lexicon/losses", span.id));
-    let mut next = span.first_id;
-    let mut changes: Vec<LexicalChange> = Vec::new();
-    let mut losses = Vec::new();
+    let built = parent.lexicon.lexemes.iter();
+    let built = built.filter_map(|l| Some((l.id, l.built.as_ref()?.parts)));
+    let mut d = Draw {
+        seed,
+        cat,
+        parent,
+        span,
+        around,
+        shop: Workshop::of(cat, parent, &span.parent),
+        protected: protected_lexemes(parent),
+        kin: cat.lexicon.kin(),
+        used: parent.lexicon.forms_in_use(),
+        owner: parent.lexicon.owners(),
+        made_of: built.collect(),
+        next: span.first_id,
+        changes: Vec::new(),
+        losses: Vec::new(),
+    };
     for (epoch, &Epoch { start_bp, years }) in (1..).zip(&span.epochs) {
-        let date_bp = start_bp;
-        let mut borrowed: BTreeSet<ConceptId> = BTreeSet::new();
-        for exposure in around.contacts.iter().filter(|c| c.epoch == epoch) {
-            let ground = loans::Ground {
-                parent,
-                protected: &protected,
-                owner: &owner,
-                met: around.met,
-                epoch,
-                date_bp,
-            };
-            let loans = loans::draw(seed, cat, span, &ground, exposure, &mut used, &mut next);
-            for c in &loans {
-                owner.insert(c.concept.clone(), c.new);
-                borrowed.insert(c.concept.clone());
-            }
-            changes.extend(loans);
-        }
+        let now = Moment {
+            epoch,
+            date_bp: start_bp,
+            years,
+        };
+        let mut young = d.borrow(now);
         if epoch == 1 {
-            let new = around.met.iter().filter(|c| !owner.contains_key(*c));
-            let new: Vec<&ConceptId> = new.collect();
-            for concept in new.into_iter().filter_map(|c| cat.lexicon.concept(c)) {
-                let place = format!("met/{}", concept.id);
-                let mut rng = Stream::derive(seed, &format!("{}/lexicon", span.id), &place);
-                let old = |c: &ConceptId| Some(parent.lexicon.for_concept(&c.0)?.id);
-                let made = shop.options(concept, &old, &used);
-                let like: Vec<&ConceptId> = cat
-                    .lexicon
-                    .related(&concept.id)
-                    .chain(data.shifts_to(&concept.id))
-                    .filter(|c| owner.get(*c).is_some_and(|&id| !full(&owner, id)))
-                    .collect();
-                let weigh = |possible: bool, weight| if possible { weight } else { 0 };
-                let weights = [
-                    data.new_word,
-                    weigh(!like.is_empty(), data.extension),
-                    weigh(!made.is_empty(), data.coined),
-                ];
-                let choice = rng.weighted_index(&weights);
-                let (successor, new) = match (choice, rng.choose(&like), rng.choose(&made)) {
-                    (Some(1), Some(&from), _) => {
-                        let Some(&id) = owner.get(from) else { continue };
-                        (Successor::Extension { from: from.clone() }, id)
-                    }
-                    (Some(2), _, Some((built, source))) => {
-                        let (built, source) = (built.clone(), source.clone());
-                        next += 1;
-                        made_of.insert(LexemeId(next - 1), built.parts);
-                        (Successor::Coined { source, built }, LexemeId(next - 1))
-                    }
-                    _ => {
-                        let source = maker.root(concept.frequency, &mut rng, &used);
-                        next += 1;
-                        (Successor::NewWord { source }, LexemeId(next - 1))
-                    }
-                };
-                used.extend(successor.source().map(Word::phonemes));
-                owner.insert(concept.id.clone(), new);
-                borrowed.insert(concept.id.clone());
-                changes.push(LexicalChange {
-                    concept: concept.id.clone(),
-                    epoch,
-                    date_bp,
-                    old: None,
-                    new,
-                    successor,
-                });
-            }
+            young.extend(d.meet(now));
         }
         for concept in &cat.lexicon.concepts {
-            let Some(&old) = owner.get(&concept.id) else {
-                continue;
-            };
-            if protected.contains(&old) || data.protected_fields.contains(&concept.field) {
-                continue;
-            }
-            // Relatives that share a term change it together, at the rate of
-            // the first of them.
-            let is_kin = kin.contains(&concept.id);
-            let mut relatives: Vec<ConceptId> = Vec::new();
-            if is_kin {
-                let sharing = concepts_of(&owner, old).filter(|c| kin.contains(c));
-                relatives.extend(sharing.cloned());
-            }
-            relatives.sort_by_key(|c| cat.lexicon.concepts.iter().position(|x| x.id == *c));
-            if relatives.first().is_some_and(|c| *c != concept.id) {
-                continue;
-            }
-            let rate =
-                data.replacement_per_millennium[usize::from(concept.stability.clamp(1, 5) - 1)];
-            let p = rate.scaled(u64::from(years), 1000);
-            if !rng.chance(p) || borrowed.contains(&concept.id) {
-                continue;
-            }
-            // Partners with a word of their own, in data order, then those
-            // whose words shift to this meaning. A word does not give way to
-            // one that was made of it: 'cloud' to a 'fog' that is 'earth
-            // cloud'.
-            let partners: Vec<&ConceptId> = cat
-                .lexicon
-                .related(&concept.id)
-                .chain(data.shifts_to(&concept.id))
-                .filter(|p| {
-                    let new = owner.get(*p).filter(|o| **o != old);
-                    let taken = |id| concepts_of(&owner, id).any(|c| kin.contains(c));
-                    new.is_some_and(|&id| {
-                        (!is_kin || !taken(id))
-                            && !full(&owner, id)
-                            && !made_from(&made_of, id, old)
-                    })
-                })
-                .collect();
-            let part = |c: &ConceptId| {
-                let l = parent.lexicon.for_concept(&c.0)?;
-                (l.id != old && !made_from(&made_of, l.id, old)).then_some(l.id)
-            };
-            let made = shop.options(concept, &part, &used);
-            let weigh = |possible: bool, weight| if possible { weight } else { 0 };
-            let weights = [
-                data.new_word,
-                weigh(!partners.is_empty(), data.extension),
-                weigh(!made.is_empty(), data.coined),
-            ];
-            let successor = match rng.weighted_index(&weights) {
-                Some(1) => {
-                    let Some(&from) = rng.choose(&partners) else {
-                        continue;
-                    };
-                    Successor::Extension { from: from.clone() }
-                }
-                Some(2) => {
-                    let Some((built, source)) = rng.choose(&made).cloned() else {
-                        continue;
-                    };
-                    used.insert(source.phonemes());
-                    made_of.insert(LexemeId(next), built.parts);
-                    Successor::Coined { source, built }
-                }
-                _ => {
-                    let mut word_rng = Stream::derive(
-                        seed,
-                        &format!("{}/lexicon", span.id),
-                        &format!("new/{}/{epoch}", concept.id),
-                    );
-                    let source = maker.root(concept.frequency, &mut word_rng, &used);
-                    used.insert(source.phonemes());
-                    Successor::NewWord { source }
-                }
-            };
-            let new = match &successor {
-                Successor::Extension { from } => owner.get(from).copied().unwrap_or(old),
-                _ => {
-                    next += 1;
-                    LexemeId(next - 1)
-                }
-            };
-            let from = match &successor {
-                Successor::Extension { from } => from.clone(),
-                _ => concept.id.clone(),
-            };
-            let mut replace = |concept: ConceptId, successor| {
-                owner.insert(concept.clone(), new);
-                changes.push(LexicalChange {
-                    concept,
-                    epoch,
-                    date_bp,
-                    old: Some(old),
-                    new,
-                    successor,
-                });
-            };
-            replace(concept.id.clone(), successor);
-            for c in relatives.into_iter().skip(1) {
-                replace(c, Successor::Extension { from: from.clone() });
-            }
+            d.replace(concept, now, &mut rng, young.contains(&concept.id));
         }
-        for (concept, rate) in around.left {
-            let forgotten = loss_rng.chance(rate.scaled(u64::from(years), 1000));
-            let known = owner.get(concept).filter(|l| !protected.contains(l));
-            if let Some(&lexeme) = known.filter(|_| forgotten) {
-                owner.remove(concept);
-                losses.push(WordLoss {
-                    concept: concept.clone(),
-                    epoch,
-                    date_bp,
-                    lexeme,
-                });
-            }
-        }
+        d.forget(now, &mut loss_rng);
     }
-    (changes, losses)
+    (d.changes, d.losses)
 }
 
 #[cfg(test)]

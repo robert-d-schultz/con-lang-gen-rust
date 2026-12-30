@@ -49,11 +49,7 @@ pub(crate) fn words_in(
     (changes, losses): (&[LexicalChange], &[WordLoss]),
     epoch: u32,
 ) -> BTreeMap<ConceptId, LexemeId> {
-    let mut out: BTreeMap<ConceptId, LexemeId> = parent
-        .lexemes
-        .iter()
-        .flat_map(|l| l.concepts.iter().map(|c| (c.clone(), l.id)))
-        .collect();
+    let mut out = parent.owners();
     for c in changes.iter().filter(|c| c.epoch <= epoch) {
         debug_assert!(c.successor.source().is_none() || Some(c.new) != c.old);
         out.insert(c.concept.clone(), c.new);

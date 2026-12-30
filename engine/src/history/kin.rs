@@ -3,7 +3,7 @@
 //! another. A change comes at the end of the branch, after the replacements
 //! of single terms.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use super::events::{LexicalChange, Span, Successor};
 use super::lexical::protected_lexemes;
@@ -12,7 +12,6 @@ use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::catalogue::KinPart;
 use crate::lexicon::formation::Workshop;
-use crate::lexicon::forms::FormMaker;
 use crate::lexicon::kinship::KinshipChange;
 use crate::phonology::word::Word;
 use crate::record::Language;
@@ -32,19 +31,9 @@ pub(super) fn draw(
     let epoch = u32::try_from(span.epochs.len()).unwrap_or(1).max(1);
     let date_bp = span.epochs.last().map_or(0, |e| e.start_bp);
     let protected = protected_lexemes(parent);
-    let maker = FormMaker::of(cat, parent);
-    let shop = Workshop {
-        maker,
-        formation: &parent.formation,
-        lexicon: &parent.lexicon,
-        longest: cat.formation.longest,
-        id: &span.parent,
-    };
-    let own = parent.lexicon.lexemes.iter();
-    let mut used: BTreeSet<String> = own.clone().map(|l| l.form.phonemes()).collect();
-    let mut owner: BTreeMap<ConceptId, LexemeId> = own
-        .flat_map(|l| l.concepts.iter().map(|c| (c.clone(), l.id)))
-        .collect();
+    let shop = Workshop::of(cat, parent, &span.parent);
+    let mut used = parent.lexicon.forms_in_use();
+    let mut owner = parent.lexicon.owners();
     let mut next = span.first_id;
     for c in changes.iter() {
         owner.insert(c.concept.clone(), c.new);
@@ -97,7 +86,7 @@ pub(super) fn draw(
                             let stream = format!("{}/lexicon", span.id);
                             let mut word =
                                 Stream::derive(seed, &stream, &format!("kin/{}", first.id));
-                            let source = maker.root(first.frequency, &mut word, &used);
+                            let source = shop.maker.root(first.frequency, &mut word, &used);
                             Successor::NewWord { source }
                         }
                     };

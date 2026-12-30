@@ -287,10 +287,7 @@ mod tests {
             exposure.words.insert(c.id.clone(), model);
             expected += 100 * u64::from(chance(&cat, &c.field, &c.id, &exposure).ppm());
         }
-        let lexemes = &parent.lexicon.lexemes;
-        let owner: BTreeMap<ConceptId, LexemeId> = (lexemes.iter())
-            .flat_map(|l| l.concepts.iter().map(|c| (c.clone(), l.id)))
-            .collect();
+        let owner = parent.lexicon.owners();
         let used = parent.lexicon.forms_in_use();
         let ground = Ground {
             parent: &parent,

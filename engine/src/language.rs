@@ -8,7 +8,7 @@ use crate::alternation;
 use crate::data::Catalogue;
 use crate::grammar::{Grammar, Process};
 use crate::lexicon::Lexicon;
-use crate::lexicon::formation::WordFormation;
+use crate::lexicon::formation::{WordFormation, Workshop};
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::numerals::Numerals;
 use crate::phonology::allophony::{self, AllophonicRule};
@@ -37,6 +37,20 @@ impl<'a> FormMaker<'a> {
             phonotactics: &language.phonology.phonotactics,
             prosody: &language.phonology.prosody,
             harmony: language.phonology.harmony.as_ref(),
+        }
+    }
+}
+
+impl<'a> Workshop<'a> {
+    /// That of a finished language, which has the node id `id`.
+    #[must_use]
+    pub fn of(cat: &'a Catalogue, language: &'a Language, id: &'a str) -> Self {
+        Self {
+            maker: FormMaker::of(cat, language),
+            formation: &language.formation,
+            lexicon: &language.lexicon,
+            longest: cat.formation.longest,
+            id,
         }
     }
 }
