@@ -330,7 +330,7 @@ pub fn redrawn(
     let &(how, _) = rng.choose_weighted(&ways, |w| w.1)?;
     let after = redraw(how, g, hand.round, rng)?;
     let look = Look::of(&after);
-    let distinct = others.iter().all(|o| o.distance(&look) >= least);
+    let distinct = others.iter().all(|o| o.distance_to(&look, least) >= least);
     let shows = !look.passes_for(&Look::of(g));
     (shows && distinct).then_some((how, after))
 }
@@ -434,7 +434,7 @@ fn change_all(
         let clash = looks
             .iter()
             .enumerate()
-            .any(|(j, l)| j != k && signs[j].mark == signs[k].mark && l.distance(&look) < 2);
+            .any(|(j, l)| j != k && signs[j].mark == signs[k].mark && l.distance_to(&look, 2) < 2);
         if clash || !keeps(&signs[k], &after) {
             spared.push(signs[k].id);
         } else {

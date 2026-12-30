@@ -46,6 +46,24 @@ fn widened(mut row: u128, reach: u32) -> u128 {
     row
 }
 
+/// The cells of `free` that hang together with one of `row`, which is part of
+/// it.
+fn spread(mut row: u128, mut free: u128) -> u128 {
+    let mut left = free;
+    // Each step goes twice as far as all before it. `free` and `left` are
+    // the cells with nothing but free ones for so far beside them.
+    let mut by = 1;
+    let mut to_left = row;
+    while by < u128::BITS {
+        row |= free & (row >> by);
+        free &= free >> by;
+        to_left |= left & (to_left << by);
+        left &= left << by;
+        by *= 2;
+    }
+    row | to_left
+}
+
 impl Bitmap {
     const EMPTY: Self = Self([0; ROWS]);
 
@@ -97,24 +115,53 @@ impl Bitmap {
 
     /// The parts of `self` that hang together with a cell of `seed`.
     fn reached(&self, seed: &Self) -> Self {
-        let mut at = seed.zip(self, |a, b| a & b);
+        let mut at = seed.zip(self, |a, b| match a & b {
+            0 => 0,
+            row => spread(row, b),
+        });
+        // Nothing is reached beyond the rows next to these.
+        let Some(mut first) = at.0.iter().position(|&r| r != 0) else {
+            return at;
+        };
+        let mut last = at.0.iter().rposition(|&r| r != 0).unwrap_or(first);
+        // Takes in what the row before or after reaches, and says whether
+        // that was anything. What was there has spread along its row already.
+        let mut take = |k: usize, from: usize| {
+            let row = at.0[k] | at.0[from] & self.0[k];
+            let more = row != at.0[k];
+            if more {
+                at.0[k] = spread(row, self.0[k]);
+            }
+            more
+        };
         loop {
-            let before = at;
-            // Down and up again, so that few rounds are needed.
-            for k in (0..ROWS).chain((0..ROWS).rev()) {
-                let below = k.checked_sub(1).map_or(0, |b| at.0[b]);
-                let above = at.0.get(k + 1).copied().unwrap_or(0);
-                let mut row = (at.0[k] | below | above) & self.0[k];
-                loop {
-                    let wider = (row | row << 1 | row >> 1) & self.0[k];
-                    if wider == row {
+            let mut more = false;
+            // Up and down again, so that few rounds are needed.
+            let mut k = first + 1;
+            while k < ROWS {
+                let new = take(k, k - 1);
+                more |= new;
+                if k > last {
+                    if !new {
                         break;
                     }
-                    row = wider;
+                    last = k;
                 }
-                at.0[k] = row;
+                k += 1;
             }
-            if at == before {
+            let mut k = last;
+            while k > 0 {
+                k -= 1;
+                let new = take(k, k + 1);
+                more |= new;
+                if k < first {
+                    if !new {
+                        break;
+                    }
+                    first = k;
+                }
+            }
+            if !more {
                 return at;
             }
         }
@@ -240,7 +287,7 @@ pub fn clutter(glyph: &Glyph, thickness: i32, opening: i32) -> Clutter {
         } else {
             &mut path
         };
-        s.trace(72, |p| {
+        s.trace::<72>(|p| {
             let column = ((p.x - left + MARGIN) / CELL).clamp(0, 127);
             let row = ((p.y - FLOOR) / CELL).max(0);
             let row = usize::try_from(row).unwrap_or(0).min(ROWS - 1);
@@ -316,6 +363,22 @@ mod tests {
         for reach in 0..12 {
             let expected = (0..=2 * reach).fold(0u128, |w, by| w | 1 << (60 - reach + by));
             assert_eq!(widened(1 << 60, reach), expected, "{reach}");
+        }
+    }
+
+    proptest::proptest! {
+        #[test]
+        fn cells_spread_over_the_free_ones_beside_them(free: u128, some: u128) {
+            let row = free & some;
+            let mut slow = row;
+            loop {
+                let wider = (slow | slow << 1 | slow >> 1) & free;
+                if wider == slow {
+                    break;
+                }
+                slow = wider;
+            }
+            proptest::prop_assert_eq!(spread(row, free), slow);
         }
     }
 

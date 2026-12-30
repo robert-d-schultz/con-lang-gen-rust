@@ -9,7 +9,7 @@
 //! one already made is changed a little, as writers do, or made anew.
 
 use super::catalogue::{HandData, WritingData};
-use super::component::{self, Build, Kind, Move, Taste};
+use super::component::{self, Build, Kind, Move, Sight, Taste};
 use super::ink::Legible;
 use super::joining::Links;
 use super::likeness::Look;
@@ -220,6 +220,8 @@ pub struct Taken {
     looks: Vec<(Look, Option<Look>)>,
     /// What those made in the same go were made of.
     made: Vec<Vec<Move>>,
+    /// Those of them that are simple enough to compare.
+    sights: Vec<Sight>,
 }
 
 impl Taken {
@@ -255,7 +257,7 @@ impl Taken {
     pub fn is_apart(&self, hand: &Hand, glyph: &Glyph, least: u32) -> bool {
         let (bare, tied) = Self::pair(hand, glyph);
         self.looks.iter().all(|(b, t)| {
-            let far = |a: &Look, b: &Look| a.distance(b) >= least;
+            let far = |a: &Look, b: &Look| a.distance_to(b, least) >= least;
             far(b, &bare) && t.as_ref().zip(tied.as_ref()).is_none_or(|(a, b)| far(a, b))
         })
     }
@@ -264,12 +266,11 @@ impl Taken {
     #[must_use]
     pub fn apart(&self, hand: &Hand, glyph: &Glyph) -> u32 {
         let (bare, tied) = Self::pair(hand, glyph);
-        let each = self.looks.iter().map(|(b, t)| {
+        self.looks.iter().fold(u32::MAX, |least, (b, t)| {
+            let least = least.min(b.distance_to(&bare, least));
             let tied = t.as_ref().zip(tied.as_ref());
-            let tied = tied.map_or(u32::MAX, |(a, b)| a.distance(b));
-            b.distance(&bare).min(tied)
-        });
-        each.min().unwrap_or(u32::MAX)
+            tied.map_or(least, |(a, b)| least.min(a.distance_to(b, least)))
+        })
     }
 }
 
@@ -543,11 +544,9 @@ impl<'a> Artist<'a> {
                 }
                 let glyph = self.draw(&moves, slot).settled();
                 let apart = taken.apart(self.hand, &glyph);
-                let far = |m: &Vec<Move>| {
-                    component::strokes(m) > component::MOST
-                        || component::distance(m, &moves) >= self.data.shapes.min_moves
-                };
-                let unlike = apart >= least && taken.made.iter().all(far);
+                let sight = Sight::of(&moves);
+                let near = |s: &Sight| s.is_like(&sight, self.data.shapes.min_moves);
+                let unlike = apart >= least && !taken.sights.iter().any(near);
                 if unlike && self.clear(&glyph) {
                     found = Some((moves, glyph));
                     break 'tries;
@@ -564,6 +563,9 @@ impl<'a> Artist<'a> {
             .or(best.map(|(_, t)| t))
             .unwrap_or_default();
         taken.add(self.hand, &glyph);
+        if component::strokes(&moves) <= component::MOST {
+            taken.sights.push(Sight::of(&moves));
+        }
         taken.made.push(moves);
         glyph
     }

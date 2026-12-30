@@ -1105,8 +1105,52 @@ fn unlike(p: Seen, q: Seen) -> u32 {
     kinds + (gap(p.a, q.a) + gap(p.b, q.b)).saturating_sub(2) / 2
 }
 
+/// A component as the eye takes it, ready to be compared with others.
+#[derive(Clone)]
+pub struct Sight(Vec<Seen>);
+
+impl Sight {
+    #[must_use]
+    pub fn of(marks: &[Move]) -> Self {
+        Self(seen(marks))
+    }
+
+    /// Whether the [`distance`] from another is less than `least`. Most
+    /// components are soon seen to be further apart than that, long before
+    /// the cheapest way of matching them is known.
+    #[must_use]
+    pub fn is_like(&self, other: &Self, least: u32) -> bool {
+        let (few, many) = if self.0.len() <= other.0.len() {
+            (&self.0, &other.0)
+        } else {
+            (&other.0, &self.0)
+        };
+        let rest = many.iter().map(|&q| weight(q)).sum();
+        matched_within(few, many, 0, rest, least)
+    }
+}
+
+/// Whether the movements `few` can be matched with those of `many` that are
+/// not in the set `used` for less than `budget`. `rest` is the weight of
+/// those not used.
+fn matched_within(few: &[Seen], many: &[Seen], used: u64, rest: u32, budget: u32) -> bool {
+    let Some((&p, few)) = few.split_first() else {
+        return rest < budget;
+    };
+    let with = |(k, &q): (usize, &Seen)| {
+        let cost = unlike(p, q);
+        used & 1 << k == 0
+            && cost < budget
+            && matched_within(few, many, used | 1 << k, rest - weight(q), budget - cost)
+    };
+    let alone = weight(p);
+    many.iter().enumerate().any(with)
+        || (alone < budget && matched_within(few, many, used, rest, budget - alone))
+}
+
 /// How unlike two components are: the cheapest way of matching the
 /// movements of one with those of the other, some being left over.
+#[cfg(test)]
 pub fn distance(a: &[Move], b: &[Move]) -> u32 {
     let (a, b) = (seen(a), seen(b));
     let (few, many) = if a.len() <= b.len() { (a, b) } else { (b, a) };
@@ -1236,6 +1280,11 @@ mod tests {
             prop_assume!(few(&a) && few(&b));
             prop_assert_eq!(distance(&a, &b), distance(&b, &a));
             prop_assert_eq!(distance(&a, &a), 0);
+            let (seen_a, seen_b) = (Sight::of(&a), Sight::of(&b));
+            for least in [1, 5, distance(&a, &b), distance(&a, &b) + 1] {
+                let like = seen_a.is_like(&seen_b, least);
+                prop_assert_eq!(like, distance(&a, &b) < least);
+            }
         }
 
         /// A change made to tell two apart leaves the rest as it was.
