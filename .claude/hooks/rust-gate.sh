@@ -3,8 +3,9 @@
 #   cargo fmt --check, cargo clippy -D warnings, the unit tests
 # to pass. Exit 2 sends the failure back to Claude, which keeps working.
 #
-# - The tests over whole families and the golden snapshots take minutes, so
-#   they are not run here: Claude runs them before each commit (CLAUDE.md).
+# - The tests over whole families and the golden digests are not run here:
+#   Claude runs those that fit the change (docs/TESTING.md, "What to run").
+# - The tests are built with --release, as those are, so nothing is built twice.
 # - Skips turns after which the files are as they were at the last pass. Only
 #   their content counts, so a commit does not start it again.
 # - If Claude already got blocked once this stop (stop_hook_active), it is
@@ -54,7 +55,7 @@ if [[ "$report" == *"error[E"* ]]; then
   report+="(unit tests skipped: the code does not compile)"$'\n'
 else
   # The modules skipped make whole families first.
-  run "unit tests" cargo test --workspace --lib --bins --quiet -- \
+  run "unit tests" cargo test --release --workspace --lib --quiet -- \
     --skip world::tests --skip history::grammatical::tests
 fi
 

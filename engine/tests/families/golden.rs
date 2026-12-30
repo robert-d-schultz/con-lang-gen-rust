@@ -1,76 +1,64 @@
-//! Golden seeds: the record for each seed in `golden/seeds.txt` is
-//! snapshotted under `golden/records/`, in full for those marked `full` and
-//! as a hash and a summary for the others. Any change to the engine's output
-//! fails here until it is reviewed (`cargo insta review`). Accept only
-//! intended changes, one snapshot at a time.
-
-use std::fmt::Write as _;
+//! Golden records: a digest of the record of each seed in
+//! `golden/seeds.txt`, part by part, is kept in `golden/records.snap`. Any
+//! change to the engine's output fails here, and the lines that differ say
+//! in which parts of which languages it is. See `golden/README.md`.
 
 use conlang_engine::FamilyRecord;
+use conlang_engine::record::LanguageNode;
+use serde::Serialize;
+use serde_json::Value;
 
-use conlang_engine::rng::fnv1a64;
-
-use crate::seeds::golden_seeds;
+use crate::seeds::{check_golden, digest, golden_seeds};
 use crate::threads::side_by_side;
 use crate::with_record;
 
-/// The size and hash of a record, and what each of its languages has.
-fn summary(seed: u64, record: &FamilyRecord, json: &str) -> String {
-    let (n, h) = (json.len(), fnv1a64(json.as_bytes()));
-    let mut out = format!("seed {seed}: {n} bytes {h:016x}\n");
-    for node in record.root.nodes() {
-        let l = &node.language;
-        let inventory = &l.phonology.inventory;
-        let history = node.history.as_ref();
-        writeln!(
-            out,
-            "  {:5} {}: {} consonants, {} vowels, {} lexemes, {} exponents, \
-             {} laws, {} lexical and {} grammatical changes",
-            node.id,
-            l.name,
-            inventory.consonants.len(),
-            inventory.vowels.len(),
-            l.lexicon.lexemes.len(),
-            l.grammar.morphology.exponents.len(),
-            history.map_or(0, |h| h.sound_changes.len()),
-            history.map_or(0, |h| h.lexical_changes.len()),
-            history.map_or(0, |h| h.grammar_changes.len()),
-        )
-        .expect("writing to a string");
-    }
+/// A line for each field of `value`, except those in `apart`.
+fn fields(seed: u64, of: &str, value: &impl Serialize, apart: &[&str]) -> String {
+    let Value::Object(fields) = serde_json::to_value(value).expect("serializes") else {
+        panic!("{of} has no fields");
+    };
+    let told = fields.iter().filter(|(k, _)| !apart.contains(&k.as_str()));
+    told.map(|(k, v)| digest(seed, format!("{of} {k}"), &v.to_string()))
+        .collect()
+}
+
+fn node_digest(seed: u64, node: &LanguageNode) -> String {
+    let l = &node.language;
+    let (inventory, history) = (&l.phonology.inventory, node.history.as_ref());
+    let counts = format!(
+        "{seed} {}: {}, {} consonants, {} vowels, {} lexemes, {} exponents, \
+         {} laws, {} lexical and {} grammatical changes\n",
+        node.id,
+        l.name,
+        inventory.consonants.len(),
+        inventory.vowels.len(),
+        l.lexicon.lexemes.len(),
+        l.grammar.morphology.exponents.len(),
+        history.map_or(0, |h| h.sound_changes.len()),
+        history.map_or(0, |h| h.lexical_changes.len()),
+        history.map_or(0, |h| h.grammar_changes.len()),
+    );
+    let own = fields(seed, &node.id, node, &["id", "language", "children"]);
+    counts + &own + &fields(seed, &node.id, l, &["name"])
+}
+
+fn record_digest(seed: u64, record: &FamilyRecord, json: &str) -> String {
+    let mut out = digest(seed, "record", json);
+    out += &fields(seed, "family", record, &["root"]);
+    out.extend(record.root.nodes().iter().map(|n| node_digest(seed, n)));
     out
 }
 
 #[test]
 fn golden_records() {
-    let mut settings = insta::Settings::clone_current();
-    settings.set_snapshot_path("../../../golden/records");
-    settings.set_prepend_module_to_snapshot(false);
-    // Check every seed before failing, so a review sees all changes at once.
-    let mut changed = Vec::new();
-    let seeds = golden_seeds();
-    let records = side_by_side(&seeds, |&(seed, _)| {
+    let (digests, files): (Vec<String>, Vec<_>) = side_by_side(&golden_seeds(), |&seed| {
         with_record(seed, |record| {
             let json = record.to_json().expect("serializes");
-            (summary(seed, record, &json), json)
+            let digest = record_digest(seed, record, &json);
+            (digest, (format!("seed-{seed}.json"), json))
         })
-    });
-    let mut summaries = String::new();
-    for ((seed, full), (summary, json)) in seeds.into_iter().zip(records) {
-        if !full {
-            summaries.push_str(&summary);
-            continue;
-        }
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            settings.bind(|| insta::assert_snapshot!(format!("seed-{seed}"), json));
-        }));
-        if result.is_err() {
-            changed.push(seed);
-        }
-    }
-    settings.bind(|| insta::assert_snapshot!("summaries", summaries));
-    assert!(
-        changed.is_empty(),
-        "golden records changed for seeds {changed:?}; review with `cargo insta review`"
-    );
+    })
+    .into_iter()
+    .unzip();
+    check_golden("records", &digests.concat(), &files);
 }
