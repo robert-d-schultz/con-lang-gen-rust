@@ -10,6 +10,7 @@ use super::{
 use crate::grammar::terms::{Alignment, Category, Host, PolarQuestion};
 use crate::grammar::{
     CategorySystem, Exponent, Expression, Lever, Placement, Process, Suppletion, inflection,
+    mostly_suffixes,
 };
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::Gram;
@@ -526,16 +527,8 @@ impl State<'_> {
             .map(|e| &e.info)
             .collect();
         self.morphology.kind = settle(&mut self.morphology.categories, &overt);
-        let affixes: Vec<&&Exponent> = overt
-            .iter()
-            .filter(|e| !e.placement.is_particle())
-            .collect();
-        let affixes = affixes.iter().filter(|e| e.process.is_none());
-        let (suffixes, prefixes): (Vec<&&Exponent>, Vec<&&Exponent>) = affixes
-            .copied()
-            .partition(|e| e.placement == Placement::Suffix);
-        if suffixes.len() != prefixes.len() {
-            self.morphology.suffixing = suffixes.len() > prefixes.len();
+        if let Some(suffixing) = mostly_suffixes(overt.iter().copied()) {
+            self.morphology.suffixing = suffixing;
         }
         let live: BTreeSet<u8> = (self.exponents.iter().filter(|e| e.live))
             .filter_map(|e| e.info.class)

@@ -10,6 +10,8 @@ Four hosts inflect: nouns, verbs, adjectives with demonstratives, and personal p
 
 - **Unmarked values** nearly always have no ending; the chance is set for each category (`zero_unmarked`). Definiteness is marked closer to the noun than case.
 - **Gender** goes by groups of meanings, then by the ending of the stem, with a few exceptions. Some languages without gender have classifiers.
+- **Case** is far commoner where the object comes before the verb; `p` in the data may be one share for each order.
+- **Prefix or suffix** is drawn for each category, by whether the language mostly suffixes and by its order (`suffixed`). Case has prefixes only beside prepositions, and rarely.
 - **Inflection classes** share part of their affixes with the main class. An ending tells the class only if each class then gets enough words.
 - **Suppletion** affects a few very frequent words.
 - **Stem change comes only from history.** When a law has worn an ending off and only its effect on the stem still marks the value, as in *foot* and *feet*, that change becomes the exponent. It is rare, since most laws leave no such trace.

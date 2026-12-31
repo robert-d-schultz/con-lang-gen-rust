@@ -24,13 +24,45 @@ pub struct ValueSystem {
     pub alignment: Option<Alignment>,
 }
 
+/// A share of the languages, the same for all or one for each order of verb and
+/// object.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(untagged)]
+pub enum Share {
+    OfAll(Probability),
+    ByOrder { ov: Probability, vo: Probability },
+}
+
+impl Share {
+    /// The share among languages whose object precedes the verb, or does not.
+    #[must_use]
+    pub const fn given(self, object_first: bool) -> Probability {
+        match self {
+            Self::OfAll(p) => p,
+            Self::ByOrder { ov, .. } if object_first => ov,
+            Self::ByOrder { vo, .. } => vo,
+        }
+    }
+}
+
+/// How often the affixes of some categories are suffixes.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SuffixData {
+    /// None for all that no other entry names.
+    pub categories: Vec<Category>,
+    /// In languages that mostly suffix, and in the others.
+    pub suffixing: Share,
+    pub otherwise: Share,
+}
+
 /// One category in the catalogue.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CategoryData {
     pub name: Category,
     pub pos: Host,
-    pub p: Probability,
+    pub p: Share,
     pub rank: u8,
     /// The chance that the unmarked value has no overt exponent, where it is
     /// not that of [`MorphologyData::zero_unmarked`].
@@ -45,9 +77,29 @@ pub struct MorphologyData {
     pub types: Vec<Weighted<MorphType>>,
     pub suffixing_given_ov: Probability,
     pub suffixing_given_vo: Probability,
+    pub suffixed: Vec<SuffixData>,
     pub affix_shapes: Vec<Weighted<AffixShape>>,
     pub particle_shapes: Vec<Weighted<AffixShape>>,
     pub zero_unmarked: Probability,
+}
+
+impl MorphologyData {
+    /// The chance that a category is marked by suffixes and not prefixes, in a
+    /// language that mostly suffixes (`suffixing`) or not.
+    #[must_use]
+    pub fn suffixes(&self, category: Category, suffixing: bool, syntax: &Syntax) -> Probability {
+        // Case comes from adpositions, and stays on their side.
+        if category == Category::Case && syntax.is(Lever::Postpositions) {
+            return Probability::ALWAYS;
+        }
+        let mut named = self.suffixed.iter();
+        let own = named.find(|s| s.categories.contains(&category));
+        let own = own.or_else(|| self.suffixed.iter().find(|s| s.categories.is_empty()));
+        own.map_or(Probability::ALWAYS, |s| {
+            let share = if suffixing { s.suffixing } else { s.otherwise };
+            share.given(syntax.order().is_ov())
+        })
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -256,6 +308,10 @@ impl GrammarData {
                     return Err(format!("{:?} has no pattern {p:?}", c.name));
                 }
             }
+        }
+        let suffixed = &self.morphology.suffixed;
+        if !suffixed.iter().any(|s| s.categories.is_empty()) {
+            return Err("no share of suffixes for the other categories".to_owned());
         }
         let kinds = self.classifiers.kinds.iter().flat_map(|k| &k.groups);
         for g in kinds {

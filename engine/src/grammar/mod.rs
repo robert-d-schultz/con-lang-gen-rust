@@ -319,7 +319,7 @@ fn categories(
 ) -> Vec<CategorySystem> {
     let mut out = Vec::new();
     for c in data {
-        if !rng.chance(c.p) {
+        if !rng.chance(c.p.given(syntax.order().is_ov())) {
             continue;
         }
         let systems: Vec<_> = c
@@ -360,6 +360,32 @@ fn effective_kind(drawn: MorphType, categories: &[CategorySystem]) -> MorphType 
         (MorphType::Fusional, 1) => MorphType::Agglutinating,
         _ => drawn,
     }
+}
+
+/// The side of the stem that the affixes of a category are on, in a language
+/// that mostly suffixes or not. Each category has a stream of its own, so the
+/// answer is always the same.
+fn affix_side(
+    data: &GrammarData,
+    (suffixing, syntax): (bool, &Syntax),
+    category: Category,
+    stream: &dyn Fn(&str) -> Stream,
+) -> Placement {
+    let share = data.morphology.suffixes(category, suffixing, syntax);
+    if stream(&format!("grammar/sides/{category:?}")).chance(share) {
+        Placement::Suffix
+    } else {
+        Placement::Prefix
+    }
+}
+
+/// Whether most of these exponents that are affixes stand after the stem;
+/// `None` if there are as many before it.
+pub(crate) fn mostly_suffixes<'a>(exponents: impl Iterator<Item = &'a Exponent>) -> Option<bool> {
+    let affixes = exponents.filter(|e| e.is_overt() && e.process.is_none());
+    let affixes = affixes.filter(|e| !e.placement.is_particle());
+    let (after, before): (Vec<_>, Vec<_>) = affixes.partition(|e| e.placement == Placement::Suffix);
+    (after.len() != before.len()).then_some(after.len() > before.len())
 }
 
 /// A fresh morph not already used by `taken`.
@@ -403,16 +429,12 @@ fn exponents(
     syntax: &Syntax,
     hosts: &[Host],
     maker: &FormMaker<'_>,
-    rng: &mut Stream,
+    (rng, stream): (&mut Stream, &dyn Fn(&str) -> Stream),
 ) -> Vec<Exponent> {
     let d = &data.morphology;
     let mut taken: BTreeSet<Morph> = morph.exponents.iter().map(|e| e.form.clone()).collect();
     let mut out = Vec::new();
-    let affix_placement = if morph.suffixing {
-        Placement::Suffix
-    } else {
-        Placement::Prefix
-    };
+    let side = |c: Category| affix_side(data, (morph.suffixing, syntax), c, stream);
     // Head-initial (VO) languages put particles before the head.
     let particle_placement = if syntax.order().is_ov() {
         Placement::ParticleAfter
@@ -448,7 +470,7 @@ fn exponents(
                 continue;
             }
             let (shapes, placement) = match sys.expression {
-                Expression::Affix | Expression::Mixed => (&d.affix_shapes, affix_placement),
+                Expression::Affix | Expression::Mixed => (&d.affix_shapes, side(sys.category)),
                 Expression::Particle => (&d.particle_shapes, particle_placement),
             };
             for (i, value) in sys.values.iter().enumerate() {
@@ -465,6 +487,9 @@ fn exponents(
         if !fused.is_empty() {
             let lists: Vec<&[Gram]> = fused.iter().map(|c| c.values.as_slice()).collect();
             let all = fused.iter().map(|c| zero_unmarked(c.category));
+            // The outer of the two decides.
+            let outer = fused.iter().max_by_key(|c| c.rank);
+            let placement = outer.map_or(Placement::Suffix, |c| side(c.category));
             let zero_all = rng.chance(all.min().unwrap_or(d.zero_unmarked));
             for (i, grams) in product(&lists).into_iter().enumerate() {
                 let form = if i == 0 && zero_all {
@@ -474,7 +499,6 @@ fn exponents(
                 };
                 let categories = fused.iter().map(|c| c.category).collect();
                 let rank = fused.iter().map(|c| c.rank).max().unwrap_or(0);
-                let placement = affix_placement;
                 out.push(Exponent::new(categories, grams, form, placement, rank));
             }
         }
@@ -490,7 +514,7 @@ fn mark_questions(
     syntax: &mut Syntax,
     morph: &mut Morphology,
     maker: &FormMaker<'_>,
-    rng: &mut Stream,
+    (rng, stream): (&mut Stream, &dyn Fn(&str) -> Stream),
 ) {
     let mut taken: BTreeSet<Morph> = morph.exponents.iter().map(|e| e.form.clone()).collect();
     if syntax.polar_question == PolarQuestion::VerbMorphology && morph.kind == MorphType::Isolating
@@ -511,13 +535,10 @@ fn mark_questions(
             let rank = 1 + morph.categories.iter().map(|c| c.rank).max().unwrap_or(0);
             let values = vec![Gram("DECL".to_owned()), Gram("Q".to_owned())];
             let asking = fresh_morph(maker, &data.morphology.affix_shapes, &mut taken, rng);
+            let of = (morph.suffixing, &*syntax);
+            let placement = affix_side(data, of, Category::Interrogative, stream);
             // Declaratives are the unmarked kind of clause.
             for (gram, form) in values.iter().zip([Morph(Vec::new()), asking]) {
-                let placement = if morph.suffixing {
-                    Placement::Suffix
-                } else {
-                    Placement::Prefix
-                };
                 let (categories, grams) = (vec![Category::Interrogative], vec![gram.clone()]);
                 let new = Exponent::new(categories, grams, form, placement, rank);
                 morph.exponents.push(new);
@@ -566,20 +587,20 @@ pub fn draw_linkers(data: &GrammarData, syntax: &mut Syntax, rng: &mut Stream) {
     syntax.temporal = pick_ref(rng, &d.temporals);
 }
 
-/// Where a new marker stands and in which shapes.
+/// Where a new marker stands, among words or, if it is an affix, on the side
+/// `affix`.
 fn free_or_bound(
     morph: &Morphology,
     syntax: &Syntax,
-    affix: bool,
+    affix: Option<Placement>,
     host: Host,
     inner: u8,
 ) -> (Placement, u8) {
-    let placement = match (affix, morph.suffixing, syntax.order().is_ov()) {
-        (true, true, _) => Placement::Suffix,
-        (true, false, _) => Placement::Prefix,
-        (false, _, true) => Placement::ParticleAfter,
-        (false, _, false) => Placement::ParticleBefore,
-    };
+    let placement = affix.unwrap_or(if syntax.order().is_ov() {
+        Placement::ParticleAfter
+    } else {
+        Placement::ParticleBefore
+    });
     // It cannot come between values that share an ending.
     let of_host = |c: &Category| morph.system(*c).is_some_and(|s| s.host == host);
     let fused = morph.exponents.iter().filter(|e| e.categories.len() > 1);
@@ -645,6 +666,11 @@ pub fn draw_function_words(
         }
     };
 
+    let side = {
+        let (suffixing, syntax) = (morph.suffixing, syntax.clone());
+        move |affix: bool, c| affix.then(|| affix_side(data, (suffixing, &syntax), c, stream))
+    };
+
     let rng = &mut stream("grammar/articles");
     let articles = words.articles.draw(rng);
     let affix = affixes && rng.chance(words.articles.affix);
@@ -670,7 +696,7 @@ pub fn draw_function_words(
                 fresh_morph(maker, shapes, &mut taken, rng)
             }
         };
-        let (placement, rank) = free_or_bound(morph, syntax, affix, Host::Noun, 3);
+        let (placement, rank) = free_or_bound(morph, syntax, side(affix, category), Host::Noun, 3);
         let grams = vec![Range::Article(range).gram()];
         let new = Exponent::new(vec![category], grams, form, placement, rank);
         markers.push(shifted(new));
@@ -713,11 +739,14 @@ pub fn draw_function_words(
             &shapes.particle_shapes
         };
         let form = fresh_morph(maker, shapes, &mut taken, rng);
-        let (placement, rank) = free_or_bound(morph, syntax, affix, Host::Verb, 3);
+        let (placement, rank) = free_or_bound(morph, syntax, side(affix, category), Host::Verb, 3);
         let new = Exponent::new(vec![category], grams, form, placement, rank);
         markers.push(shifted(new));
     }
     add_ranges(morph, category, Host::Verb, markers);
+    if let Some(suffixing) = mostly_suffixes(morph.exponents.iter()) {
+        morph.suffixing = suffixing;
+    }
 }
 
 /// Draws what else the noun phrase and the clause have: the places of
@@ -1215,7 +1244,7 @@ pub fn generate(
         &syntax,
         &[Host::Noun, Host::Verb],
         maker,
-        rng,
+        (rng, stream),
     );
     // A negative particle is the word for 'not', not a word of its own.
     if let Some(not) = lexicon.for_concept("not") {
@@ -1230,7 +1259,8 @@ pub fn generate(
         }
     }
     let questions = &mut stream("grammar/questions");
-    mark_questions(data, &mut syntax, &mut morphology, maker, questions);
+    let streams = (questions, stream);
+    mark_questions(data, &mut syntax, &mut morphology, maker, streams);
     if morphology.kind != MorphType::Isolating {
         inflect_further(data, &mut morphology, &syntax, (lexicon, maker), stream);
     }
@@ -1244,6 +1274,9 @@ pub fn generate(
     }
     if let Some(before) = morphology.negates_before() {
         syntax.set(Lever::NegationBeforeVerb, before);
+    }
+    if let Some(suffixing) = mostly_suffixes(morphology.exponents.iter()) {
+        morphology.suffixing = suffixing;
     }
     Grammar {
         syntax,
@@ -1311,19 +1344,28 @@ fn inflect_further(
             let concord = system(Category::NumberConcord, Host::Adjective, number, 2);
             morph.categories.push(concord);
         }
-        let new = exponents(data, morph, syntax, &[Host::Adjective], maker, &mut rng);
+        let new = exponents(
+            data,
+            morph,
+            syntax,
+            &[Host::Adjective],
+            maker,
+            (&mut rng, stream),
+        );
         morph.exponents.extend(new);
         let agrees = morph.system(Category::Agreement).is_some();
         if agrees && rng.chance(data.gender.verb_agrees) {
             let new = system(Category::VerbGender, Host::Verb, genders, 5);
-            simple_exponents(data, morph, &new, maker, &mut rng);
+            let side = affix_side(data, (morph.suffixing, syntax), new.category, stream);
+            simple_exponents(data, morph, (&new, side), maker, &mut rng);
             morph.categories.push(new);
         }
     }
 
     let mut rng = stream("grammar/inflection");
     for new in categories(&data.inflections, morph.kind, syntax, &mut rng) {
-        simple_exponents(data, morph, &new, maker, &mut rng);
+        let side = affix_side(data, (morph.suffixing, syntax), new.category, stream);
+        simple_exponents(data, morph, (&new, side), maker, &mut rng);
         morph.categories.push(new);
     }
 
@@ -1369,20 +1411,16 @@ fn inflect_further(
     }
 }
 
-/// Gives the values of a category an affix each; the first has none.
+/// Gives the values of a category an affix each, on the given side; the first
+/// has none.
 fn simple_exponents(
     data: &GrammarData,
     morph: &mut Morphology,
-    system: &CategorySystem,
+    (system, placement): (&CategorySystem, Placement),
     maker: &FormMaker<'_>,
     rng: &mut Stream,
 ) {
     let mut taken: BTreeSet<Morph> = morph.exponents.iter().map(|e| e.form.clone()).collect();
-    let placement = if morph.suffixing {
-        Placement::Suffix
-    } else {
-        Placement::Prefix
-    };
     for (i, value) in system.values.iter().enumerate() {
         let form = if i == 0 {
             Morph(Vec::new())

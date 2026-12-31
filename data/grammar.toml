@@ -15,8 +15,25 @@ types = [
 ]
 # WALS 26A: suffixing is preferred overall, strongly so in OV languages
 # (Greenberg's Universal 27; Hawkins and Gilligan 1988).
-suffixing_given_ov = 0.85
-suffixing_given_vo = 0.6
+# Languages that are not suffixing prefix, or do both. With WALS 83A:
+# suffixing in 339 languages of 417 with affixes and the object first, and in
+# 136 of 326 with the verb first.
+suffixing_given_ov = 0.81
+suffixing_given_vo = 0.42
+# The share of the languages with affixes for a category in which they are
+# suffixes: in suffixing languages and in the others, by the order of verb and
+# object. Where the adposition follows the noun, case is always a suffix (WALS
+# 51A with 85A: prefixes in 4 languages of 201, against 22 of 64). The entry
+# without categories, by the affixes of tense and aspect, is for all the rest.
+# WALS 26A and 83A with 51A for case, 33A for the plural, 57A for possessors,
+# 143A for negation and 69A for tense and aspect.
+suffixed = [
+    { categories = ["case"], suffixing = { ov = 0.995, vo = 0.985 }, otherwise = { ov = 0.96, vo = 0.34 } },
+    { categories = ["number"], suffixing = { ov = 0.985, vo = 0.915 }, otherwise = { ov = 0.9, vo = 0.38 } },
+    { categories = ["possessor"], suffixing = { ov = 0.56, vo = 0.84 }, otherwise = { ov = 0.17, vo = 0.58 } },
+    { categories = ["negation"], suffixing = { ov = 0.82, vo = 0.67 }, otherwise = { ov = 0.57, vo = 0.1 } },
+    { categories = [], suffixing = { ov = 0.995, vo = 0.98 }, otherwise = { ov = 0.69, vo = 0.25 } },
+]
 # Segmental shapes of affixes and particles.
 affix_shapes = [
     { value = "CV", weight = 40 },
@@ -37,7 +54,8 @@ particle_shapes = [
 zero_unmarked = 0.75
 
 # Grammatical categories. `p` is the chance the category is grammatically
-# expressed at all; `rank` orders affixes outwards from the stem (Bybee
+# expressed at all, one for all languages or one for each order of verb and
+# object; `rank` orders affixes outwards from the stem (Bybee
 # 1985's relevance hierarchy; Greenberg's Universal 39 puts number inside
 # case). Systems list their values with the unmarked value first. Articles and
 # modals are in functions.toml.
@@ -58,7 +76,9 @@ systems = [
 [[categories]]
 name = "case"
 pos = "noun"
-p = 0.62                       # WALS 49A: ~62% have morphological case
+# WALS 49A with 83A, leaving out what is hardly case: 85 languages of 105 with
+# the object first, 31 of 105 with the verb first (Greenberg's Universal 41).
+p = { ov = 0.81, vo = 0.3 }
 rank = 4
 zero_unmarked = 0.85
 # `alignment` restricts a system to languages of that alignment.

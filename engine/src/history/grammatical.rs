@@ -341,8 +341,9 @@ impl<'a> Draw<'a, '_, '_> {
                 self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
             }
         }
+        let ov = self.state.syntax.order().is_ov();
         for c in self.cat.grammar.all_categories() {
-            let without = Probability::from_ppm(Probability::SCALE - c.p.ppm());
+            let without = Probability::from_ppm(Probability::SCALE - c.p.given(ov).ppm());
             let rate = rate.and(without);
             if self.state.system(c.name).is_some() && self.simplifies(rate) {
                 let category = c.name;
@@ -590,10 +591,11 @@ impl<'a> Draw<'a, '_, '_> {
 
     fn new_values(&mut self) {
         let g = &self.data.grammaticalization;
+        let ov = self.state.syntax.order().is_ov();
         for c in self.cat.grammar.all_categories() {
             let is_new = self.state.system(c.name).is_none();
             let rate = if is_new {
-                g.new_category_per_millennium.and(c.p)
+                g.new_category_per_millennium.and(c.p.given(ov))
             } else {
                 g.new_value_per_millennium
             };
@@ -798,7 +800,9 @@ impl<'a> Draw<'a, '_, '_> {
                 source: Some(source),
             });
         }
-        let placement = placement(true, self.state.morphology.suffixing);
+        let (suffixing, syntax) = (self.state.morphology.suffixing, &self.state.syntax);
+        let share = (self.cat.grammar.morphology).suffixes(category, suffixing, syntax);
+        let placement = placement(true, self.rng.chance(share));
         let host = if possessor { Host::Noun } else { Host::Verb };
         self.introduce(Cause::Drift, category, host, innovations, placement);
     }
