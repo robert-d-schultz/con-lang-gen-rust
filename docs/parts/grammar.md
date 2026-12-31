@@ -39,8 +39,12 @@ A marker is a word, an affix or, for modality, a verb. Each region has one gloss
 
 - The tree, the words, the gloss and the translation come from one structure.
 - A role such as place is marked by a case where there is one that is still distinct, and otherwise by an adposition. An adposition thus takes over when a case is lost.
+- A clause knows what was said before it. A pronoun has the gender of the noun it stands for, in the clause before or, where the data name it (`stands_for`), in an earlier sentence, and the verb agrees with that. The two parts of a coordination each have their own subject.
+- A verb that depends on another and is not finite shows negation and voice only, or is bare where the language has no form for it. The subject of "begin" or "must" is marked as the inner verb asks, so it is ergative only if that verb has an object.
+- A demonstrative refers back, and so takes an article only in a language that stacks the two.
 - `literal.rs` puts the meaning in English twice, as it is and as the language builds it. If they differ, the second is printed as *lit.*
 - No two languages of a family use the same example. The parallel text is there to be compared, so all of them tell the same one.
+- Every slot must be filled by a concept of the part of speech that it asks for. The catalogue is not loaded otherwise.
 - An example for an exception or a special form is given only by a language that has it (`is_called_for`).
 
 ## Change

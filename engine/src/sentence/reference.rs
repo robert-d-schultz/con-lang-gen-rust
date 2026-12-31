@@ -99,7 +99,8 @@ impl<'a> Discourse<'a> {
             } else {
                 Reference::Incidental
             };
-            let found = match (np.indefinite, known) {
+            // What is pointed at is as good as mentioned.
+            let found = match (np.indefinite, known || np.demonstrative.is_some()) {
                 (true, _) => new,
                 (false, true) => Reference::Anaphoric,
                 (false, false) => Reference::Unique,
@@ -148,6 +149,10 @@ mod tests {
         assert_eq!(of(&two), (Some(R::Anaphoric), Some(R::Anaphoric)));
         let alone = Discourse::new(&choice).follow(&first, []);
         assert_eq!(of(&alone).1, Some(R::Incidental));
+        let mut this = a("dog", false);
+        this.demonstrative = Some(Term::of("this"));
+        let pointed = Discourse::new(&choice).follow(&saw(this), []);
+        assert_eq!(of(&pointed), (Some(R::Unique), Some(R::Anaphoric)));
         let mut never = first.clone();
         never.negative = true;
         let never = Discourse::new(&choice).follow(&never, []);

@@ -251,7 +251,17 @@ There is no article for ((( w.without_article ))).
 ((* endif *))
 ((* elif id == "article_place" *))
 ((* if w.stacks is not none *))
-((* if w.stacks *))
+((* if w.stacks and not w.article_when_known *))
+((( say(key ~ "/stacks-pointed", plain=[
+  "A noun keeps its article beside a demonstrative, but beside a possessor only where it has been mentioned before.",
+  "A demonstrative does not take the place of the article. With a possessor, a noun has it only once it has been mentioned.",
+]) )))
+((* elif w.stacks and not w.article_when_mentioned *))
+((( say(key ~ "/stacks-owned", plain=[
+  "A noun keeps its article beside a possessor, but not beside a demonstrative.",
+  "A possessor does not take the place of the article, but a demonstrative does.",
+]) )))
+((* elif w.stacks *))
 ((( say(key ~ "/stacks", plain=[
   "A noun keeps its article beside a demonstrative or a possessor.",
   "Neither a demonstrative nor a possessor takes the place of the article.",
@@ -334,6 +344,12 @@ The verb has a causative affix, \ipa{((( c.causative )))}.
   "A command uses the imperative, and does not name the one it is for.",
   "Commands are in the imperative, without a subject.",
   "The imperative serves for commands, and leaves the person addressed unexpressed.",
+]) )))
+((* elif m.command_inflected *))
+((( say(key ~ "/command-inflected", plain=[
+  "A command has no form of its own: the verb is inflected as in a statement, and the subject is left out.",
+  "The verb of a command is marked as in a statement, but it has no subject.",
+  "There is no imperative. A command is a statement that leaves its subject unsaid.",
 ]) )))
 ((* else *))
 ((( say(key ~ "/command", plain=[
@@ -454,6 +470,12 @@ Question words stand ((( s.wh ))), and polar questions are marked by ((( s.polar
   "What somebody wants or begins to do is expressed " ~ c.wanting ~ ".",
   "Verbs like `want' and `begin' have their complement expressed " ~ c.wanting ~ ".",
 ]) )))
+((* if m.wanting_with_ergative *))
+((( say(key ~ "/wanting-case", plain=[
+  "The subject of `want' is in the ergative, as if what is wanted were an object; that of `begin' is so only if the verb that depends on it has an object.",
+  "`Want' always has its subject in the ergative. With `begin', the case of the subject is the one that the verb depending on it asks for.",
+]) )))
+((* endif *))
 ((* endif *))
 ((* elif id == "purpose" *))
 ((* if c.purpose and not c.purpose_word and c.purpose == c.wanting and not l.compared *))

@@ -5,12 +5,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use conlang_engine::history::{History, replay};
 use conlang_engine::language::occurring_segments;
 use conlang_engine::lexicon::LexemeId;
-use conlang_engine::lexicon::catalogue::AffixUse;
+use conlang_engine::lexicon::catalogue::{AffixUse, PartOfSpeech};
 use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{Language, LanguageNode};
-use conlang_engine::sentence::{Sentence, Token, Tree, is_called_for};
+use conlang_engine::sentence::{GlossedMorph, Sentence, Token, Tree, is_called_for};
 use conlang_engine::{FamilyRecord, Seed, generate, proto_language};
 
 use crate::threads::side_by_side;
@@ -1497,6 +1497,8 @@ fn counting_systems_are_as_common_as_in_the_data() {
 /// trace has something that moved.
 #[test]
 fn sentences_are_whole() {
+    use conlang_engine::grammar::terms::Category;
+    use conlang_engine::lexicon::forms::FormMaker;
     fn movements(tree: &Tree, moved: &mut Vec<u8>, traces: &mut Vec<u8>) {
         match tree {
             Tree::Phrase { children, .. } => {
@@ -1541,9 +1543,25 @@ fn sentences_are_whole() {
                 assert_eq!(moved, traces, "{at}");
                 moved.dedup();
                 assert_eq!(moved.len(), traces.len(), "{at}: a number twice");
+                let is_particle = |m: &GlossedMorph| {
+                    let mut all = lang.grammar.morphology.exponents.iter();
+                    all.any(|e| {
+                        // A pronoun is glossed like a person of the verb.
+                        let person = e.categories.contains(&Category::Agreement);
+                        e.placement.is_particle() && !person && e.gloss() == m.gloss
+                    })
+                };
                 for w in &s.words {
                     let sounds = w.word.segments();
                     assert!(sounds.iter().all(|x| inventory.contains(x)), "{at}");
+                    // A particle is its own word, not that of its noun.
+                    if w.lexeme.is_none() && w.morphs.iter().all(is_particle) {
+                        let own: Vec<_> = w.morphs.iter().flat_map(|m| m.form.0.clone()).collect();
+                        let said = FormMaker::of(cat, &grown)
+                            .finish(&own, &[], None)
+                            .segments();
+                        assert!(sounds == own || sounds == said, "{at}: /{}/", w.word);
+                    }
                     assert!(!w.morphs.is_empty(), "{at}: /{}/ has no gloss", w.word);
                 }
             }
@@ -1565,6 +1583,99 @@ fn examples_are_not_repeated_in_a_family() {
     }
 }
 
+/// Where the word is that fills a slot of an example's template.
+fn slot(lang: &Language, s: &Sentence, x: &str) -> usize {
+    let cat = catalogue();
+    let mut all = cat.sentences.examples.iter();
+    let template = all.find(|t| t.id == s.id).expect("a template");
+    let choice = template.fillings.iter().find(|c| {
+        let english = cat.sentences.translate(&cat.lexicon, &template.english, c);
+        english.is_ok_and(|e| e == s.translation)
+    });
+    let concept = &choice.expect("a choice")[x];
+    let lexeme = lang.lexicon.for_concept(&concept.0).map(|l| l.id);
+    let mut words = s.words.iter();
+    let found = words.position(|w| lexeme.is_some() && w.lexeme == lexeme);
+    found.expect("the slot's word is said")
+}
+
+/// Whether some grammatical gloss of these words has a value.
+fn has_gloss(words: &[Token], value: &str) -> bool {
+    let morphs = words.iter().flat_map(|w| &w.morphs);
+    let mut own = morphs.filter(|m| m.grammatical || m.gloss.contains('\\'));
+    own.any(|m| {
+        let parts: Vec<&str> = m.gloss.split(['.', '\\']).collect();
+        value.split('.').all(|v| parts.contains(&v))
+    })
+}
+
+/// What clauses take from those around them: the verb agrees with a subject
+/// that is said only once, a bare verb has no endings, and a subject is
+/// ergative by the verb that has the object. A noun pointed at has the article
+/// of what was mentioned before.
+#[test]
+fn clauses_heed_each_other() {
+    use conlang_engine::grammar::construction::{Construction, Pattern};
+    use conlang_engine::grammar::functions::Reference;
+    use conlang_engine::grammar::terms::{Alignment, Category};
+    let (mut agreeing, mut bare, mut absolutive, mut pointed) = (0, 0, 0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let (syntax, m) = (&lang.grammar.syntax, &lang.grammar.morphology);
+            let example = |id: &str| lang.sentences.examples.iter().find(|s| s.id == id);
+            let at = format!("seed {seed} {}", node.id);
+            if let Some(genders) = m.system(Category::VerbGender) {
+                for (id, subject) in [("coordination", "a"), ("chain", "a"), ("wanting", "a")] {
+                    let Some(s) = example(id) else { continue };
+                    let noun = s.words[slot(lang, s, subject)].lexeme;
+                    let noun = noun.and_then(|l| lang.lexicon.get(l)).expect("a noun");
+                    let of_verb = |w: &&Token| {
+                        let own = w.lexeme.and_then(|l| lang.lexicon.get(l));
+                        own.is_some_and(|l| l.pos == PartOfSpeech::Verb)
+                    };
+                    for verb in s.words.iter().filter(of_verb) {
+                        for g in &genders.values {
+                            let shown = has_gloss(std::slice::from_ref(verb), &g.0);
+                            let right = noun.gender.as_ref() == Some(g);
+                            assert!(!shown || right, "{at} {id}: {g} of {:?}", noun.gender);
+                            agreeing += u32::from(shown);
+                        }
+                    }
+                }
+            }
+            for (id, c) in [
+                ("wanting", Construction::Wanting),
+                ("purpose", Construction::Purpose),
+            ] {
+                if syntax.pattern(c) == Some(Pattern::BareVerb)
+                    && let Some(s) = example(id)
+                {
+                    let verb = &s.words[slot(lang, s, "v")];
+                    assert_eq!(verb.morphs.len(), 1, "{at} {id}: {}", verb.spelling);
+                    bare += 1;
+                }
+            }
+            if syntax.alignment == Alignment::Ergative {
+                for id in ["beginning", "duty_possibility", "duty_necessity"] {
+                    let Some(s) = example(id) else { continue };
+                    assert!(!has_gloss(&s.words, "ERG"), "{at} {id}");
+                    absolutive += 1;
+                }
+            }
+            let article = m.article_for(Reference::Anaphoric);
+            if let Some(gram) = article.filter(|g| m.is_heard(Category::Definiteness, g))
+                && let Some(s) = example("demonstrative")
+            {
+                assert_eq!(has_gloss(&s.words, &gram.0), syntax.article_stacks, "{at}");
+                pointed += u32::from(syntax.article_stacks);
+            }
+        }
+    }
+    let seen = [agreeing, bare, absolutive, pointed];
+    assert!(seen.iter().all(|n| *n > 10), "{seen:?}");
+}
+
 /// The examples show what the grammar says: the orders of the clause and the
 /// noun phrase, question words, negation, dropped subjects, and markers of
 /// questions and clauses.
@@ -1573,7 +1684,6 @@ fn sentences_follow_the_grammar() {
     use conlang_engine::grammar::terms::{BasicOrder, Category, PolarQuestion};
     use conlang_engine::grammar::{Lever, Niche};
     use conlang_engine::lexicon::catalogue::ConceptId;
-    let cat = catalogue();
     let mut orders = BTreeSet::new();
     let mut inverted = 0;
     let mut agreeing = 0;
@@ -1585,21 +1695,7 @@ fn sentences_follow_the_grammar() {
                 let mut all = lang.sentences.examples.iter();
                 all.find(|s| s.id == id).expect("always there")
             };
-            // The place of the first word whose lexeme passes.
-            let place = |s: &Sentence, pass: &dyn Fn(&Token) -> bool| s.words.iter().position(pass);
-            // Where the word is that fills a slot of the sentence's template.
-            let slot = |s: &Sentence, x: &str| {
-                let mut all = cat.sentences.examples.iter();
-                let template = all.find(|t| t.id == s.id).expect("a template");
-                let choice = template.fillings.iter().find(|c| {
-                    let english = cat.sentences.translate(&cat.lexicon, &template.english, c);
-                    english.is_ok_and(|e| e == s.translation)
-                });
-                let concept = &choice.expect("a choice")[x];
-                let lexeme = lang.lexicon.for_concept(&concept.0).map(|l| l.id);
-                place(s, &|w| lexeme.is_some() && w.lexeme == lexeme)
-                    .expect("the slot's word is said")
-            };
+            let slot = |s: &Sentence, x: &str| slot(lang, s, x);
             let is = |w: &Token, c: &ConceptId| {
                 w.lexeme.is_some() && lang.lexicon.for_concept(&c.0).map(|l| l.id) == w.lexeme
             };

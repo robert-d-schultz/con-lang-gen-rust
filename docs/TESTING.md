@@ -61,6 +61,7 @@ The integration tests of each crate are one binary, since each further one is a 
 - Sporadic changes strike few words.
 - A rival setting is never used more than the basic one, and no branch takes back a pattern that it gave up.
 - Every statement of the grammar has forms to show it, and every example that is called for can be composed and is glossed. No two languages of a family repeat an example.
+- In the examples, a word that is all marker sounds as that marker does. Clauses heed each other: a verb agrees with the noun that a pronoun stands for, a verb that is not finite shows no person or tense, and only the subject of a verb with an object is ergative.
 - Articles, modals and uses of classifiers are regions of their maps, and no two markers of a language cover one meaning.
 - A built word follows from its parts. No two numbers sound alike.
 - A loan comes from a neighbour that was met, and what spreads comes from one met before. With contact switched off nothing is borrowed.

@@ -9,7 +9,7 @@ use crate::grammar::functions::{ClassifierUse, Modal, Reference};
 use crate::grammar::terms::Category;
 use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::Gram;
-use crate::lexicon::catalogue::{ConceptId, LexiconData};
+use crate::lexicon::catalogue::{ConceptId, LexiconData, PartOfSpeech};
 use crate::world::{Subsistence, Terrain};
 
 /// A personal pronoun, or the person a verb agrees with.
@@ -118,6 +118,7 @@ impl Np {
             indefinite: false,
             reference: None,
             same: false,
+            stands_for: None,
             unsaid: false,
             adjective: None,
             demonstrative: None,
@@ -142,6 +143,8 @@ pub struct Np {
     pub reference: Option<Reference>,
     /// A pronoun for the subject of the clause before.
     pub same: bool,
+    /// The noun of an earlier sentence that a pronoun stands for.
+    pub stands_for: Option<Term>,
     /// Never said, whatever the language does with its pronouns.
     pub unsaid: bool,
     pub adjective: Option<Term>,
@@ -172,6 +175,7 @@ struct RawNp {
     reference: Option<Reference>,
     #[serde(default)]
     same: bool,
+    stands_for: Option<Term>,
     adjective: Option<Term>,
     demonstrative: Option<Term>,
     number: Option<u32>,
@@ -203,12 +207,16 @@ impl TryFrom<RawNp> for Np {
         if modified && !matches!(head, Head::Noun(_)) {
             return Err("only a noun takes modifiers");
         }
+        if raw.stands_for.is_some() && !matches!(head, Head::Pronoun(_)) {
+            return Err("only a pronoun stands for a noun");
+        }
         Ok(Self {
             head,
             plural: raw.plural,
             indefinite: raw.indefinite,
             reference: raw.reference,
             same: raw.same,
+            stands_for: raw.stands_for,
             unsaid: false,
             adjective: raw.adjective,
             demonstrative: raw.demonstrative,
@@ -619,8 +627,8 @@ pub struct SentenceData {
 
 /// Whether every concept that a clause names is `known`.
 pub fn is_sayable(clause: &Clause, choice: &Choice, known: &dyn Fn(&str) -> bool) -> bool {
-    let all = terms_of(clause);
-    all.iter().all(|t| t.concept(choice).is_none_or(known))
+    let mut all = terms_of(clause).into_iter();
+    all.all(|t| t.concept(choice).is_none_or(known))
 }
 
 /// The concepts that a clause names, each once.
@@ -633,17 +641,23 @@ pub fn named<'a>(clause: &'a Clause, choice: &'a Choice) -> BTreeSet<&'a str> {
 pub fn terms_of(clause: &Clause) -> Vec<&Term> {
     let mut all = Vec::new();
     terms(clause, &mut all);
-    all
+    all.into_iter().map(|(t, _)| t).collect()
 }
 
-fn terms<'a>(c: &'a Clause, out: &mut Vec<&'a Term>) {
-    fn of_np<'a>(np: &'a Np, out: &mut Vec<&'a Term>) {
-        if let Head::Noun(t) | Head::Question(t) = &np.head {
-            out.push(t);
+/// The same, each with the part of speech that its place asks for.
+fn terms<'a>(c: &'a Clause, out: &mut Vec<(&'a Term, PartOfSpeech)>) {
+    use PartOfSpeech as P;
+    type Terms<'a> = Vec<(&'a Term, PartOfSpeech)>;
+    fn of_np<'a>(np: &'a Np, out: &mut Terms<'a>) {
+        match &np.head {
+            Head::Noun(t) => out.push((t, P::Noun)),
+            Head::Question(t) => out.push((t, P::Question)),
+            Head::Pronoun(_) | Head::Gap => {}
         }
-        out.extend(&np.adjective);
-        out.extend(&np.demonstrative);
-        out.extend(&np.quantifier);
+        out.extend(np.stands_for.iter().map(|t| (t, P::Noun)));
+        out.extend(np.adjective.iter().map(|t| (t, P::Adjective)));
+        let determiners = np.demonstrative.iter().chain(&np.quantifier);
+        out.extend(determiners.map(|t| (t, P::Determiner)));
         for inner in np.possessor.iter().chain(&np.and) {
             of_np(inner, out);
         }
@@ -651,15 +665,15 @@ fn terms<'a>(c: &'a Clause, out: &mut Vec<&'a Term>) {
             terms(r, out);
         }
     }
-    out.push(&c.verb);
-    out.extend(&c.adjective);
+    out.push((&c.verb, P::Verb));
+    out.extend(c.adjective.iter().map(|t| (t, P::Adjective)));
     let further = c.than.iter().chain(&c.causer);
     let nps = std::iter::once(&c.subject).chain(&c.object).chain(&c.noun);
     for np in nps.chain(further) {
         of_np(np, out);
     }
     for o in &c.obliques {
-        out.extend(&o.word);
+        out.extend(o.word.iter().map(|t| (t, P::Adposition)));
         of_np(&o.np, out);
     }
     let further = [
@@ -792,13 +806,20 @@ impl SentenceData {
     }
 
     /// Checks that every sentence can be built: each term is a concept or a
-    /// slot that every choice fills, and each translation comes out.
+    /// slot that every choice fills, with a word of the class that its place
+    /// asks for, and each translation comes out.
     pub fn validate(&self, lexicon: &LexiconData) -> Result<(), String> {
         let check = |clause: &Clause, choice: &Choice, english: &str| -> Result<(), String> {
-            for t in terms_of(clause) {
-                t.concept(choice)
+            let mut all = Vec::new();
+            terms(clause, &mut all);
+            for (t, pos) in all {
+                let concept = t
+                    .concept(choice)
                     .and_then(|c| lexicon.concept(&ConceptId(c.to_owned())))
                     .ok_or_else(|| format!("{english:?}: no concept for {:?}", t.0))?;
+                if concept.pos != pos {
+                    return Err(format!("{english:?}: {} is no {pos:?}", concept.id));
+                }
             }
             self.translate(lexicon, english, choice).map(|_| ())
         };
@@ -856,5 +877,20 @@ mod tests {
         let pairs: Vec<_> = all.iter().map(|c| [&c["a"].0[..], &c["p"].0]).collect();
         assert_eq!(pairs, [["man", "dog"], ["wolf", "dog"]]);
         assert!(written_out(&fillings, &BTreeMap::new()).is_err());
+    }
+
+    /// 'Guard' as a verb of defending would do as a word, but not as a
+    /// subject.
+    #[test]
+    fn a_slot_takes_only_words_of_its_class() {
+        let cat = crate::data::Catalogue::load_default().expect("data loads");
+        let mut data = cat.sentences;
+        assert_eq!(data.validate(&cat.lexicon), Ok(()));
+        let mut all = data.examples.iter_mut();
+        let example = all.find(|t| t.id == "duty_necessity").expect("there");
+        let guard = ConceptId("guard".to_owned());
+        example.fillings[0].insert("a".to_owned(), guard);
+        let wrong = data.validate(&cat.lexicon).expect_err("no noun");
+        assert!(wrong.contains("guard is no Noun"), "{wrong}");
     }
 }
