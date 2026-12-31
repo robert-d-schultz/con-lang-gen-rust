@@ -122,10 +122,8 @@ fn no_mark_or_letter_is_idle() {
             match &x.role {
                 Role::FeatureMark { .. } | Role::ToneMark { .. } => {
                     marks += 1;
-                    // Words written with a sign of their own hide some.
-                    let hidden = s.logograms;
                     let used = seen.contains(&x.char) || on.contains(&x.role);
-                    assert!(used || hidden, "{at}: {:?} is on nothing", x.role);
+                    assert!(used, "{at}: {:?} is on nothing", x.role);
                 }
                 Role::Letter { sound } if seen.contains(&x.char) => {
                     let part = s.digraphs.values().flatten().any(|p| p == sound);
@@ -148,8 +146,9 @@ fn no_mark_or_letter_is_idle() {
     assert!(marks > 50, "{marks}");
 }
 
-/// A word that came in after the date that the spelling follows says when,
-/// and the others were in the language then.
+/// A word younger than the date that the spelling follows says since when it is
+/// spelled, and no other does. Loans come in at their date, and other new words
+/// are there, if hardly in use, since the branch began.
 #[test]
 fn later_words_are_known_as_such() {
     let mut later = 0;
@@ -160,17 +159,34 @@ fn later_words_are_known_as_such() {
             };
             let follows = w.spelling.follows_bp;
             let line = r.root.nodes().into_iter();
-            let line = line.filter(|n| node.id.starts_with(&n.id));
+            let line: Vec<_> = line
+                .filter(|n| n.id == "proto" || node.id.starts_with(&n.id))
+                .collect();
+            // A word may also get a new meaning, long after it came.
             let came: BTreeMap<u32, u32> = line
-                .filter_map(|n| n.history.as_ref())
-                .flat_map(|h| &h.lexical_changes)
-                .map(|c| (c.new.0, c.date_bp))
+                .windows(2)
+                .filter_map(|n| Some((&n[0].language.lexicon, n[1].history.as_ref()?)))
+                .flat_map(|(old, h)| {
+                    let new = h.lexical_changes.iter().rev();
+                    let new = new.filter(|c| old.get(c.new).is_none());
+                    new.map(|c| {
+                        let came = if c.enters_late() {
+                            c.date_bp
+                        } else {
+                            h.start_bp
+                        };
+                        (c.new.0, came)
+                    })
+                })
                 .collect();
             for (id, word) in &w.words {
                 let at = format!("seed {} {}: {id}", r.seed.0, node.id);
                 match word.since_bp {
-                    Some(d) => assert!(d <= follows && came.contains_key(id), "{at}"),
-                    None => assert!(came.get(id).is_none_or(|d| *d > follows), "{at}"),
+                    Some(d) => {
+                        assert!(d < follows, "{at}");
+                        assert!(came.get(id).is_some_and(|c| *c >= d), "{at}");
+                    }
+                    None => assert!(came.get(id).is_none_or(|c| *c >= follows), "{at}"),
                 }
                 later += usize::from(word.since_bp.is_some() && word.once.is_some());
             }

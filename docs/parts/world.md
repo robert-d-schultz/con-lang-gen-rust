@@ -59,7 +59,7 @@ Realms don't move the splits. But one that is near the split of its language mos
 
 ## Modern states
 
-`states.rs`. In the last 500 years all land comes under a state, and no people takes land from another any more. The states follow the model of the Caucasus: states of one people, states with minorities, and powers whose centre is beyond the map. A people may have a state of its own, likelier the larger its polity; the rest divide the land over easy ground first. About half the states are young, and their land belonged to an older one before. A state's language, if known, lends as a realm's does and is nearly always written.
+`states.rs`. In the last 500 years all land comes under a state, and no people takes land from another any more, but that of a language that dies goes over to its neighbours without a war. The states follow the model of the Caucasus: states of one people, states with minorities, and powers whose centre is beyond the map. A people may have a state of its own, likelier the larger its polity; the rest divide the land over easy ground first. About half the states are young, and their land belonged to an older one before. A state's language, if known, lends as a realm's does and is nearly always written.
 
 ## The archaeological culture
 

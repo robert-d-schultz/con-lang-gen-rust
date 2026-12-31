@@ -70,10 +70,11 @@ pub fn contacts(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<
         for m in record.world.meetings(&node.id) {
             let laws = history.sound_changes.iter();
             let settings = history.grammar_changes.iter();
-            let conquest = m.conquest_bp.filter(|d| *d < m.date_bp);
             out.push(ContactView {
-                date_bp: conquest.unwrap_or(m.date_bp),
-                influence_bp: conquest.map(|_| m.date_bp),
+                date_bp: m.conquest_bp.unwrap_or(m.date_bp),
+                influence_bp: m
+                    .conquest_bp
+                    .and_then(|d| (d < m.date_bp).then_some(m.date_bp)),
                 borrower: name_of(&node.id),
                 lender: name_of(m.lender),
                 outside: record.world.is_outside(m.lender),

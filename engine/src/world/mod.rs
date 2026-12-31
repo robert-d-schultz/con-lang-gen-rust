@@ -1601,13 +1601,13 @@ mod tests {
                 };
                 takings += 1;
                 assert_ne!(by.who, from.who, "seed {seed}");
-                // Once all land is under states, it changes hands only where
-                // a language ends or splits.
+                // Once all land is under states, it changes hands only as its
+                // speakers give up their language.
                 let ends = |x: &&Shape| x.date_bp == e.date_bp;
                 assert!(
                     e.date_bp > modern
                         || *fate == Fate::Assimilated
-                        || shape.nodes().iter().any(ends),
+                        || (*fate == Fate::Absorbed && shape.nodes().iter().any(ends)),
                     "seed {seed}: conquest about {} BP",
                     e.date_bp
                 );

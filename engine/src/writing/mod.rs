@@ -510,7 +510,7 @@ impl Scribe<'_> {
                 let usual = spelling.as_ref().map(|s| &s.phonemes);
                 let as_lent = self.as_lent(k, &p.script, id, &letters);
                 let word = as_lent.unwrap_or_else(|| by_sound(&p.script, usual, letters));
-                let since_bp = b.dates.first().copied();
+                let since_bp = b.dates.first().copied().filter(|&d| d < p.follows_bp);
                 p.words.insert(id, Spelt { since_bp, ..word });
             }
         }
@@ -536,7 +536,8 @@ impl Scribe<'_> {
             if !p.words.contains_key(&id) {
                 let as_lent = self.as_lent(k, &p.script, id, &letters);
                 let word = as_lent.unwrap_or_else(|| by_sound(&p.script, None, letters));
-                let since_bp = self.branches[k].dates.get(e).copied();
+                let date_bp = self.branches[k].dates.get(e).copied();
+                let since_bp = date_bp.filter(|&d| d < p.follows_bp);
                 new.insert(id, Spelt { since_bp, ..word });
             }
         }
@@ -793,8 +794,8 @@ impl Scribe<'_> {
         self.practices[k] = Some(p);
     }
 
-    /// The letters of everything that is written in a language: its words,
-    /// each of its phonemes, and the words made on the spot in its sentences.
+    /// The letters of everything that is written in a language: its words, but
+    /// for those with a sign of their own, each of its phonemes, and the words made on the spot in its sentences.
     fn written(&self, k: usize, p: &Practice, spelling: &Spelling) -> Vec<Letter> {
         let b = &self.branches[k];
         let plain = |seg: Segment| Letter { seg, tone: None };
@@ -806,7 +807,10 @@ impl Scribe<'_> {
         let tokens = sentences.flat_map(|s| &s.words);
         let loose = tokens.filter(|t| t.lexeme.is_none_or(|id| !p.words.contains_key(&id)));
         let loose = loose.flat_map(|t| Letter::of_word(&t.word)).map(usual);
-        let words = p.words.values().flat_map(|w| &w.letters).copied();
+        let lexemes = b.language.lexicon.lexemes.iter();
+        let spelt = lexemes.filter(|l| p.script.word_sign(&l.concepts).is_none());
+        let words = spelt.filter_map(|l| p.words.get(&l.id));
+        let words = words.flat_map(|w| &w.letters).copied();
         words
             .chain(loose)
             .chain(spelling.phonemes.values().copied().map(plain))
