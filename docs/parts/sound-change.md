@@ -9,6 +9,7 @@ A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has 
 - A law is drawn only if it changes at least four words. Laws are drawn one at a time, so each is checked against the language that the last one left.
 - A chain shift lists its steps so that no step merges into a sound that has yet to move.
 - Rules act on all places of a word at once, but losses run from left to right, each seeing the last. Syncope therefore takes every other vowel, as in Old Irish.
+- A stressed vowel that is lost, as in hiatus, leaves its stress to the nearest vowel left, and the next rule finds it there. So no word is without stress between two laws. The losses at the end of a word spare stressed vowels.
 - A law never takes a word's last vowel. Laws that would leave unpronounceable words prevent it by their own conditions, not by a repair afterwards.
 - Laws act on whole inflected words, so they make irregular paradigms across the boundaries of morphemes.
 - In metathesis a sound takes over the morpheme of the place it moves to, so that an affix stays an affix.

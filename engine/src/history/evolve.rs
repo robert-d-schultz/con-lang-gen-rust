@@ -1082,7 +1082,7 @@ fn run(
     let mut stages: Vec<Vec<Vec<Unit>>> = stages.iter().map(|s| select(s, &keep)).collect();
     let law_stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &keep)).collect();
     let ids = state.ids.clone();
-    // A word that lost its stressed vowel is stressed anew before its sounds
+    // A word without stress is stressed before its sounds
     // are analysed, since stress may be what makes a sound predictable.
     let restressed_by = state.restress();
     let mut stress_changes = Vec::new();

@@ -14,6 +14,9 @@
 # only and `-main` secondary stress or none. A law is only drawn if it changes at least
 # `min_affected_words` words, and no law applies twice on one branch.
 # A law never removes the last vowel of a word (a minimal-word constraint).
+# Vowels at the end of a word are lost where they are weak, so such a law asks
+# for `-stress`. If a stressed vowel is lost all the same, as in hiatus, the
+# nearest vowel left takes over its stress.
 # Losses run from left to right, each seeing what the ones before it left;
 # all other changes are simultaneous. `σ` is the edge of a syllable, as the
 # branch's parent language divides clusters. Only losses may use it: a
@@ -583,7 +586,7 @@ example = "Pali"
 [[laws]]
 name = "loss of final high vowels"
 kind = "loss"
-rules = ["[+syllabic +high -long] > Ø / V C _ #"]
+rules = ["[+syllabic +high -long -stress] > Ø / V C _ #"]
 weight = 5
 example = "Slavic, Old English"
 
@@ -684,8 +687,8 @@ example = "Middle English (namə > naːm)"
 name = "loss of final i, with fronting"
 kind = "loss"
 rules = [
-  "[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front -long] #",
-  "[+syllabic +high +front -long] > Ø / [+syllabic +front] C _ #",
+  "[+syllabic +back -low] > [backness=front] / _ C [+syllabic +high +front -long -stress] #",
+  "[+syllabic +high +front -long -stress] > Ø / [+syllabic +front] C _ #",
 ]
 weight = 4
 example = "Old English (*mūsi > mȳs 'mice')"
@@ -694,8 +697,8 @@ example = "Old English (*mūsi > mȳs 'mice')"
 name = "loss of final i, with palatalization"
 kind = "loss"
 rules = [
-  "[+consonantal -syllabic secondary=none] > [secondary=palatalized] / V _ [+syllabic +high +front -long] #",
-  "[+syllabic +high +front -long] > Ø / [secondary=palatalized] _ #",
+  "[+consonantal -syllabic secondary=none] > [secondary=palatalized] / V _ [+syllabic +high +front -long -stress] #",
+  "[+syllabic +high +front -long -stress] > Ø / [secondary=palatalized] _ #",
 ]
 weight = 3
 example = "Romanian (lupi > lupʲ 'wolves')"

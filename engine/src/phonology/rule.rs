@@ -468,6 +468,10 @@ pub trait Carrier: Copy {
     fn swapped(first: Self, second: Self) -> [Self; 2] {
         [second, first]
     }
+    /// Hands on what the string cannot be without, such as the word's stress,
+    /// when `lost` has been deleted from it: `rest` is what is left, and `at`
+    /// the place in it where `lost` stood.
+    fn bequeathed(_lost: Self, _rest: &mut [Self], _at: usize) {}
 }
 
 impl Carrier for Segment {
@@ -943,12 +947,14 @@ impl Rule {
             pattern.matches_unit(&units[i]) && self.fits(units, (i, i + 1), frame, &syllables)
         })?;
         let mut out = units.to_vec();
-        out.remove(first);
+        let lost = out.remove(first);
+        T::bequeathed(lost, &mut out, first);
         syllables = self.syllables(&out, frame);
         let mut i = first;
         while i < out.len() {
             if pattern.matches_unit(&out[i]) && self.fits(&out, (i, i + 1), frame, &syllables) {
-                out.remove(i);
+                let lost = out.remove(i);
+                T::bequeathed(lost, &mut out, i);
                 syllables = self.syllables(&out, frame);
             } else {
                 i += 1;

@@ -199,8 +199,8 @@ pub struct History {
     /// in the parent's order, and what became of those sounds.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub inherited: Vec<InheritedAllophony>,
-    /// The rule that gave stress back to words whose stressed vowel the laws
-    /// removed, after the last law; absent when no word needed it.
+    /// The rule that stressed the words that had no stress after the last
+    /// law; absent when no word needed it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub restressed_by: Option<StressRule>,
     /// What happened over the branch to the secondary stress and the tone

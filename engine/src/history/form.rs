@@ -19,7 +19,7 @@ pub const NO_MORPH: u16 = u16::MAX;
 pub struct Unit {
     pub seg: Segment,
     /// The nucleus of a stressed syllable. Stress stays on its vowel through
-    /// every change; it never moves by sound change alone.
+    /// every change, and goes to the nearest vowel left if that one is lost.
     pub stressed: bool,
     /// Secondary stress, set only while a rule that asks for it applies.
     pub secondary: bool,
@@ -93,6 +93,29 @@ impl Carrier for Unit {
     fn swapped(first: Self, second: Self) -> [Self; 2] {
         let [a, b] = [first.morph, second.morph];
         [Self { morph: a, ..second }, Self { morph: b, ..first }]
+    }
+
+    /// The main stress goes to the nearest vowel left, and of two that are as
+    /// near to the one that follows.
+    fn bequeathed(lost: Self, rest: &mut [Self], at: usize) {
+        if !lost.stressed {
+            return;
+        }
+        // Counted in half steps, so that what stood after the loss is nearer.
+        let distance = |i: usize| {
+            if i < at {
+                2 * (at - i)
+            } else {
+                2 * (i - at) + 1
+            }
+        };
+        let vowels = rest
+            .iter_mut()
+            .enumerate()
+            .filter(|(_, u)| u.seg.is_vowel());
+        if let Some((_, heir)) = vowels.min_by_key(|(i, _)| distance(*i)) {
+            heir.stressed = true;
+        }
     }
 }
 
@@ -428,6 +451,32 @@ mod tests {
     }
 
     proptest::proptest! {
+        /// Each word has one stressed vowel, whatever law has been at it.
+        #[test]
+        fn no_law_leaves_a_word_without_stress(
+            word in "[ptkʔhslrmnjwaiueoə]{1,9}",
+            place in 0..9_usize,
+        ) {
+            static LAWS: std::sync::OnceLock<Vec<Vec<Rule>>> = std::sync::OnceLock::new();
+            let laws = LAWS.get_or_init(|| {
+                let cat = crate::data::Catalogue::load_default().expect("data loads");
+                cat.sound_changes.laws.into_iter().map(|l| l.rules).collect()
+            });
+            let segs = crate::phonology::ipa::parse_segments(&word).expect("parses");
+            let mut units = units_of_segments(&segs, 0);
+            let vowels = segs.iter().filter(|s| s.is_vowel()).count();
+            proptest::prop_assume!(vowels > 0);
+            if let Some(u) = units.iter_mut().filter(|u| u.seg.is_vowel()).nth(place % vowels) {
+                u.stressed = true;
+            }
+            for law in laws {
+                let after = apply_law(law, &units, WORD_EDGES, true);
+                let stressed: Vec<&Unit> = after.iter().filter(|u| u.stressed).collect();
+                proptest::prop_assert_eq!(stressed.len(), 1);
+                proptest::prop_assert!(stressed[0].seg.is_vowel());
+            }
+        }
+
         /// Easing leaves no hard cluster, keeps every sound in its order, and
         /// changes nothing in a word without one.
         #[test]
@@ -467,13 +516,19 @@ mod tests {
     }
 
     #[test]
-    fn deleting_the_stressed_vowel_takes_stress_with_it() {
-        let rule: Rule = "[+syllabic +stress] > Ø".parse().expect("parses");
-        let w = word("ka.ˈti.ra");
-        let after = apply_law(&[rule], &units_of(&w, 0), WORD_EDGES, true);
-        let out = loose_word(&after, &base()).expect("has vowels");
-        assert_eq!(out.to_string(), "ka.tra");
-        assert_eq!(out.stress, None);
+    fn a_lost_vowel_leaves_its_stress_to_the_nearest() {
+        let show = |rule: &str, w: &str| {
+            let rule: Rule = rule.parse().expect("parses");
+            let after = apply_law(&[rule], &units_of(&word(w), 0), WORD_EDGES, true);
+            loose_word(&after, &base()).expect("has vowels").to_string()
+        };
+        let elision = "V > Ø / _ V";
+        assert_eq!(show(elision, "be.ˈka.o"), "be.ˈko");
+        // The heir is lost in its turn, and hands the stress on.
+        assert_eq!(show(elision, "be.ˈka.i.o"), "be.ˈko");
+        assert_eq!(show("V > Ø / _ #", "ka.ta.ˈi"), "ka.ˈta");
+        assert_eq!(show("i > Ø", "ka.ˈti.ra"), "ka.ˈtra");
+        assert_eq!(show("i > Ø", "ˈka.ti.ra"), "ˈka.tra");
     }
 
     #[test]

@@ -379,9 +379,14 @@ fn check_replay(seed: u64, record: &FamilyRecord) {
             // still allophones mapped back to their phonemes.
             let last = last_forms(history);
             let phonemic = |w: &Word| history.phonemic(&w.segments());
+            let has_stress = parent.language.phonology.prosody.stress.is_some();
             for change in &history.sound_changes {
                 assert!(!change.affected.is_empty(), "seed {seed} {id}: idle law");
                 for a in &change.affected {
+                    // Stress outlives the vowel that bore it.
+                    for w in [&a.before, &a.after] {
+                        assert_eq!(w.stress.is_some(), has_stress, "seed {seed} {id}: {w}");
+                    }
                     // A law may change nothing but the tones.
                     assert_ne!(a.before, a.after, "seed {seed} {id}: idle");
                 }

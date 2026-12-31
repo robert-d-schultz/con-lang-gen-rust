@@ -739,7 +739,7 @@ impl<'a> State<'a> {
         (following(&best) * 100 >= words.len() * share).then_some(best)
     }
 
-    /// Gives stress back to the words that lost their stressed vowel, by the
+    /// Gives stress to the words that have none, by the
     /// stress rule that the other words show. Returns the rule if any word
     /// needed it.
     pub fn restress(&mut self) -> Option<StressRule> {

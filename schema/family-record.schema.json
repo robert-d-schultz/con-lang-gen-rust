@@ -3587,7 +3587,7 @@
           }
         },
         "restressed_by": {
-          "description": "The rule that gave stress back to words whose stressed vowel the laws\nremoved, after the last law; absent when no word needed it.",
+          "description": "The rule that stressed the words that had no stress after the last\nlaw; absent when no word needed it.",
           "anyOf": [
             {
               "$ref": "#/$defs/StressRule"
