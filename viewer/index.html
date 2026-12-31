@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 33;
+const SUPPORTED_SCHEMA = 34;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -496,7 +496,7 @@ function worldPart() {
     ? `${name(e.language)} split (${label(e.motive)}): ${name(e.stayed)} stayed` +
       e.migrations.map((m) => `; ${name(m.language)} went to ${region(m.path[m.path.length - 1])}`).join("") +
       (e.parted || []).map((p) => `; ${name(p.language)} arose in ${region(p.home)}`).join("")
-    : `${name(e.borrower)} borrowed from ${name(e.lender)} (${label(e.relation)})`;
+    : `${name(e.borrower)} borrowed from ${name(e.lender)} (${label(e.relation)}${e.conquest_bp ? ` from ${year(e.conquest_bp)}` : ""})`;
   return el("div", {},
     el("h3", {}, "World"),
     mapThroughTime(),
@@ -1101,6 +1101,8 @@ function changeText(c) {
     case "named": return `the letters named by ${c.to}`;
     case "reassigned": return `the letter of /${c.from}/ given to /${c.to}/`;
     case "dropped": return `the letter of /${c.sound}/ dropped`;
+    case "pair_dropped": return `/${c.sound}/ no longer written with the letters of ${c.letters.map((l) => `/${l}/`).join(" and ")}`;
+    case "mark_dropped": return `${roleText(c.mark)}: the mark dropped`;
     case "turned": return `lines now run ${label(c.to)}`;
     case "division": return `between words: ${label(c.to)}, formerly ${label(c.from)}`;
     case "stop": return `${roleText(c.role)}: a mark ${c.used ? "taken up" : "given up"}`;
@@ -1134,7 +1136,7 @@ function script(L) {
   const name = nameOf;
   const made = { invented: `made ${year(o.date_bp)}`, inherited: `inherited from ${name(o.from)}`, borrowed: `borrowed from ${name(o.from)}, ${year(o.date_bp)}` };
   const letters = Object.entries(w.spelling.values);
-  const old = L.lexicon.lexemes.filter((l) => w.words[l.id] && w.words[l.id].once);
+  const old = L.lexicon.lexemes.filter((l) => w.words[l.id] && w.words[l.id].once && w.words[l.id].since_bp === undefined);
   const foreign = L.lexicon.lexemes.filter((l) => w.words[l.id] && w.words[l.id].foreign);
   return el("div", {},
     facts([

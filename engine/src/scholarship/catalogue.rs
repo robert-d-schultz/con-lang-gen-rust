@@ -11,6 +11,7 @@ use crate::rng::Probability;
 pub struct ScholarshipData {
     pub people: PeopleData,
     pub book: BookData,
+    pub articles: ArticleData,
     pub places: PlaceData,
     pub romanization: RomanizationWeights,
     pub works: WorkData,
@@ -62,6 +63,19 @@ pub struct PlaceData {
     pub affiliations: Vec<String>,
     pub presses: Vec<String>,
     pub journals: Vec<String>,
+}
+
+/// `[articles]`: where in a journal an article stands.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArticleData {
+    /// The years from the first work on a family to a journal of its own.
+    pub own_journal_after: u32,
+    /// How many years older than that work another journal is.
+    pub journal_age: [u32; 2],
+    pub first_page: [u32; 2],
+    /// Its pages after the first.
+    pub length: [u32; 2],
 }
 
 #[derive(Clone, Debug, Deserialize)]

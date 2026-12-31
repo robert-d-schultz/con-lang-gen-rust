@@ -150,7 +150,8 @@ fn apart(a: &[char], b: &[char], min: usize) -> bool {
 
 /// Whether a reader would take a name for that of a real language: Tàmíl for
 /// Tamil. One letter's difference is enough only in a short name.
-fn is_real(name: &str, naming: &NamingData) -> bool {
+#[must_use]
+pub fn is_real(name: &str, naming: &NamingData) -> bool {
     let name = letters(name);
     let min = |real: &str| if real.chars().count() < 5 { 1 } else { 2 };
     let mut real = naming.real.iter();
@@ -184,6 +185,13 @@ fn name_for<'a>(
         .map(|k| format!("{base} {}", roman(k)))
         .find(|n| !taken.contains(n));
     (numbered.unwrap_or(base), meaning)
+}
+
+/// Whether a land, a state or a language may have a name: it is unlike every
+/// name in `taken` and that of every real language.
+fn is_free(name: &str, naming: &NamingData, taken: &BTreeSet<String>) -> bool {
+    let known = taken.iter().all(|t| unlike(name, t, naming.min_distance));
+    known && !is_real(name, naming)
 }
 
 /// The names of the languages while they are being given.
@@ -548,7 +556,7 @@ fn name_regions(
 ) {
     let data = &cat.family.place_names;
     let root = &known.family.root;
-    let min = cat.family.naming.min_distance;
+    let naming = &cat.family.naming;
     // Of peoples that came at once, the ones higher in the tree go first: an
     // id has a letter for each branch above it.
     let mut nodes = root.nodes();
@@ -592,14 +600,13 @@ fn name_regions(
             described.extend(modifiers.flat_map(|m| land.names.iter().map(move |h| [m, h])));
             rng.shuffle(&mut described);
         }
-        let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
         let mut found = described.into_iter().filter_map(|pair| {
             let found = known.compound(cat, &n.id, pair)?;
-            unlike(&found.0).then_some(found)
+            is_free(&found.0, naming, taken).then_some(found)
         });
         let (name, meaning) = found
             .next()
-            .unwrap_or_else(|| name_for(land.names.iter(), &cat.family.naming, own, taken));
+            .unwrap_or_else(|| name_for(land.names.iter(), naming, own, taken));
         taken.insert(name.clone());
         region.named = Some(PlaceName {
             name,
@@ -618,7 +625,7 @@ fn name_other_regions(
     known: Known<'_>,
     taken: &mut BTreeSet<String>,
 ) {
-    let min = cat.family.naming.min_distance;
+    let naming = &cat.family.naming;
     for i in 0..world.regions.len() {
         if world.regions[i].named.is_some() {
             continue;
@@ -634,7 +641,6 @@ fn name_other_regions(
             continue;
         };
         let (lexicon, orthography) = own;
-        let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
         let plain = land.names.iter().filter_map(|c| {
             let word = &lexicon.for_concept(&c.0)?.form;
             Some((orthography.spell_name(word), vec![c.clone()]))
@@ -644,8 +650,8 @@ fn name_other_regions(
         let described = described.filter_map(|pair| known.compound(cat, &namer, pair));
         let (name, meaning) = plain
             .chain(described)
-            .find(|(n, _)| unlike(n))
-            .unwrap_or_else(|| name_for(land.names.iter(), &cat.family.naming, own, taken));
+            .find(|(n, _)| is_free(n, naming, taken))
+            .unwrap_or_else(|| name_for(land.names.iter(), naming, own, taken));
         taken.insert(name.clone());
         let region = &mut world.regions[i];
         region.named = Some(PlaceName {
@@ -724,11 +730,10 @@ fn title(
     taken: &BTreeSet<String>,
 ) -> Option<(String, Vec<ConceptId>)> {
     let data = &cat.family.realm_names;
-    let min = cat.family.naming.min_distance;
+    let naming = &cat.family.naming;
     let mut heads: Vec<&ConceptId> = data.heads.iter().collect();
     rng.shuffle(&mut heads);
     let own = known.words(language)?;
-    let unlike = |n: &String| taken.iter().all(|t| unlike(n, t, min));
     let compounded = known.family.root.find(language).and_then(|n| {
         let modifiers = data.modifiers.iter();
         let mut pairs: Vec<[&ConceptId; 2]> = modifiers
@@ -737,10 +742,10 @@ fn title(
         rng.shuffle(&mut pairs);
         pairs.into_iter().find_map(|pair| {
             let found = known.compound(cat, &n.id, pair)?;
-            unlike(&found.0).then_some(found)
+            is_free(&found.0, naming, taken).then_some(found)
         })
     });
-    Some(compounded.unwrap_or_else(|| name_for(heads.into_iter(), &cat.family.naming, own, taken)))
+    Some(compounded.unwrap_or_else(|| name_for(heads.into_iter(), naming, own, taken)))
 }
 
 /// Names each realm in the words of its rulers.

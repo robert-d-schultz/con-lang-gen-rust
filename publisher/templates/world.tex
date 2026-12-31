@@ -436,11 +436,11 @@ No contact with a known people is reflected in the languages of the family.
 \textit{from} & \textit{speakers of} & \textit{learned from} & \textit{words (\%)} & \textit{sound laws} & \textit{word order} \\
 \midrule
 ((* for c in o.contacts *))
-((( c.date_bp|year ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* elif c.ruled *))**((* endif *)) & ((( c.words|rate(c.vocabulary) ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
+((( c.date_bp|year )))((* if c.influence_bp *)) ({}((( c.influence_bp|year ))){})((* endif *)) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* elif c.ruled *))**((* endif *)) & ((( c.words|rate(c.vocabulary) ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
 ((* endfor *))
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Contacts between the peoples, with the share of the borrower's vocabulary that came by each, the number of sound laws that followed the same law in the neighbour's language, and that of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other((* if o.contacts|selectattr("ruled")|list *)), and two asterisks one whose state ruled it (Sections~\ref{sec:realms} and~\ref{sec:states})((* endif *)).}\label{tab:contacts}
+\caption{Contacts between the peoples, with the share of the borrower's vocabulary that came by each, the number of sound laws that followed the same law in the neighbour's language, and that of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other((* if o.contacts|selectattr("ruled")|list *)), and two asterisks one whose state ruled it (Sections~\ref{sec:realms} and~\ref{sec:states}). The date is then that of the conquest((* if o.contacts|selectattr("influence_bp")|list *)), and one in brackets that of the rulers' first influence, which came before it((* endif *))((* endif *)).}\label{tab:contacts}
 \end{table}
 ((* endif *))

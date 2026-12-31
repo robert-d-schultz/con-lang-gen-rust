@@ -20,6 +20,9 @@ follows_genitive = 0.85
 
 # The longest word that is built, in syllables.
 longest = 5
+# The share of a word's sounds, in percent, that may differ from what its
+# parts would give today before its making is no longer heard.
+recognizable_percent = 34
 
 # The chance that the proto-language has a built word for a concept with a
 # usual way of building one (`made` in concepts.toml), by the concept's

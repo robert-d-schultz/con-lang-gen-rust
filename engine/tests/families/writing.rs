@@ -10,8 +10,8 @@ use conlang_engine::writing::change::{HandChange, joined, mirrored, restyled};
 use conlang_engine::writing::script::Letter;
 use conlang_engine::writing::steps;
 use conlang_engine::writing::{
-    Abecedary, Change, Direction, Division, Glyph, Naming, Placement, Role, ScriptKind,
-    ScriptOrigin, Sign, SignId, Writing,
+    Abecedary, Change, Convention, Direction, Division, Feature, Glyph, Naming, Nib, Placement,
+    Role, ScriptKind, ScriptOrigin, Sign, SignId, Writing,
 };
 
 const SEEDS: u64 = 80;
@@ -95,6 +95,104 @@ fn everything_is_written_in_the_languages_own_signs() {
             }
         }
     });
+}
+
+/// Every mark for a feature or a tone stands on some letter: in a word, or on
+/// a phoneme of the language. Every letter that words are written with has a
+/// value. A script that shows a feature by a mark has one.
+#[test]
+fn no_mark_or_letter_is_idle() {
+    let mut marks = 0;
+    each(|at, node, _| {
+        let l = &node.language;
+        let Some(w) = &l.writing else {
+            return;
+        };
+        let s = &w.script;
+        let tokens = l.sentences.examples.iter().chain(&l.sentences.text);
+        let tokens = tokens
+            .flat_map(|s| &s.words)
+            .filter_map(|t| t.written.as_ref());
+        let words = w.words.values().map(|x| &x.text);
+        let seen: BTreeSet<char> = tokens.chain(words).flat_map(|t| t.chars()).collect();
+        let bare = |seg| Letter { seg, tone: None };
+        let phonemes = w.spelling.phonemes.values();
+        let on: BTreeSet<Role> = phonemes.flat_map(|p| s.roles(&[bare(*p)])).collect();
+        for x in &s.signs {
+            match &x.role {
+                Role::FeatureMark { .. } | Role::ToneMark { .. } => {
+                    marks += 1;
+                    let used = seen.contains(&x.char) || on.contains(&x.role);
+                    assert!(used, "{at}: {:?} is on nothing", x.role);
+                }
+                Role::Letter { sound } if seen.contains(&x.char) => {
+                    let part = s.digraphs.values().flatten().any(|p| p == sound);
+                    let valued = w.spelling.values.contains_key(sound);
+                    assert!(valued || part, "{at}: {sound} writes nothing");
+                }
+                _ => {}
+            }
+        }
+        for (f, how) in &s.conventions {
+            let shows = |r: &Role| match r {
+                Role::FeatureMark { feature } => feature == f,
+                Role::ToneMark { .. } => *f == Feature::Tone,
+                _ => false,
+            };
+            let has = s.signs.iter().any(|x| shows(&x.role));
+            assert!(*how != Convention::Mark || has, "{at}: no mark for {f:?}");
+        }
+    });
+    assert!(marks > 50, "{marks}");
+}
+
+/// A word younger than the date that the spelling follows says since when it is
+/// spelled, and no other does. Loans come in at their date, and other new words
+/// are there, if hardly in use, since the branch began.
+#[test]
+fn later_words_are_known_as_such() {
+    let mut later = 0;
+    for r in records() {
+        for node in r.root.nodes() {
+            let Some(w) = &node.language.writing else {
+                continue;
+            };
+            let follows = w.spelling.follows_bp;
+            let line = r.root.nodes().into_iter();
+            let line: Vec<_> = line
+                .filter(|n| n.id == "proto" || node.id.starts_with(&n.id))
+                .collect();
+            // A word may also get a new meaning, long after it came.
+            let came: BTreeMap<u32, u32> = line
+                .windows(2)
+                .filter_map(|n| Some((&n[0].language.lexicon, n[1].history.as_ref()?)))
+                .flat_map(|(old, h)| {
+                    let new = h.lexical_changes.iter().rev();
+                    let new = new.filter(|c| old.get(c.new).is_none());
+                    new.map(|c| {
+                        let came = if c.enters_late() {
+                            c.date_bp
+                        } else {
+                            h.start_bp
+                        };
+                        (c.new.0, came)
+                    })
+                })
+                .collect();
+            for (id, word) in &w.words {
+                let at = format!("seed {} {}: {id}", r.seed.0, node.id);
+                match word.since_bp {
+                    Some(d) => {
+                        assert!(d < follows, "{at}");
+                        assert!(came.get(id).is_some_and(|c| *c >= d), "{at}");
+                    }
+                    None => assert!(came.get(id).is_none_or(|c| *c >= follows), "{at}"),
+                }
+                later += usize::from(word.since_bp.is_some() && word.once.is_some());
+            }
+        }
+    }
+    assert!(later > 50, "{later}");
 }
 
 /// No sound is left out for want of a sign.
@@ -390,6 +488,13 @@ fn word_signs_share_an_element_by_field() {
             return;
         };
         found = true;
+        let words = w.script.signs.iter();
+        let words = words.filter(|s| matches!(s.role, Role::Word { .. }));
+        let mut called = BTreeSet::new();
+        for s in words {
+            let name = &s.transliteration;
+            assert!(called.insert(name), "{at}: two signs are called {name}");
+        }
         for s in &w.script.signs {
             if let Role::Word {
                 concept,
@@ -633,6 +738,8 @@ fn digraphs_are_made_of_the_scripts_letters() {
             }];
             assert_eq!(s.spell(&word).chars().count(), 2, "{at}: {sound}");
         }
+        let different: BTreeSet<_> = s.digraphs.values().collect();
+        assert_eq!(different.len(), s.digraphs.len(), "{at}: one pair twice");
         let old = parent.and_then(|p| p.language.writing.as_ref());
         let Some(old) = old.filter(|_| matches!(w.origin, ScriptOrigin::Inherited { .. })) else {
             return;
@@ -645,8 +752,11 @@ fn digraphs_are_made_of_the_scripts_letters() {
                 }
                 Change::NewLetter { sound, .. }
                 | Change::Reassigned { to: sound, .. }
-                | Change::Dropped { sound } => {
+                | Change::PairDropped { sound, .. } => {
                     pairs.remove(sound);
+                }
+                Change::Dropped { sound } => {
+                    assert!(!pairs.contains_key(sound), "{at}: {sound} has no letter");
                 }
                 _ => {}
             }
@@ -699,7 +809,8 @@ fn ligatures_follow_their_letters() {
 
 /// Every letter has its place and its name. Inherited ones keep their order,
 /// and new ones follow. A word that names a letter began with its sound, and a
-/// letter called by its sound is called by its own.
+/// letter called by its sound is called by its own, or by the likest that the
+/// language has, but never as another letter is.
 #[test]
 fn letters_have_names_and_an_order() {
     let (mut words, mut out_of_step, mut foreign) = (0, 0, 0);
@@ -728,6 +839,10 @@ fn letters_have_names_and_an_order() {
             let mut kept = ids(old);
             kept.retain(|id| set.contains(id));
             assert_eq!(here[..kept.len()], kept, "{at}");
+        }
+        if order.naming == Naming::Sounds {
+            let names: BTreeSet<_> = order.letters.iter().map(|n| n.name.segments()).collect();
+            assert_eq!(names.len(), here.len(), "{at}: two letters have one name");
         }
         for n in &order.letters {
             assert!(
@@ -826,6 +941,8 @@ fn inscriptions_are_the_text_with_gaps() {
             return;
         };
         found += 1;
+        let pressed = w.script.hand.nib == Nib::Wedge;
+        assert!(pressed || !i.support.contains("clay"), "{at}: ink on clay");
         let mut left = i.words.iter();
         let first = i.words[0].sentence;
         let last = i.words[i.words.len() - 1].sentence;

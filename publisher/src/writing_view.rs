@@ -164,6 +164,10 @@ pub struct Adaptation {
     /// Sounds that came to be written with the letters of two others.
     pub pairs: Vec<Pair>,
     pub dropped: Vec<String>,
+    /// The sounds whose pairs of letters went out of use, and what the marks
+    /// were for that did.
+    pub pairs_dropped: Vec<String>,
+    pub marks_dropped: Vec<String>,
 }
 
 /// Two letters joined, beside the two apart.
@@ -388,8 +392,11 @@ pub struct WritingView {
     pub conventions: Vec<ConventionView>,
     pub follows_bp: u32,
     pub words: usize,
-    /// How many words are spelled as they are no longer said.
+    /// How many words are spelled as they were said when the spelling was
+    /// settled, and are no longer.
     pub old: usize,
+    /// Whether any that came in later are not spelled as they are said.
+    pub later: bool,
     pub old_spellings: Vec<OldSpelling>,
     pub homophones: Option<Homophones>,
     /// How many borrowed words keep the lender's spelling, and some of them.
@@ -462,6 +469,15 @@ const fn feature_name(f: Feature) -> &'static str {
         Feature::Labialized => "labialization",
         Feature::Palatalized => "palatalization",
         Feature::Tone => "tone",
+    }
+}
+
+/// What a mark for a feature or a tone is for.
+fn mark_name(role: &Role) -> Option<String> {
+    match role {
+        Role::FeatureMark { feature } => Some(feature_name(*feature).to_owned()),
+        Role::ToneMark { tone } => Some(format!("{} tone", tone.label())),
+        _ => None,
     }
 }
 
@@ -538,14 +554,15 @@ impl Builder<'_> {
     }
 
     fn names(&self) -> Option<Names> {
-        let order = self.script().abecedary.as_ref()?;
+        let script = self.script();
+        let order = script.abecedary.as_ref()?;
         let mut out_of_step = None;
         let mut alive = 0;
         let cells: Vec<NameCell> = order
             .letters
             .iter()
             .filter_map(|l| {
-                let sign = self.script().sign_by_id(l.sign)?;
+                let sign = script.sign_by_id(l.sign)?;
                 let word = l.lexeme.and_then(|id| self.lang.lexicon.get(id));
                 alive += usize::from(word.is_some());
                 let cell = || NameCell {
@@ -561,7 +578,8 @@ impl Builder<'_> {
                     && word.is_some()
                     && out_of_step.is_none()
                     && !v.sounds.is_empty()
-                    && !v.sounds.contains(first)
+                    // What a mark adds to a letter does not make it another.
+                    && !v.sounds.iter().any(|s| script.key(*s) == script.key(*first))
                 {
                     out_of_step = Some(OutOfStep {
                         letter: cell(),
@@ -634,9 +652,9 @@ impl Builder<'_> {
                 .or(consonant)
                 .or(vowel.map(|v| v.char));
             let text = base.into_iter().chain([s.char]).collect();
-            let named = |name: &str| SignCell {
+            let named = |name: String| SignCell {
                 text: String::new(),
-                name: name.to_owned(),
+                name,
                 sounds: Vec::new(),
                 silent: false,
             };
@@ -655,10 +673,8 @@ impl Builder<'_> {
                     }
                 }
                 Role::VowelMark { vowel } => self.cell(s, *vowel, String::new()),
-                Role::Mute => named("no vowel"),
-                Role::FeatureMark { feature } => named(feature_name(*feature)),
-                Role::ToneMark { tone } => named(&format!("{} tone", tone.label())),
-                _ => named(&s.transliteration),
+                Role::Mute => named("no vowel".to_owned()),
+                role => named(mark_name(role).unwrap_or_else(|| s.transliteration.clone())),
             };
             SignCell { text, ..cell }
         });
@@ -819,7 +835,8 @@ impl Builder<'_> {
     fn old_spellings(&self) -> Vec<OldSpelling> {
         let mut found = Vec::new();
         for (id, written) in &self.w.words {
-            let (Some(once), Some(l)) = (&written.once, self.lang.lexicon.get(LexemeId(*id)))
+            let (Some(once), Some(l)) =
+                (written.once_as_said(), self.lang.lexicon.get(LexemeId(*id)))
             else {
                 continue;
             };
@@ -935,6 +952,8 @@ impl Builder<'_> {
                     | Change::NewLetter { .. }
                     | Change::Digraph { .. }
                     | Change::Dropped { .. }
+                    | Change::PairDropped { .. }
+                    | Change::MarkDropped { .. }
             ) {
                 continue;
             }
@@ -962,6 +981,8 @@ impl Builder<'_> {
                     letters: letters.map(|l| l.to_string()),
                 }),
                 Change::Dropped { sound } => a.dropped.push(sound.to_string()),
+                Change::PairDropped { sound, .. } => a.pairs_dropped.push(sound.to_string()),
+                Change::MarkDropped { mark } => a.marks_dropped.extend(mark_name(mark)),
                 _ => {}
             }
         }
@@ -1304,7 +1325,12 @@ pub fn build(
             .collect(),
         follows_bp: w.spelling.follows_bp,
         words: w.words.len(),
-        old: w.words.values().filter(|x| x.once.is_some()).count(),
+        old: w
+            .words
+            .values()
+            .filter(|x| x.once_as_said().is_some())
+            .count(),
+        later: (w.words.values()).any(|x| x.once.is_some() && x.since_bp.is_some()),
         old_spellings: b.old_spellings(),
         homophones: b.homophones(),
         foreign,

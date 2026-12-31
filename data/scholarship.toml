@@ -47,6 +47,15 @@ reply_within = 25
 cautious = 1
 brisk = 1
 
+# How a volume and pages are given to an article. A journal of the family's own
+# is founded some years after the first work, and another up to so many before.
+[articles]
+own_journal_after = 4
+journal_age = [1, 30]
+first_page = [1, 300]
+# Pages after the first.
+length = [9, 42]
+
 [places]
 names = [
     "Vellmouth", "Ostrabridge", "Tarrowgate", "Corvenburg", "Saltreve",

@@ -29,7 +29,7 @@ use crate::phonology::word::Morph;
 use crate::rng::{Seed, Stream};
 use crate::world::World;
 use crate::writing::Writing;
-use catalogue::{PlaceData, ScholarshipData, Titles};
+use catalogue::{ArticleData, PlaceData, ScholarshipData, Titles};
 
 /// A scholar, by place in [`Scholarship::scholars`].
 #[derive(
@@ -470,7 +470,7 @@ impl Field<'_> {
 /// Where a work of `year` appeared. `journals` holds the year each journal
 /// began, so that its volumes are numbered alike throughout.
 fn publication(
-    data: &PlaceData,
+    (data, articles): (&PlaceData, &ArticleData),
     family: &str,
     (subject, year, founded): (&Subject, u32, u32),
     journals: &mut BTreeMap<String, u32>,
@@ -484,22 +484,24 @@ fn publication(
         | Subject::Claim { .. }
         | Subject::Reply { .. } => {
             // A journal of the family's own came after its discovery.
-            let own = |j: &&String| !j.contains("{family}") || year > founded + 4;
+            let own_since = founded + articles.own_journal_after;
+            let own = |j: &&String| !j.contains("{family}") || year > own_since;
             let open: Vec<&String> = data.journals.iter().filter(own).collect();
             let pattern = rng.choose(&open).map_or("", |j| j.as_str());
             let journal = fill(pattern, &names);
+            let mut within = |[lo, hi]: [u32; 2]| rng.range_inclusive(lo, hi);
             let began = if pattern.contains("{family}") {
-                founded + 4
+                own_since
             } else {
-                founded.saturating_sub(rng.range_inclusive(1, 30))
+                founded.saturating_sub(within(articles.journal_age))
             };
             let began = *journals.entry(journal.clone()).or_insert(began);
-            let first_page = rng.range_inclusive(1, 300);
+            let first_page = within(articles.first_page);
             Publication::Article {
                 journal,
                 volume: year.saturating_sub(began) + 1,
                 first_page,
-                last_page: first_page + rng.range_inclusive(9, 42),
+                last_page: first_page + within(articles.length),
             }
         }
         _ => {
@@ -767,7 +769,7 @@ pub(crate) fn compose(seed: Seed, cat: &Catalogue, root: &Node, known: Known<'_>
         works.push(Work {
             title: family.title(&data.titles, titles, &accidents, &mut print),
             publication: publication(
-                &data.places,
+                (&data.places, &data.articles),
                 family.name,
                 (&p.subject, p.year, founded),
                 &mut journals,

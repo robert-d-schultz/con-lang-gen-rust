@@ -52,6 +52,9 @@ pub struct MapData {
     pub mountain_share: usize,
     pub coast_share: usize,
     pub valley_share: usize,
+    /// How many cells of mountains in its own country make a people know
+    /// them.
+    pub mountains_known: usize,
     pub hard_border: Probability,
     pub easy_cost: u32,
     pub hard_cost: u32,

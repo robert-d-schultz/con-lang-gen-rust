@@ -6,6 +6,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::Inscriptions;
+use super::script::Nib;
 use crate::rng::Stream;
 
 /// A sign with its marks, as it stands in an inscription.
@@ -46,15 +47,17 @@ pub struct Inscription {
 /// signs. Words that are not written are left out.
 pub(super) type Text = Vec<Vec<(usize, Vec<InscribedSign>)>>;
 
-/// Sets a passage of a text in lines and damages it. `None` for a language
-/// without a text.
+/// Sets a passage of a text in lines on something that its tool can write on,
+/// and damages it. `None` for a language without a text.
 pub(super) fn draw(
     d: &Inscriptions,
+    nib: Nib,
     text: &Text,
     date_bp: u32,
     rng: &mut Stream,
 ) -> Option<Inscription> {
-    let support = rng.choose_weighted(&d.supports, |s| s.weight)?.name.clone();
+    let support = rng.choose_weighted(&d.supports, |s| s.weight(nib))?;
+    let support = support.name.clone();
     let draw = |[lo, hi]: [u32; 2], rng: &mut Stream| {
         usize::try_from(rng.range_inclusive(lo, hi)).unwrap_or(1)
     };
@@ -163,7 +166,9 @@ mod tests {
             let text: Text = (0..6)
                 .map(|s| sentence(1 + (s + rng.index(5)) % 7))
                 .collect();
-            let i = draw(d, &text, 1000, &mut rng).expect("there is a text");
+            let nib = *rng.choose(&Nib::ALL).expect("some");
+            let i = draw(d, nib, &text, 1000, &mut rng).expect("there is a text");
+            assert!(nib == Nib::Wedge || !i.support.contains("clay"), "{nib:?}");
             let n: usize = i.words.iter().map(|w| w.signs.len()).sum();
             let signs = || i.words.iter().flat_map(|w| &w.signs);
             let lost = signs().filter(|s| s.lost).count();

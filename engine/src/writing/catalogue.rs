@@ -132,10 +132,31 @@ pub struct Shapes {
     pub min_distance: u32,
     pub min_moves: u32,
     pub min_mark_distance: u32,
+    /// Weights of the places of a mark.
+    pub marks_above: u32,
+    pub marks_below: u32,
+    /// Factors for the weights of plain motifs, the least and the most, and
+    /// of odd ones, one of these.
+    pub likings: [u32; 2],
+    pub odd_likings: Vec<u32>,
+    /// The chance that the part for a field is a frame.
+    pub framed: Probability,
     pub final_forms: [u32; 2],
     pub final_form_chance: Probability,
     pub simple_logograms: Probability,
+    pub altered: Altered,
     pub legible: Legible,
+}
+
+/// `[shapes.altered]`: what is done to a shape too like another.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Altered {
+    /// The chance that it gets a dot, in a script that has them.
+    pub dot: Probability,
+    /// The chance that, without one, a movement gives way to another, and
+    /// that it does not get a stroke more.
+    pub other_movement: Probability,
 }
 
 /// `[digraphs]`: writing a new sound with two letters.
@@ -186,7 +207,15 @@ pub struct Names {
 pub struct Support {
     /// As it stands in a sentence: "a stone slab".
     pub name: String,
-    pub weight: u32,
+    /// How often each tool writes on it; one that is not named never does.
+    pub weights: BTreeMap<Nib, u32>,
+}
+
+impl Support {
+    #[must_use]
+    pub fn weight(&self, nib: Nib) -> u32 {
+        self.weights.get(&nib).copied().unwrap_or(0)
+    }
 }
 
 /// `[inscriptions]`: what is left of the texts of extinct languages.
@@ -371,8 +400,9 @@ impl WritingData {
             return Err("[shapes.legible] the opening is out of range".to_owned());
         }
         let i = &self.inscriptions;
-        if i.supports.iter().all(|s| s.weight == 0) || i.gaps[0] == 0 || i.gap_signs[0] == 0 {
-            return Err("[inscriptions] needs a support, and gaps".to_owned());
+        let bare = |nib: Nib| i.supports.iter().all(|s| s.weight(nib) == 0);
+        if Nib::ALL.into_iter().any(bare) || i.gaps[0] == 0 || i.gap_signs[0] == 0 {
+            return Err("[inscriptions] needs a support for every tool, and gaps".to_owned());
         }
         let p = &self.punctuation;
         for d in [p.division, p.new_division] {

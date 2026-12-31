@@ -142,8 +142,12 @@ impl Play<'_> {
         self.take(k, to, date_bp, Some(from));
     }
 
-    /// One step in which peoples may gain and lose lands.
+    /// One step in which peoples may gain and lose lands: none do any more
+    /// once all land is under states.
     fn step(&mut self, seed: Seed, date_bp: u32) {
+        if date_bp <= self.data.states.from_bp {
+            return;
+        }
         let x = &self.data.expansion;
         let peoples: Vec<usize> = self.held.keys().copied().collect();
         for k in peoples {

@@ -537,7 +537,8 @@ impl<'a> Artist<'a> {
             }
             for change in 0..=CHANGES {
                 if change > 0 {
-                    moves = component::altered(&moves, self.build(), rng);
+                    moves =
+                        component::altered(&moves, self.build(), &self.data.shapes.altered, rng);
                 }
                 if !self.strokes(attempt).contains(&component::strokes(&moves)) {
                     continue 'tries;

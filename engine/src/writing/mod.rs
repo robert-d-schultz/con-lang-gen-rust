@@ -87,7 +87,9 @@ pub enum ScriptOrigin {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct LetterValue {
     /// The phonemes it writes, commonest first. Those that make up less than
-    /// a tenth of its uses are left out.
+    /// a tenth of its uses are left out. Where it bears a mark or is written
+    /// twice, that is the sound without what this adds, if the language has
+    /// such a phoneme.
     pub sounds: Vec<Segment>,
     /// Whether it is silent in at least a tenth of its uses.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -121,10 +123,25 @@ pub struct Written {
     /// said that way.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub once: Option<Morph>,
+    /// When the word was first spelled, if it came into the language after
+    /// the date that the spelling follows. Its letters are those nearest to
+    /// how it sounded then, and `once` is no pronunciation of the earlier
+    /// date.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub since_bp: Option<u32>,
     /// The spelling the word was borrowed with, if it keeps that. Then its
     /// letters are no older pronunciation of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub foreign: Option<ForeignSpelling>,
+}
+
+impl Written {
+    /// How the word was said at the date that the spelling follows, where it
+    /// was in the language then and is said otherwise now.
+    #[must_use]
+    pub fn once_as_said(&self) -> Option<&Morph> {
+        self.once.as_ref().filter(|_| self.since_bp.is_none())
+    }
 }
 
 /// The spelling of a word in the language it was borrowed from.
@@ -163,6 +180,9 @@ struct Spelt {
     /// The language, as a branch, that the spelling was borrowed from with
     /// the word.
     foreign: Option<usize>,
+    /// When the word was first spelled, if it was not there yet at the date
+    /// that the spelling of the others follows.
+    since_bp: Option<u32>,
 }
 
 /// The writing of one language as it stands at some moment.
@@ -490,7 +510,8 @@ impl Scribe<'_> {
                 let usual = spelling.as_ref().map(|s| &s.phonemes);
                 let as_lent = self.as_lent(k, &p.script, id, &letters);
                 let word = as_lent.unwrap_or_else(|| by_sound(&p.script, usual, letters));
-                p.words.insert(id, word);
+                let since_bp = b.dates.first().copied().filter(|&d| d < p.follows_bp);
+                p.words.insert(id, Spelt { since_bp, ..word });
             }
         }
         Some(Practice {
@@ -515,7 +536,9 @@ impl Scribe<'_> {
             if !p.words.contains_key(&id) {
                 let as_lent = self.as_lent(k, &p.script, id, &letters);
                 let word = as_lent.unwrap_or_else(|| by_sound(&p.script, None, letters));
-                new.insert(id, word);
+                let date_bp = self.branches[k].dates.get(e).copied();
+                let since_bp = date_bp.filter(|&d| d < p.follows_bp);
+                new.insert(id, Spelt { since_bp, ..word });
             }
         }
         if let Some(p) = &mut self.practices[k] {
@@ -567,6 +590,7 @@ impl Scribe<'_> {
             places: aligned(&sounds(said), &sounds(&letters)),
             letters,
             foreign: Some(j),
+            since_bp: None,
         })
     }
 
@@ -717,6 +741,7 @@ impl Scribe<'_> {
             words.insert(l.id, Spelt { places, ..spelt });
         }
         p.words = words;
+        making::forget_marks(&mut p.script);
         let spelling = self.spelling(k, &p);
         // Letters no word needs any more are forgotten. A syllabary is
         // learned as a whole.
@@ -744,6 +769,9 @@ impl Scribe<'_> {
             let date_bp = b.end_bp;
             p.changes.extend(dated(date_bp, dropped));
         }
+        let written = self.written(k, &p, &spelling);
+        let dropped = making::drop_marks(&mut p.script, &written);
+        p.changes.extend(dated(b.end_bp, dropped));
         refresh(&mut p.script);
         // What was done to signs since lost is of no more interest.
         let kept: BTreeSet<SignId> = p.script.signs.iter().map(|s| s.id).collect();
@@ -766,14 +794,42 @@ impl Scribe<'_> {
         self.practices[k] = Some(p);
     }
 
+    /// The letters of everything that is written in a language: its words, but
+    /// for those with a sign of their own, each of its phonemes, and the words made on the spot in its sentences.
+    fn written(&self, k: usize, p: &Practice, spelling: &Spelling) -> Vec<Letter> {
+        let b = &self.branches[k];
+        let plain = |seg: Segment| Letter { seg, tone: None };
+        let usual = |l: Letter| Letter {
+            seg: spelling.phonemes.get(&l.seg).copied().unwrap_or(l.seg),
+            ..l
+        };
+        let sentences = b.sentences.into_iter().flat_map(Sentences::all);
+        let tokens = sentences.flat_map(|s| &s.words);
+        let loose = tokens.filter(|t| t.lexeme.is_none_or(|id| !p.words.contains_key(&id)));
+        let loose = loose.flat_map(|t| Letter::of_word(&t.word)).map(usual);
+        let lexemes = b.language.lexicon.lexemes.iter();
+        let spelt = lexemes.filter(|l| p.script.word_sign(&l.concepts).is_none());
+        let words = spelt.filter_map(|l| p.words.get(&l.id));
+        let words = words.flat_map(|w| &w.letters).copied();
+        words
+            .chain(loose)
+            .chain(spelling.phonemes.values().copied().map(plain))
+            .collect()
+    }
+
     fn spelling(&self, k: usize, p: &Practice) -> Spelling {
         let b = &self.branches[k];
         // How often each letter writes each sound, or none.
         let mut uses: BTreeMap<Segment, BTreeMap<Option<Segment>, u32>> = BTreeMap::new();
         let mut spells: BTreeMap<Segment, BTreeMap<Segment, u32>> = BTreeMap::new();
-        let marked = |s: Segment| {
-            let mut all = Feature::ALL.into_iter();
-            all.any(|f| f.of(s) && p.script.convention(f) == Convention::Mark)
+        let inventory = &b.language.phonology.inventory;
+        let alone = |letter: Segment, sound: Segment| {
+            let bare = p.script.unmarked(letter, sound);
+            if inventory.contains(bare) {
+                bare
+            } else {
+                sound
+            }
         };
         for l in &b.language.lexicon.lexemes {
             let Some(w) = p.words.get(&l.id) else {
@@ -794,9 +850,10 @@ impl Scribe<'_> {
                 if now.is_empty() {
                     now.push(None);
                 }
-                if !marked(letter.seg) && p.script.needs_letter(letter.seg) {
+                if p.script.needs_letter(letter.seg) {
                     let tally = uses.entry(p.script.key(letter.seg)).or_default();
                     for s in now {
+                        let s = s.map(|s| alone(letter.seg, s));
                         *tally.entry(s).or_default() += 1;
                     }
                 }
@@ -885,6 +942,7 @@ fn whole(letters: Vec<Letter>) -> Spelt {
         places: (0..letters.len()).map(|i| u16::try_from(i).ok()).collect(),
         letters,
         foreign: None,
+        since_bp: None,
     }
 }
 
@@ -1124,6 +1182,7 @@ impl Scribe<'_> {
                         ),
                         once: (w.foreign.is_none() && then != l.form.segments())
                             .then(|| Morph(then.clone())),
+                        since_bp: w.since_bp,
                         foreign: w.foreign.map(|j| ForeignSpelling {
                             from: self.branches[j].id.clone(),
                             letters: Morph(then),
@@ -1185,7 +1244,8 @@ impl Scribe<'_> {
         });
         let mut rng = Stream::new(self.seed, &format!("{}/writing/inscription", b.id));
         let d = &self.cat.writing.inscriptions;
-        inscription::draw(d, &text.collect(), b.end_bp, &mut rng)
+        let nib = p.script.hand.nib;
+        inscription::draw(d, nib, &text.collect(), b.end_bp, &mut rng)
     }
 
     /// Gives the signs their code points and names.
@@ -1195,6 +1255,11 @@ impl Scribe<'_> {
             *next = NEXT_PLANE;
         }
         let named = |s: Segment| romanization.spell_segment(s);
+        let mut words = if script.logograms {
+            self.cat.lexicon.sign_names()
+        } else {
+            BTreeMap::new()
+        };
         for (s, c) in script.signs.iter_mut().zip(*next..) {
             // Private-use code points are all characters.
             s.char = char::from_u32(c).unwrap_or('\u{E000}');
@@ -1214,10 +1279,7 @@ impl Scribe<'_> {
                 | Role::TextEnd => String::new(),
                 // Braces show that it is silent.
                 Role::Determinative { field } => format!("{{{field}}}"),
-                Role::Word { concept, .. } => {
-                    let concept = self.cat.lexicon.concept(concept);
-                    concept.map_or_else(String::new, |c| c.short_gloss().to_uppercase())
-                }
+                Role::Word { concept, .. } => words.remove(concept).unwrap_or_default(),
             };
         }
         // Each script begins a new row of sixteen.

@@ -300,7 +300,7 @@ What is written is the speech of about ((( w.follows_bp|year ))). Since then, ((
 The words are spelled as they were said about ((( w.follows_bp|year ))). Since then, ((( w.old|share(w.words) ))) of them have come to be pronounced otherwise, but kept their spellings.
 ((* endif *))
 ((* else *))
-((* if w.foreign *))But for a few borrowed words, every((* else *))Every((* endif *)) word in the lexicon is spelled as it is said((* if w.follows_bp *)): nothing in the pronunciation of about ((( w.follows_bp|year ))), which the spelling follows, has changed since((* endif *)).
+((* if w.later *))But for some that came into the language later, every((* elif w.foreign *))But for a few borrowed words, every((* else *))Every((* endif *)) word in the lexicon is spelled as it is said((* if w.follows_bp *)): nothing in the pronunciation of about ((( w.follows_bp|year ))), which the spelling follows, has changed since((* endif *)).
 ((* endif *))
 ((* if w.homophones *))
 ((* set h = w.homophones *))
@@ -343,7 +343,7 @@ The words are spelled as they were said about ((( w.follows_bp|year ))). Since t
 \subsection{Changes in the script}
 ((* for a in w.adaptations *))
 ((* if a.reform *))
-The spelling was reformed ((( about(a.date_bp) ))) to follow the speech of the time((* if a.given or a.new or a.pairs or a.dropped *)), and the ((( unit )))s were fitted to it((* endif *)).
+The spelling was reformed ((( about(a.date_bp) ))) to follow the speech of the time((* if a.given or a.new or a.pairs or a.dropped or a.pairs_dropped or a.marks_dropped *)), and the ((( unit )))s were fitted to it((* endif *)).
 ((* elif w.origin == "borrowed" and a.date_bp == w.since_bp *))
 ((( say(key ~ "/fitted", plain=[
   "The script was adapted to the phonology of " ~ lname ~ " when it was borrowed.",
@@ -364,6 +364,12 @@ New ((( unit )))s were made for ((* for n in a.new *))\ipa{/((( n.sound )))/}((*
 ((* endif *))
 ((* if a.dropped *))
 The ((( unit )))((* if a.dropped|length > 1 *))s((* endif *)) for ((( phonemes(a.dropped) ))) went out of use.
+((* endif *))
+((* if a.pairs_dropped *))
+The pair((* if a.pairs_dropped|length > 1 *))s((* endif *)) of ((( unit )))s for ((( phonemes(a.pairs_dropped) ))) went out of use, but not the ((( unit )))s themselves.
+((* endif *))
+((* if a.marks_dropped *))
+The mark((* if a.marks_dropped|length > 1 *))s((* endif *)) for ((( names(a.marks_dropped) ))) went out of use.
 ((* endif *))
 ((* endfor *))
 ((* set told = {

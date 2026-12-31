@@ -4,7 +4,8 @@
 //! is anybody's: peoples press on each other all the time, and their
 //! boundaries come to rest in the mountains, where one kind of country meets
 //! another, or halfway between two that are equally strong. This changes no
-//! holdings, and no language depends on it.
+//! holdings, and a language depends on it only for the things of the land
+//! that its speakers know.
 
 use std::cmp::Reverse;
 use std::collections::btree_map::Entry;

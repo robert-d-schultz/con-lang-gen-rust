@@ -93,6 +93,16 @@ impl Concept {
             .unwrap_or(&self.gloss)
     }
 
+    /// All the words of the gloss as one, for where the first would not do:
+    /// `father's.brother`.
+    fn whole_gloss(&self) -> String {
+        let words = self
+            .gloss
+            .split(|c: char| !c.is_alphanumeric() && c != '\'');
+        let words: Vec<&str> = words.filter(|w| !w.is_empty()).collect();
+        words.join(".")
+    }
+
     /// The English gloss, in a family that does or does not tell an
     /// inclusive from an exclusive 'we'.
     #[must_use]
@@ -161,6 +171,26 @@ impl LexiconData {
                 [a, b] if b == id => Some(a),
                 _ => None,
             })
+    }
+
+    /// What the sign for the word of each concept is called: the first word
+    /// of its gloss, or all of them where another concept has that name.
+    #[must_use]
+    pub fn sign_names(&self) -> BTreeMap<&ConceptId, String> {
+        let mut same: BTreeMap<&str, usize> = BTreeMap::new();
+        for c in &self.concepts {
+            *same.entry(c.short_gloss()).or_default() += 1;
+        }
+        let name = |c: &Concept| {
+            let short = c.short_gloss();
+            let name = if same[short] > 1 {
+                c.whole_gloss()
+            } else {
+                short.to_owned()
+            };
+            name.to_uppercase()
+        };
+        self.concepts.iter().map(|c| (&c.id, name(c))).collect()
     }
 
     /// Combines the two files, checking that every concept they mention
