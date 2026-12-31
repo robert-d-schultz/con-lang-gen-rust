@@ -14,9 +14,13 @@
 //! A law whose new sound could come from more than one source (every vowel
 //! reduced to ə) is a neutralization: nothing in a word says which sound
 //! the ə stands for, so it is a phoneme, with a restricted distribution.
+//!
+//! Each sound that a law splits is judged by itself, and by the words the
+//! branch ends with: what a law has made unpredictable another may make
+//! predictable again.
 
 use std::borrow::{Borrow, Cow};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -50,6 +54,13 @@ pub enum SplitOutcome {
     Lost { after: Option<usize> },
 }
 
+impl SplitOutcome {
+    /// Whether the sounds were not changed again.
+    pub(super) const fn is_here(self) -> bool {
+        !matches!(self, Self::Lost { .. })
+    }
+}
+
 /// A new sound that became a phoneme and then disappeared.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct LostSound {
@@ -59,7 +70,7 @@ pub struct LostSound {
     pub after: Option<usize>,
 }
 
-/// A law's new sounds and what became of them.
+/// New sounds of a law that fared alike, and what became of them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Split {
     pub sounds: Vec<SoundPair>,
@@ -67,6 +78,10 @@ pub struct Split {
     /// Of new sounds that became phonemes, those the daughter no longer has.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lost: Vec<LostSound>,
+    /// The rules that make them, where they are allophones and other sounds
+    /// that the law changed are not. Empty if the law's own rules do.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rules: Vec<Rule>,
 }
 
 impl Split {
@@ -93,6 +108,19 @@ impl Split {
                     .and_then(|(law, _)| *law),
             })
             .collect();
+    }
+
+    /// Whether the sounds are allophones in the daughter.
+    #[must_use]
+    pub fn is_allophonic(&self) -> bool {
+        self.outcome == SplitOutcome::Allophonic
+    }
+
+    /// Whether they are all that the law made, and all allophones: the law
+    /// is an allophonic rule of the daughter.
+    #[must_use]
+    pub fn is_whole_law(&self) -> bool {
+        self.is_allophonic() && self.rules.is_empty()
     }
 
     /// The map from each new sound back to its source.
@@ -174,50 +202,158 @@ pub(super) fn predictable(
         })
 }
 
+/// The new sounds that a law made of one sound, or of several that it cannot
+/// be taken apart by, and the rules that make them.
+#[derive(Clone, Debug)]
+pub(super) struct Part {
+    pub rules: Vec<Rule>,
+    pub back: BTreeMap<Segment, Segment>,
+}
+
+/// The parts of a split, each with what became of it.
+#[derive(Clone, Debug, Default)]
+pub(super) struct Parts {
+    pub parts: Vec<(Part, SplitOutcome)>,
+    /// Whether they are all the new sounds of the law, and were predictable
+    /// by its own rules just after it.
+    pub complete: bool,
+}
+
+/// The splits that a change made, which turned the words `before` into those
+/// `after`, all allophonic so far: one for each sound that was split, since
+/// [t͡s] may be as predictable as ever when [d͡z] no longer is. A sound that
+/// was changed wherever it stood was shifted, not split, and is left out.
+/// Where the rules cannot be taken apart by sound, there is one split of all.
+pub(super) fn parts(
+    rules: &[Rule],
+    before: &[Vec<Unit>],
+    after: &[Vec<Unit>],
+    frame: Frame<'_>,
+) -> Parts {
+    let Some(back) = new_sounds(before, after) else {
+        return Parts::default();
+    };
+    let complete = predictable(rules, &back, after, frame);
+    let whole = |back| Part {
+        rules: rules.to_vec(),
+        back,
+    };
+    let sources: BTreeSet<Segment> = back.values().copied().collect();
+    let of_source = |source: Segment| Part {
+        rules: rules.iter().filter_map(|r| r.for_sound(source)).collect(),
+        back: back
+            .iter()
+            .filter(|(_, from)| **from == source)
+            .map(|(to, from)| (*to, *from))
+            .collect(),
+    };
+    let mut parts: Vec<Part> = sources.iter().map(|s| of_source(*s)).collect();
+    parts.retain(|p| predictable(&p.rules, &p.back, after, frame));
+    if complete && parts.len() < sources.len() {
+        parts = vec![whole(back)];
+    }
+    let parts = parts.into_iter().map(|p| (p, SplitOutcome::Allophonic));
+    Parts {
+        parts: parts.collect(),
+        complete,
+    }
+}
+
+impl Part {
+    /// What becomes of the sounds in the `later` stages, each with the law
+    /// that led to it. The last one decides: a sound that a law made
+    /// unpredictable is an allophone again if another law restores the order.
+    fn outcome<'a>(
+        &self,
+        later: impl Iterator<Item = (Option<usize>, &'a Vec<Vec<Unit>>)>,
+        frame: Frame<'_>,
+    ) -> SplitOutcome {
+        let mut phonemic: Option<Option<usize>> = None;
+        for (law, stage) in later {
+            if !occurs(&self.back, stage) {
+                if phonemic.is_none() {
+                    return SplitOutcome::Lost { after: law };
+                }
+                break;
+            }
+            if predictable(&self.rules, &self.back, stage, frame) {
+                phonemic = None;
+            } else {
+                phonemic.get_or_insert(law);
+            }
+        }
+        phonemic.map_or(SplitOutcome::Allophonic, |after| SplitOutcome::Phonemic {
+            after,
+        })
+    }
+}
+
+impl Parts {
+    /// The whole law as one split, if all its new sounds are still there.
+    pub fn whole(&self, rules: &[Rule]) -> Option<Part> {
+        let all = self.complete && self.parts.iter().all(|(_, o)| o.is_here());
+        (all && !self.parts.is_empty()).then(|| Part {
+            rules: rules.to_vec(),
+            back: self
+                .parts
+                .iter()
+                .flat_map(|(p, _)| p.back.clone())
+                .collect(),
+        })
+    }
+
+    /// The splits for the record: the parts that came to the same are one.
+    pub fn gathered(self) -> Vec<Split> {
+        let mut out: Vec<Split> = Vec::new();
+        for (part, outcome) in self.parts {
+            let sounds = part.back.iter().map(|(&to, &from)| SoundPair { from, to });
+            let allophonic = outcome == SplitOutcome::Allophonic;
+            let rules = if allophonic { part.rules } else { Vec::new() };
+            if let Some(s) = out.iter_mut().find(|s| s.outcome == outcome) {
+                s.sounds.extend(sounds);
+                s.rules.extend(rules);
+            } else {
+                out.push(Split {
+                    sounds: sounds.collect(),
+                    outcome,
+                    lost: Vec::new(),
+                    rules,
+                });
+            }
+        }
+        for s in &mut out {
+            s.sounds.sort_by_key(|p| p.to);
+        }
+        out
+    }
+}
+
 /// Follows each change that made new sounds in some surroundings through
 /// the later stages of the lexicon (`stages[0]` before any change,
 /// `stages[k + 1]` after change `k`). The first `inherited` changes are the
 /// parent's allophonic rules; the rest are the laws, which outcomes number
-/// from 1. The outcome is provisional: the caller confirms an allophonic
+/// from 1. The outcomes are provisional: the caller confirms an allophonic
 /// one against every word, not just the lexemes.
 pub(super) fn follow(
     laws: &[&[Rule]],
     stages: &[Vec<Vec<Unit>>],
     inherited: usize,
     frame: Frame<'_>,
-) -> Vec<Option<Split>> {
+) -> Vec<Parts> {
     // Stage `s` follows change `s - 1`, which is law `s - inherited`.
     let law = |s: usize| s.checked_sub(inherited).filter(|&n| n > 0);
-    laws.iter()
-        .enumerate()
-        .map(|(k, rules)| {
-            let back = new_sounds(stages.get(k)?, stages.get(k + 1)?)?;
-            // A law that changed every occurrence leaves no source behind:
-            // that is a shift, not a split.
-            if !predictable(rules, &back, stages.get(k + 1)?, frame) {
-                return None;
-            }
-            let mut outcome = SplitOutcome::Allophonic;
-            for (s, stage) in stages.iter().enumerate().skip(k + 2) {
-                if !occurs(&back, stage) {
-                    outcome = SplitOutcome::Lost { after: law(s) };
-                    break;
-                }
-                if !predictable(rules, &back, stage, frame) {
-                    outcome = SplitOutcome::Phonemic { after: law(s) };
-                    break;
-                }
-            }
-            Some(Split {
-                sounds: back
-                    .iter()
-                    .map(|(&to, &from)| SoundPair { from, to })
-                    .collect(),
-                outcome,
-                lost: Vec::new(),
-            })
-        })
-        .collect()
+    let followed = |(k, rules): (usize, &&[Rule])| {
+        let (Some(before), Some(after)) = (stages.get(k), stages.get(k + 1)) else {
+            return Parts::default();
+        };
+        let mut found = parts(rules, before, after, frame);
+        for (part, outcome) in &mut found.parts {
+            let later = (0..).map(law).zip(stages).skip(k + 2);
+            *outcome = part.outcome(later, frame);
+        }
+        found
+    };
+    laws.iter().enumerate().map(followed).collect()
 }
 
 #[cfg(test)]
@@ -231,8 +367,8 @@ mod tests {
         parse_segments(s).expect("parses")[0]
     }
 
-    /// The stages of `words` through `laws`, and the splits found.
-    fn run(words: &[&str], laws: &[&str]) -> Vec<Option<Split>> {
+    /// The splits found in the stages of `words` through `laws`.
+    fn run(words: &[&str], laws: &[&str]) -> Vec<Vec<Split>> {
         let rules: Vec<Vec<Rule>> = laws
             .iter()
             .map(|l| vec![l.parse().expect("rule parses")])
@@ -250,7 +386,8 @@ mod tests {
             stages.push(stage.clone());
         }
         let laws: Vec<&[Rule]> = rules.iter().map(Vec::as_slice).collect();
-        follow(&laws, &stages, 0, WORD_EDGES)
+        let all = follow(&laws, &stages, 0, WORD_EDGES);
+        all.into_iter().map(Parts::gathered).collect()
     }
 
     const UMLAUT: &str = "u > y / _ C i";
@@ -258,7 +395,7 @@ mod tests {
     #[test]
     fn a_conditioned_change_leaves_an_allophone() {
         let s = run(&["kuti", "kuta", "puma"], &[UMLAUT]);
-        let split = s[0].as_ref().expect("a split");
+        let split = s[0].first().expect("a split");
         assert_eq!(
             split.sounds,
             vec![SoundPair {
@@ -274,7 +411,7 @@ mod tests {
         // Apocope removes the i that conditioned [y]: kyt and kut contrast.
         let s = run(&["kuti", "kuta", "puma"], &[UMLAUT, "V > Ø / C _ #"]);
         assert_eq!(
-            s[0].as_ref().expect("a split").outcome,
+            s[0].first().expect("a split").outcome,
             SplitOutcome::Phonemic { after: Some(2) }
         );
     }
@@ -283,23 +420,57 @@ mod tests {
     fn changing_every_remaining_source_makes_a_phoneme() {
         let s = run(&["kuti", "kuta", "puma"], &[UMLAUT, "u > o"]);
         assert_eq!(
-            s[0].as_ref().expect("a split").outcome,
+            s[0].first().expect("a split").outcome,
             SplitOutcome::Phonemic { after: Some(2) }
         );
+    }
+
+    /// The laws of a language that assibilates /t/ and /d/ before i.
+    const ASSIBILATION: &str = "[place=alveolar manner=stop] > [+delrel] / _ i";
+
+    #[test]
+    fn each_sound_is_judged_by_itself() {
+        let words = ["tika", "taku", "dika", "daku", "ɡiku", "ɡuku"];
+        // New d before i makes [d͡z] unpredictable, and leaves [t͡s] as it was.
+        let s = run(&words, &[ASSIBILATION, "ɡ > d / _ i"]);
+        let [ts, dz] = &s[0][..] else {
+            panic!("{:?}", s[0]);
+        };
+        assert_eq!(ts.sounds[0].to, seg("t͡s"));
+        assert_eq!(ts.outcome, SplitOutcome::Allophonic);
+        assert_eq!(ts.rules, ["t > t͡s / _ i".parse().expect("parses")]);
+        assert_eq!(dz.sounds[0].to, seg("d͡z"));
+        assert_eq!(dz.outcome, SplitOutcome::Phonemic { after: Some(2) });
+        // The law would change this later /d/ too, but [t͡s] is of /t/.
+        let s = run(&["tika", "taku", "ɡiku"], &[ASSIBILATION, "ɡ > d / _ i"]);
+        assert_eq!(s[0][0].outcome, SplitOutcome::Allophonic);
+        // Alike, they are one.
+        let s = run(&words, &[ASSIBILATION]);
+        assert_eq!((s[0].len(), s[0][0].sounds.len()), (1, 2));
+    }
+
+    #[test]
+    fn the_last_stage_decides() {
+        // New u before i makes [y] unpredictable, until it is gone again.
+        let words = ["kuti", "kuta", "koti", "puma"];
+        let s = run(&words, &[UMLAUT, "o > u / _ C i"]);
+        assert_eq!(s[0][0].outcome, SplitOutcome::Phonemic { after: Some(2) });
+        let s = run(&words, &[UMLAUT, "o > u / _ C i", "u > y / _ C i"]);
+        assert_eq!(s[0][0].outcome, SplitOutcome::Allophonic);
     }
 
     #[test]
     fn a_new_sound_changed_again_is_lost() {
         let s = run(&["kuti", "kuta", "puma"], &[UMLAUT, "y > i"]);
         assert_eq!(
-            s[0].as_ref().expect("a split").outcome,
+            s[0].first().expect("a split").outcome,
             SplitOutcome::Lost { after: Some(2) }
         );
     }
 
     #[test]
     fn an_unconditioned_shift_is_not_a_split() {
-        assert_eq!(run(&["kuti", "kuta", "puma"], &["u > y"]), vec![None]);
+        assert_eq!(run(&["kuti", "kuta", "puma"], &["u > y"]), vec![vec![]]);
     }
 
     #[test]
@@ -307,12 +478,12 @@ mod tests {
         // ə stands for two vowels: nothing says which to map it back to.
         assert_eq!(
             run(&["kuta", "kati", "puma"], &["V > ə / C _ #"]),
-            vec![None]
+            vec![vec![]]
         );
     }
 
     #[test]
     fn a_merger_with_an_existing_sound_is_not_a_split() {
-        assert_eq!(run(&["kuti", "kyta", "puma"], &[UMLAUT]), vec![None]);
+        assert_eq!(run(&["kuti", "kyta", "puma"], &[UMLAUT]), vec![vec![]]);
     }
 }

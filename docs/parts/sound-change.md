@@ -27,6 +27,8 @@ A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has 
 
 - It is an **allophone** as long as it can be predicted: mapped back to its source and run through the change again, it gives exactly the forms there are. The change is then a rule of the daughter.
 - It becomes a **phoneme** when a later law removes its condition or makes new sources in the same surroundings. This is secondary split (Hock 1991, ch. 4; Campbell 2013, ch. 2). The log says which law did it.
+- Each source is judged by itself: when [d͡z] of /d/ has lost its condition, [t͡s] of /t/ may be as predictable as ever. The daughter then keeps the law as a rule for /t/ alone.
+- The words at the end of the branch decide. A sound that one law made unpredictable is an allophone again if another brings the order back.
 - If a new sound could come from several sources, as when every final vowel becomes ə, it is a phoneme with a restricted distribution.
 
 There are therefore no laws of phonologization. The basic variant is always the historical one.

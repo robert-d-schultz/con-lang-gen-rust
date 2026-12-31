@@ -74,7 +74,7 @@ pub struct LawView {
     pub examples: Vec<Derivation>,
     /// For a law that made new sounds only in some surroundings, what
     /// became of them.
-    pub split: Option<SplitView>,
+    pub splits: Vec<SplitView>,
 }
 
 /// The words that changed sporadically in one way.
@@ -120,7 +120,8 @@ pub struct RemovalView {
     pub sounds: Vec<String>,
 }
 
-/// One of the parent's allophonic rules, and what became of its sounds.
+/// One of the parent's allophonic rules, and what became of its sounds, or
+/// of some of them.
 #[derive(Debug, Serialize)]
 pub struct InheritedView {
     pub name: String,
@@ -486,7 +487,7 @@ pub fn build(
                 .into_iter()
                 .map(|i| tracer.derive(c.affected[i].lexeme, &[k]))
                 .collect(),
-                split: c.split.as_ref().map(|s| split_view(s, history)),
+                splits: c.splits.iter().map(|s| split_view(s, history)).collect(),
             }
         })
         .collect();
@@ -584,11 +585,8 @@ pub fn build(
 
     // Changes that are still allophonic are no shifts of the phonemes:
     // the daughter's own charts show them.
-    let (hidden, shown): (Vec<_>, Vec<_>) = (1..).zip(changes).partition(|(_, c)| {
-        c.split
-            .as_ref()
-            .is_some_and(|s| s.outcome == SplitOutcome::Allophonic)
-    });
+    let (hidden, shown): (Vec<_>, Vec<_>) =
+        (1..).zip(changes).partition(|(_, c)| c.is_allophonic());
     let shifts = vowel_chart::shift_panels(parent, shown);
 
     HistoryView {
@@ -610,9 +608,10 @@ pub fn build(
         inherited: history
             .inherited
             .iter()
-            .map(|i| InheritedView {
-                name: i.name.clone(),
-                split: split_view(&i.split, history),
+            .flat_map(|i| i.splits.iter().map(|s| (&i.name, s)))
+            .map(|(name, s)| InheritedView {
+                name: name.clone(),
+                split: split_view(s, history),
             })
             .collect(),
         phonemes_lost: in_order(parent, &|s| !after.contains(s)),

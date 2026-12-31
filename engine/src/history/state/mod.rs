@@ -109,8 +109,8 @@ enum Step {
     Restored(BTreeMap<Segment, Segment>),
 }
 
-/// A change that made allophones: its rules, and the map from each new
-/// sound back to its source.
+/// What made allophones: a change, or its bearing on one sound; its rules,
+/// and the map from each new sound back to its source.
 type Allophones = (Vec<Rule>, BTreeMap<Segment, Segment>);
 
 /// What building a new form needs to know of the language as it stands.
@@ -511,11 +511,9 @@ impl<'a> State<'a> {
         for l in &mut self.lexemes {
             apply_law_to(rules, l, word, true);
         }
-        if let Some(back) = split::new_sounds(&before, &self.lexemes)
-            && split::predictable(rules, &back, &self.lexemes, word)
-        {
-            self.allophony.push((rules.to_vec(), back));
-        }
+        let made = split::parts(rules, &before, &self.lexemes, word).parts;
+        let made = made.into_iter().map(|(p, _)| (p.rules, p.back));
+        self.allophony.extend(made);
         for cell in self.paradigms.iter_mut().flat_map(|p| &mut p.cells) {
             for w in &mut cell.words {
                 apply_law_to(rules, w, word, true);

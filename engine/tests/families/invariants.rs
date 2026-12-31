@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::history::{History, replay};
+use conlang_engine::history::{History, Split, replay};
 use conlang_engine::language::occurring_segments;
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::AffixUse;
@@ -430,11 +430,16 @@ fn a_rule_that_shows_in_irregular_words_only_is_logged() {
     for_each_record(1159..1160, check_replay);
 }
 
+/// What became of the new sounds of the laws and of the parent's rules.
+fn splits_of(history: &History) -> impl Iterator<Item = &Split> {
+    let own = history.sound_changes.iter().flat_map(|c| &c.splits);
+    own.chain(history.inherited.iter().flat_map(|i| &i.splits))
+}
+
 /// The allophonic rules that the log accounts for turn each daughter form
 /// back into exactly the sounds the laws left it with.
 #[test]
 fn allophony_gives_back_the_laws_output() {
-    use conlang_engine::history::SplitOutcome;
     use conlang_engine::phonology::allophony::surface;
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root).into_iter().skip(1) {
@@ -443,16 +448,11 @@ fn allophony_gives_back_the_laws_output() {
             let changes = &history.sound_changes;
             let mut rules = phonology.allophony.clone();
             rules.retain(|r| {
-                history
-                    .inherited
-                    .iter()
-                    .any(|i| i.rule == r.rule && i.split.outcome == SplitOutcome::Allophonic)
-                    || changes.iter().any(|c| {
-                        c.rules.contains(&r.rule)
-                            && c.split
-                                .as_ref()
-                                .is_some_and(|s| s.outcome == SplitOutcome::Allophonic)
-                    })
+                let mut whole = history.inherited.iter().filter(|i| i.is_allophonic());
+                let mut laws = changes.iter().filter(|c| c.is_allophonic());
+                whole.any(|i| i.rule == r.rule)
+                    || laws.any(|c| c.rules.contains(&r.rule))
+                    || splits_of(history).any(|s| s.is_allophonic() && s.rules.contains(&r.rule))
             });
             let last = last_forms(history);
             for l in &node.language.lexicon.lexemes {
@@ -1039,12 +1039,7 @@ fn allophones_are_not_phonemes() {
             for child in &parent.children {
                 let history = child.history.as_ref().expect("a child has a history");
                 let inventory: BTreeSet<_> = child.language.phonology.inventory.all().collect();
-                let splits = history
-                    .sound_changes
-                    .iter()
-                    .filter_map(|c| c.split.as_ref())
-                    .chain(history.inherited.iter().map(|i| &i.split));
-                for s in splits {
+                for s in splits_of(history) {
                     for p in &s.sounds {
                         if let SplitOutcome::Phonemic { .. } = s.outcome {
                             assert_ne!(
@@ -1074,6 +1069,66 @@ fn allophones_are_not_phonemes() {
                             );
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/// No phoneme that a law made is predictable: mapped back to its source in
+/// every word and run through the law again, it does not come out the same.
+#[test]
+fn split_phonemes_cannot_be_predicted() {
+    use conlang_engine::history::SplitOutcome;
+    use conlang_engine::phonology::allophony::{AllophonicRule, surface};
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root).into_iter().skip(1) {
+            let sounds = &node.language.phonology;
+            let lexemes = node.language.lexicon.lexemes.iter().map(|l| &l.form);
+            let cells = node.language.grammar.paradigms.iter();
+            let cells = cells.flat_map(|p| &p.cells).flat_map(|c| &c.words);
+            let words: Vec<&Word> = lexemes.chain(cells).collect();
+            let history = node.history.as_ref().expect("history");
+            for c in &history.sound_changes {
+                let phonemic = |s: &&Split| matches!(s.outcome, SplitOutcome::Phonemic { .. });
+                let made = c.splits.iter().filter(phonemic).flat_map(|s| &s.sounds);
+                let mut of: BTreeMap<Segment, BTreeSet<Segment>> = BTreeMap::new();
+                for p in made {
+                    of.entry(p.from).or_default().insert(p.to);
+                }
+                for (from, to) in of {
+                    let rules = c.rules.iter().filter_map(|r| r.for_sound(from));
+                    let rules: Vec<AllophonicRule> = rules
+                        .map(|rule| AllophonicRule {
+                            name: c.name.clone(),
+                            rule,
+                        })
+                        .collect();
+                    let again = |w: &&&Word| {
+                        let mut back = (**w).clone();
+                        for syl in &mut back.syllables {
+                            let margins = syl.onset.iter_mut().chain(&mut syl.coda);
+                            for s in margins.chain([&mut syl.nucleus]) {
+                                if to.contains(s) {
+                                    *s = from;
+                                }
+                            }
+                        }
+                        let said = surface(&rules, &sounds.phonotactics, &sounds.prosody, &back);
+                        said.segments() == w.segments()
+                    };
+                    let has = |of: &dyn Fn(&Segment) -> bool| {
+                        words.iter().any(|w| w.segments().iter().any(of))
+                    };
+                    if !has(&|s| to.contains(s)) || !has(&|s| *s == from) {
+                        continue;
+                    }
+                    assert!(
+                        !words.iter().all(|w| again(&w)),
+                        "seed {seed} {}: {to:?} of {} is an allophone",
+                        node.id,
+                        c.name
+                    );
                 }
             }
         }
@@ -1602,7 +1657,9 @@ fn sentences_follow_the_grammar() {
                 });
                 let concept = &choice.expect("a choice")[x];
                 let lexeme = lang.lexicon.for_concept(&concept.0).map(|l| l.id);
-                place(s, &|w| lexeme.is_some() && w.lexeme == lexeme)
+                // A classifier may be the same word as a noun.
+                let says = |w: &Token| w.morphs.iter().any(|m| !m.grammatical);
+                place(s, &|w| lexeme.is_some() && w.lexeme == lexeme && says(w))
                     .expect("the slot's word is said")
             };
             let is = |w: &Token, c: &ConceptId| {

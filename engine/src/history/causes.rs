@@ -1,7 +1,7 @@
 //! What changed each sound of a word on a branch: the evidence for the
 //! conditions in the tables of correspondences.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::form::{Unit, law_applied};
 use crate::phonology::rule::{Frame, Rule};
@@ -25,6 +25,8 @@ pub(super) struct Step<'a> {
     /// What its first rule is as a cause; `None` if it only made sounds that
     /// are still allophones, which are none of the daughter's phonemes.
     pub cause: Option<Cause>,
+    /// Those of its new sounds that are still allophones.
+    pub allophones: BTreeSet<Segment>,
 }
 
 /// The sounds of a word by their places in the parent's form.
@@ -48,10 +50,13 @@ pub(super) fn trace<Id: Copy + Ord>(
             continue;
         };
         let mut causes: Vec<Vec<Cause>> = vec![Vec::new(); first.len()];
-        let mut note = |before: &[Unit], after: &[Unit], cause: Cause| {
+        let none = BTreeSet::new();
+        let mut note = |before: &[Unit], after: &[Unit], cause, but: &BTreeSet<Segment>| {
             let after = by_source(after);
             for (p, seg) in by_source(before) {
-                if after.get(&p) != Some(&seg)
+                let now = after.get(&p);
+                if now != Some(&seg)
+                    && now.is_none_or(|s| !but.contains(s))
                     && let Some(own) = causes.get_mut(usize::from(p))
                 {
                     own.push(cause);
@@ -69,16 +74,16 @@ pub(super) fn trace<Id: Copy + Ord>(
                 };
                 match step.cause {
                     Some(Cause::Law { law, .. }) => {
-                        note(&form, &next, Cause::Law { law, rule: r });
+                        note(&form, &next, Cause::Law { law, rule: r }, &step.allophones);
                     }
-                    Some(cause) => note(&form, &next, cause),
+                    Some(cause) => note(&form, &next, cause, &step.allophones),
                     None => {}
                 }
                 form = next;
             }
             // What the rules do not account for struck this word alone.
             if form != *after {
-                note(&form, after, Cause::Sporadic);
+                note(&form, after, Cause::Sporadic, &none);
             }
         }
         out.insert(*id, causes);
@@ -110,6 +115,7 @@ mod tests {
             .map(|(law, rules)| Step {
                 rules,
                 cause: Some(Cause::Law { law, rule: 0 }),
+                allophones: BTreeSet::new(),
             })
             .collect();
         let got = trace(&steps, &stages, &[7], WORD_EDGES);

@@ -440,7 +440,7 @@ fn run_laws(
                 language,
             }),
             affected,
-            split: None,
+            splits: Vec::new(),
         });
         laws.stages.push(state.lexemes.clone());
     }
@@ -562,8 +562,8 @@ fn epoch_stages(
             let maps: Vec<BTreeMap<Segment, Segment>> = laws[..done]
                 .iter()
                 .rev()
-                .filter_map(|c| c.split.as_ref())
-                .chain(history.inherited.iter().rev().map(|i| &i.split))
+                .flat_map(|c| &c.splits)
+                .chain(history.inherited.iter().rev().flat_map(|i| &i.splits))
                 .filter(|s| allophonic(s))
                 .map(Split::restore_map)
                 .collect();
@@ -752,11 +752,6 @@ fn note_missed(
     earlier: &[SoundChange],
     frame: Frame<'_>,
 ) {
-    // An allophone that a law left behind is not in a borrowed phoneme.
-    let lasting = |c: &SoundChange| {
-        let split = c.split.as_ref();
-        split.is_none_or(|s| s.outcome != SplitOutcome::Allophonic)
-    };
     for c in changes {
         let late = c.enters_late();
         let Successor::Loan { source, missed, .. } = &mut c.successor else {
@@ -766,8 +761,12 @@ fn note_missed(
         let over = if late { laws } else { earlier };
         *missed = (1..)
             .zip(over)
-            .filter(|(_, l)| if late { l.epoch < c.epoch } else { lasting(l) })
-            .filter(|(_, l)| form::law_applied(&l.rules, &word, frame, true).is_some())
+            .filter(|(_, l)| !late || l.epoch < c.epoch)
+            // An allophone that a law left behind is not in a borrowed phoneme.
+            .filter(|(_, l)| match late {
+                true => form::law_applied(&l.rules, &word, frame, true).is_some(),
+                false => l.would_change(&word, frame),
+            })
             .map(|(number, _)| number)
             .collect();
     }
@@ -999,17 +998,20 @@ fn follow_splits(
     stages: &[Vec<Vec<Unit>>],
     evidence: &Evidence,
     word: Frame<'_>,
-) -> Vec<Option<Split>> {
+) -> Vec<split::Parts> {
     let own = spoken.iter().map(|r| std::slice::from_ref(&r.rule));
     let laws = log.iter().map(|c| c.rules.as_slice());
     let changes: Vec<&[Rule]> = own.chain(laws).collect();
     let mut splits = split::follow(&changes, &evidence.select(stages), spoken.len(), word);
     // One of the parent's rules may show in none but the other words. It
     // acted on the forms all the same, so it is judged by them.
-    if splits.iter().take(spoken.len()).any(Option::is_none) {
+    let mut own = splits.iter().take(spoken.len());
+    if own.any(|s| s.parts.is_empty()) {
         let by_all = split::follow(&changes, stages, spoken.len(), word);
         for (s, all) in splits.iter_mut().zip(by_all).take(spoken.len()) {
-            *s = s.take().or(all);
+            if s.parts.is_empty() {
+                *s = all;
+            }
         }
     }
     splits
@@ -1045,10 +1047,12 @@ fn note_lost(
         (0..).map(law).zip(stages).skip(k + 1).collect()
     };
     for (k, i) in inherited.iter_mut().enumerate() {
-        i.split.note_lost(inventory, &since(k));
+        for s in &mut i.splits {
+            s.note_lost(inventory, &since(k));
+        }
     }
     for (k, c) in log.iter_mut().enumerate() {
-        if let Some(s) = &mut c.split {
+        for s in &mut c.splits {
             s.note_lost(inventory, &since(spoken + k));
         }
     }
@@ -1303,23 +1307,25 @@ fn trace_causes(
     ids: &[LexemeId],
     word: Frame<'_>,
 ) -> Causes {
-    let phonemic = |s: &Split| s.outcome != SplitOutcome::Allophonic;
+    let allophones = |splits: &[Split]| {
+        let still = splits.iter().filter(|s| s.is_allophonic());
+        still.flat_map(|s| &s.sounds).map(|p| p.to).collect()
+    };
     let own = spoken.iter().map(|r| {
         let at = inherited.iter().position(|i| i.rule == r.rule);
+        let splits = at.map_or(&[][..], |k| &inherited[k].splits);
         causes::Step {
             rules: std::slice::from_ref(&r.rule),
             cause: at
-                .filter(|&k| phonemic(&inherited[k].split))
+                .filter(|&k| !inherited[k].is_allophonic())
                 .map(causes::Cause::Inherited),
+            allophones: allophones(splits),
         }
     });
     let laws = log.iter().enumerate().map(|(law, c)| causes::Step {
         rules: &c.rules,
-        cause: c
-            .split
-            .as_ref()
-            .is_none_or(phonemic)
-            .then_some(causes::Cause::Law { law, rule: 0 }),
+        cause: (!c.is_allophonic()).then_some(causes::Cause::Law { law, rule: 0 }),
+        allophones: allophones(&c.splits),
     });
     let steps: Vec<causes::Step<'_>> = own.chain(laws).collect();
     causes::trace(&steps, stages, ids, word)
