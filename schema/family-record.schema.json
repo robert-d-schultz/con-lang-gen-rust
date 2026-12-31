@@ -1454,6 +1454,11 @@
           "description": "Whether a noun after a number is plural.",
           "type": "string",
           "const": "counted_noun"
+        },
+        {
+          "description": "\"The father gave the son a knife.\"",
+          "type": "string",
+          "const": "giving"
         }
       ]
     },
@@ -5906,6 +5911,21 @@
           "description": "With the bare verb.",
           "type": "string",
           "const": "bare_verb"
+        },
+        {
+          "description": "Gave a knife to the son: with the dative, or like a goal.",
+          "type": "string",
+          "const": "recipient_marked"
+        },
+        {
+          "description": "Gave the son a knife, both of them bare objects.",
+          "type": "string",
+          "const": "two_objects"
+        },
+        {
+          "description": "Gave the son with a knife.",
+          "type": "string",
+          "const": "recipient_as_object"
         }
       ]
     },

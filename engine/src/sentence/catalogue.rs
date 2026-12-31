@@ -269,6 +269,8 @@ pub enum ObliqueRole {
     Companion,
     /// After an adposition, whatever cases there are.
     Unmarked,
+    /// Like an object, beside another.
+    SecondObject,
 }
 
 impl ObliqueRole {
@@ -283,7 +285,7 @@ impl ObliqueRole {
             Self::Source => &["ABL", "LOC"],
             Self::Possessor => &["DAT", "LOC"],
             Self::Companion => &["COM", "INS"],
-            Self::Unmarked => &[],
+            Self::Unmarked | Self::SecondObject => &[],
         }
     }
 }

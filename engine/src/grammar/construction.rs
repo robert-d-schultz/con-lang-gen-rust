@@ -39,6 +39,8 @@ pub enum Construction {
     Purpose,
     /// Whether a noun after a number is plural.
     CountedNoun,
+    /// "The father gave the son a knife."
+    Giving,
 }
 
 /// A way to say one of them.
@@ -101,6 +103,12 @@ pub enum Pattern {
     BareVerb,
     Plural,
     Singular,
+    /// Gave a knife to the son: with the dative, or like a goal.
+    RecipientMarked,
+    /// Gave the son a knife, both of them bare objects.
+    TwoObjects,
+    /// Gave the son with a knife.
+    RecipientAsObject,
 }
 
 /// A word that introduces a kind of clause.
@@ -152,6 +160,12 @@ pub struct PatternData {
     /// A value the grammar must have for it.
     #[serde(default)]
     pub needs: Option<(Category, Gram)>,
+    /// A value it must not have.
+    #[serde(default)]
+    pub without: Option<(Category, Gram)>,
+    /// A pattern that another construction must follow for it.
+    #[serde(default)]
+    pub beside: Option<(Construction, Pattern)>,
     /// What it turns into.
     #[serde(default)]
     pub becomes: Vec<Pattern>,
@@ -162,21 +176,46 @@ pub struct PatternData {
 #[serde(deny_unknown_fields)]
 pub struct ConstructionData {
     pub name: Construction,
-    /// The chance that a branch takes to another pattern.
+    /// The chance that a branch weighs taking to another pattern.
     pub per_millennium: Probability,
     pub patterns: Vec<PatternData>,
 }
 
 impl ConstructionData {
-    /// The patterns that a grammar with these values can follow.
-    pub fn open(&self, has: &dyn Fn(Category, &Gram) -> bool) -> Vec<&PatternData> {
-        let able = |p: &&PatternData| p.needs.as_ref().is_none_or(|(c, g)| has(*c, g));
+    /// The patterns that a grammar with these values can follow, if its other
+    /// constructions follow these.
+    pub fn open(
+        &self,
+        has: &dyn Fn(Category, &Gram) -> bool,
+        others: &BTreeMap<Construction, Pattern>,
+    ) -> Vec<&PatternData> {
+        let able = |p: &&PatternData| {
+            p.needs.as_ref().is_none_or(|(c, g)| has(*c, g))
+                && !p.without.as_ref().is_some_and(|(c, g)| has(*c, g))
+                && p.beside.is_none_or(|(c, q)| others.get(&c) == Some(&q))
+        };
         self.patterns.iter().filter(able).collect()
     }
 
+    /// The chance per thousand years that a language gives up the pattern
+    /// `from` for one of `to`, all of them `open`. It is the chance that it
+    /// weighs a change, times their part of the weight of all, so that each
+    /// pattern is reached as often as it is left when the languages stand to
+    /// each other as the weights do.
+    #[must_use]
+    pub fn leaves(&self, open: &[&PatternData], to: &[&PatternData]) -> Probability {
+        let sum = |of: &[&PatternData]| of.iter().map(|p| u64::from(p.weight)).sum::<u64>();
+        self.per_millennium.scaled(sum(to), sum(open).max(1))
+    }
+
     /// Draws one of the open patterns.
-    pub fn draw(&self, has: &dyn Fn(Category, &Gram) -> bool, rng: &mut Stream) -> Option<Pattern> {
-        let open = self.open(has);
+    pub fn draw(
+        &self,
+        has: &dyn Fn(Category, &Gram) -> bool,
+        others: &BTreeMap<Construction, Pattern>,
+        rng: &mut Stream,
+    ) -> Option<Pattern> {
+        let open = self.open(has, others);
         rng.choose_weighted(&open, |p| p.weight).map(|p| p.pattern)
     }
 }
@@ -212,11 +251,14 @@ pub(super) fn draw_constructions(
     has: &dyn Fn(Category, &Gram) -> bool,
     stream: &dyn Fn(&str) -> Stream,
 ) -> BTreeMap<Construction, Pattern> {
-    let one = |c: &ConstructionData| {
+    let mut out = BTreeMap::new();
+    for c in data {
         let mut rng = stream(&format!("grammar/constructions/{:?}", c.name));
-        Some((c.name, c.draw(has, &mut rng)?))
-    };
-    data.iter().filter_map(one).collect()
+        if let Some(pattern) = c.draw(has, &out, &mut rng) {
+            out.insert(c.name, pattern);
+        }
+    }
+    out
 }
 
 /// Draws the classifiers of a language without gender.
@@ -251,6 +293,13 @@ mod tests {
     use crate::data::Catalogue;
     use crate::rng::Seed;
 
+    /// The constructions that let every pattern be open (`true`) or none that
+    /// needs another beside it.
+    fn others(data: &ConstructionData, able: bool) -> BTreeMap<Construction, Pattern> {
+        let beside = data.patterns.iter().filter_map(|p| p.beside);
+        beside.filter(|_| able).collect()
+    }
+
     /// Patterns are drawn as often as their weights say, and never one that
     /// needs a form the grammar lacks.
     #[test]
@@ -260,12 +309,13 @@ mod tests {
         for data in &cat.grammar.constructions {
             for able in [true, false] {
                 let has = |_: Category, _: &Gram| able;
-                let open = data.open(&has);
+                let others = others(data, able);
+                let open = data.open(&has, &others);
                 let total: u32 = open.iter().map(|p| p.weight).sum();
                 let mut rng = Stream::derive(Seed(1), "test", &format!("{:?}", data.name));
                 let mut counts: BTreeMap<Pattern, u32> = BTreeMap::new();
                 for _ in 0..DRAWS {
-                    if let Some(p) = data.draw(&has, &mut rng) {
+                    if let Some(p) = data.draw(&has, &others, &mut rng) {
                         *counts.entry(p).or_default() += 1;
                     }
                 }
@@ -278,6 +328,54 @@ mod tests {
                         off <= DRAWS / 50,
                         "{:?}: {drawn}, not {expected}",
                         p.pattern
+                    );
+                }
+            }
+        }
+    }
+
+    /// Where change leads to in the long run is what the weights say, with all
+    /// forms and without them: every step can be taken back, and each pattern
+    /// can be reached from the others.
+    #[test]
+    fn change_keeps_to_the_weights() {
+        let cat = Catalogue::load_default().unwrap();
+        for data in &cat.grammar.constructions {
+            for able in [true, false] {
+                let open = data.open(&|_, _| able, &others(data, able));
+                let total: u32 = open.iter().map(|p| p.weight).sum();
+                // One that is always chosen where it can be is never left.
+                if open.iter().any(|p| p.weight * 100 > total * 99) {
+                    continue;
+                }
+                let n = open.len();
+                let turns = |i: usize, j: usize| open[i].becomes.contains(&open[j].pattern);
+                let mut shares = vec![0.0; n];
+                if let Some(first) = shares.first_mut() {
+                    *first = 1.0;
+                }
+                for _ in 0..3_000 {
+                    let mut next = shares.clone();
+                    for i in 0..n {
+                        let to: Vec<&PatternData> =
+                            (0..n).filter(|&j| turns(i, j)).map(|j| open[j]).collect();
+                        let all: u32 = to.iter().map(|p| p.weight).sum();
+                        let leaves = f64::from(data.leaves(&open, &to).ppm()) / 1e6;
+                        for j in (0..n).filter(|&j| turns(i, j)) {
+                            let part = f64::from(open[j].weight) / f64::from(all);
+                            let moved = shares[i] * leaves * part;
+                            next[i] -= moved;
+                            next[j] += moved;
+                        }
+                    }
+                    shares = next;
+                }
+                for (p, share) in open.iter().zip(shares) {
+                    let expected = f64::from(p.weight) / f64::from(total);
+                    let name = (data.name, p.pattern);
+                    assert!(
+                        (share - expected).abs() < 0.01,
+                        "{name:?}: {share}, not {expected}"
                     );
                 }
             }

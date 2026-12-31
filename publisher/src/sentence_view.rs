@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use conlang_engine::grammar::construction::{Construction, Pattern};
 use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::record::Language;
 use conlang_engine::sentence::{PhraseLabel, Sentence, Token, Tree, WordClass};
@@ -58,6 +59,10 @@ pub struct MarkingView {
     pub recipient_case: Option<&'static str>,
     /// Whether it is in the accusative, as the thing given is.
     pub recipient_as_object: bool,
+    /// Whether `give' has the recipient for its only object, and whether the
+    /// recipient is an object beside the other.
+    pub recipient_alone: bool,
+    pub two_objects: bool,
     pub possessor_by_case: bool,
     /// Whether the noun possessed shows that it has a possessor.
     pub possessor_on_noun: bool,
@@ -201,6 +206,7 @@ pub fn marking(lang: &Language) -> MarkingView {
             if matches!(children.last(), Some(Tree::Word { class: WordClass::Complementizer, .. })))
     };
     let syntax = &lang.grammar.syntax;
+    let gives = |p| syntax.pattern(Construction::Giving) == Some(p);
     MarkingView {
         place_by_case: shows("place", &["LOC"]),
         instrument_by_case: shows("instrument", &["INS", "COM"]),
@@ -215,6 +221,8 @@ pub fn marking(lang: &Language) -> MarkingView {
             };
             s.words.iter().filter(accusative).count() > 1
         }),
+        recipient_alone: gives(Pattern::RecipientAsObject),
+        two_objects: gives(Pattern::TwoObjects),
         possessor_by_case: shows("genitive", &["GEN"]),
         possessor_on_noun: shows("genitive", &["POSS"]),
         shared_subject_dropped: in_tree("coordination", &|t| *t == Tree::Dropped),

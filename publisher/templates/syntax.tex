@@ -131,6 +131,16 @@ The language has ((( s.adpositions ))). Place is expressed with one, but an inst
 ((* elif id == "recipient" *))
 ((* if m.recipient_case *))
 The recipient of a gift is in the ((( m.recipient_case ))) case.
+((* elif m.recipient_alone *))
+((( say(key ~ "/recipient-alone", plain=[
+  "The object of `give' is the recipient, and the thing given is marked like an instrument.",
+  "`Give' has the recipient as its object. What is given is marked as an instrument would be.",
+]) )))
+((* elif not m.two_objects *))
+((( say(key ~ "/recipient-marked", plain=[
+  "The recipient of a gift takes the adposition that marks the goal of a movement.",
+  "To give something to somebody is put like going to them: the same adposition marks the recipient and the goal.",
+]) )))
 ((* else *))
 ((( "The recipient of a gift is in the accusative, like the thing given, and stands before it." if m.recipient_as_object else "The recipient of a gift has no marking of its own, and stands before the thing given." )))
 ((* endif *))
@@ -620,7 +630,13 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((* endset *))
 ((( part("Voice, causation and command", body) )))
 ((* set body *))
-((( told(["negation", "negation_variation"], ["negation", "emphatic_negation"]) )))
+((= Prohibitions have been told of above, with their example, unless they are
+   like those of the language compared; a rule of order there needs it here. =))
+((* set there = l.compared.facts if l.compared else l.facts *))
+((* set known = l.compared and says("prohibition", l.facts, key)|trim == says("prohibition", there, key)|trim *))
+((* set order = says("negation_variation", l.facts, key)|trim *))
+((* set needed = known and "-prohibition" in order and order != says("negation_variation", there, key)|trim *))
+((( told(["negation", "negation_variation"], ["negation", "emphatic_negation"] + (["prohibition"] if needed else [])) )))
 ((( told(["questions", "question_variation"], ["polar_question", "object_question", "subject_question", "embedded_question", "emphatic_question", "emphatic_polar_question"]) )))
 ((* if l.tree and l.tree.kind == "question" *))
 

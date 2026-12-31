@@ -13,6 +13,7 @@ use super::events::{LexicalChange, WordLoss};
 use super::loans::Exposure;
 use super::state::State;
 use crate::data::Catalogue;
+use crate::grammar::catalogue::Traits;
 use crate::grammar::construction::{Classifier, Linker, PatternData};
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
@@ -206,7 +207,7 @@ impl<'a> Draw<'a, '_, '_> {
                     && self.happens(self.data.erosion.respond_per_millennium)
                     && !self.renews(category, &values[1..])
                 {
-                    self.enact(Cause::Erosion, GrammarEvent::CategoryLost { category });
+                    self.lose(Cause::Erosion, category);
                 }
                 continue;
             }
@@ -271,12 +272,38 @@ impl<'a> Draw<'a, '_, '_> {
             .system(category)
             .is_some_and(|s| s.values.len() < 2)
         {
+            self.lose(cause, category);
+        }
+    }
+
+    /// The categories that would have nothing left to rest on without this
+    /// one.
+    fn dependents(&self, category: Category) -> Vec<Category> {
+        let has = |c: Category| self.state.system(c).is_some();
+        let mut all = self.categories();
+        all.retain(|c| {
+            let bases = c.rests_on();
+            bases.contains(&category) && !bases.iter().any(|b| *b != category && has(*b))
+        });
+        all
+    }
+
+    /// Loses a category whose forms are gone, and first what rests on it.
+    fn lose(&mut self, cause: Cause, category: Category) {
+        for category in self.dependents(category) {
+            // One may have gone with another.
+            if self.state.system(category).is_some() {
+                self.enact(cause, GrammarEvent::CategoryLost { category });
+            }
+        }
+        if self.state.system(category).is_some() {
             self.enact(cause, GrammarEvent::CategoryLost { category });
         }
     }
 
     /// Draws whether a value that has lost its form gets a new marker, and
-    /// gives it one.
+    /// gives it one. What another category rests on always gets one, if there
+    /// is a word for it.
     fn renews(&mut self, category: Category, lost: &[Gram]) -> bool {
         if self.state.fused(category) {
             return false;
@@ -287,7 +314,12 @@ impl<'a> Draw<'a, '_, '_> {
             .filter(|(c, _)| c.category == category && lost.contains(&c.gram) && !c.affix)
             .collect();
         let e = &self.data.erosion;
-        if paths.is_empty() || self.rng.weighted_index(&[e.renew, e.merge]) != Some(0) {
+        let merge = if self.dependents(category).is_empty() {
+            e.merge
+        } else {
+            0
+        };
+        if paths.is_empty() || self.rng.weighted_index(&[e.renew, merge]) != Some(0) {
             return false;
         }
         let Some((cline, source)) = self.rng.choose_weighted(&paths, |(c, _)| c.weight).cloned()
@@ -312,7 +344,8 @@ impl<'a> Draw<'a, '_, '_> {
             let Some(at) = values.iter().position(|v| *v == d.gram).filter(|&i| i > 0) else {
                 continue;
             };
-            if !self.simplifies(d.per_millennium) {
+            let waits = values.len() == 2 && !self.dependents(category).is_empty();
+            if waits || !self.simplifies(d.per_millennium) {
                 continue;
             }
             if values.len() == 2 {
@@ -331,7 +364,7 @@ impl<'a> Draw<'a, '_, '_> {
     }
 
     /// Whole categories fall out of use, the rarer among languages the
-    /// sooner.
+    /// sooner. One that others rest on waits until they have gone.
     fn abandonment(&mut self) {
         let rate = self.data.grammaticalization.lost_category_per_millennium;
         for n in &self.data.neglect {
@@ -340,10 +373,12 @@ impl<'a> Draw<'a, '_, '_> {
                 self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
             }
         }
+        let ov = self.state.syntax.order().is_ov();
         for c in self.cat.grammar.all_categories() {
-            let without = Probability::from_ppm(Probability::SCALE - c.p.ppm());
+            let without = Probability::from_ppm(Probability::SCALE - c.p.given(ov).ppm());
             let rate = rate.and(without);
-            if self.state.system(c.name).is_some() && self.simplifies(rate) {
+            let free = self.dependents(c.name).is_empty();
+            if self.state.system(c.name).is_some() && free && self.simplifies(rate) {
                 let category = c.name;
                 self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
             }
@@ -589,14 +624,17 @@ impl<'a> Draw<'a, '_, '_> {
 
     fn new_values(&mut self) {
         let g = &self.data.grammaticalization;
+        let ov = self.state.syntax.order().is_ov();
         for c in self.cat.grammar.all_categories() {
             let is_new = self.state.system(c.name).is_none();
             let rate = if is_new {
-                g.new_category_per_millennium.and(c.p)
+                g.new_category_per_millennium.and(c.p.given(ov))
             } else {
                 g.new_value_per_millennium
             };
-            if self.state.fused(c.name) || !self.happens(rate) {
+            let bases = c.name.rests_on();
+            let rests = bases.is_empty() || bases.iter().any(|b| self.state.system(*b).is_some());
+            if self.state.fused(c.name) || !rests || !self.happens(rate) {
                 continue;
             }
             if c.name == Category::Agreement {
@@ -797,7 +835,9 @@ impl<'a> Draw<'a, '_, '_> {
                 source: Some(source),
             });
         }
-        let placement = placement(true, self.state.morphology.suffixing);
+        let (suffixing, syntax) = (self.state.morphology.suffixing, &self.state.syntax);
+        let share = (self.cat.grammar.morphology).suffixes(category, suffixing, syntax);
+        let placement = placement(true, self.rng.chance(share));
         let host = if possessor { Host::Noun } else { Host::Verb };
         self.introduce(Cause::Drift, category, host, innovations, placement);
     }
@@ -815,9 +855,9 @@ impl<'a> Draw<'a, '_, '_> {
         let Some(&lexeme) = self.now.words.get(&concept) else {
             return;
         };
-        let ov = self.state.syntax.order().is_ov();
+        let like = Traits::of(&self.state.syntax, false);
         let syntax = &self.cat.grammar.syntax;
-        let share = syntax.share_on(Lever::QuestionParticleFinal, ov, false);
+        let share = syntax.share_on(Lever::QuestionParticleFinal, like);
         let last = self.rng.chance(share);
         let source = Source { lexeme, concept };
         self.enact(
@@ -832,7 +872,7 @@ impl<'a> Draw<'a, '_, '_> {
             let now = self.state.syntax.pattern(c.name);
             let open: Vec<&PatternData> = {
                 let has = |k: Category, g: &Gram| self.state.morphology.has(k, g);
-                c.open(&has)
+                c.open(&has, &self.state.syntax.constructions)
             };
             let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
                 // The best pattern leaves no room for others.
@@ -846,8 +886,8 @@ impl<'a> Draw<'a, '_, '_> {
                     };
                     let to = open.iter();
                     let to = to.filter(|q| p.becomes.contains(&q.pattern) && !left(q));
-                    let to: Vec<&&PatternData> = to.collect();
-                    if to.is_empty() || !self.happens(c.per_millennium) {
+                    let to: Vec<&PatternData> = to.copied().collect();
+                    if to.is_empty() || !self.happens(c.leaves(&open, &to)) {
                         continue;
                     }
                     let to = self.rng.choose_weighted(&to, |p| p.weight);
@@ -1244,7 +1284,8 @@ impl<'a> Draw<'a, '_, '_> {
             return None;
         }
         let agreement = self.state.system(Category::Agreement).is_some();
-        let on = |ov: bool| data.share_on(lever, ov, agreement).ppm();
+        let like = Traits::of(syntax, agreement);
+        let on = |ov: bool| data.share_on(lever, Traits { ov, ..like }).ppm();
         let to = |ppm: u32| {
             if syntax.is(lever) {
                 Probability::SCALE - ppm
@@ -1270,8 +1311,12 @@ impl<'a> Draw<'a, '_, '_> {
         let syntax = &self.state.syntax;
         let contested = (syntax.levers().get(&Lever::VerbFinal)).is_some_and(|s| s.rival.is_some());
         let agreement = self.state.system(Category::Agreement).is_some();
-        let ov = !syntax.order().is_ov();
-        let share = (self.cat.grammar.syntax).share_on(lever, ov, agreement);
+        let like = Traits::of(syntax, agreement);
+        let coming = Traits {
+            ov: !like.ov,
+            ..like
+        };
+        let share = self.cat.grammar.syntax.share_on(lever, coming);
         let without = if on {
             Probability::from_ppm(Probability::SCALE - share.ppm())
         } else {
@@ -1308,7 +1353,10 @@ impl<'a> Draw<'a, '_, '_> {
             let Some((share, cause)) = self.pull(lever) else {
                 continue;
             };
-            let untenable = !lever.is_clausal() && share >= d.untenable;
+            // An adjective that has just moved stays for a while, even if the
+            // demonstrative and the numeral move on.
+            let rests = lever == Lever::AdjectiveFirst && self.is_fresh(lever);
+            let untenable = !lever.is_clausal() && share >= d.untenable && !rests;
             if let Some(rival) = setting.rival {
                 let now = (rival.niche, rival.share);
                 self.rival(lever, cause, now, untenable, &places.survives);
@@ -1514,7 +1562,7 @@ fn examples(before: &State<'_>, after: &State<'_>, event: &GrammarEvent) -> Vec<
 mod tests {
     use super::*;
     use crate::grammar::Suppletion;
-    use crate::history::form::segments;
+    use crate::history::form::{Unit, segments};
     use crate::history::state::CellTrace;
     use crate::language::Language;
     use crate::rng::Seed;
@@ -1585,19 +1633,22 @@ mod tests {
                 let p = &state.paradigms[i];
                 assert_eq!(p.cells.len(), cells);
                 // Every stem has the sounds of the citation form, or their
-                // allophones, so none is lost or gained.
+                // allophones, so none is lost or gained but a vowel
+                // that parts it from an affix, which has no source.
+                let count = |u: &[Unit]| u.iter().filter(|u| u.source.is_some()).count();
                 let own = |c: &CellTrace| {
                     let mut stems = state.suppletive.iter();
                     let of =
                         |s: &Suppletion| s.lexeme == lexeme && c.value(s.category) == Some(&s.gram);
-                    stems.find(|(s, _)| of(s)).map(|(_, u)| u.len())
+                    stems.find(|(s, _)| of(s)).map(|(_, u)| count(u))
                 };
-                let stem = state.lexeme(lexeme).expect("in the lexicon").len();
+                let stem = count(state.lexeme(lexeme).expect("in the lexicon"));
                 for c in &p.cells {
                     let stem = own(c).unwrap_or(stem);
                     let at = c.exponents.iter().position(Option::is_none);
                     let at = u16::try_from(at.expect("a stem")).expect("few morphemes");
                     let units = c.words.iter().flatten().filter(|u| u.morph == at);
+                    let units = units.filter(|u| u.source.is_some());
                     assert_eq!(units.count(), stem);
                 }
                 levelled += 1;
@@ -1771,7 +1822,9 @@ mod tests {
             .find(|l| {
                 let categories = &l.grammar.morphology.categories;
                 let accusative = Gram("ACC".to_owned());
-                categories.iter().any(|s| s.values.contains(&accusative))
+                categories
+                    .iter()
+                    .any(|s| s.category == Category::Case && s.values.contains(&accusative))
             })
             .expect("a language with an accusative");
         let mut state = State::new(&l, &[]);

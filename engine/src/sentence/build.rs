@@ -1154,11 +1154,11 @@ impl<'a> Speaker<'a> {
             parts.object = Some(self.modifier(class, concept, gender.as_ref(), plural)?);
         }
         for o in &c.obliques {
-            let (phrase, marked) = self.oblique(o)?;
-            if marked || o.role != ObliqueRole::Recipient {
-                parts.adjuncts.push(phrase);
-            } else {
+            let (phrase, _) = self.oblique(o)?;
+            if o.role == ObliqueRole::SecondObject {
                 parts.bare_recipient = Some(phrase);
+            } else {
+                parts.adjuncts.push(phrase);
             }
         }
         let mut last = None;
