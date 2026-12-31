@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::catalogue::{CatalogueLaw, Load, Pressure, SoundChangeData};
+use super::catalogue::{CatalogueLaw, Load, Pressure, SoundChangeData, Timing};
 use super::events::{self, Conversion, Span, WordLoss};
 use super::form::{self, Unit, apply_law, finish, law_applied, loose_word, sounds_of};
 use super::phonemicize::{self, Settled};
@@ -254,6 +254,9 @@ struct Epoch<'a> {
     number: u32,
     /// Its start, in years before the present.
     date_bp: u32,
+    /// Its length, and whether it is the last of the branch.
+    years: u32,
+    last: bool,
     /// Which lexemes of the state are in use in it: a law is drawn, and its
     /// effects logged, by those.
     alive: &'a [bool],
@@ -318,6 +321,17 @@ fn resistance(
     burdens.chain(broken.then_some(d.harmony_broken)).min()
 }
 
+/// How many laws an epoch has, in proportion to its length: each of those a
+/// whole one would have is let through with the chance that it falls within
+/// the years there are. A branch that comes to its end with no law yet has
+/// one all the same.
+fn number_of_laws(t: &Timing, epoch: &Epoch<'_>, none_yet: bool, rng: &mut Stream) -> u32 {
+    let whole = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
+    let share = Probability::ALWAYS.scaled(u64::from(epoch.years), u64::from(t.epoch_years));
+    let n: u32 = (0..whole).map(|_| u32::from(rng.chance(share))).sum();
+    if epoch.last && none_yet { n.max(1) } else { n }
+}
+
 /// Draws and applies the laws of one epoch.
 fn run_laws(
     cat: &Catalogue,
@@ -332,9 +346,9 @@ fn run_laws(
         date_bp,
         alive,
         neighbours,
+        ..
     } = epoch;
     let d = &cat.sound_changes;
-    let t = &d.timing;
     let base = &parent.phonology.phonotactics;
     let least = d.min_affected_words;
     let spread = cat.world.spread;
@@ -346,7 +360,7 @@ fn run_laws(
         let had = neighbours.iter().find(|n| n.laws.iter().any(recent));
         had.map(|n| n.lender.clone())
     };
-    let n = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
+    let n = number_of_laws(&d.timing, &epoch, laws.log.is_empty(), rng);
     for _ in 0..n {
         let phonemes = state.phonemes_in_use(alive);
         let tonal = !state.tones().is_empty();
@@ -864,7 +878,8 @@ fn run_epochs(
         stages: vec![state.lexemes.clone()],
         trials: Trials::new(cat, parent.phonology.word_frame()),
     };
-    for epoch in 1..=branch.epochs(t.epoch_years) {
+    let epochs = branch.epochs(t.epoch_years);
+    for epoch in 1..=epochs {
         let date_bp = branch.epoch_start(epoch, t.epoch_years);
         let neighbours: Vec<&Exposure> =
             (branch.contacts.iter().filter(|c| c.epoch <= epoch)).collect();
@@ -886,6 +901,8 @@ fn run_epochs(
             Epoch {
                 number: epoch,
                 date_bp,
+                years: branch.epoch_length(epoch, t.epoch_years),
+                last: epoch == epochs,
                 alive: &alive,
                 neighbours: &neighbours,
             },
@@ -1311,6 +1328,35 @@ fn trace_causes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn laws_come_in_proportion_to_the_years() {
+        let timing = Timing {
+            epoch_years: 500,
+            laws_per_epoch_min: 1,
+            laws_per_epoch_max: 3,
+        };
+        let mut rng = Stream::new(Seed(1), "laws");
+        let mut laws_in = |years, last, none_yet| -> u32 {
+            let epoch = Epoch {
+                number: 1,
+                date_bp: 2000,
+                years,
+                last,
+                alive: &[],
+                neighbours: &[],
+            };
+            let one = |_| number_of_laws(&timing, &epoch, none_yet, &mut rng);
+            (0..10_000).map(one).sum()
+        };
+        for (years, want) in [(500, 20_000), (300, 12_000), (100, 4_000)] {
+            let n = laws_in(years, true, false);
+            assert!(n.abs_diff(want) < 400, "{years} years: {n}");
+        }
+        // Each of these branches has one at least.
+        assert!(laws_in(100, true, true) >= 10_000);
+        assert!(laws_in(100, false, true) < 10_000);
+    }
 
     #[test]
     fn the_epochs_cover_the_branch_exactly() {

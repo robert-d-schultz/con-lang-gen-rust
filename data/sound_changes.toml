@@ -102,8 +102,9 @@ least = 10
 eased = 30
 
 [timing]
-# A branch is cut into epochs, and each epoch draws a few laws. The tree's
-# dates are in family.toml.
+# A branch is cut into epochs, and each epoch draws a few laws. The last epoch
+# is mostly shorter, and has fewer in proportion, but every branch has one at
+# least. The tree's dates are in family.toml.
 epoch_years = 500
 laws_per_epoch_min = 1
 laws_per_epoch_max = 3
