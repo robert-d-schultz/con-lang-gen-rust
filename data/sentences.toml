@@ -903,7 +903,7 @@ choices = [
     { a = ["woman", "sister", "daughter", "mother"], n = ["singer", "healer", "farmer"] },
     { a = ["stranger", "guest", "friend"], n = ["thief", "trader", "messenger", "king", "priest"] },
     { a = ["crow", "owl", "duck", "eagle"], n = "bird" },
-    { a = ["oak", "birch"], n = "tree" },
+    { a = "oak", n = "tree" },
 ]
 
 [[examples]]

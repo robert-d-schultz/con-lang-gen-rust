@@ -1732,11 +1732,9 @@ fn copulas_stand_where_the_patterns_ask() {
             let is_verb = |s: &Sentence| {
                 let mut all = Vec::new();
                 classes(&s.tree, &mut all);
-                let adjective = s.words.iter().any(|w| {
-                    let word = w.lexeme.and_then(|l| lang.lexicon.get(l));
-                    word.is_some_and(|l| l.pos == PartOfSpeech::Adjective)
-                });
-                adjective && all.contains(&WordClass::Verb) && !all.contains(&WordClass::Adjective)
+                let mut morphs = s.words.iter().flat_map(|w| &w.morphs);
+                let quality = morphs.any(|m| m.gloss.starts_with("be."));
+                quality && all.contains(&WordClass::Verb) && !all.contains(&WordClass::Adjective)
             };
             let s = find("copula").expect("always there");
             assert_eq!(is_verb(s), quality != Pattern::AsNoun, "{at}: {quality:?}");
@@ -2036,8 +2034,10 @@ fn constructions_follow_the_grammar() {
             classified += usize::from(counts);
         }
     }
-    let all = cat.grammar.constructions.iter().map(|c| c.patterns.len());
-    let all: usize = all.sum();
+    // One pattern may have two weights, by what else the grammar has.
+    let all = cat.grammar.constructions.iter();
+    let all = all.flat_map(|c| c.patterns.iter().map(|p| (c.name, p.pattern)));
+    let all = all.collect::<BTreeSet<_>>().len();
     assert!(seen.len() * 10 >= all * 9, "only {} of {all}", seen.len());
     assert!(classified > 0, "no classifier seen");
 }

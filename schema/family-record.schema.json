@@ -1459,6 +1459,16 @@
           "description": "\"The father gave the son a knife.\"",
           "type": "string",
           "const": "giving"
+        },
+        {
+          "description": "\"The water is cold.\"",
+          "type": "string",
+          "const": "quality"
+        },
+        {
+          "description": "\"The man is a hunter.\"",
+          "type": "string",
+          "const": "identity"
         }
       ]
     },
@@ -1572,6 +1582,24 @@
         "lexeme",
         "from",
         "to"
+      ]
+    },
+    "Copula": {
+      "description": "The word that serves as the copula.",
+      "type": "object",
+      "properties": {
+        "concept": {
+          "description": "The concept whose word it is.",
+          "$ref": "#/$defs/ConceptId"
+        },
+        "verb": {
+          "description": "Whether it is a verb, and not a demonstrative or a pronoun, which\nhas no endings.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "concept",
+        "verb"
       ]
     },
     "Correspondence": {
@@ -3176,6 +3204,33 @@
           "required": [
             "kind",
             "linker"
+          ]
+        },
+        {
+          "description": "Another word came to be the copula, or a language without one got one.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Copula"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "copula_changed"
+            },
+            "to": {
+              "$ref": "#/$defs/Copula"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
           ]
         },
         {
@@ -5926,6 +5981,31 @@
           "description": "Gave the son with a knife.",
           "type": "string",
           "const": "recipient_as_object"
+        },
+        {
+          "description": "The water colds: an adjective used as a verb.",
+          "type": "string",
+          "const": "as_verb"
+        },
+        {
+          "description": "The water colds, but the water is good: all but a few common\nadjectives are used as verbs.",
+          "type": "string",
+          "const": "some_as_verbs"
+        },
+        {
+          "description": "In the same way as a noun.",
+          "type": "string",
+          "const": "as_noun"
+        },
+        {
+          "description": "The man was a hunter, but the man a hunter: no copula in the present.",
+          "type": "string",
+          "const": "not_in_present"
+        },
+        {
+          "description": "The man a hunter, whenever it is.",
+          "type": "string",
+          "const": "never"
         }
       ]
     },
@@ -8954,6 +9034,17 @@
             "$ref": "#/$defs/Pattern"
           }
         },
+        "copula": {
+          "description": "The copula, if there is one in any tense.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Copula"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "levers": {
           "type": "object",
           "additionalProperties": {
@@ -9301,7 +9392,7 @@
           ]
         },
         {
-          "description": "A subject pronoun left out.",
+          "description": "A subject pronoun, or a copula, left out.",
           "type": "string",
           "const": "dropped"
         },

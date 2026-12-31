@@ -1195,10 +1195,15 @@ impl<'a> Speaker<'a> {
             }
         }
 
-        // A gap is silent wherever it is, so it does not move.
+        // A gap is silent wherever it is, and so is a copula left out:
+        // neither moves.
         let gap = matches!(parts.object, Some(Draft::Gap));
         for role in traces(&node) {
-            let there = role != Role::Object || (parts.object.is_some() && !gap);
+            let there = match role {
+                Role::Object => parts.object.is_some() && !gap,
+                Role::Verb => !matches!(parts.verb, Draft::Dropped),
+                Role::Subject => true,
+            };
             if there {
                 parts.moved.push((role, self.next_movement()));
             }
@@ -1289,7 +1294,8 @@ impl<'a> Speaker<'a> {
             }
             Node::Trace(role) => match movement(parts, *role) {
                 Some(id) => Some(Draft::Trace(id)),
-                None => parts.object.take(),
+                None if *role == Role::Object => parts.object.take(),
+                None => None,
             },
             Node::Phrase(Phrase::Clause, children) => {
                 let filled: Vec<Draft> = children
