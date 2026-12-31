@@ -76,9 +76,9 @@ pub struct SporadicChange {
 /// them.
 fn pair(units: &[Unit], fits: impl Fn(Segment, Segment) -> bool) -> Option<(usize, usize)> {
     (0..units.len()).find_map(|i| {
-        let j = (i + 2..units.len()).find(|&j| fits(units[i].seg, units[j].seg))?;
-        let apart = units[i + 1..j].iter().any(|u| u.seg.is_vowel());
-        apart.then_some((i, j))
+        let vowel = (i + 1..units.len()).find(|&v| units[v].seg.is_vowel())?;
+        let j = (vowel + 1..units.len()).find(|&j| fits(units[i].seg, units[j].seg))?;
+        Some((i, j))
     })
 }
 
@@ -291,6 +291,9 @@ mod tests {
         assert_eq!(struck(kind(true), "pe.re.ɡri").as_deref(), Some("peleɡri"));
         assert_eq!(struck(kind(true), "ar.bo"), None);
         assert_eq!(struck(kind(true), "ar.ra").as_deref(), None);
+        // The nearest is in the same cluster, but there is another beyond.
+        assert_eq!(struck(kind(false), "ar.tra.ra").as_deref(), Some("artrala"));
+        assert_eq!(struck(kind(false), "artr.ar").as_deref(), Some("artral"));
     }
 
     #[test]
