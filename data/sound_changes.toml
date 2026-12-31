@@ -789,7 +789,13 @@ example = "New Persian (griftan > giriftan 'to seize')"
 [[laws]]
 name = "metathesis of vowels and liquids"
 kind = "metathesis"
-rules = ["[+syllabic] [+sonorant +consonantal -nasal -long] > 2 1 / C _ C"]
+# The liquid moves to a consonant it can follow: after another liquid or a
+# glide it would make an onset that hardly any language has, as in llV-.
+rules = [
+  "[+syllabic] [+sonorant +consonantal -nasal -long] > 2 1 / [-sonorant] _ C",
+  "[+syllabic] [+sonorant +consonantal -nasal -long] > 2 1 / [+nasal -syllabic] _ C",
+  "[+syllabic] [+sonorant +consonantal -nasal -long] > 2 1 / # _ C",
+]
 weight = 4
 example = "Slavic (*gordŭ > Old Church Slavonic gradŭ)"
 

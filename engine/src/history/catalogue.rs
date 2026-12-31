@@ -608,26 +608,38 @@ mod tests {
         assert!(d.validate().is_err());
     }
 
-    /// What the catalogue's apocope does to a word.
-    fn apocope(word: &str) -> String {
+    /// What a law of the catalogue does to a word.
+    fn changed(law: &str, word: &str) -> String {
         use crate::history::form::{apply_law, segments, units_of};
         use crate::phonology::ipa::render_segments;
         use crate::phonology::rule::WORD_EDGES;
         let cat = Catalogue::load_default().expect("data loads");
         let laws = &cat.sound_changes.laws;
-        let law = laws.iter().find(|l| l.name == "apocope").expect("exists");
+        let law = laws.iter().find(|l| l.name == law).expect("exists");
         let units = units_of(&word.parse().expect("word parses"), 0);
         render_segments(&segments(&apply_law(&law.rules, &units, WORD_EDGES, true)))
     }
 
     #[test]
     fn apocope_keeps_the_vowel_after_clusters_that_cannot_end_a_word() {
+        let apocope = |word| changed("apocope", word);
         assert_eq!(apocope("ˈka.ta"), "kat");
         assert_eq!(apocope("ˈpon.te"), "pont");
         assert_eq!(apocope("ˈos.te"), "ost");
         for kept in ["ˈpa.tre", "ˈte.tja", "ˈaŋ.la", "ˈtot.ma"] {
             let whole = kept.replace(['ˈ', '.'], "");
             assert_eq!(apocope(kept), whole);
+        }
+    }
+
+    #[test]
+    fn liquids_move_only_to_consonants_they_can_follow() {
+        let law = "metathesis of vowels and liquids";
+        assert_eq!(changed(law, "ɡor.da"), "ɡroda");
+        assert_eq!(changed(law, "mal.ka"), "mlaka");
+        assert_eq!(changed(law, "or.ta"), "rota");
+        for kept in ["rer.ma", "lal.ta", "jol.ka", "wir.ta"] {
+            assert_eq!(changed(law, kept), kept.replace('.', ""));
         }
     }
 
