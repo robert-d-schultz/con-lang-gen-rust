@@ -57,6 +57,7 @@ const TEMPLATES: &[(&str, &str)] = &[
         "syncretism.tex",
         include_str!("../templates/syncretism.tex"),
     ),
+    ("finder.tex", include_str!("../templates/finder.tex")),
     ("numerals.tex", include_str!("../templates/numerals.tex")),
     ("kinship.tex", include_str!("../templates/kinship.tex")),
     ("syntax.tex", include_str!("../templates/syntax.tex")),
@@ -260,6 +261,8 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
     });
     env.set_formatter(formatter);
     env.add_function("sep", separator);
+    env.add_function("example_numbers", example_numbers);
+    env.add_filter("ending", ending);
     env.add_filter("tex", |s: String| Value::from_safe_string(tex::escape(&s)));
     env.add_filter("words", number_words);
     env.add_filter("opening", opening);
@@ -326,6 +329,64 @@ fn separator(left: usize, last: Option<String>, rest: Option<String>) -> Value {
         0 | 1 => String::new(),
         2 => last.unwrap_or_else(|| " and ".to_owned()),
         _ => rest.unwrap_or_else(|| ", ".to_owned()),
+    })
+}
+
+/// References to the examples of the language `key` with these ids, as
+/// " (3), (5)–(7)" to go before a full stop. Only those in the map `printed`
+/// are referred to, and none that the text before, `said`, already names.
+/// `order` has the ids as they are printed; three in a row become a range.
+fn example_numbers(
+    key: &str,
+    ids: Vec<String>,
+    printed: &Value,
+    order: Vec<String>,
+    said: Option<String>,
+) -> Result<Value, Error> {
+    let label = |id: &str| format!("\\ref{{ex:{key}-{id}}}");
+    let mut there: Vec<&String> = Vec::new();
+    for id in &order {
+        if !printed.get_attr(id)?.is_undefined() {
+            there.push(id);
+        }
+    }
+    let said = said.unwrap_or_default();
+    // The runs of ids that are printed one after another.
+    let mut runs: Vec<Vec<&String>> = Vec::new();
+    for id in &ids {
+        if printed.get_attr(id)?.is_undefined() || said.contains(&label(id)) {
+            continue;
+        }
+        let place = |x: &String| there.iter().position(|t| *t == x);
+        let next = |last: &String| place(last).is_some_and(|p| Some(p + 1) == place(id));
+        match runs.last_mut() {
+            Some(run) if run.last().is_some_and(|last| next(last)) => run.push(id),
+            _ => runs.push(vec![id]),
+        }
+    }
+    let one = |id: &String| format!("({})", label(id));
+    let numbers: Vec<String> = runs
+        .iter()
+        .flat_map(|run| match run.as_slice() {
+            [first, _, .., last] => vec![format!("{}–{}", one(first), one(last))],
+            few => few.iter().map(|id| one(id)).collect(),
+        })
+        .collect();
+    let text = if numbers.is_empty() {
+        String::new()
+    } else {
+        format!(" {}", numbers.join(", "))
+    };
+    Ok(Value::from_safe_string(text))
+}
+
+/// Puts words before the full stop that a text ends with. Both are markup.
+fn ending(text: &str, words: &str) -> Value {
+    let text = text.trim_end();
+    let bare = text.strip_suffix('.');
+    Value::from_safe_string(match bare {
+        Some(bare) => format!("{bare}{words}."),
+        None => format!("{text}{words}"),
     })
 }
 
@@ -415,6 +476,37 @@ mod tests {
         assert!((330..=380).contains(&cautious), "{cautious} and {brisk}");
         let [cautious, brisk] = picks("brisk");
         assert!((330..=380).contains(&brisk), "{cautious} and {brisk}");
+    }
+
+    #[test]
+    fn a_statement_ends_with_the_numbers_of_its_examples() {
+        let env = environment(Seed(1), "plain").expect("the templates compile");
+        let order = "['a', 'b', 'c', 'd', 'e']";
+        let printed = "{'a': 1, 'c': 1, 'd': 1, 'e': 1}";
+        let said = |ids: &str, said: &str| {
+            let cite = format!("example_numbers('x', {ids}, {printed}, {order}, '{said}')");
+            let text = format!("(((\"It is so. It is.\"|ending({cite}))))");
+            env.render_str(&text, ()).expect("renders")
+        };
+        assert_eq!(said("['b']", ""), "It is so. It is.");
+        assert_eq!(said("['a']", ""), "It is so. It is (\\ref{ex:x-a}).");
+        // `b` is not printed, so `a` and `c` stand together.
+        assert_eq!(
+            said("['a', 'b', 'c']", ""),
+            "It is so. It is (\\ref{ex:x-a}), (\\ref{ex:x-c})."
+        );
+        assert_eq!(
+            said("['a', 'c', 'e']", ""),
+            "It is so. It is (\\ref{ex:x-a}), (\\ref{ex:x-c}), (\\ref{ex:x-e})."
+        );
+        assert_eq!(
+            said("['c', 'd', 'e']", ""),
+            "It is so. It is (\\ref{ex:x-c})–(\\ref{ex:x-e})."
+        );
+        assert_eq!(
+            said("['a', 'c']", "\\\\ref{ex:x-a}"),
+            "It is so. It is (\\ref{ex:x-c})."
+        );
     }
 
     #[test]

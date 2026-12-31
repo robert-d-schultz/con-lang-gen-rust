@@ -1,10 +1,33 @@
 ((= The syntax of one language, with glossed examples. Expects `l`, `lname`
    and `key`, as language.tex does. An example follows the statement it
-   illustrates; `ex` prints nothing for one the language does not have. A
+   illustrates, which ends with its number; `ex` prints nothing for one the
+   language does not have. A
    language that is `l.compared` with another, which the reader has met, gets
    only the statements that are not true of that one, each with those of its
    examples that are built otherwise. =))
 ((* from "macros.tex" import example *))
+((= The numbers of the examples with these ids, those that are printed, to go
+   before a full stop. =))
+((* macro at(ids) *))((( example_numbers(key, ids, l.examples, modal_examples) )))((* endmacro *))
+((* set modal_examples = ["ability_possibility", "ability_necessity", "ability_either", "circumstance_possibility", "circumstance_necessity", "circumstance_either", "duty_possibility", "duty_necessity", "duty_either", "knowledge_possibility", "knowledge_necessity", "knowledge_either"] *))
+((= Of several statements that stand together, the examples that show each.
+   A statement that is not here has all those given after it. =))
+((* set shown = {
+  "article_place": [],
+  "distance": [],
+  "counted": ["numeral"],
+  "classifiers": ["numeral", "counted_and_pointed"],
+  "quantifier": ["quantifier"],
+  "demonstratives": ["demonstrative", "numeral"],
+  "adpositions": ["place", "instrument"],
+  "adposition_variation": [],
+  "negation": ["negation"],
+  "negation_variation": [],
+  "questions": ["polar_question", "object_question", "subject_question"],
+  "question_variation": [],
+  "relatives": ["relative_subject", "relative_object"],
+  "relative_variation": [],
+} *))
 ((* macro says(id, f, key) *))
 ((* set s = f.syntax *))
 ((* set m = f.marking *))
@@ -79,11 +102,11 @@ in the sample paradigms ((* for set in f.merged_persons *))((* for g in set *))\
 ((* for x in f.variation if x.about ~ "_variation" == id *))
 ((* set v = "are" if x.plural else "is" *))
 ((* if x.kind == "exception" *))
-((( x.setting|upfirst ))) ((( v ))), however, the rule ((( x.niche ))).
+((( x.setting|upfirst ))) ((( v ))), however, the rule ((( x.niche )))((( at(x.examples) ))).
 ((* elif x.kind == "level" *))
-((( x.setting|upfirst ))) ((( v ))) also in use, and nearly as common.
+((( x.setting|upfirst ))) ((( v ))) also in use((( at(x.examples) ))), and nearly as common.
 ((* else *))
-((( x.setting|upfirst ))) ((( v ))) also found, chiefly ((( x.niche ))).
+((( x.setting|upfirst ))) ((( v ))) also found, chiefly ((( x.niche )))((( at(x.examples) ))).
 ((* endif *))
 ((* endfor *))
 ((* elif id == "objects" *))
@@ -163,19 +186,19 @@ The recipient of a gift is in the ((( m.recipient_case ))) case.
 ]) )))
 ((* endif *))
 ((* elif id == "possessor" *))
-The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* elif m.possessor_on_noun *))marked on the noun possessed, not on itself((* else *))known by its position alone((* endif *)).
+The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* elif m.possessor_on_noun *))marked on the noun possessed, not on itself((* else *))known by its position alone((* endif *))((( at(["genitive"]) ))).
 ((* if s.possessor_marked is defined and s.pro_drop != "no" *))
 ((( say(key ~ "/possessed", plain=[
   "The noun possessed has an affix for the person of its possessor, which makes a possessive pronoun unnecessary.",
   "An affix on the noun possessed shows the person of the possessor, and takes the place of a possessive pronoun.",
   "Instead of a possessive pronoun, the noun takes an affix for the person who has it.",
-]) )))
+])|ending(at(["possessive_pronoun"])) )))
 ((* elif s.possessor_marked is defined *))
 ((( say(key ~ "/possessed-twice", plain=[
   "The noun possessed has an affix for the person of its possessor, and a possessive pronoun is used beside it.",
   "An affix on the noun possessed shows the person of the possessor, but does not take the place of a possessive pronoun.",
   "A possessive pronoun does not stand alone: the noun takes an affix for the same person.",
-]) )))
+])|ending(at(["possessive_pronoun"])) )))
 ((* endif *))
 ((* elif id == "distance" *))
 ((* if s.distance == "three" *))
@@ -227,6 +250,13 @@ A noun with a numeral is ((( c.counted_noun ))).
 ]) )))
 ((* endif *))
 ((* endif *))
+((* elif id == "quantifier" *))
+((* if l.examples.quantifier is defined *))
+((( say(key ~ "/many", plain=[
+  "`Many' has the place of a numeral.",
+  "The word for `many' stands where a numeral would.",
+]) )))
+((* endif *))
 ((* elif id == "articles" *))
 ((* if not w.articles *))
 ((( say(key ~ "/no-articles", plain=[
@@ -237,9 +267,9 @@ A noun with a numeral is ((( c.counted_noun ))).
 ((* else *))
 ((* for a in w.articles *))
 ((* if loop.first *))
-((* if w.articles|length == 1 *))The one article((* else *))The article((* endif *)) \ipa{((( a.form )))}, glossed \gl{((( a.gloss )))}, is ((( a.kind ))), and is used for ((( a.covers ))).
+((* if w.articles|length == 1 *))The one article((* else *))The article((* endif *)) \ipa{((( a.form )))}, glossed \gl{((( a.gloss )))}, is ((( a.kind ))), and is used for ((( a.covers )))((( at(a.examples) ))).
 ((* else *))
-For ((( a.covers ))), there is \ipa{((( a.form )))}, \gl{((( a.gloss )))}, ((( a.kind ))).
+For ((( a.covers ))), there is \ipa{((( a.form )))}, \gl{((( a.gloss )))}, ((( a.kind )))((( at(a.examples) ))).
 ((* endif *))
 ((* if a.word *))
 It has the form of the word for `((( a.word )))'.
@@ -272,14 +302,14 @@ There is no article for ((( w.without_article ))).
 ((* else *))
 ((* for a in w.modals *))
 ((* if a.word and loop.first *))
-The verb \ipa{((( a.form )))} `((( a.word )))', as an auxiliary glossed \gl{((( a.gloss )))}, is used for ((( a.covers ))).
+The verb \ipa{((( a.form )))} `((( a.word )))', as an auxiliary glossed \gl{((( a.gloss )))}, is used for ((( a.covers )))((( at(a.examples) ))).
 ((* elif a.word *))
-\ipa{((( a.form )))} `((( a.word )))', \gl{((( a.gloss )))}, serves in the same way for ((( a.covers ))).
+\ipa{((( a.form )))} `((( a.word )))', \gl{((( a.gloss )))}, serves in the same way for ((( a.covers )))((( at(a.examples) ))).
 ((* else *))
 ((* if loop.first *))
-\gl{((( a.gloss )))}, \ipa{((( a.form )))}, is ((( a.kind ))) for ((( a.covers ))).
+\gl{((( a.gloss )))}, \ipa{((( a.form )))}, is ((( a.kind ))) for ((( a.covers )))((( at(a.examples) ))).
 ((* else *))
-For ((( a.covers ))), there is \ipa{((( a.form )))}, \gl{((( a.gloss )))}, ((( a.kind ))).
+For ((( a.covers ))), there is \ipa{((( a.form )))}, \gl{((( a.gloss )))}, ((( a.kind )))((( at(a.examples) ))).
 ((* endif *))
 ((* endif *))
 ((* if a.open *))
@@ -300,13 +330,13 @@ There is no marker for ((( w.without_modal ))).
   "The passive makes the object the subject, and leaves unsaid who did it.",
   "In the passive the one acted on becomes the subject, and the doer is not named.",
   "Where the doer does not matter, the passive turns the object into the subject."
-]) )))
+])|ending(at(["passive"])) )))
 ((* else *))
 ((( say(key ~ "/no-passive", plain=[
   "There is no passive. Where it does not matter who did something, the subject is an unnamed `they'.",
   "Verbs have no passive. An unnamed `they' does instead.",
   "In place of a passive, the language has `they' without saying who."
-]) )))
+])|ending(at(["passive"])) )))
 ((* endif *))
 ((* if c.antipassive *))
 The antipassive leaves the object unsaid, and its subject is that of an intransitive verb.
@@ -471,10 +501,12 @@ Purpose is expressed ((( c.purpose )))((* if c.purpose_word *)), introduced by t
 ((* endif *))
 ((* endif *))
 ((* endmacro *))
-((* macro fact(id) *))
+((= The examples are those of the statements told together, and a statement
+   that does not say itself which it means ends with its own. =))
+((* macro fact(id, examples) *))
 ((* set own = says(id, l.facts, key)|trim *))
 ((* if own and (not l.compared or own != says(id, l.compared.facts, key)|trim) *))
-((( own )))
+((( own|ending(example_numbers(key, shown[id] if shown[id] is defined else examples, l.examples, examples, own)) )))
 ((* elif not own and l.compared and says(id, l.compared.facts, key)|trim *))
 ((* if id == "classifiers" *))
 ((( say(key ~ "/no-classifiers", plain=[
@@ -492,13 +524,13 @@ Purpose is expressed ((( c.purpose )))((* if c.purpose_word *)), introduced by t
 ((* endmacro *))
 ((* macro ex(id) *))
 ((* if l.examples[id] is defined *))
-((( example(l.examples, id) )))
+((( example(key, l.examples, id) )))
 ((* endif *))
 ((* endmacro *))
 ((* macro told(facts, examples) *))
 ((* set own *))
 ((* for id in facts *))
-((( fact(id) )))
+((( fact(id, examples) )))
 ((* endfor *))
 ((* endset *))
 ((( own )))
@@ -549,12 +581,12 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( told(["possessor"], ["genitive", "possessive_pronoun"]) )))
 ((( told(["modifier_variation"], ["common_adjective", "emphatic_adjective", "emphatic_genitive"]) )))
 ((( told(["demonstratives", "distance"], ["demonstrative"]) )))
-((( told(["counted", "classifiers"], ["numeral", "counted_and_pointed", "quantifier"]) )))
+((( told(["counted", "classifiers", "quantifier"], ["numeral", "counted_and_pointed", "quantifier"]) )))
 ((( told(["determiner_variation"], ["emphatic_demonstrative", "low_numeral", "emphatic_numeral"]) )))
 ((* endset *))
 ((( part("The noun phrase", body) )))
 ((* set body *))
-((( told(["modality"], ["ability_possibility", "ability_necessity", "ability_either", "circumstance_possibility", "circumstance_necessity", "circumstance_either", "duty_possibility", "duty_necessity", "duty_either", "knowledge_possibility", "knowledge_necessity", "knowledge_either"]) )))
+((( told(["modality"], modal_examples) )))
 ((* endset *))
 ((( part("Possibility and necessity", body) )))
 ((* set body *))

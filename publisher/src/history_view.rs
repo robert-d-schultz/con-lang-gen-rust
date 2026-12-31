@@ -24,7 +24,7 @@ use crate::notation::{self, Tense};
 use crate::outcome_view::{Outcomes, outcomes, telling};
 use crate::phonology_view::rhythm_text;
 use crate::settlement_view::{self, Strangers};
-use crate::shared::{complexity_label, exponent_form, gloss_of, share};
+use crate::shared::{WordView, complexity_label, exponent_form, gloss_of, share};
 use crate::shared::{law_label, period_end};
 use crate::vowel_chart::{self, Panel};
 
@@ -205,7 +205,7 @@ pub struct Layer {
 #[derive(Debug, Serialize)]
 pub struct Learned {
     pub gloss: String,
-    pub form: Option<String>,
+    pub form: String,
     pub extended_from: Option<String>,
     pub borrowed_from: Option<String>,
     pub made_of: Option<String>,
@@ -215,10 +215,21 @@ pub struct Learned {
 #[derive(Debug, Serialize)]
 pub struct Converted {
     pub from: &'static str,
-    /// What it meant as that, in the parent.
+    /// Its form in the parent, and what it meant as that.
+    pub was: String,
     pub meant: Vec<String>,
     pub to: &'static str,
+    /// Its form in the daughter, and what it means there.
+    pub is: String,
     pub means: Vec<String>,
+}
+
+/// A word of the daughter that took on a related meaning.
+#[derive(Debug, Serialize)]
+pub struct Moved {
+    pub form: String,
+    pub from: String,
+    pub to: String,
 }
 
 /// What became of a parent's vocabulary on a branch.
@@ -234,13 +245,13 @@ pub struct VocabularyView {
     /// Those who may have been the source of some of them, and new words
     /// for things that one learns from the people of a land.
     pub strangers: Option<Strangers>,
-    pub local: Vec<String>,
+    pub local: Vec<WordView>,
     /// Words made of the language's own.
     pub coined: usize,
     pub extensions: usize,
     /// Some words that moved to a related meaning outside the core
-    /// vocabulary, which has a table: from which concept to which.
-    pub moved: Vec<(String, String)>,
+    /// vocabulary, which has a table.
+    pub moved: Vec<Moved>,
     pub converted: Vec<Converted>,
     pub borrowed: usize,
     /// The words borrowed, by lender and date, with those for new concepts.
@@ -248,7 +259,7 @@ pub struct VocabularyView {
     /// Words for things that the parent's speakers had not known.
     pub learned: Vec<Learned>,
     /// Words that were forgotten, for things not found in the new land.
-    pub forgotten: Vec<String>,
+    pub forgotten: Vec<WordView>,
     /// The third demonstrative, if the daughter gained or lost it.
     pub distance: Option<&'static str>,
     /// The parent's words that the daughter no longer has.
@@ -852,12 +863,21 @@ pub fn vocabulary(
     let gloss = |c: &ConceptId| info(c).map(|i| i.gloss.clone()).unwrap_or_default();
     let number = |c: &ConceptId| info(c).is_some_and(|i| i.pos == PartOfSpeech::Numeral);
     let third = |c: &ConceptId| c.0 == THIRD_DEGREE;
+    let cited = |l: &Language, c: &ConceptId| {
+        let form = word_for(l, c)?.form.to_string();
+        Some(WordView {
+            form,
+            gloss: gloss(c),
+        })
+    };
     let kept = |c: &&LexicalChange| word_for(daughter, &c.concept).is_some_and(|l| l.id == c.new);
     let entered = || changes.iter().filter(kept).filter(|c| c.old.is_none());
     let learned = entered().filter(|c| !number(&c.concept) && !third(&c.concept));
     let learned = learned.map(|c| Learned {
         gloss: gloss(&c.concept),
-        form: word_for(daughter, &c.concept).map(|l| l.form.to_string()),
+        form: word_for(daughter, &c.concept)
+            .map(|l| l.form.to_string())
+            .unwrap_or_default(),
         extended_from: match &c.successor {
             Successor::Extension { from } => Some(gloss(from)),
             _ => None,
@@ -888,14 +908,20 @@ pub fn vocabulary(
         words: lexemes.len(),
         strangers: settlement_view::strangers(&record.world, &node.id, history.start_bp, name_of)
             .filter(|_| changes.iter().filter(kept).any(|c| new(&c))),
-        local: local.map(|c| gloss(&c.concept)).take(MAX_LOCAL).collect(),
+        local: local
+            .filter_map(|c| cited(daughter, &c.concept))
+            .take(MAX_LOCAL)
+            .collect(),
         borrowed: replaced()
             .filter(|c| matches!(c.successor, Successor::Loan { .. }))
             .count(),
         layers,
         changes: replaced().count(),
         learned: learned.collect(),
-        forgotten: lost.filter(|c| !third(c)).map(gloss).collect(),
+        forgotten: lost
+            .filter(|c| !third(c))
+            .filter_map(|c| cited(parent, c))
+            .collect(),
         distance: match (has_third(parent), has_third(daughter)) {
             (false, true) => Some("gained"),
             (true, false) => Some("lost"),
@@ -923,7 +949,11 @@ pub fn vocabulary(
                 };
                 let to = record.concepts.get(&c.concept).filter(|i| !i.swadesh)?;
                 let from = record.concepts.get(from)?;
-                Some((from.gloss.clone(), to.gloss.clone()))
+                Some(Moved {
+                    form: word_for(daughter, &c.concept)?.form.to_string(),
+                    from: from.gloss.clone(),
+                    to: to.gloss.clone(),
+                })
             })
             .take(MAX_MOVED)
             .collect(),
@@ -951,8 +981,10 @@ fn converted(
         let of_old = of_old.filter(|i| i.pos == c.from);
         Some(Converted {
             from: class_name(c.from),
+            was: was.form.to_string(),
             meant: of_old.map(gloss).collect(),
             to: class_name(c.to),
+            is: is.form.to_string(),
             means: (is.concepts.iter().filter(|c| c.0 != THIRD_DEGREE))
                 .filter_map(info)
                 .map(gloss)

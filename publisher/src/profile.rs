@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::history_view::stress_adjective;
 use crate::inflection_view::{affix, as_on_nouns};
-use crate::shared::{in_order, person_order};
+use crate::shared::{Citation, in_order, person_order};
 use crate::syntax_view;
 
 /// A row of a table whose first column of forms is the proto-language's.
@@ -22,6 +22,8 @@ pub struct FormsRow {
     pub label: String,
     /// Whether the cells are abbreviations of grammatical values.
     pub grams: bool,
+    /// For a row of words, their romanized forms.
+    pub spellings: Vec<String>,
     pub cells: Vec<String>,
 }
 
@@ -166,13 +168,19 @@ fn words(record: &FamilyRecord, languages: &[&Language], concepts: &[&str]) -> V
         let gloss = record.concepts.iter().find(|(id, _)| id.0 == *c)?.1;
         let form = |l: &&Language| {
             let word = l.lexicon.for_concept(c);
-            word.map(|w| w.form.to_string()).unwrap_or_default()
+            word.map(|w| Citation::of(l, w))
         };
-        let cells: Vec<String> = languages.iter().map(form).collect();
+        let words: Vec<Option<Citation>> = languages.iter().map(form).collect();
+        let part = |of: fn(&Citation) -> &String| -> Vec<String> {
+            let part = |w: &Option<Citation>| w.as_ref().map(of).cloned();
+            words.iter().map(|w| part(w).unwrap_or_default()).collect()
+        };
+        let cells = part(|w| &w.form);
         cells.iter().any(|x| !x.is_empty()).then(|| FormsRow {
             heading: String::new(),
             label: gloss.gloss.clone(),
             grams: false,
+            spellings: part(|w| &w.spelling),
             cells,
         })
     };
@@ -226,6 +234,7 @@ fn markers(languages: &[&Language]) -> Vec<FormsRow> {
             },
             label: grams.join("."),
             grams: false,
+            spellings: Vec::new(),
             cells,
         });
         under = Some(categories);
@@ -246,6 +255,7 @@ pub fn build(record: &FamilyRecord, leaves: &[&LanguageNode]) -> ProfileView {
             heading: if *heading == under { "" } else { heading }.to_owned(),
             label: (*label).to_owned(),
             grams: GRAMS.contains(label),
+            spellings: Vec::new(),
             cells: all
                 .iter()
                 .filter_map(|t| Some(t.get(i)?.2.clone()))

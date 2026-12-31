@@ -10,7 +10,7 @@ use serde::Serialize;
 
 use crate::environment;
 use crate::profile::{self, ProfileView};
-use crate::shared::{display_name, glosses, percent};
+use crate::shared::{Citation, display_name, glosses, percent};
 use crate::tex;
 
 /// A row of a comparative table.
@@ -44,11 +44,11 @@ pub struct ReflexView {
 pub struct CognateRow {
     /// The etymon's form in the language it goes back to, and that
     /// language's printed name, when it is not the proto-language.
-    pub etymon: String,
+    pub etymon: Citation,
     pub origin: Option<String>,
     pub gloss: String,
-    /// The form in each attested language, empty where it has none.
-    pub forms: Vec<String>,
+    /// The word in each attested language, `None` where it has none.
+    pub forms: Vec<Option<Citation>>,
 }
 
 #[derive(Debug, Serialize)]
@@ -212,17 +212,14 @@ pub fn build(record: &FamilyRecord) -> ComparativeView {
     let row = |lexeme: LexemeId, origin: &LanguageNode, columns: &[&LanguageNode]| {
         let etymon = origin.language.lexicon.get(lexeme)?;
         Some(CognateRow {
-            etymon: etymon.form.to_string(),
+            etymon: Citation::of(&origin.language, etymon),
             origin: (origin.history.is_some()).then(|| display_name(origin)),
             gloss: glosses(record, &etymon.concepts),
             forms: columns
                 .iter()
                 .map(|leaf| {
-                    leaf.language
-                        .lexicon
-                        .get(lexeme)
-                        .map(|l| l.form.to_string())
-                        .unwrap_or_default()
+                    let word = leaf.language.lexicon.get(lexeme)?;
+                    Some(Citation::of(&leaf.language, word))
                 })
                 .collect(),
         })

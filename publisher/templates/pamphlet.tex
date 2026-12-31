@@ -86,6 +86,11 @@
 \lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
 % A fourth line, for examples that begin with native text.
 \defineglwlevels{d}
+% The number of an example as a label, right after \ex. The tags of expex
+% itself need a file of their own.
+\makeatletter
+\newcommand{\exlabel}[1]{\phantomsection\edef\@currentlabel{\the\excnt}\label{#1}\ignorespaces}
+\makeatother
 \usepackage[linguistics]{forest}
 \usepackage[section]{placeins}
 % Keep floats inside their subsection too, not only their section.
@@ -133,6 +138,8 @@
     \fi}%
   \endgroup}
 \makeatother
+% A word in a narrow column: its romanization over its sounds.
+\newcommand{\cited}[2]{\textit{#1}\newline\ipa{#2}}
 % The lexicons: a heading for each semantic field, and an entry with the
 % word it comes from after \from.
 \newcommand{\lexfield}[1]{\par\vspace{0.8ex}\noindent\textbf{#1}\par\nopagebreak}
@@ -203,7 +210,7 @@ No grammatical abbreviations are needed: the languages described here have no in
 \markboth{CONVENTIONS}{CONVENTIONS}
 Forms are cited in the International Phonetic Alphabet, between slashes for phonemic transcriptions (\ipa{/ta/}) and between square brackets for phonetic ones (\ipa{[ta]}). Romanized forms are set in italics; the next chapter tells how to read them. A form that no text or speaker attests carries an asterisk (\rec{ta}): the words of a reconstructed language cited in the chapters on its descendants, and the stages of a word between two languages. In the chapters on a reconstructed language itself, where every form is reconstructed, the asterisk is left out, except where forms of another language or stage stand beside them. Glosses are given in single quotation marks. The lexicons abbreviate the word classes: \emph{n.} (noun), \emph{v.} (verb), \emph{adj.} (adjective), \emph{adv.} (adverb), \emph{pron.} (pronoun), \emph{num.} (numeral), \emph{det.} (determiner), \emph{interr.} (interrogative), \emph{adp.} (adposition), \emph{conj.} (conjunction) and \emph{part.} (particle).
 
-Numbered examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Where the language puts the matter in another way than English, a literal translation follows, marked \emph{lit.} Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed.((* if v.scripts.written *)) Above the examples of a written language stands the sentence in its own script. Its words follow the order of the transcription, each with the sign that stands after it; where a script runs from right to left, each of them is to be read from its right end.
+A statement ends with the numbers of the examples that show it, which stand below it and are counted anew in each chapter. The examples give a sentence in romanization, then its morphemes in the International Phonetic Alphabet, then their glosses, and a translation. Where the language puts the matter in another way than English, a literal translation follows, marked \emph{lit.} Hyphens divide morphemes, which are written as they are before any adjustment where they meet; endings without a form are not glossed.((* if v.scripts.written *)) Above the examples of a written language stands the sentence in its own script. Its words follow the order of the transcription, each with the sign that stands after it; where a script runs from right to left, each of them is to be read from its right end.
 
 Written signs are given in the shapes they have today. They are transliterated by the sounds they were made for or given to, in the same romanization, so that a transliteration may differ from the romanized form, which follows the pronunciation.((* endif *))
 
@@ -310,6 +317,7 @@ Figure~\ref{fig:tree} shows the family tree, and Table~\ref{tab:languages} lists
 
 \appendix
 ((* include "text.tex" *))
+((* include "finder.tex" *))
 
 \backmatter
 ((* include "apparatus.tex" *))

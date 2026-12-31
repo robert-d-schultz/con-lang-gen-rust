@@ -16,7 +16,8 @@ use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::paradigm_view::telling_of_a_stage;
-use crate::shared::{glosses, host_name, period_end};
+use crate::past_form::PastForms;
+use crate::shared::{WordView, glosses, host_name, period_end};
 use crate::{construction_view, dates, function_view};
 
 /// The most examples of words levelled together.
@@ -56,6 +57,9 @@ pub struct GrammarItem {
     /// For a lever: the new setting and the old, as noun phrases.
     pub new: String,
     pub old: String,
+    /// The forms of these at the time, where they are words by gloss.
+    pub new_form: String,
+    pub old_form: String,
     /// Whether the new setting is a plural noun.
     pub plural: bool,
     /// Where the new setting arose, unless it did so before the branch.
@@ -83,9 +87,11 @@ pub struct GrammarItem {
     pub placement: String,
     /// Whether the category is new, rather than a value of an old one.
     pub new_category: bool,
+    /// The word that the change is about, and its form at the time.
     pub gloss: String,
+    pub form: String,
     /// The words whose paradigms were levelled in one period.
-    pub glosses: Vec<String>,
+    pub words: Vec<WordView>,
     pub examples: Vec<FormView>,
 }
 
@@ -101,6 +107,9 @@ pub struct VariationView {
     /// `exception`, `minority` or, if it is nearly as common as the main
     /// setting, `level`.
     pub kind: &'static str,
+    /// The examples that are built with this setting, by id. A language need
+    /// not have them all.
+    pub examples: &'static [&'static str],
 }
 
 const fn niche_phrase(n: Niche) -> &'static str {
@@ -118,6 +127,26 @@ const fn niche_phrase(n: Niche) -> &'static str {
         Niche::Prohibition => "in prohibitions",
         Niche::LowNumber => "with the numerals for one and two",
         Niche::SameSubject => "where the subject is that of the preceding clause",
+    }
+}
+
+/// The example sentences in which a lever set apart in a niche shows.
+const fn shown_by(lever: Lever, niche: Niche) -> &'static [&'static str] {
+    match (lever, niche) {
+        (_, Niche::CommonAdjective) => &["common_adjective"],
+        (_, Niche::LowNumber) => &["low_numeral"],
+        (_, Niche::LongModifier) => &["long_relative"],
+        (_, Niche::Topic) => &["topic"],
+        (Lever::DemonstrativeFirst, Niche::Emphasis) => &["emphatic_demonstrative"],
+        (Lever::NumeralFirst, Niche::Emphasis) => &["emphatic_numeral"],
+        (Lever::AdjectiveFirst, Niche::Emphasis) => &["emphatic_adjective"],
+        (Lever::GenitiveFirst, Niche::Emphasis) => &["emphatic_genitive"],
+        (Lever::NegationBeforeVerb, Niche::Emphasis) => &["emphatic_negation"],
+        (Lever::WhInitial, Niche::Emphasis) => &["emphatic_question"],
+        (Lever::QuestionParticleFinal, Niche::Emphasis) => &["emphatic_polar_question"],
+        (Lever::WhInitial, Niche::Subordinate) => &["embedded_question"],
+        (Lever::NegationBeforeVerb, Niche::Prohibition) => &["prohibition"],
+        _ => &[],
     }
 }
 
@@ -225,6 +254,7 @@ pub fn variation(syntax: &Syntax) -> Vec<VariationView> {
                 about: about(lever),
                 niche: niche_phrase(n),
                 kind: "exception",
+                examples: shown_by(lever, n),
             });
         }
         if let Some(r) = &s.rival {
@@ -234,6 +264,7 @@ pub fn variation(syntax: &Syntax) -> Vec<VariationView> {
                 about: about(lever),
                 niche: niche_phrase(r.niche),
                 kind: if is_level(r) { "level" } else { "minority" },
+                examples: shown_by(lever, r.niche),
             });
         }
     }
@@ -327,6 +358,7 @@ struct Teller<'a> {
     parent: &'a Language,
     child: &'a Language,
     history: &'a History,
+    past: PastForms<'a>,
     name_of: &'a dyn Fn(&str) -> String,
     syntax: Syntax,
     categories: Vec<Category>,
@@ -558,6 +590,7 @@ impl Teller<'_> {
             }
             GrammarEvent::AuxiliaryArose { auxiliary } => self.out.push(GrammarItem {
                 gloss: self.gloss(&auxiliary.concept).unwrap_or_default(),
+                form: self.past.for_concept(&auxiliary.concept, c.epoch),
                 grams: vec![auxiliary.gram.0.clone()],
                 new: function_view::covers(Category::Modality, &auxiliary.gram).unwrap_or_default(),
                 ..self.plain(c, "auxiliary")
@@ -576,22 +609,25 @@ impl Teller<'_> {
     fn forms(&mut self, c: &GrammarChange) {
         match &c.event {
             GrammarEvent::Levelled { lexeme } => {
-                let gloss = self.word_gloss(*lexeme);
+                let word = WordView {
+                    form: self.past.of(*lexeme, c.epoch).unwrap_or_default(),
+                    gloss: self.word_gloss(*lexeme),
+                };
                 let new = self.plain(c, "levelled");
                 let same = |i: &&mut GrammarItem| i.kind == new.kind && i.years == new.years;
                 match self.out.iter_mut().find(same) {
                     Some(item) => {
                         // One example of each word does for several.
-                        if item.glosses.len() == 1 {
+                        if item.words.len() == 1 {
                             item.examples.truncate(1);
                         }
                         if item.examples.len() < MAX_LEVELLED {
                             item.examples.extend(new.examples.into_iter().next());
                         }
-                        item.glosses.push(gloss);
+                        item.words.push(word);
                     }
                     None => self.out.push(GrammarItem {
-                        glosses: vec![gloss],
+                        words: vec![word],
                         ..new
                     }),
                 }
@@ -613,6 +649,7 @@ impl Teller<'_> {
                 ..
             } => self.out.push(GrammarItem {
                 gloss: self.word_gloss(*lexeme),
+                form: self.past.of(*lexeme, c.epoch).unwrap_or_default(),
                 grams: vec![gram.0.clone()],
                 markers: vec![MarkerView {
                     gram: gram.0.clone(),
@@ -623,6 +660,7 @@ impl Teller<'_> {
             }),
             GrammarEvent::SuppletionLost { lexeme } => self.out.push(GrammarItem {
                 gloss: self.word_gloss(*lexeme),
+                form: self.past.of(*lexeme, c.epoch).unwrap_or_default(),
                 ..self.plain(c, "suppletion_lost")
             }),
             GrammarEvent::ClassEmptied { class, kept } => {
@@ -640,7 +678,7 @@ impl Teller<'_> {
                         .map(|id| MarkerView {
                             gram: String::new(),
                             gloss: self.word_gloss(*id),
-                            form: String::new(),
+                            form: self.past.of(*id, c.epoch).unwrap_or_default(),
                         })
                         .collect(),
                     ..self.plain(c, "class_emptied")
@@ -667,6 +705,7 @@ impl Teller<'_> {
             GrammarEvent::QuestionParticle { source, last } => {
                 self.out.push(GrammarItem {
                     gloss: self.gloss(&source.concept).unwrap_or_default(),
+                    form: self.past.of(source.lexeme, c.epoch).unwrap_or_default(),
                     placement: if *last { "end" } else { "beginning" }.to_owned(),
                     ..self.plain(c, "question")
                 });
@@ -692,10 +731,16 @@ impl Teller<'_> {
                     let word = c.as_ref().and_then(|c| self.gloss(c));
                     word.unwrap_or_default()
                 };
+                let form = |concept: &Option<ConceptId>| {
+                    let concept = concept.as_ref();
+                    concept.map_or_else(String::new, |x| self.past.for_concept(x, c.epoch))
+                };
                 self.out.push(GrammarItem {
                     category: construction_view::clauses(*linker).to_owned(),
                     new: word(to),
                     old: word(from),
+                    new_form: form(to),
+                    old_form: form(from),
                     ..self.plain(c, "linker")
                 });
             }
@@ -703,6 +748,7 @@ impl Teller<'_> {
                 let view = construction_view::classifier(self.record, self.parent, classifier);
                 self.out.push(GrammarItem {
                     gloss: view.gloss,
+                    form: self.past.for_concept(&classifier.concept, c.epoch),
                     category: view.counts,
                     new_category: classifier.groups.is_empty(),
                     ..self.plain(c, "classifier")
@@ -710,6 +756,7 @@ impl Teller<'_> {
             }
             GrammarEvent::ClassifierLost { concept } => self.out.push(GrammarItem {
                 gloss: self.gloss(concept).unwrap_or_default(),
+                form: self.past.for_concept(concept, c.epoch),
                 ..self.plain(c, "classifier_lost")
             }),
             GrammarEvent::ClassifierUseGained { usage } => self.out.push(GrammarItem {
@@ -804,6 +851,7 @@ pub fn build(
         parent,
         child,
         history,
+        past: PastForms::new(parent, child, history),
         name_of,
         syntax,
         categories: categories.map(|s| s.category).collect(),
