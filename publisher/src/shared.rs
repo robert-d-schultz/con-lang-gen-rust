@@ -246,6 +246,16 @@ pub fn place_meaning(record: &FamilyRecord, named: Option<&PlaceName>) -> String
     named.map_or_else(String::new, |n| meaning(record, &n.meaning))
 }
 
+/// A name or noun with the indefinite article that it takes: "an Úrésríṯà".
+/// The sign of a glottal stop at its head is not heard as a consonant.
+#[must_use]
+pub fn with_article(noun: &str) -> String {
+    let letters = conlang_engine::names::letters(noun);
+    let first = letters.iter().find(|c| !['ʼ', 'ʔ', '\''].contains(c));
+    let vowel = first.is_some_and(|c| "aeiouæœøəɨɯɑɐɒɔɛɜʌɤɵɪʊʉ".contains(*c));
+    format!("{} {noun}", if vowel { "an" } else { "a" })
+}
+
 /// Where a law is described.
 #[must_use]
 pub fn law_label(at: &LawRef) -> String {
@@ -318,7 +328,21 @@ mod tests {
         assert_eq!(said(&["PRS", "PST"]), ["PRS", "PST"]);
         assert_eq!(said(&["SG", "PL", "DU"]), ["SG", "DU", "PL"]);
     }
-    use super::{percent, rate, share};
+    use super::{percent, rate, share, with_article};
+
+    #[test]
+    fn the_article_goes_by_the_sound_under_the_accents() {
+        for (noun, said) in [
+            ("Úrésríṯà", "an Úrésríṯà"),
+            ("Ạ̈kú", "an Ạ̈kú"),
+            ("ʼAmr", "an ʼAmr"),
+            ("Yéḱǔs", "a Yéḱǔs"),
+            ("Šëla", "a Šëla"),
+            ("abjad", "an abjad"),
+        ] {
+            assert_eq!(with_article(noun), said);
+        }
+    }
 
     #[test]
     fn shares_are_never_rounded_to_none_or_all() {

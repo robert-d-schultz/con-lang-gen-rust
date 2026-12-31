@@ -327,6 +327,13 @@ pub struct Redrawn {
     pub after: String,
 }
 
+/// The parent's script, which a language exchanged for another.
+#[derive(Debug, Serialize)]
+pub struct GivenUp {
+    pub from: String,
+    pub kind: &'static str,
+}
+
 #[derive(Debug, Serialize)]
 pub struct WritingView {
     /// The node id, which ends the names of its font commands.
@@ -341,6 +348,8 @@ pub struct WritingView {
     pub since_bp: Option<u32>,
     /// The language whose speakers first made the script, if not this one.
     pub maker: Option<String>,
+    /// The script it had before it borrowed this one.
+    pub given_up: Option<GivenUp>,
     pub sign_count: usize,
     pub nib: &'static str,
     pub headline: bool,
@@ -1232,6 +1241,12 @@ pub fn build(
         from,
         since_bp,
         maker: (w.maker != node.id).then(|| name_of(&w.maker)),
+        given_up: parent.filter(|_| origin == "borrowed").and_then(|p| {
+            Some(GivenUp {
+                from: name_of(&p.id),
+                kind: kind_name(p.language.writing.as_ref()?.script.kind),
+            })
+        }),
         sign_count: script.signs.len(),
         nib: match script.hand.nib {
             Nib::Round => "round",

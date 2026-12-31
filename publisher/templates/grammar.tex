@@ -62,7 +62,7 @@ The word for `((( c.gloss )))' became a particle marking polar questions, at the
 ((* if c.kind == "won" *)) It was the pattern of the neighbouring ((( c.neighbour ))) already.((* elif c.kind != "faded" *))The neighbouring ((( c.neighbour ))) had that pattern already.((* endif *))
 ((* endif *))
 ((* if c.examples *))
-Compare ((* for e in c.examples *))((* if (c.kind != "levelled" or c.glosses|length > 1) and (loop.first or loop.previtem.gloss != e.gloss) *))`((( e.gloss )))' ((* endif *))\gl{((( e.grams )))} \rec{\ipa{((( e.before|syllables )))}}, later \rec{\ipa{((( e.after|syllables )))}}((* if not loop.last *)); ((* endif *))((* endfor *)).
+Compare ((* for e in c.examples *))((* if (c.kind != "levelled" or c.glosses|length > 1) and (loop.first or loop.previtem.gloss != e.gloss) *))`((( e.gloss )))' ((* endif *))((* if e.earlier_grams is none *))\gl{((( e.grams )))} ((* elif e.earlier_grams *))\gl{((( e.earlier_grams )))} ((* endif *))\rec{\ipa{((( e.before|syllables )))}}, later ((* if e.earlier_grams is not none *))\gl{((( e.grams )))} ((* endif *))\rec{\ipa{((( e.after|syllables )))}}((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* endif *))
 ((* endmacro *))
 ((* if h.grammar *))

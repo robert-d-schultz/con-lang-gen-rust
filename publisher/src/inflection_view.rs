@@ -150,8 +150,8 @@ fn templates(lang: &Language) -> Vec<TemplateView> {
 #[derive(Debug, Serialize)]
 pub struct EndingsView {
     pub names: Vec<&'static str>,
-    /// Whether every word with such an ending is in the class, and no other
-    /// word is. Sound change blurs what the proto-language kept apart.
+    /// Whether every word with such an ending is in the class. Sound change
+    /// blurs what the proto-language kept apart.
     pub exact: bool,
 }
 
@@ -262,13 +262,23 @@ pub fn group_names(group: &str) -> &'static [&'static str] {
     }
 }
 
-const fn ending_name(e: Ending) -> &'static str {
-    match e {
-        Ending::Consonant => "a consonant",
-        Ending::LowVowel => "a low vowel",
-        Ending::FrontVowel => "a front vowel",
-        Ending::BackVowel => "another vowel",
-    }
+/// Endings in words, as the items of a list: "a low vowel", "a consonant".
+/// The three kinds of vowel together are "a vowel".
+fn ending_names(endings: &[Ending]) -> Vec<&'static str> {
+    const VOWELS: [Ending; 3] = [Ending::LowVowel, Ending::FrontVowel, Ending::BackVowel];
+    let any_vowel = VOWELS.iter().all(|v| endings.contains(v));
+    let mut names: Vec<&str> = (endings.iter())
+        .map(|e| match e {
+            Ending::Consonant => "a consonant",
+            _ if any_vowel => "a vowel",
+            Ending::LowVowel => "a low vowel",
+            Ending::FrontVowel => "a front vowel",
+            Ending::BackVowel => "a central or back vowel",
+        })
+        .collect();
+    let mut seen = BTreeSet::new();
+    names.retain(|n| seen.insert(*n));
+    names
 }
 
 const fn place_name(p: StemPlace) -> &'static str {
@@ -351,7 +361,7 @@ fn genders(
                     .flat_map(|r| group_names(&r.group))
                     .copied()
                     .collect(),
-                endings: endings.map(|r| ending_name(r.ending)).collect(),
+                endings: ending_names(&endings.map(|r| r.ending).collect::<Vec<_>>()),
                 otherwise: rules.otherwise == *g,
                 examples: examples.map(|l| WordView::of(record, lang, l)).collect(),
                 strays: strays.map(|l| WordView::of(record, lang, l)).collect(),
@@ -380,6 +390,15 @@ fn of_host(l: &Lexeme, host: Host) -> bool {
         (l.pos, host),
         (PartOfSpeech::Noun, Host::Noun) | (PartOfSpeech::Verb, Host::Verb)
     )
+}
+
+/// How many of the words have an ending of the class, and how many of those
+/// are in it.
+fn borne_out(class: &InflectionClass, words: &[&Lexeme]) -> (usize, usize) {
+    let with_ending = |l: &&&Lexeme| class.endings.contains(&Ending::of(&l.form.segments()));
+    let with_ending: Vec<_> = words.iter().filter(with_ending).collect();
+    let ours = with_ending.iter().filter(|l| l.class == Some(class.id));
+    (with_ending.len(), ours.count())
 }
 
 fn classes(record: &FamilyRecord, lang: &Language, host: Host) -> Option<ClassesView> {
@@ -434,16 +453,18 @@ fn classes(record: &FamilyRecord, lang: &Language, host: Host) -> Option<Classes
         words.filter(|l| of_host(l, host)).collect()
     };
     let told_by = |c: &&InflectionClass| {
-        let right = hosted.iter().filter(|l| {
-            let has = c.endings.contains(&Ending::of(&l.form.segments()));
-            has == (l.class == Some(c.id))
-        });
-        let right = right.count();
-        let useful = !c.endings.is_empty() && right * 100 >= hosted.len() * MOSTLY;
-        let names = c.endings.iter().filter(|_| useful);
+        let (all, ours) = borne_out(c, &hosted);
+        // The rule must hold for the words that have the ending, and there
+        // must be words of the class that it finds.
+        let members = members(Some(c.id)).len();
+        let useful = ours > 0 && ours * 100 >= all * MOSTLY && ours * 2 >= members;
         EndingsView {
-            names: names.map(|e| ending_name(*e)).collect(),
-            exact: right == hosted.len(),
+            names: if useful {
+                ending_names(&c.endings)
+            } else {
+                Vec::new()
+            },
+            exact: ours == all,
         }
     };
     let endings: Vec<EndingsView> = own.iter().map(told_by).collect();
@@ -663,5 +684,27 @@ pub fn build(record: &FamilyRecord, lang: &Language, parent: Option<&Language>) 
             (Some(_), None) => "none",
             (None, None) => "",
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kinds_of_vowel_are_named_together_where_all_are_meant() {
+        use Ending::{BackVowel, Consonant, FrontVowel, LowVowel};
+        assert_eq!(
+            ending_names(&[LowVowel, FrontVowel, BackVowel]),
+            ["a vowel"]
+        );
+        assert_eq!(
+            ending_names(&[Consonant, BackVowel, LowVowel, FrontVowel]),
+            ["a consonant", "a vowel"]
+        );
+        assert_eq!(
+            ending_names(&[LowVowel, BackVowel]),
+            ["a low vowel", "a central or back vowel"]
+        );
     }
 }

@@ -27,7 +27,7 @@ The speakers of ((( proto ))) were ((( home.society.who ))). They lived in ((( h
 
 ((* if o.outsiders *))
 ((* set one = o.outsiders|length == 1 *))
-((* if one *))One other language family was((* else *))((( o.outsiders|length|opening ))) other language families were((* endif *)) in contact with this one: ((* for p in o.outsiders *))the ((( p.name ))) languages, spoken throughout the period in ((( p.region ))), ((( land(p.terrain) ))) in the ((( p.side ))) of the area((( sep(loop.revindex, ", and ", "; ") )))((* endfor *)). ((* if one *))Its((* else *))Their((* endif *)) internal history lies outside the scope of this book. Since it can rarely be determined which of ((* if one *))its((* else *))their((* endif *)) languages a loanword was taken from, or what form it had there at the time, loans are attributed to the family as a whole and cited in one conventional form for all dates.((* set told = namespace(taught=false) *))((* for p in o.literate *)) A ((( p.name ))) language was written by about ((( p.since_bp|year )))((* if p.taught and told.taught *)), and passed its signs on too((* elif p.taught *)), and its signs are among those that the family uses((* set told.taught = true *))((* elif loop.first *)), though no language of the family has its script from there((* endif *)).((* endfor *))
+((* if one *))One other language family was((* else *))((( o.outsiders|length|opening ))) other language families were((* endif *)) in contact with this one: ((* for p in o.outsiders *))the ((( p.name ))) languages, spoken throughout the period in ((( p.region ))), ((( land(p.terrain) ))) in the ((( p.side ))) of the area((( sep(loop.revindex, ", and ", "; ") )))((* endfor *)). ((* if one *))Its((* else *))Their((* endif *)) internal history lies outside the scope of this book. Since it can rarely be determined which of ((* if one *))its((* else *))their((* endif *)) languages a loanword was taken from, or what form it had there at the time, loans are attributed to the family as a whole and cited in one conventional form for all dates.((* set told = namespace(taught=false) *))((* for p in o.literate *)) ((( p.name|article|upfirst ))) language was written by about ((( p.since_bp|year )))((* if p.taught and told.taught *)), and passed its signs on too((* elif p.taught *)), and its signs are among those that the family uses((* set told.taught = true *))((* elif loop.first *)), though no language of the family has its script from there((* endif *)).((* endfor *))
 
 ((* endif *))
 The languages of the remaining peoples are unrecorded before the last few centuries, and none that is spoken today can be connected with them, so that these peoples are identified here by where they lived and by what they lived on. Some of the words left without an etymology in this book may derive from their languages.
@@ -242,7 +242,7 @@ Before the states of today, ((( n|words ))) ((( "state" if n == 1 else "states" 
 ((* for r in o.realms *))
 ((* set key = "realm-" ~ loop.index *))
 ((* set kind = "empire" if r.empire else "state" *))
-((* set people = "speakers of a " ~ r.ruler ~ " language" if r.outside else r.ruler ~ " people" *))
+((* set people = "speakers of " ~ r.ruler|article ~ " language" if r.outside else r.ruler ~ " people" *))
 ((( say(key ~ "/founded", plain=[
   r.name ~ ", the " ~ kind ~ " of the " ~ people ~ ", arose in " ~ r.capital ~ " about " ~ r.from_bp|year ~ ".",
   "About " ~ r.from_bp|year ~ " the " ~ people ~ " of " ~ r.capital ~ " founded the " ~ kind ~ " that they called " ~ r.name ~ ".",
@@ -328,7 +328,7 @@ The speakers of ((( stateless[0].name ))) have no state of their own and live in
  & \textit{name} & \textit{meaning} & \textit{language of the state} & \textit{since} & \textit{minorities} \\
 \midrule
 ((* for s in o.states *))
-((( s.number ))) & ((( s.name ))) & `((( s.means )))' & ((* if s.kind == "family" *))((( s.language )))((* elif s.kind == "outside" *))a ((( s.language ))) language((* elif s.kind == "beyond" *))of a people outside the area((* else *))of no known family((* endif *)) & ((( s.from_bp|year ))) & ((* for m in s.minorities *))((( m.name )))((* if m.outside *)) family((* endif *))((* if not loop.last or s.others *)), ((* endif *))((* endfor *))((* if s.others *))others((* elif not s.minorities *))–((* endif *)) \\
+((( s.number ))) & ((( s.name ))) & `((( s.means )))' & ((* if s.kind == "family" *))((( s.language )))((* elif s.kind == "outside" *))((( s.language|article ))) language((* elif s.kind == "beyond" *))of a people outside the area((* else *))of no known family((* endif *)) & ((( s.from_bp|year ))) & ((* for m in s.minorities *))((( m.name )))((* if m.outside *)) family((* endif *))((* if not loop.last or s.others *)), ((* endif *))((* endfor *))((* if s.others *))others((* elif not s.minorities *))–((* endif *)) \\
 ((* endfor *))
 \bottomrule
 \end{tabularx}

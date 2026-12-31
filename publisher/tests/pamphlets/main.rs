@@ -8,6 +8,7 @@ use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
 mod fonts;
 mod golden;
 mod polish;
+mod prose;
 #[path = "../../../engine/tests/support/seeds.rs"]
 mod seeds;
 #[path = "../../../engine/tests/support/threads.rs"]

@@ -1,0 +1,199 @@
+//! The wording of whole books: what a proof-reader would mark.
+
+use conlang_engine::grammar::terms::Category;
+use conlang_engine::record::Language;
+use conlang_engine::sentence::Sentence;
+use conlang_publisher::{pamphlet_tex, read_record};
+use serde_json::Value;
+
+use crate::golden::structure_ok;
+use crate::threads::side_by_side;
+use crate::{Family, families};
+
+/// The lines of the main matter, with the argument of each command that sets
+/// forms, glosses or links left out.
+fn running_text(tex: &str) -> Vec<String> {
+    const APART: [&str; 7] = ["ipa", "gl", "ref", "label", "citework", "native", "texttt"];
+    let body = tex.split_once("\\mainmatter").map_or(tex, |x| x.1);
+    let body = body.split_once("\\backmatter").map_or(body, |x| x.0);
+    let bare = |line: &str| {
+        let mut out = String::new();
+        let mut rest = line;
+        while let Some((before, after)) = rest.split_once('\\') {
+            out.push_str(before);
+            let name = after.find(|c: char| !c.is_ascii_alphabetic());
+            let (name, tail) = after.split_at(name.unwrap_or(after.len()));
+            let end = tail.strip_prefix('{').and_then(|t| t.find('}'));
+            rest = match end {
+                Some(end) if APART.iter().any(|a| name.starts_with(a)) => &tail[end + 2..],
+                _ => tail,
+            };
+        }
+        out + rest
+    };
+    let prose = |l: &&str| l.starts_with(|c: char| c.is_alphabetic());
+    body.lines().filter(prose).map(bare).collect()
+}
+
+/// Where a sentence begins right after another, as in "metal.It".
+fn run_together(line: &str) -> Option<&str> {
+    let sides = line.match_indices('.');
+    let mut at = sides.map(|(i, _)| i).filter(|i| {
+        let before = line[..*i].chars().next_back();
+        let after = line[i + 1..].chars().next();
+        before.is_some_and(char::is_lowercase) && after.is_some_and(char::is_uppercase)
+    });
+    at.next()
+        .map(|i| &line[line[..i].rfind(' ').unwrap_or(0)..])
+}
+
+/// An article that does not go with the word after it: "a Úrésríṯà". The few
+/// English words that are not said as they are written are passed over.
+fn wrong_article(line: &str) -> Option<String> {
+    let words: Vec<&str> = line.split_whitespace().collect();
+    let mut pairs = words.windows(2);
+    let wrong = |w: &[&str]| {
+        let article = w[0].trim_start_matches(['(', '`']);
+        let noun = w[1].trim_start_matches(['(', '`', '{', '}']);
+        let first = conlang_engine::names::letters(noun).into_iter().next();
+        let vowel = first.is_some_and(|c| "aeiou".contains(c));
+        let consonant = first.is_some_and(|c| "bcdfgjklmnpqrstvwz".contains(c));
+        let passed = ["one", "uni", "use", "usu", "eu"];
+        let passed = passed.iter().any(|p| noun.starts_with(p));
+        // The letter for a sound, as in "marked by an s".
+        let letter = noun.trim_end_matches([',', '.', '}']).chars().count() == 1;
+        !passed && !letter && (article == "a" && vowel || article == "an" && consonant)
+    };
+    pairs.find(|w| wrong(w)).map(|w| w.join(" "))
+}
+
+#[test]
+fn sentences_stand_apart_and_articles_fit() {
+    side_by_side(&families(60), |f| {
+        let seed = f.record.seed.0;
+        for line in running_text(f.tex()) {
+            if let Some(at) = run_together(&line) {
+                panic!("seed {seed}: no space in {at:.60}");
+            }
+            if let Some(at) = wrong_article(&line) {
+                panic!("seed {seed}: {at}");
+            }
+        }
+    });
+    assert_eq!(run_together("of metal.It spread"), Some(" metal.It spread"));
+    assert_eq!(wrong_article("by a Úrés"), Some("a Úrés".to_owned()));
+}
+
+/// The section on the syntax of a language that is described in full.
+fn syntax<'a>(tex: &'a str, id: &str) -> Option<&'a str> {
+    let (_, rest) = tex.split_once(&format!("\\label{{sec:{id}-syntax}}"))?;
+    rest.split("\\section").next()
+}
+
+fn example<'a>(l: &'a Language, id: &str) -> Option<&'a Sentence> {
+    l.sentences.examples.iter().find(|s| s.id == id)
+}
+
+/// What the syntax section says of a construction is what its example shows.
+#[test]
+fn statements_agree_with_their_examples() {
+    let mut seen = [0; 4];
+    for f in families(40) {
+        for node in f.record.root.nodes() {
+            let l = &node.language;
+            if !(node.children.is_empty()) {
+                continue;
+            }
+            let at = format!("seed {} {}", f.record.seed.0, node.id);
+            let text = syntax(f.tex(), &node.id).unwrap_or_else(|| panic!("{at}: no syntax"));
+            if let Some(s) = example(l, "complement") {
+                let linker = s.words.iter().position(|w| {
+                    let mut marks = w.morphs.iter().filter(|m| m.grammatical);
+                    marks.any(|m| m.gloss == "COMP")
+                });
+                let say = l.lexicon.for_concept("say").map(|x| x.id);
+                let says = |at: Option<usize>| {
+                    let word = at.and_then(|at| s.words.get(at));
+                    word.is_some_and(|w| say.is_some() && w.lexeme == say)
+                };
+                let closes = [
+                    "It ends in",
+                    "The complementizer after it",
+                    "which ends it",
+                    "closed by the word",
+                    "after it as a complementizer",
+                ];
+                let closes = closes.iter().any(|p| text.contains(p));
+                // "That the tree fell" stands between it and the verb of
+                // saying, or on its other side.
+                if says(linker.map(|i| i + 1)) {
+                    assert!(closes, "{at}: the complementizer ends its clause");
+                    seen[0] += 1;
+                } else if says(linker.and_then(|i| i.checked_sub(1))) {
+                    assert!(!closes, "{at}: the complementizer opens its clause");
+                    seen[1] += 1;
+                }
+            }
+            let possessor = l.grammar.morphology.system(Category::Possessor);
+            if let Some(s) = example(l, "possessive_pronoun").filter(|_| possessor.is_some()) {
+                let me = l.lexicon.for_concept("i").map(|x| x.id);
+                let pronoun = s.words.iter().any(|w| me.is_some() && w.lexeme == me);
+                let kept = [
+                    "is used beside it",
+                    "does not take the place",
+                    "same person",
+                ];
+                let kept = kept.iter().any(|p| text.contains(p));
+                assert_eq!(kept, pronoun, "{at}: the possessive pronoun");
+                seen[2 + usize::from(kept)] += 1;
+            }
+        }
+    }
+    assert!(seen.iter().all(|n| *n > 0), "every case occurs: {seen:?}");
+}
+
+/// A record is a file that anyone can write. Whatever its names and glosses
+/// hold is set as text.
+#[test]
+fn a_record_cannot_give_latex_commands() {
+    const NAMES: [&str; 9] = [
+        "name",
+        "gloss",
+        "title",
+        "translation",
+        "literal",
+        "surname",
+        "given",
+        "journal",
+        "press",
+    ];
+    fn spoil(v: &mut Value, spoilt: &mut usize) {
+        match v {
+            Value::Object(fields) => {
+                for (key, v) in fields {
+                    match v {
+                        Value::String(s) if NAMES.contains(&key.as_str()) => {
+                            s.push_str("\\evil{&%$~^}");
+                            *spoilt += 1;
+                        }
+                        // The names of letters are words, which are parsed.
+                        _ if key == "writing" => {}
+                        _ => spoil(v, spoilt),
+                    }
+                }
+            }
+            Value::Array(all) => all.iter_mut().for_each(|v| spoil(v, spoilt)),
+            _ => {}
+        }
+    }
+    let f: &Family = families(3)[2];
+    let mut value = serde_json::to_value(&f.record).expect("serializes");
+    let mut spoilt = 0;
+    spoil(&mut value, &mut spoilt);
+    assert!(spoilt > 1000, "only {spoilt} fields");
+    let record = read_record(&value.to_string()).expect("it is still a record");
+    let tex = pamphlet_tex(&record).expect("renders");
+    assert!(!tex.contains("\\evil"), "a command came through");
+    assert!(tex.contains("\\textbackslash{}evil\\{\\&\\%\\$"));
+    structure_ok(&tex).expect("the braces balance");
+}

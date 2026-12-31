@@ -131,7 +131,8 @@ fn roman(n: usize) -> String {
 
 /// The letters of a name without capitals and accents: a reader who sees
 /// Pjẹ́npū̀ñ and Pjẹ́npų̈̄̀ in running text reads Pjenpun and Pjenpu.
-fn letters(name: &str) -> Vec<char> {
+#[must_use]
+pub fn letters(name: &str) -> Vec<char> {
     let bare = name.nfd().filter(|c| !is_combining_mark(*c));
     bare.flat_map(char::to_lowercase).collect()
 }

@@ -63,12 +63,26 @@ pub fn read_record(json: &str) -> anyhow::Result<FamilyRecord> {
              {RECORD_SCHEMA_VERSION}; generate the record again"
         );
     }
-    Ok(serde_json::from_str(json)?)
+    let safe = tex::defuse(json);
+    let mut record: FamilyRecord = serde_json::from_str(safe.as_deref().unwrap_or(json))?;
+    // They name labels, commands and files.
+    let nodes = record.root.nodes().into_iter().map(|n| &n.id);
+    let mut ids = nodes.chain(record.outsiders.iter().map(|l| &l.id));
+    if let Some(id) = ids.find(|id| !id.chars().all(|c| c.is_ascii_alphanumeric())) {
+        bail!("{id:?} is no name for a node: only letters and digits are allowed");
+    }
+    // In a gloss these two are text, and elsewhere part of the notation.
+    let glosses = (record.concepts.values_mut().map(|c| &mut c.gloss))
+        .chain(record.covering.iter_mut().map(|c| &mut c.gloss));
+    for gloss in glosses {
+        *gloss = gloss.replace('_', " ").replace('#', "no. ");
+    }
+    Ok(record)
 }
 
 /// Renders a record's pamphlet as LaTeX source.
 pub fn pamphlet_tex(record: &FamilyRecord) -> Result<String, minijinja::Error> {
-    render::pamphlet(&view::build(record))
+    render::pamphlet(&view::build(record)).map(tex::restore)
 }
 
 #[cfg(test)]

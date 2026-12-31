@@ -163,12 +163,18 @@ The recipient of a gift is in the ((( m.recipient_case ))) case.
 ]) )))
 ((* endif *))
 ((* elif id == "possessor" *))
-The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* else *))known by its position alone((* endif *)).
-((* if s.possessor_marked is defined *))
+The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* elif m.possessor_on_noun *))marked on the noun possessed, not on itself((* else *))known by its position alone((* endif *)).
+((* if s.possessor_marked is defined and s.pro_drop != "no" *))
 ((( say(key ~ "/possessed", plain=[
-  "The noun possessed also has an affix for the person of its possessor, which makes a possessive pronoun unnecessary.",
+  "The noun possessed has an affix for the person of its possessor, which makes a possessive pronoun unnecessary.",
   "An affix on the noun possessed shows the person of the possessor, and takes the place of a possessive pronoun.",
   "Instead of a possessive pronoun, the noun takes an affix for the person who has it.",
+]) )))
+((* elif s.possessor_marked is defined *))
+((( say(key ~ "/possessed-twice", plain=[
+  "The noun possessed has an affix for the person of its possessor, and a possessive pronoun is used beside it.",
+  "An affix on the noun possessed shows the person of the possessor, but does not take the place of a possessive pronoun.",
+  "A possessive pronoun does not stand alone: the noun takes an affix for the same person.",
 ]) )))
 ((* endif *))
 ((* elif id == "distance" *))
@@ -383,16 +389,17 @@ Question words stand ((( s.wh ))), and polar questions are marked by ((( s.polar
 ]) )))
 ((* endif *))
 ((* elif id == "complements" *))
+((* set where = "after" if m.complementizer_last else "before" *))
 ((* if m.complementizer == "say" *))
 ((( say(key ~ "/say", plain=[
-  "The object of a verb of speaking may be a clause. It is introduced by a complementizer that is the verb `say' itself, no longer inflected.",
-  "What is said may be a clause. The complementizer before it was once the verb `say', and still has its form, but not its endings."
+  "The object of a verb of speaking may be a clause. " ~ ("It ends in" if m.complementizer_last else "It is introduced by") ~ " a complementizer that is the verb `say' itself, no longer inflected.",
+  "What is said may be a clause. The complementizer " ~ where ~ " it was once the verb `say', and still has its form, but not its endings."
 ]) )))
 ((* elif m.complementizer *))
 ((( say(key ~ "/that", plain=[
-  "The object of a verb of speaking may be a clause, introduced by the word for `" ~ m.complementizer ~ "'.",
-  "What is said is a clause of its own, with the word for `" ~ m.complementizer ~ "' before it as a complementizer.",
-  "Verbs of speaking take a clause as their object. Its complementizer is the word for `" ~ m.complementizer ~ "'.",
+  "The object of a verb of speaking may be a clause, " ~ ("closed" if m.complementizer_last else "introduced") ~ " by the word for `" ~ m.complementizer ~ "'.",
+  "What is said is a clause of its own, with the word for `" ~ m.complementizer ~ "' " ~ where ~ " it as a complementizer.",
+  "Verbs of speaking take a clause as their object. Its complementizer" ~ (", which ends it," if m.complementizer_last else "") ~ " is the word for `" ~ m.complementizer ~ "'.",
 ]) )))
 ((* else *))
 ((( say(key ~ "/no-that", plain=[
