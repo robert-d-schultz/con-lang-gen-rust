@@ -27,7 +27,7 @@ use provider::{Provider, Reply};
 
 /// Changing the instructions makes every cached reply out of date: raise
 /// this with them.
-const PROMPT_VERSION: u32 = 2;
+const PROMPT_VERSION: u32 = 3;
 
 const INSTRUCTIONS: &str = "\
 You are the copy-editor of a printed reference grammar. Its prose was put together from sentence \
@@ -45,7 +45,11 @@ are checked by a program, and a paragraph that breaks one is thrown away:
 - Every marker appears exactly once, in the same order as in the source.
 - No numbers in digits or words, no names and no foreign words outside the markers. \"One\", \
 \"first\", \"both\" and \"once\" count as numbers.
-- No new word for how often, how many or how certain, and as many negatives as the source has.
+- As many negatives as the source has.
+- The words that a claim turns on stay as they are, and no new one comes in: how often, how many and \
+how certain; before and after; one of two opposites, such as vowel and consonant, living and extinct, \
+precede and follow, more and less; and the terms of grammar.
+- At least half of the source's other words are kept.
 - Plain sentences only: no quotation marks, lists or markup.
 - The paragraph ends with the same punctuation mark.
 
@@ -105,6 +109,8 @@ pub struct Report {
     pub dollars: f64,
     /// Why polishing stopped early, if it did.
     pub stopped: Option<String>,
+    /// Why replies could not be kept for the next run, if they could not.
+    pub not_cached: Option<String>,
 }
 
 /// A pamphlet and the paragraphs of it that can be polished.
@@ -195,7 +201,7 @@ impl<'a> Job<'a> {
             }
             for (batch, answer) in ask_all(provider, &wave) {
                 match answer {
-                    Ok(reply) => self.take(batch, &reply, &mut report)?,
+                    Ok(reply) => self.take(batch, &reply, &mut report),
                     Err(e) => report.stopped = Some(format!("{e:#}")),
                 }
             }
@@ -204,8 +210,9 @@ impl<'a> Job<'a> {
         Ok((tex, report))
     }
 
-    /// Notes a reply's cost and keeps its paragraphs, here and on disk.
-    fn take(&mut self, batch: &[String], reply: &Reply, report: &mut Report) -> anyhow::Result<()> {
+    /// Notes a reply's cost and keeps its paragraphs, here and on disk. They
+    /// are paid for, so a disk that fails costs the next run and not this one.
+    fn take(&mut self, batch: &[String], reply: &Reply, report: &mut Report) {
         let (sent, received) = reply.usage.unwrap_or_else(|| {
             let sent = tokens(INSTRUCTIONS) + tokens(&prompt(batch));
             (sent, tokens(&reply.text))
@@ -216,10 +223,11 @@ impl<'a> Job<'a> {
             let Some(source) = i.checked_sub(1).and_then(|i| batch.get(i)) else {
                 continue;
             };
-            store(self.config, source, &text)?;
+            if let Err(e) = store(self.config, source, &text) {
+                report.not_cached.get_or_insert_with(|| format!("{e:#}"));
+            }
             self.replies.insert(source.clone(), text);
         }
-        Ok(())
     }
 
     /// Puts every rewrite that passes the checks into the LaTeX.
@@ -272,7 +280,8 @@ impl<'a> Job<'a> {
     }
 }
 
-/// The proper names of a record: its family, languages, regions and scholars.
+/// The proper names of a record: its family, languages, lands, states, other
+/// families, people and scholars.
 #[must_use]
 pub fn names(record: &FamilyRecord) -> BTreeSet<String> {
     let mut full = BTreeSet::from([record.family_name.clone()]);
@@ -286,11 +295,23 @@ pub fn names(record: &FamilyRecord) -> BTreeSet<String> {
             .iter()
             .filter_map(|r| r.name().map(str::to_owned)),
     );
+    let world = &record.world;
+    full.extend(world.realms.iter().filter_map(|r| r.name.clone()));
+    full.extend(
+        world
+            .states
+            .iter()
+            .filter_map(|s| s.name().map(str::to_owned)),
+    );
+    full.extend(record.outsiders.iter().map(|o| o.name.clone()));
+    let people = nodes.iter().flat_map(|n| &n.language.personal_names);
+    full.extend(people.map(|p| p.name.clone()));
     let scholars = record.scholarship.scholars.iter();
     full.extend(scholars.map(|s| s.surname.clone()));
     // Prose is read word by word, and so are names of more than one.
     full.iter()
         .flat_map(|name| name.split_whitespace())
+        .filter(|word| !word.starts_with(char::is_lowercase))
         .map(str::to_owned)
         .collect()
 }
