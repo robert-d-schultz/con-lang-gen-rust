@@ -70,7 +70,7 @@ impl MapData {
         self.columns >= 12
         && self.rows >= 12
         && self.regions_min >= 2
-        // A region needs some rooself.
+        // A region needs some room.
         && self.regions_max * 20 <= self.columns.saturating_mul(self.rows)
         && ordered.iter().all(|(a, b)| a <= b)
         && self.sea_max <= 70

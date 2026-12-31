@@ -57,6 +57,30 @@ fn default_parallel() -> usize {
     4
 }
 
+/// What is wrong with the settings, and on which line. The error's own text
+/// would show the line, and with it a key.
+fn told(text: &str, e: &toml::de::Error) -> anyhow::Error {
+    let line = e
+        .span()
+        .and_then(|s| text.get(..s.start))
+        .map(|before| before.matches('\n').count() + 1);
+    // Of what it says, a quoted part may come from the file as well. One that
+    // looks like the name of a setting, perhaps misspelt, is no key.
+    let mut message = String::new();
+    for (i, part) in e.message().split('`').enumerate() {
+        let name = part.len() <= 12 && part.chars().all(|c| c.is_ascii_lowercase() || c == '_');
+        message.push_str(if i % 2 == 0 || name { part } else { "…" });
+    }
+    let message = match message.split_once('"') {
+        Some((before, _)) => format!("{before}…"),
+        None => message,
+    };
+    match line {
+        Some(line) => anyhow::anyhow!("line {line}: {message}"),
+        None => anyhow::anyhow!(message),
+    }
+}
+
 impl Config {
     pub fn load(path: &Path) -> anyhow::Result<Self> {
         let text =
@@ -71,7 +95,7 @@ impl Config {
 
     /// Reads settings and checks the numbers.
     pub fn parse(text: &str) -> anyhow::Result<Self> {
-        let config: Self = toml::from_str(text)?;
+        let config: Self = toml::from_str(text).map_err(|e| told(text, &e))?;
         for (name, n) in [
             ("cap_usd", config.cap_usd),
             ("input_price", config.input_price),
@@ -94,9 +118,14 @@ impl Config {
     fn key(&self) -> anyhow::Result<Option<String>> {
         match (&self.api_key, &self.api_key_env) {
             (Some(key), _) => Ok(Some(key.clone())),
-            (None, Some(name)) => std::env::var(name)
-                .map(Some)
-                .with_context(|| format!("api_key_env names {name}")),
+            // The name is not repeated: it may be the key, in the wrong place.
+            (None, Some(name)) => match std::env::var(name) {
+                Ok(key) => Ok(Some(key)),
+                Err(_) => bail!(
+                    "api_key_env must be the name of an environment variable that holds the \
+                     key, and there is none of the name given"
+                ),
+            },
             (None, None) => Ok(None),
         }
     }
@@ -139,6 +168,28 @@ mod tests {
         let config = Config::parse(include_str!("../../../polish.example.toml")).expect("parses");
         assert_eq!(config.provider, Kind::Anthropic);
         assert!(config.cap_usd > 0.0);
+    }
+
+    /// A mistake is told by its line, and never by its text.
+    #[test]
+    fn the_key_is_never_shown() {
+        for text in [
+            "model = \"m\"\napi_key = \"sk-hidden",
+            "model = \"m\"\napi_key = sk-hidden",
+            "model = \"m\"\nsk-hidden = 1\n",
+            "model = \"m\"\nprovider = \"sk-hidden\"\n",
+            "model = \"m\"\ncap_usd = \"sk-hidden\"\n",
+            "provider = \"openai\"\nmodel = \"m\"\napi_key_env = \"sk-hidden\"\ncap_usd = 1\n\
+             input_price = 1\noutput_price = 1\n",
+        ] {
+            let e = match Config::parse(text) {
+                Err(e) => e,
+                Ok(config) => config.provider().err().expect(text),
+            };
+            let e = format!("{e:#} {e:?}");
+            assert!(!e.contains("hidden"), "{e}");
+            assert!(e.contains("line 2") || e.contains("api_key_env"), "{e}");
+        }
     }
 
     #[test]

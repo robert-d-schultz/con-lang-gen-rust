@@ -9,6 +9,9 @@ no recompiling. Their fingerprint goes into every family record.
 | `concepts.toml` | The concept list: Swadesh 207 and about 400 more, with field, stability, frequency and usual ways to build a word for them |
 | `colexification.toml` | Colexification pairs and Berlin–Kay colour stages |
 | `grammar.toml` | Morphological types, grammatical categories and their value systems, syntax parameters, gloss abbreviations |
+| `functions.toml` | How often articles, words of possibility and necessity, and classifiers have each use |
+| `numerals.toml` | Kinds of counting system, which numbers have a word, and how the rest are put together |
+| `word_formation.toml` | The affixes that make words out of words, what they grow out of, and how fast they come and go |
 | `sound_changes.toml` | Catalogue of sound laws, with conditions and weights, and the timing of epochs |
 | `lexical_change.toml` | Rates of lexical replacement by concept stability, and where new words come from |
 | `grammar_change.toml` | Rates of grammatical change, where rival word orders arise, and the clines from words to grammatical markers |

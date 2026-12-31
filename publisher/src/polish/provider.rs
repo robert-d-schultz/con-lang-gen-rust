@@ -51,17 +51,23 @@ pub struct OpenAi {
 }
 
 /// A program that reads the prompt on its standard input and writes the
-/// reply to its standard output.
+/// reply to its standard output. Nothing makes it keep to the token limit,
+/// and it does not say what it used.
 pub struct Program {
     pub command: Vec<String>,
 }
 
+/// The environment variable that tells a program the most tokens it may
+/// answer with.
+pub const LIMIT_VARIABLE: &str = "POLISH_MAX_TOKENS";
+
 /// An HTTP client that hands back error responses, so their message can be
-/// shown.
+/// shown. It follows no redirect, which would take the key to another host.
 #[must_use]
 pub fn agent() -> Agent {
     Agent::config_builder()
         .http_status_as_error(false)
+        .max_redirects(0)
         .timeout_global(Some(Duration::from_secs(300)))
         .build()
         .into()
@@ -185,10 +191,11 @@ impl Provider for OpenAi {
 }
 
 impl Provider for Program {
-    fn ask(&self, system: &str, user: &str, _max_tokens: u64) -> anyhow::Result<Reply> {
+    fn ask(&self, system: &str, user: &str, max_tokens: u64) -> anyhow::Result<Reply> {
         let (program, args) = self.command.split_first().context("the command is empty")?;
         let mut child = Command::new(program)
             .args(args)
+            .env(LIMIT_VARIABLE, max_tokens.to_string())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())

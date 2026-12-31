@@ -194,12 +194,16 @@ Grammatical glosses follow the Leipzig Glossing Rules where these provide an abb
 ((* endif *))
 
 ((* if v.abbreviations *))
-((= Without a caption, it takes no number from the tables of the book. =))
+((= Without a caption, it takes no number from the tables of the book, and it
+    needs an anchor of its own so that links to the first of them lead there. =))
+\begingroup
+\renewcommand{\theHtable}{abbreviations}
 \begin{longtable}{@{}ll@{}}
 ((* for a in v.abbreviations *))
 \gl{((( a[0] )))} & ((( a[1] ))) \\
 ((* endfor *))
 \end{longtable}
+\endgroup
 \addtocounter{table}{-1}
 ((* else *))
 No grammatical abbreviations are needed: the languages described here have no inflectional categories.
