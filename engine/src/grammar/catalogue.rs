@@ -302,7 +302,12 @@ impl GrammarData {
             .into_iter()
             .flat_map(|l| self.syntax.linker_words(l));
         let linkers = linkers.map(|w| &w.value);
-        for c in &self.constructions {
+        for (i, c) in self.constructions.iter().enumerate() {
+            for (other, _) in c.patterns.iter().filter_map(|p| p.beside) {
+                if !self.constructions[..i].iter().any(|b| b.name == other) {
+                    return Err(format!("{other:?} must stand before {:?}", c.name));
+                }
+            }
             for p in c.patterns.iter().flat_map(|p| &p.becomes) {
                 if !c.patterns.iter().any(|q| q.pattern == *p) {
                     return Err(format!("{:?} has no pattern {p:?}", c.name));

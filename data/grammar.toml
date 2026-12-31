@@ -430,7 +430,8 @@ numeral_first_given_noun_first = 0.25
 # ------------------------------------------------------------ constructions
 #
 # The ways of saying some things that no word or ending says by itself. `needs`
-# is a value the grammar must have for a pattern; a language that loses it takes
+# is a value the grammar must have for a pattern, and `beside` the pattern that
+# another construction, further up, must follow; a language that loses it takes
 # another. `becomes` lists what a pattern turns into; each step can also be
 # taken back. `per_millennium` is the chance that a language weighs a change, and
 # it then goes over to one of these as often as their weights say, so that change
@@ -462,13 +463,15 @@ patterns = [
 ]
 
 # Guesses, by the remarks in Heine & Kuteva 2002 on where such verbs come from.
+# 'It has a dog in the house' is a use of the verb with which one has a dog, so
+# only a language with such a verb says it (Creissels 2014).
 [[constructions]]
 name = "existence"
 per_millennium = 0.15
 patterns = [
     { pattern = "be", weight = 5, becomes = ["posture", "have"] },
     { pattern = "posture", weight = 3, becomes = ["be"] },
-    { pattern = "have", weight = 2, becomes = ["be"] },
+    { pattern = "have", weight = 6, beside = ["possession", "have"], becomes = ["be"] },
 ]
 
 # Guesses: serial verbs are found above all in West Africa, Southeast Asia and

@@ -1833,7 +1833,7 @@ fn constructions_follow_the_grammar() {
             let has = |c: Category, g: &Gram| lang.grammar.morphology.has(c, g);
             for c in &cat.grammar.constructions {
                 let now = syntax.pattern(c.name);
-                let open = c.open(&has);
+                let open = c.open(&has, &syntax.constructions);
                 assert_eq!(now.is_none(), open.is_empty(), "{at}: {:?}", c.name);
                 if let Some(now) = now {
                     assert!(open.iter().any(|p| p.pattern == now), "{at}: {now:?}");

@@ -152,6 +152,9 @@ pub struct PatternData {
     /// A value the grammar must have for it.
     #[serde(default)]
     pub needs: Option<(Category, Gram)>,
+    /// A pattern that another construction must follow for it.
+    #[serde(default)]
+    pub beside: Option<(Construction, Pattern)>,
     /// What it turns into.
     #[serde(default)]
     pub becomes: Vec<Pattern>,
@@ -168,9 +171,17 @@ pub struct ConstructionData {
 }
 
 impl ConstructionData {
-    /// The patterns that a grammar with these values can follow.
-    pub fn open(&self, has: &dyn Fn(Category, &Gram) -> bool) -> Vec<&PatternData> {
-        let able = |p: &&PatternData| p.needs.as_ref().is_none_or(|(c, g)| has(*c, g));
+    /// The patterns that a grammar with these values can follow, if its other
+    /// constructions follow these.
+    pub fn open(
+        &self,
+        has: &dyn Fn(Category, &Gram) -> bool,
+        others: &BTreeMap<Construction, Pattern>,
+    ) -> Vec<&PatternData> {
+        let able = |p: &&PatternData| {
+            p.needs.as_ref().is_none_or(|(c, g)| has(*c, g))
+                && p.beside.is_none_or(|(c, q)| others.get(&c) == Some(&q))
+        };
         self.patterns.iter().filter(able).collect()
     }
 
@@ -186,8 +197,13 @@ impl ConstructionData {
     }
 
     /// Draws one of the open patterns.
-    pub fn draw(&self, has: &dyn Fn(Category, &Gram) -> bool, rng: &mut Stream) -> Option<Pattern> {
-        let open = self.open(has);
+    pub fn draw(
+        &self,
+        has: &dyn Fn(Category, &Gram) -> bool,
+        others: &BTreeMap<Construction, Pattern>,
+        rng: &mut Stream,
+    ) -> Option<Pattern> {
+        let open = self.open(has, others);
         rng.choose_weighted(&open, |p| p.weight).map(|p| p.pattern)
     }
 }
@@ -223,11 +239,14 @@ pub(super) fn draw_constructions(
     has: &dyn Fn(Category, &Gram) -> bool,
     stream: &dyn Fn(&str) -> Stream,
 ) -> BTreeMap<Construction, Pattern> {
-    let one = |c: &ConstructionData| {
+    let mut out = BTreeMap::new();
+    for c in data {
         let mut rng = stream(&format!("grammar/constructions/{:?}", c.name));
-        Some((c.name, c.draw(has, &mut rng)?))
-    };
-    data.iter().filter_map(one).collect()
+        if let Some(pattern) = c.draw(has, &out, &mut rng) {
+            out.insert(c.name, pattern);
+        }
+    }
+    out
 }
 
 /// Draws the classifiers of a language without gender.
@@ -262,6 +281,13 @@ mod tests {
     use crate::data::Catalogue;
     use crate::rng::Seed;
 
+    /// The constructions that let every pattern be open (`true`) or none that
+    /// needs another beside it.
+    fn others(data: &ConstructionData, able: bool) -> BTreeMap<Construction, Pattern> {
+        let beside = data.patterns.iter().filter_map(|p| p.beside);
+        beside.filter(|_| able).collect()
+    }
+
     /// Patterns are drawn as often as their weights say, and never one that
     /// needs a form the grammar lacks.
     #[test]
@@ -271,12 +297,13 @@ mod tests {
         for data in &cat.grammar.constructions {
             for able in [true, false] {
                 let has = |_: Category, _: &Gram| able;
-                let open = data.open(&has);
+                let others = others(data, able);
+                let open = data.open(&has, &others);
                 let total: u32 = open.iter().map(|p| p.weight).sum();
                 let mut rng = Stream::derive(Seed(1), "test", &format!("{:?}", data.name));
                 let mut counts: BTreeMap<Pattern, u32> = BTreeMap::new();
                 for _ in 0..DRAWS {
-                    if let Some(p) = data.draw(&has, &mut rng) {
+                    if let Some(p) = data.draw(&has, &others, &mut rng) {
                         *counts.entry(p).or_default() += 1;
                     }
                 }
@@ -303,7 +330,7 @@ mod tests {
         let cat = Catalogue::load_default().unwrap();
         for data in &cat.grammar.constructions {
             for able in [true, false] {
-                let open = data.open(&|_, _| able);
+                let open = data.open(&|_, _| able, &others(data, able));
                 let total: u32 = open.iter().map(|p| p.weight).sum();
                 // One that is always chosen where it can be is never left.
                 if open.iter().any(|p| p.weight * 100 > total * 99) {

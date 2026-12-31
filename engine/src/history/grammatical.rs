@@ -837,7 +837,7 @@ impl<'a> Draw<'a, '_, '_> {
             let now = self.state.syntax.pattern(c.name);
             let open: Vec<&PatternData> = {
                 let has = |k: Category, g: &Gram| self.state.morphology.has(k, g);
-                c.open(&has)
+                c.open(&has, &self.state.syntax.constructions)
             };
             let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
                 // The best pattern leaves no room for others.

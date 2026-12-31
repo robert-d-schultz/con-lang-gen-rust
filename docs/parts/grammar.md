@@ -23,7 +23,7 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 
 `syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
 
-`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has.
+`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
 
 ## Function words
 
