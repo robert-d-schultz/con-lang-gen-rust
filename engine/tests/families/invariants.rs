@@ -6,6 +6,7 @@ use conlang_engine::history::{History, replay};
 use conlang_engine::language::occurring_segments;
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::AffixUse;
+use conlang_engine::names::is_real;
 use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
@@ -2208,10 +2209,19 @@ fn people_bear_names_of_their_own_words() {
     assert!(kept > 100 && new > 100, "{kept} kept, {new} new");
 }
 
-/// Every land has a name, since all are settled, and no two share one.
+/// Every land has a name, since all are settled, and no two share one. No land,
+/// state or realm has that of a real language.
 #[test]
 fn lands_have_names_of_their_own() {
+    let naming = &catalogue().family.naming;
     for (seed, record) in records().iter().enumerate() {
+        let w = &record.world;
+        let lands = w.regions.iter().filter_map(|r| r.name());
+        let states = w.states.iter().filter_map(|s| s.named.as_ref());
+        let realms = w.realms.iter().filter_map(|r| r.name.as_deref());
+        for n in lands.chain(states.map(|s| s.name.as_str())).chain(realms) {
+            assert!(!is_real(n, naming), "seed {seed}: {n}");
+        }
         let mut names = BTreeSet::new();
         for (i, r) in record.world.regions.iter().enumerate() {
             let n = r.name();

@@ -6,6 +6,7 @@
 //! as the word does, so in time it may no longer begin with the sound of
 //! its letter.
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::change::Change;
@@ -71,6 +72,16 @@ fn units(word: &Word) -> Vec<StageUnit> {
         .collect()
 }
 
+/// Sounds without tones.
+fn bare(sounds: &[Segment]) -> Vec<StageUnit> {
+    let unit = |&seg: &Segment| StageUnit {
+        seg,
+        tone: None,
+        source: None,
+    };
+    sounds.iter().map(unit).collect()
+}
+
 impl Scribe<'_> {
     /// Some sounds as speakers of a language would say them.
     fn fitted(&self, k: usize, units: &[StageUnit]) -> Word {
@@ -117,6 +128,8 @@ impl Scribe<'_> {
 
         let language = self.branches[k].language;
         let mut taken: BTreeSet<LexemeId> = order.letters.iter().filter_map(|l| l.lexeme).collect();
+        let named = order.letters.iter().map(|l| l.name.segments());
+        let mut names: BTreeSet<Vec<Segment>> = named.collect();
         for (sign, sound) in new {
             let mut nouns = Vec::new();
             let mut others = Vec::new();
@@ -144,45 +157,85 @@ impl Scribe<'_> {
                         meaning: Some(c.id.clone()),
                     })
                 })
-                .unwrap_or_else(|| self.named_by_sound(p, k, sign, sound));
+                .unwrap_or_else(|| self.named_by_sound(p, k, sign, sound, &mut names));
+            names.insert(letter.name.segments());
             order.letters.push(letter);
         }
         p.script.abecedary = Some(order);
     }
 
-    /// A letter called by its sound.
+    /// Calls letters by their sounds. No two get one name, though the
+    /// language may no longer tell their sounds apart: the plain name goes
+    /// to a letter that still has its sound, or else to the first in order.
+    fn name_by_sounds(&self, p: &Practice, k: usize, names: &mut [NamedLetter]) {
+        let sounds: BTreeMap<SignId, Option<Segment>> = letters(&p.script).into_iter().collect();
+        let mut taken = BTreeSet::new();
+        for keeps in [true, false] {
+            for l in &mut *names {
+                let Some(&sound) = sounds.get(&l.sign) else {
+                    continue;
+                };
+                let kept = sound.is_none_or(|s| {
+                    let said = self.fitted(k, &bare(&[s]));
+                    said.segments().contains(&s)
+                });
+                if kept == keeps {
+                    *l = self.named_by_sound(p, k, l.sign, sound, &mut taken);
+                }
+            }
+        }
+    }
+
+    /// A letter called by its sound: a consonant with the usual vowel, or,
+    /// if another letter has that name, with the next vowel that makes a new
+    /// one, and in the end with a consonant to close it.
     fn named_by_sound(
         &self,
         p: &Practice,
         k: usize,
         sign: SignId,
         sound: Option<Segment>,
+        taken: &mut BTreeSet<Vec<Segment>>,
     ) -> NamedLetter {
-        let vowel = p.script.inherent.or_else(|| {
-            let mut uses: BTreeMap<Segment, u32> = BTreeMap::new();
-            for l in p.words.values().flat_map(|w| &w.letters) {
-                if l.seg.is_vowel() {
-                    *uses.entry(l.seg).or_default() += 1;
-                }
-            }
-            let usual = uses
-                .into_iter()
-                .max_by_key(|&(v, n)| (n, std::cmp::Reverse(v)));
-            usual.map(|(v, _)| v)
+        let mut uses: BTreeMap<Segment, u32> = BTreeMap::new();
+        for l in p.words.values().flat_map(|w| &w.letters) {
+            *uses.entry(l.seg).or_default() += 1;
+        }
+        let mut usual: Vec<Segment> = uses.keys().copied().collect();
+        usual.sort_by_key(|s| (p.script.inherent != Some(*s), Reverse(uses[s]), *s));
+        let (vowels, consonants): (Vec<Segment>, Vec<Segment>) =
+            usual.into_iter().partition(|s| s.is_vowel());
+
+        let mut plain: Vec<Vec<Segment>> = match sound {
+            Some(s) if s.is_vowel() => vec![vec![s]],
+            _ => vowels
+                .iter()
+                .map(|&v| sound.into_iter().chain([v]).collect())
+                .collect(),
+        };
+        if plain.is_empty() {
+            plain.push(sound.into_iter().collect());
+        }
+        let closed = consonants.iter().flat_map(|&c| {
+            let close = move |open: &Vec<Segment>| [open.as_slice(), &[c]].concat();
+            plain.iter().map(close)
         });
-        let vowel = vowel.filter(|_| sound.is_none_or(|s| !s.is_vowel()));
-        let units: Vec<StageUnit> = sound
-            .into_iter()
-            .chain(vowel)
-            .map(|seg| StageUnit {
-                seg,
-                tone: None,
-                source: None,
-            })
-            .collect();
+        let mut names = plain
+            .iter()
+            .cloned()
+            .chain(closed)
+            .map(|n| self.fitted(k, &bare(&n)));
+        let first = names.next().expect("a letter has a plain name");
+        let is_new = |n: &Word| !taken.contains(&n.segments());
+        let name = if is_new(&first) {
+            first
+        } else {
+            names.find(is_new).unwrap_or(first)
+        };
+        taken.insert(name.segments());
         NamedLetter {
             sign,
-            name: self.fitted(k, &units),
+            name,
             lexeme: None,
             meaning: None,
         }
@@ -201,13 +254,7 @@ impl Scribe<'_> {
         if order.naming == Naming::Words && rng.chance(self.cat.writing.names.dropped_by_borrowers)
         {
             order.naming = Naming::Sounds;
-            let sounds: BTreeMap<SignId, Option<Segment>> =
-                letters(&p.script).into_iter().collect();
-            for l in &mut order.letters {
-                if let Some(&sound) = sounds.get(&l.sign) {
-                    *l = self.named_by_sound(p, k, l.sign, sound);
-                }
-            }
+            self.name_by_sounds(p, k, &mut order.letters);
             let to = Naming::Sounds;
             p.changes
                 .extend(dated(self.branches[k].dates[e], vec![Change::Named { to }]));
@@ -232,18 +279,21 @@ impl Scribe<'_> {
     /// has died out lives on, fitted to the sounds of the language. Letters
     /// called by their sounds are called by those they were last given.
     pub(super) fn settle_names(&self, p: &mut Practice, k: usize) {
-        let there: BTreeMap<SignId, Option<Segment>> = letters(&p.script).into_iter().collect();
+        let there: BTreeSet<SignId> = letters(&p.script).iter().map(|l| l.0).collect();
         let Some(mut order) = p.script.abecedary.take() else {
             return;
         };
-        order.letters.retain(|l| there.contains_key(&l.sign));
+        order.letters.retain(|l| there.contains(&l.sign));
+        if order.naming == Naming::Sounds {
+            self.name_by_sounds(p, k, &mut order.letters);
+            p.script.abecedary = Some(order);
+            return;
+        }
         for l in &mut order.letters {
             let word = l
                 .lexeme
                 .and_then(|id| self.branches[k].language.lexicon.get(id));
-            if order.naming == Naming::Sounds {
-                *l = self.named_by_sound(p, k, l.sign, there[&l.sign]);
-            } else if let Some(word) = word {
+            if let Some(word) = word {
                 l.name = word.form.clone();
             } else {
                 l.lexeme = None;

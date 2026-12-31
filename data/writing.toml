@@ -440,24 +440,27 @@ corner = 0.5
 corner_signs = [3, 7]
 most_lost_percent = 35
 
+# What it stands on, by the tool of its script: the reed is pressed into clay,
+# and seldom imitated in stone; the knife cuts stone and wood; and ink was put
+# on boards and potsherds, and on stone for the mason to cut.
 [[inscriptions.support]]
 name = "a stone slab"
-weight = 30
+weights = { round = 30, broad = 30, brush = 30, knife = 35, wedge = 12 }
 [[inscriptions.support]]
 name = "a clay tablet"
-weight = 25
+weights = { wedge = 80 }
 [[inscriptions.support]]
 name = "a rock face"
-weight = 15
+weights = { round = 15, broad = 15, brush = 15, knife = 20, wedge = 8 }
 [[inscriptions.support]]
 name = "a bronze plate"
-weight = 10
+weights = { round = 10, broad = 10, brush = 10, knife = 10 }
 [[inscriptions.support]]
 name = "a wooden board"
-weight = 10
+weights = { round = 15, broad = 15, brush = 15, knife = 30 }
 [[inscriptions.support]]
 name = "a large potsherd"
-weight = 10
+weights = { round = 25, broad = 25, brush = 25, knife = 5 }
 
 [numbers]
 # The rates are guesses. Digits that count by their place, with a sign for

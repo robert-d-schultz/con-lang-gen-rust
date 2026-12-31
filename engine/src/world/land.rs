@@ -135,6 +135,28 @@ impl Land {
         cells.iter().any(|c| self.at_edge(*c))
     }
 
+    /// The water that is not a lake: what goes on beyond the grid.
+    fn open_sea(&self) -> BTreeSet<CellId> {
+        let waters = self.connected(Self::is_sea);
+        let open = waters.into_iter().filter(|w| self.reaches_edge(w));
+        open.flatten().collect()
+    }
+
+    /// The kinds of land that the maps show in a group of cells, however
+    /// little of it is of that kind: the coast of the open sea, and mountains
+    /// of so many cells.
+    pub(super) fn sights(&self, cells: &BTreeSet<CellId>, mountains: usize) -> BTreeSet<Terrain> {
+        let sea = self.open_sea();
+        let on_sea = |c: &CellId| self.around(*c).iter().flatten().any(|n| sea.contains(n));
+        let high = |c: &&CellId| self.cover[c.0] == Cover::Mountain;
+        let coast = cells.iter().any(on_sea).then_some(Terrain::Coast);
+        let range = cells.iter().filter(high).count() >= mountains;
+        coast
+            .into_iter()
+            .chain(range.then_some(Terrain::Mountain))
+            .collect()
+    }
+
     /// The pieces of land, the largest first, each with its cells in order.
     #[must_use]
     pub fn pieces(&self) -> Vec<Vec<CellId>> {

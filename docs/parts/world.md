@@ -30,7 +30,7 @@ When a language splits, most daughters arise in lands its speakers held already.
 
 **All land is settled at every date** (`settlement.rs`). The other holders are known families (one to three) and peoples whose language is unknown. A newcomer meets someone. Those who move about give way and may push the next people out in turn; settled peoples fight, and are conquered, flee, are destroyed or merge. A people of the family is never driven from its home while its language lives.
 
-**Boundaries** (`boundaries.rs`). Who holds a region is who holds its seat. Every other cell but those nearest the seat goes to the neighbour with the best claim, so boundaries creep between the dated events. They change no language.
+**Boundaries** (`boundaries.rs`). Who holds a region is who holds its seat. Every other cell but those nearest the seat goes to the neighbour with the best claim, so boundaries creep between the dated events. A language depends on them only for the things of the land that its speakers know.
 
 ## Contact
 
@@ -44,22 +44,22 @@ In a survey of 200 families (December 2026) 7% of laws and 15% of new rival sett
 
 **Other families** (`x1` to `x3`) lend and never borrow. Each stands for a whole family whose words are cited in one conventional form, and it does not change.
 
-**New lands.** `[[lands]]` says which things are known only near the sea, mountains, marshes or forests. A people that comes there gets a word for them, and one that leaves forgets it in time.
+**New lands.** `[[lands]]` says which things are known only near the sea, mountains, marshes or forests. A people that comes there gets a word for them, and one that leaves forgets it in time. What counts is the country it held at any time, cell by cell, as the maps show it (any shore of the open sea, three cells of mountains), and the kind of the regions beside it.
 
 ## Realms
 
-`realms.rs`. A confederacy, chiefdoms, city-states or a kingdom may found a realm, once in its language's branch. It takes neighbouring lands while it is young and loses them when it is old; with six lands it is called an empire. It ends with its language's split, by conquest, revolt or strife, or with the last texts of its language. The first people founds none, since it is known only from reconstruction.
+`realms.rs`. A confederacy, chiefdoms, city-states or a kingdom may found a realm, once in its language's branch. It takes neighbouring lands while it is young and loses them when it is old; with six lands, its rulers' own among them, it is called an empire. That is counted at the end, from who held which land. It ends with its language's split, by conquest, revolt or strife, or with the last texts of its language. The first people founds none, since it is known only from reconstruction.
 
 Realms don't move the splits. But one that is near the split of its language mostly lasts until then, and is likelier to take the lands where the daughters are spoken later, as Rome did. What it leaves behind:
 
-- *Words,* the more the longer the rule, most of all those of government, war and religion.
+- *Words,* the more the longer the rule, most of all those of government, war and religion. Influence comes before armies, by up to `lead_years`: such a contact is dated to the first influence and has the date of the conquest beside it, which the book gives first.
 - *Simpler inflection,* in the language of the empire as well as in those under it.
 - *Writing.* Rulers nearly always write, and their subjects mostly take their script.
 - *Language death.* The land of a language that ends under foreign rule goes over to its rulers' language.
 
 ## Modern states
 
-`states.rs`. In the last 500 years all land comes under a state, after the model of the Caucasus: states of one people, states with minorities, and powers whose centre is beyond the map. A people may have a state of its own, likelier the larger its polity; the rest divide the land over easy ground first. About half the states are young, and their land belonged to an older one before. A state's language, if known, lends as a realm's does and is nearly always written.
+`states.rs`. In the last 500 years all land comes under a state, and no people takes land from another any more. The states follow the model of the Caucasus: states of one people, states with minorities, and powers whose centre is beyond the map. A people may have a state of its own, likelier the larger its polity; the rest divide the land over easy ground first. About half the states are young, and their land belonged to an older one before. A state's language, if known, lends as a realm's does and is nearly always written.
 
 ## The archaeological culture
 

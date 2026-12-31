@@ -583,8 +583,7 @@ pub(super) fn play(
         }
         // Lost to relatives, it is told as their gain.
         let taken = |x: &super::expansion::Stretch| x.region == s.region && x.from_bp == s.to_bp;
-        let early = s.to_bp > data.states.from_bp;
-        if s.lost && early && !lands.0.iter().any(taken) {
+        if s.lost && !lands.0.iter().any(taken) {
             moments.push((Reverse(s.to_bp), Moment::Loss(i)));
         }
     }

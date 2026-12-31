@@ -348,16 +348,17 @@ fn categories(
 
 /// The morphological type the chosen categories actually show. A language
 /// that ends up with no inflectional affix is isolating whatever type was
-/// drawn, and fusion (cumulative exponence, WALS 21A) needs at least two
-/// affixal categories to fuse.
+/// drawn, and fusion (cumulative exponence, WALS 21A) needs two affixal
+/// categories on one kind of word to fuse.
 fn effective_kind(drawn: MorphType, categories: &[CategorySystem]) -> MorphType {
     let affixal = categories
         .iter()
-        .filter(|c| c.expression == Expression::Affix)
-        .count();
-    match (drawn, affixal) {
-        (_, 0) => MorphType::Isolating,
-        (MorphType::Fusional, 1) => MorphType::Agglutinating,
+        .filter(|c| c.expression == Expression::Affix);
+    let hosts: Vec<Host> = affixal.map(|c| c.host).collect();
+    let meet = |(k, h): (usize, &Host)| hosts[..k].contains(h);
+    match drawn {
+        _ if hosts.is_empty() => MorphType::Isolating,
+        MorphType::Fusional if !hosts.iter().enumerate().any(meet) => MorphType::Agglutinating,
         _ => drawn,
     }
 }
@@ -1496,6 +1497,13 @@ mod tests {
             system(Category::Number, Expression::Affix),
             system(Category::Case, Expression::Affix),
         ];
+        // One on nouns and one on verbs never meet in an affix.
+        let mut apart = two.clone();
+        apart[1].host = Host::Verb;
+        assert_eq!(
+            effective_kind(MorphType::Fusional, &apart),
+            MorphType::Agglutinating
+        );
         let particles = vec![system(Category::Negation, Expression::Particle)];
         assert_eq!(
             effective_kind(MorphType::Agglutinating, &none),

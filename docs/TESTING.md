@@ -64,15 +64,16 @@ The integration tests of each crate are one binary, since each further one is a 
 - Articles, modals and uses of classifiers are regions of their maps, and no two markers of a language cover one meaning.
 - A built word follows from its parts. No two numbers sound alike.
 - A loan comes from a neighbour that was met, and what spreads comes from one met before. With contact switched off nothing is borrowed.
-- Languages are told apart by name, and a family has one romanization.
+- Languages are told apart by name, and a family has one romanization. No language, land, state or realm has the name of a real language.
 
 `engine/tests/families/writing.rs`:
 
 - A text uses only its script's signs, which are told apart from each other and legible.
-- The log gives the present signs and their use.
+- The log gives the present signs and their use. No mark stands on nothing, and no letter in use is without a value.
+- A word younger than the spelling of the others says since when it is spelled, and only such a word does.
 - Hardly any living language is cut in wood or pressed in clay, and none takes that up after 500 BCE.
 - Numbers read back from their signs are the same numbers.
-- Digraphs, ligatures, letter names, determinatives and inscriptions follow from the script and the language.
+- Digraphs, ligatures, letter names, determinatives and inscriptions follow from the script and the language. No two letters called by their sounds have one name, no two signs for words are called the same, and only a reed writes on clay.
 
 `engine/tests/families/scholarship.rs`:
 

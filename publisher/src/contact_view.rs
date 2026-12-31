@@ -15,7 +15,10 @@ use crate::history_view::loans;
 /// A contact and what the borrower had from it.
 #[derive(Debug, Serialize)]
 pub struct ContactView {
+    /// When it began: that of a people with its rulers, by the conquest.
     pub date_bp: u32,
+    /// When the influence of the rulers began, if that was before.
+    pub influence_bp: Option<u32>,
     pub borrower: String,
     pub lender: String,
     /// Whether the lender's language is of another family.
@@ -67,8 +70,10 @@ pub fn contacts(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<
         for m in record.world.meetings(&node.id) {
             let laws = history.sound_changes.iter();
             let settings = history.grammar_changes.iter();
+            let conquest = m.conquest_bp.filter(|d| *d < m.date_bp);
             out.push(ContactView {
-                date_bp: m.date_bp,
+                date_bp: conquest.unwrap_or(m.date_bp),
+                influence_bp: conquest.map(|_| m.date_bp),
                 borrower: name_of(&node.id),
                 lender: name_of(m.lender),
                 outside: record.world.is_outside(m.lender),

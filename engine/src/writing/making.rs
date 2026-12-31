@@ -67,9 +67,49 @@ pub fn drop_unused(script: &mut Script, used: &BTreeSet<Segment>) -> Vec<Change>
     script
         .signs
         .retain(|s| !unused.iter().any(|&u| writes(kind, &s.role, u)));
-    script.digraphs.retain(|s, _| used.contains(s));
     let dropped = unused.into_iter();
-    dropped.map(|sound| Change::Dropped { sound }).collect()
+    dropped
+        .map(|sound| match script.digraphs.remove(&sound) {
+            Some(letters) => Change::PairDropped { sound, letters },
+            None => Change::Dropped { sound },
+        })
+        .collect()
+}
+
+/// The feature that a mark is for, if it is for one.
+const fn marks(role: &Role) -> Option<Feature> {
+    match role {
+        Role::FeatureMark { feature } => Some(*feature),
+        Role::ToneMark { .. } => Some(Feature::Tone),
+        _ => None,
+    }
+}
+
+/// Leaves out the marks for features and tones that none of the letters
+/// `written` bears.
+pub fn drop_marks(script: &mut Script, written: &[Letter]) -> Vec<Change> {
+    let idle = |role: &Role| match role {
+        Role::FeatureMark { feature } => !written.iter().any(|l| feature.of(l.seg)),
+        Role::ToneMark { tone } => !written.iter().any(|l| l.tone == Some(*tone)),
+        _ => false,
+    };
+    let (gone, kept) = std::mem::take(&mut script.signs)
+        .into_iter()
+        .partition(|s| idle(&s.role));
+    script.signs = kept;
+    forget_marks(script);
+    let gone: Vec<Sign> = gone;
+    let gone = gone.into_iter();
+    gone.map(|s| Change::MarkDropped { mark: s.role }).collect()
+}
+
+/// A feature shown by marks that the script no longer has goes unwritten,
+/// until a reform finds another way.
+pub fn forget_marks(script: &mut Script) {
+    let left: BTreeSet<Feature> = script.signs.iter().filter_map(|s| marks(&s.role)).collect();
+    script
+        .conventions
+        .retain(|f, how| *how != Convention::Mark || left.contains(f));
 }
 
 /// Makes scripts and signs.
@@ -293,7 +333,7 @@ impl Maker<'_> {
                 };
                 let marked = tones.into_iter().filter(|t| *t != plain);
                 roles.extend(marked.map(|tone| Role::ToneMark { tone }));
-            } else {
+            } else if speech.phonemes.iter().any(|&s| feature.of(s)) {
                 roles.push(Role::FeatureMark { feature });
             }
         }
@@ -528,8 +568,9 @@ impl Maker<'_> {
         let mut needed = Self::needed(&script, speech);
         let idle: Vec<Segment> = script.digraphs.keys().copied().collect();
         for sound in idle.into_iter().filter(|s| !needed.contains(s)) {
-            script.digraphs.remove(&sound);
-            changes.push(Change::Dropped { sound });
+            if let Some(letters) = script.digraphs.remove(&sound) {
+                changes.push(Change::PairDropped { sound, letters });
+            }
         }
         // Some pairs give way to a letter.
         let replaced = self.data.digraphs.replaced;
@@ -593,6 +634,12 @@ impl Maker<'_> {
         }
         changes.extend(drop_unused(&mut script, &needed));
         self.add_marks(&mut script, speech, rng);
+        let endings = speech
+            .phonemes
+            .iter()
+            .map(|&seg| Letter { seg, tone: None });
+        let said = speech.words.values().flatten().copied().chain(endings);
+        changes.extend(drop_marks(&mut script, &said.collect::<Vec<_>>()));
         Some((script, changes))
     }
 
@@ -635,7 +682,9 @@ impl Maker<'_> {
                 _ => false,
             })
         };
-        let seconds = own.iter().copied().filter(|&s| s != first);
+        // A pair that writes another sound already would not tell the two apart.
+        let taken = |s: Segment| script.digraphs.values().any(|pair| *pair == [first, s]);
+        let seconds = own.iter().copied().filter(|&s| s != first && !taken(s));
         let second = seconds
             .filter(|&s| meets(s) <= self.data.digraphs.most_meetings)
             .min_by_key(|&s| (!weak(s) && !s.is_vowel(), distance(sound, s), s))?;

@@ -186,7 +186,15 @@ pub struct Names {
 pub struct Support {
     /// As it stands in a sentence: "a stone slab".
     pub name: String,
-    pub weight: u32,
+    /// How often each tool writes on it; one that is not named never does.
+    pub weights: BTreeMap<Nib, u32>,
+}
+
+impl Support {
+    #[must_use]
+    pub fn weight(&self, nib: Nib) -> u32 {
+        self.weights.get(&nib).copied().unwrap_or(0)
+    }
 }
 
 /// `[inscriptions]`: what is left of the texts of extinct languages.
@@ -371,8 +379,9 @@ impl WritingData {
             return Err("[shapes.legible] the opening is out of range".to_owned());
         }
         let i = &self.inscriptions;
-        if i.supports.iter().all(|s| s.weight == 0) || i.gaps[0] == 0 || i.gap_signs[0] == 0 {
-            return Err("[inscriptions] needs a support, and gaps".to_owned());
+        let bare = |nib: Nib| i.supports.iter().all(|s| s.weight(nib) == 0);
+        if Nib::ALL.into_iter().any(bare) || i.gaps[0] == 0 || i.gap_signs[0] == 0 {
+            return Err("[inscriptions] needs a support for every tool, and gaps".to_owned());
         }
         let p = &self.punctuation;
         for d in [p.division, p.new_division] {
