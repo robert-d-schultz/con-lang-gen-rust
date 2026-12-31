@@ -71,5 +71,6 @@ Finished on 24 December 2026.
 | 31 | `named_after` with combining forms |
 | 32 | `society` by subsistence, settlement, polity, descent and pursuit, in place of `livelihood`, `society` and `mobility` |
 | 33 | `named_after` a land or realm says whether the name is a genitive of the language's `own` |
+| 34 | The construction `giving` and its three patterns |
 
 Number 14 was skipped.

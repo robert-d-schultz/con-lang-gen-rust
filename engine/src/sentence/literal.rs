@@ -365,7 +365,7 @@ impl Renderer<'_> {
             _ => None,
         };
         let word = match (o.role, marked) {
-            (ObliqueRole::Recipient, _) | (_, Some("DAT")) => "to",
+            (ObliqueRole::Recipient | ObliqueRole::SecondObject, _) | (_, Some("DAT")) => "to",
             (_, Some("ABL")) => "from",
             (ObliqueRole::Goal, _) if word == "in" => "into",
             (ObliqueRole::Goal, _) if word == "at" => "to",
@@ -686,6 +686,12 @@ mod tests {
                 "A wolf sits in the forest.",
             ),
             (
+                "recipient",
+                C::Giving,
+                P::RecipientAsObject,
+                "The woman gave the child with an egg.",
+            ),
+            (
                 "purpose",
                 C::Purpose,
                 P::Clause,
@@ -710,6 +716,8 @@ mod tests {
             ("chain", C::Chaining, P::Coordination),
             ("focus", C::Focus, P::Cleft),
             ("purpose", C::Purpose, P::VerbalNoun),
+            ("recipient", C::Giving, P::RecipientMarked),
+            ("recipient", C::Giving, P::TwoObjects),
             ("command", C::Focus, P::InPlace),
             ("prohibition", C::Prohibition, P::OwnForm),
             ("transitive", C::Focus, P::InPlace),

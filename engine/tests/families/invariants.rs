@@ -10,7 +10,7 @@ use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{Language, LanguageNode};
-use conlang_engine::sentence::{GlossedMorph, Sentence, Token, Tree, is_called_for};
+use conlang_engine::sentence::{GlossedMorph, Sentence, Token, Tree, WordClass, is_called_for};
 use conlang_engine::{FamilyRecord, Seed, generate, proto_language};
 
 use crate::threads::side_by_side;
@@ -1629,6 +1629,60 @@ fn has_gloss(words: &[Token], value: &str) -> bool {
     })
 }
 
+/// The classes of a sentence's words, in the order of its tree.
+fn classes(tree: &Tree, out: &mut Vec<WordClass>) {
+    match tree {
+        Tree::Phrase { children, .. } => children.iter().for_each(|c| classes(c, out)),
+        Tree::Moved { tree, .. } => classes(tree, out),
+        Tree::Word { class, .. } => out.push(*class),
+        Tree::Trace { .. } | Tree::Dropped | Tree::Gap => {}
+    }
+}
+
+/// Who gets something is marked as the pattern of giving says: always by the
+/// dative where there is one.
+#[test]
+fn recipients_are_marked_by_the_pattern() {
+    use conlang_engine::grammar::construction::{Construction, Pattern};
+    use conlang_engine::grammar::terms::Category;
+    use conlang_engine::lexicon::catalogue::Gram;
+    let mut seen: BTreeMap<Pattern, u32> = BTreeMap::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let at = format!("seed {seed} {}", node.id);
+            let pattern = lang.grammar.syntax.pattern(Construction::Giving);
+            let pattern = pattern.expect("always there");
+            let dative = lang
+                .grammar
+                .morphology
+                .has(Category::Case, &Gram("DAT".into()));
+            assert!(!dative || pattern == Pattern::RecipientMarked, "{at}");
+            let mut all = lang.sentences.examples.iter();
+            let Some(s) = all.find(|s| s.id == "recipient") else {
+                continue;
+            };
+            let marked = |cases: &[&str]| {
+                let mut words = Vec::new();
+                classes(&s.tree, &mut words);
+                let word = words.contains(&WordClass::Adposition);
+                word || cases.iter().any(|c| has_gloss(&s.words, c))
+            };
+            let as_expected = match pattern {
+                Pattern::RecipientMarked => marked(&["DAT", "ALL"]),
+                Pattern::TwoObjects => !marked(&["DAT", "ALL", "INS", "COM"]),
+                _ => marked(&["INS", "COM"]),
+            };
+            assert!(as_expected, "{at}: {pattern:?}");
+            *seen.entry(pattern).or_default() += 1;
+        }
+    }
+    assert!(
+        seen.len() == 3 && seen.values().all(|n| *n > 10),
+        "{seen:?}"
+    );
+}
+
 /// What clauses take from those around them: the verb agrees with a subject
 /// that is said only once, a bare verb has no endings, and a subject is
 /// ergative by the verb that has the object. A noun pointed at has the article
@@ -1833,15 +1887,6 @@ fn constructions_follow_the_grammar() {
     use conlang_engine::grammar::terms::Category;
     use conlang_engine::grammar::{Lever, Niche};
     use conlang_engine::lexicon::catalogue::Gram;
-    use conlang_engine::sentence::WordClass;
-    fn classes(tree: &Tree, out: &mut Vec<WordClass>) {
-        match tree {
-            Tree::Phrase { children, .. } => children.iter().for_each(|c| classes(c, out)),
-            Tree::Moved { tree, .. } => classes(tree, out),
-            Tree::Word { class, .. } => out.push(*class),
-            Tree::Trace { .. } | Tree::Dropped | Tree::Gap => {}
-        }
-    }
     let cat = catalogue();
     let mut seen: BTreeSet<(Construction, Pattern)> = BTreeSet::new();
     let mut classified = 0;

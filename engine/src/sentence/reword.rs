@@ -22,6 +22,7 @@ impl Speaker<'_> {
     /// The clause as this language would put it.
     pub(super) fn reworded(&self, c: &Clause) -> Clause {
         let mut c = c.clone();
+        self.giving(&mut c);
         self.voice(&mut c);
         self.comparison(&mut c);
         self.possession(&mut c);
@@ -33,6 +34,31 @@ impl Speaker<'_> {
         self.chain(&mut c);
         self.cleft(&mut c);
         c
+    }
+
+    /// Who gets something is marked by the dative or, without one, as the goal
+    /// of a movement is; or is an object beside the other; or is the object,
+    /// and gets it 'with' the thing.
+    fn giving(&self, c: &mut Clause) {
+        let mut all = c.obliques.iter();
+        let Some(at) = all.position(|o| o.role == ObliqueRole::Recipient) else {
+            return;
+        };
+        match self.pattern(Construction::Giving) {
+            Some(Pattern::TwoObjects) => c.obliques[at].role = ObliqueRole::SecondObject,
+            Some(Pattern::RecipientAsObject) if c.object.is_some() => {
+                let recipient = c.obliques.remove(at).np;
+                if let Some(thing) = c.object.replace(recipient) {
+                    c.obliques.push(Oblique {
+                        role: ObliqueRole::Instrument,
+                        word: Some(Term::of("with")),
+                        sense: None,
+                        np: thing,
+                    });
+                }
+            }
+            _ => c.obliques[at].word = Some(Term::of("at")),
+        }
     }
 
     /// Without a passive, someone unnamed does it.

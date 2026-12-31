@@ -433,7 +433,8 @@ numeral_first_given_noun_first = 0.25
 # ------------------------------------------------------------ constructions
 #
 # The ways of saying some things that no word or ending says by itself. `needs`
-# is a value the grammar must have for a pattern, and `beside` the pattern that
+# is a value the grammar must have for a pattern, `without` one it must not have,
+# and `beside` the pattern that
 # another construction, further up, must follow; a language that loses it takes
 # another. `becomes` lists what a pattern turns into; each step can also be
 # taken back. `per_millennium` is the chance that a language weighs a change, and
@@ -549,6 +550,18 @@ per_millennium = 0.15
 patterns = [
     { pattern = "plural", weight = 6, needs = ["number", "PL"], becomes = ["singular"] },
     { pattern = "singular", weight = 4, needs = ["number", "PL"], becomes = ["plural"] },
+]
+
+# WALS 105A with 49A: among the languages without case, the recipient is marked
+# in 27, bare beside another object in 14 and the object itself in 12. One with
+# a dative marks it with that.
+[[constructions]]
+name = "giving"
+per_millennium = 0.15
+patterns = [
+    { pattern = "recipient_marked", weight = 27, becomes = ["two_objects", "recipient_as_object"] },
+    { pattern = "two_objects", weight = 14, without = ["case", "DAT"], becomes = ["recipient_marked", "recipient_as_object"] },
+    { pattern = "recipient_as_object", weight = 12, without = ["case", "DAT"], becomes = ["recipient_marked", "two_objects"] },
 ]
 
 # WALS 55A: numeral classifiers in 140 languages of 400, hardly ever beside

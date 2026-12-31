@@ -24,7 +24,7 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 
 `syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
 
-`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
+`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
 
 ## Function words
 
@@ -42,6 +42,7 @@ A marker is a word, an affix or, for modality, a verb. Each region has one gloss
 
 - The tree, the words, the gloss and the translation come from one structure.
 - A role such as place is marked by a case where there is one that is still distinct, and otherwise by an adposition. An adposition thus takes over when a case is lost.
+- The recipient of a gift follows the pattern of giving. It is marked by the dative or, without one, by the adposition of a goal; or it is a second object; or it is the only object, and the gift is marked like an instrument. A language with a dative always uses it.
 - A clause knows what was said before it. A pronoun has the gender of the noun it stands for, in the clause before or, where the data name it (`stands_for`), in an earlier sentence, and the verb agrees with that. The two parts of a coordination each have their own subject.
 - A verb that depends on another and is not finite shows negation and voice only, or is bare where the language has no form for it. The subject of "begin" or "must" is marked as the inner verb asks, so it is ergative only if that verb has an object.
 - A demonstrative refers back, and so takes an article only in a language that stacks the two.

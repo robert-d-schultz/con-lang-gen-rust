@@ -20,6 +20,7 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::Wanting => "the complement of `want' or `begin'",
         Construction::Purpose => "purpose",
         Construction::CountedNoun => "a counted noun",
+        Construction::Giving => "the recipient of a gift",
     }
 }
 
@@ -61,6 +62,11 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::BareVerb) => "by a bare verb",
         (_, Pattern::Plural) => "in the plural",
         (_, Pattern::Singular) => "in the singular",
+        (_, Pattern::RecipientMarked) => "with a case or an adposition, like a goal",
+        (_, Pattern::TwoObjects) => "as a second object, without a mark of its own",
+        (_, Pattern::RecipientAsObject) => {
+            "as the object of `give', the gift being marked like an instrument"
+        }
     }
 }
 

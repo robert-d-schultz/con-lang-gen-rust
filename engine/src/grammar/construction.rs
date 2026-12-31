@@ -39,6 +39,8 @@ pub enum Construction {
     Purpose,
     /// Whether a noun after a number is plural.
     CountedNoun,
+    /// "The father gave the son a knife."
+    Giving,
 }
 
 /// A way to say one of them.
@@ -101,6 +103,12 @@ pub enum Pattern {
     BareVerb,
     Plural,
     Singular,
+    /// Gave a knife to the son: with the dative, or like a goal.
+    RecipientMarked,
+    /// Gave the son a knife, both of them bare objects.
+    TwoObjects,
+    /// Gave the son with a knife.
+    RecipientAsObject,
 }
 
 /// A word that introduces a kind of clause.
@@ -152,6 +160,9 @@ pub struct PatternData {
     /// A value the grammar must have for it.
     #[serde(default)]
     pub needs: Option<(Category, Gram)>,
+    /// A value it must not have.
+    #[serde(default)]
+    pub without: Option<(Category, Gram)>,
     /// A pattern that another construction must follow for it.
     #[serde(default)]
     pub beside: Option<(Construction, Pattern)>,
@@ -180,6 +191,7 @@ impl ConstructionData {
     ) -> Vec<&PatternData> {
         let able = |p: &&PatternData| {
             p.needs.as_ref().is_none_or(|(c, g)| has(*c, g))
+                && !p.without.as_ref().is_some_and(|(c, g)| has(*c, g))
                 && p.beside.is_none_or(|(c, q)| others.get(&c) == Some(&q))
         };
         self.patterns.iter().filter(able).collect()
