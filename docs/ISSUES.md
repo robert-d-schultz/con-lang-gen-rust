@@ -6,7 +6,7 @@ For a **bug**, give the seed, the language's id, where it shows, what is wrong, 
 
 ## Bugs
 
-None recorded.
+The 83 findings of the review of 31 December 2026, bugs and gaps alike, are in [review/REPORT.md](review/REPORT.md), and the order in which they are fixed in [review/PLAN.md](review/PLAN.md). What is left when that is done comes here.
 
 ## Not believable
 

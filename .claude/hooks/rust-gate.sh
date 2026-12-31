@@ -22,7 +22,8 @@ mkdir -p "$stamp_dir"
 
 # The names and contents of the files that the checks depend on.
 files=$(git ls-files --cached --others --exclude-standard -- \
-  '*.rs' '*.toml' 'Cargo.lock' 'data' 'publisher' 2>/dev/null \
+  '*.rs' '*.toml' '*.snap' 'Cargo.lock' 'data' 'publisher' \
+  'engine/proptest-regressions' 2>/dev/null \
   | sort -u | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
 fingerprint=$( {
   printf '%s\n' "$files"

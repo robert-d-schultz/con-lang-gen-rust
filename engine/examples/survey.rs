@@ -13,7 +13,7 @@ use conlang_engine::grammar::{Lever, Process};
 use conlang_engine::history::{
     ChangeKind, FormationChange, GrammarEvent, History, ProsodyChange, Successor, possible_laws,
 };
-use conlang_engine::phonology::segment::is_geminate;
+use conlang_engine::phonology::segment::{Backness, Height, Manner, Phonation, Place, is_geminate};
 use conlang_engine::record::Language;
 use conlang_engine::writing::{Change, NumberSystem};
 use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
@@ -30,6 +30,8 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
     let mut add = tally.adder();
     measure_inflection(l, &mut add);
     measure_constructions(l, &mut add);
+    measure_universals(l, &mut add);
+    measure_marked_sounds(l, &mut add);
     let third = l.lexicon.for_concept(&cat.grammar.distance.third.0);
     let degrees = if third.is_some() { "three" } else { "two" };
     add("degrees of distance", degrees.to_owned());
@@ -98,6 +100,102 @@ fn measure(cat: &Catalogue, l: &Language, tally: &mut Tally) {
         "exact minimal pairs %",
         format!("{:03}", exact * 100 / pairs.len().max(1) / 10 * 10),
     );
+}
+
+/// What tends to go together in the world's languages, to compare with the
+/// chapters of WALS named beside each line.
+fn measure_universals(l: &Language, mut add: impl FnMut(&str, String)) {
+    let (s, m) = (&l.grammar.syntax, &l.grammar.morphology);
+    let has = |c: Category| m.system(c).is_some();
+    let yes = |b: bool| if b { "yes" } else { "no" }.to_owned();
+    let side = |lever, first: &str, last: &str| if s.is(lever) { first } else { last }.to_owned();
+    // 87A by 88A and 89A.
+    let adjective = side(Lever::AdjectiveFirst, "adjective-noun", "noun-adjective");
+    add(
+        &format!("demonstrative, if {adjective}"),
+        side(Lever::DemonstrativeFirst, "before", "after"),
+    );
+    add(
+        &format!("numeral, if {adjective}"),
+        side(Lever::NumeralFirst, "before", "after"),
+    );
+    // 81A by 49A, and 83A by 51A.
+    let order = format!("{:?}", s.order());
+    add(&format!("case, if {order}"), yes(has(Category::Case)));
+    let marks = m.exponents.iter().filter(|e| {
+        e.categories.contains(&Category::Case) && !(e.form.0.is_empty() && e.process.is_none())
+    });
+    let placed: BTreeSet<String> = marks.map(|e| format!("{:?}", e.placement)).collect();
+    if !placed.is_empty() {
+        let placed: Vec<String> = placed.into_iter().collect();
+        add("case is marked by", placed.join(" + "));
+    }
+    // Greenberg's universals 30 and 36.
+    if has(Category::Agreement) || has(Category::VerbGender) {
+        let any = [Category::Tense, Category::Aspect, Category::Mood];
+        add(
+            "agreeing verb has tense, aspect or mood",
+            yes(any.into_iter().any(has)),
+        );
+    }
+    if has(Category::Gender) || has(Category::VerbGender) {
+        add("gender language has number", yes(has(Category::Number)));
+    }
+    for (name, c) in [("tense", Category::Tense), ("aspect", Category::Aspect)] {
+        let values = m.system(c).map(|s| {
+            let glosses: Vec<&str> = s.values.iter().map(|g| g.0.as_str()).collect();
+            glosses.join("/")
+        });
+        add(name, values.unwrap_or_else(|| "none".to_owned()));
+    }
+}
+
+/// Sounds that few languages have (WALS 11A and 19A), and what sound change
+/// leaves behind in the words.
+fn measure_marked_sounds(l: &Language, mut add: impl FnMut(&str, String)) {
+    let yes = |b: bool| if b { "yes" } else { "no" }.to_owned();
+    let inventory = &l.phonology.inventory;
+    let vowels = || inventory.vowels.iter().filter_map(|s| s.vowel());
+    let front_rounded = vowels().any(|v| v.rounded && v.backness == Backness::Front);
+    add("front rounded vowels", yes(front_rounded));
+    let back_unrounded =
+        vowels().any(|v| !v.rounded && v.backness == Backness::Back && v.height < Height::NearOpen);
+    add("back unrounded vowels", yes(back_unrounded));
+    let fricative = |place: Place| {
+        let mut all = inventory.consonants.iter().filter_map(|s| s.consonant());
+        all.any(|c| {
+            c.place == place
+                && c.manner == Manner::Fricative
+                && !c.lateral
+                && !c.is_sibilant()
+                && (place == Place::Dental || c.phonation == Phonation::Voiceless)
+        })
+    };
+    add("dental fricatives", yes(fricative(Place::Dental)));
+    let labial = match (fricative(Place::Bilabial), fricative(Place::Labiodental)) {
+        (true, true) => "both",
+        (true, false) => "bilabial",
+        (false, true) => "labiodental",
+        (false, false) => "none",
+    };
+    add("voiceless labial fricative", labial.to_owned());
+    // Within a root: a compound may well have two like sounds at its seam.
+    let roots = (l.lexicon.lexemes.iter()).filter(|x| x.built.is_none());
+    let twice = roots
+        .filter(|x| {
+            let sounds = x.form.segments();
+            (sounds.windows(2)).any(|w| w[0] == w[1] && w[0].consonant().is_some())
+        })
+        .count();
+    add(
+        "roots with a consonant twice in a row",
+        format!("{:03}", twice.div_ceil(10) * 10),
+    );
+    let mut heard = BTreeSet::new();
+    let alike = (l.numerals.words.values())
+        .filter_map(|id| l.lexicon.lexemes.iter().find(|x| x.id == *id))
+        .any(|x| !heard.insert(x.form.to_string()));
+    add("numbers that sound alike", yes(alike));
 }
 
 /// What happened on a branch, by the names of its features.
@@ -320,6 +418,18 @@ fn measure_branch(h: &History, tally: &mut Tally) {
     for c in rivals.filter(|c| matches!(c.event, GrammarEvent::RivalArose { .. })) {
         let from = c.neighbour.as_ref().map_or("none", |_| "a neighbour");
         add("settings that came from", from.to_owned());
+    }
+    for c in &h.grammar_changes {
+        if let GrammarEvent::Grammaticalized {
+            category,
+            innovations,
+            ..
+        } = &c.event
+        {
+            for i in innovations {
+                add("marker arose", format!("{} {}", category.label(), i.gram));
+            }
+        }
     }
     let layers: BTreeSet<(u32, &str)> = (h.lexical_changes.iter())
         .filter_map(|c| match &c.successor {
