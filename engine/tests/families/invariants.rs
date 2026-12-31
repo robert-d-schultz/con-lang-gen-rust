@@ -10,7 +10,7 @@ use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{Language, LanguageNode};
-use conlang_engine::sentence::{Sentence, Token, Tree, is_called_for};
+use conlang_engine::sentence::{GlossedMorph, Sentence, Token, Tree, is_called_for};
 use conlang_engine::{FamilyRecord, Seed, generate, proto_language};
 
 use crate::threads::side_by_side;
@@ -1497,6 +1497,8 @@ fn counting_systems_are_as_common_as_in_the_data() {
 /// trace has something that moved.
 #[test]
 fn sentences_are_whole() {
+    use conlang_engine::grammar::terms::Category;
+    use conlang_engine::lexicon::forms::FormMaker;
     fn movements(tree: &Tree, moved: &mut Vec<u8>, traces: &mut Vec<u8>) {
         match tree {
             Tree::Phrase { children, .. } => {
@@ -1541,13 +1543,24 @@ fn sentences_are_whole() {
                 assert_eq!(moved, traces, "{at}");
                 moved.dedup();
                 assert_eq!(moved.len(), traces.len(), "{at}: a number twice");
+                let is_particle = |m: &GlossedMorph| {
+                    let mut all = lang.grammar.morphology.exponents.iter();
+                    all.any(|e| {
+                        // A pronoun is glossed like a person of the verb.
+                        let person = e.categories.contains(&Category::Agreement);
+                        e.placement.is_particle() && !person && e.gloss() == m.gloss
+                    })
+                };
                 for w in &s.words {
                     let sounds = w.word.segments();
                     assert!(sounds.iter().all(|x| inventory.contains(x)), "{at}");
                     // A particle is its own word, not that of its noun.
-                    if w.lexeme.is_none() {
-                        let own: Vec<_> = w.morphs.iter().flat_map(|m| &m.form.0).collect();
-                        assert!(sounds.iter().eq(own), "{at}: /{}/", w.word);
+                    if w.lexeme.is_none() && w.morphs.iter().all(is_particle) {
+                        let own: Vec<_> = w.morphs.iter().flat_map(|m| m.form.0.clone()).collect();
+                        let said = FormMaker::of(cat, &grown)
+                            .finish(&own, &[], None)
+                            .segments();
+                        assert!(sounds == own || sounds == said, "{at}: /{}/", w.word);
                     }
                     assert!(!w.morphs.is_empty(), "{at}: /{}/ has no gloss", w.word);
                 }
@@ -1590,7 +1603,10 @@ fn slot(lang: &Language, s: &Sentence, x: &str) -> usize {
 fn has_gloss(words: &[Token], value: &str) -> bool {
     let morphs = words.iter().flat_map(|w| &w.morphs);
     let mut own = morphs.filter(|m| m.grammatical || m.gloss.contains('\\'));
-    own.any(|m| m.gloss.split(['.', '\\']).any(|g| g == value))
+    own.any(|m| {
+        let parts: Vec<&str> = m.gloss.split(['.', '\\']).collect();
+        value.split('.').all(|v| parts.contains(&v))
+    })
 }
 
 /// What clauses take from those around them: the verb agrees with a subject

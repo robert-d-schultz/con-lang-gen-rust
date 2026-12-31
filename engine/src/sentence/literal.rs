@@ -568,6 +568,7 @@ impl Renderer<'_> {
 #[cfg(test)]
 mod tests {
     use crate::grammar::construction::{Construction, Pattern};
+    use crate::lexicon::catalogue::ConceptId;
     use crate::phonology::orthography::Orthography;
     use crate::rng::Seed;
     use crate::sentence::build::Speaker;
@@ -590,6 +591,38 @@ mod tests {
         let spelled = (&lang, &Orthography::default());
         Speaker::new(&cat, spelled, choice, false)
             .literal(&template.clause, &free.expect("English"))
+    }
+
+    /// The same for a sentence of the parallel texts.
+    fn literal_of_text(english: &str, construction: Construction, pattern: Pattern) -> String {
+        let cat = crate::data::Catalogue::load_default().expect("data loads");
+        let mut lang = crate::proto_language(Seed(7), &cat);
+        let constructions = &mut lang.grammar.syntax.constructions;
+        constructions.insert(construction, pattern);
+        let mut all = cat.sentences.texts.iter().flat_map(|t| &t.sentences);
+        let sentence = all.find(|s| s.english == english).expect("a sentence");
+        let choice = [("work".to_owned(), ConceptId("work".to_owned()))].into();
+        let free = cat.sentences.translate(&cat.lexicon, english, &choice);
+        let spelled = (&lang, &Orthography::default());
+        Speaker::new(&cat, spelled, &choice, false)
+            .literal(&sentence.clause, &free.expect("English"))
+            .expect("not the same literally")
+    }
+
+    #[test]
+    fn words_agree_with_whom_they_are_about() {
+        use Construction as C;
+        use Pattern as P;
+        let stronger = "“I am stronger than you.”";
+        assert_eq!(
+            literal_of_text(stronger, C::Comparison, P::Exceed),
+            "I am strong, exceed you."
+        );
+        let father = "His father wanted to {work}, and the boy wanted to sleep.";
+        assert_eq!(
+            literal_of_text(father, C::Wanting, P::Clause),
+            "His father wanted that he works and the boy wanted that he sleeps."
+        );
     }
 
     #[test]

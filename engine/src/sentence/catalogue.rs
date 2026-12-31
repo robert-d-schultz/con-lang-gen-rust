@@ -878,4 +878,19 @@ mod tests {
         assert_eq!(pairs, [["man", "dog"], ["wolf", "dog"]]);
         assert!(written_out(&fillings, &BTreeMap::new()).is_err());
     }
+
+    /// 'Guard' as a verb of defending would do as a word, but not as a
+    /// subject.
+    #[test]
+    fn a_slot_takes_only_words_of_its_class() {
+        let cat = crate::data::Catalogue::load_default().expect("data loads");
+        let mut data = cat.sentences;
+        assert_eq!(data.validate(&cat.lexicon), Ok(()));
+        let mut all = data.examples.iter_mut();
+        let example = all.find(|t| t.id == "duty_necessity").expect("there");
+        let guard = ConceptId("guard".to_owned());
+        example.fillings[0].insert("a".to_owned(), guard);
+        let wrong = data.validate(&cat.lexicon).expect_err("no noun");
+        assert!(wrong.contains("guard is no Noun"), "{wrong}");
+    }
 }

@@ -1,12 +1,12 @@
 ---
 source: engine/tests/families/../support/seeds.rs
 ---
-1 record: cf9398111cabde1f 9540497
+1 record: 6a24fd8be4b691bf 9540680
 1 family abbreviations: e9727bb908c9f1a7 894
 1 family analysis: 9918d26b8bc17fa5 60161
 1 family concepts: abfb243822f5e5f5 53492
 1 family covering: b251a0d93860317a 633
-1 family data_fingerprint: f366be6474438a9c 18
+1 family data_fingerprint: c81e4da85d4229ab 18
 1 family engine_version: a46c7574a908436e 7
 1 family family_name: 6e98ea4a36c50f56 10
 1 family outsiders: f35f189fced0770c 283296
@@ -29,7 +29,7 @@ source: engine/tests/families/../support/seeds.rs
 1 proto personal_names: 4bb3e546e83c7a14 697
 1 proto phonology: 7ae0aee9cff42109 1145
 1 proto renderings: d97f6c52011bba2f 18451
-1 proto sentences: e9748a2318e78739 70843
+1 proto sentences: af7ce1f1b21cba3b 70752
 1 proto statistics: e79741dfef8b2550 4985
 1 a: Čidnubu, 21 consonants, 5 vowels, 517 lexemes, 40 exponents, 15 laws, 505 lexical and 27 grammatical changes
 1 a date_bp: af63ad4c86019caf 1
@@ -44,7 +44,7 @@ source: engine/tests/families/../support/seeds.rs
 1 a personal_names: 6ebeb5e7c9f26a72 747
 1 a phonology: 87fbd4ece6183000 1176
 1 a renderings: 3c53245b5d136001 15353
-1 a sentences: 332d9eee3c18cc21 75285
+1 a sentences: 29ce009388eae7eb 75359
 1 a statistics: 15ce17c41927c6c5 2870
 1 a writing: a84d9a261a7b12f8 49906
 1 b: Titokikeget̓a, 36 consonants, 7 vowels, 553 lexemes, 64 exponents, 3 laws, 188 lexical and 8 grammatical changes
@@ -60,7 +60,7 @@ source: engine/tests/families/../support/seeds.rs
 1 b personal_names: bb10125a724b196e 692
 1 b phonology: 079a3771a61b72d2 1555
 1 b renderings: b2d94b193b1fc566 17488
-1 b sentences: 24f2f4ff22650f12 69363
+1 b sentences: 2a4b9b2546038597 69391
 1 b statistics: abdcb2b358e5dab2 5264
 1 ba: Čidanö, 33 consonants, 7 vowels, 521 lexemes, 57 exponents, 8 laws, 388 lexical and 18 grammatical changes
 1 ba date_bp: af63ad4c86019caf 1
@@ -75,7 +75,7 @@ source: engine/tests/families/../support/seeds.rs
 1 ba personal_names: 1e01a0903c48b134 699
 1 ba phonology: e33f812c0b4577c0 1482
 1 ba renderings: 005a5392755b2d0a 16648
-1 ba sentences: 6e410b42d2847062 79685
+1 ba sentences: a626b1a83eae5a80 79706
 1 ba statistics: e679af4db6cb3ee7 4395
 1 ba writing: d9ee89c881fbbb59 47447
 1 bb: Čám, 32 consonants, 8 vowels, 531 lexemes, 64 exponents, 5 laws, 158 lexical and 6 grammatical changes
@@ -91,7 +91,7 @@ source: engine/tests/families/../support/seeds.rs
 1 bb personal_names: b53a67aacb2b12fa 751
 1 bb phonology: 0c4be92a1adecac1 1664
 1 bb renderings: 54f569cc2619b694 20792
-1 bb sentences: 16e74d395168d98e 79905
+1 bb sentences: 8f3f2121cc7ce993 79699
 1 bb statistics: a9adc676d6937f62 4928
 1 bb writing: d38f7e5085dfff7b 54605
 1 bc: Dušežu-Muṙa, 34 consonants, 7 vowels, 539 lexemes, 60 exponents, 4 laws, 165 lexical and 5 grammatical changes
@@ -107,7 +107,7 @@ source: engine/tests/families/../support/seeds.rs
 1 bc personal_names: c11db607e4938fe0 699
 1 bc phonology: 3acb0d01c204f8bc 1458
 1 bc renderings: 861b17d3b5c5901f 16988
-1 bc sentences: ffbc3e49012f1dad 68701
+1 bc sentences: a6c6922a6ad680f4 68717
 1 bc statistics: 8bb769b676d324dc 5147
 1 bca: Dušež, 34 consonants, 7 vowels, 529 lexemes, 54 exponents, 5 laws, 215 lexical and 8 grammatical changes
 1 bca date_bp: af63ad4c86019caf 1
@@ -122,7 +122,7 @@ source: engine/tests/families/../support/seeds.rs
 1 bca personal_names: a6e1baa3b8349240 692
 1 bca phonology: a9ebb124b2945be4 1546
 1 bca renderings: 9405a5735d093f3d 16196
-1 bca sentences: 27d3baf51c6a2279 78259
+1 bca sentences: 3a769ff6da215e1f 78077
 1 bca statistics: 71a5ade27e8e20a2 5072
 1 bca writing: eb0d7adbd995efb2 43091
 1 bcb: Muṙa, 34 consonants, 7 vowels, 548 lexemes, 55 exponents, 5 laws, 276 lexical and 5 grammatical changes
@@ -138,15 +138,15 @@ source: engine/tests/families/../support/seeds.rs
 1 bcb personal_names: d12d2aee21f5ee16 714
 1 bcb phonology: 4f4937528181923b 1611
 1 bcb renderings: a125906cd6b5ee5e 19338
-1 bcb sentences: f45377af1538072e 83286
+1 bcb sentences: ad8dd17f5a749cd2 83441
 1 bcb statistics: 170d229305885f2d 5167
 1 bcb writing: e7e4380fc9c30dcc 44880
-2 record: 8cdd84117d9e0a47 11628929
+2 record: bc6e2e83e1285428 11629461
 2 family abbreviations: bfd899cfc9d05e18 1004
 2 family analysis: f32a16da56d70479 83408
 2 family concepts: 4ef940e6f64b5a3a 53580
 2 family covering: b251a0d93860317a 633
-2 family data_fingerprint: f366be6474438a9c 18
+2 family data_fingerprint: c81e4da85d4229ab 18
 2 family engine_version: a46c7574a908436e 7
 2 family family_name: 0d99cfdaa6c744c4 11
 2 family outsiders: 0ed1a14796d709a2 421521
@@ -169,7 +169,7 @@ source: engine/tests/families/../support/seeds.rs
 2 proto personal_names: 94faa75270373807 716
 2 proto phonology: 8133671f4efe339b 1918
 2 proto renderings: 34e5f4f46c68404a 26992
-2 proto sentences: e42875fd513c68cf 65549
+2 proto sentences: afddc0e9c83b6383 65431
 2 proto statistics: 6ea1d09c6d37953e 4232
 2 a: Inxérém, 22 consonants, 14 vowels, 534 lexemes, 25 exponents, 10 laws, 472 lexical and 25 grammatical changes
 2 a date_bp: 183e2e0b358bfc77 4
@@ -184,7 +184,7 @@ source: engine/tests/families/../support/seeds.rs
 2 a personal_names: b3dcc0e67c906ff6 792
 2 a phonology: cbfbee698f4ede23 1671
 2 a renderings: bbb94c532b7ddb6d 19186
-2 a sentences: 4cf046e127f94a71 70590
+2 a sentences: b458cb50221b275e 70653
 2 a statistics: ae4964c5f0c3af68 3628
 2 a writing: c79ca47b26b45be1 53555
 2 aa: Ind͡züń, 22 consonants, 5 vowels, 519 lexemes, 25 exponents, 7 laws, 349 lexical and 24 grammatical changes
@@ -200,7 +200,7 @@ source: engine/tests/families/../support/seeds.rs
 2 aa personal_names: f6756c8b2915657a 760
 2 aa phonology: c19689c7f057f477 1347
 2 aa renderings: 034c7b907324567e 18068
-2 aa sentences: 909241f5e0062070 71500
+2 aa sentences: dd2e7e37aabdeb62 71685
 2 aa statistics: 7a6a077f60d9ea7d 2955
 2 aa writing: ba72afae8e0373dc 53266
 2 ab: Wore, 21 consonants, 8 vowels, 514 lexemes, 20 exponents, 8 laws, 316 lexical and 8 grammatical changes
@@ -216,7 +216,7 @@ source: engine/tests/families/../support/seeds.rs
 2 ab personal_names: 8a9a2475e9c8baec 819
 2 ab phonology: 0b762edead170600 1555
 2 ab renderings: 1452c5a5242642e7 18964
-2 ab sentences: 019bd4ec90518222 66477
+2 ab sentences: a7c64c11915707bd 66673
 2 ab statistics: 1ffdee180eeb88f7 3210
 2 ab writing: a4c3d19ea241dfcf 47898
 2 ac: Xérémmǫ̣́ć, 19 consonants, 14 vowels, 530 lexemes, 24 exponents, 5 laws, 184 lexical and 5 grammatical changes
@@ -232,7 +232,7 @@ source: engine/tests/families/../support/seeds.rs
 2 ac personal_names: 6d651a79acdde31c 836
 2 ac phonology: 526e62ef992d13ee 1659
 2 ac renderings: be23b74bad932bb1 24261
-2 ac sentences: 89599a2ba13f10a2 68967
+2 ac sentences: 30e8cdaa19cc53e2 69405
 2 ac statistics: 594b889ce43f9484 3813
 2 ac writing: 3b64b361af30c773 57248
 2 b: Hihaṙorīta, 21 consonants, 20 vowels, 503 lexemes, 22 exponents, 14 laws, 316 lexical and 19 grammatical changes
@@ -248,7 +248,7 @@ source: engine/tests/families/../support/seeds.rs
 2 b personal_names: e5cbf4de4f8610c3 813
 2 b phonology: 401dedd9b566970e 1922
 2 b renderings: 77ba9c53f57abf67 22683
-2 b sentences: f61baae652697e5e 61772
+2 b sentences: 622e3bcf59d8c44e 61806
 2 b statistics: f52608562a30cf2a 4790
 2 ba: Ures, 21 consonants, 6 vowels, 526 lexemes, 24 exponents, 4 laws, 190 lexical and 3 grammatical changes
 2 ba date_bp: f45fd8f0ea8fbb83 4
@@ -263,7 +263,7 @@ source: engine/tests/families/../support/seeds.rs
 2 ba personal_names: b04d49344232c15e 715
 2 ba phonology: 10538678cb2623c7 1820
 2 ba renderings: a80a2efa53114c83 22728
-2 ba sentences: 1f364dcab3158929 68730
+2 ba sentences: 6bed9e3d85bc8927 68735
 2 ba statistics: b4bc4839fc116ce6 3121
 2 ba writing: c363fe04374c8209 46371
 2 bb: Saplimźir, 24 consonants, 12 vowels, 505 lexemes, 27 exponents, 10 laws, 395 lexical and 17 grammatical changes
@@ -279,7 +279,7 @@ source: engine/tests/families/../support/seeds.rs
 2 bb personal_names: 3cc8a438daacfc53 716
 2 bb phonology: 6714a8d24263206d 1623
 2 bb renderings: 64cc0dcdc6c8889e 20373
-2 bb sentences: abbdb05ccb27fc4f 69560
+2 bb sentences: 291e257c911aa1c5 69337
 2 bb statistics: f5056c087ca15f9a 4464
 2 bb writing: aa5792969657be76 42018
 2 bc: Úrésríṯà, 21 consonants, 12 vowels, 500 lexemes, 22 exponents, 7 laws, 367 lexical and 12 grammatical changes
@@ -295,7 +295,7 @@ source: engine/tests/families/../support/seeds.rs
 2 bc personal_names: e09e58fd11406c45 820
 2 bc phonology: 591d35e5d18770b0 1442
 2 bc renderings: 42dcfe8f7fc32761 17675
-2 bc sentences: c5945321aa1885d0 78698
+2 bc sentences: aafe6fee188e9669 78906
 2 bc statistics: 862620d47fba53d5 3669
 2 bc writing: 7e9e2e409c998779 52279
 2 bd: Pǫnar, 21 consonants, 10 vowels, 515 lexemes, 20 exponents, 9 laws, 430 lexical and 19 grammatical changes
@@ -311,15 +311,15 @@ source: engine/tests/families/../support/seeds.rs
 2 bd personal_names: 6babef5c236ae72f 871
 2 bd phonology: 047223d7c9c35e00 1620
 2 bd renderings: 8bca3d33311a7ca4 16696
-2 bd sentences: b3fcaeab495d83e1 74728
+2 bd sentences: aa77e82fd3fb7eb6 74680
 2 bd statistics: c6dd9101a3947635 3544
 2 bd writing: 742aa41d57a20c8a 275555
-3 record: bba15f2007f17bb3 9998478
+3 record: 308a8cd7f83ab5bc 9994822
 3 family abbreviations: 7d9c594992ccbe26 906
 3 family analysis: aae7de59d8f75a94 66566
 3 family concepts: 988408bbc4c41517 53683
 3 family covering: b251a0d93860317a 633
-3 family data_fingerprint: f366be6474438a9c 18
+3 family data_fingerprint: c81e4da85d4229ab 18
 3 family engine_version: a46c7574a908436e 7
 3 family family_name: e15a796235e477a6 7
 3 family outsiders: dd0fa66fdb0bb694 100434
@@ -342,7 +342,7 @@ source: engine/tests/families/../support/seeds.rs
 3 proto personal_names: e195fadac37f3aa1 778
 3 proto phonology: 5197b1d861ebcfab 1148
 3 proto renderings: dfeb339e030ec4e9 24928
-3 proto sentences: 60d0c7a074504de3 48940
+3 proto sentences: 2fbfd3fdaff90d51 48828
 3 proto statistics: b7bc9dbb5a570b3e 4646
 3 a: Kaṅa, 23 consonants, 7 vowels, 545 lexemes, 67 exponents, 6 laws, 242 lexical and 10 grammatical changes
 3 a date_bp: 183e2e0b358bfc77 4
@@ -357,7 +357,7 @@ source: engine/tests/families/../support/seeds.rs
 3 a personal_names: e2826fd00cae10e1 761
 3 a phonology: 53d4228bc9a85458 1335
 3 a renderings: ebe96e43f0664007 18299
-3 a sentences: 75095124c37d717c 57207
+3 a sentences: b96d3fde58254796 57097
 3 a statistics: 6a976056ad04200b 3548
 3 a writing: db400fba264675e6 53488
 3 b: Kumtïmiï̄dau, 16 consonants, 12 vowels, 546 lexemes, 70 exponents, 8 laws, 377 lexical and 13 grammatical changes
@@ -373,7 +373,7 @@ source: engine/tests/families/../support/seeds.rs
 3 b personal_names: a074aeae6951976b 696
 3 b phonology: df0502244819d07d 1377
 3 b renderings: f1881daac47a8fa5 21730
-3 b sentences: e4b7fefe58edd4d9 50869
+3 b sentences: 663d99980fb38b17 50757
 3 b statistics: 402adea16f5594f0 3472
 3 ba: Ćīga, 16 consonants, 12 vowels, 537 lexemes, 72 exponents, 5 laws, 389 lexical and 20 grammatical changes
 3 ba date_bp: af63ad4c86019caf 1
@@ -388,7 +388,7 @@ source: engine/tests/families/../support/seeds.rs
 3 ba personal_names: a44296433e3f8488 752
 3 ba phonology: a9627d6353d27b50 1136
 3 ba renderings: c1889f1a5f385d0f 15800
-3 ba sentences: cb53d2b0b7d48e74 57594
+3 ba sentences: c070bb8cf2eeb630 57299
 3 ba statistics: 6c3cde251a37b6df 3305
 3 ba writing: 5234b39a865d48be 56775
 3 bb: Pülï, 18 consonants, 10 vowels, 532 lexemes, 43 exponents, 12 laws, 361 lexical and 18 grammatical changes
@@ -404,7 +404,7 @@ source: engine/tests/families/../support/seeds.rs
 3 bb personal_names: 98cf119979381977 690
 3 bb phonology: 8471d3783d5ca565 1484
 3 bb renderings: 686c9445e16b555c 24139
-3 bb sentences: 0125ba59915cd064 57743
+3 bb sentences: da3e536ab1d12cbe 57554
 3 bb statistics: ef50908718f19f94 3259
 3 bb writing: 260759830009d7a2 41501
 3 c: Ṅufï̀tï̀, 20 consonants, 8 vowels, 535 lexemes, 59 exponents, 10 laws, 321 lexical and 19 grammatical changes
@@ -420,7 +420,7 @@ source: engine/tests/families/../support/seeds.rs
 3 c personal_names: d79c6b69107dac6f 667
 3 c phonology: 0ee5f863d7ff4a91 1424
 3 c renderings: c26a4f75d8761361 21916
-3 c sentences: 67808d2ad5a26768 52873
+3 c sentences: dec9c63fbccede60 52769
 3 c statistics: a8cef50e356086ff 3297
 3 ca: Ṅunu, 21 consonants, 8 vowels, 525 lexemes, 53 exponents, 5 laws, 297 lexical and 21 grammatical changes
 3 ca date_bp: af63ad4c86019caf 1
@@ -451,7 +451,7 @@ source: engine/tests/families/../support/seeds.rs
 3 cb personal_names: 2531709e48878299 786
 3 cb phonology: c8b5163c62d0d728 1482
 3 cb renderings: 3bb46ea40afb8f0b 24343
-3 cb sentences: b8d22d468f8a4e03 65612
+3 cb sentences: 25251519a5da76b5 65482
 3 cb statistics: 39f5a1b04d22e144 2675
 3 cb writing: e0e974ff1b63b0e2 49703
 3 cc: Fï̀tï̀yèlì, 19 consonants, 9 vowels, 515 lexemes, 64 exponents, 9 laws, 290 lexical and 11 grammatical changes
@@ -467,15 +467,15 @@ source: engine/tests/families/../support/seeds.rs
 3 cc personal_names: b5abd31a8b2c5f4f 811
 3 cc phonology: 0918ab28f62e58c5 1617
 3 cc renderings: f6b0086be1a3490d 25881
-3 cc sentences: 4ed31649aaf48983 67462
+3 cc sentences: a650587c5426c2a7 67394
 3 cc statistics: 700cd50b59342a48 3173
 3 cc writing: d216cdc8e69cd3a3 44885
-5 record: b159f354b46ec028 8166377
+5 record: f34881753e88b20f 8168387
 5 family abbreviations: b5e3dc45831d4dd1 922
 5 family analysis: 55efe24d87d43791 54738
 5 family concepts: abfb243822f5e5f5 53492
 5 family covering: b251a0d93860317a 633
-5 family data_fingerprint: f366be6474438a9c 18
+5 family data_fingerprint: c81e4da85d4229ab 18
 5 family engine_version: a46c7574a908436e 7
 5 family family_name: 66d4ac96161014f6 6
 5 family outsiders: fe7ec14cb6dac9f7 127097
@@ -498,7 +498,7 @@ source: engine/tests/families/../support/seeds.rs
 5 proto personal_names: 07ebae4d2c7b3250 722
 5 proto phonology: 30e04d746b85fc29 1792
 5 proto renderings: e709be490d4b4d25 17947
-5 proto sentences: 5e0a34e417606d13 56044
+5 proto sentences: 05cda00f77a3f7c2 56306
 5 proto statistics: b0e314424c7db7f3 4310
 5 a: Common Ḋipi, 19 consonants, 6 vowels, 532 lexemes, 21 exponents, 10 laws, 300 lexical and 14 grammatical changes
 5 a date_bp: 20e7c90b3a743182 4
@@ -513,7 +513,7 @@ source: engine/tests/families/../support/seeds.rs
 5 a personal_names: be914e5bb15a5c30 683
 5 a phonology: 23c9e5eea4ccd7c4 1724
 5 a renderings: 963e6a8b0b8966e5 16959
-5 a sentences: 5ae4d4b0c167c248 52185
+5 a sentences: 5fc6f1904111450a 52295
 5 a statistics: 4771bae0a4533d11 2746
 5 aa: Dujtan, 17 consonants, 4 vowels, 514 lexemes, 15 exponents, 12 laws, 384 lexical and 23 grammatical changes
 5 aa date_bp: af63ad4c86019caf 1
@@ -528,7 +528,7 @@ source: engine/tests/families/../support/seeds.rs
 5 aa personal_names: 23348a08640b106b 716
 5 aa phonology: 295dff7031fafcd3 1494
 5 aa renderings: dabef69f9e929050 16657
-5 aa sentences: 038f6d5aa746abab 58818
+5 aa sentences: 30f3e4dc5fb0f83f 58940
 5 aa statistics: a407837306e22eda 2248
 5 aa writing: 1aa2e35e249de60b 39162
 5 ab: Nami, 24 consonants, 8 vowels, 539 lexemes, 25 exponents, 10 laws, 462 lexical and 26 grammatical changes
@@ -544,7 +544,7 @@ source: engine/tests/families/../support/seeds.rs
 5 ab personal_names: 12e6b1a38503c0b9 661
 5 ab phonology: 9b7f59a96be94244 1605
 5 ab renderings: 9db6d2070390ff5e 16711
-5 ab sentences: 314258309fa9af22 63528
+5 ab sentences: 39a3663027b4ee66 63650
 5 ab statistics: d8bc9ec18c48637e 3424
 5 ab writing: 3eea55ec2cb7d473 48582
 5 b: Míṅpìnì, 20 consonants, 6 vowels, 523 lexemes, 17 exponents, 11 laws, 375 lexical and 7 grammatical changes
@@ -608,15 +608,15 @@ source: engine/tests/families/../support/seeds.rs
 5 bc personal_names: e54574d494112121 771
 5 bc phonology: 835a90c418222ced 1342
 5 bc renderings: 812077f65d36e941 17943
-5 bc sentences: cd086071a8f39129 75851
+5 bc sentences: ed6445e75b4b8758 75789
 5 bc statistics: 435790815c5d0ec3 2784
 5 bc writing: b899503258cae709 49372
-8 record: fb86a87b1f154658 6279055
+8 record: 05ac0d03530f9954 6278498
 8 family abbreviations: ca62d5f02fc461ab 944
 8 family analysis: 1c021b7e4c6e0658 34026
 8 family concepts: 424d8fbc4a3d7b25 52864
 8 family covering: b251a0d93860317a 633
-8 family data_fingerprint: f366be6474438a9c 18
+8 family data_fingerprint: c81e4da85d4229ab 18
 8 family engine_version: a46c7574a908436e 7
 8 family family_name: 4752fe47ea94877f 7
 8 family outsiders: 3af3afe134854a8e 215211
@@ -639,7 +639,7 @@ source: engine/tests/families/../support/seeds.rs
 8 proto personal_names: d4e87ea780e2d332 651
 8 proto phonology: 88774ed25ac49920 1144
 8 proto renderings: 897498abf8c402a2 16056
-8 proto sentences: 7832651030a729f5 64980
+8 proto sentences: d9f0aac543798351 64975
 8 proto statistics: 8f7f7e13b05d99f1 1497
 8 a: Wixyipma, 14 consonants, 4 vowels, 539 lexemes, 26 exponents, 9 laws, 330 lexical and 17 grammatical changes
 8 a date_bp: c91011f0d2071f0c 4
@@ -654,7 +654,7 @@ source: engine/tests/families/../support/seeds.rs
 8 a personal_names: 69d00cee1e6ed8e5 643
 8 a phonology: 59a44e52cb20f972 1193
 8 a renderings: 39717e8b8f23a652 14569
-8 a sentences: 7f093205ed5968a1 52034
+8 a sentences: 160744f0a0666d1a 52008
 8 a statistics: c473515eef4ef49e 1779
 8 aa: Xlol, 20 consonants, 8 vowels, 522 lexemes, 26 exponents, 8 laws, 280 lexical and 17 grammatical changes
 8 aa date_bp: af63ad4c86019caf 1
@@ -669,7 +669,7 @@ source: engine/tests/families/../support/seeds.rs
 8 aa personal_names: a7bae45b02cf76d2 671
 8 aa phonology: e8f2debcaad59c43 1200
 8 aa renderings: 59cef85e0800477c 14330
-8 aa sentences: 1c8bbd3af3a142f1 59568
+8 aa sentences: 857771e82bdec4b5 59502
 8 aa statistics: e0b71dccc50c7462 2958
 8 aa writing: 0e090c46052ef446 55110
 8 ab: Kuya, 15 consonants, 4 vowels, 526 lexemes, 26 exponents, 7 laws, 325 lexical and 12 grammatical changes
@@ -685,7 +685,7 @@ source: engine/tests/families/../support/seeds.rs
 8 ab personal_names: cae8dd72b2434061 647
 8 ab phonology: 08cd78ccadd0516e 1567
 8 ab renderings: 8fe693425b89b4ad 20175
-8 ab sentences: 5bc6e0db6258bb21 61463
+8 ab sentences: 1b87117250fbe951 61248
 8 ab statistics: e14be2348b3f988e 1851
 8 ab writing: 5721d916cbcee8d2 46283
 8 b: Sonu, 15 consonants, 6 vowels, 526 lexemes, 39 exponents, 13 laws, 590 lexical and 30 grammatical changes
@@ -701,7 +701,7 @@ source: engine/tests/families/../support/seeds.rs
 8 b personal_names: fdc748142eb477f3 703
 8 b phonology: c51afa116f3df57d 1441
 8 b renderings: 7a504ca0b49ea596 15837
-8 b sentences: 88500b6434e45bc5 75263
+8 b sentences: b2d9859b2b534c6b 75230
 8 b statistics: 150b51d620fc9e2a 2281
 8 b writing: 285b2a3b13e90c00 45379
 8 c: Hümlü, 18 consonants, 8 vowels, 498 lexemes, 28 exponents, 19 laws, 515 lexical and 22 grammatical changes
@@ -717,15 +717,15 @@ source: engine/tests/families/../support/seeds.rs
 8 c personal_names: 4ebb02c52584d24c 635
 8 c phonology: 2e95bd884edf6637 1198
 8 c renderings: a874fc09f86526c6 14579
-8 c sentences: 03b7d54be0a21e9d 64985
+8 c sentences: 249ad72371b79b0b 65033
 8 c statistics: edcd411c09d30bbb 2681
 8 c writing: f9935f05dcf0f641 47564
-13 record: 296664cfd9d63e49 12092904
+13 record: 149ca0e9fea9376d 12090381
 13 family abbreviations: d5a4a5b8d25ef749 967
 13 family analysis: fb162b58c0a5d81f 86267
 13 family concepts: 30d157a07ef7e653 53122
 13 family covering: b251a0d93860317a 633
-13 family data_fingerprint: f366be6474438a9c 18
+13 family data_fingerprint: c81e4da85d4229ab 18
 13 family engine_version: a46c7574a908436e 7
 13 family family_name: 1f8a145b20d7a789 8
 13 family outsiders: 9d283cb6a208c3b5 287735
@@ -748,7 +748,7 @@ source: engine/tests/families/../support/seeds.rs
 13 proto personal_names: 352c382617cc13b1 779
 13 proto phonology: 423f376173b7628e 1914
 13 proto renderings: 6297f2f690d062da 22264
-13 proto sentences: 15620a6dff635db0 57966
+13 proto sentences: 7ed4d555126ec5f3 58005
 13 proto statistics: fd58bdac08a937e5 4395
 13 a: Śoirïj-Źiji, 25 consonants, 7 vowels, 519 lexemes, 30 exponents, 8 laws, 347 lexical and 13 grammatical changes
 13 a date_bp: 29fe040b3fb8954d 4
@@ -763,7 +763,7 @@ source: engine/tests/families/../support/seeds.rs
 13 a personal_names: 38c767674270cc61 751
 13 a phonology: 641fac56c3e43e6a 1765
 13 a renderings: 81735c975c11b81a 15019
-13 a sentences: 077be7a18b0619ff 58800
+13 a sentences: 32d00ea2ba20194e 58961
 13 a statistics: e6b523cf43ddfd7e 3329
 13 aa: Źiji, 25 consonants, 10 vowels, 505 lexemes, 28 exponents, 12 laws, 334 lexical and 24 grammatical changes
 13 aa date_bp: af63ad4c86019caf 1
@@ -778,7 +778,7 @@ source: engine/tests/families/../support/seeds.rs
 13 aa personal_names: 27a7214455ad0bd1 754
 13 aa phonology: fb1b73a13b62b630 1910
 13 aa renderings: 87c33c561773eef5 14779
-13 aa sentences: 0dacdfa9743f1bf7 62438
+13 aa sentences: 1e7221775685cb95 62242
 13 aa statistics: a3cfce89fff77c6a 4114
 13 aa writing: 83722238cd1da733 45449
 13 ab: Śoi, 23 consonants, 6 vowels, 511 lexemes, 34 exponents, 8 laws, 356 lexical and 19 grammatical changes
@@ -794,7 +794,7 @@ source: engine/tests/families/../support/seeds.rs
 13 ab personal_names: 859792746e3a24bb 674
 13 ab phonology: d605b83a54ca8505 1419
 13 ab renderings: cdbc05696c4c85a1 19677
-13 ab sentences: a89a4096d5fb7327 65531
+13 ab sentences: bd46de912f6deea8 65801
 13 ab statistics: 4f2ed937f08f64a5 3317
 13 ab writing: 792f9160452912cf 43936
 13 b: Unlọgabal, 23 consonants, 7 vowels, 520 lexemes, 31 exponents, 6 laws, 381 lexical and 12 grammatical changes
@@ -810,7 +810,7 @@ source: engine/tests/families/../support/seeds.rs
 13 b personal_names: 151180f6250e6e8e 746
 13 b phonology: fd3b747a98883d25 1713
 13 b renderings: 02df543506adb270 20856
-13 b sentences: 29e3188de83c3794 63659
+13 b sentences: 5ab2d96e9f32f03a 63710
 13 b statistics: ec468d5d01093195 3622
 13 b writing: fe27154d74adf9fe 47099
 13 ba: Lọgaba, 23 consonants, 7 vowels, 500 lexemes, 19 exponents, 6 laws, 242 lexical and 10 grammatical changes
@@ -826,7 +826,7 @@ source: engine/tests/families/../support/seeds.rs
 13 ba personal_names: 071b3870ea1e4615 721
 13 ba phonology: 84169d17a85d9cbc 1566
 13 ba renderings: 81ea2e153bcdbf38 18979
-13 ba sentences: 2c21f793d176713a 57646
+13 ba sentences: 2c15602daf050032 57150
 13 ba statistics: 0d6c6d4e9dd3b3b9 3424
 13 ba writing: 3f535a09d1ee5d82 50607
 13 bb: Rap̄dọl, 23 consonants, 7 vowels, 520 lexemes, 29 exponents, 1 laws, 99 lexical and 3 grammatical changes
@@ -842,7 +842,7 @@ source: engine/tests/families/../support/seeds.rs
 13 bb personal_names: ac909c0cc0f33bff 705
 13 bb phonology: 3229f932414d4c60 1865
 13 bb renderings: 8ebed4338e9b3b1c 21510
-13 bb sentences: 791ed09f91aaf243 64553
+13 bb sentences: 29dfff0a629d6350 64550
 13 bb statistics: 5838f8f5aacda425 3699
 13 bb writing: 489e32be4e3d9822 47520
 13 bc: Dütmud, 21 consonants, 9 vowels, 512 lexemes, 32 exponents, 9 laws, 385 lexical and 11 grammatical changes
@@ -858,7 +858,7 @@ source: engine/tests/families/../support/seeds.rs
 13 bc personal_names: 983443fee52eec1d 677
 13 bc phonology: 9fc85f34097eecc0 1543
 13 bc renderings: 7f309d84e7944d75 20256
-13 bc sentences: 129f3f642fe04b0d 65751
+13 bc sentences: c760c0f5aca775a0 65813
 13 bc statistics: 7258582bd92d9050 3532
 13 bc writing: 5e986c0078de2a02 50750
 13 bd: Bata, 23 consonants, 7 vowels, 517 lexemes, 29 exponents, 8 laws, 352 lexical and 28 grammatical changes
@@ -874,7 +874,7 @@ source: engine/tests/families/../support/seeds.rs
 13 bd personal_names: 0c0b92b7ce9d5222 663
 13 bd phonology: f4618fae08efd80b 1449
 13 bd renderings: 0ffc3810391f5707 19767
-13 bd sentences: 571f4164c1e44352 69547
+13 bd sentences: 8ed7072ab628a935 69201
 13 bd statistics: 521481e1c88ded93 3534
 13 bd writing: 1787cd3069408073 51784
 13 c: Pre-Vagni, 23 consonants, 13 vowels, 522 lexemes, 38 exponents, 13 laws, 382 lexical and 21 grammatical changes
@@ -890,7 +890,7 @@ source: engine/tests/families/../support/seeds.rs
 13 c personal_names: 5baa3029dd6aa569 746
 13 c phonology: 3dc21fc86389fad3 1607
 13 c renderings: 832bd8830a704842 15588
-13 c sentences: 0188a9cfd0753f23 54750
+13 c sentences: 0e280884ce91194f 54751
 13 c statistics: 5f225ed89fed04be 4235
 13 ca: Vagni, 22 consonants, 7 vowels, 521 lexemes, 35 exponents, 9 laws, 435 lexical and 21 grammatical changes
 13 ca date_bp: af63ad4c86019caf 1
@@ -905,7 +905,7 @@ source: engine/tests/families/../support/seeds.rs
 13 ca personal_names: 253e1d1a8a1d6198 693
 13 ca phonology: a1ff30dbdfed8745 1538
 13 ca renderings: f5fcacc74c5c1523 14625
-13 ca sentences: 91c8f64e8b1aa8c4 60272
+13 ca sentences: 2b8018e8fd4e03df 60205
 13 ca statistics: 04c0cc3884d09523 3339
 13 ca writing: ec19f01e737be066 45395
 13 cb: Ojośa, 23 consonants, 13 vowels, 518 lexemes, 38 exponents, 6 laws, 156 lexical and 4 grammatical changes
@@ -921,15 +921,15 @@ source: engine/tests/families/../support/seeds.rs
 13 cb personal_names: c1310444035fa081 749
 13 cb phonology: 633ab3c174db5f6a 1603
 13 cb renderings: bd0761f0bf0d9894 17188
-13 cb sentences: 1ba5741d64e3a196 61973
+13 cb sentences: cd569b32a7f8333c 61952
 13 cb statistics: 0a9c1271196b9504 4256
 13 cb writing: 84cb17440335c095 46169
-16 record: 1851e917cca83772 12743585
+16 record: 20fdbc53d293a349 12744175
 16 family abbreviations: f585c27452e6e4e6 1112
 16 family analysis: 7d34403ab1a9ac01 76757
 16 family concepts: 4ef940e6f64b5a3a 53580
 16 family covering: b251a0d93860317a 633
-16 family data_fingerprint: f366be6474438a9c 18
+16 family data_fingerprint: c81e4da85d4229ab 18
 16 family engine_version: a46c7574a908436e 7
 16 family family_name: e521ba7944c61867 6
 16 family outsiders: 001005353c5d9625 119417
@@ -952,7 +952,7 @@ source: engine/tests/families/../support/seeds.rs
 16 proto personal_names: 4685533a50d08c4c 710
 16 proto phonology: 4c5daae625778e95 1815
 16 proto renderings: da600f9f4ac307e9 22243
-16 proto sentences: 1281c5b79dc1cc19 68026
+16 proto sentences: f11ec6b96d82a311 67974
 16 proto statistics: 9d247c88bf8edc24 2969
 16 a: Ćékúlé, 23 consonants, 10 vowels, 522 lexemes, 56 exponents, 11 laws, 305 lexical and 18 grammatical changes
 16 a date_bp: 046c2ef0f349e659 4
@@ -967,7 +967,7 @@ source: engine/tests/families/../support/seeds.rs
 16 a personal_names: b08fda7ef116dbc1 842
 16 a phonology: f3e1fb875d2aa4f8 1701
 16 a renderings: c5434e7153ff77aa 18172
-16 a sentences: 863badcb140c4aaa 81533
+16 a sentences: cac1bd448adf00cc 81555
 16 a statistics: e51fb69428613d3c 3484
 16 a writing: 0c4f1c012ccc4c3e 48797
 16 aa: Yéy, 22 consonants, 8 vowels, 501 lexemes, 56 exponents, 5 laws, 240 lexical and 13 grammatical changes
@@ -983,7 +983,7 @@ source: engine/tests/families/../support/seeds.rs
 16 aa personal_names: a6e6bbaefd27aec7 783
 16 aa phonology: 96ea0b2f78ff0ec1 1617
 16 aa renderings: a38e5ed17b543edb 16627
-16 aa sentences: 17af2273981845cf 80994
+16 aa sentences: 783b4e10f7b77c5b 80989
 16 aa statistics: 6fdc11870d460b66 3560
 16 aa writing: f78d838bef7bf0c0 50281
 16 ab: Śìtřín, 20 consonants, 5 vowels, 509 lexemes, 53 exponents, 9 laws, 248 lexical and 12 grammatical changes
@@ -999,7 +999,7 @@ source: engine/tests/families/../support/seeds.rs
 16 ab personal_names: 9eb9b571af031b87 796
 16 ab phonology: e240d29c890c2c0b 1477
 16 ab renderings: 7f7335a645e60386 16695
-16 ab sentences: b2a4f2ae75014c31 68397
+16 ab sentences: c420a1a9075e7903 68748
 16 ab statistics: 21e8da8d458edac2 2832
 16 ab writing: 723d4c2037efc79c 53040
 16 b: Pre-Ćèlřìltį̀, 13 consonants, 5 vowels, 529 lexemes, 54 exponents, 12 laws, 338 lexical and 16 grammatical changes
@@ -1062,7 +1062,7 @@ source: engine/tests/families/../support/seeds.rs
 16 c personal_names: 3d61fda202873b08 754
 16 c phonology: ebaf631ef1e55a4b 1983
 16 c renderings: d009350a7353b764 20313
-16 c sentences: 2adbe2a89e13cfe6 70286
+16 c sentences: c64fa294b9099a60 70228
 16 c statistics: 939fd702a09f1896 3099
 16 ca: Āmā, 21 consonants, 8 vowels, 518 lexemes, 45 exponents, 8 laws, 403 lexical and 24 grammatical changes
 16 ca date_bp: af63ad4c86019caf 1
@@ -1077,7 +1077,7 @@ source: engine/tests/families/../support/seeds.rs
 16 ca personal_names: 42975050aa1e1a51 661
 16 ca phonology: 801e3ac1e2d60e83 1793
 16 ca renderings: 185b195a920b34e2 19596
-16 ca sentences: 45bb9b2ba684551c 69645
+16 ca sentences: 81f5aeca790895d7 69581
 16 ca statistics: aa8cf7ec2eccd049 3283
 16 ca writing: 47ed0a4abacb8762 50163
 16 cb: Tekaři, 21 consonants, 6 vowels, 530 lexemes, 43 exponents, 11 laws, 328 lexical and 15 grammatical changes
@@ -1093,7 +1093,7 @@ source: engine/tests/families/../support/seeds.rs
 16 cb personal_names: d1048da3bca2490e 761
 16 cb phonology: 9046e31b112fd449 1606
 16 cb renderings: 00b2280e60658ca4 17622
-16 cb sentences: 03153c55427f6185 72303
+16 cb sentences: 78d806bac944f0c7 72187
 16 cb statistics: 565f4de48bb02b9b 3030
 16 cb writing: 3adf7e0849ca8476 42914
 16 cc: Kïńik, 30 consonants, 11 vowels, 521 lexemes, 42 exponents, 11 laws, 342 lexical and 14 grammatical changes
@@ -1109,15 +1109,15 @@ source: engine/tests/families/../support/seeds.rs
 16 cc personal_names: 4593ce82475096ed 713
 16 cc phonology: 59a51eef9719e557 1904
 16 cc renderings: 79bc43bffe620456 19476
-16 cc sentences: e759dda693e9868d 72957
+16 cc sentences: 5577c1f46d0c95a8 72893
 16 cc statistics: 74977b86c80ad1d8 4699
 16 cc writing: eef8f8139aeacae5 45077
-21 record: e78c3bd599629b84 10212505
+21 record: e84efe8e76fee22a 10212300
 21 family abbreviations: 2fbe19b8b3871a96 815
 21 family analysis: 0a248c8fe5557676 70316
 21 family concepts: abfb243822f5e5f5 53492
 21 family covering: b251a0d93860317a 633
-21 family data_fingerprint: f366be6474438a9c 18
+21 family data_fingerprint: c81e4da85d4229ab 18
 21 family engine_version: a46c7574a908436e 7
 21 family family_name: 56d7b2d43005c45c 8
 21 family outsiders: dbd54c13090ecf1c 280176
@@ -1202,7 +1202,7 @@ source: engine/tests/families/../support/seeds.rs
 21 ac personal_names: e9d81abe5903fc40 761
 21 ac phonology: 67120a2cd66ebc99 1448
 21 ac renderings: 35b41a9a8ec1050c 22325
-21 ac sentences: 1a6aef41238787f4 78122
+21 ac sentences: bbca3f3870a4eced 78061
 21 ac statistics: d9e4a5731cd83f16 4028
 21 ac writing: b45264c564de9f01 51915
 21 b: Rikʰaḡĺi, 28 consonants, 5 vowels, 515 lexemes, 12 exponents, 11 laws, 408 lexical and 23 grammatical changes
@@ -1268,12 +1268,12 @@ source: engine/tests/families/../support/seeds.rs
 21 bc sentences: eb6fd74ac17e1aa2 70616
 21 bc statistics: 6b98d0c73aa468f9 3979
 21 bc writing: 34a502afd640697a 56311
-42 record: be21d59f3020da92 9430645
+42 record: 11bd02379fb880fe 9424835
 42 family abbreviations: c0d289f0c0d44fec 1000
 42 family analysis: 0d53ef92b811333e 49844
 42 family concepts: 4ef940e6f64b5a3a 53580
 42 family covering: b251a0d93860317a 633
-42 family data_fingerprint: f366be6474438a9c 18
+42 family data_fingerprint: c81e4da85d4229ab 18
 42 family engine_version: a46c7574a908436e 7
 42 family family_name: aeb4412d696237dd 18
 42 family outsiders: db070ebdb0afa73e 220866
@@ -1296,7 +1296,7 @@ source: engine/tests/families/../support/seeds.rs
 42 proto personal_names: 9f23e2f9837e544f 867
 42 proto phonology: 06d014740e6b764c 1425
 42 proto renderings: 4cb6fcd48c5d9793 31444
-42 proto sentences: 75512cbeadf22292 65635
+42 proto sentences: a9d5c96d99e459da 65402
 42 proto statistics: c73a332cd402c259 3491
 42 a: Lḕnī́tū̀pʲépjú, 21 consonants, 8 vowels, 520 lexemes, 32 exponents, 8 laws, 375 lexical and 22 grammatical changes
 42 a date_bp: 183e2e0b358bfc77 4
@@ -1311,7 +1311,7 @@ source: engine/tests/families/../support/seeds.rs
 42 a personal_names: b9fd7222702fad16 884
 42 a phonology: 5c69558507cc5514 1683
 42 a renderings: fb075911b3d8d5ad 29190
-42 a sentences: ad401999b06d325a 75963
+42 a sentences: 1569786a0750aae5 75780
 42 a statistics: a8f1853e6d9386f1 3349
 42 aa: Fòsífé, 21 consonants, 8 vowels, 509 lexemes, 31 exponents, 7 laws, 363 lexical and 21 grammatical changes
 42 aa date_bp: af63ad4c86019caf 1
@@ -1326,7 +1326,7 @@ source: engine/tests/families/../support/seeds.rs
 42 aa personal_names: 75a1889edc1cd047 921
 42 aa phonology: 5cda0fad316d77ff 1638
 42 aa renderings: d4d7169dc36910a3 23667
-42 aa sentences: 091b6cd69c529c39 75099
+42 aa sentences: fc21929944194137 74815
 42 aa statistics: 8735da3a7c90f200 3434
 42 aa writing: c9c8e73f7d4683d7 49193
 42 ab: P̄jẹ́p̄ë̀, 20 consonants, 8 vowels, 508 lexemes, 40 exponents, 5 laws, 366 lexical and 22 grammatical changes
@@ -1342,7 +1342,7 @@ source: engine/tests/families/../support/seeds.rs
 42 ab personal_names: f4d7951a7f4ea2be 841
 42 ab phonology: 800e9c889d6c7e7b 1866
 42 ab renderings: 6c54ef601d1c8f42 25470
-42 ab sentences: 184f10c52b2ae7d9 82379
+42 ab sentences: 222b23f1dca70939 82370
 42 ab statistics: b22c332af4daa518 3146
 42 ab writing: 7740fbf8dcdcb0a1 43846
 42 ac: Xìpò, 21 consonants, 7 vowels, 492 lexemes, 33 exponents, 9 laws, 352 lexical and 15 grammatical changes
@@ -1358,7 +1358,7 @@ source: engine/tests/families/../support/seeds.rs
 42 ac personal_names: 130d8a61abb9816c 870
 42 ac phonology: 416e3ca78b7a431f 1523
 42 ac renderings: d92e3ffb3f615fed 24720
-42 ac sentences: eacdefabfdf800de 93592
+42 ac sentences: 5e625f5f0871ccd9 93452
 42 ac statistics: c896d087c316db98 3157
 42 ac writing: cab9a5fbfba3aee1 47226
 42 b: Némṑṅúmsjèṅù, 15 consonants, 14 vowels, 524 lexemes, 31 exponents, 5 laws, 310 lexical and 10 grammatical changes
@@ -1374,7 +1374,7 @@ source: engine/tests/families/../support/seeds.rs
 42 b personal_names: 7d6cae92ea9f5b63 860
 42 b phonology: 08aeae848898fd82 1394
 42 b renderings: f5cdeb1ee4f48294 28397
-42 b sentences: b71cf720f3860b65 77453
+42 b sentences: d121d25af1055de9 77249
 42 b statistics: 3fd0890e31960016 3450
 42 b writing: a9946fef88f890b3 43264
 42 ba: Tọ́ṅùkló, 17 consonants, 14 vowels, 514 lexemes, 36 exponents, 12 laws, 376 lexical and 26 grammatical changes
@@ -1390,7 +1390,7 @@ source: engine/tests/families/../support/seeds.rs
 42 ba personal_names: 06e6d50a573a2233 914
 42 ba phonology: c920d1a7453026a5 1664
 42 ba renderings: dfc039bfdf789ed1 22518
-42 ba sentences: f11b193c2cce2bfa 76405
+42 ba sentences: de3a41b88c9a1aea 76361
 42 ba statistics: 6bea13d2135ec17c 3409
 42 ba writing: 95bab9698b319a5e 45097
 42 bb: Ọ̀ǜtó, 18 consonants, 7 vowels, 537 lexemes, 24 exponents, 9 laws, 539 lexical and 19 grammatical changes
@@ -1406,15 +1406,15 @@ source: engine/tests/families/../support/seeds.rs
 42 bb personal_names: f86e83d8f3d3818a 862
 42 bb phonology: 3bd01d59575f7b21 1415
 42 bb renderings: 2705b5105ffc49ce 27816
-42 bb sentences: 09cff58594691bfa 74002
+42 bb sentences: 2f8297d454261c4d 73577
 42 bb statistics: 2094f757867b0be0 2630
 42 bb writing: aa7fe9526e8e2e6a 50007
-1000 record: 7e57c61da14de7ba 12015905
+1000 record: 3e96b028e7d4a4d8 12012071
 1000 family abbreviations: 7436a1c09ae4c131 695
 1000 family analysis: c6c559a11f0c2413 61028
 1000 family concepts: c249ffd5bf2397c5 53592
 1000 family covering: b251a0d93860317a 633
-1000 family data_fingerprint: f366be6474438a9c 18
+1000 family data_fingerprint: c81e4da85d4229ab 18
 1000 family engine_version: a46c7574a908436e 7
 1000 family family_name: b95db9814ba30f22 10
 1000 family outsiders: b6637c6e162a5e9f 344318
@@ -1437,7 +1437,7 @@ source: engine/tests/families/../support/seeds.rs
 1000 proto personal_names: b148ab522ff0f1d1 710
 1000 proto phonology: d8c6d6080c96e054 1408
 1000 proto renderings: 36d133e001489f4d 17733
-1000 proto sentences: 9892eb125c72716e 59212
+1000 proto sentences: fbe48ad887244dca 59177
 1000 proto statistics: e915fc6adfd18d0e 3353
 1000 a: Tʰot, 24 consonants, 6 vowels, 523 lexemes, 17 exponents, 6 laws, 222 lexical and 5 grammatical changes
 1000 a date_bp: 0611d80b2b036b41 4
@@ -1452,7 +1452,7 @@ source: engine/tests/families/../support/seeds.rs
 1000 a personal_names: 9a24c9420a3aef32 732
 1000 a phonology: 7bf11733c451b37a 1538
 1000 a renderings: a64a8394fc214af6 16619
-1000 a sentences: 449d02764c07018a 62825
+1000 a sentences: 47df0d8999c86a5b 63011
 1000 a statistics: 07d815b29689b1cc 3246
 1000 a writing: 2e9a3ada79c7d86c 228742
 1000 aa: Tetàs, 24 consonants, 8 vowels, 506 lexemes, 19 exponents, 7 laws, 219 lexical and 10 grammatical changes
@@ -1468,7 +1468,7 @@ source: engine/tests/families/../support/seeds.rs
 1000 aa personal_names: 0f001cd25247cc84 755
 1000 aa phonology: 94ec3d95f2fe805c 1681
 1000 aa renderings: 8ec51052b666d4a4 20447
-1000 aa sentences: 11d94e4b5fb7cbe9 68111
+1000 aa sentences: 163473560d81904b 67676
 1000 aa statistics: e078ba59f77a72f8 3503
 1000 aa writing: bc845f1fb9c86b03 237776
 1000 aaa: Tepʰǎ, 28 consonants, 10 vowels, 519 lexemes, 21 exponents, 6 laws, 213 lexical and 10 grammatical changes
@@ -1484,7 +1484,7 @@ source: engine/tests/families/../support/seeds.rs
 1000 aaa personal_names: 68bcf9db2ddb254f 733
 1000 aaa phonology: fef9c13023a64667 1221
 1000 aaa renderings: a7027cf500610ddd 20772
-1000 aaa sentences: d2425e258a1531ea 68908
+1000 aaa sentences: 3a1eaf2a383e7ced 68479
 1000 aaa statistics: 977163df00260776 4657
 1000 aaa writing: 5cb3c16b217f27da 237835
 1000 aab: Tàssè, 26 consonants, 8 vowels, 500 lexemes, 19 exponents, 4 laws, 197 lexical and 10 grammatical changes
@@ -1500,7 +1500,7 @@ source: engine/tests/families/../support/seeds.rs
 1000 aab personal_names: ff3f9d75658ddaf4 866
 1000 aab phonology: d9cd63c09525a142 1799
 1000 aab renderings: 87c46737c17ffd9a 25822
-1000 aab sentences: d442b8a25317b5b3 67314
+1000 aab sentences: 0b16bb38254a5b1d 67105
 1000 aab statistics: 1e2127598ce657cd 3776
 1000 aab writing: 2592e0d31b106be5 236659
 1000 ab: Knūsamk, 26 consonants, 6 vowels, 516 lexemes, 19 exponents, 7 laws, 208 lexical and 8 grammatical changes
@@ -1516,7 +1516,7 @@ source: engine/tests/families/../support/seeds.rs
 1000 ab personal_names: 020fbcdec88b80f0 698
 1000 ab phonology: 74c1540e12bee857 1284
 1000 ab renderings: 4fc5e19db6de7cec 14986
-1000 ab sentences: 21b37b79d2572133 61843
+1000 ab sentences: dc927f1b91ee4685 61900
 1000 ab statistics: 4bbe09670f248eff 3562
 1000 ab writing: cefd365ff3c45538 234014
 1000 aba: Asjoñ, 21 consonants, 6 vowels, 521 lexemes, 21 exponents, 5 laws, 163 lexical and 7 grammatical changes
@@ -1532,7 +1532,7 @@ source: engine/tests/families/../support/seeds.rs
 1000 aba personal_names: 4d7e6b7fe89d44a7 664
 1000 aba phonology: 03b99ec7066045d0 1237
 1000 aba renderings: ef515710aa9ebe6b 15149
-1000 aba sentences: 39d4b59c5f709591 68129
+1000 aba sentences: 87040d3d917651c0 67991
 1000 aba statistics: 4ec0cd7abd61a6f7 3138
 1000 aba writing: a8fdd3af791eb66e 234787
 1000 abb: Šep̄je, 26 consonants, 5 vowels, 508 lexemes, 19 exponents, 5 laws, 179 lexical and 5 grammatical changes
@@ -1548,7 +1548,7 @@ source: engine/tests/families/../support/seeds.rs
 1000 abb personal_names: bd4748495a3f4ee5 708
 1000 abb phonology: 0f8eaa337dbab63a 1249
 1000 abb renderings: 521da3f1e22fefc7 15072
-1000 abb sentences: 6ec91a67ff6d4ca6 62665
+1000 abb sentences: b3a7f617e520d257 62561
 1000 abb statistics: 9937b89f2deb9efe 3895
 1000 abb writing: 496b735f16f6196d 240938
 1000 b: Nün, 21 consonants, 10 vowels, 508 lexemes, 18 exponents, 15 laws, 575 lexical and 20 grammatical changes
@@ -1564,15 +1564,15 @@ source: engine/tests/families/../support/seeds.rs
 1000 b personal_names: 1d7674ea953a8119 686
 1000 b phonology: 83ba7c9ef1737fd5 1483
 1000 b renderings: 1f31d92e5ef3ab66 21160
-1000 b sentences: 27b26d4c4ca6141e 73894
+1000 b sentences: a80fd1a36fd77fcb 73671
 1000 b statistics: 925fb0d1a66574b1 3693
 1000 b writing: b809504b326ac30d 50452
-31337 record: 5f829ec53a78264e 12565924
+31337 record: aae5152818a9a8d7 12560288
 31337 family abbreviations: deebda6ad5a28491 1082
 31337 family analysis: a077aec446acf7cd 66929
 31337 family concepts: abfb243822f5e5f5 53492
 31337 family covering: b251a0d93860317a 633
-31337 family data_fingerprint: f366be6474438a9c 18
+31337 family data_fingerprint: c81e4da85d4229ab 18
 31337 family engine_version: a46c7574a908436e 7
 31337 family family_name: 5bd651a4038d52d7 8
 31337 family outsiders: 6c23d00c46801e70 229890
@@ -1595,7 +1595,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 proto personal_names: 1032afbcf1667416 867
 31337 proto phonology: 867251a83d208712 1576
 31337 proto renderings: 25d8b5550ab231bf 20908
-31337 proto sentences: 6ca35b9d279f86ee 71419
+31337 proto sentences: 3866dadcdacbe3c9 71124
 31337 proto statistics: b834963f93dd06c2 2498
 31337 a: Išyùhǐmswaṙ, 17 consonants, 7 vowels, 533 lexemes, 31 exponents, 11 laws, 365 lexical and 13 grammatical changes
 31337 a date_bp: 183e2e0b358bfc77 4
@@ -1610,7 +1610,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 a personal_names: 005bd09fd8f7eb99 840
 31337 a phonology: c85320bfd2d5ffe4 1759
 31337 a renderings: 4cf9c8e798e2aa07 18299
-31337 a sentences: 6cc9ee34a5921a1d 82301
+31337 a sentences: d0dd7142cc361521 82412
 31337 a statistics: 668c6fe3444eade9 3262
 31337 a writing: 1715d55af6b03337 55645
 31337 aa: Išṙûptá, 18 consonants, 7 vowels, 515 lexemes, 32 exponents, 8 laws, 377 lexical and 25 grammatical changes
@@ -1626,7 +1626,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 aa personal_names: d46eae5d1e7bd5d3 860
 31337 aa phonology: 799d543ba4ca6c53 1570
 31337 aa renderings: 9663db161c0be94a 17291
-31337 aa sentences: 2b99ce7d7c1e380f 75793
+31337 aa sentences: b93c2076c67c6cb0 76052
 31337 aa statistics: 7355d67c3398f4b4 3326
 31337 aa writing: 56cda135900e84b7 40428
 31337 ab: Miṙípp̄í, 19 consonants, 10 vowels, 522 lexemes, 31 exponents, 7 laws, 322 lexical and 22 grammatical changes
@@ -1642,7 +1642,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 ab personal_names: f3b81910761d3714 828
 31337 ab phonology: f280617e491f54a4 1706
 31337 ab renderings: 3e2c9901a5c77a79 19919
-31337 ab sentences: faebfd8a0c8e2563 87410
+31337 ab sentences: 8152a1a3e3a75394 87370
 31337 ab statistics: ec911bef9e20d1b6 3202
 31337 ab writing: 93c7a6635c9e1457 43146
 31337 b: Tǐn, 14 consonants, 5 vowels, 526 lexemes, 27 exponents, 8 laws, 498 lexical and 15 grammatical changes
@@ -1658,7 +1658,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 b personal_names: 2b7d0dee30be5046 880
 31337 b phonology: 798736fb942ef542 1618
 31337 b renderings: e95ccf9da932e5ff 18375
-31337 b sentences: 8b56ac414674cfc5 76913
+31337 b sentences: 2d08364651c2c53d 76474
 31337 b statistics: d5a21e871a0fa98f 2658
 31337 b writing: 30c145b8f1c19720 59557
 31337 ba: Tikamwü, 17 consonants, 10 vowels, 511 lexemes, 26 exponents, 7 laws, 299 lexical and 12 grammatical changes
@@ -1674,7 +1674,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 ba personal_names: 13f67e696704c763 831
 31337 ba phonology: fcc569cc3f2b086a 1665
 31337 ba renderings: c0aaa7d2ff615f7b 18143
-31337 ba sentences: 954856f91d6e187f 73571
+31337 ba sentences: 408b745874fbc46a 73463
 31337 ba statistics: 883d26d70e40a343 3533
 31337 ba writing: 66dc9c0b86f16540 56547
 31337 bb: Šikla, 16 consonants, 7 vowels, 521 lexemes, 29 exponents, 9 laws, 404 lexical and 16 grammatical changes
@@ -1690,7 +1690,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 bb personal_names: 1c7aceb61e5ac98c 708
 31337 bb phonology: f6e6839009e20b5c 1469
 31337 bb renderings: c063e27b83e970b1 15538
-31337 bb sentences: e4a9b1d7944ef37b 83484
+31337 bb sentences: bfe0e4467cf98582 83631
 31337 bb statistics: c500a2e3bdb6e56e 2378
 31337 bb writing: 564b0815bba9f69b 53326
 31337 c: Ancient Mṙip̄, 19 consonants, 4 vowels, 530 lexemes, 40 exponents, 9 laws, 339 lexical and 19 grammatical changes
@@ -1706,7 +1706,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 c personal_names: 0b9dd3b54f973e8c 732
 31337 c phonology: 4ac239f8aad4c43b 1586
 31337 c renderings: 00eaf4ecfeeae627 17739
-31337 c sentences: 558964a296ce6e9c 96130
+31337 c sentences: db77a9de48271b05 95938
 31337 c statistics: 32832733bb5c2ab6 3189
 31337 c writing: 1b0eca5e46019d7e 46847
 31337 ca: Klân, 19 consonants, 6 vowels, 521 lexemes, 39 exponents, 2 laws, 99 lexical and 4 grammatical changes
@@ -1722,7 +1722,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 ca personal_names: 813c85af5342dbe5 744
 31337 ca phonology: c2ac9b55c3669ab4 1777
 31337 ca renderings: 6f20d15ff15ae0e7 17644
-31337 ca sentences: ff9441deb9cfe2bb 88048
+31337 ca sentences: 18276023a62504fb 87887
 31337 ca statistics: 5f9c7e5b183119bc 3296
 31337 ca writing: 8453c823ced886b6 49082
 31337 cb: Mṙip̄, 18 consonants, 4 vowels, 525 lexemes, 40 exponents, 9 laws, 268 lexical and 9 grammatical changes
@@ -1738,7 +1738,7 @@ source: engine/tests/families/../support/seeds.rs
 31337 cb personal_names: 68104587f8ef833c 707
 31337 cb phonology: f897bd25831dba9b 1425
 31337 cb renderings: a803c5fd1e15f661 15670
-31337 cb sentences: 7e25564e6b92a0f1 92465
+31337 cb sentences: 8ae995b7c9b2ff0e 92397
 31337 cb statistics: 6cabc95653c9fdc8 2375
 31337 cb writing: ac928991fb2dceb5 43912
 31337 cc: Ṅàbiyíl, 20 consonants, 7 vowels, 519 lexemes, 42 exponents, 8 laws, 217 lexical and 13 grammatical changes
@@ -1754,6 +1754,6 @@ source: engine/tests/families/../support/seeds.rs
 31337 cc personal_names: 4aef2d28dfeea907 746
 31337 cc phonology: 077181c0f9f99885 1830
 31337 cc renderings: 1720cf1dad4c2050 22538
-31337 cc sentences: d83ea8fd1ebb9401 100298
+31337 cc sentences: 9820719d128904f4 99984
 31337 cc statistics: d24bd6e81e2bea94 3004
 31337 cc writing: 2a82fee544038306 48603
