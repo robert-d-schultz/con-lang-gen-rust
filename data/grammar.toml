@@ -431,40 +431,42 @@ numeral_first_given_noun_first = 0.25
 #
 # The ways of saying some things that no word or ending says by itself. `needs`
 # is a value the grammar must have for a pattern; a language that loses it takes
-# another. `becomes` lists what a pattern turns into, and `per_millennium` the
-# chance that it does: guesses.
+# another. `becomes` lists what a pattern turns into; each step can also be
+# taken back. `per_millennium` is the chance that a language weighs a change, and
+# it then goes over to one of these as often as their weights say, so that change
+# keeps to the shares below. The steps and the rates are guesses.
 
 # WALS 121A: a place in 78 languages, 'exceed' in 33, two clauses in 34, a word
 # like 'than' in 22.
 [[constructions]]
 name = "comparison"
-per_millennium = 0.12
+per_millennium = 0.2
 patterns = [
-    { pattern = "from_standard", weight = 78, becomes = ["than_word"] },
-    { pattern = "exceed", weight = 33, becomes = ["from_standard"] },
+    { pattern = "from_standard", weight = 78, becomes = ["than_word", "exceed", "contrast"] },
+    { pattern = "exceed", weight = 33, becomes = ["from_standard", "contrast"] },
     { pattern = "contrast", weight = 34, becomes = ["exceed", "from_standard", "than_word"] },
-    { pattern = "than_word", weight = 22 },
+    { pattern = "than_word", weight = 22, becomes = ["from_standard", "contrast"] },
 ]
 
 # WALS 117A: 'have' in 63 languages, the place of the possessor in 48, the
 # possessor as a genitive in 22 or as the topic in 48, 'be with' in 59.
 [[constructions]]
 name = "possession"
-per_millennium = 0.12
+per_millennium = 0.2
 patterns = [
-    { pattern = "have", weight = 63 },
-    { pattern = "at_possessor", weight = 48, becomes = ["have"] },
+    { pattern = "have", weight = 63, becomes = ["at_possessor", "possessor_of", "possessor_topic", "with_possessed"] },
+    { pattern = "at_possessor", weight = 48, becomes = ["have", "possessor_topic"] },
     { pattern = "possessor_of", weight = 22, becomes = ["have", "possessor_topic"] },
-    { pattern = "possessor_topic", weight = 48, becomes = ["have"] },
+    { pattern = "possessor_topic", weight = 48, becomes = ["have", "at_possessor", "possessor_of"] },
     { pattern = "with_possessed", weight = 59, becomes = ["have"] },
 ]
 
 # Guesses, by the remarks in Heine & Kuteva 2002 on where such verbs come from.
 [[constructions]]
 name = "existence"
-per_millennium = 0.08
+per_millennium = 0.15
 patterns = [
-    { pattern = "be", weight = 5, becomes = ["posture"] },
+    { pattern = "be", weight = 5, becomes = ["posture", "have"] },
     { pattern = "posture", weight = 3, becomes = ["be"] },
     { pattern = "have", weight = 2, becomes = ["be"] },
 ]
@@ -473,9 +475,9 @@ patterns = [
 # New Guinea, and converbs across inner Asia.
 [[constructions]]
 name = "chaining"
-per_millennium = 0.1
+per_millennium = 0.18
 patterns = [
-    { pattern = "coordination", weight = 5, becomes = ["converb"] },
+    { pattern = "coordination", weight = 5, becomes = ["converb", "serial"] },
     { pattern = "converb", weight = 3, needs = ["form", "PTCP"], becomes = ["coordination"] },
     { pattern = "serial", weight = 2, becomes = ["coordination"] },
 ]
@@ -484,7 +486,7 @@ patterns = [
 # object; the shares are guesses.
 [[constructions]]
 name = "object_marking"
-per_millennium = 0.12
+per_millennium = 0.2
 patterns = [
     { pattern = "every", weight = 6, needs = ["case", "ACC"], becomes = ["definite", "animate"] },
     { pattern = "definite", weight = 2, needs = ["case", "ACC"], becomes = ["every"] },
@@ -494,11 +496,11 @@ patterns = [
 # Guesses.
 [[constructions]]
 name = "focus"
-per_millennium = 0.1
+per_millennium = 0.15
 patterns = [
-    { pattern = "fronted", weight = 4, becomes = ["in_place"] },
-    { pattern = "cleft", weight = 4, becomes = ["fronted"] },
-    { pattern = "in_place", weight = 3, becomes = ["cleft"] },
+    { pattern = "fronted", weight = 4, becomes = ["in_place", "cleft"] },
+    { pattern = "cleft", weight = 4, becomes = ["fronted", "in_place"] },
+    { pattern = "in_place", weight = 3, becomes = ["cleft", "fronted"] },
 ]
 
 # WALS 71A: the plain imperative negated in 113 languages with a negator of
@@ -506,38 +508,38 @@ patterns = [
 # language with a prohibitive uses it.
 [[constructions]]
 name = "prohibition"
-per_millennium = 0.08
+per_millennium = 0.15
 patterns = [
     { pattern = "own_form", weight = 10000, needs = ["form", "PROH"] },
     { pattern = "negated_imperative", weight = 60, needs = ["form", "IMP"], becomes = ["negated_statement"] },
-    { pattern = "negated_statement", weight = 40 },
+    { pattern = "negated_statement", weight = 40, becomes = ["negated_imperative"] },
 ]
 
 # WALS 124A: the subject of 'to sleep' unsaid in 144 languages of 283, said in
 # 72. How the verb is then put is a guess.
 [[constructions]]
 name = "wanting"
-per_millennium = 0.1
+per_millennium = 0.18
 patterns = [
     { pattern = "verbal_noun", weight = 5, needs = ["form", "VN"], becomes = ["clause"] },
-    { pattern = "clause", weight = 3, becomes = ["bare_verb"] },
+    { pattern = "clause", weight = 3, becomes = ["bare_verb", "verbal_noun"] },
     { pattern = "bare_verb", weight = 2, becomes = ["clause"] },
 ]
 
 # WALS 125A: a deranked verb in most languages. The shares are guesses.
 [[constructions]]
 name = "purpose"
-per_millennium = 0.1
+per_millennium = 0.18
 patterns = [
     { pattern = "verbal_noun", weight = 5, needs = ["form", "VN"], becomes = ["clause"] },
-    { pattern = "clause", weight = 4, becomes = ["bare_verb"] },
+    { pattern = "clause", weight = 4, becomes = ["bare_verb", "verbal_noun"] },
     { pattern = "bare_verb", weight = 1, becomes = ["clause"] },
 ]
 
 # A guess: a number says enough by itself in Turkish and Hungarian.
 [[constructions]]
 name = "counted_noun"
-per_millennium = 0.08
+per_millennium = 0.15
 patterns = [
     { pattern = "plural", weight = 6, needs = ["number", "PL"], becomes = ["singular"] },
     { pattern = "singular", weight = 4, needs = ["number", "PL"], becomes = ["plural"] },

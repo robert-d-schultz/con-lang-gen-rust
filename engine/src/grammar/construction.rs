@@ -162,7 +162,7 @@ pub struct PatternData {
 #[serde(deny_unknown_fields)]
 pub struct ConstructionData {
     pub name: Construction,
-    /// The chance that a branch takes to another pattern.
+    /// The chance that a branch weighs taking to another pattern.
     pub per_millennium: Probability,
     pub patterns: Vec<PatternData>,
 }
@@ -172,6 +172,17 @@ impl ConstructionData {
     pub fn open(&self, has: &dyn Fn(Category, &Gram) -> bool) -> Vec<&PatternData> {
         let able = |p: &&PatternData| p.needs.as_ref().is_none_or(|(c, g)| has(*c, g));
         self.patterns.iter().filter(able).collect()
+    }
+
+    /// The chance per thousand years that a language gives up the pattern
+    /// `from` for one of `to`, all of them `open`. It is the chance that it
+    /// weighs a change, times their part of the weight of all, so that each
+    /// pattern is reached as often as it is left when the languages stand to
+    /// each other as the weights do.
+    #[must_use]
+    pub fn leaves(&self, open: &[&PatternData], to: &[&PatternData]) -> Probability {
+        let sum = |of: &[&PatternData]| of.iter().map(|p| u64::from(p.weight)).sum::<u64>();
+        self.per_millennium.scaled(sum(to), sum(open).max(1))
     }
 
     /// Draws one of the open patterns.
@@ -278,6 +289,54 @@ mod tests {
                         off <= DRAWS / 50,
                         "{:?}: {drawn}, not {expected}",
                         p.pattern
+                    );
+                }
+            }
+        }
+    }
+
+    /// Where change leads to in the long run is what the weights say, with all
+    /// forms and without them: every step can be taken back, and each pattern
+    /// can be reached from the others.
+    #[test]
+    fn change_keeps_to_the_weights() {
+        let cat = Catalogue::load_default().unwrap();
+        for data in &cat.grammar.constructions {
+            for able in [true, false] {
+                let open = data.open(&|_, _| able);
+                let total: u32 = open.iter().map(|p| p.weight).sum();
+                // One that is always chosen where it can be is never left.
+                if open.iter().any(|p| p.weight * 100 > total * 99) {
+                    continue;
+                }
+                let n = open.len();
+                let turns = |i: usize, j: usize| open[i].becomes.contains(&open[j].pattern);
+                let mut shares = vec![0.0; n];
+                if let Some(first) = shares.first_mut() {
+                    *first = 1.0;
+                }
+                for _ in 0..3_000 {
+                    let mut next = shares.clone();
+                    for i in 0..n {
+                        let to: Vec<&PatternData> =
+                            (0..n).filter(|&j| turns(i, j)).map(|j| open[j]).collect();
+                        let all: u32 = to.iter().map(|p| p.weight).sum();
+                        let leaves = f64::from(data.leaves(&open, &to).ppm()) / 1e6;
+                        for j in (0..n).filter(|&j| turns(i, j)) {
+                            let part = f64::from(open[j].weight) / f64::from(all);
+                            let moved = shares[i] * leaves * part;
+                            next[i] -= moved;
+                            next[j] += moved;
+                        }
+                    }
+                    shares = next;
+                }
+                for (p, share) in open.iter().zip(shares) {
+                    let expected = f64::from(p.weight) / f64::from(total);
+                    let name = (data.name, p.pattern);
+                    assert!(
+                        (share - expected).abs() < 0.01,
+                        "{name:?}: {share}, not {expected}"
                     );
                 }
             }

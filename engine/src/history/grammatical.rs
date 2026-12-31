@@ -851,8 +851,8 @@ impl<'a> Draw<'a, '_, '_> {
                     };
                     let to = open.iter();
                     let to = to.filter(|q| p.becomes.contains(&q.pattern) && !left(q));
-                    let to: Vec<&&PatternData> = to.collect();
-                    if to.is_empty() || !self.happens(c.per_millennium) {
+                    let to: Vec<&PatternData> = to.copied().collect();
+                    if to.is_empty() || !self.happens(c.leaves(&open, &to)) {
                         continue;
                     }
                     let to = self.rng.choose_weighted(&to, |p| p.weight);

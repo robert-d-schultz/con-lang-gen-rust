@@ -59,6 +59,7 @@ All of it happens in the epochs, on the forms as they are by then.
 - Adjective, demonstrative and number go by one another in the same way: where the adjective stands before the noun, the other two nearly always do (Greenberg's Universal 18). An adjective moves there only once one of them has.
 - A lever at odds with that order attracts rivals faster. Loss of case pushes SOV towards SVO.
 - What a branch gives up by drift, a pattern of a construction or a word that introduces clauses, does not come back on it.
+- A construction can go back from each pattern to the one before, on another branch, and does either as often as the weights in the data say. In the long run the patterns thus stay as common as in the world.
 - A combination that hardly occurs, such as VO with the relative clause first, does not last (`untenable`).
 
 **Forms** change in answer to one another:
