@@ -1353,7 +1353,10 @@ impl<'a> Draw<'a, '_, '_> {
             let Some((share, cause)) = self.pull(lever) else {
                 continue;
             };
-            let untenable = !lever.is_clausal() && share >= d.untenable;
+            // An adjective that has just moved stays for a while, even if the
+            // demonstrative and the numeral move on.
+            let rests = lever == Lever::AdjectiveFirst && self.is_fresh(lever);
+            let untenable = !lever.is_clausal() && share >= d.untenable && !rests;
             if let Some(rival) = setting.rival {
                 let now = (rival.niche, rival.share);
                 self.rival(lever, cause, now, untenable, &places.survives);
@@ -1559,7 +1562,7 @@ fn examples(before: &State<'_>, after: &State<'_>, event: &GrammarEvent) -> Vec<
 mod tests {
     use super::*;
     use crate::grammar::Suppletion;
-    use crate::history::form::segments;
+    use crate::history::form::{Unit, segments};
     use crate::history::state::CellTrace;
     use crate::language::Language;
     use crate::rng::Seed;
@@ -1630,19 +1633,22 @@ mod tests {
                 let p = &state.paradigms[i];
                 assert_eq!(p.cells.len(), cells);
                 // Every stem has the sounds of the citation form, or their
-                // allophones, so none is lost or gained.
+                // allophones, so none is lost or gained but a vowel
+                // that parts it from an affix, which has no source.
+                let count = |u: &[Unit]| u.iter().filter(|u| u.source.is_some()).count();
                 let own = |c: &CellTrace| {
                     let mut stems = state.suppletive.iter();
                     let of =
                         |s: &Suppletion| s.lexeme == lexeme && c.value(s.category) == Some(&s.gram);
-                    stems.find(|(s, _)| of(s)).map(|(_, u)| u.len())
+                    stems.find(|(s, _)| of(s)).map(|(_, u)| count(u))
                 };
-                let stem = state.lexeme(lexeme).expect("in the lexicon").len();
+                let stem = count(state.lexeme(lexeme).expect("in the lexicon"));
                 for c in &p.cells {
                     let stem = own(c).unwrap_or(stem);
                     let at = c.exponents.iter().position(Option::is_none);
                     let at = u16::try_from(at.expect("a stem")).expect("few morphemes");
                     let units = c.words.iter().flatten().filter(|u| u.morph == at);
+                    let units = units.filter(|u| u.source.is_some());
                     assert_eq!(units.count(), stem);
                 }
                 levelled += 1;
@@ -1816,7 +1822,9 @@ mod tests {
             .find(|l| {
                 let categories = &l.grammar.morphology.categories;
                 let accusative = Gram("ACC".to_owned());
-                categories.iter().any(|s| s.values.contains(&accusative))
+                categories
+                    .iter()
+                    .any(|s| s.category == Category::Case && s.values.contains(&accusative))
             })
             .expect("a language with an accusative");
         let mut state = State::new(&l, &[]);
