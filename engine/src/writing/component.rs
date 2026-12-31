@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::catalogue::Altered;
 use super::shape::Shape;
 use crate::rng::{Probability, Stream};
 
@@ -1181,16 +1182,16 @@ pub fn distance(a: &[Move], b: &[Move]) -> u32 {
 
 /// The component with one small change, such as writers make to tell apart
 /// two that look alike: a dot, a bar, or one movement in place of another.
-pub fn altered(moves: &[Move], build: Build, rng: &mut Stream) -> Vec<Move> {
+pub fn altered(moves: &[Move], build: Build, data: &Altered, rng: &mut Stream) -> Vec<Move> {
     if build == Build::Varied
-        && rng.chance(Probability::percent(60))
+        && rng.chance(data.dot)
         && let Some(out) = dotted(moves, rng)
     {
         return out;
     }
     let mut out = moves.to_vec();
     let top = out.iter().map(|m| m.a.1.max(m.b.1)).max().unwrap_or(12);
-    if !out.is_empty() && rng.chance(Probability::percent(35)) {
+    if !out.is_empty() && rng.chance(data.other_movement) {
         // Another movement in place of one of its own.
         let k = rng.index(out.len());
         let Move { kind, a, b } = &mut out[k];
@@ -1293,7 +1294,8 @@ mod tests {
             let c = drawn(seed, 50, sort);
             let build = if sort == 0 { Build::Even } else { Build::Varied };
             let mut rng = Stream::new(Seed(seed), "test/altered");
-            let after = altered(&c, build, &mut rng);
+            let (dot, other_movement) = (Probability::percent(60), Probability::percent(35));
+            let after = altered(&c, build, &Altered { dot, other_movement }, &mut rng);
             let kept = c.iter().filter(|m| after.contains(m)).count();
             prop_assert!(kept + 1 >= c.len() && after.len() <= c.len() + 3);
         }

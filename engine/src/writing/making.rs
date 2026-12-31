@@ -259,10 +259,11 @@ impl Maker<'_> {
         // Two scripts written with one tool differ in what they like, and in
         // which of the odder shapes they have at all.
         let motifs = h.motifs.iter().map(|(&m, &w)| {
+            let shapes = &self.data.shapes;
             let liking = if m.is_odd() {
-                [0, 1, 1, 2, 5][rng.index(5)]
+                rng.choose(&shapes.odd_likings).copied().unwrap_or(0)
             } else {
-                rng.range_inclusive(1, 5)
+                rng.range_inclusive(shapes.likings[0], shapes.likings[1])
             };
             (m, w * liking)
         });
@@ -341,7 +342,9 @@ impl Maker<'_> {
             if script.sign(&role).is_some() {
                 continue;
             }
-            let above = rng.index(3) != 0;
+            let shapes = &self.data.shapes;
+            let places = [shapes.marks_below, shapes.marks_above];
+            let above = rng.weighted_index(&places) == Some(1);
             let place = if above {
                 MarkPlace::Above
             } else {

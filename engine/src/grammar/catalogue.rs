@@ -290,6 +290,9 @@ pub struct ClassData {
     pub agglutinating: Probability,
     pub third: Probability,
     pub by_ending: Probability,
+    /// The chance that a class alone beside the main one has the words that
+    /// end in a consonant, if the ending tells, and not in a vowel.
+    pub by_consonant: Probability,
     /// The part of the words that each class must get by its endings; if one
     /// gets fewer, no ending tells the classes.
     pub least_percent: usize,

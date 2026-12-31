@@ -132,10 +132,31 @@ pub struct Shapes {
     pub min_distance: u32,
     pub min_moves: u32,
     pub min_mark_distance: u32,
+    /// Weights of the places of a mark.
+    pub marks_above: u32,
+    pub marks_below: u32,
+    /// Factors for the weights of plain motifs, the least and the most, and
+    /// of odd ones, one of these.
+    pub likings: [u32; 2],
+    pub odd_likings: Vec<u32>,
+    /// The chance that the part for a field is a frame.
+    pub framed: Probability,
     pub final_forms: [u32; 2],
     pub final_form_chance: Probability,
     pub simple_logograms: Probability,
+    pub altered: Altered,
     pub legible: Legible,
+}
+
+/// `[shapes.altered]`: what is done to a shape too like another.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Altered {
+    /// The chance that it gets a dot, in a script that has them.
+    pub dot: Probability,
+    /// The chance that, without one, a movement gives way to another, and
+    /// that it does not get a stroke more.
+    pub other_movement: Probability,
 }
 
 /// `[digraphs]`: writing a new sound with two letters.

@@ -270,6 +270,9 @@ agglutinating = 0.12
 third = 0.3
 # Whether the ending of a word tells its class, or it must be learnt.
 by_ending = 0.6
+# If it does and there is one class beside the main one, the chance that this
+# has the words that end in a consonant, and not those that end in a vowel.
+by_consonant = 0.5
 least_percent = 8
 share = [{ value = 0.3, weight = 3 }, { value = 0.2, weight = 3 }, { value = 0.1, weight = 2 }]
 # The chance that an affix of the main class has another form in a class.

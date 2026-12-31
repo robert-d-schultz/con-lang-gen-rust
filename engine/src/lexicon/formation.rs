@@ -204,6 +204,9 @@ pub struct FormationData {
     pub suffix_with_prefixes: Probability,
     pub shapes: std::collections::BTreeMap<AffixShape, u32>,
     pub longest: usize,
+    /// How much of a word may differ from its parts, in percent, while its
+    /// making is still heard.
+    pub recognizable_percent: usize,
     /// By frequency class, 1 to 5.
     pub built: [Probability; 5],
     pub core: Probability,
@@ -455,16 +458,14 @@ pub fn build(
     }
 }
 
-/// The share of a word's sounds, in percent, that may differ from what its
-/// parts would give today before its making is no longer heard.
-const RECOGNIZABLE: usize = 34;
-
 /// The built words of a language whose making can no longer be heard: a part
 /// has gone, or the word has drifted too far from what its parts would give
 /// now. Where the affix makes no new words any more, the word is compared
-/// with its base alone.
+/// with its base alone. A word is heard as made of its parts if at most
+/// `percent` of its sounds differ.
 #[must_use]
 pub fn obscured(
+    percent: usize,
     maker: &FormMaker<'_>,
     formation: &WordFormation,
     lexicon: &Lexicon,
@@ -473,7 +474,7 @@ pub fn obscured(
     let far = |a: &Word, b: &Word, extra: usize| {
         let (a, b) = (a.segments(), b.segments());
         let differ = edit_distance(&a, &b).saturating_sub(extra);
-        differ * 100 > a.len().max(b.len()) * RECOGNIZABLE
+        differ * 100 > a.len().max(b.len()) * percent
     };
     let judge = |l: &super::Lexeme| {
         let parts = l.built.as_ref()?.parts;

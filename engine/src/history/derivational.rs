@@ -202,6 +202,12 @@ pub fn follow(
 ) -> WordFormation {
     let mut now = carried(parent, history, daughter);
     enact(&mut now, &history.formation_changes);
-    now.obscured = obscured(&FormMaker::of(cat, daughter), &now, &daughter.lexicon);
+    let percent = cat.formation.recognizable_percent;
+    now.obscured = obscured(
+        percent,
+        &FormMaker::of(cat, daughter),
+        &now,
+        &daughter.lexicon,
+    );
     now
 }
