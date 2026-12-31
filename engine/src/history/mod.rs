@@ -358,6 +358,7 @@ pub(crate) fn stage_word(units: &[StageUnit], base: &Phonotactics) -> Option<Wor
             secondary: false,
             tone: u.tone,
             morph: 0,
+            seam: false,
             origin: None,
             source: u.source,
         })

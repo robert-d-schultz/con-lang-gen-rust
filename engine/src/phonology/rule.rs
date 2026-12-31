@@ -349,6 +349,8 @@ pub struct Frame<'a> {
     pub onsets: &'a [Vec<Segment>],
     /// The secondary stress of a language that has it.
     pub rhythm: Option<Rhythm>,
+    /// Whether the language tells long consonants from short ones.
+    pub long_consonants: bool,
 }
 
 impl<'a> Frame<'a> {
@@ -360,6 +362,16 @@ impl<'a> Frame<'a> {
             right: Edge::Word,
             onsets,
             rhythm: None,
+            long_consonants: false,
+        }
+    }
+
+    /// The same frame in a language that has long consonants, or has not.
+    #[must_use]
+    pub const fn with_long_consonants(self, long_consonants: bool) -> Self {
+        Self {
+            long_consonants,
+            ..self
         }
     }
 
@@ -1662,8 +1674,7 @@ mod tests {
             let frame = Frame {
                 left,
                 right,
-                onsets: &[],
-                rhythm: None,
+                ..WORD_EDGES
             };
             render_segments(&rule.apply_in(&parse_segments(s).unwrap(), frame))
         };

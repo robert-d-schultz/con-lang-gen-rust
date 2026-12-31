@@ -17,7 +17,7 @@ use crate::language::Language;
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
-use crate::phonology::segment::{Segment, distance, is_geminate};
+use crate::phonology::segment::{Segment, distance, is_geminate, is_like_consonant};
 use crate::phonology::word::{Tone, Word};
 use crate::rng::{Probability, Seed, Stream};
 
@@ -86,11 +86,23 @@ fn chance(cat: &Catalogue, field: &str, concept: &ConceptId, exposure: &Exposure
 #[must_use]
 pub fn adapt(maker: &FormMaker<'_>, units: &[StageUnit]) -> Word {
     let own: Vec<Segment> = maker.inventory.all().collect();
+    // Whether the lender has one long consonant or two short ones is all the
+    // same to a foreign ear.
+    let mut heard: Vec<StageUnit> = Vec::new();
+    for u in units {
+        match heard.last_mut() {
+            Some(last) if is_like_consonant(last.seg, u.seg) => {
+                last.seg = last.seg.consonant_of_length(true).unwrap_or(last.seg);
+            }
+            _ => heard.push(*u),
+        }
+    }
+    let units = heard;
     let vowel = |i: Option<usize>| {
         i.and_then(|i| units.get(i))
             .is_some_and(|u| u.seg.is_vowel())
     };
-    let segs: Vec<Segment> = units
+    let mut segs: Vec<Segment> = units
         .iter()
         .enumerate()
         .map(|(i, u)| {
@@ -107,6 +119,7 @@ pub fn adapt(maker: &FormMaker<'_>, units: &[StageUnit]) -> Word {
         .filter(|u| u.seg.is_vowel())
         .map(|u| u.tone.filter(|t| maker.prosody.tones.contains(t)))
         .collect();
+    segs.dedup_by(|b, a| is_like_consonant(*a, *b));
     maker.finish(&maker.harmonized(segs), &tones, None)
 }
 

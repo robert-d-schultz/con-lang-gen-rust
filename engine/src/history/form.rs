@@ -7,8 +7,8 @@ use std::collections::BTreeSet;
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::rule::{Carrier, Frame, Rule, StressDegree, coda_share, is_easy_onset};
-use crate::phonology::segment::Segment;
+use crate::phonology::rule::{Carrier, Edge, Frame, Rule, StressDegree, coda_share, is_easy_onset};
+use crate::phonology::segment::{Segment, is_like_consonant};
 use crate::phonology::word::{Syllable, Tone, Word};
 
 /// The morpheme index of a segment that belongs to no traced morpheme.
@@ -27,6 +27,10 @@ pub struct Unit {
     pub tone: Option<Tone>,
     /// Which morpheme of the word the segment belongs to.
     pub morph: u16,
+    /// Whether the next sound was the same consonant as this one before any
+    /// law. Such a pair stands where two parts of a word meet, as in English
+    /// *bookcase*, and is no long consonant.
+    pub seam: bool,
     /// The parent's segment this one descends from; `None` if inserted.
     pub origin: Option<Segment>,
     /// Where that segment stood in the parent's form, counted from 0; `None`
@@ -73,6 +77,7 @@ impl Carrier for Unit {
             secondary: self.secondary && vowel,
             tone: self.tone.filter(|_| vowel),
             morph: self.morph,
+            seam: self.seam,
             origin: self.origin,
             source: self.source,
         }
@@ -85,14 +90,19 @@ impl Carrier for Unit {
             secondary: false,
             tone: None,
             morph: right.or(left).map_or(NO_MORPH, |u| u.morph),
+            seam: false,
             origin: None,
             source: None,
         }
     }
 
     fn swapped(first: Self, second: Self) -> [Self; 2] {
-        let [a, b] = [first.morph, second.morph];
-        [Self { morph: a, ..second }, Self { morph: b, ..first }]
+        let place = |of: Self, sound: Self| Self {
+            morph: of.morph,
+            seam: of.seam,
+            ..sound
+        };
+        [place(first, second), place(second, first)]
     }
 
     /// The main stress goes to the nearest vowel left, and of two that are as
@@ -133,29 +143,66 @@ pub fn units_of(word: &Word, morph: u16) -> Vec<Unit> {
                 secondary: false,
                 tone: if nucleus { syl.tone } else { None },
                 morph,
+                seam: false,
                 origin: Some(seg),
                 source: u16::try_from(out.len()).ok(),
             });
         }
     }
+    note_seams(&mut out);
     out
+}
+
+/// Marks the like consonants that meet in a word no law has been at yet.
+fn note_seams(units: &mut [Unit]) {
+    for i in 1..units.len() {
+        units[i - 1].seam = is_like_consonant(units[i - 1].seg, units[i].seg);
+    }
+}
+
+/// Makes one sound of like consonants that a change has brought together
+/// within a morpheme, where there is no telling two from one (Hayes 1986,
+/// "Inalterability in CV phonology"): a long one between vowels if the
+/// language has long consonants, and otherwise a short one.
+fn fuse(units: &mut Vec<Unit>, frame: Frame<'_>) {
+    let mut i = 0;
+    while i + 1 < units.len() {
+        let (a, b) = (units[i], units[i + 1]);
+        if a.seam || a.morph != b.morph || !is_like_consonant(a.seg, b.seg) {
+            i += 1;
+            continue;
+        }
+        // What an open edge hides may be a vowel.
+        let before = i
+            .checked_sub(1)
+            .map_or(frame.left == Edge::Open, |j| units[j].seg.is_vowel());
+        let after = units
+            .get(i + 2)
+            .map_or(frame.right == Edge::Open, |u| u.seg.is_vowel());
+        let long = frame.long_consonants && before && after;
+        let long = a.seg.consonant_of_length(long);
+        units[i].seg = long.or(a.seg.consonant_of_length(false)).unwrap_or(a.seg);
+        units[i].seam = b.seam;
+        units.remove(i + 1);
+    }
 }
 
 /// Bare segments as units with no marks, as for an affix.
 #[must_use]
 pub fn units_of_segments(segs: &[Segment], morph: u16) -> Vec<Unit> {
-    segs.iter()
-        .enumerate()
-        .map(|(i, &seg)| Unit {
-            seg,
-            stressed: false,
-            secondary: false,
-            tone: None,
-            morph,
-            origin: Some(seg),
-            source: u16::try_from(i).ok(),
-        })
-        .collect()
+    let unit = |(i, &seg): (usize, &Segment)| Unit {
+        seg,
+        stressed: false,
+        secondary: false,
+        tone: None,
+        morph,
+        seam: false,
+        origin: Some(seg),
+        source: u16::try_from(i).ok(),
+    };
+    let mut out: Vec<Unit> = segs.iter().enumerate().map(unit).collect();
+    note_seams(&mut out);
+    out
 }
 
 /// The segments of a unit string.
@@ -210,6 +257,8 @@ pub(super) fn has_vowel(units: &[Unit]) -> bool {
 
 /// Applies a law's rules in order. With `protect`, a rule that would leave
 /// a word with no vowel does not apply to it: a law never empties a word.
+/// Like consonants that a rule brings together in a morpheme are one sound
+/// before the next rule applies.
 #[must_use]
 pub fn apply_law(rules: &[Rule], units: &[Unit], frame: Frame<'_>, protect: bool) -> Vec<Unit> {
     law_applied(rules, units, frame, protect).unwrap_or_else(|| units.to_vec())
@@ -228,9 +277,10 @@ pub fn law_applied(
     let mut changed: Option<Vec<Unit>> = None;
     for rule in rules {
         let current = changed.as_deref().unwrap_or(units);
-        if let Some(next) = rule.applied(current, frame)
+        if let Some(mut next) = rule.applied(current, frame)
             && (!protect || has_vowel(&next) || !has_vowel(current))
         {
+            fuse(&mut next, frame);
             changed = Some(next);
         }
     }
@@ -397,6 +447,7 @@ pub fn eased(units: &[Unit], vowel: Segment) -> Vec<Unit> {
                 secondary: false,
                 tone: None,
                 morph: near.morph,
+                seam: false,
                 origin: None,
                 source: None,
             },
@@ -563,6 +614,36 @@ mod tests {
         assert_eq!(of(|u| u.morph), [0, 0, 1, 1]);
         assert_eq!(of(|u| u.source.unwrap_or(9)), [0, 0, 1, 1]);
         assert_eq!(after[1].origin, units[2].origin);
+    }
+
+    #[test]
+    fn like_consonants_that_meet_are_one() {
+        let has_long = WORD_EDGES.with_long_consonants(true);
+        let show_in = |frame, rule: &str, w: &str| {
+            let rule: Rule = rule.parse().expect("parses");
+            let after = apply_law(&[rule], &units_of(&word(w), 0), frame, true);
+            crate::phonology::ipa::render_segments(&segments(&after))
+        };
+        let show = |rule: &str, w: &str| show_in(has_long, rule, w);
+        assert_eq!(show("ə > Ø", "ka.tə.ta"), "katːa");
+        // A language without long consonants gets none by this.
+        assert_eq!(show_in(WORD_EDGES, "ə > Ø", "ka.tə.ta"), "kata");
+        assert_eq!(show("ə > Ø", "ka.tə.tra"), "katra");
+        assert_eq!(show("a > Ø / _ #", "ka.tə.ta"), "katət");
+        assert_eq!(show("ə > Ø", "ka.tə.ta.tə"), "katːat");
+        assert_eq!(show("ŋ > n", "aŋ.na"), "anːa");
+        assert_eq!(show("a > Ø / t _", "a.ta.tːa"), "atːa");
+        // Those that met when the word was made are still two.
+        assert_eq!(show("ə > Ø", "kat.ta.kə.ka"), "kattakːa");
+        // Nor are those of two morphemes one.
+        let mut units = units_of(&word("ka.tə"), 0);
+        units.extend(units_of(&word("ta"), 1));
+        let rule: Rule = "ə > Ø".parse().expect("parses");
+        let after = apply_law(&[rule], &units, has_long, true);
+        assert_eq!(
+            crate::phonology::ipa::render_segments(&segments(&after)),
+            "katta"
+        );
     }
 
     #[test]

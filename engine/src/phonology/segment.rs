@@ -555,6 +555,16 @@ impl Segment {
         }
     }
 
+    /// The same consonant long or short, if the engine models that.
+    #[must_use]
+    pub fn consonant_of_length(self, long: bool) -> Option<Self> {
+        let c = Self::Consonant(Consonant {
+            long,
+            ..self.consonant()?
+        });
+        c.is_valid().then_some(c)
+    }
+
     /// The vowel, if this is one.
     #[must_use]
     pub const fn vowel(self) -> Option<Vowel> {
@@ -687,6 +697,13 @@ fn vowel_binary(v: Vowel, feature: Binary) -> bool {
 #[must_use]
 pub fn is_geminate(seg: Segment) -> bool {
     seg.consonant().is_some_and(|c| c.long)
+}
+
+/// Whether two sounds are the same consonant, each long or short.
+#[must_use]
+pub fn is_like_consonant(a: Segment, b: Segment) -> bool {
+    let short = |s: Segment| s.consonant().map(|c| Consonant { long: false, ..c });
+    short(a).is_some_and(|c| Some(c) == short(b))
 }
 
 /// How unlike two sounds are, for giving one the other's letter or putting

@@ -10,7 +10,7 @@ use crate::phonology::harmony::Harmony;
 use crate::phonology::inventory::{Inventory, frequency_weight};
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::Prosody;
-use crate::phonology::segment::{Segment, is_geminate};
+use crate::phonology::segment::{Segment, is_geminate, is_like_consonant};
 use crate::phonology::word::{Tone, Word};
 use crate::rng::Stream;
 
@@ -182,6 +182,12 @@ impl FormMaker<'_> {
             } else {
                 onset
             };
+            // Within a root like consonants in a row would be one long one,
+            // which is a sound of its own.
+            let alike = segs.last().zip(onset.first());
+            if alike.is_some_and(|(a, b)| is_like_consonant(*a, *b)) {
+                segs.pop();
+            }
             segs.extend(onset);
             if let Some(v) = self.vowel(rng) {
                 segs.push(v);
