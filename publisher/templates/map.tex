@@ -1,4 +1,4 @@
-((= The maps. Each shows the coast and one more thing: the homeland, the sites
+((= The maps. Each shows the coast with a scale and an arrow to the north below it, and one more thing: the homeland, the sites
    of a culture, how far the family had come by which date, its languages at
    a date, the area of one language, the lands of a state, or who has a
    feature. Lands have no boundaries of their own here. Areas run on under the
@@ -9,6 +9,7 @@
    is there first, then the land with whatever is on it, then the coast. =))
 ((* macro begin(g, unit) *))
 \begin{tikzpicture}[x=((( unit ))), y=((( unit ))), line join=round, line cap=round]
+\begin{scope}
 \clip ((( point(g.from) ))) rectangle ((( point(g.to) )));
 \fill[mapsea] ((( point(g.from) ))) rectangle ((( point(g.to) )));
 \fill[white] \coastline;
@@ -21,6 +22,13 @@
 ((* endmacro *))
 ((* macro end(g) *))
 \draw[black!70, line width=0.3mm] ((( point(g.from) ))) rectangle ((( point(g.to) )));
+\end{scope}
+\begin{scope}[shift={( ((( g.to.x ))), ((( g.from.y ))) )}, yshift=-2.6mm, xshift=-5mm]
+\draw[line width=0.25mm] (-((( g.scale.length ))),0) ++(0,0.7mm) -- ++(0,-1.4mm) ++(0,0.7mm) -- (0,0) ++(0,0.7mm) -- ++(0,-1.4mm);
+\node[left, inner sep=1mm, font=\scriptsize] at (-((( g.scale.length ))),0) {((( g.scale.km ))) km};
+\draw[line width=0.25mm] (0,0) ++(2.6mm,-1.2mm) -- ++(0,2.6mm) ++(-0.6mm,-0.9mm) -- ++(0.6mm,0.9mm) -- ++(0.6mm,-0.9mm);
+\node[right, inner sep=0.5mm, font=\scriptsize] at ([xshift=3.2mm]0,0) {N};
+\end{scope}
 \end{tikzpicture}
 ((* endmacro *))
 ((= The large rivers and the mountains. =))

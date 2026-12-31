@@ -1,7 +1,7 @@
 //! The words of a branch as they were at a date within it, for the changes
 //! that the history of its grammar and vocabulary tells. They are read off
 //! the log of the sound changes, which does not say when stress, tone or
-//! length shifted without a law, so those may be of a later time.
+//! length shifted without a law, so those may be of an earlier time.
 
 use std::collections::BTreeMap;
 
@@ -68,9 +68,7 @@ impl<'a> PastForms<'a> {
             old.or_else(new)
         };
         let form = match (done.checked_sub(1), steps.get(done)) {
-            // Nothing has changed it since, so it is as it is now.
-            (Some(last), None) => now.unwrap_or(steps[last].after),
-            (Some(last), Some(_)) => steps[last].after,
+            (Some(last), _) => steps[last].after,
             (None, Some(next)) => next.before,
             (None, None) => first().or(now)?,
         };

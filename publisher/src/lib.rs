@@ -16,6 +16,7 @@ pub mod function_view;
 pub mod grammar_view;
 pub mod history_view;
 pub mod index_view;
+pub mod inference_view;
 mod inflection_view;
 pub mod kinship_view;
 pub mod language_view;

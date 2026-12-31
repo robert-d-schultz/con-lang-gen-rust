@@ -42,6 +42,8 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 
 - How a people lived has a table of its own, by the traits of [world.md](world.md#peoples).
 - How many lands a people or a state had, and how often land changed hands, is never printed. The engine counts them, but no scholar could, and a list of them reads like a score.
+- A table lists the lands, with the meaning of each name, the part of the area, and the lands next to it. Who had them when is not in it.
+- **What was before the first texts is inferred, and says from what.** The first texts are the oldest writing of an attested language or of another family. An event before them is told only with evidence that is in the record (`inference_view.rs`): the name of the land, loanwords from those who had it, sites of the culture there, or a language of the branch that is spoken there later. A split names the sound laws of its branches instead, and its cause is not given. Attacks that took no land, and changes of hands outside the family, are left out for that time. The record and the viewer have them all.
 
 ## Notation
 
@@ -67,6 +69,7 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 - Areas are told apart by hatchings with a key, not by names or greys on the map.
 - The spread of the family is one map of nested, dated fronts, each a whole line, with a numbered arrow for each migration.
 - Regions are never drawn.
+- A bar below each map gives the scale, and an arrow the north.
 
 ## Other figures
 

@@ -8,7 +8,6 @@ use std::collections::BTreeSet;
 use conlang_engine::FamilyRecord;
 use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::history::GrammarEvent;
-use conlang_engine::names::letters;
 use conlang_engine::record::LanguageNode;
 use conlang_publisher::history_view::build;
 use conlang_publisher::past_form::PastForms;
@@ -387,41 +386,51 @@ fn affix_templates_name_a_category_once() {
 }
 
 /// The forms that the histories cite are those that the engine noted when
-/// the change happened, but for stress, tone and length, which the log does
-/// not date, and for a few that changed in the same epoch.
+/// the change happened. A word that no law of the log changed may differ, as
+/// one does that was lost later or whose stress or tone shifted.
 #[test]
 fn words_are_cited_as_they_were() {
     let (mut same, mut told) = (0, 0);
     for f in families(40) {
-        let nodes = f.record.root.nodes();
-        for parent in &nodes {
-            for child in &parent.children {
-                let Some(history) = &child.history else {
+        for (parent, child) in branches(&f.record) {
+            let Some(history) = &child.history else {
+                continue;
+            };
+            let past = PastForms::new(&parent.language, &child.language, history);
+            for c in &history.grammar_changes {
+                let GrammarEvent::Grammaticalized { innovations, .. } = &c.event else {
                     continue;
                 };
-                let past = PastForms::new(&parent.language, &child.language, history);
-                for c in &history.grammar_changes {
-                    let GrammarEvent::Grammaticalized { innovations, .. } = &c.event else {
+                for i in innovations {
+                    let (Some(source), Some(word)) = (&i.source, &i.word) else {
                         continue;
                     };
-                    for i in innovations {
-                        let (Some(source), Some(word)) = (&i.source, &i.word) else {
-                            continue;
-                        };
-                        told += 1;
-                        let cited = past.of(source.lexeme, c.epoch);
-                        let sounds = |s: &str| -> Vec<char> {
-                            let all = letters(s).into_iter();
-                            all.filter(|c| c.is_alphabetic() && *c != 'ː').collect()
-                        };
-                        let cited = cited.map(|c| sounds(&c));
-                        same += usize::from(cited == Some(sounds(&word.to_string())));
+                    told += 1;
+                    let cited = past.of(source.lexeme, c.epoch);
+                    if cited == Some(word.to_string()) {
+                        same += 1;
+                        continue;
                     }
+                    let mut laws = history.sound_changes.iter().flat_map(|l| &l.affected);
+                    assert!(
+                        laws.all(|a| a.lexeme != source.lexeme),
+                        "seed {} {}: {cited:?} for {word}",
+                        f.record.seed.0,
+                        child.id
+                    );
                 }
             }
         }
     }
-    assert!(told > 100 && same * 100 >= told * 97, "{same} of {told}");
+    assert!(told > 100 && same * 100 > told * 95, "{same} of {told}");
+}
+
+/// Every language but the first, with its parent.
+fn branches(r: &FamilyRecord) -> Vec<(&LanguageNode, &LanguageNode)> {
+    let nodes = r.root.nodes().into_iter();
+    nodes
+        .flat_map(|parent| parent.children.iter().map(move |c| (parent, c)))
+        .collect()
 }
 
 /// Where nouns have cases and numbers, their first table has the cases in
@@ -481,4 +490,27 @@ fn clusters_are_listed_or_tabulated() {
         }
     }
     assert!(tables > 10, "{tables}");
+}
+
+/// What the book tells of the time before the first texts names evidence
+/// from the record, and leaves out the attacks that took no land.
+#[test]
+fn early_events_name_their_evidence() {
+    let (mut early, mut late) = (0, 0);
+    for f in families(40) {
+        let world = view::build(&f.record).world;
+        let texts = world.first_texts.map_or(0, |t| t.date_bp);
+        for s in &world.stories {
+            assert_eq!(s.inferred, s.date_bp > texts, "seed {}", f.record.seed.0);
+            if s.inferred {
+                assert!(s.raid.is_none(), "seed {}: {s:?}", f.record.seed.0);
+                let mut arrivals = s.arrivals.iter();
+                assert!(arrivals.all(|a| !a.evidence.is_empty() && a.ended.is_none()));
+                early += 1;
+            } else {
+                late += 1;
+            }
+        }
+    }
+    assert!(early > 40 && late > 40, "{early} and {late}");
 }
