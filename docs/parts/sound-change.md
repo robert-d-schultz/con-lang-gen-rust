@@ -4,7 +4,7 @@
 
 ## Laws
 
-A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has 111, each with a kind, a weight, the phonemes it requires and those it forbids. The head of the data file explains the notation.
+A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has about 120, each with a kind, a weight, the phonemes it requires and those it forbids. The head of the data file explains the notation.
 
 - A law is drawn only if it changes at least four words. Laws are drawn one at a time, so each is checked against the language that the last one left.
 - A chain shift lists its steps so that no step merges into a sound that has yet to move.
