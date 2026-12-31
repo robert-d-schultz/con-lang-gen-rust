@@ -11,6 +11,7 @@ use conlang_engine::grammar::terms::Category;
 use conlang_engine::grammar::{Exponent, Placement};
 use conlang_engine::lexicon::catalogue::Gram;
 use conlang_engine::record::{FamilyRecord, Language};
+use conlang_engine::sentence::Sentence;
 use serde::Serialize;
 
 use crate::construction_view::short;
@@ -31,6 +32,9 @@ pub struct MarkerView {
     /// For a modal, whether it leaves it to the context if a thing is possible
     /// or necessary.
     pub open: bool,
+    /// The examples that it occurs in, among those for articles or modals, by
+    /// id.
+    pub examples: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -138,6 +142,16 @@ const fn matter(force: Option<Force>, flavour: Flavour) -> &'static str {
     }
 }
 
+/// What the ids of the examples for a flavour begin with.
+const fn kind_of_example(flavour: Flavour) -> &'static str {
+    match flavour {
+        Flavour::Ability => "ability_",
+        Flavour::Circumstance => "circumstance_",
+        Flavour::Duty => "duty_",
+        Flavour::Knowledge => "knowledge_",
+    }
+}
+
 /// Every flavour of a force, or of both.
 const fn every_kind(force: Option<Force>) -> &'static str {
     match force {
@@ -215,6 +229,17 @@ fn form(e: &Exponent) -> String {
     }
 }
 
+/// The example sentences, of those with an id that passes, in which a gloss
+/// stands.
+fn found_in(lang: &Language, gram: &Gram, pass: impl Fn(&str) -> bool) -> Vec<String> {
+    let shows = |s: &&Sentence| {
+        let mut morphs = s.words.iter().flat_map(|w| &w.morphs);
+        pass(&s.id) && morphs.any(|m| m.grammatical && m.gloss == gram.0)
+    };
+    let all = lang.sentences.examples.iter().filter(shows);
+    all.map(|s| s.id.clone()).collect()
+}
+
 /// The audible markers of a category on its own, in the order of its values.
 fn heard(lang: &Language, category: Category) -> Vec<(&Gram, &Exponent)> {
     let morphology = &lang.grammar.morphology;
@@ -255,6 +280,9 @@ fn articles(lang: &Language) -> Vec<(ArticleRange, MarkerView)> {
             covers: article_covers(range),
             word: same(&form).filter(|_| e.placement.is_particle()),
             open: false,
+            examples: found_in(lang, gram, |id| {
+                ["new_and_known", "any_at_all"].contains(&id)
+            }),
             form,
         };
         Some((range, view))
@@ -273,6 +301,10 @@ fn modals(record: &FamilyRecord, lang: &Language) -> Vec<(ModalRange, MarkerView
             covers: modal_covers(&range),
             word,
             open: range.force().is_none(),
+            examples: found_in(lang, gram, |id| {
+                let kinds = Flavour::ALL.map(kind_of_example);
+                kinds.iter().any(|k| id.starts_with(k))
+            }),
         };
         Some((range, view))
     };

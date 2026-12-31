@@ -85,6 +85,8 @@ The integration tests of each crate are one binary, since each further one is a 
 
 - The LaTeX is balanced, and its links lead somewhere.
 - Attested forms have no asterisk.
+- Nearly every example is referred to by the statement that it shows.
+- What the book tells of the time before the first texts names its evidence.
 - Fonts hold the text set in them and are the same every time.
 - The polish pass changes no fact, keeps under its cap, and survives a provider that fails.
 

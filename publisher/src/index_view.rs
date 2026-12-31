@@ -8,14 +8,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use conlang_engine::grammar::terms::Category;
 use conlang_engine::history::{GrammarEvent, Successor};
 use conlang_engine::lexicon::LexemeId;
-use conlang_engine::phonology::word::Word;
+use conlang_engine::names::letters;
 use conlang_engine::record::{FamilyRecord, LanguageNode};
 use conlang_engine::writing::script::ScriptKind;
 use serde::Serialize;
 
 use crate::apparatus_view::{ApparatusView, BranchNotes};
 use crate::history_view::HistoryView;
-use crate::shared::{display_name, gloss_of};
+use crate::shared::{Citation, display_name, gloss_of};
 
 /// The section on one branch, as far as the indexes need it.
 pub struct Section<'a> {
@@ -28,7 +28,7 @@ pub struct Section<'a> {
 /// A word with the places that discuss it.
 #[derive(Debug, Serialize)]
 pub struct FormEntry {
-    pub form: String,
+    pub word: Citation,
     pub gloss: String,
     pub labels: Vec<String>,
 }
@@ -55,21 +55,25 @@ pub struct IndexView {
     pub subjects: Vec<SubjectEntry>,
 }
 
-/// The sounds in the order a reader looks for them: each IPA letter beside
-/// the Latin one it is like. Letters that are not here come last, by code
+/// The letters in the order a reader looks for them: each that Latin lacks
+/// beside the one it is like. Letters that are not here come last, by code
 /// point.
-const ALPHABET: &str =
-    "aɑɐæʌbɓβcɕçdɖɗðeəɘɛɜɤfɸgɡɠɢʛɣhħɦiɨɪɯjʝɟʄkxχlɫɬɭɮʎʟmɱnɲŋɳɴoɔøœɒɵpqrɾɹɻʀʁɽsʃʂtθʈuʉʊvʋwʍyʏzʒʐʑʔʕ";
+const ALPHABET: &str = "aɑæbɓcdđɖɗðeəɛfgɠɣhħiıɨjklłɬmnŋɲoɔøœpqrsʃtŧθuʉvwxyzʒþʔʕ";
 
-/// A form's place in the index: its letters first, and then the form itself,
-/// so that forms that differ only in marks have an order too.
-fn sort_key(form: &Word) -> (Vec<(usize, char)>, String) {
-    let text = form.to_string();
-    let letters = text
-        .chars()
-        .filter(|c| c.is_alphabetic() && !"ːʰʷʲˠˤʼˈ".contains(*c));
+/// Where a word or a term stands in an alphabetical list: by its letters
+/// without capitals and accents, and only then by the word itself, so that
+/// words that differ in those alone have an order too.
+pub fn sort_key(text: &str) -> (Vec<(usize, char)>, String) {
     let place = |c: char| ALPHABET.chars().position(|a| a == c).unwrap_or(usize::MAX);
-    (letters.map(|c| (place(c), c)).collect(), text)
+    let bare = letters(text).into_iter();
+    let bare = bare.filter(|c| c.is_alphanumeric() && !is_modifier(*c));
+    (bare.map(|c| (place(c), c)).collect(), text.to_owned())
+}
+
+/// Whether a letter only modifies the one before it, as the ʰ of an
+/// aspirated stop does.
+const fn is_modifier(c: char) -> bool {
+    matches!(c, '\u{2b0}'..='\u{2ff}' | '\u{1d2c}'..='\u{1d6a}')
 }
 
 /// The words a branch's section discusses, with the places, in the order
@@ -93,15 +97,16 @@ fn group(
     node: &LanguageNode,
     places: &BTreeMap<LexemeId, Vec<String>>,
 ) -> Option<FormGroup> {
-    let words = places
-        .iter()
-        .filter_map(|(id, labels)| Some((&node.language.lexicon.get(*id)?.form, id, labels)));
+    let words = places.iter().filter_map(|(id, labels)| {
+        let word = node.language.lexicon.get(*id)?;
+        Some((Citation::of(&node.language, word), id, labels))
+    });
     let mut words: Vec<_> = words.collect();
-    words.sort_by_cached_key(|(form, id, _)| (sort_key(form), **id));
+    words.sort_by_cached_key(|(word, id, _)| (sort_key(&word.spelling), **id));
     let entries: Vec<FormEntry> = words
         .into_iter()
-        .map(|(form, id, labels)| FormEntry {
-            form: form.to_string(),
+        .map(|(word, id, labels)| FormEntry {
+            word,
             gloss: gloss_of(record, &node.language, *id),
             labels: labels.clone(),
         })
@@ -277,7 +282,6 @@ fn subjects(
     s.add("core vocabulary", "sec:comp-core".to_owned());
     s.add("reconstruction, limits of", "sec:comp-recon".to_owned());
     s.add("parallel text", "ch:text".to_owned());
-    // Capitals and accents make no difference to where a term stands.
     let mut out: Vec<SubjectEntry> =
         s.0.into_iter()
             .map(|(term, labels)| SubjectEntry {
@@ -286,10 +290,7 @@ fn subjects(
                 labels,
             })
             .collect();
-    out.sort_by_cached_key(|e| {
-        let letters: String = e.term.chars().filter(|c| c.is_alphanumeric()).collect();
-        (letters.to_lowercase(), e.term.clone())
-    });
+    out.sort_by_cached_key(|e| sort_key(&e.term));
     out
 }
 
@@ -313,13 +314,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn forms_are_sorted_by_letter_and_not_by_mark() {
-        let mut words: Vec<Word> = ["ˈzi.ta", "ˈɲa.ta", "ˈna.ta", "ˈtu.na", "a.ˈna"]
-            .iter()
-            .map(|w| w.parse().expect("a word"))
-            .collect();
-        words.sort_by_cached_key(sort_key);
-        let sorted: Vec<String> = words.iter().map(ToString::to_string).collect();
-        assert_eq!(sorted, ["a.ˈna", "ˈna.ta", "ˈɲa.ta", "ˈtu.na", "ˈzi.ta"]);
+    fn entries_are_sorted_by_letter_and_not_by_mark() {
+        let mut words = vec![
+            "zita", "Ésa", "ŋata", "nátu", "tʰuna", "ĕsa", "Proto-Ab", "nata", "tuma", "ána",
+        ];
+        words.sort_by_cached_key(|w| sort_key(w));
+        assert_eq!(
+            words,
+            [
+                "ána", "Ésa", "ĕsa", "nata", "nátu", "ŋata", "Proto-Ab", "tuma", "tʰuna", "zita"
+            ]
+        );
     }
 }

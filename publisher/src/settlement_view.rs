@@ -3,11 +3,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use conlang_engine::record::FamilyRecord;
 use conlang_engine::world::{
     Event, Fate, Folk, Holder, Motive, RegionId, Settlement, Society, Terrain, World,
 };
 use serde::Serialize;
 
+use crate::inference_view::{Evidence, evidence, first_texts};
 use crate::society_view::{livelihood, way_of_life};
 
 /// A people that left when its language split.
@@ -28,6 +30,8 @@ pub struct Parting {
     /// The state that its speakers had ruled, if they parted as it fell.
     pub realm: Option<String>,
     pub stayed: String,
+    /// How many sound laws each branch has to itself, if it has any.
+    pub laws: Vec<(String, usize)>,
     /// Those who moved away, and those who parted in the lands they had.
     pub leavers: Vec<Leaver>,
     pub parted: Vec<Leaver>,
@@ -71,6 +75,8 @@ pub struct Arrival {
     /// The kind of `Fate`, and the land it names.
     pub fate: &'static str,
     pub to: String,
+    /// What it is inferred from, if it was before the first texts.
+    pub evidence: Vec<Evidence>,
     /// The lands that changed hands in turn, each taken by those who had lost
     /// the one before.
     pub onward: Vec<Arrival>,
@@ -87,6 +93,8 @@ pub struct Story {
     pub arrivals: Vec<Arrival>,
     /// Whether no people of the family had a part in it.
     pub aside: bool,
+    /// Whether it was before the first texts, so that it is only inferred.
+    pub inferred: bool,
 }
 
 /// How the languages and the names of the lands are cited.
@@ -273,10 +281,13 @@ const fn how_often(n: usize, of: usize) -> &'static str {
     }
 }
 
-/// Sums up how land changed hands, if any did.
+/// Sums up how land changed hands since the first texts, if any did.
 #[must_use]
-pub fn turnover(world: &World, name_of: &dyn Fn(&str) -> String) -> Option<Turnover> {
+pub fn turnover(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Option<Turnover> {
+    let world = &record.world;
+    let texts_bp = first_texts(record, name_of)?.date_bp;
     let takings: Vec<(u32, &Folk, &Folk, Fate)> = (world.events.iter())
+        .filter(|e| e.date_bp <= texts_bp)
         .filter_map(|e| match &e.event {
             // Who gave up a language under foreign rule lost no land.
             Event::Taking { by, from, fate, .. } if *fate != Fate::Assimilated => {
@@ -301,7 +312,10 @@ pub fn turnover(world: &World, name_of: &dyn Fn(&str) -> String) -> Option<Turno
         ),
         settled: fates(true),
         mobile: fates(false),
-        livelihoods: livelihood_changes(world, name_of),
+        livelihoods: livelihood_changes(world, name_of)
+            .into_iter()
+            .filter(|c| c.date_bp <= texts_bp)
+            .collect(),
     })
 }
 
@@ -354,6 +368,7 @@ fn arrival(world: &World, date_bp: u32, event: &Event, cite: Citing<'_>) -> Opti
         towns: has_towns(from.society),
         fate,
         to: to.map(|t| region_name(world, t).0).unwrap_or_default(),
+        evidence: Vec::new(),
         onward: Vec::new(),
     })
 }
@@ -375,10 +390,16 @@ fn linked(arrivals: Vec<Arrival>) -> Vec<Arrival> {
     out
 }
 
-/// Tells the events in order, those that belong together as one story.
+/// Tells the events in order, those that belong together as one story. Of
+/// the time before the first texts only what can be inferred is told, so that
+/// attacks that took no land are left out.
 #[must_use]
-pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
-    let name_of = cite.name_of;
+pub fn stories(record: &FamilyRecord, cite: Citing<'_>) -> Vec<Story> {
+    let (world, name_of) = (&record.world, cite.name_of);
+    let texts_bp = first_texts(record, name_of).map_or(0, |t| t.date_bp);
+    let laws: BTreeMap<&str, usize> = (record.root.nodes().into_iter())
+        .filter_map(|n| Some((n.id.as_str(), n.history.as_ref()?.sound_changes.len())))
+        .collect();
     let mut out: Vec<Story> = Vec::new();
     // Who may take land next in the story that is being told.
     let mut moving: Vec<&Holder> = Vec::new();
@@ -390,9 +411,11 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
             parting: None,
             arrivals: Vec::new(),
             aside: false,
+            inferred: e.date_bp > texts_bp,
         };
         match &e.event {
             Event::Contact { .. } => {}
+            Event::Raid { .. } if new.inferred => {}
             Event::Raid {
                 by,
                 from,
@@ -437,6 +460,12 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
                         .filter(|_| *why == Motive::Partition)
                         .and_then(|r| r.name.clone()),
                     stayed: name_of(stayed),
+                    laws: (std::iter::once(stayed))
+                        .chain(migrations.iter().map(|m| &m.language))
+                        .chain(parted.iter().map(|p| &p.language))
+                        .filter_map(|l| Some((name_of(l), *laws.get(l.as_str())?)))
+                        .filter(|(_, count)| *count > 0)
+                        .collect(),
                     leavers: (migrations.iter())
                         .filter_map(|m| Some((m.language.as_str(), *m.path.last()?)))
                         .map(leaver)
@@ -472,11 +501,24 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
                 ..
             } => {}
             Event::Taking { by, from, fate, .. } => {
-                let Some(told) = arrival(world, e.date_bp, &e.event, cite) else {
+                let Some(mut told) = arrival(world, e.date_bp, &e.event, cite) else {
                     continue;
                 };
-                if !leavers.contains(&by.who) && !moving.contains(&&by.who) {
+                if new.inferred {
+                    told.evidence = evidence(record, &e.event, cite);
+                    // Nobody could know of a language that ended then.
+                    told.ended = None;
+                    if told.evidence.is_empty() {
+                        continue;
+                    }
+                }
+                let goes_on = leavers.contains(&by.who) || moving.contains(&&by.who);
+                // What was written of is not told with what is inferred.
+                let parted = out.last().is_some_and(|s| s.inferred != new.inferred);
+                if !goes_on || parted {
                     out.push(new);
+                }
+                if !goes_on {
                     leavers.clear();
                 }
                 if let Some(story) = out.last_mut() {
@@ -502,7 +544,9 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
         let mut lands = s.arrivals.iter();
         let foreign = lands.all(|a| a.settlers.is_none() && !a.kin);
         s.aside = foreign && s.parting.is_none() && s.raid.is_none();
-        s.arrivals = linked(std::mem::take(&mut s.arrivals));
+        if !s.inferred {
+            s.arrivals = linked(std::mem::take(&mut s.arrivals));
+        }
     }
     out
 }

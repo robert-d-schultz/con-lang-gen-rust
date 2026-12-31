@@ -5,7 +5,7 @@
 ((* if c.languages|length >= 2 *))
 \chapter{The languages compared}\label{ch:comparative}
 ((* set n = c.languages|length *))
-The reconstructions in this part rest on a comparison of the attested languages. The tables of this chapter set the ((( n|words ))) of them side by side((* if true in c.extinct *)), the extinct ones as their texts record them((* endif *)). The ancestors of the branches are left out, and ((( proto ))) is given as it is reconstructed in Chapter~\ref{ch:proto}. Forms are phonemic.
+The reconstructions in this part rest on a comparison of the attested languages. The tables of this chapter set the ((( n|words ))) of them side by side((* if true in c.extinct *)), the extinct ones as their texts record them((* endif *)). The ancestors of the branches are left out, and ((( proto ))) is given as it is reconstructed in Chapter~\ref{ch:proto}. Words are given in romanization, by which the lexicons list them, and below that in phonemic transcription.
 
 \section{Core vocabulary}\label{sec:comp-core}
 ((* if variant("comp/core", 2) == 0 *))
@@ -51,7 +51,7 @@ How much of the core vocabulary (the Swadesh list) two languages express with co
 \bottomrule
 \endlastfoot
 ((* for r in rows *))
-((* if headed *))((( r.heading ))) & ((* endif *))((* if forms == "markers" *))\gl{((( r.label )))}((* elif forms == "words" *))`((( r.label )))'((* else *))((( r.label )))((* endif *)) ((* for x in r.cells *))& ((* if forms and x *))((* if loop.first and x != "Ø" *))\rec{\ipa{((( x|syllables )))}}((* else *))\ipa{((( x|syllables )))}((* endif *))((* elif r.grams and x != "none" *))\gl{((( x )))}((* else *))\hspace{0pt}((( x )))((* endif *)) ((* endfor *))\\
+((* if headed *))((( r.heading ))) & ((* endif *))((* if forms == "markers" *))\gl{((( r.label )))}((* elif forms == "words" *))`((( r.label )))'((* else *))((( r.label )))((* endif *)) ((* for x in r.cells *))& ((* if forms and x *))((* if forms == "words" *))((* if loop.first *))\rec{((* endif *))\cited{((( r.spellings[loop.index0] )))}{((( x|syllables )))}((* if loop.first *))}((* endif *))((* elif loop.first and x != "Ø" *))\rec{\ipa{((( x|syllables )))}}((* else *))\ipa{((( x|syllables )))}((* endif *))((* elif r.grams and x != "none" *))\gl{((( x )))}((* else *))\hspace{0pt}((( x )))((* endif *)) ((* endfor *))\\
 ((* endfor *))
 \end{longtable}
 \par}
@@ -101,6 +101,7 @@ Outcomes found in under a tenth of those words are in parentheses, and \ipa{Ø} 
 \par}
 \end{landscape}
 
+((* macro cognates(r) *))\rec{\cited{((( r.etymon.spelling )))}{((( r.etymon.form|syllables )))}} & `((( r.gloss )))'((* for x in r.forms *)) &((* if x *)) \cited{((( x.spelling )))}{((( x.form|syllables )))}((* endif *))((* endfor *))((* endmacro *))
 \section{Cognate sets}\label{sec:comp-cognates}
 ((* if variant("comp/cognates", 2) == 0 *))
 ((( (c.sets - c.innovations)|share(v.proto.lexeme_count)|upfirst ))) of the words of ((( proto ))) survive in two or more of the languages. Table~\ref{tab:comp-cognates} lists those of them that belong to the core vocabulary, with their reflexes; a blank marks a language that replaced the word.
@@ -125,7 +126,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 \bottomrule
 \endlastfoot
 ((* for r in c.cognates *))
-\rec{\ipa{((( r.etymon|syllables )))}} & `((( r.gloss )))' ((* for x in r.forms *))& \ipa{((( x|syllables )))} ((* endfor *))\\
+((( cognates(r) ))) \\
 ((* endfor *))
 \end{longtable}
 \par}
@@ -156,7 +157,7 @@ Of the words that two or more of the languages share, ((( c.innovations|share(c.
 \bottomrule
 \endlastfoot
 ((* for r in b.rows *))
-\rec{\ipa{((( r.etymon|syllables )))}} & `((( r.gloss )))' ((* for x in r.forms *))& \ipa{((( x|syllables )))} ((* endfor *))\\
+((( cognates(r) ))) \\
 ((* endfor *))
 \end{longtable}
 \par}

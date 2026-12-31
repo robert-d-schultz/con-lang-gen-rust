@@ -25,6 +25,25 @@
 \end{table}
 ((* endmacro *))
 
+((= The clusters of two consonants, by the first and the second. =))
+((* macro pairs(t, label) *))
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l*{((( t.header|length )))}{c}@{}}
+\toprule
+ ((* for h in t.header *))& \ipa{((( h )))} ((* endfor *))\\
+\midrule
+((* for r in t.rows *))
+\ipa{((( r.label )))} ((* for c in r.cells *))& ((( c ))) ((* endfor *))\\
+((* endfor *))
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{((( caller() )))}\label{((( label )))}
+\end{table}
+((* endmacro *))
+
 ((= Two lists of forms side by side, for a paradigm with one full column and
    one full row. =))
 ((* macro lists(left, right, label, where="htbp") *))
@@ -190,10 +209,12 @@
 ((= A glossed sentence: its native text if the language is attested in
    writing, its spelling, its morphemes, their glosses, and a translation,
    with a literal one where that differs.
-   Each word is braced, so that expex aligns it as one. =))
-((* macro glossed(x) *))
+   Each word is braced, so that expex aligns it as one. With a `label`, the
+   text can refer to it. =))
+((* macro glossed(x, label="") *))
 ((* set lines = ["b", "c", "d"] if x.font else ["a", "b", "c"] *))
-\ex
+\ex((* if label *))\exlabel{((( label )))}((* endif *))
+
 ((* if x.font *))
 \begingl[everygla=, everyglb=\itshape]
 \gla ((* for w in x.words *)){((* if w.native *))((( native(x.font, w.native) )))((* endif *))} ((* endfor *))//
@@ -208,5 +229,5 @@
 \xe
 ((* endmacro *))
 
-((= The example `id` of a language's examples `e`, if it has one. =))
-((* macro example(e, id) *))((* if e[id] is defined *))((( glossed(e[id]) )))((* endif *))((* endmacro *))
+((= The example `id` of the examples `e` of the language `key`, if it has one. =))
+((* macro example(key, e, id) *))((* if e[id] is defined *))((( glossed(e[id], "ex:" ~ key ~ "-" ~ id|replace("_", "-")) )))((* endif *))((* endmacro *))

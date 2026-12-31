@@ -197,3 +197,40 @@ fn a_record_cannot_give_latex_commands() {
     assert!(tex.contains("\\textbackslash{}evil\\{\\&\\%\\$"));
     structure_ok(&tex).expect("the braces balance");
 }
+
+/// The examples of a grammar are referred to by the statements they show,
+/// all but a few that show something the text has no words for.
+#[test]
+fn statements_refer_to_their_examples() {
+    let mut seen = [0; 2];
+    for f in families(20) {
+        let tex = f.tex();
+        for node in f.record.root.nodes() {
+            let id = if node.history.is_none() {
+                "proto"
+            } else {
+                &node.id
+            };
+            let at = format!("seed {} {id}", f.record.seed.0);
+            let text = syntax(tex, id).unwrap_or_else(|| panic!("{at}: no syntax"));
+            // What is built as in a daughter is not said again.
+            if !(node.children.is_empty() || node.history.is_none()) {
+                continue;
+            }
+            let labels: Vec<&str> = text
+                .split("\\exlabel{")
+                .skip(1)
+                .filter_map(|rest| rest.split('}').next())
+                .collect();
+            let mut in_range = false;
+            for label in labels {
+                let number = format!("(\\ref{{{label}}})");
+                let told = in_range || text.contains(&number);
+                in_range = (in_range || text.contains(&format!("{number}--")))
+                    && !text.contains(&format!("--{number}"));
+                seen[usize::from(told)] += 1;
+            }
+        }
+    }
+    assert!(seen[1] > 1000 && seen[0] * 50 < seen[1], "told: {seen:?}");
+}

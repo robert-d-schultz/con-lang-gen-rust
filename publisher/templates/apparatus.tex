@@ -30,12 +30,12 @@ These works are real. The book uses their terms, scales and conventions, but the
 \markboth{INDEXES}{INDEXES}
 ((* if ix.forms *))
 \section*{Forms}
-The words discussed in the sections on the history of each language, in the order of the Latin alphabet, with each letter of the phonetic alphabet beside the Latin one it resembles. The lexicon at the end of each language's chapter gives the others.
+The words discussed in the sections on the history of each language, romanized and in the order of the Latin alphabet, without regard to accents; the sections cite them in the phonetic form that stands after. Appendix~\ref{ch:finder} leads from English to the words of every language, and the lexicon at the end of a language's chapter has them by subject.
 \begin{multicols}{3}\footnotesize\raggedright
 ((* for g in ix.forms *))
 \par((* if not loop.first *))\medskip((* endif *))\noindent\textbf{((( g.language )))}\par\nopagebreak
 ((* for e in g.entries *))
-\indexline{((* if g.reconstructed *))\rec{\ipa{((( e.form )))}}((* else *))\ipa{((( e.form )))}((* endif *)) `((( e.gloss )))'}{((( e.labels|join(",") )))}
+\indexline{((* if g.reconstructed *))\rec{\textit{((( e.word.spelling )))}}((* else *))\textit{((( e.word.spelling )))}((* endif *)) \ipa{((( e.word.form|syllables )))} `((( e.gloss )))'}{((( e.labels|join(",") )))}
 ((* endfor *))
 ((* endfor *))
 \end{multicols}
