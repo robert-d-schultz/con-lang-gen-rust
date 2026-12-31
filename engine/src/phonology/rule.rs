@@ -189,6 +189,17 @@ pub enum Target {
     Pair(Pattern, Pattern),
 }
 
+impl Target {
+    /// Whether any of what it matches is of a kind.
+    fn has(&self, of_kind: impl Fn(&Pattern) -> bool) -> bool {
+        match self {
+            Self::Nothing => false,
+            Self::Pattern(p) => of_kind(p),
+            Self::Pair(a, b) => of_kind(a) || of_kind(b),
+        }
+    }
+}
+
 /// The right-hand side of a rule.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Output {
@@ -1128,18 +1139,17 @@ impl Rule {
     /// Whether the rule has to do with tone, as a condition or a result.
     #[must_use]
     pub fn mentions_tone(&self) -> bool {
-        let target = matches!(&self.target, Target::Pattern(p) if p.mentions_tone());
         let around = |e: &EnvItem| matches!(e, EnvItem::Pattern(p) if p.mentions_tone());
-        target || self.sets_tone() || self.left.iter().chain(&self.right).any(around)
+        self.target.has(Pattern::mentions_tone)
+            || self.sets_tone()
+            || self.left.iter().chain(&self.right).any(around)
     }
 
     /// Whether the rule asks for anything but the sound it changes.
     #[must_use]
     pub fn is_conditioned(&self) -> bool {
         let around = !self.left.is_empty() || !self.right.is_empty();
-        around
-            || self.mentions_stress()
-            || matches!(&self.target, Target::Pattern(p) if p.mentions_tone())
+        around || self.mentions_stress() || self.target.has(Pattern::mentions_tone)
     }
 
     /// The rule as it bears on one sound alone, which it calls by its name;
@@ -1175,12 +1185,7 @@ impl Rule {
     /// Whether the target or environment mentions stress.
     #[must_use]
     pub fn mentions_stress(&self) -> bool {
-        let target = match &self.target {
-            Target::Nothing => false,
-            Target::Pattern(p) => p.mentions_stress(),
-            Target::Pair(a, b) => a.mentions_stress() || b.mentions_stress(),
-        };
-        target
+        self.target.has(Pattern::mentions_stress)
             || self
                 .left
                 .iter()
@@ -1708,6 +1713,21 @@ mod tests {
             of(stressed, "a").as_deref(),
             Some("[+syllabic +main -long height=open backness=central -round -nasal] > aː / _ C V")
         );
+    }
+
+    #[test]
+    fn a_pair_can_ask_for_stress_and_tone() {
+        let rule = |s: &str| s.parse::<Rule>().expect("parses");
+        let plain = rule("V r > 2 1");
+        assert!(!plain.is_conditioned() && !plain.mentions_tone());
+        for tonal in [
+            "[+syllabic tone=high] r > 2 1",
+            "r [+syllabic tone=none] > 2 1",
+        ] {
+            assert!(rule(tonal).mentions_tone() && rule(tonal).is_conditioned());
+        }
+        let stressed = rule("r [+syllabic -stress] > 2 1");
+        assert!(stressed.is_conditioned() && !stressed.mentions_tone());
     }
 
     #[test]
