@@ -13,6 +13,7 @@ use super::events::{LexicalChange, WordLoss};
 use super::loans::Exposure;
 use super::state::State;
 use crate::data::Catalogue;
+use crate::grammar::catalogue::Traits;
 use crate::grammar::construction::{Classifier, Linker, PatternData};
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
@@ -815,9 +816,9 @@ impl<'a> Draw<'a, '_, '_> {
         let Some(&lexeme) = self.now.words.get(&concept) else {
             return;
         };
-        let ov = self.state.syntax.order().is_ov();
+        let like = Traits::of(&self.state.syntax, false);
         let syntax = &self.cat.grammar.syntax;
-        let share = syntax.share_on(Lever::QuestionParticleFinal, ov, false);
+        let share = syntax.share_on(Lever::QuestionParticleFinal, like);
         let last = self.rng.chance(share);
         let source = Source { lexeme, concept };
         self.enact(
@@ -1244,7 +1245,8 @@ impl<'a> Draw<'a, '_, '_> {
             return None;
         }
         let agreement = self.state.system(Category::Agreement).is_some();
-        let on = |ov: bool| data.share_on(lever, ov, agreement).ppm();
+        let like = Traits::of(syntax, agreement);
+        let on = |ov: bool| data.share_on(lever, Traits { ov, ..like }).ppm();
         let to = |ppm: u32| {
             if syntax.is(lever) {
                 Probability::SCALE - ppm
@@ -1270,8 +1272,12 @@ impl<'a> Draw<'a, '_, '_> {
         let syntax = &self.state.syntax;
         let contested = (syntax.levers().get(&Lever::VerbFinal)).is_some_and(|s| s.rival.is_some());
         let agreement = self.state.system(Category::Agreement).is_some();
-        let ov = !syntax.order().is_ov();
-        let share = (self.cat.grammar.syntax).share_on(lever, ov, agreement);
+        let like = Traits::of(syntax, agreement);
+        let coming = Traits {
+            ov: !like.ov,
+            ..like
+        };
+        let share = self.cat.grammar.syntax.share_on(lever, coming);
         let without = if on {
             Probability::from_ppm(Probability::SCALE - share.ppm())
         } else {

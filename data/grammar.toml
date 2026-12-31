@@ -397,12 +397,15 @@ temporals = [
     { value = "day", weight = 10 },
     { value = "that", weight = 10 },
 ]
-# WALS 88A: the demonstrative before the noun in 542 languages, after it in
-# 562; there is little correlation with the order of verb and object.
-demonstrative_first = 0.49
-# WALS 89A: the numeral before the noun in 479 languages, after it in 608.
-numeral_first_given_ov = 0.48
-numeral_first_given_vo = 0.41
+# Where the adjective comes before the noun, the demonstrative and the numeral
+# nearly always do too (Greenberg's Universal 18). WALS 87A with 88A: before
+# the noun in 266 languages of 291 with the adjective there, and in 184 of 661
+# with the adjective after it; with 89A: the numeral in 251 of 288, and in 168
+# of 678.
+demonstrative_first_given_adjective_first = 0.91
+demonstrative_first_given_noun_first = 0.28
+numeral_first_given_adjective_first = 0.87
+numeral_first_given_noun_first = 0.25
 
 # ------------------------------------------------------------ constructions
 #

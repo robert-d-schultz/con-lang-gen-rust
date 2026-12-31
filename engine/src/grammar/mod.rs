@@ -23,7 +23,7 @@ use crate::phonology::harmony::Harmony;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::{Morph, Tone, Word};
 use crate::rng::{Probability, Stream};
-use catalogue::GrammarData;
+use catalogue::{GrammarData, Traits};
 use functions::{Auxiliary, FunctionData, Means, Modal, Range, Reference};
 pub use inflection::{
     Ending, EndingRule, GenderRules, InflectionClass, MeaningRule, Process, SoundPair, StemPlace,
@@ -278,7 +278,7 @@ fn syntax(data: &GrammarData, rng: &mut Stream) -> Syntax {
     // The alignment is drawn after the noun phrase's levers.
     let mut syntax = Syntax::new(order, Alignment::Accusative, polar_question);
     let mut draw = |syntax: &mut Syntax, lever: Lever| {
-        let value = rng.chance(d.share_on(lever, ov, false));
+        let value = rng.chance(d.share_on(lever, Traits::drawn(syntax, false)));
         syntax.set(lever, value);
     };
     if polar_question == PolarQuestion::Particle {
@@ -292,7 +292,7 @@ fn syntax(data: &GrammarData, rng: &mut Stream) -> Syntax {
         syntax.alignment = Alignment::Ergative;
     }
     for lever in [Lever::WhInitial, Lever::NegationBeforeVerb] {
-        let value = rng.chance(d.share_on(lever, ov, false));
+        let value = rng.chance(d.share_on(lever, Traits::drawn(&syntax, false)));
         syntax.set(lever, value);
     }
     syntax
@@ -496,9 +496,8 @@ fn mark_questions(
     if syntax.polar_question == PolarQuestion::VerbMorphology && morph.kind == MorphType::Isolating
     {
         syntax.polar_question = PolarQuestion::Particle;
-        let share =
-            data.syntax
-                .share_on(Lever::QuestionParticleFinal, syntax.order().is_ov(), false);
+        let like = Traits::drawn(syntax, false);
+        let share = data.syntax.share_on(Lever::QuestionParticleFinal, like);
         syntax.set(Lever::QuestionParticleFinal, rng.chance(share));
     }
     match syntax.polar_question {
@@ -731,8 +730,8 @@ pub fn draw_constructions(
 ) {
     let mut rng = stream("grammar/noun_phrase");
     for lever in [Lever::DemonstrativeFirst, Lever::NumeralFirst] {
-        let ov = grammar.syntax.order().is_ov();
-        let value = rng.chance(data.syntax.share_on(lever, ov, false));
+        let like = Traits::drawn(&grammar.syntax, false);
+        let value = rng.chance(data.syntax.share_on(lever, like));
         grammar.syntax.set(lever, value);
     }
     let morphology = &grammar.morphology;
@@ -1197,9 +1196,8 @@ pub fn generate(
     let kind = effective_kind(kind, &categories);
     syntax.alignment = shown_alignment(syntax.alignment, &categories);
     let agreement = categories.iter().any(|c| c.category == Category::Agreement);
-    let share = data
-        .syntax
-        .share_on(Lever::ProDrop, syntax.order().is_ov(), agreement);
+    let like = Traits::drawn(&syntax, agreement);
+    let share = data.syntax.share_on(Lever::ProDrop, like);
     syntax.set(Lever::ProDrop, rng.chance(share));
     let mut morphology = Morphology {
         kind,

@@ -8,7 +8,7 @@ use super::construction::{ClassifiersData, ConstructionData, Linker};
 use super::terms::{Alignment, BasicOrder, Category, Host, MorphType, PolarQuestion};
 use crate::lexicon::catalogue::Gram;
 
-use super::syntax::Lever;
+use super::syntax::{Lever, Syntax};
 use crate::lexicon::catalogue::{Concept, ConceptId, LexiconData};
 use crate::lexicon::forms::AffixShape;
 use crate::phonology::catalogue::Weighted;
@@ -79,21 +79,72 @@ pub struct SyntaxData {
     pub complementizers: Vec<Weighted<ConceptId>>,
     pub purposes: Vec<Weighted<ConceptId>>,
     pub temporals: Vec<Weighted<ConceptId>>,
-    pub demonstrative_first: Probability,
-    pub numeral_first_given_ov: Probability,
-    pub numeral_first_given_vo: Probability,
+    pub demonstrative_first_given_adjective_first: Probability,
+    pub demonstrative_first_given_noun_first: Probability,
+    pub numeral_first_given_adjective_first: Probability,
+    pub numeral_first_given_noun_first: Probability,
+}
+
+/// What a language is like in the respects that the settings of its levers go
+/// by.
+#[derive(Clone, Copy, Debug)]
+pub struct Traits {
+    /// Whether the object precedes the verb.
+    pub ov: bool,
+    /// Whether verbs agree with their subject.
+    pub agreement: bool,
+    pub adjective_first: bool,
+    /// Whether the demonstrative and the numeral come first, once that is
+    /// drawn.
+    pub others_first: Option<[bool; 2]>,
+}
+
+impl Traits {
+    /// Those of a language whose noun phrase is still being drawn.
+    #[must_use]
+    pub fn drawn(syntax: &Syntax, agreement: bool) -> Self {
+        Self {
+            others_first: None,
+            ..Self::of(syntax, agreement)
+        }
+    }
+
+    #[must_use]
+    pub fn of(syntax: &Syntax, agreement: bool) -> Self {
+        let others = [Lever::DemonstrativeFirst, Lever::NumeralFirst];
+        Self {
+            ov: syntax.order().is_ov(),
+            agreement,
+            adjective_first: syntax.is(Lever::AdjectiveFirst),
+            others_first: Some(others.map(|l| syntax.is(l))),
+        }
+    }
 }
 
 impl SyntaxData {
-    /// The share of languages with a lever on, among those whose object
-    /// precedes the verb (`ov`) or not, and whose verbs agree or not. The
+    /// The share of languages with a lever on, among those like this. The
     /// levers of the clause have no such share: their order does.
     #[must_use]
-    pub fn share_on(&self, lever: Lever, ov: bool, agreement: bool) -> Probability {
+    pub fn share_on(&self, lever: Lever, like: Traits) -> Probability {
+        let Traits { ov, agreement, .. } = like;
+        let by_adjective = |if_before, if_after| {
+            let share = if like.adjective_first {
+                if_before
+            } else {
+                if_after
+            };
+            (share, share)
+        };
         let (if_ov, if_vo) = match lever {
             Lever::Postpositions => (self.postpositions_given_ov, self.postpositions_given_vo),
             Lever::GenitiveFirst => (self.genitive_first_given_ov, self.genitive_first_given_vo),
-            Lever::AdjectiveFirst => (self.adjective_first_given_ov, self.adjective_first_given_vo),
+            Lever::AdjectiveFirst => {
+                let among = |share| self.adjective_first_beside(share, like.others_first);
+                (
+                    among(self.adjective_first_given_ov),
+                    among(self.adjective_first_given_vo),
+                )
+            }
             Lever::RelativeFirst => (self.relative_first_given_ov, self.relative_first_given_vo),
             Lever::WhInitial => (self.wh_initial_given_ov, self.wh_initial_given_vo),
             Lever::QuestionParticleFinal => (
@@ -105,14 +156,49 @@ impl SyntaxData {
                 (self.pro_drop_given_agreement, self.pro_drop_given_agreement)
             }
             Lever::ProDrop => (self.pro_drop_otherwise, self.pro_drop_otherwise),
-            Lever::DemonstrativeFirst => (self.demonstrative_first, self.demonstrative_first),
-            Lever::NumeralFirst => (self.numeral_first_given_ov, self.numeral_first_given_vo),
+            Lever::DemonstrativeFirst => by_adjective(
+                self.demonstrative_first_given_adjective_first,
+                self.demonstrative_first_given_noun_first,
+            ),
+            Lever::NumeralFirst => by_adjective(
+                self.numeral_first_given_adjective_first,
+                self.numeral_first_given_noun_first,
+            ),
             Lever::VerbFinal
             | Lever::VerbFronting
             | Lever::SubjectFinal
             | Lever::ObjectFronting => return Probability::from_ppm(0),
         };
         if ov { if_ov } else { if_vo }
+    }
+
+    /// The share of languages with the adjective before the noun, among those
+    /// that have the demonstrative and the numeral before it or after it so.
+    /// `share` is that among all languages (Bayes' rule).
+    fn adjective_first_beside(
+        &self,
+        share: Probability,
+        others_first: Option<[bool; 2]>,
+    ) -> Probability {
+        let Some([demonstrative, numeral]) = others_first else {
+            return share;
+        };
+        let scale = u128::from(Probability::SCALE);
+        let so = |p: Probability, first: bool| {
+            let p = u128::from(p.ppm());
+            if first { p } else { scale - p }
+        };
+        let before = so(share, true)
+            * so(
+                self.demonstrative_first_given_adjective_first,
+                demonstrative,
+            )
+            * so(self.numeral_first_given_adjective_first, numeral);
+        let after = so(share, false)
+            * so(self.demonstrative_first_given_noun_first, demonstrative)
+            * so(self.numeral_first_given_noun_first, numeral);
+        let ppm = scale * before / (before + after).max(1);
+        Probability::from_ppm(u32::try_from(ppm).unwrap_or(Probability::SCALE))
     }
 
     /// The words that may introduce a kind of clause.
@@ -321,4 +407,46 @@ pub struct ReduplicationData {
     pub p: Probability,
     /// The chance that it is the whole stem that is said twice.
     pub whole: Probability,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::Catalogue;
+
+    /// The share of the adjective by the places of the other two gives back
+    /// the share among all languages, and hardly any language puts the
+    /// adjective alone before the noun.
+    #[test]
+    fn the_adjective_goes_with_demonstrative_and_numeral() {
+        let data = &Catalogue::load_default().unwrap().grammar.syntax;
+        for ov in [true, false] {
+            let like = |adjective_first, others_first| Traits {
+                ov,
+                agreement: false,
+                adjective_first,
+                others_first,
+            };
+            let share = |lever, like, on: bool| {
+                let p = f64::from(data.share_on(lever, like).ppm()) / 1e6;
+                if on { p } else { 1.0 - p }
+            };
+            let plain = share(Lever::AdjectiveFirst, like(false, None), true);
+            let mut total = 0.0;
+            for others in [[true, true], [true, false], [false, true], [false, false]] {
+                let with = |adjective: bool| {
+                    let like = like(adjective, None);
+                    share(Lever::DemonstrativeFirst, like, others[0])
+                        * share(Lever::NumeralFirst, like, others[1])
+                };
+                let such = plain * with(true) + (1.0 - plain) * with(false);
+                let beside = share(Lever::AdjectiveFirst, like(false, Some(others)), true);
+                total += such * beside;
+                if others == [false, false] {
+                    assert!(beside < 0.02, "{beside}");
+                }
+            }
+            assert!((total - plain).abs() < 1e-4, "{total}, not {plain}");
+        }
+    }
 }
