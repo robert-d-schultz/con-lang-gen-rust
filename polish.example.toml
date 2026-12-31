@@ -6,7 +6,8 @@
 # "openai"     OpenAI's API, or any server with the same interface (Ollama,
 #              LM Studio, OpenRouter, ...): set `base_url` for those
 # "command"    a program that reads the prompt on standard input and writes
-#              the reply to standard output
+#              the reply to standard output. It finds the most tokens it may
+#              answer with in the environment variable POLISH_MAX_TOKENS
 provider = "anthropic"
 model = "claude-opus-5-6"
 
@@ -20,6 +21,8 @@ effort = "low"
 
 # The most one run may spend, in dollars. When the next request could go over
 # it, polishing stops and the remaining prose stays as the templates wrote it.
+# With "command" it is approximate: the cost is guessed from the text sent and
+# received, and what a program adds of its own, or a model thinks, is unknown.
 cap_usd = 1.00
 
 # The model's price in dollars per million tokens, from the provider's price

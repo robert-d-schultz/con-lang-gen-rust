@@ -13,7 +13,7 @@ The programs' options are in the comments at the top of `engine/src/main.rs` and
 
 ## The family record
 
-`FamilyRecord` in `engine/src/record.rs` is one JSON document of about 6 to 11 MB. It holds:
+`FamilyRecord` in `engine/src/record.rs` is one JSON document of about 6 to 13 MB, and up to 20 for the largest families. It holds:
 
 - the seed, the engine's version, the fingerprint of the data files and the schema version;
 - the `world`, and the `outsiders`: languages of other families, as far as their neighbours borrowed from them;

@@ -32,20 +32,52 @@ const NEGATIONS: [&str; 17] = [
     "nobody", "lack", "lacks", "lacked", "lacking", "absent", "absence",
 ];
 
-/// Words that would change a claim if they appeared from nowhere: how
-/// often, how certain, which way, in what order. A rewrite may use one only
-/// if its source does.
+/// Words that a claim turns on: how often, how certain, which way, in what
+/// order, and one of two opposites. A rewrite has the same of them as its
+/// source.
 #[rustfmt::skip]
-const LOADED: [&str; 68] = [
+const LOADED: &[&str] = &[
+    // How often, how many, how certain.
     "all", "every", "always", "only", "most", "mostly", "some", "few", "several", "many",
     "usually", "often", "sometimes", "rarely", "seldom", "occasionally", "generally",
     "probably", "possibly", "perhaps", "certainly", "clearly", "obviously", "entirely",
     "completely", "partly", "exclusively", "obligatory", "obligatorily", "optional",
-    "optionally", "before", "after", "earlier", "later", "older", "younger", "preceding",
-    "following", "initial", "final", "medial", "front", "back", "high", "low", "long", "short",
-    "open", "close", "voiced", "voiceless", "stressed", "unstressed", "rounded", "unrounded",
-    "singular", "plural", "subject", "object", "verb", "noun", "prefix", "suffix", "gained",
-    "lost", "borrowed", "inherited",
+    "optionally", "more", "less", "fewer", "least", "common", "rare",
+    // Time and place.
+    "before", "after", "earlier", "later", "older", "younger", "oldest", "youngest", "old",
+    "new", "present", "past", "future", "living", "extinct", "alive", "dead", "precede",
+    "precedes", "preceded", "preceding", "follow", "follows", "followed", "following",
+    "begin", "begins", "began", "begun", "beginning", "end", "ends", "ended", "ending",
+    "north", "south", "east", "west", "northern", "southern", "eastern", "western", "inside",
+    "outside", "above", "below", "near", "far", "left", "right",
+    // Sounds.
+    "vowel", "vowels", "consonant", "consonants", "initial", "final", "medial", "front",
+    "back", "high", "low", "long", "short", "open", "close", "closed", "voiced", "voiceless",
+    "stressed", "unstressed", "rounded", "unrounded", "rising", "falling", "strong", "weak",
+    // Grammar.
+    "singular", "plural", "subject", "object", "possessor", "possessed", "verb", "verbs",
+    "noun", "nouns", "adjective", "adjectives", "pronoun", "pronouns", "numeral", "numerals",
+    "prefix", "prefixes", "suffix", "suffixes", "preposition", "prepositions",
+    "postposition", "postpositions", "nominative", "accusative", "ergative", "absolutive",
+    "dative", "genitive", "masculine", "feminine", "neuter", "male", "female", "men", "women",
+    "animate", "inanimate", "definite", "indefinite", "transitive", "intransitive",
+    "inclusive", "exclusive", "speaker", "hearer", "active", "passive", "perfective",
+    "imperfective", "marked", "unmarked", "main", "subordinate", "regular", "irregular",
+    // What happened.
+    "gained", "lost", "borrowed", "inherited", "kept", "changed", "same", "different",
+    "larger", "smaller", "largest", "smallest", "large", "small",
+];
+
+/// Words that carry no matter of their own, left out when a rewrite is
+/// compared with its source.
+#[rustfmt::skip]
+const FUNCTION_WORDS: &[&str] = &[
+    "a", "an", "the", "this", "that", "these", "those", "it", "its", "they", "them", "their",
+    "he", "his", "she", "her", "who", "whose", "which", "what", "where", "when", "while",
+    "and", "or", "but", "nor", "so", "as", "if", "than", "then", "there", "here", "of", "in",
+    "on", "at", "by", "to", "from", "for", "with", "into", "about", "between", "through",
+    "is", "are", "was", "were", "be", "been", "being", "has", "have", "had", "do", "does",
+    "did", "can", "may", "also", "too", "other", "another", "each", "such", "like",
 ];
 
 /// One paragraph of prose, ready to send.
@@ -313,7 +345,8 @@ fn plain_words(text: &str) -> Vec<String> {
 ///
 /// What is certain: every fact is there once, unchanged and in its old
 /// order, and no form, number, name or command is new. The rest guards
-/// against a changed claim, but no word list can rule one out.
+/// against a changed claim or the answer to another paragraph, but no word
+/// list can rule either out.
 pub fn restore(p: &Paragraph, reply: &str) -> Result<String, String> {
     let reply = reply
         .split_whitespace()
@@ -416,6 +449,16 @@ fn check_words(p: &Paragraph, reply: &str) -> Result<(), String> {
             return Err(format!("{w:?} is new"));
         }
     }
+    let gone = |w: &&String| LOADED.contains(&w.as_str()) && !new.contains(*w);
+    if let Some(w) = old.iter().find(gone) {
+        return Err(format!("{w:?} is gone"));
+    }
+    // The matter: a paragraph about something else is no rewrite.
+    let (was, is) = (matter(&old), matter(&new));
+    let kept = was.intersection(&is).count();
+    if kept * 2 < was.len() {
+        return Err(format!("only {kept} of its {} words are kept", was.len()));
+    }
     let negations = |words: &[String]| {
         words
             .iter()
@@ -429,6 +472,14 @@ fn check_words(p: &Paragraph, reply: &str) -> Result<(), String> {
         return Err(format!("the name {name:?} is new"));
     }
     Ok(())
+}
+
+/// The words that carry the matter, each cut to its first letters, so that
+/// *change* and *changed* are one.
+fn matter(words: &[String]) -> BTreeSet<String> {
+    let carries = |w: &&String| !FUNCTION_WORDS.contains(&w.as_str());
+    let cut = |w: &String| w.chars().take(5).collect();
+    words.iter().filter(carries).map(cut).collect()
 }
 
 fn without_markers(text: &str) -> String {
@@ -595,5 +646,47 @@ mod tests {
             let e = restore(&p, reply).expect_err(reply);
             assert!(e.contains(why), "{reply}: {e}");
         }
+    }
+
+    #[test]
+    fn a_claim_cannot_be_reversed() {
+        for (source, reply, why) in [
+            (
+                "The adjective precedes its noun in Varn, and the number follows it there.",
+                "The adjective follows its noun in [1], and the number follows it there.",
+                "precedes",
+            ),
+            (
+                "Its living relatives are spoken in the hills to this day by herders.",
+                "Its extinct relatives are spoken in the hills to this day by herders.",
+                "extinct",
+            ),
+            (
+                "Consonants were dropped at the edge of words, and vowels took their weight.",
+                "Vowels were dropped at the edge of words, and vowels took their weight.",
+                "consonants",
+            ),
+            (
+                "The language has words for metals and grain, which its people brought from \
+                 the coast when they settled.",
+                "The language takes the shape of the script, which was carried over the hills by \
+                 traders and learned by scribes.",
+                "words are kept",
+            ),
+        ] {
+            let e = restore(&one(source), reply).expect_err(reply);
+            assert!(e.contains(why), "{reply}: {e}");
+        }
+    }
+
+    #[test]
+    fn a_free_rewrite_passes() {
+        let p = one(
+            "The people of the coast traded with the hills. They took over words for metals. \
+             They took over words for grain. The words were changed to fit the language.",
+        );
+        let reply = "Trade between the people of the coast and the hills brought words for \
+                     metals and for grain, which were changed until they fitted the language.";
+        assert_eq!(restore(&p, reply).as_deref(), Ok(reply));
     }
 }
