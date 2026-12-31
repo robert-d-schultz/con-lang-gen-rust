@@ -333,7 +333,7 @@ fn separator(left: usize, last: Option<String>, rest: Option<String>) -> Value {
 }
 
 /// References to the examples of the language `key` with these ids, as
-/// " (3), (5)–(7)" to go before a full stop. Only those in the map `printed`
+/// " (3), (5)--(7)" to go before a full stop. Only those in the map `printed`
 /// are referred to, and none that the text before, `said`, already names.
 /// `order` has the ids as they are printed; three in a row become a range.
 fn example_numbers(
@@ -343,7 +343,7 @@ fn example_numbers(
     order: Vec<String>,
     said: Option<String>,
 ) -> Result<Value, Error> {
-    let label = |id: &str| format!("\\ref{{ex:{key}-{id}}}");
+    let label = |id: &str| format!("\\ref{{ex:{key}-{}}}", id.replace('_', "-"));
     let mut there: Vec<&String> = Vec::new();
     for id in &order {
         if !printed.get_attr(id)?.is_undefined() {
@@ -368,7 +368,7 @@ fn example_numbers(
     let numbers: Vec<String> = runs
         .iter()
         .flat_map(|run| match run.as_slice() {
-            [first, _, .., last] => vec![format!("{}–{}", one(first), one(last))],
+            [first, _, .., last] => vec![format!("{}--{}", one(first), one(last))],
             few => few.iter().map(|id| one(id)).collect(),
         })
         .collect();
@@ -384,6 +384,13 @@ fn example_numbers(
 fn ending(text: &str, words: &str) -> Value {
     let text = text.trim_end();
     let bare = text.strip_suffix('.');
+    // References that follow others are one list with them.
+    let after_reference = bare.unwrap_or(text).ends_with("})") && words.starts_with(" (\\ref");
+    let words = if after_reference {
+        format!(",{words}")
+    } else {
+        words.to_owned()
+    };
     Value::from_safe_string(match bare {
         Some(bare) => format!("{bare}{words}."),
         None => format!("{text}{words}"),
@@ -488,6 +495,11 @@ mod tests {
             let text = format!("(((\"It is so. It is.\"|ending({cite}))))");
             env.render_str(&text, ()).expect("renders")
         };
+        let twice = "(((\"So (\\\\ref{b}).\"|ending(\" (\\\\ref{a})\"))))";
+        assert_eq!(
+            env.render_str(twice, ()).expect("renders"),
+            "So (\\ref{b}), (\\ref{a})."
+        );
         assert_eq!(said("['b']", ""), "It is so. It is.");
         assert_eq!(said("['a']", ""), "It is so. It is (\\ref{ex:x-a}).");
         // `b` is not printed, so `a` and `c` stand together.
@@ -501,7 +513,7 @@ mod tests {
         );
         assert_eq!(
             said("['c', 'd', 'e']", ""),
-            "It is so. It is (\\ref{ex:x-c})–(\\ref{ex:x-e})."
+            "It is so. It is (\\ref{ex:x-c})--(\\ref{ex:x-e})."
         );
         assert_eq!(
             said("['a', 'c']", "\\\\ref{ex:x-a}"),

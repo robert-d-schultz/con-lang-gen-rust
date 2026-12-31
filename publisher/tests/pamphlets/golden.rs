@@ -56,6 +56,14 @@ fn golden_pamphlets() {
 /// LaTeX is not installed everywhere tests run, so this is the cheap check
 /// that catches most template mistakes.
 pub fn structure_ok(tex: &str) -> Result<(), String> {
+    // TeX reads the letters after a command as part of its name.
+    for command in ["\\into", "\\from", "\\textdegree"] {
+        let mut after = tex.split(command).skip(1);
+        if let Some(rest) = after.find(|r| r.starts_with(char::is_alphabetic)) {
+            let word: String = rest.chars().take(20).collect();
+            return Err(format!("{command} runs into {word}"));
+        }
+    }
     let mut depth: i64 = 0;
     let mut prev = '\0';
     for (i, c) in tex.chars().enumerate() {
@@ -126,7 +134,8 @@ fn arguments<'a>(tex: &'a str, command: &str) -> Vec<&'a str> {
 /// the bibliography is cited and every work cited is there.
 fn links_ok(tex: &str, r: &FamilyRecord) -> Result<(), String> {
     let mut labels = BTreeSet::new();
-    for l in arguments(tex, "label") {
+    let examples = arguments(tex, "exlabel").into_iter();
+    for l in arguments(tex, "label").into_iter().chain(examples) {
         if !labels.insert(l) {
             return Err(format!("two places are labelled {l}"));
         }

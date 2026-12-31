@@ -11,14 +11,15 @@
 ((* macro at(ids) *))((( example_numbers(key, ids, l.examples, modal_examples) )))((* endmacro *))
 ((* set modal_examples = ["ability_possibility", "ability_necessity", "ability_either", "circumstance_possibility", "circumstance_necessity", "circumstance_either", "duty_possibility", "duty_necessity", "duty_either", "knowledge_possibility", "knowledge_necessity", "knowledge_either"] *))
 ((= Of several statements that stand together, the examples that show each.
-   A statement that is not here has all those given after it. =))
+   A statement that is not here has all those given after it. The example of
+   a numeral belongs to another group, which a compared language may lack. =))
 ((* set shown = {
   "article_place": [],
   "distance": [],
   "counted": ["numeral"],
   "classifiers": ["numeral", "counted_and_pointed"],
   "quantifier": ["quantifier"],
-  "demonstratives": ["demonstrative", "numeral"],
+  "demonstratives": ["demonstrative"] if l.compared else ["demonstrative", "numeral"],
   "adpositions": ["place", "instrument"],
   "adposition_variation": [],
   "negation": ["negation"],

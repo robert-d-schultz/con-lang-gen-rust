@@ -226,8 +226,8 @@ fn statements_refer_to_their_examples() {
             for label in labels {
                 let number = format!("(\\ref{{{label}}})");
                 let told = in_range || text.contains(&number);
-                in_range = (in_range || text.contains(&format!("{number}–")))
-                    && !text.contains(&format!("–{number}"));
+                in_range = (in_range || text.contains(&format!("{number}--")))
+                    && !text.contains(&format!("--{number}"));
                 seen[usize::from(told)] += 1;
             }
         }

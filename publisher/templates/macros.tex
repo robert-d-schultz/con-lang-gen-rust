@@ -211,4 +211,4 @@
 ((* endmacro *))
 
 ((= The example `id` of the examples `e` of the language `key`, if it has one. =))
-((* macro example(key, e, id) *))((* if e[id] is defined *))((( glossed(e[id], "ex:" ~ key ~ "-" ~ id) )))((* endif *))((* endmacro *))
+((* macro example(key, e, id) *))((* if e[id] is defined *))((( glossed(e[id], "ex:" ~ key ~ "-" ~ id|replace("_", "-")) )))((* endif *))((* endmacro *))

@@ -9,14 +9,14 @@ The publisher turns a record into `pamphlet.tex` and builds the PDF. It decides 
 3. **The living languages,** a chapter each.
 4. **The written languages,** a part for each era, the latest first.
 5. **The reconstructed languages:** first the comparison, which is the evidence for the rest; then the ancestors, the latest first; last the proto-language.
-6. **Appendix:** one text in every attested language and the proto-language.
+6. **Appendices:** one text in every attested language and the proto-language, and an English finder, which lists for each meaning the word of every attested language, where it has that from if it is not the old one, and the proto-language's.
 7. **Bibliography, indexes, colophon.**
 
 A chapter has phonology, morphology, syntax with glossed examples, writing, the history since the parent, and a lexicon. `view.rs` sorts the languages by how they are known and then by date, so each comes before the one it descends from.
 
 **Nothing leans on a chapter to come.** Attested languages and the proto-language are described in full. An ancestor is compared with the daughter most like it, which the reader has met.
 
-**Some things are hidden.** The proto-language's lexicon leaves out the words that no attested language continues, and marks those that only one branch has. The living languages have their whole lexicon printed; an extinct language the words of its texts and those that are new; an ancestor only the new ones.
+**Some things are hidden.** The proto-language's lexicon leaves out the words that no attested language continues, and marks those that only one branch has. The living languages have their whole lexicon printed; an extinct language the words of its texts and those that are new; an ancestor only the new ones. Each entry of the proto-language names the words that continue it in the attested languages, with their meaning where it changed (`finder_view.rs`, `language_view.rs`).
 
 ## Prose
 
@@ -50,6 +50,9 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 - `outcome_view.rs` puts under a law's rule which sounds it changed, read off the words.
 - Forms are labelled only with values they have and that don't go without saying. Persons stand in the order 1, 2, 3, affixes have hyphens, and the order of affixes is given as a template.
 - A paradigm table that would only repeat another with a particle added is a sentence instead, and a grid of which only one row and one column are filled is printed as two lists side by side. The cases of pronouns are rows where there are more of them than pronouns.
+- **The romanized form comes first** where a word of any language is cited beside others, in the tables of cognates and the index as in the lexicon, and its transcription after it. Lists are sorted by letters, with accents and capitals counting only between words that are otherwise the same (`index_view.rs`).
+- **A word in a history is cited by its form and then its gloss**, *\*taka* 'hand', in the form that it had when the change happened (`past_form.rs`). A gloss alone names no word.
+- **A statement on the syntax ends with the numbers of the examples that show it.** `syntax.tex` lists them for each statement, `example_numbers` in `render.rs` prints those that the language has, and a compared language refers only to examples printed in its own chapter.
 - Dates are years BCE and CE (`dates.rs`), while the record and `data/` count years before the present. They are counted back from 2000, though the book is of the 2020s, so that round dates stay round.
 - Something that happened in an epoch has a period, "between about 1000 and 1500 CE", since the log knows no more.
 - What varies in the syntax is told with the statement that it varies from.
