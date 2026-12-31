@@ -147,6 +147,8 @@ systems = [
 [[categories]]
 name = "agreement"
 pos = "verb"
+# A verb that agrees always has tense, aspect or mood (Greenberg's Universal
+# 30); a language that has drawn none of them gets one.
 p = 0.75                       # WALS 100A: verbal person marking in ~78%
 rank = 5
 systems = [
@@ -228,9 +230,10 @@ idea = { fields = ["perception and thought", "sickness and healing", "life and d
 
 # Gender or noun class. WALS 30A: none in 145 languages of 257, two in 50,
 # three in 26, four in 12 and five or more in 24. WALS 31A: based on sex in
-# 84 and on something else, mostly animacy, in 28.
+# 84 and on something else, mostly animacy, in 28. Only a language with number
+# has gender (Greenberg's Universal 36), and `p` is the share among those.
 [gender]
-p = 0.5
+p = 0.58
 # WALS 32A: by meaning alone in 53, by meaning and form in 59.
 by_ending = 0.53
 # The share of the nouns without a gender by meaning that have one no rule

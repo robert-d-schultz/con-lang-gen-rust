@@ -10,6 +10,7 @@ Four hosts inflect: nouns, verbs, adjectives with demonstratives, and personal p
 
 - **Unmarked values** nearly always have no ending; the chance is set for each category (`zero_unmarked`). Definiteness is marked closer to the noun than case.
 - **Gender** goes by groups of meanings, then by the ending of the stem, with a few exceptions. Some languages without gender have classifiers.
+- **What rests on what** (`rests_on`): verbs agree only where they have tense, aspect or mood, and only a language with number has gender (Greenberg's Universals 30 and 36).
 - **Case** is far commoner where the object comes before the verb; `p` in the data may be one share for each order.
 - **Prefix or suffix** is drawn for each category, by whether the language mostly suffixes and by its order (`suffixed`). Case has prefixes only beside prepositions, and rarely.
 - **Inflection classes** share part of their affixes with the main class. An ending tells the class only if each class then gets enough words.
@@ -65,7 +66,7 @@ All of it happens in the epochs, on the forms as they are by then.
 **Forms** change in answer to one another:
 
 - *Erosion.* When two values have come to sound alike, a branch renews one from a word of its own, merges them, or waits. A category with one value left is lost.
-- *Disuse.* Categories and values such as the dual also go while they still have forms. Rates of gain and loss balance at the typological frequencies.
+- *Disuse.* Categories and values such as the dual also go while they still have forms. Rates of gain and loss balance at the typological frequencies. A category that another rests on waits for that one to go. If its forms are worn away, it is renewed, or takes the other with it.
 - *Grammaticalization.* New markers come from the language's own words, along attested clines. A word becomes a particle and later an affix, and keeps the word as its etymology. Words that introduce clauses arise and are renewed the same way.
 - *Ranges.* An article spreads down its steps, as from definite to specific. A modal takes in a neighbouring flavour, from ability outwards to knowledge, or stops telling its force. Classifiers gain and lose uses one neighbour at a time.
 - *Levelling.* An irregular paradigm is remade from its citation form, rare words sooner than frequent ones. A predictable alternation is allophony, not irregularity.

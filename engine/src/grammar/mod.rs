@@ -317,31 +317,45 @@ fn categories(
     syntax: &Syntax,
     rng: &mut Stream,
 ) -> Vec<CategorySystem> {
-    let mut out = Vec::new();
-    for c in data {
-        if !rng.chance(c.p.given(syntax.order().is_ov())) {
-            continue;
-        }
+    let draw = |c: &catalogue::CategoryData, rng: &mut Stream| {
         let systems: Vec<_> = c
             .systems
             .iter()
             .filter(|s| s.alignment.is_none_or(|a| a == syntax.alignment))
             .collect();
-        let Some(system) = rng.choose_weighted(&systems, |s| s.weight) else {
-            continue;
-        };
+        let system = rng.choose_weighted(&systems, |s| s.weight)?;
         let expression = match kind {
             MorphType::Isolating if particle_category(c.name) => Expression::Particle,
-            MorphType::Isolating => continue,
+            MorphType::Isolating => return None,
             _ => Expression::Affix,
         };
-        out.push(CategorySystem {
+        Some(CategorySystem {
             category: c.name,
             host: c.pos,
             values: system.values.clone(),
             expression,
             rank: c.rank,
-        });
+        })
+    };
+    let ov = syntax.order().is_ov();
+    let mut out = Vec::new();
+    for c in data {
+        if rng.chance(c.p.given(ov)) {
+            out.extend(draw(c, rng));
+        }
+    }
+    // What another category rests on is there with it.
+    let resting = data.iter().filter(|c| !c.name.rests_on().is_empty());
+    for c in resting {
+        let bases = c.name.rests_on();
+        let has = |of: &dyn Fn(Category) -> bool| out.iter().any(|s| of(s.category));
+        if has(&|x| x == c.name) && !has(&|x| bases.contains(&x)) {
+            let bases = data.iter().filter(|b| bases.contains(&b.name));
+            let bases: Vec<_> = bases.collect();
+            if let Some(base) = rng.choose_weighted(&bases, |b| b.p.given(ov).ppm()) {
+                out.extend(draw(base, rng));
+            }
+        }
     }
     out
 }
@@ -1335,9 +1349,10 @@ fn inflect_further(
     }
 
     let mut rng = stream("grammar/gender");
-    if let Some((genders, rules)) = draw_gender(&data.gender, &mut rng) {
+    let number = values(morph, Category::Number);
+    let gender = draw_gender(&data.gender, &mut rng).filter(|_| number.is_some());
+    if let Some((genders, rules)) = gender {
         morph.gender = Some(rules);
-        let number = values(morph, Category::Number);
         let gender = system(Category::Gender, Host::Adjective, genders.clone(), 1);
         morph.categories.push(gender);
         if let Some(number) = number.filter(|_| rng.chance(data.gender.number_agrees)) {

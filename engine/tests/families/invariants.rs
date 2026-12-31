@@ -1583,6 +1583,26 @@ fn examples_are_not_repeated_in_a_family() {
     }
 }
 
+/// No language has a category without what it rests on: a verb agrees only
+/// where it has tense, aspect or mood, and gender goes with number.
+#[test]
+fn categories_rest_on_others() {
+    let mut resting = 0;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let morphology = &node.language.grammar.morphology;
+            for s in &morphology.categories {
+                let bases = s.category.rests_on();
+                let at = format!("seed {seed} {}: {:?}", node.id, s.category);
+                let has = bases.iter().any(|b| morphology.system(*b).is_some());
+                assert!(bases.is_empty() || has, "{at}");
+                resting += u32::from(!bases.is_empty());
+            }
+        }
+    }
+    assert!(resting > 100, "{resting}");
+}
+
 /// Where the word is that fills a slot of an example's template.
 fn slot(lang: &Language, s: &Sentence, x: &str) -> usize {
     let cat = catalogue();

@@ -207,7 +207,7 @@ impl<'a> Draw<'a, '_, '_> {
                     && self.happens(self.data.erosion.respond_per_millennium)
                     && !self.renews(category, &values[1..])
                 {
-                    self.enact(Cause::Erosion, GrammarEvent::CategoryLost { category });
+                    self.lose(Cause::Erosion, category);
                 }
                 continue;
             }
@@ -272,12 +272,38 @@ impl<'a> Draw<'a, '_, '_> {
             .system(category)
             .is_some_and(|s| s.values.len() < 2)
         {
+            self.lose(cause, category);
+        }
+    }
+
+    /// The categories that would have nothing left to rest on without this
+    /// one.
+    fn dependents(&self, category: Category) -> Vec<Category> {
+        let has = |c: Category| self.state.system(c).is_some();
+        let mut all = self.categories();
+        all.retain(|c| {
+            let bases = c.rests_on();
+            bases.contains(&category) && !bases.iter().any(|b| *b != category && has(*b))
+        });
+        all
+    }
+
+    /// Loses a category whose forms are gone, and first what rests on it.
+    fn lose(&mut self, cause: Cause, category: Category) {
+        for category in self.dependents(category) {
+            // One may have gone with another.
+            if self.state.system(category).is_some() {
+                self.enact(cause, GrammarEvent::CategoryLost { category });
+            }
+        }
+        if self.state.system(category).is_some() {
             self.enact(cause, GrammarEvent::CategoryLost { category });
         }
     }
 
     /// Draws whether a value that has lost its form gets a new marker, and
-    /// gives it one.
+    /// gives it one. What another category rests on always gets one, if there
+    /// is a word for it.
     fn renews(&mut self, category: Category, lost: &[Gram]) -> bool {
         if self.state.fused(category) {
             return false;
@@ -288,7 +314,12 @@ impl<'a> Draw<'a, '_, '_> {
             .filter(|(c, _)| c.category == category && lost.contains(&c.gram) && !c.affix)
             .collect();
         let e = &self.data.erosion;
-        if paths.is_empty() || self.rng.weighted_index(&[e.renew, e.merge]) != Some(0) {
+        let merge = if self.dependents(category).is_empty() {
+            e.merge
+        } else {
+            0
+        };
+        if paths.is_empty() || self.rng.weighted_index(&[e.renew, merge]) != Some(0) {
             return false;
         }
         let Some((cline, source)) = self.rng.choose_weighted(&paths, |(c, _)| c.weight).cloned()
@@ -313,7 +344,8 @@ impl<'a> Draw<'a, '_, '_> {
             let Some(at) = values.iter().position(|v| *v == d.gram).filter(|&i| i > 0) else {
                 continue;
             };
-            if !self.simplifies(d.per_millennium) {
+            let waits = values.len() == 2 && !self.dependents(category).is_empty();
+            if waits || !self.simplifies(d.per_millennium) {
                 continue;
             }
             if values.len() == 2 {
@@ -332,7 +364,7 @@ impl<'a> Draw<'a, '_, '_> {
     }
 
     /// Whole categories fall out of use, the rarer among languages the
-    /// sooner.
+    /// sooner. One that others rest on waits until they have gone.
     fn abandonment(&mut self) {
         let rate = self.data.grammaticalization.lost_category_per_millennium;
         for n in &self.data.neglect {
@@ -345,7 +377,8 @@ impl<'a> Draw<'a, '_, '_> {
         for c in self.cat.grammar.all_categories() {
             let without = Probability::from_ppm(Probability::SCALE - c.p.given(ov).ppm());
             let rate = rate.and(without);
-            if self.state.system(c.name).is_some() && self.simplifies(rate) {
+            let free = self.dependents(c.name).is_empty();
+            if self.state.system(c.name).is_some() && free && self.simplifies(rate) {
                 let category = c.name;
                 self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
             }
@@ -599,7 +632,9 @@ impl<'a> Draw<'a, '_, '_> {
             } else {
                 g.new_value_per_millennium
             };
-            if self.state.fused(c.name) || !self.happens(rate) {
+            let bases = c.name.rests_on();
+            let rests = bases.is_empty() || bases.iter().any(|b| self.state.system(*b).is_some());
+            if self.state.fused(c.name) || !rests || !self.happens(rate) {
                 continue;
             }
             if c.name == Category::Agreement {
