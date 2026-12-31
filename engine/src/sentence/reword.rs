@@ -24,6 +24,7 @@ impl Speaker<'_> {
         let mut c = c.clone();
         self.giving(&mut c);
         self.voice(&mut c);
+        self.acting_on_oneself(&mut c);
         self.comparison(&mut c);
         self.possession(&mut c);
         self.existence(&mut c);
@@ -113,8 +114,57 @@ impl Speaker<'_> {
                 }
             }
             Some(VoiceKind::Antipassive) => c.object = None,
-            None => {}
+            Some(VoiceKind::Reflexive | VoiceKind::Reciprocal) | None => {}
         }
+    }
+
+    /// What somebody does to themselves, and two do to each other: with a form
+    /// of the verb, or a noun for the one acted on.
+    fn acting_on_oneself(&self, c: &mut Clause) {
+        let worn = |concept: &str, gloss| Np {
+            worn: Some(gloss),
+            ..Np::of(Head::Noun(Term::of(concept)))
+        };
+        if std::mem::take(&mut c.reciprocal) {
+            match self.pattern(Construction::Reciprocal) {
+                Some(Pattern::OnVerb) => c.voice = Some(VoiceKind::Reciprocal),
+                Some(Pattern::AsReflexive) => c.reflexive = true,
+                Some(Pattern::TwoClauses) if c.subject.and.is_some() => {
+                    if let Some(second) = c.subject.and.take() {
+                        c.and = Some(Box::new(Clause {
+                            object: Some(c.subject.clone()),
+                            tense: c.tense,
+                            aspect: c.aspect,
+                            ..Clause::of((*second).clone(), c.verb.clone())
+                        }));
+                        c.object = Some(*second);
+                    }
+                }
+                _ => c.object = Some(worn("other", "RECP")),
+            }
+        }
+        if !std::mem::take(&mut c.reflexive) {
+            return;
+        }
+        let word = self.lang.grammar.syntax.reflexive.as_ref();
+        c.object = match (self.pattern(Construction::Reflexive), word) {
+            (Some(Pattern::OwnWord), Some(word)) => Some(worn(&word.0, "REFL")),
+            (Some(Pattern::PossessedNoun), Some(word)) => {
+                let person = Self::person(&c.subject, None);
+                Some(Np {
+                    plural: person.is_plural(),
+                    possessor: Some(Box::new(Np {
+                        same: true,
+                        ..Np::of(Head::Pronoun(person))
+                    })),
+                    ..Np::of(Head::Noun(Term::of(&word.0)))
+                })
+            }
+            _ => {
+                c.voice = Some(VoiceKind::Reflexive);
+                None
+            }
+        };
     }
 
     fn comparison(&self, c: &mut Clause) {

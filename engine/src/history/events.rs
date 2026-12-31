@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::grammar::construction::{Classifier, Construction, Linker, Pattern};
 use crate::grammar::copula::Copula;
 use crate::grammar::functions::{Auxiliary, ClassifierUse};
+use crate::grammar::reflexive::takes_noun;
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
 use crate::grammar::{Lever, Niche, Placement, Rival, SoundPair, Source, StemPlace, Syntax};
 use crate::lexicon::LexemeId;
@@ -294,6 +295,13 @@ pub enum GrammarEvent {
         from: Option<Copula>,
         to: Copula,
     },
+    /// Another noun came to stand for oneself as an object, or one did for
+    /// the first time.
+    ReflexiveChanged {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<ConceptId>,
+        to: ConceptId,
+    },
     /// A word came to be used as a classifier. The first of a language is the
     /// one that counts everything.
     ClassifierArose { classifier: Classifier },
@@ -380,8 +388,12 @@ impl GrammarEvent {
                 if *construction == Construction::Identity && *to == Some(Pattern::Never) {
                     syntax.copula = None;
                 }
+                if *construction == Construction::Reflexive && !takes_noun(*to) {
+                    syntax.reflexive = None;
+                }
             }
             Self::CopulaChanged { to, .. } => syntax.copula = Some(to.clone()),
+            Self::ReflexiveChanged { to, .. } => syntax.reflexive = Some(to.clone()),
             Self::LinkerChanged { linker, to, .. } => {
                 syntax.set_linker(*linker, to.clone());
             }

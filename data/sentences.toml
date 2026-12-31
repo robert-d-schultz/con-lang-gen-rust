@@ -25,6 +25,8 @@
 #                      prohibition
 #   voice              passive (the subject is not said) or antipassive (the
 #                      object is not said)
+#   reflexive, reciprocal   that the subject does it to itself, or the two of
+#                      it to each other
 #   focus              subject or object: what answers a question
 #   modal              { force, flavour }: that it is possible or necessary, or
 #                      either of the two, by the powers of the subject
@@ -55,7 +57,8 @@
 # and "#name" in a list stands for the concepts of that group (below); no
 # concept is used twice in a sentence. In `english`, {x} is the English word for a slot
 # or a concept, and {x:past}, {x:s}, {x:pl} and {x:a} its past tense, third
-# person singular, plural, and the word with its indefinite article.
+# person singular, plural, the word with its indefinite article, and {x:self}
+# `himself`, `herself` or `itself`.
 
 # Adjectives frequent enough to keep an old position (the common_adjective
 # niche of a lever). They are also the ones that take a copula where only some
@@ -927,6 +930,28 @@ choices = [
     { a = ["soup", "milk", "bread", "well"], q = ["good", "bad"] },
     { a = ["lake", "village", "bear"], q = ["big", "small"] },
     { a = ["cloak", "boat", "basket", "fence"], q = "new" },
+]
+
+# What somebody does to themselves, and two to each other.
+[[examples]]
+id = "reflexive"
+english = "The {a} {v:past} {a:self}."
+clause = { subject = { noun = "$a" }, verb = "$v", reflexive = true }
+choices = [
+    { a = ["woman", "boy", "girl", "man", "farmer", "guest"], v = ["wash", "see", "hide", "hit"] },
+    { a = ["hunter", "warrior", "smith", "sailor"], v = ["cut", "wash", "see"] },
+    { a = ["king", "chief", "singer", "priest"], v = ["see", "love", "forget", "hear"] },
+]
+
+[[examples]]
+id = "reciprocal"
+english = "The {a} and the {b} {v:past} each other."
+clause = { subject = { noun = "$a", and = { noun = "$b" } }, verb = "$v", reciprocal = true }
+choices = [
+    { a = ["man", "hunter", "sailor"], b = ["woman", "stranger", "messenger"], v = ["see", "find", "help", "love"] },
+    { a = ["king", "chief", "priest"], b = ["warrior", "trader", "smith"], v = ["fear", "help", "know", "hear"] },
+    { a = ["brother", "boy", "son"], b = ["sister", "girl", "neighbour"], v = ["hit", "call", "follow", "love"] },
+    { a = ["wolf", "dog"], b = ["bear", "fox"], v = ["see", "hear", "bite"] },
 ]
 
 # ---------------------------------------------------------- parallel texts

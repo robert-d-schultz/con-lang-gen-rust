@@ -6,6 +6,7 @@ use serde::Deserialize;
 
 use super::construction::{ClassifiersData, ConstructionData, Linker};
 use super::copula::CopulaData;
+use super::reflexive::ReflexiveData;
 use super::terms::{Alignment, BasicOrder, Category, Host, MorphType, PolarQuestion};
 use crate::lexicon::catalogue::Gram;
 
@@ -316,6 +317,7 @@ impl GrammarData {
             }
         }
         self.copula.validate(lexicon)?;
+        self.reflexive.validate(lexicon)?;
         let suffixed = &self.morphology.suffixed;
         if !suffixed.iter().any(|s| s.categories.is_empty()) {
             return Err("no share of suffixes for the other categories".to_owned());
@@ -382,6 +384,7 @@ pub struct GrammarData {
     pub constructions: Vec<ConstructionData>,
     pub classifiers: ClassifiersData,
     pub copula: CopulaData,
+    pub reflexive: ReflexiveData,
     pub abbreviations: BTreeMap<String, String>,
 }
 

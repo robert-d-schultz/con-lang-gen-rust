@@ -636,19 +636,21 @@ impl<'a> Speaker<'a> {
         };
         let concept = term.concept(self.choice)?;
         let (lexeme, gloss) = self.lexeme(concept)?;
+        let gloss = np.worn.map_or(gloss, str::to_owned);
         let marked = np.possessor.as_deref().and_then(|p| self.possessor(p));
         let counted = np.number.is_some_and(|n| n > 1)
             && self.lang.grammar.syntax.pattern(Construction::CountedNoun)
                 != Some(Pattern::Singular);
         let plural = np.plural || counted;
         let article = self.article(np, concept, plural);
+        let article = article.filter(|_| np.worn.is_none());
         let free = article.and_then(|g| self.article_word(g));
         // An article that is a word stands apart from the noun.
         let bound = article.filter(|_| free.is_none());
         let spec = self.noun_spec(plural, bound, marked.as_ref(), cases);
         let mut children = self.inflect(
             (lexeme, &gloss),
-            false,
+            np.worn.is_some(),
             WordClass::Noun,
             Host::Noun,
             self.morphology(),
@@ -662,7 +664,8 @@ impl<'a> Speaker<'a> {
         let alone = np.demonstrative.is_none()
             && np.number.is_none()
             && np.quantifier.is_none()
-            && np.possessor.is_none();
+            && np.possessor.is_none()
+            && np.worn.is_none();
         let sorted = np.number.is_some_and(|n| self.counts_with_classifier(n));
         if alone
             && article.is_none()
@@ -1017,6 +1020,8 @@ impl<'a> Speaker<'a> {
                     Category::Voice => match c.voice {
                         Some(VoiceKind::Passive) => &["PASS"],
                         Some(VoiceKind::Antipassive) => &["ANTIP"],
+                        Some(VoiceKind::Reflexive) => &["REFL"],
+                        Some(VoiceKind::Reciprocal) => &["RECP"],
                         None => &[],
                     },
                     Category::Form => &form[..],

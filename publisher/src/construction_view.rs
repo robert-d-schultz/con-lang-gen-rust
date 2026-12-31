@@ -25,6 +25,8 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::Giving => "the recipient of a gift",
         Construction::Quality => "adjectives as predicates",
         Construction::Identity => "a noun as predicate",
+        Construction::Reflexive => "acting on oneself",
+        Construction::Reciprocal => "acting on each other",
     }
 }
 
@@ -79,6 +81,12 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::AsNoun) => "like nouns",
         (_, Pattern::NotInPresent) => "with a copula, but not in the present",
         (_, Pattern::Never) => "without a copula",
+        (_, Pattern::OnVerb) => "by a form of the verb",
+        (_, Pattern::OwnWord) => "with a noun that does the work of a pronoun",
+        (_, Pattern::PossessedNoun) => "with a noun and its possessor, as in `wash one's body'",
+        (_, Pattern::OtherWord) => "with the word for `other'",
+        (_, Pattern::AsReflexive) => "in the same way as acting on oneself",
+        (_, Pattern::TwoClauses) => "in two clauses, one for each",
     }
 }
 
@@ -126,6 +134,11 @@ pub struct ConstructionsView {
     pub purpose: Option<&'static str>,
     pub counted_noun: Option<&'static str>,
     pub copula: CopulaView,
+    /// How one acts on oneself and two on each other: `verb`, `word`,
+    /// `noun`, `other`, `same` or `clauses`; and the noun, by gloss.
+    pub reflexive: &'static str,
+    pub reciprocal: &'static str,
+    pub reflexive_word: Option<String>,
     /// The words that introduce clauses of purpose and time, by gloss.
     pub purpose_word: Option<String>,
     pub temporal_word: Option<String>,
@@ -153,6 +166,17 @@ pub struct CopulaView {
     pub quality: &'static str,
     /// Whether verbs have forms for an adjective to share.
     pub verbs_inflect: bool,
+}
+
+const fn acting(pattern: Option<Pattern>) -> &'static str {
+    match pattern {
+        Some(Pattern::OwnWord) => "word",
+        Some(Pattern::PossessedNoun) => "noun",
+        Some(Pattern::OtherWord) => "other",
+        Some(Pattern::AsReflexive) => "same",
+        Some(Pattern::TwoClauses) => "clauses",
+        _ => "verb",
+    }
 }
 
 fn copula(record: &FamilyRecord, lang: &Language) -> CopulaView {
@@ -215,6 +239,9 @@ pub fn build(record: &FamilyRecord, lang: &Language) -> ConstructionsView {
         purpose: how(Construction::Purpose),
         counted_noun: how(Construction::CountedNoun),
         copula: copula(record, lang),
+        reflexive: acting(s.pattern(Construction::Reflexive)),
+        reciprocal: acting(s.pattern(Construction::Reciprocal)),
+        reflexive_word: s.reflexive.as_ref().map(|c| short(record, &c.0)),
         // Only a clause of its own is introduced by a word.
         purpose_word: linker(Linker::Purpose)
             .filter(|_| s.pattern(Construction::Purpose) == Some(Pattern::Clause)),

@@ -22,6 +22,8 @@
 #              for an affix (the uses are in word_formation.toml), or as two
 #              words for a compound, the head last; they are commonplaces,
 #              picked without a survey
+#   only_as_reflexive    true for a word only languages with that word for
+#                        oneself have
 #   clusivity_gloss      the gloss in such a language, where it differs
 #
 # The Haskell program's larger meaning list (Ogden's Basic English) is in
@@ -300,6 +302,7 @@ concepts = [
 
     # The body.
     { id = "body", gloss = "body", pos = "noun", field = "body", stability = 4, frequency = 2 },
+    { id = "self", gloss = "self", pos = "noun", field = "body", stability = 2, frequency = 1, only_as_reflexive = true },
     { id = "face", gloss = "face", pos = "noun", field = "body", stability = 4, frequency = 2, made = ["eye nose"] },
     { id = "lip", gloss = "lip", pos = "noun", field = "body", stability = 3, frequency = 4, made = ["mouth skin"] },
     { id = "beard", gloss = "beard", pos = "noun", field = "body", stability = 3, frequency = 4, made = ["mouth hair", "face hair"] },

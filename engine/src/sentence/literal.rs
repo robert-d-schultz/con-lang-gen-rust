@@ -72,6 +72,18 @@ fn possessive_form(subject: &str) -> &str {
     }
 }
 
+fn reflexive_form(subject: &str) -> &str {
+    match subject {
+        "I" => "myself",
+        "you" => "yourself",
+        "he" => "himself",
+        "she" => "herself",
+        "we" => "ourselves",
+        "they" => "themselves",
+        _ => "itself",
+    }
+}
+
 fn article(next: &str) -> &'static str {
     if next.starts_with(['a', 'e', 'i', 'o', 'u']) {
         "an"
@@ -150,7 +162,24 @@ impl Renderer<'_> {
             .take_if(|_| pattern(Construction::Comparison) == Some(Pattern::ThanWord));
         let focus = c.focus.take();
         let exists = c.exists;
+        // It has words for oneself and each other, too, and that a language
+        // has a form of the verb for them the glosses show.
+        let mut reciprocal = false;
+        if c.reciprocal {
+            match pattern(Construction::Reciprocal) {
+                Some(Pattern::AsReflexive) => {
+                    c.reciprocal = false;
+                    c.reflexive = true;
+                }
+                Some(Pattern::TwoClauses) => {}
+                _ => reciprocal = std::mem::take(&mut c.reciprocal),
+            }
+        }
+        let body = pattern(Construction::Reflexive) == Some(Pattern::PossessedNoun);
+        let reflexive = !body && std::mem::take(&mut c.reflexive);
         let mut c = self.speaker.reworded(&c);
+        c.reflexive = reflexive;
+        c.reciprocal = reciprocal;
         c.than = than;
         c.focus = focus;
         // A form for prohibitions says 'do not' by itself.
@@ -386,7 +415,7 @@ impl Renderer<'_> {
                 }
             }
             Some(VoiceKind::Antipassive) => c.object = None,
-            None => {}
+            Some(VoiceKind::Reflexive | VoiceKind::Reciprocal) | None => {}
         }
         // Who is made to do something, and what they are made to do.
         let mut made = String::new();
@@ -438,6 +467,11 @@ impl Renderer<'_> {
         };
         if let Some(a) = &c.adjective {
             object = self.word(a, if c.than.is_some() { "er" } else { "" })?;
+        }
+        if c.reflexive {
+            reflexive_form(subject.pronoun).clone_into(&mut object);
+        } else if c.reciprocal {
+            "each other".clone_into(&mut object);
         }
         if let Some(than) = &c.than {
             object = format!("{object} than {}", self.phrase(than, true, Some(subject))?);

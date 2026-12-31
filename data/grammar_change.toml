@@ -326,6 +326,17 @@ category = "voice"
 gram = "PASS"
 sources = ["fall", "eat", "take"]
 weight = 2
+# Only the noun that stands for oneself in the language does.
+[[clines]]
+category = "voice"
+gram = "REFL"
+sources = ["body", "head", "skin", "self"]
+weight = 3
+[[clines]]
+category = "voice"
+gram = "RECP"
+sources = ["other"]
+weight = 1
 [[clines]]
 category = "form"
 gram = "IMP"

@@ -65,6 +65,9 @@ pub struct Concept {
     /// word for it.
     #[serde(default)]
     pub only_with_clusivity: bool,
+    /// Only languages that say `self` with a word of its own have it.
+    #[serde(default)]
+    pub only_as_reflexive: bool,
     /// Its gloss in such a language, where that differs.
     #[serde(default)]
     pub clusivity_gloss: Option<String>,
@@ -81,7 +84,7 @@ impl Concept {
     /// Whether every language has a word for it.
     #[must_use]
     pub fn is_universal(&self) -> bool {
-        !self.only_with_clusivity && self.value.is_none_or(|v| v <= 5)
+        !self.only_with_clusivity && !self.only_as_reflexive && self.value.is_none_or(|v| v <= 5)
     }
 
     /// The first word of the gloss, as Leipzig glosses use one word.
