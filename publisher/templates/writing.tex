@@ -23,7 +23,7 @@
 ((= A date's phrase: "about 500 CE", or the present. =))
 ((* macro about(bp) *))((* if bp *))about ((( bp|year )))((* else *))recently((* endif *))((* endmacro *))
 \section{Writing system}\label{sec:((( key )))-writing}
-((* set a_kind = ("an " if w.kind[0] == "a" else "a ") ~ w.kind *))
+((* set a_kind = w.kind|article *))
 ((* if w.origin == "invented" *))
 ((* set pick = variant(key ~ "/script-origin", 3) *))
 ((* if pick == 0 *))
@@ -33,6 +33,13 @@ About ((( w.since_bp|year ))), speakers of ((( lname ))) made a script of their 
 ((* else *))
 The script of ((( lname ))) was made by its own speakers about ((( w.since_bp|year ))), and owes its signs to no other.
 ((* endif *))
+((* elif w.given_up *))
+((* set whose = w.from ~ (", first made for " ~ w.maker if w.maker and w.maker != w.from else "") *))
+((( say(key ~ "/exchanged", plain=[
+  lname ~ " was first written in the " ~ w.given_up.kind ~ " of its ancestor " ~ w.given_up.from ~ ". About " ~ w.since_bp|year ~ " its speakers gave that up for the script of " ~ whose ~ ".",
+  "The present script of " ~ lname ~ " is not the one it inherited. About " ~ w.since_bp|year ~ " the " ~ w.given_up.kind ~ " of " ~ w.given_up.from ~ " was given up, and the script of " ~ whose ~ ", took its place." if whose != w.from else "The script of " ~ lname ~ " is not the one it inherited. About " ~ w.since_bp|year ~ " the " ~ w.given_up.kind ~ " of " ~ w.given_up.from ~ " was given up, and the script of " ~ whose ~ " took its place.",
+  "Until about " ~ w.since_bp|year ~ " " ~ lname ~ " kept the " ~ w.given_up.kind ~ " that it had from " ~ w.given_up.from ~ ". It then went over to the script of " ~ whose ~ ".",
+]) )))
 ((* elif w.origin == "borrowed" *))
 ((( lname ))) ((( "has been written since about" if l.recorded else "was written from about" ))) ((( w.since_bp|year )))((( "" if l.recorded else " on" ))), in a script taken over from ((( w.from )))((* if w.maker and w.maker != w.from *)), and first made for ((( w.maker )))((* endif *)).
 ((* else *))

@@ -55,7 +55,7 @@ fn golden_pamphlets() {
 /// Checks that braces balance and that every `\begin{x}` has its `\end{x}`.
 /// LaTeX is not installed everywhere tests run, so this is the cheap check
 /// that catches most template mistakes.
-fn structure_ok(tex: &str) -> Result<(), String> {
+pub fn structure_ok(tex: &str) -> Result<(), String> {
     let mut depth: i64 = 0;
     let mut prev = '\0';
     for (i, c) in tex.chars().enumerate() {

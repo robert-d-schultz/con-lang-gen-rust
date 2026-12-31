@@ -16,7 +16,8 @@ use std::process::Command;
 
 use anyhow::{Context, bail};
 use conlang_engine::FamilyRecord;
-use conlang_publisher::polish::{self, Job, config::Config};
+use conlang_publisher::polish::config::{Config, Kind};
+use conlang_publisher::polish::{self, Job};
 
 struct Args {
     record: PathBuf,
@@ -123,13 +124,26 @@ fn polished(
     let job = Job::new(tex, &polish::names(record), &config);
     let e = job.estimate();
     eprintln!(
-        "polish: {} paragraphs, {} to send to {} in {} requests, about ${:.2} (cap ${:.2})",
-        e.paragraphs, e.to_send, config.model, e.requests, e.dollars, config.cap_usd
+        "polish: {} paragraphs, {} to send to {} in {} requests, about ${:.2} (cap ${:.2}{})",
+        e.paragraphs,
+        e.to_send,
+        config.model,
+        e.requests,
+        e.dollars,
+        config.cap_usd,
+        if config.provider == Kind::Command {
+            ", approximate: a command does not say what it used"
+        } else {
+            ""
+        }
     );
     if estimate_only {
         return Ok(None);
     }
     let (tex, report) = job.run(&*config.provider()?)?;
+    if let Some(why) = &report.not_cached {
+        eprintln!("polish: the replies are in the book, but not kept for another run: {why}");
+    }
     if let Some(why) = &report.stopped {
         eprintln!("polish: stopped early: {why}");
     }

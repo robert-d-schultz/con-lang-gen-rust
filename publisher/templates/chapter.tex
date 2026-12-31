@@ -32,7 +32,7 @@
 ((( " " )))((( say(d.key ~ "/society", plain=[
   "They lived in " ~ s.settlement ~ " and " ~ s.governed ~ later ~ ".",
   "They " ~ s.governed ~ later ~ ". Most of them lived in " ~ s.settlement ~ ".",
-]) )))((* if s.pursued *)) Some of them ((( s.pursued ))).((* endif *))
+]) )))((* if s.pursued *)) Some of them ((( s.pursued ))).((* endif *))((( " " )))
 ((* endif *))
 ((* set today = v.world.citizens|selectattr("key", "equalto", d.key)|list *))
 ((* set now *))
@@ -138,6 +138,9 @@ For a fuller account see ((( citet(d.notes.description) ))).
 ((* with lname = d.name, key = d.key, pname = d.parent *))
 ((* include "history.tex" *))
 ((* endwith *))
+((= An affix in each of its shapes, starred where its language is known only
+   by comparison. A sign for no affix is no form, and has no asterisk. =))
+((* macro shapes(form, attested=false) *))((* for s in form|split(" / ") *))((* if attested or s == "Ø" *))\ipa{((( s )))}((* else *))\rec{\ipa{((( s )))}}((* endif *))((* if not loop.last *)) / ((* endif *))((* endfor *))((* endmacro *))
 ((* set outcome *))
 ((* set gone = say(d.key ~ "/process", plain=["In the process", "Along the way", "In all"]) *))
 ((* set lost = "phoneme" if h.phonemes_lost|length == 1 else "phonemes" *))
@@ -159,7 +162,7 @@ Syllable structure, ((( h.complexity_before ))) in ((( d.parent ))), is now ((( 
 ((* endif *))
 ((* if h.affix_changes|length == 1 *))
 ((* set a = h.affix_changes[0] *))
-Of the inflectional affixes, sound change has reshaped only that of \gl{((( a.value )))}, \ipa{((( a.before )))} in ((( d.parent ))) and \ipa{((( a.after )))} in ((( d.name ))).
+Of the inflectional affixes, sound change has reshaped only that of \gl{((( a.value )))}, ((( shapes(a.before) ))) in ((( d.parent ))) and ((( shapes(a.after, d.status != "ancestor") ))) in ((( d.name ))).
 ((* elif h.affix_changes *))
 ((( say(d.key ~ "/reshaped", plain=[
   "Sound change has also reshaped the inflectional affixes, as Table~\\ref{tab:" ~ d.key ~ "-affixes} shows.",
@@ -179,7 +182,7 @@ Laws ((* for l in d.notes.wearing *))\ref{((( l.label )))}((( sep(loop.revindex)
 \textit{category} & \textit{value} & \textit{((( d.parent )))} & \textit{((( d.name )))} \\
 \midrule
 ((* for a in h.affix_changes *))
-((( a.category ))) & \gl{((( a.value )))} & \ipa{((( a.before )))} & \ipa{((( a.after )))} \\
+((( a.category ))) & \gl{((( a.value )))} & ((( shapes(a.before) ))) & ((( shapes(a.after, d.status != "ancestor") ))) \\
 ((* endfor *))
 \bottomrule
 \end{tabular}
@@ -238,6 +241,7 @@ Of all concepts, it has ((( names(sources) ))).
   "Good candidates are the new words for " ~ quoted(voc.local) ~ "." if many else "A good candidate is the new word for " ~ quoted(voc.local) ~ ".",
 ]) )))
 ((* endif *))
+((( " " )))
 ((* endif *))
 ((* set gone_word = say(d.key ~ "/lost-words", plain=["went out of use altogether", "died out", "did not come down to " ~ d.name]) *))
 ((* if voc.lost *))

@@ -59,12 +59,16 @@ pub struct MarkingView {
     /// Whether it is in the accusative, as the thing given is.
     pub recipient_as_object: bool,
     pub possessor_by_case: bool,
+    /// Whether the noun possessed shows that it has a possessor.
+    pub possessor_on_noun: bool,
     /// Whether the second of two joined clauses leaves out a subject that
     /// is the first one's too.
     pub shared_subject_dropped: bool,
     /// The glosses of the words behind the relativizer and complementizer.
     pub relativizer: Option<String>,
     pub complementizer: Option<String>,
+    /// Whether the complementizer ends its clause.
+    pub complementizer_last: bool,
     /// Whether conjunctions end their clauses, which then come first.
     pub conjunction_last: bool,
 }
@@ -208,9 +212,11 @@ pub fn marking(lang: &Language) -> MarkingView {
             s.words.iter().filter(accusative).count() > 1
         }),
         possessor_by_case: shows("genitive", &["GEN"]),
+        possessor_on_noun: shows("genitive", &["POSS"]),
         shared_subject_dropped: in_tree("coordination", &|t| *t == Tree::Dropped),
         relativizer: syntax.relativizer.as_ref().map(|c| c.0.clone()),
         complementizer: syntax.complementizer.as_ref().map(|c| c.0.clone()),
+        complementizer_last: in_tree("complement", &introduced_last),
         conjunction_last: in_tree("cause", &introduced_last),
     }
 }

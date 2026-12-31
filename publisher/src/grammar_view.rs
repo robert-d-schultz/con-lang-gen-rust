@@ -9,7 +9,7 @@ use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::grammar::{Lever, Niche, Placement, Rival, StemPlace, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
 use conlang_engine::lexicon::LexemeId;
-use conlang_engine::lexicon::catalogue::ConceptId;
+use conlang_engine::lexicon::catalogue::{ConceptId, Gram};
 use conlang_engine::phonology::catalogue::Side;
 use conlang_engine::phonology::word::Word;
 use conlang_engine::record::{FamilyRecord, Language};
@@ -35,6 +35,9 @@ pub struct MarkerView {
 pub struct FormView {
     pub gloss: String,
     pub grams: String,
+    /// What the earlier form expressed, where that is less: a value that the
+    /// change brought into the language is not one it had before.
+    pub earlier_grams: Option<String>,
     pub before: String,
     pub after: String,
 }
@@ -263,13 +266,29 @@ fn examples(
     history: &History,
     c: &GrammarChange,
 ) -> Vec<FormView> {
+    // A marker that wore away and was renewed is of a value as old as before.
+    let new: Vec<&Gram> = match &c.event {
+        GrammarEvent::Grammaticalized { innovations, .. } if c.cause != Cause::Erosion => {
+            innovations.iter().map(|i| &i.gram).collect()
+        }
+        _ => Vec::new(),
+    };
+    let told = |grams: &[Gram]| telling_of_a_stage(&[parent, child], grams).join(".");
     c.examples
         .iter()
-        .map(|e| FormView {
-            gloss: word_gloss(record, parent, history, e.lexeme),
-            grams: telling_of_a_stage(&[parent, child], &e.grams).join("."),
-            before: joined(&e.before),
-            after: joined(&e.after),
+        .map(|e| {
+            let old: Vec<Gram> = (e.grams.iter())
+                .filter(|g| !new.contains(g))
+                .cloned()
+                .collect();
+            let grams = told(&e.grams);
+            FormView {
+                gloss: word_gloss(record, parent, history, e.lexeme),
+                earlier_grams: Some(told(&old)).filter(|old| *old != grams),
+                grams,
+                before: joined(&e.before),
+                after: joined(&e.after),
+            }
         })
         .collect()
 }

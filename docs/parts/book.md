@@ -36,7 +36,7 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 - The 10 to 25 works agree in their dates: scholars have careers, replies come after claims, nobody answers themselves.
 - An article names a law or two on a branch and may give the first its finder's name.
 - A dispute needs facts on both sides: two branches that share laws by accident, and something that speaks against grouping them.
-- Everything is invented, and the book says so in three places. A test keeps out the names of well-known linguists.
+- All of this is invented, and the book says so in three places. A test keeps out the names of well-known linguists. The real standards that the text names, such as WALS or the Leipzig rules, have a short list of their own after the references; one that a template names anew goes in there.
 
 ## The world in the introduction
 

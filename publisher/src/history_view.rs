@@ -132,6 +132,7 @@ pub struct InheritedView {
 pub struct AffixChange {
     pub category: String,
     pub value: String,
+    /// Its shapes, each with a hyphen on the side of the stem.
     pub before: String,
     pub after: String,
 }
@@ -576,8 +577,8 @@ pub fn build(
         .map(|(a, b)| AffixChange {
             category: inflection_view::label(parent, a),
             value: a.gloss(),
-            before: exponent_form(a),
-            after: exponent_form(b),
+            before: inflection_view::affix(a),
+            after: inflection_view::affix(b),
         })
         .collect();
 

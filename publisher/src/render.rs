@@ -266,6 +266,7 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
     env.add_filter("roman", roman);
     env.add_filter("times", times);
     env.add_filter("upfirst", upfirst);
+    env.add_filter("article", shared::with_article);
     // Dates, given in years before the present.
     env.add_filter("year", dates::year);
     env.add_filter("span", dates::span);

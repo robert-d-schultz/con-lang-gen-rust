@@ -3,13 +3,25 @@
 \chapter*{References}\label{ch:references}
 \addcontentsline{toc}{chapter}{References}
 \markboth{REFERENCES}{REFERENCES}
-All the works listed here are invented, like the languages they are about.
+The works in this list are invented, like the languages they are about.
 
 \medskip
 {\footnotesize\raggedright
 ((* for e in a.bibliography *))
 \bibentry{((( e.key )))}{((( e.authors ))). ((( e.year ))). ((* if e.book *))\emph{((( e.title )))}. ((( e.book.place ))): ((( e.book.press ))).((* else *))((( e.title ))). \emph{((( e.article.journal )))} ((( e.article.volume ))): ((( e.article.pages ))).((* endif *))}
 ((* endfor *))
+\par}
+
+\section*{Standards}\label{standards}
+These works are real. The book uses their terms, scales and conventions, but they have nothing to do with its languages.
+
+\medskip
+{\footnotesize\raggedright
+\standard{Berlin, Brent and Paul Kay. 1969. \emph{Basic Color Terms: Their Universality and Evolution}. Berkeley: University of California Press.}
+\standard{Comrie, Bernard, Martin Haspelmath and Balthasar Bickel. 2015. \emph{The Leipzig Glossing Rules: Conventions for Interlinear Morpheme-by-Morpheme Glosses}. Leipzig: Max Planck Institute for Evolutionary Anthropology.}
+\standard{Dryer, Matthew S. and Martin Haspelmath (eds.). 2013. \emph{The World Atlas of Language Structures Online}. Leipzig: Max Planck Institute for Evolutionary Anthropology.}
+\standard{International Phonetic Association. 1999. \emph{Handbook of the International Phonetic Association}. Cambridge: Cambridge University Press.}
+\standard{Swadesh, Morris. 1952. Lexico-statistic dating of prehistoric ethnic contacts. \emph{Proceedings of the American Philosophical Society} 96: 452–463.}
 \par}
 
 ((* set ix = v.index *))
