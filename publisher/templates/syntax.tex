@@ -159,7 +159,7 @@ The recipient of a gift is in the ((( m.recipient_case ))) case.
   "The copula is lacking in the present. In the other tenses it is ",
 ]) )))((( "the verb `be'" if not k.other_sense else "the verb `" ~ k.past ~ "'" ))).
 ((* elif not k.verb *))
-The copula is the word for `((( k.present )))', which has no endings((* if k.past != k.present *)), but only in the present. In the other tenses it is the verb `((( k.past )))'((* endif *)).
+((* if k.past != k.present *))In the present the copula is the word for `((( k.present )))', which has no endings. In the other tenses it is the verb `((( k.past )))'.((* else *))The copula is the word for `((( k.present )))', which has no endings.((* endif *))
 ((* elif k.other_sense *))
 The copula is the verb `((( k.present )))', which is used so in every tense.
 ((* else *))

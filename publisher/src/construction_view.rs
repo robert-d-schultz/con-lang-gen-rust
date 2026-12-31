@@ -23,7 +23,7 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::Purpose => "purpose",
         Construction::CountedNoun => "a counted noun",
         Construction::Giving => "the recipient of a gift",
-        Construction::Quality => "a quality of the subject",
+        Construction::Quality => "adjectives as predicates",
         Construction::Identity => "a noun as predicate",
     }
 }
@@ -40,15 +40,17 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (Construction::Existence, Pattern::Have) => "with the verb `have' and no subject",
         (_, Pattern::Have) => "with a verb `have'",
         (_, Pattern::AtPossessor) => {
-            "with the copula, the possessor being marked like a recipient or a place"
+            "with the verb `be', the possessor being marked like a recipient or a place"
         }
-        (_, Pattern::PossessorOf) => "with the copula and a genitive: `the man's dog is'",
+        (_, Pattern::PossessorOf) => "with the verb `be' and a genitive: `the man's dog is'",
         (_, Pattern::PossessorTopic) => {
-            "with the copula, the possessor standing before the clause as its topic"
+            "with the verb `be', the possessor standing before the clause as its topic"
         }
-        (_, Pattern::WithPossessed) => "with the copula and a companion: `the man is with a dog'",
+        (_, Pattern::WithPossessed) => {
+            "with the verb `be' and a companion: `the man is with a dog'"
+        }
         (Construction::Identity, Pattern::Be) => "with a copula in every tense",
-        (_, Pattern::Be) => "with the copula",
+        (_, Pattern::Be) => "with the verb `be'",
         (_, Pattern::Posture) => "with the verb `sit'",
         (_, Pattern::Coordination) => "by clauses joined with `and'",
         (_, Pattern::Converb) => "with participles for all verbs but the last",
@@ -72,14 +74,10 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::RecipientAsObject) => {
             "as the object of `give', the gift being marked like an instrument"
         }
-        (_, Pattern::AsVerb) => "by adjectives that are used as verbs",
-        (_, Pattern::SomeAsVerbs) => {
-            "by adjectives that are used as verbs, all but a few common ones"
-        }
-        (_, Pattern::AsNoun) => "in the same way as a noun, not by a verb",
-        (_, Pattern::NotInPresent) => {
-            "with a copula in the other tenses, but without one in the present"
-        }
+        (_, Pattern::AsVerb) => "like verbs",
+        (_, Pattern::SomeAsVerbs) => "like verbs, but for a few common ones",
+        (_, Pattern::AsNoun) => "like nouns",
+        (_, Pattern::NotInPresent) => "with a copula, but not in the present",
         (_, Pattern::Never) => "without a copula",
     }
 }
