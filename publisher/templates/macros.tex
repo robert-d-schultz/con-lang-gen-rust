@@ -25,6 +25,25 @@
 \end{table}
 ((* endmacro *))
 
+((= The clusters of two consonants, by the first and the second. =))
+((* macro pairs(t, label) *))
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l*{((( t.header|length )))}{c}@{}}
+\toprule
+ ((* for h in t.header *))& \ipa{((( h )))} ((* endfor *))\\
+\midrule
+((* for r in t.rows *))
+\ipa{((( r.label )))} ((* for c in r.cells *))& ((( c ))) ((* endfor *))\\
+((* endfor *))
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{((( caller() )))}\label{((( label )))}
+\end{table}
+((* endmacro *))
+
 ((= Two lists of forms side by side, for a paradigm with one full column and
    one full row. =))
 ((* macro lists(left, right, label, where="htbp") *))

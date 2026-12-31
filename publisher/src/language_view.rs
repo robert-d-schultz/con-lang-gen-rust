@@ -24,7 +24,7 @@ use crate::kinship_view::{self, KinshipView};
 use crate::notation::{self, Tense};
 use crate::numerals_view::{self, NumeralsView};
 use crate::paradigm_view::{self, ParadigmView};
-use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
+use crate::phonology_view::{ClustersView, RhythmView, StatisticsView, ToneRuleView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
     Citation, Row, Status, Table, complexity_label, display_name, gloss_of, glosses, host_name,
@@ -189,10 +189,9 @@ pub struct LanguageView {
     pub nasal_vowels: Vec<String>,
     pub template: String,
     pub complexity: String,
-    pub onset_clusters: Vec<String>,
+    pub onset_clusters: ClustersView,
     pub codas: Vec<String>,
-    /// Those of more than one consonant.
-    pub coda_clusters: Vec<String>,
+    pub coda_clusters: ClustersView,
     pub coda_class: String,
     pub hiatus: bool,
     pub onset_required: bool,
@@ -659,6 +658,7 @@ pub fn build(
             .map(|c| c.iter().map(ToString::to_string).collect())
             .collect()
     };
+    let coda_clusters = phonology_view::clusters(&pt.codas);
     let has_tones = |n: &&LanguageNode| !n.language.phonology.prosody.tones.is_empty();
 
     LanguageView {
@@ -677,13 +677,10 @@ pub fn build(
         nasal_vowels,
         template: phonology_view::template(lang),
         complexity: complexity_label(pt.complexity).to_owned(),
-        onset_clusters: pt
-            .onset_clusters
-            .iter()
-            .map(|c| c.iter().map(ToString::to_string).collect())
-            .collect(),
-        codas: codas(&|_| true),
-        coda_clusters: codas(&|c| c.len() > 1),
+        onset_clusters: phonology_view::clusters(&pt.onset_clusters),
+        // Of clusters that have a table only the longer ones are listed.
+        codas: codas(&|c| c.len() != 2 || coda_clusters.table.is_none()),
+        coda_clusters,
         coda_class: match pt.coda_class {
             // The class only says that no narrower one fits.
             CodaClass::Any => {

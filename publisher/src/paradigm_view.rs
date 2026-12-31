@@ -9,7 +9,7 @@ use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::inflection_view::cell_text;
-use crate::shared::{Row, Table, gloss_of, host_name, in_order};
+use crate::shared::{Citation, Row, Table, gloss_of, host_name, in_order};
 
 /// The lines that a table takes beside its rows: header, caption and space.
 const AROUND_TABLE: usize = 4;
@@ -140,6 +140,8 @@ pub struct OtherForm {
 #[derive(Debug, Serialize)]
 pub struct ParadigmView {
     pub host: String,
+    /// The word as it is cited, and its meaning.
+    pub word: Citation,
     pub gloss: String,
     pub tables: Vec<ParadigmTable>,
     pub others: Vec<OtherForm>,
@@ -225,128 +227,199 @@ pub fn telling_of_a_stage(languages: &[&Language], grams: &[Gram]) -> Vec<String
 /// The view of a paradigm; `None` if its word class has no categories.
 pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<ParadigmView> {
     let systems = lang.grammar.morphology.host_categories(p.host);
-    let values: Vec<Vec<&Gram>> = systems.iter().map(|s| in_order(&s.values)).collect();
-    // Rows: the category with most values. Columns: the one that takes the
-    // least room, since a paradigm does not show every combination; of
-    // several, that with most values.
+    let place = |c: Category| systems.iter().position(|s| s.category == c);
     // Forms that are not finite have no place among the tenses and persons
     // and are listed after the tables.
-    let form = systems.iter().position(|s| s.category == Category::Form);
+    let form = place(Category::Form);
     let form = form.filter(|_| systems.len() > 1);
     let (finite, nonfinite): (Vec<&Cell>, Vec<&Cell>) = p
         .cells
         .iter()
         .partition(|cell| form.is_none_or(|i| cell.grams.get(i) == systems[i].values.first()));
-    let mut by_size: Vec<usize> = (0..systems.len()).filter(|i| Some(*i) != form).collect();
-    by_size.sort_by_key(|&i| std::cmp::Reverse(systems[i].values.len()));
-    let ri = *by_size.first()?;
-    let length_with = |col: usize| -> usize {
-        let mut tables: BTreeMap<Vec<&Gram>, (usize, BTreeSet<&Gram>)> = BTreeMap::new();
-        for cell in &finite {
-            let grams = cell.grams.iter().enumerate();
-            let fixed = grams.filter(|(i, _)| *i != ri && *i != col);
-            let table = tables.entry(fixed.map(|(_, g)| g).collect()).or_default();
-            table.0 += 1;
-            table.1.extend(cell.grams.get(ri));
-        }
-        let lines = |(cells, rows): &(usize, BTreeSet<&Gram>)| match cells {
-            1 => 1,
-            _ => rows.len() + AROUND_TABLE,
-        };
-        tables.values().map(lines).sum()
+    let [case, number, owner] = [Category::Case, Category::Number, Category::Possessor].map(place);
+    let axes = Axes {
+        values: systems.iter().map(|s| in_order(&s.values)).collect(),
+        systems,
+        form,
     };
-    let col = (by_size.iter().skip(1).copied()).min_by_key(|&i| length_with(i));
-    let fixed: Vec<usize> = (0..systems.len())
-        .filter(|i| *i != ri && Some(*i) != col && Some(*i) != form)
-        .collect();
-    let value_index = |sys: usize, cell: &Cell| -> usize {
-        cell.grams
-            .get(sys)
-            .and_then(|g| values[sys].iter().position(|v| *v == g))
-            .unwrap_or(usize::MAX)
-    };
-    // One table per combination of the remaining categories, unmarked
-    // values first.
-    let mut groups: BTreeMap<Vec<usize>, Vec<&Cell>> = BTreeMap::new();
-    for cell in finite {
-        let key = fixed.iter().map(|&i| value_index(i, cell)).collect();
-        groups.entry(key).or_default().push(cell);
-    }
-    let col_values: Vec<String> = match col {
-        Some(ci) => values[ci].iter().map(|g| g.0.clone()).collect(),
-        None => vec![String::new()],
-    };
-    let mut tables: Vec<ParadigmTable> = Vec::new();
+    let mut tables = Vec::new();
     let mut others = Vec::new();
-    for cells in groups.values() {
-        // A combination shown in a single cell is listed, not tabulated.
-        if let [cell] = cells.as_slice() {
-            others.push(OtherForm {
-                grams: telling(&systems, cell, |_| true),
-                form: cell_text(cell),
-            });
-            continue;
+    match (case, number) {
+        (Some(case), Some(number)) if p.host == Host::Noun => {
+            // The forms for a possessor have a table of their own, by whose
+            // it is.
+            let owned = |cell: &&Cell| owner.is_some_and(|i| axes.marked(cell, i));
+            let (with, without): (Vec<&Cell>, Vec<&Cell>) = finite.into_iter().partition(owned);
+            axes.lay_out(&without, (case, Some(number)), &mut tables, &mut others);
+            if let Some(owner) = owner {
+                axes.lay_out(&with, (owner, Some(number)), &mut tables, &mut others);
+            }
         }
-        let rows: Vec<Row> = values[ri]
-            .iter()
-            .enumerate()
-            .filter_map(|(r, rv)| {
-                let row: Vec<String> = (0..col_values.len())
-                    .map(|c| {
-                        cells
-                            .iter()
-                            .find(|cell| {
-                                value_index(ri, cell) == r
-                                    && col.is_none_or(|ci| value_index(ci, cell) == c)
-                            })
-                            .map(|cell| cell_text(cell))
-                            .unwrap_or_default()
-                    })
-                    .collect();
-                row.iter().any(|c| !c.is_empty()).then(|| Row {
-                    label: rv.0.clone(),
-                    cells: row,
-                })
-            })
-            .collect();
-        let Some(first) = cells.first() else {
-            continue;
-        };
-        let table = Table {
-            header: col_values.clone(),
-            rows,
-        };
-        let mut known = (tables.iter().enumerate()).filter(|(_, t)| t.added.is_none());
-        let added = known.find_map(|(i, t)| {
-            let (word, before) = added(&t.table, &table)?;
-            Some(Added {
-                word,
-                before,
-                to: i + 1,
-            })
-        });
-        tables.push(ParadigmTable {
-            number: tables.len() + 1,
-            added,
-            fixed: telling(&systems, first, |i| fixed.contains(&i)),
-            table,
-            across: None,
-        });
+        _ => {
+            let by = axes.shortest(&finite)?;
+            axes.lay_out(&finite, by, &mut tables, &mut others);
+        }
     }
-    let tabulated = groups.values().filter(|cells| cells.len() > 1);
-    for (t, cells) in tables.iter_mut().zip(tabulated) {
-        drop_empty_columns(&mut t.table);
-        if t.added.is_some() {
-            continue;
+    others.extend(nonfinite.into_iter().map(|cell| axes.lone(cell)));
+    Some(ParadigmView {
+        host: host_name(p.host).to_owned(),
+        word: Citation::of(lang, lang.lexicon.get(p.lexeme)?),
+        gloss: gloss_of(record, lang, p.lexeme),
+        tables,
+        others,
+    })
+}
+
+/// The categories of a paradigm, with the values of each in the order that
+/// they are printed.
+struct Axes<'a> {
+    systems: Vec<&'a CategorySystem>,
+    values: Vec<Vec<&'a Gram>>,
+    /// Which of them tells finite forms from the others.
+    form: Option<usize>,
+}
+
+impl Axes<'_> {
+    /// Whether a form has another value of a category than the unmarked one.
+    fn marked(&self, cell: &Cell, i: usize) -> bool {
+        cell.grams.get(i) != self.systems[i].values.first()
+    }
+
+    fn lone(&self, cell: &Cell) -> OtherForm {
+        OtherForm {
+            grams: telling(&self.systems, cell, |_| true),
+            form: cell_text(cell),
         }
-        let Some((row, column)) = crossing(&t.table) else {
-            continue;
+    }
+
+    fn value_index(&self, i: usize, cell: &Cell) -> usize {
+        cell.grams
+            .get(i)
+            .and_then(|g| self.values[i].iter().position(|v| *v == g))
+            .unwrap_or(usize::MAX)
+    }
+
+    /// What to have in the rows and columns where nothing else decides it.
+    /// Rows: the category with most values. Columns: the one that takes the
+    /// least room, since a paradigm does not show every combination; of
+    /// several, that with most values.
+    fn shortest(&self, cells: &[&Cell]) -> Option<(usize, Option<usize>)> {
+        let all = 0..self.systems.len();
+        let mut by_size: Vec<usize> = all.filter(|i| Some(*i) != self.form).collect();
+        by_size.sort_by_key(|&i| std::cmp::Reverse(self.values[i].len()));
+        let ri = *by_size.first()?;
+        let length_with = |col: usize| -> usize {
+            let mut tables: BTreeMap<Vec<&Gram>, (usize, BTreeSet<&Gram>)> = BTreeMap::new();
+            for cell in cells {
+                let grams = cell.grams.iter().enumerate();
+                let fixed = grams.filter(|(i, _)| *i != ri && *i != col);
+                let table = tables.entry(fixed.map(|(_, g)| g).collect()).or_default();
+                table.0 += 1;
+                table.1.extend(cell.grams.get(ri));
+            }
+            let lines = |(cells, rows): &(usize, BTreeSet<&Gram>)| match cells {
+                1 => 1,
+                _ => rows.len() + AROUND_TABLE,
+            };
+            tables.values().map(lines).sum()
         };
+        let col = (by_size.iter().skip(1).copied()).min_by_key(|&i| length_with(i));
+        Some((ri, col))
+    }
+
+    /// Adds the tables of some forms, one for each combination of the
+    /// categories outside their rows and columns, unmarked values first.
+    fn lay_out(
+        &self,
+        cells: &[&Cell],
+        (ri, col): (usize, Option<usize>),
+        tables: &mut Vec<ParadigmTable>,
+        others: &mut Vec<OtherForm>,
+    ) {
+        let fixed: Vec<usize> = (0..self.systems.len())
+            .filter(|i| *i != ri && Some(*i) != col && Some(*i) != self.form)
+            .collect();
+        let mut groups: BTreeMap<Vec<usize>, Vec<&Cell>> = BTreeMap::new();
+        for cell in cells {
+            let key = fixed.iter().map(|&i| self.value_index(i, cell)).collect();
+            groups.entry(key).or_default().push(cell);
+        }
+        let start = tables.len();
+        for cells in groups.values() {
+            // A combination shown in a single cell is listed, not tabulated.
+            let [first, _, ..] = cells.as_slice() else {
+                others.extend(cells.iter().map(|cell| self.lone(cell)));
+                continue;
+            };
+            let table = self.grid(cells, ri, col);
+            let mut known = (tables.iter().enumerate()).filter(|(_, t)| t.added.is_none());
+            let added = known.find_map(|(i, t)| {
+                let (word, before) = added(&t.table, &table)?;
+                Some(Added {
+                    word,
+                    before,
+                    to: i + 1,
+                })
+            });
+            tables.push(ParadigmTable {
+                number: tables.len() + 1,
+                added,
+                fixed: telling(&self.systems, first, |i| fixed.contains(&i)),
+                table,
+                across: None,
+            });
+        }
+        let tabulated = groups.values().filter(|cells| cells.len() > 1);
+        for (t, cells) in tables[start..].iter_mut().zip(tabulated) {
+            drop_empty_columns(&mut t.table);
+            if t.added.is_none() {
+                others.extend(self.uncross(t, cells, ri, col));
+            }
+        }
+    }
+
+    /// Lays forms out by two categories.
+    fn grid(&self, cells: &[&Cell], ri: usize, col: Option<usize>) -> Table {
+        let header: Vec<String> = match col {
+            Some(ci) => self.values[ci].iter().map(|g| g.0.clone()).collect(),
+            None => vec![String::new()],
+        };
+        let form = |r: usize, c: usize| {
+            let mut cells = cells.iter();
+            let cell = cells.find(|cell| {
+                self.value_index(ri, cell) == r
+                    && col.is_none_or(|ci| self.value_index(ci, cell) == c)
+            });
+            cell.map(|cell| cell_text(cell)).unwrap_or_default()
+        };
+        let row = |(r, value): (usize, &&Gram)| {
+            let row: Vec<String> = (0..header.len()).map(|c| form(r, c)).collect();
+            row.iter().any(|c| !c.is_empty()).then(|| Row {
+                label: value.0.clone(),
+                cells: row,
+            })
+        };
+        Table {
+            rows: self.values[ri].iter().enumerate().filter_map(row).collect(),
+            header,
+        }
+    }
+
+    /// Makes two lists of a table with one full row and one full column. If
+    /// one of them would be a single form, that is given back.
+    fn uncross(
+        &self,
+        t: &mut ParadigmTable,
+        cells: &[&Cell],
+        ri: usize,
+        col: Option<usize>,
+    ) -> Option<OtherForm> {
+        let (row, column) = crossing(&t.table)?;
         let across = split(&mut t.table, row, column);
         // One form is no list.
         let [lone] = across.rows.as_slice() else {
             t.across = Some(across);
-            continue;
+            return None;
         };
         let has = |cell: &Cell, i: Option<usize>, label: &str| {
             i.and_then(|i| cell.grams.get(i))
@@ -354,22 +427,9 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
         };
         let source = cells
             .iter()
-            .find(|c| has(c, Some(ri), &across.header[0]) && has(c, col, &lone.label));
-        others.extend(source.map(|cell| OtherForm {
-            grams: telling(&systems, cell, |_| true),
-            form: cell_text(cell),
-        }));
+            .find(|c| has(c, Some(ri), &across.header[0]) && has(c, col, &lone.label))?;
+        Some(self.lone(source))
     }
-    others.extend(nonfinite.into_iter().map(|cell| OtherForm {
-        grams: telling(&systems, cell, |_| true),
-        form: cell_text(cell),
-    }));
-    Some(ParadigmView {
-        host: host_name(p.host).to_owned(),
-        gloss: gloss_of(record, lang, p.lexeme),
-        tables,
-        others,
-    })
 }
 
 #[cfg(test)]

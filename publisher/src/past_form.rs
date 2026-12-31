@@ -1,5 +1,7 @@
 //! The words of a branch as they were at a date within it, for the changes
-//! that the history of its grammar and vocabulary tells.
+//! that the history of its grammar and vocabulary tells. They are read off
+//! the log of the sound changes, which does not say when stress, tone or
+//! length shifted without a law, so those may be of a later time.
 
 use std::collections::BTreeMap;
 

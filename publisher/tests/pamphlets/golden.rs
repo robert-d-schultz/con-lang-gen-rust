@@ -6,8 +6,12 @@
 use std::collections::BTreeSet;
 
 use conlang_engine::FamilyRecord;
+use conlang_engine::grammar::terms::{Category, Host};
+use conlang_engine::history::GrammarEvent;
+use conlang_engine::names::letters;
 use conlang_engine::record::LanguageNode;
 use conlang_publisher::history_view::build;
+use conlang_publisher::past_form::PastForms;
 use conlang_publisher::view;
 
 use crate::seeds::{check_golden, digest, golden_seeds};
@@ -380,4 +384,101 @@ fn affix_templates_name_a_category_once() {
         }
     }
     assert!(seen > 0);
+}
+
+/// The forms that the histories cite are those that the engine noted when
+/// the change happened, but for stress, tone and length, which the log does
+/// not date, and for a few that changed in the same epoch.
+#[test]
+fn words_are_cited_as_they_were() {
+    let (mut same, mut told) = (0, 0);
+    for f in families(40) {
+        let nodes = f.record.root.nodes();
+        for parent in &nodes {
+            for child in &parent.children {
+                let Some(history) = &child.history else {
+                    continue;
+                };
+                let past = PastForms::new(&parent.language, &child.language, history);
+                for c in &history.grammar_changes {
+                    let GrammarEvent::Grammaticalized { innovations, .. } = &c.event else {
+                        continue;
+                    };
+                    for i in innovations {
+                        let (Some(source), Some(word)) = (&i.source, &i.word) else {
+                            continue;
+                        };
+                        told += 1;
+                        let cited = past.of(source.lexeme, c.epoch);
+                        let sounds = |s: &str| -> Vec<char> {
+                            let all = letters(s).into_iter();
+                            all.filter(|c| c.is_alphabetic() && *c != 'ː').collect()
+                        };
+                        let cited = cited.map(|c| sounds(&c));
+                        same += usize::from(cited == Some(sounds(&word.to_string())));
+                    }
+                }
+            }
+        }
+    }
+    assert!(told > 100 && same * 100 >= told * 97, "{same} of {told}");
+}
+
+/// Where nouns have cases and numbers, their first table has the cases in
+/// the rows and the numbers in the columns, and no other has the forms for a
+/// possessor among them.
+#[test]
+fn nouns_have_cases_by_numbers() {
+    let mut seen = 0;
+    for f in families(20) {
+        let languages = f.record.root.nodes();
+        for node in view::build(&f.record).nodes() {
+            let node_of = languages
+                .iter()
+                .find(|n| n.id == node.key || (n.id == "proto" && node.language.root));
+            let Some(node_of) = node_of else { continue };
+            let systems = &node_of.language.grammar.morphology;
+            let values = |category| {
+                let mut all = systems.host_categories(Host::Noun).into_iter();
+                let found = all.find(|s| s.category == category);
+                found.map(|s| s.values.iter().map(|g| g.0.as_str()).collect::<Vec<_>>())
+            };
+            let (Some(cases), Some(numbers)) = (values(Category::Case), values(Category::Number))
+            else {
+                continue;
+            };
+            for p in node.language.paradigms.iter().filter(|p| p.host == "noun") {
+                let Some(first) = p.tables.first() else {
+                    continue;
+                };
+                let at = format!("seed {} {}: {first:?}", f.record.seed.0, node.key);
+                let head = &first.table.header;
+                assert!(head.iter().all(|h| numbers.contains(&h.as_str())), "{at}");
+                let mut rows = first.table.rows.iter();
+                assert!(rows.all(|r| cases.contains(&r.label.as_str())), "{at}");
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen > 30, "{seen}");
+}
+
+/// Many clusters are a table, which with the list of the longer ones has
+/// each cluster once.
+#[test]
+fn clusters_are_listed_or_tabulated() {
+    let mut tables = 0;
+    for f in families(20) {
+        for node in view::build(&f.record).nodes() {
+            for all in [&node.language.onset_clusters, &node.language.coda_clusters] {
+                let rows = all.table.iter().flat_map(|t| &t.rows);
+                let filled = rows.map(|r| r.cells.iter().filter(|c| !c.is_empty()).count());
+                let pairs: usize = filled.sum();
+                assert_eq!(pairs + all.listed.len(), all.count, "{}", node.key);
+                assert!(all.table.is_none() || pairs > 12, "{}: {pairs}", node.key);
+                tables += usize::from(all.table.is_some());
+            }
+        }
+    }
+    assert!(tables > 10, "{tables}");
 }

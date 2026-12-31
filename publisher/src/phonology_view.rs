@@ -1,5 +1,7 @@
 //! The charts of a language's sounds, its syllable template and its stress.
 
+use std::collections::BTreeSet;
+
 use conlang_engine::grammar::{Exponent, Placement};
 use conlang_engine::lexicon::Lexeme;
 use conlang_engine::phonology::catalogue::{HarmonyFeature, Side};
@@ -279,6 +281,61 @@ pub fn harmony(record: &FamilyRecord, lang: &Language) -> Option<HarmonyView> {
 
 fn place_order(p: Place) -> usize {
     Place::ALL.iter().position(|x| *x == p).unwrap_or(0)
+}
+
+/// The most clusters that are given as a list in the text.
+const LISTED: usize = 12;
+
+/// The clusters of a syllable margin.
+#[derive(Debug, Serialize)]
+pub struct ClustersView {
+    pub count: usize,
+    /// Those of two consonants by the first, in the rows, and the second, if
+    /// they are too many for a list. A cell is filled if there is such a
+    /// cluster.
+    pub table: Option<Table>,
+    /// The others, or all of them.
+    pub listed: Vec<String>,
+}
+
+/// Lays out the clusters among some syllable margins.
+pub fn clusters(margins: &[Vec<Segment>]) -> ClustersView {
+    let all: Vec<&[Segment]> = (margins.iter().map(Vec::as_slice))
+        .filter(|c| c.len() > 1)
+        .collect();
+    let pairs: BTreeSet<(Segment, Segment)> = (all.iter())
+        .filter_map(|c| match c {
+            [first, second] => Some((*first, *second)),
+            _ => None,
+        })
+        .collect();
+    let tabulated = pairs.len() > LISTED;
+    let table = tabulated.then(|| {
+        let firsts: BTreeSet<Segment> = pairs.iter().map(|p| p.0).collect();
+        let seconds: BTreeSet<Segment> = pairs.iter().map(|p| p.1).collect();
+        let cell = |first, second| {
+            let there = pairs.contains(&(first, second));
+            if there { "+" } else { "" }.to_owned()
+        };
+        Table {
+            header: seconds.iter().map(ToString::to_string).collect(),
+            rows: (firsts.iter())
+                .map(|&first| Row {
+                    label: first.to_string(),
+                    cells: seconds.iter().map(|&s| cell(first, s)).collect(),
+                })
+                .collect(),
+        }
+    });
+    let spelled = |c: &&[Segment]| c.iter().map(ToString::to_string).collect::<String>();
+    ClustersView {
+        count: all.len(),
+        table,
+        listed: (all.iter())
+            .filter(|c| !tabulated || c.len() > 2)
+            .map(spelled)
+            .collect(),
+    }
 }
 
 pub fn consonant_chart(lang: &Language) -> Table {
