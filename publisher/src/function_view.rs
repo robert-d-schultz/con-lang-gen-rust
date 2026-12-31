@@ -41,6 +41,10 @@ pub struct FunctionsView {
     /// Whether an article goes with a demonstrative or a possessor, where
     /// one could.
     pub stacks: Option<bool>,
+    /// Whether some article is for what was mentioned before, and for what is
+    /// known without mention.
+    pub article_when_mentioned: bool,
+    pub article_when_known: bool,
     pub modals: Vec<MarkerView>,
     /// What no modal says, where there are modals.
     pub without_modal: Option<String>,
@@ -337,6 +341,8 @@ pub fn build(record: &FamilyRecord, lang: &Language) -> FunctionsView {
     FunctionsView {
         without_article: (!articles.is_empty() && !bare.is_empty()).then(|| of_steps(&bare, "or")),
         stacks: known.then_some(syntax.article_stacks),
+        article_when_mentioned: covered(Reference::Anaphoric),
+        article_when_known: covered(Reference::Unique),
         articles: articles.into_iter().map(|(_, v)| v).collect(),
         without_modal: (!modals.is_empty() && !unsaid.is_empty()).then(|| listed(&unsaid, "or")),
         modals: modals.into_iter().map(|(_, v)| v).collect(),

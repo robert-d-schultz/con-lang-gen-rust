@@ -166,8 +166,16 @@ impl Renderer<'_> {
     fn agreement(&self, np: &Np, outer: Option<Agreement>) -> Agreement {
         let english = &self.speaker.cat.sentences.english;
         let pronoun = match &np.head {
-            Head::Pronoun(Person::Sg3) if np.same => outer.map(|o| o.pronoun),
-            Head::Pronoun(Person::Sg3) => ["he", "she"].into_iter().find(|p| self.mentions(p)),
+            Head::Pronoun(Person::Sg3) if np.same && outer.is_some() => outer.map(|o| o.pronoun),
+            Head::Pronoun(Person::Sg3) => {
+                let mut forms = [
+                    ("he", ["he", "him", "his"]),
+                    ("she", ["she", "her", "hers"]),
+                ]
+                .into_iter();
+                let found = forms.find(|(_, all)| all.iter().any(|p| self.mentions(p)));
+                found.map(|(p, _)| p)
+            }
             Head::Noun(t) => t.concept(self.speaker.choice).and_then(|c| {
                 let among = |list: &[ConceptId]| list.iter().any(|x| x.0 == c);
                 if among(&english.he) {
@@ -415,11 +423,13 @@ impl Renderer<'_> {
         };
         // The verb with which languages say 'more than' is that for winning.
         if self.literal && self.exceeds(&c) {
-            verb = if matches!(c.tense, Time::Past | Time::Remote) {
-                "exceeded".to_owned()
-            } else {
-                "exceeds".to_owned()
-            };
+            let past = matches!(c.tense, Time::Past | Time::Remote);
+            verb = match (past, subject.person) {
+                (true, _) => "exceeded",
+                (false, Person::Sg3) => "exceeds",
+                (false, _) => "exceed",
+            }
+            .to_owned();
         }
         let mut object = match (&c.object, &c.noun) {
             (Some(np), _) => self.phrase(np, true, Some(subject))?,
