@@ -433,6 +433,7 @@ impl Teller<'_> {
             GrammarEvent::QuestionParticle { .. }
             | GrammarEvent::PatternChanged { .. }
             | GrammarEvent::LinkerChanged { .. }
+            | GrammarEvent::CopulaChanged { .. }
             | GrammarEvent::ClassifierArose { .. }
             | GrammarEvent::ClassifierLost { .. }
             | GrammarEvent::ClassifierUseGained { .. }
@@ -742,6 +743,15 @@ impl Teller<'_> {
                     new_form: form(to),
                     old_form: form(from),
                     ..self.plain(c, "linker")
+                });
+            }
+            GrammarEvent::CopulaChanged { from, to } => {
+                let word = |c: &ConceptId| self.gloss(c).unwrap_or_default();
+                self.out.push(GrammarItem {
+                    new: word(&to.concept),
+                    old: from.as_ref().map(|c| word(&c.concept)).unwrap_or_default(),
+                    new_form: self.past.for_concept(&to.concept, c.epoch),
+                    ..self.plain(c, "copula")
                 });
             }
             GrammarEvent::ClassifierArose { classifier } => {

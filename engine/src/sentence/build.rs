@@ -4,8 +4,8 @@
 use std::cell::Cell;
 
 use super::catalogue::{
-    Choice, Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, QuestionKind, Term,
-    Time, VoiceKind,
+    Choice, Clause, Course, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Person, QuestionKind,
+    Term, Time, VoiceKind,
 };
 use super::{GlossedMorph, PhraseLabel, Token, Tree, WordClass};
 use crate::data::Catalogue;
@@ -895,6 +895,24 @@ impl<'a> Speaker<'a> {
         gender: Option<&Gram>,
     ) -> Option<Draft> {
         let concept = c.verb.concept(self.choice)?;
+        let negator = || self.plain(WordClass::Particle, "not", Some("NEG"));
+        let negator_first = self.set(Lever::NegationBeforeVerb, niches);
+        let copula = match c.link {
+            Link::Nothing if c.negative => return negator(),
+            Link::Nothing => return Some(Draft::Dropped),
+            Link::Word => Some(self.plain(WordClass::Particle, concept, Some("COP"))?),
+            _ => None,
+        };
+        if let Some(copula) = copula {
+            return Some(if c.negative {
+                Self::group(
+                    PhraseLabel::VerbGroup,
+                    ordered(negator_first, negator()?, copula),
+                )
+            } else {
+                copula
+            });
+        }
         let (lexeme, gloss) = self.lexeme(concept)?;
         let caused = if c.caused {
             Some(self.causative(lexeme)?)
@@ -904,6 +922,8 @@ impl<'a> Speaker<'a> {
         let gloss = match &c.auxiliary {
             Some(gram) => gram.0.clone(),
             None if c.caused => format!("{gloss}.CAUS"),
+            None if c.link == Link::Quality => format!("be.{gloss}"),
+            None if c.link == Link::CopularVerb => "COP".to_owned(),
             None => gloss,
         };
         let lexeme = caused.as_ref().unwrap_or(lexeme);
@@ -911,7 +931,7 @@ impl<'a> Speaker<'a> {
             let spec = self.verb_spec(c, person, gender, negative);
             self.inflect(
                 (lexeme, &gloss),
-                c.auxiliary.is_some(),
+                c.auxiliary.is_some() || c.link == Link::CopularVerb,
                 WordClass::Verb,
                 Host::Verb,
                 self.morphology(),
@@ -933,13 +953,8 @@ impl<'a> Speaker<'a> {
             let marked = glossed(&words, "NEG") || glossed(&plain, "AFF");
             // Without a negative form of the verb, the word for 'not'.
             if said(&words) == said(&plain) || !marked {
-                let not = self.plain(WordClass::Particle, "not", Some("NEG"))?;
-                let at = if self.set(Lever::NegationBeforeVerb, niches) {
-                    0
-                } else {
-                    words.len()
-                };
-                words.insert(at, not);
+                let at = if negator_first { 0 } else { words.len() };
+                words.insert(at, negator()?);
             }
         }
         Some(Self::group(PhraseLabel::VerbGroup, words))
@@ -1036,7 +1051,9 @@ impl<'a> Speaker<'a> {
         let subject = self.referent(&c.subject, context);
         let after = context.after(&subject);
         let subordinate = Context::default().after(&subject);
-        let c = &self.reworded(c);
+        let mut c = self.reworded(c);
+        self.linked_to_predicate(&mut c);
+        let c = &c;
         let mut out = self.clause(c, niches, context, subordinate)?;
         if let Some(np) = &c.frame {
             let frame = self.noun_phrase(np, &[])?;

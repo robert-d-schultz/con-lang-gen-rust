@@ -73,5 +73,6 @@ Finished on 24 December 2026.
 | 33 | `named_after` a land or realm says whether the name is a genitive of the language's `own` |
 | 34 | The conquest that a contact with rulers led to; pairs of letters and marks that a script gave up; when a word was first spelled, if later than the others |
 | 35 | The construction `giving` and its three patterns |
+| 36 | The constructions `quality` and `identity`, and the `copula` with its changes |
 
 Number 14 was skipped.

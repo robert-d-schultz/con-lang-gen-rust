@@ -3,6 +3,8 @@
 
 use conlang_engine::grammar::Syntax;
 use conlang_engine::grammar::construction::{Classifier, Construction, Linker, Pattern};
+use conlang_engine::grammar::copula::Copula;
+use conlang_engine::grammar::terms::Host;
 use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
@@ -21,6 +23,8 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::Purpose => "purpose",
         Construction::CountedNoun => "a counted noun",
         Construction::Giving => "the recipient of a gift",
+        Construction::Quality => "a quality of the subject",
+        Construction::Identity => "a noun as predicate",
     }
 }
 
@@ -43,6 +47,7 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
             "with the copula, the possessor standing before the clause as its topic"
         }
         (_, Pattern::WithPossessed) => "with the copula and a companion: `the man is with a dog'",
+        (Construction::Identity, Pattern::Be) => "with a copula in every tense",
         (_, Pattern::Be) => "with the copula",
         (_, Pattern::Posture) => "with the verb `sit'",
         (_, Pattern::Coordination) => "by clauses joined with `and'",
@@ -67,6 +72,15 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::RecipientAsObject) => {
             "as the object of `give', the gift being marked like an instrument"
         }
+        (_, Pattern::AsVerb) => "by adjectives that are used as verbs",
+        (_, Pattern::SomeAsVerbs) => {
+            "by adjectives that are used as verbs, all but a few common ones"
+        }
+        (_, Pattern::AsNoun) => "in the same way as a noun, not by a verb",
+        (_, Pattern::NotInPresent) => {
+            "with a copula in the other tenses, but without one in the present"
+        }
+        (_, Pattern::Never) => "without a copula",
     }
 }
 
@@ -113,6 +127,7 @@ pub struct ConstructionsView {
     pub wanting: Option<&'static str>,
     pub purpose: Option<&'static str>,
     pub counted_noun: Option<&'static str>,
+    pub copula: CopulaView,
     /// The words that introduce clauses of purpose and time, by gloss.
     pub purpose_word: Option<String>,
     pub temporal_word: Option<String>,
@@ -123,6 +138,42 @@ pub struct ConstructionsView {
     pub imperative: bool,
     /// The affix that makes a verb causative.
     pub causative: Option<String>,
+}
+
+/// What links a subject with a noun or an adjective that is said of it.
+#[derive(Debug, Serialize)]
+pub struct CopulaView {
+    /// The copula of the present, and that of the past, by gloss. None where
+    /// there is none.
+    pub present: Option<String>,
+    pub past: Option<String>,
+    /// Whether that of the present is a verb.
+    pub verb: bool,
+    /// Whether it also has a sense of its own.
+    pub other_sense: bool,
+    /// How adjectives are predicated: `verb`, `some` or `noun`.
+    pub quality: &'static str,
+    /// Whether verbs have forms for an adjective to share.
+    pub verbs_inflect: bool,
+}
+
+fn copula(record: &FamilyRecord, lang: &Language) -> CopulaView {
+    let grammar = &lang.grammar;
+    let (present, past) = (grammar.copula(true), grammar.copula(false));
+    let word = |c: &Option<Copula>| c.as_ref().map(|c| short(record, &c.concept.0));
+    let shown = present.as_ref().or(past.as_ref());
+    CopulaView {
+        present: word(&present),
+        past: word(&past),
+        verb: shown.is_some_and(|c| c.verb),
+        other_sense: shown.is_some_and(|c| *c != Copula::usual()),
+        quality: match grammar.syntax.pattern(Construction::Quality) {
+            Some(Pattern::AsVerb) => "verb",
+            Some(Pattern::SomeAsVerbs) => "some",
+            _ => "noun",
+        },
+        verbs_inflect: !grammar.morphology.host_categories(Host::Verb).is_empty(),
+    }
 }
 
 #[must_use]
@@ -165,6 +216,7 @@ pub fn build(record: &FamilyRecord, lang: &Language) -> ConstructionsView {
         wanting: how(Construction::Wanting),
         purpose: how(Construction::Purpose),
         counted_noun: how(Construction::CountedNoun),
+        copula: copula(record, lang),
         // Only a clause of its own is introduced by a word.
         purpose_word: linker(Linker::Purpose)
             .filter(|_| s.pattern(Construction::Purpose) == Some(Pattern::Clause)),

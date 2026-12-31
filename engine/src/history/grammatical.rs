@@ -14,7 +14,8 @@ use super::loans::Exposure;
 use super::state::State;
 use crate::data::Catalogue;
 use crate::grammar::catalogue::Traits;
-use crate::grammar::construction::{Classifier, Linker, PatternData};
+use crate::grammar::construction::{Classifier, Construction, Linker, Pattern, PatternData};
+use crate::grammar::copula::Copula;
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
 use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source};
@@ -75,7 +76,7 @@ pub(super) fn run_epoch(
     cat: &Catalogue,
     now: &Moment<'_>,
     state: &mut State<'_>,
-    rng: &mut Stream,
+    (rng, apart): (&mut Stream, &mut Stream),
     log: &mut Vec<GrammarChange>,
 ) {
     let mut d = Draw {
@@ -100,10 +101,13 @@ pub(super) fn run_epoch(
     d.question_particle();
     d.drift();
     d.linkers();
-    d.patterns();
+    d.patterns(false);
     d.classifiers();
     d.articles();
     d.modals();
+    d.rng = apart;
+    d.patterns(true);
+    d.copula();
 }
 
 impl<'a> Draw<'a, '_, '_> {
@@ -867,8 +871,9 @@ impl<'a> Draw<'a, '_, '_> {
     }
 
     /// Constructions that change their pattern, and those that must.
-    fn patterns(&mut self) {
-        for c in &self.cat.grammar.constructions {
+    fn patterns(&mut self, apart: bool) {
+        let all = self.cat.grammar.constructions.iter();
+        for c in all.filter(|c| c.apart == apart) {
             let now = self.state.syntax.pattern(c.name);
             let open: Vec<&PatternData> = {
                 let has = |k: Category, g: &Gram| self.state.morphology.has(k, g);
@@ -908,6 +913,39 @@ impl<'a> Draw<'a, '_, '_> {
                     to,
                 },
             );
+        }
+    }
+
+    /// A language that has begun to use a copula finds a word for it, and an
+    /// old copula gives way to another word.
+    fn copula(&mut self) {
+        let identity = self.state.syntax.pattern(Construction::Identity);
+        if matches!(identity, None | Some(Pattern::Never)) {
+            return;
+        }
+        let data = &self.cat.grammar.copula;
+        let from = self.state.syntax.copula.clone();
+        let to = match &from {
+            Some(now) if now.serves(identity) => {
+                if !self.happens(data.renewed_per_millennium) {
+                    return;
+                }
+                let left = |c: &ConceptId| {
+                    let mut all = self.log.iter();
+                    all.any(|x| {
+                        matches!(&x.event, GrammarEvent::CopulaChanged { from: Some(f), .. }
+                            if f.concept == *c)
+                    })
+                };
+                let barred = |c: &ConceptId| *c == now.concept || left(c);
+                data.draw(identity, &barred, self.rng)
+            }
+            // The word of the present is gone; the verb of the past stays.
+            Some(_) => Some(Copula::usual()),
+            None => data.draw(identity, &|_| false, self.rng),
+        };
+        if let Some(to) = to {
+            self.enact(Cause::Drift, GrammarEvent::CopulaChanged { from, to });
         }
     }
 

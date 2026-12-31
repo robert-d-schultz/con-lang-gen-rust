@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 35;
+const SUPPORTED_SCHEMA = 36;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -881,6 +881,7 @@ function grammar(L) {
       ["article beside a demonstrative or possessor", s.article_stacks ? "yes" : "no"],
       ["modal verbs", (s.modals || []).map((x) => `${x.gram}: ‘${x.concept}’`).join(", ") || "none"],
       ...Object.entries(s.constructions || {}).map(([k, v]) => [label(k), label(v)]),
+      ["copula", s.copula ? `the word for ‘${s.copula.concept}’${s.copula.verb ? "" : ", no verb"}` : "none"],
       ["word for purpose", s.purpose ? `the word for ‘${s.purpose}’` : "none"],
       ["word for time", s.temporal ? `the word for ‘${s.temporal}’` : "none"],
       ["relativizer", s.relativizer ? `the word for ‘${s.relativizer}’` : "none"],

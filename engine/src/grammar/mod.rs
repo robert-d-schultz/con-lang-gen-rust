@@ -2,6 +2,7 @@
 
 pub mod catalogue;
 pub mod construction;
+pub mod copula;
 pub mod functions;
 pub mod inflection;
 pub mod syntax;
@@ -781,7 +782,9 @@ pub fn draw_constructions(
     let morphology = &grammar.morphology;
     let has = |c: Category, g: &Gram| morphology.has(c, g);
     let patterns = construction::draw_constructions(&data.constructions, &has, stream);
+    let identity = patterns.get(&construction::Construction::Identity).copied();
     grammar.syntax.constructions = patterns;
+    grammar.syntax.copula = data.copula.first(identity, &mut stream("grammar/copula"));
     if morphology.gender.is_none() {
         let mut rng = stream("grammar/classifiers");
         let classifiers = construction::draw_classifiers(&data.classifiers, &mut rng);

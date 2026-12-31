@@ -174,6 +174,7 @@ impl State<'_> {
             | GrammarEvent::RelicLost { .. }
             | GrammarEvent::PatternChanged { .. }
             | GrammarEvent::LinkerChanged { .. }
+            | GrammarEvent::CopulaChanged { .. }
             | GrammarEvent::ClassifierArose { .. }
             | GrammarEvent::ClassifierLost { .. }
             | GrammarEvent::ClassifierUseGained { .. }

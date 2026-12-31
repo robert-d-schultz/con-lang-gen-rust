@@ -117,7 +117,7 @@ pub enum Tree {
     Trace {
         id: u8,
     },
-    /// A subject pronoun left out.
+    /// A subject pronoun, or a copula, left out.
     Dropped,
     /// The place of the noun that a relative clause modifies.
     Gap,
@@ -202,7 +202,11 @@ fn has_use_for(lang: &Language, t: &catalogue::Template) -> bool {
         let article = morphology.article_for(*r);
         article.is_some_and(|g| morphology.is_heard(Category::Definiteness, g))
     };
+    let grammar = &lang.grammar;
+    let follows = |(c, p)| grammar.syntax.pattern(c) == Some(p);
     t.niche.is_none_or(apart)
+        && t.pattern.is_none_or(follows)
+        && (!t.past_copula || grammar.copula(true) != grammar.copula(false))
         && t.needs.as_ref().is_none_or(|(c, g)| morphology.has(*c, g))
         && t.clause.modal.is_none_or(marks)
         && (t.article.is_empty() || t.article.iter().any(refers))

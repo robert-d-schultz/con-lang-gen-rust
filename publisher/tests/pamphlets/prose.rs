@@ -98,7 +98,7 @@ fn example<'a>(l: &'a Language, id: &str) -> Option<&'a Sentence> {
 /// What the syntax section says of a construction is what its example shows.
 #[test]
 fn statements_agree_with_their_examples() {
-    let mut seen = [0; 10];
+    let mut seen = [0; 14];
     for f in families(40) {
         for node in f.record.root.nodes() {
             let l = &node.language;
@@ -179,6 +179,24 @@ fn statements_agree_with_their_examples() {
                 seen[7] += u32::from(alone);
                 seen[8] += u32::from(like_goal);
                 seen[9] += u32::from(marked && by_case);
+            }
+            if let Some(s) = example(l, "identity") {
+                let is = |c: &str| {
+                    let word = l.lexicon.for_concept(c).map(|w| w.id);
+                    s.words.iter().any(|w| w.lexeme == word)
+                };
+                let copula = l.grammar.syntax.copula.as_ref();
+                let there = copula.is_some_and(|c| is(&c.concept.0));
+                let without = is_said(["predicated without a copula", "put beside the subject"])
+                    || text.contains("There is no copula: a noun")
+                    || text.contains("The copula is lacking in the present");
+                assert_eq!(without, !there, "{at}: the copula");
+                let bare_word = copula.filter(|c| !c.verb);
+                let said = text.contains("which has no endings");
+                assert_eq!(said, bare_word.is_some(), "{at}: a copula that is no verb");
+                seen[10 + usize::from(there)] += 1;
+                seen[12] += u32::from(said);
+                seen[13] += u32::from(!there && copula.is_some());
             }
         }
     }
