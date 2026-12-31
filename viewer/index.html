@@ -218,11 +218,13 @@ function load(text, source) {
     alert(`${source}: schema version ${r.schema_version}; this viewer reads version ${SUPPORTED_SCHEMA}. Showing it anyway.`);
   }
   record = r;
+  // A seed may be larger than a number here can hold.
+  const seed = (text.match(/"seed"\s*:\s*(\d+)/) || [])[1] || String(r.seed);
   current = null;
   document.title = `The ${r.family_name} languages`;
   document.getElementById("title").textContent = `The ${r.family_name} languages`;
   document.getElementById("meta").textContent =
-    `seed ${r.seed} · engine ${r.engine_version} · data ${r.data_fingerprint}`;
+    `seed ${seed} · engine ${r.engine_version} · data ${r.data_fingerprint}`;
   renderTree();
   renderLanguage();
 }
@@ -245,8 +247,9 @@ function nameOf(id) {
   return n ? displayName(n) : other ? other.name : id;
 }
 
-// What a name made of words for `concepts` means.
-const nameMeans = (concepts) => (concepts || []).map((c) => (record.concepts[c] || { gloss: c }).gloss).join(" ");
+// What a name made of words for `concepts` means, by the first word of each
+// gloss, as in the pamphlet.
+const nameMeans = (concepts) => (concepts || []).map((c) => (record.concepts[c] || { gloss: c }).gloss.split(/[, (]/)[0]).join(" ");
 
 // A date before the present as a year of the Common Era, counted back from
 // 2000 as in the pamphlet (publisher/src/dates.rs). There is no year 0.
@@ -727,8 +730,20 @@ function parentOf(node) {
 
 function prosodyChange({ kind, ...rest }) {
   const text = (v) => Array.isArray(v) ? v.map(label).join(", ") : v && typeof v === "object" ? Object.entries(v).map(([k, x]) => `${label(k)} ${label(String(x))}`).join(", ") : String(v);
-  const more = Object.entries(rest).map(([k, v]) => `${label(k)}: ${text(v)}`).join("; ");
+  const more = Object.entries(rest).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => `${label(k)}: ${text(v)}`).join("; ");
   return label(kind) + (more ? ` (${more})` : "");
+}
+
+function numeralChange(c, form) {
+  switch (c.kind) {
+    case "system": return `counts by another number: ${label(c.from)} > ${label(c.to)}`;
+    case "fused": return c.teens ? "eleven to nineteen became single words" : "the tens became single words";
+    case "power": return `got a word for ${c.value}`;
+    case "sum_turned": return `new sums have the ${c.larger_first ? "larger" : "smaller"} part first`;
+    case "linker_gained": return el("span", {}, "joins the parts of a sum with ", ipa(form(current.language, c.word) || "a word"));
+    case "linker_lost": return "no longer joins the parts of a sum with a word";
+    default: return label(c.kind);
+  }
 }
 
 function history() {
@@ -795,6 +810,14 @@ function history() {
             (c.examples || []).map((e) => `${e.grams.join(".")} ${e.before.join(" ")} > ${e.after.join(" ")}`).join("; ")];
         }))
       : el("p", { class: "muted" }, "None."),
+    ...((h.numeral_changes || []).length ? [
+      el("h3", {}, "Changes in counting"),
+      el("ul", {}, h.numeral_changes.map((c) => el("li", {}, numeralChange(c, form)))),
+    ] : []),
+    ...((h.kinship_changes || []).length ? [
+      el("h3", {}, "Changes in the terms for kin"),
+      el("ul", {}, h.kinship_changes.map((c) => el("li", {}, `${label(c.part)}: ${label(c.from)} > ${label(c.to)}`))),
+    ] : []),
     el("h3", {}, `Replaced words (${(h.lexical_changes || []).length})`),
     (h.lexical_changes || []).length
       ? table(["epoch", "concept", "old word", "new word", "how"], h.lexical_changes.map((c) => {

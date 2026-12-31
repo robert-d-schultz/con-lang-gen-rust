@@ -989,14 +989,14 @@ impl Builder<'_> {
         out
     }
 
-    /// The changes of the hand and of the use of the script, the oldest
-    /// first.
     /// Whether a change is that the script came without its numbers.
     fn leaves_numbers(&self, c: &ScriptChange) -> bool {
         let lost = matches!(c.change, Change::Numbers { system: None, .. });
         lost && matches!(self.w.origin, ScriptOrigin::Borrowed { date_bp, .. } if date_bp == c.date_bp)
     }
 
+    /// The changes of the hand and of the use of the script, the oldest
+    /// first.
     fn changes(&self) -> Vec<ChangesView> {
         let mut by_date: BTreeMap<std::cmp::Reverse<u32>, Vec<ChangeView>> = BTreeMap::new();
         let mut given_up: BTreeSet<&str> = BTreeSet::new();

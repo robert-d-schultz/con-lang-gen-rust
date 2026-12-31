@@ -183,6 +183,115 @@ fn a_provider_that_fails_leaves_the_templates_words() {
     assert_eq!(report.stopped.as_deref(), Some("no such model"));
 }
 
+/// A paid reply is used though it cannot be kept: here the cache's folder is
+/// a file.
+#[test]
+fn a_cache_that_fails_costs_no_reply() {
+    let folder = Folder::new("no-cache");
+    let mut config = folder.config("cap_usd = 100");
+    std::fs::create_dir_all(&folder.0).expect("a folder");
+    config.cache = folder.0.join("file");
+    std::fs::write(&config.cache, "in the way").expect("a file");
+    let (record, tex) = pamphlet(42);
+    let editor = model(|p| p.replace(" is ", " remains "));
+    let (polished, report) = run(record, tex, &config, &editor);
+    assert!(report.not_cached.is_some());
+    assert!(report.polished > 20, "{report:?}");
+    assert_ne!(polished, tex);
+}
+
+/// The answer to a neighbouring paragraph is refused.
+#[test]
+fn an_answer_to_another_paragraph_is_refused() {
+    let (mut tried, mut passed) = (0, Vec::new());
+    for seed in [1, 2, 3, 13, 42] {
+        let (record, tex) = pamphlet(seed);
+        let found = prose::paragraphs(tex, &names(record), 12);
+        for pair in found.windows(2) {
+            if pair[0].text == pair[1].text {
+                continue;
+            }
+            for (p, reply) in [(&pair[0], &pair[1]), (&pair[1], &pair[0])] {
+                tried += 1;
+                if prose::restore(p, &reply.text).is_ok() {
+                    passed.push(format!("{}\n   {}", p.text, reply.text));
+                }
+            }
+        }
+    }
+    assert!(tried > 500, "only {tried} neighbours");
+    assert!(
+        passed.is_empty(),
+        "{} of {tried}:\n{}",
+        passed.len(),
+        passed.join("\n")
+    );
+}
+
+/// One word of a paragraph turned into its opposite is noticed.
+#[test]
+fn an_opposite_is_refused() {
+    const OPPOSITES: [(&str, &str); 12] = [
+        ("living", "extinct"),
+        ("consonants", "vowels"),
+        ("precedes", "follows"),
+        ("before", "after"),
+        ("begins", "ends"),
+        ("more", "less"),
+        ("possessor", "possessed"),
+        ("east", "west"),
+        ("subject", "object"),
+        ("prefixes", "suffixes"),
+        ("transitive", "intransitive"),
+        ("older", "younger"),
+    ];
+    let mut tried = 0;
+    for seed in [1, 2, 3, 13, 42] {
+        let (record, tex) = pamphlet(seed);
+        for p in prose::paragraphs(tex, &names(record), 12) {
+            for (a, b) in OPPOSITES {
+                for (from, to) in [(a, b), (b, a)] {
+                    let turned = p.text.replacen(&format!(" {from} "), &format!(" {to} "), 1);
+                    // Where both are there, no list of words can tell.
+                    if turned == p.text || p.text.contains(to) {
+                        continue;
+                    }
+                    tried += 1;
+                    assert!(prose::restore(&p, &turned).is_err(), "{turned}");
+                }
+            }
+        }
+    }
+    assert!(tried > 100, "only {tried} opposites");
+}
+
+/// The names of lands, states, other families and people are facts.
+#[test]
+fn every_kind_of_name_is_protected() {
+    let (record, _) = pamphlet(42);
+    let names = names(record);
+    let holds = |name: &str| {
+        name.split_whitespace()
+            .filter(|w| w.starts_with(char::is_uppercase))
+            .all(|w| names.contains(w))
+    };
+    for realm in record.world.realms.iter().filter_map(|r| r.name.as_ref()) {
+        assert!(holds(realm), "{realm}");
+    }
+    for state in record.world.states.iter().filter_map(|s| s.name()) {
+        assert!(holds(state), "{state}");
+    }
+    assert!(!record.outsiders.is_empty());
+    for family in &record.outsiders {
+        assert!(holds(&family.name), "{}", family.name);
+    }
+    for node in record.root.nodes() {
+        for person in &node.language.personal_names {
+            assert!(holds(&person.name), "{}", person.name);
+        }
+    }
+}
+
 /// Answers one HTTP request with `status` and `body`, and hands back what
 /// was asked.
 fn serve(replies: Vec<(u16, &'static str)>) -> (String, std::thread::JoinHandle<Vec<String>>) {
@@ -211,6 +320,7 @@ fn serve(replies: Vec<(u16, &'static str)>) -> (String, std::thread::JoinHandle<
             write!(
                 reader.get_mut(),
                 "HTTP/1.1 {status} X\r\nretry-after: 0\r\nconnection: close\r\n\
+                 location: http://127.0.0.1:9/elsewhere\r\n\
                  content-length: {}\r\n\r\n{body}",
                 body.len()
             )
@@ -267,6 +377,17 @@ fn the_anthropic_adapter() {
     assert!(request.contains("anthropic-version: "), "{request}");
     assert!(request.contains(r#""output_config":{"effort":"low"}"#));
     assert!(request.contains(r#""max_tokens":50"#), "{request}");
+}
+
+/// A redirect is an error, and nothing more is sent.
+#[test]
+fn the_key_follows_no_redirect() {
+    let (url, server) = serve(vec![(302, "gone elsewhere")]);
+    let e = provider("anthropic", &url)
+        .ask("", "", 1)
+        .expect_err("it is no answer");
+    assert!(e.to_string().contains("302"), "{e}");
+    assert_eq!(server.join().expect("served").len(), 1);
 }
 
 #[test]
