@@ -101,7 +101,8 @@ real = [
 #
 # One with a single living descendant is that language at an older stage:
 # "Ancient X", like Ancient Greek, if it is at least `ancient_years` old, and
-# "Old X", like Old English, if it is younger. One with several gets a name of
+# "Old X", like Old English, if it is younger, or "Pre-X", like Pre-Germanic,
+# if nothing written is left of it. One with several gets a name of
 # its own, from what is known of its speakers. The weights say how often each
 # way is taken among those that are open. All are guesses.
 [ancestor_names]
@@ -122,7 +123,7 @@ blend = 3
 combined = 6
 # What makes the name of a land or a realm that of a language, as in Common
 # Slavic, where the language that the name is from marks no genitive on a
-# noun. It is a word of its own, since an English suffix, as in Anatolian,
+# noun and nothing written is left of the one to be named. It is a word of its own, since an English suffix, as in Anatolian,
 # would pass for one of the invented language.
 after_place = "Common"
 # The words for "language" in a name of the second kind.

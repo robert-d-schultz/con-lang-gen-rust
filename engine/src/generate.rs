@@ -188,10 +188,7 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
     } = grow(seed, cat);
     let romanization = romanization(seed, cat, &family);
     let mut spelling = orthographies(&romanization, &family);
-    let Names {
-        languages: mut names,
-        mut people,
-    } = names::name_all(seed, cat, &family, &spelling, &mut world);
+    let mut names = names::name_all(seed, cat, &family, &spelling, &mut world);
     let Texts {
         title: text_title,
         mut sentences,
@@ -205,6 +202,14 @@ pub fn generate(seed: Seed, cat: &Catalogue) -> FamilyRecord {
         &mut sentences,
         &romanization,
     );
+    let written = writing.keys().cloned().collect();
+    let of = (&family, &spelling);
+    names::name_ancestors(seed, cat, of, &world, written, &mut names);
+    let Names {
+        languages: mut names,
+        mut people,
+        ..
+    } = names;
     let analysis = analysis::analyse(cat, &family.root, &alignments, &causes);
     let reconstruction = reconstruction::check(
         &cat.scholarship.reconstruction,

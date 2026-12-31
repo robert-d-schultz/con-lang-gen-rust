@@ -2285,6 +2285,7 @@ fn ancestors_are_named_by_what_is_known_of_them() {
                 assert!(matches!(source, NameSource::Word(_)), "{at}");
                 continue;
             }
+            let written = node.language.writing.is_some();
             let below = nodes(node);
             let named = |id: &String| {
                 let found = below.iter().find(|n| n.id == *id).expect("a descendant");
@@ -2297,6 +2298,7 @@ fn ancestors_are_named_by_what_is_known_of_them() {
                 let place = place.expect("a name");
                 if !own {
                     assert_eq!(*name, format!("Common {place}"), "{at}");
+                    assert!(!written, "{at}: known from writing");
                     return;
                 }
                 assert!(name != place && !name.contains(' '), "{at}: {name}");
@@ -2313,13 +2315,13 @@ fn ancestors_are_named_by_what_is_known_of_them() {
             let kind = match source {
                 NameSource::Stage { language } => {
                     assert!(living.len() == 1 && living[0].id == *language, "{at}");
-                    let stage = if node.date_bp >= 1000 {
-                        "Ancient"
-                    } else {
-                        "Old"
+                    let stage = match (written, node.date_bp) {
+                        (false, _) => "Pre-",
+                        (true, 1000..) => "Ancient ",
+                        (true, _) => "Old ",
                     };
-                    assert_eq!(*name, format!("{stage} {}", named(language)), "{at}");
-                    "stage"
+                    assert_eq!(*name, format!("{stage}{}", named(language)), "{at}");
+                    if written { "stage" } else { "stage unwritten" }
                 }
                 NameSource::Land { land, own } => {
                     let home = record.world.people(&node.id).map(|p| p.home);
@@ -2351,7 +2353,10 @@ fn ancestors_are_named_by_what_is_known_of_them() {
                     assert!(name.ends_with(&format!("-{}", named(&two[1]))), "{at}");
                     "combined"
                 }
-                NameSource::Word(_) => "word",
+                NameSource::Word(_) => {
+                    println!("{at}: {name}");
+                    "word"
+                }
             };
             // A second older stage of one language has to do otherwise.
             if living.len() == 1 && kind != "stage" {
@@ -2366,7 +2371,10 @@ fn ancestors_are_named_by_what_is_known_of_them() {
     }
     println!("{seen:?}");
     let kinds = ["land", "land's own", "realm", "realm's own", "settlers"];
-    for kind in kinds.into_iter().chain(["blend", "combined", "stage"]) {
+    for kind in kinds
+        .into_iter()
+        .chain(["blend", "combined", "stage", "stage unwritten"])
+    {
         assert!(seen.contains_key(kind), "no {kind}: {seen:?}");
     }
 }

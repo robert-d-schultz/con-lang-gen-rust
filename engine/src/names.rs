@@ -78,6 +78,8 @@ pub struct Names {
     pub languages: Each<LanguageName>,
     /// Of the speakers of each language of the family.
     pub people: Each<Vec<PersonalName>>,
+    /// Every name so far, of languages and lands alike.
+    taken: BTreeSet<String>,
 }
 
 /// A language's name in print: that of the proto-language has "Proto-" before
@@ -190,6 +192,8 @@ struct Naming<'a> {
     /// Every name so far, of languages and lands alike.
     taken: BTreeSet<String>,
     languages: Each<LanguageName>,
+    /// The languages that something written is left of.
+    written: BTreeSet<String>,
 }
 
 impl Naming<'_> {
@@ -249,7 +253,8 @@ impl Naming<'_> {
     }
 
     /// Names an ancestor with a single living descendant as an older stage
-    /// of that. Returns whether it could.
+    /// of that: Ancient Greek, or Pre-Germanic if nothing written is left of
+    /// it. Returns whether it could.
     fn older_stage(&mut self, n: &Node) -> bool {
         let below = n.nodes();
         let mut living = below
@@ -262,8 +267,12 @@ impl Naming<'_> {
             return false;
         };
         let ancient = n.date_bp >= self.cat.family.ancestor_names.ancient_years;
-        let stage = if ancient { "Ancient" } else { "Old" };
-        let name = format!("{stage} {}", modern.name);
+        let stage = match (self.written.contains(&n.id), ancient) {
+            (false, _) => "Pre-",
+            (true, true) => "Ancient ",
+            (true, false) => "Old ",
+        };
+        let name = format!("{stage}{}", modern.name);
         let language = only.id.clone();
         self.give(&n.id, name, NameSource::Stage { language })
     }
@@ -274,15 +283,18 @@ impl Naming<'_> {
         let data = &self.cat.family.ancestor_names;
         let home = world.people(&n.id).map(|p| p.home);
         let land = home.filter(|h| !used.contains(h)).and_then(|h| {
-            let (name, own) = self.of_place(world.region(h)?.named.as_ref()?)?;
+            let (name, own) = self.of_place(&n.id, world.region(h)?.named.as_ref()?)?;
             Some((name, NameSource::Land { land: h, own }))
         });
         let realm = world.realm_of(&n.id).and_then(|r| {
-            let (name, own) = self.of_place(&PlaceName {
-                name: r.name.clone()?,
-                meaning: r.meaning.clone(),
-                named_in: r.ruler.clone(),
-            })?;
+            let (name, own) = self.of_place(
+                &n.id,
+                &PlaceName {
+                    name: r.name.clone()?,
+                    meaning: r.meaning.clone(),
+                    named_in: r.ruler.clone(),
+                },
+            )?;
             Some((name, NameSource::Realm { own }))
         });
         let ways = [
@@ -313,14 +325,19 @@ impl Naming<'_> {
     }
 
     /// The name of a language after that of a place, and whether it is the
-    /// genitive of that in the language it is from, or else English.
-    fn of_place(&self, place: &PlaceName) -> Option<(String, bool)> {
+    /// genitive of that in the language it is from, or else English. Only a
+    /// language that is not known from writing has an English one.
+    fn of_place(&self, id: &str, place: &PlaceName) -> Option<(String, bool)> {
         let family = &self.cat.family;
         let own = self
             .genitive_of(place)
             .filter(|n| !is_real(n, &family.naming) && !self.taken.contains(n));
         let own = own.map(|n| (n, true));
-        own.or_else(|| Some((after_place(family, &place.name)?, false)))
+        own.or_else(|| {
+            let common = !self.written.contains(id);
+            let name = common.then(|| after_place(family, &place.name))??;
+            Some((name, false))
+        })
     }
 
     /// "Of the place", in the language that its name is from.
@@ -831,9 +848,10 @@ fn name_culture(
 }
 
 /// Names the languages, those of the family first, then the regions they
-/// lived in and the realms they ruled, the ancestors of the branches after
-/// those, and last their speakers. The land of another people has its own name for it. The names of
-/// places and states go into the world, and the others are returned.
+/// lived in and the realms they ruled, and last their speakers. The land of
+/// another people has its own name for it. The names of places and states go
+/// into the world, and the others are returned. Those of the ancestors of the
+/// branches come later ([`name_ancestors`]).
 pub(crate) fn name_all(
     seed: Seed,
     cat: &Catalogue,
@@ -848,6 +866,7 @@ pub(crate) fn name_all(
         known,
         taken: BTreeSet::new(),
         languages: Each::new(),
+        written: BTreeSet::new(),
     };
     given.languages();
     for l in &family.outsiders {
@@ -873,7 +892,6 @@ pub(crate) fn name_all(
         });
     }
     name_realms(seed, cat, world, known, &mut given.taken);
-    given.ancestors(seed, world);
     let Naming {
         mut taken,
         languages,
@@ -887,12 +905,44 @@ pub(crate) fn name_all(
     name_states(seed, cat, world, known, &mut taken);
     let mut people = Each::new();
     name_people(seed, cat, (&family.root, spelling), &[], &mut people);
-    Names { languages, people }
+    Names {
+        languages,
+        people,
+        taken,
+    }
+}
+
+/// Names the ancestors of the branches, after everything else: what they are
+/// called depends on whether something `written` is left of them, and what is
+/// written has the names of people and places in it.
+pub(crate) fn name_ancestors(
+    seed: Seed,
+    cat: &Catalogue,
+    (family, spelling): (&Family, &Each<Orthography>),
+    world: &World,
+    written: BTreeSet<String>,
+    names: &mut Names,
+) {
+    let mut given = Naming {
+        cat,
+        known: Known { family, spelling },
+        taken: std::mem::take(&mut names.taken),
+        languages: std::mem::take(&mut names.languages),
+        written,
+    };
+    given.ancestors(seed, world);
+    names.taken = given.taken;
+    names.languages = given.languages;
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{LanguageName, NameSource, NamingData, after_place, is_real, name_all, unlike};
+    use std::collections::BTreeSet;
+
+    use super::{
+        LanguageName, NameSource, NamingData, after_place, is_real, name_all, name_ancestors,
+        unlike,
+    };
     use crate::data::Catalogue;
     use crate::family::Node;
     use crate::generate::{orthographies, romanization};
@@ -901,7 +951,7 @@ mod tests {
 
     /// Names the family of a seed as if of its branch `a` only the language
     /// `living` were alive, and gives the names of its ancestors.
-    fn with_one_alive(date_bp: u32) -> (String, Vec<(String, LanguageName)>) {
+    fn with_one_alive(date_bp: u32, written: bool) -> (String, Vec<(String, LanguageName)>) {
         fn kill(n: &mut Node, living: &str) {
             if n.children.is_empty() && n.id != living {
                 n.date_bp = 500;
@@ -928,19 +978,32 @@ mod tests {
         let romanization = romanization(seed, &cat, &growth.family);
         let spelling = orthographies(&romanization, &growth.family);
         let mut names = name_all(seed, &cat, &growth.family, &spelling, &mut growth.world);
+        let all = |n: &Node| n.nodes().iter().map(|n| n.id.clone()).collect();
+        let written = if written {
+            all(&growth.family.root)
+        } else {
+            BTreeSet::new()
+        };
+        let of = (&growth.family, &spelling);
+        name_ancestors(seed, &cat, of, &growth.world, written, &mut names);
         let living = names.languages[&living].name.clone();
         let of = |id: String| names.languages.remove(&id).map(|n| (id, n));
         (living, ids.into_iter().filter_map(of).collect())
     }
 
     /// An ancestor with one living descendant is an older stage of it:
-    /// ancient from a thousand years on, and only old before that.
+    /// ancient from a thousand years on, and only old before that, or neither
+    /// if nothing written is left of it.
     #[test]
     fn an_ancestor_of_one_living_language_is_its_older_stage() {
-        for (date_bp, stage) in [(1000, "Ancient"), (999, "Old")] {
-            let (living, ancestors) = with_one_alive(date_bp);
+        for (date_bp, written, stage) in [
+            (1000, true, "Ancient "),
+            (999, true, "Old "),
+            (1000, false, "Pre-"),
+        ] {
+            let (living, ancestors) = with_one_alive(date_bp, written);
             let (_, last) = ancestors.last().expect("an ancestor");
-            assert_eq!(last.name, format!("{stage} {living}"));
+            assert_eq!(last.name, format!("{stage}{living}"));
             assert!(matches!(last.after, Some(NameSource::Stage { .. })));
         }
     }
