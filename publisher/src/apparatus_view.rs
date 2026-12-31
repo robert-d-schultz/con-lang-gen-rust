@@ -127,8 +127,9 @@ pub struct RecoveryView {
     pub words: usize,
     pub proto_words: u32,
     pub exact: u32,
-    pub percent_exact: u32,
     pub percent_sounds: u32,
+    /// How many sounds were compared, of which the mistakes are some.
+    pub sounds: u32,
     pub phonemes: u32,
     pub phonemes_found: u32,
     pub phonemes_wrong: usize,
@@ -257,8 +258,7 @@ fn recovery(r: &Reconstruction) -> RecoveryView {
         words: r.words.len(),
         proto_words: r.proto_words,
         exact: r.exact,
-        percent_exact: percent(r.exact, u32::try_from(r.words.len()).unwrap_or(u32::MAX))
-            .unwrap_or(0),
+        sounds: r.segments,
         percent_sounds: percent(r.right, r.segments).unwrap_or(0),
         phonemes: r.phonemes,
         phonemes_found: r.phonemes_found,
@@ -478,7 +478,7 @@ pub fn branch(record: &FamilyRecord, parent: &LanguageNode, node: &LanguageNode)
                 .any(|x| (&x.gloss, x.placement) == (&w.gloss, w.placement));
             let hyphened = |form: &conlang_engine::phonology::word::Morph| {
                 if form.0.is_empty() {
-                    return "∅".to_owned();
+                    return "Ø".to_owned();
                 }
                 match w.placement {
                     conlang_engine::grammar::Placement::Prefix => format!("{form}-"),

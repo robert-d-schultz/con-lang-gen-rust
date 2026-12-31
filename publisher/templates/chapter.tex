@@ -6,35 +6,54 @@
 \chapter{((( d.name )))}\label{ch:((( d.key )))}
 \excnt=1
 ((* if d.status == "ancestor" *))
-((( d.name ))), spoken about ((( d.date_bp ))) BP, is the common ancestor of ((( names(d.daughters) ))). It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
+((( d.name ))), spoken about ((( d.date_bp|year ))), is the common ancestor of ((( names(d.daughters) ))). It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* elif d.status == "extinct" *))
-((( d.name ))) is extinct. It is known from texts of about ((( d.date_bp ))) BP and left no descendants. It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
+((( d.name ))) is extinct. It is known from texts of about ((( d.date_bp|year ))) and left no descendants. It descends from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* else *))
 ((( d.name ))) is a living language, descended from ((( d.parent ))) (Chapter~\ref{ch:((( d.parent_key )))}).
 ((* endif *))
 ((* set area = v.world.ranges|selectattr("key", "equalto", d.key)|first *))
 ((* set home = v.world.peoples|selectattr("name", "equalto", d.name)|first *))
 ((* if home and home.region *))
-((* if d.status == "living" and area *))
+((* set s = home.society *))
+((* set at = home.region ~ " (" ~ home.terrain ~ ")" *))
+((* if area *))
 ((( say(d.key ~ "/home", plain=[
-  "Its first speakers, about " ~ area.start_bp ~ " BP, were " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ home.society ~ ".",
-  "It arose about " ~ area.start_bp ~ " BP in " ~ home.region ~ " (" ~ home.terrain ~ ") among " ~ home.livelihood ~ " who lived in " ~ home.society ~ ".",
+  "Its first speakers, about " ~ area.start_bp|year ~ ", were " ~ s.who ~ " in " ~ at ~ ".",
+  "It arose about " ~ area.start_bp|year ~ " in " ~ at ~ " among " ~ s.who ~ ".",
 ]) )))
 ((* else *))
 ((( say(d.key ~ "/home", plain=[
-  "Its speakers were " ~ home.livelihood ~ " in " ~ home.region ~ " (" ~ home.terrain ~ "), organized in " ~ home.society ~ ".",
-  "It was spoken in " ~ home.region ~ " (" ~ home.terrain ~ ") by " ~ home.livelihood ~ " who lived in " ~ home.society ~ ".",
+  "Its speakers were " ~ s.who ~ " in " ~ at ~ ".",
+  "It was spoken in " ~ at ~ " by " ~ s.who ~ ".",
 ]) )))
 ((* endif *))
+((* set later = ", and later ruled other peoples too" if home.state else "" *))
+((( " " )))((( say(d.key ~ "/society", plain=[
+  "They lived in " ~ s.settlement ~ " and " ~ s.governed ~ later ~ ".",
+  "They " ~ s.governed ~ later ~ ". Most of them lived in " ~ s.settlement ~ ".",
+]) )))((* if s.pursued *)) Some of them ((( s.pursued ))).((* endif *))
 ((* endif *))
 ((* set today = v.world.citizens|selectattr("key", "equalto", d.key)|list *))
+((* set now *))
 ((* if today|length *))
-((* set today = today[0] *))((* if today.own *))Today it is the language of the state in ((( today.own ))), founded about ((( today.since_bp ))) BP((* if today.others *)), and of minorities in ((( names(today.others) )))((* endif *)) (Section~\ref{sec:states}).((* else *))Today its speakers are a minority in ((( names(today.others) ))) and have no state of their own (Section~\ref{sec:states}).((* endif *))((( " " )))
+((* set today = today[0] *))((* if today.own *))Today it is the language of the state of ((( today.own ))), founded about ((( today.since_bp|year )))((* if today.others *)), and of minorities in ((( names(today.others) )))((* endif *)) (Section~\ref{sec:states}).((* else *))Today its speakers are a minority in ((( names(today.others) ))) and have no state of their own (Section~\ref{sec:states}).((* endif *))((( " " )))
 ((* endif *))
+((* endset *))
 ((* if area *))
+((= Where it arose is told already, if that was one land. =))
+((* set told = home and home.region and area.home == [home.region] *))
 ((* set at = names(area.home) *))((* set to = names(area.gained) *))((* set out = names(area.lost) *))
-((* set once = area.start_bp ~ " BP" *))
-((* if area.gained and area.gained == area.lost *))((( say(d.key ~ "/area", plain=[
+((* set once = area.start_bp|year *))
+((* if told *))
+((* if area.gained and area.gained == area.lost *))For a time it was also spoken in ((( to ))).((* elif area.gained and area.lost *))((( say(d.key ~ "/area", plain=[
+  "It later spread to " ~ to ~ ", but was given up in " ~ out ~ ".",
+  "From there it spread to " ~ to ~ "; it went out of use again in " ~ out ~ ".",
+]) )))((* elif area.gained *))((( say(d.key ~ "/area", plain=[
+  "It later spread to " ~ to ~ ".",
+  "From there it spread to " ~ to ~ ".",
+]) )))((* else *))It spread to no other land.((* endif *))
+((* elif area.gained and area.gained == area.lost *))((( say(d.key ~ "/area", plain=[
   "It has always been the language of " ~ at ~ ", and was for a time also spoken in " ~ to ~ "." if d.status == "living" else "It was the language of " ~ at ~ ", and for a time also of " ~ to ~ ".",
   "Beside " ~ at ~ ", where it was spoken from about " ~ once ~ " on, it was used for a time in " ~ to ~ ".",
 ]) )))((* elif area.gained and area.lost *))((( say(d.key ~ "/area", plain=[
@@ -49,15 +68,17 @@
 ]) )))((* else *))((( say(d.key ~ "/area", plain=[
   "It has been the language of " ~ at ~ " since about " ~ once ~ ", and spread to no other land." if d.status == "living" else "From about " ~ once ~ " on it was the language of " ~ at ~ ", and it spread to no other land.",
   "Its area " ~ ("has always been " if d.status == "living" else "was always ") ~ at ~ ", where its history as a separate language begins about " ~ once ~ ".",
-]) )))((* endif *)) Figure~\ref{fig:((( d.key )))-area} shows its area((* if d.status != "living" *)) in its last years((* endif *)).
+]) )))((* endif *)) ((( now ))) Figure~\ref{fig:((( d.key )))-area} shows its area((* if d.status != "living" *)) in its last years((* endif *)).
 
 ((* import "map.tex" as map *))
 \begin{figure}[htbp]
 \centering
 ((( map.range(v.world.ground, area) )))
-\caption{The ((( "approximate " if d.status == "ancestor" else "" )))area of ((( d.name ))) ((* if d.status == "living" *))today((* else *))about ((( d.date_bp ))) BP((* endif *))((* if area.first *)). The dotted line is its limit about ((( once )))((* else *)), much the same as about ((( once )))((* endif *))}\label{fig:((( d.key )))-area}
+\caption{The ((( "approximate " if d.status == "ancestor" else "" )))area of ((( d.name ))) ((* if d.status == "living" *))today((* else *))about ((( d.date_bp|year )))((* endif *))((* if area.first *)). The dotted line is its limit about ((( once )))((* else *)), much the same as about ((( once )))((* endif *))}\label{fig:((( d.key )))-area}
 \end{figure}
 
+((* else *))
+((( now )))
 ((* endif *))
 ((* set laws = h.laws|length|words ~ (" sound law" if h.laws|length == 1 else " sound laws") *))
 ((( say(d.key ~ "/opening", plain=[
@@ -90,19 +111,19 @@ For a fuller account see ((( citet(d.notes.description) ))).
 ((* if own or d.rules.others *))
 ((* if own *))
 ((* set kind = "empire" if own.empire else "state" *))
-((* set years = "from about " ~ own.from_bp ~ " BP to " ~ ("about " ~ own.to_bp ~ " BP" if own.to_bp else "the present") *))
+((* set years = "from about " ~ own.from_bp|year ~ " to " ~ ("about " ~ own.to_bp|year if own.to_bp else "the present") *))
 ((( say(d.key ~ "/own-realm", plain=[
-  d.name ~ " was the language of the rulers of " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " of " ~ (own.lands|words) ~ " lands " ~ years ~ " (Section~\\ref{sec:realms}).",
-  "Its speakers founded " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " that ruled up to " ~ (own.lands|words) ~ " lands " ~ years ~ " (Section~\\ref{sec:realms}).",
+  d.name ~ " was the language of the rulers of " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ ", " ~ years ~ " (Section~\\ref{sec:realms}).",
+  "Its speakers founded " ~ own.name ~ ", " ~ ("an " if own.empire else "a ") ~ kind ~ " that lasted " ~ years ~ " (Section~\\ref{sec:realms}).",
 ]) )))((* if own.divided *)) The language split when that ((( kind ))) broke up.((* endif *))((( " " )))
 ((* endif *))
 ((* for r in d.rules.others *))
-((* set years = "from about " ~ r.from_bp ~ " BP to " ~ ("about " ~ r.to_bp ~ " BP" if r.to_bp else "the present") *))
+((* set years = "from about " ~ r.from_bp|year ~ " to " ~ ("about " ~ r.to_bp|year if r.to_bp else "the present") *))
 ((* set l = r.learned *))
 ((( say(d.key ~ "-" ~ loop.index ~ "/ruled", plain=[
   "Its speakers were under the rule of " ~ r.name ~ ", whose rulers spoke " ~ r.ruler ~ ", " ~ years,
-  "From about " ~ r.from_bp ~ " BP to " ~ ("about " ~ r.to_bp ~ " BP" if r.to_bp else "the present") ~ " its speakers were subjects of " ~ r.name ~ ", " ~ ("an empire" if r.empire else "a state") ~ " of " ~ r.ruler ~ " speakers",
-]) )))((* if r.again *)).((* elif l.words *)), and it took over ((( l.words|words ))) ((( "word" if l.words == 1 else "words" ))) from their language((* if l.officials *)), ((( l.officials|words ))) of them to do with government, war or religion: ((* if l.officials > l.official|length *))among others ((* endif *))((* if l.officials == 1 *))the word((* else *))those((* endif *)) for ((( quoted(l.official) )))((* endif *))((* else *)). None of its words can be traced to their language((* endif *))((* if not r.again *))((* if r.modern *)) (Section~\ref{sec:states})((* elif loop.first and not own *)) (Section~\ref{sec:realms})((* endif *)).((* endif *))((( " " )))
+  "From about " ~ r.from_bp|year ~ " to " ~ ("about " ~ r.to_bp|year if r.to_bp else "the present") ~ " its speakers were subjects of " ~ r.name ~ ", " ~ ("an empire" if r.empire else "a state") ~ " of " ~ r.ruler ~ " speakers",
+]) )))((* if r.again *)).((* elif l.words *)), and ((( l.words|share(l.vocabulary) ))) of its vocabulary was borrowed from their language((* if l.officials *)), some of it to do with government, war or religion: ((* if l.officials > l.official|length *))among others ((* endif *))((* if l.officials == 1 *))the word((* else *))the words((* endif *)) for ((( quoted(l.official) )))((* endif *))((* else *)). None of its words can be traced to their language((* endif *))((* if not r.again *))((* if r.modern *)) (Section~\ref{sec:states})((* elif loop.first and not own *)) (Section~\ref{sec:realms})((* endif *)).((* endif *))((( " " )))
 ((* endfor *))
 ((* endif *))
 
@@ -136,7 +157,10 @@ The ((( h.stress_before ))) stress of ((( d.parent ))) has become ((( h.stress_a
 ((* if h.complexity_before != h.complexity_after *))
 Syllable structure, ((( h.complexity_before ))) in ((( d.parent ))), is now ((( h.complexity_after ))).
 ((* endif *))
-((* if h.affix_changes *))
+((* if h.affix_changes|length == 1 *))
+((* set a = h.affix_changes[0] *))
+Of the inflectional affixes, sound change has reshaped only that of \gl{((( a.value )))}, \ipa{((( a.before )))} in ((( d.parent ))) and \ipa{((( a.after )))} in ((( d.name ))).
+((* elif h.affix_changes *))
 ((( say(d.key ~ "/reshaped", plain=[
   "Sound change has also reshaped the inflectional affixes, as Table~\\ref{tab:" ~ d.key ~ "-affixes} shows.",
   "The inflectional affixes were affected by the laws as well. Table~\\ref{tab:" ~ d.key ~ "-affixes} compares them before and after.",
@@ -173,19 +197,25 @@ Laws ((* for l in d.notes.wearing *))\ref{((( l.label )))}((( sep(loop.revindex)
 ((* if voc.changes *))
 ((* set pick = variant(d.key ~ "/vocab", 3) *))
 ((* if pick == 0 *))
-In the ((( h.span_years ))) years since ((( d.parent ))), ((( voc.changes ))) of its concepts came to be expressed by other words:
+In the ((( h.span_years ))) years since ((( d.parent ))), other words came to express ((( voc.changes|share(voc.concepts) ))) of its concepts.
 ((* elif pick == 1 *))
-The vocabulary of ((( d.parent ))) was only partly retained. ((( voc.changes|string|upfirst ))) of its concepts have since been given another word:
+The vocabulary of ((( d.parent ))) was only partly retained. Other words have since come to express ((( voc.changes|share(voc.concepts) ))) of its concepts.
 ((* else *))
-Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced ((( voc.changes ))) times:
+Between ((( d.parent ))) and ((( d.name ))), ((( voc.changes|share(voc.concepts) ))) of the concepts changed their word.
 ((* endif *))
 ((* set sources = [] *))
-((* if voc.new_words *))((* set sources = sources + [voc.new_words|times ~ " by a new word of unknown origin"] *))((* endif *))
-((* if voc.coined *))((* set sources = sources + [voc.coined|times ~ " by a word made of its own words"] *))((* endif *))
-((* if voc.extensions *))((* set sources = sources + [voc.extensions|times ~ " by extending the word for a related concept"] *))((* endif *))
-((* if voc.loans *))((* set sources = sources + [voc.loans|times ~ " by a word borrowed from " ~ ("a neighbour" if voc.layers|length == 1 else "neighbours")] *))((* endif *))
-((( names(sources) ))).
+((* if voc.new_words *))((* set sources = sources + ["a new word of unknown origin for " ~ voc.new_words|percent(voc.concepts)] *))((* endif *))
+((* if voc.coined *))((* set sources = sources + ["a word made from others of its own for " ~ voc.coined|percent(voc.concepts)] *))((* endif *))
+((* if voc.extensions *))((* set sources = sources + ["the word for a related concept for " ~ voc.extensions|percent(voc.concepts)] *))((* endif *))
+((* if voc.borrowed *))((* set sources = sources + ["a word borrowed from " ~ ("a neighbour" if voc.layers|length == 1 else "neighbours") ~ " for " ~ voc.borrowed|percent(voc.concepts)] *))((* endif *))
+Of all concepts, it has ((( names(sources) ))).
 ((* for m in voc.moved *))((* if loop.first *))The word for `((( m[0] )))' came to be used for `((( m[1] )))' too((* else *))((* if loop.last *)), and that((* else *)), that((* endif *)) for `((( m[0] )))' for `((( m[1] )))'((* endif *))((* if loop.last *)).((* endif *))((* endfor *))
+((* if voc.converted *))
+((( " " )))((( say(d.key ~ "/converted", plain=[
+  "One word changed its part of speech along with its meaning" if voc.converted|length == 1 else "Some words changed their part of speech along with their meaning",
+  "One word is another part of speech since it lost its older sense" if voc.converted|length == 1 else "Some words are other parts of speech since they lost their older sense",
+]) ))): ((* for c in voc.converted *))the ((( c.from ))) for ((( quoted(c.meant) ))) ((( "is now" if loop.first and d.status == "living" else "became" if loop.first else "" )))((( " " if loop.first else "" )))the ((( c.to ))) for ((( quoted(c.means) )))((( sep(loop.revindex, ", and ") )))((* endfor *)).
+((* endif *))
 
 ((* set x = voc.strangers *))
 ((* if x *))
@@ -204,26 +234,21 @@ Between ((( d.parent ))) and ((( d.name ))), the word for a concept was replaced
 ((* set many = voc.local|length > 1 *))
 ((( " " )))((( say(d.key ~ "/local", plain=[
   ("The likeliest are those" if many else "The likeliest is that") ~ " for " ~ quoted(voc.local) ~ ", which " ~ ("belong" if many else "belongs") ~ " to the vocabulary of the local environment.",
-  "This is most plausible for the " ~ ("words" if many else "word") ~ " for " ~ quoted(voc.local) ~ ", since newcomers often adopt local terms of this kind.",
+  "This is most plausible for the " ~ ("words" if many else "word") ~ " for " ~ quoted(voc.local) ~ (", which their own country may not have had." if x.place == "beside" else ", since newcomers often adopt local terms of this kind."),
   "Good candidates are the new words for " ~ quoted(voc.local) ~ "." if many else "A good candidate is the new word for " ~ quoted(voc.local) ~ ".",
 ]) )))
 ((* endif *))
 ((* endif *))
 ((* set gone_word = say(d.key ~ "/lost-words", plain=["went out of use altogether", "died out", "did not come down to " ~ d.name]) *))
-((* if voc.lost == 1 *))
-One word of ((( d.parent ))) ((( gone_word ))).
-((* elif voc.lost *))
-((( voc.lost|words|capitalize ))) words of ((( d.parent ))) ((( gone_word ))).
-((* endif *))
-((* if voc.gained *))
-((( voc.gained|words|capitalize ))) number((* if voc.gained > 1 *))s((* endif *)) got a word where there had been none (Section~\ref{sec:((( d.key )))-numerals}).
+((* if voc.lost *))
+((( voc.lost|share(voc.words)|upfirst ))) of the words of ((( d.parent ))) ((( gone_word ))).
 ((* endif *))
 ((* if voc.learned *))
 ((* if variant(d.key ~ "/learned", 2) == 0 *))((( d.name ))) has also acquired words for concepts that ((( d.parent ))) did not express.((* else *))Some words of ((( d.name ))) are for concepts that had no word in ((( d.parent ))).((* endif *)) ((* set plain = voc.learned|rejectattr("borrowed_from")|rejectattr("extended_from")|rejectattr("made_of")|list *))((* set known = voc.learned|reject("in", plain)|list *))((* macro named(w) *))`((( w.gloss )))'((* if w.form *)), ((* if d.status == "ancestor" *))\rec{\ipa{((( w.form|syllables )))}}((* else *))\ipa{((( w.form|syllables )))}((* endif *))((* endif *))((* endmacro *))((* for w in known *))((* if loop.first *))The word((* else *))that((* endif *)) for ((( named(w) )))((* if w.form *)),((* endif *)) ((* if w.borrowed_from *))was borrowed from ((( w.borrowed_from )))((* elif w.extended_from *))is that for `((( w.extended_from )))'((* else *))was made of ((( w.made_of )))((* endif *))((* if loop.last *)).((* else *)); ((* endif *))((* endfor *))((* if plain *)) ((* if plain|length == 1 *))The word((* else *))The words((* endif *)) for ((* for w in plain *))((( named(w) )))((( sep(loop.revindex, ", and ") )))((* endfor *))((* if plain|length == 1 *)) is((* else *)) are((* endif *)) of unknown origin.((* endif *))
 
 ((* endif *))
 ((* if voc.forgotten *))
-Not found where ((( d.name ))) came to be spoken, ((( quoted(voc.forgotten) ))) lost ((* if voc.forgotten|length == 1 *))its word((* else *))their words((* endif *)).
+((* if voc.forgotten|length == 1 *))The word for ((( quoted(voc.forgotten) ))) was lost: what it named was not found((* else *))The words for ((( quoted(voc.forgotten) ))) were lost: what they named was not found((* endif *)) where ((( d.name ))) came to be spoken.
 ((* endif *))
 ((* if voc.distance == "gained" *))
 A third demonstrative arose, for what is farther off than `that' (Section~\ref{sec:((( d.key )))-syntax}).
@@ -231,15 +256,15 @@ A third demonstrative arose, for what is farther off than `that' (Section~\ref{s
 The third demonstrative of ((( d.parent ))), for what was farther off than `that', went out of use.
 ((* endif *))
 ((( say(d.key ~ "/core", plain=[
-  "Of the " ~ voc.core_of ~ " concepts of the core vocabulary (the Swadesh list), " ~ d.name ~ " still expresses " ~ voc.core_kept ~ " with the word " ~ d.parent ~ " used for them",
-  "The core vocabulary (the Swadesh list) is steadier: " ~ voc.core_kept ~ " of its " ~ voc.core_of ~ " concepts have the word they had in " ~ d.parent,
-  "In the core vocabulary (the Swadesh list), " ~ voc.core_kept ~ " concepts of " ~ voc.core_of ~ " have kept their words since " ~ d.parent,
+  "Of the core vocabulary (the Swadesh list), " ~ d.name ~ " still expresses " ~ voc.core_kept|share(voc.core_of) ~ " with the word " ~ d.parent ~ " used for them",
+  "The core vocabulary (the Swadesh list) is steadier: " ~ voc.core_kept|share(voc.core_of) ~ " of its concepts have the word they had in " ~ d.parent,
+  "In the core vocabulary (the Swadesh list), " ~ voc.core_kept|share(voc.core_of) ~ " of the concepts have kept their words since " ~ d.parent,
 ]) )))((* if voc.core *)); Table~\ref{tab:((( d.key )))-vocab} lists the others((* endif *)).
 ((* if voc.core *))
 
 {\small\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{gloss} & \textit{((( d.parent )))} & \textit{((( d.name )))} & \textit{source} & \textit{period (BP)} \\((* endset *))
-\begin{longtable}{@{}L{0.16\linewidth}L{0.2\linewidth}L{0.2\linewidth}L{0.18\linewidth}l@{}}
+((* set head *))\textit{gloss} & \textit{((( d.parent )))} & \textit{((( d.name )))} & \textit{source} & \textit{period} \\((* endset *))
+\begin{longtable}{@{}L{0.14\linewidth}L{0.16\linewidth}L{0.17\linewidth}L{0.15\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from ((( d.parent ))) to ((( d.name )))}\label{tab:((( d.key )))-vocab}\\
 \toprule
 ((( head|safe )))
@@ -252,32 +277,37 @@ The third demonstrative of ((( d.parent ))), for what was farther off than `that
 \bottomrule
 \endlastfoot
 ((* for r in voc.core *))
-`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & ((* if d.status == "ancestor" *))\rec{\ipa{((( r.after|syllables )))}}((* else *))\ipa{((( r.after|syllables )))}((* endif *)) & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp )))–((( r.epoch_end_bp ))) \\
+`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & ((* if d.status == "ancestor" *))\rec{\ipa{((( r.after|syllables )))}}((* else *))\ipa{((( r.after|syllables )))}((* endif *)) & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp|span(r.epoch_end_bp) ))) \\
 ((* endfor *))
 \end{longtable}
 \par}
 ((* endif *))
-((* if voc.loans *))
+((* if voc.layers *))
 
 \phantomsection\label{tab:((( d.key )))-loans}%
 ((* if voc.layers|length > 1 *))
-The loanwords of ((( d.name ))) lie in ((( voc.layers|length|words ))) layers (Table~\ref{tab:contacts}). Each was fitted to the sounds the language had when it came, and only the later laws have touched it.((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) The entries give the lender's word((* if voc.layers|rejectattr("outside")|list *)) at the time((* endif *)), the word as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.
+The loanwords of ((( d.name ))) lie in ((( voc.layers|length|words ))) layers (Table~\ref{tab:contacts}). ((( say(d.key ~ "/fitted", plain=[
+  "Each was fitted to the sounds the language had when it came, and only the later laws have touched it.",
+  "A word was borrowed in the sounds that the language had at the time, and shows only the laws that came after.",
+  "The words of each layer took on the sounds of their time, and have gone through the later laws only.",
+]) )))((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) The entries give the lender's word((* if voc.layers|rejectattr("outside")|list *)) at the time((* endif *)), the word as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.
 ((* endif *))
 ((* for y in voc.layers *))
+((* set when = "about " ~ y.date_bp|year if y.first else ("between about " ~ y.date_bp|and_year(y.end_bp) if y.end_bp else "after about " ~ y.date_bp|year) *))
 
 ((* if loop.length > 1 *))
-\emph{From ((* if y.outside *))a language of the ((( y.lender ))) family((* else *))((( y.lender )))((* endif *)), about ((( y.date_bp ))) BP((* if y.first *)), as the branch began((* endif *)).}((( " " )))
+\emph{From ((* if y.outside *))a language of the ((( y.lender ))) family((* else *))((( y.lender )))((* endif *)), ((( when )))((* if y.first *)), as the branch began((* endif *)).}((( " " )))
 ((* else *))
-The words below were taken from ((* if y.outside *))a language of the ((( y.lender ))) family((* else *))((( y.lender )))((* endif *)) about ((( y.date_bp ))) BP, ((* if y.first *))when the two peoples came to be neighbours((* else *))in the middle of the history of ((( d.name )))((* endif *)) (Table~\ref{tab:contacts}). ((* if y.first *))Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* else *))Each was fitted to the sounds the language had then, and only later laws have changed it.((* endif *))((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) Each entry gives the word ((* if y.outside *))in the form cited for the ((( y.lender ))) languages((* else *))in ((( y.lender ))) then((* endif *)), as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.((( " " )))
+The words below were taken from ((* if y.outside *))a language of the ((( y.lender ))) family((* else *))((( y.lender )))((* endif *)) ((( when )))((* if y.first *)), when the two peoples came to be neighbours((* endif *)) (Table~\ref{tab:contacts}). ((* if y.first *))Each was fitted to the sounds of ((( d.parent ))), and has gone through the sound laws of ((( d.name ))) since, but not through those that ((( d.parent ))) had already undergone.((* else *))Each was fitted to the sounds the language had then, and only later laws have changed it.((* endif *))((* if d.notes.loans *)) The loans were studied by ((( citet(d.notes.loans) ))).((* endif *)) Each entry gives the word ((* if y.outside *))in the form cited for the ((( y.lender ))) languages((* else *))in ((( y.lender ))) then((* endif *)), as it was borrowed, and as it is now, with the word of ((( d.parent ))) it replaced in parentheses.((( " " )))
 ((* endif *))
 ((* if y.witness *))
-((* if loop.index is odd *))Their age shows in `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, which law~\ref{((( y.witness.label )))} ({}((( y.witness.law )))) would have changed if it had been there in time.((* else *))They came too late for law~\ref{((( y.witness.label )))} ({}((( y.witness.law )))), or `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, would have been changed by it.((* endif *))
+((* set of = " of " ~ y.witness.branch if y.witness.branch else "" *))((* if loop.index is odd *))Their age shows in `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, which law~\ref{((( y.witness.label )))}((( of ))) ({}((( y.witness.law )))) would have changed if it had been there in time.((* else *))They came too late for law~\ref{((( y.witness.label )))}((( of ))) ({}((( y.witness.law )))), or `((( y.witness.gloss )))', \rec{\ipa{((( y.witness.form|syllables )))}}, would have been changed by it.((* endif *))
 
 ((* endif *))
 
 \begin{multicols}{2}\footnotesize\raggedright
 ((* for r in y.loans *))
-\lexentry{`((( r.gloss )))' \rec{\ipa{((( r.model|syllables )))}} → \rec{\ipa{((( r.adapted|syllables )))}} \into ((* if r.now *))((* if d.status == "ancestor" *))\rec{\ipa{((( r.now|syllables )))}}((* else *))\ipa{((( r.now|syllables )))}((* endif *))((* else *))lost((* endif *))((* if r.replaced *)) (\rec{\ipa{((( r.replaced|syllables )))}})((* endif *))}
+\lexentry{`((( r.gloss )))' \rec{\ipa{((( r.model|syllables )))}} → \rec{\ipa{((( r.adapted|syllables )))}} \into ((* if d.status == "ancestor" *))\rec{\ipa{((( r.now|syllables )))}}((* else *))\ipa{((( r.now|syllables )))}((* endif *))((* if r.replaced *)) (\rec{\ipa{((( r.replaced|syllables )))}})((* endif *))}
 ((* endfor *))
 \end{multicols}
 ((* endfor *))

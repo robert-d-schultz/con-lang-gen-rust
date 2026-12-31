@@ -182,6 +182,29 @@ pub fn rule(r: &Rule, tense: Tense) -> String {
     out
 }
 
+/// The rules of a law. Those that do the same in different surroundings, as
+/// before a consonant and at the end of a word, are one line.
+#[must_use]
+pub fn rules<'a>(all: impl IntoIterator<Item = &'a Rule>, tense: Tense) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for r in all {
+        let line = rule(r, tense);
+        let same = line.split_once(" / ").and_then(|(change, place)| {
+            let last = out.last_mut()?;
+            let (before, _) = last.split_once(" / ")?;
+            (before == change).then_some((last, place))
+        });
+        match same {
+            Some((last, place)) => {
+                last.push_str(" or ");
+                last.push_str(place);
+            }
+            None => out.push(line),
+        }
+    }
+    out
+}
+
 /// A rule of tones, by which speakers say them.
 #[must_use]
 pub fn tone_rule(r: ToneRule) -> String {
@@ -205,6 +228,22 @@ mod tests {
 
     fn printed(r: &str) -> String {
         rule(&r.parse().expect("a rule"), Tense::Past)
+    }
+
+    #[test]
+    fn one_change_in_two_places_is_one_line() {
+        let law = [
+            "C > Ø / V _ C",
+            "C > Ø / V _ #",
+            "V > Ø / _ #",
+            "k > x",
+            "k > x",
+        ]
+        .map(|r| -> Rule { r.parse().expect("a rule") });
+        assert_eq!(
+            rules(&law, Tense::Past),
+            ["C > Ø / V _ C or V _ #", "V > Ø / _ #", "k > x", "k > x"]
+        );
     }
 
     #[test]

@@ -26,15 +26,19 @@ clause_percent = 75
 # outlast a change to verb-object order (WALS 96A: VO with RelN is all but
 # confined to Chinese).
 untenable = 0.98
+# A setting that has just won is left alone for this many years: a language
+# does not go to and fro between two orders. A guess.
+rest = 1000
 # What a rival does in an epoch: gain ground, fade away, or settle as a
-# permanent exception in the niche it arose in. Only a rival with less than
-# half of use can fade or settle.
+# permanent exception in the niche it arose in. Once a rival is at the last
+# step below, it can no longer fade or settle.
 advance = 6
 fade = 2
 settle = 1
 # A rival's share of use, in percent, as it gains ground: the steps of an
-# S-curve (Kroch 1989). After the last step it wins.
-shares = [20, 60]
+# S-curve (Kroch 1989). After the last step it wins, for the commoner of two
+# settings is the basic one: no step is above half.
+shares = [20, 45]
 # The chance that the old setting survives in a conservative niche when a
 # rival wins, and that such an exception is lost again.
 relic = 0.35

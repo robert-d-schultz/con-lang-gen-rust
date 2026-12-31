@@ -7,7 +7,7 @@ use serde::Serialize;
 /// The most outcomes given of one law.
 const MAX_OUTCOMES: usize = 8;
 
-/// Some sounds and what a law made of them, in IPA; nothing is "∅".
+/// Some sounds and what a law made of them, in IPA; nothing is "Ø".
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Outcome {
     pub from: String,
@@ -89,7 +89,7 @@ fn stretches(before: &[Segment], after: &[Segment]) -> Vec<Change> {
 fn changes(before: &Word, after: &Word) -> Vec<(String, String)> {
     let show = |sounds: &[Segment]| {
         if sounds.is_empty() {
-            "∅".to_owned()
+            "Ø".to_owned()
         } else {
             sounds.iter().map(ToString::to_string).collect()
         }
@@ -184,7 +184,7 @@ mod tests {
 
     #[test]
     fn lost_merged_and_exchanged_sounds_are_told() {
-        assert_eq!(read(&[("ta.ka", "tak")]), [is("a", "∅", 1)]);
+        assert_eq!(read(&[("ta.ka", "tak")]), [is("a", "Ø", 1)]);
         assert_eq!(read(&[("taj", "te")]), [is("aj", "e", 1)]);
         assert_eq!(read(&[("ti.ja", "taj.ja")]), [is("i", "aj", 1)]);
         assert_eq!(read(&[("as.ka", "ak.sa")]), [is("sk", "ks", 1)]);

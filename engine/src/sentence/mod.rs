@@ -369,7 +369,7 @@ pub fn compose_family(
     let first = world.people(&root.id);
     let land = first.and_then(|p| world.region(p.home)).map(|r| r.terrain);
     let suits = |t: &catalogue::Text| {
-        let living = first.is_some_and(|p| t.suits.livelihoods.contains(&p.livelihood));
+        let living = first.is_some_and(|p| t.suits.subsistence.contains(&p.society.subsistence));
         let there = land.is_some_and(|l| t.suits.terrains.contains(&l));
         1 + 2 * u32::from(living) + 2 * u32::from(there)
     };
@@ -379,7 +379,7 @@ pub fn compose_family(
         all.all(|l| l.for_concept(c).is_some())
     };
     let data = &cat.sentences;
-    let living = first.map(|p| p.livelihood);
+    let living = first.map(|p| p.society.subsistence);
     let locals = data.locals(living, land, &|c| known(&c.0));
     // A text that every language of the family has the words for.
     let sayable = |t: &&catalogue::Text| {

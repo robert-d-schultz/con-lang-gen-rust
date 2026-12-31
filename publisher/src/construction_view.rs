@@ -28,7 +28,7 @@ pub const fn name(c: Construction) -> &'static str {
 #[must_use]
 pub const fn manner(c: Construction, p: Pattern) -> &'static str {
     match (c, p) {
-        (_, Pattern::FromStandard) => "with the standard of comparison marked like a place",
+        (_, Pattern::FromStandard) => "with the standard marked like a place",
         (_, Pattern::Exceed) => "with the verb `win', in the sense of `exceed'",
         (_, Pattern::Contrast) => "by two clauses, one of them negated",
         (_, Pattern::ThanWord) => "with a word for `than', which is also the word for `what'",
@@ -47,7 +47,7 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::Coordination) => "by clauses joined with `and'",
         (_, Pattern::Converb) => "with participles for all verbs but the last",
         (_, Pattern::Serial) => "by verbs in series, with nothing to join them",
-        (_, Pattern::Every) => "by the accusative, whatever it is",
+        (_, Pattern::Every) => "by the accusative throughout",
         (_, Pattern::Definite) => "by the accusative only if it is definite",
         (_, Pattern::Animate) => "by the accusative only if it is a person or an animal",
         (_, Pattern::Fronted) => "by moving the phrase to the front of the clause",
@@ -58,9 +58,9 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::NegatedStatement) => "with a negated statement: `you do not eat'",
         (_, Pattern::VerbalNoun) => "with a verbal noun",
         (_, Pattern::Clause) => "with a clause of its own",
-        (_, Pattern::BareVerb) => "by a bare verb, which nothing introduces",
+        (_, Pattern::BareVerb) => "by a bare verb",
         (_, Pattern::Plural) => "in the plural",
-        (_, Pattern::Singular) => "in the singular, since the number says enough",
+        (_, Pattern::Singular) => "in the singular",
     }
 }
 
@@ -77,12 +77,13 @@ pub const fn clauses(l: Linker) -> &'static str {
 
 fn group_names(c: &Classifier) -> String {
     let names: Vec<&str> = (c.groups.iter())
-        .map(|g| crate::inflection_view::group_name(g))
+        .flat_map(|g| crate::inflection_view::group_names(g))
+        .copied()
         .collect();
     if names.is_empty() {
         "everything else".to_owned()
     } else {
-        names.join(" and ")
+        crate::function_view::listed(&names, "and")
     }
 }
 

@@ -31,7 +31,7 @@ pub struct CorrespondenceRow {
 
 #[derive(Debug, Serialize)]
 pub struct ReflexView {
-    /// The sound, or `∅`.
+    /// The sound, or `Ø`.
     pub sound: String,
     /// Whether it is in under a tenth of the words.
     pub rare: bool,
@@ -155,7 +155,7 @@ fn reflex_cell(record: &FamilyRecord, reflexes: &[Reflex], leaf: &LanguageNode) 
         .map(|r| {
             let when = r.condition.as_ref().map(|c| when(record, c, leaf));
             ReflexView {
-                sound: r.segment.map_or_else(|| "∅".to_owned(), |s| s.to_string()),
+                sound: r.segment.map_or_else(|| "Ø".to_owned(), |s| s.to_string()),
                 rare: r.count * RARE < total,
                 when: when.unwrap_or_default(),
             }

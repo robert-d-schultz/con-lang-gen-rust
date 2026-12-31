@@ -23,6 +23,7 @@ A chapter has phonology, morphology, syntax with glossed examples, writing, the 
 - **Every sentence reports something about this family.** Common knowledge ("neighbours grow alike") never stands as a statement of its own. It may support a finding in the same sentence: "As often happens when a mobile people loses its land, they took that of a neighbour, X".
 - **The register is a monograph's:** no scenes, no rhetorical questions, no detail that the record doesn't have, and the terms of the field instead of paraphrase.
 - **Hedge what is reconstructed.** Such forms have an asterisk, in the ancestor's own chapter too.
+- **Shares, not counts, of the vocabulary.** The lexicon is a sample of what a language has, so the text says "about 18 percent of its vocabulary was borrowed", never "25 words". The filters `n|share(of)`, `percent` and `rate` (for tables) do this (`shared.rs`). Things that are complete, such as sounds, laws and languages, are counted.
 - **Vary the recurring sentences.** `say(key, plain=[...], cautious=[...], brisk=[...])` draws a phrasing by the author's manner; `toned` and `variant` are its simpler forms. A key is `<language>/<kind>`. The last pick of a kind is left out of the next draw, so neighbours differ, and a phrasing added to one kind doesn't reshuffle another. Captions, headings and examples are the same everywhere on purpose.
 
 Text is escaped for LaTeX by default, and templates mark what is markup. The delimiters are `((* *))` and `((( )))`. `sep(loop.revindex)` gives what stands between the items of a list in running text, ", " and " and " unless other words are passed.
@@ -37,12 +38,22 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 - A dispute needs facts on both sides: two branches that share laws by accident, and something that speaks against grouping them.
 - Everything is invented, and the book says so in three places. A test keeps out the names of well-known linguists.
 
+## The world in the introduction
+
+- How a people lived has a table of its own, by the traits of [world.md](world.md#peoples).
+- How many lands a people or a state had, and how often land changed hands, is never printed. The engine counts them, but no scholar could, and a list of them reads like a score.
+
 ## Notation
 
 - `notation.rs` prints rules as textbooks do: abbreviated features, αplace, `>` for a law and `→` for a living rule. The record keeps the plain form.
+- Of a law with several rules only those are printed that changed a word on this branch, and one change in several surroundings is one line, with *or* between them.
 - `outcome_view.rs` puts under a law's rule which sounds it changed, read off the words.
 - Forms are labelled only with values they have and that don't go without saying. Persons stand in the order 1, 2, 3, affixes have hyphens, and the order of affixes is given as a template.
-- A paradigm table that would only repeat another with a particle added is a sentence instead.
+- A paradigm table that would only repeat another with a particle added is a sentence instead, and a grid of which only one row and one column are filled is printed as two lists side by side. The cases of pronouns are rows where there are more of them than pronouns.
+- Dates are years BCE and CE (`dates.rs`), while the record and `data/` count years before the present. They are counted back from 2000, though the book is of the 2020s, so that round dates stay round.
+- Something that happened in an epoch has a period, "between about 1000 and 1500 CE", since the log knows no more.
+- What varies in the syntax is told with the statement that it varies from.
+- When peoples drive one another on, the chain is one sentence under the event that set it off.
 
 ## Maps
 
@@ -55,10 +66,10 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 
 ## Other figures
 
-- **The family tree** is a circle: the proto-language in the centre, time running outwards, an arc at each split.
+- **The family tree** is a circle: the proto-language in the centre, time running outwards, an arc at each split. Each name links to the language's chapter, as in the table below it.
 - **Vowel charts** come with sound laws and allophonic rules, one small chart each. All laws on one chart were a tangle.
 - **Syntax trees** are rare, one or two in a book, where word order hides the structure.
-- **Kin terms** have the usual chart of triangles and circles around *ego*.
+- **Kin terms** have the usual chart of triangles and circles around *ego*. Long words wrap, and TeX puts each generation below the lowest word of the one before.
 - **Descent of a script** shows the same signs in each language that uses it.
 
 Figures are TikZ with integer coordinates, so that TeX does the trigonometry and no float in the publisher depends on the platform.
@@ -68,5 +79,6 @@ Figures are TikZ with integer coordinates, so that TeX does the trigonometry and
 `--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), one executable that fetches the packages it needs, or with LuaLaTeX if that is missing. The templates keep to what both can do.
 
 - Tables are `tabular`, `tabularx` or, over several pages, `longtable`. Don't use `tabularray`: it measures each cell several times, and with only the small tables in it, it took five sixths of the time of the whole book.
+- `longtable` forgets the floats at the top of its first page and lets the text run off the foot. The preamble mends that; an overfull `\vbox` of more than a line or two in the log means that text is lost.
 - The bibliography and the indexes are written straight into the LaTeX, so no Biber or index program is needed.
 - Glosses use `expex`, trees `forest`. The text font is Charis SIL, loaded by file name.

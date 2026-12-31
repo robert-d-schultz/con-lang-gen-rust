@@ -10,7 +10,7 @@ use crate::grammar::terms::Category;
 use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
-use crate::world::{Livelihood, Terrain};
+use crate::world::{Subsistence, Terrain};
 
 /// A personal pronoun, or the person a verb agrees with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -552,7 +552,7 @@ pub struct TextSentence {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Suits {
-    pub livelihoods: Vec<Livelihood>,
+    pub subsistence: Vec<Subsistence>,
     pub terrains: Vec<Terrain>,
 }
 
@@ -572,14 +572,14 @@ pub struct Text {
 pub struct Local {
     pub slot: String,
     #[serde(default)]
-    pub livelihoods: BTreeMap<Livelihood, ConceptId>,
+    pub subsistence: BTreeMap<Subsistence, ConceptId>,
     #[serde(default)]
     pub terrains: BTreeMap<Terrain, ConceptId>,
 }
 
 impl Local {
     fn all(&self) -> impl Iterator<Item = &ConceptId> {
-        self.livelihoods.values().chain(self.terrains.values())
+        self.subsistence.values().chain(self.terrains.values())
     }
 }
 
@@ -777,12 +777,12 @@ impl SentenceData {
     /// Only what `known` says every teller has a word for counts.
     pub fn locals(
         &self,
-        living: Option<Livelihood>,
+        living: Option<Subsistence>,
         land: Option<Terrain>,
         known: &dyn Fn(&ConceptId) -> bool,
     ) -> Choice {
         let one = |l: &Local| {
-            let by_life = living.and_then(|x| l.livelihoods.get(&x));
+            let by_life = living.and_then(|x| l.subsistence.get(&x));
             let by_land = land.and_then(|x| l.terrains.get(&x));
             let fits = by_life.into_iter().chain(by_land).chain(l.all());
             let found = fits.into_iter().find(|c| known(c))?;
@@ -819,7 +819,7 @@ impl SentenceData {
         }
         for s in self.texts.iter().flat_map(|t| &t.sentences) {
             // Whatever the people and their land.
-            for living in Livelihood::ALL.map(Some) {
+            for living in Subsistence::ALL.map(Some) {
                 for land in Terrain::ALL.map(Some) {
                     check(&s.clause, &self.locals(living, land, &|_| true), &s.english)?;
                 }

@@ -439,7 +439,10 @@ impl Scribe<'_> {
             });
         }
         if taken.is_none() && may_invent {
-            let script = maker.invent(&speech, self.branches[k].language, rng);
+            let rates = &self.cat.writing.change;
+            let inked = rates.ink_since_bp.checked_sub(date_bp);
+            let inked = inked.is_some_and(|years| rng.chance(over(rates.ink, years)));
+            let script = maker.invent(&speech, self.branches[k].language, inked, rng);
             taken = Some((
                 script,
                 Vec::new(),
@@ -615,8 +618,16 @@ impl Scribe<'_> {
         };
         let mut changes = Vec::new();
         let script = &mut p.script;
-        if rng.chance(over(d.change.hand, years))
-            && let Some(how) = change::hand_change(&d.change, &d.hands, script, rng)
+        let inked = date_bp <= d.change.ink_since_bp;
+        let cut = script.hand.nib.is_straight();
+        let how = if inked && cut && rng.chance(over(d.change.ink, years)) {
+            change::taken_to_ink(&d.hands, script, rng)
+        } else if rng.chance(over(d.change.hand, years)) {
+            change::hand_change(&d.change, &d.hands, script, inked, rng)
+        } else {
+            None
+        };
+        if let Some(how) = how
             && let Some(how) = change::fitting(how, &script.hand, &script.signs, legible)
         {
             let spared = change::change_hand(&mut script.hand, &mut script.signs, how, legible);

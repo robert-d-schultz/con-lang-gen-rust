@@ -6,7 +6,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::catalogue::Change as Rates;
+use super::catalogue::{Change as Rates, HandData};
 use super::hand::LETTER_HEIGHT;
 use super::ink::Legible;
 use super::likeness::Look;
@@ -335,11 +335,38 @@ pub fn redrawn(
     (shows && distinct).then_some((how, after))
 }
 
-/// Draws a change of the whole hand that would change it.
+/// Draws a new pen for a script, among those that `able` accepts.
+fn new_pen(
+    hands: &[HandData],
+    script: &Script,
+    able: impl Fn(&HandData) -> bool,
+    rng: &mut Stream,
+) -> Option<HandChange> {
+    let pen = rng.choose_weighted(hands, |h| if able(h) { h.weight } else { 0 })?;
+    let [lo, hi] = if script.logograms {
+        pen.fine
+    } else {
+        pen.thickness
+    };
+    Some(HandChange::Pen {
+        nib: pen.nib,
+        thickness: u16::try_from(rng.range_inclusive(lo, hi)).unwrap_or(script.hand.thickness),
+    })
+}
+
+/// Draws the pen or brush with which a script comes to be written that was
+/// cut or pressed till then.
+pub fn taken_to_ink(hands: &[HandData], script: &Script, rng: &mut Stream) -> Option<HandChange> {
+    new_pen(hands, script, |h| !h.nib.is_straight(), rng)
+}
+
+/// Draws a change of the whole hand that would change it. Once `inked`, no
+/// script takes up a knife.
 pub fn hand_change(
     rates: &Rates,
-    hands: &[super::catalogue::HandData],
+    hands: &[HandData],
     script: &Script,
+    inked: bool,
     rng: &mut Stream,
 ) -> Option<HandChange> {
     let hand = &script.hand;
@@ -366,20 +393,11 @@ pub fn hand_change(
         },
         3 => {
             // Clay is not gone back to, and a knife cuts no curves.
-            let able = |h: &super::catalogue::HandData| {
-                h.nib != Nib::Wedge && !(h.nib.is_straight() && (hand.round || hand.cursive))
+            let able = |h: &HandData| {
+                let cuts = !(inked || hand.round || hand.cursive);
+                h.nib != Nib::Wedge && (cuts || !h.nib.is_straight())
             };
-            let weight = |h: &super::catalogue::HandData| if able(h) { h.weight } else { 0 };
-            let pen = rng.choose_weighted(hands, weight)?;
-            let [lo, hi] = if script.logograms {
-                pen.fine
-            } else {
-                pen.thickness
-            };
-            HandChange::Pen {
-                nib: pen.nib,
-                thickness: u16::try_from(rng.range_inclusive(lo, hi)).unwrap_or(hand.thickness),
-            }
+            new_pen(hands, script, able, rng)?
         }
         4 => HandChange::Headline { on: !hand.headline },
         _ => HandChange::Cursive { on: !hand.cursive },

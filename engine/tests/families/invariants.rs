@@ -1,10 +1,11 @@
 //! The invariants of docs/TESTING.md, checked over many seeds.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::history::{History, replay};
 use conlang_engine::language::occurring_segments;
 use conlang_engine::lexicon::LexemeId;
+use conlang_engine::lexicon::catalogue::AffixUse;
 use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
 use conlang_engine::phonology::word::Word;
@@ -361,6 +362,10 @@ fn check_replay(seed: u64, record: &FamilyRecord) {
                     let at = format!("seed {seed} {id}: {}", now.form);
                     assert_eq!(replayed.genders.get(&l.id), now.gender.as_ref(), "{at}");
                     assert_eq!(replayed.classes.get(&l.id), now.class.as_ref(), "{at}");
+                    let mut conversions = history.conversions.iter();
+                    let converted = conversions.find(|c| c.lexeme == l.id);
+                    let pos = converted.map_or(l.pos, |c| c.to);
+                    assert_eq!(pos, now.pos, "{at}");
                 }
             }
             check_tones(seed, child);
@@ -621,7 +626,50 @@ fn a_changed_grammar_is_still_whole() {
             for (lever, s) in g.syntax.levers() {
                 let niches: BTreeSet<_> = s.exceptions.iter().collect();
                 assert_eq!(niches.len(), s.exceptions.len(), "{at}: {lever:?}");
-                assert!(s.rival.as_ref().is_none_or(|r| r.share < 100), "{at}");
+                // The commoner of two settings is the one the language has.
+                assert!(s.rival.as_ref().is_none_or(|r| r.share <= 50), "{at}");
+            }
+        }
+    }
+}
+
+/// A branch does not go to and fro: what it has given up of its own accord
+/// does not come back on it, and a new order lasts for a while.
+#[test]
+fn no_branch_goes_to_and_fro() {
+    use conlang_engine::history::{Cause, GrammarEvent};
+    let cat = conlang_engine::data::Catalogue::load_default().expect("data loads");
+    let rest = cat.grammar_change.drift.rest;
+    for (seed, r) in records().iter().enumerate() {
+        for node in r.root.nodes() {
+            let Some(h) = &node.history else { continue };
+            let at = format!("seed {seed}, {}", node.id);
+            let log = &h.grammar_changes;
+            for (i, c) in log.iter().enumerate() {
+                let before = &log[..i];
+                match &c.event {
+                    GrammarEvent::PatternChanged {
+                        construction,
+                        to: Some(to),
+                        ..
+                    } if c.cause == Cause::Drift => {
+                        let left = |x: &GrammarEvent| {
+                            matches!(x, GrammarEvent::PatternChanged { construction: k, from, .. }
+                                if k == construction && from.as_ref() == Some(to))
+                        };
+                        assert!(!before.iter().any(|x| left(&x.event)), "{at}: {c:?}");
+                    }
+                    GrammarEvent::RivalWon { lever, .. } => {
+                        // One at odds with the verb and object goes when it must.
+                        let mut won = before.iter().rev().filter(
+                            |x| matches!(&x.event, GrammarEvent::RivalWon { lever: l, .. } if l == lever),
+                        );
+                        let lasted = won.next().map(|x| x.date_bp - c.date_bp);
+                        let forced = c.cause == Cause::Harmony;
+                        assert!(forced || lasted.is_none_or(|y| y >= rest), "{at}: {c:?}");
+                    }
+                    _ => {}
+                }
             }
         }
     }
@@ -2217,40 +2265,118 @@ fn a_family_has_one_romanization() {
     assert!(common.len() as u64 * 20 < SEEDS, "{common:?}");
 }
 
-/// An ancestor of a branch has the name of the land where it was spoken, or
-/// its own word if that name is taken, and never the bare name of the land in
-/// print. The prefix says how it is known.
+/// Only the proto-language is "Proto-" in print. An ancestor with one living
+/// descendant is an older stage of it, and any other has a name of its own,
+/// from what the record says of its speakers.
 #[test]
-fn ancestors_are_named_after_their_lands() {
+fn ancestors_are_named_by_what_is_known_of_them() {
+    use conlang_engine::grammar::terms;
     use conlang_engine::names::NameSource;
-    let (mut by_land, mut old) = (0, 0);
+    let mut seen: BTreeMap<&str, usize> = BTreeMap::new();
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
             let at = format!("seed {seed} {}", node.id);
             let name = &node.language.name;
             let source = node.language.named_after.as_ref().expect("a source");
-            let ancestor = node.history.is_some() && !node.children.is_empty();
-            if let NameSource::Land(land) = source {
-                assert!(ancestor, "{at}");
-                let home = record.world.people(&node.id).map(|p| p.home);
-                assert_eq!(home, Some(*land), "{at}");
-                let region = record.world.region(*land).expect("a region");
-                assert_eq!(region.name(), Some(name.as_str()), "{at}");
-                by_land += 1;
+            let root = node.history.is_none();
+            assert_eq!(node.printed_name().starts_with("Proto-"), root, "{at}");
+            assert!(!name.starts_with("Proto-"), "{at}");
+            if root || node.children.is_empty() {
+                assert!(matches!(source, NameSource::Word(_)), "{at}");
+                continue;
             }
-            let printed = node.printed_name();
-            let prefix = printed.strip_suffix(name.as_str());
             let written = node.language.writing.is_some();
-            old += usize::from(ancestor && written);
-            let expected = match (node.children.is_empty(), written) {
-                (true, _) => "",
-                (false, true) => "Old ",
-                (false, false) => "Proto-",
+            let below = nodes(node);
+            let named = |id: &String| {
+                let found = below.iter().find(|n| n.id == *id).expect("a descendant");
+                found.language.name.as_str()
             };
-            assert_eq!(prefix, Some(expected), "{at}");
+            // Nothing English is joined to an invented name: it is a word of
+            // its own, unless the name is a genitive in the language that
+            // the place has its name from.
+            let place = |place: Option<&str>, named_in: &str, own: bool| {
+                let place = place.expect("a name");
+                if !own {
+                    assert_eq!(*name, format!("Common {place}"), "{at}");
+                    assert!(!written, "{at}: known from writing");
+                    return;
+                }
+                assert!(name != place && !name.contains(' '), "{at}: {name}");
+                let namer = record.root.find(named_in).expect("a language");
+                let systems = &namer.language.grammar.morphology.categories;
+                let mut cases = systems
+                    .iter()
+                    .filter(|s| s.category == terms::Category::Case);
+                assert!(cases.any(|s| s.values.iter().any(|g| g.0 == "GEN")), "{at}");
+            };
+            let living: Vec<_> = (below.iter())
+                .filter(|n| n.children.is_empty() && n.date_bp == 0)
+                .collect();
+            let kind = match source {
+                NameSource::Stage { language } => {
+                    assert!(living.len() == 1 && living[0].id == *language, "{at}");
+                    let stage = match (written, node.date_bp) {
+                        (false, _) => "Pre-",
+                        (true, 1000..) => "Ancient ",
+                        (true, _) => "Old ",
+                    };
+                    assert_eq!(*name, format!("{stage}{}", named(language)), "{at}");
+                    if written { "stage" } else { "stage unwritten" }
+                }
+                NameSource::Land { land, own } => {
+                    let home = record.world.people(&node.id).map(|p| p.home);
+                    assert_eq!(home, Some(*land), "{at}");
+                    let region = record.world.region(*land);
+                    let named = region.and_then(|r| r.named.as_ref()).expect("a name");
+                    place(Some(&named.name), &named.named_in, *own);
+                    if *own { "land's own" } else { "land" }
+                }
+                NameSource::Realm { own } => {
+                    let realm = record.world.realm_of(&node.id).expect("a realm");
+                    place(realm.name.as_deref(), &realm.ruler, *own);
+                    if *own { "realm's own" } else { "realm" }
+                }
+                NameSource::Settlers(words) => {
+                    assert_eq!(words.len(), 2, "{at}");
+                    "settlers"
+                }
+                NameSource::Blend(two) => {
+                    let first = named(&two[0]).chars().next();
+                    assert!(name.chars().next() == first && two[0] != two[1], "{at}");
+                    "blend"
+                }
+                NameSource::Combined(two) => {
+                    let maker = below.iter().find(|n| n.id == two[0]);
+                    let made = &maker.expect("a descendant").language.formation;
+                    let suffix = made.affix(AffixUse::Having).is_some_and(|a| a.suffix);
+                    assert!(suffix && made.head_last, "{at}");
+                    assert!(name.ends_with(&format!("-{}", named(&two[1]))), "{at}");
+                    "combined"
+                }
+                NameSource::Word(_) => {
+                    println!("{at}: {name}");
+                    "word"
+                }
+            };
+            // A second older stage of one language has to do otherwise.
+            if living.len() == 1 && kind != "stage" {
+                let stage = |n: &&LanguageNode| {
+                    let after = n.language.named_after.as_ref();
+                    matches!(after, Some(NameSource::Stage { .. }))
+                };
+                assert!(below.iter().any(stage), "{at}");
+            }
+            *seen.entry(kind).or_default() += 1;
         }
     }
-    assert!(by_land > 20 && old > 10, "{by_land} {old}");
+    println!("{seen:?}");
+    let kinds = ["land", "land's own", "realm", "realm's own", "settlers"];
+    for kind in kinds
+        .into_iter()
+        .chain(["blend", "combined", "stage", "stage unwritten"])
+    {
+        assert!(seen.contains_key(kind), "no {kind}: {seen:?}");
+    }
 }
 
 /// A literal translation is there only where it says something else than the

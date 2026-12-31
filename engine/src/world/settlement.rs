@@ -19,9 +19,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::{FallData, WorldData};
 use super::expansion::Lands;
+use super::society::{self, Setting, Subsistence};
 use super::{
-    Event, Fate, Folk, Holder, Holding, Mobility, Motive, People, RegionId, Span, World,
-    WorldEvent, draw_livelihood, draw_society,
+    Event, Fate, Folk, Holder, Holding, Motive, People, RegionId, Span, World, WorldEvent,
 };
 use crate::rng::{Seed, Stream};
 
@@ -121,7 +121,7 @@ impl Board<'_> {
         if touched.len() <= self.data.settlement.chain {
             let open = around.iter().filter(|r| !touched.contains(r));
             for &r in open.filter(|r| self.is_open(**r, date_bp)) {
-                let settled = self.held[r.0].mobility == Mobility::Settled;
+                let settled = !self.held[r.0].society.settlement.moves();
                 // Those who are on the move themselves are the easier to push.
                 ways.push((Some(r), if settled { 1 } else { 3 }));
             }
@@ -133,7 +133,7 @@ impl Board<'_> {
             None => Fate::Scattered,
             Some((None, _)) => Fate::Left,
             Some(&(Some(to), _)) => {
-                let settled = self.held[to.0].mobility == Mobility::Settled;
+                let settled = !self.held[to.0].society.settlement.moves();
                 if settled && rng.chance(self.data.settlement.holds) {
                     Fate::Broken { at: to }
                 } else {
@@ -178,11 +178,11 @@ impl Board<'_> {
         loop {
             let loser = self.held[region.0].clone();
             let odds = &self.data.settlement;
-            let fate = match (&loser.who, loser.mobility) {
+            let fate = match (&loser.who, loser.society.settlement.moves()) {
                 (who, _) if self.ending.as_ref() == Some(who) => {
                     self.fall(&odds.family, region, &touched, rng)
                 }
-                (Holder::Speakers { .. }, _) | (_, Mobility::Settled) => {
+                (Holder::Speakers { .. }, _) | (_, false) => {
                     self.fall(&odds.settled, region, &touched, rng)
                 }
                 _ => self.give_way(region, (&loser, date_bp), &touched, rng),
@@ -290,7 +290,7 @@ impl Board<'_> {
         }
         let mut foes = self.world.neighbours(region);
         foes.retain(|r| !self.is_familys(*r));
-        let strength = |r: &RegionId| 1 + self.held[r.0].society as u32;
+        let strength = |r: &RegionId| 1 + self.held[r.0].society.polity.scale();
         if let Some(&from) = rng.choose_weighted(&foes, strength) {
             let by = self.held[from.0].clone();
             self.arrive(date_bp, region, by, Some(from), rng);
@@ -338,7 +338,7 @@ impl Board<'_> {
                     && !self.holder(*a).is_kin(self.holder(*b))
             })
             .collect();
-        let strength = |(a, _): &(RegionId, RegionId)| 1 + self.held[a.0].society as u32;
+        let strength = |(a, _): &(RegionId, RegionId)| 1 + self.held[a.0].society.polity.scale();
         let Some(&(a, b)) = rng.choose_weighted(&pairs, strength) else {
             return;
         };
@@ -353,13 +353,11 @@ impl Board<'_> {
     /// A people from beyond the map.
     fn newcomers(&mut self, date_bp: u32, rng: &mut Stream) -> Folk {
         let odds: Vec<_> = self.data.settlement.newcomers.iter().collect();
-        let livelihood = rng.choose_weighted(&odds, |(_, w)| **w).map(|(l, _)| **l);
-        let livelihood = livelihood.unwrap_or(super::Livelihood::Herder);
+        let subsistence = rng.choose_weighted(&odds, |(_, w)| **w).map(|(l, _)| **l);
+        let subsistence = subsistence.unwrap_or(Subsistence::Herding);
         Folk {
             who: self.stranger(),
-            livelihood,
-            society: draw_society(self.data, date_bp, livelihood, rng),
-            mobility: self.data.peoples.mobility_of(livelihood),
+            society: society::newcomers(self.data, date_bp, subsistence, rng),
         }
     }
 
@@ -385,7 +383,7 @@ impl Board<'_> {
             heirs.retain(|r| {
                 *self.holder(*r) != gone && !(self.is_familys(*r) && later.contains(&region))
             });
-            let strength = |r: &RegionId| 1 + self.held[r.0].society as u32;
+            let strength = |r: &RegionId| 1 + self.held[r.0].society.polity.scale();
             match rng.choose_weighted(&heirs, strength).copied() {
                 Some(from) => {
                     let by = self.held[from.0].clone();
@@ -440,17 +438,15 @@ impl Board<'_> {
                 continue;
             }
             let new = changed.entry(old.who.clone()).or_insert_with(|| {
-                let livelihood = if rng.chance(self.data.peoples.keep_livelihood) {
-                    old.livelihood
-                } else {
-                    let land = self.world.regions[r.0].terrain;
-                    draw_livelihood(self.data, land, Some(old.livelihood), rng)
+                let setting = Setting {
+                    terrain: self.world.regions[r.0].terrain,
+                    date_bp,
+                    before: Some(old.society),
+                    stays: true,
                 };
                 Folk {
                     who: old.who.clone(),
-                    livelihood,
-                    society: draw_society(self.data, date_bp, livelihood, rng),
-                    mobility: self.data.peoples.mobility_of(livelihood),
+                    society: society::draw(self.data, setting, rng),
                 }
             });
             if *new != old {
@@ -489,12 +485,10 @@ fn first_peoples<'a>(
     first.extend(world.outsiders.iter().map(core));
     let cores = world.outsiders.iter().map(|p| p.home).collect();
     let folk = |who: Holder, r: RegionId, rng: &mut Stream| {
-        let livelihood = draw_livelihood(data, world.regions[r.0].terrain, None, rng);
+        let terrain = world.regions[r.0].terrain;
         Folk {
             who,
-            livelihood,
-            society: draw_society(data, start_bp, livelihood, rng),
-            mobility: data.peoples.mobility_of(livelihood),
+            society: society::draw(data, Setting::new(terrain, start_bp), rng),
         }
     };
     for p in &world.outsiders {

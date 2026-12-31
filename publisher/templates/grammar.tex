@@ -2,7 +2,8 @@
    Expects `d` (a node view) and `h` (its history view). Forms are those of
    the time, so they are starred. =))
 ((* from "macros.tex" import quoted *))
-((* macro item(c, pname) *))
+((= `turn` counts the changes, so that two of one kind differ in wording. =))
+((* macro item(c, pname, turn) *))
 ((* set v = "were" if c.plural else "was" *))
 ((* if c.kind == "won" *))
 ((( c.new|upfirst ))) replaced ((( c.old )))((* if c.cause == "harmony" *)), in keeping with the order of verb and object((* elif c.cause == "case_loss" *)), now that case no longer told subject from object((* endif *)).((* if c.niche *)) The change began ((( c.niche ))).((* else *)) The two were already in competition in ((( pname ))).((* endif *))((* if c.relic *)) The old pattern survives ((( c.relic ))).((* endif *))
@@ -11,13 +12,13 @@
 ((* elif c.kind == "faded" *))
 ((( c.new|upfirst ))), which had begun to compete with ((( c.old ))) in ((( pname ))), went out of use again.
 ((* elif c.kind == "competing" *))
-((( c.new|upfirst ))) ((* if c.niche *))arose ((( c.niche ))) and came to compete with((* else *))gained ground on((* endif *)) ((( c.old ))), ((* if c.majority *))and by the end of the period ((( v ))) the commoner choice((* else *))though still in a minority of uses((* endif *)).
+((( c.new|upfirst ))) ((* if c.niche *))arose ((( c.niche ))) and came to compete with((* else *))gained ground on((* endif *)) ((( c.old ))), ((* if c.level *))and by the end of the period ((( v ))) nearly as common((* else *))though still in a minority of uses((* endif *)).
 ((* elif c.kind == "relic_lost" *))
 The exceptional pattern ((( c.niche ))) gave way to the general one, ((( c.new ))).
 ((* elif c.kind == "merged" *))
 ((* if c.cause == "erosion" *))Sound change had made the ((( c.category ))) values \gl{((( c.grams[0] )))} and \gl{((( c.grams[1] )))} alike, and they merged into one, ((* if c.into *))labelled \gl{((( c.into )))}((* else *))which keeps the label \gl{((( c.grams[0] )))}((* endif *)).((* else *))In ((( c.category ))), the value \gl{((( c.grams[1] )))} fell out of use, and \gl{((( c.grams[0] )))} took over its functions.((* endif *))
 ((* elif c.kind == "lost" *))
-The category of ((( c.category ))) ((* if c.cause == "erosion" *))was lost after sound change had made all its forms alike((* else *))fell out of use, and its markers with it((* endif *)).
+((( "The categories of" if c.plural else "The category of" ))) ((( c.category ))) ((* if c.cause == "erosion" *))((( v ))) lost after sound change had made all ((( "their" if c.plural else "its" ))) forms alike((* else *))fell out of use, and ((( "their markers with them" if c.plural else "its markers with it" )))((* endif *)).
 ((* elif c.kind == "grammaticalized" *))
 ((* if c.new_category *))A new category, ((( c.category ))), arose((* elif c.cause == "erosion" *))The ((( c.category ))) value ((* for m in c.markers *))\gl{((( m.gram )))}((* endfor *)), which sound change had made like another, got a new marker((* else *))The category of ((( c.category ))) gained a value, ((* for m in c.markers *))\gl{((( m.gram )))}((* endfor *))((* endif *)): ((* for m in c.markers *))the word for `((( m.gloss )))', \rec{\ipa{((( m.form )))}}, became the marker of \gl{((( m.gram )))}((* if loop.revindex > 1 *)); ((* endif *))((* endfor *)), ((* if c.markers|length > 1 *))each ((* endif *))((( c.placement ))).
 ((* elif c.kind == "bound" *))
@@ -37,11 +38,11 @@ Vowel harmony ceased to be a rule: ((* if c.law *))after law ((( c.law ))) the v
 ((* elif c.kind == "affixes_levelled" *))
 The vowels of a stem no longer always showed which shape of an affix it took, and affixes kept only the shape that had belonged to stems of the ((( c.kept ))) set.
 ((* elif c.kind == "pattern" *))
-((* if not c.new *))The language ceased to mark ((( c.category ))) ((( c.old ))) when it lost the forms for it.((* elif not c.old *))The language began to mark ((( c.category ))) ((( c.new ))), once it had the forms for it.((* elif c.cause == "forms" *))The forms had gone that were needed to express ((( c.category ))) ((( c.old ))). It came to be expressed ((( c.new ))).((* else *))((( c.category|upfirst ))), until then expressed ((( c.old ))), came to be expressed ((( c.new ))).((* endif *))
+((* if not c.new *))The language ceased to mark ((( c.category ))) ((( c.old ))) when it lost the forms for it.((* elif not c.old *))The language began to mark ((( c.category ))) ((( c.new ))), once it had the forms for it.((* elif c.cause == "forms" *))The forms had gone that were needed to express ((( c.category ))) ((( c.old ))). It came to be expressed ((( c.new ))).((* elif c.category == "a counted noun" *))The noun with a numeral, until then ((( c.old ))), came to stand ((( c.new ))).((* elif c.category == "the object" *))The object, until then marked ((( c.old ))), came to be marked ((( c.new ))).((* elif turn % 3 == 0 *))((( c.category|upfirst ))), until then expressed ((( c.old ))), came to be expressed ((( c.new ))).((* elif turn % 3 == 1 *))((( c.category|upfirst ))) was no longer expressed ((( c.old ))), but ((( c.new ))).((* else *))((( c.category|upfirst ))) came to be expressed ((( c.new ))). Before, it had been expressed ((( c.old ))).((* endif *))
 ((* elif c.kind == "linker" *))
 ((* if c.old *))The word for `((( c.new )))' took the place of the word for `((( c.old )))' at the head of ((( c.category ))).((* else *))The word for `((( c.new )))' came to introduce ((( c.category ))), which had had nothing to introduce them.((* endif *))
 ((* elif c.kind == "classifier" *))
-((* if c.new_category *))Numbers began to take a classifier, which was the word for `((( c.gloss )))'.((* else *))The word for `((( c.gloss )))' became the classifier for ((( c.category ))).((* endif *))
+((* if c.new_category *))Numerals began to take a classifier, which was the word for `((( c.gloss )))'.((* else *))The word for `((( c.gloss )))' became the classifier for ((( c.category ))).((* endif *))
 ((* elif c.kind == "classifier_lost" *))
 The word for `((( c.gloss )))' was no longer used as a classifier.
 ((* elif c.kind == "classifier_use" *))
@@ -49,7 +50,7 @@ Classifiers came to be used with ((( c.new ))).
 ((* elif c.kind == "classifier_use_lost" *))
 Classifiers were no longer used with ((( c.old ))).
 ((* elif c.kind == "range" *))
-The ((( c.category ))) \gl{((( c.grams[0] )))}, which had been used for ((( c.old ))), came to be used for ((( c.new ))) (\gl{((( c.grams[1] )))}).
+((* if c.gained or c.ceased *))The ((( c.category ))) \gl{((( c.grams[0] )))}, which had been used for ((( c.old ))), ((* if c.gained *))came to be used for ((( c.gained ))) as well((* endif *))((* if c.gained and c.ceased *)), but ((* endif *))((* if c.ceased *))was no longer used for ((( c.ceased )))((* endif *)); it is glossed \gl{((( c.grams[1] )))} from then on.((* else *))The ((( c.category ))) \gl{((( c.grams[0] )))}, which had been used for ((( c.old ))), came to be used for ((( c.new ))), and is glossed \gl{((( c.grams[1] )))} from then on.((* endif *))
 ((* elif c.kind == "auxiliary" *))
 The verb for `((( c.gloss )))' became an auxiliary, \gl{((( c.grams[0] )))}, for ((( c.new ))).
 ((* elif c.kind == "marker_lost" *))
@@ -68,15 +69,16 @@ Compare ((* for e in c.examples *))((* if (c.kind != "levelled" or c.glosses|len
 \subsection{Changes in grammar}\label{sec:((( d.key )))-grammar}
 ((* set pick = variant(d.key ~ "/grammar-intro", 3) *))
 ((* if pick == 0 *))
-The grammar of ((( d.name ))) differs from that of ((( d.parent ))) by the following changes, given with their approximate dates BP:
+The grammar of ((( d.name ))) differs from that of ((( d.parent ))) by the following changes, given with their approximate dates:
 ((* elif pick == 1 *))
-In grammar, ((( d.name ))) parted from ((( d.parent ))) in the points below. Dates are approximate, in years BP:
+In grammar, ((( d.name ))) parted from ((( d.parent ))) in the points below. Dates are approximate:
 ((* else *))
-Between ((( d.parent ))) and ((( d.name ))) the grammar changed as follows (dates are approximate, in years BP):
+Between ((( d.parent ))) and ((( d.name ))) the grammar changed as follows (dates are approximate):
 ((* endif *))
 \begin{itemize}
+((* set start = variant(d.key ~ "/grammar-turn", 3) *))
 ((* for c in h.grammar *))
-\item[] \textit{((( c.dates ))).} ((( item(c, d.parent) )))
+\item[] \textit{((( c.dates ))).} ((( item(c, d.parent, start + loop.index) )))
 ((* endfor *))
 \end{itemize}
 ((* endif *))

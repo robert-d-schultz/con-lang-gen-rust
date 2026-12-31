@@ -690,7 +690,9 @@ pub fn is_geminate(seg: Segment) -> bool {
 }
 
 /// How unlike two sounds are, for giving one the other's letter or putting
-/// it in the other's place in a loanword. Vowels and consonants are further apart than any two of either.
+/// it in the other's place in a loanword. Vowels and consonants are further
+/// apart than any two of either. The rhotics are heard as one kind of sound,
+/// and a liquid sooner as another liquid than as a stop.
 #[must_use]
 pub fn distance(a: Segment, b: Segment) -> u32 {
     match (a, b) {
@@ -704,8 +706,12 @@ pub fn distance(a: Segment, b: Segment) -> u32 {
         (Segment::Consonant(a), Segment::Consonant(b)) => {
             let at = |p: Place| Place::ALL.iter().position(|x| *x == p).unwrap_or(0);
             let place = u32::try_from(at(a.place).abs_diff(at(b.place))).unwrap_or(0);
+            let liquid = |c| Segment::Consonant(c).sonority() == Sonority::Liquid;
+            let rhotics = liquid(a) && liquid(b) && !a.lateral && !b.lateral;
+            let manner = if rhotics { 1 } else { 3 };
             place.min(4)
-                + 3 * u32::from(a.manner != b.manner)
+                + manner * u32::from(a.manner != b.manner)
+                + 3 * u32::from(liquid(a) != liquid(b))
                 + 2 * u32::from(a.lateral != b.lateral)
                 + u32::from(a.phonation != b.phonation)
                 + u32::from(a.airstream != b.airstream)
@@ -725,6 +731,19 @@ mod tests {
         let all = &crate::phonology::ipa::ALL_SEGMENTS;
         let codes: std::collections::BTreeSet<u16> = all.iter().map(|s| s.code()).collect();
         assert_eq!(codes.len(), all.len());
+    }
+
+    #[test]
+    fn a_liquid_is_heard_as_a_liquid() {
+        let seg = |s: &str| crate::phonology::ipa::parse_segment(s).expect("a segment");
+        let heard = |s: &str, own: [&'static str; 3]| {
+            let own = own.map(|x| (distance(seg(s), seg(x)), x));
+            own.into_iter().min().map(|(_, x)| x)
+        };
+        assert_eq!(heard("r", ["d", "ɾ", "l"]), Some("ɾ"));
+        assert_eq!(heard("ɾ", ["d", "t", "l"]), Some("l"));
+        assert_eq!(heard("l", ["n", "d", "ɾ"]), Some("ɾ"));
+        assert_eq!(heard("ʀ", ["ɡ", "ɾ", "x"]), Some("ɾ"));
     }
 
     #[test]

@@ -4,9 +4,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::world::{
-    Event, Fate, Folk, Holder, Livelihood, Mobility, Motive, RegionId, Society, Terrain, World,
+    Event, Fate, Folk, Holder, Motive, RegionId, Settlement, Society, Terrain, World,
 };
 use serde::Serialize;
+
+use crate::society_view::{livelihood, way_of_life};
 
 /// A people that left when its language split.
 #[derive(Debug, Serialize)]
@@ -59,14 +61,19 @@ pub struct Arrival {
     pub named: Option<String>,
     /// Whose land it was, as "semi-nomadic herders".
     pub loser: String,
-    /// The language of the family that they spoke, if they did: the last of
-    /// its speakers.
+    /// Whether they were a people of the family.
+    pub kin: bool,
+    /// Their language, if it is of the family and these were the last of its
+    /// speakers.
     pub ended: Option<String>,
     /// Whether they had towns.
     pub towns: bool,
     /// The kind of `Fate`, and the land it names.
     pub fate: &'static str,
     pub to: String,
+    /// The lands that changed hands in turn, each taken by those who had lost
+    /// the one before.
+    pub onward: Vec<Arrival>,
 }
 
 /// What happened at one time and place.
@@ -76,8 +83,7 @@ pub struct Story {
     pub raid: Option<RaidView>,
     pub parting: Option<Parting>,
     /// The lands taken. After a parting they were taken by those who left;
-    /// otherwise the first by whoever stirred. Whoever moved on took the
-    /// next.
+    /// otherwise the first by whoever stirred.
     pub arrivals: Vec<Arrival>,
     /// Whether no people of the family had a part in it.
     pub aside: bool,
@@ -113,9 +119,9 @@ pub struct LivelihoodChange {
 pub struct Turnover {
     pub from_bp: u32,
     pub to_bp: u32,
-    pub takings: usize,
-    /// How many of them were by peoples of the family.
-    pub by_family: usize,
+    /// How often peoples of the family were those who took land: `always`,
+    /// `mostly`, `often`, `seldom` or `never`.
+    pub by_family: &'static str,
     /// The fates of settled losers and of mobile ones, the commonest first.
     pub settled: Vec<FateCount>,
     pub mobile: Vec<FateCount>,
@@ -145,15 +151,6 @@ pub const fn terrain(t: Terrain) -> &'static str {
     }
 }
 
-const fn livelihood(l: Livelihood) -> &'static str {
-    match l {
-        Livelihood::Forager => "foragers",
-        Livelihood::Herder => "herders",
-        Livelihood::Farmer => "farmers",
-        Livelihood::Trader => "traders",
-    }
-}
-
 const fn motive(m: Motive) -> &'static str {
     match m {
         Motive::Crowding => "crowding",
@@ -174,17 +171,6 @@ pub fn era_at(world: &World, date_bp: u32) -> String {
     era.map(|x| x.name.clone()).unwrap_or_default()
 }
 
-/// How a people lives: "semi-nomadic herders".
-#[must_use]
-pub fn way_of_life(l: Livelihood, m: Mobility) -> String {
-    let l = livelihood(l);
-    match m {
-        Mobility::Nomadic => format!("nomadic {l}"),
-        Mobility::SemiNomadic => format!("semi-nomadic {l}"),
-        Mobility::Settled => l.to_owned(),
-    }
-}
-
 /// The name of a region, and what kind of land it is.
 #[must_use]
 pub fn region_name(world: &World, id: RegionId) -> (String, String) {
@@ -195,7 +181,7 @@ pub fn region_name(world: &World, id: RegionId) -> (String, String) {
 }
 
 const fn has_towns(s: Society) -> bool {
-    matches!(s, Society::Chiefdom | Society::State)
+    matches!(s.settlement, Settlement::Towns)
 }
 
 /// Those who lived in a region, as "the herders of X".
@@ -205,7 +191,10 @@ fn people_of(
     home: RegionId,
     name_of: &dyn Fn(&str) -> String,
 ) -> String {
-    let (land, lived) = (region_name(world, home).0, livelihood(folk.livelihood));
+    let (land, lived) = (
+        region_name(world, home).0,
+        livelihood(folk.society.subsistence),
+    );
     match &folk.who {
         Holder::Speakers { language } => format!("the {} people", name_of(language)),
         Holder::Outside { family, .. } => format!("the {} {lived} of {land}", name_of(family)),
@@ -254,18 +243,34 @@ fn livelihood_changes(world: &World, name_of: &dyn Fn(&str) -> String) -> Vec<Li
             continue;
         };
         if old.who == h.folk.who
-            && old.livelihood != h.folk.livelihood
+            && livelihood(old.society.subsistence) != livelihood(h.folk.society.subsistence)
             && !matches!(old.who, Holder::Speakers { .. })
             && seen.insert((&old.who, h.from_bp))
         {
             out.push(LivelihoodChange {
                 who: people_of(world, old, h.region, name_of),
-                now: livelihood(h.folk.livelihood),
+                now: livelihood(h.folk.society.subsistence),
                 date_bp: h.from_bp,
             });
         }
     }
     out
+}
+
+/// How many of some events were of a kind, in a word: the count would lend
+/// them a precision that no scholar could reach.
+const fn how_often(n: usize, of: usize) -> &'static str {
+    if n == 0 {
+        "never"
+    } else if n == of {
+        "always"
+    } else if n * 2 > of {
+        "mostly"
+    } else if n * 4 > of {
+        "often"
+    } else {
+        "seldom"
+    }
 }
 
 /// Sums up how land changed hands, if any did.
@@ -282,16 +287,18 @@ pub fn turnover(world: &World, name_of: &dyn Fn(&str) -> String) -> Option<Turno
         .collect();
     let fates = |settled: bool| {
         let those = (takings.iter())
-            .filter(move |(_, _, from, _)| (from.mobility == Mobility::Settled) == settled);
+            .filter(move |(_, _, from, _)| from.society.settlement.moves() != settled);
         count_fates(those.map(|(.., fate)| fate_of(*fate).0))
     };
     Some(Turnover {
         from_bp: takings.iter().map(|t| t.0).max()?,
         to_bp: takings.iter().map(|t| t.0).min()?,
-        takings: takings.len(),
-        by_family: (takings.iter())
-            .filter(|(_, by, ..)| matches!(by.who, Holder::Speakers { .. }))
-            .count(),
+        by_family: how_often(
+            (takings.iter())
+                .filter(|(_, by, ..)| matches!(by.who, Holder::Speakers { .. }))
+                .count(),
+            takings.len(),
+        ),
         settled: fates(true),
         mobile: fates(false),
         livelihoods: livelihood_changes(world, name_of),
@@ -311,7 +318,7 @@ fn arrival(world: &World, date_bp: u32, event: &Event, cite: Citing<'_>) -> Opti
         return None;
     };
     let (fate, to) = fate_of(*fate);
-    let lived = way_of_life(from.livelihood, from.mobility);
+    let lived = way_of_life(from.society);
     let (loser, ended) = match &from.who {
         Holder::Speakers { language } => {
             let name = name_of(language);
@@ -327,7 +334,7 @@ fn arrival(world: &World, date_bp: u32, event: &Event, cite: Citing<'_>) -> Opti
     Some(Arrival {
         region: region_name(world, *region).0,
         by: came_from.map_or_else(
-            || way_of_life(by.livelihood, by.mobility),
+            || way_of_life(by.society),
             |home| people_of(world, by, home, name_of),
         ),
         from_beyond: came_from.is_none(),
@@ -342,11 +349,30 @@ fn arrival(world: &World, date_bp: u32, event: &Event, cite: Citing<'_>) -> Opti
             _ => None,
         },
         loser,
+        kin: matches!(from.who, Holder::Speakers { .. }),
         ended,
         towns: has_towns(from.society),
         fate,
         to: to.map(|t| region_name(world, t).0).unwrap_or_default(),
+        onward: Vec::new(),
     })
+}
+
+/// Puts each taking by those who had just lost their own land under the one
+/// that set them moving.
+fn linked(arrivals: Vec<Arrival>) -> Vec<Arrival> {
+    let mut out: Vec<Arrival> = Vec::new();
+    for a in arrivals {
+        let mover = out.last_mut().filter(|first| {
+            let last = first.onward.last().unwrap_or(first);
+            last.fate == "moved_on" && last.to == a.region && a.settlers.is_none()
+        });
+        match mover {
+            Some(first) => first.onward.push(a),
+            None => out.push(a),
+        }
+    }
+    out
 }
 
 /// Tells the events in order, those that belong together as one story.
@@ -463,10 +489,20 @@ pub fn stories(world: &World, cite: Citing<'_>) -> Vec<Story> {
             }
         }
     }
+    // A people that lost two lands at one date ended with the second.
+    let mut ended = BTreeSet::new();
+    for a in out
+        .iter_mut()
+        .rev()
+        .flat_map(|s| s.arrivals.iter_mut().rev())
+    {
+        a.ended = a.ended.take().filter(|name| ended.insert(name.clone()));
+    }
     for s in &mut out {
         let mut lands = s.arrivals.iter();
-        let foreign = lands.all(|a| a.settlers.is_none() && a.ended.is_none());
+        let foreign = lands.all(|a| a.settlers.is_none() && !a.kin);
         s.aside = foreign && s.parting.is_none() && s.raid.is_none();
+        s.arrivals = linked(std::mem::take(&mut s.arrivals));
     }
     out
 }
@@ -482,7 +518,7 @@ pub fn strangers(
     name_of: &dyn Fn(&str) -> String,
 ) -> Option<Strangers> {
     let describe = |folk: &Folk, region: RegionId, place: &'static str| Strangers {
-        who: way_of_life(folk.livelihood, folk.mobility),
+        who: way_of_life(folk.society),
         region: region_name(world, region).0,
         family: match &folk.who {
             Holder::Outside { family, .. } => Some(name_of(family)),

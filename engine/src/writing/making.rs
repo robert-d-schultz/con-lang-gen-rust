@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::catalogue::WritingData;
+use super::catalogue::{HandData, WritingData};
 use super::change::{Change, final_form};
 use super::compound::Composer;
 use super::hand::{Addition, Artist, Taken};
@@ -195,9 +195,16 @@ impl Maker<'_> {
             .map_or((ScriptKind::Alphabet, false), |o| o.0)
     }
 
-    /// Draws a hand, and what those who write it are fond of.
-    fn draw_hand(&self, kind: ScriptKind, logograms: bool, rng: &mut Stream) -> Option<Hand> {
-        let h = rng.choose_weighted(&self.data.hands, |h| h.weight)?;
+    /// Draws a hand, which writes in ink if `inked`, and what those who write
+    /// it are fond of.
+    fn draw_hand(
+        &self,
+        (kind, logograms): (ScriptKind, bool),
+        inked: bool,
+        rng: &mut Stream,
+    ) -> Option<Hand> {
+        let able = |h: &HandData| !(inked && h.nib.is_straight());
+        let h = rng.choose_weighted(&self.data.hands, |h| if able(h) { h.weight } else { 0 })?;
         let mut draw = |[lo, hi]: [u32; 2]| u16::try_from(rng.range_inclusive(lo, hi)).ok();
         // Signs of many strokes need a finer pen.
         let pen = if logograms { h.fine } else { h.thickness };
@@ -307,10 +314,17 @@ impl Maker<'_> {
         }
     }
 
-    /// Makes a script for a language from nothing.
-    pub fn invent(&mut self, speech: &Speech, language: &Language, rng: &mut Stream) -> Script {
+    /// Makes a script for a language from nothing, one for ink if `inked`.
+    pub fn invent(
+        &mut self,
+        speech: &Speech,
+        language: &Language,
+        inked: bool,
+        rng: &mut Stream,
+    ) -> Script {
         let (kind, logograms) = self.choose_kind(speech, language, rng);
-        let hand = self.draw_hand(kind, logograms, rng).unwrap_or(Hand {
+        let hand = self.draw_hand((kind, logograms), inked, rng);
+        let hand = hand.unwrap_or(Hand {
             name: String::new(),
             nib: super::script::Nib::Round,
             thickness: 70,

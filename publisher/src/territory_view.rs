@@ -8,6 +8,7 @@ use conlang_engine::record::{FamilyRecord, LanguageNode};
 use conlang_engine::world::{CellId, Event, Holder, Realm, RegionId, World};
 use serde::Serialize;
 
+use crate::dates;
 use crate::map_view::{self, Arrow, HALF, Label, MIDDLE, Outline, Point};
 use crate::settlement_view::region_name;
 
@@ -231,7 +232,7 @@ pub fn homeland(record: &FamilyRecord) -> Vec<CellId> {
 fn dated(date_bp: u32) -> String {
     match date_bp {
         0 => "today".to_owned(),
-        d => format!("{d} BP"),
+        d => dates::year(d),
     }
 }
 

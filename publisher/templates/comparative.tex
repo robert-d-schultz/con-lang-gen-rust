@@ -51,7 +51,7 @@ How much of the core vocabulary (the Swadesh list) two languages express with co
 \bottomrule
 \endlastfoot
 ((* for r in rows *))
-((* if headed *))((( r.heading ))) & ((* endif *))((* if forms == "markers" *))\gl{((( r.label )))}((* elif forms == "words" *))`((( r.label )))'((* else *))((( r.label )))((* endif *)) ((* for x in r.cells *))& ((* if forms and x *))((* if loop.first and x != "∅" *))\rec{\ipa{((( x|syllables )))}}((* else *))\ipa{((( x|syllables )))}((* endif *))((* elif r.grams and x != "none" *))\gl{((( x )))}((* else *))\hspace{0pt}((( x )))((* endif *)) ((* endfor *))\\
+((* if headed *))((( r.heading ))) & ((* endif *))((* if forms == "markers" *))\gl{((( r.label )))}((* elif forms == "words" *))`((( r.label )))'((* else *))((( r.label )))((* endif *)) ((* for x in r.cells *))& ((* if forms and x *))((* if loop.first and x != "Ø" *))\rec{\ipa{((( x|syllables )))}}((* else *))\ipa{((( x|syllables )))}((* endif *))((* elif r.grams and x != "none" *))\gl{((( x )))}((* else *))\hspace{0pt}((( x )))((* endif *)) ((* endfor *))\\
 ((* endfor *))
 \end{longtable}
 \par}
@@ -77,7 +77,7 @@ Table~\ref{tab:comp-corr} gives the reflexes of each ((( proto ))) phoneme in th
 ((* else *))
 For each phoneme of ((( proto ))), Table~\ref{tab:comp-corr} lists what it became in the inherited words of each language, the commonest outcome first.
 ((* endif *))
-Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅} marks loss. Where one law explains most of the words with an outcome and few of the others, the table adds in small type where it applied, as the surroundings were at the time. The laws it names by number are those of the language at the head of the column, unless it names another; they are given in the section on its history in its own chapter.
+Outcomes found in under a tenth of those words are in parentheses, and \ipa{Ø} marks loss. Where one law explains most of the words with an outcome and few of the others, the table adds in small type where it applied, as the surroundings were at the time. The laws it names by number are those of the language at the head of the column, unless it names another; they are given in the section on its history in its own chapter.
 
 \begin{landscape}
 {\small
@@ -103,9 +103,9 @@ Outcomes found in under a tenth of those words are in parentheses, and \ipa{∅}
 
 \section{Cognate sets}\label{sec:comp-cognates}
 ((* if variant("comp/cognates", 2) == 0 *))
-((( c.sets - c.innovations ))) words of ((( proto ))) survive in two or more of the languages. Table~\ref{tab:comp-cognates} lists the ((( c.cognates|length ))) of them that belong to the core vocabulary, with their reflexes; a blank marks a language that replaced the word.
+((( (c.sets - c.innovations)|share(v.proto.lexeme_count)|upfirst ))) of the words of ((( proto ))) survive in two or more of the languages. Table~\ref{tab:comp-cognates} lists those of them that belong to the core vocabulary, with their reflexes; a blank marks a language that replaced the word.
 ((* else *))
-Of ((( proto )))'s words, ((( c.sets - c.innovations ))) live on in at least two of the languages. The ((( c.cognates|length ))) that expressed concepts of the core vocabulary are listed in Table~\ref{tab:comp-cognates}; where a language replaced the word, its cell is blank.
+Of ((( proto )))'s words, ((( (c.sets - c.innovations)|share(v.proto.lexeme_count) ))) live on in at least two of the languages. Those that expressed concepts of the core vocabulary are listed in Table~\ref{tab:comp-cognates}; where a language replaced the word, its cell is blank.
 ((* endif *))
 A word keeps its place in the table even where its meaning has shifted; the gloss is that of ((( proto ))).
 
@@ -136,7 +136,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 ((* if c.innovations == 1 *))
 One word entered an ancestor of a branch and survives in two or more of its daughters. It is given in Table~\ref{tab:comp-branch-((( c.branches[0].key )))}.
 ((* else *))
-((( c.innovations|words|capitalize ))) words entered an ancestor of a branch and survive in two or more of its daughters. These shared innovations are the lexical evidence for the ((( "branch" if c.branches|length == 1 else "branches" ))). ((* if total < c.innovations *))((* if total == 1 *))The one in the core vocabulary is given((* else *))The ((( total|words ))) in the core vocabulary are given((* endif *))((* else *))They are given((* endif *)) ((* if c.branches|length == 1 *))in Table~\ref{tab:comp-branch-((( c.branches[0].key )))}((* else *))branch by branch, in Tables~\ref{tab:comp-branch-((( c.branches[0].key )))}--\ref{tab:comp-branch-((( (c.branches|last).key )))}((* endif *)).
+Of the words that two or more of the languages share, ((( c.innovations|share(c.sets) ))) entered an ancestor of a branch and survive only in its daughters. These shared innovations are the lexical evidence for the ((( "branch" if c.branches|length == 1 else "branches" ))). ((* if total < c.innovations *))((* if total == 1 *))The one in the core vocabulary is given((* else *))Those in the core vocabulary are given((* endif *))((* else *))They are given((* endif *)) ((* if c.branches|length == 1 *))in Table~\ref{tab:comp-branch-((( c.branches[0].key )))}((* else *))branch by branch, in Tables~\ref{tab:comp-branch-((( c.branches[0].key )))}--\ref{tab:comp-branch-((( (c.branches|last).key )))}((* endif *)).
 ((* endif *))
 ((* for b in c.branches *))
 
@@ -170,7 +170,7 @@ One word entered an ancestor of a branch and survives in two or more of its daug
 ((* from "macros.tex" import names *))
 
 \section{A shared feature that is not inherited}\label{sec:comp-area}
-((* if a.kind == "law" *))The sound law of ((( a.feature )))((* else *))The placing of ((( a.feature )))((* endif *)) spread between neighbouring languages irrespective of their descent: ((* for p in a.passages *))((* if loop.first *))the speakers of ((* endif *))((( p.to ))) took it over from ((* if loop.first *))those of ((* endif *))((( p.from ))) about ((( p.date_bp ))) BP((( sep(loop.revindex, ", and ") )))((* endfor *)). Among the attested languages ((( names(a.with) ))) have it today or had it when they were written down; ((( names(a.without) ))) ((* if a.without|length == 1 *))does((* else *))do((* endif *)) not. Figure~\ref{fig:area} shows their distribution. The feature is therefore no evidence for subgrouping.
+((* if a.kind == "law" *))The sound law of ((( a.feature )))((* else *))The placing of ((( a.feature )))((* endif *)) spread between neighbouring languages irrespective of their descent: ((* for p in a.passages *))((* if loop.first *))the speakers of ((* endif *))((( p.to ))) took it over from ((* if loop.first *))those of ((* endif *))((( p.from ))) about ((( p.date_bp|year )))((( sep(loop.revindex, ", and ") )))((* endfor *)). Among the attested languages ((( names(a.with) ))) have it today or had it when they were written down; ((( names(a.without) ))) ((* if a.without|length == 1 *))does((* else *))do((* endif *)) not. Figure~\ref{fig:area} shows their distribution. The feature is therefore no evidence for subgrouping.
 
 \begin{figure}[htbp]
 \centering
@@ -185,7 +185,7 @@ One word entered an ancestor of a branch and survives in two or more of its daug
 \section{Scripts}\label{sec:comp-scripts}
 ((* for f in w.families *))
 ((* if loop.first *))
-Scripts have spread within the family by inheritance and by borrowing((* if w.families|selectattr("outside")|list *)), and have come into it from outside((* endif *)). ((* endif *))((( f.users|words|capitalize ))) ((* if f.users == 1 *))language uses((* else *))languages use((* endif *)) the ((( f.kind ))) first made for ((* if f.outside *))a language of the ((( f.maker ))) family((* else *))((( f.maker )))((* endif *)), or ((* if f.users == 1 *))a script((* else *))scripts((* endif *)) descended from it (Figure~\ref{fig:scripts-((( f.maker_key )))}).
+Scripts have spread within the family by inheritance and by borrowing((* if w.families|selectattr("outside")|list *)), and have come into it from outside((* endif *)). ((* endif *))((( f.users|opening ))) ((* if f.users == 1 *))language uses((* else *))languages use((* endif *)) the ((( f.kind ))) first made for ((* if f.outside *))a language of the ((( f.maker ))) family((* else *))((( f.maker )))((* endif *)), or ((* if f.users == 1 *))a script((* else *))scripts((* endif *)) descended from it (Figure~\ref{fig:scripts-((( f.maker_key )))}).
 ((* endfor *))
 ((* if w.alone *))
 ((* from "macros.tex" import names *))

@@ -50,7 +50,7 @@ use serde::{Deserialize, Serialize};
 pub use catalogue::ChangeKind;
 pub use derivational::FormationChange;
 pub use events::{Cause, FormChange, GrammarChange, GrammarEvent, Innovation, NewParadigm};
-pub use events::{LexicalChange, Successor, WordLoss};
+pub use events::{Conversion, LexicalChange, Successor, WordLoss};
 pub use evolve::{Branch, Evolved, evolve, possible_laws};
 use form::{Unit, loose_word};
 pub(crate) use grammatical::words_in;
@@ -65,7 +65,7 @@ use crate::lexicon::kinship::KinshipChange;
 use crate::lexicon::numerals::NumeralChange;
 use crate::phonology::catalogue::StressRule;
 use crate::phonology::phonotactics::Phonotactics;
-use crate::phonology::rule::Rule;
+use crate::phonology::rule::{Frame, Rule};
 use crate::phonology::segment::Segment;
 use crate::phonology::word::{Tone, Word};
 
@@ -121,6 +121,28 @@ pub struct SoundChange {
     /// became of them: allophones still, or phonemes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub split: Option<Split>,
+}
+
+impl SoundChange {
+    /// The rules that changed a word, applied in the frame `word` of the
+    /// parent. Of a law on both voiceless and voiced stops, in a language
+    /// without the voiced ones, only half can be inferred.
+    #[must_use]
+    pub fn rules_at_work(&self, word: Frame<'_>) -> Vec<&Rule> {
+        let mut works = vec![false; self.rules.len()];
+        for a in &self.affected {
+            let mut form = form::units_of(&a.before, 0);
+            for (rule, works) in self.rules.iter().zip(&mut works) {
+                let rule = std::slice::from_ref(rule);
+                if let Some(next) = form::law_applied(rule, &form, word, true) {
+                    form = next;
+                    *works = true;
+                }
+            }
+        }
+        let shown = self.rules.iter().zip(&works);
+        shown.filter(|(_, works)| **works).map(|(r, _)| r).collect()
+    }
 }
 
 /// How an earlier law bears on a later one.
@@ -195,6 +217,9 @@ pub struct History {
     /// Concepts that were left without a word, in the order it happened.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lexical_losses: Vec<WordLoss>,
+    /// Inherited words that are another part of speech at the end.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub conversions: Vec<Conversion>,
     /// What happened over the branch to the ways of making words.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub formation_changes: Vec<FormationChange>,
@@ -348,4 +373,43 @@ fn select<T: Clone>(items: &[T], keep: &[bool]) -> Vec<T> {
         .filter(|(_, k)| **k)
         .map(|(x, _)| x.clone())
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::phonology::rule::WORD_EDGES;
+
+    #[test]
+    fn a_rule_that_changed_no_word_is_not_at_work() {
+        let word = |s: &str| -> Word { s.parse().expect("parses") };
+        let affected = |(k, (before, after)): (u32, (&str, &str))| Affected {
+            lexeme: LexemeId(k),
+            before: word(before),
+            after: word(after),
+        };
+        let mut law = SoundChange {
+            name: "palatalization".to_owned(),
+            kind: ChangeKind::Palatalization,
+            rules: ["k > t͡ʃ / _ i", "ɡ > d͡ʒ / _ i", "t͡ʃ > ʃ / # _"]
+                .map(|r| r.parse().expect("parses"))
+                .to_vec(),
+            epoch: 1,
+            date_bp: 1000,
+            trigger: Trigger::Internal,
+            affected: (0..).zip([("a.ki", "a.t͡ʃi")]).map(affected).collect(),
+            split: None,
+        };
+        let shown = |law: &SoundChange| -> Vec<String> {
+            let rules = law.rules_at_work(WORD_EDGES);
+            rules.iter().map(ToString::to_string).collect()
+        };
+        assert_eq!(shown(&law), [law.rules[0].to_string()]);
+        // The third is fed by the first.
+        law.affected = (0..).zip([("ki", "ʃi")]).map(affected).collect();
+        assert_eq!(
+            shown(&law),
+            [law.rules[0].to_string(), law.rules[2].to_string()]
+        );
+    }
 }

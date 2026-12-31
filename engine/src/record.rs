@@ -98,8 +98,7 @@ impl LanguageNode {
     /// The language's name in print.
     #[must_use]
     pub fn printed_name(&self) -> String {
-        let written = self.language.writing.is_some();
-        names::printed(&self.language.name, !self.children.is_empty(), written)
+        names::printed(&self.language.name, self.history.is_none())
     }
 }
 
@@ -110,6 +109,9 @@ pub struct ConceptInfo {
     pub pos: PartOfSpeech,
     pub field: String,
     pub swadesh: bool,
+    /// The groups of meanings that genders and classifiers sort it by.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<String>,
 }
 
 /// A language of another family: as much of it as its neighbours took over

@@ -25,6 +25,29 @@
 \end{table}
 ((* endmacro *))
 
+((= Two lists of forms side by side, for a paradigm with one full column and
+   one full row. =))
+((* macro lists(left, right, label, where="htbp") *))
+\begin{table}[((( where )))]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lc@{\hspace{3em}}lc@{}}
+\toprule
+ & \itshape \gl{((( left.header[0] )))} & & \itshape \gl{((( right.header[0] )))} \\
+\midrule
+((* set longer = left.rows if left.rows|length >= right.rows|length else right.rows *))
+((* for line in longer *))
+((* set l = left.rows[loop.index0] if loop.index <= left.rows|length else none *))
+((* set r = right.rows[loop.index0] if loop.index <= right.rows|length else none *))
+((* if l *))\gl{((( l.label )))} & \ipa{((( l.cells[0] )))}((* else *)) & ((* endif *)) & ((* if r *))\gl{((( r.label )))} & \ipa{((( r.cells[0] )))}((* else *)) & ((* endif *)) \\
+((* endfor *))
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{((( caller() )))}\label{((( label )))}
+\end{table}
+((* endmacro *))
+
 ((= The IPA vowel trapezoid. Coordinates are tenths of a millimetre, y downward. =))
 ((* macro outline() *))
 \draw[gray] (0,0) -- (600,0) -- (600,420) -- (300,420) -- cycle;
@@ -94,13 +117,18 @@
 ((= Sounds in brackets, as "[a], [b] and [c]". =))
 ((* macro phones(list) *))((* for x in list *))\ipa{[((( x )))]}((( sep(loop.revindex) )))((* endfor *))((* endmacro *))
 
+((= Sounds that began as allophones, as the subject of "was" or "were", with
+   the phonemes that they belonged to, after `linked`. Of a long list, which
+   is the work of one rule, a few pairs are enough. =))
+((* macro allophones(s, linked, opens=true) *))((* if s.to|length > 6 *))((( s.to|length|opening if opens else s.to|length|words ))) sounds, among them ((* for x in s.to[:3] *))\ipa{[((( x )))]} beside \ipa{/((( s.from[loop.index0] )))/}((* if not loop.last *)), ((* endif *))((* endfor *)), ((( linked )))((* else *))((( phones(s.to) ))) ((( linked ))) of ((( phonemes(s.from) )))((* endif *))((* endmacro *))
+
 ((= Whether sounds that became unpredictable are phonemes of `lname`: the
-   end of a sentence about a split view `s`. =))
-((* macro phonemehood(s, lname) *))((* if not s.removed *))and ((* if s.to|length == 1 *))it is a phoneme((* else *))they are phonemes((* endif *)) of ((( lname )))((* else *))((* if s.kept *))and ((( phonemes(s.kept) ))) ((* if s.kept|length == 1 *))is a phoneme((* else *))are phonemes((* endif *)) of ((( lname ))), but ((* else *))but ((* if s.to|length == 1 *))it is not a phoneme((* else *))they are not phonemes((* endif *)) of ((( lname ))): ((* endif *))((* for r in s.removed *))((* if r.law *))law ((( r.law ))) ({}((( r.law_name ))))((* else *))later changes((* endif *))((* if r.law and s.after and r.law < s.after *)) had already((* endif *)) removed ((( phones(r.sounds) )))((* if not loop.last *)), and ((* endif *))((* endfor *))((* endif *)).((* endmacro *))
+   clause after "made it unpredictable,", for a split view `s`. =))
+((* macro phonemehood(s, lname) *))((* if not s.removed *))and ((* if s.to|length == 1 *))it is a phoneme((* else *))they are phonemes((* endif *)) of ((( lname )))((* else *))((* if s.kept *))and ((* if s.kept|length > 6 *))((( s.kept|length|words ))) of them are phonemes((* else *))((( phonemes(s.kept) ))) ((* if s.kept|length == 1 *))is a phoneme((* else *))are phonemes((* endif *))((* endif *)) of ((( lname ))), but ((* else *))but ((* if s.to|length == 1 *))it is not a phoneme((* else *))they are not phonemes((* endif *)) of ((( lname ))): ((* endif *))((* for r in s.removed *))((* if r.law *))law ((( r.law ))) ({}((( r.law_name ))))((* else *))later changes((* endif *))((* if r.law and s.after and r.law < s.after *)) had already((* endif *)) removed ((* if r.sounds|length > 2 and loop.last *))((( "the others" if s.kept or loop.length > 1 else "them" )))((* elif r.sounds|length > 6 *))((( r.sounds|length|words ))) of them((* else *))((( phones(r.sounds) )))((* endif *))((* if not loop.last *)), and ((* endif *))((* endfor *))((* endif *)).((* endmacro *))
 
 ((= What became of the new sounds of a change made in some surroundings
    (a split view `s`), in a language `lname`. =))
-((* macro fate(s, lname) *))((* set one = s.to|length == 1 *))((* if s.status == "allophonic" *))In ((( lname ))), ((( phones(s.to) ))) ((* if one *))is still an allophone((* else *))are still allophones((* endif *)) of ((( phonemes(s.from) ))): ((* if one *))it is((* else *))they are((* endif *)) predictable from ((* if one *))its((* else *))their((* endif *)) surroundings.((* elif s.status == "phonemic" *))((( phones(s.to) ))) ((* if one *))was((* else *))were((* endif *)) at first ((* if one *))an allophone((* else *))allophones((* endif *)) of ((( phonemes(s.from) )));((* if s.after *)) law ((( s.after ))) ({}((( s.after_name )))) made ((* if one *))it((* else *))them((* endif *)) unpredictable,((* else *)) later changes made ((* if one *))it((* else *))them((* endif *)) unpredictable,((* endif *)) ((( phonemehood(s, lname) )))((* else *))((( phones(s.to) ))) did not last: ((* if s.after *))law ((( s.after ))) ({}((( s.after_name ))))((* else *))a later change((* endif *)) changed ((* if one *))it((* else *))them((* endif *)) again.((* endif *))((* endmacro *))
+((* macro fate(s, lname) *))((* set one = s.to|length == 1 *))((* if s.status == "allophonic" *))In ((( lname ))), ((( allophones(s, "is still an allophone" if one else "are still allophones", false) ))).((* elif s.status == "phonemic" *))((( allophones(s, "was at first an allophone" if one else "were at first allophones") )));((* if s.after *)) law ((( s.after ))) ({}((( s.after_name )))) made ((* if one *))it((* else *))them((* endif *)) unpredictable,((* else *)) later changes made ((* if one *))it((* else *))them((* endif *)) unpredictable,((* endif *)) ((( phonemehood(s, lname) )))((* else *))((( "The new sounds" if s.to|length > 6 else phones(s.to) ))) did not last: ((* if s.after *))law ((( s.after ))) ({}((( s.after_name ))))((* else *))a later change((* endif *)) changed ((* if one *))it((* else *))them((* endif *)) again.((* endif *))((* endmacro *))
 
 ((* macro ipalist(list) *))((* for x in list *))\ipa{((( x )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* endmacro *))
 
@@ -112,14 +140,15 @@
 ((= The family tree as a circle: the proto-language at the centre, the
    present on the outer circle, a dashed ring for each millennium. Each
    language that split is an arc at its date, joining the radial lines to
-   its daughters. Coordinates are polar (angle:radius). =))
+   its daughters. A name links to the language's chapter. Coordinates are polar (angle:radius). =))
 ((* macro treefigure(f, label) *))
 \begin{figure}[htbp]
 \centering
+\begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}
 ((* for r in f.rings *))
 \draw[gray!45, dashed] (0,0) circle[radius=((( r.radius )))];
-\node[gray, font=\scriptsize, inner sep=1pt, fill=white] at ((( r.label_at ))) {((( r.years ))) BP};
+\node[gray, font=\scriptsize, inner sep=1pt, fill=white] at ((( r.label_at ))) {((( r.years|year )))};
 ((* endfor *))
 \draw[gray!45] (0,0) circle[radius=((( f.outer )))];
 \node[gray, font=\scriptsize, anchor=north, inner sep=1pt] at ((( f.present_label ))) {present};
@@ -131,19 +160,20 @@
 ((* endfor *))
 ((* for p in f.points *))
 ((* if p.status == "proto" *))
-\node[draw, fill=white, rounded corners=2pt, inner sep=2pt, font=\small\itshape] at (0,0) {((( p.name )))};
+\node[draw, fill=white, rounded corners=2pt, inner sep=2pt, font=\small\itshape] at (0,0) {\hyperref[ch:((( p.key )))]{((( p.name )))}};
 ((* elif p.status == "extinct" *))
 \draw[fill=white] ((( p.at ))) circle[radius=0.7mm];
-\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small, fill=white] at ((( p.label_at ))) {((( p.name )))\,†};
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small, fill=white] at ((( p.label_at ))) {\hyperref[ch:((( p.key )))]{((( p.name )))\,†}};
 ((* elif p.status == "ancestor" *))
 \fill ((( p.at ))) circle[radius=0.7mm];
-\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\scriptsize\itshape, fill=white] at ((( p.label_at ))) {((( p.name )))};
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\scriptsize\itshape, fill=white] at ((( p.label_at ))) {\hyperref[ch:((( p.key )))]{((( p.name )))}};
 ((* else *))
 \fill ((( p.at ))) circle[radius=0.7mm];
-\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small] at ((( p.label_at ))) {((( p.name )))};
+\node[rotate=((( p.rotate ))), anchor=((( p.anchor ))), inner sep=1pt, font=\small] at ((( p.label_at ))) {\hyperref[ch:((( p.key )))]{((( p.name )))}};
 ((* endif *))
 ((* endfor *))
 \end{tikzpicture}
+\end{adjustbox}
 \caption{((( caller() )))}\label{((( label )))}
 \end{figure}
 ((* endmacro *))

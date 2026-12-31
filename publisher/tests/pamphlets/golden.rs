@@ -325,7 +325,7 @@ fn grammars_are_compared_in_full() {
             "seed {seed}"
         );
         for row in &p.markers {
-            let overt = row.cells.iter().filter(|c| !c.is_empty() && *c != "∅");
+            let overt = row.cells.iter().filter(|c| !c.is_empty() && *c != "Ø");
             assert!(overt.count() >= 2, "seed {seed}: {}", row.label);
         }
     }

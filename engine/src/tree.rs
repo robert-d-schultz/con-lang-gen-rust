@@ -8,12 +8,18 @@
 //! one daughter instead). Each split is dated at an even share of the time
 //! left along its lineage, with some jitter, so the generations fall
 //! roughly into eras. Extinct languages are then added as side branches of
-//! ancestors, each ending at the date of the texts it is known from.
+//! ancestors, each ending at the date of the texts it is known from. Some of
+//! them split off on the way to a living language instead, which makes a new
+//! ancestor of which that language is the only survivor, as Modern Greek is
+//! of Ancient Greek.
+
+use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
 use crate::rng::{Probability, Stream};
+use crate::world::Terrain;
 
 /// A choice of how many daughters a split gives, with its weight.
 #[derive(Clone, Debug, Deserialize)]
@@ -45,6 +51,9 @@ pub struct TreeData {
     pub splits: Vec<SplitWeight>,
     pub extinct: Vec<CountWeight>,
     pub min_extinct_bp: u32,
+    /// How often an extinct language makes an ancestor of its own on the way to
+    /// a living one, where there is room for it.
+    pub sole_survivor: Probability,
     pub jitter_percent: u32,
     pub min_branch_years: u32,
 }
@@ -72,6 +81,31 @@ pub struct PlaceNameData {
     /// How often the name says what the land is like.
     pub described: Probability,
     pub modifiers: Vec<ConceptId>,
+}
+
+/// `[ancestor_names]`: how the ancestors of branches are named.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AncestorNameData {
+    /// The age from which the older stage of a living language is "Ancient"
+    /// and not "Old".
+    pub ancient_years: u32,
+    /// The weights of the ways to name one with several living descendants.
+    pub realm: u32,
+    pub settlers: u32,
+    pub land: u32,
+    pub blend: u32,
+    pub combined: u32,
+    /// The word that makes the name of a place that of a language.
+    pub after_place: String,
+    /// Words for "language", in order of preference.
+    pub tongues: Vec<ConceptId>,
+    /// The fewest letters of a blend.
+    pub blend_letters: usize,
+    /// The most syllables of a combining form.
+    pub combining_syllables: usize,
+    /// Words for each kind of land, in order of preference.
+    pub lands: BTreeMap<Terrain, Vec<ConceptId>>,
 }
 
 /// `[personal_names]`: what people are called.
@@ -102,6 +136,7 @@ pub struct RealmNameData {
 pub struct FamilyData {
     pub tree: TreeData,
     pub naming: NamingData,
+    pub ancestor_names: AncestorNameData,
     pub place_names: PlaceNameData,
     pub realm_names: RealmNameData,
     pub personal_names: PersonalNameData,
@@ -133,6 +168,9 @@ impl FamilyData {
         let (places, people) = (&self.place_names, &self.personal_names);
         let named = self.naming.concepts.iter().chain(&places.modifiers);
         let named = named.chain(&people.modifiers).chain(&people.heads);
+        let ancestors = &self.ancestor_names;
+        let named = named.chain(&ancestors.tongues);
+        let named = named.chain(ancestors.lands.values().flatten());
         let realms = &self.realm_names;
         let mut named = named.chain(&realms.heads).chain(&realms.modifiers);
         if let Some(c) = named.find(|c| lexicon.concept(c).is_none()) {
@@ -228,6 +266,40 @@ fn to_shape(nodes: &[Node], at: usize, id: String) -> Shape {
     }
 }
 
+/// The date of an ancestor with `h` splits on the longest way from it to the
+/// present, that one included: an even share of the time that was left at its
+/// `parent`'s date, moved by the jitter.
+fn split_date(data: &TreeData, parent: u32, h: u32, rng: &mut Stream) -> u32 {
+    let gap = parent / (h + 1);
+    let jitter = gap * data.jitter_percent / 100;
+    (parent - gap + rng.range_inclusive(0, 2 * jitter)).saturating_sub(jitter)
+}
+
+/// Puts an ancestor halfway to a living language, with that as its only
+/// daughter so far, and returns it. `None` if no branch has room for one that
+/// can have an extinct daughter too.
+fn part_from_survivor(
+    nodes: &mut Vec<Node>,
+    data: &TreeData,
+    depth_max: u32,
+    rng: &mut Stream,
+) -> Option<usize> {
+    let min = data.min_branch_years;
+    let earliest = data.min_extinct_bp + min;
+    let parent = |n: &Node| n.parent.map(|p| nodes[p].date);
+    let room = |n: &Node| {
+        let old = parent(n).is_some_and(|date| date >= earliest + min);
+        n.children.is_empty() && n.date == 0 && n.depth < depth_max && old
+    };
+    let open: Vec<usize> = (0..nodes.len()).filter(|&i| room(&nodes[i])).collect();
+    let at = *rng.choose(&open)?;
+    let parent = parent(&nodes[at])?;
+    let date = round_100(split_date(data, parent, 1, rng));
+    split(nodes, at, 1);
+    nodes[at].date = date.clamp(earliest, parent - min);
+    Some(at)
+}
+
 /// Draws the family tree.
 #[must_use]
 pub fn draw(data: &TreeData, rng: &mut Stream) -> Shape {
@@ -277,23 +349,26 @@ pub fn draw(data: &TreeData, rng: &mut Stream) -> Shape {
         }
         let parent = nodes[at].parent.map_or(age, |p| nodes[p].date);
         let h = height(&nodes, at);
-        let gap = parent / (h + 1);
-        let jitter = gap * data.jitter_percent / 100;
-        let moved = (parent - gap + rng.range_inclusive(0, 2 * jitter)).saturating_sub(jitter);
+        let moved = split_date(data, parent, h, rng);
         let latest = parent.saturating_sub(min);
         let earliest = h * min;
         nodes[at].date = round_100(moved).clamp(earliest.min(latest), latest);
     }
 
-    // Extinct side branches.
+    // Extinct side branches, some of them of new ancestors.
     let count = rng
         .choose_weighted(&data.extinct, |c| c.weight)
         .map_or(0, |c| c.count);
     for _ in 0..count {
+        let made = if rng.chance(data.sole_survivor) {
+            part_from_survivor(&mut nodes, data, depth_max, rng)
+        } else {
+            None
+        };
         let ancestors: Vec<usize> = (0..nodes.len())
             .filter(|&i| !nodes[i].children.is_empty())
             .collect();
-        let Some(&at) = rng.choose(&ancestors) else {
+        let Some(at) = made.or_else(|| rng.choose(&ancestors).copied()) else {
             break;
         };
         let hi = nodes[at].date.saturating_sub(min);
@@ -378,6 +453,34 @@ mod tests {
         for (seed, tree) in trees(500).iter().enumerate() {
             check(tree, min, seed);
         }
+    }
+
+    /// Some ancestors have one living descendant and extinct ones beside it,
+    /// both older and younger than a thousand years.
+    #[test]
+    fn some_languages_are_the_only_survivors_of_an_ancestor() {
+        let mut families = 0;
+        let mut dates = Vec::new();
+        for (seed, tree) in trees(500).iter().enumerate() {
+            let before = dates.len();
+            for n in tree.nodes().into_iter().filter(|n| !n.children.is_empty()) {
+                assert!(n.children.len() > 1, "seed {seed}: {}", n.id);
+                let mut living = Vec::new();
+                depth_of_living(n, 0, &mut living);
+                assert!(!living.is_empty(), "seed {seed}: {}", n.id);
+                if living.len() == 1 {
+                    dates.push(n.date_bp);
+                }
+            }
+            families += usize::from(dates.len() > before);
+        }
+        assert!((100..=250).contains(&families), "{families} of 500");
+        let old = dates.iter().filter(|d| **d < 1000).count();
+        assert!(
+            old * 10 > dates.len() && old < dates.len(),
+            "{old} of {}",
+            dates.len()
+        );
     }
 
     #[test]

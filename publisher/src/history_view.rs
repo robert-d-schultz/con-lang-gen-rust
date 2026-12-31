@@ -12,10 +12,11 @@ use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::{ConceptId, PartOfSpeech};
 use conlang_engine::phonology::catalogue::StressRule;
 use conlang_engine::phonology::word::{Tone, Word};
-use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
+use conlang_engine::record::{ConceptInfo, FamilyRecord, Language, LanguageNode};
 use conlang_engine::scholarship::LawRef;
 use serde::Serialize;
 
+use crate::dates;
 use crate::formation_view::made_of;
 use crate::grammar_view::{self, GrammarItem};
 use crate::inflection_view;
@@ -23,8 +24,8 @@ use crate::notation::{self, Tense};
 use crate::outcome_view::{Outcomes, outcomes, telling};
 use crate::phonology_view::rhythm_text;
 use crate::settlement_view::{self, Strangers};
-use crate::shared::law_label;
-use crate::shared::{complexity_label, exponent_form, gloss_of};
+use crate::shared::{complexity_label, exponent_form, gloss_of, share};
+use crate::shared::{law_label, period_end};
 use crate::vowel_chart::{self, Panel};
 
 /// How many examples a law shows.
@@ -62,7 +63,7 @@ pub struct LawView {
     pub kind: String,
     pub rules: Vec<String>,
     pub epoch: u32,
-    /// The epoch's span, as "1600–1100".
+    /// The epoch's span, as "400–900 CE".
     pub dates: String,
     /// The neighbour whose language had had it not long before.
     pub neighbour: Option<String>,
@@ -162,8 +163,8 @@ pub struct Loan {
     pub model: String,
     /// As the borrowers first said it.
     pub adapted: String,
-    /// As the daughter has it; `None` if it was lost again.
-    pub now: Option<String>,
+    /// As the daughter has it.
+    pub now: String,
     /// The parent's word that it replaced, unless that was newer or there
     /// was none.
     pub replaced: Option<String>,
@@ -179,6 +180,8 @@ pub struct Witness {
     /// The label of the law in the text, and its name.
     pub label: String,
     pub law: String,
+    /// The language whose law it is, if that is not the borrower's own.
+    pub branch: Option<String>,
 }
 
 /// The words taken from one lender at one time.
@@ -187,7 +190,9 @@ pub struct Layer {
     pub lender: String,
     /// Whether the lender's language is of another family.
     pub outside: bool,
+    /// The period in which they were borrowed; it ends at 0 in the present.
     pub date_bp: u32,
+    pub end_bp: u32,
     /// Whether it came as the branch began.
     pub first: bool,
     pub loans: Vec<Loan>,
@@ -205,13 +210,25 @@ pub struct Learned {
     pub made_of: Option<String>,
 }
 
+/// A word that is another part of speech than it was.
+#[derive(Debug, Serialize)]
+pub struct Converted {
+    pub from: &'static str,
+    /// What it meant as that, in the parent.
+    pub meant: Vec<String>,
+    pub to: &'static str,
+    pub means: Vec<String>,
+}
+
 /// What became of a parent's vocabulary on a branch.
 #[derive(Debug, Serialize)]
 pub struct VocabularyView {
-    /// Concepts whose word was replaced, counting every replacement.
+    /// How many concepts the parent has a word for, and how many words.
+    pub concepts: usize,
+    pub words: usize,
+    /// Concepts whose word is not the parent's. A word that came and went on
+    /// the branch left no trace and is counted nowhere.
     pub changes: usize,
-    /// Numbers that got a word where they had none.
-    pub gained: usize,
     pub new_words: usize,
     /// Those who may have been the source of some of them, and new words
     /// for things that one learns from the people of a land.
@@ -223,9 +240,10 @@ pub struct VocabularyView {
     /// Some words that moved to a related meaning outside the core
     /// vocabulary, which has a table: from which concept to which.
     pub moved: Vec<(String, String)>,
-    /// The words borrowed, by lender and date.
+    pub converted: Vec<Converted>,
+    pub borrowed: usize,
+    /// The words borrowed, by lender and date, with those for new concepts.
     pub layers: Vec<Layer>,
-    pub loans: usize,
     /// Words for things that the parent's speakers had not known.
     pub learned: Vec<Learned>,
     /// Words that were forgotten, for things not found in the new land.
@@ -244,6 +262,8 @@ pub struct VocabularyView {
 
 #[derive(Debug, Serialize)]
 pub struct HistoryView {
+    /// How many words the parent has, of which the laws changed some.
+    pub words: usize,
     pub start_bp: u32,
     pub end_bp: u32,
     /// The years between the parent and the daughter.
@@ -447,16 +467,14 @@ pub fn build(
         .iter()
         .enumerate()
         .map(|(k, c)| {
-            let end = c.date_bp.saturating_sub(epoch_years).max(history.end_bp);
+            let end = period_end(history, c.date_bp);
             LawView {
                 number: k + 1,
                 name: c.name.clone(),
                 kind: c.kind.label().to_owned(),
-                rules: (c.rules.iter())
-                    .map(|r| notation::rule(r, Tense::Past))
-                    .collect(),
+                rules: notation::rules(c.rules_at_work(parent.phonology.word_frame()), Tense::Past),
                 epoch: c.epoch,
-                dates: format!("{}–{}", c.date_bp, end),
+                dates: dates::span(c.date_bp, end),
                 neighbour: c.trigger.neighbour().map(name_of),
                 count: c.affected.len(),
                 outcomes: outcomes(c.affected.iter().map(|a| (&a.before, &a.after))),
@@ -573,6 +591,7 @@ pub fn build(
     let shifts = vowel_chart::shift_panels(parent, shown);
 
     HistoryView {
+        words: parent.lexicon.lexemes.len(),
         start_bp: history.start_bp,
         end_bp: history.end_bp,
         span_years: history.start_bp.saturating_sub(history.end_bp),
@@ -606,7 +625,7 @@ pub fn build(
         prosody_changes: history
             .prosody_changes
             .iter()
-            .map(|c| prosody_change(c, history))
+            .map(|c| prosody_change(c, history, parent.lexicon.lexemes.len()))
             .collect(),
         complexity_before: complexity_label(parent.phonology.phonotactics.complexity).to_owned(),
         complexity_after: complexity_label(daughter.phonology.phonotactics.complexity).to_owned(),
@@ -615,7 +634,7 @@ pub fn build(
     }
 }
 
-fn prosody_change(c: &ProsodyChange, history: &History) -> String {
+fn prosody_change(c: &ProsodyChange, history: &History, lexicon: usize) -> String {
     let names = |tones: &[Tone]| {
         let names: Vec<&str> = tones.iter().map(|t| t.label()).collect();
         match names.split_last() {
@@ -645,9 +664,11 @@ fn prosody_change(c: &ProsodyChange, history: &History) -> String {
             "Stress has been given up, and the tones alone are left.".to_owned()
         }
         ProsodyChange::StressLevelled { rule, words } => format!(
-            "The laws left {words} word{} with stress in another place than the rest; {} been brought in line, and stress is {} throughout.",
-            if *words == 1 { "" } else { "s" },
-            if *words == 1 { "it has" } else { "they have" },
+            "The laws left {} of the words with stress in another place than the rest; these have been brought in line, and stress is {} throughout.",
+            share(
+                u32::try_from(*words).unwrap_or(u32::MAX),
+                u32::try_from(lexicon).unwrap_or(u32::MAX)
+            ),
             stress_adjective(Some(*rule))
         ),
         ProsodyChange::TonesArose { tones, law } => format!(
@@ -821,10 +842,7 @@ pub fn vocabulary(
                     _ => None,
                 },
                 date_bp: last.date_bp,
-                epoch_end_bp: last
-                    .date_bp
-                    .saturating_sub(history.epoch_years)
-                    .max(history.end_bp),
+                epoch_end_bp: period_end(history, last.date_bp),
             });
         }
     }
@@ -833,7 +851,8 @@ pub fn vocabulary(
     let gloss = |c: &ConceptId| info(c).map(|i| i.gloss.clone()).unwrap_or_default();
     let number = |c: &ConceptId| info(c).is_some_and(|i| i.pos == PartOfSpeech::Numeral);
     let third = |c: &ConceptId| c.0 == THIRD_DEGREE;
-    let entered = || changes.iter().filter(|c| c.old.is_none());
+    let kept = |c: &&LexicalChange| word_for(daughter, &c.concept).is_some_and(|l| l.id == c.new);
+    let entered = || changes.iter().filter(kept).filter(|c| c.old.is_none());
     let learned = entered().filter(|c| !number(&c.concept) && !third(&c.concept));
     let learned = learned.map(|c| Learned {
         gloss: gloss(&c.concept),
@@ -855,22 +874,25 @@ pub fn vocabulary(
     });
     let lost = history.lexical_losses.iter().map(|l| &l.concept);
     let has_third = |l: &Language| word_for(l, &ConceptId(THIRD_DEGREE.to_owned())).is_some();
-    let replaced = || changes.iter().filter(|c| c.old.is_some());
+    let replaced = || changes.iter().filter(kept).filter(|c| c.old.is_some());
     let new = |c: &&LexicalChange| matches!(c.successor, Successor::NewWord { .. });
-    let kept = |c: &&LexicalChange| word_for(daughter, &c.concept).is_some_and(|l| l.id == c.new);
     let local = |c: &&LexicalChange| {
         let known = info(&c.concept).is_some_and(|i| LOCAL_FIELDS.contains(&i.field.as_str()));
         known && !EVERYWHERE.contains(&c.concept.0.as_str())
     };
     let local = changes.iter().filter(new).filter(kept).filter(local);
+    let lexemes = &parent.lexicon.lexemes;
     VocabularyView {
+        concepts: lexemes.iter().map(|l| l.concepts.len()).sum(),
+        words: lexemes.len(),
         strangers: settlement_view::strangers(&record.world, &node.id, history.start_bp, name_of)
-            .filter(|_| changes.iter().any(|c| new(&c))),
+            .filter(|_| changes.iter().filter(kept).any(|c| new(&c))),
         local: local.map(|c| gloss(&c.concept)).take(MAX_LOCAL).collect(),
-        loans: layers.iter().map(|l| l.loans.len()).sum(),
+        borrowed: replaced()
+            .filter(|c| matches!(c.successor, Successor::Loan { .. }))
+            .count(),
         layers,
         changes: replaced().count(),
-        gained: entered().filter(|c| number(&c.concept)).count(),
         learned: learned.collect(),
         forgotten: lost.filter(|c| !third(c)).map(gloss).collect(),
         distance: match (has_third(parent), has_third(daughter)) {
@@ -900,20 +922,78 @@ pub fn vocabulary(
                 };
                 let to = record.concepts.get(&c.concept).filter(|i| !i.swadesh)?;
                 let from = record.concepts.get(from)?;
-                // Only what the daughter still shows.
-                let now = word_for(daughter, &c.concept)?;
-                (now.id == c.new).then(|| (from.gloss.clone(), to.gloss.clone()))
+                Some((from.gloss.clone(), to.gloss.clone()))
             })
             .take(MAX_MOVED)
             .collect(),
+        converted: converted(record, (parent, daughter), history),
         core_kept,
         core_of,
         core,
     }
 }
 
+/// The words that passed to another part of speech, except a demonstrative
+/// that became the third one, which has a sentence of its own.
+fn converted(
+    record: &FamilyRecord,
+    (parent, daughter): (&Language, &Language),
+    history: &History,
+) -> Vec<Converted> {
+    let conversions = history.conversions.iter().filter_map(|c| {
+        let was = parent.lexicon.get(c.lexeme)?;
+        let is = daughter.lexicon.get(c.lexeme)?;
+        let info = |c: &ConceptId| record.concepts.get(c);
+        // The sentence says itself that `trade (v.)` is a verb.
+        let gloss = |i: &ConceptInfo| i.gloss.replace(" (v.)", "").replace(" (n.)", "");
+        let of_old = was.concepts.iter().filter_map(info);
+        let of_old = of_old.filter(|i| i.pos == c.from);
+        Some(Converted {
+            from: class_name(c.from),
+            meant: of_old.map(gloss).collect(),
+            to: class_name(c.to),
+            means: (is.concepts.iter().filter(|c| c.0 != THIRD_DEGREE))
+                .filter_map(info)
+                .map(gloss)
+                .collect(),
+        })
+    });
+    conversions
+        .filter(|c| !c.meant.is_empty() && !c.means.is_empty())
+        .collect()
+}
+
+/// A part of speech as a sentence calls it.
+const fn class_name(pos: PartOfSpeech) -> &'static str {
+    match pos {
+        PartOfSpeech::Noun => "noun",
+        PartOfSpeech::Verb => "verb",
+        PartOfSpeech::Adjective => "adjective",
+        PartOfSpeech::Pronoun => "pronoun",
+        PartOfSpeech::Numeral => "numeral",
+        PartOfSpeech::Adverb => "adverb",
+        PartOfSpeech::Adposition => "adposition",
+        PartOfSpeech::Conjunction => "conjunction",
+        PartOfSpeech::Particle => "particle",
+        PartOfSpeech::Determiner => "determiner",
+        PartOfSpeech::Question => "question word",
+    }
+}
+
 /// The demonstrative for what is farther off than `that`.
 pub const THIRD_DEGREE: &str = "yonder";
+
+/// The borrowings of a branch that its language still has. Of a word that
+/// was lost again nobody knows.
+pub fn loans(node: &LanguageNode) -> impl Iterator<Item = (&str, &LexicalChange)> {
+    let changes = node.history.iter().flat_map(|h| &h.lexical_changes);
+    changes.filter_map(|c| match &c.successor {
+        Successor::Loan { from, .. } if node.language.lexicon.get(c.new).is_some() => {
+            Some((from.as_str(), c))
+        }
+        _ => None,
+    })
+}
 
 /// The words borrowed on a branch, by lender and date, with a sign of their
 /// age for each lot.
@@ -928,17 +1008,11 @@ fn layers(
         info.map(|i| i.gloss.clone()).unwrap_or_default()
     };
     let form = |l: &Language, id| l.lexicon.get(id).map(|l| l.form.to_string());
-    let lenders: BTreeMap<(Reverse<u32>, &str), Vec<&LexicalChange>> = history
-        .lexical_changes
-        .iter()
-        .filter_map(|c| match &c.successor {
-            Successor::Loan { from, .. } => Some(((Reverse(c.date_bp), from.as_str()), c)),
-            _ => None,
-        })
-        .fold(BTreeMap::new(), |mut all, (key, c)| {
-            all.entry(key).or_insert_with(Vec::new).push(c);
-            all
-        });
+    let mut lenders: BTreeMap<(Reverse<u32>, &str), Vec<&LexicalChange>> = BTreeMap::new();
+    for (from, c) in loans(node) {
+        let key = (Reverse(c.date_bp), from);
+        lenders.entry(key).or_default().push(c);
+    }
     let layer = |((Reverse(date_bp), from), changes): (_, Vec<&LexicalChange>)| {
         let mut witness = None;
         let mut loans = Vec::new();
@@ -950,6 +1024,9 @@ fn layers(
                 ..
             } = &c.successor
             else {
+                continue;
+            };
+            let Some(now) = form(&node.language, c.new) else {
                 continue;
             };
             let first = !c.enters_late();
@@ -969,13 +1046,14 @@ fn layers(
                         law: number,
                     }),
                     law: law.name.clone(),
+                    branch: first.then(|| name_of(&owner.id)),
                 });
             }
             loans.push(Loan {
                 gloss: gloss(&c.concept),
                 model: model.to_string(),
                 adapted: source.to_string(),
-                now: form(&node.language, c.new),
+                now,
                 replaced: c.old.and_then(|id| form(&parent.language, id)),
             });
         }
@@ -983,6 +1061,7 @@ fn layers(
             lender: name_of(from),
             outside: record.world.is_outside(from),
             date_bp,
+            end_bp: period_end(history, date_bp),
             first: date_bp == history.start_bp,
             loans,
             witness,

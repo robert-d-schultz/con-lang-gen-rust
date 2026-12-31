@@ -12,11 +12,23 @@ The cells fall into 21 to 26 **regions** around a seat. Regions grow over easy g
 
 ## Peoples
 
-Each language has a people with a home, a livelihood that suits the land and a size of society that suits the era. Its lands are gained and lost over time (`expansion.rs`).
+Each language has a people with a home and a way of life. Its lands are gained and lost over time (`expansion.rs`).
+
+How a people lives (`society.rs`) is told by five traits, chosen after those of Murdock's *Ethnographic Atlas*:
+
+| Trait | Values | Depends on |
+| --- | --- | --- |
+| Subsistence | foraging, herding, shifting fields, mixed or intensive farming | the land, the forebears; foraging gets rarer from era to era, and nobody goes back to it |
+| Settlement | camps, seasonal villages, homesteads, villages, towns | subsistence; towns on the polity |
+| Polity | bands, self-governing villages, clans, a confederacy, chiefdoms, city-states, a kingdom | the era, subsistence, the forebears |
+| Descent | patrilineal, matrilineal, bilateral | subsistence, the forebears; clans are never bilateral |
+| Pursuit | fishing, seafaring, caravans, metalwork, salt, weaving, horses, wood, bees, or none | the land and subsistence |
+
+Before the industrial age nearly everybody farmed or herded, so no people lives by trade. A pursuit is what a few do besides. Seafarers and caravans extend a people's reach, may be the reason for a split, and lend their words. A polity's `scale`, 0 to 3, is how many people it brings together, and decides who presses on whom.
 
 When a language splits, most daughters arise in lands its speakers held already. If all do, the reason is distance: the language was spoken too widely to stay one. Otherwise the reason may be crowding, drought, war, pasture, trade or the end of a realm.
 
-**All land is settled at every date** (`settlement.rs`). The other holders are known families (one to three) and peoples whose language is unknown. A newcomer meets someone. Foragers and herders give way and may push the next people out in turn; farmers and traders fight, and are conquered, flee, are destroyed or merge. A people of the family is never driven from its home while its language lives.
+**All land is settled at every date** (`settlement.rs`). The other holders are known families (one to three) and peoples whose language is unknown. A newcomer meets someone. Those who move about give way and may push the next people out in turn; settled peoples fight, and are conquered, flee, are destroyed or merge. A people of the family is never driven from its home while its language lives.
 
 **Boundaries** (`boundaries.rs`). Who holds a region is who holds its seat. Every other cell but those nearest the seat goes to the neighbour with the best claim, so boundaries creep between the dated events. They change no language.
 
@@ -36,7 +48,7 @@ In a survey of 200 families (December 2026) 7% of laws and 15% of new rival sett
 
 ## Realms
 
-`realms.rs`. A chiefdom or a state may found a realm, once in its language's branch. It takes neighbouring lands while it is young and loses them when it is old; with six lands it is called an empire. It ends with its language's split, by conquest, revolt or strife, or with the last texts of its language. The first people founds none, since it is known only from reconstruction.
+`realms.rs`. A confederacy, chiefdoms, city-states or a kingdom may found a realm, once in its language's branch. It takes neighbouring lands while it is young and loses them when it is old; with six lands it is called an empire. It ends with its language's split, by conquest, revolt or strife, or with the last texts of its language. The first people founds none, since it is known only from reconstruction.
 
 Realms don't move the splits. But one that is near the split of its language mostly lasts until then, and is likelier to take the lands where the daughters are spoken later, as Rome did. What it leaves behind:
 
@@ -47,8 +59,8 @@ Realms don't move the splits. But one that is near the split of its language mos
 
 ## Modern states
 
-`states.rs`. In the last 500 years all land comes under a state, after the model of the Caucasus: states of one people, states with minorities, and powers whose centre is beyond the map. A people may have a state of its own, likelier the larger its society; the rest divide the land over easy ground first. About half the states are young, and their land belonged to an older one before. A state's language, if known, lends as a realm's does and is nearly always written.
+`states.rs`. In the last 500 years all land comes under a state, after the model of the Caucasus: states of one people, states with minorities, and powers whose centre is beyond the map. A people may have a state of its own, likelier the larger its polity; the rest divide the land over easy ground first. About half the states are young, and their land belonged to an older one before. A state's language, if known, lends as a realm's does and is nearly always written.
 
 ## The archaeological culture
 
-`culture.rs`. The evidence for the homeland: some two dozen sites, most of them in it, with finds that suit the livelihood of the first people. The book cites the reconstructed words for them. It is drawn last, so nothing else depends on it.
+`culture.rs`. The evidence for the homeland: some two dozen sites, most of them in it, with finds that suit the subsistence of the first people. The book cites the reconstructed words for them. It is drawn last, so nothing else depends on it.

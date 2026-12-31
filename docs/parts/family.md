@@ -2,7 +2,7 @@
 
 ## The tree
 
-`engine/src/tree.rs`, `data/family.toml`. The proto-language is 3,000 to 4,500 years old. Four to seven languages are living, two or three splits below it. Most languages split in two, some in three. Zero to two extinct languages are side branches that end at the date of their texts, 500 BP at the latest. No branch is shorter than 500 years.
+`engine/src/tree.rs`, `data/family.toml`. The proto-language is 3,000 to 4,500 years old. Four to seven languages are living, two or three splits below it. Most languages split in two, some in three. Zero to two extinct languages end at the date of their texts, 200 years ago at the latest. Such a language is a side branch of an ancestor, or it splits off on the way to a living language (`sole_survivor`). That makes a new ancestor with a single survivor, as only Modern Greek is left of Ancient Greek. No branch is shorter than 500 years.
 
 A node's id is its path of letters from the root (`a`, `ab`); the root is `proto`. A law applies at most once on a lineage, so each stage has changes of its own. Sister branches may share a law, as parallel developments.
 
@@ -12,7 +12,10 @@ A node's id is its path of letters from the root (`a`, `ab`); the root is `proto
 
 - A language with no descendants has its own word for "person", "man", "we" and so on: the first that is unlike every name taken. Unlike means three letters apart, accents left aside, since Pjẹ́npū̀ñ and Pjẹ́npų̈̄̀ look the same in running text.
 - The family is named by the proto-language's own word, as Bantu is.
-- An ancestor of a branch is named after the land where it was spoken, since nobody could know its word before reconstructing it. It is printed as *Old X* if there are inscriptions in it, and as *Proto-X* if not (`names::printed`).
+- An ancestor of a branch gets its name from its students, since nobody could know what its speakers called it. Only the proto-language is *Proto-X* in print (`names::printed`). The ways and their weights are in `[ancestor_names]`:
+  - One with a single living descendant is an older stage of it, like Ancient Greek or Old English: *Ancient X* if it is 1000 years old or more, else *Old X*. If nothing written is left of it, it is *Pre-X*, like Pre-Germanic. If the older of two such ancestors would get the same name, it is named in another way.
+  - One with several is named after the realm its speakers ruled or the land where it was spoken, with "coast language" in its own words if its speakers had moved to a new kind of land, or with the beginnings of the names of two descendants (Khoisan), or with both names joined, the first in a combining form (Indo-European). The last is open only if that language makes adjectives with a suffix and puts the modifier first in compounds. After a realm or a land it has the genitive of that name ("of X") in the language the name is from, or, if that marks no genitive on nouns, "Common" before it (Common Slavic). A language known from writing is never "Common", and without a genitive it is named in one of the other ways. What English adds to a name is always a word of its own ("Ancient", "Old", "Common") or a familiar prefix ("Pre-", "Proto-"), never a suffix, so that whatever else is in a name belongs to the invented languages. If none of these is open, it has its own word for "person" and so on.
+  - The introduction of the book says where each name comes from.
 - No name is that of a real language, or one letter from it.
 - Lands are named by the first people of the family to live there. Names of persons are handed down by meaning and said in each language's words of the day.
 

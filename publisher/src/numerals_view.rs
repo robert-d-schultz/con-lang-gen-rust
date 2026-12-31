@@ -40,6 +40,8 @@ pub struct NumeralsView {
     /// The linking word, with its meaning.
     pub linker: Option<(String, String)>,
     pub examples: Vec<NumberView>,
+    /// The length of the longest of them, in letters.
+    pub longest: usize,
     pub changes: Vec<NumeralChangeView>,
 }
 
@@ -53,21 +55,32 @@ const fn name(kind: SystemKind) -> &'static str {
     }
 }
 
-fn change(c: &NumeralChange, form: &dyn Fn(LexemeId) -> String) -> NumeralChangeView {
+/// `form` is a word's form in the parent, and `linker` the word that now
+/// stands between the parts of a sum.
+fn change(
+    c: &NumeralChange,
+    form: &dyn Fn(LexemeId) -> String,
+    linker: Option<LexemeId>,
+) -> NumeralChangeView {
     let view = |kind, from: String, to: String| NumeralChangeView { kind, from, to };
     let none = String::new;
     match c {
         NumeralChange::System { from, to } => {
             view("system", name(*from).to_owned(), name(*to).to_owned())
         }
-        NumeralChange::Fused { teens: true } => view("fused", none(), "eleven to nineteen".into()),
-        NumeralChange::Fused { teens: false } => view("fused", none(), "the tens".into()),
+        NumeralChange::Fused { teens: true } => view("fused_teens", none(), none()),
+        NumeralChange::Fused { teens: false } => view("fused_tens", none(), none()),
         NumeralChange::Power { value } => view("power", none(), value.to_string()),
         NumeralChange::SumTurned { larger_first } => {
             let first = if *larger_first { "larger" } else { "smaller" };
             view("turned", none(), first.to_owned())
         }
-        NumeralChange::LinkerGained { word } => view("linker_gained", none(), form(*word)),
+        // The word that was first used may since have given way to another.
+        NumeralChange::LinkerGained { word } => {
+            let same = linker == Some(*word);
+            let form = if same { form(*word) } else { none() };
+            view("linker_gained", none(), form)
+        }
         NumeralChange::LinkerLost => view("linker_lost", none(), none()),
     }
 }
@@ -110,8 +123,10 @@ pub fn build(
             let was = p.lexicon.get(id);
             was.map(|l| l.form.to_string()).unwrap_or_default()
         };
-        h.numeral_changes.iter().map(|c| change(c, &form)).collect()
+        let changes = h.numeral_changes.iter();
+        changes.map(|c| change(c, &form, n.linker)).collect()
     });
+    let examples: Vec<NumberView> = n.examples.keys().filter_map(|v| say(*v)).collect();
     NumeralsView {
         system: name(n.system),
         limit: n.limit,
@@ -125,7 +140,12 @@ pub fn build(
         linker: n
             .linker
             .map(|id| (form(id), crate::shared::gloss_of(record, lang, id))),
-        examples: n.examples.keys().filter_map(|v| say(*v)).collect(),
+        longest: examples
+            .iter()
+            .map(|x| x.form.chars().count())
+            .max()
+            .unwrap_or(0),
+        examples,
         changes: changes.unwrap_or_default(),
     }
 }

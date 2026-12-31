@@ -2,6 +2,7 @@
 //! the whole pamphlet; its parts have modules of their own. Arrangement
 //! only; every linguistic fact comes from the record.
 
+use conlang_engine::lexicon::catalogue::AffixUse;
 use conlang_engine::names::NameSource;
 use conlang_engine::record::{FamilyRecord, Language, LanguageNode};
 use serde::Serialize;
@@ -15,7 +16,7 @@ use crate::realm_view::{self, Rules};
 use crate::romanization_view::{self, RomanizationView};
 use crate::sentence_view::{self, SentenceView};
 use crate::settlement_view::era_at;
-use crate::shared::{Status, display_name, glosses};
+use crate::shared::{Status, affix_form, display_name, glosses, meaning};
 use crate::tree_view::{self, TreeFigure};
 use crate::world_view::{self, WorldView};
 use crate::writing_view::{self, ScriptsView};
@@ -108,31 +109,85 @@ pub struct LanguageRow {
 pub struct NamingView {
     /// The meaning of the proto-language's word that names the family.
     pub family: Option<String>,
-    /// How many ancestors of branches have the name of the land where they
-    /// were spoken.
-    pub by_land: usize,
-    /// Those named by a word of their own, with its meaning.
-    pub by_word: Vec<(String, String)>,
+    /// The ancestors of branches.
+    pub ancestors: Vec<AncestorName>,
+}
+
+/// Where the name of the ancestor of a branch comes from.
+#[derive(Debug, Serialize)]
+pub struct AncestorName {
+    pub name: String,
+    /// `word`, `land`, `realm`, `settlers`, `blend`, `combined` or `stage`, as in
+    /// `NameSource`.
+    pub after: &'static str,
+    /// What it is named after: a land, a realm, one language or two; for a
+    /// word, what it means.
+    pub of: Vec<String>,
+    /// The suffix of a combining form.
+    pub suffix: Option<String>,
+    /// The language in which the name is the genitive of that of the land or
+    /// realm. `None` if it is English.
+    pub genitive_in: Option<String>,
+    /// How old the language is.
+    pub date_bp: u32,
+}
+
+impl AncestorName {
+    fn of(record: &FamilyRecord, n: &LanguageNode) -> Option<Self> {
+        let language = |id: &String| record.root.find(id).map(display_name);
+        let (after, of) = match n.language.named_after.as_ref()? {
+            NameSource::Word(c) => ("word", vec![glosses(record, std::slice::from_ref(c))]),
+            NameSource::Settlers(words) => ("settlers", vec![meaning(record, words)]),
+            NameSource::Land { land, .. } => {
+                let land = record.world.region(*land)?.name()?;
+                ("land", vec![land.to_owned()])
+            }
+            NameSource::Realm { .. } => {
+                let realm = record.world.realm_of(&n.id)?;
+                ("realm", vec![realm.name.clone()?])
+            }
+            NameSource::Blend(two) => ("blend", two.iter().filter_map(language).collect()),
+            NameSource::Combined(two) => ("combined", two.iter().filter_map(language).collect()),
+            NameSource::Stage { language: id } => ("stage", vec![language(id)?]),
+        };
+        let suffix = match n.language.named_after.as_ref()? {
+            NameSource::Combined([maker, _]) => {
+                let made = &record.root.find(maker)?.language.formation;
+                Some(affix_form(&made.affix(AffixUse::Having)?.form))
+            }
+            _ => None,
+        };
+        let genitive_in = match n.language.named_after.as_ref()? {
+            NameSource::Land { land, own: true } => {
+                let named = record.world.region(*land)?.named.as_ref()?;
+                language(&named.named_in)
+            }
+            NameSource::Realm { own: true } => Some(display_name(n)),
+            _ => None,
+        };
+        Some(Self {
+            name: display_name(n),
+            after,
+            of,
+            suffix,
+            genitive_in,
+            date_bp: n.date_bp,
+        })
+    }
 }
 
 impl NamingView {
     fn of(record: &FamilyRecord) -> Self {
-        let meaning = |n: &LanguageNode| match &n.language.named_after {
-            Some(NameSource::Word(c)) => Some(glosses(record, std::slice::from_ref(c))),
-            Some(NameSource::Land(_)) | None => None,
-        };
-        let nodes = record.root.nodes();
-        let ancestors = || {
-            let all = nodes.iter().copied();
-            all.filter(|n| Status::of(n) == Status::Ancestor)
-        };
-        let by_word = ancestors().filter_map(|n| Some((display_name(n), meaning(n)?)));
+        let nodes = record.root.nodes().into_iter();
+        let ancestors = nodes.filter(|n| Status::of(n) == Status::Ancestor);
         Self {
-            family: meaning(&record.root),
-            by_land: ancestors()
-                .filter(|n| matches!(n.language.named_after, Some(NameSource::Land(_))))
-                .count(),
-            by_word: by_word.collect(),
+            family: match &record.root.language.named_after {
+                Some(NameSource::Word(c)) => Some(glosses(record, std::slice::from_ref(c))),
+                _ => None,
+            },
+            ancestors: ancestors
+                .filter_map(|n| AncestorName::of(record, n))
+                .collect(),
         }
     }
 }

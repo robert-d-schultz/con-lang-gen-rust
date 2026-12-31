@@ -22,6 +22,9 @@ pub struct ParadigmTable {
     pub number: usize,
     pub fixed: Vec<String>,
     pub table: Table,
+    /// The forms of the table's one full row, if it is printed as two lists:
+    /// `table` is then its one full column.
+    pub across: Option<Table>,
     /// Set if its forms are those of an earlier table with a particle.
     pub added: Option<Added>,
 }
@@ -51,6 +54,47 @@ fn drop_empty_columns(table: &mut Table) {
     for row in &mut table.rows {
         prune(&mut row.cells);
     }
+}
+
+/// The row and the column that have all the forms of a table between them, if
+/// the grid would be mostly blank for that.
+fn crossing(table: &Table) -> Option<(usize, usize)> {
+    let (height, width) = (table.rows.len(), table.header.len());
+    let blank = height.saturating_sub(1) * width.saturating_sub(1);
+    if blank < 2 {
+        return None;
+    }
+    let mut places = (0..height).flat_map(|r| (0..width).map(move |c| (r, c)));
+    places.find(|&(row, col)| {
+        table.rows.iter().enumerate().all(|(r, line)| {
+            let mut cells = line.cells.iter().enumerate();
+            cells.all(|(c, form)| r == row || c == col || form.is_empty())
+        })
+    })
+}
+
+/// Takes the forms of row `row` outside column `col` from a table, which
+/// keeps that column, and gives them as a list of their own.
+fn split(table: &mut Table, row: usize, col: usize) -> Table {
+    let header = std::mem::take(&mut table.header);
+    let mut across = Table {
+        header: vec![table.rows[row].label.clone()],
+        rows: Vec::new(),
+    };
+    for (r, line) in table.rows.iter_mut().enumerate() {
+        for (c, form) in std::mem::take(&mut line.cells).into_iter().enumerate() {
+            if c == col {
+                line.cells.push(form);
+            } else if r == row {
+                across.rows.push(Row {
+                    label: header[c].clone(),
+                    cells: vec![form],
+                });
+            }
+        }
+    }
+    table.header = vec![header[col].clone()];
+    across
 }
 
 /// The word that turns every form of `base` into that of `table`, if one
@@ -232,9 +276,9 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
         Some(ci) => values[ci].iter().map(|g| g.0.clone()).collect(),
         None => vec![String::new()],
     };
-    let mut tables = Vec::new();
+    let mut tables: Vec<ParadigmTable> = Vec::new();
     let mut others = Vec::new();
-    for cells in groups.into_values() {
+    for cells in groups.values() {
         // A combination shown in a single cell is listed, not tabulated.
         if let [cell] = cells.as_slice() {
             others.push(OtherForm {
@@ -272,8 +316,7 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
             header: col_values.clone(),
             rows,
         };
-        let known = tables.iter().enumerate();
-        let mut known = known.filter(|(_, t): &(usize, &ParadigmTable)| t.added.is_none());
+        let mut known = (tables.iter().enumerate()).filter(|(_, t)| t.added.is_none());
         let added = known.find_map(|(i, t)| {
             let (word, before) = added(&t.table, &table)?;
             Some(Added {
@@ -287,15 +330,40 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
             added,
             fixed: telling(&systems, first, |i| fixed.contains(&i)),
             table,
+            across: None,
         });
+    }
+    let tabulated = groups.values().filter(|cells| cells.len() > 1);
+    for (t, cells) in tables.iter_mut().zip(tabulated) {
+        drop_empty_columns(&mut t.table);
+        if t.added.is_some() {
+            continue;
+        }
+        let Some((row, column)) = crossing(&t.table) else {
+            continue;
+        };
+        let across = split(&mut t.table, row, column);
+        // One form is no list.
+        let [lone] = across.rows.as_slice() else {
+            t.across = Some(across);
+            continue;
+        };
+        let has = |cell: &Cell, i: Option<usize>, label: &str| {
+            i.and_then(|i| cell.grams.get(i))
+                .is_some_and(|g| g.0 == label)
+        };
+        let source = cells
+            .iter()
+            .find(|c| has(c, Some(ri), &across.header[0]) && has(c, col, &lone.label));
+        others.extend(source.map(|cell| OtherForm {
+            grams: telling(&systems, cell, |_| true),
+            form: cell_text(cell),
+        }));
     }
     others.extend(nonfinite.into_iter().map(|cell| OtherForm {
         grams: telling(&systems, cell, |_| true),
         form: cell_text(cell),
     }));
-    for t in &mut tables {
-        drop_empty_columns(&mut t.table);
-    }
     Some(ParadigmView {
         host: host_name(p.host).to_owned(),
         gloss: gloss_of(record, lang, p.lexeme),
@@ -356,6 +424,41 @@ mod tests {
         drop_empty_columns(&mut t);
         assert_eq!(t.header, ["SG"]);
         assert!(t.rows.iter().all(|r| r.cells.len() == 1));
+    }
+
+    #[test]
+    fn a_grid_with_one_row_and_one_column_is_two_lists() {
+        let row = |label: &str, cells: [&str; 3]| Row {
+            label: label.to_owned(),
+            cells: cells.map(str::to_owned).to_vec(),
+        };
+        let mut t = Table {
+            header: ["PRS", "PST", "FUT"].map(str::to_owned).to_vec(),
+            rows: vec![
+                row("1SG", ["katan", "", ""]),
+                row("3SG", ["kata", "katai", "katas"]),
+            ],
+        };
+        assert_eq!(crossing(&t), Some((1, 0)));
+        let across = split(&mut t, 1, 0);
+        assert_eq!(
+            (t.header, across.header),
+            (vec!["PRS".to_owned()], vec!["3SG".to_owned()])
+        );
+        let forms = |t: &[Row]| -> Vec<String> {
+            t.iter()
+                .map(|r| format!("{} {}", r.label, r.cells.join("|")))
+                .collect()
+        };
+        assert_eq!(forms(&t.rows), ["1SG katan", "3SG kata"]);
+        assert_eq!(forms(&across.rows), ["PST katai", "FUT katas"]);
+        // With one blank, or a form off the cross, it stays a grid.
+        assert_eq!(crossing(&table([["kata", "katan"], ["katu", ""]])), None);
+        let full = Table {
+            header: ["PRS", "PST", "FUT"].map(str::to_owned).to_vec(),
+            rows: vec![row("1SG", ["a", "b", "c"]), row("3SG", ["d", "e", "f"])],
+        };
+        assert_eq!(crossing(&full), None);
     }
 
     #[test]

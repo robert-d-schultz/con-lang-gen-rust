@@ -16,8 +16,8 @@ use conlang_engine::record::{FamilyRecord, Language};
 use serde::Serialize;
 
 use crate::paradigm_view::telling_of_a_stage;
-use crate::shared::{glosses, host_name};
-use crate::{construction_view, function_view};
+use crate::shared::{glosses, host_name, period_end};
+use crate::{construction_view, dates, function_view};
 
 /// The most examples of words levelled together.
 const MAX_LEVELLED: usize = 3;
@@ -44,8 +44,11 @@ pub struct FormView {
 #[derive(Debug, Default, Serialize)]
 pub struct GrammarItem {
     pub kind: &'static str,
-    /// The years it took, as "1600–1100".
+    /// The years it took, as "400–900 CE".
     pub dates: String,
+    /// The first and the last of them.
+    #[serde(skip)]
+    pub years: (u32, u32),
     pub cause: &'static str,
     /// For a lever: the new setting and the old, as noun phrases.
     pub new: String,
@@ -58,8 +61,12 @@ pub struct GrammarItem {
     pub relic: Option<&'static str>,
     /// The neighbour whose language had the new setting already.
     pub neighbour: Option<String>,
-    /// Whether a setting still competing is the commoner one.
-    pub majority: bool,
+    /// Whether a setting still competing is at the last step before it wins.
+    pub level: bool,
+    /// What a marker came to be used for beside what it was, and what it
+    /// ceased to be used for; `None` where that does not tell the change.
+    pub gained: Option<String>,
+    pub ceased: Option<String>,
     /// The sound law after which harmony no longer showed, if one did it.
     pub law: Option<usize>,
     /// Which shape levelled affixes kept.
@@ -82,13 +89,14 @@ pub struct GrammarItem {
 /// An exception to a word-order rule, or a setting that competes with it.
 #[derive(Debug, Serialize)]
 pub struct VariationView {
-    /// Whether it is about the noun phrase or about the clause.
-    pub in_phrase: bool,
-    pub in_clause: bool,
+    /// What it is about: `clause`, `modifier`, `determiner`, `relative`,
+    /// `adposition`, `negation` or `question`.
+    pub about: &'static str,
     pub setting: String,
     pub plural: bool,
     pub niche: &'static str,
-    /// `exception`, `minority` or `majority`.
+    /// `exception`, `minority` or, if it is nearly as common as the main
+    /// setting, `level`.
     pub kind: &'static str,
 }
 
@@ -105,7 +113,7 @@ const fn niche_phrase(n: Niche) -> &'static str {
         Niche::OldAdposition => "among a few old adpositions",
         Niche::LongModifier => "with long relative clauses",
         Niche::Prohibition => "in prohibitions",
-        Niche::LowNumber => "with the numbers one and two",
+        Niche::LowNumber => "with the numerals for one and two",
         Niche::SameSubject => "where the subject is that of the preceding clause",
     }
 }
@@ -132,7 +140,7 @@ const fn pair(lever: Lever) -> (&'static str, &'static str) {
             "demonstratives before the noun",
             "demonstratives after the noun",
         ),
-        Lever::NumeralFirst => ("numbers before the noun", "numbers after the noun"),
+        Lever::NumeralFirst => ("numerals before the noun", "numerals after the noun"),
         // A movement that another now hides leaves the order as it is.
         Lever::VerbFinal | Lever::VerbFronting | Lever::SubjectFinal | Lever::ObjectFronting => {
             ("the old order", "the new order")
@@ -171,16 +179,26 @@ fn plural(lever: Lever) -> bool {
         )
 }
 
-/// Whether a lever orders the noun phrase.
-const fn in_phrase(lever: Lever) -> bool {
-    matches!(
-        lever,
-        Lever::GenitiveFirst
-            | Lever::AdjectiveFirst
-            | Lever::RelativeFirst
-            | Lever::DemonstrativeFirst
-            | Lever::NumeralFirst
-    )
+/// The part of the syntax that a lever belongs to.
+const fn about(lever: Lever) -> &'static str {
+    match lever {
+        Lever::GenitiveFirst | Lever::AdjectiveFirst => "modifier",
+        Lever::DemonstrativeFirst | Lever::NumeralFirst => "determiner",
+        Lever::RelativeFirst => "relative",
+        Lever::Postpositions => "adposition",
+        Lever::NegationBeforeVerb => "negation",
+        Lever::WhInitial | Lever::QuestionParticleFinal => "question",
+        Lever::ProDrop
+        | Lever::VerbFinal
+        | Lever::VerbFronting
+        | Lever::SubjectFinal
+        | Lever::ObjectFronting => "clause",
+    }
+}
+
+/// Whether a competing setting is nearly as common as the main one.
+const fn is_level(r: &Rival) -> bool {
+    r.share >= 40
 }
 
 /// The exceptions and competing settings of a language's syntax.
@@ -201,8 +219,7 @@ pub fn variation(syntax: &Syntax) -> Vec<VariationView> {
             out.push(VariationView {
                 setting,
                 plural: plural(lever),
-                in_phrase: in_phrase(lever),
-                in_clause: !in_phrase(lever),
+                about: about(lever),
                 niche: niche_phrase(n),
                 kind: "exception",
             });
@@ -211,10 +228,9 @@ pub fn variation(syntax: &Syntax) -> Vec<VariationView> {
             out.push(VariationView {
                 setting: settings(syntax, lever).1,
                 plural: plural(lever),
-                in_phrase: in_phrase(lever),
-                in_clause: !in_phrase(lever),
+                about: about(lever),
                 niche: niche_phrase(r.niche),
-                kind: if r.share > 50 { "majority" } else { "minority" },
+                kind: if is_level(r) { "level" } else { "minority" },
             });
         }
     }
@@ -308,16 +324,15 @@ impl Teller<'_> {
         word_gloss(self.record, self.parent, self.history, id)
     }
 
-    fn span(&self, from: u32, to: u32) -> String {
-        let end = to.saturating_sub(self.history.epoch_years);
-        format!("{from}–{}", end.max(self.history.end_bp))
+    fn span(&self, from: u32, to: u32) -> (u32, u32) {
+        (from, period_end(self.history, to))
     }
 
     /// A change that was complete in one epoch.
     fn plain(&self, c: &GrammarChange, kind: &'static str) -> GrammarItem {
         GrammarItem {
             kind,
-            dates: self.span(c.date_bp, c.date_bp),
+            years: self.span(c.date_bp, c.date_bp),
             cause: cause_key(c.cause),
             examples: examples(self.record, self.parent, self.child, self.history, c),
             ..GrammarItem::default()
@@ -330,7 +345,7 @@ impl Teller<'_> {
         let since = o.and_then(|o| o.since);
         GrammarItem {
             kind,
-            dates: self.span(since.unwrap_or(self.history.start_bp), now),
+            years: self.span(since.unwrap_or(self.history.start_bp), now),
             new,
             old,
             plural: plural(lever),
@@ -509,13 +524,19 @@ impl Teller<'_> {
                 category: category.label().to_owned(),
                 ..self.plain(c, "bound")
             }),
-            GrammarEvent::RangeChanged { category, from, to } => self.out.push(GrammarItem {
-                category: range_name(*category).to_owned(),
-                grams: vec![from.0.clone(), to.0.clone()],
-                old: function_view::covers(*category, from).unwrap_or_default(),
-                new: function_view::covers(*category, to).unwrap_or_default(),
-                ..self.plain(c, "range")
-            }),
+            GrammarEvent::RangeChanged { category, from, to } => {
+                let (gained, ceased) = function_view::moved(*category, from, to).unzip();
+                let told = |s: Option<String>| s.filter(|s| !s.is_empty());
+                self.out.push(GrammarItem {
+                    category: range_name(*category).to_owned(),
+                    grams: vec![from.0.clone(), to.0.clone()],
+                    old: function_view::covers(*category, from).unwrap_or_default(),
+                    new: function_view::covers(*category, to).unwrap_or_default(),
+                    gained: told(gained),
+                    ceased: told(ceased),
+                    ..self.plain(c, "range")
+                });
+            }
             GrammarEvent::AuxiliaryArose { auxiliary } => self.out.push(GrammarItem {
                 gloss: self.gloss(&auxiliary.concept).unwrap_or_default(),
                 grams: vec![auxiliary.gram.0.clone()],
@@ -538,7 +559,7 @@ impl Teller<'_> {
             GrammarEvent::Levelled { lexeme } => {
                 let gloss = self.word_gloss(*lexeme);
                 let new = self.plain(c, "levelled");
-                let same = |i: &&mut GrammarItem| i.kind == new.kind && i.dates == new.dates;
+                let same = |i: &&mut GrammarItem| i.kind == new.kind && i.years == new.years;
                 match self.out.iter_mut().find(same) {
                     Some(item) => {
                         // One example of each word does for several.
@@ -694,15 +715,52 @@ impl Teller<'_> {
                 continue;
             }
             self.out.push(GrammarItem {
-                majority: o.rival.share > 50,
+                level: is_level(&o.rival),
                 ..self.story(lever, Some(&o), "competing", self.history.end_bp)
             });
         }
     }
 }
 
-/// Tells the grammatical changes of a branch, in the order they were
-/// complete. A setting that arose and faded within it is passed over.
+/// Tells together what happened to several categories alike in one period:
+/// that they were lost, or that the same values of them merged.
+fn gathered(items: Vec<GrammarItem>) -> Vec<GrammarItem> {
+    let mut out: Vec<(GrammarItem, Vec<String>)> = Vec::new();
+    for item in items {
+        let alike = |o: &GrammarItem| {
+            ["lost", "merged", "bound"].contains(&o.kind)
+                && (o.kind, o.years, o.cause) == (item.kind, item.years, item.cause)
+                && (&o.grams, &o.into) == (&item.grams, &item.into)
+        };
+        match out.iter_mut().find(|(o, _)| alike(o)) {
+            Some((_, categories)) => categories.push(item.category),
+            None => {
+                let categories = vec![item.category.clone()];
+                out.push((item, categories));
+            }
+        }
+    }
+    let joined = |(mut item, mut categories): (GrammarItem, Vec<String>)| {
+        item.plural = item.plural || categories.len() > 1;
+        // The pronouns' case is one category with that of the nouns to a
+        // reader, but two to the engine.
+        let pronouns = Category::PronounCase.label();
+        let case = Category::Case.label();
+        if categories.iter().any(|c| c == case) && categories.iter().any(|c| c == pronouns) {
+            categories.retain(|c| c != pronouns);
+            item.plural = categories.len() > 1;
+            for c in categories.iter_mut().filter(|c| *c == case) {
+                "case (of nouns and pronouns alike)".clone_into(c);
+            }
+        }
+        item.category = function_view::listed(&categories, "and");
+        item
+    };
+    out.into_iter().map(joined).collect()
+}
+
+/// Tells the grammatical changes of a branch, the first to begin first. A
+/// setting that arose and faded within it is passed over.
 #[must_use]
 pub fn build(
     record: &FamilyRecord,
@@ -737,7 +795,12 @@ pub fn build(
         teller.tell(c);
     }
     teller.unsettled();
-    teller.out
+    let mut out = gathered(teller.out);
+    out.sort_by_key(|i| std::cmp::Reverse(i.years));
+    for item in &mut out {
+        item.dates = dates::span(item.years.0, item.years.1);
+    }
+    out
 }
 
 /// The gloss of a paradigm's word, which the parent has unless it entered

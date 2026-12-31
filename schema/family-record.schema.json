@@ -1223,6 +1223,13 @@
         "gloss": {
           "type": "string"
         },
+        "groups": {
+          "description": "The groups of meanings that genders and classifiers sort it by.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "pos": {
           "$ref": "#/$defs/PartOfSpeech"
         },
@@ -1479,6 +1486,46 @@
         }
       ]
     },
+    "Conversion": {
+      "description": "An inherited word that ended the branch as another part of speech, since\nit had come to mean nothing of its old one: a noun `inside' that is left\nwith `in' alone.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "from": {
+          "$ref": "#/$defs/PartOfSpeech"
+        },
+        "gender": {
+          "description": "The gender and the inflection class that the rules give it in its new\npart of speech, if words of that have one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Gram"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lexeme": {
+          "$ref": "#/$defs/LexemeId"
+        },
+        "to": {
+          "$ref": "#/$defs/PartOfSpeech"
+        }
+      },
+      "required": [
+        "lexeme",
+        "from",
+        "to"
+      ]
+    },
     "Correspondence": {
       "description": "What one segment of the proto-language became in each attested\nlanguage.",
       "type": "object",
@@ -1596,6 +1643,15 @@
         "from_bp",
         "to_bp",
         "sites"
+      ]
+    },
+    "Descent": {
+      "description": "Through whom a people reckons kin.",
+      "type": "string",
+      "enum": [
+        "patrilineal",
+        "matrilineal",
+        "bilateral"
       ]
     },
     "Direction": {
@@ -2261,12 +2317,6 @@
       "description": "A people of any descent, as it lived at some time.",
       "type": "object",
       "properties": {
-        "livelihood": {
-          "$ref": "#/$defs/Livelihood"
-        },
-        "mobility": {
-          "$ref": "#/$defs/Mobility"
-        },
         "society": {
           "$ref": "#/$defs/Society"
         },
@@ -2276,9 +2326,7 @@
       },
       "required": [
         "who",
-        "livelihood",
-        "society",
-        "mobility"
+        "society"
       ]
     },
     "ForeignSpelling": {
@@ -3458,6 +3506,13 @@
       "description": "Everything that happened on the edge from a parent to this language.",
       "type": "object",
       "properties": {
+        "conversions": {
+          "description": "Inherited words that are another part of speech at the end.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Conversion"
+          }
+        },
         "end_bp": {
           "description": "The daughter's date.",
           "type": "integer",
@@ -4502,16 +4557,6 @@
         }
       }
     },
-    "Livelihood": {
-      "description": "How a people lives.",
-      "type": "string",
-      "enum": [
-        "forager",
-        "herder",
-        "farmer",
-        "trader"
-      ]
-    },
     "LostSound": {
       "description": "A new sound that became a phoneme and then disappeared.",
       "type": "object",
@@ -4709,15 +4754,6 @@
         "count"
       ]
     },
-    "Mobility": {
-      "description": "How a people is tied to its land.",
-      "type": "string",
-      "enum": [
-        "nomadic",
-        "semi_nomadic",
-        "settled"
-      ]
-    },
     "Morph": {
       "description": "A string of segments in IPA with no syllable marks; empty for a zero morph.",
       "type": "string"
@@ -4834,7 +4870,7 @@
       ]
     },
     "NameSource": {
-      "description": "What a language is named after.",
+      "description": "What a language is named after. All but the first are names that its\nstudents gave it.",
       "oneOf": [
         {
           "description": "Its own word for this.",
@@ -4850,16 +4886,122 @@
           ]
         },
         {
-          "description": "The land where it was spoken: a name its students gave it.",
+          "description": "The land where it was spoken. `own` if the name is the genitive of the\nland's in the language that this is from, and else it is English.",
           "type": "object",
           "properties": {
             "land": {
-              "$ref": "#/$defs/RegionId"
+              "type": "object",
+              "properties": {
+                "land": {
+                  "$ref": "#/$defs/RegionId"
+                },
+                "own": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "land",
+                "own"
+              ]
             }
           },
           "additionalProperties": false,
           "required": [
             "land"
+          ]
+        },
+        {
+          "description": "The realm that its speakers ruled, in the same way.",
+          "type": "object",
+          "properties": {
+            "realm": {
+              "type": "object",
+              "properties": {
+                "own": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "own"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "realm"
+          ]
+        },
+        {
+          "description": "The kind of land that its speakers moved to: its own words for that\nand for \"language\".",
+          "type": "object",
+          "properties": {
+            "settlers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ConceptId"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "settlers"
+          ]
+        },
+        {
+          "description": "Two of its descendants, by node id, with the beginnings of whose names\nit begins and ends.",
+          "type": "object",
+          "properties": {
+            "blend": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "blend"
+          ]
+        },
+        {
+          "description": "Two of its descendants, by node id, the first in a combining form of\nits own making, as Indo-European.",
+          "type": "object",
+          "properties": {
+            "combined": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "combined"
+          ]
+        },
+        {
+          "description": "Its one living descendant, by node id, of which it is an older stage.",
+          "type": "object",
+          "properties": {
+            "stage": {
+              "type": "object",
+              "properties": {
+                "language": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "language"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "stage"
           ]
         }
       ]
@@ -5726,12 +5868,6 @@
           "description": "The language's node id.",
           "type": "string"
         },
-        "livelihood": {
-          "$ref": "#/$defs/Livelihood"
-        },
-        "mobility": {
-          "$ref": "#/$defs/Mobility"
-        },
         "society": {
           "$ref": "#/$defs/Society"
         }
@@ -5739,9 +5875,7 @@
       "required": [
         "language",
         "home",
-        "livelihood",
-        "society",
-        "mobility"
+        "society"
       ]
     },
     "PersonalName": {
@@ -6017,6 +6151,35 @@
         "verb_morphology",
         "intonation",
         "word_order"
+      ]
+    },
+    "Polity": {
+      "description": "The largest units in which a people decides its affairs.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "bands",
+            "chiefdoms",
+            "city_states",
+            "kingdom"
+          ]
+        },
+        {
+          "description": "Each village governs itself.",
+          "type": "string",
+          "const": "villages"
+        },
+        {
+          "description": "Kin groups that ally and feud, without rulers.",
+          "type": "string",
+          "const": "clans"
+        },
+        {
+          "description": "Tribes with a common council or war leader.",
+          "type": "string",
+          "const": "confederacy"
+        }
       ]
     },
     "Process": {
@@ -6442,6 +6605,21 @@
             "last_page"
           ]
         }
+      ]
+    },
+    "Pursuit": {
+      "description": "What some of a people do besides, and are known for among their neighbours.",
+      "type": "string",
+      "enum": [
+        "fishing",
+        "seafaring",
+        "caravans",
+        "metalwork",
+        "salt",
+        "weaving",
+        "horse_breeding",
+        "woodworking",
+        "beekeeping"
       ]
     },
     "Realm": {
@@ -7637,6 +7815,33 @@
         "value"
       ]
     },
+    "Settlement": {
+      "description": "Where most of a people dwells.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "homesteads",
+            "villages"
+          ]
+        },
+        {
+          "description": "In camps that move all year round.",
+          "type": "string",
+          "const": "camps"
+        },
+        {
+          "description": "In a village for a part of the year and in camps for the rest.",
+          "type": "string",
+          "const": "seasonal"
+        },
+        {
+          "description": "In villages about towns.",
+          "type": "string",
+          "const": "towns"
+        }
+      ]
+    },
     "SharedCognates": {
       "description": "The cognates two attested languages share in their core vocabulary.",
       "type": "object",
@@ -7801,13 +8006,37 @@
       ]
     },
     "Society": {
-      "description": "How large a society a people forms, smallest first.",
-      "type": "string",
-      "enum": [
-        "band",
-        "tribe",
-        "chiefdom",
-        "state"
+      "description": "How a people lives.",
+      "type": "object",
+      "properties": {
+        "descent": {
+          "$ref": "#/$defs/Descent"
+        },
+        "polity": {
+          "$ref": "#/$defs/Polity"
+        },
+        "pursuit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pursuit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "settlement": {
+          "$ref": "#/$defs/Settlement"
+        },
+        "subsistence": {
+          "$ref": "#/$defs/Subsistence"
+        }
+      },
+      "required": [
+        "subsistence",
+        "settlement",
+        "polity",
+        "descent"
       ]
     },
     "SoundChange": {
@@ -8442,6 +8671,37 @@
             "kind",
             "dispute"
           ]
+        }
+      ]
+    },
+    "Subsistence": {
+      "description": "What feeds most of a people.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "herding"
+          ]
+        },
+        {
+          "description": "Hunting, gathering and fishing.",
+          "type": "string",
+          "const": "foraging"
+        },
+        {
+          "description": "Fields that are cleared by fire and left again after a few harvests.",
+          "type": "string",
+          "const": "shifting_fields"
+        },
+        {
+          "description": "Permanent fields that depend on the rain, with some animals.",
+          "type": "string",
+          "const": "mixed_farming"
+        },
+        {
+          "description": "Fields that are watered or manured to bear every year.",
+          "type": "string",
+          "const": "intensive_farming"
         }
       ]
     },

@@ -16,7 +16,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::{StateData, WorldData};
-use super::{Holder, PlaceName, Province, RegionId, World, draw_society};
+use super::{Holder, PlaceName, Province, RegionId, World, society};
 use crate::rng::{Seed, Stream};
 
 /// The dates of states are given to the decade.
@@ -196,14 +196,17 @@ impl Play<'_> {
             // Known peoples are described as they were when their languages
             // arose, and societies have grown since.
             let folk = self.world.holder(n.centre, 0);
-            let society = folk.map(|f| {
-                let now = draw_society(self.data, self.d.from_bp, f.livelihood, rng);
+            let polity = folk.map(|f| {
+                let then = f.society;
+                let now = (then.subsistence, Some(then.polity));
+                let now = society::draw_polity(self.data, self.d.from_bp, now, rng);
                 match f.who {
-                    Holder::Unknown { .. } => f.society,
-                    _ => f.society.max(now),
+                    Holder::Unknown { .. } => then.polity,
+                    _ if now.scale() > then.polity.scale() => now,
+                    _ => then.polity,
                 }
             });
-            let chance = society.and_then(|s| self.d.sovereign.get(&s).copied());
+            let chance = polity.and_then(|s| self.d.sovereign.get(&s).copied());
             let wins = rng.chance(chance.unwrap_or_default());
             let old = !rng.chance(self.d.young);
             let years = if old {

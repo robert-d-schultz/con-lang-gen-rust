@@ -322,7 +322,7 @@ impl ModalRange {
         let has = Flavour::ALL.map(|f| self.flavours.contains(&f));
         debug_assert_eq!(Flavour::ALL[3], F::Knowledge);
         match has {
-            [true, false, false, false] => "ABIL",
+            [true, false, false, false] => "INT",
             [false, true, false, false] => "CIRC",
             [false, false, true, false] => "DEON",
             [false, false, false, true] => "EPIS",

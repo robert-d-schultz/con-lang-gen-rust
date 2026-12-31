@@ -3,12 +3,12 @@
 
 use std::collections::BTreeSet;
 
-use conlang_engine::history::Successor;
 use conlang_engine::record::{FamilyRecord, LanguageNode};
 use conlang_engine::world::{Downfall, Event, Fate, Holder, Realm, RegionId};
 use conlang_engine::writing::ScriptOrigin;
 use serde::Serialize;
 
+use crate::history_view::loans;
 use crate::settlement_view::region_name;
 use crate::shared::meaning;
 use crate::territory_view::{Extent, extent};
@@ -24,6 +24,8 @@ const MAX_WORDS: usize = 6;
 #[derive(Debug, Serialize)]
 pub struct Learned {
     pub words: usize,
+    /// How many words the language has in all.
+    pub vocabulary: usize,
     /// What some of those mean that have to do with government, war and
     /// belief.
     pub official: Vec<String>,
@@ -71,8 +73,6 @@ pub struct RealmView {
     /// The rulers' language of whoever conquered it.
     pub conqueror: Option<String>,
     pub height_bp: u32,
-    /// How many lands it had then, those of its rulers' own people included.
-    pub lands: u32,
     /// The lands it ruled then, without its rulers' own.
     pub provinces: Vec<String>,
     pub subjects: Vec<Subject>,
@@ -88,8 +88,6 @@ pub struct OwnRealm {
     pub empire: bool,
     pub from_bp: u32,
     pub to_bp: u32,
-    /// How many lands it had at its greatest, its own among them.
-    pub lands: u32,
     /// Whether it broke up as the language split.
     pub divided: bool,
 }
@@ -118,17 +116,14 @@ pub struct Rules {
 }
 
 fn learned(record: &FamilyRecord, node: &LanguageNode, ruler: &str) -> Learned {
-    let changes = node.history.iter().flat_map(|h| &h.lexical_changes);
-    let from_them: Vec<_> = changes
-        .filter(|c| matches!(&c.successor, Successor::Loan { from, .. } if from == ruler))
-        .collect();
-    let infos = from_them
-        .iter()
-        .filter_map(|c| record.concepts.get(&c.concept));
+    let from_them: Vec<_> = loans(node).filter(|(from, _)| *from == ruler).collect();
+    let concepts = from_them.iter().map(|(_, c)| &c.concept);
+    let infos = concepts.filter_map(|c| record.concepts.get(c));
     let official = infos.filter(|i| RULERS_FIELDS.contains(&i.field.as_str()));
     let official: Vec<String> = official.map(|i| i.gloss.clone()).collect();
     Learned {
         words: from_them.len(),
+        vocabulary: node.language.lexicon.lexemes.len(),
         officials: official.len(),
         official: official.into_iter().take(MAX_WORDS).collect(),
     }
@@ -152,7 +147,6 @@ pub fn rules(
         empire: r.empire,
         from_bp: r.from_bp,
         to_bp: r.to_bp,
-        lands: r.lands,
         divided: r.downfall == Some(Downfall::Divided),
     });
     let mut others: Vec<((&str, bool), Rule)> = Vec::new();
@@ -278,7 +272,6 @@ pub fn realms(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<Re
                 _ => None,
             },
             height_bp: r.height_bp,
-            lands: r.lands,
             provinces: held.iter().map(|x| region_name(world, *x).0).collect(),
             subjects: subjects(record, r, name_of),
             converts: converts(record, r, name_of),

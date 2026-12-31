@@ -4,12 +4,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::grammar::Lever;
-use conlang_engine::history::{GrammarEvent, History, Successor, Trigger};
+use conlang_engine::history::{GrammarEvent, Trigger};
 use conlang_engine::record::{FamilyRecord, LanguageNode};
 use conlang_engine::world::Relation;
 use serde::Serialize;
 
 use crate::grammar_view;
+use crate::history_view::loans;
 
 /// A contact and what the borrower had from it.
 #[derive(Debug, Serialize)]
@@ -22,7 +23,9 @@ pub struct ContactView {
     pub dominant: bool,
     /// Whether the lender's people ruled the borrowers.
     pub ruled: bool,
+    /// How many of the borrower's words came by it, out of how many.
     pub words: usize,
+    pub vocabulary: usize,
     /// The sound laws the borrower had after the lender.
     pub laws: usize,
     /// The settings of the syntax that arose under the lender's influence.
@@ -53,13 +56,6 @@ pub struct AreaView {
     pub ids: BTreeSet<String>,
 }
 
-fn count_loans(history: &History, lender: &str) -> usize {
-    let changes = history.lexical_changes.iter();
-    changes
-        .filter(|c| matches!(&c.successor, Successor::Loan { from, .. } if from == lender))
-        .count()
-}
-
 /// Every contact, in the order of time.
 #[must_use]
 pub fn contacts(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<ContactView> {
@@ -78,7 +74,8 @@ pub fn contacts(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> Vec<
                 outside: record.world.is_outside(m.lender),
                 dominant: m.relation == Relation::Dominance,
                 ruled: m.relation == Relation::Rule,
-                words: count_loans(history, m.lender),
+                words: loans(node).filter(|(from, _)| *from == m.lender).count(),
+                vocabulary: node.language.lexicon.lexemes.len(),
                 laws: laws
                     .filter(|c| c.trigger.neighbour() == Some(m.lender))
                     .count(),

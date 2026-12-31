@@ -62,92 +62,184 @@ hard_border = 0.1
 easy_cost = 1
 hard_cost = 3
 
-# The kinds of land. `livelihoods` weighs how people live there: foragers,
-# herders, farmers, traders. It also says how well each holds such land.
+# The kinds of land. `subsistence` weighs what feeds the people there: they
+# farm or herd, and hunt and gather seldom. It also says how well each holds
+# such land.
 # `names` are the concepts whose word may name a region, in order.
 [terrains.coast]
-livelihoods = { forager = 2, herder = 1, farmer = 3, trader = 4 }
+subsistence = { foraging = 1, herding = 1, shifting_fields = 2, mixed_farming = 7, intensive_farming = 2 }
 names = ["sea", "sand", "salt", "fish"]
 [terrains.island]
-livelihoods = { forager = 4, herder = 1, farmer = 3, trader = 3 }
+subsistence = { foraging = 1, herding = 1, shifting_fields = 4, mixed_farming = 6 }
 names = ["bird", "stone", "sea", "wind"]
 [terrains.steppe]
-livelihoods = { forager = 1, herder = 7, farmer = 2, trader = 1 }
+subsistence = { foraging = 1, herding = 8, mixed_farming = 4 }
 names = ["grass", "wind", "sky", "horse"]
 [terrains.forest]
-livelihoods = { forager = 5, herder = 1, farmer = 4, trader = 1 }
+subsistence = { foraging = 1, herding = 1, shifting_fields = 6, mixed_farming = 6 }
 names = ["forest", "tree", "deer", "wood"]
 [terrains.mountain]
-livelihoods = { forager = 2, herder = 6, farmer = 2, trader = 1 }
+subsistence = { foraging = 1, herding = 5, shifting_fields = 1, mixed_farming = 5, intensive_farming = 1 }
 names = ["mountain", "snow", "stone", "cloud"]
 [terrains.river_valley]
-livelihoods = { forager = 1, herder = 1, farmer = 8, trader = 3 }
+subsistence = { herding = 1, shifting_fields = 2, mixed_farming = 5, intensive_farming = 7 }
 names = ["river", "water", "earth", "grain"]
 
-# How large societies are, by the date a people settles its land. An era
-# runs from `from_bp` to the start of the next.
+# How people are ruled, by the date a people settles its land, and how common
+# foraging still is, in percent of what the land would allow. An era runs from
+# `from_bp` to the start of the next. The weights are guesses.
 [[eras]]
 name = "Bronze Age"
 from_bp = 10000
-sizes = { band = 2, tribe = 5, chiefdom = 3, state = 0 }
+foraging_percent = 100
+polities = { bands = 1, villages = 4, clans = 5, confederacy = 1, chiefdoms = 4, city_states = 1, kingdom = 1 }
 [[eras]]
 name = "Iron Age"
 from_bp = 3000
-sizes = { band = 1, tribe = 4, chiefdom = 4, state = 2 }
+foraging_percent = 60
+polities = { bands = 1, villages = 3, clans = 4, confederacy = 2, chiefdoms = 4, city_states = 3, kingdom = 2 }
 [[eras]]
 name = "Middle Ages"
 from_bp = 1500
-sizes = { band = 1, tribe = 2, chiefdom = 4, state = 4 }
+foraging_percent = 40
+polities = { bands = 1, villages = 2, clans = 3, confederacy = 2, chiefdoms = 3, city_states = 2, kingdom = 5 }
 [[eras]]
 name = "modern period"
 from_bp = 500
-sizes = { band = 1, tribe = 2, chiefdom = 2, state = 6 }
+foraging_percent = 30
+polities = { bands = 1, villages = 2, clans = 2, confederacy = 1, chiefdoms = 2, city_states = 1, kingdom = 7 }
 
+# How a people lives is told by five traits, after those of Murdock's
+# Ethnographic Atlas (1967): what feeds it, where it dwells, the units in which
+# it decides its affairs, how it reckons descent, and what a few of its people
+# do besides. All weights and chances are guesses.
 [peoples]
-# The chance that people who stay where they are keep their livelihood.
-keep_livelihood = 0.75
-# How much likelier those who leave are to go on living as they did, as a
-# factor on the weight of that livelihood in the new land.
+# The chance that people who stay where they are keep what feeds them.
+keep_subsistence = 0.85
+# How much likelier than others the way of the forebears is, where a new one is
+# drawn: in what feeds a people, where it dwells and what else it does, and in
+# how it is ruled.
 familiar = 3
-# Foragers form no larger societies than this.
-largest_foragers = "tribe"
-# How each livelihood ties a people to its land. Those on the move give way to
-# newcomers; settled peoples fight.
-mobility = { forager = "nomadic", herder = "semi_nomadic", farmer = "settled", trader = "settled" }
+familiar_polity = 2
+# The chance that a people reckons descent as its forebears did.
+keep_descent = 0.85
+# The chance that some of a people do something else besides, if their land and
+# their subsistence allow it.
+pursues = 0.65
+# The chance that farmers have towns among their villages.
+towns = { city_states = 1.0, kingdom = 0.6, chiefdoms = 0.1 }
 
-# Why part of a people leaves when a language splits. `livelihoods` limits a
-# motive to peoples who live that way; an empty list is anyone.
+# What goes with each way to live off the land. `polities` are factors on the
+# weights of the era: foragers form no large societies, and clans and
+# confederacies are at home among herders. `words` are what such people know
+# best, borrowed the more often by their neighbours (see `specialties`).
+[subsistence.foraging]
+polities = { bands = 6, clans = 1 }
+settlement = { camps = 4, seasonal = 1 }
+descent = { patrilineal = 2, matrilineal = 1, bilateral = 5 }
+words = ["hunt", "hunter", "bow", "arrow", "honey", "deer", "bear", "fox", "bark", "root", "berry", "net"]
+[subsistence.herding]
+polities = { clans = 4, confederacy = 4, chiefdoms = 2, kingdom = 1 }
+settlement = { camps = 2, seasonal = 3 }
+descent = { patrilineal = 8, matrilineal = 1, bilateral = 1 }
+words = ["cattle", "sheep", "horse", "goat", "milk", "butter", "cheese", "meat", "grass", "pasture", "wool", "leather"]
+[subsistence.shifting_fields]
+polities = { villages = 4, clans = 3, confederacy = 2, chiefdoms = 2 }
+settlement = { homesteads = 1, villages = 4 }
+descent = { patrilineal = 4, matrilineal = 4, bilateral = 2 }
+words = ["seed", "root", "axe", "fire", "pot", "house", "village", "field", "beer"]
+[subsistence.mixed_farming]
+polities = { villages = 2, clans = 2, confederacy = 1, chiefdoms = 3, city_states = 1, kingdom = 3 }
+settlement = { homesteads = 3, villages = 4 }
+descent = { patrilineal = 5, matrilineal = 1, bilateral = 4 }
+words = ["grain", "bread", "seed", "house", "door", "village", "field", "plough", "flour", "beer", "millstone", "cow"]
+[subsistence.intensive_farming]
+polities = { villages = 1, chiefdoms = 2, city_states = 4, kingdom = 4 }
+settlement = { homesteads = 1, villages = 6 }
+descent = { patrilineal = 6, matrilineal = 1, bilateral = 3 }
+words = ["grain", "bread", "seed", "pot", "door", "field", "plough", "flour", "beer", "millstone", "count", "well"]
+
+# What a few of a people do besides, on which land and with what subsistence.
+# Those with `trades` travel far.
+[pursuits.fishing]
+weight = 4
+terrains = ["coast", "island", "river_valley"]
+subsistence = ["foraging", "shifting_fields", "mixed_farming", "intensive_farming"]
+words = ["fish", "net", "boat"]
+[pursuits.seafaring]
+weight = 4
+terrains = ["coast", "island"]
+subsistence = ["shifting_fields", "mixed_farming", "intensive_farming"]
+trades = true
+words = ["boat", "sail", "oar", "sailor", "harbour", "trade", "buy", "sell"]
+[pursuits.caravans]
+weight = 3
+terrains = ["steppe", "mountain"]
+subsistence = ["herding", "mixed_farming"]
+trades = true
+words = ["road", "cloth", "salt", "trade", "buy", "sell", "gold", "silver"]
+[pursuits.metalwork]
+weight = 2
+terrains = ["mountain", "forest"]
+subsistence = ["herding", "shifting_fields", "mixed_farming", "intensive_farming"]
+words = ["smith", "copper", "gold", "silver", "axe", "knife"]
+[pursuits.salt]
+weight = 2
+terrains = ["coast", "steppe"]
+subsistence = ["herding", "mixed_farming", "intensive_farming"]
+words = ["salt", "trade", "sell"]
+[pursuits.weaving]
+weight = 2
+terrains = ["coast", "steppe", "forest", "mountain", "river_valley"]
+subsistence = ["herding", "mixed_farming", "intensive_farming"]
+words = ["cloth", "weave", "wool", "sell"]
+[pursuits.horse_breeding]
+weight = 3
+terrains = ["steppe"]
+subsistence = ["herding", "mixed_farming"]
+words = ["horse", "grass", "leather"]
+[pursuits.woodworking]
+weight = 2
+terrains = ["forest", "mountain"]
+subsistence = ["shifting_fields", "mixed_farming"]
+words = ["wood", "tree", "axe", "build"]
+[pursuits.beekeeping]
+weight = 1
+terrains = ["forest"]
+subsistence = ["shifting_fields", "mixed_farming"]
+words = ["honey", "bee", "sell"]
+
+# Why part of a people leaves when a language splits. `subsistence` limits a
+# motive to peoples who live that way, and `traders` to those some of whom
+# travel to trade.
 [[motives]]
 motive = "crowding"
 weight = 3
-livelihoods = []
 [[motives]]
 motive = "drought"
 weight = 2
-livelihoods = []
 [[motives]]
 motive = "war"
 weight = 3
-livelihoods = []
 [[motives]]
 motive = "pasture"
 weight = 5
-livelihoods = ["herder"]
+subsistence = ["herding"]
 [[motives]]
 motive = "trade"
 weight = 5
-livelihoods = ["trader"]
+traders = true
 
 [contact]
 # Peoples meet when a language's branch begins: those who left find new
 # neighbours, and those who stayed turn to the ones they have. `reach` is how
 # much border can lie between the lands that two peoples hold at the time;
-# where one side trades, it is larger.
+# where some of one side travel to trade, it is larger.
 reach = 2
 trader_reach = 4
 # The chance that a people with neighbours borrows from one of them.
 chance = 0.8
-# The chance that a neighbour with a larger society is dominant.
+# The chance that a neighbour with a larger polity is dominant.
 dominance = 0.5
 # How much more is borrowed from a dominant people, in percent.
 dominant_percent = 250
@@ -175,9 +267,9 @@ step_years = 100
 first_min = 2
 first_max = 4
 # The chance per step that a people takes one more land, and the most it
-# holds, by the size of its society.
-chance = { band = 0.03, tribe = 0.06, chiefdom = 0.09, state = 0.12 }
-most = { band = 2, tribe = 3, chiefdom = 4, state = 5 }
+# holds, by how it is ruled.
+chance = { bands = 0.03, villages = 0.05, clans = 0.07, confederacy = 0.11, chiefdoms = 0.09, city_states = 0.08, kingdom = 0.12 }
+most = { bands = 2, villages = 3, clans = 3, confederacy = 5, chiefdoms = 4, city_states = 4, kingdom = 5 }
 # How much less likely it is to take a land from its own relatives.
 from_kin_percent = 20
 # The chance per step that a people with more than one land loses one.
@@ -188,7 +280,7 @@ stays = 0.7
 
 # How the boundaries of the peoples shift between those events, cell by cell.
 # A cell goes to the neighbour whose claim to it is the best: claims are the
-# stronger the larger the society, the better its livelihood suits the land,
+# stronger the larger the polity, the better its subsistence suits the land,
 # the nearer its seats and the more of the cell's neighbours it holds. All
 # numbers are guesses.
 [boundaries]
@@ -221,7 +313,7 @@ settle = 20
 every_years = 400
 stir = 0.6
 beyond = 0.45
-newcomers = { forager = 1, herder = 7, farmer = 2 }
+newcomers = { herding = 7, mixed_farming = 3 }
 # How many peoples one arrival may set moving, each pushing the next.
 chain = 4
 # The chance that settled people beat off those who were pushed out of their
@@ -285,12 +377,15 @@ ruled_percent = 250
 # So much only after as many years of rule, and less in proportion under a
 # shorter one.
 ruled_years = 300
-# The chance per step that a people founds one, by the size of its society: as
-# great for a chiefdom, since the first states grew out of chiefdoms, and a
-# state in name is most often one among several of its size.
+# The chance per step that a people founds one, by how it is ruled: as great for
+# chiefdoms, since the first states grew out of those, and one city or one
+# confederacy may subdue the rest and then its neighbours, as Rome and the
+# Mongols did.
 [realms.founding]
-chiefdom = 0.015
-state = 0.013
+confederacy = 0.012
+chiefdoms = 0.014
+city_states = 0.016
+kingdom = 0.013
 [realms.fields]
 society = 150
 "law and custom" = 170
@@ -305,9 +400,9 @@ belief = 140
 [states]
 # No realm is founded from this date on, and nobody conquers new homes.
 from_bp = 500
-# The chance that a people has a state of its own today, by the size of its
-# society.
-sovereign = { band = 0.05, tribe = 0.2, chiefdom = 0.65, state = 0.9 }
+# The chance that a people has a state of its own today, by how it was ruled
+# before.
+sovereign = { bands = 0.05, villages = 0.2, clans = 0.25, confederacy = 0.6, chiefdoms = 0.65, city_states = 0.85, kingdom = 0.9 }
 # The chance that it is a young one, and when those were founded. Before that
 # they mostly belonged to one of the old ones, which are older than `old_min`.
 young = 0.55
@@ -348,11 +443,13 @@ nouns = ["Tradition", "Complex", "Horizon"]
 # The words that may name a site, in the language spoken there today.
 site_names = ["hill", "stone", "bridge", "field", "well", "cave", "village", "sand", "tree"]
 
-# What is found, by how a people is tied to its land.
+# What is found, by where a people dwells.
 [culture.sites]
-settled = { settlement = 6, camp = 0, cemetery = 3, hoard = 1 }
-semi_nomadic = { settlement = 1, camp = 4, cemetery = 4, hoard = 1 }
-nomadic = { settlement = 0, camp = 8, cemetery = 2, hoard = 1 }
+towns = { settlement = 7, camp = 0, cemetery = 3, hoard = 1 }
+villages = { settlement = 6, camp = 0, cemetery = 3, hoard = 1 }
+homesteads = { settlement = 4, camp = 0, cemetery = 4, hoard = 2 }
+seasonal = { settlement = 1, camp = 4, cemetery = 4, hoard = 1 }
+camps = { settlement = 0, camp = 8, cemetery = 2, hoard = 1 }
 
 # The finds that define a culture: as they stand in its name and in a
 # sentence, who left them (an empty list is anyone), and the things among them
@@ -360,47 +457,47 @@ nomadic = { settlement = 0, camp = 8, cemetery = 2, hoard = 1 }
 [[culture.traits]]
 name = "Incised Ware"
 finds = "pottery with incised bands"
-livelihoods = ["farmer", "trader"]
+subsistence = ["shifting_fields", "mixed_farming", "intensive_farming"]
 things = ["pot", "grain"]
 [[culture.traits]]
 name = "Burnished Ware"
 finds = "dark burnished pottery"
-livelihoods = ["farmer", "trader"]
+subsistence = ["shifting_fields", "mixed_farming", "intensive_farming"]
 things = ["pot", "beer"]
 [[culture.traits]]
 name = "Posthouse"
 finds = "long houses on rows of posts"
-livelihoods = ["farmer"]
+subsistence = ["shifting_fields", "mixed_farming", "intensive_farming"]
 things = ["house", "door"]
 [[culture.traits]]
 name = "Ribbed Axe"
 finds = "cast copper axes with a raised rib"
-livelihoods = ["farmer", "trader", "herder"]
+subsistence = ["shifting_fields", "mixed_farming", "intensive_farming", "herding"]
 things = ["axe", "copper"]
 [[culture.traits]]
 name = "Stone Circle"
 finds = "graves within circles of upright stones"
-livelihoods = ["herder"]
+subsistence = ["herding"]
 things = ["grave", "stone"]
 [[culture.traits]]
 name = "Horse Burial"
 finds = "graves in which horses were buried with the dead"
-livelihoods = ["herder"]
+subsistence = ["herding"]
 things = ["horse", "grave"]
 [[culture.traits]]
 name = "Notched Point"
 finds = "arrowheads notched at the base"
-livelihoods = ["forager", "herder"]
+subsistence = ["foraging", "herding"]
 things = ["bow", "arrow"]
 [[culture.traits]]
 name = "Bone Harpoon"
 finds = "barbed harpoons of bone"
-livelihoods = ["forager"]
+subsistence = ["foraging"]
 things = ["bone", "fish"]
 [[culture.traits]]
 name = "Red Ochre"
 finds = "burials strewn with red ochre"
-livelihoods = ["forager"]
+subsistence = ["foraging"]
 things = ["grave", "red"]
 
 [spread]
@@ -489,15 +586,10 @@ space = 0.03
 body = 0.03
 numerals = 0.02
 
-# What a people knows best, by its livelihood or its land. Its words for
-# these are borrowed `factor` times as often.
+# What a people knows best, by its land; `words` of its subsistence and its
+# pursuit come on top. Its words for these are borrowed `factor` times as often.
 [specialties]
 factor = 4
-[specialties.livelihoods]
-forager = ["hunt", "hunter", "bow", "arrow", "honey", "deer", "bear", "fox", "bark", "root", "berry", "net"]
-herder = ["cattle", "sheep", "horse", "goat", "milk", "butter", "cheese", "meat", "grass", "pasture", "wool", "leather"]
-farmer = ["grain", "bread", "seed", "pot", "house", "door", "village", "field", "plough", "flour", "beer", "millstone"]
-trader = ["cloth", "boat", "salt", "road", "count", "friend", "trade", "buy", "sell", "gold", "silver", "copper"]
 [specialties.terrains]
 coast = ["sea", "fish", "salt", "boat", "sand", "net", "shore", "sail", "oar", "harbour"]
 island = ["sea", "fish", "boat", "swim", "bird", "island", "sail", "oar"]

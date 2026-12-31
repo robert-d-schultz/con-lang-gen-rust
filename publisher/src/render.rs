@@ -25,8 +25,8 @@ use minijinja::syntax::SyntaxConfig;
 use minijinja::value::Kwargs;
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, Output, State, Value};
 
-use crate::tex;
 use crate::view::View;
+use crate::{dates, shared, tex};
 
 /// The templates, compiled into the binary: they are the publisher's code.
 const TEMPLATES: &[(&str, &str)] = &[
@@ -87,7 +87,7 @@ fn formatter(out: &mut Output, state: &mut State, value: &Value) -> Result<(), E
 
 /// Spells out numbers below twenty, as academic prose does; larger ones stay
 /// as digits.
-fn number_words(n: u64) -> String {
+pub fn number_words(n: u64) -> String {
     const WORDS: [&str; 20] = [
         "zero",
         "one",
@@ -114,6 +114,29 @@ fn number_words(n: u64) -> String {
         .ok()
         .and_then(|i| WORDS.get(i))
         .map_or_else(|| n.to_string(), |w| (*w).to_owned())
+}
+
+/// A number that opens a sentence, where it cannot stand in digits.
+fn opening(n: u64) -> String {
+    const TENS: [&str; 10] = [
+        "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+    ];
+    fn spelled(n: u64) -> String {
+        let ten = usize::try_from(n / 10).ok().and_then(|i| TENS.get(i));
+        match (n, ten) {
+            (0..20, _) => number_words(n),
+            (_, Some(ten)) if n.is_multiple_of(10) => (*ten).to_owned(),
+            (_, Some(ten)) => format!("{ten}-{}", number_words(n % 10)),
+            (100..1000, None) if n.is_multiple_of(100) => {
+                format!("{} hundred", number_words(n / 100))
+            }
+            (100..1000, None) => {
+                format!("{} hundred and {}", number_words(n / 100), spelled(n % 100))
+            }
+            _ => n.to_string(),
+        }
+    }
+    upfirst(spelled(n))
 }
 
 /// A small number in Roman numerals, as inflection classes are numbered.
@@ -239,9 +262,18 @@ pub fn environment(seed: Seed, manner: &str) -> Result<Environment<'static>, Err
     env.add_function("sep", separator);
     env.add_filter("tex", |s: String| Value::from_safe_string(tex::escape(&s)));
     env.add_filter("words", number_words);
+    env.add_filter("opening", opening);
     env.add_filter("roman", roman);
     env.add_filter("times", times);
     env.add_filter("upfirst", upfirst);
+    // Dates, given in years before the present.
+    env.add_filter("year", dates::year);
+    env.add_filter("span", dates::span);
+    env.add_filter("and_year", dates::and_year);
+    // Shares of a sample, as `n|share(of)`.
+    env.add_filter("share", shared::share);
+    env.add_filter("percent", shared::exact_share);
+    env.add_filter("rate", shared::rate);
     env.add_filter("syllables", |s: String| {
         Value::from_safe_string(syllable_breaks(&tex::escape(&s)))
     });

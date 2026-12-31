@@ -20,6 +20,7 @@ mod expansion;
 pub mod land;
 mod realms;
 mod settlement;
+pub mod society;
 mod states;
 
 use std::cmp::Reverse;
@@ -37,6 +38,8 @@ pub use culture::Culture;
 use expansion::Lands;
 pub use land::{CellId, Cover, Land};
 pub use realms::{Downfall, Province, Realm};
+use society::Setting;
+pub use society::{Descent, Polity, Pursuit, Settlement, Society, Subsistence};
 pub use states::State;
 
 /// A kind of land.
@@ -76,45 +79,6 @@ pub enum Side {
     SouthWest,
     West,
     NorthWest,
-}
-
-/// How a people lives.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Livelihood {
-    Forager,
-    Herder,
-    Farmer,
-    Trader,
-}
-
-impl Livelihood {
-    pub const ALL: [Self; 4] = [Self::Forager, Self::Herder, Self::Farmer, Self::Trader];
-}
-
-/// How a people is tied to its land.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Mobility {
-    Nomadic,
-    SemiNomadic,
-    Settled,
-}
-
-/// How large a society a people forms, smallest first.
-#[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Society {
-    Band,
-    Tribe,
-    Chiefdom,
-    State,
 }
 
 /// Why part of a people left.
@@ -202,9 +166,7 @@ pub struct People {
     /// The language's node id.
     pub language: String,
     pub home: RegionId,
-    pub livelihood: Livelihood,
     pub society: Society,
-    pub mobility: Mobility,
 }
 
 /// Who holds a land.
@@ -246,9 +208,7 @@ impl Holder {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Folk {
     pub who: Holder,
-    pub livelihood: Livelihood,
     pub society: Society,
-    pub mobility: Mobility,
 }
 
 impl Folk {
@@ -258,9 +218,7 @@ impl Folk {
             who: Holder::Speakers {
                 language: p.language.clone(),
             },
-            livelihood: p.livelihood,
             society: p.society,
-            mobility: p.mobility,
         }
     }
 }
@@ -702,7 +660,7 @@ impl World {
         lands: &(Vec<RegionId>, Vec<RegionId>),
     ) -> Option<u32> {
         let (a, b) = (self.people(a)?, self.people(b)?);
-        let trades = [a, b].iter().any(|p| p.livelihood == Livelihood::Trader);
+        let trades = [a, b].iter().any(|p| p.society.trades(data));
         let reach = if trades {
             data.contact.trader_reach
         } else {
@@ -716,7 +674,7 @@ impl World {
         costs.min().filter(|cost| *cost <= reach)
     }
 
-    /// The concepts a people knows best, by its livelihood and its land.
+    /// The concepts a people knows best, by how it lives and its land.
     #[must_use]
     pub fn specialties(&self, data: &WorldData, language: &str) -> BTreeSet<ConceptId> {
         let Some(p) = self.people(language) else {
@@ -724,10 +682,13 @@ impl World {
         };
         let land = self.region(p.home).map(|r| r.terrain);
         let by_land = land.and_then(|t| data.specialties.terrains.get(&t));
-        let by_living = data.specialties.livelihoods.get(&p.livelihood);
+        let by_living = data.subsistence.get(&p.society.subsistence);
+        let by_living = by_living.map(|s| &s.words);
+        let by_pursuit = p.society.pursuit_data(data).map(|p| &p.words);
         by_land
             .into_iter()
             .chain(by_living)
+            .chain(by_pursuit)
             .flatten()
             .cloned()
             .collect()
@@ -752,61 +713,6 @@ fn draw_map(data: &WorldData, rng: &mut Stream) -> World {
         eras: Vec::new(),
         culture: None,
     }
-}
-
-const LIVELIHOODS: [Livelihood; 4] = [
-    Livelihood::Forager,
-    Livelihood::Herder,
-    Livelihood::Farmer,
-    Livelihood::Trader,
-];
-const SOCIETIES: [Society; 4] = [
-    Society::Band,
-    Society::Tribe,
-    Society::Chiefdom,
-    Society::State,
-];
-
-/// How well a livelihood suits a region.
-fn suits(data: &WorldData, terrain: Terrain, l: Livelihood) -> u32 {
-    let land = data.terrains.get(&terrain);
-    land.and_then(|t| t.livelihoods.get(&l).copied())
-        .unwrap_or(0)
-}
-
-/// How a people lives in a region, given how its forebears lived.
-fn draw_livelihood(
-    data: &WorldData,
-    terrain: Terrain,
-    before: Option<Livelihood>,
-    rng: &mut Stream,
-) -> Livelihood {
-    let weight = |l: &Livelihood| {
-        let familiar = if before == Some(*l) {
-            data.peoples.familiar
-        } else {
-            1
-        };
-        suits(data, terrain, *l) * familiar
-    };
-    rng.choose_weighted(&LIVELIHOODS, weight)
-        .copied()
-        .or(before)
-        .unwrap_or(Livelihood::Farmer)
-}
-
-fn draw_society(data: &WorldData, date_bp: u32, l: Livelihood, rng: &mut Stream) -> Society {
-    let era = data.eras.iter().rev().find(|e| e.from_bp >= date_bp);
-    let era = era.or(data.eras.first());
-    let weight = |s: &Society| {
-        if l == Livelihood::Forager && *s > data.peoples.largest_foragers {
-            return 0;
-        }
-        era.and_then(|e| e.sizes.get(s).copied()).unwrap_or(0)
-    };
-    rng.choose_weighted(&SOCIETIES, weight)
-        .copied()
-        .unwrap_or(Society::Band)
 }
 
 /// A branch of the tree, as the world sees it.
@@ -851,13 +757,11 @@ fn settle_outsiders(
         let Some(&(home, _)) = rng.choose_weighted(&free, |(_, w)| *w) else {
             return;
         };
-        let livelihood = draw_livelihood(data, world.regions[home.0].terrain, None, rng);
+        let terrain = world.regions[home.0].terrain;
         world.outsiders.push(People {
             language: format!("x{k}"),
             home,
-            livelihood,
-            society: draw_society(data, date_bp, livelihood, rng),
-            mobility: data.peoples.mobility_of(livelihood),
+            society: society::draw(data, Setting::new(terrain, date_bp), rng),
         });
     }
 }
@@ -908,8 +812,10 @@ fn meet(
         return None;
     }
     // Large and near peoples have the most to give.
-    let &(lender, _) = rng.choose_weighted(&met, |(p, near)| 12 * (1 + p.society as u32) / near)?;
-    let dominant = lender.society > me.society && rng.chance(data.contact.dominance);
+    let &(lender, _) =
+        rng.choose_weighted(&met, |(p, near)| 12 * (1 + p.society.polity.scale()) / near)?;
+    let dominant = lender.society.polity.scale() > me.society.polity.scale()
+        && rng.chance(data.contact.dominance);
     Some(WorldEvent {
         date_bp,
         event: Event::Contact {
@@ -1072,13 +978,11 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
     let fewest = central.iter().map(cut).min();
     central.retain(|r| Some(cut(r)) == fewest);
     let home = rng.choose(&central).copied().unwrap_or(RegionId(0));
-    let livelihood = draw_livelihood(data, world.regions[home.0].terrain, None, &mut rng);
+    let terrain = world.regions[home.0].terrain;
     let first = People {
         language: shape.id.clone(),
         home,
-        livelihood,
-        society: draw_society(data, shape.date_bp, livelihood, &mut rng),
-        mobility: data.peoples.mobility_of(livelihood),
+        society: society::draw(data, Setting::new(terrain, shape.date_bp), &mut rng),
     };
     let mut rng = Stream::new(seed, "world/outsiders");
     settle_outsiders(data, &mut world, home, shape.date_bp, &mut rng);
@@ -1284,7 +1188,8 @@ mod tests {
     fn foragers_form_no_states() {
         for (_, w) in worlds(300) {
             for p in &w.peoples {
-                assert!(p.livelihood != Livelihood::Forager || p.society <= Society::Tribe);
+                let s = p.society;
+                assert!(s.subsistence != Subsistence::Foraging || s.polity.scale() <= 1);
             }
         }
     }
@@ -1453,7 +1358,7 @@ mod tests {
                 assert_eq!(r.downfall.is_none(), r.to_bp == 0, "{at}");
                 let p = w.people(&r.ruler).expect("a people");
                 assert_eq!(p.home, r.capital, "{at}");
-                assert_ne!(p.livelihood, Livelihood::Forager, "{at}");
+                assert_ne!(p.society.subsistence, Subsistence::Foraging, "{at}");
                 if let Some(s) = all.iter().find(|s| s.shape.id == r.ruler) {
                     assert!(s.start_bp.expect("not the first") > r.from_bp, "{at}");
                     assert!(s.shape.date_bp <= r.to_bp, "{at}");
@@ -1613,7 +1518,7 @@ mod tests {
                     fate,
                     Fate::Absorbed | Fate::Subjected | Fate::Fled { .. } | Fate::Destroyed
                 );
-                let settled = family || from.mobility == Mobility::Settled;
+                let settled = family || !from.society.settlement.moves();
                 assert_eq!(fought, settled, "seed {seed}: {from:?} {fate:?}");
                 fights += usize::from(fought);
                 if let Fate::MovedOn { to } = fate {

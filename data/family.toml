@@ -30,7 +30,11 @@ extinct = [
     { count = 1, weight = 3 },
     { count = 2, weight = 1 },
 ]
-min_extinct_bp = 500
+min_extinct_bp = 200
+# How often such a language is instead the sister of a living one, from an
+# ancestor of which nothing else is spoken today, as only Modern Greek is left
+# of Ancient Greek. Not every tree has room for that. A guess.
+sole_survivor = 0.6
 # Each split is placed at an even share of the time left along its
 # lineage, then moved by up to this percentage of that share.
 jitter_percent = 15
@@ -91,6 +95,52 @@ real = [
     "Welsh", "Wolof", "Xhosa", "Yakut", "Yiddish", "Yoruba", "Yucatec",
     "Yupik", "Zapotec", "Zulu",
 ]
+
+# How the languages between the proto-language and today's are named. Nobody
+# knows what their speakers called them, so their students do it.
+#
+# One with a single living descendant is that language at an older stage:
+# "Ancient X", like Ancient Greek, if it is at least `ancient_years` old, and
+# "Old X", like Old English, if it is younger, or "Pre-X", like Pre-Germanic,
+# if nothing written is left of it. One with several gets a name of
+# its own, from what is known of its speakers. The weights say how often each
+# way is taken among those that are open. All are guesses.
+[ancestor_names]
+ancient_years = 1000
+# After the realm that its speakers ruled: "of X" in the language of that
+# name, or with `after_place` before it.
+realm = 8
+# After the kind of land its speakers moved to: "coast language", in its own
+# reconstructed words.
+settlers = 5
+# After the land where it was spoken, in the same way.
+land = 3
+# From the beginnings of the names of two descendants, as Khoisan.
+blend = 3
+# From the names of two descendants, the first in a combining form, as
+# Indo-European. This is open only if that language makes adjectives with a
+# suffix ("having X") and puts the first of two joined words under the second.
+combined = 6
+# What makes the name of a land or a realm that of a language, as in Common
+# Slavic, where the language that the name is from marks no genitive on a
+# noun and nothing written is left of the one to be named. It is a word of its own, since an English suffix, as in Anatolian,
+# would pass for one of the invented language.
+after_place = "Common"
+# The words for "language" in a name of the second kind.
+tongues = ["language", "tongue", "word", "voice"]
+# How many letters a blend has at least.
+blend_letters = 5
+# How many syllables a combining form has at most.
+combining_syllables = 3
+
+# The words for each kind of land in such a name.
+[ancestor_names.lands]
+coast = ["shore", "sea"]
+island = ["island", "sea"]
+steppe = ["grass", "wind"]
+forest = ["forest", "tree"]
+mountain = ["mountain", "stone"]
+river_valley = ["river", "valley"]
 
 # Peoples name their lands by what is found there, some of them with a word
 # for what it is like, as in Greenland or the Black Forest. All shares here

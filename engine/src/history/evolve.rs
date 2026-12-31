@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::{CatalogueLaw, Load, Pressure, SoundChangeData};
-use super::events::{self, Span, WordLoss};
+use super::events::{self, Conversion, Span, WordLoss};
 use super::form::{self, Unit, apply_law, finish, law_applied, loose_word, sounds_of};
 use super::phonemicize::{self, Settled};
 use super::state::{State, derive_stress};
@@ -17,7 +17,7 @@ use super::{
 use crate::data::Catalogue;
 use crate::grammar::Ending;
 use crate::language::Language;
-use crate::lexicon::catalogue::{ConceptId, PartOfSpeech};
+use crate::lexicon::catalogue::{ConceptId, Gram, PartOfSpeech};
 use crate::lexicon::formation::WordFormation;
 use crate::lexicon::kinship::KinshipChange;
 use crate::lexicon::numerals::NumeralChange;
@@ -576,7 +576,8 @@ fn epoch_stages(
 
 /// The daughter's lexicon: the parent's words that last to the end of the
 /// branch and the new ones, as the laws left them. With it, the inherited
-/// words aligned with their etyma.
+/// words aligned with their etyma, and those that are another part of speech
+/// now.
 fn inherit(
     cat: &Catalogue,
     parent: &Language,
@@ -584,10 +585,11 @@ fn inherit(
     life: &lexical::Outcome,
     lexical_changes: &[LexicalChange],
     (phonotactics, prosody): (&Phonotactics, &Prosody),
-) -> (Lexicon, Alignments) {
+) -> (Lexicon, Alignments, Vec<Conversion>) {
     let units: BTreeMap<LexemeId, &Vec<Unit>> =
         state.ids.iter().copied().zip(&state.lexemes).collect();
     let mut alignments = Alignments::new();
+    let mut conversions = Vec::new();
     let lexemes: Vec<Lexeme> = life
         .survivors()
         .filter_map(|lid| {
@@ -597,12 +599,29 @@ fn inherit(
             match parent.lexicon.get(lid) {
                 Some(l) => {
                     alignments.insert(lid, u.iter().map(|x| x.source).collect());
+                    let pos = word_class(cat, l.pos, &concepts);
+                    let form = form.unwrap_or_else(|| l.form.clone());
+                    let (gender, class) = if pos == l.pos {
+                        let gender = state.genders.get(&lid).cloned();
+                        (gender, state.classes.get(&lid).copied())
+                    } else {
+                        let (gender, class) = by_rule(cat, state, pos, &concepts, &form);
+                        conversions.push(Conversion {
+                            lexeme: lid,
+                            from: l.pos,
+                            to: pos,
+                            gender: gender.clone(),
+                            class,
+                        });
+                        (gender, class)
+                    };
                     Some(Lexeme {
                         concepts,
-                        form: form.unwrap_or_else(|| l.form.clone()),
+                        pos,
+                        form,
                         origin: Origin::Inherited,
-                        gender: state.genders.get(&lid).cloned(),
-                        class: state.classes.get(&lid).copied(),
+                        gender,
+                        class,
                         ..l.clone()
                     })
                 }
@@ -622,14 +641,7 @@ fn inherit(
                         .and_then(|c| cat.lexicon.concept(c))
                         .map(|c| c.pos)?;
                     let form = form?;
-                    // A new word has the gender and the class that the rules
-                    // of the time give it.
-                    let segs = form.segments();
-                    let concept = concepts.first().and_then(|c| cat.lexicon.concept(c));
-                    let rules = state.morphology.gender.as_ref();
-                    let rules = rules.filter(|_| pos == PartOfSpeech::Noun);
-                    let gender = rules.map(|r| r.of(&cat.grammar.groups, concept, &segs));
-                    let class = state.morphology.class_by_ending(pos, Ending::of(&segs));
+                    let (gender, class) = by_rule(cat, state, pos, &concepts, &form);
                     Some(Lexeme {
                         id: lid,
                         concepts,
@@ -649,7 +661,37 @@ fn inherit(
         colour_stage: parent.lexicon.colour_stage.clone(),
         kinship: BTreeMap::new(),
     };
-    (lexicon, alignments)
+    (lexicon, alignments, conversions)
+}
+
+/// The part of speech of a word that was of the class `was`: that one as
+/// long as a concept it expresses is of it. A noun that has come to mean
+/// nothing but `in' is one no more.
+fn word_class(cat: &Catalogue, was: PartOfSpeech, concepts: &[ConceptId]) -> PartOfSpeech {
+    let classes = concepts.iter().filter_map(|c| cat.lexicon.concept(c));
+    let classes: Vec<PartOfSpeech> = classes.map(|c| c.pos).collect();
+    match classes.first() {
+        Some(first) if !classes.contains(&was) => *first,
+        _ => was,
+    }
+}
+
+/// The gender and the inflection class that the rules of the time give a
+/// word that is new in its class of words.
+fn by_rule(
+    cat: &Catalogue,
+    state: &State<'_>,
+    pos: PartOfSpeech,
+    concepts: &[ConceptId],
+    form: &Word,
+) -> (Option<Gram>, Option<u8>) {
+    let segs = form.segments();
+    let concept = concepts.first().and_then(|c| cat.lexicon.concept(c));
+    let rules = state.morphology.gender.as_ref();
+    let rules = rules.filter(|_| pos == PartOfSpeech::Noun);
+    let gender = rules.map(|r| r.of(&cat.grammar.groups, concept, &segs));
+    let class = state.morphology.class_by_ending(pos, Ending::of(&segs));
+    (gender, class)
 }
 
 /// Lets in the words borrowed at the start of a later epoch, said as the
@@ -1121,7 +1163,7 @@ fn run(
         (&toned, secondary, tone_rules),
     );
 
-    let (mut lexicon, alignments) = inherit(
+    let (mut lexicon, alignments, conversions) = inherit(
         cat,
         parent,
         &state,
@@ -1207,6 +1249,7 @@ fn run(
         grammar_changes,
         lexical_changes: words.changes,
         lexical_losses: words.losses,
+        conversions,
         formation_changes: Vec::new(),
         numeral_changes: words.numerals,
         kinship_changes: words.kinship,

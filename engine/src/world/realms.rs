@@ -13,7 +13,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::catalogue::WorldData;
-use super::{Lands, Livelihood, People, RegionId, Society, Span, World};
+use super::society::{self, Polity, Subsistence};
+use super::{Lands, People, RegionId, Span, World};
 use crate::lexicon::catalogue::ConceptId;
 use crate::rng::{Probability, Seed, Stream};
 
@@ -236,14 +237,15 @@ impl Play<'_> {
             s.start_bp.is_some_and(|b| b > date_bp)
                 && s.shape.date_bp.saturating_add(d.shortest_years) <= date_bp
         });
-        let chance = |s: Society| d.founding.get(&s).copied().unwrap_or(Probability::NEVER);
-        let family = family.map(|(k, (_, p))| (k, p, chance(p.society)));
-        // The others are described as the family first knew them; how large
-        // their societies were later is a matter of the era.
-        let era = self.data.eras.iter().rev().find(|e| e.from_bp >= date_bp);
-        let states = era.map_or(0, |e| e.sizes.get(&Society::State).copied().unwrap_or(0));
-        let sizes = era.map_or(1, |e| e.sizes.values().sum::<u32>().max(1));
-        let outside = chance(Society::State).scaled(u64::from(states), u64::from(sizes));
+        let chance = |s: Polity| d.founding.get(&s).copied().unwrap_or(Probability::NEVER);
+        let family = family.map(|(k, (_, p))| (k, p, chance(p.society.polity)));
+        // The others are described as the family first knew them; how they
+        // were ruled later is a matter of the era.
+        let outside = society::era(self.data, date_bp).map_or(Probability::NEVER, |e| {
+            let all = e.polities.values().sum::<u32>().max(1);
+            let each = e.polities.iter().map(|(p, w)| chance(*p).ppm() * w);
+            Probability::from_ppm(each.sum::<u32>() / all)
+        });
         let outside = self
             .world
             .outsiders
@@ -251,7 +253,7 @@ impl Play<'_> {
             .map(|p| (usize::MAX, p, outside));
         family
             .chain(outside)
-            .filter(|(_, p, _)| p.livelihood != Livelihood::Forager && !taken(p))
+            .filter(|(_, p, _)| p.society.subsistence != Subsistence::Foraging && !taken(p))
             .collect()
     }
 

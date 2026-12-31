@@ -1,31 +1,39 @@
 ((= The historical phonology of one branch. Expects `h` (a history view),
    `lname` (the daughter's name), `pname` (the parent's name) and `key` (a
    prefix for variant() keys and labels). =))
-((* from "macros.tex" import citet, shiftcharts, deriv, steps, fate, phones, phonemes, phonemehood *))
+((* from "macros.tex" import citet, shiftcharts, deriv, steps, fate, allophones, phonemes, phonemehood *))
 \section{From ((( pname ))) to ((( lname )))}\label{sec:((( key )))-history}
 
 \subsection{Overview}
 ((* set pick = variant(key ~ "/hist-intro", 3) *))
 ((* if pick == 0 *))
-((( pname ))) was spoken about ((( h.start_bp ))) years before the present((* if h.end_bp *)), and ((( lname ))) about ((( h.end_bp )))((* endif *)). ((* if h.epochs == 1 *))Within one period((* else *))In the ((( h.epochs|words ))) periods((* endif *)) of ((( h.epoch_years ))) years ((* if h.end_bp *))between them((* else *))since then((* endif *)), the sounds of ((( pname ))) were reshaped by ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)).
+((( pname ))) was spoken about ((( h.start_bp|year )))((* if h.end_bp *)), and ((( lname ))) about ((( h.end_bp|year )))((* endif *)). ((* if h.end_bp *))In the time between them((* else *))Since then((* endif *)), the sounds of ((( pname ))) ((( "were" if h.end_bp else "have been" ))) reshaped by ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)).
 ((* elif pick == 1 *))
-((( lname ))) goes back to ((( pname ))) by ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)) spread over some ((( h.span_years ))) years, from about ((( h.start_bp ))) BP on. We reckon with ((( h.epochs|words ))) ((* if h.epochs == 1 *))period((* else *))periods((* endif *)) of ((( h.epoch_years ))) years.
+((( lname ))) goes back to ((( pname ))) by ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *))((* if h.laws|length == 1 *)) in the ((( h.span_years ))) years from about ((( h.start_bp|year ))) on.((* else *)), spread over the ((( h.span_years ))) years from about ((( h.start_bp|year ))) on.((* endif *))((( " " )))
 ((* else *))
-Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over that time, which we divide into ((( h.epochs|words ))) ((* if h.epochs == 1 *))period((* else *))periods((* endif *)) of ((( h.epoch_years ))) years, ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)) transformed its sounds.
+Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over that time, ((( h.laws|length|words ))) regular sound ((* if h.laws|length == 1 *))law((* else *))laws((* endif *)) transformed its sounds.
 ((* endif *))
 ((( say(key ~ "/chron", plain=[
-  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they applied, with rough dates in years before the present (BP) and the number of words of the core vocabulary that each changed.",
-  "They stand in Table~\\ref{tab:" ~ key ~ "-chron} in the order in which they applied. Dates are in years before the present (BP), and the last column counts the words of the core vocabulary that a law changed.",
+  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they applied, with rough dates and the share of the words that each changed.",
+  "They stand in Table~\\ref{tab:" ~ key ~ "-chron} in the order in which they applied. Dates are approximate, and the last column gives the share of the words that a law changed.",
 ], cautious=[
-  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they seem to have applied; dates are approximate, in years before the present (BP), and the last column counts the words of the core vocabulary each law changed.",
-  "Their probable order is that of Table~\\ref{tab:" ~ key ~ "-chron}. The dates, in years before the present (BP), are no more than estimates; the last column says how many words of the core vocabulary a law touched.",
+  "Table~\\ref{tab:" ~ key ~ "-chron} lists them in the order in which they seem to have applied; dates are approximate, and the last column gives the share of the words each law changed.",
+  "Their probable order is that of Table~\\ref{tab:" ~ key ~ "-chron}. The dates are no more than estimates; the last column says what share of the words a law touched.",
 ], brisk=[
-  "Table~\\ref{tab:" ~ key ~ "-chron} has them in order, with dates (BP) and the number of core words each changed.",
-  "For their order, their dates (BP) and how many core words each changed, see Table~\\ref{tab:" ~ key ~ "-chron}.",
+  "Table~\\ref{tab:" ~ key ~ "-chron} has them in order, with dates and the share of the words each changed.",
+  "For their order, their dates and the share of the words each changed, see Table~\\ref{tab:" ~ key ~ "-chron}.",
 ]) )))
 
-((* set head *)) & \textit{law} & \textit{period (BP)} & \textit{words} \\((* endset *))
-\begin{longtable}{@{}rL{0.6\linewidth}lr@{}}
+((* if h.epochs > 1 *))
+((( say(key ~ "/periods", plain=[
+  "We divide the branch into periods of " ~ h.epoch_years ~ " years, and date a law by the one it falls in.",
+  "Nothing can be dated more closely than to one of the periods of " ~ h.epoch_years ~ " years into which the branch is divided here.",
+  "Each date is one of the periods of " ~ h.epoch_years ~ " years into which we divide the branch.",
+]) )))
+((* endif *))
+
+((* set head *)) & \textit{law} & \textit{period} & \textit{words (\%)} \\((* endset *))
+\begin{longtable}{@{}rL{0.48\linewidth}lr@{}}
 \caption{The sound laws from ((( pname ))) to ((( lname ))), in the order they applied}\label{tab:((( key )))-chron}\\
 \toprule
 ((( head|safe )))
@@ -38,7 +46,7 @@ Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over 
 \bottomrule
 \endlastfoot
 ((* for law in h.laws *))
-((( law.number ))) & ((( law.name|capitalize ))) & ((( law.dates ))) & ((( law.count ))) \\
+((( law.number ))) & ((( law.name|capitalize ))) & ((( law.dates ))) & ((( law.count|rate(h.words) ))) \\
 ((* endfor *))
 \end{longtable}
 
@@ -49,7 +57,8 @@ Some ((( h.span_years ))) years separate ((( pname ))) from ((( lname ))). Over 
   "The input to the laws is the phonetic form of the words, including the allophones of " ~ pname ~ ".",
 ]) )))
 ((* for i in h.inherited *))
-In ((( pname ))), ((( phones(i.split.to) ))) ((* if i.split.to|length == 1 *))was an allophone((* else *))were allophones((* endif *)) of ((( phonemes(i.split.from) ))) ({}((( i.name ))))((* if i.split.status == "allophonic" *)), and ((* if i.split.to|length == 1 *))it still is((* else *))they still are((* endif *)) in ((( lname ))).((* elif i.split.status == "phonemic" *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name )))) made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* else *)) Later changes made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* endif *))((( phonemehood(i.split, lname) )))((* else *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name ))))((* else *)) A later change((* endif *)) changed ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) again.((* endif *))((( " " )))
+((* set was = "was" if i.split.to|length == 1 else "were" *))
+((* if loop.first *))In ((( pname ))), ((( allophones(i.split, was ~ (" an allophone" if was == "was" else " allophones"), false) )))((* else *))((( allophones(i.split, was ~ (" one" if was == "was" else " allophones")) )))((* endif *)) ({}((( i.name ))))((* if i.split.status == "allophonic" *)), and ((* if i.split.to|length == 1 *))it still is((* else *))they still are((* endif *)) in ((( lname ))).((* elif i.split.status == "phonemic" *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name )))) made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* else *)) Later changes made ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) unpredictable, ((* endif *))((( phonemehood(i.split, lname) )))((* else *)).((* if i.split.after *)) Law ((( i.split.after ))) ({}((( i.split.after_name ))))((* else *)) A later change((* endif *)) changed ((* if i.split.to|length == 1 *))it((* else *))them((* endif *)) again.((* endif *))((( " " )))
 ((* endfor *))
 
 ((* endif *))
@@ -67,7 +76,7 @@ For each law we give the rule and some of the words it changed. ((* if d.status 
 \begin{enumerate}
 ((* for law in h.laws *))
 ((* set note = d.notes.laws[loop.index0] *))
-\item\label{((( note.label )))} \textit{((( law.name|capitalize )))} ({}((( law.kind ))), ((( law.dates ))) BP).\\*
+\item\label{((( note.label )))} \textit{((( law.name|capitalize )))} ({}((* if law.kind not in law.name *))((( law.kind ))), ((* endif *))((( law.dates )))).\\*
 ((* for r in law.rules *))
 \ipa{((( r )))}\\*
 ((* endfor *))
@@ -75,7 +84,7 @@ For each law we give the rule and some of the words it changed. ((* if d.status 
 ((* if o.shown *))
 Sounds changed: ((* for x in o.shown *))\ipa{((( x.from )))}~>~\ipa{((( x.to )))}((* if not loop.last *)), ((* endif *))((* endfor *))((* if o.more *)) and ((( o.more|words ))) more((* endif *)).
 ((* endif *))
-((* if law.count == 1 *))One word((* else *))((( law.count|words|capitalize ))) words((* endif *)), for example ((* for e in law.examples *))((( deriv(e) )))((* if not loop.last *)); ((* endif *))((* endfor *)).
+((( law.count|share(h.words)|upfirst ))) of the words, for example ((* for e in law.examples *))((( deriv(e) )))((* if not loop.last *)); ((* endif *))((* endfor *)).
 ((* if law.split *))((( fate(law.split, lname) )))
 ((* endif *))
 ((* if note.worn *))

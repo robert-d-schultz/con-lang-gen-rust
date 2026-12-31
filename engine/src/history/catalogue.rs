@@ -431,6 +431,8 @@ pub struct Drift {
     /// A setting that at least this share of languages of the same order
     /// have the opposite of is given up without delay.
     pub untenable: Probability,
+    /// The years for which a setting that has won gets no rival.
+    pub rest: u32,
     /// Weights of what a rival does in an epoch.
     pub advance: u32,
     pub fade: u32,
@@ -555,7 +557,7 @@ pub struct Pronoun {
 
 impl GrammarChangeData {
     /// Checks what the types cannot: that every lever has niches to arise
-    /// in, and that shares grow and stay below the whole.
+    /// in, and that shares grow and stay within half.
     pub fn validate(&self) -> Result<(), String> {
         for lever in Lever::ALL {
             let n = self.drift.niches.iter().find(|n| n.levers.contains(&lever));
@@ -564,8 +566,8 @@ impl GrammarChangeData {
             }
         }
         let s = &self.drift.shares;
-        if s.is_empty() || s.windows(2).any(|w| w[0] >= w[1]) || s.iter().any(|&x| x >= 100) {
-            return Err("drift.shares must grow and stay below 100".to_owned());
+        if s.is_empty() || s.windows(2).any(|w| w[0] >= w[1]) || s.iter().any(|&x| x > 50) {
+            return Err("drift.shares must grow and stay within 50".to_owned());
         }
         if let Some(c) = self.clines.iter().find(|c| c.sources.is_empty()) {
             return Err(format!("the cline to {} has no sources", c.gram));

@@ -19,6 +19,8 @@ use crate::shared::{
 
 /// How many nouns are given as examples of a gender.
 const EXAMPLES: usize = 4;
+/// How many are named that have it against the rule.
+const STRAYS: usize = 3;
 
 /// The percentage of words that must bear out a rule for it to be given.
 const MOSTLY: usize = 80;
@@ -33,7 +35,11 @@ pub struct GenderView {
     /// The endings whose nouns have it where the meaning does not tell.
     pub endings: Vec<&'static str>,
     pub otherwise: bool,
+    /// Nouns that have it by the rule.
     pub examples: Vec<WordView>,
+    /// Some that have it against the rule, for their meaning would give
+    /// another.
+    pub strays: Vec<WordView>,
 }
 
 #[derive(Debug, Serialize)]
@@ -54,7 +60,7 @@ pub struct GendersView {
 pub fn affix(e: &Exponent) -> String {
     let form = exponent_form(e);
     let shapes = form.split(" / ").map(|shape| match e.placement {
-        _ if shape == "∅" => shape.to_owned(),
+        _ if shape == "Ø" => shape.to_owned(),
         Placement::Prefix => format!("{shape}-"),
         Placement::Suffix => format!("-{shape}"),
         _ => shape.to_owned(),
@@ -70,8 +76,9 @@ pub fn as_on_nouns(lang: &Language, e: &Exponent) -> bool {
         && nouns.any(|x| x.grams == e.grams && affix(x) == affix(e) && x.placement == e.placement)
 }
 
-/// The exponents for the table of them: persons from the first to the
-/// third, and of the pronouns' cases those that nouns do not have alike.
+/// The exponents for the table of them: those of a category together,
+/// persons from the first to the third, and of the pronouns' cases those that
+/// nouns do not have alike.
 pub fn listed(lang: &Language) -> Vec<&Exponent> {
     let m = &lang.grammar.morphology;
     let place = |c: Category, g: &Gram| {
@@ -85,6 +92,12 @@ pub fn listed(lang: &Language) -> Vec<&Exponent> {
         pairs.map(|(c, g)| place(*c, g)).collect()
     };
     let mut out: Vec<&Exponent> = m.exponents.iter().collect();
+    // A value gained late comes after the exponents of other categories.
+    let first = |e: &Exponent| {
+        let mut all = m.exponents.iter();
+        all.position(|x| (&x.categories, x.class) == (&e.categories, e.class))
+    };
+    out.sort_by_key(|e| first(e));
     for run in out.chunk_by_mut(|a, b| (&a.categories, a.class) == (&b.categories, b.class)) {
         run.sort_by_key(|e| key(e));
     }
@@ -185,6 +198,15 @@ pub struct IrregularView {
     pub parts: Vec<PartView>,
 }
 
+/// The forms of the pronouns.
+#[derive(Debug, Serialize)]
+pub struct Pronouns {
+    pub table: Table,
+    /// Whether the rows are the cases and the columns the pronouns, and not
+    /// the reverse.
+    pub by_case: bool,
+}
+
 #[derive(Debug, Serialize)]
 pub struct InflectionView {
     pub genders: Option<GendersView>,
@@ -193,8 +215,7 @@ pub struct InflectionView {
     /// Values that a change of the stem marks, with an example of each.
     pub stem_changes: Vec<StemChangeView>,
     pub reduplication: Vec<ReduplicationView>,
-    /// The forms of the pronouns: rows are pronouns, columns cases.
-    pub pronouns: Option<Table>,
+    pub pronouns: Option<Pronouns>,
     /// Whether the table of exponents leaves out case affixes of pronouns
     /// that are those of the nouns.
     pub shared_case: bool,
@@ -218,25 +239,26 @@ pub struct ReduplicationView {
     pub example: Option<ContrastView>,
 }
 
+/// What the nouns of a group of meanings name, as the items of a list.
 #[must_use]
-pub fn group_name(group: &str) -> &'static str {
+pub fn group_names(group: &str) -> &'static [&'static str] {
     match group {
-        "male" => "males",
-        "female" => "females",
-        "human" => "people",
-        "spirit" => "spirits and the lights of the sky",
-        "animal" => "animals",
-        "plant" => "plants",
-        "long" => "long things",
-        "round" => "round things",
-        "flat" => "flat things",
-        "implement" => "tools and weapons",
-        "dwelling" => "buildings",
-        "vehicle" => "boats and carts",
-        "part" => "parts of the body",
-        "mass" => "food and materials",
-        "idea" => "abstract things",
-        _ => "other things",
+        "male" => &["males"],
+        "female" => &["females"],
+        "human" => &["people"],
+        "spirit" => &["spirits", "the lights of the sky"],
+        "animal" => &["animals"],
+        "plant" => &["plants"],
+        "long" => &["long things"],
+        "round" => &["round things"],
+        "flat" => &["flat things"],
+        "implement" => &["tools", "weapons"],
+        "dwelling" => &["buildings"],
+        "vehicle" => &["boats", "carts"],
+        "part" => &["parts of the body"],
+        "mass" => &["food", "materials"],
+        "idea" => &["abstract things"],
+        _ => &["other things"],
     }
 }
 
@@ -301,19 +323,38 @@ fn genders(
                 .iter()
                 .filter(|l| l.gender.as_ref() == Some(g))
                 .collect();
+            // The gender that the meaning of a noun gives it.
+            let meant = |l: &Lexeme| {
+                let concept = record.concepts.get(l.concepts.first()?)?;
+                let mut meanings = rules.meanings.iter();
+                Some(&meanings.find(|r| concept.groups.contains(&r.group))?.gender)
+            };
+            let given = rules.meanings.iter().any(|r| r.gender == *g);
+            let (strays, regular): (Vec<&Lexeme>, Vec<&Lexeme>) =
+                nouns.iter().partition(|l| meant(l).is_some_and(|m| m != g));
+            // Where the meaning gives the gender to some nouns, these show it.
+            let (typical, rest): (Vec<&Lexeme>, Vec<&Lexeme>) = regular
+                .into_iter()
+                .partition(|l| !given || meant(l).is_some());
+            let typical = if typical.is_empty() { rest } else { typical };
             // Common words from all over the list.
-            let step = (nouns.len() / EXAMPLES).max(1);
-            let examples = nouns.iter().step_by(step).take(EXAMPLES);
+            let step = (typical.len() / EXAMPLES).max(1);
+            let examples = typical.iter().step_by(step).take(EXAMPLES);
+            let strays = strays.iter().take(STRAYS);
             let groups = rules.meanings.iter().filter(|r| r.gender == *g);
             // Endings that no longer tell the gender are not given for it.
             let endings = rules.endings.iter().filter(|r| !blurred && r.gender == *g);
             GenderView {
                 gram: g.0.clone(),
                 count: nouns.len(),
-                groups: groups.map(|r| group_name(&r.group)).collect(),
+                groups: groups
+                    .flat_map(|r| group_names(&r.group))
+                    .copied()
+                    .collect(),
                 endings: endings.map(|r| ending_name(r.ending)).collect(),
                 otherwise: rules.otherwise == *g,
                 examples: examples.map(|l| WordView::of(record, lang, l)).collect(),
+                strays: strays.map(|l| WordView::of(record, lang, l)).collect(),
             }
         })
         .collect();
@@ -498,7 +539,7 @@ fn contrast(
 }
 
 /// The forms of the pronouns in one table.
-fn pronouns(record: &FamilyRecord, lang: &Language) -> Option<Table> {
+fn pronouns(record: &FamilyRecord, lang: &Language) -> Option<Pronouns> {
     let header = values(lang, Category::PronounCase)?;
     let rows = lang
         .grammar
@@ -515,10 +556,30 @@ fn pronouns(record: &FamilyRecord, lang: &Language) -> Option<Table> {
                 })
                 .collect(),
         });
-    Some(Table {
+    let table = Table {
         rows: rows.collect(),
         header: header.iter().map(|g| g.0.clone()).collect(),
+    };
+    // Many cases side by side would be set too small to read.
+    let by_case = table.header.len() > table.rows.len();
+    Some(Pronouns {
+        table: if by_case { turned(&table) } else { table },
+        by_case,
     })
+}
+
+/// A table with its rows as columns.
+fn turned(t: &Table) -> Table {
+    let row = |(i, label): (usize, &String)| Row {
+        label: label.clone(),
+        cells: (t.rows.iter())
+            .map(|r| r.cells.get(i).cloned().unwrap_or_default())
+            .collect(),
+    };
+    Table {
+        header: t.rows.iter().map(|r| r.label.clone()).collect(),
+        rows: t.header.iter().enumerate().map(row).collect(),
+    }
 }
 
 /// How an exponent that is not an affix is described in the table.

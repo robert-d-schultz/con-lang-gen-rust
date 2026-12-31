@@ -39,7 +39,7 @@ Finished on 24 December 2026.
 - The book goes back in time: living languages first, the proto-language last.
 - One romanization for the whole family, with a history of its own.
 - All land is settled, and migrations drive others out. Realms and empires. Lands with a real shape and moving boundaries. Maps of peoples only. The states of today.
-- Three critical readings and what came of them; see [REVIEWING.md](REVIEWING.md).
+- Four critical readings and what came of them; see [REVIEWING.md](REVIEWING.md).
 - Signs drawn from pen movements, in place of strokes attached to a frame.
 
 ## Versions of the record
@@ -67,5 +67,9 @@ Finished on 24 December 2026.
 | 27 | Stress levelled, vowels put into rare clusters |
 | 28 | Articles, modals and the uses of classifiers, by what they mean |
 | 29 | `statistics` out of `phonology`: they are about the words |
+| 30 | `named_after` with realms, settlers, blends and older stages |
+| 31 | `named_after` with combining forms |
+| 32 | `society` by subsistence, settlement, polity, descent and pursuit, in place of `livelihood`, `society` and `mobility` |
+| 33 | `named_after` a land or realm says whether the name is a genitive of the language's `own` |
 
 Number 14 was skipped.

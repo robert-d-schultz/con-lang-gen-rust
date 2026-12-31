@@ -1,5 +1,8 @@
 ((= How one language makes new words. Expects `l`, `lname` and `key`, as
    language.tex does. =))
+((= A word that another was made of, with what it meant then. =))
+((* macro part(p) *))\ipa{/((( p.word.form|syllables )))/} `((( p.word.gloss )))'((* if p.then *)) ({}`((( p.then[0] )))' in ((( p.then[1] ))))((* endif *))((* endmacro *))
+((* macro compounds(all) *))((* for x in all *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' is made of ((( part(x.parts[0]) ))) and ((( part(x.parts[1]) )))((( sep(loop.revindex, "; and ", "; ") )))((* endfor *))((* endmacro *))
 \section{Word formation}\label{sec:((( key )))-formation}
 ((* set f = l.formation *))
 ((* if f.affixes *))
@@ -7,31 +10,40 @@
   "New words are made from others with " ~ n,
   lname ~ " derives new words by means of " ~ n,
   "Derivation makes use of " ~ n,
-]) )))((* if f.derived *)), to which the lexicon owes ((( f.derived|words ))) of its words((* endif *)).
+]) )))((* if f.derived *)), to which the lexicon owes ((( f.derived|share(l.lexeme_count) ))) of its words((* endif *)).
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 ((* for a in f.affixes *))
-\item \ipa{((( a.form|syllables )))}((* if a.second *)) or \ipa{((( a.second )))}((* endif *)) makes ((( a.makes )))((* for x in a.examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' from \ipa{/((( x.parts[0].form|syllables )))/} `((( x.parts[0].gloss )))'((* endfor *)).
+\item \ipa{((( a.form|syllables )))}((* if a.second *)) or \ipa{((( a.second )))}((* endif *)) makes ((( a.makes )))((* for x in a.examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' from ((( part(x.parts[0]) )))((* endfor *)).((* if a.arisen *)) It is new, and was the word \ipa{/((( a.arisen.word.form|syllables )))/} `((( a.arisen.word.gloss )))' at the head of compounds((* if a.arisen.shown_by *)) such as \ipa{/((( a.arisen.shown_by.form|syllables )))/} `((( a.arisen.shown_by.gloss )))'((* endif *)).((* endif *))
+
 ((* endfor *))
 \end{itemize}
-((* set bare = f.affixes|rejectattr("examples")|list *))
+((* set bare = f.affixes|rejectattr("examples")|rejectattr("arisen")|list *))
 ((* if bare *))
 No word of the lexicon shows ((* for a in bare *))\ipa{((( a.form|syllables )))}((( sep(loop.revindex, " or ") )))((* endfor *)) plainly((* if bare|map(attribute="count")|sum *)); the words that have ((( "it" if bare|length == 1 else "them" ))) are among those that no longer show their making((* endif *)).
 ((* endif *))
 ((* else *))
 No affix makes new words.
 ((* endif *))
-((* for x in f.arisen *))
-The affix \ipa{((( x.form|syllables )))} is new: it is what became of the word \ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' at the head of compounds((* if x.shown_by *)) such as \ipa{/((( x.shown_by.form|syllables )))/} `((( x.shown_by.gloss )))'((* endif *)).
-((* endfor *))
-((* for x in f.lost *))
-((( pname )))'s \ipa{((( x.form|syllables )))}, which made ((( x.makes ))), ((* if x.worn *))was worn away by the sound laws((* else *))makes no more words((* endif *))((* if x.count *)), but ((( x.count|words ))) that it made ((* if x.count == 1 *))is((* else *))are((* endif *)) still in use((* endif *)).
+((= What is left of an affix that makes no more words. =))
+((* macro left(x) *))((* if x.count *))still found in ((( x.count|share(l.lexeme_count) ))) of the words((* endif *))((* endmacro *))
+((* for worn in [false, true] *))
+((* set gone = f.lost|selectattr("worn", "equalto", worn)|list *))
+((* if gone|length == 1 *))
+((* set x = gone[0] *))
+((( pname )))'s \ipa{((( x.form|syllables )))}, which made ((( x.makes ))), ((( "was worn away by the sound laws" if worn else "makes no more words" )))((* if x.count *)), but is ((( left(x) )))((* endif *)).
+((* elif gone *))
+((( gone|length|opening ))) affixes of ((( pname ))) ((( "were worn away by the sound laws" if worn else "make no more words" ))): ((* for x in gone *))\ipa{((( x.form|syllables )))}, which made ((( x.makes )))((* if x.count *)) ({}((( left(x) ))))((* endif *))((( sep(loop.revindex, "; and ", "; ") )))((* endfor *)).
+((* endif *))
 ((* endfor *))
 ((* if f.compounds *))
 
-The lexicon has ((( f.compounds|words ))) compound((* if f.compounds > 1 *))s((* endif *)). New ones put the head ((( "last" if f.head_last else "first" )))((* if f.turned *)), against the order of ((( pname )))((* endif *))((* for x in f.compound_examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' is made of \ipa{/((( x.parts[0].form|syllables )))/} `((( x.parts[0].gloss )))' and \ipa{/((( x.parts[1].form|syllables )))/} `((( x.parts[1].gloss )))'((* endfor *)).
+((( f.compounds|share(l.lexeme_count)|upfirst ))) of the words are compounds. New ones put the head ((( "last" if f.head_last else "first" )))((* if f.turned *)), against the order of ((( pname )))((* endif *))((* if f.compound_examples *)): ((( compounds(f.compound_examples) )))((* endif *)).
+((* if f.older_compounds *))
+In older ones it comes ((( "first" if f.head_last else "last" ))): ((( compounds(f.older_compounds) ))).
+((* endif *))
 ((* endif *))
 ((* if f.hidden *))
-((( f.hidden|words|capitalize ))) built ((* if f.hidden == 1 *))word no longer shows its making((* else *))words no longer show their making((* endif *))((* if f.hidden > f.obscured|length *)), among them((* else *)):((* endif *))((* for o in f.obscured *)) \ipa{/((( o.word.form|syllables )))/} `((( o.word.gloss )))', once ((( o.made_of )))((* if o.remade *)), which would now give \ipa{/((( o.remade|syllables )))/}((* endif *))((* if not loop.last *));((* else *)).((* endif *))((* endfor *))
+((( f.hidden|share(f.derived + f.compounds)|upfirst ))) of the built words no longer show their making((* if f.hidden > f.obscured|length *)), among them((* else *)):((* endif *))((* for o in f.obscured *)) \ipa{/((( o.word.form|syllables )))/} `((( o.word.gloss )))', once ((( o.made_of )))((* if o.remade *)), which would now give \ipa{/((( o.remade|syllables )))/}((* endif *))((* if not loop.last *));((* else *)).((* endif *))((* endfor *))
 
 ((* endif *))

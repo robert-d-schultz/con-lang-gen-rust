@@ -4,69 +4,66 @@
 ((* set o = v.world *))
 ((* set home = o.peoples[0] *))
 ((* macro land(terrain) *))((* if terrain == "island" *))an ((* elif terrain != "mountains" *))a ((* endif *))((* if terrain == "coast" *))stretch of ((* endif *))((( terrain )))((* endmacro *))
-((= Of the peoples of one way of life who lost their land, how many met with
-   each fate. =))
+((= What became of the peoples of one way of life who lost their land, the
+   commonest fate first. =))
 ((* set fates = {
-  "subjected": ["was subjected", "were subjected"],
-  "fled": ["was driven out", "were driven out"],
-  "destroyed": ["did not survive", "did not survive"],
-  "absorbed": ["was assimilated by the newcomers", "were assimilated by the newcomers"],
-  "moved_on": ["occupied a neighbouring land in turn", "occupied a neighbouring land in turn"],
-  "withdrew": ["withdrew to related groups", "withdrew to related groups"],
-  "left": ["left the area", "left the area"],
-  "broken": ["was repelled elsewhere and broke up", "were repelled elsewhere and broke up"],
-  "scattered": ["dispersed among its neighbours", "dispersed among their neighbours"],
+  "subjected": "were subjected",
+  "fled": "were driven out",
+  "destroyed": "did not survive",
+  "absorbed": "were assimilated by the newcomers",
+  "moved_on": "occupied a neighbouring land in turn",
+  "withdrew": "withdrew to related groups",
+  "left": "left the area",
+  "broken": "were repelled elsewhere and broke up",
+  "scattered": "dispersed among their neighbours",
 } *))
-((* macro often(n) *))((* if n < 3 *))((( n|times )))((* else *))((( n|words ))) times((* endif *))((* endmacro *))
 ((* macro lost(kind, aside, counts) *))
-((* set total = counts|map(attribute="count")|sum *))
-((* if total == 1 *))In one case the land was taken from a ((( kind ))) people, which ((( fates[counts[0].fate][0] ))).
-((* elif total *))((( kind|capitalize ))) peoples((( aside ))) lost their land in ((( total|words ))) cases: ((* for c in counts *))((( c.count|words ))) ((( fates[c.fate][0 if c.count == 1 else 1] )))((( sep(loop.revindex) )))((* endfor *)).
+((* if counts *))((( kind|capitalize ))) peoples((( aside ))) who lost their land ((* set most = fates[counts[0].fate] *))((* if counts|length == 1 *))((( most )))((* elif most is startingwith("were ") *))were mostly ((( most[5:] )))((* else *))mostly ((( most )))((* endif *))((* if counts|length > 1 *)); others ((* for c in counts[1:] *))((( fates[c.fate] )))((( sep(loop.revindex, " or ") )))((* endfor *))((* endif *)).
 ((* endif *))
 ((* endmacro *))
 \section{The speakers and their world}\label{sec:world}
 ((* set lands = o.homelands *))
-The speakers of ((( proto ))) were ((( home.livelihood ))) organized in ((( home.society ))). Their ((* if lands|length > 1 *))homeland extended over ((( names(lands) ))), with its centre probably in ((( home.region ))), ((( land(home.terrain) )))((* else *))homeland was ((( home.region ))), ((( land(home.terrain) )))((* endif *)). The surrounding lands were already inhabited, so that every expansion of the family was at the expense of an earlier population (Section~\ref{sec:migrations}). Table~\ref{tab:peoples} lists the peoples whose languages are known, with the part of the area in which each lived. Lands are cited by the name given to them by the first people of the family to live there or, failing that, by the name used by its nearest neighbours.
+The speakers of ((( proto ))) were ((( home.society.who ))). They lived in ((( home.society.settlement ))) and ((( home.society.governed ))). ((* if home.society.pursued *))Some of them ((( home.society.pursued ))). ((* endif *))Their ((* if lands|length > 1 *))homeland extended over ((( names(lands) ))), with its centre probably in ((( home.region ))), ((( land(home.terrain) )))((* else *))homeland was ((( home.region ))), ((( land(home.terrain) )))((* endif *)). The surrounding lands were already inhabited, so that every expansion of the family was at the expense of an earlier population (Section~\ref{sec:migrations}). Table~\ref{tab:peoples} lists the peoples whose languages are known, with the part of the area in which each lived, and Table~\ref{tab:societies} how they lived. Lands are cited by the name given to them by the first people of the family to live there or, failing that, by the name used by its nearest neighbours.
 
 ((* if o.outsiders *))
 ((* set one = o.outsiders|length == 1 *))
-((* if one *))One other language family was((* else *))((( o.outsiders|length|words|capitalize ))) other language families were((* endif *)) in contact with this one: ((* for p in o.outsiders *))the ((( p.name ))) languages, spoken throughout the period in ((( p.region ))), ((( land(p.terrain) ))) in the ((( p.side ))) of the area((( sep(loop.revindex, ", and ", "; ") )))((* endfor *)). ((* if one *))Its((* else *))Their((* endif *)) internal history lies outside the scope of this book. Since it can rarely be determined which of ((* if one *))its((* else *))their((* endif *)) languages a loanword was taken from, or what form it had there at the time, loans are attributed to the family as a whole and cited in one conventional form for all dates.((* set told = namespace(taught=false) *))((* for p in o.literate *)) A ((( p.name ))) language was written by about ((( p.since_bp ))) BP((* if p.taught and told.taught *)), and passed its signs on too((* elif p.taught *)), and its signs are among those that the family uses((* set told.taught = true *))((* elif loop.first *)), though no language of the family has its script from there((* endif *)).((* endfor *))
+((* if one *))One other language family was((* else *))((( o.outsiders|length|opening ))) other language families were((* endif *)) in contact with this one: ((* for p in o.outsiders *))the ((( p.name ))) languages, spoken throughout the period in ((( p.region ))), ((( land(p.terrain) ))) in the ((( p.side ))) of the area((( sep(loop.revindex, ", and ", "; ") )))((* endfor *)). ((* if one *))Its((* else *))Their((* endif *)) internal history lies outside the scope of this book. Since it can rarely be determined which of ((* if one *))its((* else *))their((* endif *)) languages a loanword was taken from, or what form it had there at the time, loans are attributed to the family as a whole and cited in one conventional form for all dates.((* set told = namespace(taught=false) *))((* for p in o.literate *)) A ((( p.name ))) language was written by about ((( p.since_bp|year )))((* if p.taught and told.taught *)), and passed its signs on too((* elif p.taught *)), and its signs are among those that the family uses((* set told.taught = true *))((* elif loop.first *)), though no language of the family has its script from there((* endif *)).((* endfor *))
 
 ((* endif *))
-The languages of the remaining peoples are unrecorded before the last few centuries, and none that is spoken today can be connected with them, so that these peoples are identified here by territory and livelihood. Some of the words left without an etymology in this book may derive from their languages.
+The languages of the remaining peoples are unrecorded before the last few centuries, and none that is spoken today can be connected with them, so that these peoples are identified here by where they lived and by what they lived on. Some of the words left without an etymology in this book may derive from their languages.
 
 ((* import "map.tex" as map *))
 \newcommand{\coastline}{((( o.ground.coast )))}
 \subsection{The homeland}\label{sec:homeland}
 ((* set c = o.culture *))
-No text records where ((( proto ))) was spoken. Figure~\ref{fig:map} shows the homeland as reconstructed for the time before the first split, about ((( o.first_bp ))) BP; its limits are approximate.((* if c *)) Its speakers are identified with an archaeological culture, the ((( c.name ))), dated between about ((( c.from_bp ))) and ((( c.to_bp ))) BP and defined by ((( c.finds ))).((* endif *))
+No text records where ((( proto ))) was spoken. Figure~\ref{fig:map} shows the homeland as reconstructed for the time before the first split, about ((( o.first_bp|year ))); its limits are approximate.((* if c *)) Its speakers are identified with an archaeological culture, the ((( c.name ))), dated between about ((( c.from_bp|and_year(c.to_bp) ))) and defined by ((( c.finds ))).((* endif *))
 
 \begin{figure}[htbp]
 \centering
 ((( map.homeland(o.ground, o.advance) )))
 ((* call map.key() *))\mapkey{map one}{reconstructed homeland of ((( proto )))} \mapsign{map peak}{mountains}((* endcall *))
-\caption{The reconstructed homeland of ((( proto ))), before about ((( o.first_bp ))) BP}\label{fig:map}
+\caption{The reconstructed homeland of ((( proto ))), before about ((( o.first_bp|year )))}\label{fig:map}
 \end{figure}
 
 ((* if c *))
 ((* set n = c.sites|length *))
-((* if c.type_site *))The culture has its name from ((( c.type_site[0] ))) ({}((( c.type_site[2] ))) for `((( c.type_site[1] )))'), the first of its sites to be described. ((* endif *))The ((( n|words ))) known sites of the culture (Figure~\ref{fig:sites}) comprise ((* for k in c.kinds *))((( k.count|words ))) ((( k.named )))((( sep(loop.revindex) )))((* endfor *)). ((* if c.beyond *))((( c.beyond|words|capitalize ))) of them ((( "lies" if c.beyond == 1 else "lie" ))) outside the homeland as it is drawn here((* else *))All of them lie within the homeland as it is drawn here((* endif *)).((* if c.words *)) The vocabulary agrees with the finds, since ((( proto ))) had ((( "a word" if c.words|length == 1 else "words" ))) for ((* for w in c.words *))`((( w.gloss )))' ({}\rec{\ipa{((( w.form|syllables )))}})((( sep(loop.revindex) )))((* endfor *)).((* endif *)) ((* set after = o.first_bp - c.to_bp *))((* if after > 50 *))The latest finds are some ((( after ))) years younger than the first split((* else *))The latest finds are of about the time of the first split((* endif *)).
+((* if c.type_site *))The culture has its name from ((( c.type_site[0] ))) ({}((( c.type_site[2] ))) for `((( c.type_site[1] )))'), the first of its sites to be described. ((* endif *))The ((( n|words ))) known sites of the culture (Figure~\ref{fig:sites}) comprise ((* for k in c.kinds *))((( k.count|words ))) ((( k.named )))((( sep(loop.revindex) )))((* endfor *)). ((* if c.beyond *))((( c.beyond|opening ))) of them ((( "lies" if c.beyond == 1 else "lie" ))) outside the homeland as it is drawn here((* else *))All of them lie within the homeland as it is drawn here((* endif *)).((* if c.words *)) The vocabulary agrees with the finds, since ((( proto ))) had ((( "a word" if c.words|length == 1 else "words" ))) for ((* for w in c.words *))`((( w.gloss )))' ({}\rec{\ipa{((( w.form|syllables )))}})((( sep(loop.revindex) )))((* endfor *)).((* endif *)) ((* set after = o.first_bp - c.to_bp *))((* if after > 50 *))The latest finds are some ((( after ))) years younger than the first split((* else *))The latest finds are of about the time of the first split((* endif *)).
 
 \begin{figure}[htbp]
 \centering
 ((( map.sites(o.ground, o.advance, c) )))
 ((* call map.key() *))((* for k in c.kinds *))\mapsign{map ((( k.kind )))}{((( k.kind )))} ((* endfor *))((* if c.type_site *))\mapsign{circle, draw, line width=0.25mm, inner sep=0mm, minimum size=3mm}{type site, ((( c.type_site[0] )))} ((* endif *))\maplimit{reconstructed homeland}((* endcall *))
-\caption{Sites of the ((( c.name ))), about ((( c.from_bp )))--((( c.to_bp ))) BP}\label{fig:sites}
+\caption{Sites of the ((( c.name ))), about ((( c.from_bp|span(c.to_bp) )))}\label{fig:sites}
 \end{figure}
 ((* endif *))
 
 \subsection{Migrations and wars}\label{sec:migrations}
 ((* set t = o.turnover *))
 ((* if t *))
-((* if t.from_bp == t.to_bp *))About ((( t.from_bp ))) BP((* else *))Between about ((( t.from_bp ))) and ((( t.to_bp ))) BP((* endif *)), land is known to have changed hands ((( often(t.takings) )))((* if t.by_family == t.takings *)), always((* else *)), ((* if t.by_family *))((( often(t.by_family) )))((* else *))never((* endif *))((* endif *)) in favour of speakers of ((( proto ))) or of its descendants. ((( lost("settled", "", t.settled) ))) ((( lost("nomadic or semi-nomadic", ", less tied to a particular territory,", t.mobile) )))
+((* if t.from_bp == t.to_bp *))About ((( t.from_bp|year )))((* else *))Between about ((( t.from_bp|and_year(t.to_bp) )))((* endif *)), one people is known to have taken the place of another in several parts of the area, ((( {"always": "in every case to the advantage of", "mostly": "mostly to the advantage of", "often": "in many cases to the advantage of", "seldom": "now and then to the advantage of", "never": "but never to the advantage of"}[t.by_family] ))) speakers of ((( proto ))) or of its descendants. ((( lost("settled", "", t.settled) ))) ((( lost("nomadic or semi-nomadic", ", less tied to a particular territory,", t.mobile) )))
 ((* set n = t.livelihoods|length *))
 ((* if n *))
-((( n|words|capitalize ))) ((( "people" if n == 1 else "peoples" ))) outside the family changed ((( "its" if n == 1 else "their" ))) livelihood in the same period((* if n > 3 *)), among them((* else *)):((* endif *)) ((* for c in t.livelihoods[:3] *))((( c.who ))), who had become ((( c.now ))) by about ((( c.date_bp ))) BP((( sep(loop.revindex, ", and ") )))((* endfor *)).
+((( n|opening ))) ((( "people" if n == 1 else "peoples" ))) outside the family changed ((( "its" if n == 1 else "their" ))) way of life in the same period((* if n > 3 *)), among them((* else *)):((* endif *)) ((* for c in t.livelihoods[:3] *))((( c.who ))), who had become ((( c.now ))) by about ((( c.date_bp|year )))((( sep(loop.revindex, ", and ") )))((* endfor *)).
 ((* endif *))
 ((* endif *))
 Figure~\ref{fig:spread} shows how far the family had spread by which date, and Figures~\ref{fig:migrations-1} and~\ref{fig:migrations-2} where its languages were spoken at ((( o.frames|length|words ))) dates.
@@ -75,7 +72,7 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 \centering
 ((* set a = o.advance *))
 ((( map.advance(o.ground, a) )))
-((* call map.key() *))\mapkey{map one}{homeland, ((( o.first_bp ))) BP} ((* for f in a.fronts|reverse *))\mapkey{map front ((( f.shade )))}{((* if f.date_bp *))by ((( f.date_bp ))) BP((* else *))by today((* endif *))} ((* endfor *))((* for m in a.moves *))\mbox{\tikz[baseline=(n.base)]{\node[map number] (n) {((( m.number )))};}~((( m.name ))), ((( m.date_bp ))) BP}\hspace{1.2em plus 1em} ((* endfor *))((* endcall *))
+((* call map.key() *))\mapkey{map one}{homeland, ((( o.first_bp|year )))} ((* for f in a.fronts|reverse *))\mapkey{map front ((( f.shade )))}{((* if f.date_bp *))by ((( f.date_bp|year )))((* else *))by today((* endif *))} ((* endfor *))((* for m in a.moves *))\mbox{\tikz[baseline=(n.base)]{\node[map number] (n) {((( m.number )))};}~((( m.name ))), ((( m.date_bp|year )))}\hspace{1.2em plus 1em} ((* endfor *))((* endcall *))
 \caption{The spread of the family. Each dotted line is the front that its languages had reached by the date on it, smoothed; lands that they later lost are included. Where two lines run close together, the front hardly moved between their dates.((* if a.moves *)) ((* if a.moves|length == 1 *))The arrow marks a migration to a new land((* else *))Arrows mark migrations to new lands((* endif *)).((* endif *))}\label{fig:spread}
 \end{figure}
 
@@ -84,11 +81,11 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 \begin{figure}[htbp]
 \centering
 ((* for f in pair *))
-{\small\textit{((* if f.date_bp *))about ((( f.date_bp ))) BP((* else *))the present((* endif *))}}\par\smallskip
+{\small\textit{((* if f.date_bp *))about ((( f.date_bp|year )))((* else *))the present((* endif *))}}\par\smallskip
 ((( map.frame(o.ground, f) )))((* if not loop.last *))\par\medskip((* endif *))
 
 ((* endfor *))
-\caption{The languages of the family about ((( pair[0].date_bp ))) BP and ((* if pair[1].date_bp *))about ((( pair[1].date_bp ))) BP((* else *))today((* endif *)).((* if at == 0 *)) Boundaries are approximate. Reconstructed languages have an ellipse about where they were spoken.((* if o.outsiders *)) Areas filled with dots belonged to other known families.((* endif *)) The blank areas had other languages, of which nothing is known.((* else *)) The languages of the blank areas belong to neither the family nor ((* if o.outsiders *))the others named here((* else *))any that it borrowed from((* endif *)).((* endif *))}\label{fig:migrations-((( at // 2 + 1 )))}
+\caption{The languages of the family about ((( pair[0].date_bp|year ))) and ((* if pair[1].date_bp *))about ((( pair[1].date_bp|year )))((* else *))today((* endif *)).((* if at == 0 *)) Boundaries are approximate. Reconstructed languages have an ellipse about where they were spoken.((* if o.outsiders *)) Areas filled with dots belonged to other known families.((* endif *)) The blank areas had other languages, of which nothing is known.((* else *)) The languages of the blank areas belong to neither the family nor ((* if o.outsiders *))the others named here((* else *))any that it borrowed from((* endif *)).((* endif *))}\label{fig:migrations-((( at // 2 + 1 )))}
 \end{figure}
 ((* endmacro *))
 ((= The accounts of the migrations go round their phrasings, so that no two
@@ -98,7 +95,7 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 ((= What became of those whose land was taken, after "they" or "who". =))
 ((* macro fate(a, i) *))((* set homes = "towns" if a.towns else "villages" *))((* if a.fate == "moved_on" *))((( turn([
   "moved on and occupied " ~ a.to,
-  "in turn took " ~ a.to ~ " from its inhabitants",
+  "in turn took " ~ a.to ~ ("" if a.onward else " from its inhabitants"),
   "made up for the loss at the expense of their neighbours in " ~ a.to,
 ], i) )))((* elif a.fate == "withdrew" *))((( turn([
   "withdrew to related groups in " ~ a.to,
@@ -131,16 +128,18 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 ((= A taking told in one breath: who came, whose land it was, and what became
    of them. =))
 ((* macro taken(a, date, i) *))((* set by = a.by ~ (" from outside the area" if a.from_beyond else "") *))((* set lot = fate(a, i) *))((( turn([
-  "About " ~ date ~ " BP " ~ by ~ " took " ~ a.region ~ " from " ~ a.loser ~ ", who " ~ lot ~ ".",
-  a.region ~ " was held by " ~ a.loser ~ " until about " ~ date ~ " BP, when " ~ by ~ " took it. The previous inhabitants " ~ lot ~ ".",
-  a.region ~ " was occupied by " ~ by ~ " about " ~ date ~ " BP. Its earlier inhabitants, " ~ a.loser ~ ", " ~ lot ~ ".",
+  "About " ~ date|year ~ " " ~ by ~ " took " ~ a.region ~ " from " ~ a.loser ~ ", who " ~ lot ~ ".",
+  a.region ~ " was held by " ~ a.loser ~ " until about " ~ date|year ~ ", when " ~ by ~ " took it. The previous inhabitants " ~ lot ~ ".",
+  a.region ~ " was occupied by " ~ by ~ " about " ~ date|year ~ ". Its earlier inhabitants, " ~ a.loser ~ ", " ~ lot ~ ".",
 ], i) )))((* endmacro *))
 ((= The land that those who left a people, or were driven from their own, came to. =))
 ((* macro reached(a, i) *))((* set lot = fate(a, i) *))((( turn([
   a.region ~ " had until then been held by " ~ a.loser ~ ", who " ~ lot ~ ".",
   a.region ~ " was then the land of " ~ a.loser ~ ". These " ~ lot ~ ".",
   "The earlier inhabitants of " ~ a.region ~ ", " ~ a.loser ~ ", " ~ lot ~ ".",
-], i) )))((* if a.named and (start + i) % 2 == 0 *)) The newcomers called the land ((( a.region ))), `((( a.named )))'.((* endif *))((* endmacro *))
+], i) )))((* if a.named and (start + i) % 2 == 0 *)) ((( a.region ))) is the name that the new settlers gave the land, and means `((( a.named )))'.((* endif *))((* endmacro *))
+((= Those who lost their lands one after another, in one sentence. =))
+((* macro onward(chain, i) *))((* for a in chain *))((( ("The " if loop.first else "the ") if not a.kin else "" )))((( (a.loser|upfirst if loop.first else a.loser) if a.kin else a.loser ))) of ((( a.region ))) ((* if a.fate == "moved_on" *))((( "then took" if loop.first else "took" ))) ((( a.to )))((* else *))((( fate(a, i) )))((* endif *))((( sep(loop.revindex, ", and ") )))((* endfor *)).((* endmacro *))
 ((* macro ended(a, i) *))((* if a.ended *)) ((( turn([
   "Their language is not attested after this date, from which the last texts in " ~ a.ended ~ " come.",
   "The last texts in " ~ a.ended ~ " date from this time.",
@@ -154,7 +153,7 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
   "drought": ["After a prolonged drought", "a prolonged drought"],
   "war": ["In a period of warfare", "warfare"],
   "pasture": ["In search of pasture", "the search for new pasture"],
-  "trade": ["In pursuit of trade", "trade"],
+  "trade": ["With the growth of trade", "the growth of trade"],
 } *))
 ((* set shown = namespace(maps=0, aside=false) *))
 ((* for s in o.stories *))
@@ -171,22 +170,22 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 ((* set key = "story-" ~ loop.index *))
 ((* set p = s.parting *))
 ((* if s.raid *))((* set homes = "towns" if s.raid.towns else "villages" *))((( turn([
-  "About " ~ s.date_bp ~ " BP " ~ s.raid.by ~ " raided " ~ s.raid.region ~ ", the land of the " ~ s.raid.on ~ " people, but did not occupy it.",
-  "The " ~ s.raid.on ~ " people were attacked in " ~ s.raid.region ~ " about " ~ s.date_bp ~ " BP by " ~ s.raid.by ~ ", who destroyed several " ~ homes ~ " before they were repelled.",
-  "About " ~ s.date_bp ~ " BP " ~ s.raid.region ~ " was attacked by " ~ s.raid.by ~ ". The " ~ s.raid.on ~ " people kept the land, but lost several " ~ homes ~ ".",
+  "About " ~ s.date_bp|year ~ " " ~ s.raid.by ~ " raided " ~ s.raid.region ~ ", the land of the " ~ s.raid.on ~ " people, but did not occupy it.",
+  "The " ~ s.raid.on ~ " people were attacked in " ~ s.raid.region ~ " about " ~ s.date_bp|year ~ " by " ~ s.raid.by ~ ", who destroyed several " ~ homes ~ " before they were repelled.",
+  "About " ~ s.date_bp|year ~ " " ~ s.raid.region ~ " was attacked by " ~ s.raid.by ~ ". The " ~ s.raid.on ~ " people kept the land, but lost several " ~ homes ~ ".",
 ], i) ))) ((* endif *))
 ((* if p *))
 ((* if s.raid *))((* set why = ["After this attack", "this attack"] *))
 ((* elif p.motive == "partition" *))((* set why = ["With the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})", "the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})"] *))
 ((* elif p.motive == "distance" *))((* set why = ["", "distance"] *))
 ((* else *))((* set why = causes[p.motive] *))((* endif *))
-((* set when = "" if s.raid else ", about " ~ s.date_bp ~ " BP (" ~ p.era ~ ")" *))
+((* set when = "" if s.raid else ", about " ~ s.date_bp|year ~ " (" ~ p.era ~ ")" *))
 ((* set where = settled(p) *))
 ((* set apart = divided(p) *))
 ((* if p.motive in ["distance", "partition"] and not p.leavers and p.parted *))((( turn([
-  "About " ~ s.date_bp ~ " BP (" ~ p.era ~ ") the speech of the " ~ p.name ~ " people, who held several lands by then, divided where it was spoken: into " ~ p.stayed ~ " in " ~ p.home ~ ", and " ~ apart ~ ".",
-  "No migration accounts for the split of " ~ p.name ~ ", about " ~ s.date_bp ~ " BP (" ~ p.era ~ "). " ~ p.stayed ~ " developed in " ~ p.home ~ ", the centre of its area, and " ~ apart ~ ".",
-  p.name ~ " had come to be spoken over so wide an area by about " ~ s.date_bp ~ " BP (" ~ p.era ~ ") that its dialects drifted apart. That of " ~ p.home ~ " became " ~ p.stayed ~ "; the others are the sources of " ~ apart ~ ".",
+  "About " ~ s.date_bp|year ~ " (" ~ p.era ~ ") the speech of the " ~ p.name ~ " people, who were spread widely by then, divided where it was spoken: into " ~ p.stayed ~ " in " ~ p.home ~ ", and " ~ apart ~ ".",
+  "No migration accounts for the split of " ~ p.name ~ ", about " ~ s.date_bp|year ~ " (" ~ p.era ~ "). " ~ p.stayed ~ " developed in " ~ p.home ~ ", the centre of its area, and " ~ apart ~ ".",
+  p.name ~ " had come to be spoken over so wide an area by about " ~ s.date_bp|year ~ " (" ~ p.era ~ ") that its dialects drifted apart. That of " ~ p.home ~ " became " ~ p.stayed ~ ", " ~ ("another " if p.parted|length == 1 else "others ") ~ apart ~ ".",
 ], i) )))((* if p.motive == "partition" *)) The split followed ((( why[1]|safe ))).((* endif *))
 ((* elif p.leavers *))((( turn([
   why[0] ~ when ~ ", part of the " ~ p.name ~ " people left. They became the speakers of " ~ where ~ ", while " ~ p.stayed ~ " continues the language of those who stayed.",
@@ -196,6 +195,7 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 ((* endif *))
 ((* for a in s.arrivals *))
 ((* if loop.first and not p *))((( taken(a, s.date_bp, i) )))((* else *))((( reached(a, i + loop.index0) )))((* endif *))((( ended(a, i) )))((( " " )))
+((* if a.onward *))((( onward(a.onward, i + loop.index) )))((* for x in a.onward *))((( ended(x, i) )))((* endfor *))((( " " )))((* endif *))
 ((* endfor *))
 ((* endfor *))
 
@@ -207,22 +207,22 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 ((* if o.realms *))
 ((* set n = o.realms|length *))
 ((* set empires = o.realms|selectattr("empire")|list|length *))
-((( n|words|capitalize ))) ((( "state" if n == 1 else "states" ))) of the area ((( "is" if n == 1 else "are" ))) known to have ruled peoples other than ((( "its" if n == 1 else "their" ))) own((* if empires and n == 1 *)), and at its height it was large enough to be called an empire((* elif empires == n *)), all of them large enough at their height to be called empires((* elif empires *)), of which ((( empires|words ))) ((( "was" if empires == 1 else "were" ))) large enough to be called ((( "an empire" if empires == 1 else "empires" )))((* endif *)). Table~\ref{tab:realms} lists ((( "it" if n == 1 else "them" ))), and Figure~\ref{fig:realms} shows ((* if n == 1 *))it at its((* elif n <= 4 *))each at its((* else *))the four largest at their((* endif *)) greatest extent.
+Before the states of today, ((( n|words ))) ((( "state" if n == 1 else "states" ))) of the area ((( "is" if n == 1 else "are" ))) known to have ruled peoples other than ((( "its" if n == 1 else "their" ))) own((* if empires and n == 1 *)), and at its height it was large enough to be called an empire((* elif empires == n *)), all of them large enough at their height to be called empires((* elif empires *)), of which ((( empires|words ))) ((( "was" if empires == 1 else "were" ))) large enough to be called ((( "an empire" if empires == 1 else "empires" )))((* endif *)). Table~\ref{tab:realms} lists ((( "it" if n == 1 else "them" ))), and Figure~\ref{fig:realms} shows ((* if n == 1 *))it at its((* elif n <= 4 *))each at its((* else *))the four largest at their((* endif *)) greatest extent.
 
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}llllrr@{}}
+\begin{tabular}{@{}llllr@{}}
 \toprule
-\textit{name} & \textit{meaning} & \textit{rulers' language} & \textit{rulers' land} & \textit{date BP} & \textit{lands} \\
+\textit{name} & \textit{meaning} & \textit{rulers' language} & \textit{rulers' land} & \textit{date} \\
 \midrule
 ((* for r in o.realms *))
-((( r.name ))) & `((( r.means )))' & ((( r.ruler )))((* if r.outside *)) family((* endif *)) & \textit{((( r.capital )))} & ((( r.from_bp )))--((( r.to_bp if r.to_bp else "present" ))) & ((( r.lands ))) \\
+((( r.name ))) & `((( r.means )))' & ((( r.ruler )))((* if r.outside *)) family((* endif *)) & \textit{((( r.capital )))} & ((( r.from_bp|span(r.to_bp) ))) \\
 ((* endfor *))
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{States that ruled other peoples, with the number of lands at their greatest extent, the rulers' own included}\label{tab:realms}
+\caption{States that ruled other peoples}\label{tab:realms}
 \end{table}
 
 \begin{figure}[htbp]
@@ -230,7 +230,7 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 ((* set at = namespace(n=0) *))
 ((* for r in o.realms if r.extent *))
 \begin{minipage}[t]{0.47\linewidth}\centering
-{\small ((( r.name ))), about ((( r.height_bp ))) BP}\par\smallskip
+{\small ((( r.name ))), about ((( r.height_bp|year )))}\par\smallskip
 \adjustbox{max width=\linewidth}{((( map.extent(o.ground, r.extent) )))}
 \end{minipage}((* if loop.index is odd and not loop.last *))\hfill((* elif not loop.last *))\par\bigskip((* endif *))
 
@@ -244,57 +244,57 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 ((* set kind = "empire" if r.empire else "state" *))
 ((* set people = "speakers of a " ~ r.ruler ~ " language" if r.outside else r.ruler ~ " people" *))
 ((( say(key ~ "/founded", plain=[
-  r.name ~ ", the " ~ kind ~ " of the " ~ people ~ ", arose in " ~ r.capital ~ " about " ~ r.from_bp ~ " BP.",
-  "About " ~ r.from_bp ~ " BP the " ~ people ~ " of " ~ r.capital ~ " founded the " ~ kind ~ " that they called " ~ r.name ~ ".",
-  "The " ~ kind ~ " called " ~ r.name ~ " was founded by the " ~ people ~ " of " ~ r.capital ~ " about " ~ r.from_bp ~ " BP.",
+  r.name ~ ", the " ~ kind ~ " of the " ~ people ~ ", arose in " ~ r.capital ~ " about " ~ r.from_bp|year ~ ".",
+  "About " ~ r.from_bp|year ~ " the " ~ people ~ " of " ~ r.capital ~ " founded the " ~ kind ~ " that they called " ~ r.name ~ ".",
+  "The " ~ kind ~ " called " ~ r.name ~ " was founded by the " ~ people ~ " of " ~ r.capital ~ " about " ~ r.from_bp|year ~ ".",
 ]) ))) ((* if r.height_bp == r.from_bp *))From the time of its foundation it ruled ((* else *))((( say(key ~ "/height", plain=[
-  "At its greatest extent, about " ~ r.height_bp ~ " BP, it ruled ",
-  "By about " ~ r.height_bp ~ " BP it had come to rule ",
-  "It was at its largest about " ~ r.height_bp ~ " BP, when it ruled ",
+  "At its greatest extent, about " ~ r.height_bp|year ~ ", it ruled ",
+  "By about " ~ r.height_bp|year ~ " it had come to rule ",
+  "It was at its largest about " ~ r.height_bp|year ~ ", when it ruled ",
 ]) )))((* endif *))((( names(r.provinces) ))).
-((* macro until(bp) *))((* if bp *))((( bp ))) BP((* else *))the present((* endif *))((* endmacro *))
+((* macro until(bp) *))((* if bp *))((( bp|year )))((* else *))the present((* endif *))((* endmacro *))
 ((* set lent = r.subjects|selectattr("learned.words")|list *))
 ((* set unlent = r.subjects|rejectattr("learned.words")|list *))
 ((* if lent *))
 ((( say(key ~ "/lent", plain=[
   "The languages of its subjects have words from that of the rulers:",
   "Loanwords from the rulers' language are found among its subjects:",
-]) ))) ((* for s in lent *))((( s.name ))) ((( s.learned.words|words ))) (under its rule from about ((( s.from_bp ))) BP to ((( until(s.to_bp) ))))((( sep(loop.revindex) )))((* endfor *)).
+]) ))) ((* for s in lent *))((( s.learned.words|share(s.learned.vocabulary) ))) of the vocabulary in ((( s.name ))) (under its rule from about ((( s.from_bp|year ))) to ((( until(s.to_bp) ))))((( sep(loop.revindex) )))((* endfor *)).
 ((* endif *))
 ((* if unlent *))
-((* for s in unlent *))((( s.name )))((( sep(loop.revindex) )))((* endfor *)), whose speakers it ruled ((* for s in unlent *))from about ((( s.from_bp ))) BP to ((( until(s.to_bp) )))((( sep(loop.revindex) )))((* endfor *))((* if unlent|length > 1 *)) respectively((* endif *)), ((( "has" if unlent|length == 1 else "have" ))) no words that can be traced to it.
+((* for s in unlent *))((( s.name )))((( sep(loop.revindex) )))((* endfor *)), whose speakers it ruled ((* for s in unlent *))from about ((( s.from_bp|year ))) to ((( until(s.to_bp) )))((( sep(loop.revindex) )))((* endfor *))((* if unlent|length > 1 *)) respectively((* endif *)), ((( "has" if unlent|length == 1 else "have" ))) no words that can be traced to it.
 ((* endif *))
 ((* set taught = r.subjects|selectattr("script")|map(attribute="name")|list *))
 ((* if taught *))
 The ((( names(taught) ))) ((( "script was" if taught|length == 1 else "scripts were" ))) taken over from the rulers in this period.
 ((* endif *))
 ((* for c in r.converts *))
-((* if c.language *))The last texts in ((( c.language ))) date from about ((( c.date_bp ))) BP, after which its speakers in ((( c.region ))) used the language of the rulers.((* else *))The inhabitants of ((( c.region ))), whose own language was ((* if c.family *))one of the ((( c.family ))) family((* else *))never recorded((* endif *)), had adopted the language of the rulers by about ((( c.date_bp ))) BP.((* endif *))((( " " )))
+((* if c.language *))The last texts in ((( c.language ))) date from about ((( c.date_bp|year ))), after which its speakers in ((( c.region ))) used the language of the rulers.((* else *))The inhabitants of ((( c.region ))), whose own language was ((* if c.family *))one of the ((( c.family ))) family((* else *))never recorded((* endif *)), had adopted the language of the rulers by about ((( c.date_bp|year ))).((* endif *))((( " " )))
 ((* endfor *))
 ((* if r.downfall == "stands" *))((( say(key ~ "/stands", plain=[
   "The state still exists.",
   "It has lasted to the present.",
 ]) )))((* elif r.downfall == "divided" *))((( say(key ~ "/divided", plain=[
-  "It broke up about " ~ r.to_bp ~ " BP, and the split of " ~ r.ruler ~ " into its daughter languages is dated by that event.",
-  "Its break-up about " ~ r.to_bp ~ " BP separated the varieties of " ~ r.ruler ~ " from which the daughter languages descend.",
+  "It broke up about " ~ r.to_bp|year ~ ", and the split of " ~ r.ruler ~ " into its daughter languages is dated by that event.",
+  "Its break-up about " ~ r.to_bp|year ~ " separated the varieties of " ~ r.ruler ~ " from which the daughter languages descend.",
 ]) )))((* elif r.downfall == "conquered" *))((( say(key ~ "/conquered", plain=[
-  "It ended about " ~ r.to_bp ~ " BP, when " ~ r.capital ~ " was conquered by a state whose rulers spoke " ~ r.conqueror ~ ".",
-  "About " ~ r.to_bp ~ " BP " ~ r.capital ~ " itself fell to a state whose rulers spoke " ~ r.conqueror ~ ".",
+  "It ended about " ~ r.to_bp|year ~ ", when " ~ r.capital ~ " was conquered by a state whose rulers spoke " ~ r.conqueror ~ ".",
+  "About " ~ r.to_bp|year ~ " " ~ r.capital ~ " itself fell to a state whose rulers spoke " ~ r.conqueror ~ ".",
 ]) )))((* elif r.downfall == "revolt" *))((( say(key ~ "/revolt", plain=[
-  "It ended about " ~ r.to_bp ~ " BP with a revolt of its provinces.",
-  "The provinces that were left to it revolted about " ~ r.to_bp ~ " BP, and it did not recover.",
+  "It ended about " ~ r.to_bp|year ~ " with a revolt of its provinces.",
+  "The provinces that were left to it revolted about " ~ r.to_bp|year ~ ", and it did not recover.",
 ]) )))((* elif r.downfall == "strife" *))((( say(key ~ "/strife", plain=[
-  "The " ~ kind ~ " fell apart about " ~ r.to_bp ~ " BP in a war among its rulers.",
-  "A war of succession ended the " ~ kind ~ " about " ~ r.to_bp ~ " BP.",
+  "The " ~ kind ~ " fell apart about " ~ r.to_bp|year ~ " in a war among its rulers.",
+  "A war of succession ended the " ~ kind ~ " about " ~ r.to_bp|year ~ ".",
 ]) )))((* else *))((( say(key ~ "/vanished", plain=[
-  "Nothing is known of it after about " ~ r.to_bp ~ " BP, the date of the last texts in " ~ r.ruler ~ ".",
-  "It is last mentioned in the latest " ~ r.ruler ~ " texts, of about " ~ r.to_bp ~ " BP.",
+  "Nothing is known of it after about " ~ r.to_bp|year ~ ", the date of the last texts in " ~ r.ruler ~ ".",
+  "It is last mentioned in the latest " ~ r.ruler ~ " texts, of about " ~ r.to_bp|year ~ ".",
 ]) )))((* endif *))
 
 
 ((* endfor *))
 ((* else *))
-No state of the area is known to have ruled peoples other than its own.
+Before the states of today, none in the area is known to have ruled peoples other than its own.
 
 ((* endif *))
 ((* if o.states *))
@@ -303,10 +303,16 @@ No state of the area is known to have ruled peoples other than its own.
 ((* set family = o.states|selectattr("kind", "equalto", "family")|list *))
 ((* set far = o.states|selectattr("kind", "equalto", "beyond")|list *))
 ((* set oldest = o.states[0] *))
-All land in the area now belongs to ((* if n == 1 *))one state((* else *))one of ((( n|words ))) states((* endif *)) (Table~\ref{tab:states} and Figure~\ref{fig:states}). ((* if n > 1 *))The oldest, ((( oldest.name ))), dates from about ((( oldest.from_bp ))) BP, and the youngest, ((( o.states[-1].name ))), from about ((( o.states[-1].from_bp ))) BP. ((* endif *))((* if not family *))None of them has a language of the family as the language of the state.((* endif *))((* if far *)) The ((( "capital" if far|length == 1 else "capitals" ))) of ((( names(far|map(attribute="name")|list) ))) ((( "lies" if far|length == 1 else "lie" ))) outside the area.((* endif *))
+All land in the area now belongs to ((* if n == 1 *))one state((* else *))one of ((( n|words ))) states((* endif *)) (Table~\ref{tab:states} and Figure~\ref{fig:states}). ((* if n > 1 *))The oldest, ((( oldest.name ))), dates from about ((( oldest.from_bp|year ))), and the youngest, ((( o.states[-1].name ))), from about ((( o.states[-1].from_bp|year ))). ((* endif *))((* if not family *))None of them has a language of the family as the language of the state.((* endif *))((* if far *)) The ((( "capital" if far|length == 1 else "capitals" ))) of ((( names(far|map(attribute="name")|list) ))) ((( "lies" if far|length == 1 else "lie" ))) outside the area.((* endif *))
 
-((* for c in o.citizens *))((* if c.own *))((( c.name ))) is the language of the state in ((( c.own )))((* if c.others *)), and is also spoken by minorities in ((( names(c.others) )))((* endif *)).((* else *))The speakers of ((( c.name ))) have no state of their own and live in ((( names(c.others) ))).((* endif *)) ((* endfor *))
-((* for s in o.states if s.before and s.kind == "family" *))((( s.name ))) was part of ((( s.before ))) until about ((( s.from_bp ))) BP. ((* endfor *))
+((* for c in o.citizens if c.own *))((( c.name ))) is the language of the state of ((( c.own )))((* if c.others *)), and is also spoken by minorities in ((( names(c.others) )))((* endif *)). ((* endfor *))
+((* set stateless = o.citizens|rejectattr("own")|list *))
+((* if stateless|length == 1 *))
+The speakers of ((( stateless[0].name ))) have no state of their own and live in ((( names(stateless[0].others) ))).((( " " )))
+((* elif stateless *))
+((* for c in stateless *))((( c.name )))((( sep(loop.revindex) )))((* endfor *)) are not the language of any state. ((* for c in stateless *))((( "Speakers of " if loop.first else "those of " )))((( c.name ))) live in ((( names(c.others) )))((( sep(loop.revindex, ", and ", "; ") )))((* endfor *)).((( " " )))
+((* endif *))
+((* for s in o.states if s.before and s.kind == "family" *))((( s.name ))) was part of ((( s.before ))) until about ((( s.from_bp|year ))). ((* endfor *))
 
 \begin{figure}[htbp]
 \centering
@@ -319,10 +325,10 @@ All land in the area now belongs to ((* if n == 1 *))one state((* else *))one of
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabularx}{1.15\linewidth}{@{}rlllr>{\raggedright\arraybackslash}X@{}}
 \toprule
- & \textit{name} & \textit{meaning} & \textit{language of the state} & \textit{since BP} & \textit{minorities} \\
+ & \textit{name} & \textit{meaning} & \textit{language of the state} & \textit{since} & \textit{minorities} \\
 \midrule
 ((* for s in o.states *))
-((( s.number ))) & ((( s.name ))) & `((( s.means )))' & ((* if s.kind == "family" *))((( s.language )))((* elif s.kind == "outside" *))a ((( s.language ))) language((* elif s.kind == "beyond" *))of a people outside the area((* else *))of no known family((* endif *)) & ((( s.from_bp ))) & ((* for m in s.minorities *))((( m.name )))((* if m.outside *)) family((* endif *))((* if not loop.last or s.others *)), ((* endif *))((* endfor *))((* if s.others *))others((* elif not s.minorities *))–((* endif *)) \\
+((( s.number ))) & ((( s.name ))) & `((( s.means )))' & ((* if s.kind == "family" *))((( s.language )))((* elif s.kind == "outside" *))a ((( s.language ))) language((* elif s.kind == "beyond" *))of a people outside the area((* else *))of no known family((* endif *)) & ((( s.from_bp|year ))) & ((* for m in s.minorities *))((( m.name )))((* if m.outside *)) family((* endif *))((* if not loop.last or s.others *)), ((* endif *))((* endfor *))((* if s.others *))others((* elif not s.minorities *))–((* endif *)) \\
 ((* endfor *))
 \bottomrule
 \end{tabularx}
@@ -333,8 +339,7 @@ All land in the area now belongs to ((* if n == 1 *))one state((* else *))one of
 ((* endif *))
 \subsection{The peoples and their contacts}
 ((* if o.contacts *))
-((* set words = o.contacts|map(attribute="words")|sum *))
-Table~\ref{tab:contacts} lists the ((* if o.contacts|length == 1 *))one contact that is((* else *))((( o.contacts|length|words ))) contacts that are((* endif *)) reflected in the languages of the family((* if words *)), with ((( words ))) ((( "loanword" if words == 1 else "loanwords" ))) in all((* endif *)).
+Table~\ref{tab:contacts} lists the ((* if o.contacts|length == 1 *))one contact that is((* else *))((( o.contacts|length|words ))) contacts that are((* endif *)) reflected in the languages of the family.
 
 ((* else *))
 No contact with a known people is reflected in the languages of the family.
@@ -343,17 +348,34 @@ No contact with a known people is reflected in the languages of the family.
 \begin{table}[htbp]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}lllllllr@{}}
+\begin{tabular}{@{}lllll@{}}
 \toprule
-\textit{speakers of} & \textit{home} & \textit{meaning} & \textit{land} & \textit{part} & \textit{livelihood} & \textit{society} & \textit{lands} \\
+\textit{speakers of} & \textit{home} & \textit{meaning} & \textit{land} & \textit{part} \\
 \midrule
 ((* for p in o.peoples + o.outsiders *))
-((( p.name )))((* if loop.index > o.peoples|length *)) languages((* endif *)) & \textit{((( p.region )))} & `((( p.region_means )))' & ((( p.terrain ))) & ((( p.side ))) & ((( p.livelihood ))) & ((( p.society ))) & ((( p.lands ))) \\
+((( p.name )))((* if loop.index > o.peoples|length *)) languages((* endif *)) & \textit{((( p.region )))} & `((( p.region_means )))' & ((( p.terrain ))) & ((( p.side ))) \\
 ((* endfor *))
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{The peoples of the family((* if o.outsiders *)), and those of other families((* endif *)), with the land where each language arose or came to be spoken first, the part of the area where that lies, and the most lands in which it was spoken at one time((* if o.outsiders *)). A people of another family stands for all its relatives; its home is the land that the family held throughout.((* endif *))}\label{tab:peoples}
+\caption{The peoples of the family((* if o.outsiders *)), and those of other families((* endif *)), with the land where each language arose or came to be spoken first and the part of the area where that lies((* if o.outsiders *)). A people of another family stands for all its relatives; its home is the land that the family held throughout.((* endif *))}\label{tab:peoples}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textit{speakers of} & \textit{subsistence} & \textit{settlement} & \textit{government} & \textit{descent} & \textit{also known for} \\
+\midrule
+((* for p in o.peoples + o.outsiders *))
+((* set s = p.society *))
+((( p.name )))((* if loop.index > o.peoples|length *)) languages((* endif *)) & ((( s.subsistence ))) & ((( s.settlement ))) & ((( s.polity ))) & ((( s.descent ))) & ((( s.pursuit or "–" ))) \\
+((* endfor *))
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{How the peoples of Table~\ref{tab:peoples} lived when their languages arose or are first known. The last column names what a few of them did beside the work that fed the rest.}\label{tab:societies}
 \end{table}
 ((* if o.contacts *))
 
@@ -362,14 +384,14 @@ No contact with a known people is reflected in the languages of the family.
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}rllrrr@{}}
 \toprule
-\textit{date BP} & \textit{speakers of} & \textit{learned from} & \textit{words} & \textit{sound laws} & \textit{word order} \\
+\textit{from} & \textit{speakers of} & \textit{learned from} & \textit{words (\%)} & \textit{sound laws} & \textit{word order} \\
 \midrule
 ((* for c in o.contacts *))
-((( c.date_bp ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* elif c.ruled *))**((* endif *)) & ((( c.words ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
+((( c.date_bp|year ))) & ((( c.borrower ))) & ((( c.lender )))((* if c.outside *)) family((* endif *))((* if c.dominant *))*((* elif c.ruled *))**((* endif *)) & ((( c.words|rate(c.vocabulary) ))) & ((* if c.laws *))((( c.laws )))((* else *))–((* endif *)) & ((* if c.settings *))((( c.settings )))((* else *))–((* endif *)) \\
 ((* endfor *))
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Contacts between the peoples, with the number of words borrowed, of sound laws that followed the same law in the neighbour's language, and of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other((* if o.contacts|selectattr("ruled")|list *)), and two asterisks one whose state ruled it (Sections~\ref{sec:realms} and~\ref{sec:states})((* endif *)).}\label{tab:contacts}
+\caption{Contacts between the peoples, with the share of the borrower's vocabulary that came by each, the number of sound laws that followed the same law in the neighbour's language, and that of patterns of word order that came up under its influence. An asterisk marks a people that held sway over the other((* if o.contacts|selectattr("ruled")|list *)), and two asterisks one whose state ruled it (Sections~\ref{sec:realms} and~\ref{sec:states})((* endif *)).}\label{tab:contacts}
 \end{table}
 ((* endif *))

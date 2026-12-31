@@ -32,7 +32,7 @@ The programs' options are in the comments at the top of `engine/src/main.rs` and
 A family is made in stages, and the record is no part of any of them.
 
 1. `grow` draws the tree and the world and grows the languages. The result is a `Family`: a tree of `family::Node`s and the languages of the neighbours, each a plain `language::Language` of sounds, words and grammar. Nothing changes them after this.
-2. Every later stage reads the family and what the stages before it returned, and returns its own part, for each language by node id: the romanization, the names, the sentences, the writing. The comparison, the reconstruction and the scholarship are of the whole family.
+2. Every later stage reads the family and what the stages before it returned, and returns its own part, for each language by node id: the romanization, the names, the sentences, the writing, and last the names of the ancestors, which depend on whether they were written. The comparison, the reconstruction and the scholarship are of the whole family.
 3. `generate` puts the parts together as the `FamilyRecord`, and adds what follows from each language alone.
 
 So a stage's parameters say all that it needs, and none can use what has not been made yet. Two stages also fill in a field of what an earlier one made: the names of lands and states go into the `World`, and the written form of each word into the `Sentences`.
@@ -58,7 +58,7 @@ So a stage's parameters say all that it needs, and none can use what has not bee
 4. At the end of the branch, stress and rhythm may shift.
 5. The analysis decides which new sounds are phonemes, and inventory, phonotactics and grammar are rebuilt from the forms.
 
-Each kind of change has a list of its own in `History`: `sound_changes`, `sporadic_changes`, `prosody_changes`, `grammar_changes`, `lexical_changes`, `lexical_losses`, `formation_changes`, `numeral_changes`, `kinship_changes`. An entry has its date, its cause or trigger, and everything that was drawn. The engine changes a grammar only by applying such an event, and `history::replay` does so again from the log.
+Each kind of change has a list of its own in `History`: `sound_changes`, `sporadic_changes`, `prosody_changes`, `grammar_changes`, `lexical_changes`, `lexical_losses`, `conversions`, `formation_changes`, `numeral_changes`, `kinship_changes`. An entry has its date, its cause or trigger, and everything that was drawn. The engine changes a grammar only by applying such an event, and `history::replay` does so again from the log.
 
 A language is grown after its parent and after every language it borrows from. Such an order always exists, because contacts that would make it impossible leave no words.
 

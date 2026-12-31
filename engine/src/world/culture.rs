@@ -117,12 +117,12 @@ pub(super) fn draw(seed: Seed, data: &WorldData, world: &World, split_bp: u32) -
     let home: Vec<CellId> = world.land.cells().filter(speaks).collect();
     let fits = d.traits.iter().filter(|t| {
         // An empty list is anyone.
-        t.livelihoods.is_empty() || t.livelihoods.contains(&first.livelihood)
+        t.subsistence.is_empty() || t.subsistence.contains(&first.society.subsistence)
     });
     let fits: Vec<_> = fits.collect();
     let of = *rng.choose(&fits)?;
     let noun = rng.choose(&d.nouns)?;
-    let kinds: Vec<(SiteKind, u32)> = (d.sites.get(&first.mobility)?.iter())
+    let kinds: Vec<(SiteKind, u32)> = (d.sites.get(&first.society.settlement)?.iter())
         .map(|(k, w)| (*k, *w))
         .collect();
     let sites = draw_sites(d, world, &home, &kinds, &mut rng);

@@ -35,6 +35,7 @@ The successor is the word of a related concept, one built from the language's ow
 
 - Shifts of meaning have a direction and mostly an attested example ("head" to "chief"). They cover pronouns, question words and conjunctions too.
 - A word is never replaced by one made of it, and stops taking on meanings at `most_meanings`.
+- A word is of the part of speech of its meanings. A noun "friend" that has come to mean only "with" is an adposition, with the gender and class that the rules give it as that, and the log says so (`History.conversions`).
 - A new word enters at the start of the branch and goes through all its laws, as if it had been in marginal use until then. That keeps new words regular.
 - The colour terms and the words of the sample paradigms are never replaced.
 
@@ -42,5 +43,5 @@ The successor is the word of a related concept, one built from the language's ow
 
 `loans.rs`, `[loans]` in `data/world.toml`. Who meets whom is a matter of the [world](world.md). How likely a word is borrowed depends on its field, in the order of the World Loanword Database, and is higher for what the lender's people knows best and under a dominant lender.
 
-- The word is taken in the form it had in the lender's language nearest the date of contact. It is fitted to the borrower's sounds, syllables, stress and tone of that moment, and goes through the laws still to come.
+- The word is taken in the form it had in the lender's language nearest the date of contact. It is fitted to the borrower's sounds, syllables, stress and tone of that moment, and goes through the laws still to come. A sound that the borrower lacks becomes the nearest it has, and a liquid is heard as a liquid (`segment.rs`).
 - Each loan lists the laws that would have changed it had it been there in time. About a third have one (survey, December 2026), and the book uses them to date layers of loans.

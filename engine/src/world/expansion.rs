@@ -8,11 +8,9 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::catalogue::WorldData;
-use super::{
-    Event, Migration, Motive, Parted, People, RegionId, Span, World, WorldEvent, draw_livelihood,
-    draw_society, suits,
-};
+use super::catalogue::{MotiveData, WorldData};
+use super::society::{self, Setting, suits};
+use super::{Event, Migration, Motive, Parted, People, RegionId, Span, World, WorldEvent};
 use crate::rng::{Seed, Stream};
 use crate::tree::Shape;
 
@@ -109,7 +107,7 @@ impl Play<'_> {
     /// come from and how likely it is to be the next.
     fn reach(&self, k: usize) -> Vec<(RegionId, RegionId, u32)> {
         let own = self.held.get(&k).map_or(&[][..], |l| l);
-        let livelihood = self.placed[&k].livelihood;
+        let subsistence = self.placed[&k].society.subsistence;
         let mut out: Vec<(RegionId, RegionId, u32)> = Vec::new();
         for b in &self.world.borders {
             for [from, to] in [b.between, [b.between[1], b.between[0]]] {
@@ -121,7 +119,7 @@ impl Play<'_> {
                 } else {
                     100
                 };
-                let suited = 1 + suits(self.data, self.world.regions[to.0].terrain, livelihood);
+                let suited = 1 + suits(self.data, self.world.regions[to.0].terrain, subsistence);
                 let weight = suited * kin / if b.hard { 4 } else { 1 };
                 match out.iter_mut().find(|x| x.1 == to) {
                     Some(x) if x.2 >= weight => {}
@@ -156,11 +154,11 @@ impl Play<'_> {
             }
             let mut rng =
                 Stream::derive(seed, "world/expansion", &format!("{}/{date_bp}", shape.id));
-            let society = self.placed[&k].society;
+            let polity = self.placed[&k].society.polity;
             let count = self.held[&k].len();
-            let grows = x.chance.get(&society).is_some_and(|p| rng.chance(*p));
+            let grows = x.chance.get(&polity).is_some_and(|p| rng.chance(*p));
             let loses = rng.chance(x.loses);
-            if grows && count < x.most.get(&society).copied().unwrap_or(1) {
+            if grows && count < x.most.get(&polity).copied().unwrap_or(1) {
                 self.spread(k, date_bp, &mut rng);
             } else if loses && count > 1 {
                 let lost = self.held[&k][1 + rng.index(count - 1)];
@@ -182,11 +180,14 @@ impl Play<'_> {
         let daughters: Vec<usize> = (0..self.all.len())
             .filter(|&k| self.all[k].parent == Some(at))
             .collect();
-        let fits = |l: &[_]| l.is_empty() || l.contains(&before.livelihood);
+        let trades = before.society.trades(data);
+        let fits = |m: &MotiveData| {
+            let lives =
+                m.subsistence.is_empty() || m.subsistence.contains(&before.society.subsistence);
+            lives && (trades || !m.traders)
+        };
         let motive = rng
-            .choose_weighted(&data.motives, |m| {
-                if fits(&m.livelihoods) { m.weight } else { 0 }
-            })
+            .choose_weighted(&data.motives, |m| if fits(m) { m.weight } else { 0 })
             .map_or(Motive::Crowding, |m| m.motive);
         let stayed = daughters[rng.index(daughters.len())];
         let ways = self.world.ways(data, before.home);
@@ -212,17 +213,16 @@ impl Play<'_> {
             }
             homes.push(home);
             let terrain = self.world.regions[home.0].terrain;
-            let livelihood = if lands.contains(&home) && rng.chance(data.peoples.keep_livelihood) {
-                before.livelihood
-            } else {
-                draw_livelihood(data, terrain, Some(before.livelihood), rng)
+            let setting = Setting {
+                terrain,
+                date_bp,
+                before: Some(before.society),
+                stays: lands.contains(&home),
             };
             let people = People {
                 language,
                 home,
-                livelihood,
-                society: draw_society(data, date_bp, livelihood, rng),
-                mobility: data.peoples.mobility_of(livelihood),
+                society: society::draw(data, setting, rng),
             };
             self.placed.insert(k, people);
         }
@@ -295,7 +295,7 @@ impl Play<'_> {
             let suited = 1 + suits(
                 self.data,
                 self.world.regions[r.0].terrain,
-                before.livelihood,
+                before.society.subsistence,
             );
             let kin = if self.holder(r).is_some() { 1 } else { 5 };
             near * suited * kin
