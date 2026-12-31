@@ -868,6 +868,49 @@
           ]
         },
         {
+          "description": "A sound is no longer written with two letters, which serve on by\nthemselves.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "pair_dropped"
+            },
+            "letters": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Segment"
+              },
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "sound": {
+              "$ref": "#/$defs/Segment"
+            }
+          },
+          "required": [
+            "kind",
+            "sound",
+            "letters"
+          ]
+        },
+        {
+          "description": "A mark for a feature or a tone went out of use.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "mark_dropped"
+            },
+            "mark": {
+              "$ref": "#/$defs/Role"
+            }
+          },
+          "required": [
+            "kind",
+            "mark"
+          ]
+        },
+        {
           "description": "Words came to be spelled as they were then said.",
           "type": "object",
           "properties": {
@@ -1919,6 +1962,15 @@
           "properties": {
             "borrower": {
               "type": "string"
+            },
+            "conquest_bp": {
+              "description": "When the lender's state came to rule the borrowers, under `Rule`.\nIts influence may have begun earlier.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint32",
+              "minimum": 0
             },
             "kind": {
               "type": "string",
@@ -4256,7 +4308,7 @@
           "type": "boolean"
         },
         "sounds": {
-          "description": "The phonemes it writes, commonest first. Those that make up less than\na tenth of its uses are left out.",
+          "description": "The phonemes it writes, commonest first. Those that make up less than\na tenth of its uses are left out. Where it bears a mark or is written\ntwice, that is the sound without what this adds, if the language has\nsuch a phoneme.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Segment"
@@ -6650,7 +6702,7 @@
           "minimum": 0
         },
         "height_bp": {
-          "description": "The date at which it first ruled the most lands, and how many, its\nown among them.",
+          "description": "The date at which it first had the most lands, of those at which it\nruled others, and how many, its rulers' own among them.",
           "type": "integer",
           "format": "uint32",
           "minimum": 0
@@ -9792,6 +9844,15 @@
             "string",
             "null"
           ]
+        },
+        "since_bp": {
+          "description": "When the word was first spelled, if it came into the language after\nthe date that the spelling follows. Its letters are those nearest to\nhow it sounded then, and `once` is no pronunciation of the earlier\ndate.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
         },
         "text": {
           "description": "In the script's own characters.",
