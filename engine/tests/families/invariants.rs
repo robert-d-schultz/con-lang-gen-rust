@@ -1500,6 +1500,13 @@ fn numbers_are_told_apart() {
             let lang = &node.language;
             let n = &lang.numerals;
             kinds.insert(n.system);
+            let mut heard = BTreeMap::new();
+            for (value, id) in &n.words {
+                let form = lang.lexicon.get(*id).map(|l| l.form.to_string());
+                let other = heard.insert(form, value);
+                let at = format!("seed {seed} {}", node.id);
+                assert!(other.is_none(), "{at}: {value} sounds like {other:?}");
+            }
             let mut said = BTreeSet::new();
             for value in 1..=n.limit {
                 let at = format!("seed {seed} {}: {value}", node.id);

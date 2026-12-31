@@ -19,7 +19,7 @@ A language may lack a word for something its people doesn't know. Sentences allo
 
 ## Numerals
 
-`numerals.rs`, `data/numerals.toml`. The kind of system follows WALS 131A. The record has the numbers that are single words, the order of the parts and the linking word, and `Numerals::compose` gives the rest. If two numbers would sound alike, there is always a linking word.
+`numerals.rs`, `data/numerals.toml`. The kind of system follows WALS 131A. The record has the numbers that are single words, the order of the parts and the linking word, and `Numerals::compose` gives the rest. If two numbers would be said with the same words, there is always a linking word. Where the laws of a branch make two number words sound alike, one of them is replaced: a teen or a ten is put together again from its parts, and any other gets a new word. Which ones do is known only when the laws have run, so the branch is then run again.
 
 On a branch the teens or tens may grow together, sums turn round, linkers come and go, and one system gives way to another.
 

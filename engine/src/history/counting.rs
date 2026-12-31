@@ -1,17 +1,20 @@
 //! Counting on a branch (docs/parts/words.md): numbers grow together
 //! into words, higher ones get words, and one way of counting gives way to
 //! another. The rules' changes are drawn here, and with them the words that
-//! they bring, which enter like any new word.
+//! they bring, which enter like any new word. Numbers that the laws make
+//! sound alike get new words too.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
+use super::Stage;
 use super::events::{Epoch, LexicalChange, Span, Successor};
 use super::loans::{Exposure, adapt};
 use crate::data::Catalogue;
 use crate::language::Language;
 use crate::lexicon::LexemeId;
+use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::ConceptId;
-use crate::lexicon::formation::{Built, Workshop};
+use crate::lexicon::formation::{self, Built, Parts, Workshop};
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::numerals::{NumeralChange, Numerals, SystemKind, fuse, fusible};
 use crate::phonology::word::Word;
@@ -105,6 +108,142 @@ impl Draw<'_> {
         }
         any
     }
+}
+
+/// The new words that a branch needs to keep its numbers apart.
+pub(super) type Renewals = BTreeMap<u32, Renewal>;
+
+/// When a number gets its new word, and how often one was tried before.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Renewal {
+    epoch: u32,
+    attempt: u32,
+}
+
+/// Adds a renewal for each number of a finished branch that sounds like
+/// another. Of the numbers alike, a simple one keeps its word before one put
+/// together, and the least before the rest. The word is replaced in the
+/// first epoch at whose end, as `stages` show, it had come to sound like the
+/// other for good. Says whether there were any.
+pub(super) fn tell_apart(
+    renewals: &mut Renewals,
+    (numerals, lexicon): (&Numerals, &Lexicon),
+    stages: &[Stage],
+) -> bool {
+    let mut words: Vec<(bool, u32, LexemeId)> = (numerals.words.iter())
+        .map(|(&n, &id)| (numerals.fused.contains(&n), n, id))
+        .collect();
+    words.sort_unstable();
+    let mut heard: BTreeMap<&Word, LexemeId> = BTreeMap::new();
+    let mut any = false;
+    for (_, value, id) in words {
+        let Some(l) = lexicon.get(id) else { continue };
+        let Some(&other) = heard.get(&l.form) else {
+            heard.insert(&l.form, id);
+            continue;
+        };
+        if other == id {
+            continue;
+        }
+        any = true;
+        let said = |s: &Stage, id| -> Option<Vec<_>> {
+            Some(s.get(&id)?.iter().map(|u| (u.seg, u.tone)).collect())
+        };
+        let apart = stages.iter().rposition(|s| said(s, id) != said(s, other));
+        let last = stages.len().saturating_sub(1).max(1);
+        let since = apart.map_or(1, |k| k + 1).min(last);
+        let epoch = u32::try_from(since).unwrap_or(1);
+        renewals
+            .entry(value)
+            .and_modify(|r| r.attempt += 1)
+            .or_insert(Renewal { epoch, attempt: 0 });
+    }
+    any
+}
+
+/// Gives the numbers in `renewals` their new words. A number put together is
+/// put together again from its parts as they are now, first in the old order
+/// and then in the other; any other gets a compound or a new root. If the
+/// branch had a new word for it already, that word is another one.
+pub(super) fn renew(
+    seed: Seed,
+    cat: &Catalogue,
+    parent: &Language,
+    span: &Span,
+    renewals: &Renewals,
+    changes: &mut Vec<LexicalChange>,
+) {
+    let forms = parent.lexicon.forms_in_use().into_iter();
+    let entered = changes.iter().filter_map(|c| c.successor.source());
+    let mut used: BTreeSet<String> = forms.chain(entered.map(Word::phonemes)).collect();
+    let shop = Workshop::of(cat, parent, &span.parent);
+    for (&value, renewal) in renewals {
+        let Some(concept) = cat.lexicon.number(value) else {
+            continue;
+        };
+        let numerals = &parent.numerals;
+        let fused = numerals.fused.contains(&value) && renewal.attempt < 2;
+        let again = fused.then(|| recompose(&shop.maker, parent, value, renewal.attempt == 1));
+        let again = again.flatten().map(|(parts, source)| {
+            let with = span.parent.clone();
+            (Built { parts, with }, source)
+        });
+        let successor = again
+            .filter(|(_, w)| !used.contains(&w.phonemes()))
+            .map(|(built, source)| Successor::Coined { source, built })
+            .unwrap_or_else(|| {
+                let stream = format!("{}/numerals", span.id);
+                let name = format!("renewed/{value}/{}", renewal.attempt);
+                let mut rng = Stream::derive(seed, &stream, &name);
+                Successor::NewWord {
+                    source: shop.maker.root(concept.frequency, &mut rng, &used),
+                }
+            });
+        used.extend(successor.source().map(Word::phonemes));
+        let own = |c: &&mut LexicalChange| c.concept == concept.id;
+        if let Some(c) = changes.iter_mut().rev().find(own) {
+            c.successor = successor;
+            continue;
+        }
+        let new = changes.iter().filter(|c| c.successor.source().is_some());
+        let new = new.map(|c| c.new.0 + 1).max().unwrap_or(span.first_id);
+        let start = span.epochs.get(renewal.epoch as usize - 1);
+        changes.push(LexicalChange {
+            concept: concept.id.clone(),
+            epoch: renewal.epoch,
+            date_bp: start.map_or(0, |e| e.start_bp),
+            old: numerals.words.get(&value).copied(),
+            new: LexemeId(new),
+            successor,
+        });
+    }
+    changes.sort_by_key(|c| c.epoch);
+}
+
+/// A teen or a ten put together again from the parent's words, in the order
+/// of its other numbers or, if `turned`, in the opposite one.
+fn recompose(
+    maker: &FormMaker<'_>,
+    parent: &Language,
+    value: u32,
+    turned: bool,
+) -> Option<(Parts, Word)> {
+    let n = &parent.numerals;
+    let (unit, ten_first) = match value {
+        11..=19 => (value - 10, n.larger_first),
+        _ => (value / 10, !n.multiplier_first),
+    };
+    let ten_first = ten_first != turned;
+    let word = |n: u32| parent.lexicon.get(*parent.numerals.words.get(&n)?);
+    let (ten, unit) = (word(10)?, word(unit)?);
+    let (first, second) = if ten_first { (ten, unit) } else { (unit, ten) };
+    let form = formation::compound(maker, &first.form, &second.form)?;
+    let parts = Parts::Compound {
+        first: first.id,
+        second: second.id,
+        head_last: !ten_first,
+    };
+    Some((parts, form))
 }
 
 /// Draws what happens to a parent's way of counting on a branch, and adds

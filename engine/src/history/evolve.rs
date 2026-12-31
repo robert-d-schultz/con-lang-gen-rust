@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::catalogue::{CatalogueLaw, Load, Pressure, SoundChangeData, Timing};
+use super::counting::Renewals;
 use super::events::{self, Conversion, Span, WordLoss};
 use super::form::{self, Unit, apply_law, finish, law_applied, loose_word, sounds_of};
 use super::phonemicize::{self, Settled};
@@ -775,19 +776,37 @@ fn note_missed(
 /// Evolves `parent` into a daughter along one edge of the tree.
 #[must_use]
 pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Evolved {
-    let by_weight = StressRule::WeightSensitive;
-    let evolved = run(seed, cat, parent, branch, true);
-    let mut changes = evolved.history.prosody_changes.iter();
-    let levelled = changes
-        .any(|c| matches!(c, ProsodyChange::StressLevelled { rule, .. } if *rule == by_weight));
-    // What a syllable weighs is only known when the daughter's own syllables
-    // and phonemes are. If some words turn out not to follow the rule after
-    // all, their stress was not levelled.
-    if levelled && evolved.language.phonology.prosody.stress != Some(by_weight) {
-        return run(seed, cat, parent, branch, false);
+    let weight = StressRule::WeightSensitive;
+    let mut by_weight = true;
+    let mut renewals = Renewals::new();
+    let mut again = 0;
+    loop {
+        let evolved = run(seed, cat, parent, branch, by_weight, &renewals);
+        let mut changes = evolved.history.prosody_changes.iter();
+        let levelled = changes
+            .any(|c| matches!(c, ProsodyChange::StressLevelled { rule, .. } if *rule == weight));
+        let language = &evolved.language;
+        // What a syllable weighs is only known when the daughter's own
+        // syllables and phonemes are. If some words turn out not to follow
+        // the rule after all, their stress was not levelled.
+        if by_weight && levelled && language.phonology.prosody.stress != Some(weight) {
+            by_weight = false;
+            continue;
+        }
+        // Nor is it known before the laws have run which numbers they make
+        // alike. New words may bring other laws, and those other likenesses.
+        let numbers = (&language.numerals, &language.lexicon);
+        let alike = counting::tell_apart(&mut renewals, numbers, &evolved.stages);
+        again += 1;
+        if !alike || again > RENEWALS_MAX {
+            return evolved;
+        }
     }
-    evolved
 }
+
+/// How often a branch is run again to tell its numbers apart. Two or three
+/// times are mostly enough.
+const RENEWALS_MAX: u32 = 30;
 
 /// The words that come and go on a branch.
 struct Words {
@@ -801,7 +820,13 @@ struct Words {
 
 /// Draws which words are replaced, and when. New words join the forms from
 /// the start, so every law of the branch shapes them.
-fn draw_words(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Words {
+fn draw_words(
+    seed: Seed,
+    cat: &Catalogue,
+    parent: &Language,
+    branch: &Branch<'_>,
+    renewals: &Renewals,
+) -> Words {
     let id = branch.id;
     let t = &cat.sound_changes.timing;
     let span = Span {
@@ -833,6 +858,7 @@ fn draw_words(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &mut changes,
     );
     let kinship = kin::draw(seed, cat, parent, &span, &mut changes);
+    counting::renew(seed, cat, parent, &span, renewals, &mut changes);
     let life = lexical::outcome(&parent.lexicon, &changes, &losses);
     Words {
         changes,
@@ -1059,18 +1085,19 @@ fn note_lost(
 }
 
 /// One run of a branch. `by_weight` is whether stress may be levelled by the
-/// weight of syllables.
+/// weight of syllables, and `renewals` are the numbers that get new words.
 fn run(
     seed: Seed,
     cat: &Catalogue,
     parent: &Language,
     branch: &Branch<'_>,
     by_weight: bool,
+    renewals: &Renewals,
 ) -> Evolved {
     let id = branch.id;
     let stream = |name: &str| Stream::new(seed, &format!("{id}/{name}"));
     let t = &cat.sound_changes.timing;
-    let mut words = draw_words(seed, cat, parent, branch);
+    let mut words = draw_words(seed, cat, parent, branch, renewals);
     let mut state = State::new(parent, &words.changes);
     let years = branch.start_bp.saturating_sub(branch.end_bp);
     let mut tone_rng = stream("phonology/tone-rules");
