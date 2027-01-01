@@ -1,0 +1,13 @@
+((= The English finder: the words of all languages for each meaning. Expects
+   `v` and `proto`, as comparative.tex does. =))
+\chapter{English finder}\label{ch:finder}
+The meanings that this book has words for are listed here by the English alphabet, each with the word of ((( proto ))), if one can be reconstructed, and then those of the attested languages, in romanization. A word with nothing after it continues that of ((( proto ))) in the same meaning. Of the others it is said in parentheses where they come from: from another language, from words of the language's own, from a word with another meaning, or, where it says \emph{new}, from nowhere that is known. A language that is missing has no word for the meaning in our sample.
+
+\begin{multicols}{2}\footnotesize\raggedright
+((* for e in v.finder *))
+((* if loop.changed(e.gloss|first|upper) *))
+\lexfield{((( e.gloss|first|upper )))}
+((* endif *))
+\lexentry{\textbf{((( e.gloss )))}((* if e.proto *)) \rec{\textit{((( e.proto.spelling )))}}((* endif *)): ((* for w in e.words *))((( w.language ))) \textit{((( w.spelling )))}((* if w.source *)) ({}((* if w.source.kind == "new" *))new((* elif w.source.kind == "loan" *))from ((( w.source.of )))((* elif w.source.kind == "made" *))((( w.source.of )))((* else *))once `((( w.source.of )))'((* endif *)))((* endif *))((* if not loop.last *)), ((* endif *))((* endfor *))}
+((* endfor *))
+\end{multicols}

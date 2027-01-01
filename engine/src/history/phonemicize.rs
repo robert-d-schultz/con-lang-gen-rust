@@ -102,6 +102,12 @@ pub(super) fn settle(
             kept.insert(k, rules);
             continue;
         }
+        // Sounds that belonged together after the law may part by the end.
+        let apart = |(part, outcome): (Part, SplitOutcome)| {
+            let parts = part.by_source().into_iter();
+            parts.map(move |p| (p, outcome))
+        };
+        found.parts = found.parts.into_iter().flat_map(apart).collect();
         for (part, outcome) in found.parts.iter_mut().rev() {
             if outcome.is_here() && settled(part, state, now) {
                 *outcome = SplitOutcome::Allophonic;

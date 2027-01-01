@@ -24,10 +24,11 @@ use crate::kinship_view::{self, KinshipView};
 use crate::notation::{self, Tense};
 use crate::numerals_view::{self, NumeralsView};
 use crate::paradigm_view::{self, ParadigmView};
-use crate::phonology_view::{RhythmView, StatisticsView, ToneRuleView};
+use crate::phonology_view::{ClustersView, RhythmView, StatisticsView, ToneRuleView};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
-    Row, Status, Table, complexity_label, gloss_of, glosses, host_name, in_order, meaning,
+    Citation, Row, Status, Table, complexity_label, display_name, gloss_of, glosses, host_name,
+    in_order, meaning,
 };
 use crate::syncretism_view::{self, Syncretism};
 use crate::vowel_chart::{self, VowelCharts};
@@ -63,9 +64,23 @@ pub struct LexEntry {
     pub one_branch: bool,
     /// What the language, or its parent as the branch began, made it of.
     pub made_of: Option<String>,
+    /// For the proto-language, what the attested languages have of it.
+    pub reflexes: Vec<ReflexView>,
     /// The words derived from this one, when they are listed under it: they
     /// have no entry of their own.
     pub derived: Vec<LexEntry>,
+}
+
+/// What an attested language has of a word of the proto-language.
+#[derive(Debug, Serialize)]
+pub struct ReflexView {
+    /// The language's printed name.
+    pub language: String,
+    pub spelling: String,
+    /// Its meaning, where that is not the old one.
+    pub gloss: Option<String>,
+    /// Whether the old word survives only as a part of this one.
+    pub within: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -174,10 +189,9 @@ pub struct LanguageView {
     pub nasal_vowels: Vec<String>,
     pub template: String,
     pub complexity: String,
-    pub onset_clusters: Vec<String>,
+    pub onset_clusters: ClustersView,
     pub codas: Vec<String>,
-    /// Those of more than one consonant.
-    pub coda_clusters: Vec<String>,
+    pub coda_clusters: ClustersView,
     pub coda_class: String,
     pub hiatus: bool,
     pub onset_required: bool,
@@ -249,10 +263,38 @@ pub fn native_script(node: &LanguageNode) -> Option<(&str, &Script)> {
     Some((native_font(node)?, &node.language.writing.as_ref()?.script))
 }
 
+/// What the attested languages have of a word of the proto-language, in the
+/// order of the tree: the word itself or, where it is gone, the first of those
+/// made of it.
+fn reflexes(record: &FamilyRecord, old: &Lexeme) -> Vec<ReflexView> {
+    let mut out = Vec::new();
+    for node in record.root.nodes() {
+        if !node.children.is_empty() {
+            continue;
+        }
+        let words = &node.language.lexicon;
+        let made = |l: &&Lexeme| {
+            let mut parts = l.built.iter().flat_map(|b| b.parts.words());
+            parts.any(|id| id == old.id)
+        };
+        let whole = words.get(old.id);
+        let Some(word) = whole.or_else(|| words.lexemes.iter().find(made)) else {
+            continue;
+        };
+        out.push(ReflexView {
+            language: display_name(node),
+            spelling: Citation::of(&node.language, word).spelling,
+            gloss: (word.concepts != old.concepts).then(|| glosses(record, &word.concepts)),
+            within: whole.is_none(),
+        });
+    }
+    out
+}
+
 /// In how many branches of the family some attested language still has each
 /// word of the proto-language, by itself or as part of a word made of it. A
 /// word that none has is not in the map.
-fn branches_with(record: &FamilyRecord) -> BTreeMap<LexemeId, usize> {
+pub fn branches_with(record: &FamilyRecord) -> BTreeMap<LexemeId, usize> {
     let mut out = BTreeMap::new();
     for branch in &record.root.children {
         let mut kept: BTreeSet<LexemeId> = BTreeSet::new();
@@ -377,6 +419,11 @@ fn lexicon(
                 made_of(&b, &|id| gloss_of(record, maker, id))
             }),
             derived: Vec::new(),
+            reflexes: if listing == "kept" {
+                reflexes(record, l)
+            } else {
+                Vec::new()
+            },
             borrowed_from: match &l.origin {
                 Origin::Loan { from } => Some(name_of(from)),
                 _ => None,
@@ -611,6 +658,7 @@ pub fn build(
             .map(|c| c.iter().map(ToString::to_string).collect())
             .collect()
     };
+    let coda_clusters = phonology_view::clusters(&pt.codas);
     let has_tones = |n: &&LanguageNode| !n.language.phonology.prosody.tones.is_empty();
 
     LanguageView {
@@ -629,13 +677,10 @@ pub fn build(
         nasal_vowels,
         template: phonology_view::template(lang),
         complexity: complexity_label(pt.complexity).to_owned(),
-        onset_clusters: pt
-            .onset_clusters
-            .iter()
-            .map(|c| c.iter().map(ToString::to_string).collect())
-            .collect(),
-        codas: codas(&|_| true),
-        coda_clusters: codas(&|c| c.len() > 1),
+        onset_clusters: phonology_view::clusters(&pt.onset_clusters),
+        // Of clusters that have a table only the longer ones are listed.
+        codas: codas(&|c| c.len() != 2 || coda_clusters.table.is_none()),
+        coda_clusters,
         coda_class: match pt.coda_class {
             // The class only says that no narrower one fits.
             CodaClass::Any => {

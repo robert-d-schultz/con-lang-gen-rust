@@ -308,7 +308,7 @@ pub(super) fn draw_classes(
         let vowels = vec![Ending::LowVowel, Ending::FrontVowel, Ending::BackVowel];
         endings = if n == 2 {
             vec![vec![Ending::Consonant], vec![Ending::FrontVowel]]
-        } else if rng.chance(Probability::percent(50)) {
+        } else if rng.chance(data.by_consonant) {
             vec![vec![Ending::Consonant]]
         } else {
             vec![vowels]

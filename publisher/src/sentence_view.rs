@@ -3,7 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use conlang_engine::grammar::terms::Category;
+use conlang_engine::grammar::construction::{Construction, Pattern};
+use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::record::Language;
 use conlang_engine::sentence::{PhraseLabel, Sentence, Token, Tree, WordClass};
 use conlang_engine::writing::Script;
@@ -58,6 +59,10 @@ pub struct MarkingView {
     pub recipient_case: Option<&'static str>,
     /// Whether it is in the accusative, as the thing given is.
     pub recipient_as_object: bool,
+    /// Whether `give' has the recipient for its only object, and whether the
+    /// recipient is an object beside the other.
+    pub recipient_alone: bool,
+    pub two_objects: bool,
     pub possessor_by_case: bool,
     /// Whether the noun possessed shows that it has a possessor.
     pub possessor_on_noun: bool,
@@ -71,6 +76,10 @@ pub struct MarkingView {
     pub complementizer_last: bool,
     /// Whether conjunctions end their clauses, which then come first.
     pub conjunction_last: bool,
+    /// Whether the verb of a command shows some value, as of tense or person.
+    pub command_inflected: bool,
+    /// Whether the subject of 'want' is in the ergative.
+    pub wanting_with_ergative: bool,
 }
 
 /// The words of a sentence in the script, each with what stands after it, in
@@ -197,6 +206,7 @@ pub fn marking(lang: &Language) -> MarkingView {
             if matches!(children.last(), Some(Tree::Word { class: WordClass::Complementizer, .. })))
     };
     let syntax = &lang.grammar.syntax;
+    let gives = |p| syntax.pattern(Construction::Giving) == Some(p);
     MarkingView {
         place_by_case: shows("place", &["LOC"]),
         instrument_by_case: shows("instrument", &["INS", "COM"]),
@@ -211,6 +221,8 @@ pub fn marking(lang: &Language) -> MarkingView {
             };
             s.words.iter().filter(accusative).count() > 1
         }),
+        recipient_alone: gives(Pattern::RecipientAsObject),
+        two_objects: gives(Pattern::TwoObjects),
         possessor_by_case: shows("genitive", &["GEN"]),
         possessor_on_noun: shows("genitive", &["POSS"]),
         shared_subject_dropped: in_tree("coordination", &|t| *t == Tree::Dropped),
@@ -218,6 +230,19 @@ pub fn marking(lang: &Language) -> MarkingView {
         complementizer: syntax.complementizer.as_ref().map(|c| c.0.clone()),
         complementizer_last: in_tree("complement", &introduced_last),
         conjunction_last: in_tree("cause", &introduced_last),
+        command_inflected: find(lang, "command").is_some_and(|s| {
+            let systems = lang.grammar.morphology.host_categories(Host::Verb);
+            let values: Vec<&str> = systems
+                .iter()
+                .flat_map(|s| s.values.iter().map(|g| g.0.as_str()))
+                .collect();
+            let mut morphs = s.words.iter().flat_map(|w| &w.morphs);
+            morphs.any(|m| {
+                let mut marks = m.gloss.split(['.', '\\']);
+                m.grammatical && marks.any(|g| values.contains(&g))
+            })
+        }),
+        wanting_with_ergative: shows("wanting", &["ERG"]),
     }
 }
 

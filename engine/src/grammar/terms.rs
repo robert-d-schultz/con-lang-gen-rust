@@ -46,6 +46,22 @@ pub enum Category {
 }
 
 impl Category {
+    /// The categories of the verb of which one at least is there wherever it
+    /// agrees with something (Greenberg's Universal 30).
+    pub const OF_EVENTS: [Self; 3] = [Self::Tense, Self::Aspect, Self::Mood];
+
+    /// What a language with this category always has too: at least one of
+    /// these.
+    #[must_use]
+    pub const fn rests_on(self) -> &'static [Self] {
+        match self {
+            Self::Agreement | Self::VerbGender => &Self::OF_EVENTS,
+            // Greenberg's Universal 36.
+            Self::Gender => &[Self::Number],
+            _ => &[],
+        }
+    }
+
     /// English name.
     #[must_use]
     pub const fn label(self) -> &'static str {

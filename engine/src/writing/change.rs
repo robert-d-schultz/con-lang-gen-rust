@@ -108,6 +108,14 @@ pub enum Change {
     },
     /// The signs of a sound went out of use.
     Dropped { sound: Segment },
+    /// A sound is no longer written with two letters, which serve on by
+    /// themselves.
+    PairDropped {
+        sound: Segment,
+        letters: [Segment; 2],
+    },
+    /// A mark for a feature or a tone went out of use.
+    MarkDropped { mark: Role },
     /// Words came to be spelled as they were then said.
     Reform,
     /// The lines came to run the other way, and the signs were turned round

@@ -72,8 +72,8 @@ pub struct Realm {
     /// The lands it ruled beside its rulers' own, in the order they were
     /// taken. A land lost and taken again is there twice.
     pub provinces: Vec<Province>,
-    /// The date at which it first ruled the most lands, and how many, its
-    /// own among them.
+    /// The date at which it first had the most lands, of those at which it
+    /// ruled others, and how many, its rulers' own among them.
     pub height_bp: u32,
     pub lands: u32,
     /// Whether it was large enough to be called an empire.
@@ -370,24 +370,45 @@ impl Play<'_> {
             }
             l.lose(date_bp, r);
         }
-        let own = self.lands.of(&self.live[i].realm.ruler, date_bp).len();
-        let l = &mut self.live[i];
-        l.realm.provinces.push(Province {
+        self.live[i].realm.provinces.push(Province {
             region: r,
             from_bp: date_bp,
             to_bp: OPEN,
         });
-        let lands = u32::try_from(own.max(1) + l.open().count()).unwrap_or(1);
-        if lands > l.realm.lands {
-            l.realm.lands = lands;
-            l.realm.height_bp = date_bp;
-        }
         i
     }
 }
 
+/// Finds how large each realm of a world was at its height, once it is known
+/// who held which land: its rulers' people may have settled more of it
+/// between two conquests.
+pub(super) fn measure(data: &WorldData, world: &mut World) {
+    let size = |r: &Realm, date_bp: u32| {
+        let rulers = world.holder(r.capital, date_bp).map(|f| &f.who);
+        let own = |x: RegionId| world.holder(x, date_bp).map(|f| &f.who) == rulers;
+        let all = (0..world.regions.len()).map(RegionId);
+        let count = all.filter(|x| r.ruled(*x, date_bp) || own(*x)).count();
+        u32::try_from(count).unwrap_or(u32::MAX)
+    };
+    let height = |r: &Realm| {
+        let taken = r.provinces.iter().map(|p| p.from_bp);
+        let settled = world.holdings.iter().map(|h| h.from_bp);
+        let dates: BTreeSet<u32> = taken.chain(settled).filter(|d| r.stood(*d)).collect();
+        let rules = |d: &u32| r.provinces.iter().any(|p| r.ruled(p.region, *d));
+        let dates = dates.into_iter().filter(rules);
+        dates.map(|d| (size(r, d), d)).max()
+    };
+    let heights: Vec<Option<(u32, u32)>> = world.realms.iter().map(height).collect();
+    for (r, height) in world.realms.iter_mut().zip(heights) {
+        if let Some((lands, date_bp)) = height {
+            (r.lands, r.height_bp) = (lands, date_bp);
+        }
+        r.empire = r.lands >= data.realms.empire_lands;
+    }
+}
+
 /// Plays the rise and fall of the realms of a world. Returns them in the
-/// order they were founded.
+/// order they were founded. `measure` tells later how large they were.
 pub(super) fn play(
     seed: Seed,
     data: &WorldData,
@@ -426,9 +447,6 @@ pub(super) fn play(
         play.finish(0, 0, None);
     }
     let mut out = play.over;
-    for r in &mut out {
-        r.empire = r.lands >= data.realms.empire_lands;
-    }
     out.sort_by(|a, b| (Reverse(a.from_bp), &a.ruler).cmp(&(Reverse(b.from_bp), &b.ruler)));
     out
 }

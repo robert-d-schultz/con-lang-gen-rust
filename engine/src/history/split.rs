@@ -234,23 +234,15 @@ pub(super) fn parts(
         return Parts::default();
     };
     let complete = predictable(rules, &back, after, frame);
-    let whole = |back| Part {
+    let whole = Part {
         rules: rules.to_vec(),
         back,
     };
-    let sources: BTreeSet<Segment> = back.values().copied().collect();
-    let of_source = |source: Segment| Part {
-        rules: rules.iter().filter_map(|r| r.for_sound(source)).collect(),
-        back: back
-            .iter()
-            .filter(|(_, from)| **from == source)
-            .map(|(to, from)| (*to, *from))
-            .collect(),
-    };
-    let mut parts: Vec<Part> = sources.iter().map(|s| of_source(*s)).collect();
+    let mut parts = whole.by_source();
+    let sources = parts.len();
     parts.retain(|p| predictable(&p.rules, &p.back, after, frame));
-    if complete && parts.len() < sources.len() {
-        parts = vec![whole(back)];
+    if complete && parts.len() < sources {
+        parts = vec![whole];
     }
     let parts = parts.into_iter().map(|p| (p, SplitOutcome::Allophonic));
     Parts {
@@ -260,6 +252,21 @@ pub(super) fn parts(
 }
 
 impl Part {
+    /// The part of each sound that was split.
+    pub fn by_source(&self) -> Vec<Self> {
+        let sources: BTreeSet<Segment> = self.back.values().copied().collect();
+        let of = |source: Segment| Self {
+            rules: (self.rules.iter())
+                .filter_map(|r| r.for_sound(source))
+                .collect(),
+            back: (self.back.iter())
+                .filter(|(_, from)| **from == source)
+                .map(|(to, from)| (*to, *from))
+                .collect(),
+        };
+        sources.into_iter().map(of).collect()
+    }
+
     /// What becomes of the sounds in the `later` stages, each with the law
     /// that led to it. The last one decides: a sound that a law made
     /// unpredictable is an allophone again if another law restores the order.

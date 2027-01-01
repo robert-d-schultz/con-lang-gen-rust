@@ -13,7 +13,7 @@ use super::likeness::Look;
 use super::script::{Nib, SignId};
 use super::shape::Shape;
 use super::stroke::Glyph;
-use crate::rng::{Probability, Stream};
+use crate::rng::Stream;
 
 /// The white between two parts, and the widths of narrow ones.
 const GAP: i32 = 110;
@@ -267,8 +267,7 @@ impl<'a> Composer<'a> {
         rng: &mut Stream,
     ) -> Option<Compound> {
         if !self.keys.contains_key(field) {
-            // A frame for one field in five, while there are any.
-            let framed = rng.chance(Probability::percent(20));
+            let framed = rng.chance(self.artist.data.shapes.framed);
             let frame = framed.then(|| self.frames.pop()).flatten();
             let key = self.key(frame, rng);
             self.keys.insert(field.to_owned(), key);

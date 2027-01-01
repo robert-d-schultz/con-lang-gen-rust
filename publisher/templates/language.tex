@@ -4,7 +4,7 @@
    below the root (`l.root` false) also `pname`, its parent's name,
    and `pkey`, its parent's id. `first` says
    whether it is the first language in the book. =))
-((* from "macros.tex" import chart, lists, grams, ipalist, names, phonemes, shares, vowelspace, shiftcharts *))
+((* from "macros.tex" import chart, lists, pairs, grams, ipalist, names, phonemes, shares, vowelspace, shiftcharts *))
 \section{Phonology}\label{sec:((( key )))-phonology}
 
 ((* if l.reconstructed *))
@@ -257,20 +257,24 @@ Syllables have the shape \ipa{((( l.template )))}; in WALS terms the syllable st
 ((* if l.onset_required *))
 ((( say(key ~ "/onset", plain=["Every syllable begins with a consonant.", "The onset is obligatory.", "No syllable begins with a vowel."]) )))
 ((* endif *))
-((* if l.onset_clusters *))
-((( "The one permitted onset cluster is" if l.onset_clusters|length == 1 else "The permitted onset clusters are" ))) ((( ipalist(l.onset_clusters) ))).
+((* set all = l.onset_clusters *))
+((* if all.table *))
+Table~\ref{tab:((( key )))-onsets} gives the permitted onset clusters((* if all.listed *)) of two consonants; longer ones are limited to ((( ipalist(all.listed) )))((* else *)), none of which has more than two consonants((* endif *)).
+((* elif all.count *))
+((( "The one permitted onset cluster is" if all.count == 1 else "The permitted onset clusters are" ))) ((( ipalist(all.listed) ))).
 ((* endif *))
 ((* if l.codas *))
+((* set pairs_too *))((* if l.coda_clusters.table *)), and the clusters of Table~\ref{tab:((( key )))-codas}((* endif *))((* endset *))
 ((* if l.coda_class == "any" *))
-Any consonant may close a syllable((* if l.coda_clusters *)), and so may the ((( "cluster" if l.coda_clusters|length == 1 else "clusters" ))) ((( ipalist(l.coda_clusters) )))((* endif *)).
+Any consonant may close a syllable((* set all = l.coda_clusters *))((* if all.table *)), and so may the clusters of Table~\ref{tab:((( key )))-codas}((* if all.listed *)) and ((( ipalist(all.listed) )))((* endif *))((* elif all.count *)), and so may the ((( "cluster" if all.count == 1 else "clusters" ))) ((( ipalist(all.listed) )))((* endif *)).
 ((* elif l.coda_class == "some" *))
-The permitted codas are ((( ipalist(l.codas) ))).
+The permitted codas are ((( ipalist(l.codas) )))((( pairs_too ))).
 ((* elif l.coda_class == "sonorants" *))
-Only sonorants may close a syllable: ((( ipalist(l.codas) ))).
+Only sonorants may close a syllable: ((( ipalist(l.codas) )))((( pairs_too ))).
 ((* elif l.coda_class == "nasals" *))
-Only nasals may close a syllable: ((( ipalist(l.codas) ))).
+Only nasals may close a syllable: ((( ipalist(l.codas) )))((( pairs_too ))).
 ((* else *))
-Codas are restricted to plain voiceless obstruents and nasals: ((( ipalist(l.codas) ))).
+Codas are restricted to plain voiceless obstruents and nasals: ((( ipalist(l.codas) )))((( pairs_too ))).
 ((* endif *))
 ((* else *))
 ((( say(key ~ "/open-syllables", plain=["All syllables are open.", "No consonant closes a syllable.", "Every syllable ends in its vowel."]) )))
@@ -285,6 +289,14 @@ Where a sequence of consonants cannot be syllabified, an epenthetic \ipa{((( l.e
 Consonants that no syllable has room for are kept apart by \ipa{((( l.epenthetic_vowel )))}.
 ((* else *))
 Unsyllabifiable consonant sequences are repaired by inserting \ipa{((( l.epenthetic_vowel )))}.
+((* endif *))
+((* if l.onset_clusters.table *))
+
+((* call pairs(l.onset_clusters.table, "tab:" ~ key ~ "-onsets") *))Onset clusters of two consonants in ((( lname ))), the first in the rows and the second in the columns((* endcall *))
+((* endif *))
+((* if l.coda_clusters.table *))
+
+((* call pairs(l.coda_clusters.table, "tab:" ~ key ~ "-codas") *))Coda clusters of two consonants in ((( lname ))), the first in the rows and the second in the columns((* endcall *))
 ((* endif *))
 
 \section{Morphology}\label{sec:((( key )))-morphology}
@@ -397,9 +409,9 @@ Some words have a second stem, which no living rule predicts:((* endif *))
 
 ((* set number = "tab:" ~ key ~ "-par-" ~ outer ~ "-" ~ pt.number *))
 ((* if pt.across *))
-((* call lists(pt.table, pt.across, number, "H") *))The ((( p.host ))) `((( p.gloss )))'((* if pt.fixed *)), ((( grams(pt.fixed) )))((* endif *))((* endcall *))
+((* call lists(pt.table, pt.across, number, "H") *))The ((( p.host ))) \textit{((( p.word.spelling )))} `((( p.gloss )))'((* if pt.fixed *)), ((( grams(pt.fixed) )))((* endif *))((* endcall *))
 ((* else *))
-((* call chart(pt.table, number, "", true, "H") *))The ((( p.host ))) `((( p.gloss )))'((* if pt.fixed *)), ((( grams(pt.fixed) )))((* endif *))((* endcall *))
+((* call chart(pt.table, number, "", true, "H") *))The ((( p.host ))) \textit{((( p.word.spelling )))} `((( p.gloss )))'((* if pt.fixed *)), ((( grams(pt.fixed) )))((* endif *))((* endcall *))
 ((* endif *))
 ((* endfor *))
 ((* for pt in p.tables if pt.added *))
@@ -410,7 +422,7 @@ The forms for ((( grams(pt.fixed) ))) are those of Table~\ref{tab:((( key )))-pa
 ((* endfor *))
 ((* if p.others *))
 
-Other forms of `((( p.gloss )))': ((* for o in p.others *))\gl{((* for g in o.grams *))((( g )))((* if not loop.last *)).\allowbreak{}((* endif *))((* endfor *))} \ipa{((( o.form|syllables )))}((* if not loop.last *)), ((* endif *))((* endfor *)).
+Other forms of \textit{((( p.word.spelling )))} `((( p.gloss )))': ((* for o in p.others *))\gl{((* for g in o.grams *))((( g )))((* if not loop.last *)).\allowbreak{}((* endif *))((* endfor *))} \ipa{((( o.form|syllables )))}((* if not loop.last *)), ((* endif *))((* endfor *)).
 ((* endif *))
 ((* endfor *))
 ((* endif *))

@@ -166,8 +166,16 @@ impl Renderer<'_> {
     fn agreement(&self, np: &Np, outer: Option<Agreement>) -> Agreement {
         let english = &self.speaker.cat.sentences.english;
         let pronoun = match &np.head {
-            Head::Pronoun(Person::Sg3) if np.same => outer.map(|o| o.pronoun),
-            Head::Pronoun(Person::Sg3) => ["he", "she"].into_iter().find(|p| self.mentions(p)),
+            Head::Pronoun(Person::Sg3) if np.same && outer.is_some() => outer.map(|o| o.pronoun),
+            Head::Pronoun(Person::Sg3) => {
+                let mut forms = [
+                    ("he", ["he", "him", "his"]),
+                    ("she", ["she", "her", "hers"]),
+                ]
+                .into_iter();
+                let found = forms.find(|(_, all)| all.iter().any(|p| self.mentions(p)));
+                found.map(|(p, _)| p)
+            }
             Head::Noun(t) => t.concept(self.speaker.choice).and_then(|c| {
                 let among = |list: &[ConceptId]| list.iter().any(|x| x.0 == c);
                 if among(&english.he) {
@@ -357,7 +365,7 @@ impl Renderer<'_> {
             _ => None,
         };
         let word = match (o.role, marked) {
-            (ObliqueRole::Recipient, _) | (_, Some("DAT")) => "to",
+            (ObliqueRole::Recipient | ObliqueRole::SecondObject, _) | (_, Some("DAT")) => "to",
             (_, Some("ABL")) => "from",
             (ObliqueRole::Goal, _) if word == "in" => "into",
             (ObliqueRole::Goal, _) if word == "at" => "to",
@@ -415,11 +423,13 @@ impl Renderer<'_> {
         };
         // The verb with which languages say 'more than' is that for winning.
         if self.literal && self.exceeds(&c) {
-            verb = if matches!(c.tense, Time::Past | Time::Remote) {
-                "exceeded".to_owned()
-            } else {
-                "exceeds".to_owned()
-            };
+            let past = matches!(c.tense, Time::Past | Time::Remote);
+            verb = match (past, subject.person) {
+                (true, _) => "exceeded",
+                (false, Person::Sg3) => "exceeds",
+                (false, _) => "exceed",
+            }
+            .to_owned();
         }
         let mut object = match (&c.object, &c.noun) {
             (Some(np), _) => self.phrase(np, true, Some(subject))?,
@@ -558,6 +568,7 @@ impl Renderer<'_> {
 #[cfg(test)]
 mod tests {
     use crate::grammar::construction::{Construction, Pattern};
+    use crate::lexicon::catalogue::ConceptId;
     use crate::phonology::orthography::Orthography;
     use crate::rng::Seed;
     use crate::sentence::build::Speaker;
@@ -580,6 +591,38 @@ mod tests {
         let spelled = (&lang, &Orthography::default());
         Speaker::new(&cat, spelled, choice, false)
             .literal(&template.clause, &free.expect("English"))
+    }
+
+    /// The same for a sentence of the parallel texts.
+    fn literal_of_text(english: &str, construction: Construction, pattern: Pattern) -> String {
+        let cat = crate::data::Catalogue::load_default().expect("data loads");
+        let mut lang = crate::proto_language(Seed(7), &cat);
+        let constructions = &mut lang.grammar.syntax.constructions;
+        constructions.insert(construction, pattern);
+        let mut all = cat.sentences.texts.iter().flat_map(|t| &t.sentences);
+        let sentence = all.find(|s| s.english == english).expect("a sentence");
+        let choice = [("work".to_owned(), ConceptId("work".to_owned()))].into();
+        let free = cat.sentences.translate(&cat.lexicon, english, &choice);
+        let spelled = (&lang, &Orthography::default());
+        Speaker::new(&cat, spelled, &choice, false)
+            .literal(&sentence.clause, &free.expect("English"))
+            .expect("not the same literally")
+    }
+
+    #[test]
+    fn words_agree_with_whom_they_are_about() {
+        use Construction as C;
+        use Pattern as P;
+        let stronger = "“I am stronger than you.”";
+        assert_eq!(
+            literal_of_text(stronger, C::Comparison, P::Exceed),
+            "I am strong, exceed you."
+        );
+        let father = "His father wanted to {work}, and the boy wanted to sleep.";
+        assert_eq!(
+            literal_of_text(father, C::Wanting, P::Clause),
+            "His father wanted that he works and the boy wanted that he sleeps."
+        );
     }
 
     #[test]
@@ -643,6 +686,12 @@ mod tests {
                 "A wolf sits in the forest.",
             ),
             (
+                "recipient",
+                C::Giving,
+                P::RecipientAsObject,
+                "The woman gave the child with an egg.",
+            ),
+            (
                 "purpose",
                 C::Purpose,
                 P::Clause,
@@ -667,6 +716,8 @@ mod tests {
             ("chain", C::Chaining, P::Coordination),
             ("focus", C::Focus, P::Cleft),
             ("purpose", C::Purpose, P::VerbalNoun),
+            ("recipient", C::Giving, P::RecipientMarked),
+            ("recipient", C::Giving, P::TwoObjects),
             ("command", C::Focus, P::InPlace),
             ("prohibition", C::Prohibition, P::OwnForm),
             ("transitive", C::Focus, P::InPlace),

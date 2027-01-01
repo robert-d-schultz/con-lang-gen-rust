@@ -16,7 +16,9 @@ use crate::phonology::segment::{Airstream, Phonation, Secondary, Segment, distan
 use crate::phonology::word::{Tone, Word};
 
 /// The point of a pen, which gives strokes their contrast.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum Nib {
     /// Strokes of one thickness.
@@ -34,6 +36,14 @@ pub enum Nib {
 }
 
 impl Nib {
+    pub const ALL: [Self; 5] = [
+        Self::Round,
+        Self::Broad,
+        Self::Brush,
+        Self::Knife,
+        Self::Wedge,
+    ];
+
     /// Whether it makes straight strokes only.
     #[must_use]
     pub const fn is_straight(self) -> bool {
@@ -498,6 +508,21 @@ impl Script {
             .into_iter()
             .filter(|&f| self.convention(f) != Convention::Letter)
             .fold(seg, |s, f| f.removed(s))
+    }
+
+    /// What the letter alone writes of a sound that is spelled by `letter`:
+    /// the sound without the features of `letter` that a mark on it or its
+    /// doubling shows.
+    #[must_use]
+    pub fn unmarked(&self, letter: Segment, sound: Segment) -> Segment {
+        // An abjad has letters for its long vowels as such.
+        let own =
+            |f: Feature| f == Feature::Long && self.kind == ScriptKind::Abjad && letter.is_vowel();
+        Feature::ALL
+            .into_iter()
+            .filter(|&f| f.of(letter) && !own(f))
+            .filter(|&f| matches!(self.convention(f), Convention::Mark | Convention::Doubled))
+            .fold(sound, |s, f| f.removed(s))
     }
 
     /// A sign by what it stands for.

@@ -4,8 +4,8 @@
 use std::cell::Cell;
 
 use super::catalogue::{
-    Choice, Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, QuestionKind, Time,
-    VoiceKind,
+    Choice, Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, QuestionKind, Term,
+    Time, VoiceKind,
 };
 use super::{GlossedMorph, PhraseLabel, Token, Tree, WordClass};
 use crate::data::Catalogue;
@@ -116,10 +116,31 @@ fn ordered<T>(first: bool, x: T, y: T) -> Vec<T> {
     if first { vec![x, y] } else { vec![y, x] }
 }
 
-/// The noun that a relative clause belongs to, as its verb may agree with it.
-pub(super) struct Modified {
+/// Whom a clause speaks of without naming them, as its verb may agree with
+/// them.
+#[derive(Clone)]
+pub(super) struct Referent {
     person: Person,
     gender: Option<Gram>,
+}
+
+/// What a clause knows from those around it.
+#[derive(Clone, Copy, Default)]
+struct Context<'a> {
+    /// The noun that a relative clause belongs to.
+    modified: Option<&'a Referent>,
+    /// The subject of the clause before.
+    before: Option<&'a Referent>,
+}
+
+impl<'a> Context<'a> {
+    /// The same for a clause that follows one with this subject.
+    const fn after(self, subject: &'a Referent) -> Self {
+        Self {
+            before: Some(subject),
+            ..self
+        }
+    }
 }
 
 /// The phrases that take the places of a clause's words.
@@ -183,7 +204,7 @@ impl<'a> Speaker<'a> {
     /// A clause as a tree and its words. `None` if the language lacks a word
     /// for one of its concepts.
     pub fn say(&self, clause: &Clause) -> Option<(Tree, Vec<Token>)> {
-        let draft = self.sentence(clause, &[], None)?;
+        let draft = self.sentence(clause, &[], Context::default())?;
         let mut words = Vec::new();
         let tree = draft.finish(&mut words);
         Some((tree, words))
@@ -269,7 +290,13 @@ impl<'a> Speaker<'a> {
             })
             .cloned();
         let cell = shown.unwrap_or_else(|| morphology.inflect(&maker, lexeme, gloss, host, spec));
-        self.split(cell, lexeme, (gloss, gloss_is_gram), class, morphology)
+        self.split(
+            cell,
+            lexeme,
+            (gloss, gloss_is_gram),
+            class,
+            (morphology, spec),
+        )
     }
 
     /// Divides a cell's morphemes among its words: those of the inflected
@@ -280,22 +307,28 @@ impl<'a> Speaker<'a> {
         lexeme: &Lexeme,
         (gloss, gloss_is_gram): (&str, bool),
         class: WordClass,
-        morphology: &Morphology,
+        (morphology, spec): (&Morphology, &[(Category, Gram)]),
     ) -> Vec<Draft> {
-        let exponent = |gloss: &str| morphology.exponents.iter().find(|e| e.gloss() == gloss);
+        // Two categories may have values of one name, as the case of nouns
+        // and that of pronouns do, so only what these values have counts.
+        let says = |(c, g): (&Category, &Gram)| spec.iter().any(|(sc, sg)| (sc, sg) == (c, g));
+        let ours = |e: &&grammar::Exponent| e.categories.iter().zip(&e.grams).all(says);
+        let exponents = || morphology.exponents.iter().filter(ours);
         let particles = cell.words.len().saturating_sub(1);
         let inside = cell.morphemes.len().saturating_sub(particles);
         let before = cell.morphemes[inside..]
             .iter()
             .filter(|m| {
-                exponent(&m.gloss).is_some_and(|e| e.placement == Placement::ParticleBefore)
+                let mut free = exponents().filter(|e| e.placement.is_particle());
+                let e = free.find(|e| e.gloss() == m.gloss);
+                e.is_some_and(|e| e.placement == Placement::ParticleBefore)
             })
             .count();
         let glossed: Vec<GlossedMorph> = cell
             .morphemes
             .iter()
             .map(|m| {
-                let affix = exponent(&m.gloss).is_some();
+                let affix = exponents().any(|e| e.gloss() == m.gloss);
                 // A stem may say more by a change of its own.
                 let own = m.gloss.split_once('\\');
                 GlossedMorph {
@@ -336,9 +369,9 @@ impl<'a> Speaker<'a> {
             .collect()
     }
 
-    /// The person a verb agrees with. `modified` is that of the noun a
-    /// relative clause belongs to.
-    pub(super) fn person(np: &Np, modified: Option<&Modified>) -> Person {
+    /// The person a verb agrees with. `modified` is the noun that a relative
+    /// clause belongs to.
+    pub(super) fn person(np: &Np, modified: Option<&Referent>) -> Person {
         match np.head {
             _ if np.and.is_some() => Person::Pl3,
             Head::Pronoun(p) => p,
@@ -372,7 +405,27 @@ impl<'a> Speaker<'a> {
         Some(Self::group(PhraseLabel::Noun, words))
     }
 
+    /// Who the subject of a clause is. A pronoun for the subject of the
+    /// clause before has its gender.
+    fn referent(&self, np: &Np, context: Context<'_>) -> Referent {
+        let gender = match (&np.head, context) {
+            (Head::Gap, Context { modified: x, .. }) => x.and_then(|r| r.gender.clone()),
+            (
+                Head::Pronoun(_),
+                Context {
+                    before: Some(x), ..
+                },
+            ) if np.same && np.stands_for.is_none() => x.gender.clone(),
+            _ => self.gender(np),
+        };
+        Referent {
+            person: Self::person(np, context.modified),
+            gender,
+        }
+    }
+
     /// The gender of a noun phrase, by its noun. A pronoun has that of the
+    /// noun it stands for, if the data say which, and otherwise that of the
     /// male or, in a language without sexes, of the human.
     fn gender(&self, np: &Np) -> Option<Gram> {
         let rules = self.morphology().gender.as_ref()?;
@@ -383,6 +436,9 @@ impl<'a> Speaker<'a> {
         let own = match &np.head {
             Head::Noun(t) => self.lexeme(t.concept(self.choice)?)?.0.gender.clone(),
             Head::Gap => None,
+            Head::Pronoun(_) if let Some(t) = &np.stands_for => {
+                self.lexeme(t.concept(self.choice)?)?.0.gender.clone()
+            }
             Head::Pronoun(_) | Head::Question(_) => {
                 of_people("male").or_else(|| of_people("human"))
             }
@@ -496,10 +552,10 @@ impl<'a> Speaker<'a> {
     /// only brings in new things counts them as well, so it does not go with
     /// a number, a plural or a mass.
     fn article(&self, np: &Np, concept: &str, plural: bool) -> Option<&'a Gram> {
-        let usual = match (np.demonstrative.is_some(), np.indefinite) {
-            (true, _) => Reference::Anaphoric,
-            (false, true) => Reference::Incidental,
-            (false, false) => Reference::Unique,
+        let usual = if np.indefinite {
+            Reference::Incidental
+        } else {
+            Reference::Unique
         };
         let gram = self
             .morphology()
@@ -693,25 +749,26 @@ impl<'a> Speaker<'a> {
             let at = if first { 0 } else { children.len() };
             children.insert(at, word);
         }
-        let noun = Draft::Phrase(PhraseLabel::Noun, children);
+        let phrase = Draft::Phrase(PhraseLabel::Noun, children);
         let Some(relative) = &np.relative else {
-            return Some(noun);
+            return Some(phrase);
         };
         let long: &[Niche] = if np.long { &[Niche::LongModifier] } else { &[] };
         let first = self.set(Lever::RelativeFirst, long);
+        let noun = self.referent(np, Context::default());
         let clause = self.sentence(
             relative,
             &[Niche::Subordinate],
-            Some(&Modified {
-                person: Self::person(np, None),
-                gender: self.gender(np),
-            }),
+            Context {
+                modified: Some(&noun),
+                before: None,
+            },
         )?;
         // The marker stands between the noun and the clause.
         let clause = self.linked(clause, Linker::Relativizer, !first)?;
         Some(Draft::Phrase(
             PhraseLabel::Noun,
-            ordered(first, clause, noun),
+            ordered(first, clause, phrase),
         ))
     }
 
@@ -908,12 +965,20 @@ impl<'a> Speaker<'a> {
         negative: bool,
     ) -> Vec<(Category, Gram)> {
         let gender: Vec<&str> = gender.iter().map(|g| g.0.as_str()).collect();
+        // A bare verb has no ending but those that change what it says.
+        let bare = c.bare && c.form.is_none();
+        let kept = |s: Category| match s {
+            Category::Negation => negative,
+            Category::Voice => c.voice.is_some(),
+            _ => false,
+        };
         let form: Vec<&str> = c.form.into_iter().collect();
         let modal = c.modal.and_then(|m| self.lang.grammar.modal(m));
         let modal: Vec<&str> = modal.iter().map(|g| g.0.as_str()).collect();
         self.morphology()
             .host_categories(Host::Verb)
             .iter()
+            .filter(|s| !bare || kept(s.category))
             .filter_map(|s| {
                 let agreement = [person.gloss(), "1PL.EXCL"];
                 let wanted: &[&str] = match s.category {
@@ -962,15 +1027,23 @@ impl<'a> Speaker<'a> {
     }
 
     /// A clause and those joined to it.
-    fn sentence(&self, c: &Clause, niches: &[Niche], modified: Option<&Modified>) -> Option<Draft> {
+    fn sentence(&self, c: &Clause, niches: &[Niche], context: Context<'_>) -> Option<Draft> {
+        // A condition or a time comes first, and the subject may be its own.
+        let first = c.when.as_ref().or(c.condition.as_ref());
+        let first = first.map(|c| self.referent(&c.subject, context));
+        let context = first.as_ref().map_or(context, |s| context.after(s));
+        // Whom a later 'she' stands for, whatever becomes of the subject here.
+        let subject = self.referent(&c.subject, context);
+        let after = context.after(&subject);
+        let subordinate = Context::default().after(&subject);
         let c = &self.reworded(c);
-        let mut out = self.clause(c, niches, modified)?;
+        let mut out = self.clause(c, niches, context, subordinate)?;
         if let Some(np) = &c.frame {
             let frame = self.noun_phrase(np, &[])?;
             out = Draft::Phrase(PhraseLabel::Complementizer, vec![frame, out]);
         }
         if let Some(next) = &c.next {
-            let next = self.sentence(next, niches, modified)?;
+            let next = self.sentence(next, niches, after)?;
             out = Draft::Phrase(PhraseLabel::Sentence, vec![out, next]);
         }
         if let Some(second) = &c.and {
@@ -979,7 +1052,7 @@ impl<'a> Speaker<'a> {
                 vec![
                     out,
                     self.plain(WordClass::Conjunction, "and", None)?,
-                    self.sentence(second, niches, modified)?,
+                    self.sentence(second, niches, after)?,
                 ],
             );
         }
@@ -989,7 +1062,7 @@ impl<'a> Speaker<'a> {
         let last = self.set(Lever::VerbFinal, &[]) && self.set(Lever::Postpositions, &[]);
         for (word, clause, first) in [("because", &c.because, last), ("if", &c.condition, true)] {
             if let Some(clause) = clause {
-                let clause = self.sentence(clause, &[Niche::Subordinate], None)?;
+                let clause = self.sentence(clause, &[Niche::Subordinate], subordinate)?;
                 let word = self.plain(WordClass::Complementizer, word, None)?;
                 let clause = self.introduced(clause, Some(word), !last);
                 out = Draft::Phrase(PhraseLabel::Sentence, ordered(first, clause, out));
@@ -998,7 +1071,7 @@ impl<'a> Speaker<'a> {
         if let Some(purpose) = &c.purpose {
             let pattern = self.lang.grammar.syntax.pattern(Construction::Purpose);
             let inner = self.dependent((**purpose).clone(), pattern);
-            let clause = self.sentence(&inner, &[Niche::Subordinate], None)?;
+            let clause = self.sentence(&inner, &[Niche::Subordinate], subordinate)?;
             let clause = if inner.wished {
                 self.linked(clause, Linker::Purpose, !last)?
             } else {
@@ -1007,14 +1080,22 @@ impl<'a> Speaker<'a> {
             out = Draft::Phrase(PhraseLabel::Sentence, ordered(last, clause, out));
         }
         if let Some(when) = &c.when {
-            let clause = self.sentence(when, &[Niche::Subordinate], None)?;
+            let clause = self.sentence(when, &[Niche::Subordinate], subordinate)?;
             let clause = self.linked(clause, Linker::Temporal, !last)?;
             out = Draft::Phrase(PhraseLabel::Sentence, vec![clause, out]);
         }
         Some(out)
     }
 
-    fn clause(&self, c: &Clause, niches: &[Niche], modified: Option<&Modified>) -> Option<Draft> {
+    /// A clause without those joined to it. `within` is what one that depends
+    /// on it knows.
+    fn clause(
+        &self,
+        c: &Clause,
+        niches: &[Niche],
+        context: Context<'_>,
+        within: Context<'_>,
+    ) -> Option<Draft> {
         let asks = |np: &Np| matches!(np.head, Head::Question(_));
         let asked = if asks(&c.subject) {
             Some(Role::Subject)
@@ -1038,8 +1119,11 @@ impl<'a> Speaker<'a> {
         let node = self.lang.grammar.syntax.clause_among(&here);
         let verb_final = self.set(Lever::VerbFinal, &here);
 
-        let transitive = c.object.is_some() || c.that.is_some();
-        let subject_cases: &[&str] = if transitive { &["ERG"] } else { &[] };
+        let subject_cases: &[&str] = if Self::is_transitive(c) {
+            &["ERG"]
+        } else {
+            &[]
+        };
         let mut pro_niches = here.clone();
         if c.subject.same {
             pro_niches.push(Niche::SameSubject);
@@ -1050,11 +1134,7 @@ impl<'a> Speaker<'a> {
         } else {
             self.noun_phrase(&c.subject, subject_cases)?
         };
-        let person = Self::person(&c.subject, modified);
-        let gender = match (&c.subject.head, modified) {
-            (Head::Gap, Some(m)) => m.gender.clone(),
-            _ => self.gender(&c.subject),
-        };
+        let Referent { person, gender } = self.referent(&c.subject, context);
         let mut parts = Parts {
             subject,
             verb: self.verb(c, &here, person, gender.as_ref())?,
@@ -1074,16 +1154,16 @@ impl<'a> Speaker<'a> {
             parts.object = Some(self.modifier(class, concept, gender.as_ref(), plural)?);
         }
         for o in &c.obliques {
-            let (phrase, marked) = self.oblique(o)?;
-            if marked || o.role != ObliqueRole::Recipient {
-                parts.adjuncts.push(phrase);
-            } else {
+            let (phrase, _) = self.oblique(o)?;
+            if o.role == ObliqueRole::SecondObject {
                 parts.bare_recipient = Some(phrase);
+            } else {
+                parts.adjuncts.push(phrase);
             }
         }
         let mut last = None;
         if let Some(that) = &c.that {
-            let clause = self.sentence(that, &[Niche::Subordinate], None)?;
+            let clause = self.sentence(that, &[Niche::Subordinate], within)?;
             // The marker stands on the side of the verb.
             let clause = if that.bare {
                 clause
@@ -1129,6 +1209,19 @@ impl<'a> Speaker<'a> {
             out = self.polar(out, &here);
         }
         Some(out)
+    }
+
+    /// Whether the subject of a clause is one that acts on something. An
+    /// auxiliary, and 'begin', leave that to the verb that depends on them;
+    /// what somebody wants or says is an object.
+    fn is_transitive(c: &Clause) -> bool {
+        match &c.that {
+            Some(inner) if c.auxiliary.is_some() || c.verb == Term::of("begin") => {
+                Self::is_transitive(inner)
+            }
+            Some(_) => true,
+            None => c.object.is_some(),
+        }
     }
 
     /// Marks a yes–no question that the verb does not mark.

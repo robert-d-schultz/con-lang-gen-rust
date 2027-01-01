@@ -179,6 +179,12 @@ impl Board<'_> {
             let loser = self.held[region.0].clone();
             let odds = &self.data.settlement;
             let fate = match (&loser.who, loser.society.settlement.moves()) {
+                // States let nobody make war for it any more.
+                (who, _)
+                    if self.ending.as_ref() == Some(who) && date_bp <= self.data.states.from_bp =>
+                {
+                    Fate::Absorbed
+                }
                 (who, _) if self.ending.as_ref() == Some(who) => {
                     self.fall(&odds.family, region, &touched, rng)
                 }
@@ -557,8 +563,9 @@ pub(super) fn play(
         let stirs = rng.chance(data.settlement.stir);
         let date = start_bp - k * every + rng.range_inclusive(0, every / 2);
         // Later on, states see to it that everybody stays.
+        let date = date / ROUND * ROUND;
         if stirs && date > data.states.from_bp {
-            moments.push((Reverse(date / ROUND * ROUND), Moment::Stir(k)));
+            moments.push((Reverse(date), Moment::Stir(k)));
         }
     }
     let splits = world.events.iter().enumerate();
@@ -583,8 +590,7 @@ pub(super) fn play(
         }
         // Lost to relatives, it is told as their gain.
         let taken = |x: &super::expansion::Stretch| x.region == s.region && x.from_bp == s.to_bp;
-        let early = s.to_bp > data.states.from_bp;
-        if s.lost && early && !lands.0.iter().any(taken) {
+        if s.lost && !lands.0.iter().any(taken) {
             moments.push((Reverse(s.to_bp), Moment::Loss(i)));
         }
     }

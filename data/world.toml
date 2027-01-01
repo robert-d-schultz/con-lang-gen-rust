@@ -56,6 +56,9 @@ foothills = 40
 mountain_share = 40
 coast_share = 27
 valley_share = 30
+# From how many cells of mountains on in its own country, of whatever kind the
+# regions are, a people knows mountains. Of the coast one is enough.
+mountains_known = 3
 # The chance that a border is hard to cross though it is not in the mountains.
 hard_border = 0.1
 # What it costs to cross a border.
@@ -520,8 +523,8 @@ dominated = 160
 ruling = 140
 
 # Things that only those have a word for who live near them, by the kinds of
-# land they are found in. A people knows its own land and the regions that
-# border on it.
+# land they are found in. A people knows its own land, every shore and range
+# of it, and the regions that border on it by their kind.
 [[lands]]
 concepts = ["sea", "shore", "island", "sail", "sailor", "harbour"]
 terrains = ["coast", "island"]

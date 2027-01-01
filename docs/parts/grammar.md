@@ -10,6 +10,9 @@ Four hosts inflect: nouns, verbs, adjectives with demonstratives, and personal p
 
 - **Unmarked values** nearly always have no ending; the chance is set for each category (`zero_unmarked`). Definiteness is marked closer to the noun than case.
 - **Gender** goes by groups of meanings, then by the ending of the stem, with a few exceptions. Some languages without gender have classifiers.
+- **What rests on what** (`rests_on`): verbs agree only where they have tense, aspect or mood, and only a language with number has gender (Greenberg's Universals 30 and 36).
+- **Case** is far commoner where the object comes before the verb; `p` in the data may be one share for each order.
+- **Prefix or suffix** is drawn for each category, by whether the language mostly suffixes and by its order (`suffixed`). Case has prefixes only beside prepositions, and rarely.
 - **Inflection classes** share part of their affixes with the main class. An ending tells the class only if each class then gets enough words.
 - **Suppletion** affects a few very frequent words.
 - **Stem change comes only from history.** When a law has worn an ending off and only its effect on the stem still marks the value, as in *foot* and *feet*, that change becomes the exponent. It is rare, since most laws leave no such trace.
@@ -21,7 +24,7 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 
 `syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
 
-`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has.
+`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
 
 ## Function words
 
@@ -39,8 +42,13 @@ A marker is a word, an affix or, for modality, a verb. Each region has one gloss
 
 - The tree, the words, the gloss and the translation come from one structure.
 - A role such as place is marked by a case where there is one that is still distinct, and otherwise by an adposition. An adposition thus takes over when a case is lost.
+- The recipient of a gift follows the pattern of giving. It is marked by the dative or, without one, by the adposition of a goal; or it is a second object; or it is the only object, and the gift is marked like an instrument. A language with a dative always uses it.
+- A clause knows what was said before it. A pronoun has the gender of the noun it stands for, in the clause before or, where the data name it (`stands_for`), in an earlier sentence, and the verb agrees with that. The two parts of a coordination each have their own subject.
+- A verb that depends on another and is not finite shows negation and voice only, or is bare where the language has no form for it. The subject of "begin" or "must" is marked as the inner verb asks, so it is ergative only if that verb has an object.
+- A demonstrative refers back, and so takes an article only in a language that stacks the two.
 - `literal.rs` puts the meaning in English twice, as it is and as the language builds it. If they differ, the second is printed as *lit.*
 - No two languages of a family use the same example. The parallel text is there to be compared, so all of them tell the same one.
+- Every slot must be filled by a concept of the part of speech that it asks for. The catalogue is not loaded otherwise.
 - An example for an exception or a special form is given only by a language that has it (`is_called_for`).
 
 ## Change
@@ -50,14 +58,16 @@ All of it happens in the epochs, on the forms as they are by then.
 **Levers shift by competition** (after Kroch). A lever may have niches, such as questions or subordinate clauses, where it is set the other way. A rival setting arises in one niche, spreads along an S-curve, and wins, fades or settles there as an exception. It wins once it would be used more than the old setting, so that the basic order is always the commoner one. The old setting may live on as a relic, and the new one gets no rival for a thousand years. If a language splits meanwhile, each daughter settles the matter for itself.
 
 - A rival arises in proportion to how common its setting is in the world, given the order of verb and object. Drift therefore keeps to the frequencies.
+- Adjective, demonstrative and number go by one another in the same way: where the adjective stands before the noun, the other two nearly always do (Greenberg's Universal 18). An adjective moves there only once one of them has.
 - A lever at odds with that order attracts rivals faster. Loss of case pushes SOV towards SVO.
 - What a branch gives up by drift, a pattern of a construction or a word that introduces clauses, does not come back on it.
+- A construction can go back from each pattern to the one before, on another branch, and does either as often as the weights in the data say. In the long run the patterns thus stay as common as in the world.
 - A combination that hardly occurs, such as VO with the relative clause first, does not last (`untenable`).
 
 **Forms** change in answer to one another:
 
 - *Erosion.* When two values have come to sound alike, a branch renews one from a word of its own, merges them, or waits. A category with one value left is lost.
-- *Disuse.* Categories and values such as the dual also go while they still have forms. Rates of gain and loss balance at the typological frequencies.
+- *Disuse.* Categories and values such as the dual also go while they still have forms. Rates of gain and loss balance at the typological frequencies. A category that another rests on waits for that one to go. If its forms are worn away, it is renewed, or takes the other with it.
 - *Grammaticalization.* New markers come from the language's own words, along attested clines. A word becomes a particle and later an affix, and keeps the word as its etymology. Words that introduce clauses arise and are renewed the same way.
 - *Ranges.* An article spreads down its steps, as from definite to specific. A modal takes in a neighbouring flavour, from ability outwards to knowledge, or stops telling its force. Classifiers gain and lose uses one neighbour at a time.
 - *Levelling.* An irregular paradigm is remade from its citation form, rare words sooner than frequent ones. A predictable alternation is allophony, not irregularity.

@@ -10,13 +10,19 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
-use conlang_engine::world::land::heart;
+use conlang_engine::world::land::{CELL_WIDTH, heart};
 use conlang_engine::world::{CellId, Cover, Land, RegionId, World};
 use serde::Serialize;
 
 /// How wide the maps are, in millimetres.
 pub const MIDDLE: u32 = 104;
 pub const HALF: u32 = 64;
+
+/// How far the grid of the land reaches from west to east, in kilometres.
+/// `data/world.toml` gives it a size to suit this.
+const ACROSS_KM: u32 = 1500;
+/// The length of the scale bar, in kilometres.
+const SCALE_KM: u32 = 300;
 
 /// A point of the map, in map units.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -120,6 +126,15 @@ pub struct Ground {
     /// The size of a map unit on maps of each width.
     pub middle: String,
     pub half: String,
+    pub scale: Scale,
+}
+
+/// The bar that shows distances.
+#[derive(Debug, Serialize)]
+pub struct Scale {
+    pub km: u32,
+    /// Its length in map units.
+    pub length: u32,
 }
 
 /// Lays out the ground of a world's maps.
@@ -153,6 +168,10 @@ pub fn ground(world: &World) -> Ground {
         sea: heart(land, &waters).map(|c| Point::of(land.middle(c))),
         middle: unit(MIDDLE),
         half: unit(HALF),
+        scale: Scale {
+            km: SCALE_KM,
+            length: SCALE_KM * land.columns * CELL_WIDTH / ACROSS_KM,
+        },
     }
 }
 

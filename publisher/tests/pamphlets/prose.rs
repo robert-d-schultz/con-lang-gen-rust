@@ -1,5 +1,6 @@
 //! The wording of whole books: what a proof-reader would mark.
 
+use conlang_engine::grammar::construction::{Construction, Pattern};
 use conlang_engine::grammar::terms::Category;
 use conlang_engine::record::Language;
 use conlang_engine::sentence::Sentence;
@@ -97,7 +98,7 @@ fn example<'a>(l: &'a Language, id: &str) -> Option<&'a Sentence> {
 /// What the syntax section says of a construction is what its example shows.
 #[test]
 fn statements_agree_with_their_examples() {
-    let mut seen = [0; 4];
+    let mut seen = [0; 10];
     for f in families(40) {
         for node in f.record.root.nodes() {
             let l = &node.language;
@@ -146,6 +147,38 @@ fn statements_agree_with_their_examples() {
                 let kept = kept.iter().any(|p| text.contains(p));
                 assert_eq!(kept, pronoun, "{at}: the possessive pronoun");
                 seen[2 + usize::from(kept)] += 1;
+            }
+            let shows = |s: &Sentence, values: &[&str]| {
+                let morphs = s.words.iter().flat_map(|w| &w.morphs);
+                let mut marks = morphs.filter(|m| m.grammatical);
+                marks.any(|m| m.gloss.split('.').any(|g| values.contains(&g)))
+            };
+            let is_said = |phrases: [&str; 2]| phrases.iter().any(|p| text.contains(p));
+            if let Some(s) = example(l, "genitive") {
+                let how = match (shows(s, &["GEN"]), shows(s, &["POSS"])) {
+                    (true, _) => 0,
+                    (false, true) => 1,
+                    (false, false) => 2,
+                };
+                let said = [
+                    "marked by the genitive case",
+                    "marked on the noun possessed",
+                    "known by its position alone",
+                ];
+                assert!(text.contains(said[how]), "{at}: not {}", said[how]);
+                seen[4 + how] += 1;
+            }
+            if let Some(s) = example(l, "recipient") {
+                let pattern = l.grammar.syntax.pattern(Construction::Giving);
+                let by_case = shows(s, &["DAT", "ALL"]);
+                let alone = is_said(["The object of `give' is", "`Give' has the recipient"]);
+                let like_goal = is_said(["that marks the goal of", "marks the recipient and"]);
+                assert_eq!(alone, pattern == Some(Pattern::RecipientAsObject), "{at}");
+                let marked = pattern == Some(Pattern::RecipientMarked);
+                assert_eq!(like_goal, marked && !by_case, "{at}");
+                seen[7] += u32::from(alone);
+                seen[8] += u32::from(like_goal);
+                seen[9] += u32::from(marked && by_case);
             }
         }
     }
@@ -196,4 +229,41 @@ fn a_record_cannot_give_latex_commands() {
     assert!(!tex.contains("\\evil"), "a command came through");
     assert!(tex.contains("\\textbackslash{}evil\\{\\&\\%\\$"));
     structure_ok(&tex).expect("the braces balance");
+}
+
+/// The examples of a grammar are referred to by the statements they show,
+/// all but a few that show something the text has no words for.
+#[test]
+fn statements_refer_to_their_examples() {
+    let mut seen = [0; 2];
+    for f in families(20) {
+        let tex = f.tex();
+        for node in f.record.root.nodes() {
+            let id = if node.history.is_none() {
+                "proto"
+            } else {
+                &node.id
+            };
+            let at = format!("seed {} {id}", f.record.seed.0);
+            let text = syntax(tex, id).unwrap_or_else(|| panic!("{at}: no syntax"));
+            // What is built as in a daughter is not said again.
+            if !(node.children.is_empty() || node.history.is_none()) {
+                continue;
+            }
+            let labels: Vec<&str> = text
+                .split("\\exlabel{")
+                .skip(1)
+                .filter_map(|rest| rest.split('}').next())
+                .collect();
+            let mut in_range = false;
+            for label in labels {
+                let number = format!("(\\ref{{{label}}})");
+                let told = in_range || text.contains(&number);
+                in_range = (in_range || text.contains(&format!("{number}--")))
+                    && !text.contains(&format!("--{number}"));
+                seen[usize::from(told)] += 1;
+            }
+        }
+    }
+    assert!(seen[1] > 1000 && seen[0] * 50 < seen[1], "told: {seen:?}");
 }

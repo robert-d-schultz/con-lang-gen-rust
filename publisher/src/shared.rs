@@ -133,6 +133,25 @@ impl WordView {
     }
 }
 
+/// A word as it is cited: in romanization, by which the lexicons list it, and
+/// in the phonetic alphabet.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Citation {
+    pub spelling: String,
+    pub form: String,
+}
+
+impl Citation {
+    #[must_use]
+    pub fn of(lang: &Language, l: &Lexeme) -> Self {
+        let rendering = lang.renderings.get(&l.id.0);
+        Self {
+            spelling: rendering.map(|r| r.spelling.clone()).unwrap_or_default(),
+            form: l.form.to_string(),
+        }
+    }
+}
+
 /// An affix's form, or a sign for none.
 #[must_use]
 pub fn affix_form(m: &Morph) -> String {

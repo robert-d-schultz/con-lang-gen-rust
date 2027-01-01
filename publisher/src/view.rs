@@ -9,6 +9,7 @@ use serde::Serialize;
 
 use crate::apparatus_view::{self, ApparatusView, BranchNotes};
 use crate::comparative::{self, ComparativeView};
+use crate::finder_view::{self, FinderEntry};
 use crate::history_view::{self, HistoryView, VocabularyView};
 use crate::index_view::{self, IndexView, Section};
 use crate::language_view::{self, LanguageView, PersonalNameView, native_script};
@@ -224,6 +225,7 @@ pub struct View {
     pub parts: Vec<PartView>,
     pub comparative: ComparativeView,
     pub text: TextView,
+    pub finder: Vec<FinderEntry>,
     pub scripts: ScriptsView,
     pub apparatus: ApparatusView,
     pub index: IndexView,
@@ -462,6 +464,7 @@ pub fn build(record: &FamilyRecord) -> View {
         parts,
         comparative: comparative::build(record),
         text: text_view(record, &book),
+        finder: finder_view::build(record, &name_of),
         scripts: writing_view::scripts(record, &every),
         apparatus,
         index,

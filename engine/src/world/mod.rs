@@ -310,6 +310,10 @@ pub enum Event {
         borrower: String,
         lender: String,
         relation: Relation,
+        /// When the lender's state came to rule the borrowers, under `Rule`.
+        /// Its influence may have begun earlier.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        conquest_bp: Option<u32>,
     },
     /// A land changed hands.
     Taking {
@@ -344,6 +348,8 @@ pub struct Meeting<'a> {
     pub date_bp: u32,
     pub lender: &'a str,
     pub relation: Relation,
+    /// When the lender's state came to rule the borrowers, if it did.
+    pub conquest_bp: Option<u32>,
 }
 
 /// A time in which the state of one people ruled the home of another.
@@ -584,10 +590,12 @@ impl World {
                 borrower,
                 lender,
                 relation,
+                conquest_bp,
             } if borrower == language => Some(Meeting {
                 date_bp: e.date_bp,
                 lender,
                 relation: *relation,
+                conquest_bp: *conquest_bp,
             }),
             _ => None,
         });
@@ -595,17 +603,27 @@ impl World {
     }
 
     /// The things of the land that a people does not know, since they are
-    /// found neither where it ever lived nor next to it.
+    /// found neither in its own country at any time nor in the regions next
+    /// to it. Its own it knows cell by cell, the others by their kind.
     #[must_use]
     pub fn unknown(&self, data: &WorldData, language: &str) -> BTreeSet<ConceptId> {
         let lands = self.lands_ever(language);
         if lands.is_empty() {
             return BTreeSet::new();
         }
-        let near: BTreeSet<Terrain> = (lands.iter())
-            .flat_map(|r| self.neighbours(*r).into_iter().chain([*r]))
-            .filter_map(|r| Some(self.region(r)?.terrain))
+        let held = lands.iter().filter_map(|r| self.region(*r));
+        let own: BTreeSet<CellId> = (self.territories.iter())
+            .filter(|t| t.who.speaks(language))
+            .flat_map(|t| &t.cells)
+            .chain(held.flat_map(|r| &r.cells))
+            .copied()
             .collect();
+        let mut near = self.land.sights(&own, data.map.mountains_known);
+        near.extend(
+            (lands.iter())
+                .flat_map(|r| self.neighbours(*r).into_iter().chain([*r]))
+                .filter_map(|r| Some(self.region(r)?.terrain)),
+        );
         let absent = (data.lands.iter()).filter(|l| !l.terrains.iter().any(|t| near.contains(t)));
         absent.flat_map(|l| l.concepts.iter().cloned()).collect()
     }
@@ -826,6 +844,7 @@ fn meet(
             } else {
                 Relation::Neighbours
             },
+            conquest_bp: None,
         },
     })
 }
@@ -870,8 +889,8 @@ fn meet_all(
 }
 
 /// The contacts of the family's peoples with those who ruled them, by
-/// branch: from the epoch of the conquest on, if the language was still
-/// spoken.
+/// branch, if the language was still spoken. Each is dated to the first
+/// influence: the start of an epoch, up to `lead_years` before the conquest.
 fn meet_rulers(
     data: &WorldData,
     world: &World,
@@ -904,6 +923,7 @@ fn meet_rulers(
                         borrower: id.clone(),
                         lender: rule.ruler.to_owned(),
                         relation: Relation::Rule,
+                        conquest_bp: Some(rule.from_bp),
                     },
                 });
             }
@@ -1000,6 +1020,7 @@ pub fn draw(seed: Seed, data: &WorldData, shape: &Shape, epoch_years: u32) -> Wo
         }
     }
     (world.holdings, world.events) = settlement::play(seed, data, &world, &all, &lands);
+    realms::measure(data, &mut world);
     world.territories = boundaries::play(seed, data, &world);
     world.states = states::play(seed, data, &world);
 
@@ -1147,10 +1168,22 @@ mod tests {
             assert_eq!(known.len(), all.len() + w.outsiders.len(), "seed {seed}");
             for e in &w.events {
                 if let Event::Contact {
-                    borrower, lender, ..
+                    borrower,
+                    lender,
+                    relation,
+                    conquest_bp,
                 } = &e.event
                 {
                     contacts += 1;
+                    let rules = |d: &u32| {
+                        let b = find(borrower);
+                        let times = (b.start_bp.expect("not the first"), b.shape.date_bp);
+                        let all = w.rules_over(borrower, times);
+                        all.iter().any(|r| r.ruler == *lender && r.from_bp == *d)
+                    };
+                    let conquered = conquest_bp.as_ref().is_some_and(rules);
+                    assert_eq!(*relation == Relation::Rule, conquered, "seed {seed}");
+                    assert_eq!(conquered, conquest_bp.is_some(), "seed {seed}");
                     let b = find(borrower);
                     assert!(b.start_bp >= Some(e.date_bp), "seed {seed}");
                     assert!(b.shape.date_bp < e.date_bp, "seed {seed}");
@@ -1166,6 +1199,50 @@ mod tests {
         // Most families have contact in them.
         assert!(contacts > 300, "{contacts} contacts in 300 families");
         assert!(outside > 100, "{outside} contacts with other families");
+    }
+
+    /// A people whose country has a shore of the open sea or a range of
+    /// mountains on the maps knows them.
+    #[test]
+    fn peoples_know_what_their_maps_show() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let (mut on_sea, mut in_mountains, mut without) = (0, 0, 0);
+        for (seed, (_, w)) in worlds(100).iter().enumerate() {
+            let mut sea = w.land.cells().filter(|c| w.land.is_sea(*c)).collect();
+            let edge = |c: &CellId| w.land.around(*c).contains(&None);
+            let mut open: Vec<CellId> = w.land.cells().filter(edge).collect();
+            open.retain(|c| BTreeSet::contains(&sea, c));
+            let mut wide = BTreeSet::new();
+            while let Some(c) = open.pop() {
+                if sea.remove(&c) {
+                    wide.insert(c);
+                    open.extend(w.land.around(c).into_iter().flatten());
+                }
+            }
+            for p in &w.peoples {
+                let unknown = w.unknown(&cat.world, &p.language);
+                let knows = |c: &str| !unknown.contains(&ConceptId(c.to_owned()));
+                without += usize::from(!knows("sea"));
+                let own = w.territories.iter().filter(|t| t.who.speaks(&p.language));
+                for t in own {
+                    let shore = |c: &&CellId| {
+                        let mut around = w.land.around(**c).into_iter().flatten();
+                        around.any(|n| wide.contains(&n))
+                    };
+                    let high = |c: &&CellId| w.land.cover[c.0] == Cover::Mountain;
+                    if t.cells.iter().any(|c| shore(&c)) {
+                        on_sea += 1;
+                        assert!(knows("sea"), "seed {seed}: {}", p.language);
+                    }
+                    if t.cells.iter().filter(high).count() >= cat.world.map.mountains_known {
+                        in_mountains += 1;
+                        assert!(knows("mountain"), "seed {seed}: {}", p.language);
+                    }
+                }
+            }
+        }
+        assert!(on_sea > 500 && in_mountains > 500);
+        assert!(without > 100, "{without} peoples know no sea");
     }
 
     /// Peoples of other families have land that no people of this one ever
@@ -1346,6 +1423,8 @@ mod tests {
     /// a province is held within its realm's time.
     #[test]
     fn realms_rule_the_lands_of_others() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let empire = cat.world.realms.empire_lands;
         let (mut empires, mut with, mut ruled, mut parted) = (0, 0, 0, 0);
         for (seed, (shape, w)) in worlds(300).iter().enumerate() {
             let mut all = Vec::new();
@@ -1364,6 +1443,22 @@ mod tests {
                     assert!(s.shape.date_bp <= r.to_bp, "{at}");
                 }
                 assert!(!r.provinces.is_empty(), "{at}");
+                let had = |date: u32| {
+                    let who = |x: usize| w.holder(RegionId(x), date).map(|f| &f.who);
+                    let all = 0..w.regions.len();
+                    let own = |x: &usize| who(*x) == who(r.capital.0);
+                    all.filter(|x| own(x) || r.ruled(RegionId(*x), date))
+                        .count()
+                };
+                assert_eq!(had(r.height_bp), r.lands as usize, "{at}");
+                let rules = |d: u32| r.provinces.iter().any(|p| r.ruled(p.region, d));
+                for d in (r.to_bp..=r.from_bp).filter(|d| r.stood(*d) && rules(*d)) {
+                    let more = had(d) > r.lands as usize;
+                    assert!(!more, "{at}: more lands about {d} BP");
+                    let sooner = d > r.height_bp && had(d) == r.lands as usize;
+                    assert!(!sooner, "{at}: as many already about {d} BP");
+                }
+                assert_eq!(r.empire, r.lands >= empire, "{at}");
                 for p in &r.provinces {
                     assert!(p.from_bp > p.to_bp, "{at}: {p:?}");
                     assert!(p.from_bp <= r.from_bp && p.to_bp >= r.to_bp, "{at}: {p:?}");
@@ -1466,7 +1561,9 @@ mod tests {
     fn land_is_taken_from_somebody() {
         let (mut chains, mut fights, mut raids, mut takings) = (0, 0, 0, 0);
         let mut converts = 0;
-        for (seed, (_, w)) in worlds(300).iter().enumerate() {
+        let cat = Catalogue::load_default().expect("data loads");
+        let modern = cat.world.states.from_bp;
+        for (seed, (shape, w)) in worlds(300).iter().enumerate() {
             for (i, e) in w.events.iter().enumerate() {
                 let (region, by, came_from, from, fate) = match &e.event {
                     Event::Taking {
@@ -1504,6 +1601,16 @@ mod tests {
                 };
                 takings += 1;
                 assert_ne!(by.who, from.who, "seed {seed}");
+                // Once all land is under states, it changes hands only as its
+                // speakers give up their language.
+                let ends = |x: &&Shape| x.date_bp == e.date_bp;
+                assert!(
+                    e.date_bp > modern
+                        || *fate == Fate::Assimilated
+                        || (*fate == Fate::Absorbed && shape.nodes().iter().any(ends)),
+                    "seed {seed}: conquest about {} BP",
+                    e.date_bp
+                );
                 if *fate == Fate::Assimilated {
                     let realm = w.realm_over(*region, e.date_bp + 1);
                     assert_eq!(realm.map(|r| r.capital), *came_from, "seed {seed}");

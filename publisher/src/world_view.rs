@@ -2,12 +2,14 @@
 //! that parted them and brought them together, from the record's `world`.
 
 use conlang_engine::record::FamilyRecord;
-use conlang_engine::world::{People, RegionId, Side};
+use conlang_engine::world::{People, Region, RegionId, Side};
 use conlang_engine::writing::ScriptOrigin;
 use serde::Serialize;
 
 use crate::contact_view::{self, AreaView, ContactView};
 use crate::culture_view::{self, CultureView};
+use crate::index_view::sort_key;
+use crate::inference_view::{self, FirstTexts};
 use crate::map_view::{self, Ground};
 use crate::realm_view::{self, RealmView};
 use crate::settlement_view::{self, Citing, Story, Turnover, region_name};
@@ -56,9 +58,24 @@ pub struct PeopleRow {
     pub state: bool,
 }
 
+/// A land in the list of those that the book names.
+#[derive(Debug, Serialize)]
+pub struct LandRow {
+    pub name: String,
+    pub means: String,
+    pub terrain: String,
+    pub side: &'static str,
+    /// The lands that touch it, and those across a water.
+    pub beside: Vec<String>,
+    pub over_sea: Vec<String>,
+}
+
 #[derive(Debug, Serialize)]
 pub struct WorldView {
     pub ground: Ground,
+    /// Where each land lies and what its name means, by name. Who had it when
+    /// is not said: nobody could know.
+    pub lands: Vec<LandRow>,
     /// When the proto-language split.
     pub first_bp: u32,
     pub culture: Option<CultureView>,
@@ -67,6 +84,8 @@ pub struct WorldView {
     /// Every people, parents before daughters; the first is the
     /// proto-language's.
     pub peoples: Vec<PeopleRow>,
+    /// The first texts of the area. What was before them is inferred.
+    pub first_texts: Option<FirstTexts>,
     /// How land changed hands, in order of time.
     pub stories: Vec<Story>,
     /// What those changes came to, if there were any.
@@ -115,6 +134,37 @@ fn literate(record: &FamilyRecord) -> Vec<Literate> {
     out
 }
 
+fn lands(record: &FamilyRecord) -> Vec<LandRow> {
+    let world = &record.world;
+    let row = |(i, r): (usize, &Region)| {
+        let id = RegionId(i);
+        let next = |by_sea: bool| -> Vec<String> {
+            let borders = world.borders.iter().filter(|b| b.by_sea == by_sea);
+            let others = borders.filter_map(|b| match b.between {
+                [a, b] if a == id => Some(b),
+                [a, b] if b == id => Some(a),
+                _ => None,
+            });
+            let mut names: Vec<String> = others.map(|o| region_name(world, o).0).collect();
+            names.retain(|n| !n.is_empty());
+            names.sort_by_cached_key(|n| sort_key(n));
+            names
+        };
+        let (name, terrain) = region_name(world, id);
+        Some(LandRow {
+            name,
+            means: place_meaning(record, Some(r.named.as_ref()?)),
+            terrain,
+            side: side(world.side(&r.cells)),
+            beside: next(false),
+            over_sea: next(true),
+        })
+    };
+    let mut out: Vec<LandRow> = world.regions.iter().enumerate().filter_map(row).collect();
+    out.sort_by_cached_key(|l| sort_key(&l.name));
+    out
+}
+
 /// Builds the view. `name_of` gives a language's printed name by node id.
 #[must_use]
 pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldView {
@@ -147,14 +197,16 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
     };
     WorldView {
         ground: map_view::ground(world),
+        lands: lands(record),
         first_bp: record.root.date_bp,
         culture: culture_view::build(record, name_of),
         homelands: (homelands.iter())
             .map(|r| region_name(world, *r).0)
             .collect(),
         peoples: rows(&world.peoples),
+        first_texts: inference_view::first_texts(record, name_of),
         stories: settlement_view::stories(
-            world,
+            record,
             Citing {
                 name_of,
                 meaning_of: &|r| {
@@ -163,7 +215,7 @@ pub fn build(record: &FamilyRecord, name_of: &dyn Fn(&str) -> String) -> WorldVi
                 },
             },
         ),
-        turnover: settlement_view::turnover(world, name_of),
+        turnover: settlement_view::turnover(record, name_of),
         realms: realm_view::realms(record, name_of),
         states: state_view::states(record, name_of),
         states_map: state_view::map(record, name_of),

@@ -61,18 +61,21 @@ The integration tests of each crate are one binary, since each further one is a 
 - Sporadic changes strike few words.
 - A rival setting is never used more than the basic one, and no branch takes back a pattern that it gave up.
 - Every statement of the grammar has forms to show it, and every example that is called for can be composed and is glossed. No two languages of a family repeat an example.
+- In the examples, a word that is all marker sounds as that marker does. Clauses heed each other: a verb agrees with the noun that a pronoun stands for, a verb that is not finite shows no person or tense, and only the subject of a verb with an object is ergative.
+- A verb agrees only where it has tense, aspect or mood, and only a language with number has gender.
 - Articles, modals and uses of classifiers are regions of their maps, and no two markers of a language cover one meaning.
 - A built word follows from its parts. No two numbers sound alike.
 - A loan comes from a neighbour that was met, and what spreads comes from one met before. With contact switched off nothing is borrowed.
-- Languages are told apart by name, and a family has one romanization.
+- Languages are told apart by name, and a family has one romanization. No language, land, state or realm has the name of a real language.
 
 `engine/tests/families/writing.rs`:
 
 - A text uses only its script's signs, which are told apart from each other and legible.
-- The log gives the present signs and their use.
+- The log gives the present signs and their use. No mark stands on nothing, and no letter in use is without a value.
+- A word younger than the spelling of the others says since when it is spelled, and only such a word does.
 - Hardly any living language is cut in wood or pressed in clay, and none takes that up after 500 BCE.
 - Numbers read back from their signs are the same numbers.
-- Digraphs, ligatures, letter names, determinatives and inscriptions follow from the script and the language.
+- Digraphs, ligatures, letter names, determinatives and inscriptions follow from the script and the language. No two letters called by their sounds have one name, no two signs for words are called the same, and only a reed writes on clay.
 
 `engine/tests/families/scholarship.rs`:
 
@@ -84,6 +87,8 @@ The integration tests of each crate are one binary, since each further one is a 
 
 - The LaTeX is balanced, and its links lead somewhere.
 - Attested forms have no asterisk.
+- Nearly every example is referred to by the statement that it shows.
+- What the book tells of the time before the first texts names its evidence.
 - Fonts hold the text set in them and are the same every time.
 - The polish pass changes no fact, keeps under its cap, and survives a provider that fails.
 
