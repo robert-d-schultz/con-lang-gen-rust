@@ -6,6 +6,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::grammar::construction::{Classifier, Construction, Linker, Pattern};
+use crate::grammar::copula::Copula;
 use crate::grammar::functions::{Auxiliary, ClassifierUse};
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
 use crate::grammar::{Lever, Niche, Placement, Rival, SoundPair, Source, StemPlace, Syntax};
@@ -287,6 +288,12 @@ pub enum GrammarEvent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<ConceptId>,
     },
+    /// Another word came to be the copula, or a language without one got one.
+    CopulaChanged {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<Copula>,
+        to: Copula,
+    },
     /// A word came to be used as a classifier. The first of a language is the
     /// one that counts everything.
     ClassifierArose { classifier: Classifier },
@@ -370,7 +377,11 @@ impl GrammarEvent {
                     Some(p) => all.insert(*construction, *p),
                     None => all.remove(construction),
                 };
+                if *construction == Construction::Identity && *to == Some(Pattern::Never) {
+                    syntax.copula = None;
+                }
             }
+            Self::CopulaChanged { to, .. } => syntax.copula = Some(to.clone()),
             Self::LinkerChanged { linker, to, .. } => {
                 syntax.set_linker(*linker, to.clone());
             }

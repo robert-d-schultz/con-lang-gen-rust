@@ -1684,6 +1684,79 @@ fn recipients_are_marked_by_the_pattern() {
     );
 }
 
+/// What something is and what it is like are said as the patterns ask: with
+/// the copula of that tense or none, or with the adjective as a verb.
+#[test]
+fn copulas_stand_where_the_patterns_ask() {
+    use conlang_engine::grammar::construction::{Construction, Pattern};
+    use conlang_engine::grammar::copula::Copula;
+    let cat = catalogue();
+    let mut seen: BTreeMap<(Pattern, Option<bool>), u32> = BTreeMap::new();
+    let mut words = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let (grammar, syntax) = (&lang.grammar, &lang.grammar.syntax);
+            let at = format!("seed {seed} {}", node.id);
+            let identity = syntax.pattern(Construction::Identity);
+            let quality = syntax.pattern(Construction::Quality).expect("always");
+            // The word that is there is one that the pattern can use.
+            let fits = syntax.copula.as_ref().map(|c| c.serves(identity));
+            let never = identity == Some(Pattern::Never);
+            assert_eq!(fits, (!never).then_some(true), "{at}: {identity:?}");
+            words.extend(syntax.copula.iter().map(|c| c.concept.0.clone()));
+
+            let find = |id: &str| lang.sentences.examples.iter().find(|s| s.id == id);
+            let id_of = |c: &Copula| lang.lexicon.for_concept(&c.concept.0).map(|l| l.id);
+            // With the copula, or with neither it nor any other verb.
+            let linked = |s: &Sentence, copula: Option<Copula>| {
+                let mut all = Vec::new();
+                classes(&s.tree, &mut all);
+                match copula {
+                    Some(c) => {
+                        let mut found = s.words.iter().filter(|w| w.lexeme == id_of(&c));
+                        found.any(|w| c.verb || w.morphs.iter().all(|m| m.gloss == "COP"))
+                            && all.contains(&WordClass::Verb) == c.verb
+                    }
+                    None => !all.contains(&WordClass::Verb) && !has_gloss(&s.words, "COP"),
+                }
+            };
+            for (id, present) in [("identity", true), ("identity_past", false)] {
+                let Some(s) = find(id) else {
+                    assert!(!present || identity.is_none(), "{at}: no {id}");
+                    assert_eq!(grammar.copula(true), grammar.copula(false), "{at}");
+                    continue;
+                };
+                assert!(linked(s, grammar.copula(present)), "{at} {id}");
+            }
+            let is_verb = |s: &Sentence| {
+                let mut all = Vec::new();
+                classes(&s.tree, &mut all);
+                let mut morphs = s.words.iter().flat_map(|w| &w.morphs);
+                let quality = morphs.any(|m| m.gloss.starts_with("be."));
+                quality && all.contains(&WordClass::Verb) && !all.contains(&WordClass::Adjective)
+            };
+            let s = find("copula").expect("always there");
+            assert_eq!(is_verb(s), quality != Pattern::AsNoun, "{at}: {quality:?}");
+            assert!(is_verb(s) || linked(s, grammar.copula(true)), "{at}");
+            if let Some(s) = find("common_quality") {
+                assert_eq!(quality, Pattern::SomeAsVerbs, "{at}");
+                assert!(linked(s, grammar.copula(true)), "{at}");
+            }
+            *seen.entry((quality, None)).or_default() += 1;
+            let verb = syntax.copula.as_ref().is_some_and(|c| c.verb);
+            *seen
+                .entry((identity.expect("always"), Some(verb)))
+                .or_default() += 1;
+        }
+    }
+    // Three ways for qualities; for nouns a verb or a word that is none in
+    // every tense, a verb but in the present, and nothing.
+    assert!(seen.len() == 7, "{seen:?}");
+    let all = &cat.grammar.copula.words;
+    assert!(words.len() * 10 >= all.len() * 8, "{words:?}");
+}
+
 /// What clauses take from those around them: the verb agrees with a subject
 /// that is said only once, a bare verb has no endings, and a subject is
 /// ergative by the verb that has the object. A noun pointed at has the article
@@ -1756,6 +1829,7 @@ fn clauses_heed_each_other() {
 /// questions and clauses.
 #[test]
 fn sentences_follow_the_grammar() {
+    use conlang_engine::grammar::construction::{Construction, Pattern};
     use conlang_engine::grammar::terms::{BasicOrder, Category, PolarQuestion};
     use conlang_engine::grammar::{Lever, Niche};
     use conlang_engine::lexicon::catalogue::ConceptId;
@@ -1791,7 +1865,12 @@ fn sentences_follow_the_grammar() {
             orders.insert(syntax.order());
             assert_eq!(order_of(example("negation")), syntax.order(), "{at}");
 
+            let as_verb = syntax.pattern(Construction::Quality) != Some(Pattern::AsNoun);
             for (id, noun) in [("adjective", "p"), ("copula", "a")] {
+                // As a verb, it agrees as verbs do.
+                if as_verb && id == "copula" {
+                    continue;
+                }
                 let s = example(id);
                 let noun = &s.words[slot(s, noun)];
                 let noun = noun.lexeme.and_then(|l| lang.lexicon.get(l));
@@ -1955,8 +2034,10 @@ fn constructions_follow_the_grammar() {
             classified += usize::from(counts);
         }
     }
-    let all = cat.grammar.constructions.iter().map(|c| c.patterns.len());
-    let all: usize = all.sum();
+    // One pattern may have two weights, by what else the grammar has.
+    let all = cat.grammar.constructions.iter();
+    let all = all.flat_map(|c| c.patterns.iter().map(|p| (c.name, p.pattern)));
+    let all = all.collect::<BTreeSet<_>>().len();
     assert!(seen.len() * 10 >= all * 9, "only {} of {all}", seen.len());
     assert!(classified > 0, "no classifier seen");
 }

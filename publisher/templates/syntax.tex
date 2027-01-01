@@ -144,12 +144,47 @@ The recipient of a gift is in the ((( m.recipient_case ))) case.
 ((* else *))
 ((( "The recipient of a gift is in the accusative, like the thing given, and stands before it." if m.recipient_as_object else "The recipient of a gift has no marking of its own, and stands before the thing given." )))
 ((* endif *))
-((* elif id == "copula" *))
-((( say(key ~ "/copula", plain=[
-  "Qualities are predicated with a copula, which is a verb like any other.",
-  "To say what something is like takes a copula, which behaves as any verb does.",
-  "An adjective is no predicate by itself but needs a copula, a verb with the usual inflection.",
+((* elif id == "identity" *))
+((* set k = c.copula *))
+((* if not k.present and not k.past *))
+((( say(key ~ "/no-copula", plain=[
+  "There is no copula: a noun is a predicate by itself, whatever the time.",
+  "To say what somebody is, the noun is put beside the subject. No tense has a copula.",
+  "A noun is predicated without a copula in every tense.",
 ]) )))
+((* elif not k.present *))
+((( say(key ~ "/copula-not-present", plain=[
+  "In the present a noun is predicated without a copula. In the other tenses the copula is ",
+  "To say what somebody is now, the noun is put beside the subject. Outside the present there is a copula, ",
+  "The copula is lacking in the present. In the other tenses it is ",
+]) )))((( "the verb `be'" if not k.other_sense else "the verb `" ~ k.past ~ "'" ))).
+((* elif not k.verb *))
+((* if k.past != k.present *))In the present the copula is the word for `((( k.present )))', which has no endings. In the other tenses it is the verb `((( k.past )))'.((* else *))The copula is the word for `((( k.present )))', which has no endings.((* endif *))
+((* elif k.other_sense *))
+The copula is the verb `((( k.present )))', which is used so in every tense.
+((* else *))
+((( say(key ~ "/copula", plain=[
+  "A noun is predicated with a copula, the verb `be', in every tense.",
+  "To say what somebody is takes the verb `be', in the present as in the other tenses.",
+  "The copula is the verb `be'. It is not left out in any tense.",
+]) )))
+((* endif *))
+((* elif id == "copula" *))
+((* set k = c.copula *))
+((* if k.quality == "verb" *))
+((( say(key ~ "/quality-verb", plain=[
+  "To say what something is like, the adjective is used as a verb" ~ (", with the endings and particles of one." if k.verbs_inflect else "."),
+  "An adjective is a verb when it is the predicate" ~ (", and is inflected as one." if k.verbs_inflect else ", and takes no copula."),
+  "Qualities are predicated by verbs: an adjective takes " ~ ("what a verb takes, and no copula." if k.verbs_inflect else "no copula."),
+]) )))
+((* else *))
+((* if k.quality == "some" *))
+Most adjectives are used as verbs to say what something is like. A few common ones, those for `good', `bad', `big', `small', `new' and `old', are predicated as nouns are:
+((* else *))
+An adjective is predicated as a noun is:
+((* endif *))
+((* if not k.present and not k.past *))without a copula.((* elif not k.present *))without a copula in the present, and with one in the other tenses.((* else *))with the copula.((* endif *))
+((* endif *))
 ((* elif id == "possession" *))
 ((* if c.possession *))
 ((( say(key ~ "/possession", plain=[
@@ -601,7 +636,8 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( told(["objects"], []) )))
 ((( told(["adpositions", "adposition_variation"], ["place", "instrument"]) )))
 ((( told(["recipient"], ["recipient"]) )))
-((( told(["copula"], ["copula"]) )))
+((( told(["identity"], ["identity", "identity_past"]) )))
+((( told(["copula"], ["copula", "common_quality"]) )))
 ((( told(["possession"], ["possession"]) )))
 ((( told(["existence"], ["existence"]) )))
 ((( told(["comparison"], ["comparison"]) )))

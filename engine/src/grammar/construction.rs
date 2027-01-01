@@ -41,6 +41,10 @@ pub enum Construction {
     CountedNoun,
     /// "The father gave the son a knife."
     Giving,
+    /// "The water is cold."
+    Quality,
+    /// "The man is a hunter."
+    Identity,
 }
 
 /// A way to say one of them.
@@ -109,6 +113,17 @@ pub enum Pattern {
     TwoObjects,
     /// Gave the son with a knife.
     RecipientAsObject,
+    /// The water colds: an adjective used as a verb.
+    AsVerb,
+    /// The water colds, but the water is good: all but a few common
+    /// adjectives are used as verbs.
+    SomeAsVerbs,
+    /// In the same way as a noun.
+    AsNoun,
+    /// The man was a hunter, but the man a hunter: no copula in the present.
+    NotInPresent,
+    /// The man a hunter, whenever it is.
+    Never,
 }
 
 /// A word that introduces a kind of clause.
@@ -178,6 +193,10 @@ pub struct ConstructionData {
     pub name: Construction,
     /// The chance that a branch weighs taking to another pattern.
     pub per_millennium: Probability,
+    /// Whether its changes are drawn apart from those of the rest of the
+    /// grammar, which then do not hang on them.
+    #[serde(default)]
+    pub apart: bool,
     pub patterns: Vec<PatternData>,
 }
 

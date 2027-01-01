@@ -567,6 +567,53 @@ patterns = [
     { pattern = "recipient_as_object", weight = 12, without = ["case", "DAT"], becomes = ["recipient_marked", "two_objects"] },
 ]
 
+# WALS 118A with 66A: of 48 languages without a past tense, adjectives are verbs
+# as predicates in 35 and some of them in 9, and are like nouns in 4; of 79 with
+# one, in 12, 20 and 47. Which of them are like nouns where some are is
+# `common_adjectives` in sentences.toml (after Dixon 1982).
+[[constructions]]
+name = "quality"
+per_millennium = 0.15
+apart = true
+patterns = [
+    { pattern = "as_verb", weight = 35, without = ["tense", "PST"], becomes = ["some_as_verbs"] },
+    { pattern = "some_as_verbs", weight = 9, without = ["tense", "PST"], becomes = ["as_verb", "as_noun"] },
+    { pattern = "as_noun", weight = 4, without = ["tense", "PST"], becomes = ["some_as_verbs"] },
+    { pattern = "as_verb", weight = 12, needs = ["tense", "PST"], becomes = ["some_as_verbs"] },
+    { pattern = "some_as_verbs", weight = 20, needs = ["tense", "PST"], becomes = ["as_verb", "as_noun"] },
+    { pattern = "as_noun", weight = 47, needs = ["tense", "PST"], becomes = ["some_as_verbs"] },
+]
+
+# WALS 120A with 66A: a noun can be a predicate without a copula in 17 of 48
+# languages that have no past tense, and in 34 of 81 that have one. That two in
+# three of those have a copula outside the present is a guess.
+[[constructions]]
+name = "identity"
+per_millennium = 0.15
+apart = true
+patterns = [
+    { pattern = "be", weight = 31, without = ["tense", "PST"], becomes = ["never"] },
+    { pattern = "never", weight = 17, without = ["tense", "PST"], becomes = ["be"] },
+    { pattern = "be", weight = 47, needs = ["tense", "PST"], becomes = ["not_in_present", "never"] },
+    { pattern = "not_in_present", weight = 22, needs = ["tense", "PST"], becomes = ["be", "never"] },
+    { pattern = "never", weight = 12, needs = ["tense", "PST"], becomes = ["be", "not_in_present"] },
+]
+
+# The words that become copulas (Heine & Kuteva 2002: demonstratives, verbs of
+# posture and those of existence; pronouns, as Hebrew *hu*). One that is no
+# verb has no tenses. The numbers are guesses.
+[copula]
+usual_at_first = 0.7
+renewed_per_millennium = 0.06
+words = [
+    { concept = "be", verb = true, weight = 6 },
+    { concept = "that", verb = false, weight = 10 },
+    { concept = "this", verb = false, weight = 6 },
+    { concept = "he", verb = false, weight = 8 },
+    { concept = "stand", verb = true, weight = 6 },
+    { concept = "sit", verb = true, weight = 5 },
+]
+
 # WALS 55A: numeral classifiers in 140 languages of 400, hardly ever beside
 # gender. The words are those they are known to come from (Aikhenvald 2000).
 # The kinds stand in tiers: a language that sorts things by shape also sorts
@@ -715,6 +762,7 @@ CL5 = "noun class 5"
 CL6 = "noun class 6"
 Q = "interrogative"
 CLF = "classifier"
+COP = "copula"
 PURP = "purpose"
 TEMP = "temporal subordinator"
 CAUS = "causative"
