@@ -27,6 +27,10 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::Identity => "a noun as predicate",
         Construction::Reflexive => "acting on oneself",
         Construction::Reciprocal => "acting on each other",
+        Construction::Owned => "the possessor of kin and parts of the body",
+        Construction::Joining => "`and'",
+        Construction::Degree => "`very'",
+        Construction::Excess => "`too'",
     }
 }
 
@@ -87,6 +91,17 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::OtherWord) => "with the word for `other'",
         (_, Pattern::AsReflexive) => "in the same way as acting on oneself",
         (_, Pattern::TwoClauses) => "in two clauses, one for each",
+        (_, Pattern::Alike) => "as with any other noun",
+        (_, Pattern::Unmarked) => "without the genitive",
+        (_, Pattern::MustHave) => "in every case, if need be by a pronoun",
+        (_, Pattern::SameWord) => "by one word for nouns and clauses",
+        (_, Pattern::WithForNouns) => {
+            "by a word between clauses, and by that for `with' between nouns"
+        }
+        (_, Pattern::Juxtaposed) => "by nothing but putting the two side by side",
+        (_, Pattern::DegreeWord) => "by a word beside the adjective",
+        (_, Pattern::Repeated) => "by saying the adjective twice",
+        (_, Pattern::AsVery) => "in the same way as `very'",
     }
 }
 
@@ -139,6 +154,13 @@ pub struct ConstructionsView {
     pub reflexive: &'static str,
     pub reciprocal: &'static str,
     pub reflexive_word: Option<String>,
+    /// How kin and parts of the body go with their possessor, what joins
+    /// nouns and clauses, and how `too' is said, as the patterns are called.
+    pub owned: Option<Pattern>,
+    pub joining: Option<Pattern>,
+    pub excess: Option<Pattern>,
+    /// The word for `very', by gloss. None where the adjective is said twice.
+    pub very: Option<String>,
     /// The words that introduce clauses of purpose and time, by gloss.
     pub purpose_word: Option<String>,
     pub temporal_word: Option<String>,
@@ -241,6 +263,10 @@ pub fn build(record: &FamilyRecord, lang: &Language) -> ConstructionsView {
         copula: copula(record, lang),
         reflexive: acting(s.pattern(Construction::Reflexive)),
         reciprocal: acting(s.pattern(Construction::Reciprocal)),
+        owned: s.pattern(Construction::Owned),
+        joining: s.pattern(Construction::Joining),
+        excess: s.pattern(Construction::Excess),
+        very: s.degree.as_ref().map(|c| short(record, &c.0)),
         reflexive_word: s.reflexive.as_ref().map(|c| short(record, &c.0)),
         // Only a clause of its own is introduced by a word.
         purpose_word: linker(Linker::Purpose)

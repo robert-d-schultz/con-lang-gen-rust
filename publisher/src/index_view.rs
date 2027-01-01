@@ -172,6 +172,7 @@ const fn event_term(e: &GrammarEvent) -> Option<&'static str> {
         GrammarEvent::LinkerChanged { .. } => Some("linking words, renewal of"),
         GrammarEvent::CopulaChanged { .. } => Some("copula, change of"),
         GrammarEvent::ReflexiveChanged { .. } => Some("reflexive, change of"),
+        GrammarEvent::DegreeWordChanged { .. } => Some("degree, change of the word for"),
         GrammarEvent::SuppletionArose { .. } => Some("suppletion"),
         GrammarEvent::ClassEmptied { .. } => Some("inflection classes, loss of"),
         _ => None,

@@ -435,6 +435,7 @@ impl Teller<'_> {
             | GrammarEvent::LinkerChanged { .. }
             | GrammarEvent::CopulaChanged { .. }
             | GrammarEvent::ReflexiveChanged { .. }
+            | GrammarEvent::DegreeWordChanged { .. }
             | GrammarEvent::ClassifierArose { .. }
             | GrammarEvent::ClassifierLost { .. }
             | GrammarEvent::ClassifierUseGained { .. }
@@ -755,13 +756,18 @@ impl Teller<'_> {
                     ..self.plain(c, "copula")
                 });
             }
-            GrammarEvent::ReflexiveChanged { from, to } => {
+            GrammarEvent::ReflexiveChanged { from, to }
+            | GrammarEvent::DegreeWordChanged { from, to } => {
                 let word = |c: &ConceptId| self.gloss(c).unwrap_or_default();
+                let kind = match c.event {
+                    GrammarEvent::ReflexiveChanged { .. } => "reflexive",
+                    _ => "degree",
+                };
                 self.out.push(GrammarItem {
                     new: word(to),
                     old: from.as_ref().map(word).unwrap_or_default(),
                     new_form: self.past.for_concept(to, c.epoch),
-                    ..self.plain(c, "reflexive")
+                    ..self.plain(c, kind)
                 });
             }
             GrammarEvent::ClassifierArose { classifier } => {

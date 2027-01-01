@@ -185,6 +185,9 @@ pub struct Syntax {
     /// The concept whose word stands for oneself as an object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reflexive: Option<ConceptId>,
+    /// The concept whose word is used for 'very'.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub degree: Option<ConceptId>,
 }
 
 /// What a word does in a clause.
@@ -314,6 +317,7 @@ impl Syntax {
             modals: Vec::new(),
             copula: None,
             reflexive: None,
+            degree: None,
         }
     }
 

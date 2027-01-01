@@ -405,6 +405,9 @@ pub struct Clause {
     /// What the subject has the adjective more than.
     #[serde(default)]
     pub than: Option<Np>,
+    /// How much of it the subject has.
+    #[serde(default)]
+    pub degree: Option<Degree>,
     /// Who makes the subject do it.
     #[serde(default)]
     pub causer: Option<Np>,
@@ -454,6 +457,14 @@ pub struct Clause {
     pub link: Link,
 }
 
+/// A degree of a quality that is no comparison.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Degree {
+    Very,
+    TooMuch,
+}
+
 /// What stands in the place of the verb `be`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Link {
@@ -494,6 +505,7 @@ impl Clause {
             purpose: None,
             to: None,
             than: None,
+            degree: None,
             causer: None,
             exists: false,
             command: false,

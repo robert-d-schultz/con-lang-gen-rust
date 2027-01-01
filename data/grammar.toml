@@ -657,6 +657,70 @@ patterns = [
     { pattern = "two_clauses", weight = 16, becomes = ["other_word"] },
 ]
 
+# WALS 58A with 59A: 43 languages of 243 have nouns that are never said without
+# a possessor; 92 more have another kind of difference between what can be owned
+# and what is part of its owner, mostly that the owner of the latter is less
+# marked (Nichols 1988), which here takes a genitive case to be seen.
+[[constructions]]
+name = "owned"
+per_millennium = 0.1
+apart = true
+patterns = [
+    { pattern = "alike", weight = 108, becomes = ["unmarked", "must_have"] },
+    { pattern = "unmarked", weight = 92, needs = ["case", "GEN"], becomes = ["alike"] },
+    { pattern = "must_have", weight = 43, becomes = ["alike"] },
+]
+
+# WALS 64A: nouns and verbs are joined alike in 161 languages, differently in
+# 125, and both without a word in 15. Where there is a difference, the word for
+# nouns is mostly the one for 'with' (Stassen 2000).
+[[constructions]]
+name = "joining"
+per_millennium = 0.15
+apart = true
+patterns = [
+    { pattern = "same_word", weight = 161, becomes = ["with_for_nouns", "juxtaposed"] },
+    { pattern = "with_for_nouns", weight = 125, becomes = ["same_word"] },
+    { pattern = "juxtaposed", weight = 15, becomes = ["same_word"] },
+]
+
+# Guesses: a word is what nearly every grammar reports.
+[[constructions]]
+name = "degree"
+per_millennium = 0.1
+apart = true
+patterns = [
+    { pattern = "degree_word", weight = 9, becomes = ["repeated"] },
+    { pattern = "repeated", weight = 2, becomes = ["degree_word"] },
+]
+
+# Guesses: in many languages the same word is for 'very' and 'too', and in
+# others 'too' is a use of 'exceed' (Heine & Kuteva 2002).
+[[constructions]]
+name = "excess"
+per_millennium = 0.1
+apart = true
+patterns = [
+    { pattern = "as_very", weight = 6, becomes = ["exceed"] },
+    { pattern = "exceed", weight = 5, becomes = ["as_very"] },
+]
+
+# The nouns that are somebody's by their nature (WALS 59A).
+[owned]
+fields = ["body", "kinship"]
+
+# The words that come to mean 'very' (Heine & Kuteva 2002: 'bad', 'true'); they
+# wear out fast. The weights and the rate are guesses.
+[degree]
+renewed_per_millennium = 0.25
+words = [
+    { value = "big", weight = 5 },
+    { value = "many", weight = 5 },
+    { value = "true", weight = 4 },
+    { value = "bad", weight = 3 },
+    { value = "strong", weight = 3 },
+]
+
 # The nouns that come to stand for oneself: most often 'body' and 'head'
 # (Heine & Kuteva 2002). Where the word is `self`, nobody knows any more what
 # it was. The weights are guesses.

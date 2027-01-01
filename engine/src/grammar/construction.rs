@@ -49,6 +49,14 @@ pub enum Construction {
     Reflexive,
     /// "The man and the woman saw each other."
     Reciprocal,
+    /// How kin and parts of the body go with the one who has them.
+    Owned,
+    /// "The man and the woman came and sat."
+    Joining,
+    /// "The water is very cold."
+    Degree,
+    /// "The water is too cold."
+    Excess,
 }
 
 /// A way to say one of them.
@@ -141,6 +149,24 @@ pub enum Pattern {
     AsReflexive,
     /// The man saw the woman, and the woman saw the man.
     TwoClauses,
+    /// Like any other noun.
+    Alike,
+    /// The possessor stands beside them without the genitive.
+    Unmarked,
+    /// They always have a possessor.
+    MustHave,
+    /// One word for clauses and nouns.
+    SameWord,
+    /// The man with the woman came, and sat.
+    WithForNouns,
+    /// The man the woman came, sat.
+    Juxtaposed,
+    /// Big cold.
+    DegreeWord,
+    /// Cold cold.
+    Repeated,
+    /// Very cold.
+    AsVery,
 }
 
 /// A word that introduces a kind of clause.

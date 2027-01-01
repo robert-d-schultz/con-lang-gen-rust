@@ -302,6 +302,12 @@ pub enum GrammarEvent {
         from: Option<ConceptId>,
         to: ConceptId,
     },
+    /// Another word came to mean 'very', or one did for the first time.
+    DegreeWordChanged {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<ConceptId>,
+        to: ConceptId,
+    },
     /// A word came to be used as a classifier. The first of a language is the
     /// one that counts everything.
     ClassifierArose { classifier: Classifier },
@@ -391,9 +397,13 @@ impl GrammarEvent {
                 if *construction == Construction::Reflexive && !takes_noun(*to) {
                     syntax.reflexive = None;
                 }
+                if *construction == Construction::Degree && *to != Some(Pattern::DegreeWord) {
+                    syntax.degree = None;
+                }
             }
             Self::CopulaChanged { to, .. } => syntax.copula = Some(to.clone()),
             Self::ReflexiveChanged { to, .. } => syntax.reflexive = Some(to.clone()),
+            Self::DegreeWordChanged { to, .. } => syntax.degree = Some(to.clone()),
             Self::LinkerChanged { linker, to, .. } => {
                 syntax.set_linker(*linker, to.clone());
             }

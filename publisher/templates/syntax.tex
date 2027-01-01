@@ -246,6 +246,30 @@ The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* el
   "A possessive pronoun does not stand alone: the noun takes an affix for the same person.",
 ])|ending(at(["possessive_pronoun"])) )))
 ((* endif *))
+((* elif id == "owned" *))
+((* if c.owned == "unmarked" *))
+((( say(key ~ "/owned-unmarked", plain=[
+  "The possessor of kin or of a part of the body stands beside the noun without the genitive.",
+  "Kin and parts of the body are not possessed as other things are: their possessor is not in the genitive.",
+]) )))
+((* elif c.owned == "must_have" *))
+((( say(key ~ "/owned-always", plain=[
+  "Nouns for kin and for parts of the body are never said without a possessor. If none is named, they have that of the third person.",
+  "A mother or a hand is always somebody's: the nouns for kin and parts of the body have a possessor of the third person if no other is named.",
+]) )))
+((* endif *))
+((* elif id == "degree" *))
+((* if c.very *))
+The word for `((( c.very )))' also means `very', and stands ((( s.adjective ))) the adjective.
+((* else *))
+There is no word for `very': the adjective is said twice.
+((* endif *))
+((* elif id == "excess" *))
+((* if c.excess == "exceed" *))
+`Too' is said with the verb for `win', which also means `exceed', after the quality.
+((* else *))
+`Too' is not told apart from `very'.
+((* endif *))
 ((* elif id == "distance" *))
 ((* if s.distance == "three" *))
 ((( say(key ~ "/three-degrees", plain=[
@@ -526,7 +550,9 @@ Question words stand ((( s.wh ))), and polar questions are marked by ((( s.polar
 ]) )))
 ((* endif *))
 ((* elif id == "joining" *))
-((* if m.shared_subject_dropped *))
+((* if c.joining == "juxtaposed" *))
+No word joins clauses, or nouns: the one is put after the other.((* if m.shared_subject_dropped *)) A subject common to both clauses is named once.((* endif *))
+((* elif m.shared_subject_dropped *))
 ((( say(key ~ "/joined", plain=[
   "Clauses are joined by the word for `and', and the second leaves out a subject it shares with the first.",
   "The word for `and' joins clauses; a subject common to both is named once."
@@ -536,6 +562,11 @@ Question words stand ((( s.wh ))), and polar questions are marked by ((( s.polar
   "Clauses are joined by the word for `and', and the second takes up a shared subject with a pronoun.",
   "The word for `and' joins clauses; in the second, a pronoun stands for a subject common to both."
 ]) )))
+((* endif *))
+((* if c.joining == "with_for_nouns" *))
+Two nouns are joined by the word for `with' instead((( at(["reciprocal"]) ))).
+((* elif c.joining == "same_word" *))
+The same word joins nouns((( at(["reciprocal"]) ))).
 ((* endif *))
 ((* elif id == "conjunctions" *))
 ((* if m.conjunction_last *))
@@ -666,6 +697,8 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( told(["possession"], ["possession"]) )))
 ((( told(["existence"], ["existence"]) )))
 ((( told(["comparison"], ["comparison"]) )))
+((( told(["degree"], ["degree"]) )))
+((( told(["excess"], ["excess"]) )))
 ((( told(["focus"], ["focus"]) )))
 ((* endset *))
 ((( part("The clause", body) )))
@@ -673,6 +706,7 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( told(["articles"], ["new_and_known", "any_at_all"]) )))
 ((( told(["article_place", "modifiers"], ["adjective"]) )))
 ((( told(["possessor"], ["genitive", "possessive_pronoun"]) )))
+((( told(["owned"], ["owned_unmarked", "owned_always"]) )))
 ((( told(["modifier_variation"], ["common_adjective", "emphatic_adjective", "emphatic_genitive"]) )))
 ((( told(["demonstratives", "distance"], ["demonstrative"]) )))
 ((( told(["counted", "classifiers", "quantifier"], ["numeral", "counted_and_pointed", "quantifier"]) )))

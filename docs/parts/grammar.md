@@ -24,13 +24,15 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 
 `syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
 
-`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, what something is like, what it is, acting on oneself and on each other, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
+`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, what something is like, what it is, acting on oneself and on each other, the possessor of kin and parts of the body, *and*, *very*, *too*, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
 
 The **copula** (`copula.rs`) is the word that links a subject to a noun. It is the verb *be*, another verb (*sit*, *stand*) or a word that is no verb (*this*, *that*, *he*), or there is none, in the present or at all. A copula that is no verb has no endings, so where verbs have a past, only the present uses it, and *be* serves in the other tenses. The verb *be* goes on saying that something exists or is somewhere, whatever the copula is.
 
 An adjective as predicate is a verb, or is linked as a noun is, or only the few common ones are. Verbs are far commoner in languages without a past tense, so the weights of the patterns go by that.
 
 What somebody does to **themselves** is a form of the verb, if there is one, and otherwise takes a noun such as *body* or *head* (`reflexive.rs`): with a possessor, or without one once it does the work of a pronoun. The word *self* has no known origin, so it is only ever inherited from the proto-language. What two do to **each other** has a form of the verb or the word *other*, is said like the reflexive, or takes two clauses.
+
+Nouns for **kin and parts of the body** (`owned` in the data) are like others, or have their possessor without the genitive, or must have one: where the meaning names none, they get the pronoun of the third person. **Nouns and clauses** are joined by one word, nouns by *with* and clauses by *and*, or both by nothing. **Very** is a use of a word such as *big* or *true* (`degree.rs`), which stands where adjectives do and is often renewed, or the adjective is said twice; **too** is the same or is said with *exceed*.
 
 ## Function words
 

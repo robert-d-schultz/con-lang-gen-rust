@@ -110,6 +110,7 @@ pub(super) fn run_epoch(
     d.patterns(true);
     d.copula();
     d.reflexive();
+    d.degree();
 }
 
 impl<'a> Draw<'a, '_, '_> {
@@ -976,6 +977,26 @@ impl<'a> Draw<'a, '_, '_> {
         let free = |c: &ConceptId| words.contains_key(c) && Some(c) != from.as_ref() && !left(c);
         if let Some(to) = data.draw(&free, self.rng) {
             self.enact(Cause::Drift, GrammarEvent::ReflexiveChanged { from, to });
+        }
+    }
+
+    /// The word for 'very', found and renewed.
+    fn degree(&mut self) {
+        let pattern = self.state.syntax.pattern(Construction::Degree);
+        let data = &self.cat.grammar.degree;
+        let from = self.state.syntax.degree.clone();
+        let idle = from.is_some() && !self.happens(data.renewed_per_millennium);
+        if pattern != Some(Pattern::DegreeWord) || idle {
+            return;
+        }
+        let barred = |c: &ConceptId| {
+            let left = self.log.iter().any(|x| {
+                matches!(&x.event, GrammarEvent::DegreeWordChanged { from: Some(f), .. } if f == c)
+            });
+            left || Some(c) == from.as_ref()
+        };
+        if let Some(to) = data.draw(&barred, self.rng) {
+            self.enact(Cause::Drift, GrammarEvent::DegreeWordChanged { from, to });
         }
     }
 

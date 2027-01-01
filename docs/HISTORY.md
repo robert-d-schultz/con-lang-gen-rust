@@ -75,5 +75,6 @@ Finished on 24 December 2026.
 | 35 | The construction `giving` and its three patterns |
 | 36 | The constructions `quality` and `identity`, and the `copula` with its changes |
 | 37 | The constructions `reflexive` and `reciprocal`, the noun that stands for oneself, and the voices `REFL` and `RECP` |
+| 38 | The constructions `owned`, `joining`, `degree` and `excess`, and the word for *very* |
 
 Number 14 was skipped.

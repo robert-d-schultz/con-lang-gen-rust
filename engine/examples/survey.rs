@@ -248,6 +248,7 @@ fn inflection_events(h: &History) -> BTreeSet<&'static str> {
         GrammarEvent::CopulaChanged { from: None, .. } => Some("copula arose"),
         GrammarEvent::CopulaChanged { .. } => Some("copula renewed"),
         GrammarEvent::ReflexiveChanged { .. } => Some("word for oneself changed"),
+        GrammarEvent::DegreeWordChanged { .. } => Some("word for very changed"),
         GrammarEvent::ClassifierArose { .. } => Some("classifier arose"),
         GrammarEvent::ClassifierLost { .. } => Some("classifier lost"),
         GrammarEvent::ClassifierUseGained { .. } => Some("classifiers used with more"),
@@ -364,6 +365,8 @@ fn measure_constructions(l: &Language, mut add: impl FnMut(&str, String)) {
         .has(Category::Tense, &Gram("PST".to_owned()));
     let reflexive = s.reflexive.as_ref().map_or("none", |c| c.0.as_str());
     add("word for oneself", reflexive.to_owned());
+    let degree = s.degree.as_ref().map_or("none", |c| c.0.as_str());
+    add("word for very", degree.to_owned());
     for gram in ["PASS", "ANTIP", "REFL", "RECP"] {
         let has = l
             .grammar
