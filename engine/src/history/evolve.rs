@@ -918,7 +918,12 @@ fn run_epochs(
             formation: &parent.formation,
             neighbours,
         };
-        let streams = (&mut grammar_rng, &mut value_rng);
+        let mut apart = stream(&format!("grammar/apart/{epoch}"));
+        let streams = grammatical::Streams {
+            main: &mut grammar_rng,
+            apart: &mut apart,
+            values: &mut value_rng,
+        };
         grammatical::run_epoch(cat, &now, state, streams, &mut grammar_changes);
         state.ease_inflection();
     }

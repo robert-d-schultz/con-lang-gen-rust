@@ -46,7 +46,9 @@
 # apart there, or that `lever` if one is given; with `needs`, only for those
 # with that value; with `article`, only for those with an article for one of
 # these uses; with `classifier`, only for those whose classifiers have this
-# use. `emphatic` says the whole sentence with emphasis.
+# use; with `pattern`, only for those that follow this pattern of a
+# construction; with `past_copula`, only for those whose copula is not the same
+# in the past as in the present. `emphatic` says the whole sentence with emphasis.
 #
 # "$x" is filled from one of the template's `choices`, each a set of concepts
 # that make sense together. A slot may have a list, from which any will do,
@@ -56,7 +58,8 @@
 # person singular, plural, and the word with its indefinite article.
 
 # Adjectives frequent enough to keep an old position (the common_adjective
-# niche of a lever).
+# niche of a lever). They are also the ones that take a copula where only some
+# adjectives do.
 common_adjectives = ["good", "bad", "big", "small", "new", "old"]
 
 # The adpositions that count as old ones (the old_adposition niche); any other
@@ -212,11 +215,11 @@ clause = { subject = { noun = "$a" }, verb = "be", adjective = "$q", tense = "pr
 choices = [
     { a = ["water", "wind", "night", "stone"], q = "cold" },
     { a = ["road", "river", "winter", "rope"], q = "long" },
-    { a = ["house", "king", "oak", "bridge"], q = "old" },
+    { a = ["king", "warrior", "bridge"], q = "strong" },
     { a = ["cloth", "grass", "wood"], q = ["wet", "dry"] },
-    { a = ["chief", "priest", "grandmother"], q = ["wise", "old", "angry"] },
+    { a = ["chief", "priest", "grandmother"], q = ["wise", "angry"] },
     { a = ["stone", "axe", "boat"], q = "heavy" },
-    { a = ["soup", "milk", "bread"], q = ["good", "warm"] },
+    { a = ["soup", "milk", "bread"], q = "warm" },
     { a = ["well", "lake", "sea"], q = "deep" },
     { a = ["dog", "horse", "child"], q = ["hungry", "sick"] },
 ]
@@ -910,6 +913,42 @@ choices = [
     { a = ["dog", "horse", "goat", "wolf"], v = ["run", "flee", "drink"] },
     { a = ["boat", "tree", "house"], v = "burn" },
     { a = ["girl", "king", "boy"], v = ["sing", "die", "sleep", "drink"] },
+]
+
+# What something is, and was; and a quality by one of the common adjectives.
+[[examples]]
+id = "identity"
+english = "The {a} is {n:a}."
+clause = { subject = { noun = "$a" }, verb = "be", noun = { noun = "$n", indefinite = true }, tense = "present", aspect = "ongoing" }
+choices = [
+    { a = ["man", "brother", "father", "neighbour", "son"], n = ["hunter", "smith", "farmer", "sailor", "warrior", "chief"] },
+    { a = ["woman", "sister", "daughter", "mother"], n = ["singer", "healer", "farmer"] },
+    { a = ["stranger", "guest", "friend"], n = ["thief", "trader", "messenger", "king", "priest"] },
+    { a = ["crow", "owl", "duck", "eagle"], n = "bird" },
+    { a = "oak", n = "tree" },
+]
+
+[[examples]]
+id = "identity_past"
+past_copula = true
+english = "The {a} was {n:a}."
+clause = { subject = { noun = "$a" }, verb = "be", noun = { noun = "$n", indefinite = true }, aspect = "ongoing" }
+choices = [
+    { a = ["grandfather", "man", "king", "husband"], n = ["warrior", "hunter", "herder", "slave", "smith", "sailor"] },
+    { a = ["grandmother", "woman", "wife"], n = ["healer", "singer", "farmer"] },
+    { a = ["guest", "boy", "neighbour"], n = ["thief", "messenger", "trader"] },
+]
+
+[[examples]]
+id = "common_quality"
+pattern = ["quality", "some_as_verbs"]
+english = "The {a} is {q}."
+clause = { subject = { noun = "$a" }, verb = "be", adjective = "$q", tense = "present", aspect = "ongoing" }
+choices = [
+    { a = ["house", "king", "oak", "bridge"], q = "old" },
+    { a = ["soup", "milk", "bread", "well"], q = ["good", "bad"] },
+    { a = ["lake", "village", "bear"], q = ["big", "small"] },
+    { a = ["cloak", "boat", "basket", "fence"], q = "new" },
 ]
 
 # ---------------------------------------------------------- parallel texts

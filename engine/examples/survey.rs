@@ -6,13 +6,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::AddAssign;
 
-use conlang_engine::grammar::construction::Linker;
+use conlang_engine::grammar::construction::{Construction, Linker};
 use conlang_engine::grammar::functions::ModalRange;
 use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::grammar::{Lever, Process};
 use conlang_engine::history::{
     ChangeKind, FormationChange, GrammarEvent, History, ProsodyChange, Successor, possible_laws,
 };
+use conlang_engine::lexicon::catalogue::Gram;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Phonation, Place, is_geminate};
 use conlang_engine::record::Language;
 use conlang_engine::writing::{Change, NumberSystem};
@@ -244,6 +245,8 @@ fn inflection_events(h: &History) -> BTreeSet<&'static str> {
         GrammarEvent::PatternChanged { .. } => Some("construction changed"),
         GrammarEvent::LinkerChanged { from: None, .. } => Some("linker arose"),
         GrammarEvent::LinkerChanged { .. } => Some("linker renewed"),
+        GrammarEvent::CopulaChanged { from: None, .. } => Some("copula arose"),
+        GrammarEvent::CopulaChanged { .. } => Some("copula renewed"),
         GrammarEvent::ClassifierArose { .. } => Some("classifier arose"),
         GrammarEvent::ClassifierLost { .. } => Some("classifier lost"),
         GrammarEvent::ClassifierUseGained { .. } => Some("classifiers used with more"),
@@ -370,6 +373,18 @@ fn measure_constructions(l: &Language, mut add: impl FnMut(&str, String)) {
     ] {
         add(name, s.is(lever).to_string());
     }
+    let copula = s.copula.as_ref().map_or("none", |c| c.concept.0.as_str());
+    add("copula", copula.to_owned());
+    let past = l
+        .grammar
+        .morphology
+        .has(Category::Tense, &Gram("PST".to_owned()));
+    let quality = s.pattern(Construction::Quality);
+    let with = if past { "with" } else { "without" };
+    add(
+        &format!("Quality {with} a past tense"),
+        format!("{quality:?}"),
+    );
     for (name, linker) in [
         ("word for purpose", Linker::Purpose),
         ("word for time", Linker::Temporal),

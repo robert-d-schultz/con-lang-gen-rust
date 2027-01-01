@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
+use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::functions::{ClassifierUse, Modal, Reference};
 use crate::grammar::terms::Category;
 use crate::grammar::{Lever, Niche};
@@ -431,6 +432,24 @@ pub struct Clause {
     /// A clause that follows with nothing between.
     #[serde(skip)]
     pub next: Option<Box<Clause>>,
+    /// How the subject is linked to what it is said to be.
+    #[serde(skip)]
+    pub link: Link,
+}
+
+/// What stands in the place of the verb `be`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Link {
+    /// The verb as it is, and any other verb.
+    #[default]
+    Verb,
+    /// The adjective, with the endings of a verb.
+    Quality,
+    /// A verb of another sense, used as the copula.
+    CopularVerb,
+    /// A word without endings.
+    Word,
+    Nothing,
 }
 
 impl Clause {
@@ -472,6 +491,7 @@ impl Clause {
             paired: None,
             frame: None,
             next: None,
+            link: Link::default(),
         }
     }
 }
@@ -496,6 +516,13 @@ pub struct Template {
     /// Only for languages whose classifiers have this use.
     #[serde(default)]
     pub classifier: Option<ClassifierUse>,
+    /// Only for languages that follow this pattern.
+    #[serde(default)]
+    pub pattern: Option<(Construction, Pattern)>,
+    /// Only for languages with another copula in the past than in the
+    /// present, or with none in one of the two.
+    #[serde(default)]
+    pub past_copula: bool,
     /// Whether it is said with emphasis.
     #[serde(default)]
     pub emphatic: bool,

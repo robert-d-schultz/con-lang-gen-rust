@@ -8,6 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::construction::{Classifier, Construction, Linker, Pattern};
+use super::copula::Copula;
 use super::functions::{Auxiliary, ClassifierUse, Flavour, Force, ModalRange};
 use super::terms::{Alignment, BasicOrder, PolarQuestion};
 use crate::lexicon::catalogue::ConceptId;
@@ -186,6 +187,9 @@ pub struct Syntax {
     /// that do are values of the verb's modality.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub modals: Vec<Auxiliary>,
+    /// The copula, if there is one in any tense.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub copula: Option<Copula>,
 }
 
 /// What a word does in a clause.
@@ -315,6 +319,7 @@ impl Syntax {
             classifier_uses: BTreeSet::new(),
             article_stacks: false,
             modals: Vec::new(),
+            copula: None,
         }
     }
 

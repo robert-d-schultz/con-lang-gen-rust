@@ -2,6 +2,7 @@
 
 pub mod catalogue;
 pub mod construction;
+pub mod copula;
 pub mod functions;
 pub mod inflection;
 pub mod syntax;
@@ -788,7 +789,9 @@ pub fn draw_constructions(
         words: true,
     };
     let patterns = construction::draw_constructions(&data.constructions, &means, stream);
+    let identity = patterns.get(&construction::Construction::Identity).copied();
     grammar.syntax.constructions = patterns;
+    grammar.syntax.copula = data.copula.first(identity, &mut stream("grammar/copula"));
     let mut rng = stream("grammar/negation");
     if rng.chance(data.syntax.double_negation) {
         grammar.syntax.second_negator = pick_ref(&mut rng, &data.syntax.second_negators);

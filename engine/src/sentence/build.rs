@@ -4,7 +4,7 @@
 use std::cell::Cell;
 
 use super::catalogue::{
-    Choice, Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Paired, Person,
+    Choice, Clause, Course, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Paired, Person,
     QuestionKind, Term, Time, VoiceKind,
 };
 use super::{GlossedMorph, PhraseLabel, Token, Tree, WordClass};
@@ -895,6 +895,26 @@ impl<'a> Speaker<'a> {
         gender: Option<&Gram>,
     ) -> Option<Draft> {
         let concept = c.verb.concept(self.choice)?;
+        // A clause without a verb is negated by words alone.
+        let by_words = |words: Vec<Draft>| {
+            if c.negative {
+                self.negated(words, Some(self.negator()?), niches)
+            } else {
+                Some(words)
+            }
+        };
+        match c.link {
+            Link::Nothing if c.negative => {
+                let words = by_words(Vec::new())?;
+                return Some(Self::group(PhraseLabel::VerbGroup, words));
+            }
+            Link::Nothing => return Some(Draft::Dropped),
+            Link::Word => {
+                let copula = self.plain(WordClass::Particle, concept, Some("COP"))?;
+                return Some(Self::group(PhraseLabel::VerbGroup, by_words(vec![copula])?));
+            }
+            Link::Verb | Link::Quality | Link::CopularVerb => {}
+        }
         let (lexeme, gloss) = self.lexeme(concept)?;
         let causes = c.caused || c.paired == Some(Paired::Causative);
         let caused = if causes {
@@ -905,6 +925,8 @@ impl<'a> Speaker<'a> {
         let gloss = match &c.auxiliary {
             Some(gram) => gram.0.clone(),
             None if causes => format!("{gloss}.CAUS"),
+            None if c.link == Link::Quality => format!("be.{gloss}"),
+            None if c.link == Link::CopularVerb => "COP".to_owned(),
             None => gloss,
         };
         let lexeme = caused.as_ref().unwrap_or(lexeme);
@@ -912,7 +934,7 @@ impl<'a> Speaker<'a> {
             let spec = self.verb_spec(c, person, gender, negative);
             self.inflect(
                 (lexeme, &gloss),
-                c.auxiliary.is_some(),
+                c.auxiliary.is_some() || c.link == Link::CopularVerb,
                 WordClass::Verb,
                 Host::Verb,
                 self.morphology(),
@@ -933,28 +955,41 @@ impl<'a> Speaker<'a> {
             let plain = form(false);
             let marked = glossed(&words, "NEG") || glossed(&plain, "AFF");
             // Without a negative form of the verb, the word for 'not'.
-            if said(&words) == said(&plain) || !marked {
-                let word = (self.lang.grammar.syntax.negator.as_ref()).map_or("not", |c| &c.0);
-                let not = self.plain(WordClass::Particle, word, Some("NEG"))?;
-                let at = if self.set(Lever::NegationBeforeVerb, niches) {
-                    0
-                } else {
-                    words.len()
-                };
-                words.insert(at, not);
-            }
-            // The second negator stands on the other side.
-            if let Some(second) = &self.lang.grammar.syntax.second_negator {
-                let second = self.plain(WordClass::Particle, &second.0, Some("NEG"))?;
-                let at = if self.set(Lever::NegationBeforeVerb, niches) {
-                    words.len()
-                } else {
-                    0
-                };
-                words.insert(at, second);
-            }
+            let first = if said(&words) == said(&plain) || !marked {
+                Some(self.negator()?)
+            } else {
+                None
+            };
+            words = self.negated(words, first, niches)?;
         }
         Some(Self::group(PhraseLabel::VerbGroup, words))
+    }
+
+    /// The word that negates.
+    fn negator(&self) -> Option<Draft> {
+        let word = self.lang.grammar.syntax.negator.as_ref();
+        let word = word.map_or("not", |c| &c.0);
+        self.plain(WordClass::Particle, word, Some("NEG"))
+    }
+
+    /// Words with the negator, if it is said, on its side of them. Where
+    /// negation has two parts, the second stands on the other side.
+    fn negated(
+        &self,
+        words: Vec<Draft>,
+        first: Option<Draft>,
+        niches: &[Niche],
+    ) -> Option<Vec<Draft>> {
+        let second = match &self.lang.grammar.syntax.second_negator {
+            Some(c) => Some(self.plain(WordClass::Particle, &c.0, Some("NEG"))?),
+            None => None,
+        };
+        let (left, right) = if self.set(Lever::NegationBeforeVerb, niches) {
+            (first, second)
+        } else {
+            (second, first)
+        };
+        Some(left.into_iter().chain(words).chain(right).collect())
     }
 
     /// A verb with the causative affix. It has no entry of its own.
@@ -1051,7 +1086,9 @@ impl<'a> Speaker<'a> {
         let subject = self.referent(&c.subject, context);
         let after = context.after(&subject);
         let subordinate = Context::default().after(&subject);
-        let c = &self.reworded(c);
+        let mut c = self.reworded(c);
+        self.linked_to_predicate(&mut c);
+        let c = &c;
         let mut out = self.clause(c, niches, context, subordinate)?;
         if let Some(np) = &c.frame {
             let frame = self.noun_phrase(np, &[])?;
@@ -1193,10 +1230,15 @@ impl<'a> Speaker<'a> {
             }
         }
 
-        // A gap is silent wherever it is, so it does not move.
+        // A gap is silent wherever it is, and so is a copula left out:
+        // neither moves.
         let gap = matches!(parts.object, Some(Draft::Gap));
         for role in traces(&node) {
-            let there = role != Role::Object || (parts.object.is_some() && !gap);
+            let there = match role {
+                Role::Object => parts.object.is_some() && !gap,
+                Role::Verb => !matches!(parts.verb, Draft::Dropped),
+                Role::Subject => true,
+            };
             if there {
                 parts.moved.push((role, self.next_movement()));
             }
@@ -1287,7 +1329,8 @@ impl<'a> Speaker<'a> {
             }
             Node::Trace(role) => match movement(parts, *role) {
                 Some(id) => Some(Draft::Trace(id)),
-                None => parts.object.take(),
+                None if *role == Role::Object => parts.object.take(),
+                None => None,
             },
             Node::Phrase(Phrase::Clause, children) => {
                 let filled: Vec<Draft> = children

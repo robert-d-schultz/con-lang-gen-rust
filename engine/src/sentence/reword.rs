@@ -3,7 +3,7 @@
 
 use super::build::Speaker;
 use super::catalogue::{
-    Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Paired, Person, Term, Time,
+    Clause, Course, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Paired, Person, Term, Time,
     VoiceKind,
 };
 use crate::grammar::construction::{Construction, Pattern};
@@ -35,6 +35,44 @@ impl Speaker<'_> {
         self.chain(&mut c);
         self.cleft(&mut c);
         c
+    }
+
+    /// What something is like may be said with the adjective as a verb, and
+    /// what it is with another copula than `be`, or with none.
+    pub(super) fn linked_to_predicate(&self, c: &mut Clause) {
+        if c.verb != Term::of("be") || (c.adjective.is_none() && c.noun.is_none()) {
+            return;
+        }
+        let common = &self.cat.sentences.common_adjectives;
+        let is_common = |t: &Term| {
+            let concept = t.concept(self.choice);
+            common.iter().any(|x| Some(x.0.as_str()) == concept)
+        };
+        let as_verb = |t: &mut Term| match self.pattern(Construction::Quality) {
+            Some(Pattern::AsVerb) => true,
+            Some(Pattern::SomeAsVerbs) => !is_common(t),
+            _ => false,
+        };
+        if let Some(quality) = c.adjective.take_if(as_verb) {
+            c.verb = quality;
+            c.link = Link::Quality;
+            return;
+        }
+        let finite = !c.bare && c.form.is_none();
+        let copula = self.lang.grammar.copula(finite && c.tense == Time::Present);
+        c.link = match copula {
+            // Only a verb has forms that are not finite.
+            _ if !finite && !copula.as_ref().is_some_and(|x| x.verb) => Link::Verb,
+            None => Link::Nothing,
+            Some(x) => {
+                c.verb = Term::of(&x.concept.0);
+                match x.verb {
+                    true if c.verb == Term::of("be") => Link::Verb,
+                    true => Link::CopularVerb,
+                    false => Link::Word,
+                }
+            }
+        };
     }
 
     /// Who gets something is marked by the dative or, without one, as the goal

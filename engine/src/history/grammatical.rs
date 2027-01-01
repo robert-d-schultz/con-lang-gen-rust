@@ -17,6 +17,7 @@ use crate::grammar::catalogue::Traits;
 use crate::grammar::construction::{
     Available, Classifier, Construction, Linker, Pattern, PatternData,
 };
+use crate::grammar::copula::Copula;
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
 use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source};
@@ -104,20 +105,35 @@ struct Draw<'a, 'b, 'c> {
     log: &'b mut Vec<GrammarChange>,
 }
 
+/// The streams that grammatical change draws from. What has one of its own
+/// leaves the draws of the rest as they would be without it.
+pub(super) struct Streams<'a> {
+    pub main: &'a mut Stream,
+    /// For the constructions whose changes are drawn apart, and the copula.
+    pub apart: &'a mut Stream,
+    /// For markers that go over to another value, and the cycle of negation.
+    pub values: &'a mut Stream,
+}
+
 /// Draws one epoch's grammatical events, applying and logging each.
 pub(super) fn run_epoch(
     cat: &Catalogue,
     now: &Moment<'_>,
     state: &mut State<'_>,
-    (rng, later): (&mut Stream, &mut Stream),
+    streams: Streams<'_>,
     log: &mut Vec<GrammarChange>,
 ) {
+    let Streams {
+        main,
+        mut apart,
+        mut values,
+    } = streams;
     let mut d = Draw {
         cat,
         data: &cat.grammar_change,
         now,
         state,
-        rng,
+        rng: main,
         log,
     };
     d.stem_changes();
@@ -135,15 +151,25 @@ pub(super) fn run_epoch(
     d.drift();
     d.linkers();
     // Before the constructions, which rest on the values there are.
-    let rng = std::mem::replace(&mut d.rng, later);
-    d.value_shifts();
-    let later = std::mem::replace(&mut d.rng, rng);
-    d.patterns();
+    d.with(&mut values, Draw::value_shifts);
+    d.patterns(false);
     d.classifiers();
     d.articles();
     d.modals();
-    d.rng = later;
-    d.negation();
+    d.with(&mut values, Draw::negation);
+    d.with(&mut apart, |d| {
+        d.patterns(true);
+        d.copula();
+    });
+}
+
+impl<'b> Draw<'_, 'b, '_> {
+    /// Draws something from another stream.
+    fn with(&mut self, rng: &mut &'b mut Stream, draw: impl FnOnce(&mut Self)) {
+        std::mem::swap(&mut self.rng, rng);
+        draw(self);
+        std::mem::swap(&mut self.rng, rng);
+    }
 }
 
 impl<'a> Draw<'a, '_, '_> {
@@ -908,8 +934,9 @@ impl<'a> Draw<'a, '_, '_> {
     }
 
     /// Constructions that change their pattern, and those that must.
-    fn patterns(&mut self) {
-        for c in &self.cat.grammar.constructions {
+    fn patterns(&mut self, apart: bool) {
+        let all = self.cat.grammar.constructions.iter();
+        for c in all.filter(|c| c.apart == apart) {
             let now = self.state.syntax.pattern(c.name);
             let open: Vec<&PatternData> = {
                 let means = Available {
@@ -953,6 +980,39 @@ impl<'a> Draw<'a, '_, '_> {
                     to,
                 },
             );
+        }
+    }
+
+    /// A language that has begun to use a copula finds a word for it, and an
+    /// old copula gives way to another word.
+    fn copula(&mut self) {
+        let identity = self.state.syntax.pattern(Construction::Identity);
+        if matches!(identity, None | Some(Pattern::Never)) {
+            return;
+        }
+        let data = &self.cat.grammar.copula;
+        let from = self.state.syntax.copula.clone();
+        let to = match &from {
+            Some(now) if now.serves(identity) => {
+                if !self.happens(data.renewed_per_millennium) {
+                    return;
+                }
+                let left = |c: &ConceptId| {
+                    let mut all = self.log.iter();
+                    all.any(|x| {
+                        matches!(&x.event, GrammarEvent::CopulaChanged { from: Some(f), .. }
+                            if f.concept == *c)
+                    })
+                };
+                let barred = |c: &ConceptId| *c == now.concept || left(c);
+                data.draw(identity, &barred, self.rng)
+            }
+            // The word of the present is gone; the verb of the past stays.
+            Some(_) => Some(Copula::usual()),
+            None => data.draw(identity, &|_| false, self.rng),
+        };
+        if let Some(to) = to {
+            self.enact(Cause::Drift, GrammarEvent::CopulaChanged { from, to });
         }
     }
 
