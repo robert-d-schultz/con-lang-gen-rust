@@ -66,7 +66,7 @@ All of it happens in the epochs, on the forms as they are by then.
 - A lever at odds with that order attracts rivals faster. Loss of case pushes SOV towards SVO.
 - What a branch gives up by drift, a pattern of a construction or a word that introduces clauses, does not come back on it.
 - A construction can go back from each pattern to the one before, on another branch, and does either as often as the weights in the data say. In the long run the patterns thus stay as common as in the world.
-- Where a branch loses the causative affix, a language that marked pairs of verbs by it has one verb for both.
+- Where a branch loses the causative affix, a language that marked pairs of verbs by it marks the other member by the passive or, without one, has one verb for both.
 - A combination that hardly occurs, such as VO with the relative clause first, does not last (`untenable`).
 
 **Forms** change in answer to one another:

@@ -519,11 +519,11 @@ patterns = [
 # as in English, is the habit of a minority. The shares are guesses.
 [[constructions]]
 name = "verb_pairs"
-per_millennium = 0.15
+per_millennium = 0.25
 patterns = [
-    { pattern = "causative", weight = 5, affix = "causative", becomes = ["labile", "anticausative", "two_roots"] },
-    { pattern = "anticausative", weight = 5, needs = ["voice", "PASS"], becomes = ["labile", "causative", "two_roots"] },
-    { pattern = "labile", weight = 3, becomes = ["causative", "anticausative", "two_roots"] },
+    { pattern = "causative", weight = 6, affix = "causative", becomes = ["labile", "anticausative", "two_roots"] },
+    { pattern = "anticausative", weight = 6, needs = ["voice", "PASS"], becomes = ["labile", "causative", "two_roots"] },
+    { pattern = "labile", weight = 1, becomes = ["causative", "anticausative", "two_roots"] },
     { pattern = "two_roots", weight = 2, words = true, becomes = ["labile", "causative", "anticausative"] },
 ]
 

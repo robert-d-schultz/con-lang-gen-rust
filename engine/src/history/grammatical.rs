@@ -59,16 +59,22 @@ impl Moment<'_> {
     }
 }
 
-/// The change of a pattern whose affix a branch has lost: the verb alone then
-/// serves for both members of a pair.
+/// The change of a pattern whose affix a branch has lost: the passive then
+/// marks the other member of a pair or, where there is none, nothing does.
 pub(super) fn outlived(language: &Language) -> Option<GrammarEvent> {
     let construction = Construction::VerbPairs;
     let from = language.grammar.syntax.pattern(construction);
     let lost = language.formation.affix(AffixUse::Causative).is_none();
+    let passive = Gram("PASS".to_owned());
+    let to = if language.grammar.morphology.has(Category::Voice, &passive) {
+        Pattern::Anticausative
+    } else {
+        Pattern::Labile
+    };
     (from == Some(Pattern::Causative) && lost).then_some(GrammarEvent::PatternChanged {
         construction,
         from,
-        to: Some(Pattern::Labile),
+        to: Some(to),
     })
 }
 
