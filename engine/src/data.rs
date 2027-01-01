@@ -164,4 +164,13 @@ impl Catalogue {
     pub fn load_default() -> Result<Self, EngineError> {
         Self::load(&repo_data_dir())
     }
+
+    /// The same, read once for all the tests: that takes 30 ms, and some ask
+    /// for it hundreds of times.
+    #[cfg(test)]
+    pub fn loaded() -> &'static Self {
+        static ONCE: std::sync::LazyLock<Catalogue> =
+            std::sync::LazyLock::new(|| Catalogue::load_default().expect("data loads"));
+        &ONCE
+    }
 }

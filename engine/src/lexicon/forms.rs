@@ -286,7 +286,7 @@ mod tests {
 
     /// Finishes `segs` in a CV language with lexical stress and two tones.
     fn finish(segs: &str, tones: &[Option<Tone>], stress: usize) -> String {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let seg = |s: &str| parse_segment(s).expect("parses");
         let inventory = Inventory::from_segments(parse_segments("dŋksaieə").expect("parses"));
         let phonotactics = Phonotactics {

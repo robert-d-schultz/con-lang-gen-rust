@@ -597,7 +597,7 @@ mod tests {
     /// millennium, as the data file's comment claims.
     #[test]
     fn swadesh_loss_per_millennium_is_about_nineteen_percent() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let rates = &cat.lexical_change.replacement_per_millennium;
         let swadesh: Vec<_> = cat.lexicon.concepts.iter().filter(|c| c.swadesh).collect();
         let total: u64 = swadesh
@@ -611,8 +611,8 @@ mod tests {
     /// Drawn over many seeds, the share of concepts replaced in one epoch of
     /// `years` matches the rate of their stability class, within `tolerance`.
     fn check_rates(years: u32, tolerance: f64) {
-        let cat = Catalogue::load_default().expect("data loads");
-        let parent = &crate::proto_language(Seed(7), &cat);
+        let cat = Catalogue::loaded();
+        let parent = &crate::proto_language(Seed(7), cat);
         let mut replaced = [0u64; 5];
         let mut exposed = [0u64; 5];
         let protected = protected_lexemes(parent);
@@ -644,7 +644,7 @@ mod tests {
                 met: &none,
                 left: &BTreeMap::new(),
             };
-            for c in draw(Seed(s), &cat, parent, &span, &around).0 {
+            for c in draw(Seed(s), cat, parent, &span, &around).0 {
                 let Some(concept) = cat.lexicon.concept(&c.concept) else {
                     continue;
                 };

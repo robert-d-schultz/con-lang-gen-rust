@@ -2115,8 +2115,8 @@ mod tests {
     use crate::rng::Seed;
     use crate::threads::side_by_side;
 
-    fn catalogue() -> Catalogue {
-        Catalogue::load_default().expect("data loads")
+    fn catalogue() -> &'static Catalogue {
+        Catalogue::loaded()
     }
 
     /// Languages of several families, worn by a branch's changes.
@@ -2169,7 +2169,7 @@ mod tests {
     fn levelling_leaves_a_regular_paradigm() {
         let cat = catalogue();
         let mut levelled = 0;
-        for l in languages(&cat) {
+        for l in languages(cat) {
             let mut state = State::new(&l, &[]);
             for (i, irregular) in state.irregular().into_iter().enumerate() {
                 if !irregular {
@@ -2213,9 +2213,9 @@ mod tests {
         use crate::lexicon::forms::FormMaker;
         let cat = catalogue();
         let (mut classes, mut genders) = (0, 0);
-        for l in languages(&cat) {
+        for l in languages(cat) {
             let m = &l.grammar.morphology;
-            let maker = FormMaker::of(&cat, &l);
+            let maker = FormMaker::of(cat, &l);
             for w in &l.lexicon.lexemes {
                 let host = host_of(w.pos);
                 if let Some(id) = w.class {
@@ -2247,10 +2247,10 @@ mod tests {
     fn a_borrowed_stem_shows_until_it_is_levelled() {
         let cat = catalogue();
         let mut seen = 0;
-        for l in languages(&cat) {
+        for l in languages(cat) {
             let mut state = State::new(&l, &[]);
             let mut rng = Stream::new(Seed(7), "suppletion");
-            let log = act(&cat, &l, &mut state, &mut rng, |d| {
+            let log = act(cat, &l, &mut state, &mut rng, |d| {
                 for _ in 0..200 {
                     d.suppletion();
                 }
@@ -2277,7 +2277,7 @@ mod tests {
     fn an_emptied_class_leaves_only_its_survivors() {
         let cat = catalogue();
         let mut seen = 0;
-        for l in languages(&cat) {
+        for l in languages(cat) {
             for class in l.grammar.morphology.classes.iter().map(|c| c.id) {
                 let mut state = State::new(&l, &[]);
                 let some = state.classes.iter().find(|(_, c)| **c == class);
@@ -2302,7 +2302,7 @@ mod tests {
     #[test]
     fn a_lost_category_leaves_nothing_behind() {
         let cat = catalogue();
-        for l in languages(&cat) {
+        for l in languages(cat) {
             for category in l.grammar.morphology.categories.iter().map(|s| s.category) {
                 let mut state = State::new(&l, &[]);
                 state.enact(&GrammarEvent::CategoryLost { category });
@@ -2320,10 +2320,10 @@ mod tests {
     fn a_new_marker_becomes_a_particle_then_an_affix() {
         let cat = catalogue();
         let mut seen = 0;
-        for l in languages(&cat) {
+        for l in languages(cat) {
             let mut state = State::new(&l, &[]);
             let mut rng = Stream::new(Seed(1), "marker");
-            let log = act(&cat, &l, &mut state, &mut rng, |d| {
+            let log = act(cat, &l, &mut state, &mut rng, |d| {
                 let path = d.paths().into_iter().find(|(c, _)| {
                     !c.affix && !d.state.fused(c.category) && d.fits(c.category, &c.gram).is_some()
                 });
@@ -2365,7 +2365,7 @@ mod tests {
     fn drift_keeps_to_the_typological_frequencies() {
         const EPOCHS: u32 = 60_000;
         let cat = catalogue();
-        let l = languages(&cat)
+        let l = languages(cat)
             .into_iter()
             .find(|l| {
                 let categories = &l.grammar.morphology.categories;
@@ -2379,7 +2379,7 @@ mod tests {
         let mut rng = Stream::new(Seed(3), "drift");
         let mut orders: BTreeMap<&str, u32> = BTreeMap::new();
         let mut harmonic = 0;
-        act(&cat, &l, &mut state, &mut rng, |d| {
+        act(cat, &l, &mut state, &mut rng, |d| {
             for _ in 0..EPOCHS {
                 d.drift();
                 d.log.clear();

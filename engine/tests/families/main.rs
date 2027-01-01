@@ -4,10 +4,12 @@
 
 use std::sync::OnceLock;
 
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
+use conlang_engine::{Catalogue, FamilyRecord};
 
 mod golden;
 mod invariants;
+#[path = "../support/records.rs"]
+mod records;
 mod scholarship;
 #[path = "../support/seeds.rs"]
 mod seeds;
@@ -15,6 +17,7 @@ mod seeds;
 mod threads;
 mod writing;
 
+use records::{few, record};
 use threads::side_by_side;
 
 /// How many families, from seed 0 on, are kept for all the tests.
@@ -35,12 +38,14 @@ fn kept(seed: u64) -> Option<&'static FamilyRecord> {
     static RECORDS: [OnceLock<FamilyRecord>; KEPT as usize] =
         [const { OnceLock::new() }; KEPT as usize];
     let cell = RECORDS.get(usize::try_from(seed).ok()?)?;
-    Some(cell.get_or_init(|| generate(Seed(seed), catalogue())))
+    Some(cell.get_or_init(|| record(seed, catalogue())))
 }
 
-/// The records of the first `n` seeds, of those that are kept.
+/// The records of the first `n` seeds, of those that are kept, or of a few.
 fn records(n: u64) -> Vec<&'static FamilyRecord> {
-    each_seed(0..n, |s| kept(s).expect("only a few families are kept"))
+    each_seed(0..few(n), |s| {
+        kept(s).expect("only a few families are kept")
+    })
 }
 
 /// Makes something of a seed's record, which is generated for it alone if it
@@ -48,7 +53,7 @@ fn records(n: u64) -> Vec<&'static FamilyRecord> {
 fn with_record<T>(seed: u64, make: impl FnOnce(&FamilyRecord) -> T) -> T {
     match kept(seed) {
         Some(r) => make(r),
-        None => make(&generate(Seed(seed), catalogue())),
+        None => make(&record(seed, catalogue())),
     }
 }
 

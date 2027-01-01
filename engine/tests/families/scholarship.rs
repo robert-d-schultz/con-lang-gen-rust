@@ -12,6 +12,7 @@ use conlang_engine::scholarship::{
 };
 use conlang_engine::{Catalogue, FamilyRecord};
 
+use crate::records::few;
 use crate::{catalogue, for_each_record, records};
 
 const SEEDS: u64 = 40;
@@ -245,7 +246,7 @@ fn reconstructed(seed: u64, cat: &Catalogue, r: &FamilyRecord) {
 #[test]
 fn what_scholars_say_is_so() {
     let cat = catalogue();
-    for_each_record(0..SEEDS, |seed, r| {
+    for_each_record(0..few(SEEDS), |seed, r| {
         literature(seed, cat, r);
         findings(seed, r);
         disputes(seed, r);

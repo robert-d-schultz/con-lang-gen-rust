@@ -3,25 +3,31 @@
 
 use std::sync::OnceLock;
 
-use conlang_engine::{Catalogue, FamilyRecord, Seed, generate};
+use conlang_engine::{Catalogue, FamilyRecord};
+use conlang_publisher::view::{self, View};
 
 mod fonts;
 mod golden;
 mod polish;
 mod prose;
+#[path = "../../../engine/tests/support/records.rs"]
+mod records;
 #[path = "../../../engine/tests/support/seeds.rs"]
 mod seeds;
 #[path = "../../../engine/tests/support/threads.rs"]
 mod threads;
 
+use records::few;
 use threads::side_by_side;
 
 /// How many families, from seed 0 on, are kept for all the tests.
 const KEPT: usize = 60;
 
-/// A family, and its book once a test has asked for it.
+/// A family, with its book and the view that is made of once a test has
+/// asked for them.
 struct Family {
     record: FamilyRecord,
+    view: OnceLock<View>,
     tex: OnceLock<String>,
 }
 
@@ -30,11 +36,16 @@ impl Family {
     fn new(seed: u64) -> Self {
         static CATALOGUE: OnceLock<Catalogue> = OnceLock::new();
         let cat = CATALOGUE.get_or_init(|| Catalogue::load_default().expect("data loads"));
-        let json = generate(Seed(seed), cat).to_json().expect("serializes");
+        let json = records::record(seed, cat).to_json().expect("serializes");
         Self {
             record: serde_json::from_str(&json).expect("the record parses"),
+            view: OnceLock::new(),
             tex: OnceLock::new(),
         }
+    }
+
+    fn view(&self) -> &View {
+        self.view.get_or_init(|| view::build(&self.record))
     }
 
     fn tex(&self) -> &str {
@@ -50,9 +61,9 @@ fn kept(seed: u64) -> Option<&'static Family> {
     Some(cell.get_or_init(|| Family::new(seed)))
 }
 
-/// The families of the first `n` seeds, of those that are kept.
+/// The families of the first `n` seeds, of those that are kept, or of a few.
 fn families(n: u64) -> Vec<&'static Family> {
-    let seeds: Vec<u64> = (0..n).collect();
+    let seeds: Vec<u64> = (0..few(n)).collect();
     side_by_side(&seeds, |s| kept(*s).expect("only a few families are kept"))
 }
 

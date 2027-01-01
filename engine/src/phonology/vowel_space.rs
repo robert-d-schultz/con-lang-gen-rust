@@ -278,7 +278,7 @@ mod tests {
     }
 
     fn measure(segments: &[Segment], seed: u64) -> Vec<VowelMeasure> {
-        let cat = Catalogue::load_default().expect("the default catalogue loads");
+        let cat = Catalogue::loaded();
         let inventory = Inventory::from_segments(segments.iter().copied());
         generate(
             &cat.phonology.vowel_space,

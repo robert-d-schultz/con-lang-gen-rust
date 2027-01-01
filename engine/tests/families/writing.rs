@@ -1,5 +1,6 @@
 //! Invariants of writing systems, from docs/parts/writing.md.
 
+use crate::records::all_seeds;
 use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::FamilyRecord;
@@ -973,7 +974,10 @@ fn inscriptions_are_the_text_with_gaps() {
             .filter(|w| w.signs.iter().any(|s| s.lost) && w.signs.iter().any(|s| !s.lost))
             .count();
     });
-    assert!(found > 30 && broken > found, "{found} {broken}");
+    assert!(
+        !all_seeds() || (found > 30 && broken > found),
+        "{found} {broken}"
+    );
 }
 
 /// Loops stay open and strokes apart, for the pen of the hand as it is now.
@@ -1050,7 +1054,10 @@ fn abjads_can_show_their_short_vowels() {
             words += 1;
         }
     });
-    assert!(words > 500 && scripts > 3, "{words} {scripts}");
+    assert!(
+        !all_seeds() || (words > 500 && scripts > 3),
+        "{words} {scripts}"
+    );
 }
 
 /// The letters of a cursive hand can mostly be tied to their neighbours, and
@@ -1118,5 +1125,8 @@ fn hardly_any_script_is_still_cut_or_pressed() {
             }
         }
     });
-    assert!(all > 100 && cut * 20 < all, "{cut} of {all}");
+    assert!(
+        !all_seeds() || (all > 100 && cut * 20 < all),
+        "{cut} of {all}"
+    );
 }

@@ -665,7 +665,7 @@ mod tests {
 
     #[test]
     fn catalogue_parses_and_rules_round_trip() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let d = &cat.sound_changes;
         assert!(d.laws.len() > 30);
         for law in &d.laws {
@@ -696,7 +696,7 @@ mod tests {
         use crate::history::form::{apply_law, segments, units_of};
         use crate::phonology::ipa::render_segments;
         use crate::phonology::rule::WORD_EDGES;
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let laws = &cat.sound_changes.laws;
         let law = laws.iter().find(|l| l.name == law).expect("exists");
         let units = units_of(&word.parse().expect("word parses"), 0);
@@ -728,7 +728,7 @@ mod tests {
 
     #[test]
     fn a_language_keeps_the_sounds_that_nearly_all_have() {
-        let data = Catalogue::load_default().expect("data loads").sound_changes;
+        let data = &Catalogue::loaded().sound_changes;
         let set = |s: &str| {
             let parsed = crate::phonology::ipa::parse_segments(s).expect("parses");
             parsed
@@ -746,7 +746,7 @@ mod tests {
 
     #[test]
     fn a_sound_seldom_comes_to_lack_its_partner() {
-        let data = Catalogue::load_default().expect("data loads").sound_changes;
+        let data = &Catalogue::loaded().sound_changes;
         let set = |s: &str| {
             let parsed = crate::phonology::ipa::parse_segments(s).expect("parses");
             parsed
@@ -784,7 +784,7 @@ mod tests {
 
     #[test]
     fn stress_laws_need_stress() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let apocope = cat
             .sound_changes
             .laws

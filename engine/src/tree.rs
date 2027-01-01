@@ -397,7 +397,7 @@ mod tests {
     use crate::rng::Seed;
 
     fn trees(n: u64) -> Vec<Shape> {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         (0..n)
             .map(|s| draw(&cat.family.tree, &mut Stream::new(Seed(s), "tree")))
             .collect()
@@ -414,7 +414,7 @@ mod tests {
 
     #[test]
     fn trees_have_the_drawn_size_and_depth() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let t = &cat.family.tree;
         for (seed, tree) in trees(500).iter().enumerate() {
             let mut depths = Vec::new();
@@ -434,7 +434,7 @@ mod tests {
 
     #[test]
     fn dates_fall_along_every_lineage() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let min = cat.family.tree.min_branch_years;
         fn check(s: &Shape, min: u32, seed: usize) {
             assert_eq!(s.date_bp % 100, 0, "seed {seed}: {} at {}", s.id, s.date_bp);
@@ -503,7 +503,7 @@ mod tests {
     /// mode is the most common outcome.
     #[test]
     fn living_counts_peak_at_the_mode() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let mut counts = std::collections::BTreeMap::new();
         for tree in trees(2000) {
             let mut depths = Vec::new();

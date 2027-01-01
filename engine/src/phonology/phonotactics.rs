@@ -628,7 +628,7 @@ mod tests {
     use proptest::prelude::*;
 
     fn language(seed: u64) -> (Inventory, Phonotactics) {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let inv = inventory::generate(&cat.phonology, &mut Stream::new(Seed(seed), "inv"));
         let pt = generate(&cat.phonology, &inv, &mut Stream::new(Seed(seed), "pt"));
         (inv, pt)

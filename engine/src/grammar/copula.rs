@@ -142,7 +142,7 @@ mod tests {
     #[test]
     fn copulas_follow_their_weights() {
         const DRAWS: u32 = 20_000;
-        let cat = Catalogue::load_default().unwrap();
+        let cat = Catalogue::loaded();
         let data = &cat.grammar.copula;
         for pattern in [Pattern::Be, Pattern::NotInPresent] {
             let fits = |w: &&CopulaWord| w.copula().serves(Some(pattern));

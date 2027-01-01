@@ -523,7 +523,7 @@ mod tests {
     /// adjective alone before the noun.
     #[test]
     fn the_adjective_goes_with_demonstrative_and_numeral() {
-        let data = &Catalogue::load_default().unwrap().grammar.syntax;
+        let data = &Catalogue::loaded().grammar.syntax;
         for ov in [true, false] {
             let like = |adjective_first, others_first| Traits {
                 ov,

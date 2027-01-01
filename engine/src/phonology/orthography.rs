@@ -349,8 +349,8 @@ mod tests {
     use crate::rng::Seed;
 
     fn data() -> RomanizationData {
-        let cat = Catalogue::load_default().expect("data loads");
-        cat.romanization
+        let cat = Catalogue::loaded();
+        cat.romanization.clone()
     }
 
     fn sounds(ipa: &str) -> Inventory {

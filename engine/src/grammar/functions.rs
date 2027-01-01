@@ -803,7 +803,7 @@ mod tests {
     use crate::rng::Seed;
 
     fn data() -> FunctionData {
-        Catalogue::load_default().expect("data loads").functions
+        Catalogue::loaded().functions.clone()
     }
 
     /// Every range of a domain, as the tests go through both.
@@ -836,7 +836,7 @@ mod tests {
     /// Each part of a gloss is explained in the list of abbreviations.
     #[test]
     fn glosses_are_explained() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let bare = [Category::Definiteness, Category::Modality];
         let bare = bare.map(|c| Gram(Range::unmarked(c).expect("a domain").to_owned()));
         let all = every_range().into_iter().map(|(_, r)| r.gram());

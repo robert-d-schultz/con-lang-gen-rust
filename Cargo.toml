@@ -21,10 +21,12 @@ dbg_macro = "warn"
 [profile.dev]
 debug = "line-tables-only"
 
-# A build after an edit takes a minute instead of several, and the programs
-# lose about 2% of their speed.
+# A build after an edit takes a quarter of a minute instead of several. Most
+# of that is due to `lto`, without which the units of a crate are not
+# optimized together: the programs are then about a quarter slower.
 [profile.release]
 incremental = true
+lto = "off"
 
 # The tests generate hundreds of families: optimized, they run far faster.
 # Level 2 takes longer to compile than it saves.

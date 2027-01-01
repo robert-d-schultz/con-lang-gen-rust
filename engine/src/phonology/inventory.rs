@@ -420,7 +420,7 @@ mod tests {
     /// asserted (docs/TESTING.md).
     #[test]
     fn inventory_sizes_are_typologically_plausible() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let n = 400u64;
         let mut consonants = Vec::new();
         let mut vowels = Vec::new();
@@ -467,7 +467,7 @@ mod tests {
 
     #[test]
     fn same_seed_same_inventory() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let a = generate(&cat.phonology, &mut Stream::new(Seed(9), "x"));
         let b = generate(&cat.phonology, &mut Stream::new(Seed(9), "x"));
         assert_eq!(a, b);

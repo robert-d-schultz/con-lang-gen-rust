@@ -328,7 +328,7 @@ mod tests {
     }
 
     fn catalogue_rule(name: &str, word: &str) -> String {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let rule = cat.allophony.rules.iter().find(|r| r.name == name);
         let segs = parse_segments(word).expect("parses");
         render_segments(
@@ -353,7 +353,7 @@ mod tests {
     }
 
     fn law(name: &str, word: &str) -> String {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let laws = &cat.sound_changes.laws;
         let law = laws.iter().find(|l| l.name == name);
         let units = units_of_segments(&parse_segments(word).expect("parses"), 0);
@@ -389,7 +389,7 @@ mod tests {
     /// a feature its targets already have would be.
     #[test]
     fn every_catalogue_rule_can_change_something() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let consonants = [
             "p", "b", "t", "d", "k", "ɡ", "kʷ", "q", "ʔ", "s", "z", "ʃ", "x", "ɣ", "ɸ", "β", "h",
             "t͡s", "tʰ", "bʱ", "tʼ", "ʈ", "tʲ", "tː", "ɲ", "m", "n", "r", "l", "j", "w", "f", "θ",
@@ -464,7 +464,7 @@ mod tests {
 
     #[test]
     fn catalogue_parses_and_rules_round_trip() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         assert!(!cat.allophony.rules.is_empty());
         for r in &cat.allophony.rules {
             let text = r.rule.to_string();

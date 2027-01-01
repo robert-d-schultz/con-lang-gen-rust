@@ -418,7 +418,7 @@ mod tests {
     #[test]
     fn patterns_follow_their_weights() {
         const DRAWS: u32 = 20_000;
-        let cat = Catalogue::load_default().unwrap();
+        let cat = Catalogue::loaded();
         for data in &cat.grammar.constructions {
             for able in [true, false] {
                 let means = Available {
@@ -457,7 +457,7 @@ mod tests {
     /// can be reached from the others.
     #[test]
     fn change_keeps_to_the_weights() {
-        let cat = Catalogue::load_default().unwrap();
+        let cat = Catalogue::loaded();
         for data in &cat.grammar.constructions {
             for able in [true, false] {
                 let means = Available {
@@ -510,7 +510,7 @@ mod tests {
     /// serves twice.
     #[test]
     fn classifiers_count_everything() {
-        let cat = Catalogue::load_default().unwrap();
+        let cat = Catalogue::loaded();
         let data = &cat.grammar.classifiers;
         let mut some = 0;
         let mut rng = Stream::derive(Seed(1), "test", "classifiers");

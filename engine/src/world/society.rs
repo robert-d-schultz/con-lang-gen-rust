@@ -333,7 +333,7 @@ mod tests {
 
     /// Societies of every land at a date, with their land.
     fn many(date_bp: u32) -> Vec<(Terrain, Society)> {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let mut rng = Stream::new(Seed(1), "test");
         let mut out = Vec::new();
         for _ in 0..2000 {
@@ -395,7 +395,7 @@ mod tests {
     /// never go back to foraging.
     #[test]
     fn ways_of_life_last() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let mut rng = Stream::new(Seed(2), "test");
         let (mut same, mut all) = (0, 0);
         for (land, s) in many(2500).into_iter().take(3000) {

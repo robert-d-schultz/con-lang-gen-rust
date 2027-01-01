@@ -1005,8 +1005,8 @@ mod tests {
     /// subject.
     #[test]
     fn a_slot_takes_only_words_of_its_class() {
-        let cat = crate::data::Catalogue::load_default().expect("data loads");
-        let mut data = cat.sentences;
+        let cat = crate::data::Catalogue::loaded();
+        let mut data = cat.sentences.clone();
         assert_eq!(data.validate(&cat.lexicon), Ok(()));
         let mut all = data.examples.iter_mut();
         let example = all.find(|t| t.id == "duty_necessity").expect("there");

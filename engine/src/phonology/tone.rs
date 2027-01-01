@@ -234,7 +234,7 @@ mod tests {
 
     #[test]
     fn the_catalogue_round_trips_and_does_something() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         assert!(!cat.allophony.tone_rules.is_empty());
         for r in &cat.allophony.tone_rules {
             assert_eq!(r.rule.to_string().parse(), Ok(r.rule), "{}", r.name);

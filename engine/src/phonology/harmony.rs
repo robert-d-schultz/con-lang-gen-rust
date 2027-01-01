@@ -239,7 +239,7 @@ mod tests {
     use crate::rng::Seed;
 
     fn harmony(vowels: &str) -> Harmony {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let inventory = Inventory::from_segments(parse_segments(vowels).expect("parses"));
         (0..50)
             .find_map(|s| {
@@ -275,7 +275,7 @@ mod tests {
 
     #[test]
     fn harmony_is_as_common_as_the_data_says() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let inventory = Inventory::from_segments(parse_segments("ieɛaɔou").expect("parses"));
         let n = (0..4000)
             .filter(|&s| {

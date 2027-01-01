@@ -896,7 +896,7 @@ mod tests {
             "Holtzmann", "Watkins", "Chomsky", "Halle", "Dempwolff", "Ross", "Blust", "Starostin",
             "Pokorny", "Benveniste",
         ];
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let p = &cat.scholarship.people;
         for start in &p.surname_starts {
             for end in &p.surname_ends {

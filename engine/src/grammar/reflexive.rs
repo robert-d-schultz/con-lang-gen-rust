@@ -50,7 +50,7 @@ mod tests {
     #[test]
     fn reflexives_follow_their_weights() {
         const DRAWS: u32 = 20_000;
-        let cat = Catalogue::load_default().unwrap();
+        let cat = Catalogue::loaded();
         let data = &cat.grammar.reflexive;
         let free = |c: &ConceptId| c.0 != "self";
         let words: Vec<_> = data.words.iter().filter(|w| free(&w.value)).collect();

@@ -620,8 +620,8 @@ mod tests {
     /// The literal translation of an example's first filling, in a language
     /// that has only this pattern for the construction.
     fn literal(id: &str, construction: Construction, pattern: Pattern) -> Option<String> {
-        let cat = crate::data::Catalogue::load_default().expect("data loads");
-        let mut lang = crate::proto_language(Seed(7), &cat);
+        let cat = crate::data::Catalogue::loaded();
+        let mut lang = crate::proto_language(Seed(7), cat);
         lang.grammar
             .syntax
             .constructions
@@ -633,14 +633,14 @@ mod tests {
             .sentences
             .translate(&cat.lexicon, &template.english, choice);
         let spelled = (&lang, &Orthography::default());
-        Speaker::new(&cat, spelled, choice, Evidence::Seen)
+        Speaker::new(cat, spelled, choice, Evidence::Seen)
             .literal(&template.clause, &free.expect("English"))
     }
 
     /// The same for a sentence of the parallel texts.
     fn literal_of_text(english: &str, construction: Construction, pattern: Pattern) -> String {
-        let cat = crate::data::Catalogue::load_default().expect("data loads");
-        let mut lang = crate::proto_language(Seed(7), &cat);
+        let cat = crate::data::Catalogue::loaded();
+        let mut lang = crate::proto_language(Seed(7), cat);
         let constructions = &mut lang.grammar.syntax.constructions;
         constructions.insert(construction, pattern);
         let mut all = cat.sentences.texts.iter().flat_map(|t| &t.sentences);
@@ -648,7 +648,7 @@ mod tests {
         let choice = [("work".to_owned(), ConceptId("work".to_owned()))].into();
         let free = cat.sentences.translate(&cat.lexicon, english, &choice);
         let spelled = (&lang, &Orthography::default());
-        Speaker::new(&cat, spelled, &choice, Evidence::Seen)
+        Speaker::new(cat, spelled, &choice, Evidence::Seen)
             .literal(&sentence.clause, &free.expect("English"))
             .expect("not the same literally")
     }

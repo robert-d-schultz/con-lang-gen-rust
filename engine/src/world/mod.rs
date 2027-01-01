@@ -1062,7 +1062,7 @@ mod tests {
     /// The first `n` worlds, which the tests share.
     fn worlds(n: usize) -> &'static [(Shape, World)] {
         static ALL: LazyLock<Vec<(Shape, World)>> = LazyLock::new(|| {
-            let cat = Catalogue::load_default().expect("data loads");
+            let cat = Catalogue::loaded();
             let years = cat.sound_changes.timing.epoch_years;
             let one = |s| {
                 let shape = tree::draw(&cat.family.tree, &mut Stream::new(Seed(s), "tree"));
@@ -1076,7 +1076,7 @@ mod tests {
 
     #[test]
     fn all_land_can_be_reached_and_is_on_the_sea() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         for (seed, (_, w)) in worlds(300).iter().enumerate() {
             let reached = w.ways(&cat.world, RegionId(0));
             assert_eq!(reached.len(), w.regions.len(), "seed {seed}");
@@ -1205,7 +1205,7 @@ mod tests {
     /// mountains on the maps knows them.
     #[test]
     fn peoples_know_what_their_maps_show() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let (mut on_sea, mut in_mountains, mut without) = (0, 0, 0);
         for (seed, (_, w)) in worlds(100).iter().enumerate() {
             let mut sea = w.land.cells().filter(|c| w.land.is_sea(*c)).collect();
@@ -1423,7 +1423,7 @@ mod tests {
     /// a province is held within its realm's time.
     #[test]
     fn realms_rule_the_lands_of_others() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let empire = cat.world.realms.empire_lands;
         let (mut empires, mut with, mut ruled, mut parted) = (0, 0, 0, 0);
         for (seed, (shape, w)) in worlds(300).iter().enumerate() {
@@ -1489,7 +1489,7 @@ mod tests {
     /// rulers at a time.
     #[test]
     fn states_divide_the_land_of_today() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let modern = cat.world.states.from_bp;
         let (mut single, mut mixed, mut beyond, mut young) = (0, 0, 0, 0);
         let (mut living, mut sovereign, mut split) = (0, 0, 0);
@@ -1561,7 +1561,7 @@ mod tests {
     fn land_is_taken_from_somebody() {
         let (mut chains, mut fights, mut raids, mut takings) = (0, 0, 0, 0);
         let mut converts = 0;
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let modern = cat.world.states.from_bp;
         for (seed, (shape, w)) in worlds(300).iter().enumerate() {
             for (i, e) in w.events.iter().enumerate() {

@@ -504,9 +504,10 @@ impl Script {
     /// are not part of the letter.
     #[must_use]
     pub fn key(&self, seg: Segment) -> Segment {
+        // Few sounds have any feature, so that is asked first.
         Feature::ALL
             .into_iter()
-            .filter(|&f| self.convention(f) != Convention::Letter)
+            .filter(|&f| f.of(seg) && self.convention(f) != Convention::Letter)
             .fold(seg, |s, f| f.removed(s))
     }
 
@@ -669,9 +670,11 @@ impl Script {
     /// marks for short vowels too. `None` if there is nothing to add.
     #[must_use]
     pub fn pointed(&self, letters: &[Letter]) -> Option<String> {
-        let plain = self.spell(letters);
+        if self.kind != ScriptKind::Abjad {
+            return None;
+        }
         let full = self.text(&self.clusters_with(letters, true));
-        (self.kind == ScriptKind::Abjad && full != plain).then_some(full)
+        (full != self.spell(letters)).then_some(full)
     }
 
     /// The mark an abjad has for a short vowel, or for the likest.
@@ -902,9 +905,10 @@ impl Script {
         let tone = l
             .tone
             .filter(|_| self.convention(Feature::Tone) == Convention::Mark);
-        let written = |f: &Feature| self.convention(*f) != Convention::Unwritten;
         let Some(&[mut a, mut b]) = self.digraphs.get(&self.key(l.seg)) else {
-            let unwritten = Feature::ALL.into_iter().filter(|f| !written(f));
+            let unwritten = Feature::ALL
+                .into_iter()
+                .filter(|&f| f.of(l.seg) && self.convention(f) == Convention::Unwritten);
             let seg = unwritten.fold(l.seg, |s, f| f.removed(s));
             return vec![Letter { seg, tone }];
         };

@@ -520,8 +520,8 @@ mod tests {
         ) {
             static LAWS: std::sync::OnceLock<Vec<Vec<Rule>>> = std::sync::OnceLock::new();
             let laws = LAWS.get_or_init(|| {
-                let cat = crate::data::Catalogue::load_default().expect("data loads");
-                cat.sound_changes.laws.into_iter().map(|l| l.rules).collect()
+                let cat = crate::data::Catalogue::loaded();
+                cat.sound_changes.laws.iter().map(|l| l.rules.clone()).collect()
             });
             let segs = crate::phonology::ipa::parse_segments(&word).expect("parses");
             let mut units = units_of_segments(&segs, 0);

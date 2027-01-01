@@ -966,9 +966,9 @@ mod tests {
                 kill(c, living);
             }
         }
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let seed = Seed(42);
-        let mut growth = grow(seed, &cat);
+        let mut growth = grow(seed, cat);
         let branches = &mut growth.family.root.children;
         let branch = branches.iter_mut().find(|c| !c.children.is_empty());
         let branch = branch.expect("a branch that split");
@@ -981,9 +981,9 @@ mod tests {
             .filter(|n| !n.children.is_empty() && n.find(&living).is_some())
             .map(|n| n.id.clone())
             .collect();
-        let romanization = romanization(seed, &cat, &growth.family);
+        let romanization = romanization(seed, cat, &growth.family);
         let spelling = orthographies(&romanization, &growth.family);
-        let mut names = name_all(seed, &cat, &growth.family, &spelling, &mut growth.world);
+        let mut names = name_all(seed, cat, &growth.family, &spelling, &mut growth.world);
         let all = |n: &Node| n.nodes().iter().map(|n| n.id.clone()).collect();
         let written = if written {
             all(&growth.family.root)
@@ -991,7 +991,7 @@ mod tests {
             BTreeSet::new()
         };
         let of = (&growth.family, &spelling);
-        name_ancestors(seed, &cat, of, &growth.world, written, &mut names);
+        name_ancestors(seed, cat, of, &growth.world, written, &mut names);
         let living = names.languages[&living].name.clone();
         let of = |id: String| names.languages.remove(&id).map(|n| (id, n));
         (living, ids.into_iter().filter_map(of).collect())
@@ -1016,7 +1016,7 @@ mod tests {
 
     #[test]
     fn a_place_gives_a_language_its_name() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let of = |place| after_place(&cat.family, place);
         assert_eq!(of("Korà").as_deref(), Some("Common Korà"));
         assert_eq!(of("Tàmíl"), None);

@@ -217,10 +217,10 @@ mod tests {
     /// Whatever the word, its borrowed form is one the language could have.
     #[test]
     fn adapted_words_fit_the_language() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         for seed in 0..20 {
-            let language = crate::proto_language(Seed(seed), &cat);
-            let maker = FormMaker::of(&cat, &language);
+            let language = crate::proto_language(Seed(seed), cat);
+            let maker = FormMaker::of(cat, &language);
             for foreign in ["θaʒ", "strɛŋk", "y", "qʼoːɬi", "mbatu", "ãeo"] {
                 let word = adapt(&maker, &units(foreign));
                 assert!(
@@ -235,9 +235,9 @@ mod tests {
 
     #[test]
     fn a_word_that_fits_already_is_kept() {
-        let cat = Catalogue::load_default().expect("data loads");
-        let language = crate::proto_language(Seed(3), &cat);
-        let maker = FormMaker::of(&cat, &language);
+        let cat = Catalogue::loaded();
+        let language = crate::proto_language(Seed(3), cat);
+        let maker = FormMaker::of(cat, &language);
         for l in &language.lexicon.lexemes {
             let own: Vec<StageUnit> = super::super::form::units_of(&l.form, 0)
                 .iter()
@@ -255,8 +255,8 @@ mod tests {
     /// and more from a dominant people.
     #[test]
     fn loan_rates_match_the_data() {
-        let cat = Catalogue::load_default().expect("data loads");
-        let parent = crate::proto_language(Seed(7), &cat);
+        let cat = Catalogue::loaded();
+        let parent = crate::proto_language(Seed(7), cat);
         // A lender whose every word is unlike the borrower's and unlike the
         // others: four syllables of the borrower's sounds.
         let inventory = &parent.phonology.inventory;
@@ -302,7 +302,7 @@ mod tests {
                 form: "ka".parse().expect("parses"),
             };
             exposure.words.insert(c.id.clone(), model);
-            expected += 100 * u64::from(chance(&cat, &c.field, &c.id, &exposure).ppm());
+            expected += 100 * u64::from(chance(cat, &c.field, &c.id, &exposure).ppm());
         }
         let owner = parent.lexicon.owners();
         let used = parent.lexicon.forms_in_use();
@@ -327,7 +327,7 @@ mod tests {
                 };
                 let (mut used, mut next) = (used.clone(), 10_000);
                 let out = &mut used;
-                draw(Seed(s), &cat, &span, &ground, &exposure, out, &mut next).len() as u64
+                draw(Seed(s), cat, &span, &ground, &exposure, out, &mut next).len() as u64
             })
             .sum();
         let expected = expected / 1_000_000;

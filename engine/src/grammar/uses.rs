@@ -182,7 +182,7 @@ mod tests {
     /// A marked value that served for nothing would never be said.
     #[test]
     fn every_value_of_every_system_has_a_use() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let uses = &cat.grammar.uses;
         let mut seen = 0;
         for c in cat.grammar.all_categories() {
@@ -211,7 +211,7 @@ mod tests {
     /// Uses with a name together are told of by it, and none is left out.
     #[test]
     fn uses_are_named_together() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let uses = &cat.grammar.uses;
         let past = [Use::Remote, Use::Recent, Use::Past];
         assert_eq!(uses.in_words(&past).len(), 1);

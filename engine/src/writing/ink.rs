@@ -324,7 +324,7 @@ mod tests {
     use crate::Catalogue;
 
     fn clear(path: &str, thickness: i32) -> bool {
-        let data = Catalogue::load_default().expect("data loads").writing;
+        let data = &Catalogue::loaded().writing;
         let glyph = path.parse().expect("a path");
         data.shapes.legible.clear(&glyph, thickness)
     }

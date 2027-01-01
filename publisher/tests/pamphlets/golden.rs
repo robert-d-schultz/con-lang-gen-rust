@@ -12,11 +12,11 @@ use conlang_engine::phonology::word::Word;
 use conlang_engine::record::LanguageNode;
 use conlang_publisher::history_view::build;
 use conlang_publisher::past_form::PastForms;
-use conlang_publisher::view;
 
+use crate::records::all_seeds;
 use crate::seeds::{check_golden, digest, golden_seeds};
 use crate::threads::side_by_side;
-use crate::{each_family, families};
+use crate::{Family, each_family, families};
 
 /// What a chapter or section that begins with this line is called: its
 /// label, or its title if it has none.
@@ -136,7 +136,8 @@ fn arguments<'a>(tex: &'a str, command: &str) -> Vec<&'a str> {
 
 /// Checks that every reference has its one label, and that every work in
 /// the bibliography is cited and every work cited is there.
-fn links_ok(tex: &str, r: &FamilyRecord) -> Result<(), String> {
+fn links_ok(f: &Family) -> Result<(), String> {
+    let (tex, r) = (f.tex(), &f.record);
     let mut labels = BTreeSet::new();
     let examples = arguments(tex, "exlabel").into_iter();
     for l in arguments(tex, "label").into_iter().chain(examples) {
@@ -147,7 +148,7 @@ fn links_ok(tex: &str, r: &FamilyRecord) -> Result<(), String> {
     if let Some(l) = arguments(tex, "ref").iter().find(|l| !labels.contains(*l)) {
         return Err(format!("nothing is labelled {l}"));
     }
-    let index = view::build(r).index;
+    let index = &f.view().index;
     let forms = index
         .forms
         .iter()
@@ -187,7 +188,7 @@ fn pamphlets_are_well_formed_and_deterministic() {
         if let Err(e) = structure_ok(tex) {
             panic!("seed {seed}: {e}");
         }
-        if let Err(e) = links_ok(tex, r) {
+        if let Err(e) = links_ok(f) {
             panic!("seed {seed}: {e}");
         }
         assert!(
@@ -224,7 +225,7 @@ fn the_book_goes_back_in_time() {
             let place = tex.find(&format!("\\label{{{label}}}"));
             place.unwrap_or_else(|| panic!("seed {seed}: no {label}"))
         };
-        let view = view::build(r);
+        let view = f.view();
         let nodes: Vec<_> = view.nodes().collect();
         assert_eq!(nodes.len() + 1, r.root.nodes().len(), "seed {seed}");
         let mut chapters: Vec<usize> = Vec::new();
@@ -305,8 +306,8 @@ fn unstarred_forms_are_the_daughters() {
 #[test]
 fn arguments_show_what_they_say() {
     let mut seen = BTreeSet::new();
-    for (seed, r) in records(20).iter().enumerate() {
-        for node in view::build(r).nodes() {
+    for (seed, f) in families(20).iter().enumerate() {
+        for node in f.view().nodes() {
             for a in &node.notes.arguments {
                 let at = format!("seed {seed} {} {} < {}", node.key, a.earlier, a.later);
                 assert!(a.earlier < a.later, "{at}");
@@ -330,8 +331,8 @@ fn arguments_show_what_they_say() {
 /// language, and list a marker only if two of them have one.
 #[test]
 fn grammars_are_compared_in_full() {
-    for (seed, r) in records(20).iter().enumerate() {
-        let c = view::build(r).comparative;
+    for (seed, f) in families(20).iter().enumerate() {
+        let c = &f.view().comparative;
         let width = c.languages.len() + 1;
         let p = &c.profile;
         let tables = [&p.traits, &p.pronouns, &p.numerals, &p.markers];
@@ -359,8 +360,8 @@ fn grammars_are_compared_in_full() {
 #[test]
 fn forms_that_are_not_finite_stand_outside_the_tables() {
     let mut listed = 0;
-    for (seed, r) in records(20).iter().enumerate() {
-        for node in view::build(r).nodes() {
+    for (seed, f) in families(20).iter().enumerate() {
+        for node in f.view().nodes() {
             for p in &node.language.paradigms {
                 for t in &p.tables {
                     let header = &t.table.header;
@@ -382,8 +383,8 @@ fn forms_that_are_not_finite_stand_outside_the_tables() {
 #[test]
 fn affix_templates_name_a_category_once() {
     let mut seen = 0;
-    for (seed, r) in records(20).iter().enumerate() {
-        for node in view::build(r).nodes() {
+    for (seed, f) in families(20).iter().enumerate() {
+        for node in f.view().nodes() {
             for t in &node.language.inflection.templates {
                 let all: Vec<&String> = t.before.iter().chain(&t.after).collect();
                 let distinct: BTreeSet<_> = t.after.iter().collect();
@@ -439,7 +440,10 @@ fn words_are_cited_as_they_were() {
             }
         }
     }
-    assert!(told > 100 && same * 100 > told * 97, "{same} of {told}");
+    assert!(
+        !all_seeds() || (told > 100 && same * 100 > told * 97),
+        "{same} of {told}"
+    );
 }
 
 /// Every language but the first, with its parent.
@@ -458,7 +462,7 @@ fn nouns_have_cases_by_numbers() {
     let mut seen = 0;
     for f in families(20) {
         let languages = f.record.root.nodes();
-        for node in view::build(&f.record).nodes() {
+        for node in f.view().nodes() {
             let node_of = languages
                 .iter()
                 .find(|n| n.id == node.key || (n.id == "proto" && node.language.root));
@@ -495,7 +499,7 @@ fn nouns_have_cases_by_numbers() {
 fn clusters_are_listed_or_tabulated() {
     let mut tables = 0;
     for f in families(20) {
-        for node in view::build(&f.record).nodes() {
+        for node in f.view().nodes() {
             for all in [&node.language.onset_clusters, &node.language.coda_clusters] {
                 let rows = all.table.iter().flat_map(|t| &t.rows);
                 let filled = rows.map(|r| r.cells.iter().filter(|c| !c.is_empty()).count());
@@ -515,8 +519,8 @@ fn clusters_are_listed_or_tabulated() {
 fn early_events_name_their_evidence() {
     let (mut early, mut late) = (0, 0);
     for f in families(40) {
-        let world = view::build(&f.record).world;
-        let texts = world.first_texts.map_or(0, |t| t.date_bp);
+        let world = &f.view().world;
+        let texts = world.first_texts.as_ref().map_or(0, |t| t.date_bp);
         for s in &world.stories {
             assert_eq!(s.inferred, s.date_bp > texts, "seed {}", f.record.seed.0);
             if s.inferred {
@@ -529,5 +533,8 @@ fn early_events_name_their_evidence() {
             }
         }
     }
-    assert!(early > 40 && late > 40, "{early} and {late}");
+    assert!(
+        !all_seeds() || (early > 40 && late > 40),
+        "{early} and {late}"
+    );
 }

@@ -59,7 +59,7 @@ mod tests {
     #[test]
     fn degree_words_follow_their_weights() {
         const DRAWS: u32 = 20_000;
-        let cat = Catalogue::load_default().unwrap();
+        let cat = Catalogue::loaded();
         let data = &cat.grammar.degree;
         let barred = |c: &ConceptId| c.0 == "big";
         let words: Vec<_> = data.words.iter().filter(|w| !barred(&w.value)).collect();

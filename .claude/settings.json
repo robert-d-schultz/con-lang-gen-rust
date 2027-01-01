@@ -8,7 +8,7 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/rust-check.sh\"",
             "timeout": 180,
-            "statusMessage": "cargo fmt + clippy"
+            "statusMessage": "cargo fmt"
           }
         ]
       }

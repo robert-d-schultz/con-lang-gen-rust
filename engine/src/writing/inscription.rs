@@ -148,7 +148,7 @@ mod tests {
     /// line but one with a single long word is too full.
     #[test]
     fn damage_keeps_within_its_limits() {
-        let cat = Catalogue::load_default().expect("data loads");
+        let cat = Catalogue::loaded();
         let d = &cat.writing.inscriptions;
         let sign = |k: usize| InscribedSign {
             text: "x".to_owned(),
