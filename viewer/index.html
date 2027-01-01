@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 38;
+const SUPPORTED_SCHEMA = 39;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -846,6 +846,11 @@ function history() {
 
 function grammar(L) {
   const g = L.grammar, s = g.syntax, m = g.morphology;
+  // Which value serves for what: the best that the language has, or else the
+  // unmarked one, unless another word says it.
+  const uses = m.categories.flatMap((c) => record.uses.single.filter((u) => u.category === c.category)
+    .map((u) => [label(c.category), u.means,
+      u.by.find((g) => c.values.includes(g)) || (u.or_a_word ? "none" : c.values[0])]));
   const gloss = (id) => {
     const lx = L.lexicon.lexemes.find((l) => l.id === id);
     return lx ? glosses(lx.concepts) : `#${id}`;
@@ -896,6 +901,7 @@ function grammar(L) {
       ? table(["category", "host", "values", "expression", "rank"], m.categories.map((c) =>
           [label(c.category), c.host, grams(c.values, ", "), c.expression, String(c.rank)]))
       : el("p", { class: "muted" }, "No grammatical categories are expressed."),
+    uses.length ? table(["category", "used for", "value"], uses) : null,
     m.gender ? el("p", {}, `The gender of a noun goes by its meaning (${(m.gender.meanings || []).map((x) => `${label(x.group)}: ${x.gender}`).join(", ")})${(m.gender.endings || []).length ? `, then by its ending (${m.gender.endings.map((x) => `${label(x.ending)}: ${x.gender}`).join(", ")})` : ""}; otherwise ${m.gender.otherwise}.`) : null,
     (m.classes || []).length ? el("p", {}, `Inflection classes beside the main one: ${m.classes.map((c) => `${c.id} of ${c.host}s (${L.lexicon.lexemes.filter((l) => l.class === c.id).length} words${(c.endings || []).length ? `; new words that end in ${c.endings.map(label).join(", ")}` : ""})`).join("; ")}.`) : null,
     (m.suppletive || []).length ? el("details", {}, el("summary", {}, `Stems of another origin (${m.suppletive.length})`),

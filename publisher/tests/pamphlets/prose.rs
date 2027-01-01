@@ -207,8 +207,9 @@ fn statements_agree_with_their_examples() {
 /// hold is set as text.
 #[test]
 fn a_record_cannot_give_latex_commands() {
-    const NAMES: [&str; 9] = [
+    const NAMES: [&str; 10] = [
         "name",
+        "means",
         "gloss",
         "title",
         "translation",

@@ -42,6 +42,7 @@ pub mod syntax_view;
 pub mod territory_view;
 pub mod tex;
 pub mod tree_view;
+pub mod uses_view;
 pub mod view;
 pub mod vowel_chart;
 pub mod world_view;

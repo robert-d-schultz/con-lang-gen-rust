@@ -3,8 +3,8 @@
 
 use super::build::Speaker;
 use super::catalogue::{
-    Clause, Course, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Paired, Person, Term, Time,
-    VoiceKind,
+    Clause, Course, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Paired, Person, Stance, Term,
+    Time, VoiceKind,
 };
 use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::terms::Category;
@@ -321,7 +321,7 @@ impl Speaker<'_> {
     /// A clause about what its subject means to do.
     pub(super) fn dependent(&self, mut inner: Clause, pattern: Option<Pattern>) -> Clause {
         if pattern == Some(Pattern::Clause) {
-            inner.wished = true;
+            inner.stance = Stance::Wanted;
             return inner;
         }
         inner.subject.unsaid = true;

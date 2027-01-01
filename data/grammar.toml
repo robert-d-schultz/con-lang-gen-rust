@@ -703,6 +703,240 @@ tier = 3
 groups = ["vehicle"]
 concepts = ["road", "boat"]
 
+
+# What the values of the categories of noun and verb are said of. `by` lists the
+# values that say it, best first: a sentence about long ago takes the remote
+# past, in a language without one the past, and so on. Where a language has none
+# of them the unmarked value says it, or, with `or_a_word`, an adposition or the
+# like. The engine picks the values of its sentences by this table, and the book
+# explains them by it. That what is inferred goes with what is reported where
+# there is one marker for both follows WALS 77A.
+[[uses.single]]
+category = "number"
+use = "one"
+by = ["SG"]
+means = "one"
+[[uses.single]]
+category = "number"
+use = "two"
+by = ["DU", "PL"]
+means = "two"
+[[uses.single]]
+category = "number"
+use = "three"
+by = ["TRI", "PAUC", "PL"]
+means = "three"
+[[uses.single]]
+category = "number"
+use = "few"
+by = ["PAUC", "PL"]
+means = "a few"
+[[uses.single]]
+category = "number"
+use = "many"
+by = ["PL"]
+means = "many"
+
+[[uses.single]]
+category = "case"
+use = "subject"
+by = []
+means = "the subject of a verb without an object"
+[[uses.single]]
+category = "case"
+use = "agent"
+by = ["ERG"]
+means = "the subject of a verb with an object"
+[[uses.single]]
+category = "case"
+use = "object"
+by = ["ACC"]
+means = "the object"
+[[uses.single]]
+category = "case"
+use = "owner"
+by = ["GEN"]
+or_a_word = true
+means = "the possessor of another noun"
+[[uses.single]]
+category = "case"
+use = "recipient"
+by = ["DAT", "ALL"]
+or_a_word = true
+means = "the one something is given to"
+[[uses.single]]
+category = "case"
+use = "goal"
+by = ["ALL", "DAT", "LOC"]
+or_a_word = true
+means = "where someone goes"
+[[uses.single]]
+category = "case"
+use = "place"
+by = ["LOC"]
+or_a_word = true
+means = "where something is or happens"
+[[uses.single]]
+category = "case"
+use = "source"
+by = ["ABL", "LOC"]
+or_a_word = true
+means = "where something comes from"
+[[uses.single]]
+category = "case"
+use = "instrument"
+by = ["INS", "COM"]
+or_a_word = true
+means = "what something is done with"
+[[uses.single]]
+category = "case"
+use = "companion"
+by = ["COM", "INS"]
+or_a_word = true
+means = "who or what goes with someone"
+[[uses.single]]
+category = "case"
+use = "holder"
+by = ["DAT", "LOC"]
+or_a_word = true
+means = "the one who has something"
+
+[[uses.single]]
+category = "tense"
+use = "remote"
+by = ["REM", "PST", "NFUT"]
+means = "what happened long ago"
+[[uses.single]]
+category = "tense"
+use = "recent"
+by = ["REC", "PST", "NFUT"]
+means = "what has only just happened"
+[[uses.single]]
+category = "tense"
+use = "past"
+by = ["PST", "NFUT"]
+means = "the past in general"
+[[uses.single]]
+category = "tense"
+use = "present"
+by = ["PRS", "NFUT"]
+means = "the present"
+[[uses.single]]
+category = "tense"
+use = "future"
+by = ["FUT"]
+means = "what is yet to happen"
+
+[[uses.single]]
+category = "aspect"
+use = "completed"
+by = ["PFV"]
+means = "a past event taken as a whole"
+[[uses.single]]
+category = "aspect"
+use = "underway"
+by = ["PROG", "IPFV"]
+means = "what is going on at the time spoken of"
+[[uses.single]]
+category = "aspect"
+use = "lasting"
+by = ["IPFV"]
+means = "whatever has not come to an end"
+[[uses.single]]
+category = "aspect"
+use = "habitual"
+by = ["HAB", "IPFV"]
+means = "what someone does again and again"
+
+[[uses.single]]
+category = "mood"
+use = "stated"
+by = ["IND"]
+means = "what is said to be so"
+[[uses.single]]
+category = "mood"
+use = "wanted"
+by = ["SBJV", "IRR", "OPT"]
+means = "what someone wants to happen"
+[[uses.single]]
+category = "mood"
+use = "wished"
+by = ["OPT", "SBJV", "IRR"]
+means = "the speaker's own wishes"
+[[uses.single]]
+category = "mood"
+use = "unreal"
+by = ["IRR", "SBJV"]
+means = "conditions that are not met"
+
+[[uses.single]]
+category = "evidentiality"
+use = "seen"
+by = ["DIR", "VIS"]
+means = "what the speaker saw happen"
+[[uses.single]]
+category = "evidentiality"
+use = "unseen"
+by = ["NVIS"]
+means = "what the speaker heard or felt without seeing it"
+[[uses.single]]
+category = "evidentiality"
+use = "inferred"
+by = ["INFR", "NVIS"]
+means = "what the speaker concludes from traces"
+[[uses.single]]
+category = "evidentiality"
+use = "reported"
+by = ["REP", "INFR"]
+means = "what the speaker knows from others"
+
+# Uses that have one name together, the larger sets first.
+[[uses.whole]]
+uses = ["remote", "recent", "past", "present"]
+means = "everything but the future"
+[[uses.whole]]
+uses = ["remote", "recent", "past"]
+means = "the whole of the past"
+[[uses.whole]]
+uses = ["recent", "past"]
+means = "the past unless it is long ago"
+[[uses.whole]]
+uses = ["remote", "past"]
+means = "the past unless it is only just over"
+[[uses.whole]]
+uses = ["present", "future"]
+means = "the present as well as the future"
+[[uses.whole]]
+uses = ["two", "three", "few", "many"]
+means = "more than one"
+[[uses.whole]]
+uses = ["three", "few", "many"]
+means = "more than two"
+[[uses.whole]]
+uses = ["three", "few"]
+means = "three or a few"
+[[uses.whole]]
+uses = ["few", "many"]
+means = "more than three"
+[[uses.whole]]
+uses = ["two", "many"]
+means = "two or more than a few"
+[[uses.whole]]
+uses = ["subject", "agent", "object"]
+means = "subject and object alike"
+[[uses.whole]]
+uses = ["subject", "agent"]
+means = "the subject"
+[[uses.whole]]
+uses = ["subject", "object"]
+means = "the object as well as the subject of a verb that has none"
+[[uses.whole]]
+uses = ["goal", "place"]
+means = "any place where something is or goes"
+[[uses.whole]]
+uses = ["inferred", "reported"]
+means = "whatever the speaker did not witness"
+
 # Gloss abbreviations used above (Leipzig Glossing Rules where available).
 [abbreviations]
 "1" = "first person"

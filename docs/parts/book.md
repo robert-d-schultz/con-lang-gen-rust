@@ -55,6 +55,7 @@ Text is escaped for LaTeX by default, and templates mark what is markup. The del
 - More than twelve clusters of two consonants are a table of the first by the second, so that its gaps show; longer ones are listed in the text.
 - **The romanized form comes first** where a word of any language is cited beside others, in the tables of cognates and the index as in the lexicon, and its transcription after it. Lists are sorted by letters, with accents and capitals counting only between words that are otherwise the same (`index_view.rs`).
 - **A word in a history is cited by its form and then its gloss**, *\*taka* 'hand', in the form that it had when the change happened (`past_form.rs`). A gloss alone names no word.
+- **The book says what each value of a category is used for.** `uses.tex` tells it after the paradigms, from the `uses` of the record, with an example for each.
 - **A statement on the syntax ends with the numbers of the examples that show it.** `syntax.tex` lists them for each statement, `example_numbers` in `render.rs` prints those that the language has, and a compared language refers only to examples printed in its own chapter.
 - Dates are years BCE and CE (`dates.rs`), while the record and `data/` count years before the present. They are counted back from 2000, though the book is of the 2020s, so that round dates stay round.
 - Something that happened in an epoch has a period, "between about 1000 and 1500 CE", since the log knows no more.

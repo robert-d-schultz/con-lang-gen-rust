@@ -47,10 +47,6 @@ pub fn facts(lang: &Language) -> BTreeMap<String, String> {
     if matches!(objects, Some(Pattern::Definite | Pattern::Animate)) {
         syntax.insert("differential".to_owned(), "yes".to_owned());
     }
-    let tense = lang.grammar.morphology.system(Category::Tense);
-    if tense.is_some_and(|s| s.values.iter().any(|g| g.0 == "REC")) {
-        syntax.insert("recent".to_owned(), "yes".to_owned());
-    }
     marking_view(&lang.grammar, &mut syntax);
     negation_view(lang, &mut syntax);
     syntax

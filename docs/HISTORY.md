@@ -76,5 +76,6 @@ Finished on 24 December 2026.
 | 36 | The constructions `quality` and `identity`, and the `copula` with its changes |
 | 37 | Markers that go over to another value, the recent past, negation in two parts and the word that negates |
 | 38 | The construction `verb_pairs` and its four patterns, and verbs of their own for the use with an object |
+| 39 | `uses`: what the values of number, case, tense, aspect, mood and evidentiality are said of |
 
 Number 14 was skipped.

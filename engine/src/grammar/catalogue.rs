@@ -7,6 +7,7 @@ use serde::Deserialize;
 use super::construction::{ClassifiersData, ConstructionData, Linker};
 use super::copula::CopulaData;
 use super::terms::{Alignment, BasicOrder, Category, Host, MorphType, PolarQuestion};
+use super::uses::{Use, Uses};
 use crate::lexicon::catalogue::Gram;
 
 use super::syntax::{Lever, Syntax};
@@ -348,6 +349,12 @@ impl GrammarData {
                 return Err(format!("no gender {}", s.otherwise));
             }
         }
+        let whole = self.uses.whole.iter().flat_map(|w| &w.uses);
+        for name in whole.chain(&Use::ALL) {
+            if self.uses.single.iter().filter(|u| u.name == *name).count() != 1 {
+                return Err(format!("the use {name:?} must be described once"));
+            }
+        }
         Ok(())
     }
 }
@@ -384,6 +391,7 @@ pub struct GrammarData {
     pub constructions: Vec<ConstructionData>,
     pub classifiers: ClassifiersData,
     pub copula: CopulaData,
+    pub uses: Uses,
     pub abbreviations: BTreeMap<String, String>,
 }
 

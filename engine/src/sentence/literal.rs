@@ -567,6 +567,7 @@ impl Renderer<'_> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::catalogue::Evidence;
     use crate::grammar::construction::{Construction, Pattern};
     use crate::lexicon::catalogue::ConceptId;
     use crate::phonology::orthography::Orthography;
@@ -589,7 +590,7 @@ mod tests {
             .sentences
             .translate(&cat.lexicon, &template.english, choice);
         let spelled = (&lang, &Orthography::default());
-        Speaker::new(&cat, spelled, choice, false)
+        Speaker::new(&cat, spelled, choice, Evidence::Seen)
             .literal(&template.clause, &free.expect("English"))
     }
 
@@ -604,7 +605,7 @@ mod tests {
         let choice = [("work".to_owned(), ConceptId("work".to_owned()))].into();
         let free = cat.sentences.translate(&cat.lexicon, english, &choice);
         let spelled = (&lang, &Orthography::default());
-        Speaker::new(&cat, spelled, &choice, false)
+        Speaker::new(&cat, spelled, &choice, Evidence::Seen)
             .literal(&sentence.clause, &free.expect("English"))
             .expect("not the same literally")
     }

@@ -32,7 +32,7 @@ use crate::phonology::word::{Morph, Word};
 use crate::rng::{Seed, Stream};
 use crate::world::World;
 use build::Speaker;
-use catalogue::Choice;
+use catalogue::{Choice, Evidence};
 use reference::Discourse;
 
 /// One morph of a word in a sentence.
@@ -208,6 +208,7 @@ fn has_use_for(lang: &Language, t: &catalogue::Template) -> bool {
         && t.pattern.is_none_or(follows)
         && (!t.past_copula || grammar.copula(true) != grammar.copula(false))
         && t.needs.as_ref().is_none_or(|(c, g)| morphology.has(*c, g))
+        && t.with.is_none_or(|c| morphology.system(c).is_some())
         && t.clause.modal.is_none_or(marks)
         && (t.article.is_empty() || t.article.iter().any(refers))
         && (t.classifier).is_none_or(|u| lang.grammar.syntax.classifies(u))
@@ -310,11 +311,12 @@ fn compose(
             let all = all.into_iter().zip(costs).filter(|(_, c)| *c == least);
             let all: Vec<(&Choice, String)> = all.map(|(c, _)| c).collect();
             let (choice, english) = rng.choose(&all)?.clone();
-            let speaker = Speaker::new(cat, (lang, orthography), choice, false);
+            let speaker = Speaker::new(cat, (lang, orthography), choice, t.evidence);
             let speaker = speaker.emphatic(t.emphatic);
             let clause = Discourse::new(choice).follow(&t.clause, []);
             let (tree, words) = speaker.say(&clause)?;
             let literal = speaker.literal(&clause, &english);
+            let literal = literal.filter(|_| !t.by_form);
             for c in choice.values() {
                 *own.entry(c.clone()).or_default() += 1;
             }
@@ -337,7 +339,7 @@ fn compose(
         .iter()
         .enumerate()
         .filter_map(|(i, s)| {
-            let speaker = Speaker::new(cat, (lang, orthography), locals, true);
+            let speaker = Speaker::new(cat, (lang, orthography), locals, Evidence::Reported);
             let clause = talk.follow(&s.clause, told[i + 1..].iter().map(|s| &s.clause));
             let (tree, words) = speaker.say(&clause)?;
             let translation = translate(&s.english, locals);

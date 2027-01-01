@@ -8,6 +8,7 @@ use serde::Deserialize;
 use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::functions::{ClassifierUse, Modal, Reference};
 use crate::grammar::terms::Category;
+use crate::grammar::uses::Use;
 use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData, PartOfSpeech};
@@ -124,6 +125,7 @@ impl Np {
             adjective: None,
             demonstrative: None,
             number: None,
+            amount: None,
             quantifier: None,
             long: false,
             possessor: None,
@@ -152,6 +154,8 @@ pub struct Np {
     /// 'This' or 'that'.
     pub demonstrative: Option<Term>,
     pub number: Option<u32>,
+    /// How many there are, where no numeral says it.
+    pub amount: Option<u32>,
     /// 'All', 'many' or 'some'.
     pub quantifier: Option<Term>,
     /// Whether its relative clause is a long one.
@@ -180,6 +184,7 @@ struct RawNp {
     adjective: Option<Term>,
     demonstrative: Option<Term>,
     number: Option<u32>,
+    amount: Option<u32>,
     quantifier: Option<Term>,
     #[serde(default)]
     long: bool,
@@ -222,6 +227,7 @@ impl TryFrom<RawNp> for Np {
             adjective: raw.adjective,
             demonstrative: raw.demonstrative,
             number: raw.number,
+            amount: raw.amount,
             quantifier: raw.quantifier,
             long: raw.long,
             possessor: raw.of,
@@ -251,9 +257,40 @@ pub enum Time {
 pub enum Course {
     #[default]
     Completed,
-    /// Going on, or a state.
+    /// A state, or whatever has not ended.
     Ongoing,
+    /// Going on at the time spoken of.
+    Underway,
     Habitual,
+}
+
+/// What the speaker makes of an event.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Stance {
+    /// It is so.
+    #[default]
+    Stated,
+    /// Someone wants it, which the verb above it says.
+    Wanted,
+    /// The speaker wishes it.
+    Wished,
+    /// It would be so if something else were.
+    Unreal,
+}
+
+/// How the speaker knows of an event.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Evidence {
+    #[default]
+    Seen,
+    /// Heard or felt, not seen.
+    Unseen,
+    /// Concluded from what it left behind.
+    Inferred,
+    /// Told by others.
+    Reported,
 }
 
 /// What an oblique noun phrase is to the event.
@@ -277,18 +314,18 @@ pub enum ObliqueRole {
 }
 
 impl ObliqueRole {
-    /// The cases that mark it, best first.
+    /// The use of case that it is, if it is one.
     #[must_use]
-    pub const fn cases(self) -> &'static [&'static str] {
+    pub const fn of_case(self) -> Option<Use> {
         match self {
-            Self::Place => &["LOC"],
-            Self::Goal => &["ALL", "DAT", "LOC"],
-            Self::Instrument => &["INS", "COM"],
-            Self::Recipient => &["DAT", "ALL"],
-            Self::Source => &["ABL", "LOC"],
-            Self::Possessor => &["DAT", "LOC"],
-            Self::Companion => &["COM", "INS"],
-            Self::Unmarked | Self::SecondObject => &[],
+            Self::Place => Some(Use::Place),
+            Self::Goal => Some(Use::Goal),
+            Self::Instrument => Some(Use::Instrument),
+            Self::Recipient => Some(Use::Recipient),
+            Self::Source => Some(Use::Source),
+            Self::Possessor => Some(Use::Holder),
+            Self::Companion => Some(Use::Companion),
+            Self::Unmarked | Self::SecondObject => None,
         }
     }
 }
@@ -414,9 +451,8 @@ pub struct Clause {
     /// decides.
     #[serde(skip)]
     pub form: Option<&'static str>,
-    /// Whether the clause depends on what someone wants.
-    #[serde(skip)]
-    pub wished: bool,
+    #[serde(default)]
+    pub stance: Stance,
     /// Whether nothing introduces a clause that is the object.
     #[serde(skip)]
     pub bare: bool,
@@ -485,7 +521,7 @@ impl Clause {
             modal: None,
             auxiliary: None,
             form: None,
-            wished: false,
+            stance: Stance::default(),
             bare: false,
             caused: false,
             paired: None,
@@ -510,6 +546,16 @@ pub struct Template {
     /// Only for languages with this value.
     #[serde(default)]
     pub needs: Option<(Category, Gram)>,
+    /// Only for languages with this category.
+    #[serde(default)]
+    pub with: Option<Category>,
+    /// How the speaker knows of it.
+    #[serde(default)]
+    pub evidence: Evidence,
+    /// Whether the English has words for what the verb or the noun says by
+    /// its form, which a literal translation would only leave out.
+    #[serde(default)]
+    pub by_form: bool,
     /// Only for languages with an article for one of these uses.
     #[serde(default)]
     pub article: Vec<Reference>,

@@ -72,14 +72,6 @@ Neither case nor agreement marks grammatical relations, so alignment is neutral:
 ((* if s.core_cases_alike is defined *))
 In the sample paradigms, though, the two cases have the same form throughout.
 ((* endif *))
-((* elif id == "recent" *))
-((* if s.recent is defined *))
-((( say(key ~ "/recent", plain=[
-  "What happened a moment ago takes the recent past, not the plain one.",
-  "For what has only just happened there is a past tense of its own, the recent past.",
-  "The recent past is for what has only just happened."
-]) )))
-((* endif *))
 ((* elif id == "pro_drop" *))
 ((* if s.pro_drop == "by_agreement" *))
 ((( say(key ~ "/pro-drop", plain=[
@@ -679,7 +671,6 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 
 ((* endif *))
 ((( told(["pro_drop"], ["pronouns"]) )))
-((( told(["recent"], ["recent_past"]) )))
 ((( told(["clause_variation"], ["topic"]) )))
 ((( told(["objects"], []) )))
 ((( told(["adpositions", "adposition_variation"], ["place", "instrument"]) )))

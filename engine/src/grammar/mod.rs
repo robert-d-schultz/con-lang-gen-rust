@@ -7,6 +7,7 @@ pub mod functions;
 pub mod inflection;
 pub mod syntax;
 pub mod terms;
+pub mod uses;
 
 use std::collections::{BTreeMap, BTreeSet};
 

@@ -4,8 +4,8 @@
 use std::cell::Cell;
 
 use super::catalogue::{
-    Choice, Clause, Course, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Paired, Person,
-    QuestionKind, Term, Time, VoiceKind,
+    Choice, Clause, Course, Evidence, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Paired,
+    Person, QuestionKind, Stance, Term, Time, VoiceKind,
 };
 use super::{GlossedMorph, PhraseLabel, Token, Tree, WordClass};
 use crate::data::Catalogue;
@@ -13,6 +13,7 @@ use crate::grammar::construction::{Construction, Linker, Pattern};
 use crate::grammar::functions::{ArticleRange, ClassifierUse, Reference};
 use crate::grammar::syntax::{Node, Phrase};
 use crate::grammar::terms::{Category, Host, PolarQuestion};
+use crate::grammar::uses::Use;
 use crate::grammar::{self, Lever, Morphology, Niche, Placement, Role};
 use crate::language::Language;
 use crate::lexicon::catalogue::AffixUse;
@@ -165,8 +166,8 @@ pub(super) struct Speaker<'a> {
     pub(super) lang: &'a Language,
     orthography: &'a Orthography,
     pub(super) choice: &'a Choice,
-    /// Whether the speaker tells what they have only heard.
-    reported: bool,
+    /// How the speaker knows what they tell.
+    evidence: Evidence,
     /// Whether all of it is said with emphasis.
     emphatic: bool,
     /// How many movements the sentence has had: each has its own number.
@@ -178,14 +179,14 @@ impl<'a> Speaker<'a> {
         cat: &'a Catalogue,
         (lang, orthography): (&'a Language, &'a Orthography),
         choice: &'a Choice,
-        reported: bool,
+        evidence: Evidence,
     ) -> Self {
         Self {
             cat,
             lang,
             orthography,
             choice,
-            reported,
+            evidence,
             emphatic: false,
             movements: Cell::new(0),
         }
@@ -452,17 +453,22 @@ impl<'a> Speaker<'a> {
         }
     }
 
+    /// The values that say something, best first.
+    fn said_by(&self, name: Use) -> Vec<&'a str> {
+        self.cat.grammar.uses.by(name).collect()
+    }
+
     /// An adjective or demonstrative, which agrees with its noun.
     fn modifier(
         &self,
         class: WordClass,
         concept: &str,
         gender: Option<&Gram>,
-        plural: bool,
+        amount: Use,
     ) -> Option<Draft> {
         let (lexeme, gloss) = self.lexeme(concept)?;
         let gender: Vec<&str> = gender.iter().map(|g| g.0.as_str()).collect();
-        let number: &[&str] = if plural { &["PL"] } else { &["SG"] };
+        let number = self.said_by(amount);
         let systems = self.morphology().host_categories(Host::Adjective);
         if systems.is_empty() {
             return self.plain(class, concept, None);
@@ -472,7 +478,7 @@ impl<'a> Speaker<'a> {
             .filter_map(|s| {
                 let wanted = match s.category {
                     Category::Gender => &gender[..],
-                    Category::NumberConcord => number,
+                    Category::NumberConcord => &number[..],
                     _ => &[],
                 };
                 Some((s.category, self.value(s.category, wanted)?))
@@ -495,7 +501,7 @@ impl<'a> Speaker<'a> {
         let person = match owner.head {
             Head::Pronoun(p) => p,
             _ if self
-                .value(Category::Case, &["GEN"])
+                .value(Category::Case, &self.said_by(Use::Owner))
                 .is_some_and(|g| g.0 == "GEN") =>
             {
                 return None;
@@ -509,12 +515,12 @@ impl<'a> Speaker<'a> {
 
     fn noun_spec(
         &self,
-        plural: bool,
+        amount: Use,
         article: Option<&Gram>,
         possessor: Option<&Gram>,
         cases: &[&str],
     ) -> Vec<(Category, Gram)> {
-        let number: &[&str] = if plural { &["PL"] } else { &["SG"] };
+        let number = self.said_by(amount);
         let article: Vec<&str> = article.iter().map(|g| g.0.as_str()).collect();
         let owner: Vec<&str> = possessor.iter().map(|g| g.0.as_str()).collect();
         self.morphology()
@@ -522,7 +528,7 @@ impl<'a> Speaker<'a> {
             .iter()
             .filter_map(|s| {
                 let wanted = match s.category {
-                    Category::Number => number,
+                    Category::Number => &number[..],
                     Category::Definiteness => &article[..],
                     Category::Possessor => &owner[..],
                     Category::Case => cases,
@@ -641,11 +647,18 @@ impl<'a> Speaker<'a> {
             && self.lang.grammar.syntax.pattern(Construction::CountedNoun)
                 != Some(Pattern::Singular);
         let plural = np.plural || counted;
+        let amount = match np.number.or(np.amount) {
+            _ if !plural => Use::One,
+            Some(2) => Use::Two,
+            Some(3) => Use::Three,
+            Some(4..=6) => Use::Few,
+            _ => Use::Many,
+        };
         let article = self.article(np, concept, plural);
         let free = article.and_then(|g| self.article_word(g));
         // An article that is a word stands apart from the noun.
         let bound = article.filter(|_| free.is_none());
-        let spec = self.noun_spec(plural, bound, marked.as_ref(), cases);
+        let spec = self.noun_spec(amount, bound, marked.as_ref(), cases);
         let mut children = self.inflect(
             (lexeme, &gloss),
             false,
@@ -686,7 +699,7 @@ impl<'a> Speaker<'a> {
                     WordClass::Adjective,
                     concept,
                     lexeme.gender.as_ref(),
-                    plural,
+                    amount,
                 )?,
             );
         }
@@ -717,7 +730,7 @@ impl<'a> Speaker<'a> {
             {
                 add(first, c);
             }
-            add(first, self.noun_phrase(owner, &["GEN"])?);
+            add(first, self.noun_phrase(owner, &self.said_by(Use::Owner))?);
         }
         if let Some((first, word)) = free {
             // Beside the same article of the possessor, once is enough.
@@ -738,7 +751,7 @@ impl<'a> Speaker<'a> {
         if let Some(t) = &np.demonstrative {
             let class = WordClass::Determiner;
             let word = t.concept(self.choice)?;
-            let word = self.modifier(class, word, lexeme.gender.as_ref(), plural)?;
+            let word = self.modifier(class, word, lexeme.gender.as_ref(), amount)?;
             let first = self.set(Lever::DemonstrativeFirst, &[]);
             // A number has its classifier with it already.
             let sort = self.classifier_with(ClassifierUse::Pointed, concept);
@@ -840,12 +853,12 @@ impl<'a> Speaker<'a> {
     }
 
     /// The case that marks an oblique phrase, if one does.
-    pub(super) fn marked_by(&self, o: &Oblique) -> Option<&'static str> {
+    pub(super) fn marked_by(&self, o: &Oblique) -> Option<&'a str> {
         self.marked(o)?.2
     }
 
     /// The phrase, whether anything marks it, and the case if one does.
-    fn marked(&self, o: &Oblique) -> Option<(Draft, bool, Option<&'static str>)> {
+    fn marked(&self, o: &Oblique) -> Option<(Draft, bool, Option<&'a str>)> {
         let bare = self.noun_phrase(&o.np, Self::OBJECT)?;
         let words =
             |d: &Draft| -> Vec<Word> { d.tokens().iter().map(|t| t.word.clone()).collect() };
@@ -853,7 +866,8 @@ impl<'a> Speaker<'a> {
             self.value(Category::Case, &[**case])
                 .is_some_and(|g| g.0 == **case)
         };
-        if let Some(case) = o.role.cases().iter().find(has) {
+        let cases = o.role.of_case().map(|u| self.said_by(u));
+        if let Some(case) = cases.iter().flatten().find(has) {
             let marked = self.noun_phrase(&o.np, &[*case])?;
             // The ending may have worn away altogether.
             let overt = marked
@@ -1004,6 +1018,39 @@ impl<'a> Speaker<'a> {
         })
     }
 
+    /// What a category of the verb is used for in a clause, where the data
+    /// say by which value.
+    const fn use_of(&self, category: Category, c: &Clause) -> Option<Use> {
+        Some(match category {
+            Category::Tense => match c.tense {
+                Time::Remote => Use::Remote,
+                Time::Recent => Use::Recent,
+                Time::Past => Use::Past,
+                Time::Present => Use::Present,
+                Time::Future => Use::Future,
+            },
+            Category::Aspect => match (c.aspect, c.tense) {
+                (Course::Completed, Time::Past | Time::Recent | Time::Remote) => Use::Completed,
+                (Course::Completed | Course::Ongoing, _) => Use::Lasting,
+                (Course::Underway, _) => Use::Underway,
+                (Course::Habitual, _) => Use::Habitual,
+            },
+            Category::Mood => match c.stance {
+                Stance::Stated => Use::Stated,
+                Stance::Wanted => Use::Wanted,
+                Stance::Wished => Use::Wished,
+                Stance::Unreal => Use::Unreal,
+            },
+            Category::Evidentiality => match self.evidence {
+                Evidence::Seen => Use::Seen,
+                Evidence::Unseen => Use::Unseen,
+                Evidence::Inferred => Use::Inferred,
+                Evidence::Reported => Use::Reported,
+            },
+            _ => return None,
+        })
+    }
+
     fn verb_spec(
         &self,
         c: &Clause,
@@ -1029,25 +1076,13 @@ impl<'a> Speaker<'a> {
             .filter(|s| !bare || kept(s.category))
             .filter_map(|s| {
                 let agreement = [person.gloss(), "1PL.EXCL"];
+                let used = self.use_of(s.category, c).map(|u| self.said_by(u));
                 let wanted: &[&str] = match s.category {
-                    Category::Tense => match c.tense {
-                        Time::Remote => &["REM", "PST", "NFUT"],
-                        Time::Recent => &["REC", "PST", "NFUT"],
-                        Time::Past => &["PST", "NFUT"],
-                        Time::Present => &["PRS", "NFUT"],
-                        Time::Future => &["FUT"],
-                    },
-                    Category::Aspect => match (c.aspect, c.tense) {
-                        (Course::Completed, Time::Past | Time::Recent | Time::Remote) => &["PFV"],
-                        (Course::Habitual, _) => &["HAB", "IPFV"],
-                        (Course::Completed | Course::Ongoing, _) => &["IPFV"],
-                    },
-                    Category::Evidentiality if self.reported => &["REP"],
+                    _ if let Some(by) = &used => by,
                     Category::Agreement if person == Person::Pl1 => &agreement,
                     Category::Agreement => &agreement[..1],
                     Category::VerbGender => &gender[..],
                     Category::Modality => &modal[..],
-                    Category::Mood if c.wished => &["SBJV", "IRR", "OPT"],
                     Category::Voice => match c.voice {
                         Some(VoiceKind::Passive) => &["PASS"],
                         Some(VoiceKind::Antipassive) => &["ANTIP"],
@@ -1124,7 +1159,7 @@ impl<'a> Speaker<'a> {
             let pattern = self.lang.grammar.syntax.pattern(Construction::Purpose);
             let inner = self.dependent((**purpose).clone(), pattern);
             let clause = self.sentence(&inner, &[Niche::Subordinate], subordinate)?;
-            let clause = if inner.wished {
+            let clause = if inner.stance == Stance::Wanted {
                 self.linked(clause, Linker::Purpose, !last)?
             } else {
                 clause
@@ -1201,9 +1236,13 @@ impl<'a> Speaker<'a> {
             parts.object = Some(self.noun_phrase(np, &[])?);
         } else if let Some(t) = &c.adjective {
             let concept = t.concept(self.choice)?;
-            let plural = person.is_plural();
+            let amount = if person.is_plural() {
+                Use::Many
+            } else {
+                Use::One
+            };
             let class = WordClass::Adjective;
-            parts.object = Some(self.modifier(class, concept, gender.as_ref(), plural)?);
+            parts.object = Some(self.modifier(class, concept, gender.as_ref(), amount)?);
         }
         for o in &c.obliques {
             let (phrase, _) = self.oblique(o)?;
