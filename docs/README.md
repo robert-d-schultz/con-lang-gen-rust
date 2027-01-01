@@ -7,6 +7,7 @@
 | [TESTING.md](TESTING.md) | The tests and their invariants, golden snapshots, the survey tools |
 | [ISSUES.md](ISSUES.md) | What comes out wrong: bugs, and results that are not believable |
 | [IDEAS.md](IDEAS.md) | What is not built yet, and numbers that are only guessed at |
+| [PLAN.md](PLAN.md) | The order in which the ideas are to be built, and which to leave out |
 | [REVIEWING.md](REVIEWING.md) | How to read a generated book critically, and the standards it is held to |
 | [HISTORY.md](HISTORY.md) | What was built when, and the versions of the record |
 
