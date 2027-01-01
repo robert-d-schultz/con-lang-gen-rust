@@ -560,7 +560,8 @@ fn pairs_of_verbs_are_marked_by_their_pattern() {
             let at = format!("seed {seed} {}: {pattern:?}, {}", node.id, s.translation);
             let morphs = || s.words.iter().flat_map(|w| &w.morphs);
             let marks = |gram: &str| {
-                let shown = morphs().filter(|m| m.gloss.split('.').any(|g| g == gram));
+                // A backslash stands before what a change of the stem marks.
+                let shown = morphs().filter(|m| m.gloss.split(['.', '\\']).any(|g| g == gram));
                 shown.count()
             };
             let caused = usize::from(pattern == Pattern::Causative);

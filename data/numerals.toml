@@ -70,10 +70,14 @@ linker_lost = 0.12
 
 # A system gives way to another, whose missing words are then made or
 # borrowed. Nearly always it is a larger or a decimal one that wins.
+# Restricted systems last: the languages of Pama-Nyungan, a family as deep as
+# those here, mostly still have one. Numbers above a low limit are also given
+# up at times (Zhou & Bowern 2015), which is left out here. With this rate
+# about as many living languages as in WALS 131A are left with one.
 [[change.shifts]]
 from = "restricted"
 to = "decimal"
-p = 0.25
+p = 0.05
 [[change.shifts]]
 from = "quinary_vigesimal"
 to = "vigesimal"

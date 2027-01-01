@@ -19,7 +19,7 @@ A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has 
 
 **Believable inventories.** `keep` lists the classes that nearly every language has, such as a voiceless coronal stop or /i/. A law that would empty one is drawn again, unless it is marked `drastic`, like Hawaiian *t* > *k*. `partners` pairs sounds that seldom occur alone, such as /ɣ/ with /x/; a law that parts them only passes sometimes.
 
-**Pressure.** A crowded system resists what would crowd it more. `[[pressures]]` sets how many vowels, how many consonants and how many words with hard clusters cost nothing. A law that goes beyond is often drawn again, and one that `eases` the load is likelier the higher it is. Some sounds weigh by themselves, however few sounds there are beside them: front rounded vowels, dental fricatives, and [ɸ], above all beside [f]. Laws that make them are mostly turned away, and laws that undo them, by unrounding, stopping or a merger with [f] or [h], soon follow. A law that would end vowel harmony mostly fails too. Without this, living languages had far bigger inventories and more complex syllables than the languages of the world.
+**Pressure.** A crowded system resists what would crowd it more. `[[pressures]]` sets how many vowels, how many consonants and how many words with hard clusters cost nothing. A law that goes beyond is often drawn again, and one that `eases` the load is likelier the higher it is. Some sounds weigh by themselves, however few sounds there are beside them: front rounded vowels, back unrounded ones, dental fricatives, and [ɸ], above all beside [f]. Laws that make them are mostly turned away, and laws that undo them, by unrounding, fronting, stopping or a merger with [f] or [h], soon follow. A law that would end vowel harmony mostly fails too. Without this, living languages had far bigger inventories and more complex syllables than the languages of the world.
 
 ## Phoneme or allophone
 
@@ -28,6 +28,7 @@ A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has 
 - It is an **allophone** as long as it can be predicted: mapped back to its source and run through the change again, it gives exactly the forms there are. The change is then a rule of the daughter.
 - It becomes a **phoneme** when a later law removes its condition or makes new sources in the same surroundings. This is secondary split (Hock 1991, ch. 4; Campbell 2013, ch. 2). The log says which law did it.
 - Each source is judged by itself: when [d͡z] of /d/ has lost its condition, [t͡s] of /t/ may be as predictable as ever. The daughter then keeps the law as a rule for /t/ alone.
+- A rule that lives on takes in the sounds that came up after it. Where vowels are nasal after a nasal and the stressed ones then became long, [ãː] came from [ã], but it is an allophone of /aː/ by the same rule. Where nasal vowels contrast elsewhere in the language, the rule is dead and [ãː] is a phoneme, even if it only stands beside nasals.
 - The words at the end of the branch decide. A sound that one law made unpredictable is an allophone again if another brings the order back.
 - If a new sound could come from several sources, as when every final vowel becomes ə, it is a phoneme with a restricted distribution.
 

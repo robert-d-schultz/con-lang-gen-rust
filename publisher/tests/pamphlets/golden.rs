@@ -193,12 +193,16 @@ fn pamphlets_are_well_formed_and_deterministic() {
             !tex.contains("((("),
             "seed {seed}: unrendered template syntax"
         );
-        // No name has a backslash, so one that is printed is markup that was
+        // A backslash is printed only in a gloss, before the label of what a
+        // change of the stem marks (`carry\PSB`). Any other is markup that was
         // escaped as if it were text.
-        assert!(
-            !tex.contains("\\textbackslash"),
-            "seed {seed}: markup in the text"
-        );
+        for line in tex.lines() {
+            for after in line.split("\\textbackslash{}").skip(1) {
+                let label =
+                    after.starts_with(|c: char| c.is_ascii_uppercase() || c.is_ascii_digit());
+                assert!(label, "seed {seed}: markup in the text: {line}");
+            }
+        }
         assert_eq!(
             tex,
             conlang_publisher::pamphlet_tex(r).expect("renders"),

@@ -29,7 +29,7 @@ use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::{Prosody, Rhythm};
 use crate::phonology::rule::{Frame, Rule};
-use crate::phonology::segment::{Backness, Consonant, Manner, Place, Segment};
+use crate::phonology::segment::{Backness, Consonant, Height, Manner, Place, Segment};
 use crate::phonology::tone::NamedToneRule;
 use crate::phonology::word::{Tone, Word};
 use crate::phonology::{Sounds, word_frame};
@@ -303,6 +303,12 @@ fn load_of(load: Load, sounds: &BTreeSet<Segment>, words: &[&Vec<Unit>]) -> u32 
         Load::FrontRoundedVowels => count(&|s| {
             let v = s.vowel();
             v.is_some_and(|v| v.rounded && v.backness == Backness::Front)
+        }),
+        Load::BackUnroundedVowels => count(&|s| {
+            let v = s.vowel();
+            v.is_some_and(|v| {
+                !v.rounded && v.backness == Backness::Back && v.height < Height::NearOpen
+            })
         }),
         Load::DentalFricatives => {
             fricatives(Place::Dental, false) + fricatives(Place::Dental, true)
@@ -1436,6 +1442,7 @@ mod tests {
             load_of(load, &sounds.into_iter().collect(), &[])
         };
         assert_eq!(load(Load::FrontRoundedVowels, "aiuyyːøɯ"), 3);
+        assert_eq!(load(Load::BackUnroundedVowels, "aɑiuɯɯːɤʌy"), 4);
         assert_eq!(load(Load::DentalFricatives, "θðszt"), 2);
         // [β] and [v] are not what [ɸ] is taken for.
         assert_eq!(load(Load::BilabialFricative, "fβvp"), 0);

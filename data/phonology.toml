@@ -131,7 +131,8 @@ voiced_obstruent = 0.4
 
 [vowels]
 # Vowel quality systems after Crothers (1978) and UPSID frequencies.
-# WALS 2A: 2-4 qualities ~18%, 5-6 ~51%, 7 or more ~30%.
+# WALS 2A: 2-4 qualities ~18%, 5-6 ~51%, 7 or more ~30%. Back unrounded
+# vowels that are not low are in 11.3% of the languages of PHOIBLE 2.0.
 systems = [
     { segments = ["i", "a", "u"], weight = 8 },
     { segments = ["i", "e", "a", "u"], weight = 3 },
@@ -144,6 +145,10 @@ systems = [
     { segments = ["i", "e", "a", "o", "u", "ɨ", "ə"], weight = 4 },
     { segments = ["i", "e", "ɛ", "a", "ɔ", "o", "u", "ə"], weight = 4 },
     { segments = ["i", "y", "e", "ø", "a", "o", "u", "ɯ"], weight = 2 },
+    { segments = ["i", "e", "a", "o", "u", "ɯ"], weight = 3 },
+    { segments = ["i", "ɛ", "a", "ʌ", "o", "u", "ɯ"], weight = 2 },
+    # Thai, Vietnamese.
+    { segments = ["i", "ɯ", "u", "e", "ɤ", "o", "ɛ", "a", "ɔ"], weight = 3 },
     { segments = ["i", "ɪ", "e", "ɛ", "a", "ɔ", "o", "ʊ", "u"], weight = 3 },
     { segments = ["i", "y", "e", "ø", "ɛ", "œ", "a", "ɔ", "o", "u"], weight = 1 },
 ]

@@ -116,6 +116,8 @@ pub enum Load {
     Clusters,
     /// The number of front rounded vowels.
     FrontRoundedVowels,
+    /// The number of back unrounded vowels that are not low.
+    BackUnroundedVowels,
     /// The number of dental fricatives.
     DentalFricatives,
     /// One for \[ɸ\], and one more if \[f\] is there to be told from it.

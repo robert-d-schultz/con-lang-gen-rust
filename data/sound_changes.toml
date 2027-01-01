@@ -105,7 +105,8 @@ eased = 30
 # Front rounded vowels are in 6.6% of the languages of WALS 11A and dental
 # fricatives in 7.6% of those of WALS 19A. In PHOIBLE 2.0, by the first
 # inventory of each language, 7.9% and 7.1% have them; 4.9% have ɸ, and only
-# 0.8% have f beside it. The figures are tuned so that living languages come
+# 0.8% have f beside it. Back unrounded vowels that are not low, such as ɯ, ɤ
+# and ʌ, are in 11.3%. The figures are tuned so that living languages come
 # out within half and twice these shares.
 [[pressures]]
 load = "front_rounded_vowels"
@@ -114,6 +115,13 @@ tolerated = 25
 resisted = 5
 least = 10
 eased = 200
+[[pressures]]
+load = "back_unrounded_vowels"
+comfortable = 0
+tolerated = 40
+resisted = 5
+least = 10
+eased = 100
 [[pressures]]
 load = "dental_fricatives"
 comfortable = 0
@@ -981,13 +989,13 @@ example = "English (day, go)"
 name = "breaking of long high vowels"
 kind = "vowel_change"
 rules = [
-  "Ø > j / [+syllabic +high +front +long -round] _",
-  "Ø > w / [+syllabic +high +back +long +round] _",
-  "[+syllabic +high +front +long -round] > [backness=central height=open -long] / _ j",
-  "[+syllabic +high +back +long +round] > [-round backness=central height=open -long] / _ w",
+  "Ø > j / [+syllabic height=close +front +long -round] _",
+  "Ø > w / [+syllabic height=close +back +long +round] _",
+  "[+syllabic height=close +front +long -round] > [backness=central height=open -long] / _ j",
+  "[+syllabic height=close +back +long +round] > [-round backness=central height=open -long] / _ w",
 ]
 weight = 5
-requires = ["[+syllabic +high +long]"]
+requires = ["[+syllabic height=close +long]"]
 example = "English, German (time, Haus)"
 
 [[laws]]
@@ -1054,6 +1062,19 @@ rules = ["[+syllabic +front +round] > [-round]"]
 weight = 4
 requires = ["[+syllabic +front +round]"]
 example = "Middle English, Yiddish"
+
+[[laws]]
+name = "merger of back unrounded vowels with others"
+eases = ["vowels", "back_unrounded_vowels"]
+kind = "merger"
+rules = [
+  "[+syllabic +high +back -round] > [backness=front]",
+  "[+syllabic height=close_mid +back -round] > [backness=front]",
+  "[+syllabic height=open_mid +back -round] > [backness=central height=open]",
+]
+weight = 4
+requires = ["[+syllabic -low +back -round]"]
+example = "Mongolian and Uzbek (ɯ > i), Korean (ʌ > a)"
 
 [[laws]]
 name = "denasalization of vowels"

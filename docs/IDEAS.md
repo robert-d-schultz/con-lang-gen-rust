@@ -22,7 +22,7 @@ What the program leaves out, and the numbers it only guesses at. What comes out 
 - Linking vowels in compounds.
 - A branch builds words from the parent's words and affixes, not from those of the epoch.
 - Words that a lender lost later on its branch can't be borrowed.
-- Idioms and registers. Bases other than 5, 10 and 20.
+- Idioms and registers. Bases other than 5, 10 and 20. Numbers above a low limit that are given up, as in Australia (Zhou & Bowern 2015).
 
 ## Grammar
 

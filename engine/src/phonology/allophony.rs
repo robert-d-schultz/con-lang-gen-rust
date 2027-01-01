@@ -372,6 +372,19 @@ mod tests {
         assert_eq!(law("degemination", "atatːa"), "atata");
     }
 
+    #[test]
+    fn vowels_break_and_merge() {
+        let breaking = "breaking of long high vowels";
+        assert_eq!(law(breaking, "tiːna"), "tajna");
+        assert_eq!(law(breaking, "tuːna"), "tawna");
+        // Only a close vowel: what is made of [ɪː] would be no diphthong.
+        assert_eq!(law(breaking, "tɪːna"), "tɪːna");
+        let merger = "merger of back unrounded vowels with others";
+        assert_eq!(law(merger, "tɯnɯː"), "tiniː");
+        assert_eq!(law(merger, "tɤnʌ"), "tena");
+        assert_eq!(law(merger, "tunoɔa"), "tunoɔa");
+    }
+
     /// No rule of the catalogues is idle by construction, as one that sets
     /// a feature its targets already have would be.
     #[test]
@@ -383,7 +396,8 @@ mod tests {
             "ŋ", "ʎ", "ʒ",
         ];
         let vowels = [
-            "i", "e", "ɛ", "a", "ɔ", "o", "u", "y", "ə", "aː", "eː", "oː", "iː", "uː", "ã",
+            "i", "e", "ɛ", "a", "ɔ", "o", "u", "y", "ə", "aː", "eː", "oː", "iː", "uː", "ã", "ɯ",
+            "ɤ", "ʌ",
         ];
         // V, CV, VC, VCV, VCCV and VCVCV words and more, stressed or not.
         let mut words = Vec::new();

@@ -54,7 +54,7 @@ The integration tests of each crate are one binary, since each further one is a 
 `engine/tests/families/invariants.rs`:
 
 - The same seed gives the same bytes; a record survives a round trip through JSON; the schema file and the viewer are up to date.
-- Every form fits its language's phonotactics. The inventory is exactly the set of segments that occur, and no allophone is in it.
+- Every form fits its language's phonotactics. The inventory is exactly the set of segments that occur, and no allophone is in it, nor a sound that a living rule would make.
 - Replaying a branch's log gives the daughter exactly: words, tones, parts of speech, genders, classes and grammar. `REPLAY_SEEDS` sets over how many seeds.
 - No law empties a class of sounds that nearly all languages have, unless marked `drastic`.
 - Harmony holds in every word or is logged as lost. Stress follows its rule. A minimal pair differs in one thing only.
