@@ -784,6 +784,7 @@ pub fn draw_constructions(
     let morphology = &grammar.morphology;
     let means = construction::Available {
         has: &|c, g| morphology.has(c, g),
+        heard: &|c, g| morphology.is_heard(c, g),
         affix: &|u| formation.affix(u).is_some(),
         // They are added when the grammar turns out to need them.
         words: true,

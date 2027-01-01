@@ -1464,6 +1464,8 @@
           "description": "\"The house burned\" and \"he burned the house\".",
           "type": "string",
           "const": "verb_pairs"
+        },
+        {
           "description": "\"The water is cold.\"",
           "type": "string",
           "const": "quality"
@@ -6086,6 +6088,8 @@
           "description": "Two verbs that have nothing to do with each other.",
           "type": "string",
           "const": "two_roots"
+        },
+        {
           "description": "The water colds: an adjective used as a verb.",
           "type": "string",
           "const": "as_verb"

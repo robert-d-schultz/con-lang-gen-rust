@@ -60,19 +60,25 @@ impl Moment<'_> {
     }
 }
 
-/// The change of a pattern whose affix a branch has lost: the passive then
-/// marks the other member of a pair or, where there is none, nothing does.
+/// The change of a pattern whose marker a branch has lost: where it was the
+/// causative, the passive may mark the other member of a pair, and otherwise
+/// nothing does.
 pub(super) fn outlived(language: &Language) -> Option<GrammarEvent> {
     let construction = Construction::VerbPairs;
     let from = language.grammar.syntax.pattern(construction);
-    let lost = language.formation.affix(AffixUse::Causative).is_none();
     let passive = Gram("PASS".to_owned());
-    let to = if language.grammar.morphology.has(Category::Voice, &passive) {
-        Pattern::Anticausative
-    } else {
-        Pattern::Labile
+    let passive = language
+        .grammar
+        .morphology
+        .is_heard(Category::Voice, &passive);
+    let causative = language.formation.affix(AffixUse::Causative).is_some();
+    let (lost, to) = match from {
+        Some(Pattern::Causative) if passive => (!causative, Pattern::Anticausative),
+        Some(Pattern::Causative) => (!causative, Pattern::Labile),
+        Some(Pattern::Anticausative) => (!passive, Pattern::Labile),
+        _ => return None,
     };
-    (from == Some(Pattern::Causative) && lost).then_some(GrammarEvent::PatternChanged {
+    lost.then_some(GrammarEvent::PatternChanged {
         construction,
         from,
         to: Some(to),
@@ -941,6 +947,7 @@ impl<'a> Draw<'a, '_, '_> {
             let open: Vec<&PatternData> = {
                 let means = Available {
                     has: &|k, g| self.state.morphology.has(k, g),
+                    heard: &|k, g| self.is_heard(k, g),
                     affix: &|u| self.now.formation.affix(u).is_some(),
                     words: self.now.two_roots(self.cat),
                 };
@@ -1643,6 +1650,8 @@ impl<'a> Draw<'a, '_, '_> {
             // demonstrative and the numeral move on.
             let rests = lever == Lever::AdjectiveFirst && self.is_fresh(lever);
             let untenable = !lever.is_clausal() && share >= d.untenable && !rests;
+            // It is the order of verb and object that drives it out.
+            let cause = if untenable { Cause::Harmony } else { cause };
             if let Some(rival) = setting.rival {
                 let now = (rival.niche, rival.share);
                 self.rival(lever, cause, now, untenable, &places.survives);

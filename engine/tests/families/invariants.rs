@@ -1736,8 +1736,19 @@ fn slot(lang: &Language, s: &Sentence, x: &str) -> usize {
         english.is_ok_and(|e| e == s.translation)
     });
     let concept = &choice.expect("a choice")[x];
-    let lexeme = lang.lexicon.for_concept(&concept.0).map(|l| l.id);
-    let all = (0..s.words.len()).filter(|i| lexeme.is_some() && s.words[*i].lexeme == lexeme);
+    let id = |c: &str| lang.lexicon.for_concept(c).map(|l| l.id);
+    // With an object it may be another verb, or the causative of this one.
+    let partner = cat.lexicon.partner(&concept.0).and_then(|c| id(&c.id.0));
+    let gloss = cat.lexicon.concept(concept).map(|c| c.short_gloss());
+    let causative = gloss.map(|g| format!("{g}.CAUS"));
+    let is = |w: &Token| {
+        let same = w.lexeme.is_some() && [id(&concept.0), partner].contains(&w.lexeme);
+        same || w
+            .morphs
+            .iter()
+            .any(|m| Some(&m.gloss) == causative.as_ref())
+    };
+    let all = (0..s.words.len()).filter(|i| is(&s.words[*i]));
     let all: Vec<usize> = all.collect();
     // The same word may stand there as a classifier too.
     let means = |i: &&usize| s.words[**i].morphs.iter().any(|m| !m.grammatical);
@@ -2100,6 +2111,7 @@ fn constructions_follow_the_grammar() {
             let at = format!("seed {seed} {}", node.id);
             let means = Available {
                 has: &|c, g| lang.grammar.morphology.has(c, g),
+                heard: &|c, g| lang.grammar.morphology.is_heard(c, g),
                 affix: &|u| lang.formation.affix(u).is_some(),
                 words: lang.lexicon.for_concept("burn_tr").is_some(),
             };

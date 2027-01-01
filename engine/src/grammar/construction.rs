@@ -187,6 +187,9 @@ pub struct PatternData {
     /// A value it must not have.
     #[serde(default)]
     pub without: Option<(Category, Gram)>,
+    /// A value whose marker must be heard.
+    #[serde(default)]
+    pub heard: Option<(Category, Gram)>,
     /// A use for which the language must have a derivational affix.
     #[serde(default)]
     pub affix: Option<AffixUse>,
@@ -206,6 +209,8 @@ pub struct PatternData {
 pub struct Available<'a> {
     /// Whether the grammar has a value.
     pub has: &'a dyn Fn(Category, &Gram) -> bool,
+    /// Whether the marker of a value can be heard.
+    pub heard: &'a dyn Fn(Category, &Gram) -> bool,
     /// Whether a derivational affix has a use.
     pub affix: &'a dyn Fn(AffixUse) -> bool,
     /// Whether the lexicon has the words that only some patterns need.
@@ -239,6 +244,7 @@ impl ConstructionData {
             p.affix.is_none_or(means.affix)
                 && (means.words || !p.words)
                 && p.needs.as_ref().is_none_or(|(c, g)| has(*c, g))
+                && p.heard.as_ref().is_none_or(|(c, g)| (means.heard)(*c, g))
                 && !p.without.as_ref().is_some_and(|(c, g)| has(*c, g))
                 && p.beside.is_none_or(|(c, q)| others.get(&c) == Some(&q))
         };
@@ -358,6 +364,7 @@ mod tests {
             for able in [true, false] {
                 let means = Available {
                     has: &|_, _| able,
+                    heard: &|_, _| able,
                     affix: &|_| able,
                     words: able,
                 };
@@ -396,6 +403,7 @@ mod tests {
             for able in [true, false] {
                 let means = Available {
                     has: &|_, _| able,
+                    heard: &|_, _| able,
                     affix: &|_| able,
                     words: able,
                 };
