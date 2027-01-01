@@ -10,9 +10,8 @@ What the program leaves out, and the numbers it only guesses at. What comes out 
 
 ## Phonology and sound change
 
-- Harmony by height, consonants that take part in harmony or block it, harmony that arises on a branch.
+- Harmony by height as a kind of its own, consonants that take part in harmony or block it. Harmony that arises by rounding, or that takes in high vowels.
 - Tone rules across words. A tone that moves to the next syllable when its vowel is lost.
-- Stress shifts that lead to a weight-sensitive rule.
 - Assimilation at a distance, contamination and taboo among the sporadic changes. A word with a sample paradigm can't be irregular in this way.
 - Laws that spread word by word. Clicks. Intonation.
 

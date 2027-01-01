@@ -426,7 +426,7 @@ mod tests {
         let rules: Vec<String> = rules.iter().map(|r| format!("{r:?}")).collect();
         toml::from_str(&format!(
             "min_affected_words = 1\nmax_interaction_examples = 1\n\
-             harmony_broken = 0.0\npressures = []\n\
+             harmony_broken = 0.0\nharmony_arises = 0.0\npressures = []\n\
              [timing]\nepoch_years = 500\nlaws_per_epoch_min = 1\nlaws_per_epoch_max = 1\n\
              [stress_shift]\nper_millennium = 0.0\nlost_with_tone = 0.0\nmin_moved_words = 1\n\
              levelled_from = 100\nlevelled_per_millennium = 0.0\n\

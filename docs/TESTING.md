@@ -57,7 +57,7 @@ The integration tests of each crate are one binary, since each further one is a 
 - Every form fits its language's phonotactics. The inventory is exactly the set of segments that occur, and no allophone is in it, nor a sound that a living rule would make.
 - Replaying a branch's log gives the daughter exactly: words, tones, parts of speech, genders, classes and grammar. `REPLAY_SEEDS` sets over how many seeds.
 - No law empties a class of sounds that nearly all languages have, unless marked `drastic`.
-- Harmony holds in every word or is logged as lost. Stress follows its rule. A minimal pair differs in one thing only.
+- Harmony holds in every word or is logged as lost, and where there was none it is logged as arisen, by the last law. Stress follows its rule. A minimal pair differs in one thing only.
 - Sporadic changes strike few words.
 - A rival setting is never used more than the basic one, and no branch takes back a pattern that it gave up.
 - Every statement of the grammar has forms to show it, and every example that is called for can be composed and is glossed. No two languages of a family repeat an example.

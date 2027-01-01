@@ -30,21 +30,13 @@ pub struct PastForms<'a> {
 impl<'a> PastForms<'a> {
     #[must_use]
     pub fn new(parent: &'a Language, daughter: &'a Language, history: &'a History) -> Self {
-        let laws = history.sound_changes.iter().flat_map(|c| {
-            let words = c.affected.iter();
-            words.map(|a| (c.epoch, false, a.lexeme, &a.before, &a.after))
-        });
-        let sporadic = history.sporadic_changes.iter();
-        let sporadic = sporadic.map(|c| (c.epoch, true, c.lexeme, &c.before, &c.after));
-        let mut all: Vec<_> = laws.chain(sporadic).collect();
-        // Single words change after the laws of an epoch.
-        all.sort_by_key(|(epoch, single, ..)| (*epoch, *single));
         let mut steps: BTreeMap<LexemeId, Vec<Step<'a>>> = BTreeMap::new();
-        for (epoch, _, id, before, after) in all {
-            steps.entry(id).or_default().push(Step {
-                epoch,
-                before,
-                after,
+        for s in history.word_steps() {
+            steps.entry(s.lexeme).or_default().push(Step {
+                // The changes of the grammar tell of words as they were then.
+                epoch: s.at.epoch + u32::from(s.at.follows_grammar()),
+                before: s.before,
+                after: s.after,
             });
         }
         Self {

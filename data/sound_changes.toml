@@ -22,6 +22,10 @@
 # branch's parent language divides clusters. Only losses may use it: a
 # change that leaves allophones must hold in the daughter too, which may
 # divide its clusters differently.
+# `…` beside `_` stands for any sounds that the rule neither changes nor asks
+# for; such a rule goes from sound to sound, as harmony does.
+# `harmony`: the kind of vowel harmony the law sets up; see the end of this
+# file.
 # There are no phonologization laws: the parent's allophones are already in
 # the forms the laws act on, and become phonemes when a law makes them
 # unpredictable (engine/src/history/split.rs).
@@ -54,6 +58,11 @@ keep = [
 # The chance that a law is let through that would end vowel harmony: speakers
 # who still hear the rule mend what breaks it. A guess.
 harmony_broken = 0.15
+# The chance per thousand years that vowel harmony comes up in a language that
+# has none and whose vowels allow it, by one of the laws with `harmony`. A
+# guess, set so that about as many of the living languages have harmony as of
+# the proto-languages.
+harmony_arises = 0.3
 
 # Sounds that languages seldom have without a plainer partner. A law that
 # leaves one without it is let through with the chance `tolerated`, and else
@@ -1388,3 +1397,27 @@ rules = ["V > [tone=none]"]
 weight = 3
 tonal = true
 example = "Swahili"
+
+# The laws that set up vowel harmony. They are not drawn with the others (see
+# `harmony_arises`), come last on a branch, and need the vowels of a system of
+# the same feature under [harmony] in phonology.toml. The first vowel of a
+# word that belongs to a set decides; `…` passes over the others.
+[[laws]]
+name = "vowel harmony in height"
+kind = "assimilation"
+harmony = "tongue_root"
+rules = [
+  "[+syllabic height=close_mid] > [height=open_mid] / [+syllabic height=open_mid] … _",
+  "[+syllabic height=open_mid] > [height=close_mid] / [+syllabic height=close_mid] … _",
+]
+weight = 1
+
+[[laws]]
+name = "vowel harmony in backness"
+kind = "assimilation"
+harmony = "backness"
+rules = [
+  "[+syllabic +round backness=back] > [backness=front] / [+syllabic +round backness=front] … _",
+  "[+syllabic +round backness=front] > [backness=back] / [+syllabic +round backness=back] … _",
+]
+weight = 1

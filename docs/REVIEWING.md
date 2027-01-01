@@ -132,4 +132,19 @@ It also brought periods in place of single dates, chains of displacement told in
 | verbs that agree with the object, of those that agree | 0 | 60% |
 | pronouns with gender, of languages with gender | 0 | 83% |
 
-It also brought the patterns for *give*, the copula, reflexives and reciprocals, *and*, *very* and *too*, pairs such as *burn* and *burn something*, possessors that must be named, the inclusive *we* and polite address, a past tense that can come back, a section on what the forms are used for, an English finder list, a gazetteer, and reflexes in the lexicon of the proto-language.
+What still drifted was brought back in version 45. The first column is the proto-languages, the others the living ones before and after:
+
+| | proto | before | after |
+| --- | --- | --- | --- |
+| syllables of one consonant and a vowel at most | 12% | 1% | 13% |
+| [f] (44% in the world) | 49% | 65% | 46% |
+| one verb for both *burn*s | 15% | 34% | 22% |
+| a causative for such pairs | 43% | 28% | 48% |
+| verbs that agree with the object, of those that agree | 71% | 60% | 69% |
+| stress by weight | 9% | 4% | 7% |
+| vowel harmony | 14% | 5% | 11% |
+| isolating languages | 17% | 6% | 15% |
+
+Plurals and tenses marked by a change of the stem alone had looked too rare, at 1% of living languages, but are not: WALS has a changed stem as the main mark of the plural in 6 languages of 1,066 (33A), and tense or aspect by tone in 13 of 1,131 (69A).
+
+The review also brought the patterns for *give*, the copula, reflexives and reciprocals, *and*, *very* and *too*, pairs such as *burn* and *burn something*, possessors that must be named, the inclusive *we* and polite address, a past tense that can come back, a section on what the forms are used for, an English finder list, a gazetteer, and reflexes in the lexicon of the proto-language.

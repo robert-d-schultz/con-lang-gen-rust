@@ -169,8 +169,10 @@ pub(super) struct State<'a> {
     pub morphology: Morphology,
     /// Every change so far that made allophones, in order.
     allophony: Vec<Allophones>,
-    /// Whether the parent's vowel harmony is still a rule.
+    /// Whether vowel harmony, the parent's or a new one, is a rule.
     harmonic: bool,
+    /// The harmony that came up on this branch.
+    arose: Option<Harmony>,
     /// The words that take the second shapes of affixes that have two.
     second: BTreeSet<LexemeId>,
     /// The gender of the parent's nouns.
@@ -395,6 +397,7 @@ impl<'a> State<'a> {
             },
             allophony: Vec::new(),
             harmonic: parent.phonology.harmony.is_some(),
+            arose: None,
             second: grammar.morphology.second_shape.iter().copied().collect(),
             genders: (parent.lexicon.lexemes.iter())
                 .filter_map(|l| Some((l.id, l.gender.clone()?)))
@@ -632,8 +635,13 @@ impl<'a> State<'a> {
 
     /// The vowel harmony as the words show it now, if they do.
     pub fn harmony(&self) -> Option<Harmony> {
-        let parent = self.parent.harmony.as_ref().filter(|_| self.harmonic)?;
         let words = self.lexemes.iter().zip(self.classes());
+        if let Some(new) = &self.arose {
+            let inventory = Inventory::from_segments(self.phonemes());
+            let now = new.over(&inventory);
+            return now.filter(|h| harmonic::shows(h, words));
+        }
+        let parent = self.parent.harmony.as_ref().filter(|_| self.harmonic)?;
         harmonic::follow(parent, self.words()).filter(|h| harmonic::shows(h, words))
     }
 
@@ -660,7 +668,7 @@ impl<'a> State<'a> {
         (words && affixes).then_some(h)
     }
 
-    /// Whether the parent's harmony has not been said to be gone.
+    /// Whether harmony has not been said to be gone.
     pub const fn is_harmonic(&self) -> bool {
         self.harmonic
     }

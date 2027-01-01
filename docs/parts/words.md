@@ -14,7 +14,7 @@ A language may lack a word for something its people doesn't know. Sentences allo
 
 - `Lexeme.built` names the parts and whose words they were: `12.agent@proto`, or `12+45*@a` with a star at the head.
 - A built word is one lexeme and goes through the laws as a whole, so it drifts away from its parts. `formation.obscured` lists the words whose making can no longer be heard.
-- An affix may stop making words or be worn away. A new one grows only out of a word that is the head of compounds the language has.
+- An affix may stop making words or be worn away. A new one grows out of a word that is the head of compounds the language has. The causative may also come from *make*, *give* or *send* said beside another verb, and then stands where that verb stood. This is how most languages get one, and without it the living languages came to say *burn* for both the house and who sets fire to it.
 - In the proto-language the parts are always roots.
 
 ## Numerals

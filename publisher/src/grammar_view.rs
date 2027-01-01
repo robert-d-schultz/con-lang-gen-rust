@@ -74,8 +74,11 @@ pub struct GrammarItem {
     /// ceased to be used for; `None` where that does not tell the change.
     pub gained: Option<String>,
     pub ceased: Option<String>,
-    /// The sound law after which harmony no longer showed, if one did it.
+    /// The sound law after which harmony no longer showed, if one did it, or
+    /// which set it up.
     pub law: Option<usize>,
+    /// The two sets of vowels of a new harmony.
+    pub sets: [Vec<String>; 2],
     /// Which shape levelled affixes kept.
     pub kept: &'static str,
     pub category: String,
@@ -447,6 +450,7 @@ impl Teller<'_> {
             | GrammarEvent::SuppletionArose { .. }
             | GrammarEvent::SuppletionLost { .. }
             | GrammarEvent::ClassEmptied { .. }
+            | GrammarEvent::HarmonyArose { .. }
             | GrammarEvent::HarmonyLost { .. }
             | GrammarEvent::AffixesLevelled { .. } => self.forms(c),
             GrammarEvent::QuestionParticle { .. }
@@ -788,6 +792,12 @@ impl Teller<'_> {
                     ..self.plain(c, "class_emptied")
                 });
             }
+            GrammarEvent::HarmonyArose { harmony } => self.out.push(GrammarItem {
+                law: Some(self.history.sound_changes.len()),
+                sets: [&harmony.first, &harmony.second]
+                    .map(|s| s.iter().map(ToString::to_string).collect()),
+                ..self.plain(c, "harmony_arose")
+            }),
             GrammarEvent::HarmonyLost { after } => self.out.push(GrammarItem {
                 law: *after,
                 ..self.plain(c, "harmony_lost")

@@ -318,7 +318,96 @@ pub struct VowelShift {
     pub of: u32,
 }
 
+/// When a word changed: the epoch, and the place among its changes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Place {
+    pub epoch: u32,
+    phase: Phase,
+    /// Its place in the log of laws or that of sporadic changes.
+    pub index: usize,
+}
+
+/// What comes after what within an epoch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Phase {
+    Laws,
+    Sporadic,
+    /// The law that sets up vowel harmony.
+    Harmony,
+}
+
+impl Place {
+    /// Whether the word changed alone, and not by a law.
+    #[must_use]
+    pub fn is_sporadic(self) -> bool {
+        self.phase == Phase::Sporadic
+    }
+
+    /// Whether the grammar of the epoch had changed already.
+    #[must_use]
+    pub fn follows_grammar(self) -> bool {
+        self.phase == Phase::Harmony
+    }
+}
+
+/// A change of one word.
+#[derive(Clone, Copy, Debug)]
+pub struct WordStep<'a> {
+    pub at: Place,
+    pub lexeme: LexemeId,
+    pub before: &'a Word,
+    pub after: &'a Word,
+}
+
 impl History {
+    /// The law that set up vowel harmony, if one did. It is the last, and
+    /// comes after everything else that happened on the branch.
+    #[must_use]
+    pub fn harmonizing_law(&self) -> Option<usize> {
+        let mut events = self.grammar_changes.iter().map(|c| &c.event);
+        let arose = events.any(|e| matches!(e, GrammarEvent::HarmonyArose { .. }));
+        self.sound_changes.len().checked_sub(1).filter(|_| arose)
+    }
+
+    /// Every change of a word by a law or alone, in the order it happened.
+    #[must_use]
+    pub fn word_steps(&self) -> Vec<WordStep<'_>> {
+        let harmonizing = self.harmonizing_law();
+        let laws = self.sound_changes.iter().enumerate();
+        let laws = laws.flat_map(|(index, c)| {
+            let phase = if harmonizing == Some(index) {
+                Phase::Harmony
+            } else {
+                Phase::Laws
+            };
+            let at = Place {
+                epoch: c.epoch,
+                phase,
+                index,
+            };
+            c.affected.iter().map(move |a| WordStep {
+                at,
+                lexeme: a.lexeme,
+                before: &a.before,
+                after: &a.after,
+            })
+        });
+        let single = self.sporadic_changes.iter().enumerate();
+        let single = single.map(|(index, c)| WordStep {
+            at: Place {
+                epoch: c.epoch,
+                phase: Phase::Sporadic,
+                index,
+            },
+            lexeme: c.lexeme,
+            before: &c.before,
+            after: &c.after,
+        });
+        let mut all: Vec<WordStep<'_>> = laws.chain(single).collect();
+        all.sort_by_key(|s| (s.at, s.lexeme));
+        all
+    }
+
     /// The languages that words were borrowed from, in the order of the first
     /// loan, and how many came from each.
     #[must_use]

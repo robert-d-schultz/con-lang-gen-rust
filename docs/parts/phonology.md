@@ -21,7 +21,7 @@
 
 `harmony.rs`. Harmony is not a rewrite rule. It is two sets of vowels, a list of pairs and a default, because it says which roots there can be as much as how affixes change, and because a branch must be able to tell whether it still has it.
 
-A daughter's vowel belongs to a set if every instance of it goes back to that set. Harmony lives on only if every root, paradigm and affix shows it. Otherwise it is logged as lost, and its affixes keep two frozen shapes until analogy levels them.
+A daughter's vowel belongs to a set if every instance of it goes back to that set. Harmony lives on only if every root, paradigm and affix shows it. Otherwise it is logged as lost, and its affixes keep two frozen shapes until analogy levels them. How a language comes to have harmony is told under [sound change](sound-change.md).
 
 ## Allophones
 

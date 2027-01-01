@@ -11,6 +11,7 @@ use crate::grammar::terms::Category;
 use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
+use crate::phonology::catalogue::HarmonyFeature;
 use crate::phonology::rule::{Output, Pattern, Rule};
 use crate::phonology::segment::{Consonant, Phonation, Segment, Vowel};
 use crate::rng::Probability;
@@ -186,6 +187,10 @@ pub struct CatalogueLaw {
     /// [`SoundChangeData::keep`].
     #[serde(default)]
     pub drastic: bool,
+    /// The vowel harmony that the law sets up. Such a law is not drawn with
+    /// the others: see [`SoundChangeData::harmony_arises`].
+    #[serde(default)]
+    pub harmony: Option<HarmonyFeature>,
     /// What the law makes less of.
     #[serde(default)]
     pub eases: Vec<Load>,
@@ -227,6 +232,10 @@ pub struct SoundChangeData {
     pub pressures: Vec<Pressure>,
     /// How likely a law is let through that would end vowel harmony.
     pub harmony_broken: Probability,
+    /// The chance per thousand years that a language whose vowels allow
+    /// vowel harmony, and which has none, comes to have it by one of the laws
+    /// that set it up.
+    pub harmony_arises: Probability,
     pub sporadic: SporadicData,
     pub laws: Vec<CatalogueLaw>,
 }

@@ -360,3 +360,25 @@ pub enum PolarQuestion {
     Intonation,
     WordOrder,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_marks_nothing_is_named_by_what_it_leaves_over() {
+        let rest = |c: Category, values: &[&str]| {
+            let values: Vec<Gram> = values.iter().map(|g| Gram((*g).to_owned())).collect();
+            c.name_of_rest(&values).map(|g| g.0)
+        };
+        let tense = |values: &[&str]| rest(Category::Tense, values);
+        assert_eq!(tense(&["PRS", "PST", "FUT"]).as_deref(), Some("PRS"));
+        assert_eq!(tense(&["PRS", "PST"]).as_deref(), Some("NPST"));
+        assert_eq!(tense(&["NFUT", "FUT"]).as_deref(), Some("NFUT"));
+        assert_eq!(tense(&["PRS"]), None);
+        let source = |values: &[&str]| rest(Category::Evidentiality, values);
+        assert_eq!(source(&["DIR", "INFR", "REP"]).as_deref(), Some("DIR"));
+        assert_eq!(source(&["DIR", "REP"]).as_deref(), Some("NREP"));
+        assert_eq!(rest(Category::Number, &["SG", "PL"]), None);
+    }
+}

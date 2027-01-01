@@ -119,7 +119,7 @@ fn is_any(item: &EnvItem, vowel: bool) -> bool {
 /// One side of the environment: `Some("")` if it is empty, `None` if it
 /// cannot be put shortly. `items` go outwards from the sound.
 fn side(items: &[&EnvItem], (edge, beside): (&str, &str)) -> Option<String> {
-    use EnvItem::{Boundary, Pattern as Is, Syllable};
+    use EnvItem::{Boundary, Distance, Pattern as Is, Syllable};
     Some(match items {
         [] => String::new(),
         [Boundary] => edge.to_owned(),
@@ -133,7 +133,8 @@ fn side(items: &[&EnvItem], (edge, beside): (&str, &str)) -> Option<String> {
             };
             format!("{beside} {place} {}", name(p)?)
         }
-        // Vowel harmony at a distance: umlaut.
+        // Vowel harmony, across any number of syllables and across one: umlaut.
+        [Distance, Is(p)] => format!("{beside} a syllable with {}", name(p)?),
         [near, Is(p)] if is_any(near, false) && !is_any(items[1], true) => {
             format!("{beside} a syllable with {}", name(p)?)
         }
@@ -220,6 +221,10 @@ mod tests {
             (
                 "V > [backness=front] / _ C [+syllabic +high +front]",
                 "before a syllable with high front vowels",
+            ),
+            (
+                "o > ɔ / [+syllabic height=open_mid] … _",
+                "after a syllable with open-mid vowels",
             ),
             ("t > d / [+nasal -syllabic] _", "after nasals"),
             // Syncope.

@@ -7,7 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::grammar::terms::INCLUSIVE;
 use conlang_engine::history::{
-    History, LexicalChange, ProsodyChange, Split, SplitOutcome, SporadicKind, Successor,
+    History, LexicalChange, Place, ProsodyChange, Split, SplitOutcome, SporadicKind, Successor,
+    WordStep,
 };
 use conlang_engine::lexicon::LexemeId;
 use conlang_engine::lexicon::catalogue::{ConceptId, PartOfSpeech};
@@ -84,15 +85,6 @@ pub struct SporadicView {
     /// `dissimilation`, `exchange`, `haplology` or `anaptyxis`.
     pub kind: String,
     pub words: Vec<Derivation>,
-}
-
-/// A change of a word: a law or a sporadic change, by its epoch and its
-/// place in the log. The sporadic changes of an epoch come after its laws.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-struct Place {
-    epoch: u32,
-    sporadic: bool,
-    index: usize,
 }
 
 /// What became of new sounds made in some surroundings.
@@ -355,7 +347,7 @@ pub struct Tracer<'a> {
     known: bool,
     history: &'a History,
     /// Every change, in order, with the forms it found and left.
-    steps: Vec<(Place, LexemeId, &'a Word, &'a Word)>,
+    steps: Vec<WordStep<'a>>,
     /// The last change of each lexeme: its form after that is the
     /// daughter's, if the daughter still has the word.
     last: BTreeMap<LexemeId, Place>,
@@ -369,26 +361,8 @@ impl<'a> Tracer<'a> {
         node: &'a LanguageNode,
         history: &'a History,
     ) -> Self {
-        let mut steps: Vec<(Place, LexemeId, &Word, &Word)> = Vec::new();
-        for (index, c) in history.sound_changes.iter().enumerate() {
-            let at = Place {
-                epoch: c.epoch,
-                sporadic: false,
-                index,
-            };
-            let of_law = c.affected.iter();
-            steps.extend(of_law.map(|a| (at, a.lexeme, &a.before, &a.after)));
-        }
-        for (index, c) in history.sporadic_changes.iter().enumerate() {
-            let at = Place {
-                epoch: c.epoch,
-                sporadic: true,
-                index,
-            };
-            steps.push((at, c.lexeme, &c.before, &c.after));
-        }
-        steps.sort_by_key(|(at, id, ..)| (*at, *id));
-        let last = steps.iter().map(|(at, id, ..)| (*id, *at)).collect();
+        let steps = history.word_steps();
+        let last = steps.iter().map(|s| (s.lexeme, s.at)).collect();
         Self {
             record,
             parent,
@@ -410,14 +384,17 @@ impl<'a> Tracer<'a> {
     /// none of the laws changed it.
     #[must_use]
     pub fn derive(&self, id: LexemeId, laws: &[usize]) -> Derivation {
-        self.follow(id, |at| !at.sporadic && laws.contains(&at.index))
+        self.follow(id, |at| !at.is_sporadic() && laws.contains(&at.index))
     }
 
     /// The steps of one word through the changes to be shown, in order.
     fn follow(&self, id: LexemeId, show: impl Fn(Place) -> bool) -> Derivation {
-        let of_word = self.steps.iter().filter(|(_, l, ..)| *l == id);
+        let of_word = self.steps.iter().filter(|s| s.lexeme == id);
         let mut steps: Vec<Step> = Vec::new();
-        for (at, _, before, after) in of_word {
+        for WordStep {
+            at, before, after, ..
+        } in of_word
+        {
             if !show(*at) {
                 continue;
             }
@@ -433,8 +410,8 @@ impl<'a> Tracer<'a> {
             steps.push(Step {
                 attested: self.known && own.is_some(),
                 form: own.unwrap_or_else(|| after.to_string()),
-                law: (!at.sporadic).then_some(at.index + 1),
-                sporadic: at.sporadic,
+                law: (!at.is_sporadic()).then_some(at.index + 1),
+                sporadic: at.is_sporadic(),
             });
         }
         // A word that entered the branch has no gloss in the parent, and
@@ -512,7 +489,7 @@ pub fn build(
             SporadicKind::Haplology => "haplology",
             SporadicKind::Anaptyxis { .. } => "anaptyxis",
         };
-        let word = tracer.follow(c.lexeme, |at| at.sporadic && at.index == k);
+        let word = tracer.follow(c.lexeme, |at| at.is_sporadic() && at.index == k);
         match sporadic.iter_mut().find(|s| s.kind == kind) {
             Some(s) => s.words.push(word),
             None => sporadic.push(SporadicView {

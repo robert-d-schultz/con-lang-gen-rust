@@ -34,6 +34,8 @@ The affix of \gl{((( c.grams[0] )))} wore away, but it had changed the ((( c.pla
 ((( past(c.form, c.gloss) ))) gave up the form it had from a stem of another origin, and became regular.
 ((* elif c.kind == "class_emptied" *))
 ((* if c.cause == "erosion" *))Sound change had made the affixes of the inflection classes of the ((( c.category ))) alike, and one of the classes was no more((* elif c.markers *))A class of ((( c.category )))s went over to the main one, all but ((* for m in c.markers *))((( past(m.form, m.gloss) )))((( sep(loop.revindex) )))((* endfor *)), which ((* if c.markers|length == 1 *))keeps((* else *))keep((* endif *)) the old inflection((* else *))A class of ((( c.category )))s went over to the main one, and its affixes died out((* endif *)).
+((* elif c.kind == "harmony_arose" *))
+Vowel harmony became a rule. Law ((( c.law ))) had left every word with vowels of one set only, \ipa{((( c.sets[0]|join(" ") )))} or \ipa{((( c.sets[1]|join(" ") )))}, and the vowels of an affix went with those of its stem from then on.
 ((* elif c.kind == "harmony_lost" *))
 Vowel harmony ceased to be a rule: ((* if c.law *))after law ((( c.law ))) the vowels of a word no longer showed which set it belonged to((* else *))words and affixes no longer kept to one set of vowels((* endif *)). An affix that still had two shapes kept them, and each word the one it was used to.
 ((* elif c.kind == "affixes_levelled" *))

@@ -62,6 +62,7 @@ fn event_name(e: &GrammarEvent) -> String {
         GrammarEvent::Bound { category } => format!("bound: {category:?}"),
         GrammarEvent::Levelled { .. } => "levelled".into(),
         GrammarEvent::QuestionParticle { .. } => "question particle".into(),
+        GrammarEvent::HarmonyArose { .. } => "harmony arose".into(),
         GrammarEvent::HarmonyLost { .. } => "harmony lost".into(),
         GrammarEvent::AffixesLevelled { .. } => "affixes levelled".into(),
         GrammarEvent::StemChanged { .. } => "stem change".into(),

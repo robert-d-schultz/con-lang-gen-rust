@@ -17,6 +17,7 @@
 //! Ø > ə / C _ C                              epenthesis
 //! C > Ø / C _ σ C                            cluster simplification
 //! V r > 2 1 / C _ C                          metathesis
+//! o > ɔ / ɛ … _                              vowel harmony
 //! ```
 //!
 //! Inside brackets: `±feature` for the binary features in [`Binary`],
@@ -37,6 +38,11 @@
 //! lost every second vowel, not every vowel in a row. A feature edit that
 //! would yield a segment the engine does not model leaves that segment
 //! unchanged, so application is total.
+//!
+//! `…` beside `_` stands for any sounds that match neither `A` nor the item
+//! on its other side: of the sounds that do match, that item is the nearest.
+//! Such a rule spreads. It applies to one sound after another, outwards from
+//! that item, each seeing what became of those before it.
 //!
 //! A rule applies to a string of [`Carrier`]s: plain segments, or segments
 //! that carry stress, tone and other marks through the change. Each end of
@@ -114,6 +120,9 @@ pub enum EnvItem {
     Boundary,
     /// `σ`: the edge of a syllable.
     Syllable,
+    /// `…`: any sounds that match neither the target nor the next item
+    /// outwards. It stands beside the target only.
+    Distance,
     Pattern(Pattern),
 }
 
@@ -235,6 +244,8 @@ pub enum RuleError {
     Insertion,
     #[error("two neighbours can only change places: `A B > 2 1`")]
     Pair,
+    #[error("`…` stands beside `_`, with a sound beyond it, where one sound changes")]
+    Distance,
     #[error("feature {0} cannot be assigned by an edit")]
     NotAssignable(String),
 }
@@ -572,6 +583,8 @@ fn match_left<T: Carrier>(
                     return false;
                 }
             }
+            // It is bridged before the other items are matched.
+            EnvItem::Distance => return false,
             EnvItem::Syllable => {
                 if !syllables.get(pos).is_some_and(|e| *e) {
                     return false;
@@ -605,6 +618,8 @@ fn match_right<T: Carrier>(
                     return false;
                 }
             }
+            // It is bridged before the other items are matched.
+            EnvItem::Distance => return false,
             EnvItem::Syllable => {
                 if !syllables.get(pos).is_some_and(|e| *e) {
                     return false;
@@ -976,8 +991,58 @@ impl Rule {
         frame: Frame<'_>,
         syllables: &[bool],
     ) -> bool {
-        match_left(&self.left, units, start, frame.left, syllables)
-            && match_right(&self.right, units, end, frame.right, syllables)
+        // Across a distance, the nearest sound that the rule speaks of has to
+        // be the one it asks for.
+        let met = |item: Option<&EnvItem>, unit: &T| {
+            let asked = matches!(item, Some(EnvItem::Pattern(p)) if p.matches_unit(unit));
+            asked || matches!(&self.target, Target::Pattern(p) if p.matches_unit(unit))
+        };
+        let (left, start) = match self.left.split_last() {
+            Some((EnvItem::Distance, rest)) => {
+                let near = units[..start].iter().rposition(|u| met(rest.last(), u));
+                (rest, near.map_or(0, |i| i + 1))
+            }
+            _ => (self.left.as_slice(), start),
+        };
+        let (right, end) = match self.right.split_first() {
+            Some((EnvItem::Distance, rest)) => {
+                let near = units[end..].iter().position(|u| met(rest.first(), u));
+                (rest, near.map_or(units.len(), |i| end + i))
+            }
+            _ => (self.right.as_slice(), end),
+        };
+        match_left(left, units, start, frame.left, syllables)
+            && match_right(right, units, end, frame.right, syllables)
+    }
+
+    /// Whether the rule acts at a distance to the left, or to the right.
+    fn spreads(&self) -> (bool, bool) {
+        let far = |e: Option<&EnvItem>| e == Some(&EnvItem::Distance);
+        (far(self.left.last()), far(self.right.first()))
+    }
+
+    /// Applies a rule that spreads: from left to right if its source is to
+    /// the left, else from right to left.
+    fn spread<T: Carrier>(
+        &self,
+        pattern: &Pattern,
+        units: &[T],
+        frame: Frame<'_>,
+    ) -> Option<Vec<T>> {
+        let syllables = self.syllables(units, frame);
+        let mut out = units.to_vec();
+        let mut any = false;
+        for step in 0..units.len() {
+            let i = match self.spreads() {
+                (true, _) => step,
+                _ => units.len() - 1 - step,
+            };
+            if pattern.matches_unit(&out[i]) && self.fits(&out, (i, i + 1), frame, &syllables) {
+                out[i] = self.rewritten(&out, i);
+                any = true;
+            }
+        }
+        any.then_some(out)
     }
 
     /// Deletes what matches `pattern`, from left to right, each deletion
@@ -1079,6 +1144,9 @@ impl Rule {
             }
             Target::Pattern(pattern) if self.output == Output::Nothing => {
                 self.delete(pattern, units, frame)
+            }
+            Target::Pattern(pattern) if self.spreads() != (false, false) => {
+                self.spread(pattern, units, frame)
             }
             Target::Pattern(pattern) => {
                 let start = units.iter().position(|u| pattern.matches_unit(u))?;
@@ -1226,6 +1294,8 @@ impl Rule {
 const NULL_SIGNS: [&str; 2] = ["Ø", "∅"];
 /// The output of a metathesis: the second item, then the first.
 const SWAPPED: &str = "2 1";
+/// Any sounds between the target and the next item.
+const DISTANCE: &str = "…";
 
 fn enum_name<T: Serialize>(value: T) -> String {
     serde_json::to_value(value)
@@ -1324,6 +1394,7 @@ impl std::fmt::Display for EnvItem {
         match self {
             Self::Boundary => f.write_str("#"),
             Self::Syllable => f.write_str("σ"),
+            Self::Distance => f.write_str(DISTANCE),
             Self::Pattern(p) => write!(f, "{p}"),
         }
     }
@@ -1445,6 +1516,7 @@ fn parse_env(tokens: &[String]) -> Result<Vec<EnvItem>, RuleError> {
         .map(|t| match t.as_str() {
             "#" => Ok(EnvItem::Boundary),
             "σ" => Ok(EnvItem::Syllable),
+            DISTANCE => Ok(EnvItem::Distance),
             _ => parse_pattern(t).map(EnvItem::Pattern),
         })
         .collect()
@@ -1534,6 +1606,23 @@ impl std::str::FromStr for Rule {
                 (parse_env(l)?, parse_env(r)?)
             }
         };
+        // A distance lies between a changing sound and another sound.
+        let far = |items: &[EnvItem]| items.contains(&EnvItem::Distance);
+        let bridged = |next: Option<&EnvItem>, rest: &[EnvItem]| {
+            matches!(next, Some(EnvItem::Pattern(_))) && !far(rest)
+        };
+        let well_placed = |items: &[EnvItem]| match items {
+            [EnvItem::Distance, rest @ ..] => bridged(rest.first(), rest),
+            _ => !far(items),
+        };
+        let outwards: Vec<EnvItem> = left.iter().rev().cloned().collect();
+        let apart = far(&left) || far(&right);
+        if !well_placed(&outwards)
+            || !well_placed(&right)
+            || (apart && (!matches!(target, Target::Pattern(_)) || output == Output::Nothing))
+        {
+            return Err(RuleError::Distance);
+        }
         Ok(Self {
             target,
             output,
@@ -1798,6 +1887,8 @@ mod tests {
             "[+nasal] > [place=@next] / _ C",
             "[place=velar manner=stop] > [+high]",
             "a > o",
+            "o > ɔ / ɛ … _",
+            "[+syllabic +back] > [+round] / _ … u",
         ] {
             let rule: Rule = s.parse().unwrap_or_else(|e| panic!("{s}: {e}"));
             assert_eq!(rule.to_string(), s);
@@ -1851,6 +1942,36 @@ mod tests {
             prop_assert_eq!(rule.apply_in(&once, WORD_EDGES), once);
         }
 
+        /// Harmony makes every mid vowel go with the first, and then finds
+        /// nothing left to do.
+        #[test]
+        fn a_spreading_rule_reaches_the_end_of_the_word(
+            syllables in prop::collection::vec(0..6_usize, 1..8),
+        ) {
+            let all = ["te", "ko", "pɛ", "ɔ", "mi", "sa"];
+            let word: String = syllables.iter().map(|&i| all[i]).collect();
+            let word = parse_segments(&word).unwrap();
+            let rules: Vec<Rule> = [
+                "[+syllabic height=close_mid] > [height=open_mid] / [+syllabic height=open_mid] … _",
+                "[+syllabic height=open_mid] > [height=close_mid] / [+syllabic height=close_mid] … _",
+            ]
+            .iter()
+            .map(|r| r.parse().unwrap())
+            .collect();
+            let apply = |w: &[Segment]| {
+                rules.iter().fold(w.to_vec(), |w, r| r.apply_in(&w, WORD_EDGES))
+            };
+            let out = apply(&word);
+            let heights = |w: &[Segment]| -> Vec<Height> {
+                let vowels = w.iter().filter_map(|s| s.vowel()).map(|v| v.height);
+                vowels.filter(|h| matches!(h, Height::CloseMid | Height::OpenMid)).collect()
+            };
+            let (before, after) = (heights(&word), heights(&out));
+            prop_assert_eq!(before.len(), after.len());
+            prop_assert!(after.iter().all(|h| *h == before[0]));
+            prop_assert_eq!(apply(&out), out);
+        }
+
         /// Syncope never takes two vowels in a row: between two lost vowels
         /// one stays, so it makes no cluster longer than two.
         #[test]
@@ -1862,6 +1983,26 @@ mod tests {
             prop_assert!(longest <= Some(2), "{} > {}", cv, render_segments(&out));
             // And it takes all it can: nothing is left for a second pass.
             prop_assert_eq!(rule.apply_in(&out, WORD_EDGES), out);
+        }
+    }
+
+    #[test]
+    fn a_distance_is_bridged_up_to_the_nearest_sound_in_question() {
+        let apply = |rule: &str, word: &str| {
+            let rule: Rule = rule.parse().expect("rule parses");
+            render_segments(&rule.apply_in(&parse_segments(word).unwrap(), WORD_EDGES))
+        };
+        assert_eq!(apply("o > ɔ / ɛ … _", "pɛtikoto"), "pɛtikɔtɔ");
+        assert_eq!(apply("o > ɔ / ɛ … _", "potɛ"), "potɛ");
+        assert_eq!(apply("o > ɔ / _ … ɛ", "potitɛ"), "pɔtitɛ");
+        for wrong in [
+            "o > ɔ / … _",
+            "o > ɔ / ɛ … C _",
+            "o > ɔ / # … _",
+            "o > Ø / ɛ … _",
+            "Ø > ə / ɛ … _",
+        ] {
+            assert!(wrong.parse::<Rule>().is_err(), "{wrong}");
         }
     }
 

@@ -120,6 +120,7 @@ fn item(i: &EnvItem, shared: &[String]) -> String {
     match i {
         EnvItem::Boundary => "#".to_owned(),
         EnvItem::Syllable => ".".to_owned(),
+        EnvItem::Distance => "…".to_owned(),
         EnvItem::Pattern(p) => pattern(p, shared),
     }
 }

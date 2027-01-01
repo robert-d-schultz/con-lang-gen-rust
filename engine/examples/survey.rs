@@ -283,6 +283,13 @@ fn events(h: &History) -> Vec<&'static str> {
     {
         out.push("metathesis");
     }
+    for c in &h.grammar_changes {
+        match c.event {
+            GrammarEvent::HarmonyArose { .. } => out.push("harmony arose"),
+            GrammarEvent::HarmonyLost { .. } => out.push("harmony lost"),
+            _ => {}
+        }
+    }
     let kinds = h.sporadic_changes.iter().map(|c| c.change.label());
     out.extend(kinds.collect::<BTreeSet<_>>());
     out.extend(inflection_events(h));

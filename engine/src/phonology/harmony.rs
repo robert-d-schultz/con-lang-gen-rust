@@ -1,6 +1,7 @@
 //! Vowel harmony: the vowels of a word belong to one of two sets.
 //!
-//! It is not a rewrite rule (see [`super::rule`]): it holds between vowels
+//! A rewrite rule (see [`super::rule`]) may bring it in, but what lives on is
+//! not one: it holds between vowels
 //! any number of consonants and neutral vowels apart, and it says which words
 //! there can be as much as how affixes change. So it is a set of its own, of
 //! pairs of vowels, that builds words and picks the shapes of affixes.
@@ -96,6 +97,72 @@ impl Harmony {
         self.shifted(segs, self.class(segs))
     }
 
+    /// The harmony of a language with these vowels, whose short oral ones
+    /// pair up so; long and nasal ones go with them.
+    #[must_use]
+    pub fn of_pairs(
+        feature: HarmonyFeature,
+        qualities: &[[Segment; 2]],
+        default: Side,
+        inventory: &Inventory,
+    ) -> Self {
+        let place = |v: Segment| {
+            let q = quality(v)?;
+            let pair = qualities.iter().find(|p| p.contains(&q))?;
+            Some(if pair[0] == q {
+                Side::First
+            } else {
+                Side::Second
+            })
+        };
+        let of = |side: Option<Side>| -> Vec<Segment> {
+            let vowels = inventory.vowels.iter().copied();
+            vowels.filter(|v| place(*v) == side).collect()
+        };
+        let mut pairs = Vec::new();
+        for [a, b] in qualities {
+            for v in inventory.vowels.iter().filter(|v| quality(**v) == Some(*a)) {
+                let (Some(v0), Some(b)) = (v.vowel(), b.vowel()) else {
+                    continue;
+                };
+                let partner = Segment::Vowel(Vowel {
+                    long: v0.long,
+                    nasal: v0.nasal,
+                    ..b
+                });
+                if inventory.contains(partner) {
+                    pairs.push([*v, partner]);
+                }
+            }
+        }
+        Self {
+            feature,
+            first: of(Some(Side::First)),
+            second: of(Some(Side::Second)),
+            neutral: of(None),
+            pairs,
+            default,
+        }
+    }
+
+    /// The same harmony in a language with these vowels, if both sets have
+    /// any.
+    #[must_use]
+    pub fn over(&self, inventory: &Inventory) -> Option<Self> {
+        let short = |p: &[Segment; 2]| Some([quality(p[0])?, quality(p[1])?]);
+        let mut qualities: Vec<[Segment; 2]> = self.pairs.iter().filter_map(short).collect();
+        qualities.sort();
+        qualities.dedup();
+        let out = Self::of_pairs(self.feature, &qualities, self.default, inventory);
+        (!out.first.is_empty() && !out.second.is_empty()).then_some(out)
+    }
+
+    /// Whether every vowel of either set has its partner in the other.
+    #[must_use]
+    pub fn is_even(&self) -> bool {
+        self.first.len() == self.pairs.len() && self.second.len() == self.pairs.len()
+    }
+
     /// The harmony of a language that has only these vowels, if any is left.
     #[must_use]
     pub fn among(&self, inventory: &Inventory) -> Option<Self> {
@@ -136,44 +203,21 @@ impl HarmonySystem {
 
     /// The system in a language with these vowels.
     fn of(&self, inventory: &Inventory) -> Harmony {
-        let place = |v: Segment| {
-            let q = quality(v)?;
-            let pair = self.pairs.iter().find(|p| p.contains(&q))?;
-            Some(if pair[0] == q {
-                Side::First
-            } else {
-                Side::Second
-            })
-        };
-        let of = |side: Option<Side>| -> Vec<Segment> {
-            let vowels = inventory.vowels.iter().copied();
-            vowels.filter(|v| place(*v) == side).collect()
-        };
-        let mut pairs = Vec::new();
-        for [a, b] in &self.pairs {
-            for v in inventory.vowels.iter().filter(|v| quality(**v) == Some(*a)) {
-                let (Some(v0), Some(b)) = (v.vowel(), b.vowel()) else {
-                    continue;
-                };
-                let partner = Segment::Vowel(Vowel {
-                    long: v0.long,
-                    nasal: v0.nasal,
-                    ..b
-                });
-                if inventory.contains(partner) {
-                    pairs.push([*v, partner]);
-                }
-            }
-        }
-        Harmony {
-            feature: self.feature,
-            first: of(Some(Side::First)),
-            second: of(Some(Side::Second)),
-            neutral: of(None),
-            pairs,
-            default: self.default,
-        }
+        Harmony::of_pairs(self.feature, &self.pairs, self.default, inventory)
     }
+}
+
+/// The harmony in this feature that could come up in a language with these
+/// vowels: each that takes part must have its partner.
+#[must_use]
+pub fn possible(
+    data: &HarmonyData,
+    feature: HarmonyFeature,
+    inventory: &Inventory,
+) -> Option<Harmony> {
+    let mut systems = data.systems.iter().filter(|s| s.feature == feature);
+    let system = systems.find(|s| s.eligible(inventory))?;
+    Some(system.of(inventory)).filter(Harmony::is_even)
 }
 
 /// Draws a language's vowel harmony, if its vowels allow any.

@@ -15,6 +15,7 @@ use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::{ConceptId, Gram, PartOfSpeech};
 use crate::lexicon::formation::Built;
 use crate::phonology::catalogue::Side;
+use crate::phonology::harmony::Harmony;
 use crate::phonology::word::Word;
 
 /// One epoch of a branch.
@@ -257,6 +258,10 @@ pub enum GrammarEvent {
     /// The words of an inflection class went over to the main one, all but
     /// those kept.
     ClassEmptied { class: u8, kept: Vec<LexemeId> },
+    /// The last sound law of the branch had made the vowels of every word
+    /// belong to one of two sets, and affixes, which went with their stems,
+    /// came to have a shape for each.
+    HarmonyArose { harmony: Harmony },
     /// The two sets of vowels could no longer be told apart in every word, so
     /// harmony stopped being a rule. Affixes in two shapes keep them, and
     /// each word the one it had.
@@ -514,6 +519,7 @@ impl GrammarEvent {
             | Self::SuppletionArose { .. }
             | Self::SuppletionLost { .. }
             | Self::ClassEmptied { .. }
+            | Self::HarmonyArose { .. }
             | Self::HarmonyLost { .. }
             | Self::AffixesLevelled { .. }
             | Self::ValueShifted { .. }

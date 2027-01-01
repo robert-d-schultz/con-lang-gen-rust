@@ -8,6 +8,7 @@ use std::collections::BTreeSet;
 use conlang_engine::FamilyRecord;
 use conlang_engine::grammar::terms::{Category, Host};
 use conlang_engine::history::GrammarEvent;
+use conlang_engine::phonology::word::Word;
 use conlang_engine::record::LanguageNode;
 use conlang_publisher::history_view::build;
 use conlang_publisher::past_form::PastForms;
@@ -417,7 +418,13 @@ fn words_are_cited_as_they_were() {
                     };
                     told += 1;
                     let cited = past.of(source.lexeme, c.epoch);
-                    if cited == Some(word.to_string()) {
+                    // The engine notes a word as it was said, allophones and
+                    // all.
+                    let sounds = |w: &str| w.parse::<Word>().expect("a word").segments();
+                    let phonemes = history.phonemic(&word.segments());
+                    if cited == Some(word.to_string())
+                        || cited.as_deref().map(sounds) == Some(phonemes)
+                    {
                         same += 1;
                         continue;
                     }
@@ -432,7 +439,7 @@ fn words_are_cited_as_they_were() {
             }
         }
     }
-    assert!(told > 100 && same * 100 > told * 95, "{same} of {told}");
+    assert!(told > 100 && same * 100 > told * 97, "{same} of {told}");
 }
 
 /// Every language but the first, with its parent.

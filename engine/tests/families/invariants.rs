@@ -278,15 +278,8 @@ fn minimal_pairs_differ_in_one_thing() {
 
 /// Each word's form after the last law or sporadic change that touched it.
 fn last_forms(history: &History) -> std::collections::BTreeMap<LexemeId, &Word> {
-    let laws = history.sound_changes.iter().flat_map(|c| {
-        let words = c.affected.iter();
-        words.map(|a| ((c.epoch, false), a.lexeme, &a.after))
-    });
-    let struck = history.sporadic_changes.iter();
-    let struck = struck.map(|c| ((c.epoch, true), c.lexeme, &c.after));
-    let mut all: Vec<_> = laws.chain(struck).collect();
-    all.sort_by_key(|(at, ..)| *at);
-    all.into_iter().map(|(_, id, w)| (id, w)).collect()
+    let steps = history.word_steps().into_iter();
+    steps.map(|s| (s.lexeme, s.after)).collect()
 }
 
 /// A few words of a language break the laws, each once in its history, and
@@ -1155,11 +1148,11 @@ fn stress_shifts_reach_every_word() {
 
 /// Where a language has vowel harmony, every root and every inflected word
 /// has vowels of one set, and an affix the shape for its stem's. A language
-/// that lost it says so in its log, and lists the words that still take
-/// second shapes.
+/// that lost it or came to have it says so in its log, and one that lost it
+/// lists the words that still take second shapes.
 #[test]
 fn harmony_holds_or_is_logged_as_lost() {
-    use conlang_engine::history::GrammarEvent as Event;
+    use conlang_engine::history::{GrammarChange, GrammarEvent as Event};
     use conlang_engine::phonology::catalogue::Side;
     let mut seen = BTreeSet::new();
     for (seed, record) in records().iter().enumerate() {
@@ -1216,7 +1209,18 @@ fn harmony_holds_or_is_logged_as_lost() {
                         assert!(!lost, "{at}: logged");
                         seen.insert("kept");
                     }
-                    (None, later) => assert!(later.is_none(), "{at}: from nowhere"),
+                    (None, later) => {
+                        let arose =
+                            |c: &GrammarChange| matches!(c.event, Event::HarmonyArose { .. });
+                        let arose = changes.iter().any(arose);
+                        assert_eq!(later.is_some(), arose, "{at}: from nowhere");
+                        if arose {
+                            let laws = &child.history.as_ref().expect("history").sound_changes;
+                            let law = laws.last().expect("the law that set it up");
+                            assert!(law.name.starts_with("vowel harmony"), "{at}: {}", law.name);
+                            seen.insert("arose");
+                        }
+                    }
                 }
                 for c in changes {
                     match c.event {
@@ -1231,7 +1235,7 @@ fn harmony_holds_or_is_logged_as_lost() {
             }
         }
     }
-    assert_eq!(seen.len(), 4, "{seen:?}");
+    assert_eq!(seen.len(), 5, "{seen:?}");
 }
 
 /// Particles stay unstressed down the tree; every other word of a language

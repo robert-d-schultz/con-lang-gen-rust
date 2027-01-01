@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::super::events::{GrammarEvent, Innovation, NewParadigm};
-use super::super::form::segments;
+use super::super::form::{Unit, segments};
 use super::{
     CellTrace, ExponentTrace, Ground, ParadigmTrace, Shapes, State, reduced, same_grams, settle,
     unstressed,
@@ -16,6 +16,7 @@ use crate::grammar::{
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::Gram;
 use crate::phonology::catalogue::Side;
+use crate::phonology::harmony::Harmony;
 use crate::phonology::word::Morph;
 
 impl State<'_> {
@@ -141,6 +142,7 @@ impl State<'_> {
                 }
                 self.refresh();
             }
+            GrammarEvent::HarmonyArose { harmony } => self.harmonize(harmony),
             GrammarEvent::HarmonyLost { .. } => self.harmonic = false,
             GrammarEvent::AffixesLevelled { kept } => self.level_affixes(*kept),
             GrammarEvent::QuestionParticle { source, .. } => {
@@ -335,6 +337,42 @@ impl State<'_> {
             let cells = make(self, &self.paradigms[i], cells);
             self.paradigms[i].cells = cells;
         }
+    }
+
+    /// Makes a harmony that a law has just brought into the words a rule of
+    /// the language: each affix goes with its stem, before it as after it,
+    /// and has a shape for each set of vowels.
+    fn harmonize(&mut self, harmony: &Harmony) {
+        let side_of = |units: &[Unit]| harmony.class(&segments(units));
+        let words = self.ids.iter().zip(&self.lexemes);
+        let second = words.filter(|(_, l)| side_of(l) == Side::Second);
+        self.second = second.map(|(id, _)| *id).collect();
+        let moved = |units: &[Unit], side: Side| -> Vec<Unit> {
+            let moved = |u: &Unit| Unit {
+                seg: harmony.to_side(u.seg, side),
+                ..*u
+            };
+            units.iter().map(moved).collect()
+        };
+        let usual = self.usual_forms();
+        for (e, usual) in self.exponents.iter_mut().zip(usual) {
+            if !e.info.placement.is_particle() {
+                e.units = moved(&usual.first, Side::First);
+                let other = moved(&usual.first, Side::Second);
+                e.second = (segments(&other) != segments(&e.units)).then_some(other);
+            }
+        }
+        for p in &mut self.paradigms {
+            let second = self.second.contains(&p.lexeme);
+            let side = if second { Side::Second } else { Side::First };
+            for c in &mut p.cells {
+                if let Some(w) = c.words.get_mut(c.main) {
+                    *w = moved(w, side);
+                }
+            }
+        }
+        self.harmonic = true;
+        self.arose = Some(harmony.clone());
     }
 
     /// Leaves each affix that has two shapes only one, and remakes the

@@ -25,6 +25,7 @@ use crate::lexicon::numerals::NumeralChange;
 use crate::lexicon::{Lexeme, LexemeId, Lexicon, Origin, kinship, numerals};
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::catalogue::StressRule;
+use crate::phonology::harmony::{self, Harmony};
 use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::{Prosody, Rhythm};
@@ -113,6 +114,7 @@ fn candidates<'c>(
 ) -> impl Iterator<Item = (usize, &'c CatalogueLaw)> {
     let has_stress = parent.phonology.prosody.stress.is_some();
     let laws = cat.sound_changes.laws.iter().enumerate();
+    let laws = laws.filter(|(_, l)| l.harmony.is_none());
     laws.filter(move |(_, l)| !used.contains(&l.name) && l.eligible(phonemes, has_stress, tonal))
 }
 
@@ -473,6 +475,91 @@ fn run_laws(
     }
 }
 
+/// Lets vowel harmony come up at the end of a branch that has none, if its
+/// vowels allow one, by a law that makes the vowels of a word agree. It is the
+/// last thing that happens, since affixes come to go with their stems by it.
+fn bring_harmony(
+    cat: &Catalogue,
+    parent: &Language,
+    branch: &Branch<'_>,
+    state: &mut State<'_>,
+    events: &mut Events,
+    keep: &[bool],
+    rng: &mut Stream,
+) {
+    let d = &cat.sound_changes;
+    let years = branch.start_bp.saturating_sub(branch.end_bp);
+    let chance = d.harmony_arises.scaled(u64::from(years), 1000);
+    if !rng.chance(chance) || parent.phonology.harmony.is_some() || state.alternates() {
+        return;
+    }
+    let base = &parent.phonology.phonotactics;
+    let sounds = state.phonemes();
+    let inventory = Inventory::from_segments(sounds.iter().copied());
+    let data = &cat.phonology.harmony;
+    let mut pool: Vec<(&CatalogueLaw, State<'_>, Harmony)> = Vec::new();
+    for law in &d.laws {
+        let harmony = law.harmony.filter(|_| !branch.used.contains(&law.name));
+        let Some(harmony) = harmony.and_then(|f| harmony::possible(data, f, &inventory)) else {
+            continue;
+        };
+        let mut after = state.clone();
+        after.apply(&law.rules);
+        let words = after.lexemes.iter().zip(&state.lexemes).zip(keep);
+        let changed = words.filter(|((a, b), keep)| **keep && a != b).count();
+        after.enact(&GrammarEvent::HarmonyArose {
+            harmony: harmony.clone(),
+        });
+        // A vowel of neither set may have stood in the way, or a stem of
+        // another origin may be of another set than its word.
+        if changed >= d.min_affected_words
+            && after.phonemes().is_subset(&sounds)
+            && after.lasting_harmony().is_some()
+        {
+            pool.push((law, after, harmony));
+        }
+    }
+    let Some((law, after, harmony)) = rng.choose_weighted(&pool, |(l, ..)| l.weight) else {
+        return;
+    };
+    let epochs = branch.epochs(d.timing.epoch_years);
+    let date_bp = branch.epoch_start(epochs, d.timing.epoch_years);
+    let words = state.lexemes.iter().zip(&after.lexemes).zip(&state.ids);
+    let affected = words
+        .zip(keep)
+        .filter(|(((b, a), _), keep)| **keep && b != a);
+    events.laws.push(SoundChange {
+        name: law.name.clone(),
+        kind: law.kind,
+        rules: law.rules.clone(),
+        epoch: epochs,
+        date_bp,
+        trigger: Trigger::Internal,
+        affected: affected
+            .filter_map(|(((b, a), id), _)| {
+                Some(Affected {
+                    lexeme: *id,
+                    before: loose_word(b, base)?,
+                    after: loose_word(a, base)?,
+                })
+            })
+            .collect(),
+        splits: Vec::new(),
+    });
+    events.grammar.push(GrammarChange {
+        epoch: epochs,
+        date_bp,
+        cause: Cause::Forms,
+        neighbour: None,
+        event: GrammarEvent::HarmonyArose {
+            harmony: harmony.clone(),
+        },
+        examples: Vec::new(),
+    });
+    *state = after.clone();
+    events.stages.push(state.lexemes.clone());
+}
+
 /// The number of syllables and the stressed one of each word with stress.
 fn stress_places(words: &[Vec<Unit>]) -> Vec<(usize, usize)> {
     words
@@ -803,11 +890,14 @@ fn note_missed(
 #[must_use]
 pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Evolved {
     let weight = StressRule::WeightSensitive;
-    let mut by_weight = true;
+    let mut allowed = Allowed {
+        by_weight: true,
+        harmony: true,
+    };
     let mut renewals = Renewals::new();
     let mut again = 0;
     loop {
-        let evolved = run(seed, cat, parent, branch, by_weight, &renewals);
+        let evolved = run(seed, cat, parent, branch, allowed, &renewals);
         let mut changes = evolved.history.prosody_changes.iter();
         let levelled = changes.any(|c| match c {
             ProsodyChange::StressLevelled { rule, .. } => *rule == weight,
@@ -818,8 +908,16 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         // What a syllable weighs is only known when the daughter's own
         // syllables and phonemes are. If some words turn out not to follow
         // the rule after all, their stress went by another.
-        if by_weight && levelled && language.phonology.prosody.stress != Some(weight) {
-            by_weight = false;
+        if allowed.by_weight && levelled && language.phonology.prosody.stress != Some(weight) {
+            allowed.by_weight = false;
+            continue;
+        }
+        // Nor whether a new harmony still holds when sounds that were
+        // allophones have gone back to their phonemes.
+        let mut changes = evolved.history.grammar_changes.iter();
+        let arose = changes.any(|c| matches!(c.event, GrammarEvent::HarmonyArose { .. }));
+        if arose && language.phonology.harmony.is_none() {
+            allowed.harmony = false;
             continue;
         }
         // Nor is it known before the laws have run which numbers they make
@@ -1121,14 +1219,22 @@ fn note_lost(
     }
 }
 
-/// One run of a branch. `by_weight` is whether stress may come to go by the
-/// weight of syllables, and `renewals` are the numbers that get new words.
+/// What may come up on a branch that only its end shows to have lasted.
+#[derive(Clone, Copy)]
+struct Allowed {
+    /// Stress by the weight of syllables.
+    by_weight: bool,
+    /// Vowel harmony where there was none.
+    harmony: bool,
+}
+
+/// One run of a branch. `renewals` are the numbers that get new words.
 fn run(
     seed: Seed,
     cat: &Catalogue,
     parent: &Language,
     branch: &Branch<'_>,
-    by_weight: bool,
+    allowed: Allowed,
     renewals: &Renewals,
 ) -> Evolved {
     let id = branch.id;
@@ -1152,14 +1258,27 @@ fn run(
     let survivors: BTreeSet<LexemeId> = words.life.survivors().collect();
     let keep: Vec<bool> = state.ids.iter().map(|i| survivors.contains(i)).collect();
     let (spoken, stages) = phonemicize::speak(parent, &mut state, &keep);
+    let mut events = run_epochs(
+        seed, cat, parent, branch, &mut state, &mut words, &survivors,
+    );
+    if allowed.harmony {
+        let mut rng = stream("phonology/harmony");
+        bring_harmony(
+            cat,
+            parent,
+            branch,
+            &mut state,
+            &mut events,
+            &keep,
+            &mut rng,
+        );
+    }
     let Events {
         laws: mut log,
         stages: law_stages,
         sporadic: sporadic_changes,
         grammar: mut grammar_changes,
-    } = run_epochs(
-        seed, cat, parent, branch, &mut state, &mut words, &survivors,
-    );
+    } = events;
 
     // From here on only the words that survive count: the forms the
     // daughter's phonology is analysed from.
@@ -1174,7 +1293,7 @@ fn run(
     let stressed_by = shift_stress(
         cat,
         &mut state,
-        (years, by_weight),
+        (years, allowed.by_weight),
         &mut stream("phonology/stress"),
         &mut stress_changes,
     );
@@ -1453,6 +1572,22 @@ mod tests {
         assert_eq!(load(Load::BilabialFricative, "fβvp"), 0);
         assert_eq!(load(Load::BilabialFricative, "ɸv"), 1);
         assert_eq!(load(Load::BilabialFricative, "ɸf"), 2);
+        assert_eq!(load(Load::LabiodentalFricative, "fvɸ"), 1);
+        assert_eq!(load(Load::LabiodentalFricative, "vɸ"), 0);
+    }
+
+    #[test]
+    fn one_closed_syllable_is_a_load() {
+        let load = |words: &[&str]| {
+            let units = |w: &&str| form::units_of(&w.parse().expect("word parses"), 0);
+            let words: Vec<Vec<Unit>> = words.iter().map(units).collect();
+            let words: Vec<&Vec<Unit>> = words.iter().collect();
+            load_of(Load::ClosedSyllables, &BTreeSet::new(), &words)
+        };
+        assert_eq!(load(&["ta.ki", "a.o", "mu"]), 0);
+        for closed in ["tak", "tan.ta", "tra"] {
+            assert_eq!(load(&["ta.ki", closed]), 1, "{closed}");
+        }
     }
 
     #[test]

@@ -3137,6 +3137,23 @@
           ]
         },
         {
+          "description": "The last sound law of the branch had made the vowels of every word\nbelong to one of two sets, and affixes, which went with their stems,\ncame to have a shape for each.",
+          "type": "object",
+          "properties": {
+            "harmony": {
+              "$ref": "#/$defs/Harmony"
+            },
+            "kind": {
+              "type": "string",
+              "const": "harmony_arose"
+            }
+          },
+          "required": [
+            "kind",
+            "harmony"
+          ]
+        },
+        {
           "description": "The two sets of vowels could no longer be told apart in every word, so\nharmony stopped being a rule. Affixes in two shapes keep them, and\neach word the one it had.",
           "type": "object",
           "properties": {

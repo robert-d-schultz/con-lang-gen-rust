@@ -863,6 +863,7 @@ impl<'a> Draw<'a, '_, '_> {
     fn new_values(&mut self) {
         let g = &self.data.grammaticalization;
         let ov = self.state.syntax.order().is_ov();
+        let agreed = self.state.system(Category::Agreement).is_some();
         for c in self.cat.grammar.all_categories() {
             let is_new = self.state.system(c.name).is_none();
             let rate = if is_new {
@@ -872,7 +873,18 @@ impl<'a> Draw<'a, '_, '_> {
             };
             let bases = c.name.rests_on();
             let rests = bases.is_empty() || bases.iter().any(|b| self.state.system(*b).is_some());
-            if self.state.fused(c.name) || !rests || !self.happens(rate) {
+            if self.state.fused(c.name) || !rests {
+                continue;
+            }
+            // Where the pronouns of subjects join the verb, those of objects
+            // mostly do so with them.
+            let together = c.name == Category::ObjectAgreement && is_new && !agreed;
+            let arises = if together {
+                self.rng.chance(c.p.given(ov))
+            } else {
+                self.happens(rate)
+            };
+            if !arises {
                 continue;
             }
             if let Category::Agreement | Category::Possessor | Category::ObjectAgreement = c.name {

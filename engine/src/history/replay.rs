@@ -25,10 +25,14 @@ pub struct Replayed {
     pub classes: BTreeMap<LexemeId, u8>,
 }
 
-/// Whether an event is found out only when all else is over: harmony is seen
-/// to be gone in the forms that the branch ends with.
+/// Whether an event comes when all else is over: harmony is seen to be gone
+/// in the forms that the branch ends with, and a new one comes up by the last
+/// law, after the other changes of its epoch.
 const fn is_last(event: &GrammarEvent) -> bool {
-    matches!(event, GrammarEvent::HarmonyLost { .. })
+    matches!(
+        event,
+        GrammarEvent::HarmonyLost { .. } | GrammarEvent::HarmonyArose { .. }
+    )
 }
 
 /// Replays a branch on the parent: its lexical changes, then epoch by epoch
@@ -58,6 +62,12 @@ pub fn replay(
     for i in &history.inherited {
         state.apply(std::slice::from_ref(&i.rule));
     }
+    let arose = (history.grammar_changes.iter().map(|c| &c.event))
+        .find(|e| matches!(e, GrammarEvent::HarmonyArose { .. }));
+    let (sound_changes, harmonizing) = match history.harmonizing_law() {
+        Some(at) => history.sound_changes.split_at(at),
+        None => (history.sound_changes.as_slice(), [].as_slice()),
+    };
     let laws = history.sound_changes.iter().map(|c| c.epoch);
     let struck = history.sporadic_changes.iter().map(|c| c.epoch);
     let laws = laws.chain(struck);
@@ -67,7 +77,7 @@ pub fn replay(
         for c in history.lexical_changes.iter().filter(|c| c.epoch == epoch) {
             state.enter(c);
         }
-        for c in history.sound_changes.iter().filter(|c| c.epoch == epoch) {
+        for c in sound_changes.iter().filter(|c| c.epoch == epoch) {
             state.apply(&c.rules);
         }
         for c in history.sporadic_changes.iter().filter(|c| c.epoch == epoch) {
@@ -78,6 +88,10 @@ pub fn replay(
             state.enact(&c.event);
         }
         state.ease_inflection();
+    }
+    if let (Some(event), [law]) = (arose, harmonizing) {
+        state.apply(&law.rules);
+        state.enact(event);
     }
     let survivors: BTreeSet<LexemeId> = life.survivors().collect();
     let keep: Vec<bool> = state.ids.iter().map(|i| survivors.contains(i)).collect();
@@ -96,7 +110,7 @@ pub fn replay(
         state.restore(&back);
     }
     for c in &history.grammar_changes {
-        if is_last(&c.event) {
+        if matches!(c.event, GrammarEvent::HarmonyLost { .. }) {
             state.enact(&c.event);
         }
     }
