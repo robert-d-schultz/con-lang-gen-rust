@@ -14,12 +14,15 @@ use super::loans::Exposure;
 use super::state::State;
 use crate::data::Catalogue;
 use crate::grammar::catalogue::Traits;
-use crate::grammar::construction::{Classifier, Linker, PatternData};
+use crate::grammar::construction::{
+    Available, Classifier, Construction, Linker, Pattern, PatternData,
+};
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
 use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
 use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source};
-use crate::lexicon::catalogue::ConceptId;
-use crate::lexicon::catalogue::Gram;
+use crate::language::Language;
+use crate::lexicon::catalogue::{AffixUse, ConceptId, Gram};
+use crate::lexicon::formation::WordFormation;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::catalogue::Side;
 use crate::phonology::segment::Segment;
@@ -42,6 +45,31 @@ pub(super) struct Moment<'a> {
     pub neighbours: Vec<&'a Exposure>,
     /// How fast inflection is simplified, in percent of the usual.
     pub pace: u32,
+    /// The parent's affixes for making words. Which of them the branch loses
+    /// is known only when it is over ([`outlived`]).
+    pub formation: &'a WordFormation,
+}
+
+impl Moment<'_> {
+    /// Whether there are the words that a language with two roots for pairs
+    /// of verbs has.
+    fn two_roots(&self, cat: &Catalogue) -> bool {
+        let mut all = cat.lexicon.concepts.iter();
+        all.any(|c| c.with_object.is_some() && self.words.contains_key(&c.id))
+    }
+}
+
+/// The change of a pattern whose affix a branch has lost: the verb alone then
+/// serves for both members of a pair.
+pub(super) fn outlived(language: &Language) -> Option<GrammarEvent> {
+    let construction = Construction::VerbPairs;
+    let from = language.grammar.syntax.pattern(construction);
+    let lost = language.formation.affix(AffixUse::Causative).is_none();
+    (from == Some(Pattern::Causative) && lost).then_some(GrammarEvent::PatternChanged {
+        construction,
+        from,
+        to: Some(Pattern::Labile),
+    })
 }
 
 /// Which lexeme expresses each concept in an epoch.
@@ -878,8 +906,12 @@ impl<'a> Draw<'a, '_, '_> {
         for c in &self.cat.grammar.constructions {
             let now = self.state.syntax.pattern(c.name);
             let open: Vec<&PatternData> = {
-                let has = |k: Category, g: &Gram| self.state.morphology.has(k, g);
-                c.open(&has, &self.state.syntax.constructions)
+                let means = Available {
+                    has: &|k, g| self.state.morphology.has(k, g),
+                    affix: &|u| self.now.formation.affix(u).is_some(),
+                    words: self.now.two_roots(self.cat),
+                };
+                c.open(&means, &self.state.syntax.constructions)
             };
             let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
                 // The best pattern leaves no room for others.
@@ -1773,7 +1805,7 @@ mod tests {
         made.clone()
     }
 
-    fn moment<'a>(language: &Language, survivors: &'a BTreeSet<LexemeId>) -> Moment<'a> {
+    fn moment<'a>(language: &'a Language, survivors: &'a BTreeSet<LexemeId>) -> Moment<'a> {
         Moment {
             epoch: 1,
             date_bp: 1000,
@@ -1782,6 +1814,7 @@ mod tests {
             survivors,
             neighbours: Vec::new(),
             pace: 100,
+            formation: &language.formation,
         }
     }
 

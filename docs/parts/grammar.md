@@ -25,7 +25,7 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 
 `syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
 
-`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
+`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, pairs of verbs such as 'the house burned' and 'he burned the house', and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or an affix for causatives, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
 
 **Negation** is an affix, a particle, or the word for 'not'. In a tenth of the languages it has two parts, one on each side of the verb, as in French *ne … pas*. The second is an ordinary word (`second_negator`), and `negator` names the word that negates where that is no longer the word for 'not'.
 
@@ -46,6 +46,7 @@ A marker is a word, an affix or, for modality, a verb. Each region has one gloss
 - The tree, the words, the gloss and the translation come from one structure.
 - A role such as place is marked by a case where there is one that is still distinct, and otherwise by an adposition. An adposition thus takes over when a case is lost.
 - The recipient of a gift follows the pattern of giving. It is marked by the dative or, without one, by the adposition of a goal; or it is a second object; or it is the only object, and the gift is marked like an instrument. A language with a dative always uses it.
+- A verb such as 'burn' or 'break' has `comes_from` in `data/concepts.toml`: it is said of what happens to a thing and of who brings it about. By the pattern of verb pairs the use with an object has the causative affix, or the use without one the ending of the passive, or both are the same, or they are two words (`with_object`). What is thought of as coming from the thing itself, such as freezing, never has the passive: there the causative marks the other use.
 - A clause knows what was said before it. A pronoun has the gender of the noun it stands for, in the clause before or, where the data name it (`stands_for`), in an earlier sentence, and the verb agrees with that. The two parts of a coordination each have their own subject.
 - A verb that depends on another and is not finite shows negation and voice only, or is bare where the language has no form for it. The subject of "begin" or "must" is marked as the inner verb asks, so it is ergative only if that verb has an object.
 - A demonstrative refers back, and so takes an article only in a language that stacks the two.
@@ -65,6 +66,7 @@ All of it happens in the epochs, on the forms as they are by then.
 - A lever at odds with that order attracts rivals faster. Loss of case pushes SOV towards SVO.
 - What a branch gives up by drift, a pattern of a construction or a word that introduces clauses, does not come back on it.
 - A construction can go back from each pattern to the one before, on another branch, and does either as often as the weights in the data say. In the long run the patterns thus stay as common as in the world.
+- Where a branch loses the causative affix, a language that marked pairs of verbs by it has one verb for both.
 - A combination that hardly occurs, such as VO with the relative clause first, does not last (`untenable`).
 
 **Forms** change in answer to one another:

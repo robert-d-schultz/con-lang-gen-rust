@@ -3,12 +3,12 @@
 
 use super::build::Speaker;
 use super::catalogue::{
-    Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, Term, Time, VoiceKind,
+    Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Paired, Person, Term, Time,
+    VoiceKind,
 };
 use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::terms::Category;
-use crate::lexicon::catalogue::AffixUse;
-use crate::lexicon::catalogue::Gram;
+use crate::lexicon::catalogue::{AffixUse, ComesFrom, ConceptId, Gram};
 
 impl Speaker<'_> {
     pub(super) fn pattern(&self, c: Construction) -> Option<Pattern> {
@@ -23,6 +23,7 @@ impl Speaker<'_> {
     pub(super) fn reworded(&self, c: &Clause) -> Clause {
         let mut c = c.clone();
         self.giving(&mut c);
+        self.pair(&mut c);
         self.voice(&mut c);
         self.comparison(&mut c);
         self.possession(&mut c);
@@ -58,6 +59,42 @@ impl Speaker<'_> {
                 }
             }
             _ => c.obliques[at].word = Some(Term::of("at")),
+        }
+    }
+
+    /// A verb that is said both of what happens to a thing and of who brings it
+    /// about has a mark in one of the two uses, or gives way to another verb.
+    fn pair(&self, c: &mut Clause) {
+        let Some(id) = c.verb.concept(self.choice) else {
+            return;
+        };
+        let words = &self.cat.lexicon;
+        let concept = words.concept(&ConceptId(id.to_owned()));
+        let Some(from) = concept.and_then(|c| c.comes_from) else {
+            return;
+        };
+        // The passive is made of the verb that has an object.
+        let acts = c.object.is_some();
+        let affix = self.lang.formation.affix(AffixUse::Causative).is_some();
+        let pattern = self.pattern(Construction::VerbPairs);
+        match pattern {
+            Some(Pattern::Causative) if acts && affix => c.paired = Some(Paired::Causative),
+            // What comes of itself has no mark there either.
+            Some(Pattern::Anticausative) if from == ComesFrom::Inside && acts && affix => {
+                c.paired = Some(Paired::Causative);
+            }
+            Some(Pattern::Anticausative) if from == ComesFrom::Outside && !acts => {
+                c.paired = Some(Paired::Anticausative);
+            }
+            Some(Pattern::TwoRoots) if acts => {
+                let partner = words
+                    .partner(id)
+                    .filter(|p| self.lang.lexicon.for_concept(&p.id.0).is_some());
+                if let Some(partner) = partner {
+                    c.verb = Term::of(&partner.id.0);
+                }
+            }
+            _ => {}
         }
     }
 

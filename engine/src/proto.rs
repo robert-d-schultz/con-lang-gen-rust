@@ -6,8 +6,10 @@ use std::collections::BTreeSet;
 use crate::data::Catalogue;
 use crate::grammar;
 use crate::grammar::Lever;
+use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::terms::MorphType;
 use crate::language::{Language, occurring_segments};
+use crate::lexicon::catalogue::Concept;
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{self, formation, numerals};
@@ -100,17 +102,6 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
     );
     let words = (&cat.grammar, &cat.functions);
     grammar::draw_function_words(words, &mut grammar, (&lexicon, &maker), &stream);
-    grammar::draw_constructions(words, &mut grammar, &stream);
-    if grammar.has_clusivity() {
-        lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
-    }
-    let mut numerals = numerals::generate(
-        &cat.numerals,
-        &cat.lexicon,
-        &maker,
-        (seed, "proto/numerals"),
-        &mut lexicon,
-    );
     let mut formation_rng = stream("formation");
     let follows = formation_rng.chance(cat.formation.follows_genitive);
     let head_last = grammar.syntax.is(Lever::GenitiveFirst) == follows;
@@ -119,6 +110,21 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
         &maker,
         (grammar.morphology.suffixing, head_last),
         &mut formation_rng,
+    );
+    grammar::draw_constructions(words, &mut grammar, &formation, &stream);
+    let inclusive = grammar.has_clusivity();
+    let two_roots = grammar.syntax.pattern(Construction::VerbPairs) == Some(Pattern::TwoRoots);
+    let special = |c: &Concept| {
+        (inclusive && c.only_with_clusivity) || (two_roots && c.with_object.is_some())
+    };
+    let data = (&cat.lexicon, &special as &dyn Fn(&Concept) -> bool);
+    lexicon::add_special(data, &maker, seed, "proto/lexicon", &mut lexicon);
+    let mut numerals = numerals::generate(
+        &cat.numerals,
+        &cat.lexicon,
+        &maker,
+        (seed, "proto/numerals"),
+        &mut lexicon,
     );
     formation::build(
         &cat.formation,

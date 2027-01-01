@@ -245,11 +245,11 @@ pub fn generate(
     }
 }
 
-/// Adds the words that only a language with an inclusive and an exclusive
-/// 'we' has, each after the word of the concept before it in the list. To
-/// be called when the grammar turns out to make the distinction.
-pub fn add_clusivity(
-    data: &LexiconData,
+/// Adds the words for some concepts that only a language of a certain grammar
+/// has, such as an inclusive 'we', each after the word of the concept before
+/// it in the list. To be called when the grammar turns out to be so.
+pub fn add_special(
+    (data, wanted): (&LexiconData, &dyn Fn(&catalogue::Concept) -> bool),
     maker: &FormMaker<'_>,
     seed: crate::rng::Seed,
     stream: &str,
@@ -258,7 +258,7 @@ pub fn add_clusivity(
     let mut used = lexicon.forms_in_use();
     let mut next = lexicon.lexemes.iter().map(|l| l.id.0 + 1).max();
     for (i, c) in data.concepts.iter().enumerate() {
-        if !c.only_with_clusivity || lexicon.for_concept(&c.id.0).is_some() {
+        if !wanted(c) || lexicon.for_concept(&c.id.0).is_some() {
             continue;
         }
         let mut rng = Stream::derive(seed, stream, &format!("root/{}", c.id));

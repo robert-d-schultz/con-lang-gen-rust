@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData};
+use crate::lexicon::formation::WordFormation;
 use crate::lexicon::forms::{AffixShape, FormMaker};
 use crate::lexicon::{Lexeme, LexemeId};
 use crate::phonology::catalogue::Side;
@@ -770,6 +771,7 @@ pub fn draw_function_words(
 pub fn draw_constructions(
     (data, words): (&GrammarData, &FunctionData),
     grammar: &mut Grammar,
+    formation: &WordFormation,
     stream: &dyn Fn(&str) -> Stream,
 ) {
     let mut rng = stream("grammar/noun_phrase");
@@ -779,8 +781,13 @@ pub fn draw_constructions(
         grammar.syntax.set(lever, value);
     }
     let morphology = &grammar.morphology;
-    let has = |c: Category, g: &Gram| morphology.has(c, g);
-    let patterns = construction::draw_constructions(&data.constructions, &has, stream);
+    let means = construction::Available {
+        has: &|c, g| morphology.has(c, g),
+        affix: &|u| formation.affix(u).is_some(),
+        // They are added when the grammar turns out to need them.
+        words: true,
+    };
+    let patterns = construction::draw_constructions(&data.constructions, &means, stream);
     grammar.syntax.constructions = patterns;
     let mut rng = stream("grammar/negation");
     if rng.chance(data.syntax.double_negation) {

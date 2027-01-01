@@ -4,8 +4,8 @@
 use std::cell::Cell;
 
 use super::catalogue::{
-    Choice, Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, QuestionKind, Term,
-    Time, VoiceKind,
+    Choice, Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Paired, Person,
+    QuestionKind, Term, Time, VoiceKind,
 };
 use super::{GlossedMorph, PhraseLabel, Token, Tree, WordClass};
 use crate::data::Catalogue;
@@ -896,14 +896,15 @@ impl<'a> Speaker<'a> {
     ) -> Option<Draft> {
         let concept = c.verb.concept(self.choice)?;
         let (lexeme, gloss) = self.lexeme(concept)?;
-        let caused = if c.caused {
+        let causes = c.caused || c.paired == Some(Paired::Causative);
+        let caused = if causes {
             Some(self.causative(lexeme)?)
         } else {
             None
         };
         let gloss = match &c.auxiliary {
             Some(gram) => gram.0.clone(),
-            None if c.caused => format!("{gloss}.CAUS"),
+            None if causes => format!("{gloss}.CAUS"),
             None => gloss,
         };
         let lexeme = caused.as_ref().unwrap_or(lexeme);
@@ -976,11 +977,12 @@ impl<'a> Speaker<'a> {
         negative: bool,
     ) -> Vec<(Category, Gram)> {
         let gender: Vec<&str> = gender.iter().map(|g| g.0.as_str()).collect();
+        let befalls = c.paired == Some(Paired::Anticausative);
         // A bare verb has no ending but those that change what it says.
         let bare = c.bare && c.form.is_none();
         let kept = |s: Category| match s {
             Category::Negation => negative,
-            Category::Voice => c.voice.is_some(),
+            Category::Voice => c.voice.is_some() || befalls,
             _ => false,
         };
         let form: Vec<&str> = c.form.into_iter().collect();
@@ -1014,6 +1016,7 @@ impl<'a> Speaker<'a> {
                     Category::Voice => match c.voice {
                         Some(VoiceKind::Passive) => &["PASS"],
                         Some(VoiceKind::Antipassive) => &["ANTIP"],
+                        None if befalls => &["PASS"],
                         None => &[],
                     },
                     Category::Form => &form[..],

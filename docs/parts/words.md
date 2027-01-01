@@ -6,7 +6,7 @@
 
 `data/concepts.toml` has 606 meanings: the Swadesh list and about 400 more, none later than the Bronze Age. Each has a field, a class of stability, a class of frequency and, for many, the usual ways to build a word for it (`made`). Several concepts may share a word, by pairs from CLICS, by the stage of the colour terms (Berlin and Kay), or by the pattern of the kin terms (`data/colexification.toml`).
 
-A language may lack a word for something its people doesn't know. Sentences allow for that.
+A language may lack a word for something its people doesn't know. Sentences allow for that. Some words only languages of a certain grammar have: two words for 'we', and verbs such as 'burn (something)' where that is another word than 'burn'.
 
 ## Built words
 

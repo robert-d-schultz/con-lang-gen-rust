@@ -602,6 +602,17 @@ choices = [
 ]
 
 [[examples]]
+id = "verb_pair"
+english = "The {a} {v:past} the {p}, and the {q} {v:past} too."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, and = { subject = { noun = "$q" }, verb = "$v" } }
+choices = [
+    { a = ["enemy", "warrior", "king"], v = "burn", p = ["house", "temple", "boat"], q = ["forest", "bridge", "field"] },
+    { a = ["farmer", "neighbour", "thief"], v = "burn", p = ["grass", "fence", "cart"], q = ["house", "oak", "barley"] },
+    { a = ["child", "boy", "guest"], v = "break", p = ["pot", "drum", "cup"], q = ["door", "basket"] },
+    { a = ["horse", "smith", "sailor"], v = "break", p = ["fence", "oar", "wheel"], q = ["cart", "rope", "bridge"] },
+]
+
+[[examples]]
 id = "causative"
 english = "The {c} made the {a} {v}."
 clause = { subject = { noun = "$a" }, verb = "$v", causer = { noun = "$c" } }

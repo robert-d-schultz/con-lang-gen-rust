@@ -8,8 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::terms::Category;
-use crate::lexicon::catalogue::ConceptId;
-use crate::lexicon::catalogue::Gram;
+use crate::lexicon::catalogue::{AffixUse, ConceptId, Gram};
 use crate::phonology::catalogue::{Weighted, pick};
 use crate::rng::{Probability, Stream};
 
@@ -41,6 +40,8 @@ pub enum Construction {
     CountedNoun,
     /// "The father gave the son a knife."
     Giving,
+    /// "The house burned" and "he burned the house".
+    VerbPairs,
 }
 
 /// A way to say one of them.
@@ -109,6 +110,14 @@ pub enum Pattern {
     TwoObjects,
     /// Gave the son with a knife.
     RecipientAsObject,
+    /// The house burned, he burned-CAUS the house.
+    Causative,
+    /// The house burned-PASS, he burned the house.
+    Anticausative,
+    /// The same verb in both, as in English.
+    Labile,
+    /// Two verbs that have nothing to do with each other.
+    TwoRoots,
 }
 
 /// A word that introduces a kind of clause.
@@ -163,12 +172,29 @@ pub struct PatternData {
     /// A value it must not have.
     #[serde(default)]
     pub without: Option<(Category, Gram)>,
+    /// A use for which the language must have a derivational affix.
+    #[serde(default)]
+    pub affix: Option<AffixUse>,
+    /// Whether it needs words that not every language has.
+    #[serde(default)]
+    pub words: bool,
     /// A pattern that another construction must follow for it.
     #[serde(default)]
     pub beside: Option<(Construction, Pattern)>,
     /// What it turns into.
     #[serde(default)]
     pub becomes: Vec<Pattern>,
+}
+
+/// What a language has that a pattern may need.
+#[derive(Clone, Copy)]
+pub struct Available<'a> {
+    /// Whether the grammar has a value.
+    pub has: &'a dyn Fn(Category, &Gram) -> bool,
+    /// Whether a derivational affix has a use.
+    pub affix: &'a dyn Fn(AffixUse) -> bool,
+    /// Whether the lexicon has the words that only some patterns need.
+    pub words: bool,
 }
 
 /// `[[constructions]]`.
@@ -186,11 +212,14 @@ impl ConstructionData {
     /// constructions follow these.
     pub fn open(
         &self,
-        has: &dyn Fn(Category, &Gram) -> bool,
+        means: &Available<'_>,
         others: &BTreeMap<Construction, Pattern>,
     ) -> Vec<&PatternData> {
+        let has = means.has;
         let able = |p: &&PatternData| {
-            p.needs.as_ref().is_none_or(|(c, g)| has(*c, g))
+            p.affix.is_none_or(means.affix)
+                && (means.words || !p.words)
+                && p.needs.as_ref().is_none_or(|(c, g)| has(*c, g))
                 && !p.without.as_ref().is_some_and(|(c, g)| has(*c, g))
                 && p.beside.is_none_or(|(c, q)| others.get(&c) == Some(&q))
         };
@@ -211,11 +240,11 @@ impl ConstructionData {
     /// Draws one of the open patterns.
     pub fn draw(
         &self,
-        has: &dyn Fn(Category, &Gram) -> bool,
+        means: &Available<'_>,
         others: &BTreeMap<Construction, Pattern>,
         rng: &mut Stream,
     ) -> Option<Pattern> {
-        let open = self.open(has, others);
+        let open = self.open(means, others);
         rng.choose_weighted(&open, |p| p.weight).map(|p| p.pattern)
     }
 }
@@ -248,13 +277,13 @@ pub struct ClassifierKind {
 /// Draws the pattern of every construction. Each has a stream of its own.
 pub(super) fn draw_constructions(
     data: &[ConstructionData],
-    has: &dyn Fn(Category, &Gram) -> bool,
+    means: &Available<'_>,
     stream: &dyn Fn(&str) -> Stream,
 ) -> BTreeMap<Construction, Pattern> {
     let mut out = BTreeMap::new();
     for c in data {
         let mut rng = stream(&format!("grammar/constructions/{:?}", c.name));
-        if let Some(pattern) = c.draw(has, &out, &mut rng) {
+        if let Some(pattern) = c.draw(means, &out, &mut rng) {
             out.insert(c.name, pattern);
         }
     }
@@ -308,14 +337,18 @@ mod tests {
         let cat = Catalogue::load_default().unwrap();
         for data in &cat.grammar.constructions {
             for able in [true, false] {
-                let has = |_: Category, _: &Gram| able;
+                let means = Available {
+                    has: &|_, _| able,
+                    affix: &|_| able,
+                    words: able,
+                };
                 let others = others(data, able);
-                let open = data.open(&has, &others);
+                let open = data.open(&means, &others);
                 let total: u32 = open.iter().map(|p| p.weight).sum();
                 let mut rng = Stream::derive(Seed(1), "test", &format!("{:?}", data.name));
                 let mut counts: BTreeMap<Pattern, u32> = BTreeMap::new();
                 for _ in 0..DRAWS {
-                    if let Some(p) = data.draw(&has, &others, &mut rng) {
+                    if let Some(p) = data.draw(&means, &others, &mut rng) {
                         *counts.entry(p).or_default() += 1;
                     }
                 }
@@ -342,7 +375,12 @@ mod tests {
         let cat = Catalogue::load_default().unwrap();
         for data in &cat.grammar.constructions {
             for able in [true, false] {
-                let open = data.open(&|_, _| able, &others(data, able));
+                let means = Available {
+                    has: &|_, _| able,
+                    affix: &|_| able,
+                    words: able,
+                };
+                let open = data.open(&means, &others(data, able));
                 let total: u32 = open.iter().map(|p| p.weight).sum();
                 // One that is always chosen where it can be is never left.
                 if open.iter().any(|p| p.weight * 100 > total * 99) {

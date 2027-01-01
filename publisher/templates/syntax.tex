@@ -387,6 +387,35 @@ The verb has a causative affix, \ipa{((( c.causative )))}.
   "There is no causative affix: one says `make', and adds a clause."
 ]) )))
 ((* endif *))
+((* elif id == "verb_pairs" *))
+((* if c.verb_pairs == "causative" *))
+((( say(key ~ "/verb-pairs", plain=[
+  "Verbs such as `burn' and `break' by themselves say what happens to a thing. With an object they take the causative affix.",
+  "`Burn' and `break' are said of the thing that burns or breaks. For whoever brings it about they need the causative.",
+  "A verb like `burn' has no object of its own accord: `to burn something' is its causative.",
+]) )))
+((* elif c.verb_pairs == "anticausative" *))
+((( say(key ~ "/verb-pairs", plain=[
+  "Verbs such as `burn' and `break' have an object. Of a thing that burns or breaks without anyone's doing they are said in the passive.",
+  "`Burn' and `break' tell what someone does to a thing. When it happens of itself, the verb has the ending of the passive.",
+  "A verb like `burn' names what someone does. A house that merely burns takes the marker of the passive on the verb.",
+]) )))
+((* elif c.verb_pairs == "two_roots" *))
+((( say(key ~ "/verb-pairs", plain=[
+  "To burn and to burn something are two verbs with nothing in common, and so it is with `break', `sink' and `wake'.",
+  "Verbs such as `burn', `break', `sink' and `wake' cannot take an object, and with one another verb is used.",
+  "What happens to a thing and what someone does to it are told apart by the verb itself in the pairs for `burn', `break', `sink' and `wake'.",
+]) )))
+((* if c.pair_words *))
+Without an object, `burn' is \ipa{((( c.pair_words[0][0]|syllables )))}, with one \ipa{((( c.pair_words[0][1]|syllables )))}.
+((* endif *))
+((* elif c.verb_pairs == "labile" *))
+((( say(key ~ "/verb-pairs", plain=[
+  "Verbs such as `burn' and `break' are used with an object and without one, and nothing on the verb tells which.",
+  "`Burn' and `break' serve both for what happens to a thing and for what someone does to it.",
+  "The same verb, unchanged, says that a thing burns and that someone burns it.",
+]) )))
+((* endif *))
 ((* elif id == "command" *))
 ((* if c.imperative *))
 ((( say(key ~ "/imperative", plain=[
@@ -644,6 +673,7 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((* set body *))
 ((( told(["voice"], ["passive", "antipassive"]) )))
 ((( told(["causation"], ["causative"]) )))
+((( told(["verb_pairs"], ["verb_pair"]) )))
 ((( told(["command"], ["command"]) )))
 ((( told(["prohibition"], ["prohibition"]) )))
 ((* endset *))

@@ -50,6 +50,7 @@ Seen in `survey` over 200 families, December 2026, as differences between proto-
 - No meaning has two competing articles or modals, classifiers are never optional, and there are no indefinite pronouns. Plural and mass nouns take no indefinite article.
 - Articles are said wherever their meaning and the grammar allow. In most languages they are not obligatory even there (Dryer 2014).
 - Sample paradigms are all of frequent words, so the faster levelling of rare ones hardly shows.
+- Two roots for a pair such as 'burn' with and without an object come down from the proto-language only. A branch can give them up and take them back while it has the words, but none makes a second root out of another verb.
 
 ### World
 
