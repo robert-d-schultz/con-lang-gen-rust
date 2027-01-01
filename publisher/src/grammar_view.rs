@@ -1,7 +1,7 @@
 //! The view of a branch's grammatical history: the log's events, with the
 //! steps of each word-order change gathered into one account.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::grammar::construction::Pattern;
 use conlang_engine::grammar::functions::Range;
@@ -90,6 +90,10 @@ pub struct GrammarItem {
     /// The word that the change is about, and its form at the time.
     pub gloss: String,
     pub form: String,
+    /// Whether another marker gave way to this one.
+    pub taken: bool,
+    /// The value that was given up for this one.
+    pub dropped: Option<String>,
     /// The words whose paradigms were levelled in one period.
     pub words: Vec<WordView>,
     pub examples: Vec<FormView>,
@@ -361,7 +365,8 @@ struct Teller<'a> {
     past: PastForms<'a>,
     name_of: &'a dyn Fn(&str) -> String,
     syntax: Syntax,
-    categories: Vec<Category>,
+    /// The categories the language has, with their values.
+    values: BTreeMap<Category, BTreeSet<Gram>>,
     open: BTreeMap<Lever, Open>,
     out: Vec<GrammarItem>,
 }
@@ -377,6 +382,15 @@ impl Teller<'_> {
 
     fn span(&self, from: u32, to: u32) -> (u32, u32) {
         (from, period_end(self.history, to))
+    }
+
+    /// The side of the verb that the word joining the negator is on.
+    fn beside_negator(&self) -> &'static str {
+        if self.syntax.is(Lever::NegationBeforeVerb) {
+            "after"
+        } else {
+            "before"
+        }
     }
 
     /// A change that was complete in one epoch.
@@ -421,6 +435,7 @@ impl Teller<'_> {
             | GrammarEvent::Grammaticalized { .. }
             | GrammarEvent::Bound { .. }
             | GrammarEvent::RangeChanged { .. }
+            | GrammarEvent::ValueShifted { .. }
             | GrammarEvent::AuxiliaryArose { .. }
             | GrammarEvent::AuxiliaryLost { .. } => self.marking(c),
             GrammarEvent::Levelled { .. }
@@ -437,7 +452,9 @@ impl Teller<'_> {
             | GrammarEvent::ClassifierArose { .. }
             | GrammarEvent::ClassifierLost { .. }
             | GrammarEvent::ClassifierUseGained { .. }
-            | GrammarEvent::ClassifierUseLost { .. } => self.sentences(c),
+            | GrammarEvent::ClassifierUseLost { .. }
+            | GrammarEvent::NegationDoubled { .. }
+            | GrammarEvent::NegatorDropped => self.sentences(c),
         }
         c.event.enact_on(&mut self.syntax);
     }
@@ -525,14 +542,20 @@ impl Teller<'_> {
                 kept,
                 lost,
                 into,
-            } => self.out.push(GrammarItem {
-                category: category.label().to_owned(),
-                grams: vec![kept.0.clone(), lost.0.clone()],
-                into: (into != kept).then(|| into.0.clone()),
-                ..self.plain(c, "merged")
-            }),
+            } => {
+                if let Some(values) = self.values.get_mut(category) {
+                    values.retain(|g| g != kept && g != lost);
+                    values.insert(into.clone());
+                }
+                self.out.push(GrammarItem {
+                    category: category.label().to_owned(),
+                    grams: vec![kept.0.clone(), lost.0.clone()],
+                    into: (into != kept).then(|| into.0.clone()),
+                    ..self.plain(c, "merged")
+                });
+            }
             GrammarEvent::CategoryLost { category } => {
-                self.categories.retain(|x| x != category);
+                self.values.remove(category);
                 self.out.push(GrammarItem {
                     category: category.label().to_owned(),
                     ..self.plain(c, "lost")
@@ -545,10 +568,9 @@ impl Teller<'_> {
                 host,
                 ..
             } => {
-                let new_category = !self.categories.contains(category);
-                if new_category {
-                    self.categories.push(*category);
-                }
+                let new_category = !self.values.contains_key(category);
+                let values = self.values.entry(*category).or_default();
+                values.extend(innovations.iter().map(|i| i.gram.clone()));
                 let mut item = self.plain(c, "grammaticalized");
                 // A particle is the same with every form of the word.
                 let new = innovations.iter().filter(|i| i.source.is_some()).count();
@@ -587,6 +609,42 @@ impl Teller<'_> {
                     gained: told(gained),
                     ceased: told(ceased),
                     ..self.plain(c, "range")
+                });
+            }
+            GrammarEvent::ValueShifted {
+                category,
+                from,
+                into,
+                to,
+                unmarked,
+                dropped,
+            } => {
+                let new_category = !self.values.contains_key(into);
+                if let Some(old) = self.values.get_mut(category) {
+                    old.remove(from);
+                    old.retain(|g| dropped.as_ref() != Some(g));
+                }
+                let values = self.values.entry(*into).or_default();
+                let taken = !values.insert(to.clone());
+                // A category that has only its unmarked value is none.
+                let left = self.values.get(category).map_or(0, BTreeSet::len);
+                let lost = into != category && left < 2;
+                if lost {
+                    self.values.remove(category);
+                }
+                let name = |g: &Gram| self.record.abbreviations.get(&g.0).cloned();
+                self.out.push(GrammarItem {
+                    category: category.label().to_owned(),
+                    grams: vec![from.0.clone(), to.0.clone()],
+                    old: name(from).unwrap_or_default(),
+                    new: name(to).unwrap_or_default(),
+                    new_category,
+                    taken,
+                    ceased: lost.then(|| category.label().to_owned()),
+                    gained: new_category.then(|| into.label().to_owned()),
+                    into: unmarked.as_ref().map(|g| g.0.clone()),
+                    dropped: dropped.as_ref().map(|g| g.0.clone()),
+                    ..self.plain(c, "value_shifted")
                 });
             }
             GrammarEvent::AuxiliaryArose { auxiliary } => self.out.push(GrammarItem {
@@ -764,6 +822,22 @@ impl Teller<'_> {
                     ..self.plain(c, "classifier")
                 });
             }
+            GrammarEvent::NegationDoubled { concept } => self.out.push(GrammarItem {
+                gloss: self.gloss(concept).unwrap_or_default(),
+                form: self.past.for_concept(concept, c.epoch),
+                placement: self.beside_negator().to_owned(),
+                ..self.plain(c, "negation_doubled")
+            }),
+            GrammarEvent::NegatorDropped => {
+                let second = self.syntax.second_negator.clone();
+                let gloss = second.as_ref().and_then(|c| self.gloss(c));
+                self.out.push(GrammarItem {
+                    gloss: gloss.unwrap_or_default(),
+                    form: second.map_or_else(String::new, |x| self.past.for_concept(&x, c.epoch)),
+                    placement: self.beside_negator().to_owned(),
+                    ..self.plain(c, "negator_dropped")
+                });
+            }
             GrammarEvent::ClassifierLost { concept } => self.out.push(GrammarItem {
                 gloss: self.gloss(concept).unwrap_or_default(),
                 form: self.past.for_concept(concept, c.epoch),
@@ -864,7 +938,9 @@ pub fn build(
         past: PastForms::new(parent, child, history),
         name_of,
         syntax,
-        categories: categories.map(|s| s.category).collect(),
+        values: categories
+            .map(|s| (s.category, s.values.iter().cloned().collect()))
+            .collect(),
         open,
         out: Vec::new(),
     };

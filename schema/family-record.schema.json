@@ -3327,6 +3327,88 @@
           ]
         },
         {
+          "description": "The marker of one value came to mark another, of its own category or of\nanother one: what said that a thing is finished says that it is past.\nA marker that the new value had already gave way to it.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/Category"
+            },
+            "dropped": {
+              "description": "The value that went with it: once the old passive is the plain way\nto say who does what, there is no accusative.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Gram"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "from": {
+              "$ref": "#/$defs/Gram"
+            },
+            "into": {
+              "description": "The category of the new value.",
+              "$ref": "#/$defs/Category"
+            },
+            "kind": {
+              "type": "string",
+              "const": "value_shifted"
+            },
+            "to": {
+              "$ref": "#/$defs/Gram"
+            },
+            "unmarked": {
+              "description": "What the unmarked value of that category is called from then on,\nwhere the category or the name is new.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Gram"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "category",
+            "from",
+            "into",
+            "to"
+          ]
+        },
+        {
+          "description": "A word came to be said beside the negator, on the other side of the\nverb, so that negation has two parts.",
+          "type": "object",
+          "properties": {
+            "concept": {
+              "$ref": "#/$defs/ConceptId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "negation_doubled"
+            }
+          },
+          "required": [
+            "kind",
+            "concept"
+          ]
+        },
+        {
+          "description": "The older of the two negators was no longer said, and the word that had\njoined it negates by itself.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "negator_dropped"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
           "description": "A verb came to mark possibility or necessity.",
           "type": "object",
           "properties": {
@@ -9058,6 +9140,17 @@
             "$ref": "#/$defs/Auxiliary"
           }
         },
+        "negator": {
+          "description": "The concept whose word negates, where that is no longer the word for\n'not' and no affix either.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "order": {
           "description": "The basic order, read off the clause that the levers give: here for\nreaders of the record, and kept in step by every change of a lever.",
           "$ref": "#/$defs/BasicOrder"
@@ -9089,6 +9182,17 @@
         },
         "relativizer": {
           "description": "The concept whose word introduces relative clauses, if one does.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "second_negator": {
+          "description": "The concept whose word is said beside the negator, on the other side of\nthe verb, where negation has two parts.",
           "anyOf": [
             {
               "$ref": "#/$defs/ConceptId"

@@ -83,6 +83,10 @@ fn traits(lang: &Language) -> Vec<(&'static str, &'static str, String)> {
         "after" => "word after".to_owned(),
         other => other.to_owned(),
     };
+    let negation = match fact("second_side").as_str() {
+        side @ ("before" | "after") => format!("{negation} and word {side}"),
+        _ => negation,
+    };
     let sounds = "sounds";
     let (words, clause, phrase) = ("morphology", "clause", "noun phrase");
     vec![

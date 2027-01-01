@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 36;
+const SUPPORTED_SCHEMA = 37;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -886,7 +886,9 @@ function grammar(L) {
       ["word for time", s.temporal ? `the word for ‘${s.temporal}’` : "none"],
       ["relativizer", s.relativizer ? `the word for ‘${s.relativizer}’` : "none"],
       ["complementizer", s.complementizer ? `the word for ‘${s.complementizer}’` : "none"],
-      ["negator", where("negation_before_verb", on("negation_before_verb") ? "before verb" : "after verb")],
+      ["negator", where("negation_before_verb", on("negation_before_verb") ? "before verb" : "after verb")
+        + (s.negator ? `, the word for ‘${s.negator}’` : "")],
+      ["second negator", s.second_negator ? `the word for ‘${s.second_negator}’, on the other side of the verb` : "none"],
     ]),
     el("h3", {}, "Morphology"),
     facts([["type", m.kind], ["affix position", m.suffixing ? "suffixing" : "prefixing"]]),

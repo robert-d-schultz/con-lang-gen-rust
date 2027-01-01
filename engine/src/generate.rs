@@ -9,6 +9,7 @@ use crate::analysis;
 use crate::data::Catalogue;
 use crate::family::{Each, Family, Node};
 use crate::grow::{Growth, grow};
+use crate::history::GrammarEvent;
 use crate::language;
 use crate::lexicon::catalogue::ConceptId;
 use crate::names::{self, LanguageName, Names, PersonalName};
@@ -69,6 +70,20 @@ fn abbreviations(
     for node in root.nodes() {
         for c in &node.language.grammar.morphology.categories {
             c.values.iter().for_each(|g| note(&g.0));
+        }
+        // The history tells of values that came and went too.
+        let changes = node.history.iter().flat_map(|h| &h.grammar_changes);
+        for c in changes {
+            match &c.event {
+                GrammarEvent::Grammaticalized { innovations, .. } => {
+                    innovations.iter().for_each(|i| note(&i.gram.0));
+                }
+                GrammarEvent::ValueShifted { from, to, .. } => {
+                    note(&from.0);
+                    note(&to.0);
+                }
+                _ => {}
+            }
         }
     }
     let words = sentences.values().flat_map(Sentences::all);

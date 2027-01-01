@@ -11,6 +11,7 @@ Four hosts inflect: nouns, verbs, adjectives with demonstratives, and personal p
 - **Unmarked values** nearly always have no ending; the chance is set for each category (`zero_unmarked`). Definiteness is marked closer to the noun than case.
 - **Gender** goes by groups of meanings, then by the ending of the stem, with a few exceptions. Some languages without gender have classifiers.
 - **What rests on what** (`rests_on`): verbs agree only where they have tense, aspect or mood, and only a language with number has gender (Greenberg's Universals 30 and 36).
+- **Tense** may tell degrees of the past apart: a recent past, or a remote one.
 - **Case** is far commoner where the object comes before the verb; `p` in the data may be one share for each order.
 - **Prefix or suffix** is drawn for each category, by whether the language mostly suffixes and by its order (`suffixed`). Case has prefixes only beside prepositions, and rarely.
 - **Inflection classes** share part of their affixes with the main class. An ending tells the class only if each class then gets enough words.
@@ -29,6 +30,8 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 The **copula** (`copula.rs`) is the word that links a subject to a noun. It is the verb *be*, another verb (*sit*, *stand*) or a word that is no verb (*this*, *that*, *he*), or there is none, in the present or at all. A copula that is no verb has no endings, so where verbs have a past, only the present uses it, and *be* serves in the other tenses. The verb *be* goes on saying that something exists or is somewhere, whatever the copula is.
 
 An adjective as predicate is a verb, or is linked as a noun is, or only the few common ones are. Verbs are far commoner in languages without a past tense, so the weights of the patterns go by that.
+
+**Negation** is an affix, a particle, or the word for 'not'. In a tenth of the languages it has two parts, one on each side of the verb, as in French *ne … pas*. The second is an ordinary word (`second_negator`), and `negator` names the word that negates where that is no longer the word for 'not'.
 
 ## Function words
 
@@ -74,6 +77,8 @@ All of it happens in the epochs, on the forms as they are by then.
 - *Disuse.* Categories and values such as the dual also go while they still have forms. Rates of gain and loss balance at the typological frequencies. A category that another rests on waits for that one to go. If its forms are worn away, it is renewed, or takes the other with it.
 - *Grammaticalization.* New markers come from the language's own words, along attested clines. A word becomes a particle and later an affix, and keeps the word as its etymology. Words that introduce clauses arise and are renewed the same way.
 - *Copulas* arise from demonstratives, pronouns and verbs of posture or existence, are renewed from them, and go out of use, often in the present alone.
+- *From value to value.* A marker goes on to another value along `[[shifts]]`: a perfective becomes a past, a recent past the general one, an ablative a genitive. Where there is a passive, the case of its agent may become an ergative: the passive is then the plain way to say who does what, and the accusative goes. It is the same affix or particle with another meaning. The value it had is gone, and with it a category left without a contrast; one that the marker is the first of begins with it. An older marker of the new value gives way, and may go over to a third, as an old past to the remote past. Only a marker that shares its form with no other category can do this.
+- *Negation in a cycle* (Jespersen). A word joins the negator to strengthen it and is then always said, and later the older negator is dropped. So negation changes sides, and what negates is another word. While there are two, neither moves.
 - *Ranges.* An article spreads down its steps, as from definite to specific. A modal takes in a neighbouring flavour, from ability outwards to knowledge, or stops telling its force. Classifiers gain and lose uses one neighbour at a time.
 - *Levelling.* An irregular paradigm is remade from its citation form, rare words sooner than frequent ones. A predictable alternation is allophony, not irregularity.
 - Genders merge, small inflection classes empty into the largest, and suppletion arises and is lost.

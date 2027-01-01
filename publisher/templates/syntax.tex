@@ -72,6 +72,14 @@ Neither case nor agreement marks grammatical relations, so alignment is neutral:
 ((* if s.core_cases_alike is defined *))
 In the sample paradigms, though, the two cases have the same form throughout.
 ((* endif *))
+((* elif id == "recent" *))
+((* if s.recent is defined *))
+((( say(key ~ "/recent", plain=[
+  "What happened a moment ago takes the recent past, not the plain one.",
+  "For what has only just happened there is a past tense of its own, the recent past.",
+  "The recent past is for what has only just happened."
+]) )))
+((* endif *))
 ((* elif id == "pro_drop" *))
 ((* if s.pro_drop == "by_agreement" *))
 ((( say(key ~ "/pro-drop", plain=[
@@ -451,6 +459,16 @@ The verb has a causative affix, \ipa{((( c.causative )))}.
 ]) )))
 ((* else *))
 The negator((* if s.negator is defined *)), \ipa{/((( s.negator )))/},((* endif *)) stands ((( s.negation ))) the verb.
+((* if s.negator_gloss is defined *))
+It is the word for `((( s.negator_gloss )))', which does not have that meaning here.
+((* endif *))
+((* endif *))
+((* if s.second_negator is defined *))
+((( say(key ~ "/second-negator", plain=[
+  "That is only half of it: a second negator, \\ipa{/" ~ s.second_negator ~ "/}, `" ~ s.second_gloss ~ "', stands " ~ s.second_side ~ " the verb.",
+  "With it goes \\ipa{/" ~ s.second_negator ~ "/}, the word for `" ~ s.second_gloss ~ "', " ~ s.second_side ~ " the verb, so that negation has two parts.",
+  "Negation is double, since the word for `" ~ s.second_gloss ~ "', \\ipa{/" ~ s.second_negator ~ "/}, is always said " ~ s.second_side ~ " the verb as well.",
+]) )))
 ((* endif *))
 ((* elif id == "questions" *))
 ((* set k = variant(key ~ "/questions", 3) *))
@@ -632,6 +650,7 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 
 ((* endif *))
 ((( told(["pro_drop"], ["pronouns"]) )))
+((( told(["recent"], ["recent_past"]) )))
 ((( told(["clause_variation"], ["topic"]) )))
 ((( told(["objects"], []) )))
 ((( told(["adpositions", "adposition_variation"], ["place", "instrument"]) )))

@@ -151,6 +151,14 @@ pub struct Syntax {
     /// The question particle, if questions use one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub question_particle: Option<Word>,
+    /// The concept whose word negates, where that is no longer the word for
+    /// 'not' and no affix either.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub negator: Option<ConceptId>,
+    /// The concept whose word is said beside the negator, on the other side of
+    /// the verb, where negation has two parts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub second_negator: Option<ConceptId>,
     /// The concept whose word introduces relative clauses, if one does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub relativizer: Option<ConceptId>,
@@ -300,6 +308,8 @@ impl Syntax {
             alignment,
             polar_question,
             question_particle: None,
+            negator: None,
+            second_negator: None,
             relativizer: None,
             complementizer: None,
             purpose: None,

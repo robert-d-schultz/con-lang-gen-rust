@@ -161,6 +161,20 @@ impl State<'_> {
                     .lexeme(source.lexeme)
                     .map(|u| self.said(&g, &unstressed(u)));
             }
+            GrammarEvent::ValueShifted {
+                category,
+                from,
+                into,
+                to,
+                unmarked,
+                dropped,
+            } => {
+                if let Some(lost) = dropped {
+                    self.drop_value(*into, lost);
+                }
+                self.shift_value((*category, from), (*into, to), unmarked.as_ref());
+            }
+            GrammarEvent::NegatorDropped => self.lose_category(Category::Negation),
             // Nothing had the new range before.
             GrammarEvent::RangeChanged { category, from, to } => {
                 self.merge_values(*category, from, to, to);
@@ -175,6 +189,7 @@ impl State<'_> {
             | GrammarEvent::PatternChanged { .. }
             | GrammarEvent::LinkerChanged { .. }
             | GrammarEvent::CopulaChanged { .. }
+            | GrammarEvent::NegationDoubled { .. }
             | GrammarEvent::ClassifierArose { .. }
             | GrammarEvent::ClassifierLost { .. }
             | GrammarEvent::ClassifierUseGained { .. }
@@ -277,6 +292,178 @@ impl State<'_> {
         if let Some(c) = category.agreeing().filter(|c| self.system(*c).is_some()) {
             self.merge_values(c, kept, lost, into);
         }
+    }
+
+    /// Leaves what a value stood for without a mark, in nouns and pronouns
+    /// alike if it is a case.
+    fn drop_value(&mut self, category: Category, lost: &Gram) {
+        let kinds = [category, Category::PronounCase];
+        let of_case = usize::from(category == Category::Case);
+        for &c in &kinds[..=of_case] {
+            let Some(base) = first_of(&self.morphology.categories, c) else {
+                continue;
+            };
+            if self.system(c).is_some_and(|s| s.values.contains(lost)) {
+                self.merge_values(c, &base, lost, &base);
+            }
+        }
+    }
+
+    /// Has the marker of one value mark another. What marked that one before
+    /// goes, and a category that is left with one value goes with it.
+    fn shift_value(
+        &mut self,
+        (category, from): (Category, &Gram),
+        (into, to): (Category, &Gram),
+        unmarked: Option<&Gram>,
+    ) {
+        let first = |state: &Self, c: Category| first_of(&state.morphology.categories, c);
+        // Pronouns keep the case system of nouns, as far as they have it.
+        let both = [category, Category::PronounCase];
+        let kinds = if category == Category::Case {
+            &both[..]
+        } else {
+            &both[..1]
+        };
+        if category == into {
+            let was = first(self, category);
+            for &c in kinds {
+                if self.system(c).is_some_and(|s| s.values.contains(from)) {
+                    self.merge_values(c, from, to, to);
+                }
+                if let Some((was, name)) = was.as_ref().zip(unmarked)
+                    && was != name
+                    && first(self, c).as_ref() == Some(was)
+                {
+                    self.merge_values(c, was, name, name);
+                }
+            }
+            return;
+        }
+        let was = first(self, into);
+        if let Some((was, name)) = was.as_ref().zip(unmarked)
+            && was != name
+        {
+            self.merge_values(into, was, name, name);
+        }
+        self.move_value((category, from), (into, to), unmarked);
+    }
+
+    /// The part of [`Self::shift_value`] that goes from one category to
+    /// another.
+    fn move_value(
+        &mut self,
+        (category, from): (Category, &Gram),
+        (into, to): (Category, &Gram),
+        unmarked: Option<&Gram>,
+    ) {
+        let Some(old) = self.system(category).cloned() else {
+            return;
+        };
+        let (Some(base), Some(at)) = (
+            old.values.first().cloned(),
+            old.values.iter().position(|g| g == from),
+        ) else {
+            return;
+        };
+        let g = self.ground();
+        let stays = old.values.len() > 2;
+        // Beside what is left of its old category the marker stands next
+        // further out.
+        if stays {
+            let of_host: BTreeSet<Category> = (self.morphology.categories.iter())
+                .filter(|s| s.host == old.host)
+                .map(|s| s.category)
+                .collect();
+            for s in &mut self.morphology.categories {
+                s.rank += u8::from(of_host.contains(&s.category) && s.rank > old.rank);
+            }
+            for e in &mut self.exponents {
+                let here = e.info.categories.iter().any(|c| of_host.contains(c));
+                e.info.rank += u8::from(here && e.info.rank > old.rank);
+            }
+        }
+        for (e, info) in self
+            .exponents
+            .iter_mut()
+            .map(|e| (&mut e.live, &mut e.info))
+        {
+            *e &= !(info.categories == [into] && info.grams == [to.clone()]);
+            if *e && info.categories == [category] {
+                if info.grams == [from.clone()] {
+                    info.categories = vec![into];
+                    info.grams = vec![to.clone()];
+                    info.rank += u8::from(stays);
+                } else {
+                    *e = stays;
+                }
+            }
+        }
+        self.suppletive
+            .retain(|(s, _)| (s.category, &s.gram) != (into, to));
+        for (s, _) in &mut self.suppletive {
+            if (s.category, &s.gram) == (category, from) {
+                (s.category, s.gram) = (into, to.clone());
+            }
+        }
+        let systems = &mut self.morphology.categories;
+        match systems.iter_mut().find(|s| s.category == into) {
+            Some(s) if s.values.contains(to) => {}
+            Some(s) => s.values.push(to.clone()),
+            None => systems.push(CategorySystem {
+                category: into,
+                values: unmarked.into_iter().chain([to]).cloned().collect(),
+                rank: old.rank + u8::from(stays),
+                ..old.clone()
+            }),
+        }
+        if stays {
+            for s in systems.iter_mut().filter(|s| s.category == category) {
+                s.values.remove(at);
+            }
+        } else {
+            systems.retain(|s| s.category != category);
+            self.suppletive.retain(|(s, _)| s.category != category);
+        }
+        let other = first_of(&self.morphology.categories, into);
+        let specs = self.morphology.cell_specs(old.host);
+        self.rebuild(|state, p, cells| {
+            if p.host != old.host {
+                return cells;
+            }
+            let class = state.classes.get(&p.lexeme).copied();
+            let made = |spec: &Vec<(Category, Gram)>| {
+                // The form had the old value and was unmarked for the new
+                // category, if that was there.
+                let is_new = spec.iter().any(|(c, g)| *c == into && g == to);
+                let mut same = cells.iter().filter(|c| {
+                    let value = |c: &CellTrace, x| c.value(x).cloned();
+                    let rest = c.grams.iter().filter(|(x, _)| *x != category && *x != into);
+                    let had = if is_new {
+                        value(c, category).as_ref() == Some(from)
+                            && value(c, into).is_none_or(|v| Some(v) == other)
+                    } else {
+                        let now = |x| spec.iter().find(|(c, _)| *c == x).map(|(_, g)| g.clone());
+                        value(c, category) == now(category).or_else(|| Some(base.clone()))
+                            && value(c, into).is_none_or(|v| Some(v) == now(into))
+                    };
+                    had && rest.into_iter().all(|g| spec.contains(g))
+                });
+                let fits = state.exponents_for(class, spec);
+                let kept = same.next().and_then(|c| {
+                    let mut c = c.clone();
+                    let gone = c.exponents.clone().into_iter().flatten();
+                    for e in gone.filter(|e| !fits.contains(e)) {
+                        c = state.strip(&g, &c, e)?;
+                    }
+                    c.grams.clone_from(spec);
+                    Some(c)
+                });
+                kept.or_else(|| state.realize(&g, p.lexeme, spec))
+            };
+            specs.iter().filter_map(made).collect()
+        });
+        self.refresh();
     }
 
     pub(super) fn lose_category(&mut self, category: Category) {
@@ -577,4 +764,10 @@ impl State<'_> {
             }
         }
     }
+}
+
+/// The unmarked value of a category, if the language has it.
+fn first_of(systems: &[CategorySystem], category: Category) -> Option<Gram> {
+    let system = systems.iter().find(|s| s.category == category);
+    system.and_then(|s| s.values.first().cloned())
 }

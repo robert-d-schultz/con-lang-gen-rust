@@ -895,23 +895,25 @@ impl<'a> Speaker<'a> {
         gender: Option<&Gram>,
     ) -> Option<Draft> {
         let concept = c.verb.concept(self.choice)?;
-        let negator = || self.plain(WordClass::Particle, "not", Some("NEG"));
-        let negator_first = self.set(Lever::NegationBeforeVerb, niches);
-        let copula = match c.link {
-            Link::Nothing if c.negative => return negator(),
-            Link::Nothing => return Some(Draft::Dropped),
-            Link::Word => Some(self.plain(WordClass::Particle, concept, Some("COP"))?),
-            _ => None,
-        };
-        if let Some(copula) = copula {
-            return Some(if c.negative {
-                Self::group(
-                    PhraseLabel::VerbGroup,
-                    ordered(negator_first, negator()?, copula),
-                )
+        // A clause without a verb is negated by words alone.
+        let by_words = |words: Vec<Draft>| {
+            if c.negative {
+                self.negated(words, Some(self.negator()?), niches)
             } else {
-                copula
-            });
+                Some(words)
+            }
+        };
+        match c.link {
+            Link::Nothing if c.negative => {
+                let words = by_words(Vec::new())?;
+                return Some(Self::group(PhraseLabel::VerbGroup, words));
+            }
+            Link::Nothing => return Some(Draft::Dropped),
+            Link::Word => {
+                let copula = self.plain(WordClass::Particle, concept, Some("COP"))?;
+                return Some(Self::group(PhraseLabel::VerbGroup, by_words(vec![copula])?));
+            }
+            Link::Verb | Link::Quality | Link::CopularVerb => {}
         }
         let (lexeme, gloss) = self.lexeme(concept)?;
         let caused = if c.caused {
@@ -952,12 +954,41 @@ impl<'a> Speaker<'a> {
             let plain = form(false);
             let marked = glossed(&words, "NEG") || glossed(&plain, "AFF");
             // Without a negative form of the verb, the word for 'not'.
-            if said(&words) == said(&plain) || !marked {
-                let at = if negator_first { 0 } else { words.len() };
-                words.insert(at, negator()?);
-            }
+            let first = if said(&words) == said(&plain) || !marked {
+                Some(self.negator()?)
+            } else {
+                None
+            };
+            words = self.negated(words, first, niches)?;
         }
         Some(Self::group(PhraseLabel::VerbGroup, words))
+    }
+
+    /// The word that negates.
+    fn negator(&self) -> Option<Draft> {
+        let word = self.lang.grammar.syntax.negator.as_ref();
+        let word = word.map_or("not", |c| &c.0);
+        self.plain(WordClass::Particle, word, Some("NEG"))
+    }
+
+    /// Words with the negator, if it is said, on its side of them. Where
+    /// negation has two parts, the second stands on the other side.
+    fn negated(
+        &self,
+        words: Vec<Draft>,
+        first: Option<Draft>,
+        niches: &[Niche],
+    ) -> Option<Vec<Draft>> {
+        let second = match &self.lang.grammar.syntax.second_negator {
+            Some(c) => Some(self.plain(WordClass::Particle, &c.0, Some("NEG"))?),
+            None => None,
+        };
+        let (left, right) = if self.set(Lever::NegationBeforeVerb, niches) {
+            (first, second)
+        } else {
+            (second, first)
+        };
+        Some(left.into_iter().chain(words).chain(right).collect())
     }
 
     /// A verb with the causative affix. It has no entry of its own.
@@ -999,12 +1030,13 @@ impl<'a> Speaker<'a> {
                 let wanted: &[&str] = match s.category {
                     Category::Tense => match c.tense {
                         Time::Remote => &["REM", "PST", "NFUT"],
+                        Time::Recent => &["REC", "PST", "NFUT"],
                         Time::Past => &["PST", "NFUT"],
                         Time::Present => &["PRS", "NFUT"],
                         Time::Future => &["FUT"],
                     },
                     Category::Aspect => match (c.aspect, c.tense) {
-                        (Course::Completed, Time::Past | Time::Remote) => &["PFV"],
+                        (Course::Completed, Time::Past | Time::Recent | Time::Remote) => &["PFV"],
                         (Course::Habitual, _) => &["HAB", "IPFV"],
                         (Course::Completed | Course::Ongoing, _) => &["IPFV"],
                     },

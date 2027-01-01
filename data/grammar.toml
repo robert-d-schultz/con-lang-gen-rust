@@ -112,11 +112,17 @@ name = "tense"
 pos = "verb"
 p = 0.6                        # WALS 66A/67A
 rank = 2
+# WALS 66A with 67A: of 169 languages with either, a past alone in 59, a past
+# and a future in 75, a future alone in 35. WALS 66A: degrees of remoteness in
+# 40 of the 134 with a past; how they divide is a guess.
 systems = [
-    { values = ["PRS", "PST"], weight = 40 },
-    { values = ["PRS", "PST", "FUT"], weight = 35 },
+    { values = ["PRS", "PST"], weight = 32 },
+    { values = ["PRS", "PST", "FUT"], weight = 27 },
     { values = ["NFUT", "FUT"], weight = 15 },
-    { values = ["PRS", "PST", "FUT", "REM"], weight = 10 },
+    { values = ["PRS", "PST", "FUT", "REM"], weight = 8 },
+    { values = ["PRS", "PST", "REC"], weight = 8 },
+    { values = ["PRS", "PST", "FUT", "REC"], weight = 8 },
+    { values = ["PRS", "PST", "REM"], weight = 2 },
 ]
 
 [[categories]]
@@ -139,7 +145,8 @@ p = 0.2                        # WALS 77A: grammatical evidentials in ~57%, few 
 rank = 4
 zero_unmarked = 0.9
 systems = [
-    { values = ["DIR", "REP"], weight = 50 },
+    { values = ["DIR", "REP"], weight = 40 },
+    { values = ["DIR", "INFR"], weight = 10 },
     { values = ["DIR", "INFR", "REP"], weight = 30 },
     { values = ["VIS", "NVIS", "REP"], weight = 20 },
 ]
@@ -393,6 +400,18 @@ wh_initial_given_ov = 0.1
 wh_initial_given_vo = 0.5
 # WALS 143A: negation mostly precedes the verb.
 negation_before_verb = 0.7
+# WALS 112A: two negators, one on each side of the verb, in 119 languages of
+# 1,157 (as French 'ne ... pas'). The second is a word that once strengthened
+# the first; which words serve is a guess, by the examples in Jespersen (1917)
+# and Heine & Kuteva (2002).
+double_negation = 0.1
+second_negators = [
+    { value = "thing", weight = 6 },
+    { value = "one", weight = 2 },
+    { value = "foot", weight = 2 },
+    { value = "hair", weight = 1 },
+    { value = "seed", weight = 1 },
+]
 # The words that introduce relative and complement clauses, each a use of an
 # ordinary word: a demonstrative or question word as relativizer, a
 # demonstrative or 'say' as complementizer (Heine & Kuteva 2002). Relative
@@ -719,6 +738,7 @@ PST = "past"
 FUT = "future"
 NFUT = "non-future"
 REM = "remote past"
+REC = "recent past"
 IPFV = "imperfective"
 PFV = "perfective"
 HAB = "habitual"

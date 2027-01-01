@@ -58,6 +58,12 @@ Classifiers came to be used with ((( c.new ))).
 Classifiers were no longer used with ((( c.old ))).
 ((* elif c.kind == "range" *))
 ((* if c.gained or c.ceased *))The ((( c.category ))) \gl{((( c.grams[0] )))}, which had been used for ((( c.old ))), ((* if c.gained *))came to be used for ((( c.gained ))) as well((* endif *))((* if c.gained and c.ceased *)), but ((* endif *))((* if c.ceased *))was no longer used for ((( c.ceased )))((* endif *)); it is glossed \gl{((( c.grams[1] )))} from then on.((* else *))The ((( c.category ))) \gl{((( c.grams[0] )))}, which had been used for ((( c.old ))), came to be used for ((( c.new ))), and is glossed \gl{((( c.grams[1] )))} from then on.((* endif *))
+((* elif c.kind == "value_shifted" *))
+The marker of the ((( c.old ))), \gl{((( c.grams[0] )))}, came to mark the ((( c.new ))), \gl{((( c.grams[1] )))}((* if c.taken *)), where it took the place of the older marker((* endif *))((* if c.gained *)). With that ((( c.gained ))) arose((* if c.into *)), and verbs without a marker are \gl{((( c.into )))}((* endif *))((* elif c.into *)). What is unmarked beside it is from then on \gl{((( c.into )))}((* endif *)).((* if c.ceased *)) There is no longer a marker of ((( c.ceased ))).((* endif *))((* if c.dropped *)) Until then the object had been marked by \gl{((( c.dropped )))}. Now the one who acts is marked, and the object is not.((* endif *))((( " " )))
+((* elif c.kind == "negation_doubled" *))
+((( past(c.form, c.gloss) ))) came to be said ((( c.placement ))) the verb to strengthen the negator, and in time went with it always, so that negation had two parts.
+((* elif c.kind == "negator_dropped" *))
+The older of the two negators was no longer said. ((( past(c.form, c.gloss) )))((* if c.gloss *)), which had once only strengthened it,((* endif *)) now negates by itself, ((( c.placement ))) the verb.
 ((* elif c.kind == "auxiliary" *))
 The verb ((( past(c.form, c.gloss) ))) became an auxiliary, \gl{((( c.grams[0] )))}, for ((( c.new ))).
 ((* elif c.kind == "marker_lost" *))

@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::catalogue::{Cline, GrammarChangeData, Pronoun as AgreementPronoun};
+use super::catalogue::{Cline, GrammarChangeData, Pronoun as AgreementPronoun, ValueShift};
 use super::events::{Cause, FormChange, GrammarChange, GrammarEvent, Innovation, NewParadigm};
 use super::events::{LexicalChange, WordLoss};
 use super::loans::Exposure;
@@ -71,20 +71,35 @@ struct Draw<'a, 'b, 'c> {
     log: &'b mut Vec<GrammarChange>,
 }
 
+/// The streams that grammatical change draws from. What has one of its own
+/// leaves the draws of the rest as they would be without it.
+pub(super) struct Streams<'a> {
+    pub main: &'a mut Stream,
+    /// For the constructions whose changes are drawn apart, and the copula.
+    pub apart: &'a mut Stream,
+    /// For markers that go over to another value, and the cycle of negation.
+    pub values: &'a mut Stream,
+}
+
 /// Draws one epoch's grammatical events, applying and logging each.
 pub(super) fn run_epoch(
     cat: &Catalogue,
     now: &Moment<'_>,
     state: &mut State<'_>,
-    (rng, apart): (&mut Stream, &mut Stream),
+    streams: Streams<'_>,
     log: &mut Vec<GrammarChange>,
 ) {
+    let Streams {
+        main,
+        mut apart,
+        mut values,
+    } = streams;
     let mut d = Draw {
         cat,
         data: &cat.grammar_change,
         now,
         state,
-        rng,
+        rng: main,
         log,
     };
     d.stem_changes();
@@ -101,13 +116,26 @@ pub(super) fn run_epoch(
     d.question_particle();
     d.drift();
     d.linkers();
+    // Before the constructions, which rest on the values there are.
+    d.with(&mut values, Draw::value_shifts);
     d.patterns(false);
     d.classifiers();
     d.articles();
     d.modals();
-    d.rng = apart;
-    d.patterns(true);
-    d.copula();
+    d.with(&mut values, Draw::negation);
+    d.with(&mut apart, |d| {
+        d.patterns(true);
+        d.copula();
+    });
+}
+
+impl<'b> Draw<'_, 'b, '_> {
+    /// Draws something from another stream.
+    fn with(&mut self, rng: &mut &'b mut Stream, draw: impl FnOnce(&mut Self)) {
+        std::mem::swap(&mut self.rng, rng);
+        draw(self);
+        std::mem::swap(&mut self.rng, rng);
+    }
 }
 
 impl<'a> Draw<'a, '_, '_> {
@@ -127,6 +155,7 @@ impl<'a> Draw<'a, '_, '_> {
     fn enact(&mut self, cause: Cause, event: GrammarEvent) {
         let before = match event {
             GrammarEvent::Grammaticalized { .. }
+            | GrammarEvent::ValueShifted { .. }
             | GrammarEvent::Bound { .. }
             | GrammarEvent::AffixesLevelled { .. }
             | GrammarEvent::SuppletionArose { .. }
@@ -1204,12 +1233,189 @@ impl<'a> Draw<'a, '_, '_> {
         let all = clines
             .iter()
             .flat_map(|c| c.sources.iter().map(move |s| (c, s)));
+        let negator = self.state.syntax.negator.as_ref();
         let word = |(c, concept): (&'c Cline, &ConceptId)| {
+            // What says 'not' may be another word by now.
+            let negates = concept.0 == "not";
+            let concept = negator.filter(|_| negates).unwrap_or(concept);
             let lexeme = *self.now.words.get(concept)?;
             let concept = concept.clone();
             (!taken.contains(&lexeme)).then_some((c, Source { lexeme, concept }))
         };
         all.filter_map(word).collect()
+    }
+
+    /// Whether the catalogue has a system with these values of a category, and
+    /// maybe others.
+    fn is_system(&self, category: Category, values: &[Gram]) -> bool {
+        let mut all = self.cat.grammar.all_categories();
+        let systems = all.find(|c| c.name == category).map(|c| &c.systems);
+        // Subject and object may have come to share a case.
+        let common = |g: &Gram| category == Category::Case && g.0 == "CMN";
+        systems.is_some_and(|all| {
+            let has = |s: &[Gram]| values.iter().all(|g| common(g) || s.contains(g));
+            // A new category must be a whole one.
+            let new = self.state.system(category).is_none();
+            all.iter()
+                .any(|s| has(&s.values) && (!new || s.values.len() == values.len()))
+        })
+    }
+
+    /// Whether a marked value can be heard.
+    fn is_heard(&self, category: Category, gram: &Gram) -> bool {
+        let mut own = self
+            .state
+            .exponents_of(category)
+            .map(|e| &self.state.exponents[e]);
+        own.any(|e| e.is_overt() && e.info.grams.contains(gram))
+    }
+
+    /// Whether the marker of one value could take on the other.
+    fn can_shift(&self, s: &ValueShift) -> bool {
+        let ((category, from), (into, to)) = (&s.from, &s.to);
+        let (Some(old), next) = (self.state.system(*category), self.state.system(*into)) else {
+            return false;
+        };
+        if !old.values.iter().skip(1).any(|g| g == from) || !self.is_heard(*category, from) {
+            return false;
+        }
+        let fused = |c: Category| self.state.fused(c);
+        // What else marks the subject or the object would clash with it.
+        let cases = [Category::Case, Category::PronounCase];
+        let clash = |c: &Category| {
+            let system = self.state.system(*c);
+            system.is_some_and(|x| x.values.iter().any(|g| s.without.contains(g)))
+        };
+        let of_case = category == &Category::Case;
+        if fused(*category)
+            || fused(*into)
+            || (of_case && cases.iter().any(|c| clash(c) || fused(*c)))
+        {
+            return false;
+        }
+        let there = |(c, g): &(Category, Gram)| self.state.morphology.has(*c, g);
+        if !s.needs.as_ref().is_none_or(there) {
+            return false;
+        }
+        // Pronouns would be left with one case.
+        let pronouns = self.state.system(Category::PronounCase);
+        if s.drops.is_some() && pronouns.is_some_and(|p| !p.values.contains(from)) {
+            return false;
+        }
+        // What agrees needs something else to rest on.
+        let ends = category != into && old.values.len() == 2;
+        if ends && !Category::OF_EVENTS.contains(into) && !self.dependents(*category).is_empty() {
+            return false;
+        }
+        let mut values = next.map_or_else(Vec::new, |s| s.values.clone());
+        if values.contains(to) {
+            if !s.ousts && self.is_heard(*into, to) {
+                return false;
+            }
+        } else {
+            values.push(to.clone());
+        }
+        if category == into {
+            values.retain(|g| g != from);
+        }
+        values.retain(|g| s.drops.as_ref() != Some(g));
+        match &s.unmarked {
+            Some(name) if next.is_none() => values.insert(0, name.clone()),
+            Some(name) => values[0].clone_from(name),
+            None if next.is_none() => return false,
+            None => {}
+        }
+        self.is_system(*into, &values)
+    }
+
+    /// Markers go over from one value to another. One that is driven out may
+    /// go over to a third.
+    fn value_shifts(&mut self) {
+        let data: &'a GrammarChangeData = self.data;
+        for s in &data.shifts {
+            // The order of verb and object has a say in what is ergative.
+            let mut rate = s.per_millennium;
+            if s.to.1.0 == "ERG" {
+                let d = &self.cat.grammar.syntax;
+                let ov = self.state.syntax.order().is_ov();
+                rate = rate.and(if ov {
+                    d.ergative_given_ov
+                } else {
+                    d.ergative_given_vo
+                });
+            }
+            if !self.can_shift(s) || !self.happens(rate) {
+                continue;
+            }
+            let (into, to) = &s.to;
+            let system = self.state.system(*into);
+            let was = system.and_then(|s| s.values.first().cloned());
+            let taken = system.is_some_and(|x| x.values.contains(to));
+            let there = |g: &Gram| system.is_some_and(|x| x.values.contains(g));
+            let dropped = s.drops.clone().filter(there);
+            if taken
+                && self.is_heard(*into, to)
+                && let Some((next, p)) = &s.pushes
+            {
+                let mut values = system.map_or_else(Vec::new, |x| x.values.clone());
+                let free = !values.contains(next);
+                values.push(next.clone());
+                values.retain(|g| *into != s.from.0 || *g != s.from.1);
+                if free && self.is_system(*into, &values) && self.rng.chance(*p) {
+                    let event = GrammarEvent::ValueShifted {
+                        category: *into,
+                        from: to.clone(),
+                        into: *into,
+                        to: next.clone(),
+                        unmarked: None,
+                        dropped: None,
+                    };
+                    self.enact(Cause::Drift, event);
+                }
+            }
+            let unmarked = s.unmarked.clone().filter(|name| was.as_ref() != Some(name));
+            let event = GrammarEvent::ValueShifted {
+                category: s.from.0,
+                from: s.from.1.clone(),
+                into: *into,
+                to: to.clone(),
+                unmarked,
+                dropped,
+            };
+            self.enact(Cause::Drift, event);
+        }
+    }
+
+    /// Jespersen's cycle: a word is said beside the negator to strengthen it,
+    /// and in the end negates alone.
+    fn negation(&mut self) {
+        let d = self.data.negation;
+        let lever = self.state.syntax.levers().get(&Lever::NegationBeforeVerb);
+        // One thing at a time.
+        let busy = lever.is_some_and(|s| s.rival.is_some());
+        if self.state.syntax.second_negator.is_some() {
+            let fused = self.state.fused(Category::Negation);
+            if !fused && self.happens(d.dropped_per_millennium) {
+                self.enact(Cause::Drift, GrammarEvent::NegatorDropped);
+            }
+            return;
+        }
+        if busy || !self.happens(d.doubled_per_millennium) {
+            return;
+        }
+        let taken = self.markers();
+        let now = &self.now.words;
+        let syntax = &self.state.syntax;
+        let free = |c: &ConceptId| {
+            let word = now.get(c).filter(|l| self.now.survivors.contains(l));
+            word.is_some_and(|l| !taken.contains(l)) && syntax.negator.as_ref() != Some(c)
+        };
+        let words = self.cat.grammar.syntax.second_negators.iter();
+        let words: Vec<_> = words.filter(|w| free(&w.value)).collect();
+        let word = self.rng.choose_weighted(&words, |w| w.weight);
+        if let Some(concept) = word.map(|w| w.value.clone()) {
+            self.enact(Cause::Drift, GrammarEvent::NegationDoubled { concept });
+        }
     }
 
     /// Verbs become marks of what is possible or necessary, and particles in
@@ -1319,6 +1525,10 @@ impl<'a> Draw<'a, '_, '_> {
             && self.state.exponents_of(Category::Negation).any(negates)
         {
             // The marker's own place decides.
+            return None;
+        }
+        // Nor does either of two negators move past the other.
+        if lever == Lever::NegationBeforeVerb && syntax.second_negator.is_some() {
             return None;
         }
         let agreement = self.state.system(Category::Agreement).is_some();
@@ -1563,7 +1773,8 @@ fn shows_change(c: &FormChange, pairs: &[SoundPair]) -> bool {
 /// that had the same values, or for a new value, the unmarked one.
 fn examples(before: &State<'_>, after: &State<'_>, event: &GrammarEvent) -> Vec<FormChange> {
     let category = match event {
-        GrammarEvent::Grammaticalized { category, .. } => Some(*category),
+        GrammarEvent::Grammaticalized { category, .. }
+        | GrammarEvent::ValueShifted { category, .. } => Some(*category),
         _ => None,
     };
     let mut out = Vec::new();

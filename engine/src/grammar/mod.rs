@@ -785,6 +785,10 @@ pub fn draw_constructions(
     let identity = patterns.get(&construction::Construction::Identity).copied();
     grammar.syntax.constructions = patterns;
     grammar.syntax.copula = data.copula.first(identity, &mut stream("grammar/copula"));
+    let mut rng = stream("grammar/negation");
+    if rng.chance(data.syntax.double_negation) {
+        grammar.syntax.second_negator = pick_ref(&mut rng, &data.syntax.second_negators);
+    }
     if morphology.gender.is_none() {
         let mut rng = stream("grammar/classifiers");
         let classifiers = construction::draw_classifiers(&data.classifiers, &mut rng);
