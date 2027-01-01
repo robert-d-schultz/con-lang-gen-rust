@@ -228,8 +228,7 @@ impl Speaker<'_> {
     /// Whether a concept is one of those that are somebody's by nature.
     pub(super) fn is_owned(&self, concept: &str) -> bool {
         let info = (self.cat.lexicon).concept(&ConceptId(concept.to_owned()));
-        let fields = &self.cat.grammar.owned.fields;
-        info.is_some_and(|c| fields.contains(&c.field))
+        info.is_some_and(|c| self.cat.grammar.owned.holds(c))
     }
 
     /// Kin and parts of the body get a possessor if they must have one: one

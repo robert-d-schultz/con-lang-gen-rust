@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-use crate::lexicon::catalogue::{ConceptId, LexiconData};
+use crate::lexicon::catalogue::{Concept, ConceptId, LexiconData};
 use crate::phonology::catalogue::Weighted;
 use crate::rng::{Probability, Stream};
 
@@ -22,6 +22,15 @@ pub struct DegreeData {
 pub struct OwnedData {
     /// The fields of meaning that they belong to.
     pub fields: Vec<String>,
+    /// Those in them that are nobody's all the same.
+    pub except: Vec<ConceptId>,
+}
+
+impl OwnedData {
+    /// Whether a concept is one of these nouns.
+    pub fn holds(&self, concept: &Concept) -> bool {
+        self.fields.contains(&concept.field) && !self.except.contains(&concept.id)
+    }
 }
 
 impl DegreeData {

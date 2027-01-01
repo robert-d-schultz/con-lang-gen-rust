@@ -1830,6 +1830,7 @@ fn acting_on_oneself_follows_the_patterns() {
 #[test]
 fn small_constructions_follow_the_patterns() {
     use conlang_engine::grammar::construction::{Construction, Pattern};
+    let cat = conlang_engine::data::Catalogue::load_default().unwrap();
     let mut seen: BTreeMap<(Construction, Pattern), u32> = BTreeMap::new();
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
@@ -1855,6 +1856,13 @@ fn small_constructions_follow_the_patterns() {
                 let literal = s.literal.as_deref().unwrap_or_default();
                 assert!(literal.starts_with("Their "), "{at}: {literal}");
             }
+            let held = |c: &str| {
+                let info = cat
+                    .lexicon
+                    .concept(&conlang_engine::lexicon::catalogue::ConceptId(c.to_owned()));
+                cat.grammar.owned.holds(info.expect("there"))
+            };
+            assert!(held("mother") && held("hand") && !held("orphan") && !held("dog"));
 
             let joining = follows(Construction::Joining);
             let conjunctions = |s: &Sentence| -> Vec<_> {

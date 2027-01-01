@@ -330,7 +330,8 @@ impl GrammarData {
                 return Err(format!("unknown group of meanings {g:?}"));
             }
         }
-        for c in concepts.chain(words).chain(counting).chain(linkers) {
+        let named = concepts.chain(words).chain(counting).chain(linkers);
+        for c in named.chain(&self.owned.except) {
             if lexicon.concept(c).is_none() {
                 return Err(format!("unknown concept {c}"));
             }

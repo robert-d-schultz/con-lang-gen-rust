@@ -708,6 +708,7 @@ patterns = [
 # The nouns that are somebody's by their nature (WALS 59A).
 [owned]
 fields = ["body", "kinship"]
+except = ["orphan", "widow", "meat", "fat"]
 
 # The words that come to mean 'very' (Heine & Kuteva 2002: 'bad', 'true'); they
 # wear out fast. The weights and the rate are guesses.
