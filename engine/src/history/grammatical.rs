@@ -352,7 +352,13 @@ impl<'a> Draw<'a, '_, '_> {
         {
             Gram("C".to_owned())
         } else {
-            kept.clone()
+            // The unmarked value may be called another name without this one.
+            let system = self.state.system(category);
+            let mut left = system.map_or_else(Vec::new, |s| s.values.clone());
+            left.retain(|g| g != lost);
+            let rest = category.name_of_rest(&left);
+            let unmarked = left.first() == Some(kept);
+            rest.filter(|_| unmarked).unwrap_or_else(|| kept.clone())
         };
         self.enact(
             cause,
@@ -782,12 +788,12 @@ impl<'a> Draw<'a, '_, '_> {
                 e.info.placement.is_particle() && !e.units.is_empty()
             });
             let g = &self.data.grammaticalization;
-            let rate = if Range::unmarked(category).is_some() {
-                self.cat.functions.change.binds
-            } else if self.has_affixes() {
-                g.bind_per_millennium
-            } else {
+            let rate = if !self.has_affixes() {
                 g.bind_isolating_per_millennium
+            } else if Range::unmarked(category).is_some() {
+                self.cat.functions.change.binds
+            } else {
+                g.bind_per_millennium
             };
             if any && self.happens(rate) {
                 self.enact(Cause::Drift, GrammarEvent::Bound { category });
@@ -832,15 +838,22 @@ impl<'a> Draw<'a, '_, '_> {
                 .iter()
                 .find(|s| s.values.len() == 2 && s.values.get(1) == Some(gram))
                 .map(|s| s.values.clone()),
-            Some(old) => {
+            Some(system) => {
+                let mut with = system.values.clone();
+                with.push(gram.clone());
+                with = category.renamed(with);
+                let old = system;
                 let core = |g: &Gram| category == Category::Case && g.0 == "CMN";
+                // A degree of the past joins a past.
+                let degree = ["REM", "REC"].contains(&gram.0.as_str());
                 let fits = !old.values.contains(gram)
+                    && !(degree && !old.values.iter().any(|g| g.0 == "PST"))
                     // A common case that split again would be a new
                     // category, not a new value.
                     && !(gram.0 == "ACC" && old.values.iter().any(core))
                     && systems.iter().any(|s| {
                         s.values.contains(gram)
-                            && old.values.iter().all(|g| core(g) || s.values.contains(g))
+                            && with.iter().all(|g| core(g) || s.values.contains(g))
                     });
                 fits.then(|| vec![gram.clone()])
             }
@@ -1585,7 +1598,7 @@ impl<'a> Draw<'a, '_, '_> {
             None if next.is_none() => return false,
             None => {}
         }
-        self.is_system(*into, &values)
+        self.is_system(*into, &into.renamed(values))
     }
 
     /// Markers go over from one value to another. One that is driven out may
@@ -1621,7 +1634,7 @@ impl<'a> Draw<'a, '_, '_> {
                 let free = !values.contains(next);
                 values.push(next.clone());
                 values.retain(|g| *into != s.from.0 || *g != s.from.1);
-                if free && self.is_system(*into, &values) && self.rng.chance(*p) {
+                if free && self.is_system(*into, &into.renamed(values)) && self.rng.chance(*p) {
                     let event = GrammarEvent::ValueShifted {
                         category: *into,
                         from: to.clone(),
@@ -1633,7 +1646,14 @@ impl<'a> Draw<'a, '_, '_> {
                     self.enact(Cause::Drift, event);
                 }
             }
-            let unmarked = s.unmarked.clone().filter(|name| was.as_ref() != Some(name));
+            // By now a marker driven out may have gone over to a third value.
+            let now = self.state.system(*into).into_iter();
+            let mut after: Vec<Gram> = now.flat_map(|x| x.values.clone()).collect();
+            after.retain(|g| *into != s.from.0 || *g != s.from.1);
+            after.push(to.clone());
+            let name = into.name_of_rest(&after).or_else(|| s.unmarked.clone());
+            let unmarked = name.filter(|name| was.as_ref() != Some(name));
+            let unmarked = unmarked.filter(|_| s.unmarked.is_some());
             let event = GrammarEvent::ValueShifted {
                 category: s.from.0,
                 from: s.from.1.clone(),

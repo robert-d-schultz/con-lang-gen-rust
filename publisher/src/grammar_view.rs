@@ -576,7 +576,14 @@ impl Teller<'_> {
             } => {
                 let new_category = !self.values.contains_key(category);
                 let values = self.values.entry(*category).or_default();
+                let rest = |values: &BTreeSet<Gram>| {
+                    let all: Vec<Gram> = values.iter().cloned().collect();
+                    category.name_of_rest(&all)
+                };
+                let was = rest(values);
                 values.extend(innovations.iter().map(|i| i.gram.clone()));
+                let renamed =
+                    rest(values).filter(|name| !new_category && Some(name) != was.as_ref());
                 let mut item = self.plain(c, "grammaticalized");
                 // A particle is the same with every form of the word.
                 let new = innovations.iter().filter(|i| i.source.is_some()).count();
@@ -586,6 +593,7 @@ impl Teller<'_> {
                 self.out.push(GrammarItem {
                     category: category.label().to_owned(),
                     new_category,
+                    into: renamed.map(|g| g.0),
                     placement: placement_phrase(*placement, *host),
                     markers: innovations
                         .iter()

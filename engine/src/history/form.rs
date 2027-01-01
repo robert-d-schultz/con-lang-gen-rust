@@ -402,6 +402,16 @@ pub fn has_hard_cluster(units: &[Unit]) -> bool {
     })
 }
 
+/// Whether every syllable is a vowel with one consonant before it at most.
+#[must_use]
+pub fn is_open(units: &[Unit]) -> bool {
+    let ends = units.last().is_none_or(|u| u.seg.is_vowel());
+    let pairs = units.windows(2);
+    ends && pairs
+        .into_iter()
+        .all(|p| p.iter().any(|u| u.seg.is_vowel()))
+}
+
 /// A word with a vowel put into each of its hard clusters: after the first
 /// consonant at its start, before the last one at its end, and between vowels
 /// after what can be a coda. The vowel goes to the morpheme of its neighbour

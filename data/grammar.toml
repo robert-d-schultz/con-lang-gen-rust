@@ -114,15 +114,17 @@ p = 0.6                        # WALS 66A/67A
 rank = 2
 # WALS 66A with 67A: of 169 languages with either, a past alone in 59, a past
 # and a future in 75, a future alone in 35. WALS 66A: degrees of remoteness in
-# 40 of the 134 with a past; how they divide is a guess.
+# 40 of the 134 with a past; how they divide is a guess. What the unmarked value
+# is called follows from the others: a present beside a past and a future, a
+# non-past beside a past alone, a non-future beside a future alone.
 systems = [
-    { values = ["PRS", "PST"], weight = 32 },
+    { values = ["NPST", "PST"], weight = 32 },
     { values = ["PRS", "PST", "FUT"], weight = 27 },
     { values = ["NFUT", "FUT"], weight = 15 },
     { values = ["PRS", "PST", "FUT", "REM"], weight = 8 },
-    { values = ["PRS", "PST", "REC"], weight = 8 },
+    { values = ["NPST", "PST", "REC"], weight = 8 },
     { values = ["PRS", "PST", "FUT", "REC"], weight = 8 },
-    { values = ["PRS", "PST", "REM"], weight = 2 },
+    { values = ["NPST", "PST", "REM"], weight = 2 },
 ]
 
 [[categories]]
@@ -145,7 +147,7 @@ p = 0.2                        # WALS 77A: grammatical evidentials in ~57%, few 
 rank = 4
 zero_unmarked = 0.9
 systems = [
-    { values = ["DIR", "REP"], weight = 40 },
+    { values = ["NREP", "REP"], weight = 40 },
     { values = ["DIR", "INFR"], weight = 10 },
     { values = ["DIR", "INFR", "REP"], weight = 30 },
     { values = ["VIS", "NVIS", "REP"], weight = 20 },
@@ -1000,12 +1002,12 @@ means = "the past in general"
 [[uses.single]]
 category = "tense"
 use = "present"
-by = ["PRS", "NFUT"]
+by = ["PRS", "NPST", "NFUT"]
 means = "the present"
 [[uses.single]]
 category = "tense"
 use = "future"
-by = ["FUT"]
+by = ["FUT", "NPST"]
 means = "what is yet to happen"
 
 [[uses.single]]
@@ -1053,17 +1055,17 @@ means = "conditions that are not met"
 [[uses.single]]
 category = "evidentiality"
 use = "seen"
-by = ["DIR", "VIS"]
+by = ["DIR", "VIS", "NREP"]
 means = "what the speaker saw happen"
 [[uses.single]]
 category = "evidentiality"
 use = "unseen"
-by = ["NVIS"]
+by = ["NVIS", "NREP"]
 means = "what the speaker heard or felt without seeing it"
 [[uses.single]]
 category = "evidentiality"
 use = "inferred"
-by = ["INFR", "NVIS"]
+by = ["INFR", "NVIS", "NREP"]
 means = "what the speaker concludes from traces"
 [[uses.single]]
 category = "evidentiality"
@@ -1114,6 +1116,9 @@ means = "the object as well as the subject of a verb that has none"
 [[uses.whole]]
 uses = ["goal", "place"]
 means = "any place where something is or goes"
+[[uses.whole]]
+uses = ["seen", "unseen", "inferred"]
+means = "whatever the speaker does not have from others"
 [[uses.whole]]
 uses = ["inferred", "reported"]
 means = "whatever the speaker did not witness"
@@ -1169,6 +1174,7 @@ PRS = "present"
 PST = "past"
 FUT = "future"
 NFUT = "non-future"
+NPST = "non-past"
 REM = "remote past"
 REC = "recent past"
 IPFV = "imperfective"
@@ -1180,6 +1186,7 @@ SBJV = "subjunctive"
 IRR = "irrealis"
 OPT = "optative"
 DIR = "direct evidential"
+NREP = "non-reportative"
 REP = "reportative"
 INFR = "inferential"
 VIS = "visual evidential"

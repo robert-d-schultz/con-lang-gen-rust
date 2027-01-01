@@ -100,12 +100,13 @@ pub(super) fn leave_tone_rules(
 }
 
 /// Whether stress comes to fall by another rule over `years`, and by which:
-/// `Some(None)` gives it up. A language always has tone or stress, so one
+/// `Some(None)` gives it up. `by_weight` is whether it may go by the weight of
+/// syllables. A language always has tone or stress, so one
 /// that lost its tones and has no stress gets one.
 pub(super) fn shift_stress(
     data: StressShiftData,
     rules: &[Weighted<StressRule>],
-    (from, tonal): (Option<StressRule>, bool),
+    (from, tonal, by_weight): (Option<StressRule>, bool, bool),
     years: u32,
     rng: &mut Stream,
 ) -> Option<Option<StressRule>> {
@@ -114,12 +115,16 @@ pub(super) fn shift_stress(
         rng.chance(over(data.per_millennium)),
         rng.chance(over(data.lost_with_tone)),
     );
-    // Only rules that count syllables: the weight of a syllable may still
-    // change when the forms are done.
-    let counts = |r: StressRule| !matches!(r, StressRule::Lexical | StressRule::WeightSensitive);
+    // The weight of a syllable may still change when the forms are done, so
+    // whether a rule can go by it has to be tried.
+    let open = |r: StressRule| match r {
+        StressRule::Lexical => false,
+        StressRule::WeightSensitive => by_weight,
+        _ => true,
+    };
     let pool: Vec<&Weighted<StressRule>> = rules
         .iter()
-        .filter(|w| counts(w.value) && Some(w.value) != from)
+        .filter(|w| open(w.value) && Some(w.value) != from)
         .collect();
     let to = rng.choose_weighted(&pool, |w| w.weight).map(|w| w.value);
     match from {

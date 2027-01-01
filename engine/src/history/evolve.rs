@@ -317,6 +317,8 @@ fn load_of(load: Load, sounds: &BTreeSet<Segment>, words: &[&Vec<Unit>]) -> u32 
             0 => 0,
             _ => 1 + fricatives(Place::Labiodental, false).min(1),
         },
+        Load::LabiodentalFricative => fricatives(Place::Labiodental, false),
+        Load::ClosedSyllables => usize::from(words.iter().any(|w| !form::is_open(w))),
         // Rounded up, so that a single word counts.
         Load::Clusters => {
             let hard = words.iter().filter(|w| form::has_hard_cluster(w)).count();
@@ -498,7 +500,7 @@ fn shift_stress(
     let tonal = !state.tones().is_empty();
     let rules = &cat.phonology.prosody.stress;
     let old = state.parent_stress();
-    let Some(to) = prosodic::shift_stress(data, rules, (from, tonal), years, rng) else {
+    let Some(to) = prosodic::shift_stress(data, rules, (from, tonal, by_weight), years, rng) else {
         let share = usize::try_from(data.levelled_from).unwrap_or(100);
         let levels = rng.chance(data.levelled_per_millennium.scaled(u64::from(years), 1000));
         if levels
@@ -807,12 +809,15 @@ pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
     loop {
         let evolved = run(seed, cat, parent, branch, by_weight, &renewals);
         let mut changes = evolved.history.prosody_changes.iter();
-        let levelled = changes
-            .any(|c| matches!(c, ProsodyChange::StressLevelled { rule, .. } if *rule == weight));
+        let levelled = changes.any(|c| match c {
+            ProsodyChange::StressLevelled { rule, .. } => *rule == weight,
+            ProsodyChange::StressShifted { to, .. } => *to == Some(weight),
+            _ => false,
+        });
         let language = &evolved.language;
         // What a syllable weighs is only known when the daughter's own
         // syllables and phonemes are. If some words turn out not to follow
-        // the rule after all, their stress was not levelled.
+        // the rule after all, their stress went by another.
         if by_weight && levelled && language.phonology.prosody.stress != Some(weight) {
             by_weight = false;
             continue;
@@ -1116,7 +1121,7 @@ fn note_lost(
     }
 }
 
-/// One run of a branch. `by_weight` is whether stress may be levelled by the
+/// One run of a branch. `by_weight` is whether stress may come to go by the
 /// weight of syllables, and `renewals` are the numbers that get new words.
 fn run(
     seed: Seed,

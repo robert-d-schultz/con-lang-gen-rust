@@ -205,7 +205,7 @@ category = "pronoun_gender"
 per_millennium = 0.04
 [[neglect]]
 category = "object_agreement"
-per_millennium = 0.03
+per_millennium = 0.005
 
 # 'He' takes the gender affixes of adjectives, and pronouns get a dual that
 # nouns do not have, from the word for 'two', as in many languages of the
@@ -249,9 +249,11 @@ lost_category_per_millennium = 0.15
 # The chance that a category it has gains one more value.
 new_value_per_millennium = 0.08
 # The chance that a particle becomes an affix, in a language with affixes
-# and in one without.
+# and in one without, which would cease to be isolating with the first: some
+# one in seven languages have next to no affixes (WALS 26A). Articles and
+# modals in a language with affixes are slower: see functions.toml.
 bind_per_millennium = 0.4
-bind_isolating_per_millennium = 0.08
+bind_isolating_per_millennium = 0.015
 # The chance that a language asking by intonation alone gets a question
 # particle, and the words it may come from.
 question_particle_per_millennium = 0.15

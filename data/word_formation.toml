@@ -42,6 +42,8 @@ turned_per_millennium = 0.4
 # What the affixes are for. `sources` are the words that such an affix grows
 # out of when it has been the second member, or the head, of compounds, as
 # English -dom and -hood, German -heit and French -ment were words once.
+# `verbs` are those it grows out of without that, as a verb said after another
+# or before it: causatives come from 'make' and 'give' (Heine & Kuteva 2002).
 [[affixes]]
 use = "agent"
 weight = 10
@@ -70,6 +72,7 @@ sources = ["child"]
 use = "causative"
 weight = 7
 sources = []
+verbs = ["make", "give", "send"]
 [[affixes]]
 use = "having"
 weight = 8

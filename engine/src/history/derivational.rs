@@ -14,7 +14,7 @@ use crate::data::Catalogue;
 use crate::grammar::Lever;
 use crate::language::Language;
 use crate::lexicon::LexemeId;
-use crate::lexicon::catalogue::AffixUse;
+use crate::lexicon::catalogue::{AffixUse, ConceptId};
 use crate::lexicon::formation::{Affix, Parts, WordFormation, first_shape, obscured};
 use crate::lexicon::forms::FormMaker;
 use crate::phonology::rule::{Edge, Frame};
@@ -33,12 +33,14 @@ pub enum FormationChange {
         /// What the sound laws had left of it; empty if that is why.
         form: Morph,
     },
-    /// The head of some compounds became an affix.
+    /// The head of some compounds, or a verb said beside another, became an
+    /// affix.
     AffixArose {
         affix: Affix,
         /// The word's form.
         word: Word,
-        /// The compounds that it was the head of.
+        /// The compounds that it was the head of; none if it was a verb
+        /// beside another.
         shown_by: Vec<LexemeId>,
     },
     /// New compounds have their head on the other side, following the order
@@ -133,6 +135,22 @@ fn enact(now: &mut WordFormation, changes: &[FormationChange]) {
     }
 }
 
+/// The affix that a verb said beside another becomes. It stands where the
+/// verb stood: after the other where the object comes first.
+fn from_verb(by: AffixUse, verb: &ConceptId, daughter: &Language) -> Option<FormationChange> {
+    let l = daughter.lexicon.for_concept(&verb.0)?;
+    Some(FormationChange::AffixArose {
+        affix: Affix {
+            by,
+            form: first_shape(daughter.phonology.harmony.as_ref(), worn(&l.form)),
+            suffix: daughter.grammar.syntax.order().is_ov(),
+            source: Some(l.id),
+        },
+        word: l.form.clone(),
+        shown_by: Vec::new(),
+    })
+}
+
 /// Draws the changes of a branch, whose laws are in `history` and whose
 /// words are in `daughter`.
 pub(super) fn draw(
@@ -166,6 +184,10 @@ pub(super) fn draw(
     for a in &data.affixes {
         let arises = rng.chance(data.arises_per_millennium.scaled(years, 1000));
         if !arises || now.affix(a.by).is_some() {
+            continue;
+        }
+        if let Some(verb) = rng.choose(&a.verbs) {
+            arisen.extend(from_verb(a.by, verb, daughter));
             continue;
         }
         let mut sources = a.sources.iter();

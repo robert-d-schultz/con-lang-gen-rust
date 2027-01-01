@@ -2557,7 +2557,7 @@
           ]
         },
         {
-          "description": "The head of some compounds became an affix.",
+          "description": "The head of some compounds, or a verb said beside another, became an\naffix.",
           "type": "object",
           "properties": {
             "affix": {
@@ -2568,7 +2568,7 @@
               "const": "affix_arose"
             },
             "shown_by": {
-              "description": "The compounds that it was the head of.",
+              "description": "The compounds that it was the head of; none if it was a verb\nbeside another.",
               "type": "array",
               "items": {
                 "$ref": "#/$defs/LexemeId"

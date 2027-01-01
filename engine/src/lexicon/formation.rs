@@ -189,8 +189,11 @@ pub struct AffixData {
     #[serde(rename = "use")]
     pub by: AffixUse,
     pub weight: u32,
-    /// The words it may grow out of.
+    /// The words it may grow out of as the head of compounds.
     pub sources: Vec<ConceptId>,
+    /// The verbs it may grow out of when they are said beside another.
+    #[serde(default)]
+    pub verbs: Vec<ConceptId>,
 }
 
 /// `data/word_formation.toml`.
@@ -227,7 +230,7 @@ impl FormationData {
         if self.affixes_min > self.affixes_max || self.affixes_max as usize > self.affixes.len() {
             return Err("affixes_min and affixes_max do not fit the affixes".to_owned());
         }
-        let mut sources = self.affixes.iter().flat_map(|a| &a.sources);
+        let mut sources = (self.affixes.iter()).flat_map(|a| a.sources.iter().chain(&a.verbs));
         match sources.find(|c| lexicon.concept(c).is_none()) {
             Some(c) => Err(format!("unknown concept {c}")),
             None => Ok(()),

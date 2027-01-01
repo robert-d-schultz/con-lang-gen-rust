@@ -168,11 +168,13 @@ pub(super) fn settle(
         .into_iter()
         .flat_map(|(k, rules)| rules.into_iter().map(move |r| named(&spoken[k].name, r)))
         .collect();
-    // A law's rules that did anything, under the law's name.
+    // A law's rules that did anything, under the law's name. One may have had
+    // nothing to do until a word came that is said by it.
+    let words = state.words();
     let works = |k: usize, r: &Rule| {
         let one = std::slice::from_ref(r);
-        let mut words = stages[k].iter();
-        words.any(|w| law_applied(one, w, then, true).is_some())
+        let acts = |w: &Vec<Unit>, frame| law_applied(one, w, frame, true).is_some();
+        stages[k].iter().any(|w| acts(w, then)) || words.iter().any(|w| acts(w, now))
     };
     let mut from_laws = Vec::new();
     for (k, rules) in laws {

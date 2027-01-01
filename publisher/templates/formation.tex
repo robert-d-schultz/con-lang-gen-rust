@@ -14,7 +14,7 @@
 
 \begin{itemize}\small\raggedright\setlength{\itemsep}{0pt}
 ((* for a in f.affixes *))
-\item \ipa{((( a.form|syllables )))}((* if a.second *)) or \ipa{((( a.second )))}((* endif *)) makes ((( a.makes )))((* for x in a.examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' from ((( part(x.parts[0]) )))((* endfor *)).((* if a.arisen *)) It is new, and was the word \ipa{/((( a.arisen.word.form|syllables )))/} `((( a.arisen.word.gloss )))' at the head of compounds((* if a.arisen.shown_by *)) such as \ipa{/((( a.arisen.shown_by.form|syllables )))/} `((( a.arisen.shown_by.gloss )))'((* endif *)).((* endif *))
+\item \ipa{((( a.form|syllables )))}((* if a.second *)) or \ipa{((( a.second )))}((* endif *)) makes ((( a.makes )))((* for x in a.examples *))((* if loop.first *)): ((* else *)); ((* endif *))\ipa{/((( x.word.form|syllables )))/} `((( x.word.gloss )))' from ((( part(x.parts[0]) )))((* endfor *)).((* if a.arisen *)) It is new, and was the word \ipa{/((( a.arisen.word.form|syllables )))/} `((( a.arisen.word.gloss )))'((* if a.arisen.was_verb *)), said beside another verb((* else *)) at the head of compounds((* endif *))((* if a.arisen.shown_by *)) such as \ipa{/((( a.arisen.shown_by.form|syllables )))/} `((( a.arisen.shown_by.gloss )))'((* endif *)).((* endif *))
 
 ((* endfor *))
 \end{itemize}

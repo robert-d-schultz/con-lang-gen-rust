@@ -2,6 +2,7 @@
 //! inflect, and the types of morphology and clause that languages have.
 //! Everything else about grammar builds on them.
 
+use crate::lexicon::catalogue::Gram;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -62,6 +63,40 @@ impl Category {
     /// The categories of the verb of which one at least is there wherever it
     /// agrees with something (Greenberg's Universal 30).
     pub const OF_EVENTS: [Self; 3] = [Self::Tense, Self::Aspect, Self::Mood];
+
+    /// What the unmarked value is called beside these marked ones, where its
+    /// name says what they leave over: a present beside a past and a future,
+    /// but a non-past beside a past alone.
+    #[must_use]
+    pub fn name_of_rest(self, values: &[Gram]) -> Option<Gram> {
+        let has = |all: &[&str]| values.iter().any(|g| all.contains(&g.0.as_str()));
+        let name = match self {
+            Self::Tense => match (has(&["PST", "REM", "REC"]), has(&["FUT"])) {
+                (true, true) => "PRS",
+                (true, false) => "NPST",
+                (false, true) => "NFUT",
+                (false, false) => return None,
+            },
+            // Who marks what was not seen means by the rest what was.
+            Self::Evidentiality if has(&["NVIS"]) => return None,
+            Self::Evidentiality if has(&["INFR"]) => "DIR",
+            Self::Evidentiality if has(&["REP"]) => "NREP",
+            _ => return None,
+        };
+        Some(Gram(name.to_owned()))
+    }
+
+    /// Values of this category, the unmarked one first, with the name that it
+    /// has beside the others.
+    #[must_use]
+    pub fn renamed(self, mut values: Vec<Gram>) -> Vec<Gram> {
+        if let Some(name) = self.name_of_rest(&values)
+            && let Some(first) = values.first_mut()
+        {
+            *first = name;
+        }
+        values
+    }
 
     /// What a language with this category always has too: at least one of
     /// these.

@@ -136,6 +136,25 @@ tolerated = 35
 resisted = 32
 least = 3
 eased = 700
+# [f] is no rare sound, but laws make it more often than they undo it. In
+# PHOIBLE 44% of the languages have it.
+[[pressures]]
+load = "labiodental_fricative"
+comfortable = 0
+tolerated = 25
+resisted = 0
+least = 25
+eased = 300
+# A language whose syllables all end in a vowel and begin with one consonant
+# at most (WALS 12A: 12.5%) says foreign words so too, and keeps clear of laws
+# that would give it others.
+[[pressures]]
+load = "closed_syllables"
+comfortable = 0
+tolerated = 8
+resisted = 0
+least = 8
+eased = 0
 
 [timing]
 # A branch is cut into epochs, and each epoch draws a few laws. The last epoch
@@ -299,11 +318,21 @@ example = "Arabic, Hungarian"
 
 [[laws]]
 name = "weakening of initial f to h"
+eases = ["labiodental_fricative"]
 kind = "lenition"
 rules = ["f > h / # _ V"]
 weight = 3
 requires = ["f"]
 example = "Old Spanish, Japanese"
+
+[[laws]]
+name = "weakening of f to h"
+eases = ["labiodental_fricative"]
+kind = "lenition"
+rules = ["f > h / _ V"]
+weight = 3
+requires = ["f"]
+example = "Gascon (filium > hilh)"
 
 [[laws]]
 name = "merger of ɸ with f"
@@ -670,6 +699,14 @@ kind = "loss"
 rules = ["C > Ø / _ σ C", "C > Ø / V _ #"]
 weight = 3
 example = "Common Slavic (*supnos > sŭnŭ 'sleep')"
+
+[[laws]]
+name = "reduction of all syllables to one consonant and a vowel"
+eases = ["clusters"]
+kind = "loss"
+rules = ["C > Ø / _ σ C", "C > Ø / V _ #", "C > Ø / # _ C", "C > Ø / C _ V"]
+weight = 3
+example = "Polynesian, in the main (Proto-Oceanic *tuqur > tuʔu 'stand')"
 
 # ------------------------------------------------------- losses with a trace
 

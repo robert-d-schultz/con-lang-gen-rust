@@ -26,7 +26,7 @@ use crate::grammar::functions::Reference;
 use crate::grammar::terms::Category;
 use crate::language::Language;
 use crate::lexicon::LexemeId;
-use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::{ConceptId, Gram};
 use crate::phonology::orthography::Orthography;
 use crate::phonology::word::{Morph, Word};
 use crate::rng::{Seed, Stream};
@@ -270,6 +270,12 @@ struct Said {
     concepts: BTreeMap<ConceptId, i64>,
 }
 
+/// Whether any word has the marker of a value.
+fn shows(words: &[Token], gram: &Gram) -> bool {
+    let mut morphs = words.iter().flat_map(|w| &w.morphs);
+    morphs.any(|m| m.grammatical && m.gloss.split('.').any(|g| g == gram.0))
+}
+
 /// Drops what does not pass, unless nothing does.
 fn prefer<T>(all: &mut Vec<T>, pass: impl Fn(&T) -> bool) {
     if all.iter().any(&pass) {
@@ -313,12 +319,32 @@ fn compose(
             };
             let costs: Vec<i64> = all.iter().map(|(c, _)| against(c)).collect();
             let least = *costs.iter().min()?;
-            let all = all.into_iter().zip(costs).filter(|(_, c)| *c == least);
-            let all: Vec<(&Choice, String)> = all.map(|(c, _)| c).collect();
-            let (choice, english) = rng.choose(&all)?.clone();
-            let speaker = Speaker::new(cat, (lang, orthography), choice, t.evidence);
-            let speaker = speaker.emphatic(t.emphatic);
-            let clause = Discourse::new(choice).follow(&t.clause, []);
+            let best: Vec<&(&Choice, String)> = (all.iter().zip(costs))
+                .filter(|(_, c)| *c == least)
+                .map(|(c, _)| c)
+                .collect();
+            let (mut choice, mut english) = (*rng.choose(&best)?).clone();
+            let speaker_with = |choice| {
+                let speaker = Speaker::new(cat, (lang, orthography), choice, t.evidence);
+                speaker.emphatic(t.emphatic)
+            };
+            let clause_with = |choice| Discourse::new(choice).follow(&t.clause, []);
+            // The marker that the example is for may be silent in the words
+            // of one inflection class: then others show it better.
+            if let Some((category, gram)) = &t.needs
+                && lang.grammar.morphology.is_heard(*category, gram)
+            {
+                let shown = |choice| {
+                    let said = speaker_with(choice).say(&clause_with(choice));
+                    said.is_some_and(|(_, words)| shows(&words, gram))
+                };
+                if !shown(choice)
+                    && let Some(other) = all.iter().find(|(c, _)| shown(c))
+                {
+                    (choice, english) = other.clone();
+                }
+            }
+            let (speaker, clause) = (speaker_with(choice), clause_with(choice));
             let (tree, words) = speaker.say(&clause)?;
             let literal = speaker.literal(&clause, &english);
             let literal = literal.filter(|_| !t.by_form);

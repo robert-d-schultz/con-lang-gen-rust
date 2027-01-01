@@ -122,6 +122,10 @@ pub enum Load {
     DentalFricatives,
     /// One for \[ɸ\], and one more if \[f\] is there to be told from it.
     BilabialFricative,
+    /// The number of voiceless labiodental fricatives.
+    LabiodentalFricative,
+    /// One if any syllable ends in a consonant or begins with two.
+    ClosedSyllables,
 }
 
 /// How a language is kept from more and more of a [`Load`]: laws that add to

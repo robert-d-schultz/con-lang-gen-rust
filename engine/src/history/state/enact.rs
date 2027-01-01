@@ -195,6 +195,21 @@ impl State<'_> {
             | GrammarEvent::AuxiliaryArose { .. }
             | GrammarEvent::AuxiliaryLost { .. } => {}
         }
+        self.name_the_rest();
+    }
+
+    /// Gives the unmarked values the names that they have beside the others
+    /// there are now.
+    fn name_the_rest(&mut self) {
+        let systems = self.morphology.categories.iter();
+        let renamed = systems.filter_map(|s| {
+            let was = s.values.first()?;
+            let name = s.category.name_of_rest(&s.values)?;
+            (*was != name).then(|| (s.category, was.clone(), name))
+        });
+        for (category, was, name) in renamed.collect::<Vec<_>>() {
+            self.merge_values(category, &was, &name, &name);
+        }
     }
 
     /// Adds sample paradigms, with no forms yet.

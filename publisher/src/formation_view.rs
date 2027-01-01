@@ -104,6 +104,8 @@ pub struct ArisenView {
     pub word: WordView,
     /// A compound that shows the way.
     pub shown_by: Option<WordView>,
+    /// Whether it was a verb beside another, and no head of compounds.
+    pub was_verb: bool,
 }
 
 /// What an affix makes, as linguists call it.
@@ -237,6 +239,7 @@ pub fn build(
                         gloss: gloss_of(record, lang, affix.source?),
                     },
                     shown_by: shown.map(|l| WordView::of(record, lang, l)),
+                    was_verb: shown_by.is_empty(),
                 })
             }
             _ => None,
