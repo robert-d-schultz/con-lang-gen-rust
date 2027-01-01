@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use conlang_engine::grammar::construction::Pattern;
 use conlang_engine::grammar::functions::Range;
-use conlang_engine::grammar::terms::{Category, Host};
+use conlang_engine::grammar::terms::{Category, Host, INCLUSIVE, Person};
 use conlang_engine::grammar::{Lever, Niche, Placement, Rival, StemPlace, Syntax};
 use conlang_engine::history::{Cause, GrammarChange, GrammarEvent, History};
 use conlang_engine::lexicon::LexemeId;
@@ -438,6 +438,10 @@ impl Teller<'_> {
             | GrammarEvent::ValueShifted { .. }
             | GrammarEvent::AuxiliaryArose { .. }
             | GrammarEvent::AuxiliaryLost { .. } => self.marking(c),
+            GrammarEvent::InclusiveArose { .. }
+            | GrammarEvent::InclusiveLost { .. }
+            | GrammarEvent::AgreementNumberLost { .. }
+            | GrammarEvent::PronounsShowGender { .. } => self.pronouns(c),
             GrammarEvent::Levelled { .. }
             | GrammarEvent::StemChanged { .. }
             | GrammarEvent::SuppletionArose { .. }
@@ -662,6 +666,37 @@ impl Teller<'_> {
             }),
             _ => {}
         }
+    }
+
+    /// What pronouns tell apart changes, and what the verb tells with them.
+    fn pronouns(&mut self, c: &GrammarChange) {
+        let word = |concept: &str| {
+            let concept = ConceptId(concept.to_owned());
+            self.past.for_concept(&concept, c.epoch)
+        };
+        let agrees = self.values.contains_key(&Category::Agreement);
+        let item = match &c.event {
+            GrammarEvent::InclusiveArose { .. } => GrammarItem {
+                new_form: word(INCLUSIVE),
+                old_form: word(Person::Pl1.concept()),
+                ..self.plain(c, "inclusive")
+            },
+            GrammarEvent::InclusiveLost { .. } => GrammarItem {
+                old_form: word(INCLUSIVE),
+                new_form: word(Person::Pl1.concept()),
+                plural: agrees && self.parent.grammar.has_clusivity(),
+                ..self.plain(c, "inclusive_lost")
+            },
+            GrammarEvent::AgreementNumberLost { number } => GrammarItem {
+                grams: vec![number.0.clone()],
+                ..self.plain(c, "agreement_number")
+            },
+            _ => GrammarItem {
+                form: word(Person::Sg3.concept()),
+                ..self.plain(c, "pronoun_gender")
+            },
+        };
+        self.out.push(item);
     }
 
     /// The forms of words are remade.

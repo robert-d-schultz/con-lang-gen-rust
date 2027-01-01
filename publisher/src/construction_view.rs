@@ -25,6 +25,7 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::Giving => "the recipient of a gift",
         Construction::Quality => "adjectives as predicates",
         Construction::Identity => "a noun as predicate",
+        Construction::Address => "respect for the one spoken to",
     }
 }
 
@@ -79,6 +80,10 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::AsNoun) => "like nouns",
         (_, Pattern::NotInPresent) => "with a copula, but not in the present",
         (_, Pattern::Never) => "without a copula",
+        (_, Pattern::PlainYou) => "by no pronoun of its own",
+        (_, Pattern::PluralYou) => "with the plural `you'",
+        (_, Pattern::PoliteThey) => "with `they' in place of `you'",
+        (_, Pattern::Title) => "with `the lord' in place of `you'",
     }
 }
 

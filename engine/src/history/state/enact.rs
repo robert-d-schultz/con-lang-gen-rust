@@ -2,10 +2,11 @@
 
 use std::collections::BTreeSet;
 
-use super::super::events::{GrammarEvent, Innovation};
+use super::super::events::{GrammarEvent, Innovation, NewParadigm};
 use super::super::form::segments;
 use super::{
-    CellTrace, ExponentTrace, ParadigmTrace, Shapes, State, reduced, same_grams, settle, unstressed,
+    CellTrace, ExponentTrace, Ground, ParadigmTrace, Shapes, State, reduced, same_grams, settle,
+    unstressed,
 };
 use crate::grammar::terms::{Alignment, Category, Host, PolarQuestion};
 use crate::grammar::{
@@ -37,13 +38,7 @@ impl State<'_> {
                 placement,
                 paradigms,
             } => {
-                let new = paradigms.iter().map(|p| ParadigmTrace {
-                    lexeme: p.lexeme,
-                    host: *host,
-                    gloss: p.gloss.clone(),
-                    cells: Vec::new(),
-                });
-                self.paradigms.extend(new);
+                self.show(*host, paradigms);
                 self.grammaticalize(*category, *host, innovations, *placement);
             }
             GrammarEvent::Bound { category } => self.bind(*category),
@@ -96,15 +91,8 @@ impl State<'_> {
                 }
                 let g = self.ground();
                 if let Some(p) = paradigm {
-                    let specs = self.morphology.cell_specs(*host);
-                    let cells = specs.iter().filter_map(|s| self.realize(&g, *lexeme, s));
-                    let new = ParadigmTrace {
-                        lexeme: *lexeme,
-                        host: *host,
-                        gloss: p.gloss.clone(),
-                        cells: cells.collect(),
-                    };
-                    self.paradigms.push(new);
+                    self.show(*host, std::slice::from_ref(p));
+                    self.fill(&g, *lexeme);
                 }
                 self.rebuild(|state, p, cells| {
                     let made = |c: CellTrace| {
@@ -179,6 +167,14 @@ impl State<'_> {
             GrammarEvent::RangeChanged { category, from, to } => {
                 self.merge_values(*category, from, to, to);
             }
+            GrammarEvent::InclusiveArose { lexeme, paradigm } => {
+                self.show(Host::Pronoun, paradigm.as_slice());
+                let g = self.ground();
+                self.fill(&g, *lexeme);
+            }
+            GrammarEvent::InclusiveLost { lexeme } => self.lose_inclusive(*lexeme),
+            GrammarEvent::AgreementNumberLost { number } => self.lose_agreement(number),
+            GrammarEvent::PronounsShowGender { paradigms } => self.show_gender(paradigms),
             // These change the syntax alone.
             GrammarEvent::RivalArose { .. }
             | GrammarEvent::RivalSpread { .. }
@@ -197,6 +193,114 @@ impl State<'_> {
             | GrammarEvent::AuxiliaryArose { .. }
             | GrammarEvent::AuxiliaryLost { .. } => {}
         }
+    }
+
+    /// Adds sample paradigms, with no forms yet.
+    fn show(&mut self, host: Host, paradigms: &[NewParadigm]) {
+        self.paradigms
+            .extend(paradigms.iter().map(|p| ParadigmTrace {
+                lexeme: p.lexeme,
+                host,
+                person: p.person,
+                gloss: p.gloss.clone(),
+                cells: Vec::new(),
+            }));
+    }
+
+    /// Fills in the sample paradigm of a word by the rules of the time.
+    fn fill(&mut self, g: &Ground, lexeme: LexemeId) {
+        self.rebuild(|state, p, cells| {
+            if p.lexeme != lexeme {
+                return cells;
+            }
+            let specs = state.morphology.cell_specs(p.host, p.person);
+            let made = specs.iter().filter_map(|s| state.realize(g, lexeme, s));
+            made.collect()
+        });
+    }
+
+    /// The word for the 'we' that takes in the one spoken to is gone, and
+    /// with it the difference that the verb made.
+    fn lose_inclusive(&mut self, lexeme: LexemeId) {
+        self.paradigms.retain(|p| p.lexeme != lexeme);
+        self.suppletive.retain(|(s, _)| s.lexeme != lexeme);
+        let agreement = self.system(Category::Agreement);
+        let values = agreement.map(|s| s.values.clone()).unwrap_or_default();
+        for exclusive in &values {
+            if let Some(both) = exclusive.0.strip_suffix(".EXCL") {
+                let inclusive = Gram(format!("{both}.INCL"));
+                let both = Gram(both.to_owned());
+                self.merge_values(Category::Agreement, exclusive, &inclusive, &both);
+            }
+        }
+        self.refresh();
+    }
+
+    /// The plural takes over a number of the verb's agreement.
+    fn lose_agreement(&mut self, number: &Gram) {
+        let agreement = self.system(Category::Agreement);
+        let values = agreement.map(|s| s.values.clone()).unwrap_or_default();
+        for value in &values {
+            let (person, rest) = value.0.split_at(1);
+            if rest.split('.').next() == Some(number.0.as_str()) {
+                let plural = Gram(format!("{person}{}", rest.replacen(&number.0, "PL", 1)));
+                self.merge_values(Category::Agreement, &plural, value, &plural);
+            }
+        }
+    }
+
+    /// Gives the pronoun of the third person the affixes that say the gender
+    /// of a noun on what stands beside it.
+    fn show_gender(&mut self, paradigms: &[NewParadigm]) {
+        let Some(values) = self.system(Category::Gender).map(|s| s.values.clone()) else {
+            return;
+        };
+        let category = Category::PronounGender;
+        let rank = self.next_rank(Host::Pronoun);
+        let unmarked = |state: &Self, c: Category, g: &Gram| {
+            state.system(c).is_some_and(|s| s.values.first() == Some(g))
+        };
+        for value in &values {
+            let own = self.exponents.iter().find(|e| {
+                let mut parts = e.info.categories.iter().zip(&e.info.grams);
+                e.live
+                    && e.info.class.is_none()
+                    && e.info.process.is_none()
+                    && e.info.categories.contains(&Category::Gender)
+                    && parts.all(|(c, g)| match c {
+                        Category::Gender => g == value,
+                        _ => unmarked(self, *c, g),
+                    })
+            });
+            let units = own.map(|e| e.units.clone()).unwrap_or_default();
+            let second = own.and_then(|e| e.second.clone());
+            let placement = own.map_or(Placement::Suffix, |e| e.info.placement);
+            let form = Morph(segments(&units));
+            let grams = vec![value.clone()];
+            self.exponents.push(ExponentTrace {
+                info: Exponent::new(vec![category], grams, form, placement, rank),
+                units,
+                second,
+                live: true,
+            });
+        }
+        self.morphology.categories.push(CategorySystem {
+            category,
+            host: Host::Pronoun,
+            values,
+            expression: Expression::Affix,
+            rank,
+        });
+        self.show(Host::Pronoun, paradigms);
+        let g = self.ground();
+        let third = |p: &&ParadigmTrace| p.host == Host::Pronoun && category.is_of(p.person);
+        let shown: Vec<LexemeId> = (self.paradigms.iter().filter(third))
+            .map(|p| p.lexeme)
+            .collect();
+        for lexeme in shown {
+            self.fill(&g, lexeme);
+        }
+        self.refresh();
     }
 
     /// Remakes the cells of every paradigm.
@@ -289,8 +393,10 @@ impl State<'_> {
         }
         self.refresh();
         // What agrees with it loses the value too.
-        if let Some(c) = category.agreeing().filter(|c| self.system(*c).is_some()) {
-            self.merge_values(c, kept, lost, into);
+        for c in category.agreeing() {
+            if self.system(*c).is_some() {
+                self.merge_values(*c, kept, lost, into);
+            }
         }
     }
 
@@ -426,11 +532,11 @@ impl State<'_> {
             self.suppletive.retain(|(s, _)| s.category != category);
         }
         let other = first_of(&self.morphology.categories, into);
-        let specs = self.morphology.cell_specs(old.host);
         self.rebuild(|state, p, cells| {
             if p.host != old.host {
                 return cells;
             }
+            let specs = state.morphology.cell_specs(p.host, p.person);
             let class = state.classes.get(&p.lexeme).copied();
             let made = |spec: &Vec<(Category, Gram)>| {
                 // The form had the old value and was unmarked for the new
@@ -516,19 +622,27 @@ impl State<'_> {
         });
         let morphology = &self.morphology;
         self.paradigms
-            .retain(|p| !morphology.host_categories(p.host).is_empty());
+            .retain(|p| !morphology.categories_of(p.host, p.person).is_empty());
         if category == Category::Interrogative {
             self.syntax.polar_question = PolarQuestion::Intonation;
         }
         if category == Category::Definiteness {
             self.syntax.article_stacks = false;
         }
-        if let Some(c) = category.agreeing().filter(|c| self.system(*c).is_some()) {
-            self.lose_category(c);
+        for c in category.agreeing() {
+            // A pronoun may go on showing what it means to be male or female,
+            // as in English.
+            if self.system(*c).is_some() && *c != Category::PronounGender {
+                self.lose_category(*c);
+            }
         }
-        if self.system(Category::Gender).is_none() && self.system(Category::VerbGender).is_none() {
+        if !self.morphology.sorts_nouns() {
             self.genders.clear();
-            self.morphology.gender = None;
+            if self.system(Category::PronounGender).is_none() {
+                self.morphology.gender = None;
+            } else if let Some(rules) = &mut self.morphology.gender {
+                rules.endings.clear();
+            }
         }
         self.refresh();
     }
@@ -608,11 +722,12 @@ impl State<'_> {
         for &e in &replaced {
             self.exponents[e].live = false;
         }
-        let specs = self.morphology.cell_specs(host);
         self.rebuild(|state, p, cells| {
-            if p.host != host || state.lexeme(p.lexeme).is_none() {
+            let concerned = p.host == host && category.is_of(p.person);
+            if !concerned || state.lexeme(p.lexeme).is_none() {
                 return cells;
             }
+            let specs = state.morphology.cell_specs(host, p.person);
             let second = state.is_second(p.lexeme);
             specs
                 .iter()

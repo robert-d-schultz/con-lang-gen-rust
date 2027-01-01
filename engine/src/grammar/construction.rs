@@ -45,6 +45,8 @@ pub enum Construction {
     Quality,
     /// "The man is a hunter."
     Identity,
+    /// How one speaks to somebody with respect.
+    Address,
 }
 
 /// A way to say one of them.
@@ -124,6 +126,14 @@ pub enum Pattern {
     NotInPresent,
     /// The man a hunter, whenever it is.
     Never,
+    /// 'You', as to anybody.
+    PlainYou,
+    /// The 'you' of several people.
+    PluralYou,
+    /// 'They'.
+    PoliteThey,
+    /// 'The lord', in place of a pronoun.
+    Title,
 }
 
 /// A word that introduces a kind of clause.

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::grammar::construction::{Classifier, Construction, Linker, Pattern};
 use crate::grammar::copula::Copula;
 use crate::grammar::functions::{Auxiliary, ClassifierUse};
-use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
+use crate::grammar::terms::{BasicOrder, Category, Host, Person, PolarQuestion};
 use crate::grammar::{Lever, Niche, Placement, Rival, SoundPair, Source, StemPlace, Syntax};
 use crate::lexicon::LexemeId;
 use crate::lexicon::catalogue::{ConceptId, Gram, PartOfSpeech};
@@ -120,8 +120,9 @@ impl LexicalChange {
     }
 }
 
-/// A concept that a language lost its word for, since the thing was not to be
-/// found where its speakers had come to live.
+/// A concept that a language lost its word for: a thing that was not to be
+/// found where its speakers had come to live, or the 'we' that takes in the
+/// one spoken to, for which the other 'we' then serves.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct WordLoss {
     pub concept: ConceptId,
@@ -167,6 +168,9 @@ pub struct Innovation {
 pub struct NewParadigm {
     pub lexeme: LexemeId,
     pub gloss: String,
+    /// Its person, if it is a personal pronoun.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub person: Option<Person>,
 }
 
 /// What happened to the grammar.
@@ -338,6 +342,26 @@ pub enum GrammarEvent {
     AuxiliaryArose { auxiliary: Auxiliary },
     /// Such a verb no longer did.
     AuxiliaryLost { gram: Gram },
+    /// A word for 'we' that takes in the one spoken to came up, and the old
+    /// one was left for 'we without you'.
+    InclusiveArose {
+        lexeme: LexemeId,
+        /// Its sample paradigm, if pronouns inflect.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        paradigm: Option<NewParadigm>,
+    },
+    /// That word went out of use, and the other 'we' took over, on the verb
+    /// as well.
+    InclusiveLost { lexeme: LexemeId },
+    /// The verb gave up a number in agreement that the pronouns no longer
+    /// had, and the plural took it over in every person.
+    AgreementNumberLost { number: Gram },
+    /// The pronoun of the third person took the affixes that adjectives have
+    /// for gender.
+    PronounsShowGender {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        paradigms: Vec<NewParadigm>,
+    },
 }
 
 impl GrammarEvent {
@@ -471,7 +495,11 @@ impl GrammarEvent {
             | Self::HarmonyLost { .. }
             | Self::AffixesLevelled { .. }
             | Self::ValueShifted { .. }
-            | Self::RangeChanged { .. } => {}
+            | Self::RangeChanged { .. }
+            | Self::InclusiveArose { .. }
+            | Self::InclusiveLost { .. }
+            | Self::AgreementNumberLost { .. }
+            | Self::PronounsShowGender { .. } => {}
         }
     }
 }

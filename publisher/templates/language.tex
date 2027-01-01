@@ -335,7 +335,7 @@ Inflection is predominantly ((( "suffixing" if l.suffixing else "prefixing" ))).
 
 ((* set head *))((* for h in l.exponents.header *))\textit{((( h )))}((* if not loop.last *)) & ((* endif *))((* endfor *)) \\((* endset *))
 \begin{longtable}{*{((( l.exponents.header|length )))}{l}}
-\caption{Exponents of the grammatical categories of ((( lname ))). Zero exponents are written \ipa{Ø}((* if l.inflection.shared_case *)); the cases of the pronouns are listed only where their affixes are not those of the nouns((* endif *)).}\label{tab:((( key )))-exps}\\
+\caption{Exponents of the grammatical categories of ((( lname ))). Zero exponents are written \ipa{Ø}((* if l.inflection.shared_case *)); the affixes of the pronouns are listed only where they are not those of the nouns or the adjectives((* endif *)).}\label{tab:((( key )))-exps}\\
 \toprule
 ((( head|safe )))
 \midrule

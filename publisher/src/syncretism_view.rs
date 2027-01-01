@@ -72,7 +72,9 @@ impl Slot<'_> {
 fn slots<'a>(grammar: &'a Grammar, category: Category, values: &[Gram]) -> Vec<Slot<'a>> {
     let mut out: Vec<Slot<'a>> = Vec::new();
     for paradigm in &grammar.paradigms {
-        let systems = grammar.morphology.host_categories(paradigm.host);
+        let systems = grammar
+            .morphology
+            .categories_of(paradigm.host, paradigm.person);
         let Some(at) = systems.iter().position(|s| s.category == category) else {
             continue;
         };
@@ -245,6 +247,7 @@ mod tests {
         };
         Paradigm {
             lexeme: LexemeId(0),
+            person: None,
             host: Host::Noun,
             cells: cells.iter().map(cell).collect(),
         }

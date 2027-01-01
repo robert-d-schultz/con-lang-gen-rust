@@ -155,12 +155,12 @@ systems = [
 name = "agreement"
 pos = "verb"
 # A verb that agrees always has tense, aspect or mood (Greenberg's Universal
-# 30); a language that has drawn none of them gets one.
+# 30); a language that has drawn none of them gets one. The numbers of the
+# pronouns and the two kinds of 'we' join these persons (see [pronouns]).
 p = 0.75                       # WALS 100A: verbal person marking in ~78%
 rank = 5
 systems = [
-    { values = ["3SG", "1SG", "2SG", "1PL", "2PL", "3PL"], weight = 80 },
-    { values = ["3SG", "1SG", "2SG", "1PL.INCL", "1PL.EXCL", "2PL", "3PL"], weight = 20 },
+    { values = ["3SG", "1SG", "2SG", "1PL", "2PL", "3PL"], weight = 1 },
 ]
 
 [[categories]]
@@ -234,6 +234,18 @@ dwelling = { concepts = ["house", "tent", "temple", "village", "town", "fortress
 vehicle = { concepts = ["boat", "cart"] }
 mass = { fields = ["food"], concepts = ["water", "sea", "salt", "sand", "dust", "earth", "clay", "snow", "ice", "rain", "smoke", "ash", "blood", "fat", "gold", "silver", "copper", "wood", "grass", "wool"] }
 idea = { fields = ["perception and thought", "sickness and healing", "life and death", "time", "qualities", "law and custom", "speech and play", "dimensions", "quantity", "space"] }
+
+# Personal pronouns. WALS 39A: an inclusive 'we' beside an exclusive one in 63
+# languages of 200, as often where no verb agrees (18 of 48) as elsewhere; WALS
+# 39A with 40A: of the 36 of them whose verbs agree, 33 tell the two apart there
+# too. WALS 30A with 44A: 59 of the 74 languages with gender have it in pronouns,
+# nearly always in the third person. How often pronouns have a dual that nouns
+# lack is a guess.
+[pronouns]
+inclusive = 0.315
+inclusive_on_verb = 0.92
+gender = 0.8
+dual_alone = 0.06
 
 # Gender or noun class. WALS 30A: none in 145 languages of 257, two in 50,
 # three in 26, four in 12 and five or more in 24. WALS 31A: based on sex in
@@ -631,6 +643,20 @@ words = [
     { concept = "he", verb = false, weight = 8 },
     { concept = "stand", verb = true, weight = 6 },
     { concept = "sit", verb = true, weight = 5 },
+]
+
+# WALS 45A: 136 languages of 207 make no difference of politeness in pronouns, 64
+# do, and 7 avoid pronouns. Which pronoun is the polite one is not counted there:
+# that it is mostly the plural, and then the third person, follows Helmbrecht's
+# remarks in that chapter, and the shares are guesses.
+[[constructions]]
+name = "address"
+per_millennium = 0.12
+patterns = [
+    { pattern = "plain_you", weight = 136, becomes = ["plural_you", "title"] },
+    { pattern = "plural_you", weight = 48, becomes = ["plain_you", "polite_they"] },
+    { pattern = "polite_they", weight = 16, becomes = ["plural_you"] },
+    { pattern = "title", weight = 7, becomes = ["plain_you"] },
 ]
 
 # WALS 55A: numeral classifiers in 140 languages of 400, hardly ever beside

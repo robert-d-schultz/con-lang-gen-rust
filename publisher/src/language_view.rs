@@ -25,6 +25,7 @@ use crate::notation::{self, Tense};
 use crate::numerals_view::{self, NumeralsView};
 use crate::paradigm_view::{self, ParadigmView};
 use crate::phonology_view::{ClustersView, RhythmView, StatisticsView, ToneRuleView};
+use crate::pronoun_view::{self, PronounFacts};
 use crate::sentence_view::{self, MarkingView, SentenceView, TreeView};
 use crate::shared::{
     Citation, Row, Status, Table, complexity_label, display_name, gloss_of, glosses, host_name,
@@ -124,6 +125,7 @@ pub struct SyntaxFacts {
     pub functions: FunctionsView,
     /// What the examples show of how the language marks things.
     pub marking: MarkingView,
+    pub pronouns: PronounFacts,
 }
 
 /// A name that somebody may bear.
@@ -154,6 +156,7 @@ fn syntax_facts(record: &FamilyRecord, lang: &Language) -> SyntaxFacts {
         constructions: construction_view::build(record, lang),
         functions: function_view::build(record, lang),
         marking: sentence_view::marking(lang),
+        pronouns: pronoun_view::facts(lang),
     }
 }
 
@@ -372,7 +375,7 @@ fn lexicon(
         let Some(first) = l.concepts.first().and_then(|c| record.concepts.get(c)) else {
             continue;
         };
-        let gloss = glosses(record, &l.concepts);
+        let gloss = gloss_of(record, lang, l.id);
         let rendering = lang.renderings.get(&l.id.0);
         let surface = rendering.and_then(|r| r.surface.as_ref());
         // A surface form may differ only in showing secondary stress.

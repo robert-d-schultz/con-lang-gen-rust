@@ -152,6 +152,68 @@ The recipient of a gift is in the ((( m.recipient_case ))) case.
 ((* else *))
 ((( "The recipient of a gift is in the accusative, like the thing given, and stands before it." if m.recipient_as_object else "The recipient of a gift has no marking of its own, and stands before the thing given." )))
 ((* endif *))
+((* elif id == "pronoun_gender" *))
+((* if f.pronouns.gender == "noun" *))
+((( say(key ~ "/pronoun-gender", plain=[
+  "The pronoun of the third person singular has the gender of the noun that it stands for.",
+  "`He', `she' and `it' are one pronoun, which takes the gender of the noun meant.",
+  "In the third person singular the pronoun agrees in gender with the noun whose place it takes.",
+]) )))
+((* elif f.pronouns.gender == "sense" *))
+((( say(key ~ "/pronoun-sense", plain=[
+  "Nouns have no gender any more, but the pronoun of the third person singular still tells by its form what sort of being is meant.",
+  "The genders that nouns have lost live on in the pronoun of the third person singular, which has them by what is meant.",
+]) )))
+((* elif f.pronouns.gender == "none" *))
+((( say(key ~ "/pronoun-no-gender", plain=[
+  "The genders of the nouns make no difference to the pronouns: one word serves for `he', `she' and `it'.",
+  "Pronouns do not show gender, though nouns have it. `He', `she' and `it' are the same word.",
+]) )))
+((* endif *))
+((* elif id == "pronoun_number" *))
+((* if f.pronouns.numbers *))
+((* set these = "a " ~ (f.pronouns.numbers|join(" and a ")) *))
+((( say(key ~ "/pronoun-number-" ~ ("nouns" if f.pronouns.on_nouns else "alone"), plain=[
+  "Like nouns, the pronouns have " ~ these ~ " beside the plural.",
+  "The pronouns have the numbers of the nouns: " ~ these ~ " as well as the plural.",
+] if f.pronouns.on_nouns else [
+  "The pronouns have " ~ these ~ " beside the plural, which nouns lack.",
+  "Of persons the language tells more numbers than of things: the pronouns have " ~ these ~ ", and nouns do not.",
+]) )))
+((* endif *))
+((* elif id == "inclusive" *))
+((* if f.pronouns.we *))
+((* set we = f.pronouns.we *))
+There are two words for `we': \ipa{((( we.inclusive|syllables )))} if the one spoken to is among those meant, and \ipa{((( we.exclusive|syllables )))} if not.
+((* if we.on_verb is true *))((( " " )))The verb agrees with each in a form of its own.
+((* elif we.on_verb is false *))((( " " )))The verb has the same form with both.
+((* endif *))
+((* endif *))
+((* elif id == "address" *))
+((* set a = f.pronouns.address *))
+((* if a == "plural" *))
+((( say(key ~ "/address-plural", plain=[
+  "One person who is owed respect is spoken to as `you (pl.)', as if there were several.",
+  "The plural `you' is also the polite one, for a single person.",
+  "To be polite to one person one says `you (pl.)'.",
+]) )))
+((* elif a == "they" *))
+((( say(key ~ "/address-they", plain=[
+  "Somebody who is owed respect is spoken to as `they', and never as `you'.",
+  "The polite word for `you' is `they', also for a single person.",
+]) )))
+((* elif a == "title" *))
+((( say(key ~ "/address-title", plain=[
+  "One does not say `you' to somebody who is owed respect, but speaks to him as `the lord', in the third person.",
+  "Politeness avoids the pronoun: in place of `you' one says `the lord'.",
+]) )))
+((* elif a == "same" *))
+((( say(key ~ "/address-same", plain=[
+  "No pronoun is politer than another: a chief is spoken to with the same `you' as a child.",
+  "The word for `you' is the same whatever respect one owes to the person spoken to.",
+  "There is no polite `you'.",
+]) )))
+((* endif *))
 ((* elif id == "identity" *))
 ((* set k = c.copula *))
 ((* if not k.present and not k.past *))
@@ -673,6 +735,13 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( told(["determiner_variation"], ["emphatic_demonstrative", "low_numeral", "emphatic_numeral"]) )))
 ((* endset *))
 ((( part("The noun phrase", body) )))
+((* set body *))
+((( told(["pronoun_gender"], ["pronoun_him", "pronoun_her", "pronoun_it"]) )))
+((( told(["pronoun_number"], ["two_of_them"]) )))
+((( told(["inclusive"], ["inclusive"]) )))
+((( told(["address"], ["polite"]) )))
+((* endset *))
+((( part("Personal pronouns", body) )))
 ((* set body *))
 ((( told(["modality"], modal_examples) )))
 ((* endset *))

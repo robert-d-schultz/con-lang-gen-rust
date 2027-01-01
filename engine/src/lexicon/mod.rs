@@ -246,8 +246,7 @@ pub fn generate(
 }
 
 /// Adds the words that only a language with an inclusive and an exclusive
-/// 'we' has, each after the word of the concept before it in the list. To
-/// be called when the grammar turns out to make the distinction.
+/// 'we' has, each after the word of the concept before it in the list.
 pub fn add_clusivity(
     data: &LexiconData,
     maker: &FormMaker<'_>,

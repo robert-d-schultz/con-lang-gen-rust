@@ -208,6 +208,12 @@ fn has_use_for(lang: &Language, t: &catalogue::Template) -> bool {
         && t.pattern.is_none_or(follows)
         && (!t.past_copula || grammar.copula(true) != grammar.copula(false))
         && t.needs.as_ref().is_none_or(|(c, g)| morphology.has(*c, g))
+        && t.category.is_none_or(|c| morphology.system(c).is_some())
+        && (t.word.as_ref()).is_none_or(|w| lang.lexicon.for_concept(&w.0).is_some())
+        && (t.patterns.as_ref()).is_none_or(|(c, all)| {
+            let own = lang.grammar.syntax.pattern(*c);
+            own.is_some_and(|p| all.contains(&p))
+        })
         && t.clause.modal.is_none_or(marks)
         && (t.article.is_empty() || t.article.iter().any(refers))
         && (t.classifier).is_none_or(|u| lang.grammar.syntax.classifies(u))

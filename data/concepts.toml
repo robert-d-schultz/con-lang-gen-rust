@@ -33,7 +33,7 @@ concepts = [
     { id = "you_sg", gloss = "you (sg.)", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, swadesh = true },
     { id = "he", gloss = "he, she, it", pos = "pronoun", field = "pronouns", stability = 2, frequency = 1, swadesh = true },
     { id = "we", gloss = "we", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, swadesh = true, clusivity_gloss = "we (exclusive)" },
-    { id = "we_incl", gloss = "we (inclusive)", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, only_with_clusivity = true },
+    { id = "we_incl", gloss = "we (inclusive)", pos = "pronoun", field = "pronouns", stability = 1, frequency = 1, only_with_clusivity = true, made = ["you_sg i"] },
     { id = "you_pl", gloss = "you (pl.)", pos = "pronoun", field = "pronouns", stability = 2, frequency = 1, swadesh = true },
     { id = "they", gloss = "they", pos = "pronoun", field = "pronouns", stability = 2, frequency = 1, swadesh = true },
     { id = "this", gloss = "this", pos = "determiner", field = "deixis", stability = 1, frequency = 1, swadesh = true },

@@ -29,6 +29,7 @@ pub mod past_form;
 pub mod phonology_view;
 pub mod polish;
 pub mod profile;
+mod pronoun_view;
 pub mod realm_view;
 pub mod render;
 pub mod romanization_view;

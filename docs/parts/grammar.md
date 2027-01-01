@@ -12,6 +12,7 @@ Four hosts inflect: nouns, verbs, adjectives with demonstratives, and personal p
 - **Gender** goes by groups of meanings, then by the ending of the stem, with a few exceptions. Some languages without gender have classifiers.
 - **What rests on what** (`rests_on`): verbs agree only where they have tense, aspect or mood, and only a language with number has gender (Greenberg's Universals 30 and 36).
 - **Tense** may tell degrees of the past apart: a recent past, or a remote one.
+- **Pronouns** (`[pronouns]` in the data) tell apart what nouns do. Where nouns have gender, the third person singular mostly has it too, with the affixes of the adjectives, and plural pronouns have every number that nouns have, or now and then a dual of their own. A category belongs only to the persons it fits (`Category::is_of`), so *I* has no gender. An inclusive *we* is a word, drawn by itself in a third of all languages. The verb agrees in the numbers of the pronouns, and mostly tells the two kinds of *we* apart.
 - **Case** is far commoner where the object comes before the verb; `p` in the data may be one share for each order.
 - **Prefix or suffix** is drawn for each category, by whether the language mostly suffixes and by its order (`suffixed`). Case has prefixes only beside prepositions, and rarely.
 - **Inflection classes** share part of their affixes with the main class. An ending tells the class only if each class then gets enough words.
@@ -25,7 +26,7 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 
 `syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
 
-`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, what something is like, what it is, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
+`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, what something is like, what it is, the noun after a number, and the *you* that shows respect, which is mostly the plural. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
 
 The **copula** (`copula.rs`) is the word that links a subject to a noun. It is the verb *be*, another verb (*sit*, *stand*) or a word that is no verb (*this*, *that*, *he*), or there is none, in the present or at all. A copula that is no verb has no endings, so where verbs have a past, only the present uses it, and *be* serves in the other tenses. The verb *be* goes on saying that something exists or is somewhere, whatever the copula is.
 
@@ -51,6 +52,7 @@ A marker is a word, an affix or, for modality, a verb. Each region has one gloss
 - A role such as place is marked by a case where there is one that is still distinct, and otherwise by an adposition. An adposition thus takes over when a case is lost.
 - The recipient of a gift follows the pattern of giving. It is marked by the dative or, without one, by the adposition of a goal; or it is a second object; or it is the only object, and the gift is marked like an instrument. A language with a dative always uses it.
 - A clause knows what was said before it. A pronoun has the gender of the noun it stands for, in the clause before or, where the data name it (`stands_for`), in an earlier sentence, and the verb agrees with that. The two parts of a coordination each have their own subject.
+- A noun after *two* is in the dual where there is one, and so are two people joined by *and* for the verb. A pronoun that says more than its person, such as how many, is not left out.
 - A verb that depends on another and is not finite shows negation and voice only, or is bare where the language has no form for it. The subject of "begin" or "must" is marked as the inner verb asks, so it is ergative only if that verb has an object.
 - A demonstrative refers back, and so takes an article only in a language that stacks the two.
 - `literal.rs` puts the meaning in English twice, as it is and as the language builds it. If they differ, the second is printed as *lit.*
@@ -81,6 +83,7 @@ All of it happens in the epochs, on the forms as they are by then.
 - *Negation in a cycle* (Jespersen). A word joins the negator to strengthen it and is then always said, and later the older negator is dropped. So negation changes sides, and what negates is another word. While there are two, neither moves.
 - *Ranges.* An article spreads down its steps, as from definite to specific. A modal takes in a neighbouring flavour, from ability outwards to knowledge, or stops telling its force. Classifiers gain and lose uses one neighbour at a time.
 - *Levelling.* An irregular paradigm is remade from its citation form, rare words sooner than frequent ones. A predictable alternation is allophony, not irregularity.
+- *Pronouns.* A dual or a case that nouns gain joins the pronouns as well, and pronouns give a number up only after nouns have. The verb then gives it up too. The third person gains gender from the adjectives. It may keep it when nouns lose theirs, and then has it by meaning, as in English. The inclusive *we* comes up as *you and I* or as a new word, and is lost again (`[inclusive]` in `data/lexical_change.toml`), once on a branch at most.
 - Genders merge, small inflection classes empty into the largest, and suppletion arises and is lost.
 
 A people that has met nobody simplifies its inflection more slowly; one under a dominant neighbour, or that rules an empire, faster (`[pace]` in `data/world.toml`).

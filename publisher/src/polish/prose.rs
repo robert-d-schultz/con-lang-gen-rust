@@ -61,7 +61,8 @@ const LOADED: &[&str] = &[
     "postposition", "postpositions", "nominative", "accusative", "ergative", "absolutive",
     "dative", "genitive", "masculine", "feminine", "neuter", "male", "female", "men", "women",
     "animate", "inanimate", "definite", "indefinite", "transitive", "intransitive",
-    "inclusive", "exclusive", "speaker", "hearer", "active", "passive", "perfective",
+    "adposition", "adpositions", "demonstrative", "demonstratives", "negation", "question",
+    "questions", "relative", "inclusive", "exclusive", "speaker", "hearer", "active", "passive", "perfective",
     "imperfective", "marked", "unmarked", "main", "subordinate", "regular", "irregular",
     // What happened.
     "gained", "lost", "borrowed", "inherited", "kept", "changed", "same", "different",

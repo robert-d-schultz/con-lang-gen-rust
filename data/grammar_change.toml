@@ -200,6 +200,18 @@ per_millennium = 0.08
 category = "pronoun_case"
 per_millennium = 0.04
 
+[[neglect]]
+category = "pronoun_gender"
+per_millennium = 0.04
+
+# 'He' takes the gender affixes of adjectives, and pronouns get a dual that
+# nouns do not have, from the word for 'two', as in many languages of the
+# Pacific. The rates are guesses that keep to the shares in grammar.toml.
+[pronouns]
+gender_per_millennium = 0.16
+dual_per_millennium = 0.012
+dual_source = "two"
+
 [linkers]
 # The chance that a kind of clause without a word to introduce it gets one,
 # and that such a word gives way to another, as Latin *quod* and English

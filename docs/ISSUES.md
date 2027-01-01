@@ -45,6 +45,7 @@ Seen in `survey` over 200 families, December 2026, as differences between proto-
 ### Grammar
 
 - Root-and-pattern morphology, and with it a real reason for abjads. Polysynthesis. Switch reference.
+- Gender in *they* and in the first two persons. An inclusive *we* without an exclusive one, and a *we* that is *I*. New agreement and possessors on the noun are made from the plain pronouns and so have no dual.
 - Gender and inflection classes that arise on a branch. Case agreement of adjectives.
 - Passives never name who did it.
 - No meaning has two competing articles or modals, classifiers are never optional, and there are no indefinite pronouns. Plural and mass nouns take no indefinite article.

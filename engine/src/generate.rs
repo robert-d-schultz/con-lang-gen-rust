@@ -8,6 +8,7 @@ use crate::alternation;
 use crate::analysis;
 use crate::data::Catalogue;
 use crate::family::{Each, Family, Node};
+use crate::grammar::terms::INCLUSIVE;
 use crate::grow::{Growth, grow};
 use crate::history::GrammarEvent;
 use crate::language;
@@ -25,7 +26,12 @@ use crate::writing::{self, Writing};
 
 /// What every concept in the lexicons means.
 fn concepts(cat: &Catalogue, family: &Family) -> BTreeMap<ConceptId, ConceptInfo> {
-    let clusivity = family.root.language.grammar.has_clusivity();
+    // 'We' means 'we without you' only beside another word for 'we'.
+    let clusivity = family
+        .root
+        .nodes()
+        .iter()
+        .all(|n| n.language.lexicon.for_concept(INCLUSIVE).is_some());
     let lexemes = family.languages().flat_map(|(_, l)| &l.lexicon.lexemes);
     let nodes = family.root.nodes();
     // A word may also have come and gone within a branch.

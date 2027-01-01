@@ -17,8 +17,8 @@ use crate::grammar::catalogue::Traits;
 use crate::grammar::construction::{Classifier, Construction, Linker, Pattern, PatternData};
 use crate::grammar::copula::Copula;
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
-use crate::grammar::terms::{BasicOrder, Category, Host, PolarQuestion};
-use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source};
+use crate::grammar::terms::{BasicOrder, Category, Host, INCLUSIVE, Person, PolarQuestion};
+use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source, person_of};
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::{LexemeId, Lexicon};
@@ -103,9 +103,11 @@ pub(super) fn run_epoch(
         log,
     };
     d.stem_changes();
+    d.inclusive();
     d.erosion();
     d.disuse();
     d.abandonment();
+    d.pronoun_numbers();
     d.genders();
     d.classes();
     d.levelling();
@@ -113,6 +115,7 @@ pub(super) fn run_epoch(
     d.harmony();
     d.binding();
     d.new_values();
+    d.pronouns();
     d.question_particle();
     d.drift();
     d.linkers();
@@ -256,10 +259,12 @@ impl<'a> Draw<'a, '_, '_> {
                         continue;
                     }
                     // Genders that some agreement still tells apart are two.
-                    let told = category.agreeing().filter(|c| c == &Category::VerbGender);
-                    if told.is_some_and(|c| {
-                        self.state.system(c).is_some() && !self.state.alike(c, kept, lost)
-                    }) {
+                    let mut told = category.agreeing().iter();
+                    if category == Category::Gender
+                        && told.any(|c| {
+                            self.state.system(*c).is_some() && !self.state.alike(*c, kept, lost)
+                        })
+                    {
                         continue;
                     }
                     // An earlier answer may have removed either value.
@@ -370,6 +375,7 @@ impl<'a> Draw<'a, '_, '_> {
                 .morphology
                 .categories
                 .iter()
+                .filter(|s| s.category != Category::PronounNumber)
                 .find(|s| s.values.contains(&d.gram));
             let Some((category, values)) = system.map(|s| (s.category, s.values.clone())) else {
                 continue;
@@ -394,6 +400,133 @@ impl<'a> Draw<'a, '_, '_> {
                 self.merge(Cause::Drift, category, &kept.clone(), &d.gram);
             }
         }
+    }
+
+    /// Pronouns give up a number once nouns have, and as readily; and the
+    /// verb agrees in no number that they have not.
+    fn pronoun_numbers(&mut self) {
+        let category = Category::PronounNumber;
+        for d in &self.data.disuse {
+            let system = self.state.system(category);
+            let values = system.map(|s| s.values.clone()).unwrap_or_default();
+            let Some(at) = values.iter().position(|v| *v == d.gram) else {
+                continue;
+            };
+            let nouns = self.state.system(Category::Number);
+            let kept_by_nouns = nouns.is_some_and(|s| s.values.contains(&d.gram));
+            if kept_by_nouns || !self.simplifies(d.per_millennium) {
+                continue;
+            }
+            if values.len() == 2 {
+                self.enact(Cause::Drift, GrammarEvent::CategoryLost { category });
+            } else {
+                let kept = values.iter().enumerate().skip(1).find(|(i, _)| *i != at);
+                let kept = kept.map_or(&values[0], |(_, g)| g).clone();
+                self.merge(Cause::Drift, category, &kept, &d.gram);
+            }
+        }
+        let numbers = self.state.system(category).map(|s| s.values.clone());
+        let numbers = numbers.unwrap_or_default();
+        let agreement = self.state.system(Category::Agreement);
+        let agreement = agreement.map(|s| s.values.clone()).unwrap_or_default();
+        let of = |g: &Gram| Some(g.0.get(1..)?.split('.').next()?.to_owned());
+        let told: BTreeSet<String> = agreement.iter().filter_map(of).collect();
+        for number in told {
+            let number = Gram(number);
+            if !["SG", "PL"].contains(&number.0.as_str()) && !numbers.contains(&number) {
+                self.enact(Cause::Drift, GrammarEvent::AgreementNumberLost { number });
+            }
+        }
+    }
+
+    /// Takes note of an inclusive 'we' that has come up or gone.
+    fn inclusive(&mut self) {
+        let concept = ConceptId(INCLUSIVE.to_owned());
+        let old = self.state.parent_word(&concept);
+        let now = self.now.words.get(&concept).copied();
+        let told = |arose: bool| {
+            self.log.iter().any(|c| match c.event {
+                GrammarEvent::InclusiveArose { .. } => arose,
+                GrammarEvent::InclusiveLost { .. } => !arose,
+                _ => false,
+            })
+        };
+        match (old, now) {
+            (None, Some(lexeme)) if !told(true) => {
+                let categories = &self.state.morphology;
+                let person = Some(Person::Pl1);
+                let inflects = !categories.categories_of(Host::Pronoun, person).is_empty();
+                let c = self.cat.lexicon.concept(&concept);
+                let paradigm = c.filter(|_| inflects).map(|c| NewParadigm {
+                    lexeme,
+                    gloss: c.short_gloss().to_owned(),
+                    person,
+                });
+                let event = GrammarEvent::InclusiveArose { lexeme, paradigm };
+                self.enact(Cause::Drift, event);
+            }
+            (Some(lexeme), None) if !told(false) => {
+                self.enact(Cause::Drift, GrammarEvent::InclusiveLost { lexeme });
+            }
+            _ => {}
+        }
+    }
+
+    /// The pronoun of the third person takes the gender of nouns, and
+    /// pronouns get a dual.
+    fn pronouns(&mut self) {
+        let d = &self.data.pronouns;
+        let has = |c: Category| self.state.system(c).is_some();
+        let (gender, number) = (has(Category::PronounGender), has(Category::PronounNumber));
+        if has(Category::Gender) && !gender && self.happens(d.gender_per_millennium) {
+            let paradigms = self.new_paradigms(Category::PronounGender, Host::Pronoun);
+            let mut shown = self.state.paradigms.iter();
+            let third = Some(Person::Sg3);
+            // A word for 'he' that is soon given up, or that is the word for
+            // 'that', gets no forms of its own.
+            if !paradigms.is_empty() || shown.any(|p| p.person == third) {
+                self.enact(
+                    Cause::Analogy,
+                    GrammarEvent::PronounsShowGender { paradigms },
+                );
+            }
+        }
+        if number || !self.has_affixes() || !self.happens(d.dual_per_millennium) {
+            return;
+        }
+        let Some(&lexeme) = self.now.words.get(&d.dual_source) else {
+            return;
+        };
+        let source = Source {
+            lexeme,
+            concept: d.dual_source.clone(),
+        };
+        let dual = Innovation {
+            gram: Gram("DU".to_owned()),
+            word: self.word(&source),
+            source: Some(source),
+        };
+        let side = placement(true, self.state.morphology.suffixing);
+        self.number_pronouns(Cause::Drift, dual, side);
+    }
+
+    /// Gives plural pronouns a number, and if it is their first, lets the
+    /// plural go unmarked beside it.
+    fn number_pronouns(&mut self, cause: Cause, new: Innovation, placement: Placement) {
+        let category = Category::PronounNumber;
+        let system = self.state.system(category);
+        let mut innovations = Vec::new();
+        match system {
+            Some(s) if s.values.contains(&new.gram) => return,
+            Some(_) => {}
+            None => innovations.push(Innovation {
+                gram: Gram("PL".to_owned()),
+                source: None,
+                word: None,
+            }),
+        }
+        innovations.push(new);
+        self.introduce(cause, category, Host::Pronoun, innovations, placement);
     }
 
     /// Whole categories fall out of use, the rarer among languages the
@@ -532,6 +665,7 @@ impl<'a> Draw<'a, '_, '_> {
         let paradigm = gloss.filter(|_| !shown).map(|gloss| NewParadigm {
             lexeme,
             gloss: gloss.to_owned(),
+            person: person_of(host, std::slice::from_ref(word)),
         });
         if let Some(stem) = self.word(&from) {
             let event = GrammarEvent::SuppletionArose {
@@ -746,7 +880,15 @@ impl<'a> Draw<'a, '_, '_> {
             let new = innovations.iter().filter(|i| whole && !has(&i.gram));
             new.filter(bare).cloned().collect::<Vec<_>>()
         });
+        // So does a new number, but those of pronouns are more than one.
+        let mut number = innovations
+            .iter()
+            .filter(|i| category == Category::Number && i.source.is_some());
+        let number = number.find(|i| i.gram.0 != "PL").cloned();
         self.introduce(cause, category, host, innovations, placement);
+        if let Some(new) = number {
+            self.number_pronouns(cause, new, placement);
+        }
         if let Some(new) = of_pronouns.filter(|n| n.iter().any(|i| i.source.is_some())) {
             let category = Category::PronounCase;
             self.introduce(cause, category, Host::Pronoun, new, placement);
@@ -761,11 +903,7 @@ impl<'a> Draw<'a, '_, '_> {
         innovations: Vec<Innovation>,
         placement: Placement,
     ) {
-        let paradigms = if self.state.paradigms.iter().any(|p| p.host == host) {
-            Vec::new()
-        } else {
-            self.sample_paradigms(host)
-        };
+        let paradigms = self.new_paradigms(category, host);
         self.enact(
             cause,
             GrammarEvent::Grammaticalized {
@@ -776,6 +914,19 @@ impl<'a> Draw<'a, '_, '_> {
                 paradigms,
             },
         );
+    }
+
+    /// The sample paradigms to add when a word class gets a category: all of
+    /// them if it had none, and for pronouns those of the persons that had
+    /// none.
+    fn new_paradigms(&self, category: Category, host: Host) -> Vec<NewParadigm> {
+        let shown = &self.state.paradigms;
+        if host != Host::Pronoun && shown.iter().any(|p| p.host == host) {
+            return Vec::new();
+        }
+        let mut new = self.sample_paradigms(host);
+        new.retain(|n| category.is_of(n.person) && !shown.iter().any(|p| p.lexeme == n.lexeme));
+        new
     }
 
     fn host(&self, category: Category) -> Option<Host> {
@@ -805,7 +956,12 @@ impl<'a> Draw<'a, '_, '_> {
             let fresh = !out.iter().any(|p| p.lexeme == lexeme);
             if out.len() < *wanted && fresh && self.now.survivors.contains(&lexeme) {
                 let gloss = c.short_gloss().to_owned();
-                out.push(NewParadigm { lexeme, gloss });
+                let person = person_of(host, std::slice::from_ref(&c.id));
+                out.push(NewParadigm {
+                    lexeme,
+                    gloss,
+                    person,
+                });
             }
         }
         out
@@ -1028,7 +1184,7 @@ impl<'a> Draw<'a, '_, '_> {
         let kinds = &self.cat.grammar.classifiers;
         let now = self.state.syntax.classifiers.clone();
         if now.is_empty() {
-            if self.state.morphology.gender.is_none()
+            if !self.state.morphology.sorts_nouns()
                 && self.happens(d.first_per_millennium)
                 && let Some(concept) = self.rng.choose(&kinds.general).cloned()
             {
@@ -1544,8 +1700,12 @@ impl<'a> Draw<'a, '_, '_> {
         let ov = syntax.order().is_ov();
         let (here, there) = (to(on(ov)), to(on(!ov)));
         // The order of verb and object is a cause where it makes the
-        // difference between a common setting and a rare one.
-        let cause = if here > Probability::SCALE / 2 && there < Probability::SCALE / 2 {
+        // difference between a common setting and a rare one, or between one
+        // that a language may do without and one that it may not.
+        let only_here = |share: u32| here >= share && there < share;
+        let cause = if only_here(Probability::SCALE / 2 + 1)
+            || only_here(self.data.drift.untenable.ppm())
+        {
             Cause::Harmony
         } else {
             Cause::Drift
@@ -1925,7 +2085,7 @@ mod tests {
                     classes += 1;
                 }
                 let noun = host == Some(Host::Noun);
-                assert_eq!(w.gender.is_some(), noun && m.gender.is_some());
+                assert_eq!(w.gender.is_some(), noun && m.sorts_nouns());
                 if let Some(g) = &w.gender {
                     let system = m.system(Category::Gender);
                     let system = system.or_else(|| m.system(Category::VerbGender));
@@ -1933,7 +2093,7 @@ mod tests {
                     genders += 1;
                 }
                 let Some(host) = host else { continue };
-                for spec in m.cell_specs(host) {
+                for spec in m.cell_specs(host, person_of(host, &w.concepts)) {
                     let cell = m.inflect(&maker, w, "", host, &spec);
                     assert!(!cell.words.is_empty() && !cell.morphemes.is_empty());
                     assert!(cell.words.iter().all(|w| !w.syllables.is_empty()));

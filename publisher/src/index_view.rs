@@ -174,6 +174,10 @@ const fn event_term(e: &GrammarEvent) -> Option<&'static str> {
         GrammarEvent::RangeChanged { .. }
         | GrammarEvent::AuxiliaryArose { .. }
         | GrammarEvent::AuxiliaryLost { .. } => Some("modality, change in the marking of"),
+        GrammarEvent::InclusiveArose { .. } | GrammarEvent::InclusiveLost { .. } => {
+            Some("inclusive and exclusive `we'")
+        }
+        GrammarEvent::PronounsShowGender { .. } => Some("gender of pronouns"),
         GrammarEvent::LinkerChanged { .. } => Some("linking words, renewal of"),
         GrammarEvent::CopulaChanged { .. } => Some("copula, change of"),
         GrammarEvent::SuppletionArose { .. } => Some("suppletion"),

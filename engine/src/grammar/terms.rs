@@ -5,6 +5,11 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::lexicon::catalogue::ConceptId;
+
+/// The concept of the 'we' that takes in the one spoken to.
+pub const INCLUSIVE: &str = "we_incl";
+
 /// A grammatical category.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
@@ -43,6 +48,12 @@ pub enum Category {
     Voice,
     /// Whether a verb is finite, a command, or a noun or adjective.
     Form,
+    /// The gender of the noun that a pronoun of the third person singular
+    /// stands for.
+    PronounGender,
+    /// How many a plural pronoun means, where the language tells more than
+    /// one from many.
+    PronounNumber,
 }
 
 impl Category {
@@ -84,17 +95,31 @@ impl Category {
             Self::PronounCase => "case of pronouns",
             Self::Voice => "voice",
             Self::Form => "verb form",
+            Self::PronounGender => "gender of pronouns",
+            Self::PronounNumber => "number of pronouns",
         }
     }
 
-    /// The category that shows agreement with this one, and so changes when
+    /// The categories that show agreement with this one, and so change when
     /// this one does.
     #[must_use]
-    pub const fn agreeing(self) -> Option<Self> {
+    pub const fn agreeing(self) -> &'static [Self] {
         match self {
-            Self::Gender => Some(Self::VerbGender),
-            Self::Number => Some(Self::NumberConcord),
-            _ => None,
+            Self::Gender => &[Self::VerbGender, Self::PronounGender],
+            Self::Number => &[Self::NumberConcord],
+            _ => &[],
+        }
+    }
+
+    /// Whether a word shows the category, given the person it means if it is
+    /// a personal pronoun. Every other category belongs to all the words of
+    /// its host.
+    #[must_use]
+    pub fn is_of(self, person: Option<Person>) -> bool {
+        match self {
+            Self::PronounGender => person == Some(Person::Sg3),
+            Self::PronounNumber => person.is_some_and(Person::is_plural),
+            _ => true,
         }
     }
 
@@ -104,7 +129,11 @@ impl Category {
     pub const fn is_agreement(self) -> bool {
         matches!(
             self,
-            Self::Agreement | Self::VerbGender | Self::NumberConcord | Self::Possessor
+            Self::Agreement
+                | Self::VerbGender
+                | Self::NumberConcord
+                | Self::Possessor
+                | Self::PronounGender
         )
     }
 
@@ -121,7 +150,80 @@ impl Category {
                 | Self::Gender
                 | Self::NumberConcord
                 | Self::PronounCase
+                | Self::PronounGender
+                | Self::PronounNumber
         )
+    }
+}
+
+/// A personal pronoun, or the person a verb agrees with.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+pub enum Person {
+    #[serde(rename = "1sg")]
+    Sg1,
+    #[serde(rename = "2sg")]
+    Sg2,
+    #[serde(rename = "3sg")]
+    Sg3,
+    #[serde(rename = "1pl")]
+    Pl1,
+    #[serde(rename = "2pl")]
+    Pl2,
+    #[serde(rename = "3pl")]
+    Pl3,
+}
+
+impl Person {
+    pub const ALL: [Self; 6] = [
+        Self::Sg1,
+        Self::Sg2,
+        Self::Sg3,
+        Self::Pl1,
+        Self::Pl2,
+        Self::Pl3,
+    ];
+
+    /// The concept of the pronoun.
+    #[must_use]
+    pub const fn concept(self) -> &'static str {
+        match self {
+            Self::Sg1 => "i",
+            Self::Sg2 => "you_sg",
+            Self::Sg3 => "he",
+            Self::Pl1 => "we",
+            Self::Pl2 => "you_pl",
+            Self::Pl3 => "they",
+        }
+    }
+
+    /// The person that the pronoun with one of these meanings has. The
+    /// inclusive 'we' is a first person plural as well.
+    #[must_use]
+    pub fn of(concepts: &[ConceptId]) -> Option<Self> {
+        concepts.iter().find_map(|c| {
+            let mut all = Self::ALL.into_iter();
+            all.find(|p| p.concept() == c.0 || (*p == Self::Pl1 && c.0 == INCLUSIVE))
+        })
+    }
+
+    /// Its gloss, which is also the agreement value.
+    #[must_use]
+    pub const fn gloss(self) -> &'static str {
+        match self {
+            Self::Sg1 => "1SG",
+            Self::Sg2 => "2SG",
+            Self::Sg3 => "3SG",
+            Self::Pl1 => "1PL",
+            Self::Pl2 => "2PL",
+            Self::Pl3 => "3PL",
+        }
+    }
+
+    #[must_use]
+    pub const fn is_plural(self) -> bool {
+        matches!(self, Self::Pl1 | Self::Pl2 | Self::Pl3)
     }
 }
 
