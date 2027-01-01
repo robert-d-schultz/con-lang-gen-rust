@@ -54,6 +54,8 @@ pub enum Category {
     /// How many a plural pronoun means, where the language tells more than
     /// one from many.
     PronounNumber,
+    /// Object person-number agreement on the verb.
+    ObjectAgreement,
 }
 
 impl Category {
@@ -67,6 +69,9 @@ impl Category {
     pub const fn rests_on(self) -> &'static [Self] {
         match self {
             Self::Agreement | Self::VerbGender => &Self::OF_EVENTS,
+            // WALS 102A: with both arguments in 193 languages, with the
+            // object alone in 24.
+            Self::ObjectAgreement => &[Self::Agreement],
             // Greenberg's Universal 36.
             Self::Gender => &[Self::Number],
             _ => &[],
@@ -97,6 +102,7 @@ impl Category {
             Self::Form => "verb form",
             Self::PronounGender => "gender of pronouns",
             Self::PronounNumber => "number of pronouns",
+            Self::ObjectAgreement => "object agreement",
         }
     }
 
@@ -134,6 +140,7 @@ impl Category {
                 | Self::NumberConcord
                 | Self::Possessor
                 | Self::PronounGender
+                | Self::ObjectAgreement
         )
     }
 
@@ -226,6 +233,10 @@ impl Person {
         matches!(self, Self::Pl1 | Self::Pl2 | Self::Pl3)
     }
 }
+
+/// What ends the name of a value of [`Category::ObjectAgreement`], after the
+/// value that agreement with the subject has.
+pub const OF_OBJECT: &str = ".OBJ";
 
 /// The word class a category belongs to.
 #[derive(

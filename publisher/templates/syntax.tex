@@ -80,6 +80,30 @@ In the sample paradigms, though, the two cases have the same form throughout.
   "The recent past is for what has only just happened."
 ]) )))
 ((* endif *))
+((* elif id == "object_agreement" *))
+((* if s.object_agreement is defined *))
+((* set affix = "an affix" if s.object_affix is not defined else ("a " ~ s.object_affix) *))
+((* set where = "" if s.object_beside is not defined else (", which stands " ~ s.object_beside ~ " that for the subject") *))
+((( say(key ~ "/object-agreement", plain=[
+  "The verb agrees with its object as well, by " ~ affix ~ " for its person" ~ where ~ ".",
+  "The person of the object is marked on the verb too, by " ~ affix ~ where ~ ".",
+]) )))
+((* if s.object_agreement == "definite" *))
+Only an object that is definite has it: a verb with an indefinite one looks like a verb without any.
+((* elif s.object_agreement == "animate" *))
+Only people and animals have it: where the object is a thing, the verb says nothing of it.
+((* endif *))
+((* if s.object_third == "none" *))
+For the third person there is no mark.
+((* elif s.object_third == "plural" *))
+In the third person only the plural is marked.
+((* endif *))
+((* if s.object_dropped is defined *))
+A pronoun is not used as object where the verb marks it((* if s.object_dropped == "but_gender" *)), except in the third person singular, where it tells the gender((* endif *)).
+((* else *))
+The object pronoun is used beside it.
+((* endif *))
+((* endif *))
 ((* elif id == "pro_drop" *))
 ((* if s.pro_drop == "by_agreement" *))
 ((( say(key ~ "/pro-drop", plain=[
@@ -770,6 +794,7 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((* endif *))
 ((( told(["pro_drop"], ["pronouns"]) )))
 ((( told(["recent"], ["recent_past"]) )))
+((( told(["object_agreement"], ["object_person", "object_definite", "object_animate"]) )))
 ((( told(["clause_variation"], ["topic"]) )))
 ((( told(["objects"], []) )))
 ((( told(["adpositions", "adposition_variation"], ["place", "instrument"]) )))

@@ -192,6 +192,7 @@ fn told(values: &[Value<'_>], asked: impl Fn(usize) -> bool) -> Vec<String> {
             C::Evidentiality,
             C::Definiteness,
             C::Modality,
+            C::ObjectAgreement,
         ];
         nonfinite || always.contains(&c)
     };
@@ -237,6 +238,7 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
         .iter()
         .partition(|cell| form.is_none_or(|i| cell.grams.get(i) == systems[i].values.first()));
     let [case, number, owner] = [Category::Case, Category::Number, Category::Possessor].map(place);
+    let object = place(Category::ObjectAgreement);
     let axes = Axes {
         values: systems.iter().map(|s| in_order(&s.values)).collect(),
         systems,
@@ -256,8 +258,15 @@ pub fn build(record: &FamilyRecord, lang: &Language, p: &Paradigm) -> Option<Par
             }
         }
         _ => {
-            let by = axes.shortest(&finite)?;
-            axes.lay_out(&finite, by, &mut tables, &mut others);
+            // The forms for the persons of an object have a table of their
+            // own.
+            let marked = |cell: &&Cell| object.is_some_and(|i| axes.marked(cell, i));
+            let (with, without): (Vec<&Cell>, Vec<&Cell>) = finite.into_iter().partition(marked);
+            let by = axes.shortest(&without)?;
+            axes.lay_out(&without, by, &mut tables, &mut others);
+            if let Some(object) = object {
+                axes.lay_out(&with, (object, None), &mut tables, &mut others);
+            }
         }
     }
     others.extend(nonfinite.into_iter().map(|cell| axes.lone(cell)));
@@ -305,7 +314,10 @@ impl Axes<'_> {
     /// several, that with most values.
     fn shortest(&self, cells: &[&Cell]) -> Option<(usize, Option<usize>)> {
         let all = 0..self.systems.len();
-        let mut by_size: Vec<usize> = all.filter(|i| Some(*i) != self.form).collect();
+        // The persons of an object have a table of their own.
+        let object = |i: usize| self.systems[i].category == Category::ObjectAgreement;
+        let all = all.filter(|i| Some(*i) != self.form && !object(*i));
+        let mut by_size: Vec<usize> = all.collect();
         by_size.sort_by_key(|&i| std::cmp::Reverse(self.values[i].len()));
         let ri = *by_size.first()?;
         let length_with = |col: usize| -> usize {

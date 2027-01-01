@@ -72,11 +72,20 @@ fn traits(lang: &Language) -> Vec<(&'static str, &'static str, String)> {
         other => other.to_owned(),
     };
     let has = |c: Category| morphology.system(c).is_some();
-    let agreement = match (has(Category::Agreement), has(Category::VerbGender)) {
-        (true, true) => "person, gender",
-        (true, false) => "person",
-        (false, true) => "gender",
-        (false, false) => "none",
+    let mut agreement = Vec::new();
+    if has(Category::Agreement) {
+        agreement.push("person");
+    }
+    if has(Category::VerbGender) {
+        agreement.push("gender");
+    }
+    if has(Category::ObjectAgreement) {
+        agreement.push("person of object");
+    }
+    let agreement = if agreement.is_empty() {
+        "none".to_owned()
+    } else {
+        agreement.join(", ")
     };
     let negation = match fact("negation").as_str() {
         "before" => "word before".to_owned(),
@@ -126,7 +135,7 @@ fn traits(lang: &Language) -> Vec<(&'static str, &'static str, String)> {
         (words, "aspect", list(Category::Aspect)),
         (clause, "order", syntax.order().label().to_owned()),
         (clause, "alignment", alignment),
-        (clause, "verb agrees in", agreement.to_owned()),
+        (clause, "verb agrees in", agreement),
         (clause, "negation", negation),
         (
             clause,

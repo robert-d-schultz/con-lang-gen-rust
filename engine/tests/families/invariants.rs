@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use conlang_engine::grammar::Lever;
 use conlang_engine::grammar::construction::{Construction, Pattern};
 use conlang_engine::grammar::terms::{Category, INCLUSIVE};
 use conlang_engine::history::{History, Split, replay};
@@ -1816,8 +1817,22 @@ fn pronouns_go_with_nouns_and_verbs() {
                     let m = &l.grammar.morphology;
                     m.is_heard(Category::PronounGender, &Gram(g.clone()))
                 };
+                // Nor is a marker glossed that laws have left without a sound
+                // in the very form that is used.
+                let silent = |g: &Gram| {
+                    let he = l.lexicon.for_concept("he").map(|l| l.id);
+                    let of_he = l.grammar.paradigms.iter().filter(|p| Some(p.lexeme) == he);
+                    let mut cells = of_he.flat_map(|p| &p.cells).filter(|c| {
+                        let used = |w: &Token| w.lexeme == he && c.words == [w.word.clone()];
+                        c.grams.contains(g) && s.words.iter().any(used)
+                    });
+                    cells.any(|c| {
+                        let mut marks = c.morphemes.iter().filter(|m| m.gloss == g.0);
+                        marks.any(|m| m.form.0.is_empty())
+                    })
+                };
                 if let Some(g) = noun.filter(|g| marked(&g.0)) {
-                    assert!(shown(&g.0), "{at}: {id} and {g}");
+                    assert!(shown(&g.0) || silent(g), "{at}: {id} and {g}");
                     genders += 1;
                 }
             }
@@ -1851,6 +1866,57 @@ fn pronouns_go_with_nouns_and_verbs() {
         }
     }
     let seen = [genders, duals, inclusive, polite];
+    assert!(seen.iter().all(|n| *n > 10), "{seen:?}");
+}
+
+/// A verb marks the objects that the language's pattern takes in, and no
+/// others, and the pronoun goes where nouns and pronouns may be left out.
+#[test]
+fn verbs_mark_the_objects_that_they_agree_with() {
+    let category = Category::ObjectAgreement;
+    let (mut persons, mut dropped, mut some) = (0, 0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let l = &node.language;
+            let m = &l.grammar.morphology;
+            let heard = |g: &str| m.is_heard(category, &Gram(g.to_owned()));
+            let reflexive = l.grammar.syntax.pattern(Construction::Reflexive);
+            let possessed = reflexive == Some(Pattern::PossessedNoun);
+            for s in &l.sentences.examples {
+                let at = format!("seed {seed} {} {}", node.id, s.id);
+                let mut all = Vec::new();
+                classes(&s.tree, &mut all);
+                let marks: Vec<bool> = (all.iter().zip(&s.words))
+                    .filter(|(c, _)| **c == WordClass::Verb)
+                    .map(|(_, w)| has_gloss(std::slice::from_ref(w), "OBJ"))
+                    .collect();
+                if m.system(category).is_none() {
+                    assert!(!marks.contains(&true), "{at}");
+                    continue;
+                }
+                match s.id.as_str() {
+                    "intransitive" => assert!(!marks.contains(&true), "{at}"),
+                    // Nobody else is acted on, unless it is one's body.
+                    "reflexive" if !possessed => assert!(!marks.contains(&true), "{at}"),
+                    "object_person" if heard("2SG.OBJ") => {
+                        assert!(marks.contains(&true), "{at}");
+                        let you = l.lexicon.for_concept("you_sg").map(|l| l.id);
+                        let said = s.words.iter().any(|w| you.is_some() && w.lexeme == you);
+                        let may_drop = l.grammar.syntax.is(Lever::ProDrop);
+                        assert_eq!(said, !may_drop, "{at}");
+                        persons += 1;
+                        dropped += u32::from(!said);
+                    }
+                    "object_definite" | "object_animate" => {
+                        assert_eq!(marks.first(), Some(&false), "{at}");
+                        some += u32::from(marks.last() == Some(&true));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    let seen = [persons, dropped, some];
     assert!(seen.iter().all(|n| *n > 10), "{seen:?}");
 }
 

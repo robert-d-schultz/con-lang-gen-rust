@@ -20,7 +20,9 @@ use crate::grammar::construction::{
 use crate::grammar::copula::Copula;
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
 use crate::grammar::reflexive::takes_noun;
-use crate::grammar::terms::{BasicOrder, Category, Host, INCLUSIVE, Person, PolarQuestion};
+use crate::grammar::terms::{
+    BasicOrder, Category, Host, INCLUSIVE, OF_OBJECT, Person, PolarQuestion,
+};
 use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source, person_of};
 use crate::lexicon::catalogue::ConceptId;
 use crate::lexicon::catalogue::Gram;
@@ -346,10 +348,10 @@ impl<'a> Draw<'a, '_, '_> {
 
     /// Loses a category whose forms are gone, and first what rests on it.
     fn lose(&mut self, cause: Cause, category: Category) {
-        for category in self.dependents(category) {
+        for dependent in self.dependents(category) {
             // One may have gone with another.
-            if self.state.system(category).is_some() {
-                self.enact(cause, GrammarEvent::CategoryLost { category });
+            if self.state.system(dependent).is_some() {
+                self.lose(cause, dependent);
             }
         }
         if self.state.system(category).is_some() {
@@ -822,15 +824,9 @@ impl<'a> Draw<'a, '_, '_> {
             if self.state.fused(c.name) || !rests || !self.happens(rate) {
                 continue;
             }
-            if c.name == Category::Agreement {
+            if let Category::Agreement | Category::Possessor | Category::ObjectAgreement = c.name {
                 if is_new {
-                    self.person_marking(Category::Agreement);
-                }
-                continue;
-            }
-            if c.name == Category::Possessor {
-                if is_new {
-                    self.person_marking(Category::Possessor);
+                    self.person_marking(c.name);
                 }
                 continue;
             }
@@ -985,8 +981,8 @@ impl<'a> Draw<'a, '_, '_> {
         out
     }
 
-    /// Pronouns join the verb as marks of its subject, or the noun as marks
-    /// of its possessor.
+    /// Pronouns join the verb as marks of its subject or object, or the noun
+    /// as marks of its possessor.
     fn person_marking(&mut self, category: Category) {
         if !self.has_affixes() {
             return;
@@ -994,21 +990,17 @@ impl<'a> Draw<'a, '_, '_> {
         let data = &self.data.agreement;
         let inclusive = self.now.words.contains_key(&ConceptId("we_incl".into()));
         let possessor = category == Category::Possessor;
+        // What the names of the values end in, and the value of a word that
+        // has none of these persons.
+        let (end, none) = match category {
+            Category::Possessor => (".POSS", Some("UNPOSS")),
+            Category::ObjectAgreement => (OF_OBJECT, Some("INTR")),
+            _ => ("", None),
+        };
         // Possessors make no difference between the two kinds of 'we'.
         let inclusive = inclusive && !possessor;
-        let named = |g: &Gram| {
-            let gram = if possessor {
-                format!("{g}.POSS")
-            } else {
-                g.0.clone()
-            };
-            Gram(gram)
-        };
-        let unmarked = if possessor {
-            Gram("UNPOSS".to_owned())
-        } else {
-            data.unmarked.clone()
-        };
+        let named = |g: &Gram| Gram(format!("{g}{end}"));
+        let unmarked = none.map_or_else(|| data.unmarked.clone(), |g| Gram(g.to_owned()));
         let mut innovations = vec![Innovation {
             gram: unmarked,
             source: None,
@@ -1019,7 +1011,7 @@ impl<'a> Draw<'a, '_, '_> {
             gram: Gram("3SG".to_owned()),
             source: ConceptId("he".to_owned()),
         };
-        let pronouns = data.pronouns.iter().chain(possessor.then_some(&third));
+        let pronouns = data.pronouns.iter().chain(none.map(|_| &third));
         for p in pronouns {
             // A language with two words for 'we' has two first persons
             // plural, and any other has one.

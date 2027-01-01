@@ -51,6 +51,7 @@ Seen in `survey` over 300 families, December 2026, as differences between proto-
 - A copula has no negative form of its own, and is the same for nouns and places.
 - Root-and-pattern morphology, and with it a real reason for abjads. Polysynthesis. Switch reference.
 - Gender in *they* and in the first two persons. An inclusive *we* without an exclusive one, and a *we* that is *I*. New agreement and possessors on the noun are made from the plain pronouns and so have no dual.
+- Agreement with the object alone, which 24 of 378 languages have (WALS 102A), one mark for subject and object together, and marks whose order changes with the person (WALS 104A). The sample paradigms show the persons of the object with one subject only.
 - Gender and inflection classes that arise on a branch. Case agreement of adjectives.
 - Passives never name who did it.
 - No meaning has two competing articles or modals, classifiers are never optional, and there are no indefinite pronouns. Plural and mass nouns take no indefinite article.

@@ -59,6 +59,8 @@ pub enum Construction {
     Degree,
     /// "The water is too cold."
     Excess,
+    /// Which objects the verb agrees with.
+    ObjectIndexing,
 }
 
 /// A way to say one of them.

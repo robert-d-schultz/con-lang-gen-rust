@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use conlang_engine::grammar::construction::Pattern;
+use conlang_engine::grammar::construction::{Construction, Pattern};
 use conlang_engine::grammar::functions::Range;
 use conlang_engine::grammar::terms::{Category, Host, INCLUSIVE, Person};
 use conlang_engine::grammar::{Lever, Niche, Placement, Rival, StemPlace, Syntax};
@@ -811,6 +811,13 @@ impl Teller<'_> {
                 from,
                 to,
             } => {
+                // That the verb begins or ceases to agree with objects is
+                // told as the category's gain or loss.
+                let begins = from.is_none() && *to == Some(Pattern::Every);
+                let known = begins || to.is_none();
+                if *construction == Construction::ObjectIndexing && known {
+                    return;
+                }
                 let how = |p: &Option<Pattern>| {
                     let text = p.map(|p| construction_view::manner(*construction, p));
                     text.unwrap_or_default().to_owned()

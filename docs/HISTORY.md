@@ -79,5 +79,6 @@ Finished on 24 December 2026.
 | 39 | The constructions `reflexive` and `reciprocal`, the noun that stands for oneself, and the voices `REFL` and `RECP` |
 | 40 | `splits` of a law or an inherited rule by what became of the sounds, in place of one `split` |
 | 41 | The constructions `owned`, `joining`, `degree` and `excess`, and the word for *very* |
+| 42 | The category `object_agreement` and the construction `object_indexing` |
 
 Number 14 was skipped.
