@@ -74,6 +74,10 @@
       "description": "The title of the parallel text that every language tells.",
       "type": "string"
     },
+    "uses": {
+      "description": "What the values of the categories of noun and verb are used for.",
+      "$ref": "#/$defs/Uses"
+    },
     "world": {
       "description": "The land the family lives in, its peoples, and what happened to them.",
       "$ref": "#/$defs/World"
@@ -94,7 +98,8 @@
     "scholarship",
     "concepts",
     "covering",
-    "abbreviations"
+    "abbreviations",
+    "uses"
   ],
   "$defs": {
     "Abecedary": {
@@ -9912,6 +9917,111 @@
         }
       ]
     },
+    "Use": {
+      "description": "Something that a value of a category can be used for.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "one",
+            "two",
+            "three",
+            "few",
+            "many",
+            "subject",
+            "agent",
+            "object",
+            "owner",
+            "place",
+            "goal",
+            "source",
+            "instrument",
+            "companion",
+            "recipient",
+            "remote",
+            "recent",
+            "past",
+            "present",
+            "future",
+            "completed",
+            "underway",
+            "lasting",
+            "habitual",
+            "stated",
+            "wanted",
+            "wished",
+            "unreal",
+            "seen",
+            "unseen",
+            "inferred",
+            "reported"
+          ]
+        },
+        {
+          "description": "The one who has something, where that is said as 'it is at him'.",
+          "type": "string",
+          "const": "holder"
+        }
+      ]
+    },
+    "UseData": {
+      "description": "One use, and the values that serve for it.",
+      "type": "object",
+      "properties": {
+        "by": {
+          "description": "The values that say it, best first. In a language with none of them\nthe unmarked value does.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Gram"
+          }
+        },
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "means": {
+          "description": "The use in words, to follow \"is used for\".",
+          "type": "string"
+        },
+        "or_a_word": {
+          "description": "Whether in a language with none of them another word does instead.",
+          "type": "boolean"
+        },
+        "use": {
+          "$ref": "#/$defs/Use"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "use",
+        "by",
+        "means"
+      ]
+    },
+    "Uses": {
+      "description": "`[uses]`.",
+      "type": "object",
+      "properties": {
+        "single": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UseData"
+          }
+        },
+        "whole": {
+          "description": "Larger ones first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WholeUse"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "single",
+        "whole"
+      ]
+    },
     "VowelAllophone": {
       "description": "An allophone of a vowel phoneme that moves it on the chart.",
       "type": "object",
@@ -10094,6 +10204,26 @@
         "placement",
         "before",
         "after"
+      ]
+    },
+    "WholeUse": {
+      "description": "Several uses that have one name between them.",
+      "type": "object",
+      "properties": {
+        "means": {
+          "type": "string"
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Use"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "uses",
+        "means"
       ]
     },
     "Word": {

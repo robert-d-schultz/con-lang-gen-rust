@@ -257,12 +257,163 @@ choices = [
 [[examples]]
 id = "recent_past"
 needs = ["tense", "REC"]
+by_form = true
 english = "The {a} {v:past} just now."
 clause = { subject = { noun = "$a" }, verb = "$v", tense = "recent" }
 choices = [
     { a = ["#person", "#kin"], v = ["return", "leave", "wake", "fall", "come"] },
     { a = ["dog", "horse", "goat"], v = ["die", "wake", "return"] },
     { a = ["tree", "wall", "bridge"], v = "fall" },
+]
+
+# What only the form of a verb says: each of these is for the languages with a
+# value or a category that tells it.
+[[examples]]
+id = "remote_past"
+needs = ["tense", "REM"]
+by_form = true
+english = "Long ago the {a} {v:past} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, tense = "remote" }
+choices = [
+    { a = ["king", "chief", "thief"], v = "burn", p = ["temple", "bridge", "village"] },
+    { a = ["warrior", "hunter", "king"], v = "kill", p = ["bear", "wolf", "snake"] },
+    { a = ["king", "farmer", "smith"], v = "find", p = ["gold", "sword", "cave"] },
+]
+
+[[examples]]
+id = "future"
+category = "tense"
+by_form = true
+english = "The {a} will {v} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, tense = "future" }
+choices = [
+    { a = ["daughter", "farmer", "neighbour"], v = "wash", p = ["pot", "cloak", "cup"] },
+    { a = ["hunter", "son", "dog"], v = "find", p = ["deer", "boat", "road"] },
+    { a = ["smith", "son", "woman"], v = "make", p = ["knife", "ring", "wheel"] },
+]
+
+[[examples]]
+id = "habit"
+category = "aspect"
+by_form = true
+english = "The {a} always {v:s} {p:pl}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", plural = true, indefinite = true }, tense = "present", aspect = "habitual" }
+choices = [
+    { a = ["bear", "fox", "goat"], v = "eat", p = ["berry", "bean", "egg"] },
+    { a = ["thief", "neighbour"], v = "steal", p = ["goose", "sheep", "egg"] },
+    { a = ["hunter", "boy"], v = "hunt", p = ["bird", "fish", "duck"] },
+]
+
+[[examples]]
+id = "in_progress"
+category = "aspect"
+by_form = true
+english = "The {a} is {v:ing} the {p} just now."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, tense = "present", aspect = "underway" }
+choices = [
+    { a = ["girl", "daughter", "woman"], v = "wash", p = ["cup", "pot", "cloak"] },
+    { a = ["horse", "cow", "goat"], v = "eat", p = ["grass", "bean", "barley"] },
+    { a = ["boy", "dog", "warrior"], v = "follow", p = ["goat", "thief", "deer"] },
+]
+
+[[examples]]
+id = "background"
+category = "aspect"
+english = "When the {b} {w:past}, the {a} was {v:ing} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, aspect = "underway", when = { subject = { noun = "$b" }, verb = "$w" } }
+choices = [
+    { b = ["guest", "king", "priest"], w = "come", a = ["girl", "woman"], v = "wash", p = ["pot", "child", "cup"] },
+    { b = ["enemy", "thief", "wolf"], w = "come", a = ["farmer", "man", "boy"], v = "count", p = ["sheep", "gold", "barley"] },
+]
+
+[[examples]]
+id = "wish"
+category = "mood"
+by_form = true
+english = "May the {a} {v}!"
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", stance = "wished" }
+choices = [
+    { a = ["king", "child", "daughter"], v = ["live", "sleep", "come"] },
+    { a = ["enemy", "thief", "wolf"], v = ["die", "fall", "sleep"] },
+]
+
+[[examples]]
+id = "unreal"
+category = "mood"
+by_form = true
+english = "If the {b} came, the {a} would {v}."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", stance = "unreal", if = { subject = { noun = "$b" }, verb = "come", tense = "present", stance = "unreal" } }
+choices = [
+    { b = ["king", "priest", "guest"], a = ["girl", "woman", "neighbour"], v = ["sing", "dance", "laugh"] },
+    { b = ["enemy", "wolf", "bear"], a = ["sheep", "child", "man"], v = ["run", "weep", "die"] },
+]
+
+[[examples]]
+id = "reported"
+category = "evidentiality"
+evidence = "reported"
+by_form = true
+english = "They say that the {a} {v:past} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" } }
+choices = [
+    { a = ["thief", "woman", "neighbour"], v = "steal", p = ["horse", "gold", "ring"] },
+    { a = ["king", "warrior", "enemy"], v = "kill", p = ["chief", "priest", "thief"] },
+]
+
+[[examples]]
+id = "inferred"
+category = "evidentiality"
+evidence = "inferred"
+by_form = true
+english = "By the traces, the {a} {v:past} the {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" } }
+choices = [
+    { a = ["wolf", "fox", "bear"], v = "eat", p = ["goose", "sheep", "honey"] },
+    { a = ["thief", "enemy", "guest"], v = "break", p = ["door", "pot", "fence"] },
+]
+
+[[examples]]
+id = "unseen"
+needs = ["evidentiality", "NVIS"]
+evidence = "unseen"
+by_form = true
+english = "The {a} {v:past}: one could hear it."
+clause = { subject = { noun = "$a" }, verb = "$v" }
+choices = [
+    { a = ["child", "girl", "woman"], v = ["weep", "fall", "sing"] },
+    { a = ["dog", "horse", "bear"], v = ["run", "fall", "come"] },
+]
+
+[[examples]]
+id = "dual"
+needs = ["number", "DU"]
+english = "The two {a:pl} {v:past}."
+by_form = true
+clause = { subject = { noun = "$a", plural = true, amount = 2 }, verb = "$v" }
+choices = [
+    { a = ["cow", "horse", "goat"], v = ["run", "fall", "sleep"] },
+    { a = ["son", "daughter", "neighbour"], v = ["laugh", "sing", "come"] },
+]
+
+[[examples]]
+id = "trial"
+needs = ["number", "TRI"]
+english = "The three {a:pl} {v:past}."
+by_form = true
+clause = { subject = { noun = "$a", plural = true, amount = 3 }, verb = "$v" }
+choices = [
+    { a = ["hunter", "guest", "warrior"], v = ["laugh", "sing", "come"] },
+]
+
+[[examples]]
+id = "paucal"
+needs = ["number", "PAUC"]
+english = "A few {a:pl} {v:past}."
+by_form = true
+clause = { subject = { noun = "$a", plural = true, amount = 5, indefinite = true }, verb = "$v" }
+choices = [
+    { a = ["hunter", "guest", "warrior"], v = ["laugh", "sing", "come"] },
+    { a = ["sheep", "goat", "bird"], v = ["run", "fall", "sleep"] },
 ]
 
 [[examples]]
@@ -689,7 +840,7 @@ choices = [
 id = "antipassive"
 needs = ["voice", "ANTIP"]
 english = "The {a} was {v:ing}."
-clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, voice = "antipassive", aspect = "ongoing" }
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, voice = "antipassive", aspect = "underway" }
 choices = [
     { a = ["man", "warrior", "boy"], v = "hunt", p = ["deer", "hare"] },
     { a = ["woman", "sister"], v = "cook", p = ["meat", "fish"] },
@@ -944,7 +1095,7 @@ choices = [
 [[examples]]
 id = "knowledge_possibility"
 english = "Perhaps the {a} is {v:ing}."
-clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "possibility", flavour = "knowledge" } }
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "underway", modal = { force = "possibility", flavour = "knowledge" } }
 choices = [
     { a = ["#person", "#kin"], v = ["sleep", "work", "weep", "hunt"] },
     { a = ["dog", "wolf", "bear"], v = ["sleep", "run", "drink"] },
@@ -953,7 +1104,7 @@ choices = [
 [[examples]]
 id = "knowledge_necessity"
 english = "The {a} must surely be {v:ing}."
-clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "necessity", flavour = "knowledge" } }
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "underway", modal = { force = "necessity", flavour = "knowledge" } }
 choices = [
     { a = ["#person", "#kin"], v = ["sleep", "sing", "laugh", "wait"] },
     { a = ["house", "village", "forest"], v = "burn" },
@@ -962,7 +1113,7 @@ choices = [
 [[examples]]
 id = "knowledge_either"
 english = "Perhaps the {a} is {v:ing}, or surely is."
-clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "ongoing", modal = { force = "either", flavour = "knowledge" } }
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "present", aspect = "underway", modal = { force = "either", flavour = "knowledge" } }
 choices = [
     { a = ["#person", "#kin"], v = ["sleep", "work", "return", "dance"] },
     { a = ["house", "village", "boat"], v = "burn" },
@@ -1125,7 +1276,7 @@ sentences = [
     { english = "A wolf came to the village.", clause = { subject = { noun = "wolf", indefinite = true }, verb = "come", tense = "remote", obliques = [{ role = "goal", word = "at", np = { noun = "village" } }] } },
     { english = "The wolf was old, and he had no friend.", clause = { subject = { noun = "wolf" }, verb = "be", tense = "remote", adjective = "old", and = { subject = { pronoun = "3sg", same = true }, verb = "have", object = { noun = "friend", indefinite = true }, tense = "remote", negative = true, aspect = "ongoing" }, aspect = "ongoing" } },
     { english = "When the wolf saw the fire, he feared it.", clause = { subject = { pronoun = "3sg", same = true }, verb = "fear", object = { pronoun = "3sg", stands_for = "fire" }, tense = "remote", when = { subject = { noun = "wolf" }, verb = "see", object = { noun = "fire" }, tense = "remote" }, aspect = "ongoing" } },
-    { english = "The dogs did not hear him, because they were sleeping.", clause = { subject = { noun = "dog", plural = true }, verb = "hear", object = { pronoun = "3sg", stands_for = "wolf" }, tense = "remote", negative = true, because = { subject = { pronoun = "3pl", same = true }, verb = "sleep", tense = "remote", aspect = "ongoing" } } },
+    { english = "The dogs did not hear him, because they were sleeping.", clause = { subject = { noun = "dog", plural = true }, verb = "hear", object = { pronoun = "3sg", stands_for = "wolf" }, tense = "remote", negative = true, because = { subject = { pronoun = "3pl", same = true }, verb = "sleep", tense = "remote", aspect = "underway" } } },
     { english = "A woman took meat and gave it to the wolf.", clause = { subject = { noun = "woman", indefinite = true }, verb = "take", object = { noun = "meat", indefinite = true }, tense = "remote", then = { subject = { pronoun = "3sg", same = true }, verb = "give", object = { pronoun = "3sg", stands_for = "meat" }, tense = "remote", obliques = [{ role = "recipient", np = { noun = "wolf" } }] } } },
     { english = "The wolf said that the night was cold.", clause = { subject = { noun = "wolf" }, verb = "say", tense = "remote", that = { subject = { noun = "night" }, verb = "be", tense = "remote", adjective = "cold", aspect = "ongoing" } } },
     { english = "“Sit at the fire!”", clause = { subject = { pronoun = "2sg" }, verb = "sit", tense = "present", command = true, obliques = [{ role = "place", word = "at", np = { noun = "fire" } }] } },

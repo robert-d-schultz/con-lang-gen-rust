@@ -1,0 +1,39 @@
+((= What the values of the categories are used for, with examples. Expects `l`
+   and `key`, as language.tex does. Of a language that is `l.compared` with
+   another only those are told of that are used otherwise. =))
+((* from "macros.tex" import example, names *))
+((* set shown = ["dual", "trial", "paucal", "remote_past", "recent_past", "future", "in_progress", "background", "habit", "wish", "unreal", "reported", "inferred", "unseen"] *))
+((= The sentences printed here, and then those of the syntax, in their order. Of
+   a language that is compared the syntax prints only some. =))
+((* set order = shown + ([] if l.compared else ["transitive", "place", "instrument", "recipient", "copula", "possession", "comparison", "genitive", "quantifier", "wanting"]) *))
+((* macro numbers(ids) *))((( example_numbers(key, ids|select("in", order)|list, l.examples, order) )))((* endmacro *))
+((* if l.uses *))
+
+\subsection{What the forms are used for}\label{sec:((( key )))-uses}
+((* for c in l.uses if not c.same *))
+((* set k = variant(key ~ "/uses-" ~ c.name, 3) *))
+((* for v in c.values *))
+((* if v.unmarked *))
+((* if k == 0 *))A ((( c.host ))) without a marker of ((( c.name ))) is \gl{((( v.gram )))}, which is used for ((( v.covers )))((* elif k == 1 *))\gl{((( v.gram )))}, the ((( c.name ))) that has no marker, is used for ((( v.covers )))((* else *))What has no marker of ((( c.name ))) is \gl{((( v.gram )))}. It serves for ((( v.covers )))((* endif *))((( numbers(v.examples) ))).
+((* else *))
+((* if k == 0 *))The ((( v.name ))), \gl{((( v.gram )))}, is used for ((( v.covers )))((* elif k == 1 *))\gl{((( v.gram )))}, the ((( v.name ))), is for ((( v.covers )))((* else *))For ((( v.covers ))) there is the ((( v.name ))), \gl{((( v.gram )))}((* endif *))((( numbers(v.examples) )))((* if v.silent *)), but its marker has worn away((* endif *)).
+((* endif *))
+((* endfor *))
+((* if c.without *))
+There is no ((( c.name ))) for ((( c.without ))).
+((* endif *))
+
+((* endfor *))
+((* set same = l.uses|selectattr("same")|map(attribute="name")|list *))
+((* if same *))
+((( names(same)|string|upfirst ))) ((( "are" if same|length > 1 else "is" ))) used as in ((( l.compared.name ))) (Section~\ref{sec:((( l.compared.key )))-uses}).
+((* endif *))
+((= Each example belongs to one value. =))
+((* for id in shown if l.examples[id] is defined *))
+((* for c in l.uses if not c.same *))
+((* for v in c.values if id in v.examples *))
+((( example(key, l.examples, id) )))
+((* endfor *))
+((* endfor *))
+((* endfor *))
+((* endif *))

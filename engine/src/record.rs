@@ -12,6 +12,7 @@ use crate::alternation::Alternation;
 use crate::analysis::Analysis;
 use crate::family::Node;
 use crate::grammar::Grammar;
+use crate::grammar::uses::Uses;
 use crate::language;
 use crate::lexicon::Lexicon;
 use crate::lexicon::catalogue::Covering;
@@ -165,6 +166,8 @@ pub struct FamilyRecord {
     pub covering: Vec<Covering>,
     /// Gloss abbreviations used anywhere in the record, with their meanings.
     pub abbreviations: BTreeMap<String, String>,
+    /// What the values of the categories of noun and verb are used for.
+    pub uses: Uses,
 }
 
 impl FamilyRecord {

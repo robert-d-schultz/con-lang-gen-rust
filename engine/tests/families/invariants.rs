@@ -536,6 +536,56 @@ fn pairs_of_verbs_are_marked_by_their_pattern() {
     assert!(seen.len() == 4 && seen.values().all(|n| *n > 5), "{seen:?}");
 }
 
+/// Each value of tense, aspect, mood and evidentiality that can be heard on
+/// most verbs is said in some example.
+#[test]
+fn examples_show_every_value_of_the_verb() {
+    use conlang_engine::grammar::terms::Category;
+    use conlang_engine::lexicon::catalogue::Gram;
+    let mut seen = BTreeMap::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let m = &lang.grammar.morphology;
+            for c in [
+                Category::Tense,
+                Category::Aspect,
+                Category::Mood,
+                Category::Evidentiality,
+            ] {
+                let values = m.system(c).map_or(&[][..], |s| &s.values[1..]);
+                let heard = |g: &&Gram| {
+                    let mut all = m.exponents.iter().filter(|e| e.class.is_none());
+                    all.any(|e| {
+                        let own = || e.categories.iter().zip(&e.grams);
+                        // Fused with another marked value it may be heard
+                        // in that one alone.
+                        let plain = |k: Category, v: &Gram| {
+                            m.system(k).is_some_and(|s| s.values.first() == Some(v))
+                        };
+                        e.is_overt()
+                            && own().any(|(k, v)| *k == c && v == *g)
+                            && own().all(|(k, v)| *k == c || plain(*k, v))
+                    })
+                };
+                for g in values.iter().filter(heard) {
+                    let mut all = lang.sentences.examples.iter();
+                    let shown = all.any(|s| has_gloss(&s.words, &g.0));
+                    assert!(shown, "seed {seed} {}: {g}", node.id);
+                    *seen.entry(g.0.clone()).or_insert(0) += 1;
+                }
+            }
+        }
+    }
+    let all = [
+        "PST", "FUT", "REM", "REC", "PFV", "HAB", "PROG", "SBJV", "IRR", "OPT", "REP", "INFR",
+        "NVIS",
+    ];
+    for g in all {
+        assert!(seen.contains_key(g), "no language has {g}: {seen:?}");
+    }
+}
+
 /// Where negation has two parts, one stands on each side of the verb, and the
 /// word that negates is the one the grammar names.
 #[test]

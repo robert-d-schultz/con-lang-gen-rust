@@ -61,7 +61,7 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (Construction::Identity, Pattern::Be) => "with a copula in every tense",
         (_, Pattern::Be) => "with the verb `be'",
         (_, Pattern::Posture) => "with the verb `sit'",
-        (_, Pattern::Coordination) => "by clauses joined with `and'",
+        (_, Pattern::Coordination) => "with an independent clause for each action",
         (_, Pattern::Converb) => "with participles for all verbs but the last",
         (_, Pattern::Serial) => "by verbs in series, with nothing to join them",
         (Construction::ObjectIndexing, Pattern::Every) => "on the verb throughout",

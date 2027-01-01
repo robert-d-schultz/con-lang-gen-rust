@@ -32,6 +32,7 @@ use crate::shared::{
     in_order, meaning,
 };
 use crate::syncretism_view::{self, Syncretism};
+use crate::uses_view::{self, CategoryUseView};
 use crate::vowel_chart::{self, VowelCharts};
 use crate::writing_view::{self, WritingView};
 use crate::{phonology_view, syntax_view};
@@ -170,6 +171,7 @@ pub struct ComparedView {
 
 #[derive(Debug, Serialize)]
 pub struct LanguageView {
+    pub uses: Vec<CategoryUseView>,
     pub name: String,
     /// Whether this is the proto-language at the root of the tree.
     pub root: bool,
@@ -746,6 +748,7 @@ pub fn build(
             .collect(),
         syncretisms: syncretism_view::build(record, lang, parent),
         inflection: inflection_view::build(record, lang, parent),
+        uses: uses_view::build(record, lang, compared.map(|c| &c.language)),
         facts: syntax_facts(record, lang),
         personal_names: personal_names(record, lang),
         compared: compared.map(|c| ComparedView {

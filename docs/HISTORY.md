@@ -81,5 +81,6 @@ Finished on 24 December 2026.
 | 41 | The constructions `owned`, `joining`, `degree` and `excess`, and the word for *very* |
 | 42 | The category `object_agreement` and the construction `object_indexing` |
 | 43 | The construction `verb_pairs` and its four patterns, and verbs of their own for the use with an object |
+| 44 | `uses`: what the values of number, case, tense, aspect, mood and evidentiality are said of |
 
 Number 14 was skipped.

@@ -9,6 +9,7 @@ pub mod inflection;
 pub mod reflexive;
 pub mod syntax;
 pub mod terms;
+pub mod uses;
 
 use std::collections::{BTreeMap, BTreeSet};
 

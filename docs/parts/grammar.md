@@ -49,6 +49,12 @@ Nouns for **kin and parts of the body** (`owned` in the data, which also lists e
 
 A marker is a word, an affix or, for modality, a verb. Each region has one gloss, and the gloss tells the region, so nothing else about its meaning is stored.
 
+## What the values are for
+
+`uses.rs`, `[uses]` in `data/grammar.toml`. The data list what the values of number, case, tense, aspect, mood and evidentiality are said of, such as what has only just happened or what the speaker concludes from traces, and for each use the values that say it, best first. The best that a language has says it, and otherwise the unmarked value or, for most cases, an adposition. So a past without rivals is the whole past, and beside a recent past it is not.
+
+The engine picks the values of its sentences by this table, and the record carries it, so the book (`uses_view.rs`, `uses.tex`) and the viewer explain the values as the sentences use them. Uses that have one name together (`uses.whole`) are told of by that name. Each value of the verb has an example of its own, and so have the dual, the trial and the paucal.
+
 ## Sentences
 
 `data/sentences.toml` writes each sentence once, as a meaning: who does what to whom, with slots filled from sets of concepts that make sense together. It says nothing about order, case, agreement or what is left out. `reword.rs` turns the meaning into the clause that the language's pattern asks for, so a new pattern needs no new sentences.
