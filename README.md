@@ -25,7 +25,7 @@ The documentation starts at [docs/README.md](docs/README.md).
 
 ```
 cargo build
-cargo test
+./check.sh
 ```
 
 ## Use

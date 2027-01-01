@@ -1,34 +1,38 @@
 # Testing
 
-No test needs TeX. There is no CI: what is run is decided by what was changed. Always test with `--release`, which the hook uses too, so that nothing is built twice.
+No test needs TeX. There is no CI.
 
 ## What to run
 
-Run the least that could notice a mistake in the change. While working, run single tests by name.
+| Command | When | What it does |
+| --- | --- | --- |
+| `./check.sh` | Once an item is finished, before its commit | Format, clippy, unit tests, golden digests, and the tests over families with the first 16 seeds |
+| `./check.sh accept` | When a golden digest has changed as intended | Takes the digests as they now come out |
+| `./check.sh merge` | Before a merge | The same with every seed. All records are made anew, and if anything that changes languages was touched, 300 families are replayed |
 
-| Changed | Run before the commit |
+Don't run it after each edit. While working, run a single test by its name, with `cargo test --release --workspace --lib --tests -- NAME`. Give `--workspace` and not `-p`, with which cargo compiles the dependencies again for other features, and always `--release`, so that nothing is built twice.
+
+**Nothing is checked twice.** Each step has a fingerprint of the files that it depends on, and is skipped (`same`) if it has passed for them. So after a change to the docs there is nothing to run, and after one to the publisher the engine's tests are left out. If the golden digests have not changed, neither has the output, and the tests over families are skipped too, whatever became of the sources. What the output does not show, replaying a log and the polish pass, counts as part of the tests there. `target/check/` has the fingerprints, and `target/check/log` what the last step said.
+
+**The first 16 seeds find a mistake that is common,** and the merge one that is rare. What must turn up *somewhere*, such as every way to name an ancestor, is asked only of all seeds (`all_seeds` in `engine/tests/support/records.rs`).
+
+**Records are kept** in `target/records/`, under a hash of the engine's sources and the data, for the tests of both crates. A test that asks whether a seed gives the same bytes twice always generates.
+
+**One at a time.** The check holds a lock for all worktrees of the repository, since builds side by side on a few cores take far longer than one after the other.
+
+A hook runs `./check.sh gate` before a turn of Claude Code ends (`.claude/hooks/`): format, clippy and the unit tests, and so nothing if the check has passed. It says so if it was cut off or never got its turn.
+
+How long it takes on a machine with 4 cores (January 2027):
+
+| After | Seconds |
 | --- | --- |
-| Docs, comments, the viewer's looks | Nothing |
-| Code that should not change the output: a refactoring, work on speed | `golden` |
-| Templates, `publisher/` | `publisher` |
-| One part of the engine, or its data | `golden`, and the tests of that part by name, such as `writing::` or `tones` |
-| How languages change (`engine/src/history/`, `data/` for it) | `engine`, and `replay` |
-| The record's schema, the generator's stages, what everything uses | `all` |
-| A branch that is to be merged, if its last commit was not tested so | `all` |
+| Nothing: everything is the same | 3 |
+| A change to the engine that leaves the output alone | 55 |
+| A change to the engine's output | 90 |
+| A change to a template or the publisher | 30 to 40 |
+| `merge`, with the long replay | 180 |
 
-| Name | Command, after `cargo test --release` |
-| --- | --- |
-| `golden` | `--workspace --lib --tests -- golden_` |
-| `publisher` | `--workspace --lib --test pamphlets` |
-| `engine` | `--workspace --lib --test families` |
-| `replay` | `--workspace --test families replaying`, with `REPLAY_SEEDS=300` in the environment |
-| `all` | `--workspace --lib --tests` |
-
-Always give `--workspace` and not `-p`, with which cargo compiles the dependencies again for other features.
-
-If the golden digests are unchanged, the output for those seeds is the same to the byte, and there is no need for the invariants. `--lib --tests` leaves out the examples, which clippy checks anyway.
-
-A hook runs format, clippy and the fast unit tests before a turn of Claude Code ends (`.claude/hooks/`), and nothing at all if no code changed. Don't run those by hand as well.
+Most of what is left is building the engine (15 s), which cargo does twice, with its unit tests and without, and generating families at about a second each. That second is spread thinly over the whole engine.
 
 Four kinds of check guard the project:
 

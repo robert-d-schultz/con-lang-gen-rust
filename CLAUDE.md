@@ -14,9 +14,9 @@ Generates a fictional language family from one seed and typesets it as a LaTeX p
 
 ```
 cargo build
-cargo test --release --workspace --lib --tests -- golden_   # is the output the same?
-cargo test --release --workspace --lib --tests              # everything: rarely needed
-cargo clippy --workspace --all-targets -- -D warnings
+./check.sh           # once an item is finished: runs what the changes call for, and nothing twice
+./check.sh accept    # takes changed golden digests, after reading what changed
+./check.sh merge     # before a merge: every seed
 cargo fmt --all
 # to review and accept changed output, see golden/README.md
 ```
@@ -25,9 +25,9 @@ Platform: Windows 10. Shell commands run in Git Bash or PowerShell. Toolchain: s
 
 ## Automatic checks (hooks in `.claude/settings.json`)
 
-- After every edit to a `.rs` file, `cargo fmt --all` and `cargo clippy` run, and their errors and warnings come back to you. Fix errors right away. Warnings may be fine mid-change.
-- Before a turn ends, the gate runs `cargo fmt --check`, `cargo clippy -D warnings` and the fast unit tests, unless the files are as they were when it last passed. If it fails, you are sent back to fix it. If you can't fix it, tell the user what is failing and why; never weaken a test, add `#[allow]`, or `#[ignore]` a test just to get past the gate.
-- The gate leaves out the tests over whole families and the golden digests. Before a commit, run those that fit the change, by the table "What to run" in `docs/TESTING.md`: nothing for docs, only `golden_` for a refactoring, the whole suite only for changes that reach everything and before a merge. If a turn ends with changes untested by that table, say so.
+- After every edit to a `.rs` file, `cargo fmt --all` runs. A syntax error comes back to you.
+- Before a turn ends, the gate runs `./check.sh gate`: format, clippy and the unit tests, unless they have passed for the files as they are. If it fails, you are sent back to fix it. If you can't fix it, tell the user what is failing and why; never weaken a test, add `#[allow]`, or `#[ignore]` a test just to get past the gate.
+- Before a commit that ends an item, run `./check.sh`; not after each edit. `docs/TESTING.md` explains it. The gate leaves out the golden digests and the tests over families, so if a turn ends before they have passed, say so.
 
 ## Rules
 

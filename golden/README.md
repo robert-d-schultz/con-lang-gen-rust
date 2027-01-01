@@ -9,15 +9,15 @@ Golden seeds and digests of their expected output.
 
 Any change to the output makes these tests fail:
 
-    cargo test --release --workspace --lib --tests -- golden_
+    ./check.sh
 
 They leave the full output in `target/golden/new/`, beside the last accepted
 in `target/golden/accepted/`. To see what changed:
 
     git diff --no-index --word-diff target/golden/accepted/tex/seed-42.tex target/golden/new/tex/seed-42.tex
 
-To accept it, run the tests again with `INSTA_UPDATE=always`, after the
-comparison, since the new output then takes the place of the accepted one.
+To accept it, run `./check.sh accept`, after the comparison, since the new
+output then takes the place of the accepted one.
 A fresh clone has nothing accepted to compare with: run the tests once before
 changing anything, or on the commit before the change.
 

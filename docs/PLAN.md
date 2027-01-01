@@ -16,7 +16,6 @@ How to work through [IDEAS.md](IDEAS.md): what to build, in what order, and what
 
 | Phase | What | Size | Record |
 | --- | --- | --- | --- |
-| 0 | Faster testing | medium | same |
 | 1 | Checks that run by themselves | small | same |
 | 2 | What the author can know | large | new version |
 | 3 | Figures for guesses | medium | data only |
@@ -30,8 +29,7 @@ How to work through [IDEAS.md](IDEAS.md): what to build, in what order, and what
 
 Why this order:
 
-- **Faster testing before anything,** since every later phase pays for it many times over.
-- **Then the checks,** since every later phase changes the output of every seed.
+- **Checks first,** since every later phase changes the output of every seed.
 - **The loss filter before new grammar.** It is the largest fault of the book, and each feature built after it can say from the start what evidence it leaves. Built last, it would have to go back over all of them.
 - **Figures before grammar,** so that the rates of change are tuned once, against better targets.
 - **Sound change after grammar** and **words after sound change,** since each rests on the forms the other leaves.
@@ -42,65 +40,17 @@ Why this order:
 1. A branch from `master`, with a commit for each item.
 2. For each feature: generated in the proto-language, altered or lost on a branch, logged, replayed. One that only the proto-language can have is half done.
 3. It gets a random stream of its own, weights in `data/` with a source or the word "guess", a line in `survey`, an invariant, and a place in the book and the viewer.
-4. One run of `check` for each item, not for each edit (phase 0). Golden changes are read for a seed or two before they are accepted, and explained in the commit.
+4. One run of `./check.sh` for each item, not for each edit ([TESTING.md](TESTING.md)). Golden changes are read for a seed or two before they are accepted, and explained in the commit.
 5. Once in the phase, at its end, `survey` over 200 families: living languages against the proto-languages and the world. A feature that drifts is mended in the same phase.
 6. The part's page is rewritten, the entry in IDEAS.md deleted, and the new record version gets its line in HISTORY.md.
-7. Before the merge `check merge`, and seed 42 built and read.
+7. Before the merge `./check.sh merge`, and seed 42 built and read.
 
 Each phase can be the last one: after the merge nothing is left half done.
-
-## Phase 0: faster testing
-
-**Where the time goes.** Measured on 1 January 2027, on this machine with 4 cores and nothing else running, after an edit to one function of the engine:
-
-| Step | Seconds |
-| --- | --- |
-| clippy | 9 |
-| Building the unit tests | 30 |
-| Running those that the gate runs | 11 |
-| Building the tests over families | 7 |
-| All unit tests | 18 |
-| Golden digests | 10 |
-| `families` | 47 |
-| `pamphlets` | 46 |
-
-So the gate takes about 50 seconds and the whole suite some two and a half minutes. In the long session that fixed the review, both took far longer:
-
-- The gate took 136 minutes in 52 runs. Nine runs reached the limit of ten minutes and were cut off, having checked nothing. Several worktrees were building on the same four cores at that time.
-- Tests started by hand took another 86 minutes in 44 runs, about two minutes each, many of them over code that the gate then tested again.
-
-Four faults, then: the same thing is tested twice, too much is run for a small change, builds get in each other's way, and a family takes 1.1 seconds to generate, which is most of what the tests over families wait for.
-
-**What to do,** in this order, measuring after each:
-
-1. **One command, `check`,** in place of the table in TESTING.md, which has to be read and obeyed. It sees from the changed files what could be affected and runs that:
-
-   | Level | When | Runs |
-   | --- | --- | --- |
-   | `check` | Once an item is finished | Format, clippy, and the tests that the changed files call for, over few seeds |
-   | `check merge` | Before a merge | Everything, over all seeds, with the long replay if `history/` changed |
-
-   It prints one line for each step that passes, and only the failures of one that doesn't.
-2. **Nothing is tested twice.** `check` notes the contents of the files that each step passed for. A step whose files are unchanged is skipped.
-3. **The gate only asks.** When a turn ends it runs format and clippy, and looks whether `check` has passed for the files as they are. If not, it runs the unit tests and no more. If it is cut off, it says that nothing was checked.
-4. **No clippy after each edit.** The hook runs `cargo fmt` alone, and clippy runs in `check`. An item often takes a dozen edits, and the errors in the middle of it are no news.
-5. **One build at a time.** `check` and the gate take a lock that all worktrees share, and wait for it. Work with several agents shares one target folder or is done in turn.
-6. **A family is generated once.** Records are kept in `target/`, under a hash of the engine's sources, the data and `Cargo.lock`. The tests of both crates, the golden digests and the survey read them from there, so a change to the publisher generates nothing. The test that a seed gives the same bytes twice never reads them, nor does `check merge`.
-7. **Fewer seeds while working.** The invariants go over the first 16 families in `check`, and over as many as today in `check merge`. No invariant is dropped or loosened.
-8. **Families that are made faster.** Profile the generator and take the largest costs out. The hashes of `bench` must not change. The aim is half the time; whether that can be had is not known before the profile.
-9. **Shorter builds.** Try the `rust-lld` linker, and other settings of the profile that the tests are built with. Keep only what the clock confirms. Empty `target/`, which has grown to 28 GB.
-10. **Unit tests that make whole families** (in `world` and `history::grammatical`) move to `families`, where the families are there already. The gate then needs no list of exceptions.
-
-**Aims:** the gate under 15 seconds when `check` has passed, `check` under a minute after a change to the engine and under 30 seconds after one to the publisher, and no gate that is cut off. If a step misses its aim, TESTING.md says so, with the figure.
-
-**What is given up:** a mistake that shows in one family out of fifty may be found at the merge, and not at the item that made it. With a commit for each item, finding the culprit is then a short search.
-
-TESTING.md and CLAUDE.md are rewritten to match: what to run becomes one line.
 
 ## Phase 1: checks that run by themselves
 
 - **Books that build.** A program that builds the PDF of the golden seeds with Tectonic and fails on a missing glyph, an undefined reference, an overfull `\vbox`, or an `\hbox` too wide by more than a set amount. The log of today's seed 42 has five overfull boxes: mend them first, so that the limit can be strict. It stays out of the gate, since it needs TeX and is slow.
-- **CI.** A GitHub workflow with format, clippy and the whole suite, on Windows and on Linux. The golden digests on Linux test the promise that a seed gives the same bytes on every platform, which nothing tests now. They may turn up a real bug. The books are built on demand. Once it runs on branches too, it can take `check merge` off this machine.
+- **CI.** A GitHub workflow with format, clippy and the whole suite, on Windows and on Linux. The golden digests on Linux test the promise that a seed gives the same bytes on every platform, which nothing tests now. They may turn up a real bug. The books are built on demand. Once it runs on branches too, it can take `./check.sh merge` off this machine.
 
 ## Phase 2: what the author can know
 
