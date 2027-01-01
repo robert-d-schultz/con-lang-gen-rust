@@ -5,6 +5,7 @@
 #   ./check.sh merge     before a merge: every seed, with new records
 #   ./check.sh accept    takes the golden digests as they now come out
 #   ./check.sh gate      what the Stop hook runs: no tests over families
+#   ./check.sh books     builds the PDF of every golden seed, which needs TeX
 #
 # Every step has a fingerprint of the files that it depends on. One that
 # passed is not run again until they change.
@@ -13,8 +14,8 @@ set -u
 export PATH="$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")" || exit 1
 level="${1:-work}"
-case "$level" in work | merge | accept | gate) ;; *)
-  sed -n '2,8s/^# \{0,1\}//p' "$0"
+case "$level" in work | merge | accept | gate | books) ;; *)
+  sed -n '2,9s/^# \{0,1\}//p' "$0"
   exit 1
   ;;
 esac
@@ -117,6 +118,14 @@ also() { [ -f "$passed/$1" ] && cp "$passed/$1" "$passed/$2"; }
 
 tests=(cargo test --release --workspace)
 
+# What the PDFs depend on. They are built and their logs read by an example of
+# the publisher, since no test needs TeX.
+printed=("${makes[@]}" publisher/src publisher/templates publisher/examples golden/seeds.txt)
+if [ "$level" = books ]; then
+  step books "${printed[@]}" -- cargo run --release --quiet -p conlang-publisher --example books
+  exit $?
+fi
+
 units_publisher() {
   local built program
   built=$("${tests[@]}" --lib --no-run 2>&1)
@@ -193,6 +202,8 @@ merge)
   unset RECORDS_FRESH
   golden
   step pamphlets-all "${publisher[@]}" -- "${tests[@]}" --test pamphlets -- --skip golden_ && also pamphlets-all pamphlets
+  grep -qxF "$(fingerprint "${printed[@]}")" "$passed/books" 2>/dev/null ||
+    echo "  The books have not been built as they are now: ./check.sh books"
   ;;
 esac
 exit $fail

@@ -248,7 +248,19 @@ Numbers are written with ((( base ))) digits, one of them for nothing: each coun
 There are ((( base ))) digits, nought among them, and what each is worth depends on its place: from the end of a number, every step multiplies it by ((( base ))).
 ((* endif *))
 ((* endif *))
-Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)); with them, ((* for x in n.examples *))((( x.value ))) is {\large((( native(w.key, x.text) )))}((( sep(loop.revindex) )))((* endfor *))((* endif *)).
+Table~\ref{tab:((( key )))-numbers} gives the signs((* if n.examples *)). Some numbers written with them:
+
+\begin{center}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}rl@{}}
+((* for x in n.examples *))
+((( x.value ))) & {\large((( native(w.key, x.text) )))} \\
+((* endfor *))
+\end{tabular}
+\end{adjustbox}
+\end{center}
+((* else *)).
+((* endif *))
 
 \begin{table}[htbp]
 \centering\small

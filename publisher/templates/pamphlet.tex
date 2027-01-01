@@ -83,7 +83,7 @@
 \newcommand{\mapsign}[2]{\mbox{\tikz[baseline=-0.8mm]{\node[#1] {};}~#2}\hspace{1.2em plus 1em}}
 \usepackage{pdflscape}
 \usepackage{expex}
-\lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
+\lingset{everygla=\itshape, everyglb=, everyglft=, glhangstyle=none, aboveglftskip=0pt, glrightskip=0pt plus 1fil, aboveexskip=0.8ex, belowexskip=0.8ex, interpartskip=0.5ex}
 % A fourth line, for examples that begin with native text.
 \defineglwlevels{d}
 % The number of an example as a label, right after \ex. The tags of expex
@@ -92,18 +92,32 @@
 \newcommand{\exlabel}[1]{\phantomsection\edef\@currentlabel{\the\excnt}\label{#1}\ignorespaces}
 \makeatother
 \usepackage[linguistics]{forest}
+% A heading with long names in it cannot fill its lines.
+\makeatletter
+\patchcmd\section{\bfseries}{\bfseries\raggedright}{}{}
+\patchcmd\subsection{\bfseries}{\bfseries\raggedright}{}{}
+\makeatother
 \usepackage[section]{placeins}
 % Keep floats inside their subsection too, not only their section.
 \makeatletter
 \let\pamph@subsection\subsection
 \renewcommand\subsection{\FloatBarrier\pamph@subsection}
-% Room for three-digit page numbers in the table of contents.
+% Room for three-digit page numbers in the table of contents, and for numbers
+% of sections such as 10.10 and 10.10.3.
 \renewcommand\@pnumwidth{2em}
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{2.8em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{4.3em}{3.6em}}
 \makeatother
 % Names, IPA strings and syllable templates do not hyphenate; let lines
 % stretch a little rather than overrun the margin.
-\setlength{\emergencystretch}{3em}
+\setlength{\emergencystretch}{6em}
 \usepackage{multicol}
+% Where the columns end, multicol first tries how high they come out, and sets
+% the page another way if they are too high. Those trials are no fault of the
+% page, so they are kept out of the log.
+\makeatletter
+\patchcmd\balance@columns{\vfuzz\z@}{\vfuzz\maxdimen}{}{}
+\makeatother
 \usepackage[hidelinks]{hyperref}
 \usepackage{refcount}
 
@@ -112,7 +126,21 @@
 \addtolength{\topmargin}{-3pt}
 
 \newcommand{\ipa}[1]{#1}
-\newcommand{\gl}[1]{\textsc{\MakeLowercase{#1}}}
+% A gloss in small capitals. Where it joins several by dots, a line may end
+% after each, though better at a space.
+\makeatletter
+\DeclareRobustCommand{\gl}[1]{\textsc{\pamph@gl#1.\@nil}}
+\def\pamph@gl#1.#2\@nil{\MakeLowercase{#1}%
+  \ifx\relax#2\relax\else.\penalty500 \pamph@gl#2\@nil\fi}
+% Names, forms and numbers do not hyphenate: one that is wider than its line,
+% which in a table is its cell, is set smaller. \fit takes each word by itself.
+\newsavebox{\pamph@word}
+\newcommand{\fitword}[1]{\leavevmode\sbox{\pamph@word}{#1}%
+  \ifdim\wd\pamph@word>\linewidth\resizebox{\linewidth}{!}{\usebox{\pamph@word}}\else{#1}\fi}
+\newcommand{\fit}[1]{\pamph@fit#1 \@nil}
+\def\pamph@fit#1 #2\@nil{\fitword{#1}%
+  \ifx\relax#2\relax\else\space\pamph@fit#2\@nil\fi}
+\makeatother
 % A part of the book, with a few words on its title page about the languages
 % in it.
 \makeatletter
@@ -139,7 +167,8 @@
   \endgroup}
 \makeatother
 % A word in a narrow column: its romanization over its sounds.
-\newcommand{\cited}[2]{\textit{#1}\newline\ipa{#2}}
+\newcommand{\cited}[2]{\textit{\fit{#1}}\newline\ipa{#2}}
+\newcommand{\citedrec}[2]{\textit{\fit{{\upshape*}#1}}\newline\ipa{#2}}
 % The lexicons: a heading for each semantic field, and an entry with the
 % word it comes from after \from.
 \newcommand{\lexfield}[1]{\par\vspace{0.8ex}\noindent\textbf{#1}\par\nopagebreak}
@@ -163,7 +192,15 @@
 ((* endif *))
 
 
+% A size of type that gets out of its group changes all that follows, and is
+% easily overlooked.
+\makeatletter
+\AtEndDocument{\ifdim\f@size pt=\pamph@size pt\else
+  \PackageWarning{pamphlet}{The book ends in type of \f@size pt}\fi}
+\makeatother
+
 \begin{document}
+\makeatletter\edef\pamph@size{\f@size}\makeatother
 \frontmatter
 \begin{titlepage}
 \centering

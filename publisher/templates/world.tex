@@ -358,10 +358,10 @@ The speakers of ((( stateless[0].name ))) have no state of their own and live in
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabularx}{1.15\linewidth}{@{}rlllr>{\raggedright\arraybackslash}X@{}}
 \toprule
- & \textit{name} & \textit{meaning} & \textit{language of the state} & \textit{since} & \textit{minorities} \\
+ & \textit{name} & \textit{meaning} & \textit{language of the state} & \textit{since} & \textit{\fit{minorities}} \\
 \midrule
 ((* for s in o.states *))
-((( s.number ))) & ((( s.name ))) & `((( s.means )))' & ((* if s.kind == "family" *))((( s.language )))((* elif s.kind == "outside" *))((( s.language|article ))) language((* elif s.kind == "beyond" *))of a people outside the area((* else *))of no known family((* endif *)) & ((( s.from_bp|year ))) & ((* for m in s.minorities *))((( m.name )))((* if m.outside *)) family((* endif *))((* if not loop.last or s.others *)), ((* endif *))((* endfor *))((* if s.others *))others((* elif not s.minorities *))–((* endif *)) \\
+((( s.number ))) & ((( s.name ))) & `((( s.means )))' & ((* if s.kind == "family" *))((( s.language )))((* elif s.kind == "outside" *))((( s.language|article ))) language((* elif s.kind == "beyond" *))of a people outside the area((* else *))of no known family((* endif *)) & ((( s.from_bp|year ))) & ((* for m in s.minorities *))\fit{((( m.name )))}((* if m.outside *)) family((* endif *))((* if not loop.last or s.others *)), ((* endif *))((* endfor *))((* if s.others *))others((* elif not s.minorities *))–((* endif *)) \\
 ((* endfor *))
 \bottomrule
 \end{tabularx}

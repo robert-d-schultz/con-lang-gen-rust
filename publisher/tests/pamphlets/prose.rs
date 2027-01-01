@@ -32,17 +32,19 @@ fn running_text(tex: &str) -> Vec<String> {
         }
         out + rest
     };
-    let prose = |l: &&str| l.starts_with(|c: char| c.is_alphabetic());
+    let prose = |l: &&str| l.starts_with(|c: char| c.is_alphabetic()) || l.starts_with("\\item");
     body.lines().filter(prose).map(bare).collect()
 }
 
-/// Where a sentence begins right after another, as in "metal.It".
+/// Where a sentence begins right after another, as in "metal.It". The first
+/// may end in a form or a gloss, which is left out or leaves its brace.
 fn run_together(line: &str) -> Option<&str> {
     let sides = line.match_indices('.');
     let mut at = sides.map(|(i, _)| i).filter(|i| {
         let before = line[..*i].chars().next_back();
         let after = line[i + 1..].chars().next();
-        before.is_some_and(char::is_lowercase) && after.is_some_and(char::is_uppercase)
+        before.is_some_and(|c| c.is_lowercase() || " })'".contains(c))
+            && after.is_some_and(char::is_uppercase)
     });
     at.next()
         .map(|i| &line[line[..i].rfind(' ').unwrap_or(0)..])

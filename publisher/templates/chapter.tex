@@ -179,19 +179,25 @@ Law~\ref{((( d.notes.wearing[0].label )))} ({}((( d.notes.wearing[0].name )))) h
 Laws ((* for l in d.notes.wearing *))\ref{((( l.label )))}((( sep(loop.revindex) )))((* endfor *)) ((( "both" if d.notes.wearing|length == 2 else "all" ))) had a part in this.
 ((* endif *))
 
-\begin{table}[htbp]
-\centering\small
-\begin{tabular}{@{}llll@{}}
+((* set head *))\textit{category} & \textit{value} & \textit{\fit{((( d.parent )))}} & \textit{\fit{((( d.name )))}} \\((* endset *))
+{\small
+\begin{longtable}{@{}L{0.27\linewidth}L{0.19\linewidth}L{0.2\linewidth}L{0.2\linewidth}@{}}
+\caption{Inflectional affixes whose form has changed in ((( d.name )))}\label{tab:((( d.key )))-affixes}\\
 \toprule
-\textit{category} & \textit{value} & \textit{((( d.parent )))} & \textit{((( d.name )))} \\
+((( head|safe )))
 \midrule
+\endfirsthead
+\toprule
+((( head|safe )))
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 ((* for a in h.affix_changes *))
 ((( a.category ))) & \gl{((( a.value )))} & ((( shapes(a.before) ))) & ((( shapes(a.after, d.status != "ancestor") ))) \\
 ((* endfor *))
-\bottomrule
-\end{tabular}
-\caption{Inflectional affixes whose form has changed in ((( d.name )))}\label{tab:((( d.key )))-affixes}
-\end{table}
+\end{longtable}
+\par}
 ((* endif *))
 ((* endset *))
 ((* if outcome|trim *))
@@ -281,7 +287,7 @@ The third demonstrative of ((( d.parent ))), for what was farther off than `that
 ((* if voc.core *))
 
 {\small\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{gloss} & \textit{((( d.parent )))} & \textit{((( d.name )))} & \textit{source} & \textit{period} \\((* endset *))
+((* set head *))\textit{gloss} & \textit{\fit{((( d.parent )))}} & \textit{\fit{((( d.name )))}} & \textit{source} & \textit{period} \\((* endset *))
 \begin{longtable}{@{}L{0.14\linewidth}L{0.18\linewidth}L{0.17\linewidth}L{0.15\linewidth}l@{}}
 \caption{Replacements in the core vocabulary from ((( d.parent ))) to ((( d.name )))}\label{tab:((( d.key )))-vocab}\\
 \toprule
@@ -295,7 +301,7 @@ The third demonstrative of ((( d.parent ))), for what was farther off than `that
 \bottomrule
 \endlastfoot
 ((* for r in voc.core *))
-`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & ((* if d.status == "ancestor" *))\rec{\ipa{((( r.after|syllables )))}}((* else *))\ipa{((( r.after|syllables )))}((* endif *)) & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))((( r.borrowed_from )))((* else *))new((* endif *)) & ((( r.date_bp|span(r.epoch_end_bp) ))) \\
+`((( r.gloss )))' & \rec{\ipa{((( r.before|syllables )))}} & ((* if d.status == "ancestor" *))\rec{\ipa{((( r.after|syllables )))}}((* else *))\ipa{((( r.after|syllables )))}((* endif *)) & ((* if r.extended_from *))`((( r.extended_from )))'((* elif r.made_of *))((( r.made_of )))((* elif r.borrowed_from *))\fit{((( r.borrowed_from )))}((* else *))new((* endif *)) & ((( r.date_bp|span(r.epoch_end_bp) ))) \\
 ((* endfor *))
 \end{longtable}
 \par}

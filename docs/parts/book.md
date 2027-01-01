@@ -84,9 +84,10 @@ Figures are TikZ with integer coordinates, so that TeX does the trigonometry and
 
 ## Typesetting
 
-`--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), one executable that fetches the packages it needs, or with LuaLaTeX if that is missing. The templates keep to what both can do.
+`--pdf` builds with [Tectonic](https://tectonic-typesetting.github.io/), one executable that fetches the packages it needs, or with LuaLaTeX if that is missing, and reports the faults in the log (`pdf.rs`). `./check.sh books` does so for the golden seeds ([TESTING.md](../TESTING.md#checking-a-book)). The templates keep to what both can do.
 
 - Tables are `tabular`, `tabularx` or, over several pages, `longtable`. Don't use `tabularray`: it measures each cell several times, and with only the small tables in it, it took five sixths of the time of the whole book.
-- `longtable` forgets the floats at the top of its first page and lets the text run off the foot. The preamble mends that; an overfull `\vbox` of more than a line or two in the log means that text is lost.
+- `longtable` forgets the floats at the top of its first page and lets the text run off the foot. The preamble mends that; an overfull `\vbox` in the log means that text is lost. The trials of `multicol`, which would log the same, are silenced.
+- Names and forms do not hyphenate, and some are very long. In the narrow cells of a table they go through `\fit`, which sets a word smaller if it is wider than its cell; `\gl` lets a gloss break after a dot. A table that can grow with the language is a `longtable`.
 - The bibliography and the indexes are written straight into the LaTeX, so no Biber or index program is needed.
 - Glosses use `expex`, trees `forest`. The text font is Charis SIL, loaded by file name.

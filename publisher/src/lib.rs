@@ -26,6 +26,7 @@ pub mod numerals_view;
 pub mod outcome_view;
 pub mod paradigm_view;
 pub mod past_form;
+pub mod pdf;
 pub mod phonology_view;
 pub mod polish;
 pub mod profile;
@@ -48,6 +49,8 @@ pub mod view;
 pub mod vowel_chart;
 pub mod world_view;
 pub mod writing_view;
+
+use std::path::Path;
 
 use anyhow::{Context, bail};
 use conlang_engine::{FamilyRecord, RECORD_SCHEMA_VERSION};
@@ -88,6 +91,21 @@ pub fn read_record(json: &str) -> anyhow::Result<FamilyRecord> {
 /// Renders a record's pamphlet as LaTeX source.
 pub fn pamphlet_tex(record: &FamilyRecord) -> Result<String, minijinja::Error> {
     render::pamphlet(&view::build(record)).map(tex::restore)
+}
+
+/// Writes a pamphlet's source and the fonts of its scripts into a folder, as
+/// the source expects them, and returns the number of fonts.
+pub fn write(record: &FamilyRecord, tex: &str, out: &Path) -> anyhow::Result<usize> {
+    let folder = out.join("fonts");
+    std::fs::create_dir_all(&folder).with_context(|| format!("creating {}", folder.display()))?;
+    let source = out.join("pamphlet.tex");
+    std::fs::write(&source, tex).with_context(|| format!("writing {}", source.display()))?;
+    let fonts = font::fonts(record)?;
+    for f in &fonts {
+        let path = folder.join(format!("{}.ttf", f.key));
+        std::fs::write(&path, &f.bytes).with_context(|| format!("writing {}", path.display()))?;
+    }
+    Ok(fonts.len())
 }
 
 #[cfg(test)]

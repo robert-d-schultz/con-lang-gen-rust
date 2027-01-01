@@ -7,15 +7,16 @@
 //!
 //! Writes `pamphlet.tex`, a copy of the record and, under `fonts/`, a font
 //! for each written language into the output folder.
-//! With `--pdf` it also builds the PDF there, with Tectonic or LuaLaTeX.
+//! With `--pdf` it also builds the PDF there, with Tectonic or LuaLaTeX, and
+//! says what its log tells of faults on the page.
 //! With `--polish` a language model rewrites the prose first, as the settings
 //! file says; `--estimate` only shows what that would cost.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use anyhow::{Context, bail};
 use conlang_engine::FamilyRecord;
+use conlang_publisher::pdf;
 use conlang_publisher::polish::config::{Config, Kind};
 use conlang_publisher::polish::{self, Job};
 
@@ -67,63 +68,6 @@ fn parse_args() -> anyhow::Result<Args> {
         polish,
         estimate,
     })
-}
-
-fn available(program: &str) -> bool {
-    Command::new(program).arg("--version").output().is_ok()
-}
-
-/// The most passes of LuaLaTeX. Three are enough for the books seen so far,
-/// and a fourth finds that nothing moved.
-const LUALATEX_PASSES: u32 = 5;
-
-/// Builds `pamphlet.pdf` in `dir` with Tectonic if it is installed,
-/// otherwise with LuaLaTeX.
-fn build_pdf(dir: &Path) -> anyhow::Result<()> {
-    if available("tectonic") {
-        let status = Command::new("tectonic")
-            .args(["-X", "compile", "--keep-logs", "pamphlet.tex"])
-            .current_dir(dir)
-            .status()
-            .context("running tectonic")?;
-        if !status.success() {
-            bail!(
-                "tectonic failed; see {}",
-                dir.join("pamphlet.log").display()
-            );
-        }
-        return Ok(());
-    }
-    if !available("lualatex") {
-        bail!(
-            "neither tectonic nor lualatex is on PATH; pamphlet.tex was written but not compiled"
-        );
-    }
-    // The table of contents moves the pages that it lists, so the passes go
-    // on until one leaves behind what it found.
-    let mut noted = None;
-    for pass in 1..=LUALATEX_PASSES {
-        let status = Command::new("lualatex")
-            .args(["-interaction=nonstopmode", "-halt-on-error", "pamphlet.tex"])
-            .current_dir(dir)
-            .status()
-            .context("running lualatex")?;
-        if !status.success() {
-            bail!(
-                "lualatex failed on pass {pass}; see {}",
-                dir.join("pamphlet.log").display()
-            );
-        }
-        let now = Some(
-            ["aux", "toc"].map(|x| std::fs::read(dir.join("pamphlet").with_extension(x)).ok()),
-        );
-        if now == noted {
-            return Ok(());
-        }
-        noted = now;
-    }
-    eprintln!("the page numbers had not settled after {LUALATEX_PASSES} passes of lualatex");
-    Ok(())
 }
 
 /// Has a language model polish the prose, saying first what it should cost
@@ -192,21 +136,16 @@ fn main() -> anyhow::Result<()> {
             None => return Ok(()),
         },
     };
-    std::fs::create_dir_all(&args.out)
-        .with_context(|| format!("creating {}", args.out.display()))?;
-    let tex_path = args.out.join("pamphlet.tex");
-    std::fs::write(&tex_path, tex).with_context(|| format!("writing {}", tex_path.display()))?;
+    let fonts = conlang_publisher::write(&record, &tex, &args.out)?;
     std::fs::write(args.out.join("family.json"), &text).context("copying the record")?;
-    let fonts = conlang_publisher::font::fonts(&record)?;
-    let folder = args.out.join("fonts");
-    std::fs::create_dir_all(&folder).with_context(|| format!("creating {}", folder.display()))?;
-    for f in &fonts {
-        let path = folder.join(format!("{}.ttf", f.key));
-        std::fs::write(&path, &f.bytes).with_context(|| format!("writing {}", path.display()))?;
-    }
-    eprintln!("wrote {} and {} fonts", tex_path.display(), fonts.len());
+    eprintln!(
+        "wrote {} and {fonts} fonts",
+        args.out.join("pamphlet.tex").display()
+    );
     if args.pdf {
-        build_pdf(&args.out)?;
+        for fault in pdf::build(&args.out)? {
+            eprintln!("on the page: {fault}");
+        }
         eprintln!("wrote {}", args.out.join("pamphlet.pdf").display());
     }
     Ok(())

@@ -336,7 +336,8 @@ Inflection is predominantly ((( "suffixing" if l.suffixing else "prefixing" ))).
 \end{table}
 
 ((* set head *))((* for h in l.exponents.header *))\textit{((( h )))}((* if not loop.last *)) & ((* endif *))((* endfor *)) \\((* endset *))
-\begin{longtable}{*{((( l.exponents.header|length )))}{l}}
+{\small
+\begin{longtable}{@{}*{((( l.exponents.header|length )))}{l}@{}}
 \caption{Exponents of the grammatical categories of ((( lname ))). Zero exponents are written \ipa{Ø}((* if l.inflection.shared_case *)); the affixes of the pronouns are listed only where they are not those of the nouns or the adjectives((* endif *)).}\label{tab:((( key )))-exps}\\
 \toprule
 ((( head|safe )))
@@ -353,6 +354,7 @@ Inflection is predominantly ((( "suffixing" if l.suffixing else "prefixing" ))).
 ((* endif *))((( r.label )))((* endif *)) & \gl{((( r.cells[0] )))} & \ipa{((( r.cells[1] )))}((* if r.cells[2] is defined *)) & ((( r.cells[2] )))((* endif *)) \\
 ((* endfor *))
 \end{longtable}
+\par}
 
 ((* for t in l.inflection.templates *))
 ((* if loop.first *))
@@ -382,7 +384,7 @@ Some affixes have two shapes, as ((* for a in v.affixes *))\gl{((( a[0] )))} \ip
   "The inflection of " ~ lname ~ " involves these alternations, illustrated by words that follow the parts they are made of.",
   "The following alternations are found in the inflected words of " ~ lname ~ ". The parts of a word are given before the word they make.",
 ]) )))
-\begin{itemize}
+\begin{itemize}\raggedright
 ((* for a in l.alternations *))
 \item ((* if a.kind == "elision" *))
 Where two vowels meet, one is dropped:((* elif a.kind == "epenthesis" *))

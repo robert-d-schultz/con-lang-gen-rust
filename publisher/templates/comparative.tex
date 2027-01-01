@@ -37,7 +37,7 @@ How much of the core vocabulary (the Swadesh list) two languages express with co
 ((* set headed = rows|selectattr("heading")|list|length > 0 *))
 \begin{landscape}
 {\footnotesize\setlength{\tabcolsep}{4pt}
-((* set head *))((* if headed *))\textit{((( first )))} & ((* endif *))\textit{((( second )))} & \textit{((( proto )))} ((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
+((* set head *))((* if headed *))\textit{((( first )))} & ((* endif *))\textit{((( second )))} & \textit{\fit{((( proto )))}} ((* for l in c.languages *))& \textit{\fit{((( l )))}} ((* endfor *))\\((* endset *))
 \begin{longtable}{@{}((* if headed *))L{0.11\linewidth}((* endif *))L{0.1\linewidth}*{((( n + 1 )))}{L{((( c.widths.profile|safe )))}}@{}}
 \caption{((( caption )))}\label{((( label )))}\\
 \toprule
@@ -51,7 +51,7 @@ How much of the core vocabulary (the Swadesh list) two languages express with co
 \bottomrule
 \endlastfoot
 ((* for r in rows *))
-((* if headed *))((( r.heading ))) & ((* endif *))((* if forms == "markers" *))\gl{((( r.label )))}((* elif forms == "words" *))`((( r.label )))'((* else *))((( r.label )))((* endif *)) ((* for x in r.cells *))& ((* if forms and x *))((* if forms == "words" *))((* if loop.first *))\rec{((* endif *))\cited{((( r.spellings[loop.index0] )))}{((( x|syllables )))}((* if loop.first *))}((* endif *))((* elif loop.first and x != "Ø" *))\rec{\ipa{((( x|syllables )))}}((* else *))\ipa{((( x|syllables )))}((* endif *))((* elif r.grams and x != "none" *))\gl{((( x )))}((* else *))\hspace{0pt}((( x )))((* endif *)) ((* endfor *))\\
+((* if headed *))((( r.heading ))) & ((* endif *))((* if forms == "markers" *))\gl{((( r.label )))}((* elif forms == "words" *))`((( r.label )))'((* else *))((( r.label )))((* endif *)) ((* for x in r.cells *))& ((* if forms and x *))((* if forms == "words" *))((* if loop.first *))\citedrec((* else *))\cited((* endif *)){((( r.spellings[loop.index0] )))}{((( x|syllables )))}((* else *))((* set star = loop.first and x != "Ø" *))((* if "." in x *))((* if star *))\rec{}((* endif *))\ipa{((( x|syllables )))}((* else *))\ipa{\fit{((* if star *))\rec{}((* endif *))((( x )))}}((* endif *))((* endif *))((* elif r.grams and x != "none" *))\gl{((( x )))}((* else *))\hspace{0pt}((( x )))((* endif *)) ((* endfor *))\\
 ((* endfor *))
 \end{longtable}
 \par}
@@ -81,7 +81,7 @@ Outcomes found in under a tenth of those words are in parentheses, and \ipa{Ø} 
 
 \begin{landscape}
 {\small\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{((( proto )))} ((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
+((* set head *))\textit{\fit{((( proto )))}} ((* for l in c.languages *))& \textit{\fit{((( l )))}} ((* endfor *))\\((* endset *))
 \begin{longtable}{@{}l*{((( n )))}{L{((( c.widths.reflex|safe )))}}@{}}
 \caption{Reflexes of the ((( proto ))) phonemes}\label{tab:comp-corr}\\
 \toprule
@@ -101,7 +101,7 @@ Outcomes found in under a tenth of those words are in parentheses, and \ipa{Ø} 
 \par}
 \end{landscape}
 
-((* macro cognates(r) *))\rec{\cited{((( r.etymon.spelling )))}{((( r.etymon.form|syllables )))}} & `((( r.gloss )))'((* for x in r.forms *)) &((* if x *)) \cited{((( x.spelling )))}{((( x.form|syllables )))}((* endif *))((* endfor *))((* endmacro *))
+((* macro cognates(r) *))\citedrec{((( r.etymon.spelling )))}{((( r.etymon.form|syllables )))} & `((( r.gloss )))'((* for x in r.forms *)) &((* if x *)) \cited{((( x.spelling )))}{((( x.form|syllables )))}((* endif *))((* endfor *))((* endmacro *))
 \section{Cognate sets}\label{sec:comp-cognates}
 ((* if variant("comp/cognates", 2) == 0 *))
 ((( (c.sets - c.innovations)|share(v.proto.lexeme_count)|upfirst ))) of the words of ((( proto ))) survive in two or more of the languages. Table~\ref{tab:comp-cognates} lists those of them that belong to the core vocabulary, with their reflexes; a blank marks a language that replaced the word.
@@ -112,7 +112,7 @@ A word keeps its place in the table even where its meaning has shifted; the glos
 
 \begin{landscape}
 {\footnotesize\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{((( proto )))} & \textit{gloss} ((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
+((* set head *))\textit{\fit{((( proto )))}} & \textit{gloss} ((* for l in c.languages *))& \textit{\fit{((( l )))}} ((* endfor *))\\((* endset *))
 \begin{longtable}{@{}L{0.12\linewidth}L{0.11\linewidth}*{((( n )))}{L{((( c.widths.cognate|safe )))}}@{}}
 \caption{Cognate sets going back to ((( proto )))}\label{tab:comp-cognates}\\
 \toprule
@@ -143,7 +143,7 @@ Of the words that two or more of the languages share, ((( c.innovations|share(c.
 
 ((* if b.landscape *))\begin{landscape}((* endif *))
 {\footnotesize\setlength{\tabcolsep}{4pt}
-((* set head *))\textit{form} & \textit{gloss} ((* for l in b.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
+((* set head *))\textit{form} & \textit{gloss} ((* for l in b.languages *))& \textit{\fit{((( l )))}} ((* endfor *))\\((* endset *))
 \begin{longtable}{@{}L{0.16\linewidth}L{0.14\linewidth}*{((( b.languages|length )))}{L{((( b.width|safe )))}}@{}}
 \caption{Cognate sets going back to ((( b.ancestor )))}\label{tab:comp-branch-((( b.key )))}\\
 \toprule

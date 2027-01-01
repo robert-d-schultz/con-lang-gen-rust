@@ -1,6 +1,6 @@
 # Testing
 
-No test needs TeX. There is no CI.
+No test needs TeX. Whether the books can be built and read is a check of its own ([below](#checking-a-book)).
 
 ## What to run
 
@@ -9,6 +9,7 @@ No test needs TeX. There is no CI.
 | `./check.sh` | Once an item is finished, before its commit | Format, clippy, unit tests, golden digests, and the tests over families with the first 16 seeds |
 | `./check.sh accept` | When a golden digest has changed as intended | Takes the digests as they now come out |
 | `./check.sh merge` | Before a merge | The same with every seed. All records are made anew, and if anything that changes languages was touched, 300 families are replayed |
+| `./check.sh books` | Before a merge that changes the book | Builds the PDF of every golden seed and fails on what its log tells |
 
 Don't run it after each edit. While working, run a single test by its name, with `cargo test --release --workspace --lib --tests -- NAME`. Give `--workspace` and not `-p`, with which cargo compiles the dependencies again for other features, and always `--release`, so that nothing is built twice.
 
@@ -31,6 +32,7 @@ How long it takes on a machine with 4 cores (January 2027):
 | A change to the engine's output | 90 |
 | A change to a template or the publisher | 30 to 40 |
 | `merge`, with the long replay | 180 |
+| `books` | 105 |
 
 Most of what is left is building the engine (15 s), which cargo does twice, with its unit tests and without, and generating families at about a second each. That second is spread thinly over the whole engine.
 
@@ -118,4 +120,12 @@ The first three use every core. They count each family by itself (`examples/supp
 
 ## Checking a book
 
-Build seed 42 as in the [main README](../README.md) and look at the log for undefined references, overfull boxes and missing glyphs; the tests can't see them. Look at the pages if a figure or table has changed. For reading the text, see [REVIEWING.md](REVIEWING.md).
+What runs into the margin or is missing from a font is known only to TeX. `./check.sh books` builds the golden seeds with Tectonic, four at a time on four cores, leaves them in `target/books/` and lists the faults in each log with the line of the source: missing glyphs, undefined references, warnings of LaTeX and its packages, lines more than two points too wide, pages and columns too long. It also fails if a size of type got out of its group. `publisher/src/pdf.rs` says what counts as a fault, and `--pdf` of the publisher reports the same.
+
+The golden seeds are few, and names are longer elsewhere. After a change to the tables or the layout, try some others:
+
+```
+cargo run --release -p conlang-publisher --example books -- $(seq 100 130)
+```
+
+No log tells whether a page looks right. Look at the pages if a figure or table has changed. For reading the text, see [REVIEWING.md](REVIEWING.md).
