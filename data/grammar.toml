@@ -651,7 +651,7 @@ name = "reciprocal"
 per_millennium = 0.15
 apart = true
 patterns = [
-    { pattern = "on_verb", weight = 10000, needs = ["voice", "RECP"], always = true },
+    { pattern = "on_verb", weight = 20000, needs = ["voice", "RECP"], always = true },
     { pattern = "other_word", weight = 72, becomes = ["as_reflexive", "two_clauses"] },
     { pattern = "as_reflexive", weight = 52, becomes = ["other_word"] },
     { pattern = "two_clauses", weight = 16, becomes = ["other_word"] },

@@ -636,7 +636,7 @@ impl<'a> Speaker<'a> {
         };
         let concept = term.concept(self.choice)?;
         let (lexeme, gloss) = self.lexeme(concept)?;
-        let gloss = np.worn.map_or(gloss, str::to_owned);
+        let gloss = np.worn.map_or(gloss, |w| w.gloss().to_owned());
         let marked = np.possessor.as_deref().and_then(|p| self.possessor(p));
         let counted = np.number.is_some_and(|n| n > 1)
             && self.lang.grammar.syntax.pattern(Construction::CountedNoun)

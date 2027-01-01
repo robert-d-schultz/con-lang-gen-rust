@@ -24,11 +24,13 @@ Two nouns, two verbs, two adjectives, the pronouns, a word of each class and eve
 
 `syntax.rs`. A clause is a tree, and two-way **levers** decide how it is spelled out. Four of them (verb-final phrase, verb fronting, final subject, object fronting) give the six basic orders, so SOV or VSO is derived. The others order adpositions, genitives, adjectives, relative clauses, demonstratives, numbers, question words and negation, and let pronouns be dropped. This is less than current syntactic theory has, on purpose: no reader would see the difference.
 
-`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, what something is like, what it is, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
+`construction.rs`. What languages say in different ways is a **construction** with one of several **patterns**: comparison, possession, existence, chains of actions, object marking, focus, prohibition, wanting, purpose, giving, what something is like, what it is, acting on oneself and on each other, and the noun after a number. A pattern may need a form, such as a verbal noun, that not every language has, or the pattern of another construction: only a language that possesses with *have* says 'it has' for 'there is'.
 
 The **copula** (`copula.rs`) is the word that links a subject to a noun. It is the verb *be*, another verb (*sit*, *stand*) or a word that is no verb (*this*, *that*, *he*), or there is none, in the present or at all. A copula that is no verb has no endings, so where verbs have a past, only the present uses it, and *be* serves in the other tenses. The verb *be* goes on saying that something exists or is somewhere, whatever the copula is.
 
 An adjective as predicate is a verb, or is linked as a noun is, or only the few common ones are. Verbs are far commoner in languages without a past tense, so the weights of the patterns go by that.
+
+What somebody does to **themselves** is a form of the verb, if there is one, and otherwise takes a noun such as *body* or *head* (`reflexive.rs`): with a possessor, or without one once it does the work of a pronoun. Only a language that starts out with a word *self* has one. What two do to **each other** has a form of the verb or the word *other*, is said like the reflexive, or takes two clauses.
 
 ## Function words
 
@@ -74,6 +76,7 @@ All of it happens in the epochs, on the forms as they are by then.
 - *Disuse.* Categories and values such as the dual also go while they still have forms. Rates of gain and loss balance at the typological frequencies. A category that another rests on waits for that one to go. If its forms are worn away, it is renewed, or takes the other with it.
 - *Grammaticalization.* New markers come from the language's own words, along attested clines. A word becomes a particle and later an affix, and keeps the word as its etymology. Words that introduce clauses arise and are renewed the same way.
 - *Copulas* arise from demonstratives, pronouns and verbs of posture or existence, are renewed from them, and go out of use, often in the present alone.
+- *Reflexives.* The noun that stands for oneself is renewed, and is the only one that becomes the reflexive of the verb. A language uses that form as soon as it has it, and finds another noun when it is lost. The reciprocal of the verb comes from *other*.
 - *Ranges.* An article spreads down its steps, as from definite to specific. A modal takes in a neighbouring flavour, from ability outwards to knowledge, or stops telling its force. Classifiers gain and lose uses one neighbour at a time.
 - *Levelling.* An irregular paradigm is remade from its citation form, rare words sooner than frequent ones. A predictable alternation is allophony, not irregularity.
 - Genders merge, small inflection classes empty into the largest, and suppletion arises and is lost.

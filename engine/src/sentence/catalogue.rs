@@ -134,6 +134,23 @@ impl Np {
     }
 }
 
+/// What a noun says as a pronoun.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Worn {
+    Oneself,
+    EachOther,
+}
+
+impl Worn {
+    #[must_use]
+    pub const fn gloss(self) -> &'static str {
+        match self {
+            Self::Oneself => "REFL",
+            Self::EachOther => "RECP",
+        }
+    }
+}
+
 /// A noun phrase.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(try_from = "RawNp")]
@@ -160,9 +177,9 @@ pub struct Np {
     pub possessor: Option<Box<Np>>,
     pub relative: Option<Box<Clause>>,
     pub and: Option<Box<Np>>,
-    /// The gloss of a noun that does the work of a pronoun, and so has no
+    /// Whether it is a noun that does the work of a pronoun, and so has no
     /// article.
-    pub worn: Option<&'static str>,
+    pub worn: Option<Worn>,
 }
 
 #[derive(Deserialize)]

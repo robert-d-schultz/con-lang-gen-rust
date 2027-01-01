@@ -4,6 +4,7 @@
 use super::build::Speaker;
 use super::catalogue::{
     Clause, Course, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Person, Term, Time, VoiceKind,
+    Worn,
 };
 use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::terms::Category;
@@ -121,8 +122,8 @@ impl Speaker<'_> {
     /// What somebody does to themselves, and two do to each other: with a form
     /// of the verb, or a noun for the one acted on.
     fn acting_on_oneself(&self, c: &mut Clause) {
-        let worn = |concept: &str, gloss| Np {
-            worn: Some(gloss),
+        let worn = |concept: &str, worn| Np {
+            worn: Some(worn),
             ..Np::of(Head::Noun(Term::of(concept)))
         };
         if std::mem::take(&mut c.reciprocal) {
@@ -140,7 +141,7 @@ impl Speaker<'_> {
                         c.object = Some(*second);
                     }
                 }
-                _ => c.object = Some(worn("other", "RECP")),
+                _ => c.object = Some(worn("other", Worn::EachOther)),
             }
         }
         if !std::mem::take(&mut c.reflexive) {
@@ -148,7 +149,7 @@ impl Speaker<'_> {
         }
         let word = self.lang.grammar.syntax.reflexive.as_ref();
         c.object = match (self.pattern(Construction::Reflexive), word) {
-            (Some(Pattern::OwnWord), Some(word)) => Some(worn(&word.0, "REFL")),
+            (Some(Pattern::OwnWord), Some(word)) => Some(worn(&word.0, Worn::Oneself)),
             (Some(Pattern::PossessedNoun), Some(word)) => {
                 let person = Self::person(&c.subject, None);
                 Some(Np {

@@ -1469,6 +1469,16 @@
           "description": "\"The man is a hunter.\"",
           "type": "string",
           "const": "identity"
+        },
+        {
+          "description": "\"The woman washed herself.\"",
+          "type": "string",
+          "const": "reflexive"
+        },
+        {
+          "description": "\"The man and the woman saw each other.\"",
+          "type": "string",
+          "const": "reciprocal"
         }
       ]
     },
@@ -3226,6 +3236,33 @@
             },
             "to": {
               "$ref": "#/$defs/Copula"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ]
+        },
+        {
+          "description": "Another noun came to stand for oneself as an object, or one did for\nthe first time.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConceptId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "reflexive_changed"
+            },
+            "to": {
+              "$ref": "#/$defs/ConceptId"
             }
           },
           "required": [
@@ -6006,6 +6043,36 @@
           "description": "The man a hunter, whenever it is.",
           "type": "string",
           "const": "never"
+        },
+        {
+          "description": "With a form of the verb.",
+          "type": "string",
+          "const": "on_verb"
+        },
+        {
+          "description": "Washed self, or washed body: a noun without a possessor, as if it were\na pronoun.",
+          "type": "string",
+          "const": "own_word"
+        },
+        {
+          "description": "Washed her body.",
+          "type": "string",
+          "const": "possessed_noun"
+        },
+        {
+          "description": "Saw other.",
+          "type": "string",
+          "const": "other_word"
+        },
+        {
+          "description": "As if they did it to themselves.",
+          "type": "string",
+          "const": "as_reflexive"
+        },
+        {
+          "description": "The man saw the woman, and the woman saw the man.",
+          "type": "string",
+          "const": "two_clauses"
         }
       ]
     },
@@ -9081,6 +9148,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/Word"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reflexive": {
+          "description": "The concept whose word stands for oneself as an object.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
             },
             {
               "type": "null"

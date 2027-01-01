@@ -1757,6 +1757,69 @@ fn copulas_stand_where_the_patterns_ask() {
     assert!(words.len() * 10 >= all.len() * 8, "{words:?}");
 }
 
+/// What somebody does to themselves, and two to each other, is said as the
+/// patterns ask, and the forms of the verb for it are used where there are any.
+#[test]
+fn acting_on_oneself_follows_the_patterns() {
+    use conlang_engine::grammar::construction::{Construction, Pattern};
+    use conlang_engine::grammar::terms::Category;
+    use conlang_engine::lexicon::catalogue::Gram;
+    let mut seen: BTreeMap<(Construction, Pattern), u32> = BTreeMap::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let (morphology, syntax) = (&lang.grammar.morphology, &lang.grammar.syntax);
+            let at = format!("seed {seed} {}", node.id);
+            let has = |g: &str| morphology.has(Category::Voice, &Gram(g.to_owned()));
+            // An affix that has worn away shows nothing.
+            let heard = |g: &str| morphology.is_heard(Category::Voice, &Gram(g.to_owned()));
+            let find = |id: &str| lang.sentences.examples.iter().find(|s| s.id == id);
+            let id_of = |c: &str| lang.lexicon.for_concept(c).map(|l| l.id);
+            let says = |s: &Sentence, c: &str| s.words.iter().any(|w| w.lexeme == id_of(c));
+
+            let reflexive = syntax.pattern(Construction::Reflexive).expect("always");
+            assert_eq!(reflexive == Pattern::OnVerb, has("REFL"), "{at}");
+            assert_eq!(
+                reflexive == Pattern::OnVerb,
+                syntax.reflexive.is_none(),
+                "{at}"
+            );
+            let as_reflexive = |s: &Sentence| match &syntax.reflexive {
+                None => !heard("REFL") || has_gloss(&s.words, "REFL"),
+                Some(word) => {
+                    let bare = has_gloss(&s.words, "REFL");
+                    says(s, &word.0) && bare == (reflexive == Pattern::OwnWord)
+                }
+            };
+            let s = find("reflexive").expect("always there");
+            assert!(as_reflexive(s), "{at}: {reflexive:?}");
+            *seen
+                .entry((Construction::Reflexive, reflexive))
+                .or_default() += 1;
+
+            let reciprocal = syntax.pattern(Construction::Reciprocal).expect("always");
+            assert_eq!(reciprocal == Pattern::OnVerb, has("RECP"), "{at}");
+            let s = find("reciprocal").expect("always there");
+            let as_expected = match reciprocal {
+                Pattern::OnVerb => !heard("RECP") || has_gloss(&s.words, "RECP"),
+                Pattern::AsReflexive => as_reflexive(s),
+                Pattern::TwoClauses => {
+                    let mut all = Vec::new();
+                    classes(&s.tree, &mut all);
+                    let of = |class| all.iter().filter(|c| **c == class).count();
+                    of(WordClass::Noun) == 4 && of(WordClass::Verb) == 2
+                }
+                _ => says(s, "other") && has_gloss(&s.words, "RECP"),
+            };
+            assert!(as_expected, "{at}: {reciprocal:?}");
+            *seen
+                .entry((Construction::Reciprocal, reciprocal))
+                .or_default() += 1;
+        }
+    }
+    assert!(seen.len() == 7 && seen.values().all(|n| *n > 3), "{seen:?}");
+}
+
 /// What clauses take from those around them: the verb agrees with a subject
 /// that is said only once, a bare verb has no endings, and a subject is
 /// ergative by the verb that has the object. A noun pointed at has the article
