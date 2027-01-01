@@ -2,7 +2,7 @@
 //! the parent's allophones into the forms the laws act on, and, when the
 //! laws have run, taking those that are still predictable out again.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::form::{Unit, apply_law, law_applied, sounds_of};
 use super::split::{self, Part, Parts, Split, SplitOutcome};
@@ -13,6 +13,7 @@ use crate::language::Language;
 use crate::phonology::allophony::{self, AllophonicRule};
 use crate::phonology::inventory::Inventory;
 use crate::phonology::rule::{Frame, Rule};
+use crate::phonology::segment::Segment;
 use crate::phonology::word::Word;
 
 /// Puts the parent's allophones into the forms, rule by rule, where the
@@ -66,7 +67,8 @@ pub(super) struct Settled {
 /// split is checked against every word, latest change first; if its new
 /// sounds are predictable, they are mapped back to their sources
 /// everywhere. What a later allophone had hidden may show again by this, so
-/// those that the lexemes called phonemes are checked too. A law whose new sounds are all allophones is
+/// those that the lexemes called phonemes are checked too. A rule that lives on
+/// also takes in the sounds that came up after it (see [`later_sounds`]). A law whose new sounds are all allophones is
 /// one of the daughter's allophonic rules as it is; of another, only its
 /// bearing on the sounds in question is. The laws' splits go into the log. The words
 /// stood in the frame `then` while the laws ran, and stand in the frame
@@ -90,11 +92,20 @@ pub(super) fn settle(
     // The rules of each change that are allophonic now.
     let mut kept: BTreeMap<usize, Vec<Rule>> = BTreeMap::new();
     let mut outcomes: Vec<Vec<Split>> = Vec::new();
+    // Of those, the ones for sounds that came up after the change, which may
+    // have had nothing to do when it happened.
+    let mut for_later: Vec<Rule> = Vec::new();
     for (k, mut found) in splits.into_iter().enumerate().rev() {
         let rules = rules_of(k, log);
         if let Some(mut whole) = found.whole(&rules)
             && settled(&mut whole, state, now)
         {
+            for part in later_sounds(&rules, &whole.back, state, now) {
+                forget(&mut outcomes, &part);
+                let bears = |r: &&Rule| part.back.values().any(|s| r.for_sound(*s).is_some());
+                for_later.extend(rules.iter().filter(bears).cloned());
+                whole.back.extend(part.back);
+            }
             found.parts = vec![(whole, SplitOutcome::Allophonic)];
             let mut split = found.gathered();
             split.iter_mut().for_each(|s| s.rules.clear());
@@ -113,6 +124,19 @@ pub(super) fn settle(
                 *outcome = SplitOutcome::Allophonic;
             } else if *outcome == SplitOutcome::Allophonic {
                 *outcome = SplitOutcome::Phonemic { after: None };
+            }
+        }
+        let mut parts = found.parts.iter();
+        if parts.any(|(_, o)| *o == SplitOutcome::Allophonic) {
+            // A sound that was lost may have come up again.
+            let here = found.parts.iter().filter(|(_, o)| o.is_here());
+            let known = here.flat_map(|(p, _)| p.back.clone()).collect();
+            for part in later_sounds(&rules, &known, state, now) {
+                forget(&mut outcomes, &part);
+                let again = |p: &Part| p.back.keys().any(|s| part.back.contains_key(s));
+                found.parts.retain(|(p, _)| !again(p));
+                for_later.extend(part.rules.iter().cloned());
+                found.parts.push((part, SplitOutcome::Allophonic));
             }
         }
         let split = found.gathered();
@@ -152,7 +176,7 @@ pub(super) fn settle(
     };
     let mut from_laws = Vec::new();
     for (k, rules) in laws {
-        let rules = rules.into_iter().filter(|r| works(k, r));
+        let rules = (rules.into_iter()).filter(|r| for_later.contains(r) || works(k, r));
         from_laws.extend(rules.map(|r| named(&log[k - n].name, r)));
     }
     Settled {
@@ -177,6 +201,55 @@ fn settled(part: &mut Part, state: &mut State<'_>, now: Frame<'_>) -> bool {
     state.restore(&part.back);
     part.back.retain(|to, _| said.contains(to));
     true
+}
+
+/// What a change's rules, which live on, make of sounds that came up only
+/// after it. Where vowels are nasal after a nasal, and the stressed ones then
+/// became long, [ãː] comes from [ã]; but with /aː/ in the language it is as
+/// predictable as [ã], and by the same rule. These sounds too are mapped back
+/// to their sources everywhere. `known` has those that the change itself made.
+fn later_sounds(
+    rules: &[Rule],
+    known: &BTreeMap<Segment, Segment>,
+    state: &mut State<'_>,
+    now: Frame<'_>,
+) -> Vec<Part> {
+    let said = sounds_of(state.words().into_iter().flatten());
+    let mut out: Vec<Part> = Vec::new();
+    for &source in &said {
+        let own: Vec<Rule> = rules.iter().filter_map(|r| r.for_sound(source)).collect();
+        let made: BTreeSet<Segment> = (rules.iter())
+            .filter_map(|r| r.context_free_effect(source).flatten())
+            .collect();
+        let (1, Some(&new)) = (made.len(), made.first()) else {
+            continue;
+        };
+        // Maps that share a sound would depend on their order.
+        let meets = |a: &Segment, b: &Segment| *a == new || *b == new || *a == source;
+        let mut others = (known.iter()).chain(out.iter().flat_map(|p| &p.back));
+        if new == source || !said.contains(&new) || others.any(|(a, b)| meets(a, b)) {
+            continue;
+        }
+        let mut part = Part {
+            rules: own,
+            back: BTreeMap::from([(new, source)]),
+        };
+        if settled(&mut part, state, now) {
+            out.push(part);
+        }
+    }
+    out
+}
+
+/// Takes the sounds of `part` out of what later changes are said to have
+/// made: an allophone is made by its rule alone.
+fn forget(outcomes: &mut [Vec<Split>], part: &Part) {
+    for splits in outcomes {
+        for s in splits.iter_mut() {
+            s.sounds.retain(|p| !part.back.contains_key(&p.to));
+        }
+        splits.retain(|s| !s.sounds.is_empty());
+    }
 }
 
 /// The parent's allophonic rules that were not in the forms the branch

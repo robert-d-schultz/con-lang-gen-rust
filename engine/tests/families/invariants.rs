@@ -476,6 +476,52 @@ fn allophony_gives_back_the_laws_output() {
     }
 }
 
+/// A rule that lives on as it was takes in the sounds that came up after it:
+/// where it made [ã] of /a/, no [ãː] that it would make of /aː/ is a phoneme.
+#[test]
+fn a_living_rule_takes_in_later_sounds() {
+    let of = |record: &FamilyRecord, seed: u64| {
+        for node in nodes(&record.root).into_iter().skip(1) {
+            let history = node.history.as_ref().expect("history");
+            let phonology = &node.language.phonology;
+            let frame = phonology.word_frame();
+            let inventory = &phonology.inventory;
+            let phonemes = || inventory.vowels.iter().chain(&inventory.consonants);
+            // Rules that ask for stress would need more than the sounds.
+            let alive = (history.inherited.iter()).filter(|i| i.is_allophonic());
+            for i in alive.filter(|i| !i.rule.mentions_stress()) {
+                for &source in phonemes() {
+                    let Some(rule) = i.rule.for_sound(source) else {
+                        continue;
+                    };
+                    let Some(Some(new)) = rule.context_free_effect(source) else {
+                        continue;
+                    };
+                    if new == source || !phonemes().any(|s| *s == new) {
+                        continue;
+                    }
+                    let by_rule = node.language.lexicon.lexemes.iter().all(|l| {
+                        let said: Vec<Segment> = l.form.segments();
+                        let back = |s: &Segment| if *s == new { source } else { *s };
+                        let plain: Vec<Segment> = said.iter().map(back).collect();
+                        rule.apply_in(&plain, frame) == said
+                    });
+                    assert!(
+                        !by_rule,
+                        "seed {seed} {}: {new:?} is {source:?} by \"{}\"",
+                        node.id, i.name
+                    );
+                }
+            }
+        }
+    };
+    for (seed, record) in records().iter().enumerate() {
+        of(record, seed as u64);
+    }
+    // Five long nasal vowels came up so in this one.
+    of(&generate(Seed(905), catalogue()), 905);
+}
+
 /// The syntax puts negation on the side of the verb where the morphology
 /// marks it.
 #[test]

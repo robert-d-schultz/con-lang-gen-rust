@@ -73,6 +73,10 @@ fn available(program: &str) -> bool {
     Command::new(program).arg("--version").output().is_ok()
 }
 
+/// The most passes of LuaLaTeX. Three are enough for the books seen so far,
+/// and a fourth finds that nothing moved.
+const LUALATEX_PASSES: u32 = 5;
+
 /// Builds `pamphlet.pdf` in `dir` with Tectonic if it is installed,
 /// otherwise with LuaLaTeX.
 fn build_pdf(dir: &Path) -> anyhow::Result<()> {
@@ -95,8 +99,10 @@ fn build_pdf(dir: &Path) -> anyhow::Result<()> {
             "neither tectonic nor lualatex is on PATH; pamphlet.tex was written but not compiled"
         );
     }
-    // Twice, so the table of contents and cross-references settle.
-    for pass in 1..=2 {
+    // The table of contents moves the pages that it lists, so the passes go
+    // on until one leaves behind what it found.
+    let mut noted = None;
+    for pass in 1..=LUALATEX_PASSES {
         let status = Command::new("lualatex")
             .args(["-interaction=nonstopmode", "-halt-on-error", "pamphlet.tex"])
             .current_dir(dir)
@@ -108,7 +114,15 @@ fn build_pdf(dir: &Path) -> anyhow::Result<()> {
                 dir.join("pamphlet.log").display()
             );
         }
+        let now = Some(
+            ["aux", "toc"].map(|x| std::fs::read(dir.join("pamphlet").with_extension(x)).ok()),
+        );
+        if now == noted {
+            return Ok(());
+        }
+        noted = now;
     }
+    eprintln!("the page numbers had not settled after {LUALATEX_PASSES} passes of lualatex");
     Ok(())
 }
 
