@@ -258,6 +258,12 @@ The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* el
   "A mother or a hand is always somebody's: the nouns for kin and parts of the body have a possessor of the third person if no other is named.",
 ]) )))
 ((* endif *))
+((* elif id == "joined_nouns" *))
+((* if c.joining == "with_for_nouns" *))
+Two nouns are joined by the word for `with', not by that for `and'((* if c.reciprocal != "two_clauses" *))((( at(["reciprocal"]) )))((* endif *)).
+((* elif c.joining == "same_word" *))
+The word for `and' joins two nouns as it does clauses((* if c.reciprocal != "two_clauses" *))((( at(["reciprocal"]) )))((* endif *)).
+((* endif *))
 ((* elif id == "degree" *))
 ((* if c.very *))
 The word for `((( c.very )))' also means `very', and stands ((( s.adjective ))) the adjective.
@@ -563,11 +569,6 @@ No word joins clauses, or nouns: the one is put after the other.((* if m.shared_
   "The word for `and' joins clauses; in the second, a pronoun stands for a subject common to both."
 ]) )))
 ((* endif *))
-((* if c.joining == "with_for_nouns" *))
-Two nouns are joined by the word for `with' instead((( at(["reciprocal"]) ))).
-((* elif c.joining == "same_word" *))
-The same word joins nouns((( at(["reciprocal"]) ))).
-((* endif *))
 ((* elif id == "conjunctions" *))
 ((* if m.conjunction_last *))
 ((( say(key ~ "/conjunctions-last", plain=[
@@ -751,6 +752,7 @@ In the tree in Figure~\ref{fig:((( key )))-tree}, \ipa{Ø} marks the place of th
 ((* endif *))
 ((( told(["complements"], ["complement"]) )))
 ((( told(["joining"], ["coordination"]) )))
+((( told(["joined_nouns"], []) )))
 ((( told(["chaining"], ["chain"]) )))
 ((( told(["conjunctions"], ["cause", "condition"]) )))
 ((( told(["time"], ["time_clause"]) )))

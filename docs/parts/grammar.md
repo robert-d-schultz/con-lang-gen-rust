@@ -32,7 +32,7 @@ An adjective as predicate is a verb, or is linked as a noun is, or only the few 
 
 What somebody does to **themselves** is a form of the verb, if there is one, and otherwise takes a noun such as *body* or *head* (`reflexive.rs`): with a possessor, or without one once it does the work of a pronoun. The word *self* has no known origin, so it is only ever inherited from the proto-language. What two do to **each other** has a form of the verb or the word *other*, is said like the reflexive, or takes two clauses.
 
-Nouns for **kin and parts of the body** (`owned` in the data) are like others, or have their possessor without the genitive, or must have one: where the meaning names none, they get the pronoun of the third person. **Nouns and clauses** are joined by one word, nouns by *with* and clauses by *and*, or both by nothing. **Very** is a use of a word such as *big* or *true* (`degree.rs`), which stands where adjectives do and is often renewed, or the adjective is said twice; **too** is the same or is said with *exceed*.
+Nouns for **kin and parts of the body** (`owned` in the data, which also lists exceptions such as *orphan*) are like others, or have their possessor without the genitive, or must have one: where the meaning names none, they get the pronoun of the third person. **Nouns and clauses** are joined by one word, nouns by *with* and clauses by *and*, or both by nothing. **Very** is a use of a word such as *big* or *true* (`degree.rs`), which stands where adjectives do and is often renewed, or the adjective is said twice; **too** is the same or is said with *exceed*.
 
 ## Function words
 
