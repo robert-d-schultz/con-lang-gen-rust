@@ -14,7 +14,9 @@ use super::loans::Exposure;
 use super::state::State;
 use crate::data::Catalogue;
 use crate::grammar::catalogue::Traits;
-use crate::grammar::construction::{Classifier, Construction, Linker, Pattern, PatternData};
+use crate::grammar::construction::{
+    Classifier, Construction, ConstructionData, Linker, Pattern, PatternData,
+};
 use crate::grammar::copula::Copula;
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
 use crate::grammar::reflexive::takes_noun;
@@ -76,8 +78,9 @@ struct Draw<'a, 'b, 'c> {
 /// leaves the draws of the rest as they would be without it.
 pub(super) struct Streams<'a> {
     pub main: &'a mut Stream,
-    /// For the constructions whose changes are drawn apart, and the copula.
-    pub apart: &'a mut Stream,
+    /// One for each construction whose changes are drawn apart, so that none
+    /// hangs on another.
+    pub apart: &'a dyn Fn(Construction) -> Stream,
     /// For markers that go over to another value, and the cycle of negation.
     pub values: &'a mut Stream,
 }
@@ -92,9 +95,15 @@ pub(super) fn run_epoch(
 ) {
     let Streams {
         main,
-        mut apart,
+        apart,
         mut values,
     } = streams;
+    let constructions = &cat.grammar.constructions;
+    let mut own: Vec<(&ConstructionData, Stream)> = constructions
+        .iter()
+        .filter(|c| c.apart)
+        .map(|c| (c, apart(c.name)))
+        .collect();
     let mut d = Draw {
         cat,
         data: &cat.grammar_change,
@@ -122,16 +131,23 @@ pub(super) fn run_epoch(
     d.linkers();
     // Before the constructions, which rest on the values there are.
     d.with(&mut values, Draw::value_shifts);
-    d.patterns(false);
+    for c in constructions.iter().filter(|c| !c.apart) {
+        d.pattern(c);
+    }
     d.classifiers();
     d.articles();
     d.modals();
     d.with(&mut values, Draw::negation);
-    d.with(&mut apart, |d| {
-        d.patterns(true);
-        d.copula();
-        d.reflexive();
-    });
+    for (c, rng) in &mut own {
+        d.rng = rng;
+        d.pattern(c);
+        match c.name {
+            Construction::Identity => d.copula(),
+            Construction::Reflexive => d.reflexive(),
+            Construction::Degree => d.degree(),
+            _ => {}
+        }
+    }
 }
 
 impl<'b> Draw<'_, 'b, '_> {
@@ -1058,53 +1074,50 @@ impl<'a> Draw<'a, '_, '_> {
     }
 
     /// Constructions that change their pattern, and those that must.
-    fn patterns(&mut self, apart: bool) {
-        let all = self.cat.grammar.constructions.iter();
-        for c in all.filter(|c| c.apart == apart) {
-            let now = self.state.syntax.pattern(c.name);
-            let open: Vec<&PatternData> = {
-                let has = |k: Category, g: &Gram| self.state.morphology.has(k, g);
-                c.open(&has, &self.state.syntax.constructions)
-            };
-            let best = open.iter().find(|p| p.always);
-            let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
-                Some(_) if best.is_some_and(|b| Some(b.pattern) != now) => {
-                    (Cause::Forms, best.map(|p| p.pattern))
-                }
-                // The best pattern leaves no room for others.
-                Some(p) => {
-                    // What the branch has given up does not come back.
-                    let left = |q: &PatternData| {
-                        self.log.iter().any(|x| {
-                            matches!(x.event, GrammarEvent::PatternChanged { construction, from, .. }
+    fn pattern(&mut self, c: &ConstructionData) {
+        let now = self.state.syntax.pattern(c.name);
+        let open: Vec<&PatternData> = {
+            let has = |k: Category, g: &Gram| self.state.morphology.has(k, g);
+            c.open(&has, &self.state.syntax.constructions)
+        };
+        let best = open.iter().find(|p| p.always);
+        let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
+            Some(_) if best.is_some_and(|b| Some(b.pattern) != now) => {
+                (Cause::Forms, best.map(|p| p.pattern))
+            }
+            // The best pattern leaves no room for others.
+            Some(p) => {
+                // What the branch has given up does not come back.
+                let left = |q: &PatternData| {
+                    self.log.iter().any(|x| {
+                        matches!(x.event, GrammarEvent::PatternChanged { construction, from, .. }
                                 if construction == c.name && from == Some(q.pattern))
-                        })
-                    };
-                    let to = open.iter();
-                    let to = to.filter(|q| p.becomes.contains(&q.pattern) && !left(q));
-                    let to: Vec<&PatternData> = to.copied().collect();
-                    if to.is_empty() || !self.happens(c.leaves(&open, &to)) {
-                        continue;
-                    }
-                    let to = self.rng.choose_weighted(&to, |p| p.weight);
-                    (Cause::Drift, to.map(|p| p.pattern))
+                    })
+                };
+                let to = open.iter();
+                let to = to.filter(|q| p.becomes.contains(&q.pattern) && !left(q));
+                let to: Vec<&PatternData> = to.copied().collect();
+                if to.is_empty() || !self.happens(c.leaves(&open, &to)) {
+                    return;
                 }
-                None if now.is_none() && open.is_empty() => continue,
-                None => {
-                    let to = self.rng.choose_weighted(&open, |p| p.weight);
-                    (Cause::Forms, to.map(|p| p.pattern))
-                }
-            };
-            let (cause, to) = next;
-            self.enact(
-                cause,
-                GrammarEvent::PatternChanged {
-                    construction: c.name,
-                    from: now,
-                    to,
-                },
-            );
-        }
+                let to = self.rng.choose_weighted(&to, |p| p.weight);
+                (Cause::Drift, to.map(|p| p.pattern))
+            }
+            None if now.is_none() && open.is_empty() => return,
+            None => {
+                let to = self.rng.choose_weighted(&open, |p| p.weight);
+                (Cause::Forms, to.map(|p| p.pattern))
+            }
+        };
+        let (cause, to) = next;
+        self.enact(
+            cause,
+            GrammarEvent::PatternChanged {
+                construction: c.name,
+                from: now,
+                to,
+            },
+        );
     }
 
     /// A language that has begun to use a copula finds a word for it, and an
@@ -1161,6 +1174,26 @@ impl<'a> Draw<'a, '_, '_> {
         let free = |c: &ConceptId| words.contains_key(c) && Some(c) != from.as_ref() && !left(c);
         if let Some(to) = data.draw(&free, self.rng) {
             self.enact(Cause::Drift, GrammarEvent::ReflexiveChanged { from, to });
+        }
+    }
+
+    /// The word for 'very', found and renewed.
+    fn degree(&mut self) {
+        let pattern = self.state.syntax.pattern(Construction::Degree);
+        let data = &self.cat.grammar.degree;
+        let from = self.state.syntax.degree.clone();
+        let idle = from.is_some() && !self.happens(data.renewed_per_millennium);
+        if pattern != Some(Pattern::DegreeWord) || idle {
+            return;
+        }
+        let barred = |c: &ConceptId| {
+            let left = self.log.iter().any(|x| {
+                matches!(&x.event, GrammarEvent::DegreeWordChanged { from: Some(f), .. } if f == c)
+            });
+            left || Some(c) == from.as_ref()
+        };
+        if let Some(to) = data.draw(&barred, self.rng) {
+            self.enact(Cause::Drift, GrammarEvent::DegreeWordChanged { from, to });
         }
     }
 

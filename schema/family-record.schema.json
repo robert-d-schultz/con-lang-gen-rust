@@ -1494,6 +1494,26 @@
           "description": "\"The man and the woman saw each other.\"",
           "type": "string",
           "const": "reciprocal"
+        },
+        {
+          "description": "How kin and parts of the body go with the one who has them.",
+          "type": "string",
+          "const": "owned"
+        },
+        {
+          "description": "\"The man and the woman came and sat.\"",
+          "type": "string",
+          "const": "joining"
+        },
+        {
+          "description": "\"The water is very cold.\"",
+          "type": "string",
+          "const": "degree"
+        },
+        {
+          "description": "\"The water is too cold.\"",
+          "type": "string",
+          "const": "excess"
         }
       ]
     },
@@ -3275,6 +3295,33 @@
             "kind": {
               "type": "string",
               "const": "reflexive_changed"
+            },
+            "to": {
+              "$ref": "#/$defs/ConceptId"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ]
+        },
+        {
+          "description": "Another word came to mean 'very', or one did for the first time.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConceptId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "degree_word_changed"
             },
             "to": {
               "$ref": "#/$defs/ConceptId"
@@ -6297,6 +6344,51 @@
           "description": "The man saw the woman, and the woman saw the man.",
           "type": "string",
           "const": "two_clauses"
+        },
+        {
+          "description": "Like any other noun.",
+          "type": "string",
+          "const": "alike"
+        },
+        {
+          "description": "The possessor stands beside them without the genitive.",
+          "type": "string",
+          "const": "unmarked"
+        },
+        {
+          "description": "They always have a possessor.",
+          "type": "string",
+          "const": "must_have"
+        },
+        {
+          "description": "One word for clauses and nouns.",
+          "type": "string",
+          "const": "same_word"
+        },
+        {
+          "description": "The man with the woman came, and sat.",
+          "type": "string",
+          "const": "with_for_nouns"
+        },
+        {
+          "description": "The man the woman came, sat.",
+          "type": "string",
+          "const": "juxtaposed"
+        },
+        {
+          "description": "Big cold.",
+          "type": "string",
+          "const": "degree_word"
+        },
+        {
+          "description": "Cold cold.",
+          "type": "string",
+          "const": "repeated"
+        },
+        {
+          "description": "Very cold.",
+          "type": "string",
+          "const": "as_very"
         }
       ]
     },
@@ -9345,6 +9437,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/Copula"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "degree": {
+          "description": "The concept whose word is used for 'very'.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptId"
             },
             {
               "type": "null"

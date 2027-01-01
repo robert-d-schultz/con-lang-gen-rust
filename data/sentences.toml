@@ -18,6 +18,7 @@
 #   then               what the same subject does next in a chain of actions
 #   to                 what the subject wants or begins to do
 #   than               what the subject has the `adjective` more than
+#   degree             very or too_much: how much of it the subject has
 #   causer             who makes the subject do it
 #   exists             that there is such a thing as the subject, a place given
 #                      as an oblique
@@ -317,11 +318,11 @@ id = "genitive"
 english = "The {a} {v:past} the {o}'s {p}."
 clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", of = { noun = "$o" } } }
 choices = [
-    { a = ["dog", "snake", "goose"], v = "bite", o = ["chief", "priest", "boy", "thief"], p = ["hand", "foot", "leg"] },
+    { a = ["dog", "snake", "goose"], v = "bite", o = ["chief", "priest", "boy", "thief"], p = ["horse", "dog", "cow"] },
     { a = ["man", "girl", "trader", "guest"], v = ["see", "find", "sell"], o = ["woman", "smith", "king", "neighbour"], p = ["house", "axe", "horse"] },
     { a = ["enemy", "thief", "stranger"], v = ["burn", "steal"], o = ["friend", "farmer", "sailor"], p = ["boat", "cart"] },
     { a = ["wolf", "fox", "bear"], v = ["kill", "eat"], o = ["herder", "man", "sister"], p = ["sheep", "goat"] },
-    { a = ["mother", "healer"], v = "wash", o = ["child", "warrior", "brother"], p = ["foot", "hand", "face"] },
+    { a = ["mother", "healer"], v = "wash", o = ["child", "warrior", "brother"], p = ["cloak", "cup"] },
 ]
 
 [[examples]]
@@ -460,7 +461,7 @@ choices = [
     { a = ["dog", "snake", "horse"], v = "bite", p = ["child", "stranger", "boy"] },
     { a = ["woman", "girl", "sailor"], v = ["find", "sell"], p = ["ring", "cloak", "needle"] },
     { a = ["wolf", "hunter"], v = "kill", p = ["sheep", "deer", "goose"] },
-    { a = ["boy", "thief", "brother"], v = "climb", p = ["tree", "wall", "hill"] },
+    { a = ["boy", "thief", "farmer"], v = "climb", p = ["tree", "wall", "hill"] },
     { a = ["guest", "neighbour", "priest"], v = "hear", p = ["song", "story", "prayer"] },
 ]
 
@@ -1023,6 +1024,52 @@ choices = [
     { a = ["king", "chief", "priest"], b = ["warrior", "trader", "smith"], v = ["fear", "help", "know", "hear"] },
     { a = ["brother", "boy", "son"], b = ["sister", "girl", "neighbour"], v = ["hit", "call", "follow", "love"] },
     { a = ["wolf", "dog"], b = ["bear", "fox"], v = ["see", "hear", "bite"] },
+]
+
+# Kin and parts of the body, where they are not like other nouns.
+[[examples]]
+id = "owned_unmarked"
+pattern = ["owned", "unmarked"]
+english = "The {a} {v:past} the {o}'s {p}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", of = { noun = "$o" } } }
+choices = [
+    { a = ["dog", "snake", "goose"], v = "bite", o = ["chief", "priest", "boy", "thief"], p = ["hand", "foot", "leg"] },
+    { a = ["healer", "woman"], v = "wash", o = ["child", "warrior", "guest"], p = ["foot", "hand", "face"] },
+    { a = ["stranger", "sailor", "king"], v = ["see", "find", "follow"], o = ["smith", "farmer", "woman"], p = ["son", "daughter", "brother"] },
+]
+
+[[examples]]
+id = "owned_always"
+pattern = ["owned", "must_have"]
+english = "The {k} {v:past}."
+clause = { subject = { noun = "$k" }, verb = "$v" }
+choices = [
+    { k = ["mother", "father", "brother", "sister", "daughter", "son"], v = ["sleep", "return", "sing", "laugh", "weep"] },
+]
+
+# More of a quality than one thinks, and more than one likes.
+[[examples]]
+id = "degree"
+english = "The {a} is very {q}."
+clause = { subject = { noun = "$a" }, verb = "be", adjective = "$q", degree = "very", tense = "present", aspect = "ongoing" }
+choices = [
+    { a = ["river", "wind", "stone", "winter"], q = "cold" },
+    { a = ["road", "rope", "night"], q = "long" },
+    { a = ["horse", "warrior", "bear"], q = "strong" },
+    { a = ["well", "lake", "cave"], q = "deep" },
+    { a = ["guest", "child", "dog"], q = ["hungry", "sick"] },
+]
+
+[[examples]]
+id = "excess"
+english = "The {a} is too {q}."
+clause = { subject = { noun = "$a" }, verb = "be", adjective = "$q", degree = "too_much", tense = "present", aspect = "ongoing" }
+choices = [
+    { a = ["basket", "axe", "hammer", "sword"], q = "heavy" },
+    { a = ["beer", "milk", "soup"], q = ["warm", "sweet"] },
+    { a = ["bow", "spear", "rope"], q = "long" },
+    { a = ["wood", "grass", "cloth"], q = ["wet", "dry"] },
+    { a = ["well", "river", "hole"], q = "deep" },
 ]
 
 # ---------------------------------------------------------- parallel texts

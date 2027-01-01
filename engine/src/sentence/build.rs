@@ -705,6 +705,37 @@ impl<'a> Speaker<'a> {
         self.classifier(concept).filter(|_| used)
     }
 
+    /// The word that joins two nouns, or two clauses: none where they are put
+    /// side by side. `None` if the language should have it and does not.
+    fn conjunction(&self, nouns: bool) -> Option<Vec<Draft>> {
+        let concept = match self.lang.grammar.syntax.pattern(Construction::Joining) {
+            Some(Pattern::Juxtaposed) => return Some(Vec::new()),
+            Some(Pattern::WithForNouns) if nouns => "with",
+            _ => "and",
+        };
+        let word = self.plain(WordClass::Conjunction, concept, None)?;
+        Some(vec![word])
+    }
+
+    /// What has a quality in a high degree, with the word for 'very' on the
+    /// side where adjectives stand, or said twice.
+    fn intensified(&self, quality: Draft, label: PhraseLabel) -> Option<Draft> {
+        let syntax = &self.lang.grammar.syntax;
+        let (first, word) = match &syntax.degree {
+            None => (true, quality.clone()),
+            Some(c) => {
+                let mut word = self.plain(WordClass::Particle, &c.0, None)?;
+                if let Draft::Word(_, token) = &mut word {
+                    for m in &mut token.morphs {
+                        "very".clone_into(&mut m.gloss);
+                    }
+                }
+                (self.set(Lever::AdjectiveFirst, &[]), word)
+            }
+        };
+        Some(Draft::Phrase(label, ordered(first, word, quality)))
+    }
+
     /// A noun phrase in the first of `cases` the language has.
     fn noun_phrase(&self, np: &Np, cases: &[&str]) -> Option<Draft> {
         if let Some(second) = &np.and {
@@ -712,14 +743,10 @@ impl<'a> Speaker<'a> {
                 and: None,
                 ..np.clone()
             };
-            return Some(Draft::Phrase(
-                PhraseLabel::Noun,
-                vec![
-                    self.noun_phrase(&first, cases)?,
-                    self.plain(WordClass::Conjunction, "and", None)?,
-                    self.noun_phrase(second, cases)?,
-                ],
-            ));
+            let mut children = vec![self.noun_phrase(&first, cases)?];
+            children.extend(self.conjunction(true)?);
+            children.push(self.noun_phrase(second, cases)?);
+            return Some(Draft::Phrase(PhraseLabel::Noun, children));
         }
         let term = match &np.head {
             Head::Gap => return Some(Draft::Gap),
@@ -819,7 +846,11 @@ impl<'a> Speaker<'a> {
             {
                 add(first, c);
             }
-            add(first, self.noun_phrase(owner, &["GEN"])?);
+            let close = self.lang.grammar.syntax.pattern(Construction::Owned)
+                == Some(Pattern::Unmarked)
+                && self.is_owned(concept);
+            let cases: &[&str] = if close { &[] } else { &["GEN"] };
+            add(first, self.noun_phrase(owner, cases)?);
         }
         if let Some((first, word)) = free {
             // Beside the same article of the possessor, once is enough.
@@ -1188,14 +1219,10 @@ impl<'a> Speaker<'a> {
             out = Draft::Phrase(PhraseLabel::Sentence, vec![out, next]);
         }
         if let Some(second) = &c.and {
-            out = Draft::Phrase(
-                PhraseLabel::Sentence,
-                vec![
-                    out,
-                    self.plain(WordClass::Conjunction, "and", None)?,
-                    self.sentence(second, niches, after)?,
-                ],
-            );
+            let mut children = vec![out];
+            children.extend(self.conjunction(false)?);
+            children.push(self.sentence(second, niches, after)?);
+            out = Draft::Phrase(PhraseLabel::Sentence, children);
         }
         // The conjunction ends its clause where verbs and adpositions end
         // their phrases, and such a clause comes first, as a condition does
@@ -1296,7 +1323,15 @@ impl<'a> Speaker<'a> {
             let concept = t.concept(self.choice)?;
             let number = numbers(who.person.is_plural(), who.count);
             let class = WordClass::Adjective;
-            parts.object = Some(self.modifier(class, concept, who.gender.as_ref(), number)?);
+            let mut quality = self.modifier(class, concept, who.gender.as_ref(), number)?;
+            if c.degree.is_some() {
+                quality = self.intensified(quality, PhraseLabel::Noun)?;
+            }
+            parts.object = Some(quality);
+        }
+        if c.degree.is_some() && c.link == Link::Quality {
+            let verb = std::mem::replace(&mut parts.verb, Draft::Dropped);
+            parts.verb = self.intensified(verb, PhraseLabel::VerbGroup)?;
         }
         for o in &c.obliques {
             let (phrase, _) = self.oblique(o)?;

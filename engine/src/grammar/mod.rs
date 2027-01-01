@@ -3,6 +3,7 @@
 pub mod catalogue;
 pub mod construction;
 pub mod copula;
+pub mod degree;
 pub mod functions;
 pub mod inflection;
 pub mod reflexive;
@@ -789,6 +790,11 @@ pub fn draw_constructions(
     let has = |c: Category, g: &Gram| morphology.has(c, g);
     let patterns = construction::draw_constructions(&data.constructions, &has, stream);
     let identity = patterns.get(&construction::Construction::Identity).copied();
+    let degree = patterns.get(&construction::Construction::Degree);
+    if degree == Some(&construction::Pattern::DegreeWord) {
+        let mut rng = stream("grammar/degree");
+        grammar.syntax.degree = data.degree.draw(&|_| false, &mut rng);
+    }
     let reflexive = patterns
         .get(&construction::Construction::Reflexive)
         .copied();

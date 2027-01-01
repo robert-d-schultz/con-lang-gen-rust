@@ -6,6 +6,7 @@ use serde::Deserialize;
 
 use super::construction::{ClassifiersData, ConstructionData, Linker};
 use super::copula::CopulaData;
+use super::degree::{DegreeData, OwnedData};
 use super::reflexive::ReflexiveData;
 use super::terms::{Alignment, BasicOrder, Category, Host, MorphType, PolarQuestion};
 use crate::lexicon::catalogue::Gram;
@@ -320,6 +321,7 @@ impl GrammarData {
         }
         self.copula.validate(lexicon)?;
         self.reflexive.validate(lexicon)?;
+        self.degree.validate(lexicon)?;
         let suffixed = &self.morphology.suffixed;
         if !suffixed.iter().any(|s| s.categories.is_empty()) {
             return Err("no share of suffixes for the other categories".to_owned());
@@ -330,12 +332,14 @@ impl GrammarData {
                 return Err(format!("unknown group of meanings {g:?}"));
             }
         }
-        for c in concepts.chain(words).chain(counting).chain(linkers) {
+        let named = concepts.chain(words).chain(counting).chain(linkers);
+        for c in named.chain(&self.owned.except) {
             if lexicon.concept(c).is_none() {
                 return Err(format!("unknown concept {c}"));
             }
         }
-        for f in self.groups.values().flat_map(|g| &g.fields) {
+        let fields = self.groups.values().flat_map(|g| &g.fields);
+        for f in fields.chain(&self.owned.fields) {
             if !lexicon.concepts.iter().any(|c| c.field == *f) {
                 return Err(format!("no concept has the field {f:?}"));
             }
@@ -388,6 +392,8 @@ pub struct GrammarData {
     pub classifiers: ClassifiersData,
     pub copula: CopulaData,
     pub reflexive: ReflexiveData,
+    pub degree: DegreeData,
+    pub owned: OwnedData,
     pub abbreviations: BTreeMap<String, String>,
 }
 

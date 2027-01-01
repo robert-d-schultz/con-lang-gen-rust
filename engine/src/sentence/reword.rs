@@ -3,14 +3,14 @@
 
 use super::build::Speaker;
 use super::catalogue::{
-    Clause, Course, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Person, Term, Time, VoiceKind,
-    Worn,
+    Clause, Course, Degree, FocusPart, Head, Link, Np, Oblique, ObliqueRole, Person, Term, Time,
+    VoiceKind, Worn,
 };
 use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::functions::Reference;
 use crate::grammar::terms::Category;
 use crate::lexicon::catalogue::AffixUse;
-use crate::lexicon::catalogue::Gram;
+use crate::lexicon::catalogue::{ConceptId, Gram};
 
 impl Speaker<'_> {
     pub(super) fn pattern(&self, c: Construction) -> Option<Pattern> {
@@ -29,6 +29,7 @@ impl Speaker<'_> {
         self.voice(&mut c);
         self.acting_on_oneself(&mut c);
         self.comparison(&mut c);
+        self.excess(&mut c);
         self.possession(&mut c);
         self.existence(&mut c);
         self.causation(&mut c);
@@ -37,6 +38,7 @@ impl Speaker<'_> {
         self.wanting(&mut c);
         self.chain(&mut c);
         self.cleft(&mut c);
+        self.owned(&mut c);
         c
     }
 
@@ -224,6 +226,58 @@ impl Speaker<'_> {
                 c.obliques.push(standard);
             }
             _ => c.obliques.push(oblique(than, "at", None)),
+        }
+    }
+
+    /// Too cold is as good as very cold, or 'is cold, exceeds'.
+    fn excess(&self, c: &mut Clause) {
+        if c.degree != Some(Degree::TooMuch) {
+            return;
+        }
+        if self.pattern(Construction::Excess) == Some(Pattern::Exceed) {
+            c.degree = None;
+            let subject = Np::unsaid(Self::person(&c.subject, None));
+            c.next = Some(Box::new(Clause {
+                tense: c.tense,
+                aspect: c.aspect,
+                ..Clause::of(subject, Term::of("win"))
+            }));
+        } else {
+            c.degree = Some(Degree::Very);
+        }
+    }
+
+    /// Whether a concept is one of those that are somebody's by nature.
+    pub(super) fn is_owned(&self, concept: &str) -> bool {
+        let info = (self.cat.lexicon).concept(&ConceptId(concept.to_owned()));
+        info.is_some_and(|c| self.cat.grammar.owned.holds(c))
+    }
+
+    /// Kin and parts of the body get a possessor if they must have one: one
+    /// not named, if the meaning has none.
+    fn owned(&self, c: &mut Clause) {
+        if self.pattern(Construction::Owned) != Some(Pattern::MustHave) {
+            return;
+        }
+        let nps = [&mut c.object, &mut c.noun, &mut c.than, &mut c.frame];
+        let nps = nps.into_iter().flatten().chain([&mut c.subject]);
+        for np in nps.chain(c.obliques.iter_mut().map(|o| &mut o.np)) {
+            self.give_owner(np);
+        }
+    }
+
+    fn give_owner(&self, np: &mut Np) {
+        let owned = match &np.head {
+            Head::Noun(t) => (t.concept(self.choice)).is_some_and(|c| self.is_owned(c)),
+            _ => false,
+        };
+        if let Some(owner) = &mut np.possessor {
+            self.give_owner(owner);
+        } else if owned && np.worn.is_none() {
+            np.possessor = Some(Box::new(Np::of(Head::Pronoun(Person::Sg3))));
+        }
+        if let Some(second) = &mut np.and {
+            self.give_owner(second);
         }
     }
 

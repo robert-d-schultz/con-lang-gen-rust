@@ -2074,6 +2074,92 @@ fn acting_on_oneself_follows_the_patterns() {
     assert!(seen.len() == 7 && seen.values().all(|n| *n > 3), "{seen:?}");
 }
 
+/// Kin and parts of the body have the possessor that the pattern asks for;
+/// nouns and clauses are joined by the word it names; and 'very' and 'too' are
+/// said its way.
+#[test]
+fn small_constructions_follow_the_patterns() {
+    use conlang_engine::grammar::construction::{Construction, Pattern};
+    let cat = conlang_engine::data::Catalogue::load_default().unwrap();
+    let mut seen: BTreeMap<(Construction, Pattern), u32> = BTreeMap::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let syntax = &lang.grammar.syntax;
+            let at = format!("seed {seed} {}", node.id);
+            let find = |id: &str| lang.sentences.examples.iter().find(|s| s.id == id);
+            let id_of = |c: &str| lang.lexicon.for_concept(c).map(|l| l.id);
+            let says = |s: &Sentence, c: &str| s.words.iter().any(|w| w.lexeme == id_of(c));
+            let mut follows = |c: Construction| {
+                let pattern = syntax.pattern(c).expect("always");
+                *seen.entry((c, pattern)).or_default() += 1;
+                pattern
+            };
+
+            let owned = follows(Construction::Owned);
+            let s = find("owned_unmarked");
+            assert_eq!(s.is_some(), owned == Pattern::Unmarked, "{at}");
+            assert!(!s.is_some_and(|s| has_gloss(&s.words, "GEN")), "{at}");
+            let s = find("owned_always");
+            assert_eq!(s.is_some(), owned == Pattern::MustHave, "{at}");
+            if let Some(s) = s {
+                let literal = s.literal.as_deref().unwrap_or_default();
+                assert!(literal.starts_with("Their "), "{at}: {literal}");
+            }
+            let held = |c: &str| {
+                let info = cat
+                    .lexicon
+                    .concept(&conlang_engine::lexicon::catalogue::ConceptId(c.to_owned()));
+                cat.grammar.owned.holds(info.expect("there"))
+            };
+            assert!(held("mother") && held("hand") && !held("orphan") && !held("dog"));
+
+            let joining = follows(Construction::Joining);
+            let conjunctions = |s: &Sentence| -> Vec<_> {
+                let mut all = Vec::new();
+                classes(&s.tree, &mut all);
+                let words = s.words.iter().zip(all);
+                let words = words.filter(|(_, c)| *c == WordClass::Conjunction);
+                words.map(|(w, _)| w.lexeme).collect()
+            };
+            let s = find("coordination").expect("always there");
+            let expected: &[_] = match joining {
+                Pattern::Juxtaposed => &[],
+                _ => &[id_of("and")],
+            };
+            assert_eq!(conjunctions(s), expected, "{at}");
+            let s = find("reciprocal").expect("always there");
+            if syntax.pattern(Construction::Reciprocal) != Some(Pattern::TwoClauses) {
+                let expected: &[_] = match joining {
+                    Pattern::Juxtaposed => &[],
+                    Pattern::WithForNouns => &[id_of("with")],
+                    _ => &[id_of("and")],
+                };
+                assert_eq!(conjunctions(s), expected, "{at}");
+            }
+
+            let degree = follows(Construction::Degree);
+            assert_eq!(degree == Pattern::Repeated, syntax.degree.is_none(), "{at}");
+            let very = |s: &Sentence| match &syntax.degree {
+                Some(word) => says(s, &word.0),
+                None => {
+                    let mut words: Vec<_> = s.words.iter().filter_map(|w| w.lexeme).collect();
+                    words.sort_unstable();
+                    words.windows(2).any(|w| w[0] == w[1])
+                }
+            };
+            assert!(very(find("degree").expect("always there")), "{at}");
+            let s = find("excess").expect("always there");
+            let exceeds = follows(Construction::Excess) == Pattern::Exceed;
+            assert!(if exceeds { says(s, "win") } else { very(s) }, "{at}");
+        }
+    }
+    assert!(
+        seen.len() == 10 && seen.values().all(|n| *n > 3),
+        "{seen:?}"
+    );
+}
+
 /// What clauses take from those around them: the verb agrees with a subject
 /// that is said only once, a bare verb has no endings, and a subject is
 /// ergative by the verb that has the object. A noun pointed at has the article

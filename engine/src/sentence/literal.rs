@@ -8,7 +8,7 @@
 
 use super::build::Speaker;
 use super::catalogue::{
-    Clause, FocusPart, Head, Np, Oblique, ObliqueRole, Person, Term, Time, VoiceKind,
+    Clause, Degree, FocusPart, Head, Np, Oblique, ObliqueRole, Person, Term, Time, VoiceKind,
 };
 use crate::grammar::construction::{Construction, Pattern};
 use crate::lexicon::catalogue::ConceptId;
@@ -278,7 +278,9 @@ impl Renderer<'_> {
         let first = if let Some(owner) = &np.possessor {
             if matches!(owner.head, Head::Pronoun(_)) {
                 let subject = self.agreement(owner, outer).pronoun;
-                possessive_form(subject).to_owned()
+                // Somebody's whom nobody has named.
+                let unnamed = subject == "it" && !self.mentions("its");
+                possessive_form(if unnamed { "they" } else { subject }).to_owned()
             } else {
                 let owner = self.phrase(owner, false, outer)?;
                 let s = if owner.ends_with('s') { "'" } else { "'s" };
@@ -467,6 +469,11 @@ impl Renderer<'_> {
         };
         if let Some(a) = &c.adjective {
             object = self.word(a, if c.than.is_some() { "er" } else { "" })?;
+            object = match c.degree {
+                Some(Degree::Very) => format!("very {object}"),
+                Some(Degree::TooMuch) => format!("too {object}"),
+                None => object,
+            };
         }
         if c.reflexive {
             reflexive_form(subject.pronoun).clone_into(&mut object);
@@ -533,7 +540,9 @@ impl Renderer<'_> {
 
     /// Whether this is the second clause of a comparison made with a verb.
     fn exceeds(&self, c: &Clause) -> bool {
-        self.speaker.pattern(Construction::Comparison) == Some(Pattern::Exceed)
+        let exceed = Some(Pattern::Exceed);
+        let mut all = [Construction::Comparison, Construction::Excess].into_iter();
+        all.any(|x| self.speaker.pattern(x) == exceed)
             && c.verb == Term::of("win")
             && c.subject.unsaid
     }

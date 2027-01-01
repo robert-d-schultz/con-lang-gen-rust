@@ -977,10 +977,10 @@ fn run_epochs(
             pace: pace(cat, branch, (epoch, date_bp), &neighbours),
             neighbours,
         };
-        let mut apart = stream(&format!("grammar/apart/{epoch}"));
+        let apart = |c| stream(&format!("grammar/apart/{c:?}/{epoch}"));
         let streams = grammatical::Streams {
             main: &mut grammar_rng,
-            apart: &mut apart,
+            apart: &apart,
             values: &mut value_rng,
         };
         grammatical::run_epoch(cat, &now, state, streams, &mut grammar_changes);

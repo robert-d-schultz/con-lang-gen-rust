@@ -3,7 +3,7 @@
 use conlang_engine::grammar::construction::{Construction, Pattern};
 use conlang_engine::grammar::terms::Category;
 use conlang_engine::record::Language;
-use conlang_engine::sentence::Sentence;
+use conlang_engine::sentence::{Sentence, Token};
 use conlang_publisher::{pamphlet_tex, read_record};
 use serde_json::Value;
 
@@ -98,7 +98,7 @@ fn example<'a>(l: &'a Language, id: &str) -> Option<&'a Sentence> {
 /// What the syntax section says of a construction is what its example shows.
 #[test]
 fn statements_agree_with_their_examples() {
-    let mut seen = [0; 14];
+    let mut seen = [0; 18];
     for f in families(40) {
         for node in f.record.root.nodes() {
             let l = &node.language;
@@ -198,6 +198,39 @@ fn statements_agree_with_their_examples() {
                 seen[12] += u32::from(said);
                 seen[13] += u32::from(!there && copula.is_some());
             }
+            let glossed = |id: &str, gloss: &dyn Fn(&str) -> bool| {
+                let s = example(l, id).expect("always there");
+                let has = |w: &Token| w.morphs.iter().any(|m| gloss(&m.gloss));
+                s.words.iter().position(has)
+            };
+            let word = glossed("degree", &|g| g == "very");
+            let twice = text.contains("There is no word for `very'");
+            assert_eq!(twice, word.is_none(), "{at}: very");
+            if let Some(word) = word {
+                const COLD: [&str; 6] = ["cold", "long", "strong", "deep", "hungry", "sick"];
+                let cold = |g: &str| COLD.contains(&g.trim_start_matches("be."));
+                let before = glossed("degree", &cold).is_some_and(|i| word < i);
+                let side = if before { "before" } else { "after" };
+                let said = format!("also means `very', and stands {side} the adjective");
+                assert!(text.contains(&said), "{at}: {said}");
+            }
+            let exceeds = glossed("excess", &|g| g == "win").is_some();
+            let said = text.contains("`Too' is said with the verb for `win'");
+            assert_eq!(said, exceeds, "{at}: too");
+            let owned = ["owned_unmarked", "owned_always"].map(|id| example(l, id).is_some());
+            let said = [
+                [
+                    "beside the noun without the genitive",
+                    "is not in the genitive",
+                ],
+                ["never said without a possessor", "always somebody's"],
+            ];
+            let said = said.map(|all| all.iter().any(|s| text.contains(s)));
+            assert_eq!(said, owned, "{at}: kin and parts of the body");
+            seen[14] += u32::from(twice);
+            seen[15] += u32::from(exceeds);
+            seen[16] += u32::from(owned[0]);
+            seen[17] += u32::from(owned[1]);
         }
     }
     assert!(seen.iter().all(|n| *n > 0), "every case occurs: {seen:?}");

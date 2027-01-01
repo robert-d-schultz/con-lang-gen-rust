@@ -45,6 +45,10 @@ Seen in `survey` over 300 families, December 2026, as differences between proto-
 
 ### Grammar
 
+- Applicatives, markers of topic, interjections and ideophones, which full grammars describe.
+- The reflexive of the verb doesn't go on to mark a middle or a passive, as in Latin and Russian, and no pronoun for emphasis (*the king himself*) is told apart from it (WALS 47A).
+- What can be owned and what is part of its owner differ only in whether the possessor is marked or must be there. Classes of possession with affixes of their own, as in Oceania and the Americas, are missing, and the possessor can only be unmarked where there is a genitive case: one language in nine has that, against some two in five with such a split in the world (WALS 59A).
+- A copula has no negative form of its own, and is the same for nouns and places.
 - Root-and-pattern morphology, and with it a real reason for abjads. Polysynthesis. Switch reference.
 - Gender in *they* and in the first two persons. An inclusive *we* without an exclusive one, and a *we* that is *I*. New agreement and possessors on the noun are made from the plain pronouns and so have no dual.
 - Gender and inflection classes that arise on a branch. Case agreement of adjectives.

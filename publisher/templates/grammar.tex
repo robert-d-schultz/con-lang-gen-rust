@@ -50,6 +50,8 @@ The vowels of a stem no longer always showed which shape of an affix it took, an
 ((* if c.old *))The word for `((( c.new )))'((* if c.new_form *)), \ipa{((( c.new_form )))},((* endif *)) became the copula in place of ((( "the verb `be'" if c.old == "be" else "that for `" ~ c.old ~ "'" ))).((* elif c.new == "be" *))The verb `be', until then said only of what exists, became the copula.((* else *))The word for `((( c.new )))'((* if c.new_form *)), \ipa{((( c.new_form )))},((* endif *)) became the copula, which the language had not had.((* endif *))
 ((* elif c.kind == "reflexive" *))
 The word for `((( c.new )))'((* if c.new_form *)), \ipa{((( c.new_form )))},((* endif *)) came to stand for the one who acts on themselves((* if c.old *)), in place of that for `((( c.old )))'((* endif *)).
+((* elif c.kind == "degree" *))
+The word for `((( c.new )))'((* if c.new_form *)), \ipa{((( c.new_form )))},((* endif *)) came to mean `very' as well((* if c.old *)), as that for `((( c.old )))' had before((* endif *)).
 ((* elif c.kind == "classifier" *))
 ((* if c.new_category *))Numerals began to take a classifier, which was ((( past(c.form, c.gloss) ))).((* else *))((( past(c.form, c.gloss) ))) became the classifier for ((( c.category ))).((* endif *))
 ((* elif c.kind == "classifier_lost" *))

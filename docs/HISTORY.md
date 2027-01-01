@@ -78,5 +78,6 @@ Finished on 24 December 2026.
 | 38 | Gender and number of pronouns, the person of a pronoun's sample paradigm, the construction `address`, and the events of the inclusive *we* |
 | 39 | The constructions `reflexive` and `reciprocal`, the noun that stands for oneself, and the voices `REFL` and `RECP` |
 | 40 | `splits` of a law or an inherited rule by what became of the sounds, in place of one `split` |
+| 41 | The constructions `owned`, `joining`, `degree` and `excess`, and the word for *very* |
 
 Number 14 was skipped.
