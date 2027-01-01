@@ -10,15 +10,19 @@ For a **bug**, give the seed, the language's id, where it shows, what is wrong, 
 
 ## Not believable
 
-Seen in `survey` over 300 families, December 2026, as differences between proto-languages, which are drawn to the frequencies of the world, and living languages, which the laws have been at.
+Seen in `survey` over 300 families, January 2027, mostly as differences between proto-languages, which are drawn to the frequencies of the world, and living languages, which the laws have been at.
 
 - **Simple syllables hardly survive:** 12% of proto-languages, 1% of living languages. Complex ones are still somewhat too common, 41% against 30%: a language that has them seldom loses them all.
 - **The sound *f*** is in 65% of living languages, against 44% in the world: laws make it more often than they lose it, and what had [ɸ] now mostly has [f] or [h].
-- **Weight-sensitive stress** falls from 9% to 4%, since a stress shift never chooses it (`shift_stress`).
+- **Back unrounded vowels** rise from 3% to 15%: the law "unrounding of u" brought them in on all 19 branches of seeds 1–40 that gained them, and no branch lost them. No figure for the world has been looked up.
+- **One verb for both** *the house burned* and *he burned the house* is the commonest pattern in living languages, 34% against 15% of proto-languages, though most languages mark one of the two (Haspelmath 1993). The causative falls from 43% to 27%.
+- **Restricted numerals** fall from 10% to 2%, against some 10% in the world (WALS 131A), since no shift leads to a restricted system (`data/numerals.toml`).
+- **Agreement with the object** falls from 71% of the languages whose verbs agree to 60%, against 73% in the world (WALS 102A).
+- **Weight-sensitive stress** falls from 9% to 4%. It arises only where lexical stress is levelled, and a stress shift never chooses it (`shift_stress`).
 - **Harmony** falls from 13% to 5%, since it never arises on a branch.
-- **Isolating languages** halve, from 17% to 8%.
+- **Isolating languages** fall from 17% to 7%.
 - **Changes of the stem** that mark a value by themselves are down to 1% of living languages, since final vowels are lost less often than before December 2026.
-- **`DIR` covers inference** where a language marks only what is known from others. The unmarked value is then whatever was not reported, and wants a name of its own.
+- **Labels that say too little.** `DIR` covers inference where a language marks only what is known from others, as 60 of the 88 with evidentials on seeds 1–40 do; it is then whatever was not reported. `PRS` covers the future where there is no `FUT`, which grammars call a non-past. Both want names of their own.
 
 ## Missing
 
@@ -32,7 +36,7 @@ Seen in `survey` over 300 families, December 2026, as differences between proto-
 
 - Harmony by height, consonants that take part in harmony or block it, harmony that arises on a branch.
 - Tone rules across words. A tone that moves to the next syllable when its vowel is lost.
-- Stress that becomes weight-sensitive by a change of rule.
+- Stress shifts that lead to a weight-sensitive rule.
 - Assimilation at a distance, contamination and taboo among the sporadic changes. A word with a sample paradigm can't be irregular in this way.
 - Laws that spread word by word. Clicks. Intonation.
 
@@ -62,7 +66,7 @@ Seen in `survey` over 300 families, December 2026, as differences between proto-
 
 ### World
 
-- Minorities and mixed settlement: a cell has one holder. Climate.
+- Mixed settlement: a region has one people. Only the states of today have minorities, and those are whole regions. Climate.
 - Religion. Words that rulers take from their subjects. A standard language kept alive after its empire.
 - Wars and changes of borders between modern states.
 - Names of languages that change with time or are given by neighbours.
@@ -79,20 +83,20 @@ Seen in `survey` over 300 families, December 2026, as differences between proto-
 ### Book
 
 - Works are cited but not discussed, apart from the disputes. A dispute always goes the way of the true tree.
-- The index has no pages for the lexicons, and there is no index of scholars.
+- The index covers only the sections on history; the English finder and the lexicons have no page numbers for a word. There is no index of scholars.
 - Some sections (numerals, kinship, the introductions to inflection tables) have only one or two phrasings.
 - The polish pass sends ten paragraphs in a request and asks for no repetition among them, but no request knows what the others said, so a turn of phrase can still recur.
 
 ### Project
 
 - With LuaLaTeX, `--pdf` makes two passes. Tectonic finds that it needs three before the page numbers in the table of contents settle.
-- No CI. Nothing checks by itself that the golden books compile without missing glyphs or undefined references.
+- No CI. Tests look at the LaTeX, but nothing checks by itself that the golden books compile without missing glyphs or undefined references, or that no table runs over the margin.
 
 ## Guesses
 
-`data/` marks each guess where it stands; search for `guess`. The files that have no source at all are `word_formation.toml` and `scholarship.toml`, and `world.toml` has next to none. The guesses that would be most worth replacing by figures:
+`data/` marks each guess where it stands; search for `guess`. The files that have no source at all are `word_formation.toml`, `scholarship.toml` and `family.toml`. `world.toml` names a few for what it models, but all its numbers are guesses. The guesses that would be most worth replacing by figures:
 
-- the rates of grammatical change;
+- the rates of grammatical change, and the shares of most patterns of a construction;
 - how many modals a language has and how often one leaves its force or flavour open, and the rarer kinds of article;
 - how common geminates, harmony, tone rules and inflection classes are;
 - the loan rates by field, which follow the order of the World Loanword Database but not its figures;
